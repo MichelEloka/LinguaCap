@@ -1,0 +1,16 @@
+# LinguaCap : pages publiques ouvertes aux moteurs de recherche ; espaces connectés et API exclus.
+User-agent: *
+Allow: /
+Disallow: /espace
+Disallow: /api/
+Disallow: /activer-compte
+Disallow: /reinitialiser
+Disallow: /eleve
+Disallow: /professeur
+Disallow: /administration
+
+# Robot d'AdSense : il lit aussi les pages où paraissent les annonces.
+User-agent: Mediapartners-Google
+Allow: /
+
+Sitemap: https://linguacap.emichfer.org/sitemap.xml

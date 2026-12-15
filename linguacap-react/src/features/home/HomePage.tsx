@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, Download, FileText, Flame, Headphones, LayoutDashboard,
+  ArrowRight, BookOpen, BookOpenText, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, Download, FileText, Flame, Headphones, LayoutDashboard,
   LogIn, MessageSquare, Play, ShieldCheck, Smartphone, Target, UserPlus, Users,
 } from 'lucide-react';
 import '@fontsource-variable/source-serif-4/opsz-italic.css';
@@ -15,6 +15,7 @@ import { levelLabel, type PublicLanguageLevel } from '../../integration/v2';
 import { useToast } from '../../design/kit';
 import { promptInstall, useInstall } from '../install/install';
 import { weekdayInitials } from '../../i18n/locale';
+import { featuredGuides } from './featured-guides';
 import './home.css';
 import '../legal/legal.css';
 
@@ -293,6 +294,27 @@ export default function HomePage() {
               <h3>Un planning qui s’adapte</h3>
               <p>Une séance manquée ? Le planning se réorganise pour tenir votre date.</p>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="home-section" id="fiches" aria-labelledby="home-guides-title">
+        <div className="container home-split">
+          <SectionHead eyebrow="Fiches gratuites" title="Commencez tout de suite, sans compte." id="home-guides-title">
+            Des explications claires pour les francophones, des exemples traduits et un exercice corrigé à chaque fiche.
+          </SectionHead>
+          <div className="home-guides">
+            <div className="home-roles lc-stagger">
+              {featuredGuides.map(({ slug, title, level, text }) => (
+                <Link className="home-role is-link" to={`/apprendre/${slug}`} key={slug}>
+                  <span className="icon-tile"><BookOpenText size={18} strokeWidth={1.75} /></span>
+                  <h3><span translate="no" lang="fr">{title}</span> <small>{level}</small></h3>
+                  <p translate="no" lang="fr">{text}</p>
+                  <span className="home-role-link">Lire la fiche <ArrowRight size={16} /></span>
+                </Link>
+              ))}
+            </div>
+            <Link className="btn btn-secondary home-guides-all" to="/apprendre">Toutes les fiches <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </div>
       </section>

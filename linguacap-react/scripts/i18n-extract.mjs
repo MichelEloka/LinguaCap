@@ -59,6 +59,9 @@ export function looksLikeText(raw) {
 const SKIPPED_FILES = [
   /^integration[\\/]mock-/, /\.d\.ts$/, /^features[\\/]legal[\\/]legal-texts\.ts$/, /^integration[\\/]contract-v2\.ts$/,
   /^demo[\\/]data\.ts$/,
+  // Fiches « Apprendre l'allemand » (EVO-088) et leurs résumés sur la vitrine : contenu pédagogique écrit pour les
+  // francophones, affiché sans traduction.
+  /^features[\\/]learn[\\/]guides\.ts$/, /^features[\\/]home[\\/]featured-guides\.ts$/,
 ];
 /** Serveur : courriels (envoyés, jamais affichés) et fichiers sans message pour l'interface. */
 const SKIPPED_JAVA = /(Mailer|SupabaseInvites|Mail\w*)\.java$/;

@@ -3,15 +3,15 @@ import { readdirSync } from 'node:fs';
 /**
  * Fichiers du dossier public publiés par la version hébergée (`vite build --mode integration`, qui ne copie pas le dossier
  * public : ses médias de démonstration restent hors ligne). La marque et l'application installable : manifeste, service
- * worker, page hors connexion, icônes et captures de la fenêtre d'installation, et `ads.txt` (vendeurs publicitaires
- * autorisés, EVO-085). Tout nouveau fichier cité par le manifeste, le service worker ou index.html doit figurer ici
- * (contrôlé par tests/install.spec.ts).
+ * worker, page hors connexion, icônes et captures de la fenêtre d'installation, `ads.txt` (vendeurs publicitaires
+ * autorisés, EVO-085), `robots.txt` et `sitemap.xml` (moteurs de recherche, EVO-088). Tout nouveau fichier cité par le
+ * manifeste, le service worker ou index.html doit figurer ici (contrôlé par tests/install.spec.ts et tests/learn.spec.ts).
  */
 const folders = ['brand', 'icons', 'screenshots'];
 
 export function hostedPublicFiles(publicDir = new URL('./public/', import.meta.url)): string[] {
   return [
-    'favicon.svg', 'linguacap-logo.png', 'manifest.webmanifest', 'sw.js', 'offline.html', 'ads.txt',
+    'favicon.svg', 'linguacap-logo.png', 'manifest.webmanifest', 'sw.js', 'offline.html', 'ads.txt', 'robots.txt', 'sitemap.xml',
     ...folders.flatMap((folder) => readdirSync(new URL(`${folder}/`, publicDir)).map((name) => `${folder}/${name}`)),
   ];
 }

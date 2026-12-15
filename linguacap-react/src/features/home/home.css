@@ -115,6 +115,12 @@
 .home-role.is-link:hover h3 { color: var(--brand); }
 .home-role.is-link:hover .home-role-link svg { transform: translateX(3px); }
 
+/* Fiches gratuites (EVO-088) : rangées des espaces, niveau en pastille, lien vers toute la rubrique */
+.home-guides { display: grid; gap: 1.25rem; justify-items: start; min-width: 0; }
+.home-guides .home-roles { justify-self: stretch; }
+.home-guides .home-role h3 small { display: inline-block; margin-left: .3rem; padding: .05rem .45rem; border: 1px solid var(--line-strong); border-radius: 999px;
+  color: var(--muted); font-size: var(--text-xs); font-weight: 600; vertical-align: .12em; }
+
 /* Langues */
 .home-languages { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
 .home-lang-feature { display: grid; align-content: start; gap: 1rem; min-width: 0; padding: 1.35rem 1.4rem 1.4rem; background: var(--surface);

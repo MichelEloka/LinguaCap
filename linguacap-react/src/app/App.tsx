@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { isApiMode } from './config';
 import { isInstalledApp } from './device';
 import { useSignedIn } from '../integration/api';
@@ -10,6 +10,7 @@ import { PageSkeleton, WorkspaceFrame, WorkspaceSkeleton } from '../features/wor
 import { DemoProvider } from '../demo/context';
 import type { Role } from '../domain/types';
 import HomePage from '../features/home/HomePage';
+import { NotFound } from '../components/NotFound';
 
 const LearnerSpace = lazy(() => import('../features/learner/LearnerSpace'));
 const TeacherSpace = lazy(() => import('../features/teacher/TeacherSpace'));
@@ -22,6 +23,8 @@ const SignupPage = lazy(() => import('../features/account/SignupPage').then((pag
 const TermsPage = lazy(() => import('../features/legal/LegalPage').then((pages) => ({ default: pages.TermsPage })));
 const PrivacyPage = lazy(() => import('../features/legal/LegalPage').then((pages) => ({ default: pages.PrivacyPage })));
 const InstallPage = lazy(() => import('../features/install/InstallGuide'));
+const LearnHub = lazy(() => import('../features/learn/LearnPages').then((pages) => ({ default: pages.LearnHub })));
+const GuidePage = lazy(() => import('../features/learn/LearnPages').then((pages) => ({ default: pages.GuidePage })));
 
 function NavigationEffects() {
   const { pathname, hash } = useLocation();
@@ -32,7 +35,22 @@ function NavigationEffects() {
       navigate(legacyPaths[hash], { replace: true });
       return;
     }
-    if (!hash) window.scrollTo(0, 0);
+    // Ancre venue d'une autre page (« /#parcours » depuis les fiches ou l'en-tête) : la page est dessinée par l'application
+    // après le moment où le navigateur cherche l'ancre, d'où la descente faite ici, dès que la section est affichée
+    // (2 secondes au plus).
+    let frame = 0;
+    if (hash) {
+      const started = performance.now();
+      const reach = () => {
+        const target = document.getElementById(hash.slice(1));
+        if (target) target.scrollIntoView();
+        else if (performance.now() - started < 2000) frame = window.requestAnimationFrame(reach);
+      };
+      reach();
+    } else window.scrollTo(0, 0);
+    const stop = () => window.cancelAnimationFrame(frame);
+    // Les fiches « Apprendre l'allemand » posent elles-mêmes leur titre et leur description (EVO-088).
+    if (pathname.startsWith('/apprendre')) return stop;
     const title = pathname.startsWith('/eleve') ? 'Espace élève'
       : pathname.startsWith('/professeur') ? 'Espace professeur'
         : pathname.startsWith('/administration') ? 'Administration'
@@ -42,6 +60,7 @@ function NavigationEffects() {
                 : pathname === '/application' ? 'Application mobile'
                   : pathname === '/integration' ? 'Intégration' : 'Apprendre l’allemand';
     document.title = `${title} · LinguaCap`;
+    return stop;
   }, [pathname, hash, navigate]);
   return null;
 }
@@ -69,15 +88,6 @@ function PublicHome() {
   return signedIn ? <Navigate to="/espace" replace /> : <HomePage />;
 }
 
-function NotFound() {
-  return (
-    <div className="container workspace-body not-found">
-      <section className="panel stack lc-enter"><p className="eyebrow">Erreur 404</p><h1>Page introuvable</h1>
-        <p className="muted">Cette adresse ne correspond à aucune page LinguaCap.</p><Link className="btn btn-primary" to="/">Revenir à l’accueil</Link></section>
-    </div>
-  );
-}
-
 function AppLayout() {
   const { pathname } = useLocation();
   const workspace = /^\/(espace|eleve|professeur|administration)(\/|$)/.test(pathname);
@@ -99,6 +109,8 @@ function AppLayout() {
           <Route path="/conditions" element={<TermsPage />} />
           <Route path="/confidentialite" element={<PrivacyPage />} />
           <Route path="/application" element={<InstallPage />} />
+          <Route path="/apprendre" element={<LearnHub />} />
+          <Route path="/apprendre/:slug" element={<GuidePage />} />
           <Route path="/activer-compte" element={<SetPasswordPage invitation />} />
           <Route path="/reinitialiser" element={<SetPasswordPage />} />
           <Route path="/integration" element={<IntegrationPage />} />

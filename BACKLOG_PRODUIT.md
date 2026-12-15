@@ -65,7 +65,8 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-084 | Page vitrine : absente de l’application installée seulement, toujours ouverte dans le navigateur, même sur téléphone | P0 · ✅ livré | S | EVO-077 |
 | EVO-085 | Publicités Google AdSense intégrées à la plateforme, réglables pour toute la plateforme, par emplacement et par compte (droit « Régler les publicités ») | P0 · ✅ livré | L | — |
 | EVO-086 | Textes juridiques acceptés par tout compte, invité compris, avant d’utiliser LinguaCap | P0 · ✅ livré | S | EVO-016 |
-| EVO-087 | Ciné-club conforme aux règles de YouTube : barre collée sous l’image, discrète pendant la lecture, lien « Regarder sur YouTube » | P0 · ✅ fait, à déployer | S | EVO-083 |
+| EVO-087 | Ciné-club conforme aux règles de YouTube : barre collée sous l’image, discrète pendant la lecture, lien « Regarder sur YouTube » | P0 · ✅ livré | S | EVO-083 |
+| EVO-088 | Fiches gratuites « Apprendre l’allemand » ouvertes à tous, avec exercice d’essai ; robots.txt, plan du site et pages introuvables non indexées | P0 · ✅ fait, à déployer | M | EVO-085 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -559,7 +560,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Reste à compléter par le responsable produit avant d’activer : éditeur (nom, forme, adresse, immatriculation),
     adresse de contact, droit applicable et juridiction, autorité de contrôle, accord du représentant légal des moins
     de 15 ans, pays d’hébergement et transferts, durée des journaux.
-- ✅ **EVO-087 Ciné-club conforme aux règles de YouTube.** *Fait le 15/12/2026, à déployer.* Demande du responsable
+- ✅ **EVO-087 Ciné-club conforme aux règles de YouTube.** *Livré le 15/12/2026 (289e36d).* Demande du responsable
   produit : boutons superposés à la vidéo, apparaissant au toucher, logo YouTube retiré puis remis aux couleurs de
   LinguaCap avec son lien. Les règles de YouTube interdisent tout élément posé sur le lecteur et toute retouche de son
   logo ; il a validé la version conforme proposée.
@@ -570,6 +571,23 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Lien « Regarder sur YouTube » dans la barre, aux couleurs de LinguaCap avec une icône neutre (« YouTube » quand la
     place manque, icône seule sur téléphone) : la vidéo s’ouvre dans un nouvel onglet au moment regardé et se met en
     pause dans LinguaCap. Le logo de YouTube reste celui du lecteur, intact.
+- ✅ **EVO-088 Fiches gratuites « Apprendre l’allemand ».** *Fait le 15/12/2026, à déployer.* Pour l’examen
+  AdSense, le site manquait de contenu public : la vitrine, l’application mobile et les textes juridiques seulement. Le
+  responsable produit a demandé de faire sans lui le contenu public, la page « À propos et contact » attendant ses
+  réponses sur l’éditeur.
+  - Rubrique `/apprendre`, ouverte à tous sans compte : 14 fiches originales écrites pour les francophones (grammaire,
+    vocabulaire, prononciation, conseils), rangées par niveau du A1 au B2, filtrables par thème (gardé dans l’adresse).
+  - Chaque fiche : sommaire (repliable sur téléphone), exemples allemands traduits, tableaux qui défilent seuls,
+    astuces, fil d’Ariane et fiches voisines ; 12 fiches finissent par un exercice d’essai de 4 questions, corrigé
+    tout de suite avec l’explication de chaque réponse, à recommencer.
+  - Titre d’onglet et description propres à chaque page ; contenu des fiches laissé en français dans l’interface
+    anglaise (libellés de la rubrique traduits).
+  - Liens « Apprendre l’allemand » dans l’en-tête et le pied de page ; section « Fiches gratuites » sur l’accueil avec
+    trois fiches mises en avant ; encadré « Un parcours complet, à votre rythme » vers l’accueil et la connexion.
+  - Une adresse avec ancre (`/#parcours`) descend jusqu’à sa section, depuis une autre page comme au chargement.
+  - Moteurs de recherche : `robots.txt` (espaces connectés et API exclus, robot d’AdSense admis partout) et
+    `sitemap.xml` (accueil, fiches, application, textes juridiques) publiés par la version hébergée ; une adresse
+    inconnue, fiche comprise, affiche « Page introuvable » avec la consigne de ne pas l’indexer.
 
 
 ## P1 · Correctifs
@@ -774,7 +792,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 12. ✅ **« Micro et Ciné-club »** : EVO-082 (écoute et notation de la parole), EVO-083 (vidéo pilotée par LinguaCap),
     EVO-084 (vitrine dans le navigateur, pas dans l’application) ; livrés en production le 15/12/2026.
 13. ✅ **« Publicité »** : EVO-085 (annonces Google AdSense), EVO-086 (textes juridiques acceptés par tous) ; livrés en production le 15/12/2026.
-14. **« Ciné-club conforme »** : EVO-087 (barre sous l’image, lien « Regarder sur YouTube ») ; fait, à déployer.
+14. ✅ **« Ciné-club conforme »** : EVO-087 (barre sous l’image, lien « Regarder sur YouTube ») ; livré en production le 15/12/2026.
+15. **« Contenu public »** : EVO-088 (fiches « Apprendre l’allemand », robots.txt, plan du site) ; fait, à déployer.
 
 ## Questions encore ouvertes
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Activity, BookOpen, CalendarDays, ChartNoAxesCombined, ClipboardList, Files, LayoutDashboard, Menu, MessageSquare, Smartphone, Users, X } from 'lucide-react';
+import { Activity, BookOpen, BookOpenText, CalendarDays, ChartNoAxesCombined, ClipboardList, Files, LayoutDashboard, Menu, MessageSquare, Smartphone, Users, X } from 'lucide-react';
 import { isApiMode } from '../app/config';
 import { Logo as BrandLogo } from './Logo';
 import type { Role } from '../domain/types';
@@ -55,6 +55,7 @@ export function Header() {
           {isApiMode
             ? sections.map((link) => <a key={link.href} href={link.href} onClick={() => setExpanded(false)}>{link.title}</a>)
             : primaryLinks.map((link) => <NavLink key={link.path} to={link.path} end={'end' in link && link.end} onClick={() => setExpanded(false)}>{link.title}</NavLink>)}
+          <NavLink to="/apprendre" onClick={() => setExpanded(false)}>Apprendre l’allemand</NavLink>
           <NavLink to="/application" onClick={() => setExpanded(false)}>Application mobile</NavLink>
           {expanded && <Link className="mobile-access" to="/connexion" onClick={() => setExpanded(false)}>{isApiMode ? 'Se connecter' : 'Accès à la démo'}</Link>}
         </nav>
@@ -77,6 +78,7 @@ export function Footer() {
       <div className="container footer-inner">
         <Logo footer />
         <span className="footer-offer">{offer.languages}{offer.codes.length ? ` · ${levelSeries(offer.codes)}` : ''} · Apprendre à son rythme</span>
+        <Link to="/apprendre"><BookOpenText size={15} strokeWidth={1.75} aria-hidden="true" /> Apprendre l’allemand</Link>
         <Link to="/application"><Smartphone size={15} strokeWidth={1.75} aria-hidden="true" /> Application mobile</Link>
         <Link to="/integration"><Activity size={15} strokeWidth={1.75} aria-hidden="true" /> État du service</Link>
         {!isApiMode && <span className="footer-mode">Données de démonstration</span>}

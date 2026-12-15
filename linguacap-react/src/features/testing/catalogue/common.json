@@ -6,6 +6,10 @@
       "title": "Page d’accueil publique et pages ouvertes à tous"
     },
     {
+      "id": "apprendre",
+      "title": "Fiches gratuites « Apprendre l’allemand »"
+    },
+    {
       "id": "application",
       "title": "Application mobile et installation"
     },
@@ -90,7 +94,7 @@
         "Toucher « Ouvrir le menu ».",
         "Toucher un lien, puis rouvrir le menu et toucher « Fermer le menu »."
       ],
-      "expected": "Le menu montre « Le parcours », « La méthode », « Pour qui », « Application mobile » et « Se connecter » ; il se referme après un choix ou avec « Fermer le menu ».",
+      "expected": "Le menu montre « Le parcours », « La méthode », « Pour qui », « Apprendre l’allemand », « Application mobile » et « Se connecter » ; il se referme après un choix ou avec « Fermer le menu ».",
       "condition": "Non connecté"
     },
     {
@@ -143,6 +147,18 @@
       "condition": "Non connecté"
     },
     {
+      "id": "common.vitrine.section-fiches",
+      "area": "vitrine",
+      "title": "Section « Fiches gratuites » de l’accueil",
+      "where": "/#fiches",
+      "steps": [
+        "Faire défiler jusqu’à « Commencez tout de suite, sans compte. ».",
+        "Cliquer une des trois fiches mises en avant, revenir, puis cliquer « Toutes les fiches »."
+      ],
+      "expected": "Trois fiches (A1, A2, B1) sont proposées avec leur niveau ; chacune ouvre sa fiche, « Toutes les fiches » ouvre /apprendre.",
+      "condition": "Non connecté"
+    },
+    {
       "id": "common.vitrine.section-application",
       "area": "vitrine",
       "title": "Section « Application mobile » de l’accueil",
@@ -169,13 +185,13 @@
     {
       "id": "common.vitrine.pied-de-page",
       "area": "vitrine",
-      "title": "Pied de page : offre, application et état du service",
+      "title": "Pied de page : offre, fiches, application et état du service",
       "where": "/",
       "steps": [
         "Lire le pied de page de l’accueil.",
-        "Cliquer « Application mobile », revenir, puis cliquer « État du service »."
+        "Cliquer « Apprendre l’allemand », revenir, cliquer « Application mobile », revenir, puis cliquer « État du service »."
       ],
-      "expected": "Le pied de page rappelle la langue et les niveaux (« Allemand · … · Apprendre à son rythme ») ; les liens ouvrent /application et /integration.",
+      "expected": "Le pied de page rappelle la langue et les niveaux (« Allemand · … · Apprendre à son rythme ») ; les liens ouvrent /apprendre, /application et /integration.",
       "condition": "Non connecté"
     },
     {
@@ -212,6 +228,73 @@
         "Cliquer « Ouvrir la connexion » (ou « Vérifier mon profil » si connecté)."
       ],
       "expected": "« Vérifier l’intégration » affiche « Mode API » ; le test annonce « La passerelle API répond au contrat de santé. » avec « Disponible » ; le dernier bouton mène à la connexion ou à l’espace."
+    },
+    {
+      "id": "common.apprendre.liste",
+      "area": "apprendre",
+      "title": "Liste des fiches, rangées par niveau, filtre par thème",
+      "where": "/apprendre",
+      "steps": [
+        "Cliquer « Apprendre l’allemand » dans l’en-tête.",
+        "Cliquer « Prononciation », puis « Toutes »."
+      ],
+      "expected": "Le titre de l’onglet est « Apprendre l’allemand : fiches gratuites · LinguaCap » ; les fiches sont rangées par niveau (A1, A2, B1, B2, puis « Pour tous les niveaux »), chacune avec son thème et sa durée ; un thème n’affiche que ses fiches et l’adresse le garde (?theme=…) ; « Toutes » les rétablit."
+    },
+    {
+      "id": "common.apprendre.fiche",
+      "area": "apprendre",
+      "title": "Lire une fiche : sommaire, exemples traduits, tableaux et astuces",
+      "where": "/apprendre/…",
+      "steps": [
+        "Ouvrir la fiche « Accusatif et datif : qui fait quoi à qui ? ».",
+        "Cliquer une entrée du sommaire (sur téléphone, ouvrir « Sommaire » en haut de la fiche).",
+        "Sur téléphone, faire glisser le tableau « Articles définis et indéfinis » vers la gauche."
+      ],
+      "expected": "L’onglet porte le titre de la fiche ; le sommaire descend à la partie choisie, sans la cacher sous l’en-tête ; chaque exemple allemand est suivi de sa traduction ; le tableau large défile seul, sans élargir la page ; les astuces sont encadrées."
+    },
+    {
+      "id": "common.apprendre.exercice",
+      "area": "apprendre",
+      "title": "Exercice d’essai corrigé tout de suite",
+      "where": "/apprendre/…#exercice",
+      "steps": [
+        "En bas d’une fiche, répondre à toutes les questions de « Exercice d’essai » sauf une.",
+        "Répondre à la dernière, puis cliquer « Vérifier mes réponses ».",
+        "Cliquer « Recommencer »."
+      ],
+      "expected": "« Vérifier mes réponses » reste grisé tant qu’une question est sans réponse (« Questions sans réponse : 1. ») ; après vérification, chaque question indique « Juste. » ou « Pas tout à fait. » avec l’explication, la bonne réponse est marquée et le score s’affiche (« Bonnes réponses : … sur … ») ; « Recommencer » efface les réponses."
+    },
+    {
+      "id": "common.apprendre.navigation",
+      "area": "apprendre",
+      "title": "Fil d’Ariane et fiches voisines",
+      "where": "/apprendre/…",
+      "steps": [
+        "En bas d’une fiche, cliquer « Fiche suivante », puis « Fiche précédente ».",
+        "En haut de la fiche, cliquer le thème du fil d’Ariane (par exemple « Grammaire »)."
+      ],
+      "expected": "Les fiches voisines s’ouvrent en haut de page ; le thème du fil d’Ariane ouvre la liste filtrée sur ce thème."
+    },
+    {
+      "id": "common.apprendre.aller-plus-loin",
+      "area": "apprendre",
+      "title": "Encadré « Un parcours complet, à votre rythme »",
+      "where": "/apprendre",
+      "steps": [
+        "En bas de la liste ou d’une fiche, cliquer « Découvrir le parcours », revenir, puis cliquer « Se connecter »."
+      ],
+      "expected": "« Découvrir le parcours » ouvre l’accueil à la section « Le parcours » ; « Se connecter » ouvre /connexion.",
+      "condition": "Non connecté"
+    },
+    {
+      "id": "common.apprendre.fiche-inconnue",
+      "area": "apprendre",
+      "title": "Adresse de fiche inconnue",
+      "where": "/apprendre/…",
+      "steps": [
+        "Saisir dans la barre d’adresse /apprendre/fiche-inconnue."
+      ],
+      "expected": "« Page introuvable » s’affiche avec le bouton « Revenir à l’accueil »."
     },
     {
       "id": "common.application.page-guide",
