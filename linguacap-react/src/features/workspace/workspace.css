@@ -38,8 +38,8 @@
 .ws-role-switch a { padding: .35rem .2rem; border-radius: var(--r-sm); text-align: center; font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
 .ws-role-switch a:hover { background: var(--surface); color: var(--ink); }
 
-/* Barre repliée en rail d'icônes (ordinateur et tablette ; sur téléphone, la barre devient la feuille « Plus ») */
-@media (min-width: 761px) {
+/* Barre repliée en rail d'icônes (ordinateur ; sur téléphone et tablette tactile, la barre devient la feuille « Plus ») */
+@media (min-width: 761px) and (hover: hover), (min-width: 761px) and (pointer: fine) {
   .ws.is-collapsed { --ws-side: 68px; }
   .ws.is-collapsed .ws-logo, .ws.is-collapsed .ws-context, .ws.is-collapsed .ws-nav span, .ws.is-collapsed .ws-account-text,
   .ws.is-collapsed .ws-role-switch { display: none; }
@@ -95,13 +95,13 @@
   animation: lc-fade-up var(--t-slow) var(--ease) both; }
 .ws-tabbar, .ws-scrim { display: none; }
 
-/* Téléphones : interface d'application.
+/* Téléphones et tablettes tactiles (EVO-061, EVO-076) : interface d'application.
    - Barre du haut à grand titre : logo, cloche et compte ; le nom de l'écran y entre une fois le titre de la page passé
      (`.is-scrolled`). Écrans de détail (`.is-detail`) : bouton de retour et nom de l'écran, entrée en glissant.
    - Barre du bas : quatre sections et « Plus », pastille sous l'icône active ; masquée pendant une saisie et sur les écrans
      de travail en plein écran (`.is-focus` : séance, évaluation, exercice, correction).
    - « Plus » et le menu du compte : feuilles qui montent du bas, sur un voile. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
   .ws { --ws-tabbar: calc(62px + env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr); }
 
   /* Feuille « Plus » : les sections absentes de la barre du bas, en tuiles */

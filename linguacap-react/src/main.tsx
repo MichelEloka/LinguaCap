@@ -7,6 +7,7 @@ import App from './app/App';
 import { watchTheme } from './design/theme';
 import { captureInstallPrompt } from './features/install/install';
 import './styles.css';
+import './design/app-touch.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Le point de montage de LinguaCap est introuvable.');

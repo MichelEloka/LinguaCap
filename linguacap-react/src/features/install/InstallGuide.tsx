@@ -125,7 +125,7 @@ export function InstallDrawer({ onClose }: { onClose: () => void }) {
 }
 
 /**
- * Bandeau des téléphones (Android, iPhone) sur les pages principales de l'espace : « Installer » ouvre directement la
+ * Bandeau des téléphones et tablettes (Android, iPhone, iPad) sur l'accueil de l'espace : « Installer » ouvre directement la
  * fenêtre du système quand le navigateur l'a proposée, sinon le guide. « Plus tard » le masque pendant 30 jours.
  */
 export function InstallBanner({ onGuide }: { onGuide: () => void }) {
@@ -144,7 +144,7 @@ export function InstallBanner({ onGuide }: { onGuide: () => void }) {
     <aside className="ins-banner lc-enter" aria-label="Installer l’application">
       <LogoMark size={36} />
       <div className="ins-banner-text">
-        <strong>Installez LinguaCap sur votre téléphone</strong>
+        <strong>Installez LinguaCap sur cet appareil</strong>
         <span>Une icône sur l’écran d’accueil, en plein écran.</span>
       </div>
       <div className="ins-banner-actions">

@@ -67,8 +67,17 @@ Rien de ce qu’on voit partout dans les interfaces générées : pas d’étinc
    en boucle (pulsations, rotations, halos) hors chargement. `prefers-reduced-motion` est géré globalement.
 8. **Responsive** : bureau d’abord (1440, 1280, 1024), puis tablette (768) : aucune barre de défilement horizontale,
    colonnes qui passent à une seule sous ~900 px.
-9. **Téléphones (≤ 760 px) : une interface d’application.** Cadre dans
-   [workspace.css](../features/workspace/workspace.css), réglages communs à la fin de [styles.css](../styles.css) :
+9. **Téléphones et tablettes tactiles : une interface d’application.** Périmètre `(max-width: 760px), (hover: none)
+   and (pointer: coarse)` : téléphones, tablettes et appli installée ; le bureau garde le rail et les cartes à filet.
+   Cadre dans [workspace.css](../features/workspace/workspace.css), réglages communs à la fin de
+   [styles.css](../styles.css), composants dans [app-touch.css](app-touch.css) (EVO-076) :
+   - cartes sans filet ni ombre, coins de 16 à 20 px ; un bloc dans un bloc devient un aplat (fond de la page), pas un
+     cadre dans un cadre. Une nouvelle carte à filet (`border: 1px solid var(--line)`, fond de surface) s’ajoute à la
+     liste d’app-touch.css ; ses états (`.x.is-selected`…) gardent leur filet d’accent ;
+   - boutons, étiquettes, onglets et sélecteurs en pastilles ; pas de tuile d’icône dans les en-têtes de carte ;
+   - séance : activité de bord à bord sur téléphone, sommaire en pastilles, Précédent / Suivant collés en bas ;
+   - tablettes : barre du bas resserrée au centre, panneaux latéraux en feuilles centrées ;
+   - bandeau d’installation sur l’accueil de l’espace seulement ;
    - barre du haut à grand titre (le nom de l’écran n’y entre qu’une fois le titre `h1` de la page passé) ; bouton de
      retour sur les écrans de détail ;
    - barre du bas : quatre sections (libellé court `short`) et « Plus », pastille vert clair sous l’icône active ;
@@ -78,7 +87,7 @@ Rien de ce qu’on voit partout dans les interfaces générées : pas d’étinc
      révision des cartes et la conversation ouverte. Un nouvel écran de travail s’ajoute à `focusScreens` ;
    - un lien de retour dans la page prend la classe `.study-back` : masqué sur téléphone, il sert de destination au
      bouton de retour quand l’écran est ouvert directement ;
-   - coins plus ronds (`--r-md` 8 px, `--r-lg` 12 px, `--r-xl` 16 px), cibles tactiles de 44 px, champs en 16 px (pas
+   - coins plus ronds (`--r-md` 10 px, `--r-lg` 16 px, `--r-xl` 20 px), cibles tactiles de 44 px, champs en 16 px (pas
      de zoom à la saisie sur iPhone) ; aucune largeur au-delà de l’écran, même pendant une animation (le téléphone
      dézoomerait).
 

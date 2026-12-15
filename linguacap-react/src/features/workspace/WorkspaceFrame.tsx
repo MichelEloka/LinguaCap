@@ -252,8 +252,8 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
             </div>
           )}
         </header>
-        {/* Téléphones : bandeau d'installation sur les pages principales, jamais pendant une séance ou un exercice. */}
-        {active && pathname === active.path && <InstallBanner onGuide={() => setInstallGuide(true)} />}
+        {/* Téléphones et tablettes : bandeau d'installation sur l'accueil de l'espace seulement (EVO-076). */}
+        {pathname === home && <InstallBanner onGuide={() => setInstallGuide(true)} />}
         <div className="ws-content" key={active?.path ?? pathname.split('/').slice(0, 3).join('/')}>{children}</div>
         {installGuide && <InstallDrawer onClose={() => setInstallGuide(false)} />}
         <nav className="ws-tabbar" aria-label="Raccourcis mobiles">

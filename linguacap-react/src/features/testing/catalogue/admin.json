@@ -177,13 +177,12 @@
       "id": "admin.accueil.push-activer",
       "area": "accueil",
       "title": "Activer les notifications sur cet appareil",
-      "where": "/espace/profil?onglet=notifications",
+      "where": "/espace",
       "steps": [
-        "Ouvrir « Mon profil », onglet « Notifications ».",
-        "Dans « Sur cet appareil », activer « Notifications sur cet appareil ».",
-        "Accepter la demande d’autorisation du navigateur (ou de l’application Android)."
+        "Se connecter : la feuille « Préparer cet appareil » propose « Autoriser » pour les notifications (ou ouvrir « Mon profil › Préférences », carte « Cet appareil »).",
+        "Toucher « Autoriser », puis accepter la demande du navigateur (ou de l’application Android)."
       ],
-      "expected": "« Notifications activées sur cet appareil. » s’affiche et l’interrupteur reste activé après rechargement. Sur iPhone ou iPad, l’encart demande d’abord d’ajouter LinguaCap à l’écran d’accueil ; si les notifications sont bloquées, il explique comment les autoriser."
+      "expected": "La ligne « Notifications » passe à « Autorisées » et l’appareil est abonné sans autre réglage : l’interrupteur « Notifications sur cet appareil » de l’onglet « Notifications » est activé, et le reste après rechargement. Sur iPhone ou iPad, la feuille demande d’abord d’ajouter LinguaCap à l’écran d’accueil ; si les notifications sont bloquées, elle explique comment les autoriser."
     },
     {
       "id": "admin.accueil.push-recevoir",
@@ -191,11 +190,11 @@
       "title": "Recevoir une notification sur l’appareil",
       "where": "/espace/notifications",
       "steps": [
-        "Activer les notifications sur l’appareil, puis fermer LinguaCap.",
-        "Entre 8 h et 21 h (heure de Paris), attendre un nouvel avis de la cloche ou un nouveau message (d’un élève dans le fil de l’équipe).",
+        "Autoriser les notifications sur l’appareil (feuille « Préparer cet appareil » ou « Mon profil › Préférences »), puis fermer LinguaCap.",
+        "Depuis un autre appareil ou un autre compte, envoyer un message à ce compte, ou attendre un nouvel avis de la cloche.",
         "Toucher ou cliquer la notification reçue."
       ],
-      "expected": "Dans les 20 minutes environ, une notification LinguaCap s’affiche sur l’appareil (« Nouveau message de … » sans le texte du message, ou le titre de l’avis ; « N nouvelles notifications » s’il y en a plusieurs) ; elle ouvre la bonne page. Rien de 21 h à 8 h (le résumé arrive le matin), rien pour une catégorie masquée ni pour ce qui a déjà été lu.",
+      "expected": "En quelques secondes, à toute heure, une notification LinguaCap s’affiche sur l’appareil, avec vibration sur téléphone (« Nouveau message de … » sans le texte du message, ou le titre de l’avis ; « N nouvelles notifications » s’il y en a plusieurs) ; elle ouvre la bonne page. Les rappels gardent leurs heures. Rien quand LinguaCap est ouvert au premier plan, rien pour une catégorie masquée ni pour ce qui a déjà été lu.",
       "condition": "Notifications activées sur l’appareil"
     },
     {
@@ -206,7 +205,7 @@
       "steps": [
         "Dans « Sur cet appareil », désactiver l’interrupteur (ou se déconnecter)."
       ],
-      "expected": "« Notifications désactivées sur cet appareil. » s’affiche ; l’appareil ne reçoit plus rien. Après une déconnexion, un autre compte connecté sur le même navigateur trouve l’interrupteur désactivé."
+      "expected": "« Notifications désactivées sur cet appareil. » s’affiche ; l’appareil ne reçoit plus rien pour ce compte et l’interrupteur reste désactivé après rechargement. Après une déconnexion, l’appareil ne reçoit plus rien ; un autre compte qui s’y connecte le reprend si les notifications y sont autorisées."
     },
     {
       "id": "admin.eleves.liste",

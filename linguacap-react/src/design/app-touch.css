@@ -1,0 +1,272 @@
+/*
+ * Téléphones et tablettes tactiles (EVO-076) : des composants d'application, pas des blocs de site.
+ *
+ * Même périmètre que le cadre de l'espace (workspace.css) : écrans de 760 px et moins, et tout écran tactile sans souris
+ * (tablettes, appli installée). Sur ces écrans :
+ *  - les cartes perdent leur filet et leur ombre : des surfaces blanches posées sur le fond, coins arrondis d'application ;
+ *  - un bloc rangé dans un autre bloc devient un aplat (fond de la page) au lieu d'un cadre dans un cadre ;
+ *  - boutons, étiquettes et onglets en pastilles ; tuiles d'icône des en-têtes de carte retirées ;
+ *  - la séance occupe l'écran : activité de bord à bord, sommaire en pastilles, Précédent / Suivant collés en bas.
+ *
+ * Préséance : chaque sélecteur est préfixé par `html` (+1 élément). Il passe donc devant la règle de base de la fonction
+ * (une classe), même chargée plus tard, mais reste derrière ses états (`.x.is-selected`, `.x[aria-current]` : deux
+ * classes), qui gardent leur filet d'accent. La liste des blocs à filet suit les feuilles des fonctions : une carte
+ * ajoutée avec `border: 1px solid var(--line)`, un fond de surface et un coin `--r-md` à `--r-xl` s'y ajoute.
+ */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+
+  /* Blocs à filet : plus de filet ni d'ombre, juste la surface. */
+  html .cg-mocks, html .cg-mocks-icon, html .lo-start-certificate, html .lgp-note, html .kit-card, html .kit-card-icon, html .kit-callout,
+  html .kit-facts > div, html .kit-audio, html .acc-head-icon, html .acc-demo-icon, html .acct-role-icon, html .acct-recap, html .acct-captcha,
+  html .acct-captcha-icon, html .acct-summary, html .acct-countdown, html .acct-erase section, html .acct-sent-address, html .acct-link,
+  html .lq-option, html .rc-hero, html .rc-level-mark, html .rc-speech, html .rc-recap, html .rc-step, html .rc-step-icon, html .rc-staff-block,
+  html .rc-facet-icon, html .rc-game, html .cine-credit, html .yt-gate, html .yt-gate-icon, html .cine-keyword, html .cine-keyword-save,
+  html .cine-steps, html .cine-reco-note, html .cine-next, html .cine-tip, html .cw-notebook, html .cw-notebook-icon, html .cw-chip,
+  html .cw-group-icon, html .cine-reco, html .cine-reco-icon, html .cine-film, html .cine-how-icon, html .cine-words-link, html .cine-words-icon,
+  html .cine-skel-film, html .lib-cine-banner, html .lib-cine-banner-icon, html .sc-row-icon, html .fe-bounds, html .fe-keyword, html .dv-icon,
+  html .dir-steps, html .dir-step-icon, html .dir-card, html .dir-sheet-facts, html .dir-recap, html .dir-banner, html .dir-outcome, html .dir-find,
+  html .dir-find-icon, html .dir-status, html .dir-request, html .dir-history, html .dir-admin-form, html .ex-thread, html .ex-readonly,
+  html .ex-todo, html .ex-todo-icon, html .ex-todo-clear, html .ex-aq, html .ex-aq-thread li, html .ex-ask-note, html .ex-qcard, html .fl-links,
+  html .fl-under15, html .fl-invite-inline, html .fl-followers-line, html .fl-line-icon, html .fl-learner, html .fl-invite-card, html .fl-hero,
+  html .fl-skill, html .fl-privacy section, html .fl-proposal, html .fl-proposal-icon, html .fl-privacy-card, html .ins-cta, html .ins-platform,
+  html .ins-platform-icon, html .ins-banner, html .jc, html .jc-icon, html .jcel-recap > div, html .jcel-recap-icon, html .lc-goal-card,
+  html .lc-goal-icon, html .lc-tile-icon, html .lc-week-day, html .lc-lesson-figure img, html .lc-audio-card, html .lib-levels, html .lib-banner,
+  html .lib-practice-last, html .lib-kind, html .lib-again, html .px-hero, html .px-hero-icon, html .px-parts, html .px-pill-icon, html .px-part,
+  html .px-part-icon, html .px-instructions, html .px-figure, html .px-score, html .lo-carnet, html .lo-testcard, html .lo-ladder li,
+  html .lo-stairs, html .lo-stairs li, html .lo-tips, html .lo-alt, html .lo-alt-icon, html .lo-listen, html .lo-tierup, html .lo-tier,
+  html .lo-duration, html .lo-pace, html .lo-pace-icon, html .lo-pace-daily li, html .lo-contract, html .lo-contract-icon, html .fm, html .dp-day,
+  html .dp-stepper, html .pp-kpis li, html .pp-panel, html .pp-level, html .pp-suggestion, html .pp-suggestion-icon, html .pp-day,
+  html .pp-item-icon, html .admin-sheet-section, html .admin-sheet-icon, html .admin-role-confirm, html .admin-switch-row, html .admin-switch-icon,
+  html .admin-kpi-bar, html .admin-kpi-hero, html .admin-rate, html .admin-rate-icon, html .bi-switch-row, html .bi-switch-icon, html .ed-exam-part,
+  html .ed-certificates, html .ed-certificate, html .ed-empty-card, html .ed-kind-tile, html .ed-catalogue-stats, html .ed-drawer-hero,
+  html .ed-preview-icon, html .ed-publication, html .ed-publication-icon, html .ed-issue, html .ed-plan, html .ed-plan-head-icon,
+  html .ed-entity-head, html .ed-collapsible, html .ed-collapsible-icon, html .ed-text-preview, html .ed-question, html .ed-option,
+  html .ed-placement, html .ed-tile, html .ed-upload-icon, html .ed-transcript, html .ed-drop-icon, html .ed-upload-progress, html .ed-typed,
+  html .ed-blank-card, html .ed-explanation, html .ed-vocab, html .ed-criterion.ed-mission-criterion, html .ev-hero, html .ev-hero-icon,
+  html .ev-aside, html .ev-part, html .ev-instructions, html .ev-figure, html .ev-question, html .ev-tips li, html .ev-answers li, html .ev-paper,
+  html .ev-decision, html .ev-quote, html .ev-comments li, html .ev-split-empty, html .ev-copy-body, html .ev-instructions-toggle,
+  html .ev-auto-score, html .ev-rubric, html .ev-criterion, html .ev-given, html .ev-section-item, html .ev-strategies, html .ev-timer-icon,
+  html .ev-timer-clock, html .ev-listen, html .ev-section-summary li, html .ev-staff-scores li, html .ev-wordbank-list li, html .ev-gap,
+  html .lx-week, html .ld-hero, html .ld-hero-step-mark, html .ld-goal-next, html .ld-goal-next-icon, html .ld-library, html .ld-library-icon,
+  html .ld-contract-banner, html .ld-contract-icon, html .ld-week-group, html .lpa-hero, html .lct-offer, html .lct-current, html .lct-offer-icon,
+  html .lct-seal, html .lct-rule-icon, html .lct-estimate, html .lp-path, html .lp-criteria-icon, html .lp-kpi, html .lp-suggestion,
+  html .lp-suggestion-icon, html .lp-item-icon, html .lp-quick, html .lp-editor-summary, html .study-rail, html .study-activity, html .study-kind,
+  html .study-finish, html .study-flash, html .study-figure, html .study-transcript, html .study-transcript-icon, html .study-question,
+  html .study-submit, html .study-result, html .study-retake, html .study-retake-icon, html .study-retake-kind, html .study-done, html .study-error,
+  html .study-diag-card, html .study-step, html .lc-vocab li, html .lc-chat, html .rv-decision, html .rv-total, html .rv-target,
+  html .rv-attention-icon, html .sct-how li > span, html .sct-decision-banner, html .sct-estimate, html .staff-kpis, html .staff-date-tile,
+  html .staff-shortcut, html .staff-access-card, html .staff-access-icon, html .staff-profile, html .staff-figures, html .staff-session-body,
+  html .staff-quiet, html .staff-steps, html .staff-step-icon, html .spx-head-icon, html .spx-step, html .spx-step-code, html .spx-paused,
+  html .spx-pending, html .spx-addition-icon, html .sac-module, html .sac-kind, html .sac-impact, html .sac-sessions ul, html .staff-onboarding-path,
+  html .sx-speak-target, html .sx-speak-result, html .sx-review, html .sx-why, html .sx-drawer-score, html .fl-card, html .fl-practice,
+  html .fl-practice-icon, html .fl-stage, html .lx-entry, html .ms-brief, html .ms-brief-icon, html .ms-step, html .ms-check, html .ms-status,
+  html .ms-recall, html .ms-work-part, html .ms-part-icon, html .ms-grid, html .ms-grid-icon, html .ms-crit, html .ms-result, html .ms-self,
+  html .ms-self-total, html .ms-codes, html .ms-results-icon, html .teacher-stat-group, html .tob-card, html .tob-intro, html .tob-intro li > span,
+  html .tob-counter > button, html .tob-unknown, html .tob-summary, html .mk-card, html .mk-seen, html .mk-open, html .mk-brief,
+  html .mk-slimhead-icon, html .mk-break, html .mk-prep, html .mk-break-icon, html .mk-tasks li, html .mk-verdict, html .mk-skills li,
+  html .mk-self-note, html .mk-feedback-list li, html .mk-review, html .mk-session, html .mk-session-icon, html .mk-staff-item,
+  html .mk-staff-propose, html .mk-propose-subject, html .mk-switch, html .xs-skel-banner, html .xs-tile, html .xs-banner, html .xs-section-icon,
+  html .xs-reco, html .xs-skill, html .xs-cert, html .xs-cert-icon, html .xs-model, html .xs-model-num, html .xs-library-link, html .xs-library-icon,
+  html .xs-skill-hero, html .xs-series, html .xs-series-num, html .xs-after, html .xs-timer, html .xs-timer-icon, html .xs-model-hero,
+  html .xs-hero-facts > div, html .xs-overview-item, html .xs-teil, html .xs-cert-mini-row, html .xs-home-item, html .px-correction-icon,
+  html .px-correction-part, html .xs-lib-banner, html .xs-lib-banner-icon, html .xs-ed-section, html .pf-hero, html .pf-main, html .pf-security,
+  html .pf-notifications, html .pf-preview-body, html .pf-email-row, html .pf-email-icon, html .pf-pending, html .pf-rules, html .pf-toggle-icon,
+  html .pf-previews, html .rp-tile, html .rp-tech, html .rp-menu, html .rp-card, html .rp-answer, html .rp-hidden-note, html .rp-history-text,
+  html .res-kind, html .ssd-activity, html .ssd-icon, html .ssd-menu, html .ssd-chip, html .ssd-diff-row, html .adj-icon, html .res-instructions,
+  html .res-instruction-body, html .res-figure img, html .res-open, html .res-open-icon, html .sac-resources .sac-choice, html .ls-teacher-note,
+  html .cr-item, html .teacher-space .teacher-stats, html .teacher-action-icon, html .teacher-dark-card, html .teacher-submission,
+  html .ts-heading-mark, html .ts-hero-icon, html .ts-news, html .ts-col, html .ts-card, html .ts-expected, html .ts-inline-form, html .ts-fb,
+  html .ts-module-card, html .ts-module-card-icon, html .ts-queue-tile, html .ts-review, html .panel, html .icon-tile, html .stat-card,
+  html .inline-message {
+    border-color: transparent; box-shadow: none; }
+  html .cg-mocks, html .lo-start-certificate, html .kit-card, html .acct-recap, html .acct-captcha-icon, html .acct-summary, html .acct-countdown,
+  html .acct-erase section, html .acct-link, html .lq-option, html .rc-hero, html .rc-recap, html .rc-step, html .rc-game, html .yt-gate-icon,
+  html .cine-keyword, html .cine-keyword-save, html .cine-steps, html .cine-reco-note, html .cine-tip, html .cw-notebook, html .cw-chip,
+  html .cine-reco, html .cine-film, html .cine-words-icon, html .cine-skel-film, html .lib-cine-banner, html .fe-keyword, html .dir-steps,
+  html .dir-card, html .dir-sheet-facts, html .dir-recap, html .dir-banner, html .dir-outcome, html .dir-find, html .dir-status, html .dir-request,
+  html .dir-history, html .ex-thread, html .ex-todo, html .ex-aq, html .ex-qcard, html .fl-links, html .fl-under15, html .fl-invite-inline,
+  html .fl-followers-line, html .fl-learner, html .fl-invite-card, html .fl-hero, html .fl-skill, html .fl-privacy section, html .fl-proposal,
+  html .fl-privacy-card, html .ins-platform, html .ins-banner, html .jc, html .jcel-recap > div, html .lc-goal-card, html .lc-week-day,
+  html .lib-levels, html .lib-banner, html .px-hero, html .px-parts, html .px-part, html .px-score, html .lo-carnet, html .lo-testcard,
+  html .lo-ladder li, html .lo-stairs, html .lo-tips, html .lo-alt, html .lo-listen, html .lo-tierup, html .lo-tier, html .lo-duration,
+  html .lo-pace, html .lo-contract, html .fm, html .dp-day, html .dp-stepper, html .pp-kpis li, html .pp-panel, html .pp-level, html .pp-suggestion,
+  html .admin-sheet-section, html .admin-switch-row, html .admin-kpi-bar, html .admin-kpi-hero, html .admin-rate, html .bi-switch-icon,
+  html .ed-certificate, html .ed-empty-card, html .ed-catalogue-stats, html .ed-publication, html .ed-plan, html .ed-entity-head,
+  html .ed-collapsible, html .ed-option, html .ed-placement, html .ed-tile, html .ed-drop-icon, html .ed-blank-card, html .ev-hero, html .ev-aside,
+  html .ev-part, html .ev-question, html .ev-paper, html .ev-decision, html .ev-split-empty, html .ev-copy-body, html .ev-criterion,
+  html .ev-section-item, html .ev-gap, html .lx-week, html .ld-hero, html .ld-goal-next-icon, html .ld-library, html .ld-contract-banner,
+  html .ld-week-group, html .lpa-hero, html .lct-offer, html .lct-current, html .lp-criteria-icon, html .lp-kpi, html .lp-suggestion,
+  html .study-rail, html .study-activity, html .study-flash, html .study-transcript, html .study-question, html .study-result, html .study-retake,
+  html .study-retake-icon, html .study-retake-kind, html .study-done, html .study-error, html .study-diag-card, html .study-step, html .lc-vocab li,
+  html .rv-decision, html .staff-kpis, html .staff-shortcut, html .staff-access-card, html .staff-profile, html .staff-figures,
+  html .staff-session-body, html .staff-steps, html .spx-step, html .sac-module, html .sac-sessions ul, html .sx-review, html .fl-card,
+  html .fl-practice-icon, html .fl-stage, html .lx-entry, html .ms-brief, html .ms-step, html .ms-check, html .ms-status, html .ms-recall,
+  html .ms-work-part, html .ms-grid, html .ms-result, html .ms-self, html .teacher-stat-group, html .tob-card, html .tob-intro, html .tob-summary,
+  html .mk-card, html .mk-open, html .mk-brief, html .mk-slimhead-icon, html .mk-break, html .mk-prep, html .mk-verdict, html .mk-review,
+  html .mk-session, html .xs-skel-banner, html .xs-banner, html .xs-reco, html .xs-skill, html .xs-cert-icon, html .xs-model, html .xs-library-link,
+  html .xs-skill-hero, html .xs-series, html .xs-timer, html .xs-model-hero, html .xs-overview-item, html .xs-home-item, html .px-correction-part,
+  html .xs-lib-banner, html .pf-hero, html .pf-main, html .pf-security, html .pf-notifications, html .pf-preview-body, html .pf-email-icon,
+  html .pf-pending, html .rp-menu, html .rp-card, html .ssd-activity, html .ssd-menu, html .ssd-chip, html .ssd-diff-row, html .res-open,
+  html .sac-resources .sac-choice, html .cr-item, html .teacher-space .teacher-stats, html .teacher-dark-card, html .ts-news, html .ts-card,
+  html .ts-fb, html .ts-module-card-icon, html .ts-review, html .panel, html .stat-card {
+    background-color: var(--touch-fill, var(--surface)); }
+  html .cg-mocks-icon, html .lgp-note, html .kit-card-icon, html .kit-callout, html .kit-facts > div, html .kit-audio, html .acc-head-icon,
+  html .acc-demo-icon, html .acct-role-icon, html .acct-captcha, html .acct-sent-address, html .rc-level-mark, html .rc-speech, html .rc-step-icon,
+  html .rc-staff-block, html .rc-facet-icon, html .cine-credit, html .yt-gate, html .cine-next, html .cw-notebook-icon, html .cw-group-icon,
+  html .cine-reco-icon, html .cine-how-icon, html .cine-words-link, html .lib-cine-banner-icon, html .sc-row-icon, html .fe-bounds, html .dv-icon,
+  html .dir-step-icon, html .dir-find-icon, html .dir-admin-form, html .ex-readonly, html .ex-todo-icon, html .ex-todo-clear, html .ex-aq-thread li,
+  html .ex-ask-note, html .fl-line-icon, html .fl-proposal-icon, html .ins-cta, html .ins-platform-icon, html .jc-icon, html .jcel-recap-icon,
+  html .lc-goal-icon, html .lc-tile-icon, html .lc-lesson-figure img, html .lc-audio-card, html .lib-practice-last, html .lib-kind, html .lib-again,
+  html .px-hero-icon, html .px-pill-icon, html .px-part-icon, html .px-instructions, html .px-figure, html .lo-stairs li, html .lo-alt-icon,
+  html .lo-pace-icon, html .lo-pace-daily li, html .lo-contract-icon, html .pp-suggestion-icon, html .pp-day, html .pp-item-icon,
+  html .admin-sheet-icon, html .admin-role-confirm, html .admin-switch-icon, html .admin-rate-icon, html .bi-switch-row, html .ed-exam-part,
+  html .ed-certificates, html .ed-kind-tile, html .ed-drawer-hero, html .ed-preview-icon, html .ed-publication-icon, html .ed-issue,
+  html .ed-plan-head-icon, html .ed-collapsible-icon, html .ed-text-preview, html .ed-question, html .ed-upload-icon, html .ed-transcript,
+  html .ed-upload-progress, html .ed-typed, html .ed-explanation, html .ed-vocab, html .ed-criterion.ed-mission-criterion, html .ev-hero-icon,
+  html .ev-instructions, html .ev-figure, html .ev-tips li, html .ev-answers li, html .ev-quote, html .ev-comments li, html .ev-instructions-toggle,
+  html .ev-auto-score, html .ev-rubric, html .ev-given, html .ev-strategies, html .ev-timer-icon, html .ev-timer-clock, html .ev-listen,
+  html .ev-section-summary li, html .ev-staff-scores li, html .ev-wordbank-list li, html .ld-hero-step-mark, html .ld-goal-next,
+  html .ld-library-icon, html .ld-contract-icon, html .lct-offer-icon, html .lct-seal, html .lct-rule-icon, html .lct-estimate, html .lp-path,
+  html .lp-suggestion-icon, html .lp-item-icon, html .lp-quick, html .lp-editor-summary, html .study-kind, html .study-finish, html .study-figure,
+  html .study-transcript-icon, html .study-submit, html .lc-chat, html .rv-total, html .rv-target, html .rv-attention-icon, html .sct-how li > span,
+  html .sct-decision-banner, html .sct-estimate, html .staff-date-tile, html .staff-access-icon, html .staff-quiet, html .staff-step-icon,
+  html .spx-head-icon, html .spx-step-code, html .spx-paused, html .spx-pending, html .spx-addition-icon, html .sac-kind, html .sac-impact,
+  html .staff-onboarding-path, html .sx-speak-target, html .sx-speak-result, html .sx-why, html .sx-drawer-score, html .fl-practice,
+  html .ms-brief-icon, html .ms-part-icon, html .ms-grid-icon, html .ms-crit, html .ms-self-total, html .ms-codes, html .ms-results-icon,
+  html .tob-intro li > span, html .tob-counter > button, html .tob-unknown, html .mk-seen, html .mk-break-icon, html .mk-tasks li,
+  html .mk-skills li, html .mk-self-note, html .mk-feedback-list li, html .mk-session-icon, html .mk-staff-item, html .mk-staff-propose,
+  html .mk-propose-subject, html .mk-switch, html .xs-tile, html .xs-section-icon, html .xs-cert, html .xs-model-num, html .xs-library-icon,
+  html .xs-series-num, html .xs-after, html .xs-timer-icon, html .xs-hero-facts > div, html .xs-teil, html .xs-cert-mini-row,
+  html .px-correction-icon, html .xs-lib-banner-icon, html .xs-ed-section, html .pf-email-row, html .pf-rules, html .pf-toggle-icon,
+  html .pf-previews, html .rp-tile, html .rp-tech, html .rp-answer, html .rp-hidden-note, html .rp-history-text, html .res-kind, html .ssd-icon,
+  html .adj-icon, html .res-instructions, html .res-instruction-body, html .res-figure img, html .res-open-icon, html .ls-teacher-note,
+  html .teacher-action-icon, html .teacher-submission, html .ts-heading-mark, html .ts-hero-icon, html .ts-col, html .ts-expected,
+  html .ts-inline-form, html .ts-module-card, html .ts-queue-tile, html .icon-tile, html .inline-message {
+    background-color: var(--touch-fill, var(--surface-2)); }
+  /* Un bloc dans un bloc prend le fond de la page, un troisième niveau repasse en blanc : des aplats, pas des cadres. */
+  :where(
+    .lo-start-certificate, .kit-card, .kit-audio, .acct-recap, .acct-summary, .acct-countdown, .acct-erase section, .rc-hero, .rc-recap, .rc-step,
+    .yt-gate, .cine-steps, .cine-next, .cw-notebook, .cine-reco, .cine-film, .cine-skel-film, .lib-cine-banner, .dir-steps, .dir-card,
+    .dir-sheet-facts, .dir-recap, .dir-banner, .dir-outcome, .dir-find, .dir-status, .dir-request, .dir-history, .ex-thread, .ex-todo,
+    .ex-todo-clear, .ex-qcard, .fl-links, .fl-under15, .fl-invite-inline, .fl-followers-line, .fl-learner, .fl-invite-card, .fl-hero,
+    .fl-privacy section, .fl-proposal, .fl-privacy-card, .ins-platform, .ins-banner, .jc, .jcel-recap > div, .lc-goal-card, .lib-levels, .lib-banner,
+    .lib-again, .px-hero, .px-parts, .px-part, .px-score, .lo-carnet, .lo-testcard, .lo-stairs, .lo-tips, .lo-alt, .lo-listen, .lo-tierup, .lo-tier,
+    .lo-duration, .lo-pace, .lo-contract, .fm, .dp-day, .pp-kpis li, .pp-panel, .pp-suggestion, .admin-sheet-section, .admin-kpi-bar,
+    .admin-kpi-hero, .admin-rate, .ed-certificates, .ed-empty-card, .ed-catalogue-stats, .ed-drawer-hero, .ed-publication, .ed-plan, .ed-entity-head,
+    .ed-collapsible, .ed-tile, .ed-upload-progress, .ev-hero, .ev-aside, .ev-part, .ev-figure, .ev-question, .ev-paper, .ev-decision,
+    .ev-split-empty, .ev-copy-body, .ev-rubric, .ev-section-item, .ev-listen, .ld-hero, .ld-library, .ld-contract-banner, .ld-week-group, .lpa-hero,
+    .lct-offer, .lct-current, .lp-suggestion, .study-rail, .study-activity, .study-done, .study-error, .study-diag-card, .rv-decision, .staff-kpis,
+    .staff-access-card, .staff-profile, .staff-steps, .sx-speak-target, .sx-review, .sx-drawer-score, .fl-card, .fl-practice, .ms-brief, .ms-step,
+    .ms-status, .ms-recall, .ms-work-part, .ms-grid, .ms-result, .ms-self, .teacher-stat-group, .tob-card, .tob-intro, .tob-summary, .mk-card,
+    .mk-open, .mk-brief, .mk-break, .mk-prep, .mk-verdict, .mk-review, .mk-session, .xs-skel-banner, .xs-banner, .xs-reco, .xs-skill, .xs-cert,
+    .xs-model, .xs-library-link, .xs-skill-hero, .xs-series, .xs-after, .xs-timer, .xs-model-hero, .xs-overview-item, .px-correction-part,
+    .xs-lib-banner, .xs-ed-section, .pf-hero, .pf-main, .pf-security, .pf-notifications, .pf-preview-body, .rp-menu, .rp-card,
+    .teacher-space .teacher-stats, .teacher-dark-card, .ts-col, .ts-inline-form, .ts-module-card, .ts-review, .panel, .stat-card, .kit-drawer,
+    .lc-dialog) * { --touch-fill: var(--paper); }
+  :where(
+    .lo-start-certificate, .kit-card, .kit-audio, .acct-recap, .acct-summary, .acct-countdown, .acct-erase section, .rc-hero, .rc-recap, .rc-step,
+    .yt-gate, .cine-steps, .cine-next, .cw-notebook, .cine-reco, .cine-film, .cine-skel-film, .lib-cine-banner, .dir-steps, .dir-card,
+    .dir-sheet-facts, .dir-recap, .dir-banner, .dir-outcome, .dir-find, .dir-status, .dir-request, .dir-history, .ex-thread, .ex-todo,
+    .ex-todo-clear, .ex-qcard, .fl-links, .fl-under15, .fl-invite-inline, .fl-followers-line, .fl-learner, .fl-invite-card, .fl-hero,
+    .fl-privacy section, .fl-proposal, .fl-privacy-card, .ins-platform, .ins-banner, .jc, .jcel-recap > div, .lc-goal-card, .lib-levels, .lib-banner,
+    .lib-again, .px-hero, .px-parts, .px-part, .px-score, .lo-carnet, .lo-testcard, .lo-stairs, .lo-tips, .lo-alt, .lo-listen, .lo-tierup, .lo-tier,
+    .lo-duration, .lo-pace, .lo-contract, .fm, .dp-day, .pp-kpis li, .pp-panel, .pp-suggestion, .admin-sheet-section, .admin-kpi-bar,
+    .admin-kpi-hero, .admin-rate, .ed-certificates, .ed-empty-card, .ed-catalogue-stats, .ed-drawer-hero, .ed-publication, .ed-plan, .ed-entity-head,
+    .ed-collapsible, .ed-tile, .ed-upload-progress, .ev-hero, .ev-aside, .ev-part, .ev-figure, .ev-question, .ev-paper, .ev-decision,
+    .ev-split-empty, .ev-copy-body, .ev-rubric, .ev-section-item, .ev-listen, .ld-hero, .ld-library, .ld-contract-banner, .ld-week-group, .lpa-hero,
+    .lct-offer, .lct-current, .lp-suggestion, .study-rail, .study-activity, .study-done, .study-error, .study-diag-card, .rv-decision, .staff-kpis,
+    .staff-access-card, .staff-profile, .staff-steps, .sx-speak-target, .sx-review, .sx-drawer-score, .fl-card, .fl-practice, .ms-brief, .ms-step,
+    .ms-status, .ms-recall, .ms-work-part, .ms-grid, .ms-result, .ms-self, .teacher-stat-group, .tob-card, .tob-intro, .tob-summary, .mk-card,
+    .mk-open, .mk-brief, .mk-break, .mk-prep, .mk-verdict, .mk-review, .mk-session, .xs-skel-banner, .xs-banner, .xs-reco, .xs-skill, .xs-cert,
+    .xs-model, .xs-library-link, .xs-skill-hero, .xs-series, .xs-after, .xs-timer, .xs-model-hero, .xs-overview-item, .px-correction-part,
+    .xs-lib-banner, .xs-ed-section, .pf-hero, .pf-main, .pf-security, .pf-notifications, .pf-preview-body, .rp-menu, .rp-card,
+    .teacher-space .teacher-stats, .teacher-dark-card, .ts-col, .ts-inline-form, .ts-module-card, .ts-review, .panel, .stat-card, .kit-drawer,
+    .lc-dialog) :where(
+    .lo-start-certificate, .kit-card, .kit-audio, .acct-recap, .acct-summary, .acct-countdown, .acct-erase section, .rc-hero, .rc-recap, .rc-step,
+    .yt-gate, .cine-steps, .cine-next, .cw-notebook, .cine-reco, .cine-film, .cine-skel-film, .lib-cine-banner, .dir-steps, .dir-card,
+    .dir-sheet-facts, .dir-recap, .dir-banner, .dir-outcome, .dir-find, .dir-status, .dir-request, .dir-history, .ex-thread, .ex-todo,
+    .ex-todo-clear, .ex-qcard, .fl-links, .fl-under15, .fl-invite-inline, .fl-followers-line, .fl-learner, .fl-invite-card, .fl-hero,
+    .fl-privacy section, .fl-proposal, .fl-privacy-card, .ins-platform, .ins-banner, .jc, .jcel-recap > div, .lc-goal-card, .lib-levels, .lib-banner,
+    .lib-again, .px-hero, .px-parts, .px-part, .px-score, .lo-carnet, .lo-testcard, .lo-stairs, .lo-tips, .lo-alt, .lo-listen, .lo-tierup, .lo-tier,
+    .lo-duration, .lo-pace, .lo-contract, .fm, .dp-day, .pp-kpis li, .pp-panel, .pp-suggestion, .admin-sheet-section, .admin-kpi-bar,
+    .admin-kpi-hero, .admin-rate, .ed-certificates, .ed-empty-card, .ed-catalogue-stats, .ed-drawer-hero, .ed-publication, .ed-plan, .ed-entity-head,
+    .ed-collapsible, .ed-tile, .ed-upload-progress, .ev-hero, .ev-aside, .ev-part, .ev-figure, .ev-question, .ev-paper, .ev-decision,
+    .ev-split-empty, .ev-copy-body, .ev-rubric, .ev-section-item, .ev-listen, .ld-hero, .ld-library, .ld-contract-banner, .ld-week-group, .lpa-hero,
+    .lct-offer, .lct-current, .lp-suggestion, .study-rail, .study-activity, .study-done, .study-error, .study-diag-card, .rv-decision, .staff-kpis,
+    .staff-access-card, .staff-profile, .staff-steps, .sx-speak-target, .sx-review, .sx-drawer-score, .fl-card, .fl-practice, .ms-brief, .ms-step,
+    .ms-status, .ms-recall, .ms-work-part, .ms-grid, .ms-result, .ms-self, .teacher-stat-group, .tob-card, .tob-intro, .tob-summary, .mk-card,
+    .mk-open, .mk-brief, .mk-break, .mk-prep, .mk-verdict, .mk-review, .mk-session, .xs-skel-banner, .xs-banner, .xs-reco, .xs-skill, .xs-cert,
+    .xs-model, .xs-library-link, .xs-skill-hero, .xs-series, .xs-after, .xs-timer, .xs-model-hero, .xs-overview-item, .px-correction-part,
+    .xs-lib-banner, .xs-ed-section, .pf-hero, .pf-main, .pf-security, .pf-notifications, .pf-preview-body, .rp-menu, .rp-card,
+    .teacher-space .teacher-stats, .teacher-dark-card, .ts-col, .ts-inline-form, .ts-module-card, .ts-review, .panel, .stat-card, .kit-drawer,
+    .lc-dialog) * { --touch-fill: var(--surface); }
+
+  /* Exception : le panneau de la page introuvable garde son trait d'accent. */
+  html .not-found .panel { border-left-color: var(--brand); }
+
+  /* En-têtes de carte : le titre suffit, sans tuile d'icône à côté. */
+  html .kit-card-head > .kit-card-icon { display: none; }
+  html .kit-card { gap: .85rem; padding: 1.1rem 1rem; }
+
+  /* En-tête de page sans trait de séparation : la barre du haut porte déjà le nom de l'écran. */
+  html .page-heading { padding-bottom: 0; border-bottom: 0; }
+
+  /* Boutons, étiquettes, sélecteurs : pastilles. */
+  html .btn { border-radius: var(--r-full); padding-inline: 1.15rem; }
+  html .btn-lg { min-height: 52px; font-size: 1.02rem; }
+  html .badge { border-radius: var(--r-full); padding-inline: .6rem; }
+  html .icon-button { border-radius: 50%; }
+  html .kit-segmented { border-radius: var(--r-full); padding: 3px; }
+  html .kit-segmented button { min-height: 36px; padding-inline: .9rem; border-radius: var(--r-full); }
+  html .kit-segmented button[aria-checked="true"] { box-shadow: var(--shadow-sm); }
+
+  /* Onglets : pastilles qui défilent, l'onglet ouvert à l'encre. */
+  html .kit-tabs { gap: .4rem; padding-bottom: 2px; border-bottom: 0; }
+  html .kit-tab { min-height: 40px; padding: .45rem .95rem; border-radius: var(--r-full); background: var(--surface); }
+  html .kit-tab::after { display: none; }
+  html .kit-tab[aria-selected="true"] { color: var(--paper); background: var(--ink); }
+  html .kit-tab[aria-selected="true"] .kit-count { color: var(--ink); background: var(--paper); }
+
+  /* Champs : coins d'application. */
+  html :where(input:not([type="radio"], [type="checkbox"], [type="range"], [type="file"]), select, textarea) { border-radius: var(--r-md); }
+
+  /* ---------- Séance : l'activité occupe l'écran ---------- */
+  html .study-kind { display: none; }
+  html .study-activity { gap: var(--s-4); }
+  html .study-step { border-radius: var(--r-full); }
+  html .study-rail .study-step { background-color: transparent; }
+  html .study-rail .study-step[aria-current="step"] { background-color: var(--paper); }
+  html .study-step-mark { border-color: transparent; background: var(--paper); }
+  html .study-pane > .study-pager { position: sticky; bottom: 0; z-index: 11; margin: 0 -1rem; padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom));
+    background: var(--paper); border-top: 1px solid var(--line); }
+  html .study-pane > .study-pager .btn { min-height: 46px; }
+  html .study-pane > .study-pager .btn-ghost { padding-inline: .75rem; }
+  @container study (max-width: 860px) {
+    /* Sommaire : pastilles de bord à bord, collées sous la barre du haut. */
+    html .study-rail { margin: 0 -1rem; padding: .45rem 1rem; border-radius: 0; background: var(--paper); }
+    html .study-rail ol { margin: 0 -1rem; padding: 0 1rem; scroll-padding-inline: 1rem; }
+    html .study-rail .study-step { min-height: 38px; padding: .25rem .85rem .25rem .3rem; background-color: var(--surface); }
+    html .study-rail .study-step[aria-current="step"] { color: var(--paper); background-color: var(--ink); border-color: var(--ink); }
+    html .study-rail .study-step[aria-current="step"] .study-step-text strong { color: var(--paper); }
+    html .study-rail .study-step[aria-current="step"] .study-step-mark { color: var(--ink); background: var(--paper); border-color: var(--paper); }
+  }
+}
+
+/* Téléphones : l'activité de la séance de bord à bord, comme une page d'application. */
+@media (max-width: 760px) {
+  html .study-activity { margin-inline: -1rem; padding: 1.15rem 1rem 1.35rem; border-radius: 0; }
+  html .kit-card-head h2, html .kit-card-head h3 { font-size: 1.06rem; }
+}
+
+/* Tablettes tactiles : barre du bas resserrée au centre, feuilles du bas et panneaux latéraux en feuilles centrées. */
+@media (min-width: 761px) and (hover: none) and (pointer: coarse) {
+  html .page-action { width: auto; }
+  html .ws-tabbar { justify-content: center; }
+  html .ws-tabbar :is(a, button) { flex: 0 1 136px; }
+  html .ws-sidebar { inset: auto max(1rem, calc(50% - 320px)) 0; }
+  html .ws-menu-panel { inset: auto max(1rem, calc(50% - 300px)) 0; }
+  html .kit-drawer, html .kit-drawer.is-wide { width: min(600px, calc(100vw - 4rem)); height: auto; max-height: 86dvh; margin: auto;
+    border: 0; border-radius: var(--r-xl); animation-name: lc-scale-in; }
+  html .kit-drawer.is-wide { width: min(760px, calc(100vw - 4rem)); }
+  html .kit-drawer-inner { max-height: 86dvh; }
+}

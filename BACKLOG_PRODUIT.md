@@ -54,6 +54,10 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-073 | Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur | P0 · ✅ livré | M | EVO-074 |
 | EVO-074 | Avis et note sur cinq étoiles des élèves sur leur professeur, à tout moment ; le professeur peut les demander | P0 · ✅ livré | M | — |
 | EVO-075 | Mode sombre | P0 · ✅ livré | M | EVO-059 |
+| EVO-076 | Interface d’application sur téléphone et tablette : cours, accueil et toutes les pages sans blocs de site | P0 · ✅ fait, à déployer | L | EVO-061 |
+| EVO-077 | Pas de page vitrine sur téléphone, tablette ni application : directement la connexion | P0 · ✅ fait, à déployer | S | EVO-061 |
+| EVO-078 | Notifications push immédiates à toute heure pour tout ce qui est notifiable, et demande des autorisations de l’appareil | P0 · ✅ fait, à déployer | M | EVO-063 |
+| EVO-079 | Déverrouillage par empreinte digitale (ordinateur et mobile) après 30 minutes sans utilisation | P0 · ✅ fait, à déployer | M | — |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -401,6 +405,37 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     ou « Sombre » dans le menu du compte et dans le nouvel onglet « Mon profil › Préférences », gardé dans le navigateur,
     appliqué aux autres onglets ouverts ; posé avant le premier rendu (pas d’éclair blanc) ; barre du navigateur et page
     hors connexion au même thème.
+- ✅ **EVO-076 Interface d’application sur téléphone et tablette.** *Fait, à déployer.* Demande du responsable produit du
+  15 décembre 2026 : trop de blocs de style web sur mobile ; les cours, l’accueil et toutes les pages doivent être des
+  composants mobiles.
+  - Le cadre d’application (barre du haut, barre du bas, feuilles) vaut aussi pour les tablettes tactiles et l’appli
+    installée ; le bureau garde son rail.
+  - Cartes sans filet ni ombre, coins arrondis ; un bloc rangé dans un autre devient un aplat au lieu d’un cadre dans un
+    cadre ; boutons, étiquettes et onglets en pastilles ; plus de tuile d’icône dans les en-têtes de carte.
+  - Séance : activité de bord à bord sur téléphone, sommaire en pastilles, « Précédent / Suivant » collés en bas.
+  - Tablettes : barre du bas resserrée au centre, panneaux latéraux en feuilles centrées.
+  - Bandeau d’installation sur l’accueil de l’espace seulement, valable aussi pour les tablettes.
+- ✅ **EVO-077 Pas de vitrine sur mobile.** *Fait, à déployer.* Téléphones, tablettes et application installée arrivent
+  directement sur la connexion : redirection par le Worker (en-tête `Sec-CH-UA-Mobile` ou navigateur mobile) et par
+  l’application ; sur ces appareils, le logo de la connexion ne mène plus à la vitrine. Le bureau garde la vitrine.
+- ✅ **EVO-078 Notifications push immédiates.** *Fait, à déployer.* Constat : un message envoyé à un compte dont
+  l’application était fermée n’a produit aucune notification (aucun appareil abonné, envoi par tâche toutes les
+  15 minutes, heures calmes la nuit).
+  - Une file `tracking.push_queue` est remplie par la base à chaque nouvelle notification ou nouveau message, pour les
+    seuls destinataires abonnés ; elle est vidée aussitôt après l’envoi d’un message, après l’import des notifications et
+    par `POST /notifications/push/dispatch` (appelé par le navigateur après chaque écriture), la tâche périodique
+    rattrapant le reste. Plus d’heures calmes ; urgence haute pour les messages et avis, normale pour les rappels.
+  - Abonnement automatique dès que l’autorisation est donnée (sauf refus explicite dans le profil). À la connexion, une
+    feuille « Préparer cet appareil » demande les autorisations utiles : notifications, micro (élève et professeur),
+    empreinte, test du son ; photos et fichiers au moment de l’envoi. Carte « Cet appareil » dans « Mon profil ›
+    Préférences ».
+  - Pas de notification système quand LinguaCap est ouvert au premier plan ; vibration sur téléphone.
+  - Contrat 1.27.0 ; migration `20261218000100_tracking_push_queue.sql` ; droits dans `infra/pilot/db-grants.sql`.
+- ✅ **EVO-079 Déverrouillage par empreinte.** *Fait, à déployer.* Pour un utilisateur resté connecté, sur ordinateur et
+  mobile : après 30 minutes sans utilisation (application fermée comprise), LinguaCap demande l’empreinte (ou le visage)
+  de l’appareil, avec « Utiliser mon mot de passe » en secours. Activation dans « Préparer cet appareil » ou « Mon profil
+  › Préférences » ; la déconnexion volontaire efface l’empreinte de l’appareil et rien n’est demandé ; elle est
+  reproposée à la connexion suivante. Clé WebAuthn propre à l’appareil, rien n’est envoyé au serveur.
 
 ## P1 · Correctifs
 
@@ -599,7 +634,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 7. **« Ouverture »** : EVO-031, 051 ✅, 052, 053, 054, 024, 023 ✅, 022 ✅.
 8. **« Motivation »** : EVO-025, 026, 027.
 9. **« Écoles et défis »** : EVO-029, 030, 028, 020 ✅, 021 ✅.
-10. **« Vague du 15 décembre »** (en cours) : EVO-075, 068, 067, 069, 071, 072, 074, 073, 070 ; mise en production avec EVO-061 à 066 dès la fin.
+10. **« Vague du 15 décembre »** ✅ : EVO-075, 068, 067, 069, 071, 072, 074, 073, 070 ; mise en production avec EVO-061 à 066 — livré le 15 décembre.
+11. **« Mobile natif »** (en cours) : EVO-077, 078, 079, 076 ; mise en production sur signal du responsable produit.
 
 ## Questions encore ouvertes
 

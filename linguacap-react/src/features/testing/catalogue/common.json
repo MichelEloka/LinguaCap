@@ -274,15 +274,15 @@
     {
       "id": "common.application.bandeau-espace",
       "area": "application",
-      "title": "Bandeau d’installation dans l’espace sur téléphone",
+      "title": "Bandeau d’installation sur l’accueil, sur téléphone et tablette",
       "where": "/espace",
       "steps": [
-        "Se connecter sur un téléphone, dans le navigateur.",
-        "Ouvrir une page principale de l’espace (entrée de la navigation).",
+        "Se connecter sur un téléphone ou une tablette, dans le navigateur.",
+        "Ouvrir l’accueil de l’espace.",
         "Toucher « Installer » (Android) ou « Comment faire » (iPhone)."
       ],
-      "expected": "Le bandeau « Installez LinguaCap sur votre téléphone » s’affiche ; « Installer » ouvre la fenêtre du système, « Comment faire » le guide « Installer l’application ». Il n’apparaît ni sur ordinateur ni pendant une séance ou un exercice.",
-      "condition": "Téléphone, application non installée"
+      "expected": "Le bandeau « Installez LinguaCap sur cet appareil » s’affiche en haut de l’accueil ; « Installer » ouvre la fenêtre du système, « Comment faire » le guide « Installer l’application ». Il n’apparaît ni sur ordinateur, ni sur les autres pages, ni pendant une séance ou un exercice.",
+      "condition": "Téléphone ou tablette, application non installée"
     },
     {
       "id": "common.application.bandeau-plus-tard",
@@ -295,6 +295,44 @@
       ],
       "expected": "Le bandeau disparaît et ne revient pas, même après rechargement ; le menu du compte garde « Installer l’application ».",
       "condition": "Téléphone, application non installée"
+    },
+    {
+      "id": "common.application.pas-de-vitrine",
+      "area": "application",
+      "title": "Pas de page d’accueil publique sur téléphone, tablette ni application",
+      "where": "/",
+      "steps": [
+        "Sans être connecté, ouvrir l’adresse de LinguaCap sur un téléphone, puis sur une tablette.",
+        "Ouvrir l’application installée depuis son icône.",
+        "Se déconnecter depuis le menu du compte.",
+        "Ouvrir la même adresse sur un ordinateur."
+      ],
+      "expected": "Téléphone, tablette et application arrivent directement sur la connexion, et y reviennent après une déconnexion ; aucune page ne mène à l’accueil public. Sur ordinateur, l’accueil public s’affiche comme avant."
+    },
+    {
+      "id": "common.application.preparer-appareil",
+      "area": "application",
+      "title": "Préparer cet appareil après la connexion",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec son mot de passe sur un appareil où LinguaCap n’a encore rien demandé.",
+        "Dans la feuille « Préparer cet appareil », toucher « Autoriser » pour les notifications, puis pour le micro (élève et professeur).",
+        "Toucher « Tester » sur la ligne « Son », puis « Activer » sur la ligne « Empreinte digitale » si elle est proposée.",
+        "Toucher « Terminé », puis recharger la page."
+      ],
+      "expected": "Chaque demande du système s’affiche ; la ligne passe à « Autorisées », « Autorisé » ou « Activée » (ou explique comment débloquer). « Tester » joue deux notes. « Photos et fichiers » indique « Au besoin » : le téléphone les demande au moment de l’envoi. Après « Terminé », la feuille ne revient pas au rechargement.",
+      "condition": "Première connexion sur cet appareil"
+    },
+    {
+      "id": "common.application.cet-appareil",
+      "area": "application",
+      "title": "Carte « Cet appareil » dans les préférences",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir « Mon profil », onglet « Préférences ».",
+        "Lire la carte « Cet appareil », autoriser ce qui ne l’est pas encore."
+      ],
+      "expected": "La carte liste Notifications, Micro (élève et professeur), Empreinte digitale, Son et Photos et fichiers avec leur état sur cet appareil ; une autorisation refusée indique comment la rétablir dans les réglages ; « Indisponibles » quand l’appareil ne les propose pas."
     },
     {
       "id": "common.application.temps-reel-coupure",
@@ -351,7 +389,7 @@
         "Cliquer « Installer l’application sur votre téléphone ».",
         "Revenir et cliquer le logo du panneau de présentation."
       ],
-      "expected": "L’écran, sans en-tête ni pied de page de l’accueil, présente LinguaCap et ses niveaux à côté du formulaire (au-dessus sur téléphone) ; le lien ouvre /application et le logo l’accueil."
+      "expected": "L’écran, sans en-tête ni pied de page de l’accueil, présente LinguaCap et ses niveaux à côté du formulaire (au-dessus sur téléphone) ; le lien ouvre /application. Sur ordinateur, le logo ramène à l’accueil ; sur téléphone et tablette, il ne mène nulle part (pas de page d’accueil publique)."
     },
     {
       "id": "common.connexion.mot-de-passe-oublie",
@@ -411,6 +449,43 @@
         "Saisir l’adresse /espace."
       ],
       "expected": "La page « Mon espace » affiche « Ouvrir une session » et un bouton « Se connecter » qui mène à /connexion."
+    },
+    {
+      "id": "common.connexion.empreinte-activer",
+      "area": "connexion",
+      "title": "Activer le déverrouillage par empreinte",
+      "where": "/espace/profil",
+      "steps": [
+        "Sur un téléphone, une tablette ou un ordinateur avec lecteur d’empreinte (ou reconnaissance du visage), ouvrir « Mon profil › Préférences ».",
+        "Sur la ligne « Empreinte digitale », toucher « Activer » et poser le doigt."
+      ],
+      "expected": "« Empreinte activée : elle rouvrira LinguaCap après 30 minutes sans utilisation. » s’affiche ; la ligne passe à « Activée » avec « Désactiver ».",
+      "condition": "Appareil avec empreinte ou visage"
+    },
+    {
+      "id": "common.connexion.empreinte-deverrouiller",
+      "area": "connexion",
+      "title": "Rouvrir LinguaCap avec l’empreinte après 30 minutes",
+      "where": "/espace",
+      "steps": [
+        "Empreinte activée, rester connecté et ne pas utiliser LinguaCap pendant plus de 30 minutes (application fermée ou onglet laissé ouvert).",
+        "Revenir sur LinguaCap et poser le doigt.",
+        "Recommencer et toucher « Utiliser mon mot de passe »."
+      ],
+      "expected": "L’écran « Bonjour {prénom} » masque l’espace et demande l’empreinte ; une empreinte reconnue rouvre la page où l’on était, une empreinte refusée affiche « Empreinte non reconnue… ». « Utiliser mon mot de passe » déconnecte et mène à la connexion. Avant 30 minutes, rien n’est demandé.",
+      "condition": "Empreinte activée sur l’appareil"
+    },
+    {
+      "id": "common.connexion.empreinte-deconnexion",
+      "area": "connexion",
+      "title": "Après une déconnexion volontaire, plus d’empreinte",
+      "where": "/connexion",
+      "steps": [
+        "Empreinte activée, se déconnecter depuis le menu du compte.",
+        "Rouvrir LinguaCap, puis se reconnecter avec son mot de passe."
+      ],
+      "expected": "Rien n’est demandé à la réouverture : c’est la connexion habituelle. Après la connexion, « Préparer cet appareil » propose à nouveau d’activer l’empreinte.",
+      "condition": "Empreinte activée sur l’appareil"
     },
     {
       "id": "common.inscription.activer-compte",
@@ -655,6 +730,17 @@
       ],
       "expected": "Le panneau s’ouvre avec toutes les entrées de l’espace ; il se ferme après un choix, avec la croix, le fond assombri ou Échap.",
       "condition": "Espace de plus de cinq entrées (élève, professeur, équipe, administration)"
+    },
+    {
+      "id": "common.cadre.style-application",
+      "area": "cadre",
+      "title": "Écrans d’application sur téléphone et tablette",
+      "where": "/espace",
+      "steps": [
+        "Sur un téléphone puis sur une tablette, parcourir l’accueil, le planning, la bibliothèque, les messages et « Mon profil »."
+      ],
+      "expected": "Barre du haut et barre du bas sur les deux appareils (barre du bas centrée sur tablette) ; cartes blanches sans contour, sans cadre dans un cadre ; boutons, étiquettes et onglets arrondis ; sur tablette, les panneaux s’ouvrent en feuilles centrées. Aucun défilement de côté.",
+      "condition": "Téléphone ou tablette"
     },
     {
       "id": "common.cadre.pastilles-compteurs",

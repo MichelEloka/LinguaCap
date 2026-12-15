@@ -258,12 +258,12 @@ a .stat-card:hover, a.stat-card:hover { border-color: var(--ink-2); }
   .footer-offer { padding-left: 0; border-left: 0; }
 }
 
-/* ---------- Téléphones : réglages d'application ----------
+/* ---------- Téléphones et tablettes tactiles : réglages d'application ----------
    Coins plus ronds, cibles tactiles d'au moins 44 px, champs en 16 px (pas de zoom à la saisie sur iPhone), en-têtes de
    page compacts, retour visuel au toucher. Le cadre de l'espace (barres du haut et du bas, feuilles) est dans workspace.css. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-@media (max-width: 760px) {
-  :root { --r-md: 8px; --r-lg: 12px; --r-xl: 16px; }
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  :root { --r-md: 10px; --r-lg: 16px; --r-xl: 20px; }
   .btn { min-height: 44px; }
   .btn-sm, .btn-small { min-height: 36px; }
   .icon-button { width: 44px; height: 44px; }
