@@ -63,7 +63,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-082 | Micro des exercices oraux : l’élève est compris du premier coup, prononciation approchée comprise | P0 · ✅ livré | L | EVO-056 |
 | EVO-083 | Ciné-club : la vidéo se pilote par la barre de LinguaCap (lecture, pause, avancer, reculer, vitesse, sous-titres, son) | P0 · ✅ livré | M | EVO-055 |
 | EVO-084 | Page vitrine : absente de l’application installée seulement, toujours ouverte dans le navigateur, même sur téléphone | P0 · ✅ livré | S | EVO-077 |
-| EVO-085 | Publicités Google AdSense intégrées à la plateforme, coupables compte par compte par le supra ou le chef administrateur | P0 · ✅ fait, à déployer | L | — |
+| EVO-085 | Publicités Google AdSense intégrées à la plateforme, réglables pour toute la plateforme, par emplacement et par compte (droit « Régler les publicités ») | P0 · ✅ fait, à déployer | L | — |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -511,15 +511,26 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - ✅ **EVO-085 Publicités Google AdSense.** *Fait le 15/12/2026, à déployer ; annonces servies dès que Google a
   approuvé le site `emichfer.org`.* Demande du responsable produit : monétisation par la publicité, plateforme utilisée surtout au
   Cameroun ; tout le monde voit les annonces sauf le supra et le chef administrateur ; un bouton active ou coupe les
-  publicités d’un compte, réservé au supra et au chef administrateur ; annonces proprement intégrées.
+  publicités d’un compte, réservé au supra et au chef administrateur ; annonces proprement intégrées. Puis : un
+  interrupteur général et un interrupteur par page et après le module, pour limiter quand il veut ; le supra et le chef
+  administrateur peuvent donner ce pouvoir aux autres administrateurs (le supra gère celui du chef).
+  - Droit « Régler les publicités » (`ads.manage`) : supra et chef administrateur d’office ; un administrateur ne l’a que
+    si l’un d’eux le lui donne (fiche › Droits › Publicités) ; seul le supra le retire au chef.
+  - Page « Publicités » de l’administration (menu, droit `ads.manage`) : « Publicités sur LinguaCap » coupe ou rétablit
+    toutes les annonces ; chaque emplacement se coupe à part (accueil, bibliothèque, après une séance ou un module,
+    résultats d’examens, fin des cartes), son état gardé quand tout est coupé. `GET`/`PUT /admin/ads`,
+    `identity.ad_settings` (migration `20261219000200`), `GET /me` → `ads.placements` ; chaque compte voit un changement
+    à sa prochaine ouverture de LinguaCap.
   - Réglage par compte (`identity.profiles.ads_enabled`, activé par défaut ; migration `20261219000100`),
     `PUT /admin/users/{id}/ads` et `GET /me` → `ads { shown, child }` (contrat 1.29.0). Section « Publicités » de la fiche
-    de compte : interrupteur actif pour le supra et le chef administrateur seulement ; toujours coupé pour eux-mêmes.
+    de compte : interrupteur actif avec le droit « Régler les publicités » ; toujours coupé pour le supra et le chef.
     Le compte relit son réglage en direct.
   - Emplacements : accueil de chaque espace (élève, professeur, administration, suiveur), bibliothèque (cours et
-    Ciné-club), résultats (séance terminée, examens et examen de passage, examen blanc corrigé, épreuve
-    d’entraînement), fin d’une série de cartes. Jamais dans une séance, un exercice, un examen en cours, un exercice au
-    micro, une vidéo du Ciné-club ni la vitrine.
+    Ciné-club), après une séance ou un module (écran « Séance terminée »), résultats d’examens (examens et examen de
+    passage, examen blanc corrigé, épreuve d’entraînement), fin d’une série de cartes. Pas de vidéo imposée après un
+    module : AdSense ne l’offre pas à un site comme LinguaCap (vignettes au gré de Google, interstitiels réservés aux
+    jeux, écran sans contenu interdit) ; le bloc « après le module » montre ce que Google y sert.
+    Jamais dans une séance, un exercice, un examen en cours, un exercice au micro, une vidéo du Ciné-club ni la vitrine.
   - Mention « Publicité », cadre aux couleurs de LinguaCap (mode sombre et téléphone compris), replié sans annonce ;
     script de Google chargé seulement pour les comptes qui voient les annonces ; élève de moins de 15 ans : traitement
     des enfants de Google (aucune annonce ciblée) ; consentement européen par le message de Google.
@@ -531,6 +542,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Fait par le responsable produit : 4 blocs d’annonces, annonces automatiques coupées, message de consentement
     européen, catégories sensibles bloquées. Reste : validation du site `emichfer.org` et demande d’examen dans AdSense
     après la mise en production, déclaration « Contient des annonces » sur le Play Store.
+  - Mise en production : publicités, identifiants et domaine racine le 15/12/2026 (147ef7e) ; interrupteurs et droit
+    à la suite.
 
 
 ## P1 · Correctifs
