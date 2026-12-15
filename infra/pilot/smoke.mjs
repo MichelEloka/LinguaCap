@@ -4129,8 +4129,11 @@ const v4AssertResult = (attempt, format) => {
   await runJob();
   const view = await api(`/tracking/followed/${learner.id}`, first.token);
   const allowed = ['learner', 'objective', 'level', 'week', 'weeks', 'lateSessions', 'nextDueDate', 'competences', 'mockExams',
-    'milestones', 'teacher', 'thread', 'freshness'];
+    'milestones', 'teacher', 'thread', 'freshness', 'streak'];
   assert.deepEqual(Object.keys(view).filter((key) => !allowed.includes(key)), [], 'Synthèse du suiveur : liste blanche seulement');
+  // Série de jours (EVO-066) : deux nombres seulement, ou null.
+  assert.ok(view.streak === null || (Object.keys(view.streak).sort().join(',') === 'best,current'
+    && Number.isInteger(view.streak.current) && Number.isInteger(view.streak.best)), 'Série du suiveur : jours et record seulement');
   assert.deepEqual(leaks(view), [], 'Aucune réponse ni corrigé dans la synthèse');
   assert.ok(!JSON.stringify(view).includes(privateText), 'Aucun message des autres fils dans la synthèse');
   await api(`/tracking/followed/${v3Stranger.id}`, first.token, { status: 404 });
