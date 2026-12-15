@@ -148,9 +148,9 @@ final class AccountRules {
     }
 
     /**
-     * Textes juridiques à accepter (§7.6, Q9) : compte ouvert qui n'a pas accepté la version courante des conditions
-     * et de la confidentialité (fenêtre à la prochaine connexion, sans blocage). Un compte inscrit avec la version
-     * courante l'a déjà acceptée.
+     * Textes juridiques à accepter (§7.6) : compte ouvert, inscrit ou invité, qui n'a pas accepté la version courante
+     * des conditions et de la confidentialité ; l'interface ne lui ouvre son espace qu'après acceptation (décision du
+     * 15/12/2026). Un compte inscrit avec la version courante l'a déjà acceptée.
      */
     static boolean termsPending(Account account, String currentVersion) {
         return ACCESS_OPEN.equals(accessState(account)) && !account.accepted(currentVersion);

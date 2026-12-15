@@ -1,31 +1,27 @@
 /*
- * Textes juridiques des comptes existants (§7.6, Q9) : à la connexion suivant leur validation, une fenêtre propose
- * d'accepter les conditions d'utilisation et la politique de confidentialité en vigueur. Le compte n'est jamais bloqué :
- * « Plus tard » (ou Échap) ferme la fenêtre jusqu'à la prochaine connexion. Rien ne s'affiche tant que les textes ne sont
- * pas validés (`LEGAL_TEXTS_VALIDATED`) ni pour un compte qui a déjà accepté les versions courantes (`termsPending`).
+ * Textes juridiques (§7.6, décision du responsable produit du 15/12/2026) : tout compte, invité compris, accepte les
+ * conditions d'utilisation et la politique de confidentialité en vigueur avant d'utiliser LinguaCap. La fenêtre ne se
+ * ferme pas (ni croix, ni Échap) : « J'accepte », ou « Se déconnecter ». Elle revient à chaque nouvelle version des
+ * textes. Rien ne s'affiche tant que les textes ne sont pas validés (`LEGAL_TEXTS_VALIDATED`) ni pour un compte qui a
+ * déjà accepté les versions courantes (`termsPending`).
  */
 import { useState } from 'react';
-import { Check, FileText, ShieldCheck } from 'lucide-react';
+import { Check, FileText, LogOut, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Dialog } from '../../components/ui';
 import { Callout, useToast } from '../../design/kit';
 import type { Profile } from '../../integration/api';
-import { acceptCurrentTerms, failureStatus, legalTextsValidated, postponeTerms, termsPostponed } from '../../integration/account';
+import { acceptCurrentTerms, failureStatus, legalTextsValidated } from '../../integration/account';
 import { versionLabel, PRIVACY_VERSION, TERMS_VERSION } from '../legal/legal-texts';
 import './account.css';
 
-export function TermsPrompt({ profile, token, onAccepted }: { profile: Profile; token: string; onAccepted: () => void }) {
+export function TermsPrompt({ profile, token, onAccepted, onSignOut, signingOut = false }: {
+  profile: Profile; token: string; onAccepted: () => void; onSignOut: () => void; signingOut?: boolean;
+}) {
   const toast = useToast();
-  const [closed, setClosed] = useState(() => termsPostponed(profile.id));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  if (!profile.termsPending || closed || !legalTextsValidated()) return null;
-
-  function later() {
-    if (busy) return;
-    postponeTerms(profile.id);
-    setClosed(true);
-  }
+  if (!profile.termsPending || !legalTextsValidated()) return null;
 
   async function accept() {
     setBusy(true);
@@ -33,7 +29,6 @@ export function TermsPrompt({ profile, token, onAccepted }: { profile: Profile; 
     try {
       await acceptCurrentTerms(token, TERMS_VERSION, PRIVACY_VERSION);
       toast('Merci : les textes en vigueur sont acceptés.');
-      setClosed(true);
       onAccepted();
     } catch (failure) {
       setError(failureStatus(failure) === 400
@@ -45,10 +40,10 @@ export function TermsPrompt({ profile, token, onAccepted }: { profile: Profile; 
   }
 
   return (
-    <Dialog title="Nos textes juridiques évoluent" onClose={later}>
+    <Dialog title="Conditions d’utilisation et confidentialité" onClose={() => undefined} dismissible={false}>
       <div className="acct-terms">
-        <p>Pour continuer à utiliser LinguaCap en toute clarté, prenez un moment pour lire et accepter les textes en vigueur.
-          Votre espace reste ouvert en attendant.</p>
+        <p>Pour utiliser LinguaCap, lisez puis acceptez les conditions d’utilisation et la politique de confidentialité en
+          vigueur. Chaque compte les accepte, une fois par version des textes.</p>
         <ul className="acct-terms-links">
           <li>
             <Link to="/conditions" target="_blank" rel="noopener">
@@ -66,8 +61,10 @@ export function TermsPrompt({ profile, token, onAccepted }: { profile: Profile; 
         <p className="acct-terms-note">Les liens s’ouvrent dans un nouvel onglet.</p>
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
         <div className="acct-terms-actions">
-          <button type="button" className="btn btn-outline" onClick={later} disabled={busy}>Plus tard</button>
-          <button type="button" className="btn btn-primary" onClick={() => void accept()} disabled={busy}>
+          <button type="button" className="btn btn-outline" onClick={onSignOut} disabled={busy || signingOut}>
+            <LogOut size={17} aria-hidden="true" /> {signingOut ? 'Déconnexion…' : 'Se déconnecter'}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={() => void accept()} disabled={busy || signingOut}>
             <Check size={17} aria-hidden="true" /> {busy ? 'Enregistrement…' : 'J’accepte'}
           </button>
         </div>

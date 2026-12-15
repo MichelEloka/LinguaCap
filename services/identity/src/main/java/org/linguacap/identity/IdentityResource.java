@@ -354,7 +354,7 @@ public class IdentityResource {
     /**
      * email : adresse vérifiée (copie de Supabase Auth) ; bio : présentation ; photoId et photoUrl : photo associée,
      * ou null ; termsPending : compte ouvert qui n'a pas encore accepté la version courante des conditions et de la
-     * confidentialité (fenêtre d'acceptation, sans blocage) ; tester : espace « Tests » (EVO-058), indépendant du
+     * confidentialité (acceptation obligatoire avant d'utiliser l'espace) ; tester : espace « Tests » (EVO-058), indépendant du
      * rôle ; testAccount : compte de test, créé par l'invitation d'un testeur ; adminRank : super (supra
      * administrateur), chief (chef administrateur) ou null ; rights : droits effectifs du compte (EVO-069) ;
      * nativeLanguage : langue de l'interface (fr ou en), null tant que la personne ne l'a pas choisie (EVO-070) ;

@@ -11,7 +11,7 @@ import { accessRestrictedEvent, checkHealth, fetchProfile, isRestricted, onApiWr
 import { rankNames } from '../../integration/admin-rights';
 import { forgetOfflineAccount, useOfflineSync, warmOfflineShell } from '../../integration/offline-sync';
 import type { Profile } from '../../integration/api';
-import { forgetPostponedTerms, legalTextsValidated, screenPattern, signupOpen, termsPostponed } from '../../integration/account';
+import { legalTextsValidated, screenPattern, signupOpen } from '../../integration/account';
 import { cancelPushDispatch, forgetDevicePush, requestPushDispatch, syncDevicePush } from '../../integration/push';
 import { forgetUnlock } from '../../integration/device-lock';
 import { DeviceSetupGate, markFreshSignIn, UnlockScreen, useDeviceLock } from '../device/DeviceSetup';
@@ -134,9 +134,7 @@ export function SignInPage() {
       const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (authError) setError('Connexion impossible. Vérifiez votre adresse, votre mot de passe et l’activation de votre compte.');
       else {
-        // Nouvelle connexion : les textes juridiques reportés (« Plus tard ») sont proposés de nouveau ; l'espace proposera
-        // de préparer l'appareil (autorisations, empreinte : EVO-078, EVO-079).
-        forgetPostponedTerms();
+        // Nouvelle connexion : l'espace proposera de préparer l'appareil (autorisations, empreinte : EVO-078, EVO-079).
         markFreshSignIn();
         navigate('/espace');
       }
@@ -482,7 +480,6 @@ export function ConnectedPage() {
       if (error) setSignOutError('La déconnexion a échoué. Réessayez.');
       else {
         setLiveScope(null);
-        forgetPostponedTerms();
         forgetUnlock();
         // Les lectures gardées du compte quittent l'appareil ; ses écritures en attente partiront à sa prochaine connexion.
         await forgetOfflineAccount(token);
@@ -521,7 +518,7 @@ export function ConnectedPage() {
           {profile.role === 'learner' && (
             <Suspense fallback={null}>
               <StreakCelebrationGate token={token}
-                paused={Boolean(profile.termsPending) && legalTextsValidated() && !termsPostponed(profile.id)} />
+                paused={Boolean(profile.termsPending) && legalTextsValidated()} />
             </Suspense>
           )}
           {/* Un professeur pas encore accueilli ne voit pas l'espace avant l'accueil : la toile nuit le recouvre pendant le chargement. */}
@@ -537,9 +534,10 @@ export function ConnectedPage() {
         </WorkspaceFrame>
         </AdsProvider>
         </TesterProvider>
-        <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })} />
+        <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })}
+          onSignOut={signOut} signingOut={signOutBusy} />
         <DeviceSetupGate key={`device-${profile.id}`} token={token} profile={profile}
-          paused={lock.locked || (Boolean(profile.termsPending) && legalTextsValidated() && !termsPostponed(profile.id))} />
+          paused={lock.locked || (Boolean(profile.termsPending) && legalTextsValidated())} />
         {reporting && (
           <Suspense fallback={null}>
             <ReportDialog token={token} target={{ kind: 'screen', screen: reporting }} onClose={() => setReporting(null)} />

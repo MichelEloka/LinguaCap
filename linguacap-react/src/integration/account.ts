@@ -88,7 +88,6 @@ export function withdrawSignup(token: string) {
 // ---------------------------------------------------------------------------------------------------------------------
 
 const legalPreviewKey = 'linguacap-textes-valides';
-const termsLaterKey = 'linguacap-textes-plus-tard';
 
 /**
  * Textes juridiques validés. En production, seul le réglage de legal-texts.ts compte. Sur un serveur de développement
@@ -106,17 +105,6 @@ export function legalTextsValidated(): boolean {
   }
 }
 
-/** « Plus tard » : la fenêtre ne revient pas avant la prochaine connexion (mémoire de l'onglet seulement). */
-export function termsPostponed(userId: string) {
-  try { return window.sessionStorage.getItem(termsLaterKey) === userId; } catch { return false; }
-}
-export function postponeTerms(userId: string) {
-  try { window.sessionStorage.setItem(termsLaterKey, userId); } catch { /* mémoire indisponible : la fenêtre reviendra */ }
-}
-/** À la déconnexion : la connexion suivante propose de nouveau les textes. */
-export function forgetPostponedTerms() {
-  try { window.sessionStorage.removeItem(termsLaterKey); } catch { /* rien à oublier */ }
-}
 
 /** Accepte les versions en vigueur (`POST /me/terms` ; 400 si l'une n'est plus la courante). */
 export function acceptCurrentTerms(token: string, termsVersion: string, privacyVersion: string) {

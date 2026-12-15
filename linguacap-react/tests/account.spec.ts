@@ -333,32 +333,33 @@ test('navigation : quatre raccourcis mobiles par rôle, « Ressources » et « S
   await expect(page.getByRole('menuitem', { name: 'Mes signalements' })).toBeVisible();
 });
 
-test('textes juridiques des comptes existants : fenêtre non bloquante, « Plus tard » jusqu’à la connexion suivante, acceptation', async ({ page }) => {
+test('textes juridiques : acceptation obligatoire pour tout compte, invité compris ; ni croix ni Échap, « Se déconnecter » ou « J’accepte »', async ({ page }) => {
   // Textes non validés (réglage de legal-texts.ts) : aucune fenêtre. Nora a terminé son accueil : son espace reste affiché
-  // (l'accueil plein écran d'un élève qui ne l'a pas fini recouvrirait l'espace et son bouton « Se déconnecter »).
+  // (l'accueil plein écran d'un élève qui ne l'a pas fini recouvrirait l'espace).
   await page.goto('/espace?as=eleve-parcours&reset=1');
   await expect(page.getByRole('navigation', { name: 'Sections de l’application' })).toBeVisible(FIRST_LOAD);
-  await expect(page.getByRole('dialog', { name: 'Nos textes juridiques évoluent' })).toHaveCount(0);
+  const dialog = page.getByRole('dialog', { name: 'Conditions d’utilisation et confidentialité' });
+  await expect(dialog).toHaveCount(0);
 
-  // `?textes-valides` (serveur de développement seulement) : la fenêtre s'ouvre sur l'espace, qui reste utilisable derrière.
+  // `?textes-valides` (serveur de développement seulement) : la fenêtre recouvre l'espace et ne se ferme pas.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/espace?textes-valides');
-  const dialog = page.getByRole('dialog', { name: 'Nos textes juridiques évoluent' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('link', { name: /Conditions d’utilisation/ })).toHaveAttribute('href', '/conditions');
   await expect(dialog.getByRole('link', { name: /Conditions d’utilisation/ })).toHaveAttribute('target', '_blank');
   await expect(dialog.getByRole('link', { name: /Politique de confidentialité/ })).toHaveAttribute('href', '/confidentialite');
+  await expect(dialog.getByRole('button', { name: 'Fermer' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Plus tard' })).toHaveCount(0);
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-  // Au clavier : Échap vaut « Plus tard ».
   await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('navigation', { name: 'Raccourcis mobiles' })).toBeVisible();
-  await expect(dialog).toHaveCount(0);
+  await expect(dialog).toBeVisible();
 
-  // Connexion suivante : la fenêtre revient ; « J'accepte » au clavier.
+  // « Se déconnecter » depuis la fenêtre ; à la connexion suivante elle revient, « J'accepte » au clavier.
   await page.setViewportSize({ width: 1366, height: 900 });
-  await page.getByRole('button', { name: 'Se déconnecter' }).click();
+  await dialog.getByRole('button', { name: 'Se déconnecter' }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:5191\/$/);
   await page.goto('/connexion');
   await page.getByLabel('Adresse e-mail').fill('nora.lefevre@exemple.fr');
@@ -369,8 +370,14 @@ test('textes juridiques des comptes existants : fenêtre non bloquante, « Plus 
   await page.keyboard.press('Enter');
   await expect(page.getByText('Merci : les textes en vigueur sont acceptés.')).toBeVisible();
   await expect(dialog).toHaveCount(0);
-  // Acceptation enregistrée par le service : plus de fenêtre, même sans report.
+  // Acceptation enregistrée par le service : plus de fenêtre.
   await page.reload();
   await expect(page.getByRole('navigation', { name: 'Sections de l’application' })).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+
+  // Un compte invité (professeur créé par invitation) accepte lui aussi avant d'utiliser son espace.
+  await page.goto('/espace?as=professeur');
+  await expect(dialog).toBeVisible(FIRST_LOAD);
+  await dialog.getByRole('button', { name: 'J’accepte' }).click();
   await expect(dialog).toHaveCount(0);
 });

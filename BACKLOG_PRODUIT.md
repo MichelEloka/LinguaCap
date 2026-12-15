@@ -64,6 +64,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-083 | Ciné-club : la vidéo se pilote par la barre de LinguaCap (lecture, pause, avancer, reculer, vitesse, sous-titres, son) | P0 · ✅ livré | M | EVO-055 |
 | EVO-084 | Page vitrine : absente de l’application installée seulement, toujours ouverte dans le navigateur, même sur téléphone | P0 · ✅ livré | S | EVO-077 |
 | EVO-085 | Publicités Google AdSense intégrées à la plateforme, réglables pour toute la plateforme, par emplacement et par compte (droit « Régler les publicités ») | P0 · ✅ fait, à déployer | L | — |
+| EVO-086 | Textes juridiques acceptés par tout compte, invité compris, avant d’utiliser LinguaCap | P0 · ✅ fait, à déployer | S | EVO-016 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -544,6 +545,18 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     après la mise en production, déclaration « Contient des annonces » sur le Play Store.
   - Mise en production : publicités, identifiants et domaine racine le 15/12/2026 (147ef7e) ; interrupteurs et droit
     à la suite.
+- ✅ **EVO-086 Acceptation obligatoire des textes juridiques.** *Fait le 15/12/2026, à déployer ; active dès que les
+  textes sont validés (`LEGAL_TEXTS_VALIDATED`).* Le responsable produit valide les textes rédigés et décide : tous les
+  utilisateurs les acceptent, même ceux qui sont invités.
+  - Tout compte ouvert qui n’a pas accepté la version en vigueur (inscrit, invité par un professeur ou l’administration,
+    suiveur, administrateur) voit « Conditions d’utilisation et confidentialité » à l’ouverture de son espace : ni
+    croix, ni Échap, ni clic à côté ; « J’accepte » ouvre l’espace, « Se déconnecter » ramène à la connexion. La
+    fenêtre revient à chaque ouverture tant que le compte n’a pas accepté ; une nouvelle version la fait revenir.
+  - « Plus tard » retiré (report gardé dans l’onglet, oublié à la connexion) ; le serveur garde la règle
+    `termsPending` et l’enregistrement de l’acceptation (`POST /me/terms`).
+  - Reste à compléter par le responsable produit avant d’activer : éditeur (nom, forme, adresse, immatriculation),
+    adresse de contact, droit applicable et juridiction, autorité de contrôle, accord du représentant légal des moins
+    de 15 ans, pays d’hébergement et transferts, durée des journaux.
 
 
 ## P1 · Correctifs
@@ -747,7 +760,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 11. ✅ **« Mobile natif »** : EVO-077, 078, 079, 076, puis EVO-080 (temps réel partout) et EVO-081 (« En ligne ») ; livrés en production le 15/12/2026.
 12. ✅ **« Micro et Ciné-club »** : EVO-082 (écoute et notation de la parole), EVO-083 (vidéo pilotée par LinguaCap),
     EVO-084 (vitrine dans le navigateur, pas dans l’application) ; livrés en production le 15/12/2026.
-13. **« Publicité »** : EVO-085 (annonces Google AdSense) ; fait, à déployer.
+13. **« Publicité »** : EVO-085 (annonces Google AdSense), EVO-086 (textes juridiques acceptés par tous) ; fait, à déployer.
 
 ## Questions encore ouvertes
 

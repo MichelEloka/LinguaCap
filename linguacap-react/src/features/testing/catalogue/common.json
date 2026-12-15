@@ -633,24 +633,24 @@
       "title": "Accepter les nouveaux textes juridiques",
       "where": "/espace",
       "steps": [
-        "Se connecter.",
-        "Dans « Nos textes juridiques évoluent », ouvrir les deux liens.",
+        "Se connecter (compte inscrit ou invité).",
+        "Dans « Conditions d’utilisation et confidentialité », ouvrir les deux liens.",
         "Cliquer « J’accepte »."
       ],
-      "expected": "Les liens s’ouvrent dans un nouvel onglet ; « Merci : les textes en vigueur sont acceptés. » s’affiche et la fenêtre ne revient plus. Tant que les textes sont provisoires (état actuel), aucune fenêtre ne s’affiche.",
+      "expected": "Les liens s’ouvrent dans un nouvel onglet ; « Merci : les textes en vigueur sont acceptés. » s’affiche, l’espace s’ouvre et la fenêtre ne revient plus. Tant que les textes sont provisoires (état actuel), aucune fenêtre ne s’affiche.",
       "condition": "Textes juridiques validés et pas encore acceptés par le compte"
     },
     {
-      "id": "common.juridique.plus-tard",
+      "id": "common.juridique.acceptation-obligatoire",
       "area": "juridique",
-      "title": "Reporter l’acceptation avec « Plus tard »",
+      "title": "Acceptation obligatoire : pas d’espace sans accepter les textes",
       "where": "/espace",
       "steps": [
-        "Dans la fenêtre des textes, cliquer « Plus tard » (ou appuyer sur Échap).",
+        "Dans la fenêtre des textes, appuyer sur Échap puis cliquer à côté de la fenêtre.",
         "Recharger la page.",
-        "Se déconnecter puis se reconnecter."
+        "Cliquer « Se déconnecter »."
       ],
-      "expected": "L’espace reste utilisable ; la fenêtre ne revient pas au rechargement mais réapparaît à la connexion suivante.",
+      "expected": "La fenêtre n’a pas de croix et reste ouverte ; elle revient au rechargement ; « Se déconnecter » ramène à la connexion sans rien accepter.",
       "condition": "Textes juridiques validés et pas encore acceptés par le compte"
     },
     {

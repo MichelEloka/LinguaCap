@@ -57,8 +57,11 @@ export function ProgressBar({ value, label = 'Progression' }: { value: number; l
 
 interface OverlayProps { title: string; children: ReactNode; onClose: () => void }
 
-/** Fenêtre centrée, réservée aux confirmations et choix courts. Les fiches et formulaires utilisent Inspector. */
-export function Dialog({ title, children, onClose }: OverlayProps) {
+/**
+ * Fenêtre centrée, réservée aux confirmations et choix courts. Les fiches et formulaires utilisent Inspector.
+ * `dismissible` faux : ni croix, ni Échap, ni clic à côté ; seuls les boutons de la fenêtre la quittent.
+ */
+export function Dialog({ title, children, onClose, dismissible = true }: OverlayProps & { dismissible?: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -71,10 +74,11 @@ export function Dialog({ title, children, onClose }: OverlayProps) {
 
   return (
     <dialog className="lc-dialog" aria-labelledby={titleId} ref={dialogRef}
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      onCancel={(event) => { event.preventDefault(); if (dismissible) onClose(); }}
+      onClick={(event) => { if (dismissible && event.target === event.currentTarget) onClose(); }}>
       <div className="dialog-body">
-        <div className="panel-heading"><h2 id={titleId}>{title}</h2><button className="icon-button" type="button" onClick={onClose} aria-label="Fermer"><X size={20} /></button></div>
+        <div className="panel-heading"><h2 id={titleId}>{title}</h2>
+          {dismissible && <button className="icon-button" type="button" onClick={onClose} aria-label="Fermer"><X size={20} /></button>}</div>
         {children}
       </div>
     </dialog>
