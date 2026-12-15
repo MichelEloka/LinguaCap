@@ -13,5 +13,13 @@ export interface AdsenseConfig { client: string; slots: Record<AdPlacement, stri
 
 export const adsense: AdsenseConfig = {
   client: 'ca-pub-1150668704722562',
-  slots: { accueil: '', bibliotheque: '', resultats: '', cartes: '' },
+  slots: { accueil: '1446847874', bibliotheque: '6882861590', resultats: '5335131155', cartes: '2476712724' },
 };
+
+/**
+ * Domaine de LinguaCap en production (site, application installée, appli Android) : seul endroit où Google est appelé.
+ * Une copie locale, de recette ou de démonstration ne demande jamais d'annonce (trafic que Google tiendrait pour non
+ * valable) ; le domaine racine `emichfer.org` redirige ici.
+ */
+export const adsHosts: ReadonlySet<string> = new Set(['linguacap.emichfer.org']);
+export const servesAds = (hostname: string) => adsHosts.has(hostname);

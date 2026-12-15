@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { adsense, servesAds } from '../src/features/ads/ads-config';
 
 // Publicités Google AdSense (EVO-085) sur le simulateur (`npm run dev:mock`, port 5191). Aucun accès réel à Google : le
 // script d'AdSense est remplacé par une régie locale qui remplit chaque bloc (ou le laisse vide sur demande) et note les
@@ -138,6 +139,15 @@ test('sans identifiants AdSense, aucune annonce ni aucun script de Google', asyn
   await page.waitForTimeout(800);
   await expect(page.locator('.ad-slot')).toHaveCount(0);
   expect(scripts).toEqual([]);
+});
+
+test('identifiants de LinguaCap complets ; Google appelé sur le domaine de production seulement', () => {
+  baseExpect(adsense.client).toMatch(/^ca-pub-\d{10,20}$/);
+  for (const slot of Object.values(adsense.slots)) baseExpect(slot).toMatch(/^\d{10}$/);
+  baseExpect(servesAds('linguacap.emichfer.org')).toBe(true);
+  for (const host of ['127.0.0.1', 'localhost', 'emichfer.org', 'www.emichfer.org', 'linguacap.emichfer.org.example.com']) {
+    baseExpect(servesAds(host), host).toBe(false);
+  }
 });
 
 test('390 px : l’annonce de l’accueil tient sans débordement', async ({ page }) => {

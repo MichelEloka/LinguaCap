@@ -13,7 +13,7 @@
  */
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isMockMode, type AccountAds } from '../../integration/api';
-import { adsense, type AdPlacement, type AdsenseConfig } from './ads-config';
+import { adsense, servesAds, type AdPlacement, type AdsenseConfig } from './ads-config';
 import './ads.css';
 
 export const adsenseScriptOrigin = 'https://pagead2.googlesyndication.com';
@@ -23,9 +23,9 @@ interface AdsState { shown: boolean; child: boolean; config: AdsenseConfig }
 
 const AdsContext = createContext<AdsState>({ shown: false, child: false, config: adsense });
 
-/** Identifiants en vigueur : ceux de LinguaCap ; dans le simulateur, ceux d'un test, sinon aucun. */
+/** Identifiants en vigueur : ceux de LinguaCap sur son domaine ; dans le simulateur, ceux d'un test ; sinon aucun. */
 function activeConfig(): AdsenseConfig {
-  if (!isMockMode) return adsense;
+  if (!isMockMode) return servesAds(window.location.hostname) ? adsense : { client: '', slots: adsense.slots };
   try {
     const raw = window.localStorage.getItem(testConfigKey);
     const parsed = raw ? JSON.parse(raw) as Partial<AdsenseConfig> : null;

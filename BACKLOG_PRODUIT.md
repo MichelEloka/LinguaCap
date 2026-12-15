@@ -508,8 +508,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Redirection du Worker retirée : il ne sait pas distinguer l’application d’un navigateur de téléphone. Un navigateur,
     sur téléphone, tablette ou ordinateur, reçoit la vitrine ; le plein écran (vidéo, F11) ne compte pas comme
     application.
-- ✅ **EVO-085 Publicités Google AdSense.** *Fait le 15/12/2026, à déployer ; annonces visibles dès que les identifiants
-  AdSense sont saisis.* Demande du responsable produit : monétisation par la publicité, plateforme utilisée surtout au
+- ✅ **EVO-085 Publicités Google AdSense.** *Fait le 15/12/2026, à déployer ; annonces servies dès que Google a
+  approuvé le site `emichfer.org`.* Demande du responsable produit : monétisation par la publicité, plateforme utilisée surtout au
   Cameroun ; tout le monde voit les annonces sauf le supra et le chef administrateur ; un bouton active ou coupe les
   publicités d’un compte, réservé au supra et au chef administrateur ; annonces proprement intégrées.
   - Réglage par compte (`identity.profiles.ads_enabled`, activé par défaut ; migration `20261219000100`),
@@ -526,10 +526,11 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Worker : cadres de Google permis par la politique de sécurité ; `ads.txt` servi en texte (404 tant qu’il n’existe
     pas) ; domaines `emichfer.org` et `www.emichfer.org` rattachés au Worker : `ads.txt` servi sur place, toute autre
     adresse redirigée vers LinguaCap (examen AdSense). Identifiant d’éditeur posé (`ads-config.ts`, `public/ads.txt`,
-    balise `google-adsense-account`). Politique de confidentialité : section « Publicités ».
-  - Reste à faire par le responsable produit : validation du site `emichfer.org` et demande d’examen dans AdSense,
-    numéros des 4 blocs d’annonces, message de consentement européen, catégories sensibles bloquées, déclaration « Contient des annonces »
-    sur le Play Store.
+    balise `google-adsense-account`) et numéros des 4 blocs ; Google n'est appelé que sur `linguacap.emichfer.org`
+    (jamais depuis une copie locale ou la recette). Politique de confidentialité : section « Publicités ».
+  - Fait par le responsable produit : 4 blocs d’annonces, annonces automatiques coupées, message de consentement
+    européen, catégories sensibles bloquées. Reste : validation du site `emichfer.org` et demande d’examen dans AdSense
+    après la mise en production, déclaration « Contient des annonces » sur le Play Store.
 
 
 ## P1 · Correctifs
