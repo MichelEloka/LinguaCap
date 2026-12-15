@@ -227,6 +227,31 @@ class NotificationFeedTest {
         wellFormed(review);
     }
 
+    @Test
+    void laFinDeLAccompagnementPrévientLAutrePersonne() {
+        // L'élève quitte son professeur : seul le professeur est prévenu (l'élève est l'auteur).
+        ObjectNode left = JSON.createObjectNode().putNull("teacherId").put("previousTeacherId", WEBER.toString())
+                .put("source", "learner_left").put("by", AWA.toString());
+        List<Avis> byLearner = NotificationFeed.avis(event("identity.teacher_assigned", left), Contacts.NONE, LOOKUP);
+        assertEquals(1, byLearner.size());
+        assertEquals(WEBER, byLearner.get(0).recipientId());
+        assertEquals("Awa Diallo a quitté votre accompagnement", byLearner.get(0).title());
+        // Le professeur laisse l'élève : seul l'élève est prévenu, invité à choisir un autre professeur.
+        ObjectNode released = JSON.createObjectNode().putNull("teacherId").put("previousTeacherId", WEBER.toString())
+                .put("source", "teacher_left").put("by", WEBER.toString());
+        List<Avis> byTeacher = NotificationFeed.avis(event("identity.teacher_assigned", released), Contacts.NONE, LOOKUP);
+        assertEquals(1, byTeacher.size());
+        assertEquals(AWA, byTeacher.get(0).recipientId());
+        assertEquals("Marie Weber ne vous accompagne plus", byTeacher.get(0).title());
+        assertEquals("/espace/professeurs", byTeacher.get(0).link());
+        // Retour à l'autonomie par l'administration : toujours sans avis.
+        ObjectNode admin = JSON.createObjectNode().putNull("teacherId").put("previousTeacherId", WEBER.toString())
+                .put("source", "admin");
+        assertEquals(List.of(), NotificationFeed.avis(event("identity.teacher_assigned", admin), Contacts.NONE, LOOKUP));
+        wellFormed(byLearner);
+        wellFormed(byTeacher);
+    }
+
     // --- EVO-014 : séance modifiée, ressource ajoutée, cours proposé ; EVO-016 : inscription validée ---------------
 
     private static ObjectNode adjusted(String kind, UUID actor) {

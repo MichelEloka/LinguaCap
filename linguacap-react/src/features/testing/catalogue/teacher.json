@@ -375,6 +375,18 @@
       "expected": "Une pastille à flamme dans l’en-tête donne sa série de jours prévus tenus d’affilée (et son record au survol). Aucune fête ni confettis côté professeur."
     },
     {
+      "id": "teacher.fiche-eleve.ne-plus-suivre",
+      "area": "fiche-eleve",
+      "title": "Ne plus suivre un élève",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir la fiche d’un élève de test.",
+        "Cliquer « Ne plus suivre… », lire ce qui change, puis « Ne plus suivre cet élève »."
+      ],
+      "expected": "« Vous ne suivez plus … » ; retour à la liste, d’où l’élève a disparu ; l’élève reçoit l’avis « … ne vous accompagne plus » qui l’invite à choisir un autre professeur.",
+      "condition": "Élève de test"
+    },
+    {
       "id": "teacher.seances.liste",
       "area": "seances",
       "title": "Parcourir et filtrer les séances de l’élève",

@@ -1441,6 +1441,19 @@
       "only": "suivi"
     },
     {
+      "id": "learner.contrat.quitter-professeur",
+      "area": "contrat",
+      "title": "Quitter son professeur",
+      "where": "/espace/contrat",
+      "steps": [
+        "Dans la carte « Votre professeur », cliquer « Quitter mon professeur… » et lire ce qui change.",
+        "Cliquer « Quitter mon professeur »."
+      ],
+      "expected": "« Vous ne suivez plus … : votre parcours continue en autonomie. » ; la carte disparaît, l’entrée « Professeurs » apparaît dans le menu et l’ancien professeur reçoit un avis.",
+      "condition": "Élève accompagné, compte de test",
+      "only": "suivi"
+    },
+    {
       "id": "learner.contrat.accepter",
       "area": "contrat",
       "title": "Accepter une proposition de contrat",

@@ -37,9 +37,9 @@ const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ 
 export type { TrackingAlert, TrackingSummary } from './staff-kit';
 export { goalStatusNames } from './staff-kit';
 
-function LearnerDetail({ admin, token }: { admin: boolean; token: string }) {
+function LearnerDetail({ admin, teacher, token }: { admin: boolean; teacher: boolean; token: string }) {
   const { learnerId = '' } = useParams();
-  return <LearnerSheetPage key={learnerId} learnerId={learnerId} token={token} canMessage={!admin} />;
+  return <LearnerSheetPage key={learnerId} learnerId={learnerId} token={token} canMessage={!admin} canRelease={teacher} />;
 }
 
 function StaffSection({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
@@ -136,7 +136,7 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {educator && <>
           <Route path="eleves" element={<LearnersPage admin={admin} token={token} />} />
           <Route path="eleves/demandes" element={lazyPage(<RequestsPage admin={admin} token={token} />)} />
-          <Route path="eleves/:learnerId" element={<LearnerDetail admin={admin} token={token} />} />
+          <Route path="eleves/:learnerId" element={<LearnerDetail admin={admin} teacher={profile.role === 'teacher'} token={token} />} />
           {/* Lien de la cloche (« À traiter » teacher_requests) : onglet « Demandes de suivi » de « Élèves ». */}
           <Route path="demandes" element={<Navigate to="/espace/eleves/demandes" replace />} />
           <Route path="alertes" element={<AlertsPage admin={admin} token={token} />} />

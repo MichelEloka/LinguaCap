@@ -577,6 +577,25 @@ class IdentityDatabaseTest {
     }
 
     @Test
+    void lEleveQuitteSonProfesseurEtLeProfesseurLaisseUnEleve() throws SQLException {
+        UUID teacher = profile("teacher", "active", null);
+        UUID other = profile("teacher", "active", null);
+        UUID leaving = profile("learner", "active", teacher);
+        UUID released = profile("learner", "active", teacher);
+        // L'élève quitte son professeur : autonome, événement teacher_assigned sans professeur.
+        identities.endAccompaniment(identities.findAccount(leaving), leaving, "learner_left", "");
+        assertNull(identities.findAccount(leaving).teacherId());
+        assertEquals("learner_left", text("select data->>'source' from identity.outbox_events where type = "
+                + "'identity.teacher_assigned' and subject_id = ? order by occurred_at desc limit 1", leaving.toString()));
+        assertEquals(409, status(() -> identities.endAccompaniment(identities.findAccount(leaving), leaving, "learner_left", "")));
+        // Un autre professeur ne laisse pas l'élève d'un collègue (404) ; le référent, oui.
+        assertEquals(404, status(() -> identities.endAccompaniment(identities.findAccount(other), released, "teacher_left", "")));
+        identities.endAccompaniment(identities.findAccount(teacher), released, "teacher_left", "");
+        assertNull(identities.findAccount(released).teacherId());
+        assertTrue(identities.learners(teacher).isEmpty());
+    }
+
+    @Test
     void lesDroitsSontGardesCommeEcartsAuxDroitsParDefaut() throws SQLException {
         UUID admin = admin();
         UUID learner = profile("learner", "active", null);

@@ -277,3 +277,6 @@
 @media (prefers-reduced-motion: reduce) {
   .dir-card { transition: none; }
 }
+
+/* Quitter son professeur (EVO-072) : ce qui change, en liste sobre. */
+.dir-leave-list { display: grid; gap: .45rem; margin: 0; padding-left: 1.1rem; color: var(--ink-2); line-height: 1.5; }

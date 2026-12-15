@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Activity, AlarmClock, AlertTriangle, ArrowLeft, ArrowRight, BarChart3, Bell, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronRight,
   ClipboardCheck, Clock, Compass, Dumbbell, Eye, FileSignature, Flag, HelpCircle, Hourglass, Layers, ListChecks, MessageCircle, MessagesSquare, Mic, Minus,
-  PauseCircle, Play, RefreshCw, Route, ShieldCheck, Target, Timer, Trophy,
+  PauseCircle, Play, RefreshCw, Route, ShieldCheck, Target, Timer, Trophy, UserMinus,
 } from 'lucide-react';
-import { Badge, EmptyState, ProgressBar, StatCard, type BadgeTone } from '../../components/ui';
+import { Badge, Dialog, EmptyState, ProgressBar, StatCard, type BadgeTone } from '../../components/ui';
 import {
-  Avatar, Bars, Card, ProgressRing, Segmented, Skeleton, SkeletonCard, TabPanel, Tabs, Timeline, type TimelineEntry,
+  Avatar, Bars, Callout, Card, ProgressRing, Segmented, Skeleton, SkeletonCard, TabPanel, Tabs, Timeline, useToast, type TimelineEntry,
 } from '../../design/kit';
 import { requestApi } from '../../integration/api';
-import { useLive } from '../../integration/live';
+import { invalidateLive, useLive } from '../../integration/live';
 import { StreakChip, useStreak } from '../streak/streak-ui';
 import { channelLabels, type MessageChannel, type ThreadList } from '../../integration/exchanges';
 import type { LearnerLearningState, OnboardingStep, PathView } from '../../integration/v2';
@@ -536,7 +536,63 @@ function SheetSkeleton() {
   );
 }
 
-export function LearnerSheetPage({ learnerId, token, canMessage = false }: { learnerId: string; token: string; canMessage?: boolean }) {
+/**
+ * Le professeur référent laisse un élève (EVO-072, `POST /learners/{id}/release`) : confirmation, puis retour à la liste.
+ * L'élève redevient autonome et en est prévenu.
+ */
+function ReleaseLearner({ token, learnerId, name }: { token: string; learnerId: string; name: string }) {
+  const toast = useToast();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function release() {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await requestApi(`/learners/${encodeURIComponent(learnerId)}/release`, token, { method: 'POST', body: {} });
+      invalidateLive(['learner', 'alerts', 'contracts', 'messages']);
+      toast(`Vous ne suivez plus ${name}.`);
+      navigate('/espace/eleves');
+    } catch (problem) {
+      setError(problem instanceof Error && problem.message ? problem.message : 'L’opération a échoué. Réessayez.');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <button type="button" className="btn btn-ghost staff-release" onClick={() => { setError(''); setOpen(true); }}>
+        <UserMinus size={17} aria-hidden="true" /><span className="staff-hide-mobile">Ne plus suivre…</span>
+      </button>
+      {open && (
+        <Dialog title={`Ne plus suivre ${name} ?`} onClose={() => setOpen(false)}>
+          <div className="admin-confirm">
+            <ul className="staff-release-list">
+              <li>{name} continue en autonomie : son parcours, ses cartes et son historique restent les siens.</li>
+              <li>Vous ne voyez plus son suivi ; vos échanges passés restent dans vos messages.</li>
+              <li>LinguaCap prévient {name}, qui pourra choisir un autre professeur dans l’annuaire.</li>
+            </ul>
+            {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
+            <div className="admin-confirm-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setOpen(false)} disabled={busy}>Garder cet élève</button>
+              <button type="button" className="btn btn-danger" onClick={() => void release()} disabled={busy}>
+                <UserMinus size={17} aria-hidden="true" /> {busy ? 'Un instant…' : 'Ne plus suivre cet élève'}
+              </button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+/** `canRelease` : professeur référent, qui peut laisser l'élève (EVO-072). */
+export function LearnerSheetPage({ learnerId, token, canMessage = false, canRelease = false }: {
+  learnerId: string; token: string; canMessage?: boolean; canRelease?: boolean;
+}) {
   const [params, setParams] = useSearchParams();
   const [focusComposer, setFocusComposer] = useState(false);
   const id = encodeURIComponent(learnerId);
@@ -631,6 +687,7 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
                 <button type="button" className="btn btn-outline lc-refresh" onClick={refresh} aria-label="Actualiser la fiche" title="Actualiser">
                   <RefreshCw size={17} aria-hidden="true" /><span className="staff-hide-mobile">Actualiser</span>
                 </button>
+                {canRelease && <ReleaseLearner token={token} learnerId={learnerId} name={sheet.profile.displayName} />}
               </div>
             </div>
             <div className="staff-figures">

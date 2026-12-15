@@ -110,7 +110,7 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
     <Routes>
       <Route index element={guarded(<LearnerDashboard token={token} name={name} view="home" profile={profile} />)} />
       <Route path="planning" element={guarded(<LearnerDashboard token={token} name={name} view="planning" profile={profile} />)} />
-      <Route path="contrat" element={guarded(lazyPage(<LearnerContractPage token={token} profile={profile} />))} />
+      <Route path="contrat" element={guarded(lazyPage(<LearnerContractPage token={token} profile={profile} onProfileChange={onProfileChange} />))} />
       <Route path="accueil/*" element={onboarding === null ? <OnboardingCover />
         : onboarding === 'unavailable' ? <Navigate to="/espace" replace />
         : <Suspense fallback={<OnboardingCover />}><LearnerOnboarding token={token} name={name} state={onboarding} reload={reload} /></Suspense>} />

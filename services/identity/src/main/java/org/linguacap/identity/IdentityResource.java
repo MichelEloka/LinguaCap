@@ -255,6 +255,35 @@ public class IdentityResource {
         throw HttpError.forbidden("La liste des élèves est réservée aux professeurs et administrateurs.");
     }
 
+    /**
+     * L'élève quitte son professeur référent (EVO-072) : il redevient autonome, garde parcours, cartes et historique, et
+     * peut choisir un autre professeur dans l'annuaire. 409 sans professeur. Renvoie le profil sans professeur.
+     */
+    @POST
+    @Path("/me/teacher/leave")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public CurrentProfile leaveTeacher(JsonNode body) {
+        DeletionResource.requireObject(body);
+        Account caller = accounts.current();
+        store.endAccompaniment(caller, caller.id(), "learner_left", accounts.requestId());
+        accounts.forget();
+        return current(accounts.current());
+    }
+
+    /**
+     * Le professeur référent laisse l'un de ses élèves (EVO-072) : l'élève redevient autonome et en est prévenu. 404
+     * pour un élève qui n'est pas le sien.
+     */
+    @POST
+    @Path("/learners/{id}/release")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Map<String, Boolean> releaseLearner(@PathParam("id") UUID id, JsonNode body) {
+        DeletionResource.requireObject(body);
+        Account caller = accounts.current();
+        store.endAccompaniment(caller, id, "teacher_left", accounts.requestId());
+        return Map.of("released", true);
+    }
+
     @GET
     @Path("/learners/{id}")
     public Profile learner(@PathParam("id") UUID id) {

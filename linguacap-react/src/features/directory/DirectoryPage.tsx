@@ -24,6 +24,7 @@ import { levelCodes, levelLabel, type LevelCode, type PathView, type TeacherCard
 import { notifyAttentionChanged } from '../exchanges/attention';
 import { seesDirectory } from './directory-navigation';
 import { AvailabilityPill, DirectoryTeacherCard, dayLabel, delayText, teacherTitle, weeklyLabel } from './directory-parts';
+import { LeaveTeacherButton } from './LeaveTeacher';
 import './directory.css';
 
 type Load = { status: 'loading' } | { status: 'ready'; teachers: DirectoryTeacher[] } | { status: 'closed' } | { status: 'error'; message: string };
@@ -240,6 +241,8 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
   const [cancelling, setCancelling] = useState(false);
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
+  // Demande acceptée dont le profil a déjà été relu : quittée ensuite (EVO-072), elle ne rend plus l'élève accompagné.
+  const [rereadId, setRereadId] = useState<string | null>(null);
 
   // Profil relu à l'ouverture : la langue a pu être choisie depuis l'ouverture de l'espace.
   useEffect(() => {
@@ -285,22 +288,25 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
 
   const pending = requests?.find((request) => request.status === 'pending') ?? null;
   const latest = requests?.[0] ?? null;
-  const accepted = latest?.status === 'accepted' ? latest : null;
+  const acceptedLatest = latest?.status === 'accepted' ? latest : null;
+  const accepted = acceptedLatest && (me?.teacherId === acceptedLatest.teacher.id || rereadId !== acceptedLatest.id) ? acceptedLatest : null;
   const outcome = !pending && latest && ['declined', 'expired', 'withdrawn'].includes(latest.status)
     && Date.now() - Date.parse(latest.decidedAt ?? latest.createdAt) < RECENT_OUTCOME_DAYS * 86_400_000 ? latest : null;
 
   // Demande acceptée : le profil est relu pour que l'espace sache l'élève accompagné (navigation, carte du référent).
+  // Relu une fois par demande : un élève parti ensuite de chez ce professeur (EVO-072) n'est pas relu en boucle.
   useEffect(() => {
-    if (!accepted || !me || me.teacherId) return;
+    if (!accepted || !me || me.teacherId || rereadId === accepted.id) return;
     let active = true;
     requestApi('/me', token).then((value) => {
       if (!active) return;
+      setRereadId(accepted.id);
       const next = parseProfile(value);
       setMe(next);
       onProfileChange?.(next);
     }, () => undefined);
     return () => { active = false; };
-  }, [accepted, me, token, onProfileChange]);
+  }, [accepted, me, token, onProfileChange, rereadId]);
 
   const teachers = load.status === 'ready' ? load.teachers : [];
   const levels = useMemo(() => levelCodes.filter((code) => teachers.some((teacher) => teacher.levels.includes(code))), [teachers]);
@@ -342,6 +348,14 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
           <div className="dir-banner-actions">
             <Link className="btn btn-primary" to="/espace/contrat">Voir mon contrat</Link>
             <Link className="btn btn-outline" to="/espace/messages">{name ? `Écrire à ${name}` : 'Mes messages'}</Link>
+            {me?.teacherId && (
+              <LeaveTeacherButton token={token} teacherName={name} onLeft={(next) => {
+                setRereadId(acceptedLatest?.id ?? null);
+                setTeacherCard(null);
+                setMe(next);
+                onProfileChange?.(next);
+              }} />
+            )}
           </div>
         </section>
         <ul className="dir-steps lc-stagger" aria-label="Et maintenant">

@@ -50,7 +50,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-069 | Supra administrateur unique et transférable, chef administrateur facultatif, droits fins sur toutes les actions | P0 · ✅ fait, à déployer | L | — |
 | EVO-070 | Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment | P0 · (en cours) | L | — |
 | EVO-071 | Supprimer son compte et ses données, ou seulement le désactiver | P0 · ✅ fait, à déployer | M | EVO-069 |
-| EVO-072 | Un élève peut quitter son professeur, et un professeur son élève | P0 · (en cours) | M | — |
+| EVO-072 | Un élève peut quitter son professeur, et un professeur son élève | P0 · ✅ fait, à déployer | M | — |
 | EVO-073 | Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur | P0 · (en cours) | M | EVO-074 |
 | EVO-074 | Avis et note sur cinq étoiles des élèves sur leur professeur, à tout moment ; le professeur peut les demander | P0 · (en cours) | M | — |
 | EVO-075 | Mode sombre | P0 · ✅ fait, à déployer | M | EVO-059 |
@@ -343,8 +343,15 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Refusé au supra administrateur (boutons grisés, il transfère d’abord son rôle) et au dernier administrateur actif.
   - Contrat 1.22.0 : `POST /me/deactivation`, `POST /me/reactivation`, état `deactivated`, `AdminUser.selfDeactivated`.
 
-- **EVO-072 Quitter son professeur ou son élève.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : un
-  élève peut laisser son professeur, et un professeur son élève.
+- ✅ **EVO-072 Quitter son professeur ou son élève.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable
+  produit du 15 décembre 2026 : un élève peut laisser son professeur, et un professeur son élève.
+  - Élève : « Mon contrat › Votre professeur › Quitter mon professeur… » (aussi sur la page « Mon professeur »),
+    confirmation qui dit ce qui change. Il redevient autonome : parcours, cartes, messages et historique gardés ; l’entrée
+    « Professeurs » revient et il peut choisir un autre professeur dans l’annuaire.
+  - Professeur : fiche de l’élève › « Ne plus suivre… », confirmation, retour à la liste d’où l’élève a disparu.
+  - Même effet qu’un retour à l’autonomie par l’administration (historique du rattachement clos, contacts de messagerie
+    mis à jour) ; l’autre personne reçoit un avis (« … a quitté votre accompagnement », « … ne vous accompagne plus »).
+  - Contrat 1.23.0 : `POST /me/teacher/leave`, `POST /learners/{learnerId}/release` ; aucune migration.
 
 - **EVO-073 Annuaire enrichi.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : l’élève qui cherche un
   professeur voit le nombre d’élèves suivis, les avis de ses élèves (prénom et initiale) et la moyenne de leurs étoiles

@@ -18,6 +18,8 @@
  *   élève toujours autonome ; rattache l'élève et, s'il a un parcours démarré, soumet son contrat en vigueur au professeur :
  *   contrat suivant `pending_teacher` proposé par `system`) ; `…/decline` `{ reason, message? }` ; `…/cancel` (élève) ;
  *   `…/withdraw` (administration). Expiration à 7 jours, appliquée à la lecture.
+ * - Fin de l'accompagnement (EVO-072) : `POST /me/teacher/leave` `{}` (élève accompagné, 409 sinon) → profil sans
+ *   professeur ; `POST /learners/{id}/release` `{}` (professeur référent, 404 pour un autre élève) → `{ released: true }`.
  * - Cloche du professeur : « À traiter » `teacher_requests` (lien `/espace/demandes`, détail `overdue` à J+5), ajouté seulement
  *   si l'interface connaît ce genre (`todoLabels`).
  */
@@ -334,6 +336,19 @@ const asRecord = (value: unknown): Json | null => (typeof value === 'object' && 
 
 export const routes: Route[] = [
   ['GET', /^\/teachers$/, listTeachers],
+  ['POST', /^\/me\/teacher\/leave$/, async ({ actor, request }) => {
+    if (actor.role !== 'learner') throw forbidden('Seul un élève peut quitter son professeur.');
+    if (!actor.teacherId) throw conflict('Vous n’avez pas de professeur référent.');
+    actor.teacherId = null;
+    return request('/me');
+  }],
+  ['POST', new RegExp(`^/learners/${UUID}/release$`), ({ actor, params }) => {
+    if (actor.role !== 'teacher') throw forbidden('Seul le professeur référent peut laisser un élève.');
+    const learner = userById(params[0]);
+    if (!learner || learner.role !== 'learner' || learner.teacherId !== actor.id) throw notFound('Élève introuvable.');
+    learner.teacherId = null;
+    return { released: true };
+  }],
   ['GET', /^\/me\/directory-card$/, ({ actor }) => {
     if (actor.role !== 'teacher') throw forbidden('Réservé aux professeurs.');
     return cardView(actor.id);

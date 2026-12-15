@@ -320,6 +320,12 @@ Déclencheurs par instruction (schéma `lingua_realtime`) : une écriture en lot
 - `AdminUser.selfDeactivated` : l’administration voit l’origine de la désactivation ; toute décision de sa part sur le statut reprend la main (la personne ne peut plus se réactiver seule si l’administration a désactivé le compte).
 - Supprimer son compte reste `POST /me/deletion` (14 jours de grâce, refusé au supra administrateur). Migration `20261217000200` (colonne remise à null à l’effacement, **A**). Événements `identity.account_self_deactivated`, `identity.account_reactivated`.
 
+## Fin de l’accompagnement (contrat 1.23.0, EVO-072)
+
+- `POST /me/teacher/leave` `{}` (élève accompagné) → `CurrentProfile` sans professeur ; 409 sans professeur référent.
+- `POST /learners/{learnerId}/release` `{}` (professeur référent) → `{ released: true }` ; 404 pour un élève qui n’est pas le sien.
+- Dans les deux cas, l’élève redevient autonome comme après un retour à l’autonomie par l’administration : historique du rattachement clos, `identity.teacher_assigned` sans professeur avec `source` `learner_left` ou `teacher_left` ; Suivi prévient l’autre personne (avis `assignment_teacher`) et retire le professeur des contacts de l’élève. Parcours, cartes, messages et historique restent à l’élève, qui peut choisir un autre professeur dans l’annuaire.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

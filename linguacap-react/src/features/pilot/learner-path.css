@@ -198,3 +198,6 @@
 .lct-skel-head > span:last-child { display: grid; flex: 1; gap: .45rem; }
 .lct-skel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 .lct-skel-rule { display: flex; align-items: center; gap: .7rem; }
+
+/* Quitter son professeur depuis la carte « Votre professeur » (EVO-072). */
+.lct-leave { justify-self: start; margin-top: .25rem; color: var(--ink-3); }

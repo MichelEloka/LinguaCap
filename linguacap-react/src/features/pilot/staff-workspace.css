@@ -607,3 +607,7 @@ button.staff-session-body { cursor: pointer; }
 /* Charge hebdomadaire d'un long parcours : défilement horizontal plutôt qu'un débordement de la page. */
 .spx-planning .lp-load { min-width: 0; overflow-x: auto; scrollbar-width: thin; }
 .spx-planning .lp-load .kit-bars { min-width: 20rem; }
+
+/* Ne plus suivre un élève (EVO-072) : action discrète, confirmée par une fenêtre. */
+.staff-release { color: var(--ink-3); }
+.staff-release-list { display: grid; gap: .45rem; margin: 0; padding-left: 1.1rem; color: var(--ink-2); line-height: 1.5; }

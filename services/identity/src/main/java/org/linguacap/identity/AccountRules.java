@@ -286,6 +286,25 @@ final class AccountRules {
         }
     }
 
+    /**
+     * Fin de l'accompagnement à l'initiative de l'élève (EVO-072) : un élève accompagné seulement (409 sinon).
+     */
+    static void checkLeaveTeacher(Account learner) {
+        if (!learner.is("learner")) throw HttpError.forbidden("Seul un élève peut quitter son professeur.");
+        if (learner.teacherId() == null) throw HttpError.conflict("Vous n’avez pas de professeur référent.");
+    }
+
+    /**
+     * Fin de l'accompagnement à l'initiative du professeur (EVO-072) : seulement l'un de ses propres élèves ; tout autre
+     * compte répond 404, sans dire s'il existe.
+     */
+    static void checkReleaseLearner(Account teacher, Account learner) {
+        if (!teacher.is("teacher")) throw HttpError.forbidden("Seul le professeur référent peut laisser un élève.");
+        if (learner == null || !learner.is("learner") || learner.erased() || !teacher.id().equals(learner.teacherId())) {
+            throw HttpError.notFound("Élève introuvable.");
+        }
+    }
+
     static void checkReviewerAssignment(Account learner, Account reviewer) {
         if (learner == null || !learner.is("learner") || learner.erased()) {
             throw HttpError.notFound("Élève introuvable.");

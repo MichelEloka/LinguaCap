@@ -831,6 +831,9 @@ class NotificationFeed {
             case "identity.teacher_assigned" -> {
                 UUID teacher = uuid(data.path("teacherId"));
                 teacherAssigned(avis, learner, teacher, lookup);
+                // Fin de l'accompagnement (EVO-072) : l'autre personne est prévenue (l'auteur est retiré plus bas).
+                if (teacher == null) accompanimentEnded(avis, learner, uuid(data.path("previousTeacherId")),
+                        data.path("source").asText(""), lookup);
                 // Demande de l'annuaire acceptée (EVO-023) : l'élève reçoit l'avis de la demande, pas celui du rattachement.
                 if ("request".equals(data.path("source").asText(""))) {
                     avis.removeIf(item -> learner.equals(item.recipientId()));
@@ -1078,6 +1081,26 @@ class NotificationFeed {
                 : "Nouvel élève : " + learnerName,
                 (learnerName == null ? "Cet élève" : learnerName) + " fait désormais partie de vos élèves.",
                 "/espace/eleves/" + learner, learner));
+    }
+
+    /**
+     * Fin de l'accompagnement (EVO-072) : l'élève qui quitte son professeur le prévient ; le professeur qui laisse un
+     * élève le prévient. Un retour à l'autonomie décidé par l'administration reste sans avis, comme avant.
+     */
+    private static void accompanimentEnded(List<Avis> avis, UUID learner, UUID previousTeacher, String source, Lookup lookup) {
+        if (previousTeacher == null) return;
+        if ("learner_left".equals(source)) {
+            String learnerName = lookup.name(learner);
+            avis.add(new Avis(previousTeacher, "assignment_teacher", learnerName == null ? "Un élève a quitté votre accompagnement"
+                    : learnerName + " a quitté votre accompagnement",
+                    "Son suivi ne vous est plus accessible ; vos échanges passés restent dans vos messages.", "/espace/eleves", learner));
+        } else if ("teacher_left".equals(source)) {
+            String teacherName = lookup.name(previousTeacher);
+            avis.add(new Avis(learner, "assignment_teacher", teacherName == null ? "Votre professeur ne vous accompagne plus"
+                    : teacherName + " ne vous accompagne plus",
+                    "Votre parcours continue en autonomie. Choisissez un autre professeur quand vous voulez.",
+                    "/espace/professeurs", learner));
+        }
     }
 
     /**

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { Badge, Dialog, PageHeading } from '../../components/ui';
 import { Avatar, Callout, Card, Drawer, Skeleton, SkeletonCard, Timeline, useToast, type TimelineEntry } from '../../design/kit';
-import { requestApi, type Profile } from '../../integration/api';
+import { requestApi, type Profile, type ProfileV2 } from '../../integration/api';
 import {
   certificateChoices, languageById, publishedLevels, sameCertificate, targetChoices, useLanguages,
 } from '../../integration/languages';
@@ -22,6 +22,7 @@ import {
 import { familyLabel } from '../../integration/blancs';
 import { useLiveSignal } from '../../integration/live';
 import { FindTeacherCard } from '../directory/FindTeacherCard';
+import { LeaveTeacherButton } from '../directory/LeaveTeacher';
 import {
   contractProposerLabels, contractStatusTones, formatMinutes, gradingDelayLabels,
   type Contract, type ContractTerms, type Estimate, type GradingDelayHours, type LevelCode, type PathView, type TargetCertificate, type TeacherCard,
@@ -295,8 +296,13 @@ function ContractForm({ token, path, base, title, description, accompanied, onCl
   );
 }
 
-/** `profile` : profil courant transmis par l'espace (carte « Être accompagné ») ; la carte lit `/me` sans lui. */
-export function LearnerContractPage({ token, profile }: { token: string; profile?: Profile }) {
+/**
+ * `profile` : profil courant transmis par l'espace (carte « Être accompagné ») ; la carte lit `/me` sans lui.
+ * `onProfileChange` : profil relu après le départ de chez son professeur (EVO-072), pour la navigation de l'espace.
+ */
+export function LearnerContractPage({ token, profile, onProfileChange }: {
+  token: string; profile?: Profile; onProfileChange?: (profile: ProfileV2) => void;
+}) {
   const toast = useToast();
   const [path, setPath] = useState<PathView | null | undefined>(undefined);
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -514,6 +520,8 @@ export function LearnerContractPage({ token, profile }: { token: string; profile
                   {teacher.gradingDelayHours && <small>Corrige {(gradingDelayLabels[teacher.gradingDelayHours as GradingDelayHours] ?? '').toLowerCase()}</small>}</div>
               </div>
               {teacher.bio && <p className="lct-text">{teacher.bio}</p>}
+              <LeaveTeacherButton token={token} teacherName={teacher.displayName} className="btn btn-ghost btn-sm lct-leave"
+                onLeft={(next) => { setTeacher(null); onProfileChange?.(next); refresh(); }} />
             </Card>
           )}
         </aside>

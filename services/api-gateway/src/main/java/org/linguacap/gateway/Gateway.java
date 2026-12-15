@@ -448,8 +448,10 @@ public class Gateway {
             if (path.equals("assessments/mock-exams") || path.matches(MOCK_SECTION + "/(start|submit)")
                     || path.matches(MOCK_EXAM + "/(recordings|abandon|grading|self-assessment)")
                     || path.matches(MOCK_EXAM + "/recordings/" + UUID_PATH + "/finalize")) return assessment;
-            // EVO-022 : suiveurs invités, acceptés, refusés ou retirés ; EVO-023 : demandes de suivi et leurs décisions.
+            // EVO-022 : suiveurs invités, acceptés, refusés ou retirés ; EVO-023 : demandes de suivi et leurs décisions ;
+            // EVO-072 : fin de l'accompagnement par l'élève ou par son professeur.
             if (path.equals("me/followers") || path.matches("me/followers/" + UUID_PATH + "/(revoke|accept|decline)")
+                    || path.equals("me/teacher/leave") || path.matches("learners/" + UUID_PATH + "/release")
                     || path.matches("me/followed/" + UUID_PATH + "/(accept|leave)")
                     || path.matches("learners/" + UUID_PATH + "/followers")
                     || path.matches("learners/" + UUID_PATH + "/followers/" + UUID_PATH + "/revoke")

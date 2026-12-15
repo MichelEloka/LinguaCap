@@ -594,8 +594,9 @@ class IdentityStore {
     }
 
     /**
-     * Rattachement dans la transaction de l'appelant ; source : admin (administration) ou request (demande de suivi
-     * acceptée par le professeur, EVO-023), portée par identity.teacher_assigned. Renvoie faux si rien ne change.
+     * Rattachement dans la transaction de l'appelant ; source : admin (administration), request (demande de suivi
+     * acceptée par le professeur, EVO-023), learner_left ou teacher_left (fin de l'accompagnement, EVO-072), portée par
+     * identity.teacher_assigned. Renvoie faux si rien ne change.
      */
     boolean assignTeacher(Connection connection, UUID callerId, UUID learnerId, UUID teacherId, String requestId,
                           String source) throws SQLException {
@@ -629,6 +630,21 @@ class IdentityStore {
         data.put("source", source);
         db.record(connection, "identity.teacher_assigned", "account", learnerId, learnerId, requestId, data);
         return true;
+    }
+
+    /**
+     * Fin de l'accompagnement (EVO-072) par l'élève (source learner_left) ou par son professeur (teacher_left) : l'élève
+     * redevient autonome comme après un retour à l'autonomie par l'administration (historique clos, teacher_assigned
+     * sans professeur, l'autre personne prévenue par Suivi). Règles vérifiées sous verrou.
+     */
+    void endAccompaniment(Account caller, UUID learnerId, String source, String requestId) {
+        db.transaction("end accompaniment", connection -> {
+            Account learner = lockOrNull(connection, learnerId);
+            if ("learner_left".equals(source)) AccountRules.checkLeaveTeacher(learner);
+            else AccountRules.checkReleaseLearner(caller, learner);
+            assignTeacher(connection, caller.id(), learnerId, null, requestId, source);
+            return null;
+        });
     }
 
     void assignReviewer(UUID callerId, UUID learnerId, UUID reviewerId, String requestId) {
