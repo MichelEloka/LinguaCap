@@ -54,12 +54,12 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-073 | Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur | P0 · ✅ livré | M | EVO-074 |
 | EVO-074 | Avis et note sur cinq étoiles des élèves sur leur professeur, à tout moment ; le professeur peut les demander | P0 · ✅ livré | M | — |
 | EVO-075 | Mode sombre | P0 · ✅ livré | M | EVO-059 |
-| EVO-076 | Interface d’application sur téléphone et tablette : cours, accueil et toutes les pages sans blocs de site | P0 · ✅ fait, à déployer | L | EVO-061 |
-| EVO-077 | Pas de page vitrine sur téléphone, tablette ni application : directement la connexion | P0 · ✅ fait, à déployer | S | EVO-061 |
-| EVO-078 | Notifications push immédiates à toute heure pour tout ce qui est notifiable, et demande des autorisations de l’appareil | P0 · ✅ fait, à déployer | M | EVO-063 |
-| EVO-079 | Déverrouillage par empreinte digitale (ordinateur et mobile) après 30 minutes sans utilisation | P0 · ✅ fait, à déployer | M | — |
-| EVO-080 | Temps réel partout : tout écran qui affiche une donnée se met à jour sans rechargement | P0 · ✅ fait, à déployer | L | EVO-065 |
-| EVO-081 | Mention « En ligne » pour les contacts qui ont LinguaCap ouvert | P0 · ✅ fait, à déployer | M | EVO-065 |
+| EVO-076 | Interface d’application sur téléphone et tablette : cours, accueil et toutes les pages sans blocs de site | P0 · ✅ livré | L | EVO-061 |
+| EVO-077 | Pas de page vitrine sur téléphone, tablette ni application : directement la connexion | P0 · ✅ livré | S | EVO-061 |
+| EVO-078 | Notifications push immédiates à toute heure pour tout ce qui est notifiable, et demande des autorisations de l’appareil | P0 · ✅ livré | M | EVO-063 |
+| EVO-079 | Déverrouillage par empreinte digitale (ordinateur et mobile) après 30 minutes sans utilisation | P0 · ✅ livré | M | — |
+| EVO-080 | Temps réel partout : tout écran qui affiche une donnée se met à jour sans rechargement | P0 · ✅ livré | L | EVO-065 |
+| EVO-081 | Mention « En ligne » pour les contacts qui ont LinguaCap ouvert | P0 · ✅ livré | M | EVO-065 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -407,7 +407,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     ou « Sombre » dans le menu du compte et dans le nouvel onglet « Mon profil › Préférences », gardé dans le navigateur,
     appliqué aux autres onglets ouverts ; posé avant le premier rendu (pas d’éclair blanc) ; barre du navigateur et page
     hors connexion au même thème.
-- ✅ **EVO-076 Interface d’application sur téléphone et tablette.** *Fait, à déployer.* Demande du responsable produit du
+- ✅ **EVO-076 Interface d’application sur téléphone et tablette.** *Livré le 15/12/2026.* Demande du responsable produit du
   15 décembre 2026 : trop de blocs de style web sur mobile ; les cours, l’accueil et toutes les pages doivent être des
   composants mobiles.
   - Le cadre d’application (barre du haut, barre du bas, feuilles) vaut aussi pour les tablettes tactiles et l’appli
@@ -417,10 +417,10 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Séance : activité de bord à bord sur téléphone, sommaire en pastilles, « Précédent / Suivant » collés en bas.
   - Tablettes : barre du bas resserrée au centre, panneaux latéraux en feuilles centrées.
   - Bandeau d’installation sur l’accueil de l’espace seulement, valable aussi pour les tablettes.
-- ✅ **EVO-077 Pas de vitrine sur mobile.** *Fait, à déployer.* Téléphones, tablettes et application installée arrivent
+- ✅ **EVO-077 Pas de vitrine sur mobile.** *Livré le 15/12/2026.* Téléphones, tablettes et application installée arrivent
   directement sur la connexion : redirection par le Worker (en-tête `Sec-CH-UA-Mobile` ou navigateur mobile) et par
   l’application ; sur ces appareils, le logo de la connexion ne mène plus à la vitrine. Le bureau garde la vitrine.
-- ✅ **EVO-078 Notifications push immédiates.** *Fait, à déployer.* Constat : un message envoyé à un compte dont
+- ✅ **EVO-078 Notifications push immédiates.** *Livré le 15/12/2026.* Constat : un message envoyé à un compte dont
   l’application était fermée n’a produit aucune notification (aucun appareil abonné, envoi par tâche toutes les
   15 minutes, heures calmes la nuit).
   - Une file `tracking.push_queue` est remplie par la base à chaque nouvelle notification ou nouveau message, pour les
@@ -433,12 +433,12 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     Préférences ».
   - Pas de notification système quand LinguaCap est ouvert au premier plan ; vibration sur téléphone.
   - Contrat 1.27.0 ; migration `20261218000100_tracking_push_queue.sql` ; droits dans `infra/pilot/db-grants.sql`.
-- ✅ **EVO-079 Déverrouillage par empreinte.** *Fait, à déployer.* Pour un utilisateur resté connecté, sur ordinateur et
+- ✅ **EVO-079 Déverrouillage par empreinte.** *Livré le 15/12/2026.* Pour un utilisateur resté connecté, sur ordinateur et
   mobile : après 30 minutes sans utilisation (application fermée comprise), LinguaCap demande l’empreinte (ou le visage)
   de l’appareil, avec « Utiliser mon mot de passe » en secours. Activation dans « Préparer cet appareil » ou « Mon profil
   › Préférences » ; la déconnexion volontaire efface l’empreinte de l’appareil et rien n’est demandé ; elle est
   reproposée à la connexion suivante. Clé WebAuthn propre à l’appareil, rien n’est envoyé au serveur.
-- ✅ **EVO-080 Temps réel partout.** *Fait, à déployer.* Demande du responsable produit avant la mise en production :
+- ✅ **EVO-080 Temps réel partout.** *Livré le 15/12/2026.* Demande du responsable produit avant la mise en production :
   plus aucune information qui attend un rechargement.
   - Nouveaux signaux temps réel : `cards` (cartes, réglages, mots enregistrés), `results` (quiz, enregistrements oraux et
     leur relecture, épreuves d’entraînement, tests de placement, examens blancs, réglage d’auto-évaluation),
@@ -455,7 +455,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     n’est jamais relu.
   - Migration `20261218000300_realtime_everywhere.sql` (fonctions et déclencheurs `lingua_realtime`, aucune table ni droit
     nouveau).
-- ✅ **EVO-081 « En ligne ».** *Fait, à déployer.* Point vert « En ligne » à côté d’une personne qui a LinguaCap ouvert :
+- ✅ **EVO-081 « En ligne ».** *Livré le 15/12/2026.* Point vert « En ligne » à côté d’une personne qui a LinguaCap ouvert :
   élève ↔ professeur, correcteur et suiveurs ; l’administration voit tout le monde (elle-même n’est vue que par
   l’administration). Messagerie (liste, fil, accueil), carte « Votre professeur », suiveurs, listes et fiche d’élève,
   alertes, questions, comptes et fiche de compte.
@@ -663,7 +663,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 8. **« Motivation »** : EVO-025, 026, 027.
 9. **« Écoles et défis »** : EVO-029, 030, 028, 020 ✅, 021 ✅.
 10. **« Vague du 15 décembre »** ✅ : EVO-075, 068, 067, 069, 071, 072, 074, 073, 070 ; mise en production avec EVO-061 à 066 — livré le 15 décembre.
-11. **« Mobile natif »** (en cours) : EVO-077, 078, 079, 076, puis EVO-080 (temps réel partout) et EVO-081 (« En ligne ») avant la mise en production ; mise en production sur signal du responsable produit.
+11. ✅ **« Mobile natif »** : EVO-077, 078, 079, 076, puis EVO-080 (temps réel partout) et EVO-081 (« En ligne ») ; livrés en production le 15/12/2026.
 
 ## Questions encore ouvertes
 
