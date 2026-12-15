@@ -36,6 +36,7 @@ import { CardsTodayCard } from '../cards/CardsTodayCard';
 import { PracticeRecoCard } from '../practice/PracticeRecoCard';
 import { CourseRecoCard } from '../sessions/CourseRecoCard';
 import { PlanningSessionRow } from './learner-views';
+import { StreakCard } from '../streak/streak-ui';
 import '../exchanges/home.css';
 
 function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment | null; next?: SessionSummary; path: PathView | null }) {
@@ -397,6 +398,8 @@ export function HomeView({ token, enrollment, results, threads, path = null, pro
         {/* Ordre de lecture = ordre visuel : la prochaine séance d'abord, puis la progression, puis le reste. */}
         <NextSession enrollment={enrollment} next={next} path={path} />
         <GoalCard enrollment={enrollment} path={path} />
+        {/* Série de jours prévus tenus (EVO-066) : seulement avec un planning. */}
+        {sessions.length > 0 && <StreakCard token={token} />}
         <TodoCard sessions={sessions} />
         <ResultsPreview results={results} sessions={sessions} />
         <WeekCard sessions={sessions} />

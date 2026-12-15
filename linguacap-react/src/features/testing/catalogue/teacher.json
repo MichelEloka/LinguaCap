@@ -187,6 +187,17 @@
       "condition": "Professeur sans élève"
     },
     {
+      "id": "teacher.vue-ensemble.temps-reel",
+      "area": "vue-ensemble",
+      "title": "Voir le tableau de bord se mettre à jour seul",
+      "where": "/espace",
+      "steps": [
+        "Laisser la vue d’ensemble ouverte.",
+        "Demander à un élève suivi de terminer une séance ou d’écrire un message."
+      ],
+      "expected": "La ligne de l’élève (séances, alerte, messages) se met à jour d’elle-même en quelques secondes, sans recharger la page ni cliquer « Actualiser »."
+    },
+    {
       "id": "teacher.eleves.liste",
       "area": "eleves",
       "title": "Afficher la liste de ses élèves",
@@ -352,6 +363,16 @@
       ],
       "expected": "« Garder » ferme la boîte sans rien changer. La confirmation affiche « … ne suit plus … » ou « Invitation retirée. » et le suiveur quitte la liste en cours.",
       "condition": "Élève de moins de 15 ans avec un suiveur invité par le professeur"
+    },
+    {
+      "id": "teacher.fiche-eleve.serie",
+      "area": "fiche-eleve",
+      "title": "Voir la série de jours tenus de l’élève",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir la fiche d’un élève qui a un planning."
+      ],
+      "expected": "Une pastille à flamme dans l’en-tête donne sa série de jours prévus tenus d’affilée (et son record au survol). Aucune fête ni confettis côté professeur."
     },
     {
       "id": "teacher.seances.liste",
@@ -1619,6 +1640,16 @@
         "Ouvrir « Demandes de suivi »."
       ],
       "expected": "Tout le contenu tient dans la largeur de l’écran, sans défilement horizontal, et les panneaux restent utilisables."
+    },
+    {
+      "id": "teacher.telephone.sans-actualiser",
+      "area": "telephone",
+      "title": "Pas de bouton « Actualiser » sur téléphone et tablette",
+      "where": "/espace/eleves",
+      "steps": [
+        "Sur téléphone ou tablette, ouvrir « Mes élèves », puis la fiche d’un élève."
+      ],
+      "expected": "Aucun bouton « Actualiser » : les listes et la fiche se tiennent à jour seules. Si la connexion est coupée plus de quelques secondes, une pastille « Reconnexion… » s’affiche en bas, puis disparaît au retour."
     }
   ]
 }

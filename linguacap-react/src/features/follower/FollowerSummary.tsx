@@ -19,6 +19,8 @@ import {
   type FollowedLearner, type FollowerView,
 } from '../../integration/followers';
 import { competenceLabels, formatMinutes, levelLabel, type TargetCertificate } from '../../integration/v2';
+import { useLiveSignal } from '../../integration/live';
+import { StreakChip } from '../streak/streak-ui';
 import { CertificateGoalLine } from '../../components/CertificateEquivalences';
 import { capitalize } from '../pilot/learner-calendar';
 import { errorText, firstNameOf, plural, sinceMoment } from '../exchanges/common';
@@ -77,6 +79,8 @@ export function FollowerSummary({ token, profile, learnerId, link, backToList = 
   const navigate = useNavigate();
   const toast = useToast();
   const [reload, setReload] = useState(0);
+  // Synthèse relue quand l'élève progresse, change de parcours ou de série (EVO-065).
+  useLiveSignal(['learner', 'path', 'contracts', 'followers', 'streak'], () => setReload((value) => value + 1), { learner: learnerId });
   const { view, error } = useFollowerView(token, learnerId, reload);
   const [seeing, setSeeing] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -231,6 +235,10 @@ function LevelCard({ view }: { view: FollowerView }) {
               <span>Cette semaine : <strong>{planned ? `${view.week.sessionsDone} / ${plural(planned, 'séance', 'séances')}` : plural(view.week.sessionsDone, 'séance', 'séances')}</strong></span></li>
             <li className={view.lateSessions ? 'is-late' : undefined}><Timer size={15} aria-hidden="true" />
               <span>{view.lateSessions ? <>En retard : <strong>{plural(view.lateSessions, 'séance', 'séances')}</strong></> : 'Aucune séance en retard'}</span></li>
+            {view.streak && (view.streak.current > 0 || view.streak.best > 0) && (
+              <li className="fl-streak"><StreakChip current={view.streak.current} best={view.streak.best} compact />
+                <span>{view.streak.current ? 'jours prévus tenus d’affilée' : `Record : ${plural(view.streak.best, 'jour', 'jours')}`}</span></li>
+            )}
             {view.nextDueDate && (
               <li><CalendarClock size={15} aria-hidden="true" /><span>Prochaine échéance : <strong>{capitalize(weekdayLong.format(dateOf(view.nextDueDate)))}</strong></span></li>
             )}

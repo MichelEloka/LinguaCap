@@ -3778,6 +3778,7 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-blancs', import('./mock-blancs')), load('mock-directory', import('./mock-directory')),
     load('mock-exchanges', import('./mock-exchanges')), load('mock-practice', import('./mock-practice')),
     load('mock-cards', import('./mock-cards')), load('mock-profile', import('./mock-profile')),
+    load('mock-streak', import('./mock-streak')),
   ]).then((lists) => lists.flat());
   return extensionRoutes;
 }
@@ -3840,6 +3841,29 @@ async function dispatch(method: Method, path: string, token: string | undefined,
 }
 
 /** Remplace requestApi en mode simulateur : même signature, mêmes erreurs (Error avec le message de l'API). */
+/**
+ * Temps réel du simulateur (EVO-065) : une écriture réussie émet les signaux que la base enverrait (genres de données
+ * changées), comme si chaque compte concerné les recevait. realtime.ts les distribue (canal simulé).
+ */
+const signalKinds: [RegExp, string[]][] = [
+  [/^\/messages\//, ['messages']], [/^\/encouragements/, ['messages', 'alerts']], [/^\/notifications/, ['notifications']],
+  [/^\/questions/, ['questions', 'notifications']],
+  [/^\/learning\/(contracts|paths\/[^/]+\/contracts)/, ['contracts', 'path']], [/^\/learning\/paths?(\/|$)/, ['path', 'learner']],
+  [/^\/learning\/(sessions|enrollment|activities|attempts|missions)/, ['learner', 'path', 'streak']],
+  [/^\/assessments\//, ['learner', 'tests']], [/^\/learning\/streak\/celebrations/, ['streak']],
+  [/^\/learning\/(course-recommendations|practice-recommendations|cine|film-recommendations)/, ['recommendations']],
+  [/^\/reports/, ['reports']], [/^\/(admin\/signups|public\/signup|me\/signup)/, ['signups', 'accounts']],
+  [/^\/(me\/deletion|admin\/deletions|admin\/users\/[^/]+\/deletion)/, ['deletions', 'accounts']],
+  [/^\/(admin\/users|invitations|admin\/teachers)/, ['accounts', 'assignments']], [/^\/teacher-requests/, ['directory', 'assignments']],
+  [/^\/(me\/followers|follower-invitations|followers|learners\/[^/]+\/followers)/, ['followers']],
+  [/^\/(tests|testing|module-reviews)/, ['tests']],
+];
+function signalChange(pathname: string) {
+  if (typeof window === 'undefined') return;
+  const kinds = new Set(signalKinds.filter(([pattern]) => pattern.test(pathname)).flatMap(([, list]) => list));
+  for (const kind of kinds) window.dispatchEvent(new CustomEvent('linguacap:mock-signal', { detail: { kind } }));
+}
+
 export async function mockRequest<T>(path: string, token?: string,
   options?: { method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; idempotencyKey?: string }): Promise<T> {
   await new Promise((resolve) => setTimeout(resolve, 120 + Math.random() * 160));
@@ -3847,7 +3871,7 @@ export async function mockRequest<T>(path: string, token?: string,
   const url = new URL(path, 'http://simulateur.local');
   try {
     const result = await dispatch(method, path, token, (options ? options.body ?? {} : {}) as Json, options?.idempotencyKey);
-    if (method !== 'GET') save();
+    if (method !== 'GET') { save(); signalChange(url.pathname); }
     return structuredClone(payloadOf(result) ?? null) as T;
   } catch (error) {
     if (error instanceof HttpError) {

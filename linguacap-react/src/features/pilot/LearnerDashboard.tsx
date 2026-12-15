@@ -1,9 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { Callout, Card, Skeleton } from '../../design/kit';
 import { requestApi, type Profile } from '../../integration/api';
+import { useLive } from '../../integration/live';
+import { StreakChip, useStreak } from '../streak/streak-ui';
 import type { PathView } from '../../integration/v2';
 import { GoalPanel, type PlannedEnrollment } from './GoalPanel';
 import type { Grade } from './LearnerSession';
@@ -64,34 +66,30 @@ function LoadingView({ view }: { view: View }) {
 
 /** `profile` : profil courant transmis par l'espace (carte « Trouver un professeur » de l'accueil) ; lu à défaut sur `/me`. */
 export function LearnerDashboard({ token, name, view, profile }: { token: string; name: string; view: View; profile?: Profile }) {
-  const [data, setData] = useState<LearnerData | null>(null);
-  const [failure, setFailure] = useState('');
-  const [retry, setRetry] = useState(0);
+  // Accueil, planning et résultats partagent une lecture gardée (EVO-065) : un écran revisité s'affiche aussitôt et se
+  // relit seul quand le parcours, une séance, un résultat ou un message change.
+  const live = useLive<LearnerData>('learner-dashboard', () => Promise.all([
+    requestApi<PlannedEnrollment | null>('/learning/enrollment', token),
+    requestApi<Grade[]>('/assessments/results', token),
+    // Derniers messages de chaque fil (aperçu de l'accueil) ; une messagerie indisponible n'empêche pas l'accueil.
+    requestApi<ThreadList>('/messages/threads', token).then((list) => list.threads, () => null),
+    // Parcours multi-niveaux : absent d'un service antérieur à l'incrément, l'espace garde alors l'ancien planning.
+    requestApi<PathView | null>('/learning/path', token).catch(() => null),
+  ]).then(([enrollment, results, threads, path]) => ({ enrollment, results, threads, path })),
+  { kinds: ['path', 'learner', 'messages', 'contracts'] });
+  const data = live.data ?? null;
+  const error = live.error;
+  const failure = error ? (error instanceof Error && error.name !== 'TimeoutError' ? error.message : 'Le service est momentanément indisponible. Réessayez.') : '';
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      requestApi<PlannedEnrollment | null>('/learning/enrollment', token),
-      requestApi<Grade[]>('/assessments/results', token),
-      // Derniers messages de chaque fil (aperçu de l'accueil) ; une messagerie indisponible n'empêche pas l'accueil.
-      requestApi<ThreadList>('/messages/threads', token).then((list) => list.threads, () => null),
-      // Parcours multi-niveaux : absent d'un service antérieur à l'incrément, l'espace garde alors l'ancien planning.
-      requestApi<PathView | null>('/learning/path', token).catch(() => null),
-    ]).then(([enrollment, results, threads, path]) => {
-      if (active) setData({ enrollment, results, threads, path });
-    }).catch((error: unknown) => {
-      if (active) setFailure(error instanceof Error && error.name !== 'TimeoutError' ? error.message : 'Le service est momentanément indisponible. Réessayez.');
-    });
-    return () => { active = false; };
-  }, [token, retry]);
-
-  const refresh = () => { setFailure(''); setRetry((value) => value + 1); };
+  const refresh = () => { void live.reload(); };
+  const streak = useStreak(token, null, view === 'home');
   const pageTitle = view === 'home' ? `Bonjour ${firstName(name)}` : sectionTitle[view];
   const today = new Date();
   const dueToday = (data?.enrollment?.sessions ?? []).filter((session) => session.status !== 'completed' && daysFromToday(new Date(session.dueAt)) === 0).length;
   const description = view === 'home'
     ? <><time className="ld-date" dateTime={today.toISOString().slice(0, 10)}>{capitalize(formatDay.format(today))}</time>
-      {data && <span className="ld-date-note"> · {dueToday ? `${plural(dueToday, 'séance')} prévue${dueToday > 1 ? 's' : ''} aujourd’hui` : 'Aucune séance prévue aujourd’hui'}</span>}</>
+      {data && <span className="ld-date-note"> · {dueToday ? `${plural(dueToday, 'séance')} prévue${dueToday > 1 ? 's' : ''} aujourd’hui` : 'Aucune séance prévue aujourd’hui'}</span>}
+      {streak && streak.current > 0 && <span className="ld-date-streak"><StreakChip current={streak.current} best={streak.best} /></span>}</>
     : sectionText[view];
 
   const errorBanner = failure && (

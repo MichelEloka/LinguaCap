@@ -95,6 +95,7 @@ function PlanningCard({ path, token, onChanged }: { path: PathView; token: strin
   const proposal = useLoad<PathProposal | null>(
     () => path.proposal ? requestApi<PathProposal>(`/learning/paths/${pid}/proposal`, token) : Promise.resolve(null),
     [pid, token, path.proposal?.number, path.proposal?.status, path.validatedRevision],
+    { kinds: ['contracts', 'path'], learner: path.learnerId },
   );
   const data = proposal.data ?? null;
   const capacity = weeklyCapacity(path.availability);
@@ -166,7 +167,7 @@ function ContractCard({ path, learnerName, token, onChanged }: { path: PathView;
   const pid = encodeURIComponent(path.id);
   const first = learnerName.trim().split(/\s+/)[0] || learnerName;
   const history = useLoad<Contract[]>(() => requestApi<Contract[]>(`/learning/paths/${pid}/contracts`, token),
-    [pid, token, path.contract.pending?.number, path.contract.current?.number]);
+    [pid, token, path.contract.pending?.number, path.contract.current?.number], { kinds: ['contracts'], learner: path.learnerId });
   const { current, pending, engaged } = path.contract;
   const contracts = history.data ?? [];
 
@@ -218,7 +219,8 @@ function AdditionsCard({ path, token, refresh, onAdd, onChanged }: {
   const pid = encodeURIComponent(path.id);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
-  const additions = useLoad<Addition[]>(() => requestApi<Addition[]>(`/learning/paths/${pid}/additions`, token), [pid, token, refresh]);
+  const additions = useLoad<Addition[]>(() => requestApi<Addition[]>(`/learning/paths/${pid}/additions`, token), [pid, token, refresh],
+    { kinds: ['path'], learner: path.learnerId });
   const active = (additions.data ?? []).filter((addition) => !addition.removedAt)
     .sort((a, b) => b.addedAt.localeCompare(a.addedAt));
   const canEdit = path.permissions.canAddCourses;
@@ -411,7 +413,8 @@ export function StaffPathTab({ learnerId, learnerName, token, legacy, onChanged 
   const [reload, setReload] = useState(0);
   const [adding, setAdding] = useState(false);
   const [proposing, setProposing] = useState(false);
-  const path = useLoad<PathView | null>(() => requestApi<PathView | null>(`/learning/path?learnerId=${id}`, token), [id, token, reload]);
+  const path = useLoad<PathView | null>(() => requestApi<PathView | null>(`/learning/path?learnerId=${id}`, token), [id, token, reload],
+    { kinds: ['path', 'contracts', 'learner'], learner: learnerId });
   const first = learnerName.trim().split(/\s+/)[0] || learnerName;
   const changed = () => { setReload((count) => count + 1); onChanged?.(); };
 

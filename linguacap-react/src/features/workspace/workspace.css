@@ -203,3 +203,20 @@
 .ws-skel-tab > i { width: 22px; height: 22px; border-radius: var(--r-sm); }
 /* Le contenu ne rejoue pas son entrée sur des blocs de chargement : il entre quand la page arrive. */
 .ws-content:has(> .ws-skel-page:first-child) { animation: none; }
+
+/* Temps réel (EVO-065) : sur téléphone et tablette, les écrans se tiennent à jour seuls. Pas de bouton « Actualiser »
+   (`.lc-refresh`), et pas de « tirer pour recharger » du navigateur, qui rechargerait toute l'application. */
+@media (max-width: 1100px), (hover: none) and (pointer: coarse) {
+  .lc-refresh { display: none !important; }
+  html:has(.ws), html:has(.ws) body { overscroll-behavior-y: none; }
+}
+
+/* Témoin de coupure du temps réel : pastille au-dessus de la barre du bas (téléphone) ou en bas de l'écran. */
+.ws-live-notice { position: fixed; left: 50%; bottom: calc(var(--ws-tabbar, 0px) + .75rem); z-index: 40; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: .45rem; max-width: calc(100vw - 2rem); margin: 0; padding: .45rem .85rem;
+  border: 1px solid var(--warning-300); border-radius: var(--r-full); background: var(--warning-50); color: var(--warning-900);
+  font-size: var(--text-xs); box-shadow: var(--shadow-lg); animation: ws-live-in var(--t-slow) var(--ease); }
+.ws-live-spin { animation: ws-live-spin 1.4s linear infinite; }
+@keyframes ws-live-in { from { opacity: 0; transform: translate(-50%, .5rem); } }
+@keyframes ws-live-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ws-live-notice, .ws-live-spin { animation: none; } }

@@ -9,14 +9,17 @@ import { Badge, PageHeading } from '../../components/ui';
 import { apiBase, authLinkParams, isApiMode } from '../../app/config';
 import { accessRestrictedEvent, checkHealth, fetchProfile, roleNames, sessionExpiredEvent, supabase } from '../../integration/api';
 import type { Profile } from '../../integration/api';
-import { forgetPostponedTerms, screenPattern, signupOpen } from '../../integration/account';
+import { forgetPostponedTerms, legalTextsValidated, screenPattern, signupOpen, termsPostponed } from '../../integration/account';
 import { forgetDevicePush, syncDevicePush } from '../../integration/push';
+import { connectRealtime } from '../../integration/realtime';
+import { setLiveScope } from '../../integration/live';
 import { staffWorkspaceLinks } from '../pilot/staff-navigation';
 import { withDirectoryLink } from '../directory/directory-navigation';
 import { withTestsLink } from '../testing/testing-navigation';
 import { TesterProvider } from '../testing/tester-context';
 import { PageSkeleton, WorkspaceFrame, WorkspaceSkeleton } from '../workspace/WorkspaceFrame';
 import { NotificationBell } from '../exchanges/NotificationBell';
+import { RealtimeIndicator } from '../workspace/RealtimeIndicator';
 import { AccessGate } from '../account/AccessGate';
 import { TermsPrompt } from '../account/TermsPrompt';
 import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
@@ -55,6 +58,7 @@ const LearnerPilot = lazy(() => import('../pilot/LearnerPilot').then((module) =>
 const StaffPilot = lazy(() => import('../pilot/StaffPilot').then((module) => ({ default: module.StaffPilot })));
 const FollowerPilot = lazy(() => import('../follower/FollowerPilot').then((module) => ({ default: module.FollowerPilot })));
 // Signalement d'un écran (EVO-048, lot F7) : « Signaler un problème » du menu du compte.
+const StreakCelebrationGate = lazy(() => import('../streak/StreakCelebration').then((module) => ({ default: module.StreakCelebrationGate })));
 const ReportDialog = lazy(() => import('../reports/ReportDialog').then((module) => ({ default: module.ReportDialog })));
 
 /** Champ de mot de passe avec bouton d'affichage (placé hors du libellé pour garder un nom accessible exact). */
@@ -363,6 +367,10 @@ export function ConnectedPage() {
   const userId = session?.user.id ?? null;
   if ((stable?.userId ?? null) !== userId) setStable(session ? { userId: session.user.id, token: session.access_token } : null);
   const token = stable && stable.userId === userId ? stable.token : session?.access_token;
+  // Mémoire des lectures (EVO-065) : celle du compte connecté, reprise de l'onglet ; une autre session repart de zéro.
+  // Posée pendant le rendu, avant que les écrans du compte ne lisent.
+  if (session) setLiveScope(session.user.id);
+  else if (!loading) setLiveScope(null);
 
   useEffect(() => {
     let active = true;
@@ -383,9 +391,14 @@ export function ConnectedPage() {
     void syncDevicePush(token, profile.id);
   }, [token, profile]);
 
+  // Temps réel (EVO-065) : un canal par compte, ouvert avec l'espace et fermé à la déconnexion.
+  const profileId = profile?.id ?? null;
+  useEffect(() => (profileId ? connectRealtime(profileId) : undefined), [profileId]);
+
   // Une session refusée par l'API (expirée ou révoquée) ferme l'espace et renvoie vers la connexion.
   useEffect(() => {
     function expire() {
+      setLiveScope(null);
       void supabase?.auth.signOut({ scope: 'local' }).finally(() => navigate('/connexion?session=expiree', { replace: true }));
     }
     window.addEventListener(sessionExpiredEvent, expire);
@@ -416,6 +429,7 @@ export function ConnectedPage() {
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) setSignOutError('La déconnexion a échoué. Réessayez.');
       else {
+        setLiveScope(null);
         forgetPostponedTerms();
         navigate('/', { replace: true });
       }
@@ -444,6 +458,14 @@ export function ConnectedPage() {
           reportsHref={reportsInNavigation ? undefined : '/espace/signalements'}
           bell={<NotificationBell key={profile.id} token={token} role={profile.role} />}>
           {signOutError && <p className="inline-message warning" role="alert">{signOutError}</p>}
+          <RealtimeIndicator />
+          {/* Palier de série atteint (EVO-066) : confettis et félicitations à l'ouverture de l'espace de l'élève. */}
+          {profile.role === 'learner' && (
+            <Suspense fallback={null}>
+              <StreakCelebrationGate token={token}
+                paused={Boolean(profile.termsPending) && legalTextsValidated() && !termsPostponed(profile.id)} />
+            </Suspense>
+          )}
           {/* Un professeur pas encore accueilli ne voit pas l'espace avant l'accueil : la toile nuit le recouvre pendant le chargement. */}
           <Suspense fallback={profile.role === 'teacher' && profile.teacherProfile && !profile.teacherProfile.onboardedAt
             ? createPortal(<div className="acc-journey-boot" role="status" aria-label="Préparation de votre accueil…" />, document.body)

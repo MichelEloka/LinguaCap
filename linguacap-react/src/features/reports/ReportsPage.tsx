@@ -15,6 +15,7 @@ import { Archive, ArrowLeft, ArrowRight, BookOpen, CircleCheck, Flag, Inbox, Lis
 import { Badge, EmptyState, PageHeading } from '../../components/ui';
 import { Callout, Card, Drawer, Segmented, SkeletonCard, SplitView } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { useLiveSignal } from '../../integration/live';
 import {
   isClosedReport, reportCategories, reportCategoryLabels, reportNumber, reportTargetLabels, type Report, type ReportCategory, type ReportEvent,
   type ReportList, type ReportTargetKind,
@@ -74,6 +75,7 @@ function MyReports({ token }: { token: string }) {
   const [reports, setReports] = useState<Report[] | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  useLiveSignal(['reports'], () => setReload((value) => value + 1));
   const [filter, setFilter] = useState<'all' | 'open' | 'closed'>('all');
   const [seenNow, setSeenNow] = useState<Set<string>>(() => new Set());
   const [events, setEvents] = useState<Record<string, ReportEvent[]>>({});
@@ -233,6 +235,7 @@ function ReportQueue({ token }: { token: string }) {
   const [counts, setCounts] = useState<ReportList['counts'] | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  useLiveSignal(['reports'], () => setReload((value) => value + 1));
   const selected = params.get('report');
 
   useEffect(() => {

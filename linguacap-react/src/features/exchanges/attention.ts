@@ -1,8 +1,12 @@
 /**
  * Résumé « À traiter » et avis non lus, partagé par la cloche, les pastilles de la barre latérale et les écrans
- * (GET /notifications/summary). Les comptes sont lus en direct par le Suivi à chaque appel : l'interface interroge toutes
- * les 30 s quand l'onglet est visible (60 s après 5 min sans interaction, jamais onglet masqué), tout de suite au retour
- * sur l'onglet, à chaque changement d'écran et après une action qui change un compte (`notifyAttentionChanged()`).
+ * (GET /notifications/summary). Les comptes sont lus en direct par le Suivi à chaque appel.
+ *
+ * - Temps réel ouvert (EVO-065) : relu à chaque signal (regroupés en 400 ms) et à chaque reconnexion ; une relecture de
+ *   filet toutes les 5 minutes couvre ce qui change avec l'heure seule (cartes dues, échéances).
+ * - Sans temps réel : interrogé toutes les 30 s quand l'onglet est visible (60 s après 5 min sans interaction, jamais
+ *   onglet masqué), tout de suite au retour sur l'onglet et à chaque changement d'écran.
+ * - Toujours : après une action qui change un compte (`notifyAttentionChanged()`).
  *
  * Signature partagée (plan P2, §10.3) : `useAttention()` lit le résumé ; `notifyAttentionChanged()` demande une relecture
  * immédiate après une action (message lu, question répondue, carte révisée, contrat décidé…).
@@ -11,6 +15,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { requestApi } from '../../integration/api';
 import { attentionChangedEvent, type NotificationSummary, type TodoKind } from '../../integration/exchanges';
 import { setWorkspaceBadge } from '../workspace/badges';
+import { onRealtimeSignal, onRealtimeStatus, realtimeGeneration, realtimeStatus } from '../../integration/realtime';
 
 export interface AttentionState {
   /** Dernier résumé reçu (gardé si une relecture échoue) ; null avant le premier. */
@@ -23,6 +28,9 @@ const VISIBLE_DELAY = 30_000;
 const IDLE_DELAY = 60_000;
 const IDLE_AFTER = 5 * 60_000;
 const MIN_GAP = 1_500;
+/** Temps réel ouvert : relecture de filet. */
+const LIVE_DELAY = 5 * 60_000;
+const SIGNAL_DELAY = 400;
 
 let state: AttentionState = { summary: null, status: 'idle' };
 const listeners = new Set<() => void>();
@@ -111,10 +119,11 @@ export function useAttentionPolling(sessionToken: string, pathname: string) {
     token = sessionToken;
     let lastInteraction = Date.now();
     let timer = 0;
+    let signalTimer = 0;
     const schedule = () => {
       window.clearTimeout(timer);
       const idle = Date.now() - lastInteraction > IDLE_AFTER;
-      timer = window.setTimeout(tick, idle ? IDLE_DELAY : VISIBLE_DELAY);
+      timer = window.setTimeout(tick, realtimeStatus() === 'live' ? LIVE_DELAY : idle ? IDLE_DELAY : VISIBLE_DELAY);
     };
     const tick = () => {
       if (document.visibilityState === 'visible') void refreshAttention();
@@ -123,11 +132,27 @@ export function useAttentionPolling(sessionToken: string, pathname: string) {
     const visible = () => {
       if (document.visibilityState !== 'visible') return;
       lastInteraction = Date.now();
+      // En direct, rien n'a été manqué (un canal fermé pendant l'absence se rouvre et relit à la reconnexion).
+      if (realtimeStatus() === 'live') return;
       void refreshAttention();
       schedule();
     };
     const changed = () => { void refreshAttention(); schedule(); };
     const interact = () => { lastInteraction = Date.now(); };
+    // La série de jours ne change aucun compte « À traiter ».
+    const offSignal = onRealtimeSignal((signal) => {
+      if (signal.kind === 'streak') return;
+      window.clearTimeout(signalTimer);
+      signalTimer = window.setTimeout(changed, SIGNAL_DELAY);
+    });
+    let generation = realtimeGeneration();
+    const offStatus = onRealtimeStatus(() => {
+      if (realtimeStatus() === 'live' && realtimeGeneration() !== generation) {
+        const reconnected = generation !== 0;
+        generation = realtimeGeneration();
+        if (reconnected) changed(); else schedule();
+      } else if (realtimeStatus() !== 'live') schedule();
+    });
     void refreshAttention();
     schedule();
     document.addEventListener('visibilitychange', visible);
@@ -136,6 +161,9 @@ export function useAttentionPolling(sessionToken: string, pathname: string) {
     window.addEventListener('keydown', interact);
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(signalTimer);
+      offSignal();
+      offStatus();
       document.removeEventListener('visibilitychange', visible);
       window.removeEventListener(attentionChangedEvent, changed);
       window.removeEventListener('pointerdown', interact);
@@ -149,8 +177,9 @@ export function useAttentionPolling(sessionToken: string, pathname: string) {
     };
   }, [sessionToken]);
 
-  // Changement d'écran : relecture (sauf si la dernière date de moins de 1,5 s, par exemple au premier affichage).
+  // Changement d'écran sans temps réel : relecture (sauf si la dernière date de moins de 1,5 s, par exemple au premier
+  // affichage). En direct, le résumé est déjà à jour.
   useEffect(() => {
-    if (Date.now() - lastFetch > MIN_GAP) void refreshAttention();
+    if (realtimeStatus() !== 'live' && Date.now() - lastFetch > MIN_GAP) void refreshAttention();
   }, [pathname]);
 }

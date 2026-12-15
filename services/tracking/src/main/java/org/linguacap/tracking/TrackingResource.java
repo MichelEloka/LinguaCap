@@ -45,6 +45,7 @@ public class TrackingResource {
     @Inject AgroalDataSource dataSource;
     @Inject ObjectMapper mapper;
     @Inject ExchangeStore exchanges;
+    @Inject TrackingSync sync;
 
     @ConfigProperty(name = "lingua.services.identity")
     String identityUrl;
@@ -56,6 +57,7 @@ public class TrackingResource {
     @Path("/overview")
     public ObjectNode overview(@QueryParam("learnerId") String requestedLearnerId) {
         UUID callerId = actor.id();
+        sync.catchUp();
         String role = identities.current(callerId).path("role").asText();
         if (!isEducator(role)) {
             throw HttpError.forbidden("Le suivi des élèves est réservé aux comptes habilités.");
@@ -172,6 +174,7 @@ public class TrackingResource {
     @Path("/learners/{id}")
     public ObjectNode learner(@PathParam("id") String requestedLearnerId) {
         UUID callerId = actor.id();
+        sync.catchUp();
         String role = identities.current(callerId).path("role").asText();
         if (!isEducator(role)) {
             throw HttpError.forbidden("La fiche élève est réservée au professeur référent et à l’administration.");

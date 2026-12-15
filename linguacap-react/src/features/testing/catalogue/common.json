@@ -289,6 +289,17 @@
       "condition": "Téléphone, application non installée"
     },
     {
+      "id": "common.application.temps-reel-coupure",
+      "area": "application",
+      "title": "Voir le témoin de reconnexion quand la connexion est coupée",
+      "where": "/espace",
+      "steps": [
+        "Dans l’espace, couper le réseau (mode avion) une dizaine de secondes.",
+        "Rétablir le réseau."
+      ],
+      "expected": "Après quelques secondes, une pastille « Hors ligne » ou « Reconnexion… » s’affiche en bas de l’écran ; les données restent affichées. Au retour du réseau, elle disparaît et les écrans se remettent à jour seuls."
+    },
+    {
       "id": "common.connexion.se-connecter",
       "area": "connexion",
       "title": "Se connecter avec son adresse et son mot de passe",

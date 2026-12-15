@@ -14,6 +14,8 @@ import {
 import { Badge, EmptyState, PageHeading, ProgressBar, StatCard, type BadgeTone } from '../../components/ui';
 import { Avatar, Callout, Card, Drawer, Facts, SkeletonCard, Timeline, useToast, type TimelineEntry } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { useLiveSignal } from '../../integration/live';
+import type { RealtimeKind } from '../../integration/realtime';
 import {
   certificateChoices, languageById, nextPublishedLevel, publishedLevels, sameCertificate, targetChoices, useLanguages,
 } from '../../integration/languages';
@@ -82,8 +84,14 @@ export function errorText(error: unknown) {
   return error instanceof Error ? error.message : 'Cette action est temporairement indisponible.';
 }
 
-/** Chargement d'une réponse de l'API : `data` vaut `undefined` tant que rien n'est arrivé (une réponse `null` est valable). */
-export function useLoad<T>(loader: () => Promise<T>, deps: readonly unknown[]) {
+/** Temps réel d'une lecture `useLoad` : genres de signaux qui la changent, élève concerné, écart minimal entre relectures. */
+export interface LoadLive { kinds: readonly RealtimeKind[]; learner?: string | null; minGapMs?: number }
+
+/**
+ * Chargement d'une réponse de l'API : `data` vaut `undefined` tant que rien n'est arrivé (une réponse `null` est valable).
+ * `live` (EVO-065) : la lecture est refaite en arrière-plan quand un signal de ces genres arrive (donnée affichée gardée).
+ */
+export function useLoad<T>(loader: () => Promise<T>, deps: readonly unknown[], live?: LoadLive) {
   const [state, setState] = useState<{ data: T | undefined; error: string; loading: boolean }>({ data: undefined, error: '', loading: true });
   const [tick, setTick] = useState(0);
   const latest = useRef(loader);
@@ -97,6 +105,8 @@ export function useLoad<T>(loader: () => Promise<T>, deps: readonly unknown[]) {
     );
     return () => { active = false; };
   }, [...deps, tick]);
+  useLiveSignal(live?.kinds ?? [], () => setTick((count) => count + 1),
+    { enabled: Boolean(live?.kinds.length), learner: live?.learner, minGapMs: live?.minGapMs });
   return { ...state, reload: () => setTick((count) => count + 1) };
 }
 
@@ -105,6 +115,7 @@ export function usePendingContracts(token: string, enabled = true) {
   return useLoad<PendingContract[]>(
     () => enabled ? requestApi<PendingContract[]>('/learning/contracts/pending', token) : Promise.resolve([]),
     [token, enabled],
+    { kinds: ['contracts'] },
   );
 }
 
@@ -643,8 +654,10 @@ export function ContractDecision({ pathId, learnerId, learnerName, languageId = 
   const id = encodeURIComponent(learnerId);
   const first = learnerName.trim().split(/\s+/)[0] || learnerName;
   const needsPath = Boolean(contract) || !languageId;
-  const path = useLoad<PathView | null>(() => needsPath ? requestApi<PathView | null>(`/learning/path?learnerId=${id}`, token) : Promise.resolve(null), [id, token, needsPath]);
-  const history = useLoad<Contract[]>(() => contract ? requestApi<Contract[]>(`/learning/paths/${pid}/contracts`, token) : Promise.resolve([]), [pid, token, Boolean(contract)]);
+  const path = useLoad<PathView | null>(() => needsPath ? requestApi<PathView | null>(`/learning/path?learnerId=${id}`, token) : Promise.resolve(null), [id, token, needsPath],
+    { kinds: ['path', 'contracts'], learner: learnerId });
+  const history = useLoad<Contract[]>(() => contract ? requestApi<Contract[]>(`/learning/paths/${pid}/contracts`, token) : Promise.resolve([]), [pid, token, Boolean(contract)],
+    { kinds: ['contracts'], learner: learnerId });
   const decidable = Boolean(contract && (contract.canAccept || contract.canReject) && contract.status === 'pending_teacher');
 
   async function accept() {
@@ -824,7 +837,7 @@ export function ContractsPage({ admin, token }: { admin: boolean; token: string 
       <PageHeading title="Contrats" description={admin
         ? 'Parcours proposés par les élèves : validez les conditions ou proposez-en d’autres.'
         : 'Parcours proposés par vos élèves : validez les conditions ou proposez-en d’autres.'}
-        action={<button type="button" className="btn btn-outline" onClick={pending.reload}><RefreshCw size={17} aria-hidden="true" /> Actualiser</button>} />
+        action={<button type="button" className="btn btn-outline lc-refresh" onClick={pending.reload}><RefreshCw size={17} aria-hidden="true" /> Actualiser</button>} />
 
       {pending.error ? (
         <div className="staff-error" role="alert"><p>{pending.error}</p>

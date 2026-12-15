@@ -23,8 +23,8 @@ import org.linguacap.learning.CardRules.Summary;
 
 /**
  * Ce qui attend un élève pour les rappels du soir (EVO-062, EVO-064), route interne appelée par Suivi pour le compte de
- * l'élève (non exposée par la passerelle) : cartes du jour et propositions de contrat de son équipe qui attendent sa
- * réponse. Le jeu de cartes est lu en base seulement, comme le résumé servi à l'équipe pédagogique : ni recherche de
+ * l'élève (non exposée par la passerelle) : cartes du jour, propositions de contrat de son équipe qui attendent sa
+ * réponse et série de jours prévus tenus (EVO-066). Le jeu de cartes est lu en base seulement, comme le résumé servi à l'équipe pédagogique : ni recherche de
  * nouvelles sources, ni appel au catalogue, ni écriture. Un compte qui n'est pas élève reçoit 404.
  */
 @Path("/v1/internal/learning/reminders")
@@ -49,8 +49,20 @@ public class LearnerReminderResource {
         Plan plan = CardRules.plan(active, deck.order(), deck.today(), deck.settings(), now, null);
         Summary summary = CardRules.summary(active, plan, deck.today(), deck.streak());
         Awaiting awaiting = awaiting(learnerId);
+        StreakRules.Streak streak = planStreak(learnerId);
         return new Reminders(summary.due(), summary.newAvailable(), summary.reviewedToday(), summary.streakDays(),
-                summary.total(), awaiting.count(), awaiting.since() == null ? null : awaiting.since().toString());
+                summary.total(), awaiting.count(), awaiting.since() == null ? null : awaiting.since().toString(),
+                streak.current(), streak.today());
+    }
+
+    /** Série de jours prévus tenus (EVO-066), pour le rappel « votre série est en jeu ». */
+    private StreakRules.Streak planStreak(UUID learnerId) {
+        try (Connection connection = dataSource.getConnection()) {
+            return StreakResource.read(connection, learnerId, OffsetDateTime.now(), false);
+        } catch (SQLException error) {
+            LOG.errorf("Learner reminder streak failed (SQLSTATE %s)", error.getSQLState());
+            throw HttpError.unavailable("La série est temporairement indisponible.");
+        }
     }
 
     private record Awaiting(int count, OffsetDateTime since) {}
@@ -77,8 +89,9 @@ public class LearnerReminderResource {
      * due : cartes à revoir aujourd'hui ; newAvailable : nouvelles cartes encore possibles ; reviewedToday : révisions
      * du jour du pilote ; streakDays : jours consécutifs avec au moins une révision ; total : cartes du jeu ;
      * contractsAwaiting : propositions de contrat qui attendent sa réponse, la plus ancienne depuis contractsWaitingSince
-     * (date ISO, null sans proposition).
+     * (date ISO, null sans proposition) ; planStreak : jours prévus tenus d'affilée (EVO-066) ; planToday : état du jour
+     * (kept, pending, rest).
      */
     public record Reminders(int due, int newAvailable, int reviewedToday, int streakDays, int total, int contractsAwaiting,
-                            String contractsWaitingSince) {}
+                            String contractsWaitingSince, int planStreak, String planToday) {}
 }

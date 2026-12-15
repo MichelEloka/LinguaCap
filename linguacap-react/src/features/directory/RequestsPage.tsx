@@ -21,6 +21,7 @@ import {
   requestStatusLabels, type DeclineReason, type DirectoryCardView, type TeacherRequest, type TeacherRequestDecline, type TeacherRequestStatus,
 } from '../../integration/directory';
 import { levelLabel } from '../../integration/v2';
+import { useLiveSignal } from '../../integration/live';
 import { notifyAttentionChanged } from '../exchanges/attention';
 import { AvailabilityPill, agoLabel, dayLabel, weeklyLabel } from './directory-parts';
 import { LearnersTabs } from './LearnersTabs';
@@ -209,6 +210,8 @@ function TeacherRequests({ token }: { token: string }) {
     }
   }, [token]);
   useEffect(() => { void load(); }, [load]);
+  // Demande acceptée, refusée, retirée ou expirée (EVO-065).
+  useLiveSignal(['directory', 'assignments'], () => { void load(); });
 
   async function accept() {
     if (!accepting || busy) return;
@@ -322,6 +325,8 @@ function AdminRequests({ token }: { token: string }) {
     }
   }, [token]);
   useEffect(() => { void load(); }, [load]);
+  // Demande acceptée, refusée, retirée ou expirée (EVO-065).
+  useLiveSignal(['directory', 'assignments'], () => { void load(); });
 
   async function withdraw() {
     if (!withdrawing || busy) return;

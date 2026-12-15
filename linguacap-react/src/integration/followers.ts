@@ -161,6 +161,8 @@ export interface FollowerView {
   teacher: { displayName: string } | null;
   thread: { unread: number; lastMessageAt: string | null };
   freshness: { syncedAt: string | null } | null;
+  /** Série de jours prévus tenus d'affilée (EVO-066, contrat 1.20.0) ; null d'un service antérieur. */
+  streak: { current: number; best: number } | null;
 }
 
 export const followStatusLabels: Record<FollowStatus, { label: string; tone: 'green' | 'amber' | 'neutral' | 'blue' }> = {
@@ -265,6 +267,7 @@ export function parseFollowerView(raw: unknown): FollowerView {
     teacher: isObject(data.teacher) && typeof data.teacher.displayName === 'string' ? { displayName: data.teacher.displayName } : null,
     thread: { unread: count(thread.unread), lastMessageAt: textOrNull(thread.lastMessageAt) },
     freshness: isObject(data.freshness) ? { syncedAt: textOrNull(data.freshness.syncedAt) } : null,
+    streak: isObject(data.streak) ? { current: count(data.streak.current), best: count(data.streak.best) } : null,
   };
 }
 

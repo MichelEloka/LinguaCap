@@ -13,6 +13,8 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import { AlertCircle, ArrowLeft, CheckCheck, Clock3, Loader2, Lock, MessageCircle, RotateCcw, Send } from 'lucide-react';
 import { Callout, Chip, Skeleton, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { useLiveSignal } from '../../integration/live';
+import { realtimeStatus } from '../../integration/realtime';
 import {
   channelLabels, messageLimits, messageProblem, roleNamesOf, threadKey, threadQuery, type MessageChannel, type ReadMessagesResult,
   type SendMessageRequest, type Thread, type ThreadMessage, type ThreadPage,
@@ -169,7 +171,9 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
 
   const publish = useCallback((next: Thread) => { setThread(next); onChangeRef.current?.(next); }, []);
 
-  // Lecture du fil (page la plus récente), puis toutes les 20 s quand l'onglet est visible.
+  // Lecture du fil (page la plus récente) ; puis à chaque signal de la messagerie pour cet élève (EVO-065), ou toutes les
+  // 20 s quand l'onglet est visible si le temps réel n'est pas ouvert.
+  useLiveSignal(['messages'], () => setReload((count) => count + 1), { learner: learnerId });
   useEffect(() => {
     let active = true;
     const load = () => requestApi<ThreadPage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}${threadQuery(ref, { limit: messageLimits.page })}`, token).then((page) => {
@@ -184,7 +188,9 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
       if (!loaded.current) { setNextBefore(page.nextBefore); loaded.current = true; }
     }, (failure: unknown) => { if (active && !loaded.current) setError(errorText(failure)); });
     void load();
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void load(); }, POLL);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && realtimeStatus() !== 'live') void load();
+    }, POLL);
     return () => { active = false; window.clearInterval(timer); };
   }, [key, token, publish, reload]);
 

@@ -16,6 +16,8 @@ import {
 } from '../../integration/exchanges';
 import type { Moderated } from '../../integration/reports';
 import type { LibraryActivity } from '../../integration/v2';
+import { useLiveSignal } from '../../integration/live';
+import { useRealtimeStatus } from '../../integration/realtime';
 import { LessonContent } from '../pilot/LessonContent';
 import { MediaSequence } from '../pilot/study-media';
 import { BilingualText } from '../pilot/bilingual';
@@ -30,10 +32,13 @@ type Side = 'learner' | 'staff';
 /** Questions lues en direct (relues quand la cloche signale un changement) ; `query` : paramètres sans « ? ». */
 function useQuestions(token: string, query: string) {
   const attention = useAttention();
-  const signal = `${attention.count('questions')}/${attention.count('answers')}`;
+  const status = useRealtimeStatus();
+  const signal = status === 'live' ? 'live' : `${attention.count('questions')}/${attention.count('answers')}`;
   const [questions, setQuestions] = useState<CourseQuestion[] | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  // Nouvelle question ou réponse (EVO-065) ; sans temps réel, la cloche sert de signal.
+  useLiveSignal(['questions'], () => setReload((value) => value + 1));
   useEffect(() => {
     let active = true;
     requestApi<QuestionList>(`/questions?${query}`, token).then((list) => {

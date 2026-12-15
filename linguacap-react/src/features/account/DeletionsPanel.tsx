@@ -113,7 +113,7 @@ export function DeletionsPanel({ token, deletions, error, onReload, onOpenUser }
           { value: 'open', label: `En cours · ${counts.open}` },
           { value: 'closed', label: `Terminées · ${counts.closed}` },
         ]} />
-        <button className="icon-button admin-refresh" type="button" onClick={onReload} aria-label="Actualiser les suppressions" title="Actualiser">
+        <button className="icon-button admin-refresh lc-refresh" type="button" onClick={onReload} aria-label="Actualiser les suppressions" title="Actualiser">
           <RefreshCw size={18} aria-hidden="true" />
         </button>
       </div>

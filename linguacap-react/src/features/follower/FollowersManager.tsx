@@ -10,6 +10,7 @@ import { Dialog, EmptyState } from '../../components/ui';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import { FORMER_FOLLOWER, type Thread, type ThreadList } from '../../integration/exchanges';
+import { useLiveSignal } from '../../integration/live';
 import {
   followerLimits, isOpenLink, parseLearnerFollowers, type FollowerInviteRequest, type FollowerInviteResult, type FollowerLink, type LearnerFollowers,
 } from '../../integration/followers';
@@ -34,6 +35,7 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
   const [data, setData] = useState<LearnerFollowers | null>(initial);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  useLiveSignal(['followers'], () => setReload((value) => value + 1), { learner: learnerId });
   const [inviting, setInviting] = useState(false);
   const [revoking, setRevoking] = useState<FollowerLink | null>(null);
   const [reading, setReading] = useState<{ followerId: string } | null>(null);

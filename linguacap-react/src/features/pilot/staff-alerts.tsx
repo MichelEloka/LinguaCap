@@ -66,7 +66,7 @@ export function AlertsPage({ admin, token }: { admin: boolean; token: string }) 
   return (
     <div className="staff-page">
       <PageHeading title="Alertes" description={learners ? (alerts.length ? plural(alerts.length, 'alerte ouverte', 'alertes ouvertes') : 'Aucune alerte ouverte') : undefined}
-        action={<button type="button" onClick={reload} className="btn btn-outline"><RefreshCw size={17} aria-hidden="true" /> Actualiser</button>} />
+        action={<button type="button" onClick={reload} className="btn btn-outline lc-refresh"><RefreshCw size={17} aria-hidden="true" /> Actualiser</button>} />
       {error ? <StaffError message={error} onRetry={reload} />
         : !learners ? <SkeletonCard lines={4} label="Chargement des alertes…" />
         : !alerts.length || !selected || !alert ? (

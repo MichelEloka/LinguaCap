@@ -144,7 +144,7 @@ export function LearnersPage({ admin, token }: { admin: boolean; token: string }
   return (
     <div className="staff-page">
       <PageHeading title={admin ? 'Élèves' : 'Mes élèves'} description={description} action={<>
-        <button className="btn btn-outline" type="button" onClick={() => { reload(); corrections.reload(); }}><RefreshCw size={17} aria-hidden="true" /> Actualiser</button>
+        <button className="btn btn-outline lc-refresh" type="button" onClick={() => { reload(); corrections.reload(); }}><RefreshCw size={17} aria-hidden="true" /> Actualiser</button>
         <Link className="btn btn-primary" to="/espace/invitations"><UserPlus size={17} aria-hidden="true" /> Inviter</Link>
       </>} />
 

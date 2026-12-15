@@ -5,12 +5,14 @@
  * « Tous / Non lus », recherche par nom). Le fil choisi est dans l'adresse (`?fil=<élève>/<canal>`, ou
  * `?fil=<élève>/follower/<suiveur>` pour un fil élève–suiveur).
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { HelpCircle, Inbox, MessagesSquare, RotateCcw } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { Callout, SearchField, Segmented, SkeletonCard, SplitView } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { useLive } from '../../integration/live';
+import { realtimeStatus } from '../../integration/realtime';
 import { parseThreadKey, sameThread, threadKeyOf, type Thread, type ThreadList, type ThreadRef } from '../../integration/exchanges';
 import { relationLabels, relationOf, type FollowedList, type FollowerLinkList } from '../../integration/followers';
 import { useAttention } from './attention';
@@ -95,9 +97,14 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
   const compact = useCompact();
   const attention = useAttention();
   const unreadSignal = attention.count('messages');
-  const [threads, setThreads] = useState<Thread[] | null>(null);
-  const [failure, setFailure] = useState('');
-  const [reload, setReload] = useState(0);
+  // Liste gardée (EVO-065) : affichée aussitôt au retour sur l'écran, relue à chaque signal de la messagerie.
+  const live = useLive<Thread[]>('message-threads', () => requestApi<ThreadList>('/messages/threads', token).then((list) => list.threads),
+    { kinds: ['messages'] });
+  // Le suiveur ne voit que ses fils (le service n'en sert pas d'autre ; garde de l'interface en plus).
+  const threads = useMemo(() => live.data && (side === 'follower' ? live.data.filter((thread) => thread.channel === 'follower') : live.data),
+    [live.data, side]);
+  const failure = live.error ? errorText(live.error) : '';
+  const { reload, mutate } = live;
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const selected = parseThreadKey(params.get('fil'));
@@ -105,17 +112,13 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
   const relationOfThread = useRelations(token, side, hasFollowerThreads);
   const text = headings[side];
 
-  // Liste relue au chargement et quand le nombre de messages non lus change (nouveau message reçu).
+  // Sans temps réel : liste relue quand le nombre de messages non lus change (nouveau message reçu).
+  const seenSignal = useRef(unreadSignal);
   useEffect(() => {
-    let active = true;
-    requestApi<ThreadList>('/messages/threads', token).then((list) => {
-      if (!active) return;
-      setFailure('');
-      // Le suiveur ne voit que ses fils (le service n'en sert pas d'autre ; garde de l'interface en plus).
-      setThreads(side === 'follower' ? list.threads.filter((thread) => thread.channel === 'follower') : list.threads);
-    }, (error: unknown) => { if (active) setFailure(errorText(error)); });
-    return () => { active = false; };
-  }, [token, reload, unreadSignal, side]);
+    if (seenSignal.current === unreadSignal) return;
+    seenSignal.current = unreadSignal;
+    if (realtimeStatus() !== 'live') void reload();
+  }, [unreadSignal, reload]);
 
   const open = useCallback((thread: ThreadRef | null, replace = false) => {
     setParams(thread ? { fil: threadKeyOf(thread) } : {}, { replace });
@@ -128,8 +131,8 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
   }, [compact, selected, threads, open]);
 
   const update = useCallback((next: Thread) => {
-    setThreads((list) => list && list.map((item) => sameThread(item, next) ? next : item));
-  }, []);
+    mutate((list) => (list ?? []).map((item) => sameThread(item, next) ? next : item));
+  }, [mutate]);
 
   const shown = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('fr');
@@ -158,7 +161,7 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
       {failure && !threads ? (
         <div className="ex-list-state" role="alert">
           <Callout tone="warning" title="Messages indisponibles"><p>{failure}</p>
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => setReload((value) => value + 1)}><RotateCcw size={15} aria-hidden="true" /> Réessayer</button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => { void reload(); }}><RotateCcw size={15} aria-hidden="true" /> Réessayer</button>
           </Callout>
         </div>
       ) : !threads ? (

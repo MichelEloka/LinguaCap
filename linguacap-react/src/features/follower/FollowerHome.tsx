@@ -10,6 +10,7 @@ import { Avatar, ProgressRing, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi, type Profile } from '../../integration/api';
 import { notifyAttentionChanged } from '../exchanges/attention';
 import { threadHref } from '../../integration/exchanges';
+import { useLiveSignal } from '../../integration/live';
 import {
   followerLimits, followStatusLabels, parseFollowedList, parseFollowerView, relationLabels,
   type FollowedInvitation, type FollowedLearner, type FollowedList, type FollowerView,
@@ -23,6 +24,8 @@ export function FollowerHome({ token, profile }: { token: string; profile: Profi
   const [list, setList] = useState<FollowedList | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  // Élève suivi ajouté ou retiré (EVO-065).
+  useLiveSignal(['followers'], () => setReload((value) => value + 1));
 
   useEffect(() => {
     let active = true;

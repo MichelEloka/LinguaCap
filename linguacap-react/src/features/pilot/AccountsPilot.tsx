@@ -7,6 +7,7 @@ import { fetchDeletions, fetchSignups, openDeletion, type AccountDeletion, type 
 import { SignupRequestsPanel } from '../account/SignupRequests';
 import { DeletionsPanel } from '../account/DeletionsPanel';
 import { requestApi, type AccountRole, type Permission, type Profile } from '../../integration/api';
+import { useLiveSignal } from '../../integration/live';
 import { LanguagePicker } from '../../components/LanguagePicker';
 import { availableLanguages, languageName, languages as allLanguages } from '../../domain/languages';
 import { formatDate, formatRelative, getError, RoleBadge, StateBadge, TestingBadges } from './admin-common';
@@ -228,6 +229,8 @@ export function InvitationsPanel({ token, refresh, learnersOnly = false }: { tok
   const [actionError, setActionError] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+  // Invitation acceptée, annulée ou expirée (EVO-065).
+  useLiveSignal(['accounts'], () => setReload((count) => count + 1));
   const [status, setStatus] = useState<InvitationStatus | null>(null);
   const [query, setQuery] = useState('');
   const [cancelling, setCancelling] = useState<Invitation | null>(null);
@@ -273,7 +276,7 @@ export function InvitationsPanel({ token, refresh, learnersOnly = false }: { tok
       <div className="admin-panel-head">
         <Toolbar>
           <SearchField value={query} onChange={setQuery} label="Rechercher une invitation" placeholder="Nom ou adresse e-mail" />
-          <button className="icon-button admin-refresh" type="button" onClick={() => setReload((count) => count + 1)} aria-label="Actualiser les invitations" title="Actualiser">
+          <button className="icon-button admin-refresh lc-refresh" type="button" onClick={() => setReload((count) => count + 1)} aria-label="Actualiser les invitations" title="Actualiser">
             <RefreshCw size={18} aria-hidden="true" />
           </button>
         </Toolbar>
@@ -416,6 +419,7 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
   onChanged?: () => void;
 }) {
   const [refresh, setRefresh] = useState(0);
+  useLiveSignal(['accounts', 'assignments', 'signups', 'deletions'], () => setRefresh((count) => count + 1), { minGapMs: 2_000 });
   const { users: listed, error } = useAdminUsers(token, true, refresh);
   // Une inscription à valider ou un compte effacé ne sont pas des comptes à gérer ici (onglets dédiés).
   const users = useMemo(() => listed?.filter((user) => user.status === 'active' || user.status === 'disabled') ?? null, [listed]);
@@ -449,7 +453,7 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
       <div className="admin-panel-head">
         <Toolbar>
           <SearchField value={query} onChange={setQuery} label="Rechercher un compte" placeholder="Nom ou adresse e-mail" />
-          <button className="icon-button admin-refresh" type="button" onClick={() => setRefresh((count) => count + 1)} aria-label="Actualiser les comptes" title="Actualiser">
+          <button className="icon-button admin-refresh lc-refresh" type="button" onClick={() => setRefresh((count) => count + 1)} aria-label="Actualiser les comptes" title="Actualiser">
             <RefreshCw size={18} aria-hidden="true" />
           </button>
         </Toolbar>
@@ -546,6 +550,9 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
   const [deletions, setDeletions] = useState<AccountDeletion[] | null>(null);
   const [deletionsError, setDeletionsError] = useState('');
   const [reload, setReload] = useState({ signups: 0, deletions: 0 });
+  // Nouvelle inscription, suppression programmée ou effacée (EVO-065).
+  useLiveSignal(['signups'], () => setReload((current) => ({ ...current, signups: current.signups + 1 })));
+  useLiveSignal(['deletions'], () => setReload((current) => ({ ...current, deletions: current.deletions + 1 })));
   const [focusUser, setFocusUser] = useState<string | null>(() => params.get('fiche'));
 
   // La fiche demandée par l'adresse s'ouvre une fois ; l'adresse redevient celle de l'onglet.

@@ -25,6 +25,7 @@ import org.linguacap.tracking.FollowerResource.Milestone;
 import org.linguacap.tracking.FollowerResource.MockExams;
 import org.linguacap.tracking.FollowerResource.MockResult;
 import org.linguacap.tracking.FollowerResource.Objective;
+import org.linguacap.tracking.FollowerResource.PlanStreak;
 import org.linguacap.tracking.FollowerResource.SectionPercent;
 import org.linguacap.tracking.FollowerResource.Teacher;
 import org.linguacap.tracking.FollowerResource.ThreadInfo;
@@ -74,7 +75,13 @@ final class FollowerRules {
                 milestones(facts.milestones()), facts.accompanied() ? new Teacher(facts.teacherName() == null
                         || facts.teacherName().isBlank() ? "Un professeur LinguaCap" : facts.teacherName()) : null,
                 new ThreadInfo(facts.unread(), MessageResource.instant(facts.lastMessageAt())),
-                new Freshness(MessageResource.instant(facts.syncedAt())));
+                new Freshness(MessageResource.instant(facts.syncedAt())), streak(path));
+    }
+
+    /** Série de jours prévus tenus (EVO-066), lue dans la synthèse d'Apprentissage ; null si elle manque. */
+    static PlanStreak streak(JsonNode path) {
+        if (path == null || !path.has("streakDays")) return null;
+        return new PlanStreak(Math.max(0, path.path("streakDays").asInt(0)), Math.max(0, path.path("bestStreak").asInt(0)));
     }
 
     /**

@@ -79,7 +79,7 @@ export function SignupRequestsPanel({ token, signups, error, onReload }: {
       <div className="admin-panel-head acct-signups-head">
         <Toolbar>
           <SearchField value={query} onChange={setQuery} label="Rechercher une demande" placeholder="Nom ou adresse e-mail" />
-          <button className="icon-button admin-refresh" type="button" onClick={onReload} aria-label="Actualiser les demandes" title="Actualiser">
+          <button className="icon-button admin-refresh lc-refresh" type="button" onClick={onReload} aria-label="Actualiser les demandes" title="Actualiser">
             <RefreshCw size={18} aria-hidden="true" />
           </button>
         </Toolbar>

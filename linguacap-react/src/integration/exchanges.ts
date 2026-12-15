@@ -311,7 +311,7 @@ export const notificationCategories: { kind: string; label: string; hint: string
   { kind: 'follow', label: 'Suiveurs', hint: 'Nouveau suiveur, suivi arrêté, jalons et synthèse du lundi' },
   { kind: 'directory', label: 'Annuaire des professeurs', hint: 'Demande de suivi acceptée, refusée ou expirée' },
   // Rappels automatiques (EVO-062 et EVO-064, contrat 1.18.0) : créés par le traitement de Suivi, aux heures de Paris.
-  { kind: 'reminder', label: 'Rappels', hint: 'Séance du jour, relances, bilans, cartes, élèves en alerte, point du jour' },
+  { kind: 'reminder', label: 'Rappels', hint: 'Séance du jour, série en jeu, relances, bilans, cartes, élèves en alerte, point du jour' },
 ];
 /** Catégorie d'un avis d'après son genre (`planning_updated` → `planning`). */
 export const notificationCategory = (kind: string) => kind.split('_')[0];

@@ -44,6 +44,7 @@ export function CourseRecoCard({ token }: { token: string }) {
   const list = useLoad<CourseRecommendation[]>(
     () => requestApi<CourseRecommendationList>('/learning/course-recommendations', token).then((data) => data.recommendations ?? []),
     [token, tick],
+    { kinds: ['recommendations'] },
   );
   const [later, setLater] = useState(readLater);
   const [opened, setOpened] = useState<CourseRecommendation | null>(null);

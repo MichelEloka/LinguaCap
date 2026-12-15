@@ -12,6 +12,7 @@ import { ArrowRight, Hourglass } from 'lucide-react';
 import { Avatar } from '../../design/kit';
 import { languageName } from '../../domain/languages';
 import { parseProfile, requestApi, type Profile } from '../../integration/api';
+import { useLive } from '../../integration/live';
 import { daysLeft, parseDirectoryTeacher, parseRequestList, type DirectoryTeacher, type TeacherRequest } from '../../integration/directory';
 import { DIRECTORY_PATH, seesDirectory } from './directory-navigation';
 import { dayLabel } from './directory-parts';
@@ -28,7 +29,6 @@ const ofLanguage = (id: string) => {
 
 export function FindTeacherCard({ token, profile }: { token: string; profile?: Who | null }) {
   const [me, setMe] = useState<Who | null>(profile ?? null);
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
 
   useEffect(() => {
     if (profile !== undefined) { setMe(profile); return; }
@@ -39,20 +39,16 @@ export function FindTeacherCard({ token, profile }: { token: string; profile?: W
 
   const eligible = Boolean(me && seesDirectory(me) && me.languageId);
   const languageId = me?.languageId ?? '';
-  useEffect(() => {
-    setLoaded(null);
-    if (!eligible) return;
-    let active = true;
-    Promise.all([
-      requestApi<{ teachers?: unknown[] }>(`/teachers?languageId=${encodeURIComponent(languageId)}`, token),
-      requestApi('/teacher-requests?status=pending', token).catch(() => ({ requests: [] })),
-    ]).then(([list, requests]) => {
-      if (!active) return;
-      const teachers = Array.isArray(list?.teachers) ? list.teachers.map(parseDirectoryTeacher).filter((teacher) => teacher.id) : [];
-      setLoaded({ teachers, pending: parseRequestList(requests).find((request) => request.status === 'pending') ?? null });
-    }, () => { /* annuaire indisponible (service antérieur, élève devenu suivi) : la carte reste masquée */ });
-    return () => { active = false; };
-  }, [eligible, languageId, token]);
+  // Lecture gardée (EVO-065) : relue quand une demande de suivi ou un rattachement change.
+  const live = useLive<Loaded>(eligible ? `find-teacher:${languageId}` : null, () => Promise.all([
+    requestApi<{ teachers?: unknown[] }>(`/teachers?languageId=${encodeURIComponent(languageId)}`, token),
+    requestApi('/teacher-requests?status=pending', token).catch(() => ({ requests: [] })),
+  ]).then(([list, requests]) => {
+    const teachers = Array.isArray(list?.teachers) ? list.teachers.map(parseDirectoryTeacher).filter((teacher) => teacher.id) : [];
+    return { teachers, pending: parseRequestList(requests).find((request) => request.status === 'pending') ?? null };
+  }), { kinds: ['directory', 'assignments'] });
+  // Annuaire indisponible (service antérieur, élève devenu suivi) : la carte reste masquée.
+  const loaded = live.data ?? null;
 
   if (!eligible || !loaded) return null;
   const { teachers, pending } = loaded;

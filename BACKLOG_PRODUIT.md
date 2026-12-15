@@ -43,6 +43,8 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-062 | Rappels automatiques dans les notifications : séance du jour, bilans, cartes du soir, point du jour du personnel | P0 · ✅ fait, à déployer | M | EVO-011 |
 | EVO-063 | Notifications push sur l’appareil (téléphone, ordinateur, application Android) | P0 · ✅ fait, à déployer | M | EVO-062 |
 | EVO-064 | Rappels et alertes complétés : relances d’inactivité, accueil, fin de pause, message non lu, bilan du lundi, contrat, élève en alerte, fiche d’annuaire, point du jour enrichi | P0 · ✅ fait, à déployer | M | EVO-062 |
+| EVO-065 | Temps réel sur la plateforme : écrans tenus à jour sans rechargement, une seule mémoire dans le navigateur, plus de bouton « Actualiser » sur téléphone et tablette | P0 · ✅ fait, à déployer | L | EVO-061 |
+| EVO-066 | Série de jours prévus tenus d’affilée avec flammes, félicitations et confettis aux paliers | P0 · ✅ fait, à déployer | M | EVO-065 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -194,8 +196,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     l’activer lui-même ; supprimé avec le compte.
   - Contrat 1.19.0 (`/notifications/push`, `/notifications/push/subscription`, `.../remove`), migration
     `20261215000100` (`tracking.push_subscriptions`, `tracking.push_cursor`) ; chiffrement RFC 8291 et VAPID RFC 8292
-    avec le seul JDK (vérifiés sur l’exemple de la RFC) ; clés créées une fois par `.travail/CONFIGURER-PUSH.cmd`
-    (à lancer par le responsable produit) ; catalogue des testeurs complété.
+    avec le seul JDK (vérifiés sur l’exemple de la RFC) ; clés créées par le responsable produit le 15 décembre 2026
+    (secrets du Suivi en place, script retiré) ; catalogue des testeurs complété.
 
 - ✅ **EVO-064 Rappels et alertes complétés.** *Fait le 15 décembre 2026, à déployer avec EVO-062.* Demande du
   responsable produit du 15 décembre 2026 : tous les rappels utiles pour que l’élève poursuive son travail, et des
@@ -214,6 +216,47 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Route interne d’Apprentissage `GET /v1/internal/learning/reminders` (cartes et contrats) ; fiche d’annuaire lue
     chez Identités ; migration `20261214000100` élargie (genre `directory`), pas encore en production ; catalogue des
     testeurs complété.
+
+- ✅ **EVO-065 Temps réel sur la plateforme.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
+  15 décembre 2026 : un service temps réel intégré aux fonctionnalités actuelles et pensé pour les suivantes ; des écrans
+  chargés une fois puis tenus à jour, avec une seule mémoire dans le navigateur ; plus de rechargement sur téléphone et
+  tablette.
+  - Transport : Supabase Realtime (déjà dans l’offre, aucune dépendance ni courtier de plus), un canal privé par compte
+    `user:<id>`, ouvert à l’entrée dans l’espace et fermé à la déconnexion ; fermé après 5 minutes d’onglet caché, rouvert
+    au retour. Politique `linguacap_own_topic` : chaque compte n’écoute que son canal.
+  - Signaux sans contenu `{ kind, learner?, types? }` envoyés par la base (déclencheurs par instruction, un signal par
+    destinataire) : 17 genres (messages, avis, questions, élève, alertes, contrats, parcours, recommandations, série,
+    signalements, tests, inscriptions, suppressions, comptes, rattachements, annuaire, suiveurs). Destinataires : l’élève,
+    son professeur, son correcteur, ses suiveurs et l’administration selon la donnée. Les écrans relisent par l’API, avec
+    leurs droits habituels : aucune donnée ne passe par le canal.
+  - Nouvelle fonctionnalité : une ligne `lingua_realtime.watch(...)` dans une migration (voir contracts/README.md).
+  - Navigateur : une mémoire des lectures par compte (mémoire de l’onglet, 2 Mo au plus, vidée à la déconnexion). En
+    direct, un écran revisité s’affiche aussitôt, sans relecture ; un signal relit en arrière-plan les écrans affichés
+    (regroupés en 250 ms, indicateurs au plus toutes les 30 s) ; une reconnexion relit ce qui a pu être manqué. Sans temps
+    réel, l’ancien fonctionnement reste (relecture à l’affichage, cloche toutes les 30 s).
+  - Écrans tenus à jour : accueil, planning et résultats de l’élève, messagerie et fils, cloche et pastilles, questions,
+    contrats, parcours et ajustements, recommandations, tableau de bord, élèves, alertes et fiche élève du personnel,
+    indicateurs, comptes, invitations, inscriptions, suppressions, signalements, demandes de suivi, suiveurs, tests.
+  - Suivi : fraîcheur des avis ramenée de 10 à 2 secondes et rattrapage des événements à la lecture du tableau de bord et
+    de la fiche élève, seulement s’il y a du nouveau (`lingua_realtime.outbox_pending()`).
+  - Téléphone et tablette (1 100 px ou écran tactile) : boutons « Actualiser » retirés, « tirer pour recharger » désactivé ;
+    un témoin discret signale une coupure de plus de 8 secondes.
+  - Migration `20261216000200_realtime` ; recette : Realtime démarré dans la base éphémère, `RealtimeDatabaseTest`.
+
+- ✅ **EVO-066 Série de jours avec flammes et confettis.** *Fait le 15 décembre 2026, à déployer avec EVO-065.* Demande
+  du responsable produit du 15 décembre 2026 : un système de jours prévus effectués d’affilée pour l’élève, avec des
+  flammes, et des félicitations avec des confettis à l’écran à certains paliers, à la connexion, pour l’encourager.
+  - Règle (heure de Paris) : un jour prévu porte au moins une séance ; il est tenu quand toutes ses séances sont faites
+    avant minuit (en avance compte). Les jours sans séance ne cassent pas la série ; aujourd’hui, pas encore fait, non
+    plus. Une séance reportée compte au jour où elle est prévue.
+  - Élève : carte « Ma série » de l’accueil (flamme qui grandit avec la série, semaine du lundi au dimanche, prochain
+    palier, record) et pastille dans l’en-tête. Rappel du soir « Votre série de N jours est en jeu » à partir de 3 jours.
+  - Paliers : 3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365 jours, puis chaque centaine. À l’ouverture de
+    l’espace, confettis et message de félicitations pour le plus haut palier pas encore fêté ; fêté une seule fois par
+    série (tous appareils). Sans animation si l’utilisateur les limite.
+  - Professeur et administration : pastille sur la fiche élève ; suiveur : série et record dans la synthèse.
+  - API (contrat 1.20.0) : `GET /v1/learning/streak`, `POST /v1/learning/streak/celebrations` ; table
+    `learning.streak_celebrations` (migration `20261216000100`), comprise dans l’export et l’effacement des données.
 
 ## P1 · Correctifs
 

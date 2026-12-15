@@ -41,7 +41,7 @@ class FollowerRulesTest {
             "mockExams.last.sections", "mockExams.last.sections[].section", "mockExams.last.sections[].percent",
             "milestones", "milestones[].kind", "milestones[].date", "milestones[].label",
             "teacher", "teacher.displayName", "thread", "thread.unread", "thread.lastMessageAt",
-            "freshness", "freshness.syncedAt");
+            "freshness", "freshness.syncedAt", "streak", "streak.current", "streak.best");
 
     private static JsonNode json(String text) {
         try {
@@ -63,6 +63,7 @@ class FollowerRulesTest {
                  'targetCertificate':{'name':'Goethe-Zertifikat B2','issuer':'Goethe-Institut','format':'goethe',
                    'levelCode':'B2','retired':false,'catalogueId':'x-1','price':'250 €'},
                  'currentLevel':'B1','activitiesDone':12,'activitiesPlanned':48,'status':'active',
+                 'streakDays':5,'bestStreak':12,
                  'contract':{'weeklyMinutes':180,'notes':'Note privée du professeur'},'email':'lea@example.org',
                  'teacherNotes':'Ne pas montrer','answers':[{'q':'1','a':'Hallo'}]}
                 """);
@@ -159,6 +160,8 @@ class FollowerRulesTest {
         assertEquals(1, view.thread().unread());
         assertEquals("2026-12-08T18:00:00Z", view.thread().lastMessageAt());
         assertEquals("2026-12-09T09:55:00Z", view.freshness().syncedAt());
+        assertEquals(5, view.streak().current(), "Série de jours prévus tenus (EVO-066)");
+        assertEquals(12, view.streak().best());
     }
 
     @Test
@@ -193,6 +196,7 @@ class FollowerRulesTest {
         Facts empty = new Facts(null, List.of(), 0, 0, List.of(), 0, null, List.of(), false, null, 0, null, null);
         FollowerView bare = FollowerRules.view(link(), null, empty, NOW);
         assertNull(bare.level());
+        assertNull(bare.streak(), "Série inconnue sans Apprentissage");
         assertNull(bare.teacher(), "Élève autonome");
         assertNull(bare.mockExams().last());
         assertNull(bare.nextDueDate());

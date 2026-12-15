@@ -56,7 +56,7 @@ export function AdjustmentsCard({ path, token, refresh, onChanged }: { path: Pat
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   const list = useLoad<PathAdjustment[]>(() => requestApi<AdjustmentList>(`/learning/paths/${pid}/adjustments`, token).then((data) => data.adjustments),
-    [pid, token, refresh]);
+    [pid, token, refresh], { kinds: ['path'], learner: path.learnerId });
   const active = (list.data ?? []).filter((item) => !item.cancelledAt);
   const rows = rowsOf(active, path);
   const canEdit = path.permissions.canAddCourses && !path.paused;

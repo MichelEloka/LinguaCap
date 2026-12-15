@@ -21,6 +21,7 @@
  *   et Anne (lien imposé par Marie Weber) ; invitation de Yanis à Anne.
  */
 import type { Context, Route, UserRec } from './mock-api';
+import { streakSummary } from './mock-streak';
 import { conflict, extensionState, fixedId, forbidden, IDS, invalid, mockAccounts, newId, notFound, now, state, userById, UUID } from './mock-api';
 import type { ExchangeRole, NotificationSummary, Thread, ThreadMessage } from './exchanges';
 import { FORMER_FOLLOWER, messageLimits } from './exchanges';
@@ -422,6 +423,7 @@ async function followerView({ actor, params, request }: Context): Promise<Follow
     teacher: teacher ? { displayName: teacher.displayName } : null,
     thread: { unread: unreadFor(actor.id, learner.id, actor.id, messages), lastMessageAt: messages.at(-1)?.sentAt ?? null },
     freshness: { syncedAt: hoursAgo(1) },
+    streak: streakSummary(learner.id),
   };
 }
 

@@ -2,33 +2,29 @@
  * Bandeau de l'accueil de l'élève : séquence du Ciné-club proposée par son professeur (la plus récente en cours), avec un
  * accès direct. Rien n'est affiché sans proposition, ni si le service ne répond pas.
  */
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clapperboard } from 'lucide-react';
 import { requestApi } from '../../integration/api';
+import { useLive } from '../../integration/live';
 import { recommenderLabels, sequenceHref, type CineOverview } from '../../integration/cine';
 import './cine.css';
 
 interface Proposal { href: string; title: string; film: string; by: string; note: string; more: number }
 
 export function CineRecommendationBanner({ token }: { token: string }) {
-  const [proposal, setProposal] = useState<Proposal | null>(null);
-  useEffect(() => {
-    let active = true;
-    requestApi<CineOverview>('/learning/cine', token).then((view) => {
-      if (!active) return;
-      const current = view.recommendations.filter((item) => !item.dismissedAt);
-      for (const item of current) {
-        const film = view.films.find((entry) => entry.id === item.filmId) ?? view.films.find((entry) => entry.sequences.some((sequence) => sequence.id === item.sequenceId));
-        const sequence = film?.sequences.find((entry) => entry.id === item.sequenceId);
-        if (!film || !sequence || sequence.lastResult) continue;
-        setProposal({ href: sequenceHref(film.id, sequence.id), title: sequence.title, film: film.title, by: recommenderLabels[item.recommendedByRole] ?? 'votre professeur',
-          note: item.note, more: current.length - 1 });
-        return;
-      }
-    }, () => { /* service antérieur ou indisponible : pas de bandeau */ });
-    return () => { active = false; };
-  }, [token]);
+  // Lecture gardée (EVO-065) : relue quand une proposition change.
+  const live = useLive<Proposal | null>('cine-banner', () => requestApi<CineOverview>('/learning/cine', token).then((view) => {
+    const current = view.recommendations.filter((item) => !item.dismissedAt);
+    for (const item of current) {
+      const film = view.films.find((entry) => entry.id === item.filmId) ?? view.films.find((entry) => entry.sequences.some((sequence) => sequence.id === item.sequenceId));
+      const sequence = film?.sequences.find((entry) => entry.id === item.sequenceId);
+      if (!film || !sequence || sequence.lastResult) continue;
+      return { href: sequenceHref(film.id, sequence.id), title: sequence.title, film: film.title, by: recommenderLabels[item.recommendedByRole] ?? 'votre professeur',
+        note: item.note, more: current.length - 1 };
+    }
+    return null;
+  }, () => null /* service antérieur ou indisponible : pas de bandeau */), { kinds: ['recommendations', 'learner'] });
+  const proposal = live.data ?? null;
   if (!proposal) return null;
   return (
     <Link className="lib-cine-banner cine-home-banner lc-enter" to={proposal.href}>

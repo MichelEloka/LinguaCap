@@ -231,6 +231,25 @@ class ReminderRulesTest {
                 {"due": 0, "newAvailable": 0, "reviewedToday": 0, "contractsAwaiting": 1, "contractsWaitingSince": "hier"}
                 """);
         assertTrue(Reminders.evening(LEA, broken, TUESDAY).isEmpty(), "Date illisible");
+
+        var stake = json.readTree("""
+                {"due": 0, "newAvailable": 0, "reviewedToday": 0, "streakDays": 0, "total": 0,
+                 "contractsAwaiting": 0, "planStreak": 12, "planToday": "pending"}
+                """);
+        List<Reminders.Pending> streak = Reminders.evening(LEA, stake, TUESDAY);
+        assertEquals(List.of("reminder_streak"), streak.stream().map(p -> p.avis().kind()).toList());
+        assertEquals("Votre série de 12 jours est en jeu", streak.get(0).avis().title());
+        assertEquals(ReminderRules.source("streak", LEA.toString(), TUESDAY.toString()), streak.get(0).source());
+    }
+
+    @Test
+    void laSérieEnJeuSeulementSiLaSéanceDuJourAttend() {
+        assertNull(ReminderRules.streak(LEA, 2, "pending"), "Moins de 3 jours : pas d'enjeu");
+        assertNull(ReminderRules.streak(LEA, 12, "kept"), "Séance du jour faite");
+        assertNull(ReminderRules.streak(LEA, 12, "rest"), "Pas de séance aujourd'hui");
+        Avis avis = ReminderRules.streak(LEA, 3, "pending");
+        assertEquals("/espace", avis.link());
+        assertEquals(LEA, avis.learnerId());
     }
 
     @Test
@@ -278,6 +297,7 @@ class ReminderRulesTest {
         all.add(ReminderRules.message(LEA, "teacher", longName));
         all.add(ReminderRules.weekly(LEA, 99_999, 999, 999));
         all.add(ReminderRules.contract(LEA, 99, 999));
+        all.add(ReminderRules.streak(LEA, 99_999, "pending"));
         all.add(ReminderRules.alert(WEBER, LEA, longName, "x".repeat(400)));
         for (String reason : ReminderRules.DIRECTORY_FIXABLE) all.add(ReminderRules.directory(WEBER, List.of(reason)));
         for (Avis avis : all) {

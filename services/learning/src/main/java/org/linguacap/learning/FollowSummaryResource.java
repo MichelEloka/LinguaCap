@@ -42,12 +42,25 @@ public class FollowSummaryResource {
     @Path("/follow-summary")
     public FollowSummary followSummary(@QueryParam("learnerId") String learnerId) {
         actor.id();
-        PathRow path = paths.latest(LearnerAccess.parse(learnerId));
-        if (path == null) return new FollowSummary(null, null, null, null, null, null, 0, 0, FollowStatus.NONE.code);
+        UUID learner = LearnerAccess.parse(learnerId);
+        PathRow path = paths.latest(learner);
+        if (path == null) return new FollowSummary(null, null, null, null, null, null, 0, 0, FollowStatus.NONE.code, 0, 0);
         StepRow current = currentStep(paths.steps(path.id()));
         int[] counts = current == null || current.enrollmentId() == null ? new int[] {0, 0} : activities(current.enrollmentId());
+        StreakRules.Streak streak = streak(learner);
         return new FollowSummary(path.languageId(), path.startLevel(), path.targetLevel(), text(path.targetDate()),
-                certificate(path), currentLevel(path, current), counts[0], counts[1], status(path).code);
+                certificate(path), currentLevel(path, current), counts[0], counts[1], status(path).code,
+                streak.current(), streak.best());
+    }
+
+    /** Série de jours prévus tenus (EVO-066) : chiffres seulement, sans le détail des jours. */
+    private StreakRules.Streak streak(UUID learnerId) {
+        try (Connection connection = dataSource.getConnection()) {
+            return StreakResource.read(connection, learnerId, java.time.OffsetDateTime.now(), false);
+        } catch (SQLException error) {
+            LOG.errorf("Follow summary streak failed (SQLSTATE %s)", error.getSQLState());
+            throw HttpError.unavailable("La synthèse est temporairement indisponible.");
+        }
     }
 
     @GET
@@ -141,7 +154,7 @@ public class FollowSummaryResource {
      */
     public record FollowSummary(String languageId, String startLevel, String targetLevel, String targetDate,
                                 PathResource.CertificateView targetCertificate, String currentLevel, int activitiesDone,
-                                int activitiesPlanned, String status) {}
+                                int activitiesPlanned, String status, int streakDays, int bestStreak) {}
 
     /** Résumé de l'élève dans une demande de suivi : langue, état, niveaux, objectif et engagement hebdomadaire. */
     public record RequestSummary(String languageId, String status, String startLevel, String currentLevel,

@@ -10,6 +10,8 @@ import {
   Avatar, Bars, Card, ProgressRing, Segmented, Skeleton, SkeletonCard, TabPanel, Tabs, Timeline, type TimelineEntry,
 } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { useLive } from '../../integration/live';
+import { StreakChip, useStreak } from '../streak/streak-ui';
 import { channelLabels, type MessageChannel, type ThreadList } from '../../integration/exchanges';
 import type { LearnerLearningState, OnboardingStep, PathView } from '../../integration/v2';
 import type { MissionSummary } from '../../integration/v4';
@@ -536,12 +538,23 @@ function SheetSkeleton() {
 
 export function LearnerSheetPage({ learnerId, token, canMessage = false }: { learnerId: string; token: string; canMessage?: boolean }) {
   const [params, setParams] = useSearchParams();
-  const [sheet, setSheet] = useState<Sheet | null>(null);
-  const [error, setError] = useState('');
-  const [reload, setReload] = useState(0);
   const [focusComposer, setFocusComposer] = useState(false);
   const id = encodeURIComponent(learnerId);
-  const refresh = () => { setReload((value) => value + 1); corrections.reload(); };
+  // Fiche et parcours (EVO-021 : certificat visé et session, lus sur le parcours, la fiche du Suivi ne les porte pas) en
+  // une lecture gardée (EVO-065) : revenir sur la fiche l'affiche aussitôt, un signal de cet élève la relit.
+  const sheetRead = useLive<{ sheet: Sheet; goalPath: PathView | null }>(`learner-sheet:${learnerId}`, () => Promise.all([
+    requestApi<Sheet>(`/tracking/learners/${id}`, token),
+    requestApi<PathView | null>(`/learning/path?learnerId=${id}`, token).catch(() => null),
+  ]).then(([sheet, goalPath]) => ({ sheet, goalPath })), {
+    kinds: ['learner', 'alerts', 'path', 'contracts', 'messages', 'questions', 'recommendations', 'followers', 'assignments', 'tests', 'streak'],
+    learner: learnerId, minGapMs: 2_000,
+  });
+  const sheet = sheetRead.data?.sheet ?? null;
+  const goalPath = sheetRead.data?.goalPath ?? null;
+  const error = sheetRead.error ? errorText(sheetRead.error) : '';
+  const refresh = () => { void sheetRead.reload(); corrections.reload(); };
+  // Série de jours prévus tenus (EVO-066), lue en direct pour cet élève.
+  const streak = useStreak(token, learnerId);
   const requested = params.get('onglet') ?? '';
   const tab: SheetTab = tabIds.find((item) => item === requested) ?? tabAliases[requested] ?? 'seances';
   const pending = usePendingContracts(token);
@@ -552,23 +565,6 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
     setFocusComposer(false);
     setParams(next === 'seances' ? {} : { onglet: next }, { replace: true });
   }
-
-  useEffect(() => {
-    let active = true;
-    setError('');
-    requestApi<Sheet>(`/tracking/learners/${id}`, token).then(
-      (data) => { if (active) setSheet(data); },
-      (failure: unknown) => { if (active) setError(errorText(failure)); },
-    );
-    return () => { active = false; };
-  }, [id, token, reload]);
-  // EVO-021 : certificat visé et session, lus sur le parcours (la fiche du Suivi ne les porte pas).
-  const [goalPath, setGoalPath] = useState<PathView | null>(null);
-  useEffect(() => {
-    let active = true;
-    requestApi<PathView | null>(`/learning/path?learnerId=${id}`, token).then((view) => { if (active) setGoalPath(view); }, () => { if (active) setGoalPath(null); });
-    return () => { active = false; };
-  }, [id, token, reload]);
 
   const enrollment = sheet?.enrollment ?? null;
   const tracking = sheet?.tracking;
@@ -615,6 +611,7 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
                     : livePath ? <Badge tone="neutral">{languageName(sheet.learning?.languageId ?? 'de')} · objectif {livePath.targetLevel}</Badge>
                     : sheet.goal && <Badge tone="neutral">Objectif {sheet.goal.level}</Badge>}
                   <Badge tone={status.tone}>{status.label}</Badge>
+                  {streak && (streak.current > 0 || streak.best > 0) && <StreakChip current={streak.current} best={streak.best} />}
                   {openAlert && <Badge tone="red"><Bell size={12} aria-hidden="true" /> Alerte ouverte</Badge>}
                   {contractToDecide && <button type="button" className="badge badge-amber staff-badge-button" onClick={() => openTab('parcours')}>
                     <FileSignature size={12} aria-hidden="true" /> Contrat à valider</button>}
@@ -631,7 +628,7 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
                     <MessageCircle size={17} aria-hidden="true" /> Encourager
                   </button>
                 )}
-                <button type="button" className="btn btn-outline" onClick={refresh} aria-label="Actualiser la fiche" title="Actualiser">
+                <button type="button" className="btn btn-outline lc-refresh" onClick={refresh} aria-label="Actualiser la fiche" title="Actualiser">
                   <RefreshCw size={17} aria-hidden="true" /><span className="staff-hide-mobile">Actualiser</span>
                 </button>
               </div>

@@ -65,11 +65,15 @@ public class FollowerResource {
 
     /**
      * Synthèse servie au suiveur (contrat 1.16.0), liste blanche : élève, objectif, niveau, semaine, 4 semaines, retard,
-     * prochaine échéance, compétences, examens blancs, jalons, professeur, fil du suiveur, fraîcheur.
+     * prochaine échéance, compétences, examens blancs, jalons, professeur, fil du suiveur, fraîcheur, série (EVO-066).
      */
     public record FollowerView(LearnerCard learner, Objective objective, Level level, Week week, List<WeekMinutes> weeks,
                                int lateSessions, String nextDueDate, List<Competence> competences, MockExams mockExams,
-                               List<Milestone> milestones, Teacher teacher, ThreadInfo thread, Freshness freshness) {}
+                               List<Milestone> milestones, Teacher teacher, ThreadInfo thread, Freshness freshness,
+                               PlanStreak streak) {}
+
+    /** Série de jours prévus tenus d'affilée et meilleure série (EVO-066) ; null si Apprentissage ne répond pas. */
+    public record PlanStreak(int current, int best) {}
 
     public record LearnerCard(UUID id, String displayName, String photoUrl, String languageId) {}
 

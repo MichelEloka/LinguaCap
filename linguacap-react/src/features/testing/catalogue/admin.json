@@ -442,6 +442,16 @@
       "expected": "Le message apparaît dans le fil ; l’élève le reçoit dans ses messages sous « L’équipe LinguaCap »."
     },
     {
+      "id": "admin.fiche-eleve.serie",
+      "area": "fiche-eleve",
+      "title": "Voir la série de jours tenus de l’élève",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir la fiche d’un élève qui a un planning."
+      ],
+      "expected": "Une pastille à flamme dans l’en-tête donne sa série de jours prévus tenus d’affilée et son record."
+    },
+    {
       "id": "admin.parcours.vue",
       "area": "parcours",
       "title": "Consulter le parcours et le contrat d’un élève",
@@ -1933,6 +1943,17 @@
       "condition": "Demande d’inscription à valider"
     },
     {
+      "id": "admin.inscriptions.temps-reel",
+      "area": "inscriptions",
+      "title": "Voir une nouvelle demande d’inscription arriver sans recharger",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "steps": [
+        "Laisser l’onglet des demandes ouvert.",
+        "Faire une demande d’inscription depuis un autre appareil."
+      ],
+      "expected": "La demande apparaît d’elle-même dans la liste, et la pastille de la navigation se met à jour, sans recharger la page."
+    },
+    {
       "id": "admin.suppressions.programmer",
       "area": "suppressions",
       "title": "Programmer la suppression d’un compte",
@@ -2135,6 +2156,16 @@
       "expected": "L’éditeur et sa barre d’enregistrement restent utilisables, avec des libellés courts (« Retirer », « Aperçu »).",
       "condition": "Administration ou permission « Catalogue »",
       "only": "catalogue"
+    },
+    {
+      "id": "admin.telephone.sans-actualiser",
+      "area": "telephone",
+      "title": "Pas de bouton « Actualiser » sur téléphone et tablette",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Sur téléphone ou tablette, ouvrir les comptes, les invitations, les demandes et les indicateurs."
+      ],
+      "expected": "Aucun bouton « Actualiser » : les écrans se tiennent à jour seuls."
     },
     {
       "id": "admin.recette.marquer-testeur",

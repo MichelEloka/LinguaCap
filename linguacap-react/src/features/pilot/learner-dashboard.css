@@ -156,7 +156,7 @@
 .ld-home { display: grid; gap: 1rem; min-width: 0; }
 /* Hiérarchie : la prochaine séance d'abord, puis la progression (objectif, à faire, résultats, semaine), puis le reste. */
 .ld-home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem;
-  grid-template-areas: "hero" "goal" "todo" "results" "week" "extras" "message" "library"; }
+  grid-template-areas: "hero" "streak" "goal" "todo" "results" "week" "extras" "message" "library"; }
 .ld-home-grid > * { min-width: 0; }
 .ld-area-hero { grid-area: hero; }
 .ld-area-goal { grid-area: goal; }
@@ -168,11 +168,11 @@
 .ld-area-library { grid-area: library; }
 @container ld-page (min-width: 640px) {
   .ld-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "hero hero" "goal results" "todo todo" "week week" "extras extras" "message library"; }
+    grid-template-areas: "hero hero" "goal streak" "todo results" "week week" "extras extras" "message library"; }
 }
 @container ld-page (min-width: 940px) {
   .ld-home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem;
-    grid-template-areas: "hero hero goal" "todo todo results" "week week week" "extras extras extras" "message message library"; }
+    grid-template-areas: "hero hero goal" "todo todo streak" "todo todo results" "week week week" "extras extras extras" "message message library"; }
 }
 
 /* Carte « prochaine séance » : bandeau clair, filet d'accent à gauche, titre en serif */

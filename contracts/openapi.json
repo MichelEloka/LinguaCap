@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.19.0",
+    "version": "1.20.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -7140,6 +7140,73 @@
           }
         },
         "description": "409 : carte retirée du cours ou du carnet (source disparue, suspended_reason = removed) ; elle ne se réactive pas."
+      }
+    },
+    "/learning/streak": {
+      "get": {
+        "operationId": "getLearningStreak",
+        "summary": "Série de jours prévus tenus d’affilée (l’élève ; référent ou administration avec learnerId) (depuis 1.20.0)",
+        "description": "Jour prévu : au moins une séance prévue ce jour-là (heure de Paris) et encore prévue à la fin du jour. Jour tenu : toutes ses séances terminées avant la fin du jour. Les jours sans séance ne cassent pas la série ; aujourd’hui pas encore tenu non plus. celebrate : palier atteint et pas encore fêté (l’élève seulement).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Série",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningStreak"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/streak/celebrations": {
+      "post": {
+        "operationId": "acknowledgeStreakCelebration",
+        "summary": "Félicitation d’un palier de la série montrée à l’élève (depuis 1.20.0)",
+        "description": "Le palier n’est plus fêté pour cette série, sur aucun appareil. Rejouable.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StreakCelebration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Félicitation retenue"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
       }
     },
     "/me/terms": {
@@ -24362,7 +24429,7 @@
           "directory",
           "reminder"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir)."
       },
       "Notification": {
         "type": "object",
@@ -30102,7 +30169,8 @@
           "milestones",
           "teacher",
           "thread",
-          "freshness"
+          "freshness",
+          "streak"
         ],
         "properties": {
           "learner": {
@@ -30456,6 +30524,32 @@
               }
             },
             "description": "Fraîcheur des projections de Suivi."
+          },
+          "streak": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "current",
+                  "best"
+                ],
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "best": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Série de jours prévus tenus d’affilée et meilleure série (depuis 1.20.0) ; null si Apprentissage ne répond pas"
           }
         },
         "description": "Synthèse servie au suiveur (1.16.0), filtrée par une liste blanche : jamais réponses, corrigés, copies, textes, enregistrements, notes des professeurs, autres fils, contrats, adresse ni autres suiveurs."
@@ -31375,6 +31469,127 @@
           }
         },
         "description": "Synthèse de la recette (administration) : verdicts par fonctionnalité, activité par testeur (noms : /admin/users), notes des modules."
+      },
+      "StreakCelebration": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "milestone",
+          "startedOn"
+        ],
+        "properties": {
+          "milestone": {
+            "type": "integer",
+            "minimum": 3,
+            "description": "Palier : 3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, puis chaque centaine"
+          },
+          "startedOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Premier jour de la série en cours"
+          }
+        }
+      },
+      "StreakDay": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "status",
+          "planned",
+          "done"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "kept",
+              "missed",
+              "pending",
+              "planned",
+              "rest"
+            ],
+            "description": "Tenu, manqué, à faire (aujourd’hui), prévu (à venir), repos (aucune séance)"
+          },
+          "planned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "done": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "LearningStreak": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "current",
+          "best",
+          "startedOn",
+          "today",
+          "week",
+          "nextMilestone",
+          "celebrate"
+        ],
+        "properties": {
+          "current": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jours prévus tenus d’affilée"
+          },
+          "best": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Meilleure série"
+          },
+          "startedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Premier jour de la série en cours (null sans série)"
+          },
+          "today": {
+            "type": "string",
+            "enum": [
+              "kept",
+              "pending",
+              "rest"
+            ],
+            "description": "État du jour"
+          },
+          "week": {
+            "type": "array",
+            "minItems": 7,
+            "maxItems": 7,
+            "items": {
+              "$ref": "#/components/schemas/StreakDay"
+            },
+            "description": "Lundi à dimanche de la semaine en cours"
+          },
+          "nextMilestone": {
+            "type": "integer",
+            "minimum": 3
+          },
+          "celebrate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StreakCelebration"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Palier à fêter (l’élève seulement)"
+          }
+        }
       }
     }
   }

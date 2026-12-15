@@ -55,8 +55,55 @@ class TrackingSync {
     /** Importe les nouveaux événements de chaque producteur, puis met à jour les alertes. Rejouable sans effet double. */
     synchronized Summary sync() {
         UUID run = startRun("sync");
-        int imported = 0;
         Map<String, String> errors = new LinkedHashMap<>();
+        int imported = pullAll(errors);
+        int[] alerts = evaluateAlerts(OffsetDateTime.now());
+        finishRun(run, imported, alerts, errors);
+        importNotifications();
+        return new Summary("sync", imported, alerts[0], alerts[1], alerts[2], errors);
+    }
+
+    /** Écart minimal entre deux rattrapages à la lecture (EVO-065). */
+    static final long CATCH_UP_GAP_NANOS = java.time.Duration.ofSeconds(2).toNanos();
+    private final java.util.concurrent.atomic.AtomicBoolean catching = new java.util.concurrent.atomic.AtomicBoolean();
+    private volatile long lastCatchUp = System.nanoTime() - CATCH_UP_GAP_NANOS;
+
+    /**
+     * Rattrapage à la lecture (temps réel, EVO-065) : la vue d'ensemble et la fiche d'un élève sont à jour des événements
+     * arrivés depuis le dernier traitement, sans attendre le quart d'heure. Rien si un autre rattrapage tourne, s'il date
+     * de moins de 2 s ou si aucune table de sortie n'a d'événement en attente ({@code lingua_realtime.outbox_pending}).
+     * Projections et alertes seulement (les avis ont leur import à la lecture) ; une erreur n'empêche pas la lecture.
+     */
+    void catchUp() {
+        long now = System.nanoTime();
+        if (now - lastCatchUp < CATCH_UP_GAP_NANOS || !catching.compareAndSet(false, true)) return;
+        try {
+            lastCatchUp = now;
+            if (!pending()) return;
+            synchronized (this) {
+                if (pullAll(new LinkedHashMap<>()) > 0) evaluateAlerts(OffsetDateTime.now());
+            }
+        } catch (RuntimeException error) {
+            LOG.warnf("Tracking catch-up failed: %s", error.getClass().getSimpleName());
+        } finally {
+            catching.set(false);
+        }
+    }
+
+    /** Un événement attend-il l'import ? Non en cas de doute (la lecture sert la synthèse déjà projetée). */
+    private boolean pending() {
+        try (Connection connection = dataSource.getConnection();
+             var query = connection.prepareStatement("select lingua_realtime.outbox_pending()");
+             var rows = query.executeQuery()) {
+            return rows.next() && rows.getBoolean(1);
+        } catch (SQLException error) {
+            return false;
+        }
+    }
+
+    /** Import de chaque producteur ; un producteur en échec est noté dans errors sans arrêter les autres. */
+    private int pullAll(Map<String, String> errors) {
+        int imported = 0;
         for (var producer : List.of(
                 new Producer("identity", identityUrl, "/v1/internal/identity/events"),
                 new Producer("learning", learningUrl, "/v1/internal/learning/events"),
@@ -71,10 +118,7 @@ class TrackingSync {
                 LOG.warnf("Tracking import from %s failed: %s", producer.name(), message);
             }
         }
-        int[] alerts = evaluateAlerts(OffsetDateTime.now());
-        finishRun(run, imported, alerts, errors);
-        importNotifications();
-        return new Summary("sync", imported, alerts[0], alerts[1], alerts[2], errors);
+        return imported;
     }
 
     /**

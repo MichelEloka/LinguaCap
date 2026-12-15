@@ -268,7 +268,42 @@ Un compte active les notifications d’un appareil (navigateur d’ordinateur, t
 
 **Envois** : par le traitement périodique de Suivi (`jobs/sync`, toutes les 15 minutes, après les rappels), jamais de 21 h à 8 h (Paris) : les avis de la cloche non lus (catégories masquées exclues, rappels compris) et les messages non lus (« Nouveau message de … », jamais leur texte) arrivés depuis le passage précédent (12 h au plus), un envoi par compte et par passage (« N nouvelles notifications » s’il y en a plusieurs). Contenu chiffré `{ title, body, link, tag }`, lien toujours sous `/espace`, gardé 12 h par le service push. Un appareil inconnu du service push (404, 410) ou en échec 10 fois de suite est retiré.
 
-**Mise en production** : migration `20261215000100` (`tracking.push_subscriptions`, `tracking.push_cursor` ; droits dans `infra/pilot/db-grants.sql`) ; Suivi avant l’interface ; clés VAPID créées une seule fois par `.travail/CONFIGURER-PUSH.cmd` (secrets `linguacap-push-public-key` et `linguacap-push-private-key`, lus par Suivi seulement : `PUSH_PUBLIC_KEY`, `PUSH_PRIVATE_KEY`), avant ou après la publication. Ne jamais changer la paire : tous les appareils abonnés seraient perdus.
+**Mise en production** : migration `20261215000100` (`tracking.push_subscriptions`, `tracking.push_cursor` ; droits dans `infra/pilot/db-grants.sql`) ; Suivi avant l’interface ; clés VAPID créées une seule fois (15 décembre 2026, secrets `linguacap-push-public-key` et `linguacap-push-private-key`, lus par Suivi seulement : `PUSH_PUBLIC_KEY`, `PUSH_PRIVATE_KEY`), avant ou après la publication. Ne jamais changer la paire : tous les appareils abonnés seraient perdus.
+
+## Temps réel (EVO-065)
+
+Supabase Realtime (déjà fourni par Supabase, aucun serveur ni dépendance nouvelle) porte des **signaux sans contenu** : « ceci a changé pour vous ». L’interface relit alors seulement les données concernées, par les routes habituelles et avec leurs droits ; elle ne relit plus rien à intervalle fixe tant que le canal est ouvert.
+
+**Canal** : un seul canal privé par compte, `user:<id du compte>`, événement `change`. La politique `linguacap_own_topic` de `realtime.messages` n’admet que le compte lui-même (`auth.uid()`). Le jeton de session Supabase ouvre le canal ; aucun autre canal n’est ouvert.
+
+**Signal** `{ kind, learner?, types? }` : genre de donnée, élève concerné, types d’événements métier (`learning.session_completed`…). Jamais de texte, de nom ni de note.
+
+| `kind` | Écriture qui le déclenche | Destinataires |
+| --- | --- | --- |
+| `notifications` | avis de la cloche (créés, lus, effacés), réglages des avis | le destinataire |
+| `messages` | message, accusé « Lu » | les deux côtés du fil (élève ; professeur, correcteur, administration ou suiveur selon le canal) |
+| `questions` | question sur le cours, réponse | élève, professeur, correcteur, administration |
+| `learner` | événement métier d’Identités, d’Apprentissage ou d’Évaluations (séance, planning, pause, copie, rattachement…) | élève, professeur, correcteur, suiveurs, administration |
+| `alerts` | élève en alerte (ouverte, changée, close ; pas une réécriture à l’identique) | élève, professeur, correcteur, administration |
+| `contracts`, `path`, `recommendations` | contrat, ajout ou modification de séance, proposition | élève, professeur, correcteur, administration |
+| `streak` | félicitation de série montrée | l’élève (ses autres appareils) |
+| `reports`, `tests` | signalement, retour de testeur, avis sur un module | l’auteur et l’administration |
+| `signups`, `deletions`, `accounts`, `assignments`, `directory`, `followers` | inscription, suppression, invitation, fiche de professeur, rattachement, demande de suivi, lien de suiveur | l’administration et les comptes concernés |
+
+Déclencheurs par instruction (schéma `lingua_realtime`) : une écriture en lot envoie un seul signal par destinataire ; une erreur d’envoi n’annule jamais l’écriture. Pour une fonctionnalité nouvelle : `select lingua_realtime.watch('<table>', 'changed', array['<kind>', '<users|admins|team|family>', '<requête sur changed rendant un uuid[]>'])` dans une migration ; un genre nouveau s’ajoute à ce tableau et à `realtimeKinds` (`linguacap-react/src/integration/realtime.ts`) ; l’écran s’y abonne par `useLive(clé, lecture, { kinds })` (donnée gardée) ou `useLiveSignal(kinds, relire)` (`src/integration/live.ts`).
+
+**Fraîcheur côté Suivi** : les avis s’importent à la lecture dès qu’un événement attend (2 s au plus entre deux imports, 10 s avant) et la vue d’ensemble et la fiche d’un élève rattrapent les événements avant de répondre (`lingua_realtime.outbox_pending()`, sans droit de Suivi sur les tables des autres services). Le traitement périodique reste le filet (et pose la politique du canal dès que Realtime a créé sa table).
+
+**Interface** : une seule mémoire des données dans le navigateur (onglet en cours, par compte, vidée à la déconnexion) ; un écran revisité s’affiche sans relecture tant que le canal est ouvert ; un signal relit en arrière-plan les écrans ouverts ; une reconnexion relit ce qui est affiché. Canal fermé (hors ligne, onglet caché plus de 5 minutes) : relecture au retour, comme avant. Sur téléphone et tablette, plus de boutons « Actualiser » ni de glisser-pour-recharger.
+
+**Mise en production** : migration `20261216000200` (schéma `lingua_realtime`, déclencheurs, politique ; droits de Suivi dans `infra/pilot/db-grants.sql`) ; Suivi avant l’interface. Aucun réglage Supabase : Realtime est actif par défaut et les canaux privés n’exigent que la politique posée par la migration.
+
+## Série de jours (contrat 1.20.0, EVO-066)
+
+- `GET /learning/streak` (Apprentissage) → `LearningStreak { current, best, startedOn, today, week[7], nextMilestone, celebrate }` : jours prévus tenus d’affilée. Jour prévu : au moins une séance prévue ce jour-là (Paris) et encore prévue à la fin du jour (une séance replanifiée après son jour reste manquée, une pause ne casse rien). Jour tenu : toutes ses séances terminées avant minuit. Les jours sans séance sont neutres ; aujourd’hui pas encore fait ne casse pas la série. `?learnerId=` : référent ou administration, sans `celebrate`.
+- `POST /learning/streak/celebrations` `{ milestone, startedOn }` → 204 : la félicitation du palier est montrée (confettis à l’ouverture de l’espace), une fois par palier et par série sur tous les appareils. Paliers : 3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 250, 300, 365, puis chaque centaine.
+- Synthèse du suiveur : `streak { current, best }`. Rappel du soir `reminder_streak` (« Votre série de N jours est en jeu ») à partir de 3 jours quand la séance du jour n’est pas faite.
+- Migration `20261216000100` (`learning.streak_celebrations`, sort **E**, export personnel ; droits dans `infra/pilot/db-grants.sql`).
 
 ## Règles
 

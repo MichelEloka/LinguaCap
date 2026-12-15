@@ -136,7 +136,7 @@ class ForwardingTest {
                 answer = "{\"id\":\"" + WORD_ID + "\",\"method\":\"" + exchange.getRequestMethod() + "\",\"received\":"
                         + (body.isEmpty() ? "null" : body) + "}";
             } else if (path.matches("/v1/(messages|questions|notifications|me/profile|admin/users|media/profile-photo"
-                    + "|learning/(practice|cards)|tracks"
+                    + "|learning/(practice|cards|streak)|tracks"
                     // Vague 3 : suppression, export, inscription, signalements, séances, ressources, examens de passage.
                     + "|me/(deletion|export|signup|terms)|admin/(signups|deletions)|reports|learning/(paths|resources|course-recommendations)"
                     + "|media/resource-files|assessments/exams"
@@ -357,6 +357,10 @@ class ForwardingTest {
         authorized().contentType(ContentType.JSON).body("{\"newPerDay\":10,\"maxReviews\":80,\"facets\":[\"meaning\"]}")
                 .when().put("/api/v1/learning/cards/settings").then().statusCode(200);
         authorized().contentType(ContentType.JSON).body("{\"muted\":[]}").when().put("/api/v1/notifications/settings").then().statusCode(200);
+        // EVO-066 : série de jours prévus tenus, félicitation montrée.
+        authorized().when().get("/api/v1/learning/streak").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"milestone\":7,\"startedOn\":\"2026-12-09\"}")
+                .when().post("/api/v1/learning/streak/celebrations").then().statusCode(200);
         // EVO-063 : clé publique VAPID, appareil enregistré ou retiré.
         authorized().when().get("/api/v1/notifications/push").then().statusCode(200);
         authorized().contentType(ContentType.JSON).body("{\"endpoint\":\"https://fcm.googleapis.com/fcm/send/x\"}")
@@ -365,7 +369,8 @@ class ForwardingTest {
                 .when().post("/api/v1/notifications/push/subscription/remove").then().statusCode(200);
         for (String path : new String[] {"/v1/messages/threads", "/v1/notifications/summary", "/v1/learning/practice", "/v1/questions",
                 "/v1/learning/cards/summary", "/v1/learning/cards/settings", "/v1/notifications/settings", "/v1/notifications/push",
-                "/v1/notifications/push/subscription", "/v1/notifications/push/subscription/remove"}) {
+                "/v1/notifications/push/subscription", "/v1/notifications/push/subscription/remove", "/v1/learning/streak",
+                "/v1/learning/streak/celebrations"}) {
             assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
             assertEquals(USER_ID, Stub.HEADERS.get(path).get("x-linguacap-actor"), path);
         }
@@ -566,7 +571,9 @@ class ForwardingTest {
                 "/admin/signups?status=awaiting_approval", "/v1/admin/signups",
                 "/admin/deletions?status=failed", "/v1/admin/deletions",
                 "/admin/users?status=pending", "/v1/admin/users",
-                "/admin/users?status=erased", "/v1/admin/users");
+                "/admin/users?status=erased", "/v1/admin/users",
+                // EVO-066 : série d'un élève lue par son professeur ou l'administration.
+                "/learning/streak?learnerId=" + USER_ID, "/v1/learning/streak");
         relayed.forEach((url, path) -> {
             Stub.HEADERS.clear();
             authorized().when().get("/api/v1" + url).then().statusCode(200).header("Cache-Control", "no-store");

@@ -362,6 +362,42 @@
       "only": "suivi"
     },
     {
+      "id": "learner.aujourdhui.serie",
+      "area": "aujourdhui",
+      "title": "Voir ma série de jours prévus tenus, avec sa flamme",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui ».",
+        "Lire la carte « Ma série » et la pastille à flamme à côté de la date."
+      ],
+      "expected": "La carte affiche le nombre de jours prévus tenus d’affilée, une flamme d’autant plus grande que la série est longue, la semaine du lundi au dimanche (flamme pour un jour tenu, cercle pour un jour prévu), le prochain palier et le record. Les jours sans séance ne cassent pas la série.",
+      "condition": "Planning validé"
+    },
+    {
+      "id": "learner.aujourdhui.serie-du-jour",
+      "area": "aujourdhui",
+      "title": "Prolonger ma série en terminant la séance du jour",
+      "where": "/espace",
+      "steps": [
+        "Un jour où une séance est prévue, lire la carte « Ma série ».",
+        "Terminer toutes les séances du jour, puis revenir sur « Aujourd’hui »."
+      ],
+      "expected": "Avant : « Terminez la séance du jour pour passer à N jours ». Après : la série gagne un jour, sans recharger la page, et la carte indique « Séance du jour faite : la série continue ».",
+      "condition": "Séance prévue aujourd’hui"
+    },
+    {
+      "id": "learner.aujourdhui.serie-felicitations",
+      "area": "aujourdhui",
+      "title": "Recevoir les félicitations et les confettis à un palier de série",
+      "where": "/espace",
+      "steps": [
+        "Atteindre un palier (3, 7, 14, 21, 30 jours… d’affilée).",
+        "Ouvrir l’application (ou s’y reconnecter)."
+      ],
+      "expected": "Des confettis tombent sur l’écran et un message de félicitations s’affiche (« Une semaine d’affilée ! »…). Après « Continuer », il ne revient plus pour ce palier, même sur un autre appareil. Si l’appareil limite les animations, le message s’affiche sans confettis.",
+      "condition": "Palier atteint et pas encore fêté"
+    },
+    {
       "id": "learner.planning.vue-ensemble",
       "area": "planning",
       "title": "Voir l’en-tête de mon parcours",
@@ -918,6 +954,17 @@
         "Cliquer « Mes questions sur le cours »."
       ],
       "expected": "La page « Mes questions » s’ouvre."
+    },
+    {
+      "id": "learner.messages.temps-reel",
+      "area": "messages",
+      "title": "Recevoir un message sans recharger la page",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Mes messages » et laisser la page ouverte.",
+        "Demander à votre professeur de vous écrire."
+      ],
+      "expected": "Le message apparaît de lui-même dans la liste et dans le fil ouvert, en quelques secondes, sans recharger la page."
     },
     {
       "id": "learner.exercices.niveau",
@@ -3422,6 +3469,18 @@
       "expected": "« Notifications désactivées sur cet appareil. » s’affiche ; l’appareil ne reçoit plus rien. Après une déconnexion, un autre compte connecté sur le même navigateur trouve l’interrupteur désactivé."
     },
     {
+      "id": "learner.notifications.rappel-serie",
+      "area": "notifications",
+      "title": "Recevoir le rappel du soir quand ma série est en jeu",
+      "where": "/espace",
+      "steps": [
+        "Avoir une série d’au moins 3 jours et une séance du jour pas encore terminée.",
+        "Attendre le soir (rappels du soir)."
+      ],
+      "expected": "La cloche affiche « Votre série de N jours est en jeu » : « Terminez la séance du jour avant minuit pour la prolonger ». Rien si la séance du jour est faite ou s’il n’y en a pas.",
+      "condition": "Série d’au moins 3 jours"
+    },
+    {
       "id": "learner.profil.presentation",
       "area": "profil",
       "title": "Rédiger ma présentation d’élève",
@@ -3699,6 +3758,17 @@
         "Toucher « Ce que voit un suiveur »."
       ],
       "expected": "Le bloc, replié par défaut, se déplie."
+    },
+    {
+      "id": "learner.telephone.sans-actualiser",
+      "area": "telephone",
+      "title": "Écrans à jour sans recharger sur téléphone et tablette",
+      "where": "/espace",
+      "steps": [
+        "Sur téléphone ou tablette, ouvrir l’accueil, puis « Mes messages », puis revenir sur l’accueil.",
+        "Tirer la page vers le bas depuis le haut."
+      ],
+      "expected": "Un écran déjà vu s’affiche aussitôt, sans bloc de chargement. Tirer vers le bas ne recharge pas l’application : les écrans se mettent à jour seuls."
     },
     {
       "id": "learner.avis-modules.bibliotheque",

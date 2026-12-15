@@ -20,6 +20,7 @@ import {
   CertificateGoalLine, CertificateNotice, CertificateSelect, certificateName, examDateText, ExamDateField, nextDay,
 } from '../../components/CertificateEquivalences';
 import { familyLabel } from '../../integration/blancs';
+import { useLiveSignal } from '../../integration/live';
 import { FindTeacherCard } from '../directory/FindTeacherCard';
 import {
   contractProposerLabels, contractStatusTones, formatMinutes, gradingDelayLabels,
@@ -302,6 +303,8 @@ export function LearnerContractPage({ token, profile }: { token: string; profile
   const [teacher, setTeacher] = useState<TeacherCard | null>(null);
   const [failure, setFailure] = useState('');
   const [retry, setRetry] = useState(0);
+  // Contrat décidé par le professeur, avenant proposé (EVO-065).
+  useLiveSignal(['contracts', 'path'], () => setRetry((value) => value + 1));
   const [form, setForm] = useState<null | 'amendment' | 'counter'>(null);
   const [rejecting, setRejecting] = useState(false);
   const [rejectNote, setRejectNote] = useState('');

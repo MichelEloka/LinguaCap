@@ -10,6 +10,7 @@ import { Badge, EmptyState } from '../../components/ui';
 import { Callout, Drawer, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import type { Library, LibraryLevel, LibraryModule } from '../../integration/v2';
+import { useLiveSignal } from '../../integration/live';
 import {
   fetchMyTests, ratingLabels, saveModuleReview, testLimits, testTextProblem, type ModuleReview, type ModuleReviewRequest, type MyTests,
 } from '../../integration/testing';
@@ -54,6 +55,7 @@ export function useMyTests(token: string, enabled = true) {
   const [tests, setTests] = useState<MyTests | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  useLiveSignal(['tests'], () => setReload((value) => value + 1), { enabled });
   useEffect(() => {
     if (!enabled) return;
     let active = true;

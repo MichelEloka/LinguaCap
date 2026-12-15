@@ -45,7 +45,7 @@ import org.linguacap.tracking.TrackingSync.Event;
  *
  * <ul>
  *   <li><b>À la lecture</b> ({@code GET /notifications/summary} et {@code GET /notifications}) : un passage si le dernier
- *   date de plus de 10 s, un seul à la fois (verrou consultatif {@code pg_try_advisory_xact_lock}), 200 événements par
+ *   date de plus de 2 s, un seul à la fois (verrou consultatif {@code pg_try_advisory_xact_lock}), 200 événements par
  *   producteur ; la lecture l'attend au plus un court instant, le passage continue sinon en arrière-plan.</li>
  *   <li><b>Par le traitement</b> ({@code jobs/sync}, {@code jobs/notifications}) : passages successifs jusqu'au bout des
  *   tables de sortie, puis purge des avis de plus de 90 jours.</li>
@@ -62,7 +62,11 @@ import org.linguacap.tracking.TrackingSync.Event;
 @ApplicationScoped
 class NotificationFeed {
     private static final Logger LOG = Logger.getLogger(NotificationFeed.class);
-    static final Duration FRESH = Duration.ofSeconds(10);
+    /**
+     * Fraîcheur des avis à la lecture : 2 s (temps réel, EVO-065 ; 10 s avant). Au-delà, un import n'a lieu que si une
+     * table de sortie a un événement en attente ({@code lingua_realtime.outbox_pending}).
+     */
+    static final Duration FRESH = Duration.ofSeconds(2);
     static final int PAGE = Outbox.MAX_BATCH;
     static final int JOB_PASSES = 20;
     static final List<String> PRODUCERS = List.of("identity", "learning", "assessment");
@@ -95,7 +99,7 @@ class NotificationFeed {
     /** Passage : busy (un autre import tenait le verrou), événements lus, avis créés, lot plein (suite au passage suivant). */
     public record Result(boolean busy, int imported, int created, boolean more, Map<String, String> errors) {
         static final Result BUSY = new Result(true, 0, 0, false, Map.of());
-        /** Rien à faire : chaque producteur avait été lu il y a moins de 10 s. */
+        /** Rien à faire : chaque producteur avait été lu il y a moins de 2 s (ou rien n’attendait). */
         static final Result FRESH = new Result(false, 0, 0, false, Map.of());
     }
 
@@ -150,7 +154,7 @@ class NotificationFeed {
     // --- Déclenchement ------------------------------------------------------------------------------------------
 
     /**
-     * Import à la lecture : rien si chaque producteur a été lu il y a moins de 10 s ; sinon un passage (un seul à la fois
+     * Import à la lecture : rien si chaque producteur a été lu il y a moins de 2 s ou si rien n'attend ; sinon un passage (un seul à la fois
      * dans l'instance, et entre instances par le verrou consultatif), attendu au plus {@code wait}.
      */
     void refresh(Duration wait) {
@@ -159,7 +163,7 @@ class NotificationFeed {
 
     /**
      * Lance l'import à la lecture sans l'attendre (la lecture fait son propre travail pendant ce temps) : null si les
-     * producteurs ont été lus il y a moins de 10 s, d'après la mémoire de l'instance sans appel à la base.
+     * producteurs ont été lus il y a moins de 2 s, d'après la mémoire de l'instance sans appel à la base.
      */
     CompletableFuture<Result> start() {
         CompletableFuture<Result> task = running.get();
@@ -219,7 +223,22 @@ class NotificationFeed {
             LOG.warnf("Push pass failed: %s", error.getClass().getSimpleName());
         }
         purge();
+        realtime();
         return new Result(false, imported, created, more, errors);
+    }
+
+    /**
+     * Temps réel (EVO-065) : pose la politique du canal privé de chaque compte dès que Realtime a créé sa table (en local,
+     * il peut la créer après les migrations). Sans effet ensuite ; une erreur est notée sans bloquer le traitement.
+     */
+    private void realtime() {
+        try (Connection connection = dataSource.getConnection();
+             var query = connection.prepareStatement("select lingua_realtime.ensure()");
+             var rows = query.executeQuery()) {
+            if (rows.next() && !rows.getBoolean(1)) LOG.debug("Realtime policy not installed yet");
+        } catch (SQLException error) {
+            LOG.warnf("Realtime policy check failed (SQLSTATE %s)", error.getSQLState());
+        }
     }
 
     /** Synthèse hebdomadaire des suiveurs, le lundi (Paris) seulement ; une erreur est notée sans bloquer le traitement. */
@@ -303,7 +322,7 @@ class NotificationFeed {
 
     /**
      * Un passage dans une transaction. À la lecture ({@code onlyStale}), le verrou est tenté (un autre import en cours :
-     * rien) et seuls les producteurs lus il y a plus de 10 s le sont ; le traitement attend le verrou et lit tout.
+     * rien) et seuls les producteurs lus il y a plus de 2 s le sont ; le traitement attend le verrou et lit tout.
      */
     Result pass(boolean onlyStale) {
         try (Connection connection = dataSource.getConnection()) {
@@ -329,14 +348,14 @@ class NotificationFeed {
     }
 
     /**
-     * Chaque producteur a-t-il été lu il y a moins de 10 s ? (en cas de doute : oui, la lecture n'attend rien) Si oui,
-     * l'instance retient jusqu'à quand, sans redemander à la base.
+     * Chaque producteur a-t-il été lu il y a moins de 2 s, ou aucun événement n'attend-il ? (en cas de doute : oui, la
+     * lecture n'attend rien) Si oui, l'instance retient jusqu'à quand, sans redemander à la base.
      */
     private boolean fresh() {
         try (Connection connection = dataSource.getConnection();
              var query = connection.prepareStatement("""
                      select count(*) as cursors, count(*) filter (where pulled_at is null) as never,
-                            coalesce(floor(extract(epoch from min(pulled_at) + interval '10 seconds' - now()) * 1000), 0)::bigint
+                            coalesce(floor(extract(epoch from min(pulled_at) + interval '2 seconds' - now()) * 1000), 0)::bigint
                                 as remaining_ms
                      from tracking.notification_cursors
                      """);
@@ -344,9 +363,23 @@ class NotificationFeed {
             rows.next();
             long remaining = rows.getLong("cursors") == 0 ? FRESH.toMillis()
                     : rows.getLong("never") > 0 ? 0 : rows.getLong("remaining_ms");
-            if (remaining <= 0) return false;
+            if (remaining <= 0) {
+                // Rien en attente dans les tables de sortie : l'import n'apporterait rien (EVO-065).
+                if (rows.getLong("never") > 0 || pending(connection)) return false;
+                remaining = FRESH.toMillis();
+            }
             freshUntil = System.nanoTime() + Math.min(remaining, FRESH.toMillis()) * 1_000_000;
             return true;
+        } catch (SQLException error) {
+            return true;
+        }
+    }
+
+    /** Un événement attend-il l'import ? Oui en cas de doute (fonction absente, erreur) : l'import décide. */
+    static boolean pending(Connection connection) {
+        try (var query = connection.prepareStatement("select lingua_realtime.outbox_pending()");
+             var rows = query.executeQuery()) {
+            return !rows.next() || rows.getBoolean(1);
         } catch (SQLException error) {
             return true;
         }
@@ -427,7 +460,7 @@ class NotificationFeed {
         for (String producer : PRODUCERS) {
             try (var query = connection.prepareStatement("""
                     select last_tx, last_sequence, created_at,
-                           pulled_at is not null and pulled_at > now() - interval '10 seconds' as fresh
+                           pulled_at is not null and pulled_at > now() - interval '2 seconds' as fresh
                     from tracking.notification_cursors where producer = ? for update
                     """)) {
                 query.setString(1, producer);

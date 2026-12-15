@@ -42,6 +42,8 @@ const roles = businessServices.map((service, index) => `
   ALTER ROLE lingua_${service} PASSWORD '${passwords[index]}';`
 ).join('\n');
 localSql(local.container, roles + '\n' + readFileSync(new URL('db-grants.sql', import.meta.url), 'utf8'));
+// Temps réel (EVO-065) : Realtime local crée sa table après les migrations ; la politique du canal privé est posée ici.
+localSql(local.container, 'select lingua_realtime.ensure();');
 execFileSync(process.execPath, [join(root, 'scripts', 'seed-course-media.mjs')], {
   cwd: root, env: { ...env, SUPABASE_SEED_STORAGE_KEY: local.secret }, stdio: 'inherit',
 });

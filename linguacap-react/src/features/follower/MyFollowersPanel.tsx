@@ -10,6 +10,7 @@ import { Dialog, EmptyState } from '../../components/ui';
 import { Card, Drawer, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import { threadHref } from '../../integration/exchanges';
+import { useLiveSignal } from '../../integration/live';
 import {
   followerLimits, isOpenLink, learnerFollowerNeverSees, learnerFollowerSees, parseFollowerLink, parseFollowerLinks, relationLabels,
   type FollowerInviteRequest, type FollowerInviteResult, type FollowerLink,
@@ -24,6 +25,8 @@ export function MyFollowersPanel({ token }: { token: string }) {
   const [links, setLinks] = useState<FollowerLink[] | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  // Invitation acceptée ou lien retiré (EVO-065).
+  useLiveSignal(['followers'], () => setReload((value) => value + 1));
   const [inviting, setInviting] = useState(false);
   const [removing, setRemoving] = useState<FollowerLink | null>(null);
   const [busy, setBusy] = useState<string | null>(null);

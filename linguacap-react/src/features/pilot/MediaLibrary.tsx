@@ -498,7 +498,7 @@ export function MediaLibraryPanel({ token }: { token: string }) {
           { id: 'uploads', label: 'Mes dépôts', icon: <Inbox size={16} aria-hidden="true" />, count: uploads.length },
         ]} />
         <div className="ed-library-actions">
-          <button type="button" className="icon-button ed-icon-outline" onClick={reload} aria-label="Actualiser" title="Actualiser"><RefreshCw size={18} aria-hidden="true" /></button>
+          <button type="button" className="icon-button ed-icon-outline lc-refresh" onClick={reload} aria-label="Actualiser" title="Actualiser"><RefreshCw size={18} aria-hidden="true" /></button>
           <button type="button" className="btn btn-primary" onClick={() => setAction({ type: 'upload' })}><UploadIcon size={17} aria-hidden="true" /> Déposer un média</button>
         </div>
       </div>

@@ -65,12 +65,14 @@ export function SessionDrawer({ token, learnerId, learnerName, sessionId, onClos
   const lid = encodeURIComponent(learnerId);
   const first = learnerName.trim().split(/\s+/)[0] || learnerName;
   const [tick, setTick] = useState(0);
-  const path = useLoad<PathView | null>(() => requestApi<PathView | null>(`/learning/path?learnerId=${lid}`, token), [lid, token, tick]);
+  const path = useLoad<PathView | null>(() => requestApi<PathView | null>(`/learning/path?learnerId=${lid}`, token), [lid, token, tick],
+    { kinds: ['path', 'learner'], learner: learnerId });
   const pathId = path.data?.id;
   const pid = encodeURIComponent(pathId ?? '');
   const adjustments = useLoad<PathAdjustment[]>(
     () => pathId ? requestApi<AdjustmentList>(`/learning/paths/${pid}/adjustments`, token).then((list) => list.adjustments) : Promise.resolve([]),
     [pathId, token, tick],
+    { kinds: ['path'], learner: learnerId },
   );
   const [currentId, setCurrentId] = useState(sessionId);
   const anchor = useRef<{ date: string; slot: number; levelCode: string } | null>(null);

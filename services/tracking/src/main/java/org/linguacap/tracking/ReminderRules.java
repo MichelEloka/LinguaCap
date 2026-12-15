@@ -228,6 +228,19 @@ final class ReminderRules {
                 + " expliquez ce qui ne vous convient pas, votre planning en dépend.", "/espace/contrat", learner);
     }
 
+    /** Série en jeu à partir de 3 jours prévus tenus d'affilée (EVO-066). */
+    static final int STREAK_AT_STAKE = 3;
+
+    /**
+     * Série de jours prévus tenus en jeu (EVO-066), le soir : la séance du jour n'est pas encore faite ({@code today}
+     * « pending ») et la série compte au moins {@link #STREAK_AT_STAKE} jours ; null sinon.
+     */
+    static Avis streak(UUID learner, int days, String today) {
+        if (days < STREAK_AT_STAKE || !"pending".equals(today)) return null;
+        return new Avis(learner, "reminder_streak", "Votre série de " + days + " jours est en jeu",
+                "Terminez la séance du jour avant minuit pour la prolonger.", "/espace", learner);
+    }
+
     // --- Personnel -----------------------------------------------------------------------------------------------
 
     /**

@@ -403,6 +403,26 @@
       "condition": "Un élève suivi accepte de retirer le lien"
     },
     {
+      "id": "follower.synthese.serie",
+      "area": "synthese",
+      "title": "Voir la série de jours tenus de l’élève suivi",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir la synthèse de l’élève suivi."
+      ],
+      "expected": "Sous le niveau en cours, une pastille à flamme donne le nombre de jours prévus tenus d’affilée (ou le record si la série est à zéro)."
+    },
+    {
+      "id": "follower.synthese.temps-reel",
+      "area": "synthese",
+      "title": "Voir la synthèse se mettre à jour seule",
+      "where": "/espace",
+      "steps": [
+        "Laisser la synthèse ouverte pendant que l’élève termine une séance."
+      ],
+      "expected": "Les séances de la semaine, l’avancement et la série se mettent à jour d’eux-mêmes, sans recharger la page."
+    },
+    {
       "id": "follower.messages.liste-conversations",
       "area": "messages",
       "title": "Liste des conversations : un fil par élève suivi",

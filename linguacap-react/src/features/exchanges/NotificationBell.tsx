@@ -14,6 +14,7 @@ import {
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi, type AccountRole } from '../../integration/api';
+import { peekLive, useLive } from '../../integration/live';
 import {
   notificationCategory, unavailableLabels, type NotificationItem, type NotificationPage, type NotificationReadResult,
   type NotificationSummary, type TodoItem, type TodoKind,
@@ -156,49 +157,53 @@ function NoticeRow({ item, onOpen }: { item: NotificationItem; onOpen: (item: No
   );
 }
 
-/** Avis récents (lecture, « Tout marquer comme lu », pagination) ; partagé par le panneau et la page. */
+interface NoticePage { items: NotificationItem[]; nextBefore: string | null }
+
+/**
+ * Avis récents (lecture, « Tout marquer comme lu », pagination) ; partagé par le panneau et la page. Lecture gardée
+ * (EVO-065) : un nouvel avis s'ajoute en direct, panneau ouvert ; les pages plus anciennes déjà lues restent affichées.
+ */
 function useNotices(token: string, limit: number, enabled = true) {
   const toast = useToast();
-  const [items, setItems] = useState<NotificationItem[] | null>(null);
-  const [nextBefore, setNextBefore] = useState<string | null>(null);
-  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!enabled) return;
-    let active = true;
-    requestApi<NotificationPage>(`/notifications?limit=${limit}`, token).then((page) => {
-      if (!active) return;
-      setItems(page.items);
-      setNextBefore(page.nextBefore);
-    }, (failure: unknown) => { if (active) setError(errorText(failure)); });
-    return () => { active = false; };
-  }, [token, limit, enabled]);
+  const key = enabled ? `notices:${limit}` : null;
+  const live = useLive<NoticePage>(key, async () => {
+    const page = await requestApi<NotificationPage>(`/notifications?limit=${limit}`, token);
+    const kept = key ? peekLive<NoticePage>(key) : undefined;
+    const oldest = page.items.at(-1)?.createdAt;
+    if (!kept || !page.nextBefore || !oldest || kept.items.length <= page.items.length) return { items: page.items, nextBefore: page.nextBefore };
+    const older = kept.items.filter((item) => item.createdAt < oldest);
+    return { items: [...page.items, ...older], nextBefore: older.length ? kept.nextBefore : page.nextBefore };
+  }, { kinds: ['notifications'] });
+  const items = live.data?.items ?? null;
+  const nextBefore = live.data?.nextBefore ?? null;
+  const error = live.error ? errorText(live.error) : '';
+  const { mutate } = live;
 
   const more = useCallback(async () => {
     if (!nextBefore || busy) return;
     setBusy(true);
     try {
       const page = await requestApi<NotificationPage>(`/notifications?before=${encodeURIComponent(nextBefore)}&limit=${limit}`, token);
-      setItems((list) => [...(list ?? []), ...page.items]);
-      setNextBefore(page.nextBefore);
+      mutate((current) => ({ items: [...(current?.items ?? []), ...page.items], nextBefore: page.nextBefore }));
     } catch (failure) {
       toast(errorText(failure), 'warning');
     } finally {
       setBusy(false);
     }
-  }, [nextBefore, busy, limit, token, toast]);
+  }, [nextBefore, busy, limit, token, toast, mutate]);
 
   const read = useCallback(async (body: { ids: string[] } | { all: true }) => {
     const at = new Date().toISOString();
-    setItems((list) => list && list.map((item) => ('all' in body || body.ids.includes(item.id)) && !item.readAt ? { ...item, readAt: at } : item));
+    mutate((current) => ({ nextBefore: current?.nextBefore ?? null,
+      items: (current?.items ?? []).map((item) => ('all' in body || body.ids.includes(item.id)) && !item.readAt ? { ...item, readAt: at } : item) }));
     try {
       await requestApi<NotificationReadResult>('/notifications/read', token, { method: 'POST', body });
       notifyAttentionChanged();
     } catch (failure) {
       toast(errorText(failure), 'warning');
     }
-  }, [token, toast]);
+  }, [token, toast, mutate]);
 
   return { items, nextBefore, error, busy, more, read };
 }

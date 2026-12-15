@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { AlertTriangle, CircleCheck, Loader2, RefreshCw, Send } from 'lucide-react';
 import { Avatar, Callout, Chip, Drawer, useToast } from '../../design/kit';
 import { requestApi, type Profile } from '../../integration/api';
+import { useLive, useLiveSignal } from '../../integration/live';
 import { languageById, nextPublishedLevel, peekLanguages, useLanguages } from '../../integration/languages';
 import { levelCodes, levelRank, type LearnerLearningState, type LevelCode, type StartLevel } from '../../integration/v2';
 import type { ReviewQueueItem } from '../../integration/v4';
@@ -199,24 +200,20 @@ export function dueWithinWeek(learner: LearnerOverview, now = Date.now()) {
 }
 
 export function useOverview(token: string) {
-  const [learners, setLearners] = useState<LearnerOverview[] | null>(null);
-  const [freshness, setFreshness] = useState<TrackingFreshness | null>(null);
-  const [error, setError] = useState('');
-  const [refresh, setRefresh] = useState(0);
   // Catalogue gardé pour la session : `levelOf` y lit le premier niveau publié d'un parcours au brouillon.
   useLanguages(token);
-
-  useEffect(() => {
-    let active = true;
-    setError('');
-    requestApi<{ learners: LearnerOverview[]; freshness?: TrackingFreshness }>('/tracking/overview', token).then(
-      (data) => { if (active) { setLearners(data.learners); setFreshness(data.freshness ?? null); } },
-      (requestError: unknown) => { if (active) setError(errorText(requestError)); },
-    );
-    return () => { active = false; };
-  }, [token, refresh]);
-
-  return { learners, freshness, error, reload: () => setRefresh((count) => count + 1) };
+  // Lecture gardée (EVO-065), partagée par le tableau de bord et la liste des élèves : un retour sur l'écran s'affiche
+  // aussitôt ; un signal d'un élève suivi la relit (au plus toutes les 3 s, la synthèse interroge chaque service).
+  const live = useLive<{ learners: LearnerOverview[]; freshness?: TrackingFreshness }>('staff-overview',
+    () => requestApi<{ learners: LearnerOverview[]; freshness?: TrackingFreshness }>('/tracking/overview', token),
+    { kinds: ['learner', 'alerts', 'messages', 'questions', 'assignments', 'contracts', 'path', 'followers', 'recommendations'], minGapMs: 3_000 });
+  const { reload } = live;
+  return {
+    learners: live.data?.learners ?? null,
+    freshness: live.data?.freshness ?? null,
+    error: live.error ? errorText(live.error) : '',
+    reload: useCallback(() => { void reload(); }, [reload]),
+  };
 }
 
 /** Remises d'un élève qui attendent une correction : copies d'examen, missions et répétitions orales. */
@@ -258,7 +255,10 @@ export function useCorrections(token: string) {
     return () => { active = false; };
   }, [token, refresh]);
 
-  return { byLearner, total, reload: useCallback(() => setRefresh((count) => count + 1), []) };
+  // Une remise ou une correction passe par les événements de l'élève (EVO-065).
+  const reload = useCallback(() => setRefresh((count) => count + 1), []);
+  useLiveSignal(['learner'], reload, { minGapMs: 2_000 });
+  return { byLearner, total, reload };
 }
 
 /** Remises à corriger d'un élève : files en direct, sinon les copies d'examen de la synthèse du Suivi. */

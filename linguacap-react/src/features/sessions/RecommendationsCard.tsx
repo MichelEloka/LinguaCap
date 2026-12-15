@@ -23,6 +23,7 @@ export function RecommendationsCard({ learnerId, token, refresh, canPropose, onP
   const list = useLoad<CourseRecommendation[]>(
     () => requestApi<CourseRecommendationList>(`/learning/course-recommendations?learnerId=${encodeURIComponent(learnerId)}`, token).then((data) => data.recommendations ?? []),
     [learnerId, token, refresh],
+    { kinds: ['recommendations'], learner: learnerId },
   );
   const items = list.data ?? [];
   const open = items.filter((item) => !item.doneAt && !item.dismissedAt).length;

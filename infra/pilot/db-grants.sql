@@ -100,4 +100,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.test_results, tracking.module_r
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.reminder_checks TO lingua_tracking;
 -- EVO-063 (20261215000100) : abonnements push des appareils (effacement : sort E) et curseur unique des envois.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_subscriptions, tracking.push_cursor TO lingua_tracking;
+-- EVO-066 (20261216000100) : félicitations de série déjà montrées (effacement avec les séances de l'élève).
+GRANT SELECT, INSERT, DELETE ON learning.streak_celebrations TO lingua_learning;
+-- EVO-065 (20261216000200) : temps réel. Suivi pose la politique du canal privé et sait qu'un événement attend son import,
+-- par deux fonctions du schéma lingua_realtime (aucun droit sur les tables des autres services).
+GRANT USAGE ON SCHEMA lingua_realtime TO lingua_tracking;
+GRANT EXECUTE ON FUNCTION lingua_realtime.ensure(), lingua_realtime.outbox_pending() TO lingua_tracking;
 COMMIT;

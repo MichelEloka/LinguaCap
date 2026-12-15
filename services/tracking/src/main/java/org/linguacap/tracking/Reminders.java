@@ -425,6 +425,9 @@ class Reminders {
                 AttentionClient.count(body, "newAvailable"), AttentionClient.count(body, "reviewedToday"),
                 Math.max(0, AttentionClient.count(body, "streakDays")));
         if (cards != null) pending.add(new Pending(ReminderRules.source("cards", learner.toString(), today.toString()), cards));
+        Avis streak = ReminderRules.streak(learner, Math.max(0, AttentionClient.count(body, "planStreak")),
+                body.path("planToday").asText(""));
+        if (streak != null) pending.add(new Pending(ReminderRules.source("streak", learner.toString(), today.toString()), streak));
         int awaiting = AttentionClient.count(body, "contractsAwaiting");
         String since = body.path("contractsWaitingSince").asText("");
         if (awaiting > 0 && !since.isEmpty()) {

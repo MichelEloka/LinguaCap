@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CalendarCheck2, CircleCheck, Hourglass, Loader2, MessageCircleHeart, RefreshCw, RotateCcw, SlidersHorizontal, TrendingDown, TrendingUp, UserCheck, UsersRound } from 'lucide-react';
 import { EmptyState, ProgressBar } from '../../components/ui';
 import { Bars, Callout, Card, Drawer, ProgressRing, Segmented, SkeletonCard } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { useLiveSignal } from '../../integration/live';
 import { useLanguages } from '../../integration/languages';
 import { levelCodes, type LevelCode, type TeacherOnboardingStats as TeacherStats } from '../../integration/v2';
 import { formatRelative, getError } from './admin-common';
@@ -152,17 +153,25 @@ export function KpiPanel({ token }: { token: string }) {
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
   const [loading, setLoading] = useState(true);
+  // Indicateurs relus en arrière-plan quand l'activité change (EVO-065), au plus toutes les 30 s : le calcul parcourt
+  // tous les élèves. Une relecture discrète garde l'affichage sans état de chargement.
+  const quiet = useRef(false);
+  useLiveSignal(['learner', 'accounts', 'assignments', 'contracts', 'path', 'alerts'], () => {
+    quiet.current = true;
+    setRefresh((value) => value + 1);
+  }, { minGapMs: 30_000 });
   const params = new URLSearchParams();
   for (const key of filterKeys) if (filters[key]) params.set(key, filters[key]);
   const query = params.toString();
 
   useEffect(() => {
     let active = true;
-    setError('');
-    setLoading(true);
+    const silent = quiet.current;
+    quiet.current = false;
+    if (!silent) { setError(''); setLoading(true); }
     requestApi<Dashboard>(`/tracking/kpis?${query}`, token).then(
       (result) => { if (active) setData(result); },
-      (failure: unknown) => { if (active) setError(getError(failure, 'Les indicateurs sont temporairement indisponibles.')); },
+      (failure: unknown) => { if (active && !silent) setError(getError(failure, 'Les indicateurs sont temporairement indisponibles.')); },
     ).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [query, token, refresh]);
@@ -213,7 +222,7 @@ export function KpiPanel({ token }: { token: string }) {
                 {data.testAccountsExcluded} compte{(data.testAccountsExcluded ?? 0) > 1 ? 's' : ''} de test exclu{(data.testAccountsExcluded ?? 0) > 1 ? 's' : ''} des indicateurs</span></>}</p>
             <span className="admin-kpi-meta-end">
               <Freshness freshness={data.freshness} />
-              <button type="button" className="icon-button" onClick={() => setRefresh((value) => value + 1)} aria-label="Actualiser les indicateurs" title="Actualiser">
+              <button type="button" className="icon-button lc-refresh" onClick={() => setRefresh((value) => value + 1)} aria-label="Actualiser les indicateurs" title="Actualiser">
                 <RefreshCw size={17} aria-hidden="true" />
               </button>
             </span>

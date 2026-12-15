@@ -50,18 +50,20 @@ jobs:
       - name: Démarrer Supabase local avec les migrations et les données fictives
         id: local_stack
         run: |
-          supabase start -x studio,imgproxy,edge-runtime,realtime,logflare,vector,supavisor > /dev/null
+          # Realtime reste démarré : signaux temps réel des déclencheurs (EVO-065), vérifiés en base et dans le navigateur.
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor > /dev/null
           supabase migration up
 
       # Requêtes des rappels automatiques (EVO-062) contre la base migrée : chaque essai s'exécute dans une transaction
       # annulée. Base locale éphémère, identifiants par défaut de Supabase local (supabase/config.toml, port 54322).
-      - name: Tester les rappels, les notifications push et l’effacement en base
+      - name: Tester les rappels, les notifications push, le temps réel, la série et l’effacement en base
         shell: bash
         env:
           LINGUACAP_TEST_DATABASE_URL: jdbc:postgresql://127.0.0.1:54322/postgres?user=postgres&password=postgres
         run: >-
-          services/mvnw -B -ntp -f services/pom.xml -pl tracking -am test
-          -Dtest=ReminderDatabaseTest,PushDatabaseTest,ErasureDatabaseTest -Dsurefire.failIfNoSpecifiedTests=false
+          services/mvnw -B -ntp -f services/pom.xml -pl tracking,learning -am test
+          -Dtest=ReminderDatabaseTest,PushDatabaseTest,ErasureDatabaseTest,RealtimeDatabaseTest,StreakDatabaseTest
+          -Dsurefire.failIfNoSpecifiedTests=false
 
       - name: Vérifier le parcours du pilote, les droits et l'isolation SQL
         shell: bash

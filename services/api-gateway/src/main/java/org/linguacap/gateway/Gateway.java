@@ -37,7 +37,9 @@ public class Gateway {
             // P2 : fils d'un élève (boîte du personnel), séries proposées, bilan des cartes.
             "messages/threads", "learning/practice-recommendations", "learning/cards/summary",
             // Vague 3 : cours proposés hors planning (EVO-014).
-            "learning/course-recommendations");
+            "learning/course-recommendations",
+            // EVO-066 : série de jours prévus tenus.
+            "learning/streak");
     /** Lexique d'un module de la bibliothèque (V4) : lu aussi avec ?learnerId= par le référent ou l'administration. */
     private static final String LEXICON = "learning/library/" + UUID_PATH + "/modules/" + SLUG + "/lexicon";
     /** Fil de messages d'un élève et d'un canal (P2, EVO-012) ; canal follower : un fil par couple élève–suiveur (vague 4). */
@@ -351,7 +353,7 @@ public class Gateway {
                     || path.equals("notifications/push")) return tracking;
             if (path.equals("learning/practice") || path.equals("learning/practice-recommendations")
                     || path.equals("learning/cards") || path.equals("learning/cards/summary")
-                    || path.equals("learning/cards/settings")) return learning;
+                    || path.equals("learning/cards/settings") || path.equals("learning/streak")) return learning;
             // Vague 3 : suppression et export (permis en état restreint), demandes d'inscription et suppressions (administration),
             // modifications de séance, ressources et cours proposés (EVO-014), signalements (EVO-048).
             if (path.equals("me/deletion") || path.equals("me/export") || path.equals("admin/signups")
@@ -413,6 +415,8 @@ public class Gateway {
                 return tracking;
             }
             if (path.equals(PROFILE_PHOTO) || path.matches(PROFILE_PHOTO + "/" + UUID_PATH + "/finalize")) return media;
+            // EVO-066 : félicitation d'un palier de la série montrée à l'élève.
+            if (path.equals("learning/streak/celebrations")) return learning;
             if (path.equals("learning/practice-recommendations")
                     || path.matches("learning/practice-recommendations/" + UUID_PATH + "/dismiss")
                     || path.matches(CARD_ACTION)) return learning;
