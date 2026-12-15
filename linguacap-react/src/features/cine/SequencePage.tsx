@@ -213,7 +213,7 @@ function SequenceReader({ token, filmId, sequenceId }: { token: string; filmId: 
                 start={sequence.start} end={sequence.end} watchUrl={youtubeWatchUrl(film.videoUrl, sequence.start)}
                 onEnded={() => { setWatched(true); toast('Fin de la séquence : place aux questions quand vous êtes prêt.'); }} />
               <p className="cine-tip"><Captions size={16} aria-hidden="true" />
-                <span>Sous-titres allemands proposés : touchez <strong>CC</strong> dans le lecteur pour les afficher ou les masquer. Revoyez la séquence autant de fois que nécessaire.</span></p>
+                <span>Pilotez la vidéo avec la barre sous l’image : reculer de 10 s pour réécouter une phrase, ralentir, afficher ou masquer les <strong>sous-titres</strong> allemands. Revoyez la séquence autant de fois que nécessaire.</span></p>
               <FilmCredit film={film} start={sequence.start} compact />
             </div>
             <SequenceNotebook sequenceId={sequence.id} notebook={notebook} />

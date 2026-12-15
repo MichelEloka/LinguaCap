@@ -3181,6 +3181,30 @@
       "expected": "« Fin de la séquence : place aux questions quand vous êtes prêt. » s’affiche ; la séquence repart du début."
     },
     {
+      "id": "learner.cine.barre-lecteur",
+      "area": "cine",
+      "title": "Piloter la vidéo avec la barre de LinguaCap",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Charger la vidéo d’une séquence.",
+        "Sous l’image, cliquer « Lecture », puis « Pause ».",
+        "Cliquer « Reculer de 10 secondes » et « Avancer de 10 secondes », puis faire glisser le curseur de position.",
+        "Changer la vitesse (0,75×), couper puis remettre le son, masquer puis réafficher les sous-titres allemands."
+      ],
+      "expected": "La vidéo obéit à chaque bouton et le curseur suit le temps ; reculer ne sort jamais du début de la séquence, avancer s’arrête à sa fin. L’image YouTube n’affiche plus ses propres boutons."
+    },
+    {
+      "id": "learner.cine.clavier-plein-ecran",
+      "area": "cine",
+      "title": "Utiliser le clavier et le plein écran du lecteur",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Sur ordinateur, cliquer un bouton de la barre puis appuyer sur Espace, ←, →.",
+        "Cliquer « Plein écran », puis « Quitter le plein écran »."
+      ],
+      "expected": "Espace met en pause ou relance, les flèches reculent ou avancent de 5 s ; en plein écran, l’image et la barre de LinguaCap restent ensemble."
+    },
+    {
       "id": "learner.cine.carnet",
       "area": "cine",
       "title": "Noter un mot dans « Mon carnet » pendant la vidéo",

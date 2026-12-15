@@ -2,32 +2,50 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 
 // Ciné-club (EVO-055) sur le simulateur (`npm run dev:mock`, port 5191) : accord avant tout chargement de YouTube, lecteur
 // aux bornes de la séquence, carnet de mots (séquence, lexique d'un module, page du carnet), questions corrigées,
-// proposition du professeur vue par l'élève, éditeur du catalogue (« Prendre le temps actuel ») et affichage à 390 px.
+// proposition du professeur vue par l'élève, éditeur du catalogue (« Prendre le temps actuel »), barre de commandes de
+// LinguaCap à la place de celles de YouTube (EVO-083) et affichage à 390 px.
 // Aucun accès réel à YouTube : toute requête vers ses domaines est interceptée et remplacée par un lecteur local, qui
-// répond à l'API postMessage du cadre comme le lecteur officiel.
+// répond à l'API postMessage du cadre comme le lecteur officiel et garde la liste des commandes reçues.
 test.use({ baseURL: 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 const LEA = '00000000-0000-4000-8000-000000000102';
 const youtubeHosts = /^https:\/\/([^/]*\.)?(youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com|youtu\.be)\//;
 
-/** Lecteur YouTube simulé : répond à « listening » avec un temps courant, applique seekTo. Renvoie les adresses demandées. */
+/**
+ * Lecteur YouTube simulé : répond à « listening » avec son état, applique seekTo, lecture, pause, vitesse et son, et
+ * note chaque commande dans `window.commands`. Renvoie les adresses demandées.
+ */
 async function fakeYoutube(page: Page, currentTime = 431.6) {
   const requested: string[] = [];
   await page.route(youtubeHosts, (route) => {
     requested.push(route.request().url());
     return route.fulfill({ status: 200, contentType: 'text/html', body: `<!doctype html><html><body style="margin:0;background:#111;color:#eee">Lecteur simulé
       <script>
-        let time = ${currentTime};
+        let time = ${currentTime}, state = 2, rate = 1, muted = false;
+        window.commands = [];
+        const send = (info) => parent.postMessage(JSON.stringify({ event: 'infoDelivery', info }), '*');
         addEventListener('message', (event) => {
           const data = JSON.parse(event.data);
-          if (data.event === 'listening') parent.postMessage(JSON.stringify({ event: 'initialDelivery', id: data.id, info: { currentTime: time, playerState: 2 } }), '*');
-          if (data.event === 'command' && data.func === 'seekTo') { time = data.args[0]; parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { currentTime: time } }), '*'); }
+          if (data.event === 'listening') parent.postMessage(JSON.stringify({ event: 'initialDelivery', id: data.id, info: { currentTime: time, playerState: state, playbackRate: rate, muted } }), '*');
+          if (data.event !== 'command') return;
+          window.commands.push([data.func, ...data.args]);
+          if (data.func === 'seekTo') { time = data.args[0]; send({ currentTime: time }); }
+          if (data.func === 'playVideo' || data.func === 'pauseVideo') { state = data.func === 'playVideo' ? 1 : 2; send({ playerState: state }); }
+          if (data.func === 'setPlaybackRate') { rate = data.args[0]; send({ playbackRate: rate }); }
+          if (data.func === 'mute' || data.func === 'unMute') { muted = data.func === 'mute'; send({ muted }); }
         });
       </script></body></html>` });
   });
   return requested;
 }
+
+/** Commandes reçues par le lecteur simulé depuis le chargement du cadre. */
+const playerCommands = async (page: Page) => {
+  const frame = page.frames().find((candidate) => candidate.url().startsWith('https://www.youtube-nocookie.com/embed/'));
+  return frame ? frame.evaluate(() => (window as unknown as { commands: unknown[][] }).commands) : [];
+};
+const seekTargets = async (page: Page) => (await playerCommands(page)).filter(([func]) => func === 'seekTo').map(([, seconds]) => Math.round(Number(seconds) * 10) / 10);
 
 const horizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -46,7 +64,9 @@ test('accord YouTube : rien ne part avant le clic, puis lecteur sans cookie aux 
   const src = new URL(await frame.getAttribute('src') ?? '');
   expect(src.origin).toBe('https://www.youtube-nocookie.com');
   expect(src.pathname).toBe('/embed/4-eDoThe6qo');
-  expect(Object.fromEntries(src.searchParams)).toMatchObject({ start: '420', end: '930', rel: '0', cc_load_policy: '1', cc_lang_pref: 'de', hl: 'de', enablejsapi: '1' });
+  expect(Object.fromEntries(src.searchParams)).toMatchObject({ start: '420', end: '930', rel: '0', cc_load_policy: '1', cc_lang_pref: 'de', hl: 'de', enablejsapi: '1',
+    controls: '0', disablekb: '1', fs: '0', iv_load_policy: '3' });
+  expect(await frame.evaluate((element) => element.hasAttribute('allowfullscreen')), 'pas de plein écran YouTube').toBe(false);
   await expect.poll(() => requested.length).toBeGreaterThan(0);
   expect(requested.every((url) => url.startsWith('https://www.youtube-nocookie.com/embed/')), 'seul le lecteur sans cookie est chargé, sans script externe').toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('lc-youtube-consent'))).toBeNull();
@@ -65,6 +85,73 @@ test('accord YouTube : rien ne part avant le clic, puis lecteur sans cookie aux 
   await expect(page.getByRole('button', { name: 'Charger la vidéo YouTube' })).toBeVisible();
   await expect(page.locator('iframe')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('lc-youtube-consent'))).toBeNull();
+});
+
+test('barre de LinguaCap : lecture, pause, ±10 s bornés à la séquence, curseur, vitesse, sous-titres, son et clavier', async ({ page }) => {
+  await fakeYoutube(page, 431.6);
+  await page.goto('/espace/cine/nicos-weg-a1/nicos-weg-a1-02?as=eleve-suivi&reset=1&etape=regarder');
+  await page.getByRole('button', { name: 'Charger la vidéo YouTube' }).click();
+  const bar = page.getByRole('group', { name: 'Commandes du lecteur YouTube' });
+  await expect(bar).toBeVisible();
+  const play = bar.getByRole('button', { name: 'Lecture' });
+  await expect(play).toBeEnabled();
+  const seek = bar.getByRole('slider', { name: 'Position dans la séquence' });
+  await expect(seek).toHaveValue('12');
+  await expect(seek).toHaveAttribute('aria-valuetext', '0:11 sur 8:30');
+
+  // Lecture et pause : la barre suit l'état renvoyé par le lecteur.
+  await play.click();
+  await expect(bar.getByRole('button', { name: 'Pause' })).toBeVisible();
+  expect(await playerCommands(page)).toContainEqual(['playVideo']);
+
+  // Reculer de 10 s deux fois : jamais avant le début de la séquence (7:00) ; avancer de 10 s.
+  await bar.getByRole('button', { name: 'Reculer de 10 secondes' }).click();
+  await expect(seek).toHaveValue('2');
+  await bar.getByRole('button', { name: 'Reculer de 10 secondes' }).click();
+  await expect(seek).toHaveValue('0');
+  await bar.getByRole('button', { name: 'Avancer de 10 secondes' }).click();
+  await expect(seek).toHaveValue('10');
+  await expect.poll(() => seekTargets(page)).toEqual([421.6, 420, 430]);
+
+  // Curseur au clavier : fin de la séquence (bornée une demi-seconde avant 15:30), puis retour au début.
+  await seek.focus();
+  await page.keyboard.press('End');
+  await expect.poll(() => seekTargets(page)).toEqual([421.6, 420, 430, 929.5]);
+  await page.keyboard.press('Home');
+  await expect.poll(() => seekTargets(page)).toEqual([421.6, 420, 430, 929.5, 420]);
+
+  // Vitesse, sous-titres allemands, son.
+  await bar.getByLabel('Vitesse de lecture').selectOption('0.75');
+  const captions = bar.getByRole('button', { name: 'Sous-titres allemands' });
+  await expect(captions).toHaveAttribute('aria-pressed', 'true');
+  await captions.click();
+  await expect(captions).toHaveAttribute('aria-pressed', 'false');
+  await captions.click();
+  await expect(captions).toHaveAttribute('aria-pressed', 'true');
+  await bar.getByRole('button', { name: 'Couper le son' }).click();
+  await expect(bar.getByRole('button', { name: 'Remettre le son' })).toBeVisible();
+  await expect.poll(() => playerCommands(page)).toEqual(expect.arrayContaining([
+    ['setPlaybackRate', 0.75], ['unloadModule', 'captions'], ['loadModule', 'captions'],
+    ['setOption', 'captions', 'track', { languageCode: 'de' }], ['mute'],
+  ]));
+
+  // Raccourcis : K met en pause, L avance de 10 s.
+  await bar.getByRole('button', { name: 'Remettre le son' }).focus();
+  await page.keyboard.press('k');
+  await expect(bar.getByRole('button', { name: 'Lecture' })).toBeVisible();
+  await page.keyboard.press('l');
+  await expect(seek).toHaveValue('10');
+  expect(await playerCommands(page)).toContainEqual(['pauseVideo']);
+
+  // Plein écran sur le lecteur de LinguaCap (cadre et barre), jamais celui de YouTube.
+  const full = bar.getByRole('button', { name: 'Plein écran' });
+  if (await full.count()) {
+    await full.click();
+    await expect(bar.getByRole('button', { name: 'Quitter le plein écran' })).toBeVisible();
+    expect(await page.evaluate(() => document.fullscreenElement?.classList.contains('yt-player'))).toBe(true);
+    await bar.getByRole('button', { name: 'Quitter le plein écran' }).click();
+    await expect(full).toBeVisible();
+  }
 });
 
 test('carnet : mot noté pendant la séquence et depuis le lexique d’un module, retrouvé, modifié et supprimé dans « Mon carnet de mots »', async ({ page }) => {
@@ -205,7 +292,10 @@ test('390 px : Ciné-club, séquence, carnet et fiche élève sans débordement 
   for (const step of ['avant', 'regarder', 'apres']) {
     await page.goto(`/espace/cine/nicos-weg-a1/nicos-weg-a1-01?etape=${step}`);
     await expect(page.getByRole('heading', { name: 'Hallo! · Bonjour !', level: 1 })).toBeVisible();
-    if (step === 'regarder') await page.getByRole('button', { name: 'Charger la vidéo YouTube' }).click();
+    if (step === 'regarder') {
+      await page.getByRole('button', { name: 'Charger la vidéo YouTube' }).click();
+      await expect(page.getByRole('button', { name: 'Lecture' })).toBeEnabled();
+    }
     if (step === 'apres') await expect(page.getByText('Résultat enregistré · 4 / 5')).toBeVisible();
     expect(await horizontalOverflow(page), `étape ${step}`).toBeLessThanOrEqual(0);
   }

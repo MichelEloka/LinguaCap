@@ -300,10 +300,15 @@ export function videoIdFrom(input: string): string | null {
 
 /**
  * Adresse du lecteur intégré : bornes de la séquence, sous-titres allemands proposés, pas de vidéos d'autres chaînes à
- * la fin, contrôle par `postMessage` (enablejsapi) limité à l'origine de l'application.
+ * la fin, contrôle par `postMessage` (enablejsapi) limité à l'origine de l'application. Commandes, clavier, plein écran
+ * et annotations de YouTube coupés (`controls=0`, `disablekb=1`, `fs=0`, `iv_load_policy=3`) : l'élève manipule la
+ * vidéo par la barre de LinguaCap (EVO-083).
  */
 export function youtubeEmbedUrl(videoId: string, options: { start?: number; end?: number; autoplay?: boolean; origin?: string } = {}): string {
-  const params = new URLSearchParams({ rel: '0', cc_load_policy: '1', cc_lang_pref: 'de', hl: 'de', playsinline: '1', enablejsapi: '1' });
+  const params = new URLSearchParams({
+    rel: '0', cc_load_policy: '1', cc_lang_pref: 'de', hl: 'de', playsinline: '1', enablejsapi: '1',
+    controls: '0', disablekb: '1', fs: '0', iv_load_policy: '3',
+  });
   if (options.start !== undefined) params.set('start', String(Math.max(0, Math.floor(options.start))));
   if (options.end !== undefined) params.set('end', String(Math.max(1, Math.ceil(options.end))));
   if (options.autoplay) params.set('autoplay', '1');

@@ -61,11 +61,53 @@
   .yt-gate { aspect-ratio: auto; min-height: 0; padding: 1.75rem 1rem 1.5rem; }
   .yt-gate-text { font-size: var(--text-xs); }
 }
-.yt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
-.yt-progress { display: flex; flex: 1 1 14rem; align-items: center; gap: .6rem; min-width: 0; }
-.yt-progress i { flex: 1; height: 4px; overflow: hidden; border-radius: var(--r-full); background: var(--sunken); }
-.yt-progress b { display: block; height: 100%; border-radius: inherit; background: var(--brand); transition: width var(--t-base) linear; }
+/* Barre de LinguaCap (EVO-083) : les commandes de YouTube sont coupées, la vidéo se pilote ici. */
+.yt-controls { display: grid; gap: .45rem; padding: .55rem .7rem .6rem; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.yt-seek-row { display: flex; align-items: center; gap: .6rem; min-width: 0; }
 .yt-progress-time { color: var(--muted); font-size: var(--text-xs); font-weight: 500; font-variant-numeric: tabular-nums; }
+.yt-seek { --yt-fill: 0%; flex: 1; min-width: 0; height: 22px; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; appearance: none; cursor: pointer; }
+.yt-seek::-webkit-slider-runnable-track { height: 5px; border-radius: var(--r-full);
+  background: linear-gradient(to right, var(--brand) var(--yt-fill), var(--sunken) var(--yt-fill)); }
+.yt-seek::-moz-range-track { height: 5px; border-radius: var(--r-full); background: var(--sunken); }
+.yt-seek::-moz-range-progress { height: 5px; border-radius: var(--r-full); background: var(--brand); }
+.yt-seek::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -5.5px; border: 2px solid var(--surface); border-radius: 50%;
+  background: var(--brand); box-shadow: 0 0 0 1px var(--brand); appearance: none; }
+.yt-seek::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid var(--surface); border-radius: 50%; background: var(--brand); }
+.yt-seek:focus-visible { outline: none; }
+.yt-seek:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--brand), var(--ring); }
+.yt-seek:disabled { cursor: default; opacity: .55; }
+.yt-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.yt-buttons-gap { flex: 1; min-width: .25rem; }
+.yt-button { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 44px; height: 44px; padding: 0 .55rem;
+  border: 1px solid transparent; border-radius: var(--r-md); background: transparent; color: var(--ink-2); font-size: var(--text-xs);
+  font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: background var(--t-fast) ease, color var(--t-fast) ease; }
+.yt-button:hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
+.yt-button:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--brand); }
+.yt-button:disabled { cursor: default; opacity: .45; }
+.yt-button.is-main { width: 48px; height: 48px; border-radius: 50%; background: var(--brand); color: var(--on-ink); }
+.yt-button.is-main:hover:not(:disabled) { background: var(--brand-700); color: var(--on-ink); }
+.yt-button.is-on { background: var(--brand-50); color: var(--brand-700); }
+.yt-rate select { height: 40px; min-height: 0; padding: 0 1.6rem 0 .6rem; border-radius: var(--r-md); font-size: var(--text-xs); font-weight: 600; }
+.yt-player.is-fullscreen { align-content: center; padding: 1rem; background: #000; }
+.yt-player.is-fullscreen .yt-frame { width: min(100%, calc((100vh - 10rem) * 16 / 9)); justify-self: center; border-radius: 0; }
+.yt-player.is-fullscreen .yt-controls { width: min(100%, 960px); justify-self: center; }
+.yt-player.is-fullscreen .yt-bar, .yt-player.is-fullscreen .yt-privacy { display: none; }
+@container player (max-width: 560px) {
+  .yt-keys { display: none; }
+}
+/* Téléphone : une seule rangée de boutons (les « 10 s » restent dans le nom lu des boutons). */
+@container player (max-width: 420px) {
+  .yt-controls { padding: .45rem .45rem .5rem; }
+  .yt-buttons { gap: .15rem; }
+  .yt-button { min-width: 40px; padding: 0 .3rem; }
+  .yt-button > span { display: none; }
+  .yt-rate select { padding: 0 1.3rem 0 .45rem; background-position: right .3rem center; }
+}
+@container player (max-width: 340px) {
+  .yt-button { min-width: 36px; padding: 0 .2rem; }
+  .yt-buttons-gap { display: none; }
+}
+.yt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
 .yt-bar-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
 .yt-privacy { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; color: var(--muted); font-size: var(--text-xs); }
 .yt-privacy svg { color: var(--muted); }

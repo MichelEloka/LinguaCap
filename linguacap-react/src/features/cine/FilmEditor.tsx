@@ -587,7 +587,7 @@ function FilmEditor({ token, filmId }: { token: string; filmId: string }) {
                 <div className="fe-player">
                   {videoReady ? (
                     <YoutubePlayer videoId={film.videoId} title={film.title || 'Film'} start={0} end={Math.max(film.durationSeconds, 1)} controlsRef={player}
-                      watchUrl={youtubeWatchUrl(youtubeVideoUrl(film.videoId), current?.start)} showProgress={false} showReplay={false}
+                      watchUrl={youtubeWatchUrl(youtubeVideoUrl(film.videoId), current?.start)} showReplay={false}
                       actions={current ? <>
                         <button type="button" className="btn btn-soft btn-sm" onClick={() => go(current.start)}><Play size={14} aria-hidden="true" /> Début de la séquence</button>
                         <button type="button" className="btn btn-ghost btn-sm" onClick={() => go(Math.max(current.start, current.end - 10))}>10 s avant la fin</button>
