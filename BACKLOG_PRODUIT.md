@@ -63,8 +63,8 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-082 | Micro des exercices oraux : l’élève est compris du premier coup, prononciation approchée comprise | P0 · ✅ livré | L | EVO-056 |
 | EVO-083 | Ciné-club : la vidéo se pilote par la barre de LinguaCap (lecture, pause, avancer, reculer, vitesse, sous-titres, son) | P0 · ✅ livré | M | EVO-055 |
 | EVO-084 | Page vitrine : absente de l’application installée seulement, toujours ouverte dans le navigateur, même sur téléphone | P0 · ✅ livré | S | EVO-077 |
-| EVO-085 | Publicités Google AdSense intégrées à la plateforme, réglables pour toute la plateforme, par emplacement et par compte (droit « Régler les publicités ») | P0 · ✅ fait, à déployer | L | — |
-| EVO-086 | Textes juridiques acceptés par tout compte, invité compris, avant d’utiliser LinguaCap | P0 · ✅ fait, à déployer | S | EVO-016 |
+| EVO-085 | Publicités Google AdSense intégrées à la plateforme, réglables pour toute la plateforme, par emplacement et par compte (droit « Régler les publicités ») | P0 · ✅ livré | L | — |
+| EVO-086 | Textes juridiques acceptés par tout compte, invité compris, avant d’utiliser LinguaCap | P0 · ✅ livré | S | EVO-016 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -509,7 +509,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Redirection du Worker retirée : il ne sait pas distinguer l’application d’un navigateur de téléphone. Un navigateur,
     sur téléphone, tablette ou ordinateur, reçoit la vitrine ; le plein écran (vidéo, F11) ne compte pas comme
     application.
-- ✅ **EVO-085 Publicités Google AdSense.** *Fait le 15/12/2026, à déployer ; annonces servies dès que Google a
+- ✅ **EVO-085 Publicités Google AdSense.** *Livré le 15/12/2026 ; annonces servies dès que Google a
   approuvé le site `emichfer.org`.* Demande du responsable produit : monétisation par la publicité, plateforme utilisée surtout au
   Cameroun ; tout le monde voit les annonces sauf le supra et le chef administrateur ; un bouton active ou coupe les
   publicités d’un compte, réservé au supra et au chef administrateur ; annonces proprement intégrées. Puis : un
@@ -543,9 +543,10 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Fait par le responsable produit : 4 blocs d’annonces, annonces automatiques coupées, message de consentement
     européen, catégories sensibles bloquées. Reste : validation du site `emichfer.org` et demande d’examen dans AdSense
     après la mise en production, déclaration « Contient des annonces » sur le Play Store.
-  - Mise en production : publicités, identifiants et domaine racine le 15/12/2026 (147ef7e) ; interrupteurs et droit
-    à la suite.
-- ✅ **EVO-086 Acceptation obligatoire des textes juridiques.** *Fait le 15/12/2026, à déployer ; active dès que les
+  - Mise en production : publicités, identifiants et domaine racine le 15/12/2026 (147ef7e) ; interrupteurs, droit
+    « Régler les publicités » et `ads.txt` publié par la version hébergée le même soir (b08c39b) : `ads.txt` répond sur
+    `emichfer.org`, `www.emichfer.org` et `linguacap.emichfer.org`.
+- ✅ **EVO-086 Acceptation obligatoire des textes juridiques.** *Livré le 15/12/2026 (b08c39b) ; active dès que les
   textes sont validés (`LEGAL_TEXTS_VALIDATED`).* Le responsable produit valide les textes rédigés et décide : tous les
   utilisateurs les acceptent, même ceux qui sont invités.
   - Tout compte ouvert qui n’a pas accepté la version en vigueur (inscrit, invité par un professeur ou l’administration,
@@ -760,7 +761,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 11. ✅ **« Mobile natif »** : EVO-077, 078, 079, 076, puis EVO-080 (temps réel partout) et EVO-081 (« En ligne ») ; livrés en production le 15/12/2026.
 12. ✅ **« Micro et Ciné-club »** : EVO-082 (écoute et notation de la parole), EVO-083 (vidéo pilotée par LinguaCap),
     EVO-084 (vitrine dans le navigateur, pas dans l’application) ; livrés en production le 15/12/2026.
-13. **« Publicité »** : EVO-085 (annonces Google AdSense), EVO-086 (textes juridiques acceptés par tous) ; fait, à déployer.
+13. ✅ **« Publicité »** : EVO-085 (annonces Google AdSense), EVO-086 (textes juridiques acceptés par tous) ; livrés en production le 15/12/2026.
 
 ## Questions encore ouvertes
 
