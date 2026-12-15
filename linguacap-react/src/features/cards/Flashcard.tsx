@@ -42,14 +42,14 @@ function SoundButton({ card, audio, size = 'md', label }: { card: ReviewCard; au
   );
 }
 
-function Article({ article, hidden = false }: { article: GermanArticle | null; hidden?: boolean }) {
+export function Article({ article, hidden = false }: { article: GermanArticle | null; hidden?: boolean }) {
   if (hidden) return <span className="rc-article is-blank" aria-label="article à trouver">?</span>;
   if (!article) return null;
   return <span className={`rc-article is-${article}`} lang="de">{article}</span>;
 }
 
 /** Mot allemand : article coloré, mot, et pluriel sur demande. */
-function GermanWord({ card, size = 'lg', hideArticle = false, plural = false }: { card: ReviewCard; size?: 'lg' | 'md'; hideArticle?: boolean; plural?: boolean }) {
+export function GermanWord({ card, size = 'lg', hideArticle = false, plural = false }: { card: ReviewCard; size?: 'lg' | 'md'; hideArticle?: boolean; plural?: boolean }) {
   return (
     <div className={`rc-word is-${size}`}>
       <p className="rc-word-line"><Article article={card.article} hidden={hideArticle} /><strong lang="de">{card.word}</strong></p>

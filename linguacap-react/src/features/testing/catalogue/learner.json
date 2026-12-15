@@ -1340,6 +1340,61 @@
       "expected": "Une pastille indique le nombre de cartes à réviser ; elle disparaît quand tout est révisé."
     },
     {
+      "id": "learner.cartes.choix-du-jeu",
+      "area": "cartes",
+      "title": "Choisir son jeu de cartes",
+      "where": "/espace/cartes",
+      "steps": [
+        "Dans « Cartes du jour », toucher tour à tour Cartes, Paires, Écrire le mot, Écoute et Contre-la-montre.",
+        "Quitter la page puis y revenir."
+      ],
+      "expected": "Le bouton de départ et la phrase d’explication changent avec le jeu ; le jeu choisi reste sélectionné au retour. Un jeu impossible aujourd’hui (trop peu de mots, aucun son) est en pointillés et explique pourquoi."
+    },
+    {
+      "id": "learner.cartes.jeu-paires",
+      "area": "cartes",
+      "title": "Jeu « Paires »",
+      "where": "/espace/cartes",
+      "steps": [
+        "Choisir « Paires », puis « Jouer aux paires ».",
+        "Toucher un mot allemand puis une mauvaise traduction, puis former toutes les bonnes paires jusqu’au bilan."
+      ],
+      "expected": "Une mauvaise paire tremble en rouge puis se libère ; une bonne paire se grise avec une coche. Cinq paires par manche, puis la manche suivante ; le bilan compte chaque paire comme une révision, et les mots confondus reviennent bientôt."
+    },
+    {
+      "id": "learner.cartes.jeu-ecrire",
+      "area": "cartes",
+      "title": "Jeu « Écrire le mot »",
+      "where": "/espace/cartes",
+      "steps": [
+        "Choisir « Écrire le mot », puis « Écrire les mots ».",
+        "Écrire une réponse exacte, une réponse avec une petite faute, un nom sans article, puis toucher « Je ne sais pas ». Essayer les boutons ä, ö, ü, ß."
+      ],
+      "expected": "« Exact ! », « Presque » (faute de frappe, majuscule, article oublié, ae pour ä) ou « Pas tout à fait », avec le mot juste, son article coloré et un exemple ; Entrée vérifie puis passe au mot suivant. Les lettres s’insèrent à l’endroit du curseur."
+    },
+    {
+      "id": "learner.cartes.jeu-ecoute",
+      "area": "cartes",
+      "title": "Jeu « Écoute »",
+      "where": "/espace/cartes",
+      "steps": [
+        "Choisir « Écoute », puis « Écouter les mots », son activé.",
+        "Réécouter avec le bouton (ou Espace), choisir une traduction (ou 1 à 4), puis « Mot suivant »."
+      ],
+      "expected": "Le mot se fait entendre à son arrivée (son du module, sinon voix allemande de l’appareil) ; après le choix, la bonne traduction est en vert, une erreur en rouge, et le mot allemand s’affiche."
+    },
+    {
+      "id": "learner.cartes.jeu-chrono",
+      "area": "cartes",
+      "title": "Jeu « Contre-la-montre »",
+      "where": "/espace/cartes",
+      "steps": [
+        "Choisir « Contre-la-montre », puis « Lancer le chrono » et « Partir ».",
+        "Répondre Vrai ou Faux (ou flèches ←/→) jusqu’à la fin des 60 secondes."
+      ],
+      "expected": "Le chrono décompte, le score s’affiche, une série de bonnes réponses est saluée ; une erreur montre la bonne traduction. À la fin : « N bonnes réponses sur M en 60 secondes » et le bilan des révisions."
+    },
+    {
       "id": "learner.contrat.en-vigueur",
       "area": "contrat",
       "title": "Lire mon contrat en vigueur",

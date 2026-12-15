@@ -36,7 +36,7 @@ interface Run {
   ended: boolean;
   key: number;
 }
-interface Answer { clientId: string; cardId: string; grade: CardGrade; ms: number; wasNew: boolean }
+export interface Answer { clientId: string; cardId: string; grade: CardGrade; ms: number; wasNew: boolean }
 
 export interface SessionTotals { reviewed: number; correct: number; newCards: number; ms: number }
 
@@ -50,11 +50,11 @@ function nextRun(queue: ReviewCard[], later: Later[], key: number): Run {
   return { ...base, queue, later: sorted, current: null };
 }
 
-const newClientId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID()
+export const newClientId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID()
   : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (char) => (Number(char) ^ (Math.random() * 16) >> (Number(char) / 4)).toString(16)));
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function totalsOf(answers: Answer[]): SessionTotals {
+export function totalsOf(answers: Answer[]): SessionTotals {
   return {
     reviewed: answers.length,
     correct: answers.filter((answer) => answer.grade !== 'again').length,

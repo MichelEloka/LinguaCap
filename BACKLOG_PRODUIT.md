@@ -46,7 +46,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-065 | Temps réel sur la plateforme : écrans tenus à jour sans rechargement, une seule mémoire dans le navigateur, plus de bouton « Actualiser » sur téléphone et tablette | P0 · ✅ fait, à déployer | L | EVO-061 |
 | EVO-066 | Série de jours prévus tenus d’affilée avec flammes, félicitations et confettis aux paliers | P0 · ✅ fait, à déployer | M | EVO-065 |
 | EVO-067 | Mode hors ligne : l’application reste utilisable sans réseau et tout se synchronise au retour d’internet | P0 · (en cours) | L | EVO-065 |
-| EVO-068 | Quatre nouveaux jeux de cartes au choix dans « Mes cartes » : Paires, Écrire le mot, Écoute, Contre-la-montre | P0 · (en cours) | M | EVO-047 |
+| EVO-068 | Quatre nouveaux jeux de cartes au choix dans « Mes cartes » : Paires, Écrire le mot, Écoute, Contre-la-montre | P0 · ✅ fait, à déployer | M | EVO-047 |
 | EVO-069 | Supra administrateur unique et transférable, chef administrateur facultatif, droits fins sur toutes les actions | P0 · (en cours) | L | — |
 | EVO-070 | Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment | P0 · (en cours) | L | — |
 | EVO-071 | Supprimer son compte et ses données, ou seulement le désactiver | P0 · (en cours) | M | EVO-069 |
@@ -270,9 +270,21 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - **EVO-067 Mode hors ligne et retour d’internet.** *(en cours)* Demande du responsable produit du 15 décembre 2026 :
   gérer le mode hors ligne sur la plateforme, avec le retour d’internet.
 
-- **EVO-068 Nouveaux jeux de cartes.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : trois autres
-  types de jeux de cartes, choisis par un simple choix dans l’onglet actuel ; le responsable produit en a retenu quatre
-  (Paires, Écrire le mot, Écoute, Contre-la-montre). Chaque réponse compte comme une révision des cartes du jour.
+- ✅ **EVO-068 Nouveaux jeux de cartes.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
+  15 décembre 2026 : trois autres types de jeux de cartes, choisis par un simple choix dans l’onglet actuel ; le
+  responsable produit en a retenu quatre.
+  - « Mes cartes › Cartes du jour » : choix du jeu (Cartes, Paires, Écrire le mot, Écoute, Contre-la-montre), gardé dans
+    le navigateur ; « Cartes » reste le jeu par défaut. Un jeu impossible ce jour-là (trop peu de mots, aucun son) dit
+    pourquoi.
+  - Mêmes cartes du jour, même service : chaque réponse est une révision (juste → « Bien », presque → « Difficile »,
+    faux → « À revoir ») ; une carte manquée revient une fois en fin de jeu ; bilan habituel, « Rejouer avec d’autres
+    cartes ». Chaque jeu ne révise que les faces qu’il exerce (Paires et Contre-la-montre : sens et rappel ; Écrire le
+    mot : sens, rappel et genre ; Écoute : sens et prononciation) ; les autres restent pour « Cartes ».
+  - Paires : cinq paires par manche, une confusion fait revoir les deux mots. Écrire le mot : article exigé pour un nom,
+    tolérance (faute de frappe, majuscule, ä/ö/ü/ß écrits ae/oe/ue/ss) notée « Difficile », touches ä ö ü ß. Écoute :
+    son du module, sinon voix allemande de l’appareil, quatre traductions dont des intrus de même nature. Contre-la-montre :
+    60 secondes, vrai ou faux au clavier ou au toucher, score et séries.
+  - Aucun changement d’API ni de base.
 
 - **EVO-069 Supra administrateur et chef administrateur.** *(en cours)* Demande du responsable produit du 15 décembre
   2026 : un seul supra administrateur (le responsable produit), qui peut transférer ce rôle, voit tout le monde mais que
