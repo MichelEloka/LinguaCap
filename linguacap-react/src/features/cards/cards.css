@@ -177,6 +177,7 @@
 .rc-heard { font-weight: 600; overflow-wrap: anywhere; }
 .rc-heard .is-heard { color: var(--brand); }
 .rc-heard .is-missed { color: var(--danger); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.rc-heard .is-near { color: var(--warning); text-decoration: underline wavy var(--warning); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .rc-heard-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .35rem; }
 .rc-heard-line small { color: var(--muted); font-size: var(--text-xs); }
 

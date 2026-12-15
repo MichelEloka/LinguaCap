@@ -9,6 +9,7 @@ import { BookOpen, Check, Ear, Languages, Mic, NotebookPen, Pause, Shapes, Squar
 import { cardHeadword, facetLabels, type CardFacet, type ReviewCard } from '../../integration/cards';
 import { partOfSpeechLabels, type GermanArticle } from '../../integration/v4';
 import type { useSpeechAttempt } from './card-media';
+import { spokenClass, type SpokenPart } from '../speech/speech-match';
 
 export const genderArticles: readonly GermanArticle[] = ['der', 'die', 'das'];
 
@@ -72,11 +73,11 @@ function Example({ card }: { card: ReviewCard }) {
   return <p className="rc-example" lang="de">{card.example}</p>;
 }
 
-/** Mots du modèle reconnus (vert) ou non (barrés), comme la répétition validée. */
-export function HeardWords({ words }: { words: { part: string; heard: boolean | null }[] }) {
+/** Mots du modèle bien dits (vert), approchés (orange) ou manqués (barrés), comme la répétition validée. */
+export function HeardWords({ words }: { words: SpokenPart[] }) {
   return (
     <span className="rc-heard" lang="de">
-      {words.map((word, index) => <span key={index} className={word.heard === null ? undefined : word.heard ? 'is-heard' : 'is-missed'}>{word.part}</span>)}
+      {words.map((word, index) => <span key={index} className={spokenClass(word.status)}>{word.part}</span>)}
     </span>
   );
 }
@@ -94,7 +95,8 @@ function SpeechPanel({ speech, target }: { speech: ReturnType<typeof useSpeechAt
         {listening ? <Square size={18} fill="currentColor" aria-hidden="true" /> : <Mic size={22} aria-hidden="true" />}
       </button>
       <div className="rc-speech-text" aria-live="polite">
-        {listening ? <strong>Je vous écoute…</strong>
+        {listening ? (speech.opening ? <><strong>Ouverture du micro…</strong><small>Attendez « Parlez ! ».</small></>
+          : <><strong>Parlez !</strong>{speech.live ? <small lang="de">{speech.live}</small> : <small>Dites le mot d’une voix normale.</small>}</>)
           : speech.words ? <><small>Reconnu</small><HeardWords words={speech.words} /></>
           : <><strong>Répéter au micro</strong><small>Facultatif : vous pouvez aussi répéter sans micro.</small></>}
         {speech.error && <small className="rc-speech-error" role="alert">{speech.error}</small>}

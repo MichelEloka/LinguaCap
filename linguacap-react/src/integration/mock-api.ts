@@ -72,6 +72,7 @@ import { cineLessonId, cineLimits, filmCompletenessIssues, filmStructureIssues, 
 import type { LevelCertificate } from './languages';
 import { pilotToday } from './pilot-day';
 import { followScript } from '../features/pilot/follow-timing';
+import { speechScore as spokenSpeechScore } from '../features/speech/speech-match';
 
 /**
  * Langues du catalogue (`catalogue.languages`, migration 20261128000100) : le simulateur a sa propre table, comme le serveur,
@@ -1939,16 +1940,9 @@ function alignWords(expected: string[], given: string[]) {
   const total = cost[expected.length][given.length];
   return { words, cost: total, score: Math.max(0, Math.round(100 * (1 - total / Math.max(expected.length, given.length, 1)))) };
 }
-/** Meilleur score de répétition sur les transcriptions proposées × les réponses acceptées. */
+/** Meilleur score de répétition : tolérance de la parole, comme le serveur (speech-match.ts ↔ SpeechMatch.java). */
 function speechScore(spec: SpeakSpec, transcripts: string[]) {
-  let best = { score: 0, transcript: transcripts[0] ?? '' };
-  for (const transcript of transcripts) {
-    for (const accepted of spec.accept) {
-      const { score } = alignWords(answerWords(accepted), answerWords(transcript));
-      if (score > best.score) best = { score, transcript };
-    }
-  }
-  return best;
+  return spokenSpeechScore(spec.accept, transcripts);
 }
 
 // --- Exercices typés : remise et corrigé ---------------------------------------------------------------------------------

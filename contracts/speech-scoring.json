@@ -1,0 +1,525 @@
+{
+  "description": "Répétition orale : scores attendus de la comparaison tolérante de la parole. Mêmes résultats pour le serveur (SpeechMatchTest) et l’interface (tests/speech-match.spec.ts).",
+  "cases": [
+    {
+      "note": "phrase exacte",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "ich habe Kopfschmerzen"
+      ],
+      "score": 100,
+      "transcript": "ich habe Kopfschmerzen"
+    },
+    {
+      "note": "meilleure des transcriptions",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "ich hab Kopf",
+        "ich habe Kopfschmerzen"
+      ],
+      "score": 100,
+      "transcript": "ich habe Kopfschmerzen"
+    },
+    {
+      "note": "composé coupé par la reconnaissance",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "ich habe Kopf schmerzen"
+      ],
+      "score": 100,
+      "transcript": "ich habe Kopf schmerzen"
+    },
+    {
+      "note": "mots collés par la reconnaissance",
+      "accept": [
+        "Ich bin zu Hause."
+      ],
+      "transcripts": [
+        "ich bin zuhause"
+      ],
+      "score": 100,
+      "transcript": "ich bin zuhause"
+    },
+    {
+      "note": "e final avalé : presque juste",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "ich hab Kopfschmerzen"
+      ],
+      "score": 93,
+      "transcript": "ich hab Kopfschmerzen"
+    },
+    {
+      "note": "accent français (isch) : presque juste",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "isch habe Kopfschmerzen"
+      ],
+      "score": 93,
+      "transcript": "isch habe Kopfschmerzen"
+    },
+    {
+      "note": "fin du mot manquée : presque juste",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "ich habe Kopfschmerz"
+      ],
+      "score": 93,
+      "transcript": "ich habe Kopfschmerz"
+    },
+    {
+      "note": "mot coupé : faux",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "ich habe Kopf"
+      ],
+      "score": 67,
+      "transcript": "ich habe Kopf"
+    },
+    {
+      "note": "reprise de la phrase",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "ich habe ich habe Kopfschmerzen"
+      ],
+      "score": 100,
+      "transcript": "ich habe ich habe Kopfschmerzen"
+    },
+    {
+      "note": "faux départ",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "ich habe Kopf Kopfschmerzen"
+      ],
+      "score": 100,
+      "transcript": "ich habe Kopf Kopfschmerzen"
+    },
+    {
+      "note": "bégaiement",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "ich ich habe Kopfschmerzen"
+      ],
+      "score": 100,
+      "transcript": "ich ich habe Kopfschmerzen"
+    },
+    {
+      "note": "hésitations ignorées",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "äh ich habe ähm Kopfschmerzen"
+      ],
+      "score": 100,
+      "transcript": "äh ich habe ähm Kopfschmerzen"
+    },
+    {
+      "note": "mot ajouté au milieu",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "ich habe sehr Kopfschmerzen"
+      ],
+      "score": 93,
+      "transcript": "ich habe sehr Kopfschmerzen"
+    },
+    {
+      "note": "mots avant et après la phrase",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "also ich habe Kopfschmerzen heute"
+      ],
+      "score": 100,
+      "transcript": "also ich habe Kopfschmerzen heute"
+    },
+    {
+      "note": "deux mots manquants",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "Kopfschmerzen"
+      ],
+      "score": 33,
+      "transcript": "Kopfschmerzen"
+    },
+    {
+      "note": "autre phrase",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        "du bist müde"
+      ],
+      "score": 0,
+      "transcript": "du bist müde"
+    },
+    {
+      "note": "rien entendu",
+      "accept": [
+        "Ich habe Kopfschmerzen."
+      ],
+      "transcripts": [
+        ""
+      ],
+      "score": 0,
+      "transcript": ""
+    },
+    {
+      "note": "nombre en chiffres",
+      "accept": [
+        "Ich bin fünfundzwanzig Jahre alt."
+      ],
+      "transcripts": [
+        "ich bin 25 Jahre alt"
+      ],
+      "score": 100,
+      "transcript": "ich bin 25 Jahre alt"
+    },
+    {
+      "note": "autre nombre : faux",
+      "accept": [
+        "Ich bin fünfundzwanzig Jahre alt."
+      ],
+      "transcripts": [
+        "ich bin 24 Jahre alt"
+      ],
+      "score": 80,
+      "transcript": "ich bin 24 Jahre alt"
+    },
+    {
+      "note": "nombre homophone (für)",
+      "accept": [
+        "Der Zug kommt um vier."
+      ],
+      "transcripts": [
+        "der Zug kommt um für"
+      ],
+      "score": 90,
+      "transcript": "der Zug kommt um für"
+    },
+    {
+      "note": "réponse acceptée en chiffres",
+      "accept": [
+        "Zwei Bücher, bitte.",
+        "2 Bücher, bitte."
+      ],
+      "transcripts": [
+        "zwei Bücher bitte"
+      ],
+      "score": 100,
+      "transcript": "zwei Bücher bitte"
+    },
+    {
+      "note": "mille avec séparateur",
+      "accept": [
+        "Das kostet tausend Euro."
+      ],
+      "transcripts": [
+        "das kostet 1.000 Euro"
+      ],
+      "score": 100,
+      "transcript": "das kostet 1.000 Euro"
+    },
+    {
+      "note": "consonne voisine : presque juste",
+      "accept": [
+        "Ich möchte einen Termin am Montag machen."
+      ],
+      "transcripts": [
+        "ich möchte einen Termin am Montag macken"
+      ],
+      "score": 97,
+      "transcript": "ich möchte einen Termin am Montag macken"
+    },
+    {
+      "note": "homophones seid/seit",
+      "accept": [
+        "Ihr seid sehr nett."
+      ],
+      "transcripts": [
+        "ihr seit sehr nett"
+      ],
+      "score": 100,
+      "transcript": "ihr seit sehr nett"
+    },
+    {
+      "note": "homophones das/dass, man/Mann",
+      "accept": [
+        "Wie schreibt man das?"
+      ],
+      "transcripts": [
+        "wie schreibt Mann dass"
+      ],
+      "score": 100,
+      "transcript": "wie schreibt Mann dass"
+    },
+    {
+      "note": "graphie tschüss",
+      "accept": [
+        "Tschüs, bis morgen!"
+      ],
+      "transcripts": [
+        "tschüss bis morgen"
+      ],
+      "score": 100,
+      "transcript": "tschüss bis morgen"
+    },
+    {
+      "note": "prénom écrit autrement (Yana)",
+      "accept": [
+        "Ich heiße Jana."
+      ],
+      "transcripts": [
+        "ich heiße Yana"
+      ],
+      "score": 100,
+      "transcript": "ich heiße Yana"
+    },
+    {
+      "note": "prénom écrit autrement (Wera)",
+      "accept": [
+        "Mein Name ist Vera Weber."
+      ],
+      "transcripts": [
+        "mein Name ist Wera Weber"
+      ],
+      "score": 96,
+      "transcript": "mein Name ist Wera Weber"
+    },
+    {
+      "note": "prénom manquant",
+      "accept": [
+        "Ich heiße Jana."
+      ],
+      "transcripts": [
+        "ich heiße"
+      ],
+      "score": 67,
+      "transcript": "ich heiße"
+    },
+    {
+      "note": "v prononcé f",
+      "accept": [
+        "Vielen Dank!"
+      ],
+      "transcripts": [
+        "fielen Dank"
+      ],
+      "score": 100,
+      "transcript": "fielen Dank"
+    },
+    {
+      "note": "umlaut perdu : presque juste",
+      "accept": [
+        "Die Bücher sind hier."
+      ],
+      "transcripts": [
+        "die Bucher sind hier"
+      ],
+      "score": 95,
+      "transcript": "die Bucher sind hier"
+    },
+    {
+      "note": "mauvais article : faux",
+      "accept": [
+        "Die Bücher sind hier."
+      ],
+      "transcripts": [
+        "der Bücher sind hier"
+      ],
+      "score": 75,
+      "transcript": "der Bücher sind hier"
+    },
+    {
+      "note": "article voisin : approché",
+      "accept": [
+        "Ich wohne jetzt in Berlin."
+      ],
+      "transcripts": [
+        "ich wohne jetzt im Berlin"
+      ],
+      "score": 90,
+      "transcript": "ich wohne jetzt im Berlin"
+    },
+    {
+      "note": "deux mots presque justes",
+      "accept": [
+        "Entschuldigung, wo ist die Schule?"
+      ],
+      "transcripts": [
+        "Entschuldigen wo ist die Schuhe"
+      ],
+      "score": 92,
+      "transcript": "Entschuldigen wo ist die Schuhe"
+    },
+    {
+      "note": "mot différent",
+      "accept": [
+        "Das Haus ist blau."
+      ],
+      "transcripts": [
+        "das Haus ist grau"
+      ],
+      "score": 75,
+      "transcript": "das Haus ist grau"
+    },
+    {
+      "note": "un mot seul presque juste",
+      "accept": [
+        "Kopfschmerzen"
+      ],
+      "transcripts": [
+        "Kopfschmerz"
+      ],
+      "score": 80,
+      "transcript": "Kopfschmerz"
+    },
+    {
+      "note": "un mot coupé en deux",
+      "accept": [
+        "Eichhörnchen"
+      ],
+      "transcripts": [
+        "eich Hörnchen"
+      ],
+      "score": 100,
+      "transcript": "eich Hörnchen"
+    },
+    {
+      "note": "d final dévoisé, mot coupé",
+      "accept": [
+        "Freut mich! Woher kommst du?"
+      ],
+      "transcripts": [
+        "Freud mich wo her kommst du"
+      ],
+      "score": 100,
+      "transcript": "Freud mich wo her kommst du"
+    },
+    {
+      "note": "apostrophe et casse",
+      "accept": [
+        "Wie geht's?"
+      ],
+      "transcripts": [
+        "wie gehts"
+      ],
+      "score": 100,
+      "transcript": "wie gehts"
+    },
+    {
+      "note": "trait d'union",
+      "accept": [
+        "Ich schreibe eine E-Mail."
+      ],
+      "transcripts": [
+        "ich schreibe eine E-Mail"
+      ],
+      "score": 100,
+      "transcript": "ich schreibe eine E-Mail"
+    },
+    {
+      "note": "trait d'union absent",
+      "accept": [
+        "Ich schreibe eine E-Mail."
+      ],
+      "transcripts": [
+        "ich schreibe eine Email"
+      ],
+      "score": 100,
+      "transcript": "ich schreibe eine Email"
+    },
+    {
+      "note": "hésitation attendue gardée",
+      "accept": [
+        "Hm, ich weiß nicht."
+      ],
+      "transcripts": [
+        "hm ich weiß nicht"
+      ],
+      "score": 100,
+      "transcript": "hm ich weiß nicht"
+    },
+    {
+      "note": "eins et ein",
+      "accept": [
+        "Es ist ein Uhr."
+      ],
+      "transcripts": [
+        "es ist 1 Uhr"
+      ],
+      "score": 100,
+      "transcript": "es ist 1 Uhr"
+    },
+    {
+      "note": "phrase longue, un mot faux",
+      "accept": [
+        "Hallo! Ich heiße Nora. Wie heißt du?"
+      ],
+      "transcripts": [
+        "hallo ich heiße Laura wie heißt du"
+      ],
+      "score": 86,
+      "transcript": "hallo ich heiße Laura wie heißt du"
+    },
+    {
+      "note": "verbe mal conjugué : presque juste",
+      "accept": [
+        "Ich komme aus Frankreich."
+      ],
+      "transcripts": [
+        "ich kommen aus Frankreich"
+      ],
+      "score": 95,
+      "transcript": "ich kommen aus Frankreich"
+    },
+    {
+      "note": "aucune transcription utile",
+      "accept": [
+        "Guten Morgen!"
+      ],
+      "transcripts": [
+        "hallo"
+      ],
+      "score": 0,
+      "transcript": "hallo"
+    },
+    {
+      "note": "à égalité, la première transcription",
+      "accept": [
+        "Guten Morgen!"
+      ],
+      "transcripts": [
+        "guten Morgen",
+        "Guten Morgen"
+      ],
+      "score": 100,
+      "transcript": "guten Morgen"
+    }
+  ]
+}

@@ -1,45 +1,48 @@
 /**
  * Vérification de la parole de l'élève dans l'écoute suivie : une lettre de l'alphabet prononcée, une réplique répétée.
  * Les textes comparés sont les alternatives renvoyées par la reconnaissance vocale du navigateur (de-DE, jusqu'à cinq,
- * casse et ponctuation variables). Simple repère pour l'élève : rien n'est envoyé au serveur ni noté.
+ * casse et ponctuation variables). Simple repère pour l'élève : rien n'est envoyé au serveur ni noté. Une réplique se
+ * compare avec la tolérance de la parole des répétitions notées (`speech-match.ts` : sons, composés, hésitations).
  *
  * Module pur, sans dépendance au navigateur.
  */
+import { spokenParts, type SpokenStatus } from '../speech/speech-match';
 
 /**
  * Noms allemands des lettres, tels que la reconnaissance les écrit (minuscules, mots séparés par une espace).
- * Retenus : la lettre seule, son nom et ses graphies courantes (« zett », « jott »), et les mots qui se prononcent
+ * Retenus : la lettre seule, son nom et ses graphies courantes (« zett », « jott », voyelle doublée « ee » que la
+ * reconnaissance écrit pour une voyelle longue), et les mots qui se prononcent
  * exactement comme le nom : Zeh (C), Geh (G), Jod (J), Kuh (Q), er (R), es (S), Tee (T), weh (W). « äh », « öh », « üh »
  * sont la graphie qu'utilise la reconnaissance pour un Ä, Ö, Ü isolé. Écartés : « See » pour C ou Z (c'est le « cé »
  * français, la prononciation à corriger) et « Ehe » pour E (deux syllabes).
  */
 const LETTER_NAMES: Record<string, string[]> = {
-  A: ['a', 'ah'],
-  B: ['b', 'be', 'beh'],
+  A: ['a', 'ah', 'aa'],
+  B: ['b', 'be', 'beh', 'bee'],
   C: ['c', 'ce', 'ze', 'zeh', 'tse'],
-  D: ['d', 'de', 'deh'],
-  E: ['e', 'eh'],
+  D: ['d', 'de', 'deh', 'dee'],
+  E: ['e', 'eh', 'ee'],
   F: ['f', 'ef', 'eff'],
-  G: ['g', 'ge', 'geh'],
-  H: ['h', 'ha', 'hah'],
-  I: ['i', 'ih'],
+  G: ['g', 'ge', 'geh', 'gee'],
+  H: ['h', 'ha', 'hah', 'haa'],
+  I: ['i', 'ih', 'ie'],
   J: ['j', 'jot', 'jott', 'yot', 'jod'],
-  K: ['k', 'ka', 'kah'],
+  K: ['k', 'ka', 'kah', 'kaa'],
   L: ['l', 'el', 'ell'],
   M: ['m', 'em', 'emm'],
   N: ['n', 'en', 'enn'],
-  O: ['o', 'oh'],
-  P: ['p', 'pe', 'peh'],
+  O: ['o', 'oh', 'oo'],
+  P: ['p', 'pe', 'peh', 'pee'],
   Q: ['q', 'qu', 'ku', 'kuh'],
-  R: ['r', 'er', 'err'],
+  R: ['r', 'er', 'err', 'ehr'],
   S: ['s', 'es', 'ess'],
   T: ['t', 'te', 'teh', 'tee'],
-  U: ['u', 'uh'],
+  U: ['u', 'uh', 'uu'],
   V: ['v', 'vau', 'fau', 'fao'],
   W: ['w', 'we', 'weh', 'wee'],
-  X: ['x', 'ix', 'iks'],
+  X: ['x', 'ix', 'iks', 'icks'],
   Y: ['y', 'ypsilon', 'üpsilon'],
-  Z: ['z', 'zet', 'zett', 'tset'],
+  Z: ['z', 'zet', 'zett', 'tset', 'tsett'],
   Ä: ['ä', 'äh', 'ae', 'a umlaut'],
   Ö: ['ö', 'öh', 'oe', 'o umlaut'],
   Ü: ['ü', 'üh', 'ue', 'u umlaut'],
@@ -102,84 +105,48 @@ export function lettersOf(text: string): string[] {
 // Répétition d'une réplique
 // ---------------------------------------------------------------------------------------------------------------------
 
-const UNITS = ['null', 'eins', 'zwei', 'drei', 'vier', 'fuenf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwoelf',
-  'dreizehn', 'vierzehn', 'fuenfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
-const TENS = ['', '', 'zwanzig', 'dreissig', 'vierzig', 'fuenfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
-/** Nombres en lettres (graphie repliée) → chiffres : 0 à 99, hundert, tausend, « zwo ». */
-const NUMBERS = new Map<string, string>([['zwo', '2'], ['hundert', '100'], ['einhundert', '100'], ['tausend', '1000'], ['eintausend', '1000']]);
-UNITS.forEach((word, value) => NUMBERS.set(word, String(value)));
-for (let ten = 2; ten < TENS.length; ten++) {
-  NUMBERS.set(TENS[ten], String(ten * 10));
-  for (let unit = 1; unit < 10; unit++) NUMBERS.set(`${unit === 1 ? 'ein' : UNITS[unit]}und${TENS[ten]}`, String(ten * 10 + unit));
-}
-/** « 1 » se dit aussi « ein », « eine »… (« 1 Uhr », « eine Stunde ») : ces mots valent le chiffre. */
-const ONE = new Set(['ein', 'eine', 'einen', 'einem', 'einer', 'eines']);
-
-/**
- * Forme repliée d'un mot : minuscules, sans ponctuation ni apostrophe ni trait d'union, ä/ö/ü/ß écrits ae/oe/ue/ss,
- * nombre en chiffres (« 14 » et « vierzehn » donnent « 14 »). Vide pour un morceau sans lettre ni chiffre (« – »).
- */
-function wordKey(word: string): string {
-  const key = word.normalize('NFC').toLocaleLowerCase('de').replace(/[^\p{L}\p{N}]/gu, '')
-    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
-  if (/^\d+$/.test(key)) return String(Number(key));
-  return NUMBERS.get(key) ?? key;
-}
-
-const same = (expected: string, heard: string) =>
-  expected === heard || (expected === '1' && ONE.has(heard)) || (heard === '1' && ONE.has(expected));
-
-/**
- * Une lettre d'écart (remplacée, ajoutée ou retirée) entre deux mots d'au moins 7 lettres : variantes d'orthographe que
- * la reconnaissance choisit à sa façon (« Tschüs » et « tschüss »). Jamais pour les nombres ni les mots courts.
- */
-function close(expected: string, heard: string): boolean {
-  if (expected.length < 7 || Math.abs(expected.length - heard.length) > 1 || !/^\p{L}+$/u.test(expected + heard)) return false;
-  let index = 0;
-  while (index < expected.length && expected[index] === heard[index]) index++;
-  return expected.slice(index + (expected.length >= heard.length ? 1 : 0)) === heard.slice(index + (heard.length >= expected.length ? 1 : 0));
-}
-
-/** Mots attendus retrouvés parmi les mots entendus, chacun au plus une fois (égalité d'abord, puis variantes proches). */
-function matchWords(expected: string[], heard: string[], tolerant: boolean): (boolean | null)[] {
-  const left: (string | null)[] = [...heard];
-  const found: (boolean | null)[] = expected.map((key) => (key ? false : null));
-  const pass = (test: (expected: string, heard: string) => boolean) => expected.forEach((key, index) => {
-    if (found[index] !== false) return;
-    const at = left.findIndex((word) => word !== null && test(key, word));
-    if (at >= 0) { left[at] = null; found[index] = true; }
-  });
-  pass(same);
-  if (tolerant) pass(close);
-  return found;
-}
-
 export interface LineCheck {
-  /** Part des mots (ou des lettres épelées) de la phrase modèle retrouvés, de 0 à 1. */
+  /** Part de la phrase modèle bien dite (score de la parole, ou lettres épelées retrouvées), de 0 à 1. */
   score: number;
   passed: boolean;
-  /** Phrase modèle découpée (espaces conservées) : `heard` null pour un morceau sans lettre ni chiffre. */
-  words: { part: string; heard: boolean | null }[];
+  /** Phrase modèle découpée (espaces conservées) : `status` null pour un morceau sans lettre ni chiffre. */
+  words: { part: string; status: SpokenStatus | null }[];
+}
+
+/** Lettres épelées retrouvées, chacune au plus une fois. */
+function matchLetters(expected: string[], heard: string[]): (SpokenStatus | null)[] {
+  const left: (string | null)[] = [...heard];
+  return expected.map((letter) => {
+    if (!letter) return null;
+    const at = left.indexOf(letter);
+    if (at < 0) return 'missed';
+    left[at] = null;
+    return 'ok';
+  });
 }
 
 /**
- * Répétition d'une réplique : part des mots de la phrase modèle retrouvés dans la meilleure alternative reconnue (à
- * égalité, la première : la plus probable). Les mots en trop et l'ordre ne comptent pas. Une réplique qui épelle
- * (« L – I – N – A ») se compare lettre à lettre, noms de lettres compris (« el i en a »).
+ * Répétition d'une réplique, avec la tolérance de la parole des répétitions notées (meilleure alternative reconnue ; à
+ * égalité, la première). Une réplique qui épelle (« L – I – N – A ») se compare lettre à lettre, noms de lettres
+ * compris (« el i en a »).
  */
 export function checkLine(target: string, transcripts: string[], threshold = 0.66): LineCheck {
   const tokens = spellingTokens(target);
   const spelled = tokens.length > 0 && tokens.every((token) => LETTER.test(token));
-  const parts = (spelled ? target.split(/(\p{L})/u) : target.split(/(\s+)/)).filter(Boolean);
-  const keys = parts.map((part) => (spelled ? (LETTER.test(part) ? upper(part) : '') : wordKey(part)));
+  if (!spelled) {
+    const { parts, score } = spokenParts(target, transcripts);
+    const counted = parts.some((part) => part.status !== null);
+    return { score: score / 100, passed: counted && score / 100 >= threshold, words: parts };
+  }
+  const parts = target.split(/(\p{L})/u).filter(Boolean);
+  const keys = parts.map((part) => (LETTER.test(part) ? upper(part) : ''));
   const counted = keys.filter(Boolean).length;
-  let best: { score: number; found: (boolean | null)[] } | null = null;
+  let best: { score: number; found: (SpokenStatus | null)[] } | null = null;
   for (const transcript of transcripts.length ? transcripts : ['']) {
-    const heard = spelled ? spokenLetters(transcript) : transcript.split(/\s+/).map(wordKey).filter(Boolean);
-    const found = matchWords(keys, heard, !spelled);
-    const score = counted ? found.filter((value) => value === true).length / counted : 0;
+    const found = matchLetters(keys, spokenLetters(transcript));
+    const score = counted ? found.filter((value) => value === 'ok').length / counted : 0;
     if (!best || score > best.score) best = { score, found };
   }
   const { score, found } = best!;
-  return { score, passed: counted > 0 && score >= threshold, words: parts.map((part, index) => ({ part, heard: found[index] })) };
+  return { score, passed: counted > 0 && score >= threshold, words: parts.map((part, index) => ({ part, status: found[index] })) };
 }

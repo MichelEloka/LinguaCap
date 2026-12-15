@@ -21,6 +21,7 @@ import {
   activeUnit, alignUnits, envelope, followScript, speechRegions, type FollowMode, type FollowScript, type FollowUnit, type Segment,
 } from './follow-timing';
 import { checkLine, letterHeard } from './follow-speech';
+import { spokenClass } from '../speech/speech-match';
 import { SpeechCheckError, useSpeechCheck, useVoiceCheck } from './use-speech-check';
 import { mediaAnchor, Transcript, Unavailable } from './study-media';
 import type { ActivityDetail, Placement } from './LearnerSession';
@@ -417,11 +418,15 @@ function Practice({ follow, mode, units, required, playUnit, stopAudio, results,
     if (!played) { setPhase('idle'); return; }
     setPhase('listen');
     const segment = follow.segments[target.index];
-    const seconds = letters ? 4 : Math.min(14, Math.max(4, (segment.end - segment.start) * 2 + 2.5));
+    // Temps d'écoute large (attente du micro et de l'élève comprise) : l'écoute se termine d'elle-même au silence.
+    const seconds = letters ? 6 : Math.min(18, Math.max(7, (segment.end - segment.start) * 2 + 4));
     let passed = false;
     try {
       if (!voiceOnly) {
-        const transcripts = await speech.listen({ maxSeconds: seconds });
+        const enough = letters
+          ? (candidates: string[]) => letterHeard(target.text, candidates)
+          : (candidates: string[]) => checkLine(target.text, candidates).score >= 1;
+        const transcripts = await speech.listen({ maxSeconds: seconds, enough });
         if (token !== run.current || transcripts === null) return;
         const check = letters ? null : checkLine(target.text, transcripts);
         passed = letters ? letterHeard(target.text, transcripts) : Boolean(check?.passed);
@@ -510,7 +515,7 @@ function Practice({ follow, mode, units, required, playUnit, stopAudio, results,
         <div className="fl-stage" ref={stage} tabIndex={-1} aria-live="polite">
           <div className={`fl-target${letters ? ' is-letter' : ''}`} lang="de">
             {letters ? <b>{unit.text}</b> : heard?.words
-              ? <span>{heard.words.map((word, index) => <span key={index} className={word.heard === null ? undefined : word.heard ? 'is-heard' : 'is-missed'}>{word.part}</span>)}</span>
+              ? <span>{heard.words.map((word, index) => <span key={index} className={spokenClass(word.status)}>{word.part}</span>)}</span>
               : <span>{unit.text}</span>}
             {!letters && unit.gloss && <small lang="fr">{unit.gloss}</small>}
           </div>
@@ -521,6 +526,7 @@ function Practice({ follow, mode, units, required, playUnit, stopAudio, results,
             </span>
             <span>
               {phase === 'model' ? 'Écoutez le modèle…'
+                : phase === 'listen' && !voiceOnly && speech.phase === 'opening' ? 'Un instant, le micro s’ouvre…'
                 : phase === 'listen' ? (letters ? 'À vous ! Dites la lettre.' : 'À vous ! Répétez.')
                   : phase === 'ok' ? (letters ? 'Bien prononcé !' : 'Bien répété !')
                     : voiceOnly ? 'Nous ne vous avons pas entendu. Réessayez un peu plus fort.'

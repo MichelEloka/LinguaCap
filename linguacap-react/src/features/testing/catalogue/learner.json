@@ -2424,7 +2424,7 @@
       "where": "/espace/seance/…",
       "steps": [
         "Sous « À vous : prononcez chaque lettre », cliquer « Commencer ».",
-        "Écouter le modèle, puis dire la lettre à « À vous ! Dites la lettre. ».",
+        "Écouter le modèle, puis dire la lettre à « À vous ! Dites la lettre. » (après « Un instant, le micro s’ouvre… »).",
         "Cliquer « Pause », puis « Reprendre »."
       ],
       "expected": "Une bonne lettre affiche « Bien prononcé ! » et passe à la suivante ; sinon « J’entends : … » et « Réessayer »."
@@ -2562,9 +2562,32 @@
       "where": "/espace/seance/…",
       "steps": [
         "Dans une question orale, cliquer « Parler ».",
-        "Prononcer la phrase pendant « Je vous écoute… »."
+        "Attendre « Parlez ! », puis prononcer la phrase d’une voix normale, sans toucher le bouton."
       ],
-      "expected": "« Reconnu : … » s’affiche ; un score trop bas affiche « Pas encore : N / 100 (il faut N) »."
+      "expected": "« Ouverture du micro… » puis « Parlez ! » ; l’écoute s’arrête seule après la phrase et « Reconnu : … » s’affiche ; un score trop bas affiche « Pas encore : N / 100 (il faut N) » avec les mots approchés en orange et les mots manqués en rouge."
+    },
+    {
+      "id": "learner.activites.micro-premier-coup",
+      "area": "activites",
+      "title": "Être compris du premier coup au micro, même avec un accent",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Dans une question orale de n’importe quel niveau (A1 à B2), cliquer « Parler ».",
+        "Dire la phrase avec une petite hésitation (« äh »), une courte pause au milieu, ou en reprenant le début.",
+        "Recommencer en parlant doucement, ou en commençant à parler une ou deux secondes après « Parlez ! »."
+      ],
+      "expected": "La phrase est comprise dès le premier essai : la pause ne coupe pas l’écoute, l’hésitation et la reprise ne comptent pas, une prononciation approchée réussit ; une voix faible ou un départ tardif ne demandent pas de recommencer."
+    },
+    {
+      "id": "learner.activites.micro-modele-coupe",
+      "area": "activites",
+      "title": "Le micro n’écoute pas le modèle",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Lancer l’écoute du modèle d’une question orale.",
+        "Pendant la lecture, cliquer « Parler »."
+      ],
+      "expected": "Le modèle s’arrête avant l’écoute : seule la voix de l’élève est transcrite."
     },
     {
       "id": "learner.activites.repetition-echecs",

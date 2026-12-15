@@ -1,8 +1,9 @@
 /**
  * Répétition orale (`speak`) : phrase modèle et son enregistrement, bouton « Parler » avec la reconnaissance vocale du
- * navigateur (de-DE), transcription affichée, envoi du texte reconnu au serveur qui calcule le score et décide. Après
- * trois échecs, l'élève peut continuer (la phrase est alors « à revoir »). Sans reconnaissance vocale (Firefox…) ou si le
- * micro est refusé : enregistrement envoyé au professeur, qui valide.
+ * navigateur (de-DE) par l'écoute commune (`speech/listen.ts` : « Parlez » seulement quand le micro capte, pauses
+ * tolérées, relance si rien n'est entendu, fin au silence), envoi des transcriptions au serveur qui calcule le score
+ * avec la tolérance de la parole et décide. Après trois échecs, l'élève peut continuer (la phrase est alors « à revoir »).
+ * Sans reconnaissance vocale (Firefox…) ou si le micro est refusé : enregistrement envoyé au professeur, qui valide.
  */
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, Clock3, Flag, Info, Mic, RotateCcw, Square, Volume2 } from 'lucide-react';
@@ -11,57 +12,13 @@ import {
   speechFallbackLabel, speechLimits, speechRecognitionNotice, type SpeakAnswer, type SpeakQuestionView, type SpeechAttemptRequest,
   type SpeechAttemptView, type SpeechRecordingReservation, type SpeechRecordingRequest,
 } from '../../integration/v4';
+import { recognitionErrors, SpeechCheckError, useListening } from '../speech/listen';
+import { spokenClass, spokenParts, speechTokens } from '../speech/speech-match';
 import { AudioCapture } from './study-recorder';
 import './study-exercise.css';
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Reconnaissance vocale du navigateur (Web Speech API), types minimaux
-// ---------------------------------------------------------------------------------------------------------------------
-
-interface RecognitionAlternative { transcript: string }
-export interface RecognitionResult { readonly length: number; readonly isFinal: boolean; [index: number]: RecognitionAlternative }
-interface RecognitionEvent { readonly resultIndex: number; readonly results: { readonly length: number; [index: number]: RecognitionResult } }
-export interface Recognition {
-  lang: string; interimResults: boolean; maxAlternatives: number; continuous: boolean;
-  onresult: ((event: RecognitionEvent) => void) | null;
-  onerror: ((event: { error: string }) => void) | null;
-  onend: (() => void) | null;
-  start(): void; stop(): void; abort(): void;
-}
-type RecognitionConstructor = new () => Recognition;
-
-/** Constructeur de la reconnaissance vocale du navigateur (Chrome, Edge, Safari), ou null (Firefox…). */
-export function speechRecognition(): RecognitionConstructor | null {
-  if (typeof window === 'undefined') return null;
-  const scope = window as unknown as { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor };
-  return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
-}
-
-export const recognitionErrors: Record<string, { text: string; fallback: boolean }> = {
-  'no-speech': { text: 'Nous n’avons rien entendu. Approchez-vous du micro et parlez distinctement.', fallback: false },
-  aborted: { text: 'L’écoute a été interrompue. Réessayez.', fallback: false },
-  'audio-capture': { text: 'Aucun micro n’a été trouvé. Branchez-en un ou enregistrez-vous avec votre téléphone.', fallback: true },
-  'not-allowed': { text: 'Le micro est refusé : autorisez-le dans votre navigateur, ou enregistrez-vous pour votre professeur.', fallback: true },
-  'service-not-allowed': { text: 'La reconnaissance vocale est désactivée dans ce navigateur. Enregistrez-vous pour votre professeur.', fallback: true },
-  network: { text: 'Le service de reconnaissance vocale ne répond pas. Réessayez ou enregistrez-vous pour votre professeur.', fallback: true },
-  'language-not-supported': { text: 'Ce navigateur ne reconnaît pas l’allemand. Enregistrez-vous pour votre professeur.', fallback: true },
-};
-
-const fold = (value: string) => value.toLocaleLowerCase('de').normalize('NFC').replace(/[.,;:!?¿¡"“”„«»()[\]…–—/]/g, ' ').replace(/\s+/g, ' ').trim();
-
-/** Mots de la phrase modèle retrouvés dans le texte reconnu (simple repère visuel : le serveur décide). */
-function heardWords(target: string, transcript: string) {
-  const heard = fold(transcript).split(' ');
-  const pool = new Map<string, number>();
-  for (const word of heard) pool.set(word, (pool.get(word) ?? 0) + 1);
-  return target.split(/(\s+)/).map((part) => {
-    const key = fold(part);
-    if (!key) return { part, heard: null as boolean | null };
-    const left = pool.get(key) ?? 0;
-    if (left > 0) pool.set(key, left - 1);
-    return { part, heard: left > 0 };
-  });
-}
+/** Temps d'écoute d'une phrase, attente du micro et de l'élève comprise : l'écoute se termine d'elle-même au silence. */
+export const listenSeconds = (text: string) => Math.min(20, Math.max(8, Math.round(speechTokens(text).length * 0.9 + 5)));
 
 function failureText(error: unknown) {
   return error instanceof Error && error.name !== 'TimeoutError' && error.message ? error.message : 'Le service est momentanément indisponible. Réessayez.';
@@ -78,20 +35,19 @@ export function SpeakField({ question, value, onChange, context, token, preview 
   preview?: boolean;
   locked?: boolean;
 }) {
-  const supported = useRef(speechRecognition() !== null).current;
+  const ear = useListening();
+  const supported = ear.supported;
   const [mode, setMode] = useState<'speak' | 'record'>(supported ? 'speak' : 'record');
   const [attempt, setAttempt] = useState<SpeechAttemptView | null>(null);
   const [restoring, setRestoring] = useState(Boolean(value?.speechAttemptId));
-  const [listening, setListening] = useState(false);
-  const [interim, setInterim] = useState('');
   const [heard, setHeard] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [suggestRecording, setSuggestRecording] = useState(false);
-  const recognition = useRef<Recognition | null>(null);
   const recordingId = useRef<string | null>(null);
   const disabled = preview || locked || !context;
   const where = context?.sessionId ? { sessionId: context.sessionId, activityId: context.activityId } : {};
+  const listening = ear.listening;
 
   // Réponse déjà donnée (reprise de la séance) : relire l'essai pour en afficher l'état.
   useEffect(() => {
@@ -105,8 +61,6 @@ export function SpeakField({ question, value, onChange, context, token, preview 
     return () => { active = false; };
   // L'essai n'est relu qu'à l'ouverture : les essais suivants arrivent par les réponses du serveur.
   }, []);
-
-  useEffect(() => () => recognition.current?.abort(), []);
 
   async function send(transcripts: string[]) {
     if (!context) return;
@@ -125,61 +79,28 @@ export function SpeakField({ question, value, onChange, context, token, preview 
     }
   }
 
-  function listen() {
-    const Constructor = speechRecognition();
-    if (!Constructor || disabled) return;
-    if (listening) { recognition.current?.stop(); return; }
+  async function listen() {
+    if (!supported || disabled) return;
+    if (listening) { ear.stop(); return; }
     setError('');
-    setInterim('');
     setHeard(null);
-    const engine = new Constructor();
-    engine.lang = 'de-DE';
-    engine.interimResults = true;
-    engine.maxAlternatives = speechLimits.transcripts;
-    engine.continuous = false;
-    let finals: string[] = [];
-    let failed = false;
-    engine.onresult = (event) => {
-      const done: RecognitionResult[] = [];
-      let live = '';
-      for (let index = 0; index < event.results.length; index++) {
-        const result = event.results[index];
-        if (result.isFinal) done.push(result); else live += result[0]?.transcript ?? '';
-      }
-      if (done.length === 1) {
-        finals = Array.from({ length: done[0].length }, (_, index) => done[0][index].transcript);
-      } else if (done.length > 1) {
-        finals = [done.map((result) => result[0]?.transcript ?? '').join(' ')];
-      }
-      setInterim([...done.map((result) => result[0]?.transcript ?? ''), live].join(' ').trim());
-    };
-    engine.onerror = (event) => {
-      failed = true;
-      const known = recognitionErrors[event.error] ?? { text: 'La reconnaissance vocale a rencontré un problème. Réessayez.', fallback: true };
+    try {
+      const candidates = await ear.listen({
+        maxSeconds: listenSeconds(question.text),
+        // Phrase entendue en entier : l'écoute se termine dès le premier court silence.
+        enough: (texts) => spokenParts(question.text, texts).score === 100,
+      });
+      if (candidates === null) return;
+      const transcripts = [...new Set(candidates.map((text) => text.slice(0, speechLimits.transcriptChars).trim()).filter(Boolean))]
+        .slice(0, speechLimits.transcripts);
+      if (!transcripts.length) { setError(recognitionErrors['no-speech'].text); return; }
+      setHeard(transcripts[0]);
+      void send(transcripts);
+    } catch (failure) {
+      const known = failure instanceof SpeechCheckError ? failure
+        : new SpeechCheckError('start-failed', 'La reconnaissance vocale n’a pas pu démarrer. Réessayez ou enregistrez-vous pour votre professeur.');
       setError(known.text);
       if (known.fallback) setSuggestRecording(true);
-    };
-    engine.onend = () => {
-      recognition.current = null;
-      setListening(false);
-      const transcripts = [...new Set(finals.map((text) => text.trim().slice(0, speechLimits.transcriptChars)).filter(Boolean))]
-        .slice(0, speechLimits.transcripts);
-      if (transcripts.length) {
-        setHeard(transcripts[0]);
-        void send(transcripts);
-      } else if (!failed) {
-        setError(recognitionErrors['no-speech'].text);
-      }
-      setInterim('');
-    };
-    recognition.current = engine;
-    try {
-      engine.start();
-      setListening(true);
-    } catch {
-      recognition.current = null;
-      setError('La reconnaissance vocale n’a pas pu démarrer. Réessayez ou enregistrez-vous pour votre professeur.');
-      setSuggestRecording(true);
     }
   }
 
@@ -187,17 +108,18 @@ export function SpeakField({ question, value, onChange, context, token, preview 
   const pendingRecording = attempt?.mode === 'recording' && value?.speechAttemptId === attempt.id;
   const skipped = Boolean(value?.speechAttemptId && attempt && !attempt.passed && attempt.mode === 'recognition' && attempt.id === value.speechAttemptId);
   const exhausted = (attempt?.attempt ?? 0) >= speechLimits.attemptsPerRound && !passed;
-  const transcript = interim || heard || attempt?.transcript || '';
-  const words = attempt && !passed && attempt.mode === 'recognition' && attempt.transcript ? heardWords(question.text, attempt.transcript) : null;
+  const transcript = (listening ? ear.text : '') || heard || attempt?.transcript || '';
+  const words = attempt && !passed && attempt.mode === 'recognition' && attempt.transcript ? spokenParts(question.text, [attempt.transcript]).parts : null;
+  const opening = ear.phase === 'opening';
   const left = attempt && !attempt.canSkip ? Math.max(0, speechLimits.failuresBeforeSkip - attempt.failures) : 0;
 
   return (
-    <div className={`sx-speak${passed ? ' is-passed' : ''}${listening ? ' is-listening' : ''}`}>
+    <div className={`sx-speak${passed ? ' is-passed' : ''}${listening ? ' is-listening' : ''}${opening ? ' is-opening' : ''}`}>
       <p className="sx-speak-target" lang="de">
         <Volume2 size={18} aria-hidden="true" />
         <span>
           {words
-            ? words.map((word, index) => <span key={index} className={word.heard === null ? undefined : word.heard ? 'is-heard' : 'is-missed'}>{word.part}</span>)
+            ? words.map((word, index) => <span key={index} className={spokenClass(word.status)}>{word.part}</span>)
             : question.text}
         </span>
       </p>
@@ -211,9 +133,13 @@ export function SpeakField({ question, value, onChange, context, token, preview 
               {listening ? <Square size={22} fill="currentColor" aria-hidden="true" /> : passed ? <CheckCircle2 size={28} aria-hidden="true" /> : <Mic size={28} aria-hidden="true" />}
             </button>
             <div className="sx-speak-info">
-              <strong>{listening ? 'Je vous écoute…' : busy ? 'Vérification…' : passed ? 'Bien prononcé !' : attempt ? 'Réessayez' : 'Parler'}</strong>
+              <strong aria-live="polite">
+                {opening ? 'Ouverture du micro…' : ear.phase === 'finishing' ? 'Un instant…' : ear.phase === 'hearing' ? 'Je vous écoute…'
+                  : listening ? 'Parlez !' : busy ? 'Vérification…' : passed ? 'Bien prononcé !' : attempt ? 'Réessayez' : 'Parler'}
+              </strong>
               <small>
-                {listening ? 'Dites la phrase, puis touchez le bouton pour arrêter.'
+                {opening ? 'Attendez « Parlez ! » avant de dire la phrase.'
+                  : listening ? 'Dites la phrase d’une voix normale : l’écoute s’arrête toute seule quand vous avez fini.'
                   : passed ? `Score ${attempt?.score ?? 0} / 100 (seuil ${attempt?.threshold ?? question.threshold}).`
                   : preview ? 'Aperçu : la répétition est désactivée.'
                   : 'Écoutez le modèle, touchez le micro puis répétez la phrase.'}

@@ -158,7 +158,6 @@ export function CardSession({ token, context, sessionId = null, deck, compact = 
   const [announce, setAnnounce] = useState('');
   const current = run.current;
   const finished = current === null || run.ended;
-  const speech = useSpeechAttempt(current?.facet === 'pronunciation' ? cardHeadword(current) : '', run.key);
 
   const renewAudio = useCallback(async () => {
     if (Date.now() - loadedAt.current < 60_000) return;
@@ -176,6 +175,7 @@ export function CardSession({ token, context, sessionId = null, deck, compact = 
     toast('Le son n’a pas pu être lu : son adresse a peut-être expiré. Réessayez dans un instant.', 'warning');
     void renewAudio();
   }, [toast, renewAudio]));
+  const speech = useSpeechAttempt(current?.facet === 'pronunciation' ? cardHeadword(current) : '', run.key, audio.stop);
 
   // Nouvelle carte : chronomètre, annonce, focus sur la carte (Espace la retourne) ; la face « prononciation » se fait entendre.
   useEffect(() => {

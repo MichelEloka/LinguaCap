@@ -1,10 +1,12 @@
 /**
  * Son et micro des cartes : lecture du segment d'un mot dans le son du lexique du module (début et fin en secondes),
- * reconnaissance vocale du navigateur (allemand) pour la face « prononciation », avec le repère des mots reconnus.
+ * reconnaissance vocale du navigateur (allemand) pour la face « prononciation » par l'écoute commune
+ * (`speech/listen.ts`), avec le repère des mots reconnus et la tolérance de la parole des répétitions notées.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CardAudio } from '../../integration/cards';
-import { speechRecognition } from '../pilot/study-speak';
+import { SpeechCheckError, useListening } from '../speech/listen';
+import { spokenParts, type SpokenPart } from '../speech/speech-match';
 
 /**
  * Lecteur partagé : un seul élément audio ; `play` lit un segment et s'arrête à sa fin (contrôle à chaque image), un
@@ -67,80 +69,51 @@ export function useSegmentAudio(onError: () => void) {
   return { playing, play, stop };
 }
 
-const normalize = (value: string) => value.toLocaleLowerCase('de').normalize('NFC').replace(/[.,;:!?¿¡"“”„«»()[\]…–—/]/g, ' ').replace(/\s+/g, ' ').trim();
-
-/** Mots du modèle retrouvés dans le texte reconnu (repère visuel ; l'élève décide de sa note). */
-export function matchWords(target: string, transcript: string) {
-  const pool = new Map<string, number>();
-  for (const word of normalize(transcript).split(' ')) if (word) pool.set(word, (pool.get(word) ?? 0) + 1);
-  return target.split(/(\s+)/).map((part) => {
-    const key = normalize(part);
-    if (!key) return { part, heard: null as boolean | null };
-    const left = pool.get(key) ?? 0;
-    if (left > 0) pool.set(key, left - 1);
-    return { part, heard: left > 0 };
-  });
-}
-
+/** Avancement de l'essai au micro : « listening » couvre l'ouverture du micro et l'écoute. */
 export type SpeechPhase = 'idle' | 'listening' | 'done';
 
 /**
- * Essai au micro (Chrome, Edge, Safari) : écoute une phrase en allemand, garde la meilleure transcription et la part des
- * mots du modèle reconnus. `supported` faux (Firefox…) : la face se fait à l'écoute et à l'auto-évaluation.
+ * Essai au micro (Chrome, Edge, Safari) : écoute le mot ou la phrase en allemand, garde la meilleure transcription et la
+ * part du modèle bien dite (tolérance de la parole). `supported` faux (Firefox…) : la face se fait à l'écoute et à
+ * l'auto-évaluation. `beforeListen` coupe le son du modèle : le micro ne doit pas l'entendre.
  */
-export function useSpeechAttempt(target: string, resetKey: unknown = null) {
-  const supported = useRef(speechRecognition() !== null).current;
-  const [phase, setPhase] = useState<SpeechPhase>('idle');
-  const [transcript, setTranscript] = useState('');
+export function useSpeechAttempt(target: string, resetKey: unknown = null, beforeListen?: () => void) {
+  const ear = useListening();
+  const supported = ear.supported;
+  const [result, setResult] = useState<{ transcript: string; words: SpokenPart[]; score: number } | null>(null);
   const [error, setError] = useState('');
-  const engine = useRef<{ stop(): void; abort(): void } | null>(null);
+  const quiet = useRef(beforeListen);
+  quiet.current = beforeListen;
+  const { cancel, stop, listen: start } = ear;
 
-  useEffect(() => () => engine.current?.abort(), []);
-  useEffect(() => { engine.current?.abort(); engine.current = null; setPhase('idle'); setTranscript(''); setError(''); }, [target, resetKey]);
+  useEffect(() => { cancel(); setResult(null); setError(''); }, [target, resetKey, cancel]);
 
   const listen = useCallback(() => {
-    const Constructor = speechRecognition();
-    if (!Constructor) return;
-    if (engine.current) { engine.current.stop(); return; }
+    if (!supported || !target) return;
+    if (ear.listening) { stop(); return; }
     setError('');
-    setTranscript('');
-    const recognition = new Constructor();
-    recognition.lang = 'de-DE';
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 3;
-    recognition.continuous = false;
-    let best = '';
-    let failed = false;
-    recognition.onresult = (event) => {
-      let text = '';
-      for (let index = 0; index < event.results.length; index++) text += event.results[index][0]?.transcript ?? '';
-      best = text.trim();
-      setTranscript(best);
-    };
-    recognition.onerror = (event) => {
-      failed = true;
-      setError(event.error === 'not-allowed' || event.error === 'service-not-allowed'
-        ? 'Le micro est refusé : autorisez-le dans votre navigateur, ou répétez à voix haute puis notez-vous.'
-        : event.error === 'no-speech' ? 'Nous n’avons rien entendu. Approchez-vous du micro et réessayez.'
-        : 'La reconnaissance vocale n’a pas fonctionné. Réessayez ou notez-vous vous-même.');
-    };
-    recognition.onend = () => {
-      engine.current = null;
-      setPhase(best ? 'done' : 'idle');
-      if (!best && !failed) setError('Nous n’avons rien entendu. Approchez-vous du micro et réessayez.');
-    };
-    engine.current = recognition;
-    try {
-      recognition.start();
-      setPhase('listening');
-    } catch {
-      engine.current = null;
-      setError('La reconnaissance vocale n’a pas pu démarrer. Répétez à voix haute puis notez-vous.');
-    }
-  }, []);
+    setResult(null);
+    quiet.current?.();
+    start({ maxSeconds: 8, silenceMs: 1100, enough: (texts) => spokenParts(target, texts).score === 100 })
+      .then((candidates) => {
+        if (candidates === null) return;
+        if (!candidates.length) { setError('Nous n’avons rien entendu. Attendez « Parlez », puis dites le mot près du micro, d’une voix normale.'); return; }
+        const { parts, score, transcript } = spokenParts(target, candidates);
+        setResult({ transcript, words: parts, score });
+      })
+      .catch((failure: unknown) => {
+        const code = failure instanceof SpeechCheckError ? failure.code : '';
+        setError(code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'Le micro est refusé : autorisez-le dans votre navigateur, ou répétez à voix haute puis notez-vous.'
+          : 'La reconnaissance vocale n’a pas fonctionné. Réessayez ou notez-vous vous-même.');
+      });
+  }, [supported, target, ear.listening, stop, start]);
 
-  const words = transcript && phase === 'done' ? matchWords(target, transcript) : null;
-  const counted = words?.filter((word) => word.heard !== null) ?? [];
-  const share = counted.length ? counted.filter((word) => word.heard).length / counted.length : null;
-  return { supported, phase, transcript, error, words, share, listen };
+  const phase: SpeechPhase = ear.listening ? 'listening' : result ? 'done' : 'idle';
+  return {
+    supported, phase, opening: ear.phase === 'opening', live: ear.text, transcript: result?.transcript ?? '', error,
+    words: phase === 'done' ? result?.words ?? null : null,
+    share: phase === 'done' && result ? result.score / 100 : null,
+    listen,
+  };
 }

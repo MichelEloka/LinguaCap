@@ -21,7 +21,8 @@ import org.linguacap.common.HttpError;
 
 /**
  * Correction des questions typées (V4) : choix, texte à trous, remise en ordre, association, dictée et répétition
- * orale. Les réponses sont comparées après normalisation (NFC, casse, ponctuation, espaces, nombres en lettres) ;
+ * orale (comparée avec la tolérance de la parole, voir {@link SpeechMatch}). Les réponses sont comparées après
+ * normalisation (NFC, casse, ponctuation, espaces, nombres en lettres) ;
  * les translittérations ae/oe/ue/ss sont acceptées avec la remarque « graphie à retenir », un nom écrit sans majuscule
  * avec la remarque « majuscule du nom », une faute de frappe dans une dictée avec la remarque « faute de frappe ».
  * La clé de correction vient du catalogue (route interne exercise-key) ; rien ici n'est servi avant la remise.
@@ -154,6 +155,11 @@ final class AnswerRules {
         return tokens;
     }
 
+    /** Mots normalisés d'un texte, dans l'ordre. */
+    static List<String> norms(String text) {
+        return tokens(text).stream().map(Token::norm).toList();
+    }
+
     /** ä → ae, ö → oe, ü → ue, ß → ss. */
     static String transliterate(String norm) {
         return norm.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss");
@@ -266,14 +272,17 @@ final class AnswerRules {
         return new TextCheck(best.complete(), best.score(), words, notices(best.pairs()));
     }
 
-    /** Répétition : 100 × (1 − coût / max(mots attendus, mots reconnus)), meilleur score sur transcriptions × réponses. */
+    /**
+     * Répétition : comparaison tolérante de la parole ({@link SpeechMatch} : sons, composés, hésitations, reprises),
+     * meilleur score sur les transcriptions × les réponses acceptées (à égalité, la première transcription).
+     */
     static SpeakCheck speak(List<String> transcripts, List<String> accepts) {
         int best = -1;
         String transcript = transcripts.isEmpty() ? "" : transcripts.get(0);
         for (String candidate : transcripts) {
-            List<Token> given = tokens(candidate);
+            List<String> heard = norms(candidate);
             for (String accept : accepts) {
-                int score = align(tokens(accept), given).score();
+                int score = SpeechMatch.score(norms(accept), heard);
                 if (score > best) {
                     best = score;
                     transcript = candidate;

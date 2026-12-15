@@ -157,10 +157,10 @@ class AnswerRulesTest {
         AnswerRules.SpeakCheck best = AnswerRules.speak(List.of("ich hab Kopf", "ich habe Kopfschmerzen"), accept);
         assertEquals(100, best.score());
         assertEquals("ich habe Kopfschmerzen", best.transcript(), "meilleure transcription retenue");
-        assertEquals(50, AnswerRules.speak(List.of("ich habe Kopf schmerzen"), accept).score());
+        assertEquals(100, AnswerRules.speak(List.of("ich habe Kopf schmerzen"), accept).score(), "composé coupé par la reconnaissance");
         assertEquals(100, AnswerRules.speak(List.of("ich bin 25 Jahre alt"), List.of("Ich bin fünfundzwanzig Jahre alt.")).score());
-        assertEquals(93, AnswerRules.speak(List.of("ich möchte einen Termin am Montag macken"),
-                List.of("Ich möchte einen Termin am Montag machen.")).score(), "une faute : un demi-mot sur sept");
+        assertEquals(97, AnswerRules.speak(List.of("ich möchte einen Termin am Montag macken"),
+                List.of("Ich möchte einen Termin am Montag machen.")).score(), "un mot presque juste : 0,2 sur sept");
         assertEquals(0, AnswerRules.speak(List.of(""), accept).score());
 
         assertEquals(80, AnswerRules.threshold(json("{'text':'Ich habe Kopfschmerzen.'}")), "80 jusqu'à 3 mots");
