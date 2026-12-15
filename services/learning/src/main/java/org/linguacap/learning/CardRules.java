@@ -155,7 +155,16 @@ final class CardRules {
      */
     record Content(String kind, String ref, String levelCode, String moduleId, String moduleTitle, String entryId,
                    UUID wordId, String word, String article, String plural, String partOfSpeech, String translation,
-                   String example, AudioRef audio, long order) {
+                   String example, AudioRef audio, long order, String translationEn) {
+
+        /** Contenu sans traduction anglaise (mot du carnet : la traduction est la note de l'élève). */
+        Content(String kind, String ref, String levelCode, String moduleId, String moduleTitle, String entryId,
+                UUID wordId, String word, String article, String plural, String partOfSpeech, String translation,
+                String example, AudioRef audio, long order) {
+            this(kind, ref, levelCode, moduleId, moduleTitle, entryId, wordId, word, article, plural, partOfSpeech,
+                    translation, example, audio, order, null);
+        }
+
         String key() {
             return sourceKey(kind, ref);
         }

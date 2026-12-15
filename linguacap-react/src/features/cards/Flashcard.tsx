@@ -53,7 +53,7 @@ export function GermanWord({ card, size = 'lg', hideArticle = false, plural = fa
   return (
     <div className={`rc-word is-${size}`}>
       <p className="rc-word-line"><Article article={card.article} hidden={hideArticle} /><strong lang="de">{card.word}</strong></p>
-      {plural && card.plural && <p className="rc-plural" lang="de"><span className="sr-only">pluriel : </span><span aria-hidden="true">pl. </span>die {card.plural}</p>}
+      {plural && card.plural && <p className="rc-plural"><span className="sr-only">pluriel : </span><span aria-hidden="true">pl. </span><span lang="de">die {card.plural}</span></p>}
     </div>
   );
 }

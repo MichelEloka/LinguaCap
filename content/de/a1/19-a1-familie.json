@@ -23,6 +23,7 @@
       "plural": "Familien",
       "partOfSpeech": "noun",
       "translation": "la famille",
+      "translationEn": "the family",
       "example": "Meine Familie ist groß.",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": "Väter",
       "partOfSpeech": "noun",
       "translation": "le père",
+      "translationEn": "the father",
       "example": "Mein Vater heißt Klaus.",
       "note": "familier : Papa",
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Mütter",
       "partOfSpeech": "noun",
       "translation": "la mère",
+      "translationEn": "the mother",
       "example": "Meine Mutter heißt Petra.",
       "note": "familier : Mama",
       "audio": {
@@ -65,6 +68,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les parents",
+      "translationEn": "the parents",
       "example": "Meine Eltern wohnen in Köln.",
       "note": "toujours au pluriel",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Brüder",
       "partOfSpeech": "noun",
       "translation": "le frère",
+      "translationEn": "the brother",
       "example": "Ich habe einen Bruder.",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Schwestern",
       "partOfSpeech": "noun",
       "translation": "la sœur",
+      "translationEn": "the sister",
       "example": "Meine Schwester ist ledig.",
       "note": null,
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les frères et sœurs",
+      "translationEn": "the siblings, brothers and sisters",
       "example": "Hast du Geschwister?",
       "note": "toujours au pluriel",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Söhne",
       "partOfSpeech": "noun",
       "translation": "le fils",
+      "translationEn": "the son",
       "example": "Wir haben einen Sohn.",
       "note": null,
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Töchter",
       "partOfSpeech": "noun",
       "translation": "la fille (enfant)",
+      "translationEn": "the daughter",
       "example": "Das ist ihre Tochter Lina.",
       "note": null,
       "audio": {
@@ -149,6 +158,7 @@
       "plural": "Kinder",
       "partOfSpeech": "noun",
       "translation": "l’enfant",
+      "translationEn": "the child",
       "example": "Ich habe ein Kind.",
       "note": null,
       "audio": {
@@ -163,6 +173,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les grands-parents",
+      "translationEn": "the grandparents",
       "example": "Wir essen bei meinen Großeltern.",
       "note": "toujours au pluriel ; familier : Oma und Opa",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": "Onkel",
       "partOfSpeech": "noun",
       "translation": "l’oncle",
+      "translationEn": "the uncle",
       "example": "Mein Onkel spielt Gitarre.",
       "note": null,
       "audio": {
@@ -191,6 +203,7 @@
       "plural": "Tanten",
       "partOfSpeech": "noun",
       "translation": "la tante",
+      "translationEn": "the aunt",
       "example": "Meine Tante wohnt in Wien.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "marié(e)",
+      "translationEn": "married",
       "example": "Felix ist verheiratet.",
       "note": null,
       "audio": {
@@ -219,6 +233,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "célibataire",
+      "translationEn": "single (unmarried)",
       "example": "Meine Schwester ist ledig.",
       "note": null,
       "audio": {
@@ -233,6 +248,7 @@
       "plural": "Geburtstage",
       "partOfSpeech": "noun",
       "translation": "l’anniversaire",
+      "translationEn": "the birthday",
       "example": "Wann hast du Geburtstag?",
       "note": "Geburtstag haben : avoir son anniversaire",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "fêter, faire la fête",
+      "translationEn": "to celebrate, to party",
       "example": "Am Sonntag feiern wir zusammen.",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": "Geschenke",
       "partOfSpeech": "noun",
       "translation": "le cadeau",
+      "translationEn": "the present, the gift",
       "example": "Ich habe ein Geschenk für dich.",
       "note": null,
       "audio": {
@@ -275,6 +293,7 @@
       "plural": "Einladungen",
       "partOfSpeech": "noun",
       "translation": "l’invitation",
+      "translationEn": "the invitation",
       "example": "Danke für die Einladung!",
       "note": null,
       "audio": {
@@ -289,6 +308,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "inviter",
+      "translationEn": "to invite",
       "example": "Ich möchte dich zu meiner Party einladen.",
       "note": "séparable : ein|laden ; ich lade dich ein",
       "audio": {
@@ -303,6 +323,7 @@
       "plural": "Monate",
       "partOfSpeech": "noun",
       "translation": "le mois",
+      "translationEn": "the month",
       "example": "Welcher Monat ist das?",
       "note": "tous les mois sont masculins : der Mai",
       "audio": {
@@ -317,6 +338,7 @@
       "plural": "Jahre",
       "partOfSpeech": "noun",
       "translation": "l’année, l’an",
+      "translationEn": "the year",
       "example": "Frohes neues Jahr!",
       "note": null,
       "audio": {
@@ -331,6 +353,7 @@
       "plural": "Daten",
       "partOfSpeech": "noun",
       "translation": "la date",
+      "translationEn": "the date",
       "example": "Welches Datum ist heute?",
       "note": null,
       "audio": {
@@ -345,6 +368,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Félicitations ! Joyeux anniversaire !",
+      "translationEn": "Congratulations! Happy birthday!",
       "example": "Herzlichen Glückwunsch zum Geburtstag!",
       "note": null,
       "audio": {
@@ -359,6 +383,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Joyeux Noël !",
+      "translationEn": "Merry Christmas!",
       "example": "Frohe Weihnachten und bis bald!",
       "note": null,
       "audio": {

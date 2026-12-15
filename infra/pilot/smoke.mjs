@@ -52,8 +52,9 @@ async function createAccount(label, role, teacherId) {
     },
     body: { email, password, email_confirm: true },
   });
-  localSql(local.container, `insert into identity.profiles(id,display_name,role,teacher_id)
-    values ('${user.id}', 'Recette ${label}', '${role}', ${teacherId ? `'${teacherId}'` : 'null'});`);
+  // Langue de l'interface déjà choisie (EVO-070) : seuls les comptes invités passent par la question.
+  localSql(local.container, `insert into identity.profiles(id,display_name,role,teacher_id,native_language)
+    values ('${user.id}', 'Recette ${label}', '${role}', ${teacherId ? `'${teacherId}'` : 'null'}, 'fr');`);
   return { id: user.id, email, token: await login(email) };
 }
 
@@ -67,8 +68,8 @@ async function createStaff(label, role) {
     body: { email, password, email_confirm: true },
   });
   assert.match(user.id, /^[a-f0-9-]{36}$/i);
-  localSql(local.container, `insert into identity.profiles(id,display_name,role)
-    values ('${user.id}', 'Recette ${label}', '${role}');`);
+  localSql(local.container, `insert into identity.profiles(id,display_name,role,native_language)
+    values ('${user.id}', 'Recette ${label}', '${role}', 'fr');`);
   return { id: user.id, email, token: await login(email) };
 }
 
@@ -165,6 +166,12 @@ assert.equal(learner.role, 'learner');
 assert.deepEqual(learner.permissions, []);
 assert.match(learner.id, /^[a-f0-9-]{36}$/i);
 await api('/learners/' + learner.id, otherTeacher.token, { status: 403 });
+// Langue de l'interface (EVO-070) : un compte invité ne l'a pas encore choisie ; français ou anglais, à tout moment.
+assert.equal(learner.nativeLanguage, null, 'Nouveau compte : la question de langue sera posée');
+assert.equal((await put('/me/native-language', learnerToken, { nativeLanguage: 'en' })).nativeLanguage, 'en');
+await put('/me/native-language', learnerToken, { nativeLanguage: 'de' }, 400);
+assert.equal((await put('/me/native-language', learnerToken, { nativeLanguage: 'fr' })).nativeLanguage, 'fr');
+assert.equal((await api('/me', learnerToken)).nativeLanguage, 'fr');
 
 const lesson = await api('/lessons/commander-au-cafe', learnerToken);
 assert.equal(lesson.level, 'A1');
@@ -4580,6 +4587,8 @@ if (process.argv.includes('--browser')) {
   const require = createRequire(new URL('../../linguacap-react/package.json', import.meta.url));
   const { chromium, expect } = require('@playwright/test');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  // Les comptes de la recette parlent français (EVO-070) ; la question de langue est vérifiée à part, plus bas.
+  localSql(local.container, `update identity.profiles set native_language = 'fr' where native_language is null;`);
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.goto('http://127.0.0.1:5186/connexion');
@@ -4744,6 +4753,20 @@ if (process.argv.includes('--browser')) {
       return signedIn;
     };
     const phone = { width: 390, height: 844 };
+
+    // Langue de l'interface (EVO-070) : un nouveau compte la choisit avant son espace ; en anglais, l'espace est traduit.
+    const english = JSON.parse(readFileSync(new URL('../../linguacap-react/src/i18n/en.json', import.meta.url), 'utf8'));
+    const polyglot = await createAccount('navigateur-langue', 'learner', null);
+    localSql(local.container, `update identity.profiles set native_language = null where id = '${polyglot.id}';`);
+    const choosing = await signIn(phone, polyglot.email);
+    await expect(choosing.getByRole('heading', { name: 'Choisissez votre langue' })).toBeVisible({ timeout: 15_000 });
+    await choosing.getByRole('button', { name: /^English/ }).click();
+    await expect(choosing).toHaveURL(/\/espace\/accueil\/langue$/, { timeout: 15_000 });
+    await expect(choosing.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(choosing.getByRole('button', { name: english['Choisir cette langue'] })).toBeVisible({ timeout: 15_000 });
+    assert.equal((await api('/me', polyglot.token)).nativeLanguage, 'en');
+    await choosing.close();
+    console.log('Recette navigateur réussie · question de langue à la première connexion, espace en anglais.');
 
     // (a) Élève autonome sans parcours : l'espace l'envoie vers l'accueil, de la langue au départ, sur mobile.
     const newcomer = await createAccount('navigateur-autonome', 'learner', null);

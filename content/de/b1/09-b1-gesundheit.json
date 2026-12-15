@@ -24,6 +24,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les troubles, les symptômes",
+      "translationEn": "the symptoms, the (health) complaints",
       "example": "Seit wann haben Sie diese Beschwerden?",
       "note": "presque toujours au pluriel",
       "audio": {
@@ -38,6 +39,7 @@
       "plural": "Erkältungen",
       "partOfSpeech": "noun",
       "translation": "le rhume",
+      "translationEn": "the cold",
       "example": "Im Winter haben viele Menschen eine Erkältung.",
       "note": "erkältet sein : être enrhumé",
       "audio": {
@@ -52,6 +54,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la fièvre",
+      "translationEn": "the fever, the temperature",
       "example": "Wenn das Fieber steigt, sollten Sie zum Arzt gehen.",
       "note": "sans pluriel · Fieber haben, Fieber messen",
       "audio": {
@@ -66,6 +69,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "tousser",
+      "translationEn": "to cough",
       "example": "Mein Sohn hustet seit drei Tagen.",
       "note": "der Husten : la toux",
       "audio": {
@@ -80,6 +84,7 @@
       "plural": "Krankschreibungen",
       "partOfSpeech": "noun",
       "translation": "l’arrêt de travail (certificat du médecin)",
+      "translationEn": "the sick note (doctor’s certificate)",
       "example": "Für die Arbeit brauche ich eine Krankschreibung.",
       "note": "krankschreiben : mettre en arrêt de travail",
       "audio": {
@@ -94,6 +99,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se déclarer malade (auprès de l’employeur)",
+      "translationEn": "to call in sick (to one’s employer)",
       "example": "Heute Morgen habe ich mich bei meiner Chefin krankgemeldet.",
       "note": "séparable : krank|melden",
       "audio": {
@@ -108,6 +114,7 @@
       "plural": "Überweisungen",
       "partOfSpeech": "noun",
       "translation": "la lettre d’orientation (vers un spécialiste)",
+      "translationEn": "the referral (to a specialist)",
       "example": "Für den Hautarzt brauchen Sie eine Überweisung.",
       "note": "aussi : le virement bancaire",
       "audio": {
@@ -122,6 +129,7 @@
       "plural": "Rezepte",
       "partOfSpeech": "noun",
       "translation": "l’ordonnance",
+      "translationEn": "the prescription",
       "example": "Mit diesem Rezept bekommen Sie das Medikament in der Apotheke.",
       "note": "aussi : la recette de cuisine",
       "audio": {
@@ -136,6 +144,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prescrire",
+      "translationEn": "to prescribe",
       "example": "Kann die Ärztin mir etwas gegen den Husten verschreiben?",
       "note": "verschrieb, hat verschrieben",
       "audio": {
@@ -150,6 +159,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prendre (un médicament)",
+      "translationEn": "to take (medicine)",
       "example": "Nehmen Sie die Tabletten dreimal täglich nach dem Essen ein.",
       "note": "séparable : ein|nehmen",
       "audio": {
@@ -164,6 +174,7 @@
       "plural": "Nebenwirkungen",
       "partOfSpeech": "noun",
       "translation": "l’effet secondaire",
+      "translationEn": "the side effect",
       "example": "Müdigkeit ist eine mögliche Nebenwirkung.",
       "note": null,
       "audio": {
@@ -178,6 +189,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la prévention, le dépistage",
+      "translationEn": "the preventive care, the screening",
       "example": "Zur Vorsorge gehe ich einmal im Jahr zum Zahnarzt.",
       "note": "sans pluriel · die Vorsorgeuntersuchung",
       "audio": {
@@ -192,6 +204,7 @@
       "plural": "Sprechstunden",
       "partOfSpeech": "noun",
       "translation": "les heures de consultation",
+      "translationEn": "the consultation hours, the office hours",
       "example": "Die Sprechstunde beginnt um acht Uhr.",
       "note": null,
       "audio": {
@@ -206,6 +219,7 @@
       "plural": "Versichertenkarten",
       "partOfSpeech": "noun",
       "translation": "la carte d’assurance maladie",
+      "translationEn": "the health insurance card",
       "example": "Bringen Sie bitte Ihre Versichertenkarte mit.",
       "note": null,
       "audio": {
@@ -220,6 +234,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "à jeun",
+      "translationEn": "on an empty stomach, fasting",
       "example": "Zur Blutabnahme müssen Sie nüchtern kommen.",
       "note": null,
       "audio": {
@@ -234,6 +249,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "contagieux",
+      "translationEn": "contagious, infectious",
       "example": "Eine Grippe ist sehr ansteckend.",
       "note": "jemanden anstecken : contaminer quelqu’un",
       "audio": {
@@ -248,6 +264,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se reposer, se rétablir",
+      "translationEn": "to rest, to recover",
       "example": "Im Urlaub habe ich mich gut erholt.",
       "note": null,
       "audio": {
@@ -262,6 +279,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se ménager",
+      "translationEn": "to take it easy, to look after oneself",
       "example": "Sie sollten sich ein paar Tage schonen.",
       "note": null,
       "audio": {
@@ -276,6 +294,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se nourrir, s’alimenter",
+      "translationEn": "to eat, to nourish oneself",
       "example": "Wer sich gesund ernährt, isst viel Obst und Gemüse.",
       "note": "die Ernährung : l’alimentation",
       "audio": {
@@ -290,6 +309,7 @@
       "plural": "Immunsysteme",
       "partOfSpeech": "noun",
       "translation": "le système immunitaire",
+      "translationEn": "the immune system",
       "example": "Guter Schlaf stärkt das Immunsystem.",
       "note": null,
       "audio": {
@@ -304,6 +324,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’activité physique, le mouvement",
+      "translationEn": "the physical activity, the movement",
       "example": "Bewegung an der frischen Luft tut gut.",
       "note": "au sens d’activité physique : sans pluriel",
       "audio": {
@@ -318,6 +339,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "au cas où, si",
+      "translationEn": "in case, if",
       "example": "Falls Sie Fieber bekommen, rufen Sie uns an.",
       "note": "verbe à la fin, comme après wenn",
       "audio": {

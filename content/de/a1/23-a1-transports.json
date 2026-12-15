@@ -22,6 +22,7 @@
       "plural": "Busse",
       "partOfSpeech": "noun",
       "translation": "le bus",
+      "translationEn": "the bus",
       "example": "Fährt dieser Bus zum Rathaus?",
       "note": null,
       "audio": {
@@ -36,6 +37,7 @@
       "plural": "Züge",
       "partOfSpeech": "noun",
       "translation": "le train",
+      "translationEn": "the train",
       "example": "Wann fährt der nächste Zug?",
       "note": null,
       "audio": {
@@ -50,6 +52,7 @@
       "plural": "Straßenbahnen",
       "partOfSpeech": "noun",
       "translation": "le tramway",
+      "translationEn": "the streetcar, the tram",
       "example": "Ich fahre mit der Straßenbahn zum Bahnhof.",
       "note": null,
       "audio": {
@@ -64,6 +67,7 @@
       "plural": "Fahrkarten",
       "partOfSpeech": "noun",
       "translation": "le billet (de transport)",
+      "translationEn": "the ticket (for public transportation)",
       "example": "Eine Fahrkarte nach Bonn, bitte.",
       "note": null,
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Gleise",
       "partOfSpeech": "noun",
       "translation": "la voie (à la gare)",
+      "translationEn": "the track, the platform (at the station)",
       "example": "Der Zug fährt von Gleis vier ab.",
       "note": null,
       "audio": {
@@ -92,6 +97,7 @@
       "plural": "Abfahrten",
       "partOfSpeech": "noun",
       "translation": "le départ",
+      "translationEn": "the departure",
       "example": "Abfahrt: zehn Uhr fünf.",
       "note": null,
       "audio": {
@@ -106,6 +112,7 @@
       "plural": "Ankünfte",
       "partOfSpeech": "noun",
       "translation": "l’arrivée",
+      "translationEn": "the arrival",
       "example": "Die Ankunft in Bonn ist um zehn Uhr vierzig.",
       "note": null,
       "audio": {
@@ -120,6 +127,7 @@
       "plural": "Linien",
       "partOfSpeech": "noun",
       "translation": "la ligne (de bus, de tram)",
+      "translationEn": "the line (bus, streetcar)",
       "example": "Nehmen Sie die Linie zwei.",
       "note": null,
       "audio": {
@@ -134,6 +142,7 @@
       "plural": "Richtungen",
       "partOfSpeech": "noun",
       "translation": "la direction",
+      "translationEn": "the direction",
       "example": "Nehmen Sie den Bus Richtung Bahnhof.",
       "note": null,
       "audio": {
@@ -148,6 +157,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "monter (dans un véhicule)",
+      "translationEn": "to get on, to get in (a vehicle)",
       "example": "Bitte hier einsteigen.",
       "note": "séparable : ein|steigen — Ich steige an der Post ein.",
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "changer (de bus, de train)",
+      "translationEn": "to change (buses, trains), to transfer",
       "example": "Am Rathaus umsteigen.",
       "note": "séparable : um|steigen — Ich steige am Rathaus um.",
       "audio": {
@@ -176,6 +187,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "descendre (d’un véhicule)",
+      "translationEn": "to get off, to get out (of a vehicle)",
       "example": "Wo muss ich aussteigen?",
       "note": "séparable : aus|steigen — Ich steige am Museum aus.",
       "audio": {
@@ -190,6 +202,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "partir (véhicule, voyageur)",
+      "translationEn": "to leave, to depart (vehicle, traveler)",
       "example": "Ich möchte um neun Uhr abfahren.",
       "note": "séparable : ab|fahren — Der Zug fährt um zehn Uhr ab.",
       "audio": {
@@ -204,6 +217,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "arriver",
+      "translationEn": "to arrive",
       "example": "Wann möchten Sie in Bonn ankommen?",
       "note": "séparable : an|kommen — Ich komme um elf Uhr an.",
       "audio": {
@@ -218,6 +232,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "à, vers (une ville, un pays)",
+      "translationEn": "to (a city, a country)",
       "example": "Ich fahre nach Bonn.",
       "note": "nach Bonn, mais zum Bahnhof (lieu en ville)",
       "audio": {
@@ -232,6 +247,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "prochain(e)",
+      "translationEn": "next",
       "example": "Wann fährt der nächste Zug?",
       "note": null,
       "audio": {
@@ -246,6 +262,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "quand",
+      "translationEn": "when",
       "example": "Wann fährt der Bus?",
       "note": null,
       "audio": {
@@ -260,6 +277,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "aller simple",
+      "translationEn": "one-way (ticket)",
       "example": "Eine Fahrkarte, nur hin.",
       "note": null,
       "audio": {
@@ -274,6 +292,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "aller-retour",
+      "translationEn": "round trip, return (ticket)",
       "example": "Einmal Bonn, hin und zurück, bitte.",
       "note": null,
       "audio": {
@@ -288,6 +307,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Bon voyage !",
+      "translationEn": "Have a good trip!",
       "example": "Hier ist Ihre Fahrkarte. Gute Fahrt!",
       "note": null,
       "audio": {

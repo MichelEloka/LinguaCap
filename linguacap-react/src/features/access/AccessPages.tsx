@@ -25,6 +25,7 @@ import { RealtimeIndicator } from '../workspace/RealtimeIndicator';
 import { AccessGate } from '../account/AccessGate';
 import { TermsPrompt } from '../account/TermsPrompt';
 import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
+import { followProfileLocale } from '../../i18n/locale';
 import { AccessHead, AccessLayout } from './access-layout';
 import './access.css';
 
@@ -393,6 +394,10 @@ export function ConnectedPage() {
     syncedPush.current = profile.id;
     void syncDevicePush(token, profile.id);
   }, [token, profile]);
+
+  // Langue de l'interface (EVO-070) : celle du profil l'emporte sur celle de ce navigateur (la page se recharge alors).
+  const nativeLanguage = profile?.nativeLanguage;
+  useEffect(() => { followProfileLocale(nativeLanguage); }, [nativeLanguage]);
 
   // Temps réel (EVO-065) : un canal par compte, ouvert avec l'espace et fermé à la déconnexion.
   const profileId = profile?.id ?? null;

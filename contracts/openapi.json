@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.25.0",
+    "version": "1.26.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -11396,6 +11396,44 @@
           }
         }
       }
+    },
+    "/me/native-language": {
+      "put": {
+        "operationId": "chooseNativeLanguage",
+        "summary": "Choisir sa langue maternelle (français ou anglais)",
+        "description": "1.26.0 (EVO-070). Pour tout rôle, à tout moment : langue de l’interface et des traductions de mots. Le contenu des leçons reste en français. 400 pour une autre valeur.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeLanguageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -12353,6 +12391,21 @@
               "$ref": "#/components/schemas/AdminRight"
             },
             "description": "Droits effectifs du compte (1.21.0) ; absent d’une version antérieure."
+          },
+          "nativeLanguage": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fr",
+                  "en"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Langue maternelle (1.26.0, EVO-070) : langue de l’interface et des traductions de mots. null : pas encore choisie (nouveau compte), la question est posée à la première connexion."
           }
         }
       },
@@ -22499,6 +22552,7 @@
           "plural",
           "partOfSpeech",
           "translation",
+          "translationEn",
           "example",
           "note",
           "audio"
@@ -22532,6 +22586,14 @@
           },
           "translation": {
             "type": "string"
+          },
+          "translationEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 160,
+            "description": "Traduction anglaise du mot (EVO-070), montrée aux élèves qui ont choisi l’anglais ; null : la traduction française la remplace."
           },
           "example": {
             "type": [
@@ -22833,6 +22895,14 @@
           "translation": {
             "type": "string",
             "maxLength": 160
+          },
+          "translationEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 160,
+            "description": "Traduction anglaise du mot (EVO-070), montrée aux élèves qui ont choisi l’anglais ; null : la traduction française la remplace."
           },
           "example": {
             "type": [
@@ -26211,6 +26281,7 @@
           "plural",
           "partOfSpeech",
           "translation",
+          "translationEn",
           "example",
           "audio",
           "next"
@@ -26273,6 +26344,13 @@
           },
           "translation": {
             "type": "string"
+          },
+          "translationEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Traduction anglaise de l’entrée du lexique (EVO-070) ; null pour un mot du carnet ou une entrée sans traduction anglaise."
           },
           "example": {
             "type": [
@@ -32519,6 +32597,22 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 500
+          }
+        }
+      },
+      "NativeLanguageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nativeLanguage"
+        ],
+        "properties": {
+          "nativeLanguage": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ]
           }
         }
       }

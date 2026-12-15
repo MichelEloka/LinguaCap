@@ -270,10 +270,19 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
 
     /**
      * Entrée du vocabulaire d'un module. article : der, die, das ou null ; note : précision courte (« + accusatif »,
-     * « séparable : an|fangen », « toujours au pluriel »).
+     * « séparable : an|fangen », « toujours au pluriel ») ; translation : traduction française ; translationEn :
+     * traduction anglaise, pour les élèves qui ont choisi l'anglais (EVO-070), ou null (la française la remplace).
      */
     public record VocabularyEntry(String id, String word, String article, String plural, String partOfSpeech,
-                                  String translation, String example, String note, VocabularyAudio audio) {}
+                                  String translation, String example, String note, VocabularyAudio audio,
+                                  String translationEn) {
+
+        /** Entrée sans traduction anglaise. */
+        public VocabularyEntry(String id, String word, String article, String plural, String partOfSpeech,
+                               String translation, String example, String note, VocabularyAudio audio) {
+            this(id, word, article, plural, partOfSpeech, translation, example, note, audio, null);
+        }
+    }
 
     /** Son d'une entrée : segment [start, end] (secondes) d'une version de média, publiée avec le parcours. */
     public record VocabularyAudio(String assetId, int assetVersion, double start, double end) {}
@@ -778,7 +787,8 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
             if (!ids.add(entry.id()) || text(entry.word()).length() > 80 || entry.article() != null && !ARTICLES.contains(entry.article())
                     || text(entry.plural()).length() > 80
                     || entry.partOfSpeech() != null && !PARTS_OF_SPEECH.contains(entry.partOfSpeech())
-                    || text(entry.translation()).length() > 160 || text(entry.example()).length() > 300
+                    || text(entry.translation()).length() > 160 || text(entry.translationEn()).length() > 160
+                    || text(entry.example()).length() > 300
                     || text(entry.note()).length() > 120
                     || audio != null && (audio.assetId() == null || !audio.assetId().matches("[a-z0-9-]{1,64}")
                             || audio.assetVersion() < 1 || audio.assetVersion() > 9999 || !(audio.start() >= 0)

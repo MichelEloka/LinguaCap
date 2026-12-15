@@ -339,6 +339,13 @@ Déclencheurs par instruction (schéma `lingua_realtime`) : une écriture en lot
 - `DirectoryTeacher` gagne `learners` (élèves suivis aujourd’hui), `average` (moyenne au dixième des avis visibles, null sans avis) et `reviewCount`. Les avis eux-mêmes se lisent par `GET /teachers/{teacherId}/reviews` (1.24.0), dans le volet de la fiche.
 - L’administration lit les avis d’un professeur depuis sa fiche de compte, masqués compris, et les masque (motif) ou les rend visibles (`POST /admin/teacher-reviews/{reviewId}/hide|show`).
 
+## Langue maternelle (contrat 1.26.0, EVO-070)
+
+- `CurrentProfile.nativeLanguage` : `fr`, `en`, ou `null` tant que la personne ne l’a pas choisie (nouveau compte : la question est posée à la première connexion ; les comptes antérieurs valent `fr`).
+- `PUT /me/native-language` `{ nativeLanguage: "fr" | "en" }` → `CurrentProfile`, pour tout rôle et à tout moment. L’anglais traduit l’interface et les mots (cartes, lexique) ; le contenu des leçons reste en français.
+- Colonne `identity.profiles.native_language` : sort **A** à l’effacement (remise à null), dans l’export des données personnelles.
+- Mots en anglais : `translationEn` (160 caractères au plus, facultatif) sur les entrées du vocabulaire d’un module (`DraftVocabularyEntry`, fichiers `content/de/**` importés), servi par le lexique (`LexiconEntry`) et les cartes (`ReviewCard`, null pour un mot du carnet). L’interface anglaise le montre à la place de `translation`, qui reste la traduction de repli.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

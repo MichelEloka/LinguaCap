@@ -1395,6 +1395,18 @@
       "expected": "Le chrono décompte, le score s’affiche, une série de bonnes réponses est saluée ; une erreur montre la bonne traduction. À la fin : « N bonnes réponses sur M en 60 secondes » et le bilan des révisions."
     },
     {
+      "id": "learner.cartes.mots-en-anglais",
+      "area": "cartes",
+      "title": "Mots traduits en anglais",
+      "where": "/espace/cartes",
+      "steps": [
+        "Choisir l’anglais dans « Mon profil › Préférences ».",
+        "Réviser quelques cartes, jouer à un jeu de cartes, puis ouvrir le lexique d’un module depuis une séance."
+      ],
+      "expected": "Le verso des cartes, les choix des jeux et le lexique donnent la traduction anglaise des mots allemands ; un mot noté dans le carnet garde sa note telle qu’écrite.",
+      "condition": "Contenus importés avec leurs traductions anglaises"
+    },
+    {
       "id": "learner.contrat.en-vigueur",
       "area": "contrat",
       "title": "Lire mon contrat en vigueur",

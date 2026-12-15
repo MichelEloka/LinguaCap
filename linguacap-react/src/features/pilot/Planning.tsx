@@ -6,6 +6,7 @@ import {
 import { ProgressBar } from '../../components/ui';
 import { Bars, Callout, Chip, Drawer, Facts, ListItem, Segmented } from '../../design/kit';
 import { addDays, dayKey, formatDayLong, formatMonthDay, localDate, relativeMoment, startOfWeek, WeekGrid, WeekPager, type CalendarDay } from './learner-calendar';
+import { weekdayShortNames } from '../../i18n/locale';
 import './learner-planning.css';
 
 export interface Day { weekday: number; sessions: number; minutes: number }
@@ -30,7 +31,7 @@ export interface Proposal {
 }
 
 export const weekdayNames = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-const weekdayShort = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+const weekdayShort = weekdayShortNames();
 
 export function hours(minutes: number) {
   const h = Math.floor(minutes / 60);

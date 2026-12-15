@@ -482,7 +482,7 @@ function ResultView({ token, mock, subject, onMock }: { token: string; mock: Moc
             <ul className="mk-feedback-list">
               {comments.map(([partId, value]) => {
                 const part = mock.definition.parts.find((item) => item.id === partId);
-                return <li key={partId}><strong lang="de">{part ? `${part.section ? mockSectionNames[part.section].de : ''} · ${part.title}` : 'Production'}</strong><span>{value.comment}</span></li>;
+                return <li key={partId}><strong lang="de">{part ? `${part.section ? mockSectionNames[part.section].de : ''} · ${part.title}` : 'Production'}</strong><span translate="no">{value.comment}</span></li>;
               })}
             </ul>
           )}

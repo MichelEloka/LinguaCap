@@ -23,6 +23,7 @@
       "plural": "Gedenkstätten",
       "partOfSpeech": "noun",
       "translation": "le mémorial, le lieu de mémoire",
+      "translationEn": "the memorial (site)",
       "example": "Die Gedenkstätte liegt an der Bernauer Straße.",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": "Denkmäler",
       "partOfSpeech": "noun",
       "translation": "le monument",
+      "translationEn": "the monument",
       "example": "Vor dem Denkmal machen wir ein Foto.",
       "note": null,
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Stationen",
       "partOfSpeech": "noun",
       "translation": "la station",
+      "translationEn": "the station",
       "example": "Von der Station sind es fünfzehn Minuten zu Fuß.",
       "note": null,
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Enden",
       "partOfSpeech": "noun",
       "translation": "la fin, le bout",
+      "translationEn": "the end",
       "example": "Das Tor sehen Sie am Ende der Straße.",
       "note": "am Ende der Straße : au bout de la rue",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Ecken",
       "partOfSpeech": "noun",
       "translation": "le coin",
+      "translationEn": "the corner",
       "example": "Biegen Sie an der nächsten Ecke links ab.",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Umwege",
       "partOfSpeech": "noun",
       "translation": "le détour",
+      "translationEn": "the detour",
       "example": "Wir machen einen kleinen Umweg zur Mauer.",
       "note": null,
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à pied",
+      "translationEn": "on foot",
       "example": "Wir gehen zu Fuß zum Brandenburger Tor.",
       "note": null,
       "audio": {
@@ -121,6 +128,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "mettre (du temps), avoir besoin de",
+      "translationEn": "to take (time), to need",
       "example": "Wie lange brauche ich zu Fuß?",
       "note": null,
       "audio": {
@@ -135,6 +143,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "d’abord",
+      "translationEn": "first, first of all",
       "example": "Zuerst fahren wir mit der S-Bahn.",
       "note": "en tête de phrase, le verbe suit directement",
       "audio": {
@@ -149,6 +158,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "ensuite, après",
+      "translationEn": "afterwards, then",
       "example": "Danach gehen wir zur Gedenkstätte.",
       "note": "en tête de phrase, le verbe suit directement",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "traverser, franchir",
+      "translationEn": "to cross",
       "example": "Am 9. November 1989 konnten viele Menschen die Grenze wieder überqueren.",
       "note": "inséparable · Perfekt : hat überquert",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "raconter",
+      "translationEn": "to tell",
       "example": "Meine Großmutter kann viel von 1989 erzählen.",
       "note": "Perfekt : hat erzählt",
       "audio": {
@@ -191,6 +203,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "attendre",
+      "translationEn": "to wait",
       "example": "Bei Regen warten wir am Bahnhof auf dich.",
       "note": "warten auf + accusatif",
       "audio": {
@@ -205,6 +218,7 @@
       "plural": "Großmütter",
       "partOfSpeech": "noun",
       "translation": "la grand-mère",
+      "translationEn": "the grandmother",
       "example": "Meine Großmutter war 1989 in Berlin.",
       "note": "familier : die Oma",
       "audio": {

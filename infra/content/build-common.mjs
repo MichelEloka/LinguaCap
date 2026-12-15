@@ -4,7 +4,7 @@
 // répétitions…) viennent de son profil (level-profiles.mjs).
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { allMedia, availableLevels, baseDir, isLibre, levelFormat, loadLevel, loadRegistry, loadVoices } from './content-lib.mjs';
+import { allMedia, availableLevels, baseDir, isLibre, levelFormat, loadLevel, loadRegistry, loadVoices, root } from './content-lib.mjs';
 import { PROFILES } from './level-profiles.mjs';
 
 export const clone = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
@@ -156,6 +156,16 @@ export function questionMedia(module, profile = PROFILES.a1, voices = undefined)
   }
 }
 
+/**
+ * Traductions anglaises des mots (EVO-070), par module puis par identifiant d'entrée : content/i18n/lexique-en.json,
+ * gardées à part des sources pour qu'une reconstruction les reprenne.
+ */
+let englishGlosses;
+function englishGloss(moduleId, entryId) {
+  englishGlosses ??= JSON.parse(readFileSync(join(root, 'content', 'i18n', 'lexique-en.json'), 'utf8'));
+  return englishGlosses[moduleId]?.[entryId];
+}
+
 /** Vocabulaire : identifiants, champs par défaut et son du lexique (une réplique par entrée, segments). */
 export function vocabulary(module, report, profile = PROFILES.a1, voices = undefined) {
   const entries = module.vocabulary ?? [];
@@ -169,7 +179,8 @@ export function vocabulary(module, report, profile = PROFILES.a1, voices = undef
     if (entry.audio) report.fail(`${module.id} › vocabulaire › ${id}`, 'audio est calculé par la construction : ne pas l’indiquer');
     return {
       id, word: entry.word, article: entry.article ?? null, plural: entry.plural ?? null, partOfSpeech: entry.partOfSpeech,
-      translation: entry.translation, example: entry.example ?? null, note: entry.note ?? null, audio: { media: key, line },
+      translation: entry.translation, translationEn: entry.translationEn ?? englishGloss(module.id, id),
+      example: entry.example ?? null, note: entry.note ?? null, audio: { media: key, line },
     };
   });
   module.media = module.media.filter((item) => item.key !== key);

@@ -5,6 +5,7 @@ import { isApiMode } from '../app/config';
 import { Logo as BrandLogo } from './Logo';
 import type { Role } from '../domain/types';
 import { levelSeries, usePublicOffer } from '../integration/languages';
+import { LocaleSwitch } from '../i18n/LocaleSwitch';
 
 const primaryLinks = [
   { path: '/', title: 'Accueil', end: true },
@@ -57,6 +58,8 @@ export function Header() {
           <NavLink to="/application" onClick={() => setExpanded(false)}>Application mobile</NavLink>
           {expanded && <Link className="mobile-access" to="/connexion" onClick={() => setExpanded(false)}>{isApiMode ? 'Se connecter' : 'Accès à la démo'}</Link>}
         </nav>
+        {/* Langue de la vitrine et des pages d'accès (EVO-070), gardée dans ce navigateur. */}
+        <div className="header-locale"><LocaleSwitch /></div>
         <Link className="btn btn-secondary header-cta" to="/connexion">{isApiMode ? 'Se connecter' : 'Mon espace'}</Link>
         <button className="icon-button menu-toggle" type="button" aria-label={expanded ? 'Fermer le menu' : 'Ouvrir le menu'} aria-controls="main-navigation" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? <X size={22} strokeWidth={1.75} /> : <Menu size={22} strokeWidth={1.75} />}

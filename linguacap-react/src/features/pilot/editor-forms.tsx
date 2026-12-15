@@ -1283,9 +1283,12 @@ function VocabularyEditor({ entries, path, onChange }: { entries: DraftVocabular
                   {missingArticle && <p className="ed-sound-status"><CircleAlert size={15} aria-hidden="true" /> Un nom prend un article (sauf « toujours au pluriel » dans la remarque).</p>}
                   <div className="ed-grid-2">
                     <label data-path={`${at}.translation`}>Traduction<input maxLength={120} value={entry.translation} placeholder="la tête" onChange={(event) => update({ translation: event.target.value })} /></label>
-                    <label>Remarque (facultatif)<input maxLength={120} value={entry.note ?? ''} placeholder="séparable : an|fangen · + accusatif"
-                      onChange={(event) => update({ note: event.target.value || null })} /></label>
+                    {/* Montrée aux élèves qui ont choisi l'anglais (EVO-070) ; vide : la traduction française la remplace. */}
+                    <label data-path={`${at}.translationEn`}>Traduction anglaise (facultatif)<input lang="en" maxLength={160} value={entry.translationEn ?? ''} placeholder="the head"
+                      onChange={(event) => update({ translationEn: event.target.value || null })} /></label>
                   </div>
+                  <label>Remarque (facultatif)<input maxLength={120} value={entry.note ?? ''} placeholder="séparable : an|fangen · + accusatif"
+                    onChange={(event) => update({ note: event.target.value || null })} /></label>
                   <label>Exemple<input lang="de" maxLength={200} value={entry.example ?? ''} placeholder="Mein Kopf tut weh." onChange={(event) => update({ example: event.target.value || null })} /></label>
                   <p className="ed-vocab-audio">
                     <Volume2 size={15} aria-hidden="true" />

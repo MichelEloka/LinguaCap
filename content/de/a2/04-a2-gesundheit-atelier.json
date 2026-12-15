@@ -22,6 +22,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "libre, disponible",
+      "translationEn": "free, available",
       "example": "Haben Sie diese Woche einen Termin frei?",
       "note": null,
       "audio": {
@@ -36,6 +37,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Est-ce que cela vous convient ?",
+      "translationEn": "Does that suit you?",
       "example": "Am Mittwoch um acht Uhr wäre etwas frei. Passt das?",
       "note": "verbe passen : das passt mir (+ datif)",
       "audio": {
@@ -50,6 +52,7 @@
       "plural": "Viertelstunden",
       "partOfSpeech": "noun",
       "translation": "le quart d’heure",
+      "translationEn": "the quarter of an hour",
       "example": "Bitte kommen Sie eine Viertelstunde früher.",
       "note": null,
       "audio": {
@@ -64,6 +67,7 @@
       "plural": "Viertel",
       "partOfSpeech": "noun",
       "translation": "le quart",
+      "translationEn": "the quarter",
       "example": "Es ist Viertel nach zehn.",
       "note": "Viertel nach zehn = 10 h 15 · Viertel vor elf = 10 h 45",
       "audio": {
@@ -78,6 +82,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "demi, et demie (pour l’heure)",
+      "translationEn": "half; (telling the time) half past the previous hour: halb elf = 10:30",
       "example": "Kommen Sie bitte um halb elf.",
       "note": "halb elf = 10 h 30 : la demi-heure avant onze heures",
       "audio": {
@@ -92,6 +97,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "plus tôt",
+      "translationEn": "earlier",
       "example": "Kommen Sie bitte zehn Minuten früher.",
       "note": null,
       "audio": {
@@ -106,6 +112,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "plus tard",
+      "translationEn": "later",
       "example": "Geht es am selben Tag etwas später?",
       "note": null,
       "audio": {
@@ -120,6 +127,7 @@
       "plural": "Empfänge",
       "partOfSpeech": "noun",
       "translation": "l’accueil (d’un cabinet, d’un hôtel)",
+      "translationEn": "the reception (of a practice, a hotel)",
       "example": "Am Empfang bekommen Sie ein Formular.",
       "note": null,
       "audio": {
@@ -134,6 +142,7 @@
       "plural": "Formulare",
       "partOfSpeech": "noun",
       "translation": "le formulaire",
+      "translationEn": "the form",
       "example": "Sie bekommen ein kurzes Formular.",
       "note": null,
       "audio": {
@@ -148,6 +157,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "remplir (un formulaire)",
+      "translationEn": "to fill in, to fill out (a form)",
       "example": "Muss ich vorher etwas ausfüllen?",
       "note": "séparable : aus|füllen",
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "apporter",
+      "translationEn": "to bring (along)",
       "example": "Ich soll meine Versichertenkarte mitbringen.",
       "note": "séparable : mit|bringen · Perfekt : hat mitgebracht",
       "audio": {
@@ -176,6 +187,7 @@
       "plural": "Listen",
       "partOfSpeech": "noun",
       "translation": "la liste",
+      "translationEn": "the list",
       "example": "Bringen Sie die Liste Ihrer Medikamente mit.",
       "note": null,
       "audio": {
@@ -190,6 +202,7 @@
       "plural": "Ausweise",
       "partOfSpeech": "noun",
       "translation": "la pièce d’identité",
+      "translationEn": "the ID, the identity card",
       "example": "Bringen Sie bitte Ihren Ausweis mit.",
       "note": null,
       "audio": {
@@ -204,6 +217,7 @@
       "plural": "Schultern",
       "partOfSpeech": "noun",
       "translation": "l’épaule",
+      "translationEn": "the shoulder",
       "example": "Seit zwei Tagen tun mir die Schultern weh.",
       "note": null,
       "audio": {
@@ -218,6 +232,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Est-ce que j’ai bien compris ?",
+      "translationEn": "Did I understand that correctly?",
       "example": "Habe ich das richtig verstanden: am Dienstag um acht Uhr dreißig?",
       "note": null,
       "audio": {
@@ -232,6 +247,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "au revoir (au téléphone)",
+      "translationEn": "goodbye (on the phone)",
       "example": "Vielen Dank für Ihre Hilfe. Auf Wiederhören!",
       "note": "en face à face : Auf Wiedersehen",
       "audio": {

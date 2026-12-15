@@ -271,7 +271,14 @@ export interface Profile {
    */
   adminRank?: AdminRank | null;
   rights?: AdminRight[];
+  /**
+   * Langue de l'interface (EVO-070, contrat 1.26.0) : français ou anglais ; null tant que la personne ne l'a pas choisie
+   * (la question lui est posée à l'ouverture de l'espace). Absente d'une passerelle antérieure : français.
+   */
+  nativeLanguage?: NativeLanguage | null;
 }
+
+export type NativeLanguage = 'fr' | 'en';
 
 /**
  * États d'accès (vague 3, §2.1) : `open` (espace complet), `pending_approval` (inscription publique vérifiée, en attente de
@@ -696,6 +703,7 @@ export function parseProfile(result: unknown): ProfileV2 {
       tester: data.tester === true, testAccount: data.testAccount === true,
       adminRank: data.adminRank === 'super' || data.adminRank === 'chief' ? data.adminRank : null,
       rights: Array.isArray(data.rights) ? strings(data.rights).filter((item): item is AdminRight => adminRights.includes(item as AdminRight)) : undefined,
+      nativeLanguage: data.nativeLanguage === 'fr' || data.nativeLanguage === 'en' ? data.nativeLanguage : 'nativeLanguage' in data ? null : 'fr',
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

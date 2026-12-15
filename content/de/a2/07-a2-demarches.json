@@ -23,6 +23,7 @@
       "plural": "Anträge",
       "partOfSpeech": "noun",
       "translation": "la demande (dossier)",
+      "translationEn": "the application (formal request)",
       "example": "Der Antrag für den Bibliotheksausweis ist gespeichert.",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": "Formulare",
       "partOfSpeech": "noun",
       "translation": "le formulaire",
+      "translationEn": "the form",
       "example": "Ihr Formular ist schon da.",
       "note": null,
       "audio": {
@@ -51,6 +53,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "remplir (un formulaire)",
+      "translationEn": "to fill in, to fill out (a form)",
       "example": "Muss ich das Formular noch einmal ausfüllen?",
       "note": "séparable : aus|füllen · Perfekt : hat ausgefüllt",
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Pflichtfelder",
       "partOfSpeech": "noun",
       "translation": "le champ obligatoire",
+      "translationEn": "the required field, the mandatory field",
       "example": "Die E-Mail-Adresse ist ein Pflichtfeld.",
       "note": null,
       "audio": {
@@ -79,6 +83,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "facultatif, volontaire",
+      "translationEn": "optional, voluntary",
       "example": "Die Telefonnummer ist freiwillig.",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Hausnummern",
       "partOfSpeech": "noun",
       "translation": "le numéro (de la rue)",
+      "translationEn": "the house number",
       "example": "Die Hausnummer im Formular ist falsch.",
       "note": "Straße und Hausnummer : Bergweg 8",
       "audio": {
@@ -107,6 +113,7 @@
       "plural": "Postleitzahlen",
       "partOfSpeech": "noun",
       "translation": "le code postal",
+      "translationEn": "the postcode, the ZIP code",
       "example": "Die Postleitzahl von Kassel-Mitte ist 34117.",
       "note": "abrégé : PLZ",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Ausweise",
       "partOfSpeech": "noun",
       "translation": "la pièce d’identité, la carte",
+      "translationEn": "the ID, the identity card, the (membership) card",
       "example": "Bringen Sie bitte Ihren Ausweis mit.",
       "note": "der Bibliotheksausweis : la carte de bibliothèque",
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Adressnachweise",
       "partOfSpeech": "noun",
       "translation": "le justificatif d’adresse",
+      "translationEn": "the proof of address",
       "example": "Laden Sie den Adressnachweis als PDF hoch.",
       "note": null,
       "audio": {
@@ -149,6 +158,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les documents, le dossier",
+      "translationEn": "the documents, the paperwork",
       "example": "Ihre Unterlagen müssen bis Freitag vorliegen.",
       "note": "toujours au pluriel",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "déposer en ligne, télécharger vers",
+      "translationEn": "to upload",
       "example": "Ich kann die Datei nicht hochladen.",
       "note": "séparable : hoch|laden · Perfekt : hat hochgeladen",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": "Dateien",
       "partOfSpeech": "noun",
       "translation": "le fichier",
+      "translationEn": "the file",
       "example": "Die Datei ist zu groß.",
       "note": null,
       "audio": {
@@ -191,6 +203,7 @@
       "plural": "Termine",
       "partOfSpeech": "noun",
       "translation": "le rendez-vous",
+      "translationEn": "the appointment",
       "example": "Mein Termin ist am Montag um zehn Uhr.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "déplacer, reporter",
+      "translationEn": "to move, to postpone",
       "example": "Könnten Sie den Termin auf Freitag verschieben?",
       "note": "einen Termin auf + accusatif verschieben",
       "audio": {
@@ -219,6 +233,7 @@
       "plural": "Bestätigungen",
       "partOfSpeech": "noun",
       "translation": "la confirmation",
+      "translationEn": "the confirmation",
       "example": "Bekomme ich eine neue Bestätigung per E-Mail?",
       "note": null,
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "confirmer",
+      "translationEn": "to confirm",
       "example": "Bitte bestätigen Sie den Termin bis Sonntag.",
       "note": "Perfekt sans ge- : hat bestätigt",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "modifier, corriger",
+      "translationEn": "to change, to correct",
       "example": "Können Sie die Hausnummer bitte ändern?",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": "Unterschriften",
       "partOfSpeech": "noun",
       "translation": "la signature",
+      "translationEn": "the signature",
       "example": "Unten auf dem Formular fehlt noch Ihre Unterschrift.",
       "note": null,
       "audio": {

@@ -113,7 +113,7 @@ export function WordChip({ word, onRemove }: { word: LearnerWord; onRemove?: () 
     <li className="cw-chip" data-article={article ?? undefined}>
       <span className="cw-chip-text">
         <strong lang="de">{word.word}</strong>
-        {word.note && <small>{word.note}</small>}
+        {word.note && <small translate="no">{word.note}</small>}
       </span>
       {onRemove && (
         <button type="button" className="icon-button cw-chip-remove" onClick={onRemove} aria-label={`Retirer « ${word.word} » du carnet`}>

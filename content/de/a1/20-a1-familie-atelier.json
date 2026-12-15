@@ -18,6 +18,7 @@
       "plural": "Partys",
       "partOfSpeech": "noun",
       "translation": "la fête (entre amis)",
+      "translationEn": "the party",
       "example": "Die Party beginnt um sieben Uhr.",
       "note": null,
       "audio": {
@@ -32,6 +33,7 @@
       "plural": "Feste",
       "partOfSpeech": "noun",
       "translation": "la fête",
+      "translationEn": "the celebration, the festival",
       "example": "Das Fest ist am Samstag.",
       "note": null,
       "audio": {
@@ -46,6 +48,7 @@
       "plural": "Kuchen",
       "partOfSpeech": "noun",
       "translation": "le gâteau",
+      "translationEn": "the cake",
       "example": "Ich bringe einen Kuchen mit.",
       "note": null,
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "apporter",
+      "translationEn": "to bring (along)",
       "example": "Kannst du einen Kuchen mitbringen?",
       "note": "séparable : mit|bringen ; ich bringe … mit",
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "commencer",
+      "translationEn": "to begin, to start",
       "example": "Wir beginnen um sechs Uhr.",
       "note": "die Party beginnt um …",
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "devenir ; (âge) avoir bientôt",
+      "translationEn": "to become; to turn (an age)",
       "example": "Ich will Lehrerin werden.",
       "note": "ich werde, du wirst, er/sie wird ; sie wird achtzehn : elle va avoir 18 ans",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "le soir",
+      "translationEn": "in the evening, evenings",
       "example": "Die Party beginnt um sechs Uhr abends.",
       "note": null,
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "chez",
+      "translationEn": "at (someone’s place)",
       "example": "Wir feiern bei meinen Eltern.",
       "note": "+ datif : bei mir, bei uns, bei meinen Eltern",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "aussi",
+      "translationEn": "also, too",
       "example": "Kommst du auch?",
       "note": null,
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "pronoun",
       "translation": "mon, ma, mes",
+      "translationEn": "my",
       "example": "Mein Bruder kommt um sieben.",
       "note": "meine devant un nom féminin ou pluriel : meine Schwester, meine Eltern",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "pronoun",
       "translation": "ton, ta, tes",
+      "translationEn": "your (informal)",
       "example": "Kommt dein Bruder auch?",
       "note": "deine devant un nom féminin ou pluriel : deine Schwester",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": "Samstage",
       "partOfSpeech": "noun",
       "translation": "le samedi",
+      "translationEn": "Saturday",
       "example": "Wir feiern am Samstag.",
       "note": "am Samstag : samedi",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "mai",
+      "translationEn": "May",
       "example": "Jule hat am zwölften Mai Geburtstag.",
       "note": "les mois sont masculins ; am zwölften Mai",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Oui, avec plaisir !",
+      "translationEn": "Yes, I’d love to! Yes, with pleasure!",
       "example": "Kommst du auch? – Ja, gern!",
       "note": null,
       "audio": {
@@ -214,6 +228,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Amitiés (pour finir un message)",
+      "translationEn": "Best wishes (to end a message)",
       "example": "Viele Grüße, Sara",
       "note": null,
       "audio": {

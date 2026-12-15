@@ -18,6 +18,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’origine",
+      "translationEn": "the origin",
       "example": "Herkunft: Marokko.",
       "note": "sur une fiche",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": "Wohnorte",
       "partOfSpeech": "noun",
       "translation": "le lieu de résidence",
+      "translationEn": "the place of residence",
       "example": "Wohnort: Bonn.",
       "note": "sur une fiche",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": "Vornamen",
       "partOfSpeech": "noun",
       "translation": "le prénom",
+      "translationEn": "the first name",
       "example": "Vorname: Mira.",
       "note": null,
       "audio": {
@@ -60,6 +63,7 @@
       "plural": "Kurse",
       "partOfSpeech": "noun",
       "translation": "le cours",
+      "translationEn": "the course, the class",
       "example": "Der Kurs beginnt heute.",
       "note": null,
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "maintenant",
+      "translationEn": "now",
       "example": "Jetzt wohne ich in Aachen.",
       "note": "en tête de phrase, le sujet passe après le verbe",
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "un peu",
+      "translationEn": "a little, a bit",
       "example": "Ich spreche ein bisschen Deutsch.",
       "note": null,
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’allemand (la langue)",
+      "translationEn": "German (the language)",
       "example": "Ich lerne Deutsch.",
       "note": "sans article dans : Ich spreche Deutsch.",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le français (la langue)",
+      "translationEn": "French (the language)",
       "example": "Karim spricht Französisch.",
       "note": "sans article dans : Ich spreche Französisch.",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Enchanté(e) aussi !",
+      "translationEn": "Nice to meet you too!",
       "example": "Freut mich! – Freut mich auch!",
       "note": null,
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Et toi ?",
+      "translationEn": "And you?",
       "example": "Ich komme aus Marokko. Und du?",
       "note": "poli : Und Sie?",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "À demain !",
+      "translationEn": "See you tomorrow!",
       "example": "Tschüs, Nora! Bis morgen!",
       "note": null,
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Quelles langues parles-tu ?",
+      "translationEn": "What languages do you speak?",
       "example": "Welche Sprachen sprichst du? – Deutsch und Französisch.",
       "note": "poli : Welche Sprachen sprechen Sie?",
       "audio": {

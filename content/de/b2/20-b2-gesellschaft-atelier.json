@@ -18,6 +18,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "À mon avis…",
+      "translationEn": "In my view…",
       "example": "Meiner Ansicht nach ist der Bürgerhaushalt eine gute Idee.",
       "note": "verbe juste après : Meiner Ansicht nach ist …",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je suis convaincu(e) que…",
+      "translationEn": "I am convinced that…",
       "example": "Ich bin davon überzeugt, dass Beteiligung Vertrauen schafft.",
       "note": "verbe à la fin après dass",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ce qui plaide en faveur de cela, c’est que…",
+      "translationEn": "What speaks in favour of it is that…",
       "example": "Dafür spricht vor allem, dass die Menschen direkt mitentscheiden.",
       "note": "contraire : Dagegen spricht, dass …",
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Certes…, mais…",
+      "translationEn": "It’s true that…, but…",
       "example": "Es stimmt zwar, dass das Verfahren Geld kostet, aber es lohnt sich.",
       "note": "concéder puis réfuter",
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Il y a du vrai là-dedans.",
+      "translationEn": "There’s something in that.",
       "example": "Da ist etwas dran, aber man muss auch an die Kosten denken.",
       "note": "accord partiel, registre courant",
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "faire remarquer, objecter (poliment)",
+      "translationEn": "to point out, to object (politely)",
       "example": "Ich gebe zu bedenken, dass nicht alle einen Computer haben.",
       "note": "séparable : Ich gebe zu bedenken, …",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "rebondir sur, reprendre (une idée)",
+      "translationEn": "to build on, to pick up on (an idea)",
       "example": "Ich möchte an das anknüpfen, was Sie eben gesagt haben.",
       "note": "+ an (accusatif) · séparable : an|knüpfen",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Et si… ? (proposition)",
+      "translationEn": "How about if…? (suggestion)",
       "example": "Wie wäre es, wenn wir mit einem Probejahr beginnen würden?",
       "note": "Konjunktiv II : proposition prudente",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Somme toute…, Tout bien considéré…",
+      "translationEn": "All in all…, All things considered…",
       "example": "Alles in allem halte ich den Vorschlag für einen Gewinn.",
       "note": "verbe juste après : Alles in allem halte ich …",
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "plaider pour",
+      "translationEn": "to argue for, to advocate",
       "example": "Ich plädiere dafür, die Sitzungen online zu übertragen.",
       "note": "+ accusatif · ich plädiere dafür, … zu …",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": "Protokolle",
       "partOfSpeech": "noun",
       "translation": "le procès-verbal, le compte rendu",
+      "translationEn": "the minutes, the record (of a meeting)",
       "example": "Heute führt Liv das Protokoll.",
       "note": "das Protokoll führen : rédiger le procès-verbal",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": "Tagesordnungspunkte",
       "partOfSpeech": "noun",
       "translation": "le point de l’ordre du jour",
+      "translationEn": "the agenda item",
       "example": "Wir kommen zu Tagesordnungspunkt zwei.",
       "note": "abréviation : TOP · die Tagesordnung : l’ordre du jour",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prendre une décision (en assemblée)",
+      "translationEn": "to pass a resolution, to make a decision (in a meeting)",
       "example": "Der Quartiersrat hat einen Beschluss gefasst.",
       "note": "beschließen : décider",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "à l’unanimité",
+      "translationEn": "unanimous, unanimously",
       "example": "Der Termin für das Fest wurde einstimmig angenommen.",
       "note": null,
       "audio": {
@@ -214,6 +228,7 @@
       "plural": "Enthaltungen",
       "partOfSpeech": "noun",
       "translation": "l’abstention",
+      "translationEn": "the abstention",
       "example": "Der Antrag wurde mit sieben Stimmen bei einer Enthaltung angenommen.",
       "note": "sich enthalten : s’abstenir",
       "audio": {
@@ -228,6 +243,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "ajourner, reporter",
+      "translationEn": "to adjourn, to postpone",
       "example": "Der Punkt wird auf die nächste Sitzung vertagt.",
       "note": "auf + accusatif",
       "audio": {
@@ -242,6 +258,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le vote obligatoire",
+      "translationEn": "the compulsory voting",
       "example": "In einigen Ländern gibt es eine Wahlpflicht.",
       "note": "sans pluriel",
       "audio": {
@@ -256,6 +273,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’âge du droit de vote",
+      "translationEn": "the voting age",
       "example": "Soll das Wahlalter auf sechzehn Jahre gesenkt werden?",
       "note": "das Wahlalter senken : abaisser l’âge du vote",
       "audio": {

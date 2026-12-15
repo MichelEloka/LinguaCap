@@ -18,6 +18,7 @@
       "plural": "Bäckereien",
       "partOfSpeech": "noun",
       "translation": "la boulangerie",
+      "translationEn": "the bakery",
       "example": "Gehen Sie bis zur Bäckerei.",
       "note": null,
       "audio": {
@@ -32,6 +33,7 @@
       "plural": "Ecken",
       "partOfSpeech": "noun",
       "translation": "le coin",
+      "translationEn": "the corner",
       "example": "Die Bäckerei ist an der Ecke.",
       "note": null,
       "audio": {
@@ -46,6 +48,7 @@
       "plural": "Wege",
       "partOfSpeech": "noun",
       "translation": "le chemin",
+      "translationEn": "the way, the path",
       "example": "Ich kenne den Weg nicht.",
       "note": null,
       "audio": {
@@ -60,6 +63,7 @@
       "plural": "Adressen",
       "partOfSpeech": "noun",
       "translation": "l’adresse",
+      "translationEn": "the address",
       "example": "Wie ist Ihre Adresse?",
       "note": null,
       "audio": {
@@ -74,6 +78,7 @@
       "plural": "Nummern",
       "partOfSpeech": "noun",
       "translation": "le numéro",
+      "translationEn": "the number",
       "example": "Ich suche die Nummer zwölf.",
       "note": null,
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "tourner (dans une rue)",
+      "translationEn": "to turn (into a street)",
       "example": "Hier müssen Sie links abbiegen.",
       "note": "séparable : ab|biegen — Biegen Sie rechts ab.",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "chercher",
+      "translationEn": "to look for, to search for",
       "example": "Suchen Sie eine Wohnung?",
       "note": null,
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "jusqu’à",
+      "translationEn": "as far as, up to, until",
       "example": "Gehen Sie bis zur Ampel.",
       "note": "bis zum Bahnhof (der, das), bis zur Apotheke (die)",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "d’abord",
+      "translationEn": "first, first of all",
       "example": "Gehen Sie zuerst geradeaus.",
       "note": null,
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "ensuite, puis",
+      "translationEn": "then, next",
       "example": "Dann biegen Sie rechts ab.",
       "note": "en tête de phrase, le verbe suit : Dann biegen Sie …",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "là, là-bas",
+      "translationEn": "there, over there",
       "example": "Dort ist die Apotheke.",
       "note": null,
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "loin",
+      "translationEn": "far",
       "example": "Ist das weit?",
       "note": "contraire : nah",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "proche, près",
+      "translationEn": "near, close",
       "example": "Die Apotheke ist ganz nah.",
       "note": null,
       "audio": {

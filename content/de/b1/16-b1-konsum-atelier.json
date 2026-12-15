@@ -19,6 +19,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Madame, Monsieur (formule d’appel)",
+      "translationEn": "Dear Sir or Madam (formal greeting)",
       "example": "Sehr geehrte Damen und Herren, ich schreibe Ihnen wegen meiner Bestellung.",
       "note": "suivi d’une virgule ; la phrase suivante commence par une minuscule",
       "audio": {
@@ -33,6 +34,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "formule finale d’une lettre formelle (Cordialement)",
+      "translationEn": "closing of a formal letter (Yours sincerely, Kind regards)",
       "example": "Mit freundlichen Grüßen, Nadia Haddad",
       "note": "sans virgule après la formule dans une lettre",
       "audio": {
@@ -47,6 +49,7 @@
       "plural": "Betreffe",
       "partOfSpeech": "noun",
       "translation": "l’objet (d’un courriel)",
+      "translationEn": "the subject (of an email)",
       "example": "Im Betreff steht die Bestellnummer.",
       "note": null,
       "audio": {
@@ -61,6 +64,7 @@
       "plural": "Anhänge",
       "partOfSpeech": "noun",
       "translation": "la pièce jointe",
+      "translationEn": "the attachment",
       "example": "Im Anhang finden Sie ein Foto des Schadens.",
       "note": null,
       "audio": {
@@ -75,6 +79,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire savoir, informer",
+      "translationEn": "to inform, to let (someone) know",
       "example": "Leider muss ich Ihnen mitteilen, dass das Kabel fehlt.",
       "note": "séparable : mit|teilen · jdm. etwas mitteilen",
       "audio": {
@@ -89,6 +94,7 @@
       "plural": "Schäden",
       "partOfSpeech": "noun",
       "translation": "le dommage, les dégâts",
+      "translationEn": "the damage",
       "example": "Auf dem Foto sehen Sie den Schaden.",
       "note": null,
       "audio": {
@@ -103,6 +109,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "endommagé",
+      "translationEn": "damaged",
       "example": "Der Karton war beschädigt.",
       "note": null,
       "audio": {
@@ -117,6 +124,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "manquer",
+      "translationEn": "to be missing",
       "example": "In dem Paket fehlt die Bedienungsanleitung.",
       "note": "Es fehlt … : il manque …",
       "audio": {
@@ -131,6 +139,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "demander, prier",
+      "translationEn": "to ask (for), to request",
       "example": "Ich bitte Sie um eine schnelle Antwort.",
       "note": "jdn. um + accusatif bitten · bat, hat gebeten",
       "audio": {
@@ -145,6 +154,7 @@
       "plural": "Fristen",
       "partOfSpeech": "noun",
       "translation": "le délai",
+      "translationEn": "the deadline, the time limit",
       "example": "Ich setze Ihnen eine Frist bis zum 30. März.",
       "note": "eine Frist setzen : fixer un délai",
       "audio": {
@@ -159,6 +169,7 @@
       "plural": "Lösungen",
       "partOfSpeech": "noun",
       "translation": "la solution",
+      "translationEn": "the solution",
       "example": "Wir haben eine gute Lösung gefunden.",
       "note": null,
       "audio": {
@@ -173,6 +184,7 @@
       "plural": "Kompromisse",
       "partOfSpeech": "noun",
       "translation": "le compromis",
+      "translationEn": "the compromise",
       "example": "Am Telefon haben wir einen Kompromiss gefunden.",
       "note": null,
       "audio": {
@@ -187,6 +199,7 @@
       "plural": "Bedingungen",
       "partOfSpeech": "noun",
       "translation": "la condition",
+      "translationEn": "the condition",
       "example": "Ich bin einverstanden, aber unter einer Bedingung.",
       "note": null,
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "par écrit",
+      "translationEn": "in writing",
       "example": "Könnten Sie mir das bitte schriftlich bestätigen?",
       "note": "contraire : mündlich (oralement)",
       "audio": {
@@ -215,6 +229,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je préférerais être remboursé(e).",
+      "translationEn": "I would rather have my money back.",
       "example": "Danke für den Gutschein, aber ich hätte lieber mein Geld zurück.",
       "note": "hätte lieber : Konjunktiv II poli",
       "audio": {
@@ -229,6 +244,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Merci d’avance",
+      "translationEn": "Thank you in advance",
       "example": "Vielen Dank im Voraus für Ihre Hilfe.",
       "note": null,
       "audio": {

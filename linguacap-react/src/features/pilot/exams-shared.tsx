@@ -590,7 +590,7 @@ export function ResultSummary({ exam, action, reviewHref, extra, certificates, a
                       return (
                         <li key={partId}>
                           <span className={`ev-icon-tile is-${competenceTone(competence)}`}><CompetenceIcon competence={competence} size={16} /></span>
-                          <div><strong>{partTitles.get(partId) ?? 'Partie'}</strong><Paragraphs text={comment} /></div>
+                          <div><strong>{partTitles.get(partId) ?? 'Partie'}</strong><div translate="no"><Paragraphs text={comment} /></div></div>
                         </li>
                       );
                     })}

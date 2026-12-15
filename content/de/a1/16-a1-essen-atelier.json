@@ -18,6 +18,7 @@
       "plural": "Karten",
       "partOfSpeech": "noun",
       "translation": "la carte (du café ; bancaire)",
+      "translationEn": "the menu (in a café); the card (bank card)",
       "example": "Mit Karte, bitte.",
       "note": "die Speisekarte : la carte du restaurant",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": "Säfte",
       "partOfSpeech": "noun",
       "translation": "le jus",
+      "translationEn": "the juice",
       "example": "Ich möchte einen Apfelsaft.",
       "note": "der Apfelsaft, der Orangensaft",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": "Suppen",
       "partOfSpeech": "noun",
       "translation": "la soupe",
+      "translationEn": "the soup",
       "example": "Ich nehme eine Suppe.",
       "note": null,
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le beurre",
+      "translationEn": "the butter",
       "example": "Ein Brötchen mit Butter, bitte.",
       "note": null,
       "audio": {
@@ -74,6 +78,7 @@
       "plural": "Käsebrote",
       "partOfSpeech": "noun",
       "translation": "la tartine au fromage",
+      "translationEn": "the slice of bread with cheese",
       "example": "Ein Käsebrot, bitte.",
       "note": "das Brot : le pain",
       "audio": {
@@ -88,6 +93,7 @@
       "plural": "Stücke",
       "partOfSpeech": "noun",
       "translation": "le morceau, la part",
+      "translationEn": "the piece, the slice",
       "example": "Ein Stück Kuchen, bitte.",
       "note": "sans « de » : ein Stück Kuchen",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "commander",
+      "translationEn": "to order",
       "example": "Möchten Sie bestellen?",
       "note": null,
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prendre",
+      "translationEn": "to take, to have (when ordering)",
       "example": "Was nehmen Sie?",
       "note": "ich nehme, du nimmst, er nimmt",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "payer",
+      "translationEn": "to pay",
       "example": "Kann ich mit Karte zahlen?",
       "note": "Zahlen, bitte ! : l’addition, s’il vous plaît !",
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "ensemble ; en tout",
+      "translationEn": "together; in total",
       "example": "Was kostet das zusammen?",
       "note": "Zusammen oder getrennt ? : ensemble ou séparément ?",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "avec",
+      "translationEn": "with",
       "example": "Ein Brötchen mit Butter, bitte.",
       "note": "+ datif",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "sans",
+      "translationEn": "without",
       "example": "Das andere ohne Butter.",
       "note": "+ accusatif",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "en espèces",
+      "translationEn": "in cash",
       "example": "Ich zahle bar.",
       "note": "contraire : mit Karte",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Combien coûte … ?",
+      "translationEn": "How much does … cost?",
       "example": "Was kostet der Tee?",
       "note": "au pluriel : Was kosten die Brötchen?",
       "audio": {

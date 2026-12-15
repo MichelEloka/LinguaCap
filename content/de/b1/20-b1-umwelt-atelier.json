@@ -19,6 +19,7 @@
       "plural": "Grafiken",
       "partOfSpeech": "noun",
       "translation": "le graphique",
+      "translationEn": "the chart, the graph",
       "example": "Die Grafik zeigt, woraus der Restmüll besteht.",
       "note": null,
       "audio": {
@@ -33,6 +34,7 @@
       "plural": "Anteile",
       "partOfSpeech": "noun",
       "translation": "la part, la proportion",
+      "translationEn": "the share, the proportion",
       "example": "Der Anteil von Bioabfall ist sehr hoch.",
       "note": null,
       "audio": {
@@ -47,6 +49,7 @@
       "plural": "Hälften",
       "partOfSpeech": "noun",
       "translation": "la moitié",
+      "translationEn": "the half",
       "example": "Fast die Hälfte des Mülls ist Bioabfall.",
       "note": "ein Drittel, ein Viertel : un tiers, un quart",
       "audio": {
@@ -61,6 +64,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les ordures ménagères (non triées)",
+      "translationEn": "the general waste (unsorted household rubbish)",
       "example": "Batterien gehören nicht in den Restmüll.",
       "note": null,
       "audio": {
@@ -75,6 +79,7 @@
       "plural": "Biotonnen",
       "partOfSpeech": "noun",
       "translation": "la poubelle à biodéchets",
+      "translationEn": "the organic waste bin",
       "example": "Kaffeesatz und Essensreste kommen in die Biotonne.",
       "note": "der Bioabfall : les biodéchets",
       "audio": {
@@ -89,6 +94,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "trier les déchets",
+      "translationEn": "to sort the waste (for recycling)",
       "example": "Bei uns im Haus trennen alle den Müll.",
       "note": null,
       "audio": {
@@ -103,6 +109,7 @@
       "plural": "Stadtteilräte",
       "partOfSpeech": "noun",
       "translation": "le conseil de quartier",
+      "translationEn": "the neighbourhood council",
       "example": "Der Stadtteilrat entscheidet im Juni.",
       "note": null,
       "audio": {
@@ -117,6 +124,7 @@
       "plural": "Gemeinschaftsgärten",
       "partOfSpeech": "noun",
       "translation": "le jardin partagé",
+      "translationEn": "the community garden",
       "example": "Im Gemeinschaftsgarten pflanzen Nachbarn zusammen Gemüse.",
       "note": null,
       "audio": {
@@ -131,6 +139,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "demander officiellement (une aide, une autorisation)",
+      "translationEn": "to apply for (funding, a permit)",
       "example": "Wir möchten Geld für einen Trinkbrunnen beantragen.",
       "note": "der Antrag : la demande officielle",
       "audio": {
@@ -145,6 +154,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "par rapport à, en comparaison de",
+      "translationEn": "compared to, in comparison with",
       "example": "Im Vergleich zu Paris gibt es hier mehr Radwege.",
       "note": "+ datif",
       "audio": {
@@ -159,6 +169,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je voudrais parler aujourd’hui de …",
+      "translationEn": "Today I would like to talk about …",
       "example": "Ich möchte heute über Mülltrennung sprechen.",
       "note": "über + accusatif",
       "audio": {
@@ -173,6 +184,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Un argument en faveur de cela, c’est que …",
+      "translationEn": "One argument in favour of this is that …",
       "example": "Dafür spricht, dass ein Garten wenig kostet.",
       "note": "contraire : Dagegen spricht, dass …",
       "audio": {
@@ -187,6 +199,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "À mon avis …",
+      "translationEn": "In my opinion …",
       "example": "Meiner Meinung nach überwiegen die Vorteile.",
       "note": "verbe juste après : Meiner Meinung nach ist …",
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "l’emporter, prédominer",
+      "translationEn": "to predominate, to outweigh (the rest)",
       "example": "Die Vorteile überwiegen klar.",
       "note": "non séparable : die Vorteile überwiegen",
       "audio": {
@@ -215,6 +229,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Pour finir …, en conclusion …",
+      "translationEn": "Finally …, in conclusion …",
       "example": "Zum Schluss möchte ich mich bedanken.",
       "note": null,
       "audio": {
@@ -229,6 +244,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Madame, Monsieur, (lettre formelle)",
+      "translationEn": "Dear Sir or Madam, (formal letter)",
       "example": "Sehr geehrte Damen und Herren, ich wohne seit drei Jahren im Viertel.",
       "note": "après la virgule, minuscule : ich …",
       "audio": {
@@ -243,6 +259,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je serais heureux/heureuse d’avoir une réponse.",
+      "translationEn": "I would be glad to receive a reply.",
       "example": "Ich würde mich über eine baldige Antwort freuen.",
       "note": "sich freuen über + accusatif",
       "audio": {

@@ -5,7 +5,7 @@
  */
 import { apiBase, isApiMode } from '../app/config';
 import { LEGAL_TEXTS_VALIDATED } from '../features/legal/legal-texts';
-import { currentToken, isMockMode, parseProfile, requestApi, sessionExpiredEvent, type AccountRole, type ProfileV2 } from './api';
+import { currentToken, isMockMode, parseProfile, requestApi, sessionExpiredEvent, type AccountRole, type NativeLanguage, type ProfileV2 } from './api';
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -272,6 +272,11 @@ export function cancelMyDeletion(token: string) {
  */
 export async function deactivateMyAccount(token: string): Promise<ProfileV2> {
   return parseProfile(await requestApi('/me/deactivation', token, { method: 'POST', body: {} }));
+}
+
+/** Langue de l'interface choisie par la personne (EVO-070) : à la première connexion, puis dans ses préférences. */
+export async function chooseNativeLanguage(token: string, nativeLanguage: NativeLanguage): Promise<ProfileV2> {
+  return parseProfile(await requestApi('/me/native-language', token, { method: 'PUT', body: { nativeLanguage } }));
 }
 
 /** Réactive un compte désactivé par la personne elle-même (état `deactivated`) : le profil revient à `open`. */

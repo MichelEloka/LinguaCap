@@ -48,7 +48,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-067 | Mode hors ligne : l’application reste utilisable sans réseau et tout se synchronise au retour d’internet | P0 · ✅ fait, à déployer | L | EVO-065 |
 | EVO-068 | Quatre nouveaux jeux de cartes au choix dans « Mes cartes » : Paires, Écrire le mot, Écoute, Contre-la-montre | P0 · ✅ fait, à déployer | M | EVO-047 |
 | EVO-069 | Supra administrateur unique et transférable, chef administrateur facultatif, droits fins sur toutes les actions | P0 · ✅ fait, à déployer | L | — |
-| EVO-070 | Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment | P0 · (en cours) | L | — |
+| EVO-070 | Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment | P0 · ✅ fait, à déployer | L | — |
 | EVO-071 | Supprimer son compte et ses données, ou seulement le désactiver | P0 · ✅ fait, à déployer | M | EVO-069 |
 | EVO-072 | Un élève peut quitter son professeur, et un professeur son élève | P0 · ✅ fait, à déployer | M | — |
 | EVO-073 | Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur | P0 · ✅ fait, à déployer | M | EVO-074 |
@@ -324,10 +324,25 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Contrat 1.21.0 : `PUT /admin/users/{id}/rights`, `PUT /admin/users/{id}/rank`, `POST /admin/users/{id}/super-admin` ;
     `adminRank` et `rights` sur le profil courant et la fiche.
 
-- **EVO-070 Anglais comme langue maternelle.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : les
-  utilisateurs peuvent choisir l’anglais comme langue maternelle, la question est posée à l’initialisation du compte et
-  le choix se change à tout moment. Périmètre retenu : interface et traduction des mots (cartes, lexique) ; les
-  explications des leçons restent en français pour l’instant.
+- ✅ **EVO-070 Anglais comme langue maternelle.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable
+  produit du 15 décembre 2026 : les utilisateurs peuvent choisir l’anglais comme langue maternelle, la question est posée
+  à l’initialisation du compte et le choix se change à tout moment. Périmètre retenu : interface et traduction des mots
+  (cartes, lexique) ; les explications des leçons restent en français pour l’instant.
+  - Première connexion : page bilingue « Choisissez votre langue · Choose your language » avant tout le reste (comptes
+    créés ou invités après la mise en service ; les comptes existants gardent le français). Préférences : carte
+    « Langue » (« Mon profil › Préférences »), modifiable à tout moment ; le choix suit le compte sur tous les appareils.
+    Pages d’accès (connexion, inscription…) : bouton FR / EN avant toute connexion.
+  - Identité : `identity.profiles.native_language` (`fr`, `en`, vide tant que la personne n’a pas choisi ; migration
+    `20261217000400`, comptes existants en `fr`), `PUT /me/native-language`, `nativeLanguage` dans le profil lu,
+    effacé avec le compte, présent dans l’export des données.
+  - Interface : dictionnaire français → anglais (`linguacap-react/src/i18n/en.json`, ~9 450 textes relevés dans
+    l’interface et les messages des services par `scripts/i18n-extract.mjs`) appliqué à la page en anglais ; dates et
+    nombres au format anglais. Un test vérifie que tout texte relevé a sa traduction. Restent en français : les textes
+    écrits par les personnes (messages, avis, commentaires, biographies), l’allemand des leçons, les notifications push
+    et les courriels (écrits par les services), le catalogue des testeurs et les textes juridiques.
+  - Mots : `translationEn` sur le vocabulaire (1 851 mots des niveaux A1 à B2, `content/i18n/lexique-en.json`, repris
+    par la construction et l’import) ; cartes et lexique l’affichent en anglais, la traduction française en repli.
+    Éditeur : champ « Traduction anglaise (facultatif) ». Contrat 1.26.0.
 
 - ✅ **EVO-071 Supprimer ou désactiver son compte.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable
   produit du 15 décembre 2026 : un utilisateur peut supprimer son compte et ses données, ou seulement le désactiver ; il

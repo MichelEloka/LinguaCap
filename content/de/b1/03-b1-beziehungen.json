@@ -24,6 +24,7 @@
       "plural": "Freundschaften",
       "partOfSpeech": "noun",
       "translation": "l’amitié",
+      "translationEn": "the friendship",
       "example": "Eine echte Freundschaft braucht Zeit.",
       "note": null,
       "audio": {
@@ -38,6 +39,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la confiance",
+      "translationEn": "the trust",
       "example": "Ohne Vertrauen gibt es keine Freundschaft.",
       "note": "Vertrauen zu + datif : Ich habe Vertrauen zu ihr.",
       "audio": {
@@ -52,6 +54,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la dispute",
+      "translationEn": "the argument, the quarrel",
       "example": "Nach dem Streit haben wir lange nicht miteinander gesprochen.",
       "note": "pluriel rare (die Streite) ; on dit plutôt die Streitigkeiten",
       "audio": {
@@ -66,6 +69,7 @@
       "plural": "Missverständnisse",
       "partOfSpeech": "noun",
       "translation": "le malentendu",
+      "translationEn": "the misunderstanding",
       "example": "Zum Glück war alles nur ein Missverständnis.",
       "note": null,
       "audio": {
@@ -80,6 +84,7 @@
       "plural": "Beziehungen",
       "partOfSpeech": "noun",
       "translation": "la relation",
+      "translationEn": "the relationship",
       "example": "Ich habe eine sehr gute Beziehung zu meiner Schwester.",
       "note": "eine Beziehung zu + datif",
       "audio": {
@@ -94,6 +99,7 @@
       "plural": "Ratschläge",
       "partOfSpeech": "noun",
       "translation": "le conseil",
+      "translationEn": "the advice",
       "example": "Wenn ich ein Problem habe, frage ich meine Schwester um Rat.",
       "note": "jemanden um Rat fragen · pluriel : die Ratschläge",
       "audio": {
@@ -108,6 +114,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se disputer",
+      "translationEn": "to argue, to quarrel",
       "example": "Mein Bruder und ich streiten uns oft über die Musik.",
       "note": "mit + datif (avec qn) ; über + accusatif (à propos de) · stritt, hat gestritten",
       "audio": {
@@ -122,6 +129,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se réconcilier",
+      "translationEn": "to make up, to be reconciled",
       "example": "Nach einer Woche haben sie sich wieder versöhnt.",
       "note": "sich mit + datif versöhnen",
       "audio": {
@@ -136,6 +144,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "compter sur, se fier à",
+      "translationEn": "to rely on, to count on",
       "example": "Auf meine beste Freundin kann ich mich immer verlassen.",
       "note": "sich auf + accusatif verlassen · verließ, hat verlassen",
       "audio": {
@@ -150,6 +159,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’occuper de",
+      "translationEn": "to take care of, to look after",
       "example": "Wer kümmert sich um deine Katze, wenn du weg bist?",
       "note": "sich um + accusatif kümmern",
       "audio": {
@@ -164,6 +174,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’énerver, être contrarié",
+      "translationEn": "to be annoyed, to get angry",
       "example": "Ich ärgere mich über die ständigen Verspätungen.",
       "note": "sich über + accusatif ärgern",
       "audio": {
@@ -178,6 +189,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se réjouir",
+      "translationEn": "to look forward to, to be happy",
       "example": "Ich freue mich schon auf deinen Besuch.",
       "note": "auf + acc. : à venir ; über + acc. : déjà là",
       "audio": {
@@ -192,6 +204,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avoir peur",
+      "translationEn": "to be afraid",
       "example": "Viele Menschen haben Angst vor Konflikten.",
       "note": "Angst vor + datif haben",
       "audio": {
@@ -206,6 +219,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’excuser",
+      "translationEn": "to apologise",
       "example": "Ich möchte mich bei dir für gestern entschuldigen.",
       "note": "bei + datif (auprès de qn) ; für + accusatif (de qch)",
       "audio": {
@@ -220,6 +234,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "remercier",
+      "translationEn": "to thank, to say thank you",
       "example": "Sie hat sich bei mir für die Hilfe bedankt.",
       "note": "bei + datif (qn) ; für + accusatif (qch)",
       "audio": {
@@ -234,6 +249,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "se faire du souci",
+      "translationEn": "to worry",
       "example": "Ich mache mir Sorgen um meinen Bruder.",
       "note": "pronom au datif (mir, dir) ; um + accusatif",
       "audio": {
@@ -248,6 +264,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "souhaiter (pour soi)",
+      "translationEn": "to wish for, to want (for oneself)",
       "example": "Ich wünsche mir mehr Zeit mit meinen Freunden.",
       "note": "pronom au datif : ich wünsche mir etwas",
       "audio": {
@@ -262,6 +279,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "donner des nouvelles, se manifester",
+      "translationEn": "to get in touch",
       "example": "Melde dich mal wieder bei mir!",
       "note": "sich bei + datif melden",
       "audio": {
@@ -276,6 +294,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "écouter (qn)",
+      "translationEn": "to listen (to someone)",
       "example": "Eine gute Freundin kann gut zuhören.",
       "note": "séparable : zu|hören · + datif",
       "audio": {
@@ -290,6 +309,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avoir de la compréhension",
+      "translationEn": "to be understanding",
       "example": "Ich habe Verständnis für deine Situation.",
       "note": "Verständnis für + accusatif haben",
       "audio": {
@@ -304,6 +324,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "déçu",
+      "translationEn": "disappointed",
       "example": "Ich war sehr enttäuscht von ihm.",
       "note": "von + datif (qn) ; über + accusatif (qch)",
       "audio": {
@@ -318,6 +339,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "soulagé",
+      "translationEn": "relieved",
       "example": "Nach dem Gespräch war ich total erleichtert.",
       "note": null,
       "audio": {
@@ -332,6 +354,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "fier",
+      "translationEn": "proud",
       "example": "Meine Eltern sind stolz auf mich.",
       "note": "stolz auf + accusatif",
       "audio": {
@@ -346,6 +369,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "jaloux",
+      "translationEn": "jealous",
       "example": "Mein kleiner Bruder ist eifersüchtig auf das neue Baby.",
       "note": "eifersüchtig auf + accusatif",
       "audio": {
@@ -360,6 +384,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "vexé",
+      "translationEn": "offended, hurt",
       "example": "Sie war beleidigt, weil ich ihren Geburtstag vergessen hatte.",
       "note": null,
       "audio": {
@@ -374,6 +399,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "rancunier",
+      "translationEn": "resentful, unforgiving",
       "example": "Zum Glück ist meine Freundin nicht nachtragend.",
       "note": null,
       "audio": {

@@ -23,6 +23,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Bonjour ! (le matin)",
+      "translationEn": "Good morning!",
       "example": "Guten Morgen, Frau Weber!",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Bonjour ! (dans la journée)",
+      "translationEn": "Hello! Good day! (during the day)",
       "example": "Guten Tag! Wie heißen Sie?",
       "note": null,
       "audio": {
@@ -51,6 +53,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Bonsoir !",
+      "translationEn": "Good evening!",
       "example": "Guten Abend, Herr Braun!",
       "note": null,
       "audio": {
@@ -65,6 +68,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Bonne nuit ! (avant d’aller dormir)",
+      "translationEn": "Good night! (before going to bed)",
       "example": "Gute Nacht, bis morgen!",
       "note": null,
       "audio": {
@@ -79,6 +83,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Salut ! Bonjour ! (familier)",
+      "translationEn": "Hi! Hello! (informal)",
       "example": "Hallo! Ich bin Jonas.",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Salut ! Au revoir ! (familier)",
+      "translationEn": "Bye! See you! (informal)",
       "example": "Tschüs! Bis morgen!",
       "note": "on écrit aussi Tschüss",
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Au revoir ! (poli)",
+      "translationEn": "Goodbye! (polite)",
       "example": "Auf Wiedersehen, Frau Lang!",
       "note": null,
       "audio": {
@@ -121,6 +128,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "À bientôt !",
+      "translationEn": "See you soon!",
       "example": "Danke für heute. Bis bald!",
       "note": null,
       "audio": {
@@ -135,6 +143,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Enchanté(e) !",
+      "translationEn": "Nice to meet you!",
       "example": "Ich heiße Anna. – Freut mich!",
       "note": null,
       "audio": {
@@ -149,6 +158,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Comment ça va ? (familier)",
+      "translationEn": "How are you? How’s it going? (informal)",
       "example": "Hallo Anna! Wie geht’s?",
       "note": "poli : Wie geht es Ihnen?",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je suis désolé(e) !",
+      "translationEn": "I’m sorry!",
       "example": "Ich bin krank. – Oh, das tut mir leid!",
       "note": null,
       "audio": {
@@ -177,6 +188,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’appeler",
+      "translationEn": "to be called",
       "example": "Wie heißen Sie?",
       "note": "ich heiße, du heißt, er heißt, Sie heißen",
       "audio": {
@@ -191,6 +203,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "venir",
+      "translationEn": "to come",
       "example": "Woher kommen Sie?",
       "note": "kommen aus + pays ou ville : Ich komme aus Belgien.",
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "habiter",
+      "translationEn": "to live (somewhere), to reside",
       "example": "Wo wohnen Sie?",
       "note": "wohnen in + ville : Ich wohne in Köln.",
       "audio": {
@@ -219,6 +233,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "être",
+      "translationEn": "to be",
       "example": "Bitte pünktlich sein!",
       "note": "irrégulier : ich bin, du bist, er ist, Sie sind",
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "parler",
+      "translationEn": "to speak",
       "example": "Sprechen Sie Deutsch?",
       "note": "ich spreche, du sprichst",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "d’où",
+      "translationEn": "where … from",
       "example": "Woher kommst du?",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Où habites-tu ?",
+      "translationEn": "Where do you live?",
       "example": "Wo wohnst du? – In Würzburg.",
       "note": "poli : Wo wohnen Sie?",
       "audio": {
@@ -275,6 +293,7 @@
       "plural": "Namen",
       "partOfSpeech": "noun",
       "translation": "le nom",
+      "translationEn": "the name",
       "example": "Mein Name ist Walter Brückner.",
       "note": null,
       "audio": {
@@ -289,6 +308,7 @@
       "plural": "Länder",
       "partOfSpeech": "noun",
       "translation": "le pays",
+      "translationEn": "the country",
       "example": "Welches Land ist das?",
       "note": null,
       "audio": {
@@ -303,6 +323,7 @@
       "plural": "Städte",
       "partOfSpeech": "noun",
       "translation": "la ville",
+      "translationEn": "the city, the town",
       "example": "Freiburg ist eine Stadt.",
       "note": null,
       "audio": {
@@ -317,6 +338,7 @@
       "plural": "Dörfer",
       "partOfSpeech": "noun",
       "translation": "le village",
+      "translationEn": "the village",
       "example": "Horben ist ein Dorf bei Freiburg.",
       "note": null,
       "audio": {
@@ -331,6 +353,7 @@
       "plural": "Sprachen",
       "partOfSpeech": "noun",
       "translation": "la langue",
+      "translationEn": "the language",
       "example": "Welche Sprachen sprichst du?",
       "note": null,
       "audio": {
@@ -345,6 +368,7 @@
       "plural": "Studenten",
       "partOfSpeech": "noun",
       "translation": "l’étudiant",
+      "translationEn": "the student (at university)",
       "example": "Walter ist Student.",
       "note": "féminin : die Studentin, die Studentinnen",
       "audio": {
@@ -359,6 +383,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "fatigué(e)",
+      "translationEn": "tired",
       "example": "Ich bin sehr müde.",
       "note": null,
       "audio": {

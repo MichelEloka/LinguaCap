@@ -22,6 +22,7 @@
       "plural": "Bürgerbeteiligungen",
       "partOfSpeech": "noun",
       "translation": "la participation citoyenne",
+      "translationEn": "the citizen participation",
       "example": "Die Stadt setzt bei der Planung des Hafengeländes auf mehr Bürgerbeteiligung.",
       "note": null,
       "audio": {
@@ -36,6 +37,7 @@
       "plural": "Bürgerräte",
       "partOfSpeech": "noun",
       "translation": "l’assemblée citoyenne (tirée au sort)",
+      "translationEn": "the citizens’ assembly (chosen by lot)",
       "example": "Der Bürgerrat hat zwölf Empfehlungen formuliert.",
       "note": null,
       "audio": {
@@ -50,6 +52,7 @@
       "plural": "Losverfahren",
       "partOfSpeech": "noun",
       "translation": "le tirage au sort (procédure)",
+      "translationEn": "the drawing of lots (procedure)",
       "example": "Die Mitglieder des Bürgerrats werden im Losverfahren bestimmt.",
       "note": "per Los auswählen : tirer au sort",
       "audio": {
@@ -64,6 +67,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le taux de participation (à une élection)",
+      "translationEn": "the voter turnout",
       "example": "Die Wahlbeteiligung lag bei der letzten Kommunalwahl unter fünfzig Prozent.",
       "note": "sans pluriel dans ce sens",
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Stimmen",
       "partOfSpeech": "noun",
       "translation": "la voix ; le suffrage",
+      "translationEn": "the voice; the vote",
       "example": "Beim Bürgerhaushalt hat jede Person fünf Stimmen.",
       "note": "seine Stimme abgeben : voter",
       "audio": {
@@ -92,6 +97,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "voter sur, se prononcer par un vote",
+      "translationEn": "to vote on",
       "example": "Im Mai stimmen die Einwohnerinnen und Einwohner über die Vorschläge ab.",
       "note": "+ accusatif · séparable : ab|stimmen",
       "audio": {
@@ -106,6 +112,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "participer à",
+      "translationEn": "to take part in, to participate in",
       "example": "Mehr als zweitausend Menschen wollen sich an der Abstimmung beteiligen.",
       "note": "+ datif",
       "audio": {
@@ -120,6 +127,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’engager pour, défendre",
+      "translationEn": "to stand up for, to campaign for",
       "example": "Sie setzt sich seit Jahren für bezahlbare Wohnungen ein.",
       "note": "+ accusatif · séparable : ein|setzen",
       "audio": {
@@ -134,6 +142,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "influer sur, peser sur",
+      "translationEn": "to influence, to exert influence on",
       "example": "Mit einer Petition kann man Einfluss auf die Politik nehmen.",
       "note": "+ accusatif",
       "audio": {
@@ -148,6 +157,7 @@
       "plural": "Petitionen",
       "partOfSpeech": "noun",
       "translation": "la pétition",
+      "translationEn": "the petition",
       "example": "Die Petition hat in sechs Wochen fast fünftausend Unterschriften gesammelt.",
       "note": "eine Petition starten, unterschreiben, einreichen",
       "audio": {
@@ -162,6 +172,7 @@
       "plural": "Unterschriften",
       "partOfSpeech": "noun",
       "translation": "la signature",
+      "translationEn": "the signature",
       "example": "Wir sammeln Unterschriften für längere Öffnungszeiten.",
       "note": null,
       "audio": {
@@ -176,6 +187,7 @@
       "plural": "Stadträte",
       "partOfSpeech": "noun",
       "translation": "le conseil municipal ; le conseiller municipal",
+      "translationEn": "the city council; the city councillor",
       "example": "Der Stadtrat berät im April über den Antrag.",
       "note": null,
       "audio": {
@@ -190,6 +202,7 @@
       "plural": "Anträge",
       "partOfSpeech": "noun",
       "translation": "la demande ; la motion",
+      "translationEn": "the application, the request; the motion",
       "example": "Der Jugendbeirat hat einen Antrag auf eine neue Sportfläche gestellt.",
       "note": "einen Antrag stellen",
       "audio": {
@@ -204,6 +217,7 @@
       "plural": "Empfehlungen",
       "partOfSpeech": "noun",
       "translation": "la recommandation",
+      "translationEn": "the recommendation",
       "example": "Die Empfehlungen des Bürgerrats sind nicht bindend.",
       "note": null,
       "audio": {
@@ -218,6 +232,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "contraignant",
+      "translationEn": "binding",
       "example": "Das Ergebnis der Befragung ist für den Stadtrat nicht bindend.",
       "note": null,
       "audio": {
@@ -232,6 +247,7 @@
       "plural": "Mehrheiten",
       "partOfSpeech": "noun",
       "translation": "la majorité",
+      "translationEn": "the majority",
       "example": "Eine knappe Mehrheit hat für den neuen Park gestimmt.",
       "note": "contraire : die Minderheit",
       "audio": {
@@ -246,6 +262,7 @@
       "plural": "Kompromisse",
       "partOfSpeech": "noun",
       "translation": "le compromis",
+      "translationEn": "the compromise",
       "example": "Am Ende haben beide Seiten einen Kompromiss gefunden.",
       "note": "einen Kompromiss finden, schließen, eingehen",
       "audio": {
@@ -260,6 +277,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le désenchantement envers la politique",
+      "translationEn": "the disenchantment with politics",
       "example": "Echte Beteiligung kann helfen, die Politikverdrossenheit zu verringern.",
       "note": "sans pluriel · politikverdrossen",
       "audio": {
@@ -274,6 +292,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prendre des responsabilités",
+      "translationEn": "to take on responsibility",
       "example": "Wer im Verein Verantwortung übernimmt, lernt viel über Demokratie.",
       "note": "für + accusatif",
       "audio": {
@@ -288,6 +307,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avoir la parole, pouvoir s’exprimer",
+      "translationEn": "to get a chance to speak, to have one’s say",
       "example": "Im Bürgerrat kommen auch Menschen zu Wort, die sonst schweigen.",
       "note": null,
       "audio": {
@@ -302,6 +322,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prendre position sur",
+      "translationEn": "to take a position on, to comment on",
       "example": "Der Stadtrat nimmt zu jeder Empfehlung schriftlich Stellung.",
       "note": "+ datif · die Stellungnahme : la prise de position",
       "audio": {
@@ -316,6 +337,7 @@
       "plural": "Einwände",
       "partOfSpeech": "noun",
       "translation": "l’objection",
+      "translationEn": "the objection",
       "example": "Diesen Einwand halte ich für berechtigt.",
       "note": "einwenden, dass … : objecter que …",
       "audio": {
@@ -330,6 +352,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "fondé, légitime",
+      "translationEn": "justified, legitimate",
       "example": "Die Kritik an der Auswahl der Fachleute ist zum Teil berechtigt.",
       "note": null,
       "audio": {
@@ -344,6 +367,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "mettre à disposition",
+      "translationEn": "to make available, to provide",
       "example": "Die Stadt stellt dem Stadtteil zweihunderttausend Euro zur Verfügung.",
       "note": "jemandem (datif) etwas (accusatif)",
       "audio": {
@@ -358,6 +382,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "bénévole",
+      "translationEn": "voluntary, as a volunteer",
       "example": "Dragana Petrović arbeitet ehrenamtlich im Mieterverein.",
       "note": "das Ehrenamt : le bénévolat",
       "audio": {

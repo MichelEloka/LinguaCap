@@ -490,7 +490,7 @@ export function MissionFeedback({ mission, viewer = 'learner', decision = false 
       <TeacherMark />
       <div className="ms-feedback-bubble">
         <figcaption><strong>{who}</strong><time dateTime={review.reviewedAt}>{dayTime.format(new Date(review.reviewedAt))}</time></figcaption>
-        {review.comment ? <blockquote><CommentText text={review.comment} /></blockquote> : <p className="ms-work-empty">Sans commentaire.</p>}
+        {review.comment ? <blockquote translate="no"><CommentText text={review.comment} /></blockquote> : <p className="ms-work-empty">Sans commentaire.</p>}
       </div>
     </figure>
   );

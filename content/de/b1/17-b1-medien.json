@@ -24,6 +24,7 @@
       "plural": "Quellen",
       "partOfSpeech": "noun",
       "translation": "la source (d’une information)",
+      "translationEn": "the source (of information)",
       "example": "Gibt es für diese Nachricht eine Quelle?",
       "note": null,
       "audio": {
@@ -38,6 +39,7 @@
       "plural": "Meldungen",
       "partOfSpeech": "noun",
       "translation": "l’information, la dépêche",
+      "translationEn": "the news item, the report",
       "example": "Die Meldung kam am Montag im Radio.",
       "note": "melden : signaler, annoncer",
       "audio": {
@@ -52,6 +54,7 @@
       "plural": "Gerüchte",
       "partOfSpeech": "noun",
       "translation": "la rumeur",
+      "translationEn": "the rumour",
       "example": "Das ist nur ein Gerücht.",
       "note": null,
       "audio": {
@@ -66,6 +69,7 @@
       "plural": "Nachrichten",
       "partOfSpeech": "noun",
       "translation": "la nouvelle, le message",
+      "translationEn": "the news (item), the message",
       "example": "Ich höre morgens die Nachrichten im Radio.",
       "note": "die Nachrichten : les informations (radio, télé)",
       "audio": {
@@ -80,6 +84,7 @@
       "plural": "Mitteilungen",
       "partOfSpeech": "noun",
       "translation": "le communiqué, l’avis",
+      "translationEn": "the statement, the notice",
       "example": "Laut Mitteilung der Stadt bleibt das kleine Becken offen.",
       "note": "mitteilen : faire savoir",
       "audio": {
@@ -94,6 +99,7 @@
       "plural": "Tatsachen",
       "partOfSpeech": "noun",
       "translation": "le fait",
+      "translationEn": "the fact",
       "example": "Das ist eine Tatsache, keine Meinung.",
       "note": null,
       "audio": {
@@ -108,6 +114,7 @@
       "plural": "Meinungen",
       "partOfSpeech": "noun",
       "translation": "l’opinion, l’avis",
+      "translationEn": "the opinion, the view",
       "example": "Meiner Meinung nach ist der Artikel gut recherchiert.",
       "note": "meiner Meinung nach : à mon avis",
       "audio": {
@@ -122,6 +129,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "confirmer",
+      "translationEn": "to confirm",
       "example": "Die Stadt hat die Meldung bestätigt.",
       "note": "inséparable : hat bestätigt",
       "audio": {
@@ -136,6 +144,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "affirmer, prétendre",
+      "translationEn": "to claim, to assert",
       "example": "Mia behauptet, dass das Fest ausfällt.",
       "note": null,
       "audio": {
@@ -150,6 +159,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "rendre compte, faire un reportage",
+      "translationEn": "to report",
       "example": "Die Zeitung berichtet über die neue Bibliothek.",
       "note": "über + accusatif",
       "audio": {
@@ -164,6 +174,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "publier",
+      "translationEn": "to publish",
       "example": "Die Zeitung hat den Artikel gestern veröffentlicht.",
       "note": "inséparable : hat veröffentlicht",
       "audio": {
@@ -178,6 +189,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "partager",
+      "translationEn": "to share",
       "example": "Viele haben das Foto im Netz geteilt.",
       "note": null,
       "audio": {
@@ -192,6 +204,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "transférer (un message)",
+      "translationEn": "to forward (a message)",
       "example": "Bitte leite die Nachricht nicht weiter.",
       "note": "séparable : weiter|leiten",
       "audio": {
@@ -206,6 +219,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "vérifier",
+      "translationEn": "to check, to verify",
       "example": "Bevor ich etwas teile, überprüfe ich die Quelle.",
       "note": "inséparable : hat überprüft",
       "audio": {
@@ -220,6 +234,7 @@
       "plural": "Artikel",
       "partOfSpeech": "noun",
       "translation": "l’article",
+      "translationEn": "the article",
       "example": "Der Artikel ist in der Lokalzeitung erschienen.",
       "note": null,
       "audio": {
@@ -234,6 +249,7 @@
       "plural": "Beiträge",
       "partOfSpeech": "noun",
       "translation": "la publication, la contribution (forum)",
+      "translationEn": "the post, the contribution (forum)",
       "example": "Ihr Beitrag im Forum hat viele Kommentare bekommen.",
       "note": null,
       "audio": {
@@ -248,6 +264,7 @@
       "plural": "Schlagzeilen",
       "partOfSpeech": "noun",
       "translation": "le gros titre",
+      "translationEn": "the headline",
       "example": "Die Schlagzeile war falsch, der Artikel war richtig.",
       "note": null,
       "audio": {
@@ -262,6 +279,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "les réseaux sociaux",
+      "translationEn": "social media",
       "example": "In den sozialen Medien wird viel geteilt.",
       "note": "aussi : soziale Netzwerke",
       "audio": {
@@ -276,6 +294,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "crédible, fiable",
+      "translationEn": "credible, trustworthy",
       "example": "Die Mitteilung der Stadt ist glaubwürdig.",
       "note": "die Glaubwürdigkeit : la crédibilité",
       "audio": {
@@ -290,6 +309,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "soi-disant, paraît-il",
+      "translationEn": "supposedly, allegedly",
       "example": "Angeblich schließt das Kino am Markt.",
       "note": "signale une information non vérifiée",
       "audio": {
@@ -304,6 +324,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "selon, d’après",
+      "translationEn": "according to",
       "example": "Laut der Stadt bleibt das Bad offen.",
       "note": "+ datif ; souvent sans article : laut Mitteilung",
       "audio": {
@@ -318,6 +339,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "répandre, diffuser",
+      "translationEn": "to spread, to circulate",
       "example": "Die falsche Nachricht wurde schnell im Netz verbreitet.",
       "note": "inséparable : hat verbreitet · ein Gerücht verbreiten",
       "audio": {
@@ -332,6 +354,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "avant que, avant de",
+      "translationEn": "before",
       "example": "Bevor ich etwas teile, lese ich den ganzen Artikel.",
       "note": "≠ vor + nom (vor dem Essen)",
       "audio": {
@@ -346,6 +369,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "depuis que",
+      "translationEn": "since",
       "example": "Seitdem die Bibliothek renoviert wurde, kommen mehr Besucher.",
       "note": "aussi : seit ; verbe à la fin",
       "audio": {
@@ -360,6 +384,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "dès que",
+      "translationEn": "as soon as",
       "example": "Sobald die Arbeiten fertig sind, öffnet das Bad.",
       "note": null,
       "audio": {

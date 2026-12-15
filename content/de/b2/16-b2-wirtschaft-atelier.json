@@ -18,6 +18,7 @@
       "plural": "Reklamationen",
       "partOfSpeech": "noun",
       "translation": "la réclamation",
+      "translationEn": "the complaint (about a product or service)",
       "example": "Ich schicke Ihnen meine Reklamation per E-Mail.",
       "note": "reklamieren : faire une réclamation",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se plaindre de",
+      "translationEn": "to complain about",
       "example": "Ich möchte mich über die lange Wartezeit beschweren.",
       "note": "+ accusatif · die Beschwerde : la plainte",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": "Mängel",
       "partOfSpeech": "noun",
       "translation": "le défaut, le vice",
+      "translationEn": "the defect, the fault",
       "example": "Der Mangel trat schon nach zwei Wochen auf.",
       "note": "mangelhaft : défectueux",
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la garantie légale",
+      "translationEn": "the statutory warranty",
       "example": "Für gebrauchte Geräte gilt ein Jahr Gewährleistung.",
       "note": "sans pluriel · die Garantie : la garantie commerciale",
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "rembourser",
+      "translationEn": "to refund, to reimburse",
       "example": "Bitte erstatten Sie mir die Kosten für den Waschsalon.",
       "note": "die Erstattung, die Rückerstattung : le remboursement",
       "audio": {
@@ -88,6 +93,7 @@
       "plural": "Fristen",
       "partOfSpeech": "noun",
       "translation": "le délai",
+      "translationEn": "the deadline, the time limit",
       "example": "Ich setze Ihnen eine Frist bis zum 25. März.",
       "note": "eine Frist setzen : fixer un délai",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "je vous demande (formellement) de …",
+      "translationEn": "I (formally) request that you …, I call on you to …",
       "example": "Ich fordere Sie auf, mir den Betrag bis Freitag zu erstatten.",
       "note": "auf|fordern : sommer, demander",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à défaut, je me verrai contraint(e) de …",
+      "translationEn": "otherwise I shall be forced to …",
       "example": "Andernfalls sehe ich mich gezwungen, eine Verbraucherberatung einzuschalten.",
       "note": "conséquence annoncée, ton ferme et poli",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "joindre (à un courrier)",
+      "translationEn": "to enclose (with a letter)",
       "example": "Die Quittungen lege ich diesem Schreiben bei.",
       "note": "séparable : bei|legen · als Anlage : en pièce jointe",
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "dépendre de, avoir absolument besoin de",
+      "translationEn": "to depend on, to rely on, to absolutely need",
       "example": "Mit zwei kleinen Kindern bin ich auf eine Waschmaschine angewiesen.",
       "note": "+ accusatif",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le geste commercial",
+      "translationEn": "the goodwill gesture",
       "example": "Aus Kulanz übernimmt die Firma die Kosten.",
       "note": "sans pluriel · kulant : arrangeant",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "faire un geste envers quelqu’un",
+      "translationEn": "to meet someone halfway, to accommodate someone",
       "example": "Wir möchten Ihnen gern entgegenkommen.",
       "note": "séparable : entgegen|kommen",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "seriez-vous prêt(e) à … ?",
+      "translationEn": "would you be willing to …?",
       "example": "Wären Sie bereit, mir einen Teil der Gebühr zu erstatten?",
       "note": "proposition polie au Konjunktiv II",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "j’accepterais cela",
+      "translationEn": "I would agree to that",
       "example": "Damit wäre ich einverstanden, wenn Sie es schriftlich bestätigen.",
       "note": "einverstanden sein mit : être d’accord avec",
       "audio": {
@@ -214,6 +228,7 @@
       "plural": "Mindestlaufzeiten",
       "partOfSpeech": "noun",
       "translation": "la durée minimale d’engagement",
+      "translationEn": "the minimum contract term",
       "example": "Das Abo hat eine Mindestlaufzeit von sechs Monaten.",
       "note": null,
       "audio": {
@@ -228,6 +243,7 @@
       "plural": "Kündigungsfristen",
       "partOfSpeech": "noun",
       "translation": "le préavis de résiliation",
+      "translationEn": "the notice period (for cancellation)",
       "example": "Die Kündigungsfrist beträgt einen Monat.",
       "note": null,
       "audio": {
@@ -242,6 +258,7 @@
       "plural": "Selbstbeteiligungen",
       "partOfSpeech": "noun",
       "translation": "la franchise (part à la charge du client)",
+      "translationEn": "the excess, the deductible (amount paid by the customer)",
       "example": "Bei einem Diebstahl beträgt die Selbstbeteiligung 100 Euro.",
       "note": null,
       "audio": {
@@ -256,6 +273,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "les conditions générales de vente",
+      "translationEn": "the general terms and conditions",
       "example": "Die Allgemeinen Geschäftsbedingungen stehen auf der Internetseite.",
       "note": "toujours au pluriel · abréviation : die AGB",
       "audio": {

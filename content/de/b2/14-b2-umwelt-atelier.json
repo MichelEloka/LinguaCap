@@ -19,6 +19,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "je propose que …",
+      "translationEn": "I suggest that …",
       "example": "Ich schlage vor, dass wir den Schulhof begrünen.",
       "note": "verbe à la fin après dass",
       "audio": {
@@ -33,6 +34,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "un argument en faveur est que …",
+      "translationEn": "one argument in favour is that …",
       "example": "Dafür spricht, dass Bäume die Straße im Sommer kühlen.",
       "note": "contraire : Dagegen spricht, dass …",
       "audio": {
@@ -47,6 +49,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "on peut objecter que …",
+      "translationEn": "one could object that …",
       "example": "Dagegen lässt sich einwenden, dass ein grüner Hof mehr Pflege braucht.",
       "note": "ein|wenden : objecter",
       "audio": {
@@ -61,6 +64,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "on ne peut pas le nier ; c’est indéniable",
+      "translationEn": "that cannot be denied; it is undeniable",
       "example": "Die Kosten sind hoch, das ist nicht von der Hand zu weisen.",
       "note": "pour reconnaître une objection",
       "audio": {
@@ -75,6 +79,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "il y a du vrai là-dedans",
+      "translationEn": "there’s something in that",
       "example": "Da ist etwas dran, allerdings übersehen Sie die Folgekosten.",
       "note": "registre oral, courant",
       "audio": {
@@ -89,6 +94,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "je suis d’avis que …",
+      "translationEn": "I am of the opinion that …",
       "example": "Ich bin der Auffassung, dass jede Stadt einen Hitzeschutzplan braucht.",
       "note": "synonymes : der Meinung, der Ansicht sein",
       "audio": {
@@ -103,6 +109,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "pour conclure, je voudrais souligner que …",
+      "translationEn": "in conclusion, I would like to stress that …",
       "example": "Abschließend möchte ich betonen, dass Hitzeschutz Gesundheitsschutz ist.",
       "note": null,
       "audio": {
@@ -117,6 +124,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "le graphique montre …",
+      "translationEn": "the chart shows …",
       "example": "Das Diagramm zeigt die Zahl der heißen Tage pro Jahr.",
       "note": "synonyme : veranschaulichen",
       "audio": {
@@ -131,6 +139,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "augmenter de … %",
+      "translationEn": "to rise by … per cent",
       "example": "Die Zahl der Anmeldungen ist um zehn Prozent gestiegen.",
       "note": "um = l’écart ; auf = la nouvelle valeur (auf 25 Prozent)",
       "audio": {
@@ -145,6 +154,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "quadrupler",
+      "translationEn": "to quadruple",
       "example": "Die Zahl der heißen Tage hat sich fast vervierfacht.",
       "note": "sich verdoppeln : doubler",
       "audio": {
@@ -159,6 +169,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "par rapport à",
+      "translationEn": "compared to, in comparison with",
       "example": "Im Vergleich zu früher gibt es heute viel mehr heiße Tage.",
       "note": "+ datif",
       "audio": {
@@ -173,6 +184,7 @@
       "plural": "Maßnahmen",
       "partOfSpeech": "noun",
       "translation": "la mesure",
+      "translationEn": "the measure",
       "example": "Die Stadt hat mehrere Maßnahmen gegen die Hitze beschlossen.",
       "note": "eine Maßnahme ergreifen : prendre une mesure",
       "audio": {
@@ -187,6 +199,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "mettre en œuvre, réaliser",
+      "translationEn": "to implement, to put into practice",
       "example": "Wir wollen den Vorschlag möglichst schnell umsetzen.",
       "note": "séparable : um|setzen",
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "soutenir une proposition",
+      "translationEn": "to support a proposal",
       "example": "Ich bitte Sie, unseren Vorschlag zu unterstützen.",
       "note": null,
       "audio": {
@@ -215,6 +229,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "rester à disposition pour toute question",
+      "translationEn": "to be available to answer any questions",
       "example": "Für Rückfragen stehe ich Ihnen gern zur Verfügung.",
       "note": "formule de fin d’un écrit formel",
       "audio": {
@@ -229,6 +244,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la protection contre la chaleur",
+      "translationEn": "the protection against heat",
       "example": "Hitzeschutz ist kein Luxus, sondern Gesundheitsschutz.",
       "note": "sans pluriel",
       "audio": {

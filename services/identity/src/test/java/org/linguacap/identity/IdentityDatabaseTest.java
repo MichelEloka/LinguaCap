@@ -679,4 +679,21 @@ class IdentityDatabaseTest {
         assertEquals("0", text("select count(*) from identity.teacher_reviews where learner_id = ?", learner));
         assertEquals("0", text("select count(*) from identity.review_requests where learner_id = ?", learner));
     }
+
+    @Test
+    void laLangueMaternelleSeChoisitEtSEfface() throws SQLException {
+        UUID admin = admin();
+        UUID learner = profile("learner", "active", null);
+        // Nouveau compte : pas encore choisie (la question est posée à la première connexion).
+        assertNull(identities.findAccount(learner).nativeLanguage());
+        identities.chooseNativeLanguage(identities.findAccount(learner), "en");
+        assertEquals("en", identities.findAccount(learner).nativeLanguage());
+        identities.chooseNativeLanguage(identities.findAccount(learner), "fr");
+        assertEquals("fr", identities.findAccount(learner).nativeLanguage());
+        // Contrainte de la base : seulement fr ou en.
+        assertEquals(400, status(() -> identities.chooseNativeLanguage(identities.findAccount(learner),
+                AccountRules.checkNativeLanguage("de"))));
+        deletions.anonymize(learner, admin, "");
+        assertNull(text("select native_language from identity.profiles where id = ?", learner));
+    }
 }

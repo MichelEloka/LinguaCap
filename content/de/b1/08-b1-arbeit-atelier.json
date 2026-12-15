@@ -19,6 +19,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Madame, Monsieur (formule d’appel)",
+      "translationEn": "Dear Sir or Madam (formal greeting)",
       "example": "Sehr geehrte Damen und Herren, hiermit bewerbe ich mich um die Stelle am Empfang.",
       "note": "quand on ne connaît pas le nom",
       "audio": {
@@ -33,6 +34,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Madame … (formule d’appel avec le nom)",
+      "translationEn": "Dear Ms … (formal greeting with the surname)",
       "example": "Sehr geehrte Frau Brenner, vielen Dank für Ihre schnelle Antwort.",
       "note": "au masculin : Sehr geehrter Herr …",
       "audio": {
@@ -47,6 +49,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avec beaucoup d’intérêt",
+      "translationEn": "with great interest",
       "example": "Mit großem Interesse habe ich Ihre Anzeige gelesen.",
       "note": null,
       "audio": {
@@ -61,6 +64,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "postuler comme, au poste de",
+      "translationEn": "to apply as, to apply for the position of",
       "example": "Hiermit bewerbe ich mich als Mitarbeiterin am Empfang.",
       "note": "+ nominatif · sich um eine Stelle bewerben",
       "audio": {
@@ -75,6 +79,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "actuellement",
+      "translationEn": "currently, at the moment",
       "example": "Zurzeit arbeite ich an der Rezeption eines Hotels.",
       "note": "en un mot · verbe juste après : Zurzeit arbeite ich …",
       "audio": {
@@ -89,6 +94,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avoir de l’expérience (à apporter)",
+      "translationEn": "to bring experience (to a job), to have experience",
       "example": "Ich bringe drei Jahre Erfahrung im Kundenservice mit.",
       "note": "séparable : mit|bringen",
       "audio": {
@@ -103,6 +109,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "j’aime… (+ infinitif avec zu)",
+      "translationEn": "I enjoy …ing (+ infinitive with zu)",
       "example": "Es macht mir Spaß, mit Menschen zu arbeiten.",
       "note": null,
       "audio": {
@@ -117,6 +124,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "mon point fort est …",
+      "translationEn": "my strength is …",
       "example": "Meine Stärke ist, dass ich auch unter Stress ruhig bleibe.",
       "note": null,
       "audio": {
@@ -131,6 +139,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "en voici un exemple : …",
+      "translationEn": "here is an example: …",
       "example": "Ich organisiere gern. Ein Beispiel dafür: Letzten Sommer habe ich ein Fest geplant.",
       "note": null,
       "audio": {
@@ -145,6 +154,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "en pièce jointe",
+      "translationEn": "attached, in the attachment",
       "example": "Im Anhang finden Sie meinen Lebenslauf und meine Zeugnisse.",
       "note": null,
       "audio": {
@@ -159,6 +169,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être heureux d’être invité",
+      "translationEn": "to be glad to be invited",
       "example": "Über eine Einladung zu einem Gespräch würde ich mich sehr freuen.",
       "note": "sich über + accusatif freuen",
       "audio": {
@@ -173,6 +184,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Cordialement (formule finale formelle)",
+      "translationEn": "Kind regards, Yours sincerely (formal closing)",
       "example": "Am Ende der E-Mail schreibe ich „Mit freundlichen Grüßen“ und meinen Namen.",
       "note": "formule finale formelle (Sie), sans virgule après",
       "audio": {
@@ -187,6 +199,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "dès maintenant, immédiatement",
+      "translationEn": "as of now, immediately",
       "example": "Ich kann ab sofort bei Ihnen anfangen.",
       "note": null,
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "C’est une bonne question (pour gagner du temps).",
+      "translationEn": "That’s a good question (to buy time).",
       "example": "Das ist eine gute Frage. Ich glaube, meine größte Stärke ist meine Geduld.",
       "note": null,
       "audio": {
@@ -215,6 +229,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ai-je bien compris que … ?",
+      "translationEn": "Have I understood correctly that …?",
       "example": "Habe ich richtig verstanden, dass ich auch samstags arbeite?",
       "note": "verbe à la fin après dass",
       "audio": {
@@ -229,6 +244,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Dans ce cas, je … (hypothèse)",
+      "translationEn": "In that case, I would … (hypothesis)",
       "example": "In diesem Fall würde ich zuerst meine Kollegin fragen.",
       "note": null,
       "audio": {
@@ -243,6 +259,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avoir la priorité",
+      "translationEn": "to have priority, to take precedence",
       "example": "Der Rückruf hat Vorrang, die Anmeldungen haben Zeit bis Freitag.",
       "note": null,
       "audio": {

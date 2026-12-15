@@ -532,7 +532,7 @@ function SpeechReview({ token, id, item, next, onReviewed }: {
             {(attempt.reviewStatus === 'validated' || attempt.reviewStatus === 'rejected') && (
               <p className="rv-done-title"><Check size={18} aria-hidden="true" /> Décision enregistrée : {attempt.reviewStatus === 'validated' ? 'répétition validée' : 'à reprendre'}</p>
             )}
-            {attempt.comment && <div className="ev-given"><strong>Conseil laissé</strong><p>{attempt.comment}</p></div>}
+            {attempt.comment && <div className="ev-given"><strong>Conseil laissé</strong><p translate="no">{attempt.comment}</p></div>}
             {(attempt.reviewStatus === 'auto' || attempt.reviewStatus === 'uploading' || (pending && !attempt.recording)) && (
               <Callout tone="info">{attempt.reviewStatus === 'auto' ? 'Cette répétition a été validée par la reconnaissance vocale : elle n’attend pas de décision.'
                 : 'L’enregistrement de l’élève n’est pas encore arrivé.'}</Callout>

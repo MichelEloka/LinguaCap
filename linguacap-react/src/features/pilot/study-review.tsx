@@ -196,7 +196,7 @@ function SpeakBody({ review }: { review: SpeakReview }) {
         <AnswerLine label="Phrase à dire" tone="given">{review.expected.text}</AnswerLine>
         {transcript && <AnswerLine label="Texte reconnu" tone={review.status === 'correct' ? 'right' : 'wrong'}>{transcript}</AnswerLine>}
       </dl>
-      {comment && <p className="sx-feedback"><MessageSquareText size={16} aria-hidden="true" /><span><strong>Votre professeur :</strong> {comment}</span></p>}
+      {comment && <p className="sx-feedback"><MessageSquareText size={16} aria-hidden="true" /><span><strong>Votre professeur :</strong> <span translate="no">{comment}</span></span></p>}
       {detail && (
         <p className="sx-review-line">
           {detail.mode === 'recording'

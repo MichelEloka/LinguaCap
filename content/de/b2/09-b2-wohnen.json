@@ -22,6 +22,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la gentrification",
+      "translationEn": "the gentrification",
       "example": "Die Gentrifizierung verändert viele alte Arbeiterviertel.",
       "note": "sans pluriel",
       "audio": {
@@ -36,6 +37,7 @@
       "plural": "Viertel",
       "partOfSpeech": "noun",
       "translation": "le quartier",
+      "translationEn": "the district, the neighbourhood",
       "example": "Das Viertel ist in den letzten Jahren sehr beliebt geworden.",
       "note": "aussi : das Stadtviertel",
       "audio": {
@@ -50,6 +52,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "évincer, chasser (d’un lieu)",
+      "translationEn": "to drive out, to displace (from a place)",
       "example": "Hohe Mieten verdrängen viele langjährige Bewohner.",
       "note": "die Verdrängung",
       "audio": {
@@ -64,6 +67,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "rénover, réhabiliter (un bâtiment)",
+      "translationEn": "to renovate, to refurbish (a building)",
       "example": "Der neue Eigentümer hat das ganze Haus saniert.",
       "note": "die Sanierung",
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Altbauten",
       "partOfSpeech": "noun",
       "translation": "l’immeuble ancien",
+      "translationEn": "the old building, the period building",
       "example": "Sie wohnt in einem Altbau mit hohen Decken.",
       "note": "contraire : der Neubau",
       "audio": {
@@ -92,6 +97,7 @@
       "plural": "Eigentumswohnungen",
       "partOfSpeech": "noun",
       "translation": "l’appartement dont on est propriétaire",
+      "translationEn": "the owner-occupied flat (apartment you own)",
       "example": "Viele Mietwohnungen wurden in Eigentumswohnungen umgewandelt.",
       "note": "die Mietwohnung : l’appartement loué",
       "audio": {
@@ -106,6 +112,7 @@
       "plural": "Kaltmieten",
       "partOfSpeech": "noun",
       "translation": "le loyer hors charges",
+      "translationEn": "the rent excluding utilities",
       "example": "Die Kaltmiete beträgt 780 Euro im Monat.",
       "note": "die Warmmiete : charges et chauffage compris",
       "audio": {
@@ -120,6 +127,7 @@
       "plural": "Mietspiegel",
       "partOfSpeech": "noun",
       "translation": "le barème local des loyers de référence",
+      "translationEn": "the local rent index (reference rents)",
       "example": "Laut Mietspiegel ist die Miete für diese Wohnung zu hoch.",
       "note": null,
       "audio": {
@@ -134,6 +142,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les locaux ou logements vacants",
+      "translationEn": "the vacant premises or housing, the vacancy",
       "example": "In der Dorfmitte gab es früher viel Leerstand.",
       "note": "leer stehen : être inoccupé",
       "audio": {
@@ -148,6 +157,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la pénurie de logements",
+      "translationEn": "the housing shortage",
       "example": "Angesichts der Wohnungsnot baut die Stadt neue Wohnungen.",
       "note": "sans pluriel",
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’arrivée de nouveaux habitants",
+      "translationEn": "the influx of new residents",
       "example": "Der Zuzug junger Familien belebt das Dorf.",
       "note": "zuziehen : venir s’installer",
       "audio": {
@@ -176,6 +187,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire la navette (domicile-travail)",
+      "translationEn": "to commute (between home and work)",
       "example": "Sie pendelt jeden Tag eine Stunde in die Stadt.",
       "note": "der Pendler, die Pendlerin",
       "audio": {
@@ -190,6 +202,7 @@
       "plural": "Anbindungen",
       "partOfSpeech": "noun",
       "translation": "la desserte (transports)",
+      "translationEn": "the (transport) connection, the link",
       "example": "Das Dorf hat eine schlechte Anbindung an die Bahn.",
       "note": "gut angebunden sein : être bien desservi",
       "audio": {
@@ -204,6 +217,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "abordable",
+      "translationEn": "affordable",
       "example": "Bezahlbare Wohnungen sind in der Innenstadt selten.",
       "note": null,
       "audio": {
@@ -218,6 +232,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "à la mode, branché",
+      "translationEn": "trendy, hip",
       "example": "Das alte Hafenviertel ist plötzlich angesagt.",
       "note": "familier",
       "audio": {
@@ -232,6 +247,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "en raison de, à cause de",
+      "translationEn": "due to, because of",
       "example": "Aufgrund der hohen Mieten ziehen viele weg.",
       "note": "+ génitif ; sans article : aufgrund von + datif",
       "audio": {
@@ -246,6 +262,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "par suite de, à la suite de",
+      "translationEn": "as a result of, following",
       "example": "Infolge der Sanierung ist die Miete gestiegen.",
       "note": "+ génitif",
       "audio": {
@@ -260,6 +277,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "face à, vu, compte tenu de",
+      "translationEn": "in view of, given, considering",
       "example": "Angesichts der Wohnungsnot muss die Stadt handeln.",
       "note": "+ génitif",
       "audio": {
@@ -274,6 +292,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "à l’intérieur de ; en l’espace de",
+      "translationEn": "inside, within (a place); within (a period of time)",
       "example": "Innerhalb eines Jahres sind drei Läden geschlossen worden.",
       "note": "+ génitif ; sans article : innerhalb von + datif",
       "audio": {
@@ -288,6 +307,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "en dehors de, à l’extérieur de",
+      "translationEn": "outside (of)",
       "example": "Außerhalb der Stadt sind die Mieten niedriger.",
       "note": "+ génitif",
       "audio": {
@@ -302,6 +322,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prendre une décision",
+      "translationEn": "to make a decision",
       "example": "Die Gemeinde hat eine klare Entscheidung getroffen.",
       "note": "traf, hat getroffen",
       "audio": {
@@ -316,6 +337,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avoir recours à, utiliser (un service)",
+      "translationEn": "to make use of, to use (a service)",
       "example": "Den Coworking-Raum können alle Bürger in Anspruch nehmen.",
       "note": null,
       "audio": {
@@ -330,6 +352,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être à disposition",
+      "translationEn": "to be available, to be at someone’s disposal",
       "example": "Der Raum steht allen Bewohnern zur Verfügung.",
       "note": "zur Verfügung stellen : mettre à disposition",
       "audio": {
@@ -344,6 +367,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "critiquer, formuler des critiques contre",
+      "translationEn": "to criticize, to voice criticism of",
       "example": "Die Mieter üben scharfe Kritik an den Plänen.",
       "note": "+ datif ; registre soutenu",
       "audio": {
@@ -358,6 +382,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "entrer en vigueur",
+      "translationEn": "to come into force, to take effect",
       "example": "Die neue Regel tritt am 1. Januar in Kraft.",
       "note": "trat, ist getreten",
       "audio": {

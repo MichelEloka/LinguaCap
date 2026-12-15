@@ -174,7 +174,7 @@ function TeacherSheet({ token, teacher, me, path, pending, onClose, onSent }: {
         </dl>
         <section className="dir-sheet-section" aria-label="Présentation">
           <h3>Présentation</h3>
-          <p className="dir-sheet-bio">{teacher.bio}</p>
+          <p className="dir-sheet-bio" translate="no">{teacher.bio}</p>
         </section>
         <DirectoryTeacherReviews token={token} teacherId={teacher.id} teacherName={teacher.displayName} />
         <p className="dir-note"><Info size={15} aria-hidden="true" />LinguaCap présente chaque professeur de la même façon, sans tarif ni classement. Les avis viennent de ses élèves, actuels ou anciens.</p>

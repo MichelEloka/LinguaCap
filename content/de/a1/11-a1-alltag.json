@@ -24,6 +24,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se réveiller",
+      "translationEn": "to wake up",
       "example": "Ich wache um sechs Uhr auf.",
       "note": "séparable : auf|wachen",
       "audio": {
@@ -38,6 +39,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se lever",
+      "translationEn": "to get up",
       "example": "Ich stehe um halb sieben auf.",
       "note": "séparable : auf|stehen",
       "audio": {
@@ -52,6 +54,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se doucher",
+      "translationEn": "to shower, to take a shower",
       "example": "Wann duschen Sie?",
       "note": null,
       "audio": {
@@ -66,6 +69,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prendre le petit-déjeuner",
+      "translationEn": "to have breakfast",
       "example": "Wir frühstücken zusammen.",
       "note": null,
       "audio": {
@@ -80,6 +84,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "commencer",
+      "translationEn": "to begin, to start",
       "example": "Wann fangen wir an?",
       "note": "séparable : an|fangen ; der Kurs fängt um neun Uhr an",
       "audio": {
@@ -94,6 +99,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire les courses",
+      "translationEn": "to do the shopping, to go shopping",
       "example": "Am Samstag kaufe ich ein.",
       "note": "séparable : ein|kaufen",
       "audio": {
@@ -108,6 +114,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "téléphoner à quelqu’un",
+      "translationEn": "to call someone, to phone someone",
       "example": "Wir rufen dich um vier Uhr an.",
       "note": "séparable : an|rufen ; ich rufe meine Mutter an",
       "audio": {
@@ -122,6 +129,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "regarder la télévision",
+      "translationEn": "to watch television",
       "example": "Am Abend sehen wir fern.",
       "note": "séparable : fern|sehen ; er sieht fern",
       "audio": {
@@ -136,6 +144,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire la cuisine",
+      "translationEn": "to cook",
       "example": "Heute kochen wir zusammen.",
       "note": null,
       "audio": {
@@ -150,6 +159,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "dormir",
+      "translationEn": "to sleep",
       "example": "Am Sonntag schlafen wir lange.",
       "note": "du schläfst, er schläft",
       "audio": {
@@ -164,6 +174,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "aller se coucher",
+      "translationEn": "to go to bed",
       "example": "Ich gehe um elf Uhr ins Bett.",
       "note": null,
       "audio": {
@@ -178,6 +189,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "rentrer à la maison",
+      "translationEn": "to come home, to get home",
       "example": "Ich komme um sechs Uhr nach Hause.",
       "note": null,
       "audio": {
@@ -192,6 +204,7 @@
       "plural": "Frühstücke",
       "partOfSpeech": "noun",
       "translation": "le petit-déjeuner",
+      "translationEn": "the breakfast",
       "example": "Was isst du zum Frühstück?",
       "note": null,
       "audio": {
@@ -206,6 +219,7 @@
       "plural": "Mittagessen",
       "partOfSpeech": "noun",
       "translation": "le déjeuner",
+      "translationEn": "the lunch",
       "example": "Das Mittagessen ist um zwölf Uhr.",
       "note": null,
       "audio": {
@@ -220,6 +234,7 @@
       "plural": "Abendessen",
       "partOfSpeech": "noun",
       "translation": "le dîner",
+      "translationEn": "the dinner, the supper",
       "example": "Das Abendessen ist fertig!",
       "note": null,
       "audio": {
@@ -234,6 +249,7 @@
       "plural": "Morgen",
       "partOfSpeech": "noun",
       "translation": "le matin",
+      "translationEn": "the morning",
       "example": "Am Morgen dusche ich.",
       "note": "morgen, avec une minuscule, veut dire « demain »",
       "audio": {
@@ -248,6 +264,7 @@
       "plural": "Nachmittage",
       "partOfSpeech": "noun",
       "translation": "l’après-midi",
+      "translationEn": "the afternoon",
       "example": "Am Nachmittag kaufe ich ein.",
       "note": null,
       "audio": {
@@ -262,6 +279,7 @@
       "plural": "Abende",
       "partOfSpeech": "noun",
       "translation": "le soir",
+      "translationEn": "the evening",
       "example": "Am Abend koche ich.",
       "note": null,
       "audio": {
@@ -276,6 +294,7 @@
       "plural": "Nächte",
       "partOfSpeech": "noun",
       "translation": "la nuit",
+      "translationEn": "the night",
       "example": "In der Nacht schlafe ich.",
       "note": "in der Nacht, mais am Morgen, am Abend",
       "audio": {
@@ -290,6 +309,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "demi ; et demie (pour l’heure)",
+      "translationEn": "half; half past the previous hour (“halb acht” = 7:30)",
       "example": "Es ist halb acht.",
       "note": "halb acht = 7 h 30 : on regarde l’heure suivante",
       "audio": {
@@ -304,6 +324,7 @@
       "plural": "Viertel",
       "partOfSpeech": "noun",
       "translation": "le quart",
+      "translationEn": "the quarter",
       "example": "Es ist Viertel nach neun.",
       "note": "Viertel nach neun = 9 h 15 ; Viertel vor zehn = 9 h 45",
       "audio": {
@@ -318,6 +339,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "d’abord",
+      "translationEn": "first, first of all",
       "example": "Zuerst dusche ich.",
       "note": null,
       "audio": {
@@ -332,6 +354,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "ensuite, puis",
+      "translationEn": "then, next",
       "example": "Dann frühstücke ich.",
       "note": null,
       "audio": {
@@ -346,6 +369,7 @@
       "plural": "Busse",
       "partOfSpeech": "noun",
       "translation": "le bus",
+      "translationEn": "the bus",
       "example": "Heute fahre ich mit dem Bus.",
       "note": null,
       "audio": {
@@ -360,6 +384,7 @@
       "plural": "Fahrräder",
       "partOfSpeech": "noun",
       "translation": "le vélo",
+      "translationEn": "the bicycle, the bike",
       "example": "Ich fahre mit dem Fahrrad zur Uni.",
       "note": null,
       "audio": {

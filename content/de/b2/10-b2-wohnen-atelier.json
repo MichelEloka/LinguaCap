@@ -18,6 +18,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je m’adresse à vous parce que …",
+      "translationEn": "I am writing to you because …",
       "example": "Ich wende mich an Sie, weil in unserem Haus Wohnungen leer stehen.",
       "note": "sich wenden an + accusatif",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prendre position sur",
+      "translationEn": "to take a position on, to comment on",
       "example": "Ich möchte zum geplanten Verkauf der Schule Stellung nehmen.",
       "note": "+ datif ; die Stellungnahme : la prise de position",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je voudrais vous prier de …",
+      "translationEn": "I would like to ask you to …",
       "example": "Ich möchte Sie bitten, die Genehmigungen zu überprüfen.",
       "note": null,
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je verrais d’un bon œil que …",
+      "translationEn": "I would welcome it if …",
       "example": "Ich würde es begrüßen, wenn die Stadt eine Bürgerversammlung organisiert.",
       "note": "registre soutenu",
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "envisager, prendre en considération",
+      "translationEn": "to consider, to take into consideration",
       "example": "Bitte ziehen Sie unseren Vorschlag in Betracht.",
       "note": "zog, hat gezogen",
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je reste à votre disposition pour toute question.",
+      "translationEn": "Please do not hesitate to contact me if you have any questions.",
       "example": "Für Rückfragen stehe ich Ihnen gern zur Verfügung. Mit freundlichen Grüßen",
       "note": "formule finale d’une lettre formelle",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Mon exposé porte sur …",
+      "translationEn": "My presentation is about …",
       "example": "In meinem Vortrag geht es um die Frage, wo junge Familien wohnen sollten.",
       "note": null,
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "D’abord …, ensuite …, pour finir …",
+      "translationEn": "First …, then …, finally …",
       "example": "Zunächst erkläre ich die Situation, anschließend nenne ich Argumente.",
       "note": "annoncer le plan",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Pour conclure, on peut dire que …",
+      "translationEn": "In conclusion, it can be said that …",
       "example": "Abschließend lässt sich sagen, dass beide Wohnformen Vorteile haben.",
       "note": null,
       "audio": {
@@ -144,6 +153,7 @@
       "plural": "Stellungnahmen",
       "partOfSpeech": "noun",
       "translation": "la prise de position, l’avis",
+      "translationEn": "the statement (of one’s position), the opinion",
       "example": "Bürger können bis zum 15. Mai eine Stellungnahme abgeben.",
       "note": null,
       "audio": {
@@ -158,6 +168,7 @@
       "plural": "Bekanntmachungen",
       "partOfSpeech": "noun",
       "translation": "l’avis officiel, la publication officielle",
+      "translationEn": "the official notice, the public announcement",
       "example": "Die Stadt hat eine Bekanntmachung im Amtsblatt veröffentlicht.",
       "note": null,
       "audio": {
@@ -172,6 +183,7 @@
       "plural": "Bürgerinitiativen",
       "partOfSpeech": "noun",
       "translation": "le collectif de citoyens",
+      "translationEn": "the citizens’ action group",
       "example": "Eine Bürgerinitiative sammelt Unterschriften gegen den Verkauf.",
       "note": null,
       "audio": {
@@ -186,6 +198,7 @@
       "plural": "Genehmigungen",
       "partOfSpeech": "noun",
       "translation": "l’autorisation",
+      "translationEn": "the permission, the permit",
       "example": "Für eine Ferienwohnung braucht man oft eine Genehmigung.",
       "note": "genehmigen : autoriser",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les charges (locatives)",
+      "translationEn": "the service charges, the utility costs (on top of the rent)",
       "example": "Die Miete beträgt 780 Euro plus 120 Euro Nebenkosten.",
       "note": "toujours au pluriel",
       "audio": {
@@ -214,6 +228,7 @@
       "plural": "Kautionen",
       "partOfSpeech": "noun",
       "translation": "le dépôt de garantie",
+      "translationEn": "the (rental) deposit",
       "example": "Die Kaution beträgt drei Monatsmieten.",
       "note": null,
       "audio": {
@@ -228,6 +243,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "meublé",
+      "translationEn": "furnished",
       "example": "Er sucht eine möblierte Wohnung für ein Jahr.",
       "note": null,
       "audio": {
@@ -242,6 +258,7 @@
       "plural": "Erdgeschosse",
       "partOfSpeech": "noun",
       "translation": "le rez-de-chaussée",
+      "translationEn": "the ground floor",
       "example": "Die Wohnung liegt im Erdgeschoss und hat einen Garten.",
       "note": "der erste Stock : le premier étage",
       "audio": {

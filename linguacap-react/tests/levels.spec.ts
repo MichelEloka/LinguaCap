@@ -105,6 +105,7 @@ test('la bibliothèque ouvre l’onglet B1 et annonce B2 « Bientôt »', async 
 
 test('le questionnaire du professeur marque B1 « Parcours prêt » et B2 « Bientôt »', async ({ page }) => {
   await page.goto('/espace?as=professeur-nouveau&reset=1');
+  await page.getByRole('button', { name: /^Français/ }).click();
   await page.getByRole('button', { name: 'Commencer', exact: true }).click(FIRST);
   await expect(page.getByRole('checkbox', { name: /Allemand/ }).locator('xpath=ancestor::label')).toContainText(/Parcours\s*A1\s*A2\s*B1/);
   await page.getByRole('button', { name: 'Continuer', exact: true }).click();

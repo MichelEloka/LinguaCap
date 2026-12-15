@@ -19,6 +19,7 @@
       "plural": "Planänderungen",
       "partOfSpeech": "noun",
       "translation": "le changement de programme",
+      "translationEn": "the change of plan",
       "example": "Leider gibt es eine kleine Planänderung.",
       "note": null,
       "audio": {
@@ -33,6 +34,7 @@
       "plural": "Treffpunkte",
       "partOfSpeech": "noun",
       "translation": "le point de rendez-vous",
+      "translationEn": "the meeting point",
       "example": "Unser Treffpunkt ist der Haupteingang.",
       "note": null,
       "audio": {
@@ -47,6 +49,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "proposer",
+      "translationEn": "to suggest, to propose",
       "example": "Ich schlage vor, dass wir den früheren Zug nehmen.",
       "note": "séparable : vor|schlagen · schlägt vor, schlug vor, hat vorgeschlagen",
       "audio": {
@@ -61,6 +64,7 @@
       "plural": "Vorschläge",
       "partOfSpeech": "noun",
       "translation": "la proposition",
+      "translationEn": "the suggestion, the proposal",
       "example": "Was haltet ihr von meinem Vorschlag?",
       "note": null,
       "audio": {
@@ -75,6 +79,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Qu’en pensez-vous ?",
+      "translationEn": "What do you think of that?",
       "example": "Ich schlage den Zug um acht vor. Was haltet ihr davon?",
       "note": "à une personne : Was hältst du davon? · poli : Was halten Sie davon?",
       "audio": {
@@ -89,6 +94,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Et si on prenait le bus ?",
+      "translationEn": "How about taking the bus?",
       "example": "Wie wäre es mit dem Bus? Dann müssen wir nicht umsteigen.",
       "note": "Wie wäre es mit + datif ? / Wie wäre es, wenn …?",
       "audio": {
@@ -103,6 +109,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prévenir, donner une réponse",
+      "translationEn": "to let (someone) know, to give an answer",
       "example": "Gebt mir bitte bis Freitag Bescheid.",
       "note": null,
       "audio": {
@@ -117,6 +124,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "donner des nouvelles, se manifester",
+      "translationEn": "to get in touch, to be in touch",
       "example": "Ich melde mich, sobald ich im Zug sitze.",
       "note": null,
       "audio": {
@@ -131,6 +139,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "d’accord",
+      "translationEn": "agreed, in agreement",
       "example": "Ich bin mit dem neuen Plan einverstanden.",
       "note": "mit + datif einverstanden sein",
       "audio": {
@@ -145,6 +154,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "juste, serré (temps)",
+      "translationEn": "tight, close (time)",
       "example": "Der Anschluss in Neudorf ist ziemlich knapp.",
       "note": null,
       "audio": {
@@ -159,6 +169,7 @@
       "plural": "Vorteile",
       "partOfSpeech": "noun",
       "translation": "l’avantage",
+      "translationEn": "the advantage",
       "example": "Der Vorteil ist, dass der Bus direkt vor der Halle hält.",
       "note": null,
       "audio": {
@@ -173,6 +184,7 @@
       "plural": "Nachteile",
       "partOfSpeech": "noun",
       "translation": "l’inconvénient",
+      "translationEn": "the disadvantage, the drawback",
       "example": "Ein Nachteil ist, dass wir sehr früh aufstehen müssen.",
       "note": null,
       "audio": {
@@ -187,6 +199,7 @@
       "plural": "Fahrgemeinschaften",
       "partOfSpeech": "noun",
       "translation": "le covoiturage",
+      "translationEn": "the carpool",
       "example": "Wir könnten eine Fahrgemeinschaft bilden.",
       "note": null,
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "en tout cas, de toute façon",
+      "translationEn": "in any case, definitely",
       "example": "Auf jeden Fall nehmen wir eine Regenjacke mit.",
       "note": null,
       "audio": {
@@ -215,6 +229,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le plan B, la solution de repli",
+      "translationEn": "the plan B, the fallback option",
       "example": "Falls der Zug ausfällt, haben wir einen Plan B.",
       "note": null,
       "audio": {
@@ -229,6 +244,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "marcher, réussir (familier)",
+      "translationEn": "to work out, to go well (informal)",
       "example": "Hoffentlich klappt alles mit dem Anschluss.",
       "note": "Das klappt! : ça marche !",
       "audio": {
@@ -243,6 +259,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Bon trajet ! (arrivez bien)",
+      "translationEn": "Safe journey! (get there safely)",
       "example": "Bis Samstag, kommt gut an!",
       "note": "à une personne : Komm gut an!",
       "audio": {

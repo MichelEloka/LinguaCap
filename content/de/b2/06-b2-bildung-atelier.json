@@ -18,6 +18,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prendre position sur",
+      "translationEn": "to take a position on, to comment on",
       "example": "Im Forum nehmen viele Leser Stellung zu dieser Frage.",
       "note": "+ datif",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "défendre l’idée que …",
+      "translationEn": "to hold the view that …",
       "example": "Ich vertrete die Auffassung, dass Weiterbildung freiwillig bleiben sollte.",
       "note": "verbe en fin de subordonnée après dass",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à mon avis …",
+      "translationEn": "in my view …",
       "example": "Meiner Ansicht nach brauchen wir ein Recht auf Weiterbildung.",
       "note": "verbe juste après : Meiner Ansicht nach brauchen wir …",
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "certes …, mais …",
+      "translationEn": "admittedly …, but …",
       "example": "Zwar spricht einiges für Noten, aber sie sagen wenig über das Lernen aus.",
       "note": "verbe juste après zwar",
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "un argument en faveur, c’est que …",
+      "translationEn": "one argument in favour is that …",
       "example": "Dafür spricht, dass man flexibel lernen kann.",
       "note": "contraire : Dagegen spricht, dass …",
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à cela s’ajoute que …",
+      "translationEn": "added to this is the fact that …",
       "example": "Hinzu kommt, dass viele Eltern wenig Zeit haben.",
       "note": null,
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "au bout du compte, en fin de compte",
+      "translationEn": "at the end of the day, all in all",
       "example": "Unterm Strich lernt man am meisten, wenn man einen Sinn darin sieht.",
       "note": "familier mais courant ; soutenu : alles in allem",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "admettre, accepter (un argument)",
+      "translationEn": "to accept, to allow (an argument)",
       "example": "Dieses Argument lasse ich nur teilweise gelten.",
       "note": null,
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "plaider pour",
+      "translationEn": "to argue for, to advocate",
       "example": "Ich plädiere für bezahlte Lernzeit während der Arbeit.",
       "note": "+ accusatif",
       "audio": {
@@ -144,6 +153,7 @@
       "plural": "Forumsbeiträge",
       "partOfSpeech": "noun",
       "translation": "la contribution à un forum",
+      "translationEn": "the forum post",
       "example": "Ihr Forumsbeitrag sollte etwa zweihundert Wörter lang sein.",
       "note": null,
       "audio": {
@@ -158,6 +168,7 @@
       "plural": "Referate",
       "partOfSpeech": "noun",
       "translation": "l’exposé",
+      "translationEn": "the presentation, the talk (in class)",
       "example": "Im Deutschkurs hält jeder ein kurzes Referat.",
       "note": "ein Referat halten",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la scolarité obligatoire",
+      "translationEn": "the compulsory schooling",
       "example": "In Frankreich beginnt die Schulpflicht mit drei Jahren.",
       "note": "sans pluriel",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le baccalauréat allemand",
+      "translationEn": "the Abitur (German school-leaving exam that gives access to university)",
       "example": "Ohne Abitur kann man unter bestimmten Voraussetzungen studieren.",
       "note": "das Abitur machen",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": "Noten",
       "partOfSpeech": "noun",
       "translation": "la note (scolaire)",
+      "translationEn": "the grade, the mark (at school)",
       "example": "In Deutschland ist eine Eins die beste Note.",
       "note": "de 1 (sehr gut) à 6 (ungenügend)",
       "audio": {
@@ -214,6 +228,7 @@
       "plural": "Rückmeldungen",
       "partOfSpeech": "noun",
       "translation": "le retour (sur un travail), le feedback",
+      "translationEn": "the feedback (on a piece of work)",
       "example": "Eine schriftliche Rückmeldung hilft oft mehr als eine Note.",
       "note": null,
       "audio": {
@@ -228,6 +243,7 @@
       "plural": "Lernzeiten",
       "partOfSpeech": "noun",
       "translation": "le temps consacré à apprendre",
+      "translationEn": "the time devoted to learning",
       "example": "Bezahlte Lernzeit macht Weiterbildung für alle möglich.",
       "note": null,
       "audio": {
@@ -242,6 +258,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "par rapport à, comparé à",
+      "translationEn": "in comparison with, compared to",
       "example": "Im Vergleich zu Deutschland werden die Kinder in Frankreich später getrennt.",
       "note": "+ datif",
       "audio": {

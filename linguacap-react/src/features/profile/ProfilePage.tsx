@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { hasRight } from '../../integration/admin-rights';
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Star, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
+import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Languages, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Star, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
 import { Dialog, PageHeading } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Card, TabPanel, Tabs, useToast } from '../../design/kit';
 import { ThemePicker } from '../../design/ThemePicker';
+import { LocalePicker } from '../../i18n/LocaleSwitch';
+import { activeLocale, type Locale } from '../../i18n/locale';
+import { chooseNativeLanguage } from '../../integration/account';
 import { roleNames, type Profile, type ProfileV2 } from '../../integration/api';
 import { gradingDelayLabels } from '../../integration/v2';
 import { languageName } from '../../domain/languages';
@@ -110,7 +113,7 @@ export function ProfilePage({ profile, token, onProfileChange }: {
         {tab === 'profil' && <ProfileTab me={me} token={token} onChange={update} onPhoto={() => setEditingPhoto(true)} />}
         {tab === 'suiveurs' && me.role === 'learner' && <MyFollowersPanel token={token} canInvite={hasRight(me, 'invite')} />}
         {tab === 'avis' && me.role === 'teacher' && <TeacherReviewsPanel token={token} teacherId={me.id} />}
-        {tab === 'preferences' && <PreferencesPanel />}
+        {tab === 'preferences' && <PreferencesPanel me={me} token={token} onChange={update} />}
         {tab === 'securite' && <SecurityPanel me={me} onRefresh={refresh} />}
         {tab === 'notifications' && <NotificationsPanel role={me.role} token={token} userId={me.id} />}
       </TabPanel>
@@ -306,10 +309,32 @@ function teacherTitle(languageIds: readonly string[]) {
 }
 
 /** Ce que voient les autres, mis à jour pendant la saisie : carte de professeur pour les élèves, fiche pour le personnel. */
-/** Onglet « Préférences » : apparence (EVO-075). */
-function PreferencesPanel() {
+/** Onglet « Préférences » : langue de l'interface (EVO-070, enregistrée sur le compte) et apparence (EVO-075). */
+function PreferencesPanel({ me, token, onChange }: { me: ProfileV2; token: string; onChange: (profile: ProfileV2) => void }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const language: Locale = me.nativeLanguage ?? activeLocale();
+
+  async function chooseLanguage(locale: Locale) {
+    setSaving(true);
+    setError('');
+    try {
+      // Le profil reçu porte la nouvelle langue : l'espace se recharge aussitôt dans cette langue.
+      onChange(await chooseNativeLanguage(token, locale));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'La langue n’a pas pu être enregistrée. Réessayez.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <div className="pf-prefs">
+      <Card title="Langue" icon={<Languages size={18} />}
+        description="Langue de l’interface et des traductions des mots allemands. Les leçons restent en français. Modifiable à tout moment, sur tous vos appareils.">
+        <LocalePicker value={language} busy={saving} onChange={(locale) => void chooseLanguage(locale)} />
+        {error && <p className="inline-message warning" role="alert">{error}</p>}
+      </Card>
       <Card title="Apparence" icon={<Palette size={18} />}
         description="Thème clair ou sombre. « Comme l’appareil » suit le réglage de votre téléphone ou de votre ordinateur ; le choix vaut pour ce navigateur.">
         <ThemePicker />

@@ -24,6 +24,7 @@
       "plural": "Weiterbildungen",
       "partOfSpeech": "noun",
       "translation": "la formation continue",
+      "translationEn": "the further training, the continuing education",
       "example": "Meine Firma bezahlt mir eine Weiterbildung.",
       "note": "sich weiterbilden : se former",
       "audio": {
@@ -38,6 +39,7 @@
       "plural": "Kursgebühren",
       "partOfSpeech": "noun",
       "translation": "les frais d’inscription (d’un cours)",
+      "translationEn": "the course fee",
       "example": "Die Kursgebühr beträgt 240 Euro.",
       "note": null,
       "audio": {
@@ -52,6 +54,7 @@
       "plural": "Anmeldefristen",
       "partOfSpeech": "noun",
       "translation": "la date limite d’inscription",
+      "translationEn": "the registration deadline",
       "example": "Die Anmeldefrist endet am 15. September.",
       "note": null,
       "audio": {
@@ -66,6 +69,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’inscrire à",
+      "translationEn": "to sign up for, to register for",
       "example": "Ich habe mich für den Onlinekurs angemeldet.",
       "note": "+ accusatif · séparable : an|melden",
       "audio": {
@@ -80,6 +84,7 @@
       "plural": "Voraussetzungen",
       "partOfSpeech": "noun",
       "translation": "la condition (requise), le prérequis",
+      "translationEn": "the requirement, the prerequisite",
       "example": "Voraussetzung für den Kurs ist das Niveau A2.",
       "note": null,
       "audio": {
@@ -94,6 +99,7 @@
       "plural": "Zertifikate",
       "partOfSpeech": "noun",
       "translation": "le certificat",
+      "translationEn": "the certificate",
       "example": "Nach dem Abschlusstest bekommen Sie ein Zertifikat.",
       "note": null,
       "audio": {
@@ -108,6 +114,7 @@
       "plural": "Teilnahmebestätigungen",
       "partOfSpeech": "noun",
       "translation": "l’attestation de participation",
+      "translationEn": "the certificate of attendance",
       "example": "Am Ende bekommen alle eine Teilnahmebestätigung.",
       "note": null,
       "audio": {
@@ -122,6 +129,7 @@
       "plural": "Ermäßigungen",
       "partOfSpeech": "noun",
       "translation": "la réduction (de prix)",
+      "translationEn": "the discount, the reduction (in price)",
       "example": "Für Studierende gibt es eine Ermäßigung von 20 Prozent.",
       "note": null,
       "audio": {
@@ -136,6 +144,7 @@
       "plural": "Präsenzkurse",
       "partOfSpeech": "noun",
       "translation": "le cours en présentiel",
+      "translationEn": "the in-person course",
       "example": "Im Präsenzkurs sehe ich die anderen jede Woche.",
       "note": null,
       "audio": {
@@ -150,6 +159,7 @@
       "plural": "Onlinekurse",
       "partOfSpeech": "noun",
       "translation": "le cours en ligne",
+      "translationEn": "the online course",
       "example": "Der Onlinekurs findet dienstags per Videokonferenz statt.",
       "note": null,
       "audio": {
@@ -164,6 +174,7 @@
       "plural": "Lerngruppen",
       "partOfSpeech": "noun",
       "translation": "le groupe d’étude",
+      "translationEn": "the study group",
       "example": "In meiner Lerngruppe üben wir jeden Samstag.",
       "note": null,
       "audio": {
@@ -178,6 +189,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le congé de formation",
+      "translationEn": "the educational leave (paid time off for training)",
       "example": "Für den Sprachkurs nehme ich fünf Tage Bildungsurlaub.",
       "note": "existe dans la plupart des Länder",
       "audio": {
@@ -192,6 +204,7 @@
       "plural": "Abschlüsse",
       "partOfSpeech": "noun",
       "translation": "le diplôme (de fin d’études)",
+      "translationEn": "the qualification, the degree (on completing one’s studies)",
       "example": "Mit diesem Abschluss finde ich leichter eine Stelle.",
       "note": null,
       "audio": {
@@ -206,6 +219,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "l’apprentissage tout au long de la vie",
+      "translationEn": "lifelong learning",
       "example": "Lebenslanges Lernen ist heute in vielen Berufen normal.",
       "note": null,
       "audio": {
@@ -220,6 +234,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "atteindre un objectif",
+      "translationEn": "to reach a goal, to achieve a goal",
       "example": "Mit einem festen Plan habe ich mein Ziel erreicht.",
       "note": null,
       "audio": {
@@ -234,6 +249,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "réussir un examen",
+      "translationEn": "to pass an exam",
       "example": "Ich möchte im Juni die Prüfung bestehen.",
       "note": "contraire : durch eine Prüfung fallen",
       "audio": {
@@ -248,6 +264,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "faire des progrès",
+      "translationEn": "to make progress",
       "example": "Seit ich jeden Tag übe, mache ich schnelle Fortschritte.",
       "note": null,
       "audio": {
@@ -262,6 +279,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se fixer (un objectif), prendre la résolution de",
+      "translationEn": "to set oneself (a goal), to resolve to",
       "example": "Ich habe mir vorgenommen, jeden Tag zehn Wörter zu lernen.",
       "note": "séparable : vor|nehmen · + zu + infinitif",
       "audio": {
@@ -276,6 +294,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "régulier, régulièrement",
+      "translationEn": "regular, regularly",
       "example": "Wer regelmäßig lernt, vergisst weniger.",
       "note": null,
       "audio": {
@@ -290,6 +309,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "gratuit",
+      "translationEn": "free (of charge)",
       "example": "Der erste Termin ist kostenlos.",
       "note": null,
       "audio": {
@@ -304,6 +324,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "dans quel but, à quoi bon",
+      "translationEn": "what for, for what purpose",
       "example": "Wozu brauchst du das Zertifikat?",
       "note": "réponse : um … zu ou damit",
       "audio": {
@@ -318,6 +339,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "pour que, afin que",
+      "translationEn": "so that, in order that",
       "example": "Die Lehrerin spricht langsam, damit alle sie verstehen.",
       "note": "verbe à la fin ; sujet différent possible",
       "audio": {

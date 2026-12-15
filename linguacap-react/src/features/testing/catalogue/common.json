@@ -34,6 +34,10 @@
       "title": "Apparence : thème clair ou sombre"
     },
     {
+      "id": "langue",
+      "title": "Langue de l’interface : français ou anglais"
+    },
+    {
       "id": "notifications",
       "title": "Cloche et notifications"
     },
@@ -1443,6 +1447,40 @@
         "Faire de même sur téléphone, menus et feuilles du bas compris."
       ],
       "expected": "Textes, boutons, pastilles, der/die/das, graphiques, logo et fenêtres restent lisibles et contrastés ; aucune zone claire éblouissante ni texte sombre sur fond sombre. Signaler tout écran qui détonne."
+    },
+    {
+      "id": "common.langue.premiere-connexion",
+      "area": "langue",
+      "title": "Langue demandée à la première connexion",
+      "where": "/espace",
+      "steps": [
+        "Se connecter pour la première fois avec un compte tout juste invité.",
+        "Choisir « English »."
+      ],
+      "expected": "La page « Choisissez votre langue · Choose your language » s’affiche avant l’espace, une seule fois ; après le choix, l’espace se recharge en anglais (menus, boutons, messages, dates).",
+      "condition": "Compte qui n’a pas encore choisi sa langue (nouvelle invitation)"
+    },
+    {
+      "id": "common.langue.preferences",
+      "area": "langue",
+      "title": "Changer de langue à tout moment",
+      "where": "/espace/profil?onglet=preferences",
+      "steps": [
+        "Ouvrir « Mon profil › Préférences », carte « Langue », et choisir « English ».",
+        "Parcourir l’espace, puis revenir à « Français »."
+      ],
+      "expected": "L’espace se recharge aussitôt dans la langue choisie, et la garde sur les autres appareils après connexion ; les noms, les messages des personnes et les textes des leçons ne sont pas traduits."
+    },
+    {
+      "id": "common.langue.acces",
+      "area": "langue",
+      "title": "Accueil et connexion en anglais",
+      "where": "/connexion",
+      "steps": [
+        "Sans être connecté, ouvrir la page d’accueil ou de connexion et toucher « EN » en haut.",
+        "Se connecter avec un compte qui a choisi le français."
+      ],
+      "expected": "La page passe en anglais et le reste dans ce navigateur ; une fois connecté, la langue du compte l’emporte."
     }
   ]
 }

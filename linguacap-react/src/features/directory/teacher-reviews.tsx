@@ -210,7 +210,7 @@ function ReviewItem({ review, moderation }: { review: TeacherReview; moderation?
         <Stars value={review.rating} size={14} />
         <small>{edited ? 'Modifié le ' : ''}{reviewDate(review.updatedAt)}</small>
       </div>
-      {review.comment ? <p className="rv-item-text">{review.comment}</p> : <p className="rv-item-text is-empty">Note sans commentaire.</p>}
+      {review.comment ? <p className="rv-item-text" translate="no">{review.comment}</p> : <p className="rv-item-text is-empty">Note sans commentaire.</p>}
       {review.hidden && <p className="rv-item-hidden"><EyeOff size={14} aria-hidden="true" /> Masqué : {review.hiddenReason}</p>}
       {moderation && (
         <div className="rv-item-actions">
@@ -288,7 +288,7 @@ export function MyTeacherReview({ token, teacherId, teacherName }: { token: stri
       {mine ? (
         <div className="rv-mine-given">
           <span className="rv-mine-head"><strong>Votre avis</strong><Stars value={mine.rating} size={15} /></span>
-          {mine.comment && <p className="rv-item-text">« {mine.comment} »</p>}
+          {mine.comment && <p className="rv-item-text">« <span translate="no">{mine.comment}</span> »</p>}
           {mine.hidden && <p className="rv-item-hidden"><EyeOff size={14} aria-hidden="true" /> L’équipe LinguaCap a masqué cet avis : il n’est plus affiché ni compté.</p>}
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(true)}>
             <PencilLine size={15} aria-hidden="true" /> Modifier mon avis

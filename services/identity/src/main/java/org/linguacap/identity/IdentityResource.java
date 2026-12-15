@@ -141,6 +141,17 @@ public class IdentityResource {
         return current(store.findAccount(caller.id()));
     }
 
+    /** Langue maternelle (EVO-070) : fr ou en, langue de l'interface et des traductions de mots ; modifiable à tout moment. */
+    @PUT
+    @Path("/me/native-language")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public CurrentProfile nativeLanguage(NativeLanguageChoice request) {
+        Account caller = accounts.current();
+        store.chooseNativeLanguage(caller, AccountRules.checkNativeLanguage(request == null ? null : request.nativeLanguage()));
+        accounts.forget();
+        return current(store.findAccount(caller.id()));
+    }
+
     /** Questionnaire d'accueil du professeur : langues et niveaux enseignés, disponibilité et présentation. */
     @PUT
     @Path("/me/teacher-profile")
@@ -308,7 +319,7 @@ public class IdentityResource {
                 account.email(), account.bio(), account.photoId(), account.photoUrl(), access(account),
                 AccountRules.termsPending(account, termsVersion), account.tester(), account.testAccount(),
                 AdminRights.superAdmin(account) || AdminRights.chief(account) ? account.adminRank() : null,
-                List.copyOf(AdminRights.effective(account)));
+                List.copyOf(AdminRights.effective(account)), account.nativeLanguage());
     }
 
     /** État d'accès calculé à chaque lecture (§2.1) ; aucun traitement périodique ne le fait basculer. */
@@ -338,13 +349,17 @@ public class IdentityResource {
      * ou null ; termsPending : compte ouvert qui n'a pas encore accepté la version courante des conditions et de la
      * confidentialité (fenêtre d'acceptation, sans blocage) ; tester : espace « Tests » (EVO-058), indépendant du
      * rôle ; testAccount : compte de test, créé par l'invitation d'un testeur ; adminRank : super (supra
-     * administrateur), chief (chef administrateur) ou null ; rights : droits effectifs du compte (EVO-069).
+     * administrateur), chief (chef administrateur) ou null ; rights : droits effectifs du compte (EVO-069) ;
+     * nativeLanguage : langue de l'interface (fr ou en), null tant que la personne ne l'a pas choisie (EVO-070).
      */
     public record CurrentProfile(UUID id, String displayName, String role, List<String> permissions,
                                  String languageId, UUID teacherId, TeacherProfile teacherProfile,
                                  String email, String bio, UUID photoId, String photoUrl, Access access,
                                  boolean termsPending, boolean tester, boolean testAccount, String adminRank,
-                                 List<String> rights) {}
+                                 List<String> rights, String nativeLanguage) {}
+
+    /** Langue maternelle choisie (EVO-070). */
+    public record NativeLanguageChoice(String nativeLanguage) {}
 
     /** Versions des conditions d'utilisation et de la politique de confidentialité acceptées (version courante). */
     public record TermsAcceptance(String termsVersion, String privacyVersion) {}

@@ -23,6 +23,7 @@
       "plural": "Zahlen",
       "partOfSpeech": "noun",
       "translation": "le nombre",
+      "translationEn": "the number",
       "example": "Schreiben Sie die Zahl in Buchstaben.",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "âgé ; vieux",
+      "translationEn": "old (in age); old",
       "example": "Wie alt sind Sie?",
       "note": "l’âge se dit avec sein : Ich bin 25 Jahre alt.",
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Jahre",
       "partOfSpeech": "noun",
       "translation": "l’an, l’année",
+      "translationEn": "the year",
       "example": "Ich bin achtundzwanzig Jahre alt.",
       "note": null,
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Handys",
       "partOfSpeech": "noun",
       "translation": "le téléphone portable",
+      "translationEn": "the cell phone, the mobile phone",
       "example": "Mein Handy ist schwarz.",
       "note": "faux ami : un ordinateur portable se dit der Laptop",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Handynummern",
       "partOfSpeech": "noun",
       "translation": "le numéro de portable",
+      "translationEn": "the cell phone number, the mobile number",
       "example": "Wie ist Ihre Handynummer?",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Adressen",
       "partOfSpeech": "noun",
       "translation": "l’adresse",
+      "translationEn": "the address",
       "example": "Was ist Ihre Adresse?",
       "note": null,
       "audio": {
@@ -107,6 +113,7 @@
       "plural": "Straßen",
       "partOfSpeech": "noun",
       "translation": "la rue",
+      "translationEn": "the street",
       "example": "In welcher Straße wohnen Sie?",
       "note": "on écrit la rue, puis le numéro : Lindenstraße 14",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Postleitzahlen",
       "partOfSpeech": "noun",
       "translation": "le code postal",
+      "translationEn": "the zip code, the postal code",
       "example": "Die Postleitzahl ist 97074.",
       "note": "abréviation : PLZ",
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "E-Mail-Adressen",
       "partOfSpeech": "noun",
       "translation": "l’adresse e-mail",
+      "translationEn": "the email address",
       "example": "Wie ist Ihre E-Mail-Adresse?",
       "note": "@ se dit « at », le point se dit « Punkt »",
       "audio": {
@@ -149,6 +158,7 @@
       "plural": "Preise",
       "partOfSpeech": "noun",
       "translation": "le prix",
+      "translationEn": "the price",
       "example": "Der Preis ist fünfundneunzig Euro.",
       "note": null,
       "audio": {
@@ -163,6 +173,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "coûter",
+      "translationEn": "to cost",
       "example": "Wie viel kosten die T-Shirts?",
       "note": "Was kostet das? : combien ça coûte ?",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": "Euros",
       "partOfSpeech": "noun",
       "translation": "l’euro",
+      "translationEn": "the euro",
       "example": "Das Handy kostet neunundfünfzig Euro.",
       "note": "après un nombre, sans -s : zwanzig Euro",
       "audio": {
@@ -191,6 +203,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "payer",
+      "translationEn": "to pay",
       "example": "Wie bezahlen Sie?",
       "note": "bar bezahlen : payer en espèces ; mit Karte bezahlen : payer par carte",
       "audio": {
@@ -205,6 +218,7 @@
       "plural": "Karten",
       "partOfSpeech": "noun",
       "translation": "la carte (bancaire)",
+      "translationEn": "the card (bank card)",
       "example": "Kann ich mit Karte bezahlen?",
       "note": null,
       "audio": {
@@ -219,6 +233,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "cher",
+      "translationEn": "expensive",
       "example": "Die Schweiz ist teuer!",
       "note": null,
       "audio": {
@@ -233,6 +248,7 @@
       "plural": "Farben",
       "partOfSpeech": "noun",
       "translation": "la couleur",
+      "translationEn": "the color",
       "example": "Welche Farbe hat dein Handy?",
       "note": null,
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "rouge",
+      "translationEn": "red",
       "example": "Die T-Shirts sind rot.",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "bleu",
+      "translationEn": "blue",
       "example": "Das Meer ist blau.",
       "note": null,
       "audio": {
@@ -275,6 +293,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "vert",
+      "translationEn": "green",
       "example": "Das Blatt ist grün.",
       "note": null,
       "audio": {
@@ -289,6 +308,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "noir",
+      "translationEn": "black",
       "example": "Der Kaffee ist schwarz.",
       "note": null,
       "audio": {
@@ -303,6 +323,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "blanc",
+      "translationEn": "white",
       "example": "Der Schnee ist weiß.",
       "note": null,
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "avoir",
+      "translationEn": "to have",
       "example": "Haben Sie eine Handynummer?",
       "note": "ich habe, du hast, er hat, wir haben, ihr habt",
       "audio": {
@@ -331,6 +353,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "travailler",
+      "translationEn": "to work",
       "example": "Arbeiten Sie hier in Würzburg?",
       "note": "du arbeitest, er arbeitet",
       "audio": {
@@ -345,6 +368,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "apprendre",
+      "translationEn": "to learn",
       "example": "Wir lernen Deutsch.",
       "note": null,
       "audio": {

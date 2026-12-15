@@ -18,6 +18,7 @@
       "plural": "Zeiten",
       "partOfSpeech": "noun",
       "translation": "le temps (disponible)",
+      "translationEn": "the time (available, to spare)",
       "example": "Hast du am Samstag Zeit?",
       "note": "Zeit haben : être libre, avoir le temps",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "pouvoir",
+      "translationEn": "can, to be able to",
       "example": "Wir können ins Kino gehen.",
       "note": "ich kann, du kannst, wir können ; infinitif à la fin",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "plutôt, de préférence",
+      "translationEn": "rather, preferably",
       "example": "Ich gehe lieber schwimmen.",
       "note": "gern → lieber : aimer → préférer",
       "audio": {
@@ -60,6 +63,7 @@
       "plural": "Kinos",
       "partOfSpeech": "noun",
       "translation": "le cinéma",
+      "translationEn": "the movie theater, the cinema",
       "example": "Gehst du gern ins Kino?",
       "note": "ins Kino gehen : aller au cinéma",
       "audio": {
@@ -74,6 +78,7 @@
       "plural": "Schwimmbäder",
       "partOfSpeech": "noun",
       "translation": "la piscine",
+      "translationEn": "the swimming pool",
       "example": "Wir treffen uns vor dem Schwimmbad.",
       "note": null,
       "audio": {
@@ -88,6 +93,7 @@
       "plural": "Parks",
       "partOfSpeech": "noun",
       "translation": "le parc",
+      "translationEn": "the park",
       "example": "Wir können im Park Fußball spielen.",
       "note": null,
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire du vélo",
+      "translationEn": "to cycle, to ride a bike",
       "example": "Am Sonntag können wir Rad fahren.",
       "note": "ich fahre Rad",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "rencontrer ; sich treffen : se retrouver",
+      "translationEn": "to meet; sich treffen: to meet up",
       "example": "Wir treffen uns vor dem Kino.",
       "note": "du triffst, er trifft",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "pleuvoir",
+      "translationEn": "to rain",
       "example": "Morgen kann es regnen.",
       "note": "Es regnet : il pleut.",
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "malheureusement",
+      "translationEn": "unfortunately",
       "example": "Um vier kann ich leider nicht.",
       "note": null,
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "devant",
+      "translationEn": "in front of",
       "example": "Wir treffen uns vor dem Kino.",
       "note": "lieu : vor + datif (vor dem Kino)",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": "Samstage",
       "partOfSpeech": "noun",
       "translation": "le samedi",
+      "translationEn": "Saturday",
       "example": "Hast du am Samstag Zeit?",
       "note": "am Samstag : samedi (ce samedi-là)",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Est-ce possible … ?",
+      "translationEn": "Is … possible? Does … work for you?",
       "example": "Geht es um fünf?",
       "note": null,
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ça me convient.",
+      "translationEn": "That suits me.",
       "example": "Um vier? Ja, das passt.",
       "note": null,
       "audio": {

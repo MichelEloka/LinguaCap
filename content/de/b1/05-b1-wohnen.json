@@ -23,6 +23,7 @@
       "plural": "Hausordnungen",
       "partOfSpeech": "noun",
       "translation": "le règlement intérieur (de l’immeuble)",
+      "translationEn": "the house rules (of the building)",
       "example": "In der Hausordnung steht, wann die Ruhezeiten sind.",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les charges (eau, chauffage, ordures…)",
+      "translationEn": "the additional costs, utilities (water, heating, rubbish…)",
       "example": "Die Nebenkosten sind in der Miete nicht enthalten.",
       "note": "toujours au pluriel",
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Mietverträge",
       "partOfSpeech": "noun",
       "translation": "le bail, le contrat de location",
+      "translationEn": "the lease, the rental agreement",
       "example": "Im Mietvertrag steht, dass Haustiere erlaubt sind.",
       "note": null,
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Hausverwaltungen",
       "partOfSpeech": "noun",
       "translation": "la régie, le gestionnaire de l’immeuble",
+      "translationEn": "the property management, the building manager",
       "example": "Bei Problemen schreiben Sie bitte der Hausverwaltung.",
       "note": null,
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Hausmeister",
       "partOfSpeech": "noun",
       "translation": "le gardien, le concierge",
+      "translationEn": "the caretaker, the janitor",
       "example": "Der Hausmeister repariert die Klingel am Donnerstag.",
       "note": "féminin : die Hausmeisterin",
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Mieter",
       "partOfSpeech": "noun",
       "translation": "le locataire",
+      "translationEn": "the tenant",
       "example": "Jeder Mieter bekommt einen Schlüssel für den Keller.",
       "note": "féminin : die Mieterin · der Vermieter : le bailleur",
       "audio": {
@@ -107,6 +113,7 @@
       "plural": "Bewohner",
       "partOfSpeech": "noun",
       "translation": "l’habitant",
+      "translationEn": "the resident",
       "example": "Liebe Bewohnerinnen und Bewohner, bitte lesen Sie diesen Aushang.",
       "note": "féminin : die Bewohnerin",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Ruhezeiten",
       "partOfSpeech": "noun",
       "translation": "les heures de calme (silence obligatoire)",
+      "translationEn": "the quiet hours (noise must be kept down)",
       "example": "Während der Ruhezeit muss es im Haus leise sein.",
       "note": null,
       "audio": {
@@ -135,6 +143,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le bruit",
+      "translationEn": "the noise",
       "example": "Nach 22 Uhr stört der Lärm die Nachbarn.",
       "note": "pas de pluriel",
       "audio": {
@@ -149,6 +158,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le tri des déchets",
+      "translationEn": "the waste sorting",
       "example": "Die Mülltrennung ist in der Hausordnung genau beschrieben.",
       "note": "den Müll trennen : trier les déchets",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": "Mülltonnen",
       "partOfSpeech": "noun",
       "translation": "la poubelle (conteneur)",
+      "translationEn": "the waste bin (container)",
       "example": "Die Mülltonnen stehen im Hof.",
       "note": "blaue Tonne : papier · gelbe Tonne : emballages",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": "Fahrradkeller",
       "partOfSpeech": "noun",
       "translation": "le local à vélos (au sous-sol)",
+      "translationEn": "the bike room (in the basement)",
       "example": "Die Fahrräder gehören in den Fahrradkeller.",
       "note": null,
       "audio": {
@@ -191,6 +203,7 @@
       "plural": "Treppenhäuser",
       "partOfSpeech": "noun",
       "translation": "la cage d’escalier",
+      "translationEn": "the stairwell",
       "example": "Im Treppenhaus dürfen keine Schuhe stehen.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": "Flure",
       "partOfSpeech": "noun",
       "translation": "le couloir, l’entrée",
+      "translationEn": "the hallway, the entrance hall",
       "example": "Im Flur steht seit Montag ein großes Regal.",
       "note": null,
       "audio": {
@@ -219,6 +233,7 @@
       "plural": "Höfe",
       "partOfSpeech": "noun",
       "translation": "la cour",
+      "translationEn": "the courtyard",
       "example": "Die Kinder spielen im Hof.",
       "note": null,
       "audio": {
@@ -233,6 +248,7 @@
       "plural": "Aushänge",
       "partOfSpeech": "noun",
       "translation": "l’avis affiché",
+      "translationEn": "the posted notice",
       "example": "Der Aushang hängt neben den Briefkästen.",
       "note": "aushängen : afficher",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se plaindre",
+      "translationEn": "to complain",
       "example": "Ein Nachbar hat sich bei der Hausverwaltung über den Lärm beschwert.",
       "note": "sich bei + datif über + accusatif beschweren",
       "audio": {
@@ -261,6 +278,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "déranger, gêner",
+      "translationEn": "to disturb, to bother",
       "example": "Die laute Musik stört die Nachbarn.",
       "note": "+ accusatif : Das stört mich.",
       "audio": {
@@ -275,6 +293,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avoir des égards, faire attention aux autres",
+      "translationEn": "to be considerate, to show consideration for others",
       "example": "Bitte nehmen Sie Rücksicht auf die Nachbarn.",
       "note": "auf + accusatif",
       "audio": {
@@ -289,6 +308,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "déposer, garer (vélo, poussette)",
+      "translationEn": "to put, to leave, to park (bike, pram)",
       "example": "Im Treppenhaus darf man keine Kinderwagen abstellen.",
       "note": "séparable : ab|stellen",
       "audio": {
@@ -303,6 +323,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "laisser libre, dégager",
+      "translationEn": "to keep clear, to keep free",
       "example": "Bitte halten Sie den Eingang frei.",
       "note": "séparable : frei|halten",
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "coincer, ne pas fermer bien",
+      "translationEn": "to stick, to jam (not close properly)",
       "example": "Die Tür zum Fahrradkeller klemmt seit gestern.",
       "note": null,
       "audio": {
@@ -331,6 +353,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se mettre d’accord",
+      "translationEn": "to agree, to come to an agreement",
       "example": "Wir haben uns auf Samstag geeinigt.",
       "note": "sich auf + accusatif einigen",
       "audio": {
@@ -345,6 +368,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’occuper de",
+      "translationEn": "to take care of, to look after",
       "example": "Der Hausmeister kümmert sich um den Garten.",
       "note": "sich um + accusatif kümmern",
       "audio": {

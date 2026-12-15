@@ -472,7 +472,12 @@ class VersionDocumentTest {
         VocabularyEntry badSegment = new VocabularyEntry("kopf", "Kopf", "der", null, "noun", "la tête", null, null,
                 new VocabularyAudio("a1-lexique", 1, 2.0, 1.0));
         VocabularyEntry badNature = new VocabularyEntry("kopf", "Kopf", "der", null, "nom", "la tête", null, null, null);
-        for (VocabularyEntry entry : List.of(badArticle, badSegment, badNature)) {
+        VocabularyEntry longEnglish = new VocabularyEntry("kopf", "Kopf", "der", null, "noun", "la tête", null, null, null,
+                "the head ".repeat(20));
+        assertDoesNotThrow(() -> VersionDocument.checkStructure(SETTINGS, null, List.of(new Module("m", "M", "O", List.of(), List.of(),
+                List.of(new VocabularyEntry("kopf", "Kopf", "der", null, "noun", "la tête", null, null, null, "the head"))))),
+                "traduction anglaise (EVO-070)");
+        for (VocabularyEntry entry : List.of(badArticle, badSegment, badNature, longEnglish)) {
             Module module = new Module("m", "M", "O", List.of(), List.of(), List.of(entry));
             assertThrows(WebApplicationException.class, () -> VersionDocument.checkStructure(SETTINGS, null, List.of(module)));
         }

@@ -18,6 +18,7 @@
       "plural": "Deutschkurse",
       "partOfSpeech": "noun",
       "translation": "le cours d’allemand",
+      "translationEn": "the German course, the German class",
       "example": "Der Deutschkurs ist am Dienstag.",
       "note": null,
       "audio": {
@@ -32,6 +33,7 @@
       "plural": "Räume",
       "partOfSpeech": "noun",
       "translation": "la salle",
+      "translationEn": "the room",
       "example": "Der Kurs ist in Raum zwanzig.",
       "note": "in Raum 20 : sans article devant le numéro",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": "Stifte",
       "partOfSpeech": "noun",
       "translation": "le stylo, le crayon",
+      "translationEn": "the pen, the pencil",
       "example": "Hast du einen Stift?",
       "note": null,
       "audio": {
@@ -60,6 +63,7 @@
       "plural": "Hefte",
       "partOfSpeech": "noun",
       "translation": "le cahier",
+      "translationEn": "the notebook, the exercise book",
       "example": "Ich habe nur ein Heft.",
       "note": null,
       "audio": {
@@ -74,6 +78,7 @@
       "plural": "Taschen",
       "partOfSpeech": "noun",
       "translation": "le sac",
+      "translationEn": "the bag",
       "example": "Mein Buch ist in der Tasche.",
       "note": null,
       "audio": {
@@ -88,6 +93,7 @@
       "plural": "Dienstage",
       "partOfSpeech": "noun",
       "translation": "le mardi",
+      "translationEn": "Tuesday",
       "example": "Bis Dienstag!",
       "note": "am Dienstag : mardi, ce mardi-là",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "commencer",
+      "translationEn": "to begin, to start",
       "example": "Die Kurse beginnen um neun Uhr.",
       "note": "er beginnt",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "apporter",
+      "translationEn": "to bring (along)",
       "example": "Bitte ein Heft mitbringen.",
       "note": "séparable : mit|bringen ; Bring bitte ein Heft mit!",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "avoir besoin de",
+      "translationEn": "to need",
       "example": "Wir brauchen ein Buch.",
       "note": "+ accusatif : Ich brauche einen Stift.",
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "quand",
+      "translationEn": "when",
       "example": "Wann ist der Deutschkurs?",
       "note": null,
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à neuf heures",
+      "translationEn": "at nine o’clock",
       "example": "Der Kurs beginnt um neun Uhr.",
       "note": "um + heure : um zehn Uhr, um halb neun",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "mercredi (ce jour-là), le mercredi",
+      "translationEn": "on Wednesday (that day), on Wednesdays",
       "example": "Der Kurs ist am Mittwoch in Raum sieben.",
       "note": "am (= an dem) + jour : am Montag, am Freitag",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "other",
       "translation": "pas de, aucun",
+      "translationEn": "no, not any",
       "example": "Hier ist kein Stift.",
       "note": "kein, keine ; keinen pour un masculin après haben",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "seulement",
+      "translationEn": "only",
       "example": "Ich habe nur ein Heft.",
       "note": null,
       "audio": {

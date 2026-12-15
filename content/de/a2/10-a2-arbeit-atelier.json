@@ -23,6 +23,7 @@
       "plural": "Auszubildenden",
       "partOfSpeech": "noun",
       "translation": "l’apprenti, l’apprentie",
+      "translationEn": "the apprentice, the trainee",
       "example": "Die Bäckerei sucht ab September eine Auszubildende.",
       "note": "se décline comme un adjectif : ein Auszubildender ; familier : der Azubi",
       "audio": {
@@ -37,6 +38,7 @@
       "plural": "Ausbilder",
       "partOfSpeech": "noun",
       "translation": "le formateur, le maître d’apprentissage",
+      "translationEn": "the trainer, the apprenticeship supervisor",
       "example": "Kann ich heute mit dem Ausbilder sprechen?",
       "note": "au féminin : die Ausbilderin",
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Fahrräder",
       "partOfSpeech": "noun",
       "translation": "le vélo",
+      "translationEn": "the bike, the bicycle",
       "example": "Zu Hause repariere ich mein Fahrrad selbst.",
       "note": "die Fahrradwerkstatt : l’atelier de réparation de vélos",
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Kunden",
       "partOfSpeech": "noun",
       "translation": "le client",
+      "translationEn": "the customer, the client",
       "example": "Der Kunde wartet an der Kasse.",
       "note": "au féminin : die Kundin",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Kontakte",
       "partOfSpeech": "noun",
       "translation": "le contact",
+      "translationEn": "the contact",
       "example": "Ich hatte dort viel Kontakt mit Kunden.",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Teams",
       "partOfSpeech": "noun",
       "translation": "l’équipe",
+      "translationEn": "the team",
       "example": "Ich arbeite gern im Team.",
       "note": null,
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "pratique, concret",
+      "translationEn": "practical, hands-on",
       "example": "Ich bewerbe mich, weil ich gern praktisch arbeite.",
       "note": null,
       "audio": {
@@ -121,6 +128,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "commencer",
+      "translationEn": "to begin, to start",
       "example": "Die Ausbildung soll am ersten August beginnen.",
       "note": "Perfekt : hat begonnen",
       "audio": {
@@ -135,6 +143,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "à cause de, au sujet de",
+      "translationEn": "because of, about",
       "example": "Ich rufe wegen der Ausbildung an.",
       "note": "+ génitif (der Ausbildung)",
       "audio": {
@@ -149,6 +158,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "appeler (au téléphone)",
+      "translationEn": "to call, to phone",
       "example": "Ich möchte morgen noch einmal anrufen.",
       "note": "séparable : an|rufen · Ich rufe an.",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": "Telefonnummern",
       "partOfSpeech": "noun",
       "translation": "le numéro de téléphone",
+      "translationEn": "the phone number",
       "example": "Kann ich Ihnen meine Telefonnummer geben?",
       "note": null,
       "audio": {
@@ -177,6 +188,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "laisser (un message, un numéro)",
+      "translationEn": "to leave (a message, a number)",
       "example": "Kann ich meine Telefonnummer hinterlassen?",
       "note": "inséparable · Perfekt : hat hinterlassen",
       "audio": {
@@ -191,6 +203,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "joignable",
+      "translationEn": "reachable, available (by phone)",
       "example": "Ich bin ab fünfzehn Uhr erreichbar.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être de retour",
+      "translationEn": "to be back",
       "example": "Sie wird morgen wieder da sein.",
       "note": "Sie ist erst morgen wieder da.",
       "audio": {
@@ -219,6 +233,7 @@
       "plural": "Anhänge",
       "partOfSpeech": "noun",
       "translation": "la pièce jointe",
+      "translationEn": "the attachment",
       "example": "Meinen Lebenslauf finden Sie im Anhang.",
       "note": "im Anhang : en pièce jointe",
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "ci-joint",
+      "translationEn": "attached, enclosed",
       "example": "Anbei sende ich Ihnen meinen Lebenslauf.",
       "note": null,
       "audio": {

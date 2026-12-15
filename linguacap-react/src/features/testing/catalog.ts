@@ -15,6 +15,7 @@ import adminFile from './catalogue/admin.json';
 import type { Profile } from '../../integration/api';
 import { setFeatureTitleLookup } from '../../integration/reports';
 import { FEATURE_ID } from '../../integration/testing';
+import { keepFrench } from '../../i18n/translator';
 
 export type CatalogProfile = 'common' | 'learner' | 'teacher' | 'follower' | 'admin';
 export type FeatureOnly = 'suivi' | 'autonome' | 'catalogue' | 'correction';
@@ -94,6 +95,12 @@ setFeatureTitleLookup((id) => byId.get(id)?.title ?? null);
 
 /** Toutes les fonctionnalités, dans l'ordre des fichiers (synthèse de l'administration). */
 export const allFeatures: CatalogFeature[] = catalogProfiles.flatMap((profile) => catalogs[profile].features);
+
+// Le catalogue est écrit en français pour tous les testeurs (EVO-070) : jamais traduit à moitié dans l'interface anglaise.
+keepFrench([
+  ...catalogProfiles.flatMap((profile) => catalogs[profile].areas.map((area) => area.title)),
+  ...allFeatures.flatMap((feature) => [feature.title, feature.where, feature.expected, feature.condition, ...feature.steps]),
+]);
 
 /** Catalogue d'un testeur : « Commun » puis celui de son rôle, filtré selon son suivi ou ses permissions. */
 export function catalogFor(profile: Pick<Profile, 'role' | 'teacherId' | 'permissions'>): CatalogFeature[] {

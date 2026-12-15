@@ -26,6 +26,7 @@
       "plural": "Wohnungen",
       "partOfSpeech": "noun",
       "translation": "l’appartement, le logement",
+      "translationEn": "the apartment, the home",
       "example": "Die Wohnung ist hell und ruhig.",
       "note": null,
       "audio": {
@@ -40,6 +41,7 @@
       "plural": "Zimmer",
       "partOfSpeech": "noun",
       "translation": "la pièce ; la chambre",
+      "translationEn": "the room; the bedroom",
       "example": "Die Wohnung hat zwei Zimmer.",
       "note": null,
       "audio": {
@@ -54,6 +56,7 @@
       "plural": "Küchen",
       "partOfSpeech": "noun",
       "translation": "la cuisine",
+      "translationEn": "the kitchen",
       "example": "Die Küche ist klein, aber neu.",
       "note": null,
       "audio": {
@@ -68,6 +71,7 @@
       "plural": "Bäder",
       "partOfSpeech": "noun",
       "translation": "la salle de bains",
+      "translationEn": "the bathroom",
       "example": "Das Bad ist neben dem Schlafzimmer.",
       "note": "aussi : das Badezimmer",
       "audio": {
@@ -82,6 +86,7 @@
       "plural": "Balkone",
       "partOfSpeech": "noun",
       "translation": "le balcon",
+      "translationEn": "the balcony",
       "example": "Gibt es einen Balkon?",
       "note": null,
       "audio": {
@@ -96,6 +101,7 @@
       "plural": "Betten",
       "partOfSpeech": "noun",
       "translation": "le lit",
+      "translationEn": "the bed",
       "example": "Ich brauche ein Bett und einen Tisch.",
       "note": null,
       "audio": {
@@ -110,6 +116,7 @@
       "plural": "Mieten",
       "partOfSpeech": "noun",
       "translation": "le loyer",
+      "translationEn": "the rent",
       "example": "Die Miete ist 560 Euro warm.",
       "note": "warm : charges comprises",
       "audio": {
@@ -124,6 +131,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "il y a",
+      "translationEn": "there is, there are",
       "example": "Es gibt keinen Balkon.",
       "note": "+ accusatif : es gibt einen Balkon, eine Küche, ein Bad",
       "audio": {
@@ -138,6 +146,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "clair, lumineux",
+      "translationEn": "bright, light",
       "example": "Das Wohnzimmer ist groß und hell.",
       "note": "contraire : dunkel",
       "audio": {
@@ -152,6 +161,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "sombre",
+      "translationEn": "dark",
       "example": "Das Schlafzimmer ist ein bisschen dunkel.",
       "note": null,
       "audio": {
@@ -166,6 +176,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "calme",
+      "translationEn": "quiet, calm",
       "example": "Der Balkon ist klein, aber sehr ruhig.",
       "note": "contraire : laut (bruyant)",
       "audio": {
@@ -180,6 +191,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "cher",
+      "translationEn": "expensive",
       "example": "Ein Hotel ist zu teuer für uns.",
       "note": null,
       "audio": {
@@ -194,6 +206,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "bon marché",
+      "translationEn": "cheap, inexpensive",
       "example": "Neunzehn Euro, das ist billig.",
       "note": "dans les annonces : günstig",
       "audio": {
@@ -208,6 +221,7 @@
       "plural": "Bahnhöfe",
       "partOfSpeech": "noun",
       "translation": "la gare",
+      "translationEn": "the train station",
       "example": "Wie komme ich zum Bahnhof?",
       "note": null,
       "audio": {
@@ -222,6 +236,7 @@
       "plural": "Apotheken",
       "partOfSpeech": "noun",
       "translation": "la pharmacie",
+      "translationEn": "the pharmacy",
       "example": "Die Apotheke ist neben der Post.",
       "note": null,
       "audio": {
@@ -236,6 +251,7 @@
       "plural": "Supermärkte",
       "partOfSpeech": "noun",
       "translation": "le supermarché",
+      "translationEn": "the supermarket",
       "example": "Neben dem Haus gibt es einen Supermarkt.",
       "note": null,
       "audio": {
@@ -250,6 +266,7 @@
       "plural": "Haltestellen",
       "partOfSpeech": "noun",
       "translation": "l’arrêt (de bus, de tram)",
+      "translationEn": "the stop (bus, streetcar)",
       "example": "Die Haltestelle ist direkt gegenüber.",
       "note": null,
       "audio": {
@@ -264,6 +281,7 @@
       "plural": "Ampeln",
       "partOfSpeech": "noun",
       "translation": "le feu (de circulation)",
+      "translationEn": "the traffic light",
       "example": "Gehen Sie bis zur Ampel.",
       "note": null,
       "audio": {
@@ -278,6 +296,7 @@
       "plural": "Straßen",
       "partOfSpeech": "noun",
       "translation": "la rue",
+      "translationEn": "the street",
       "example": "Nehmen Sie die erste Straße rechts.",
       "note": null,
       "audio": {
@@ -292,6 +311,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "tout droit",
+      "translationEn": "straight ahead",
       "example": "Gehen Sie hier geradeaus.",
       "note": null,
       "audio": {
@@ -306,6 +326,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "à gauche",
+      "translationEn": "on the left, to the left",
       "example": "Nehmen Sie die zweite Straße links.",
       "note": null,
       "audio": {
@@ -320,6 +341,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "à droite",
+      "translationEn": "on the right, to the right",
       "example": "Die Küche ist hier rechts.",
       "note": null,
       "audio": {
@@ -334,6 +356,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "en face (de)",
+      "translationEn": "opposite, across (from)",
       "example": "Das Museum ist gegenüber der Post.",
       "note": "formule à retenir : gegenüber dem Bahnhof, gegenüber der Bank",
       "audio": {
@@ -348,6 +371,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "aller (en véhicule), rouler",
+      "translationEn": "to go (by vehicle), to ride, to drive",
       "example": "Fahren Sie mit der U-Bahn!",
       "note": "ich fahre, du fährst ; fahren mit + moyen de transport",
       "audio": {
@@ -362,6 +386,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à pied",
+      "translationEn": "on foot",
       "example": "Ich gehe zu Fuß zur Arbeit.",
       "note": null,
       "audio": {

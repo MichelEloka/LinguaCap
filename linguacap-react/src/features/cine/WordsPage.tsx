@@ -73,7 +73,7 @@ function WordRow({ word, onEdit, onDelete }: { word: LearnerWord; onEdit: () => 
           {article && <span className={`lx-article is-${article}`} lang="de">{article}</span>}
           <strong lang="de">{rest}</strong>
         </p>
-        {word.note ? <p className="cw-row-note">{word.note}</p> : <p className="cw-row-note is-empty">Sans traduction</p>}
+        {word.note ? <p className="cw-row-note" translate="no">{word.note}</p> : <p className="cw-row-note is-empty">Sans traduction</p>}
       </div>
       <time className="cw-row-date" dateTime={word.createdAt}>{dayFormat.format(new Date(word.createdAt))}</time>
       <div className="cw-row-actions">

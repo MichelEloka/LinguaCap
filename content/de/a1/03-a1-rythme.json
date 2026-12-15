@@ -18,6 +18,7 @@
       "plural": "Schulen",
       "partOfSpeech": "noun",
       "translation": "l’école",
+      "translationEn": "the school",
       "example": "Die Schule ist gleich hier.",
       "note": null,
       "audio": {
@@ -32,6 +33,7 @@
       "plural": "Bahnhöfe",
       "partOfSpeech": "noun",
       "translation": "la gare",
+      "translationEn": "the train station",
       "example": "Wo ist der Bahnhof?",
       "note": null,
       "audio": {
@@ -46,6 +48,7 @@
       "plural": "Straßen",
       "partOfSpeech": "noun",
       "translation": "la rue",
+      "translationEn": "the street",
       "example": "Die Schule ist in der Weberstraße.",
       "note": null,
       "audio": {
@@ -60,6 +63,7 @@
       "plural": "Parks",
       "partOfSpeech": "noun",
       "translation": "le parc",
+      "translationEn": "the park",
       "example": "Der Park ist gleich hier.",
       "note": null,
       "audio": {
@@ -74,6 +78,7 @@
       "plural": "Züge",
       "partOfSpeech": "noun",
       "translation": "le train",
+      "translationEn": "the train",
       "example": "Der Zug kommt um vier.",
       "note": null,
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le temps (disponible)",
+      "translationEn": "the time (available, to spare)",
       "example": "Hast du Zeit?",
       "note": null,
       "audio": {
@@ -102,6 +108,7 @@
       "plural": "Jahre",
       "partOfSpeech": "noun",
       "translation": "l’année, l’an",
+      "translationEn": "the year",
       "example": "Ein Jahr hat zwölf Monate.",
       "note": null,
       "audio": {
@@ -116,6 +123,7 @@
       "plural": "Väter",
       "partOfSpeech": "noun",
       "translation": "le père",
+      "translationEn": "the father",
       "example": "Mein Vater ist hier.",
       "note": null,
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’eau",
+      "translationEn": "the water",
       "example": "Wasser, bitte.",
       "note": null,
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le sport",
+      "translationEn": "the sport, exercise",
       "example": "Ich mache gern Sport.",
       "note": null,
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Excusez-moi ! Pardon !",
+      "translationEn": "Excuse me! Sorry!",
       "example": "Entschuldigung! Wo ist die Schule?",
       "note": null,
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Où est … ?",
+      "translationEn": "Where is …?",
       "example": "Wo ist der Bahnhof?",
       "note": null,
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "juste ici, tout près",
+      "translationEn": "right here, very close",
       "example": "Der Park ist gleich hier.",
       "note": null,
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Merci beaucoup !",
+      "translationEn": "Thank you very much!",
       "example": "Vielen Dank! Tschüs!",
       "note": null,
       "audio": {

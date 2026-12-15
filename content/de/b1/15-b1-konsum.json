@@ -23,6 +23,7 @@
       "plural": "Reklamationen",
       "partOfSpeech": "noun",
       "translation": "la réclamation",
+      "translationEn": "the complaint",
       "example": "Ich habe dem Shop eine Reklamation geschickt.",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire une réclamation (pour un produit)",
+      "translationEn": "to complain about (a faulty product)",
       "example": "Ich möchte diesen Toaster reklamieren.",
       "note": null,
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Garantien",
       "partOfSpeech": "noun",
       "translation": "la garantie",
+      "translationEn": "the guarantee, the warranty",
       "example": "Auf das Gerät gibt es zwei Jahre Garantie.",
       "note": "promesse volontaire du fabricant ou du magasin ≠ die Gewährleistung (légale, 2 ans)",
       "audio": {
@@ -65,6 +68,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la garantie légale (due par le vendeur)",
+      "translationEn": "the statutory warranty (owed by the seller)",
       "example": "Die gesetzliche Gewährleistung gilt zwei Jahre ab der Lieferung.",
       "note": "obligatoire, 2 ans ; ≠ die Garantie, promesse volontaire du fabricant",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’échange (d’un article)",
+      "translationEn": "the exchange (of an item)",
       "example": "Ein Umtausch ist nur mit Kassenbon möglich.",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "échanger (un article)",
+      "translationEn": "to exchange (an item)",
       "example": "Ich möchte die Jacke umtauschen.",
       "note": "séparable : um|tauschen",
       "audio": {
@@ -107,6 +113,7 @@
       "plural": "Rückerstattungen",
       "partOfSpeech": "noun",
       "translation": "le remboursement",
+      "translationEn": "the refund",
       "example": "Die Rückerstattung dauert etwa eine Woche.",
       "note": null,
       "audio": {
@@ -121,6 +128,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "rembourser",
+      "translationEn": "to refund, to reimburse",
       "example": "Wir erstatten Ihnen den Kaufpreis.",
       "note": "aussi : zurückerstatten",
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Kaufpreise",
       "partOfSpeech": "noun",
       "translation": "le prix d’achat",
+      "translationEn": "the purchase price",
       "example": "Der Kaufpreis war 149 Euro.",
       "note": null,
       "audio": {
@@ -149,6 +158,7 @@
       "plural": "Lieferungen",
       "partOfSpeech": "noun",
       "translation": "la livraison",
+      "translationEn": "the delivery",
       "example": "Die Lieferung kam vier Tage zu spät.",
       "note": null,
       "audio": {
@@ -163,6 +173,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "livrer",
+      "translationEn": "to deliver",
       "example": "Das Paket wird morgen geliefert.",
       "note": null,
       "audio": {
@@ -177,6 +188,7 @@
       "plural": "Bestellnummern",
       "partOfSpeech": "noun",
       "translation": "le numéro de commande",
+      "translationEn": "the order number",
       "example": "Bitte nennen Sie Ihre Bestellnummer.",
       "note": null,
       "audio": {
@@ -191,6 +203,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "défectueux, en panne",
+      "translationEn": "defective, broken",
       "example": "Der Akku ist leider defekt.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "tomber en panne, se casser",
+      "translationEn": "to break down, to break",
       "example": "Mein Staubsauger ist nach drei Wochen kaputtgegangen.",
       "note": "séparable : kaputt|gehen · Perfekt avec sein",
       "audio": {
@@ -219,6 +233,7 @@
       "plural": "Mängel",
       "partOfSpeech": "noun",
       "translation": "le défaut (d’un produit)",
+      "translationEn": "the defect (in a product)",
       "example": "Bitte beschreiben Sie den Mangel genau.",
       "note": null,
       "audio": {
@@ -233,6 +248,7 @@
       "plural": "Kassenbons",
       "partOfSpeech": "noun",
       "translation": "le ticket de caisse",
+      "translationEn": "the receipt",
       "example": "Haben Sie den Kassenbon dabei?",
       "note": null,
       "audio": {
@@ -247,6 +263,7 @@
       "plural": "Rechnungen",
       "partOfSpeech": "noun",
       "translation": "la facture",
+      "translationEn": "the invoice, the bill",
       "example": "Legen Sie bitte eine Kopie der Rechnung bei.",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": "Kunden",
       "partOfSpeech": "noun",
       "translation": "le client",
+      "translationEn": "the customer",
       "example": "Der Verkäufer hilft dem Kunden.",
       "note": "n-Deklination : den, dem, des Kunden · féminin : die Kundin",
       "audio": {
@@ -275,6 +293,7 @@
       "plural": "Kundenservices",
       "partOfSpeech": "noun",
       "translation": "le service client",
+      "translationEn": "the customer service",
       "example": "Der Kundenservice hat mir schnell geantwortet.",
       "note": null,
       "audio": {
@@ -289,6 +308,7 @@
       "plural": "Werkstätten",
       "partOfSpeech": "noun",
       "translation": "l’atelier (de réparation)",
+      "translationEn": "the (repair) workshop",
       "example": "Das Gerät wird in der Werkstatt geprüft.",
       "note": null,
       "audio": {
@@ -303,6 +323,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "contrôler, vérifier",
+      "translationEn": "to check, to test",
       "example": "Der Techniker prüft den Akku.",
       "note": null,
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "faire réparer",
+      "translationEn": "to have (something) repaired",
       "example": "Ich lasse mein Fahrrad reparieren.",
       "note": "Perfekt : Ich habe es reparieren lassen.",
       "audio": {
@@ -331,6 +353,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "renvoyer",
+      "translationEn": "to send back, to return",
       "example": "Bitte schicken Sie das Gerät zurück.",
       "note": "séparable : zurück|schicken",
       "audio": {
@@ -345,6 +368,7 @@
       "plural": "Rücksendeetiketten",
       "partOfSpeech": "noun",
       "translation": "l’étiquette de retour",
+      "translationEn": "the return label",
       "example": "Das Rücksendeetikett finden Sie im Anhang.",
       "note": null,
       "audio": {
@@ -359,6 +383,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les frais d’envoi",
+      "translationEn": "the shipping costs",
       "example": "Die Versandkosten werden vom Shop übernommen.",
       "note": "toujours au pluriel : die Versandkosten",
       "audio": {
@@ -373,6 +398,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prendre en charge (des frais)",
+      "translationEn": "to cover (costs)",
       "example": "Wir übernehmen die Kosten für die Reparatur.",
       "note": "inséparable : übernimmt, übernahm, hat übernommen",
       "audio": {
@@ -387,6 +413,7 @@
       "plural": "Gutscheine",
       "partOfSpeech": "noun",
       "translation": "le bon d’achat",
+      "translationEn": "the voucher",
       "example": "Ich habe einen Gutschein über zehn Euro bekommen.",
       "note": null,
       "audio": {
@@ -401,6 +428,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être satisfait de",
+      "translationEn": "to be satisfied with, to be happy with",
       "example": "Ich bin mit dem Service sehr zufrieden.",
       "note": "+ datif",
       "audio": {

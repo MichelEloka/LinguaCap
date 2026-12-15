@@ -18,6 +18,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Madame, Monsieur (formule d’appel)",
+      "translationEn": "Dear Sir or Madam (formal salutation)",
       "example": "Sehr geehrte Damen und Herren, im Namen meines Teams schreibe ich Ihnen.",
       "note": "quand on ne connaît pas le nom",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "au nom de l’équipe",
+      "translationEn": "on behalf of the team",
       "example": "Im Namen des Teams möchte ich Ihnen einen Vorschlag machen.",
       "note": "+ génitif",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’adresser à",
+      "translationEn": "to turn to, to contact",
       "example": "Bei Fragen können Sie sich jederzeit an die Personalabteilung wenden.",
       "note": "+ accusatif · Ich wende mich mit einem Anliegen an Sie.",
       "audio": {
@@ -60,6 +63,7 @@
       "plural": "Anliegen",
       "partOfSpeech": "noun",
       "translation": "la requête, la demande",
+      "translationEn": "the request, the concern",
       "example": "Unser Anliegen betrifft die neue Homeoffice-Regelung.",
       "note": null,
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "soumettre une proposition",
+      "translationEn": "to submit a proposal",
       "example": "Wir möchten Ihnen folgenden Vorschlag unterbreiten.",
       "note": "registre formel · unterbreiten est inséparable",
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Nous apprécierions que …",
+      "translationEn": "We would welcome it if …",
       "example": "Wir würden es begrüßen, wenn wir darüber sprechen könnten.",
       "note": "verbe à la fin après wenn",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’obligation de présence (au bureau)",
+      "translationEn": "the obligation to be present (at the office)",
       "example": "Seit Januar gilt eine Präsenzpflicht an vier Tagen.",
       "note": "sans pluriel",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": "Regelungen",
       "partOfSpeech": "noun",
       "translation": "la règle, le dispositif",
+      "translationEn": "the rule, the arrangement",
       "example": "Die Regelung soll nach drei Monaten überprüft werden.",
       "note": null,
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "réalisable, applicable",
+      "translationEn": "feasible, workable",
       "example": "Die Regel ist für unseren Bereich nur schwer umsetzbar.",
       "note": "= kann umgesetzt werden",
       "audio": {
@@ -144,6 +153,7 @@
       "plural": "Befragten",
       "partOfSpeech": "noun",
       "translation": "la personne interrogée",
+      "translationEn": "the respondent, the person surveyed",
       "example": "Mehr als ein Drittel der Befragten arbeitet nie zu Hause.",
       "note": "adjectif substantivé : ein Befragter, die Befragten",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "une grande partie",
+      "translationEn": "a large part, a large proportion",
       "example": "Ein Großteil unserer Arbeit lässt sich von zu Hause erledigen.",
       "note": "+ génitif : ein Großteil der Befragten",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "par rapport à",
+      "translationEn": "compared to, in comparison with",
       "example": "Im Vergleich zum Vorjahr arbeiten mehr Menschen im Homeoffice.",
       "note": "+ datif",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "C’est possible, mais …",
+      "translationEn": "That may be, but …",
       "example": "Das mag sein, aber gerecht heißt nicht gleich.",
       "note": "pour contredire poliment",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Il y a du vrai là-dedans.",
+      "translationEn": "There’s something in that.",
       "example": "Da ist etwas dran, aber man könnte es auch anders lösen.",
       "note": "pour approuver en partie",
       "audio": {
@@ -214,6 +228,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "fonder quelque chose sur quelque chose",
+      "translationEn": "to base something on something",
       "example": "Woran machen Sie fest, dass Sie zu Hause produktiver sind?",
       "note": "séparable : fest|machen · woran … festmachen ?",
       "audio": {
@@ -228,6 +243,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "en résumé, pour résumer",
+      "translationEn": "in summary, to sum up",
       "example": "Zusammengefasst: Homeoffice braucht klare Regeln.",
       "note": null,
       "audio": {
@@ -242,6 +258,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Nous vous serions reconnaissants de bien vouloir nous répondre.",
+      "translationEn": "We would be grateful for a reply.",
       "example": "Für eine kurze Rückmeldung wären wir Ihnen dankbar.",
       "note": "die Rückmeldung : la réponse, le retour",
       "audio": {
@@ -256,6 +273,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Cordialement (formule finale formelle)",
+      "translationEn": "Yours sincerely, Kind regards (formal closing)",
       "example": "Am Ende der E-Mail steht „Mit freundlichen Grüßen“.",
       "note": "sans virgule après la formule",
       "audio": {

@@ -43,6 +43,15 @@ class AccountRulesTest {
     }
 
     @Test
+    void laLangueMaternelleEstLeFrancaisOuLAnglais() {
+        assertEquals("fr", AccountRules.checkNativeLanguage("fr"));
+        assertEquals("en", AccountRules.checkNativeLanguage("en"));
+        assertRefused(400, () -> AccountRules.checkNativeLanguage("de"));
+        assertRefused(400, () -> AccountRules.checkNativeLanguage("EN"));
+        assertRefused(400, () -> AccountRules.checkNativeLanguage(null));
+    }
+
+    @Test
     void lesRolesInvitablesDependentDeLAppelant() {
         assertEquals(Set.of("teacher", "learner", "staff", "follower"), AccountRules.invitableRoles("admin"));
         assertEquals(Set.of("learner", "follower"), AccountRules.invitableRoles("teacher"));

@@ -24,6 +24,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les vêtements",
+      "translationEn": "the clothes, the clothing",
       "example": "Ich kaufe meine Kleidung oft im Second-Hand-Laden.",
       "note": "singulier collectif : die Kleidung ist …",
       "audio": {
@@ -38,6 +39,7 @@
       "plural": "Hosen",
       "partOfSpeech": "noun",
       "translation": "le pantalon",
+      "translationEn": "the trousers, the pants",
       "example": "Diese Hose ist mir zu lang.",
       "note": null,
       "audio": {
@@ -52,6 +54,7 @@
       "plural": "Röcke",
       "partOfSpeech": "noun",
       "translation": "la jupe",
+      "translationEn": "the skirt",
       "example": "Sie trägt einen roten Rock.",
       "note": null,
       "audio": {
@@ -66,6 +69,7 @@
       "plural": "Kleider",
       "partOfSpeech": "noun",
       "translation": "la robe",
+      "translationEn": "the dress",
       "example": "Welches Kleid nimmst du?",
       "note": null,
       "audio": {
@@ -80,6 +84,7 @@
       "plural": "Hemden",
       "partOfSpeech": "noun",
       "translation": "la chemise",
+      "translationEn": "the shirt",
       "example": "An diesem Hemd fehlt ein Knopf.",
       "note": null,
       "audio": {
@@ -94,6 +99,7 @@
       "plural": "Jacken",
       "partOfSpeech": "noun",
       "translation": "la veste",
+      "translationEn": "the jacket",
       "example": "Ich suche eine Jacke für den Herbst.",
       "note": null,
       "audio": {
@@ -108,6 +114,7 @@
       "plural": "Mäntel",
       "partOfSpeech": "noun",
       "translation": "le manteau",
+      "translationEn": "the coat",
       "example": "Der graue Mantel ist aus Wolle.",
       "note": null,
       "audio": {
@@ -122,6 +129,7 @@
       "plural": "Pullover",
       "partOfSpeech": "noun",
       "translation": "le pull",
+      "translationEn": "the jumper, the sweater",
       "example": "Der Pullover ist mir zu eng.",
       "note": "familier : der Pulli, die Pullis",
       "audio": {
@@ -136,6 +144,7 @@
       "plural": "Schuhe",
       "partOfSpeech": "noun",
       "translation": "la chaussure",
+      "translationEn": "the shoe",
       "example": "Dieser Schuh ist sehr bequem.",
       "note": null,
       "audio": {
@@ -150,6 +159,7 @@
       "plural": "Größen",
       "partOfSpeech": "noun",
       "translation": "la taille, la pointure",
+      "translationEn": "the size (clothes, shoes)",
       "example": "Welche Größe haben Sie?",
       "note": "eine Nummer größer : une taille au-dessus",
       "audio": {
@@ -164,6 +174,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "essayer (un vêtement)",
+      "translationEn": "to try on (clothes)",
       "example": "Kann ich die Jacke anprobieren?",
       "note": "séparable : an|probieren · Perfekt : hat anprobiert",
       "audio": {
@@ -178,6 +189,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "aller (pour la taille)",
+      "translationEn": "to fit (size)",
       "example": "Die Schuhe passen mir nicht.",
       "note": "+ datif : Die Hose passt mir.",
       "audio": {
@@ -192,6 +204,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "aller (pour le style, la couleur)",
+      "translationEn": "to suit (style, colour)",
       "example": "Diese Farben stehen dir gut.",
       "note": "+ datif : Die Farbe steht Ihnen gut.",
       "audio": {
@@ -206,6 +219,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "plaire",
+      "translationEn": "to please (… gefällt mir = I like …)",
       "example": "Die Farben gefallen mir sehr.",
       "note": "+ datif : Der Mantel gefällt mir.",
       "audio": {
@@ -220,6 +234,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "échanger",
+      "translationEn": "to exchange",
       "example": "Ich möchte diese Hose umtauschen.",
       "note": "séparable : um|tauschen",
       "audio": {
@@ -234,6 +249,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "rendre (un article)",
+      "translationEn": "to return, to give back (an item)",
       "example": "Kann ich die Jacke zurückgeben?",
       "note": "séparable : zurück|geben",
       "audio": {
@@ -248,6 +264,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire une réclamation",
+      "translationEn": "to make a complaint (about a product)",
       "example": "Ich möchte etwas reklamieren.",
       "note": "Perfekt sans ge- : hat reklamiert",
       "audio": {
@@ -262,6 +279,7 @@
       "plural": "Kassenbons",
       "partOfSpeech": "noun",
       "translation": "le ticket de caisse",
+      "translationEn": "the receipt",
       "example": "Bitte bringen Sie den Kassenbon mit.",
       "note": null,
       "audio": {
@@ -276,6 +294,7 @@
       "plural": "Kassen",
       "partOfSpeech": "noun",
       "translation": "la caisse",
+      "translationEn": "the checkout, the till",
       "example": "Bitte zahlen Sie an der Kasse.",
       "note": null,
       "audio": {
@@ -290,6 +309,7 @@
       "plural": "Gutscheine",
       "partOfSpeech": "noun",
       "translation": "le bon d’achat",
+      "translationEn": "the voucher",
       "example": "Ab dem 15. Tag bekommen Sie einen Gutschein.",
       "note": null,
       "audio": {
@@ -304,6 +324,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "en promotion",
+      "translationEn": "on offer, on sale",
       "example": "Diese Jacke ist gerade im Angebot.",
       "note": null,
       "audio": {
@@ -318,6 +339,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "serré, étroit",
+      "translationEn": "tight, narrow",
       "example": "Die Jacke ist mir ein bisschen zu eng.",
       "note": "contraire : weit",
       "audio": {
@@ -332,6 +354,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "confortable",
+      "translationEn": "comfortable",
       "example": "Die Laufschuhe sind sehr bequem.",
       "note": null,
       "audio": {
@@ -346,6 +369,7 @@
       "plural": "Pakete",
       "partOfSpeech": "noun",
       "translation": "le colis",
+      "translationEn": "the parcel, the package",
       "example": "Ich möchte ein Paket nach Frankreich schicken.",
       "note": null,
       "audio": {
@@ -360,6 +384,7 @@
       "plural": "Briefmarken",
       "partOfSpeech": "noun",
       "translation": "le timbre",
+      "translationEn": "the stamp",
       "example": "Ich hätte gern eine Briefmarke für diese Postkarte.",
       "note": null,
       "audio": {
@@ -374,6 +399,7 @@
       "plural": "Konten",
       "partOfSpeech": "noun",
       "translation": "le compte (bancaire)",
+      "translationEn": "the (bank) account",
       "example": "Ich würde gern ein Konto eröffnen.",
       "note": null,
       "audio": {
@@ -388,6 +414,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’argent liquide",
+      "translationEn": "the cash",
       "example": "Nehmen Sie immer etwas Bargeld mit.",
       "note": "bar bezahlen : payer en liquide",
       "audio": {
@@ -402,6 +429,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "retirer (de l’argent)",
+      "translationEn": "to withdraw (money)",
       "example": "Ich möchte zweihundert Euro abheben.",
       "note": "séparable : ab|heben · Geld abheben",
       "audio": {
@@ -416,6 +444,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "virer (de l’argent)",
+      "translationEn": "to transfer (money)",
       "example": "Wir überweisen den Betrag auf Ihr Konto.",
       "note": "Perfekt : hat überwiesen",
       "audio": {

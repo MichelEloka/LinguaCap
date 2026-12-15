@@ -23,6 +23,7 @@
       "plural": "Ehrenämter",
       "partOfSpeech": "noun",
       "translation": "le bénévolat, la fonction bénévole",
+      "translationEn": "the volunteer work, the voluntary position",
       "example": "Sie hat seit drei Jahren ein Ehrenamt im Sportverein.",
       "note": "ein Ehrenamt übernehmen",
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "bénévole",
+      "translationEn": "voluntary, as a volunteer",
       "example": "Er arbeitet ehrenamtlich in der Hausaufgabenhilfe.",
       "note": null,
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Vereine",
       "partOfSpeech": "noun",
       "translation": "l’association, le club",
+      "translationEn": "the association, the club",
       "example": "Der Verein hilft Menschen, die neu in der Stadt sind.",
       "note": "e. V. = eingetragener Verein (association déclarée)",
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Mitglieder",
       "partOfSpeech": "noun",
       "translation": "le membre",
+      "translationEn": "the member",
       "example": "Man muss kein Mitglied sein, um zu helfen.",
       "note": "Mitglied werden : adhérer",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Mitgliedsbeiträge",
       "partOfSpeech": "noun",
       "translation": "la cotisation",
+      "translationEn": "the membership fee",
       "example": "Der Mitgliedsbeitrag kostet 24 Euro im Jahr.",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’engager pour",
+      "translationEn": "to be committed to, to get involved in",
       "example": "Viele Rentner engagieren sich für Kinder und Familien.",
       "note": "+ accusatif · prononcé « angaschieren »",
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "volontaire, de son plein gré",
+      "translationEn": "voluntary, of one’s own free will",
       "example": "Die Mitarbeit im Verein ist freiwillig.",
       "note": "der/die Freiwillige : le/la bénévole",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Behörden",
       "partOfSpeech": "noun",
       "translation": "l’administration, le service public",
+      "translationEn": "the authority, the government office",
       "example": "Marta begleitet Familien zu den Behörden.",
       "note": null,
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Anträge",
       "partOfSpeech": "noun",
       "translation": "la demande officielle",
+      "translationEn": "the (official) application",
       "example": "Für das Führungszeugnis muss man einen Antrag stellen.",
       "note": "einen Antrag stellen auf + accusatif",
       "audio": {
@@ -149,6 +158,7 @@
       "plural": "Bürgerämter",
       "partOfSpeech": "noun",
       "translation": "le guichet municipal (mairie de quartier)",
+      "translationEn": "the citizens’ office (local town hall branch)",
       "example": "Das Bürgeramt ist montags bis 18 Uhr geöffnet.",
       "note": null,
       "audio": {
@@ -163,6 +173,7 @@
       "plural": "Führungszeugnisse",
       "partOfSpeech": "noun",
       "translation": "l’extrait de casier judiciaire",
+      "translationEn": "the certificate of good conduct (criminal record check)",
       "example": "Für die Arbeit mit Kindern braucht man ein Führungszeugnis.",
       "note": null,
       "audio": {
@@ -177,6 +188,7 @@
       "plural": "Bestätigungen",
       "partOfSpeech": "noun",
       "translation": "l’attestation, la confirmation",
+      "translationEn": "the confirmation, the written proof",
       "example": "Bringen Sie bitte die Bestätigung des Vereins mit.",
       "note": null,
       "audio": {
@@ -191,6 +203,7 @@
       "plural": "Voraussetzungen",
       "partOfSpeech": "noun",
       "translation": "la condition (préalable)",
+      "translationEn": "the requirement, the precondition",
       "example": "Eine Ausbildung ist keine Voraussetzung.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "fiable, sérieux",
+      "translationEn": "reliable, dependable",
       "example": "Wir suchen zuverlässige Helferinnen und Helfer.",
       "note": null,
       "audio": {
@@ -219,6 +233,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "adhérer à, entrer dans",
+      "translationEn": "to join, to become a member of",
       "example": "Ich bin dem Verein letztes Jahr beigetreten.",
       "note": "+ datif · séparable : bei|treten · Perfekt : ist beigetreten",
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "participer à",
+      "translationEn": "to take part in, to participate in",
       "example": "Alle können am Sprachcafé teilnehmen.",
       "note": "+ datif · séparable : teil|nehmen",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’aide aux devoirs",
+      "translationEn": "the homework help",
       "example": "Die Hausaufgabenhilfe findet montags statt.",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "accompagner",
+      "translationEn": "to accompany",
       "example": "Sie begleitet eine Familie zum Bürgeramt.",
       "note": null,
       "audio": {
@@ -275,6 +293,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prévenir, tenir au courant",
+      "translationEn": "to let (someone) know, to keep (someone) posted",
       "example": "Gib mir bitte Bescheid, wenn du später kommst.",
       "note": "jemandem Bescheid geben (+ datif)",
       "audio": {
@@ -289,6 +308,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "remplacer quelqu’un au pied levé",
+      "translationEn": "to stand in for someone (at short notice)",
       "example": "Kannst du am Mittwoch für Lena einspringen?",
       "note": "séparable : ein|springen · Perfekt : ist eingesprungen",
       "audio": {
@@ -303,6 +323,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "aussi bien … que, et … et",
+      "translationEn": "both … and, … as well as …",
       "example": "Wir suchen sowohl Studierende als auch Rentner.",
       "note": null,
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "ni … ni",
+      "translationEn": "neither … nor",
       "example": "Sie müssen weder Mitglied sein noch etwas bezahlen.",
       "note": "déjà négatif : sans nicht ni kein",
       "audio": {
@@ -331,6 +353,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "soit … soit, ou bien … ou bien",
+      "translationEn": "either … or",
       "example": "Sie können entweder mittwochs oder samstags helfen.",
       "note": null,
       "audio": {
@@ -345,6 +368,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "non seulement …, mais aussi",
+      "translationEn": "not only …, but also",
       "example": "Das hilft nicht nur den Gästen, sondern auch den Helfern.",
       "note": "virgule avant sondern",
       "audio": {

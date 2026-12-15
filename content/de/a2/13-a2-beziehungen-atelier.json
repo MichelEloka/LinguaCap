@@ -22,6 +22,7 @@
       "plural": "Geburtstage",
       "partOfSpeech": "noun",
       "translation": "l’anniversaire",
+      "translationEn": "the birthday",
       "example": "Am Samstag feiere ich meinen Geburtstag.",
       "note": null,
       "audio": {
@@ -36,6 +37,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "fêter, faire la fête",
+      "translationEn": "to celebrate, to party",
       "example": "Wir wollen am Samstag zusammen feiern.",
       "note": null,
       "audio": {
@@ -50,6 +52,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "passer (chez quelqu’un)",
+      "translationEn": "to drop by, to come round (to someone’s place)",
       "example": "Kannst du am Sonntag vorbeikommen?",
       "note": "séparable : vorbei|kommen · Perfekt : ist vorbeigekommen",
       "audio": {
@@ -64,6 +67,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "apporter",
+      "translationEn": "to bring (along)",
       "example": "Soll ich am Sonntag etwas mitbringen?",
       "note": "séparable : mit|bringen · Bring bitte Saft mit!",
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Spaziergänge",
       "partOfSpeech": "noun",
       "translation": "la promenade",
+      "translationEn": "the walk, the stroll",
       "example": "Hast du am Freitag Lust auf einen Spaziergang?",
       "note": null,
       "audio": {
@@ -92,6 +97,7 @@
       "plural": "Brücken",
       "partOfSpeech": "noun",
       "translation": "le pont",
+      "translationEn": "the bridge",
       "example": "Wir können uns an der Brücke treffen.",
       "note": null,
       "audio": {
@@ -106,6 +112,7 @@
       "plural": "Flüsse",
       "partOfSpeech": "noun",
       "translation": "la rivière, le fleuve",
+      "translationEn": "the river",
       "example": "Ich bin ab sechs am Fluss.",
       "note": null,
       "audio": {
@@ -120,6 +127,7 @@
       "plural": "Apfelsäfte",
       "partOfSpeech": "noun",
       "translation": "le jus de pomme",
+      "translationEn": "the apple juice",
       "example": "Bring bitte Apfelsaft mit.",
       "note": null,
       "audio": {
@@ -134,6 +142,7 @@
       "plural": "Kuchen",
       "partOfSpeech": "noun",
       "translation": "le gâteau",
+      "translationEn": "the cake",
       "example": "Kuchen habe ich schon.",
       "note": null,
       "audio": {
@@ -148,6 +157,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "camper (sous une tente)",
+      "translationEn": "to camp (in a tent)",
       "example": "Als Kind durfte ich im Garten zelten.",
       "note": null,
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se souvenir",
+      "translationEn": "to remember",
       "example": "Sie erinnert sich gern an ihre Kindheit.",
       "note": "an + accusatif · Daran erinnere ich mich gern.",
       "audio": {
@@ -176,6 +187,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’enfance",
+      "translationEn": "the childhood",
       "example": "In meiner Kindheit habe ich oft draußen gespielt.",
       "note": null,
       "audio": {
@@ -190,6 +202,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "avoir le droit de, pouvoir",
+      "translationEn": "to be allowed to, may",
       "example": "Die Kinder dürfen nach der Schule draußen spielen.",
       "note": "prétérit : ich durfte, wir durften",
       "audio": {
@@ -204,6 +217,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "devoir",
+      "translationEn": "to have to, must",
       "example": "Wir müssen vor sieben zu Hause sein.",
       "note": "prétérit : ich musste, wir mussten",
       "audio": {
@@ -218,6 +232,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "malheureusement",
+      "translationEn": "unfortunately",
       "example": "Am Samstag kann ich leider nicht.",
       "note": null,
       "audio": {
@@ -232,6 +247,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "à côté, d’à côté",
+      "translationEn": "next door",
       "example": "Meine beste Freundin wohnte nebenan.",
       "note": null,
       "audio": {

@@ -22,6 +22,7 @@
       "plural": "Studien",
       "partOfSpeech": "noun",
       "translation": "les études (supérieures)",
+      "translationEn": "the (university) studies",
       "example": "Nach dem Studium möchte sie im Ausland arbeiten.",
       "note": "ein Studium beginnen, abschließen, abbrechen",
       "audio": {
@@ -36,6 +37,7 @@
       "plural": "Ausbildungen",
       "partOfSpeech": "noun",
       "translation": "la formation professionnelle, l’apprentissage",
+      "translationEn": "the vocational training, the apprenticeship",
       "example": "Er macht eine Ausbildung zum Mechatroniker.",
       "note": "eine Ausbildung zum / zur … machen",
       "audio": {
@@ -50,6 +52,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "la formation en alternance (entreprise et école professionnelle)",
+      "translationEn": "dual vocational training (in a company and at vocational school)",
       "example": "In der dualen Ausbildung lernt man im Betrieb und in der Berufsschule.",
       "note": "die duale Ausbildung · das duale Studium",
       "audio": {
@@ -64,6 +67,7 @@
       "plural": "Ausbildungsbetriebe",
       "partOfSpeech": "noun",
       "translation": "l’entreprise formatrice",
+      "translationEn": "the training company",
       "example": "Ihr Ausbildungsbetrieb hat ihr das Studium empfohlen.",
       "note": null,
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Berufsschulen",
       "partOfSpeech": "noun",
       "translation": "l’école professionnelle (en alternance)",
+      "translationEn": "the vocational school (alongside an apprenticeship)",
       "example": "Zwei Tage pro Woche geht sie in die Berufsschule.",
       "note": null,
       "audio": {
@@ -92,6 +97,7 @@
       "plural": "Abschlüsse",
       "partOfSpeech": "noun",
       "translation": "le diplôme, la fin (d’une formation)",
+      "translationEn": "the qualification, the degree, the completion (of training)",
       "example": "Nach Abschluss der Ausbildung hat er ein Jahr im Betrieb gearbeitet.",
       "note": "einen Abschluss machen / erwerben",
       "audio": {
@@ -106,6 +112,7 @@
       "plural": "Hochschulen",
       "partOfSpeech": "noun",
       "translation": "l’établissement d’enseignement supérieur",
+      "translationEn": "the higher education institution (university, college)",
       "example": "Die Hochschule bietet drei berufsbegleitende Studiengänge an.",
       "note": "die Fachhochschule : université de sciences appliquées",
       "audio": {
@@ -120,6 +127,7 @@
       "plural": "Studiengänge",
       "partOfSpeech": "noun",
       "translation": "la filière, le cursus",
+      "translationEn": "the course of study, the degree course",
       "example": "Der Studiengang dauert acht Semester.",
       "note": null,
       "audio": {
@@ -134,6 +142,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "en parallèle d’un emploi",
+      "translationEn": "alongside a job, while working",
       "example": "Sie studiert berufsbegleitend Soziale Arbeit.",
       "note": null,
       "audio": {
@@ -148,6 +157,7 @@
       "plural": "Weiterbildungen",
       "partOfSpeech": "noun",
       "translation": "la formation continue",
+      "translationEn": "the further training, the continuing education",
       "example": "Viele Betriebe bezahlen ihren Mitarbeitenden eine Weiterbildung.",
       "note": null,
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se former, se perfectionner",
+      "translationEn": "to continue one’s education, to improve one’s skills",
       "example": "Wer sich regelmäßig weiterbildet, bleibt auf dem Arbeitsmarkt gefragt.",
       "note": "séparable : weiter|bilden",
       "audio": {
@@ -176,6 +187,7 @@
       "plural": "Fachkräfte",
       "partOfSpeech": "noun",
       "translation": "le travailleur qualifié, la travailleuse qualifiée",
+      "translationEn": "the skilled worker",
       "example": "Im Handwerk fehlen überall Fachkräfte.",
       "note": "der Fachkräftemangel : la pénurie de main-d’œuvre qualifiée",
       "audio": {
@@ -190,6 +202,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la perméabilité (passerelles entre filières)",
+      "translationEn": "the permeability (pathways between educational tracks)",
       "example": "Die Durchlässigkeit des Bildungssystems ist größer geworden.",
       "note": "sans pluriel · durchlässig : perméable",
       "audio": {
@@ -204,6 +217,7 @@
       "plural": "Zulassungen",
       "partOfSpeech": "noun",
       "translation": "l’admission",
+      "translationEn": "the admission",
       "example": "Für die Zulassung brauchen Sie drei Jahre Berufserfahrung.",
       "note": "zulassen : admettre",
       "audio": {
@@ -218,6 +232,7 @@
       "plural": "Voraussetzungen",
       "partOfSpeech": "noun",
       "translation": "la condition préalable",
+      "translationEn": "the prerequisite",
       "example": "Unter bestimmten Voraussetzungen kann man ohne Abitur studieren.",
       "note": "unter dieser Voraussetzung : à cette condition",
       "audio": {
@@ -232,6 +247,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "valider, prendre en compte (des acquis)",
+      "translationEn": "to credit, to take into account (prior learning)",
       "example": "Kann die Hochschule Module aus meiner Ausbildung anrechnen?",
       "note": "séparable : an|rechnen · jemandem etwas anrechnen",
       "audio": {
@@ -246,6 +262,7 @@
       "plural": "Studiengebühren",
       "partOfSpeech": "noun",
       "translation": "les frais de scolarité",
+      "translationEn": "the tuition fee",
       "example": "Für das berufsbegleitende Studium fallen Studiengebühren an.",
       "note": "surtout au pluriel",
       "audio": {
@@ -260,6 +277,7 @@
       "plural": "Studienabbrüche",
       "partOfSpeech": "noun",
       "translation": "l’abandon des études",
+      "translationEn": "the dropping out of one’s studies",
       "example": "Die meisten Studienabbrüche passieren im ersten Jahr.",
       "note": "ein Studium abbrechen",
       "audio": {
@@ -274,6 +292,7 @@
       "plural": "Quereinsteiger",
       "partOfSpeech": "noun",
       "translation": "la personne en reconversion (venue d’un autre métier)",
+      "translationEn": "the career changer (coming from another profession)",
       "example": "Als Quereinsteiger bringt er viel Praxiserfahrung mit.",
       "note": "die Quereinsteigerin · der Quereinstieg",
       "audio": {
@@ -288,6 +307,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "l’apprentissage tout au long de la vie",
+      "translationEn": "lifelong learning",
       "example": "Lebenslanges Lernen ist in vielen Berufen selbstverständlich geworden.",
       "note": "das lebenslange Lernen",
       "audio": {
@@ -302,6 +322,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "transmettre des connaissances",
+      "translationEn": "to pass on knowledge, to impart knowledge",
       "example": "Eine gute Lehrerin vermittelt nicht nur Wissen, sondern auch Neugier.",
       "note": null,
       "audio": {
@@ -316,6 +337,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "passer un examen",
+      "translationEn": "to take an exam, to sit an exam",
       "example": "Am Ende des Semesters legen die Studierenden eine Prüfung ab.",
       "note": "bestehen : réussir · durchfallen : échouer",
       "audio": {
@@ -330,6 +352,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la hausse de la part des diplômés du supérieur",
+      "translationEn": "the academization (growing share of university graduates)",
       "example": "Fachleute sprechen von einer Akademisierung der Gesellschaft.",
       "note": "sans pluriel",
       "audio": {
@@ -344,6 +367,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’égalité des chances",
+      "translationEn": "the equality of opportunity",
       "example": "Gute Beratung ist eine Frage der Chancengleichheit.",
       "note": "sans pluriel",
       "audio": {
@@ -358,6 +382,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la pression de devoir décider",
+      "translationEn": "the pressure to decide",
       "example": "Viele Jugendliche stehen nach dem Abitur unter großem Entscheidungsdruck.",
       "note": "sans pluriel · unter Druck stehen",
       "audio": {

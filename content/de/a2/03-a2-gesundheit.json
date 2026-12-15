@@ -25,6 +25,7 @@
       "plural": "Köpfe",
       "partOfSpeech": "noun",
       "translation": "la tête",
+      "translationEn": "the head",
       "example": "Mir tut der Kopf weh.",
       "note": null,
       "audio": {
@@ -39,6 +40,7 @@
       "plural": "Hälse",
       "partOfSpeech": "noun",
       "translation": "le cou, la gorge",
+      "translationEn": "the neck, the throat",
       "example": "Der Hals ist ganz rot.",
       "note": "Halsschmerzen : mal à la gorge",
       "audio": {
@@ -53,6 +55,7 @@
       "plural": "Rücken",
       "partOfSpeech": "noun",
       "translation": "le dos",
+      "translationEn": "the back",
       "example": "Mir tut oft der Rücken weh.",
       "note": null,
       "audio": {
@@ -67,6 +70,7 @@
       "plural": "Bäuche",
       "partOfSpeech": "noun",
       "translation": "le ventre",
+      "translationEn": "the stomach, the belly",
       "example": "Nach dem Essen tut mir der Bauch weh.",
       "note": null,
       "audio": {
@@ -81,6 +85,7 @@
       "plural": "Zähne",
       "partOfSpeech": "noun",
       "translation": "la dent",
+      "translationEn": "the tooth",
       "example": "Der Zahn tut seit gestern weh.",
       "note": null,
       "audio": {
@@ -95,6 +100,7 @@
       "plural": "Ohren",
       "partOfSpeech": "noun",
       "translation": "l’oreille",
+      "translationEn": "the ear",
       "example": "Seit Montag tut mir das rechte Ohr weh.",
       "note": null,
       "audio": {
@@ -109,6 +115,7 @@
       "plural": "Hände",
       "partOfSpeech": "noun",
       "translation": "la main",
+      "translationEn": "the hand",
       "example": "Die Hand tut mir total weh.",
       "note": null,
       "audio": {
@@ -123,6 +130,7 @@
       "plural": "Beine",
       "partOfSpeech": "noun",
       "translation": "la jambe",
+      "translationEn": "the leg",
       "example": "Mein Bein ist gebrochen.",
       "note": null,
       "audio": {
@@ -137,6 +145,7 @@
       "plural": "Knie",
       "partOfSpeech": "noun",
       "translation": "le genou",
+      "translationEn": "the knee",
       "example": "Léa hat sich am Knie verletzt.",
       "note": null,
       "audio": {
@@ -151,6 +160,7 @@
       "plural": "Füße",
       "partOfSpeech": "noun",
       "translation": "le pied",
+      "translationEn": "the foot",
       "example": "Der Fuß ist okay, aber die Hand tut weh.",
       "note": "zu Fuß gehen : aller à pied",
       "audio": {
@@ -165,6 +175,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire mal",
+      "translationEn": "to hurt",
       "example": "Nach dem Training kann der Rücken wehtun.",
       "note": "Mir tut der Kopf weh : la personne au datif · séparable : weh|tun",
       "audio": {
@@ -179,6 +190,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le mal de tête",
+      "translationEn": "the headache",
       "example": "Ich habe seit gestern Kopfschmerzen.",
       "note": "toujours au pluriel ; de même Halsschmerzen, Bauchschmerzen",
       "audio": {
@@ -193,6 +205,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la fièvre",
+      "translationEn": "the fever, the temperature",
       "example": "Ich habe seit zwei Tagen Fieber.",
       "note": "Fieber haben : avoir de la fièvre",
       "audio": {
@@ -207,6 +220,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la toux",
+      "translationEn": "the cough",
       "example": "Ich habe Husten, vor allem nachts.",
       "note": "le verbe : husten (tousser)",
       "audio": {
@@ -221,6 +235,7 @@
       "plural": "Erkältungen",
       "partOfSpeech": "noun",
       "translation": "le rhume",
+      "translationEn": "the cold",
       "example": "Das ist eine starke Erkältung, aber keine Grippe.",
       "note": null,
       "audio": {
@@ -235,6 +250,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "enrhumé",
+      "translationEn": "having a cold",
       "example": "Emre ist total erkältet.",
       "note": "ich bin erkältet = ich habe eine Erkältung",
       "audio": {
@@ -249,6 +265,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "qui a la nausée",
+      "translationEn": "nauseous, feeling sick",
       "example": "Mir ist übel.",
       "note": "mir ist übel : la personne au datif",
       "audio": {
@@ -263,6 +280,7 @@
       "plural": "Ärzte",
       "partOfSpeech": "noun",
       "translation": "le médecin",
+      "translationEn": "the doctor",
       "example": "Morgen gehe ich zum Arzt.",
       "note": "au féminin : die Ärztin, die Ärztinnen",
       "audio": {
@@ -277,6 +295,7 @@
       "plural": "Praxen",
       "partOfSpeech": "noun",
       "translation": "le cabinet médical",
+      "translationEn": "the doctor’s practice, the surgery",
       "example": "Die Praxis ist bis Freitag geschlossen.",
       "note": null,
       "audio": {
@@ -291,6 +310,7 @@
       "plural": "Termine",
       "partOfSpeech": "noun",
       "translation": "le rendez-vous",
+      "translationEn": "the appointment",
       "example": "Haben Sie heute noch einen Termin frei?",
       "note": null,
       "audio": {
@@ -305,6 +325,7 @@
       "plural": "Versichertenkarten",
       "partOfSpeech": "noun",
       "translation": "la carte d’assurance maladie",
+      "translationEn": "the health insurance card",
       "example": "Bringen Sie bitte Ihre Versichertenkarte mit.",
       "note": null,
       "audio": {
@@ -319,6 +340,7 @@
       "plural": "Rezepte",
       "partOfSpeech": "noun",
       "translation": "l’ordonnance (aussi : la recette)",
+      "translationEn": "the prescription (also: the recipe)",
       "example": "Für dieses Medikament brauchen Sie ein Rezept.",
       "note": null,
       "audio": {
@@ -333,6 +355,7 @@
       "plural": "Medikamente",
       "partOfSpeech": "noun",
       "translation": "le médicament",
+      "translationEn": "the medicine, the medication",
       "example": "Nehmen Sie das Medikament nach dem Essen.",
       "note": null,
       "audio": {
@@ -347,6 +370,7 @@
       "plural": "Tabletten",
       "partOfSpeech": "noun",
       "translation": "le comprimé",
+      "translationEn": "the tablet, the pill",
       "example": "Nehmen Sie dreimal am Tag eine Tablette.",
       "note": null,
       "audio": {
@@ -361,6 +385,7 @@
       "plural": "Apotheken",
       "partOfSpeech": "noun",
       "translation": "la pharmacie",
+      "translationEn": "the pharmacy, the chemist’s",
       "example": "Hustensaft bekommen Sie in der Apotheke.",
       "note": null,
       "audio": {
@@ -375,6 +400,7 @@
       "plural": "Krankenhäuser",
       "partOfSpeech": "noun",
       "translation": "l’hôpital",
+      "translationEn": "the hospital",
       "example": "Sie müssen nicht ins Krankenhaus.",
       "note": null,
       "audio": {
@@ -389,6 +415,7 @@
       "plural": "Krankschreibungen",
       "partOfSpeech": "noun",
       "translation": "l’arrêt de travail",
+      "translationEn": "the sick note (sick leave)",
       "example": "Brauche ich eine Krankschreibung?",
       "note": null,
       "audio": {
@@ -403,6 +430,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se reposer",
+      "translationEn": "to rest",
       "example": "Sie müssen sich ausruhen.",
       "note": "réfléchi et séparable : ich ruhe mich aus",
       "audio": {
@@ -417,6 +445,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "bon rétablissement",
+      "translationEn": "get well soon",
       "example": "Du bist krank? Gute Besserung!",
       "note": null,
       "audio": {

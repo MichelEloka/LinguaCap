@@ -356,7 +356,7 @@ export function StaffQuestionsCard({ token }: { token: string }) {
                 <PersonAvatar name={question.learnerName} size={36} />
                 <span className="ex-home-q-main">
                   <strong>{question.learnerName}<small> · {question.activityTitle}</small></strong>
-                  <span>{question.messages.at(-1)?.text}</span>
+                  <span translate="no">{question.messages.at(-1)?.text}</span>
                 </span>
                 <span className="ex-home-q-end">{question.unseen && <i className="ex-unread-dot" aria-hidden="true" />}<time dateTime={question.updatedAt}>{shortMoment(question.updatedAt)}</time></span>
               </Link>

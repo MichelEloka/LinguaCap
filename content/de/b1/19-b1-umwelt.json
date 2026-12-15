@@ -24,6 +24,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "éviter les déchets",
+      "translationEn": "to avoid (producing) waste",
       "example": "Mit Mehrwegflaschen können wir viel Müll vermeiden.",
       "note": "der Müll : les déchets (sans pluriel)",
       "audio": {
@@ -38,6 +39,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "économiser l’énergie",
+      "translationEn": "to save energy",
       "example": "Wir sparen Energie, wenn wir das Licht ausmachen.",
       "note": null,
       "audio": {
@@ -52,6 +54,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "durable (écologiquement)",
+      "translationEn": "sustainable",
       "example": "Ein Leihladen ist eine nachhaltige Idee.",
       "note": "die Nachhaltigkeit : la durabilité",
       "audio": {
@@ -66,6 +69,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "écologique, respectueux de l’environnement",
+      "translationEn": "environmentally friendly, eco-friendly",
       "example": "Das Fahrrad ist umweltfreundlicher als das Auto.",
       "note": "contraire : umweltschädlich",
       "audio": {
@@ -80,6 +84,7 @@
       "plural": "Mehrwegflaschen",
       "partOfSpeech": "noun",
       "translation": "la bouteille réutilisable (consignée)",
+      "translationEn": "the reusable bottle (with a deposit)",
       "example": "Ich kaufe Milch nur noch in Mehrwegflaschen.",
       "note": "contraire : die Einwegflasche",
       "audio": {
@@ -94,6 +99,7 @@
       "plural": "Radwege",
       "partOfSpeech": "noun",
       "translation": "la piste cyclable",
+      "translationEn": "the cycle path, the bike lane",
       "example": "Der neue Radweg führt direkt zur Schule.",
       "note": null,
       "audio": {
@@ -108,6 +114,7 @@
       "plural": "Bürgerinitiativen",
       "partOfSpeech": "noun",
       "translation": "le collectif de citoyens",
+      "translationEn": "the citizens’ action group",
       "example": "Die Bürgerinitiative sammelt Unterschriften für mehr Bäume.",
       "note": null,
       "audio": {
@@ -122,6 +129,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la consommation",
+      "translationEn": "the consumption",
       "example": "Der Verbrauch von Plastik ist viel zu hoch.",
       "note": "verbrauchen : consommer",
       "audio": {
@@ -136,6 +144,7 @@
       "plural": "Vorschläge",
       "partOfSpeech": "noun",
       "translation": "la proposition",
+      "translationEn": "the suggestion, the proposal",
       "example": "Die Eltern haben einen guten Vorschlag gemacht.",
       "note": "einen Vorschlag machen, einreichen",
       "audio": {
@@ -150,6 +159,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "proposer",
+      "translationEn": "to suggest, to propose",
       "example": "Ich schlage vor, dass wir zuerst einen Versuch machen.",
       "note": "séparable : vor|schlagen · Perfekt : hat vorgeschlagen",
       "audio": {
@@ -164,6 +174,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "emprunter, prêter",
+      "translationEn": "to borrow, to lend",
       "example": "Im Leihladen kann man eine Leiter ausleihen.",
       "note": "séparable : aus|leihen",
       "audio": {
@@ -178,6 +189,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "partager",
+      "translationEn": "to share",
       "example": "Wir teilen uns ein Auto mit den Nachbarn.",
       "note": null,
       "audio": {
@@ -192,6 +204,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "jeter",
+      "translationEn": "to throw away",
       "example": "Wirf die Lampe nicht weg, man kann sie reparieren!",
       "note": "séparable : weg|werfen · Perfekt : hat weggeworfen",
       "audio": {
@@ -206,6 +219,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "voter sur",
+      "translationEn": "to vote on",
       "example": "Die Bewohner stimmen über zwei Projekte ab.",
       "note": "+ accusatif · séparable : ab|stimmen",
       "audio": {
@@ -220,6 +234,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’engager pour",
+      "translationEn": "to campaign for, to stand up for",
       "example": "Die Eltern setzen sich für einen sicheren Schulweg ein.",
       "note": "+ accusatif · séparable : ein|setzen",
       "audio": {
@@ -234,6 +249,7 @@
       "plural": "Stadtteile",
       "partOfSpeech": "noun",
       "translation": "le quartier (d’une ville)",
+      "translationEn": "the district, the neighbourhood (of a city)",
       "example": "In unserem Stadtteil gibt es wenig Grün.",
       "note": "synonyme : das Viertel",
       "audio": {
@@ -248,6 +264,7 @@
       "plural": "Vorteile",
       "partOfSpeech": "noun",
       "translation": "l’avantage",
+      "translationEn": "the advantage",
       "example": "Der größte Vorteil ist der niedrige Preis.",
       "note": null,
       "audio": {
@@ -262,6 +279,7 @@
       "plural": "Nachteile",
       "partOfSpeech": "noun",
       "translation": "l’inconvénient",
+      "translationEn": "the disadvantage, the drawback",
       "example": "Ein Nachteil wäre, dass Parkplätze wegfallen.",
       "note": null,
       "audio": {
@@ -276,6 +294,7 @@
       "plural": "Lösungen",
       "partOfSpeech": "noun",
       "translation": "la solution",
+      "translationEn": "the solution",
       "example": "Das ist die günstigere Lösung.",
       "note": null,
       "audio": {
@@ -290,6 +309,7 @@
       "plural": "Verpackungen",
       "partOfSpeech": "noun",
       "translation": "l’emballage",
+      "translationEn": "the packaging",
       "example": "Obst ohne Verpackung macht weniger Müll.",
       "note": null,
       "audio": {
@@ -304,6 +324,7 @@
       "plural": "Lastenräder",
       "partOfSpeech": "noun",
       "translation": "le vélo cargo",
+      "translationEn": "the cargo bike",
       "example": "Mit dem Lastenrad kann man auch große Einkäufe transportieren.",
       "note": null,
       "audio": {
@@ -318,6 +339,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la consigne, la caution",
+      "translationEn": "the deposit (on bottles, containers)",
       "example": "Auf die Flasche gibt es Pfand.",
       "note": "ein Pfand hinterlegen : laisser une caution",
       "audio": {
@@ -332,6 +354,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "plus … plus",
+      "translationEn": "the … the (+ comparative: the more, the better)",
       "example": "Je mehr Leute mitmachen, desto besser.",
       "note": "aussi : je … umso",
       "audio": {
@@ -346,6 +369,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à ta place",
+      "translationEn": "in your place, if I were you",
       "example": "An deiner Stelle würde ich mit dem Rad fahren.",
       "note": "an Ihrer Stelle : à votre place",
       "audio": {

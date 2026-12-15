@@ -19,6 +19,7 @@
       "plural": null,
       "partOfSpeech": "number",
       "translation": "cent",
+      "translationEn": "a hundred, one hundred",
       "example": "Das kostet hundert Euro.",
       "note": "on dit aussi einhundert : einhundertfünfzehn = 115",
       "audio": {
@@ -33,6 +34,7 @@
       "plural": null,
       "partOfSpeech": "number",
       "translation": "mille",
+      "translationEn": "a thousand, one thousand",
       "example": "Das Klavier kostet eintausend Euro.",
       "note": "on écrit 1.000 : le point sépare les milliers",
       "audio": {
@@ -47,6 +49,7 @@
       "plural": "Tische",
       "partOfSpeech": "noun",
       "translation": "la table",
+      "translationEn": "the table",
       "example": "Der Tisch kostet einhundertfünfzehn Euro.",
       "note": null,
       "audio": {
@@ -61,6 +64,7 @@
       "plural": "Schreibtische",
       "partOfSpeech": "noun",
       "translation": "le bureau (meuble)",
+      "translationEn": "the desk",
       "example": "Was kostet der kleine Schreibtisch?",
       "note": null,
       "audio": {
@@ -75,6 +79,7 @@
       "plural": "Stühle",
       "partOfSpeech": "noun",
       "translation": "la chaise",
+      "translationEn": "the chair",
       "example": "Der Stuhl kostet einhundertfünfzig Euro.",
       "note": null,
       "audio": {
@@ -89,6 +94,7 @@
       "plural": "Lampen",
       "partOfSpeech": "noun",
       "translation": "la lampe",
+      "translationEn": "the lamp",
       "example": "Was kostet die Lampe?",
       "note": null,
       "audio": {
@@ -103,6 +109,7 @@
       "plural": "Fahrräder",
       "partOfSpeech": "noun",
       "translation": "le vélo",
+      "translationEn": "the bicycle, the bike",
       "example": "Ist das Fahrrad noch da?",
       "note": null,
       "audio": {
@@ -117,6 +124,7 @@
       "plural": "Sofas",
       "partOfSpeech": "noun",
       "translation": "le canapé",
+      "translationEn": "the sofa, the couch",
       "example": "Das Sofa kostet sechshundert Euro.",
       "note": null,
       "audio": {
@@ -131,6 +139,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "ensemble ; en tout",
+      "translationEn": "together; in total",
       "example": "Was kostet das zusammen?",
       "note": null,
       "audio": {
@@ -145,6 +154,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prendre",
+      "translationEn": "to take",
       "example": "Wir nehmen das Sofa.",
       "note": "ich nehme, du nimmst, er nimmt",
       "audio": {
@@ -159,6 +169,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "bon marché, pas cher",
+      "translationEn": "cheap, inexpensive",
       "example": "Das Fahrrad ist billig.",
       "note": "contraire : teuer",
       "audio": {
@@ -173,6 +184,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "ou",
+      "translationEn": "or",
       "example": "Hundertfünfzehn oder hundertfünfzig Euro?",
       "note": null,
       "audio": {
@@ -187,6 +199,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "répéter",
+      "translationEn": "to repeat",
       "example": "Können Sie den Preis bitte wiederholen?",
       "note": null,
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "C’est exact.",
+      "translationEn": "That’s right.",
       "example": "Zusammen hundertfünfzig Euro? – Ja, das stimmt.",
       "note": null,
       "audio": {
@@ -215,6 +229,7 @@
       "plural": "Anzeigen",
       "partOfSpeech": "noun",
       "translation": "l’annonce",
+      "translationEn": "the ad, the advertisement",
       "example": "Die Anzeige ist von Samstag.",
       "note": null,
       "audio": {
@@ -229,6 +244,7 @@
       "plural": "Angebote",
       "partOfSpeech": "noun",
       "translation": "l’offre, la promotion",
+      "translationEn": "the offer, the special offer",
       "example": "Das Angebot ist bis Freitag.",
       "note": null,
       "audio": {
@@ -243,6 +259,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "aller chercher, retirer",
+      "translationEn": "to pick up, to collect",
       "example": "Kann ich das Fahrrad am Samstag abholen?",
       "note": "séparable : ab|holen ; die Abholung : le retrait",
       "audio": {

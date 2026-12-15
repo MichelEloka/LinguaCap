@@ -19,6 +19,7 @@
       "plural": "Berichte",
       "partOfSpeech": "noun",
       "translation": "le compte rendu, le rapport",
+      "translationEn": "the report, the account",
       "example": "Für den Kursblog schreibe ich einen Bericht über den Vortrag.",
       "note": "berichten über + accusatif",
       "audio": {
@@ -33,6 +34,7 @@
       "plural": "Vorträge",
       "partOfSpeech": "noun",
       "translation": "la conférence, l’exposé",
+      "translationEn": "the talk, the lecture",
       "example": "Der Vortrag war gut besucht.",
       "note": "einen Vortrag halten : faire un exposé",
       "audio": {
@@ -47,6 +49,7 @@
       "plural": "Referenten",
       "partOfSpeech": "noun",
       "translation": "l’intervenant, le conférencier",
+      "translationEn": "the speaker, the lecturer",
       "example": "Der Referent beantwortete im Anschluss viele Fragen.",
       "note": "n-Deklination : den, dem, des Referenten · féminin : die Referentin",
       "audio": {
@@ -61,6 +64,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "au centre se trouvait …",
+      "translationEn": "the focus was on …, at the centre was …",
       "example": "Im Mittelpunkt stand die Frage, warum sich manche Erfindungen spät durchsetzen.",
       "note": null,
       "audio": {
@@ -75,6 +79,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "expliquer (en détail)",
+      "translationEn": "to explain (in detail)",
       "example": "Die Referentin erläuterte, wie das Projekt funktioniert.",
       "note": "die Erläuterung",
       "audio": {
@@ -89,6 +94,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "souligner",
+      "translationEn": "to stress, to emphasize",
       "example": "Er betonte, dass eine Idee allein nicht genüge.",
       "note": "souvent suivi du discours indirect (Konjunktiv I)",
       "audio": {
@@ -103,6 +109,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "selon, d’après",
+      "translationEn": "according to",
       "example": "Laut dem Referenten fuhr um 1900 jedes dritte Auto elektrisch.",
       "note": "+ datif (ou génitif) ; souvent sans article : laut Studie",
       "audio": {
@@ -117,6 +124,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à la suite de, après",
+      "translationEn": "following, after",
       "example": "Im Anschluss an den Vortrag wurden viele Fragen gestellt.",
       "note": "+ accusatif · im Anschluss : ensuite",
       "audio": {
@@ -131,6 +139,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "en résumé, on peut dire que …",
+      "translationEn": "in summary, it can be said that …",
       "example": "Zusammenfassend lässt sich sagen, dass der Vortrag sehr anschaulich war.",
       "note": null,
       "audio": {
@@ -145,6 +154,7 @@
       "plural": "Innovationen",
       "partOfSpeech": "noun",
       "translation": "l’innovation",
+      "translationEn": "the innovation",
       "example": "Eine Innovation ist eine Erfindung, die sich verbreitet.",
       "note": null,
       "audio": {
@@ -159,6 +169,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se répandre",
+      "translationEn": "to spread",
       "example": "Die Videotelefonie hat sich sehr schnell verbreitet.",
       "note": "die Verbreitung",
       "audio": {
@@ -173,6 +184,7 @@
       "plural": "Voraussetzungen",
       "partOfSpeech": "noun",
       "translation": "la condition préalable",
+      "translationEn": "the prerequisite",
       "example": "Schnelles Internet war die Voraussetzung für Videoanrufe.",
       "note": null,
       "audio": {
@@ -187,6 +199,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "illustrer, rendre concret",
+      "translationEn": "to illustrate, to make concrete",
       "example": "Ein Beispiel veranschaulicht die Idee.",
       "note": "anschaulich : concret, parlant",
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "simplifier",
+      "translationEn": "to simplify",
       "example": "Für Kinder muss man einen Fachtext stark vereinfachen.",
       "note": "die Vereinfachung",
       "audio": {
@@ -215,6 +229,7 @@
       "plural": "Fachbegriffe",
       "partOfSpeech": "noun",
       "translation": "le terme technique",
+      "translationEn": "the technical term",
       "example": "Erklären Sie jeden Fachbegriff mit einfachen Worten.",
       "note": null,
       "audio": {
@@ -229,6 +244,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "autrement dit : …",
+      "translationEn": "in other words: …",
       "example": "Mit anderen Worten: Die Vögel sehen das Magnetfeld vielleicht.",
       "note": "pour reformuler",
       "audio": {
@@ -243,6 +259,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "résumer l’essentiel en peu de mots",
+      "translationEn": "to sum something up in a few words, to put something in a nutshell",
       "example": "Am Ende bringt die Referentin alles auf den Punkt.",
       "note": null,
       "audio": {

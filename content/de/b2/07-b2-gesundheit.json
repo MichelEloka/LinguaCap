@@ -22,6 +22,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le manque de sommeil",
+      "translationEn": "the lack of sleep",
       "example": "Schlafmangel kann auf Dauer krank machen.",
       "note": "sans pluriel",
       "audio": {
@@ -36,6 +37,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’épuisement",
+      "translationEn": "the exhaustion",
       "example": "Nach der Nachtschicht spürte sie eine tiefe Erschöpfung.",
       "note": "erschöpft sein : être épuisé",
       "audio": {
@@ -50,6 +52,7 @@
       "plural": "Belastungen",
       "partOfSpeech": "noun",
       "translation": "la charge, la pression (psychique ou physique)",
+      "translationEn": "the strain, the pressure (mental or physical)",
       "example": "Die Belastung in der Pflege ist seit Jahren hoch.",
       "note": "belasten : peser sur, accabler",
       "audio": {
@@ -64,6 +67,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le repos, la récupération",
+      "translationEn": "the rest, the recovery",
       "example": "Ohne Erholungsphasen wird Stress gefährlich.",
       "note": "sich erholen : se reposer, récupérer",
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Warnsignale",
       "partOfSpeech": "noun",
       "translation": "le signal d’alarme",
+      "translationEn": "the warning sign",
       "example": "Schlechter Schlaf ist oft das erste Warnsignal.",
       "note": null,
       "audio": {
@@ -92,6 +97,7 @@
       "plural": "Ursachen",
       "partOfSpeech": "noun",
       "translation": "la cause",
+      "translationEn": "the cause",
       "example": "Die Ursachen liegen oft nicht im Schlafzimmer.",
       "note": "die Folge : la conséquence",
       "audio": {
@@ -106,6 +112,7 @@
       "plural": "Folgen",
       "partOfSpeech": "noun",
       "translation": "la conséquence",
+      "translationEn": "the consequence",
       "example": "Die Folgen von Schlafmangel sind gut erforscht.",
       "note": "zur Folge haben : avoir pour conséquence",
       "audio": {
@@ -120,6 +127,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le travail posté, les horaires en équipes",
+      "translationEn": "the shift work",
       "example": "Im Schichtdienst ist ein fester Schlafrhythmus schwierig.",
       "note": "die Nachtschicht : l’équipe de nuit",
       "audio": {
@@ -134,6 +142,7 @@
       "plural": "Rhythmen",
       "partOfSpeech": "noun",
       "translation": "le rythme",
+      "translationEn": "the rhythm",
       "example": "Der Körper braucht einen festen Rhythmus.",
       "note": "der Schlafrhythmus",
       "audio": {
@@ -148,6 +157,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "décrocher, se déconnecter (mentalement) ; éteindre",
+      "translationEn": "to switch off, to disconnect (mentally); to turn off",
       "example": "Am Wochenende kann ich einfach nicht mehr abschalten.",
       "note": "séparable : ab|schalten",
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "réduire le stress, évacuer le stress",
+      "translationEn": "to reduce stress, to relieve stress",
       "example": "Viele bauen Stress ab, indem sie Sport treiben.",
       "note": "séparable : ab|bauen",
       "audio": {
@@ -176,6 +187,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être sous pression",
+      "translationEn": "to be under pressure",
       "example": "Im Kundenservice stehen viele ständig unter Druck.",
       "note": "stand, hat gestanden",
       "audio": {
@@ -190,6 +202,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être joignable",
+      "translationEn": "to be reachable, to be available",
       "example": "Nach Feierabend muss niemand erreichbar sein.",
       "note": "die Erreichbarkeit : le fait d’être joignable",
       "audio": {
@@ -204,6 +217,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "diminuer, baisser (force, attention)",
+      "translationEn": "to decline, to wane (strength, attention)",
       "example": "Nach einer kurzen Nacht lässt die Konzentration schnell nach.",
       "note": "séparable : nach|lassen",
       "audio": {
@@ -218,6 +232,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "avoir des effets sur",
+      "translationEn": "to have an effect on, to affect",
       "example": "Stress wirkt sich auch auf den Schlaf aus.",
       "note": "+ accusatif ; séparable : aus|wirken",
       "audio": {
@@ -232,6 +247,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "souffrir de (une situation)",
+      "translationEn": "to suffer from (a situation)",
       "example": "Viele Beschäftigte leiden unter Zeitdruck.",
       "note": "+ datif ; litt, hat gelitten ; leiden an : souffrir d’une maladie",
       "audio": {
@@ -246,6 +262,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prévenir (une maladie, un risque)",
+      "translationEn": "to prevent (an illness, a risk)",
       "example": "Bewegung beugt Rückenschmerzen vor.",
       "note": "+ datif ; séparable : vor|beugen",
       "audio": {
@@ -260,6 +277,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "irritable, à cran",
+      "translationEn": "irritable, on edge",
       "example": "Wer zu wenig schläft, ist oft gereizt.",
       "note": null,
       "audio": {
@@ -274,6 +292,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "reposé (après avoir assez dormi)",
+      "translationEn": "well-rested (after enough sleep)",
       "example": "Heute bin ich endlich einmal ausgeschlafen.",
       "note": "ausschlafen : faire la grasse matinée, dormir assez",
       "audio": {
@@ -288,6 +307,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "controversé",
+      "translationEn": "controversial, disputed",
       "example": "Ob ein Mittagsschlaf die Leistung steigert, ist umstritten.",
       "note": null,
       "audio": {
@@ -302,6 +322,7 @@
       "plural": "Bereitschaftsdienste",
       "partOfSpeech": "noun",
       "translation": "le service médical de garde",
+      "translationEn": "the out-of-hours medical service, the doctor on call",
       "example": "Am Wochenende hilft der ärztliche Bereitschaftsdienst.",
       "note": null,
       "audio": {
@@ -316,6 +337,7 @@
       "plural": "Notaufnahmen",
       "partOfSpeech": "noun",
       "translation": "les urgences (service de l’hôpital)",
+      "translationEn": "the emergency department (of a hospital)",
       "example": "Die Notaufnahme ist für echte Notfälle da.",
       "note": "der Notfall : l’urgence",
       "audio": {
@@ -330,6 +352,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "en (+ participe présent), par le fait de",
+      "translationEn": "by (+ -ing form), by doing",
       "example": "Man baut Stress ab, indem man regelmäßig Pausen macht.",
       "note": "le moyen ; verbe à la fin",
       "audio": {
@@ -344,6 +367,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "si bien que, de sorte que",
+      "translationEn": "so that, with the result that",
       "example": "Er arbeitet nachts, sodass er tagsüber schlafen muss.",
       "note": "aussi : so dass ; la conséquence ; verbe à la fin",
       "audio": {
@@ -358,6 +382,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "probablement",
+      "translationEn": "probably, presumably",
       "example": "Vermutlich hat sie den Termin vergessen.",
       "note": "même sens : wahrscheinlich ; sie dürfte … vergessen haben",
       "audio": {

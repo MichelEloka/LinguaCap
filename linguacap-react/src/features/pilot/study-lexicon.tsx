@@ -11,6 +11,7 @@ import { BookA, BookmarkCheck, BookmarkPlus, Eye, EyeOff, Info, Pause, SearchX, 
 import { EmptyState } from '../../components/ui';
 import { Chip, Drawer, SearchField, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { localizedCard } from '../../integration/cards';
 import { moduleWordSource, type LearnerWord } from '../../integration/cine';
 import { partOfSpeechLabels, type Lexicon, type LexiconEntry, type PartOfSpeech } from '../../integration/v4';
 import './study-lexicon.css';
@@ -293,7 +294,7 @@ export function LexiconLoader({ token, versionId, moduleId, className, notebook 
   useEffect(() => {
     let active = true;
     requestApi<Lexicon>(`/learning/library/${encodeURIComponent(versionId)}/modules/${encodeURIComponent(moduleId)}/lexicon`, token).then(
-      (data) => { if (active) { setLexicon(data); loadedAt.current = Date.now(); } },
+      (data) => { if (active) { setLexicon({ ...data, entries: data.entries.map(localizedCard) }); loadedAt.current = Date.now(); } },
       () => { /* module sans lexique ou service antérieur : pas de bouton */ },
     );
     return () => { active = false; };

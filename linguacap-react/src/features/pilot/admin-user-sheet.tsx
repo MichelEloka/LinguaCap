@@ -116,7 +116,7 @@ function TeacherResponses({ response }: { response: TeacherProfile | null | unde
           { label: 'Nombre d’élèves envisagé', value: response.maxLearners ?? 'Non renseigné' },
           { label: 'Délai de correction', value: response.gradingDelayHours === null ? 'Non renseigné' : `${response.gradingDelayHours} h` },
         ]} />
-        {response.bio && <div className="admin-response-bio"><h4>Présentation</h4><p>{response.bio}</p></div>}
+        {response.bio && <div className="admin-response-bio"><h4>Présentation</h4><p translate="no">{response.bio}</p></div>}
       </>}
     </SheetSection>
   );
@@ -304,7 +304,7 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
               </SheetSection>
             )}
             {user.role !== 'teacher' && user.bio && (
-              <SheetSection icon={<Quote size={18} />} title="Présentation"><p className="pf-admin-bio">{user.bio}</p></SheetSection>
+              <SheetSection icon={<Quote size={18} />} title="Présentation"><p className="pf-admin-bio" translate="no">{user.bio}</p></SheetSection>
             )}
             {user.photoUrl && (
               <SheetSection icon={<Camera size={18} />} title="Photo de profil"

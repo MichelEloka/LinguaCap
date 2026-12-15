@@ -23,6 +23,7 @@
       "plural": "Verspätungen",
       "partOfSpeech": "noun",
       "translation": "le retard",
+      "translationEn": "the delay",
       "example": "Der Zug hat heute zwanzig Minuten Verspätung.",
       "note": "Verspätung haben : être en retard (train, bus)",
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "être en retard, avoir du retard",
+      "translationEn": "to be late, to be delayed",
       "example": "Der Bus verspätet sich um zehn Minuten.",
       "note": null,
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Ausfälle",
       "partOfSpeech": "noun",
       "translation": "la suppression (d’un train), l’annulation",
+      "translationEn": "the cancellation (of a train)",
       "example": "Wegen des Ausfalls fahren heute Busse.",
       "note": null,
       "audio": {
@@ -65,6 +68,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "être supprimé, être annulé",
+      "translationEn": "to be cancelled",
       "example": "Der Zug nach Talheim fällt heute aus.",
       "note": "séparable : aus|fallen · Perfekt : ist ausgefallen",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le service de bus de remplacement",
+      "translationEn": "the rail replacement bus service",
       "example": "Am Wochenende gibt es zwischen Wiesenbach und Talheim Schienenersatzverkehr.",
       "note": "souvent abrégé SEV",
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Ersatzbusse",
       "partOfSpeech": "noun",
       "translation": "le bus de remplacement",
+      "translationEn": "the replacement bus",
       "example": "Der Ersatzbus fährt am Ausgang West ab.",
       "note": null,
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "rater la correspondance",
+      "translationEn": "to miss the connection",
       "example": "Wegen der Verspätung haben wir den Anschluss verpasst.",
       "note": "der Anschluss : la correspondance",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "changer (de train, de bus)",
+      "translationEn": "to change (trains, buses), to transfer",
       "example": "In Neudorf steigen Sie in den Regionalexpress um.",
       "note": "séparable : um|steigen · Perfekt : ist umgestiegen",
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Verbindungen",
       "partOfSpeech": "noun",
       "translation": "la liaison, le trajet (en transports)",
+      "translationEn": "the connection, the route (public transport)",
       "example": "Ich habe eine schnellere Verbindung gefunden.",
       "note": null,
       "audio": {
@@ -149,6 +158,7 @@
       "plural": "Strecken",
       "partOfSpeech": "noun",
       "translation": "la ligne, le trajet",
+      "translationEn": "the line, the route",
       "example": "Auf der Strecke nach Talheim wird gebaut.",
       "note": null,
       "audio": {
@@ -163,6 +173,7 @@
       "plural": "Störungen",
       "partOfSpeech": "noun",
       "translation": "la panne, l’incident technique",
+      "translationEn": "the breakdown, the technical fault",
       "example": "Wegen einer Störung fällt der Zug aus.",
       "note": null,
       "audio": {
@@ -177,6 +188,7 @@
       "plural": "Baustellen",
       "partOfSpeech": "noun",
       "translation": "le chantier",
+      "translationEn": "the construction site, the works",
       "example": "Wegen einer großen Baustelle fahren weniger Züge.",
       "note": null,
       "audio": {
@@ -191,6 +203,7 @@
       "plural": "Durchsagen",
       "partOfSpeech": "noun",
       "translation": "l’annonce (au haut-parleur)",
+      "translationEn": "the announcement (over the loudspeaker)",
       "example": "Haben Sie die Durchsage am Bahnsteig verstanden?",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": "Bahnsteige",
       "partOfSpeech": "noun",
       "translation": "le quai",
+      "translationEn": "the platform",
       "example": "Der Zug hält im vorderen Bereich des Bahnsteigs.",
       "note": null,
       "audio": {
@@ -219,6 +233,7 @@
       "plural": "Umwege",
       "partOfSpeech": "noun",
       "translation": "le détour",
+      "translationEn": "the detour",
       "example": "Wegen der Baustelle mussten wir einen Umweg fahren.",
       "note": "einen Umweg fahren / machen",
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les droits des voyageurs",
+      "translationEn": "the passenger rights",
       "example": "Die Fahrgastrechte gelten auch für Monatskarten.",
       "note": "toujours au pluriel ici : die Fahrgastrechte",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": "Monatskarten",
       "partOfSpeech": "noun",
       "translation": "l’abonnement mensuel",
+      "translationEn": "the monthly pass, the monthly ticket",
       "example": "Mit meiner Monatskarte fahre ich jeden Tag in die Stadt.",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "être valable",
+      "translationEn": "to be valid",
       "example": "Gelten die Fahrkarten auch im Ersatzbus?",
       "note": "es gilt, galt, hat gegolten",
       "audio": {
@@ -275,6 +293,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "faire une demande (officielle)",
+      "translationEn": "to make an (official) application",
       "example": "Nach einer Stunde Verspätung können Sie einen Antrag stellen.",
       "note": "der Antrag : la demande, le formulaire",
       "audio": {
@@ -289,6 +308,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire la navette (domicile-travail)",
+      "translationEn": "to commute",
       "example": "Miriam pendelt jeden Tag in die Stadt.",
       "note": null,
       "audio": {
@@ -303,6 +323,7 @@
       "plural": "Pendler",
       "partOfSpeech": "noun",
       "translation": "le navetteur",
+      "translationEn": "the commuter",
       "example": "Viele Pendler fahren morgens mit dem Zug.",
       "note": "féminin : die Pendlerin, die Pendlerinnen",
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être pris dans les bouchons",
+      "translationEn": "to be stuck in traffic",
       "example": "Im Winter steht Jonas oft im Stau.",
       "note": "der Stau : l’embouteillage",
       "audio": {
@@ -331,6 +353,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "à temps",
+      "translationEn": "in time, on time",
       "example": "Trotz der Störung sind wir rechtzeitig angekommen.",
       "note": null,
       "audio": {
@@ -345,6 +368,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "bien que, alors que",
+      "translationEn": "although, even though",
       "example": "Obwohl es regnet, fährt Jonas mit dem Rad.",
       "note": "subordonnée : verbe conjugué à la fin",
       "audio": {
@@ -359,6 +383,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "quand même, malgré cela",
+      "translationEn": "nevertheless, all the same",
       "example": "Der Bus war voll. Trotzdem sind wir eingestiegen.",
       "note": "adverbe en tête : verbe juste après (Trotzdem sind wir …)",
       "audio": {
@@ -373,6 +398,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "à cause de",
+      "translationEn": "because of",
       "example": "Wegen des Regens nehmen wir den Bus.",
       "note": "+ génitif (à l’oral, souvent + datif)",
       "audio": {
@@ -387,6 +413,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "malgré",
+      "translationEn": "despite, in spite of",
       "example": "Trotz des Regens fahre ich mit dem Rad.",
       "note": "+ génitif",
       "audio": {
@@ -401,6 +428,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "au lieu de",
+      "translationEn": "instead of",
       "example": "Statt des Zuges nehmen wir den Bus.",
       "note": "+ génitif ; aussi : anstatt",
       "audio": {
@@ -415,6 +443,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "pendant",
+      "translationEn": "during",
       "example": "Während der Fahrt lese ich die Zeitung.",
       "note": "+ génitif ; aussi conjonction : pendant que",
       "audio": {

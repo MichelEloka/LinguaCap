@@ -23,6 +23,7 @@
       "plural": "Nachbarschaftsfeste",
       "partOfSpeech": "noun",
       "translation": "la fête de quartier, la fête des voisins",
+      "translationEn": "the neighbourhood party, the street party",
       "example": "Organisieren Sie das Nachbarschaftsfest?",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": "Höfe",
       "partOfSpeech": "noun",
       "translation": "la cour",
+      "translationEn": "the courtyard",
       "example": "Im Hof können die Kinder draußen spielen.",
       "note": null,
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Säle",
       "partOfSpeech": "noun",
       "translation": "la (grande) salle",
+      "translationEn": "the (large) hall",
       "example": "Der Saal ist größer als der Hof.",
       "note": null,
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Viertel",
       "partOfSpeech": "noun",
       "translation": "le quartier",
+      "translationEn": "the neighbourhood, the district",
       "example": "Ich bin neu im Viertel.",
       "note": null,
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Nachbarn",
       "partOfSpeech": "noun",
       "translation": "le voisin",
+      "translationEn": "the neighbour",
       "example": "Unser Nachbar hilft beim Fest.",
       "note": "au féminin : die Nachbarin, die Nachbarinnen",
       "audio": {
@@ -93,6 +98,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "participer",
+      "translationEn": "to take part, to join in",
       "example": "Möchten Sie auch mitmachen?",
       "note": "séparable : mit|machen",
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "apporter",
+      "translationEn": "to bring (along)",
       "example": "Soll ich Teller mitbringen?",
       "note": "séparable : mit|bringen · Perfekt : hat mitgebracht",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Becher",
       "partOfSpeech": "noun",
       "translation": "le gobelet",
+      "translationEn": "the cup, the mug",
       "example": "Bitte bringen Sie Ihren eigenen Becher mit.",
       "note": null,
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Teller",
       "partOfSpeech": "noun",
       "translation": "l’assiette",
+      "translationEn": "the plate",
       "example": "Bitte bringen Sie einen Teller mit.",
       "note": "der Mehrwegteller : l’assiette réutilisable",
       "audio": {
@@ -149,6 +158,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "peu (de)",
+      "translationEn": "little, few",
       "example": "Dann haben wir weniger Müll.",
       "note": "comparatif : weniger (moins de)",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la pluie",
+      "translationEn": "the rain",
       "example": "Bei Regen treffen wir uns im Saal.",
       "note": "bei Regen : en cas de pluie",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "dehors",
+      "translationEn": "outside, outdoors",
       "example": "Die Kinder spielen draußen.",
       "note": null,
       "audio": {
@@ -191,6 +203,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "dedans, à l’intérieur",
+      "translationEn": "inside, indoors",
       "example": "Bei Regen feiern wir drinnen.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "proposer le tutoiement",
+      "translationEn": "to suggest using “du” (the informal form)",
       "example": "Die Nachbarin möchte mir das Du anbieten.",
       "note": "c’est la personne la plus âgée qui le propose",
       "audio": {
@@ -219,6 +233,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "installer, dresser",
+      "translationEn": "to set up, to put up",
       "example": "Um vier müssen wir die Tische aufstellen.",
       "note": "séparable : auf|stellen",
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "convenir, aller bien",
+      "translationEn": "to suit, to be convenient",
       "example": "Das Datum muss für alle passen.",
       "note": null,
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "sur place",
+      "translationEn": "on site, on the spot",
       "example": "Getränke gibt es vor Ort.",
       "note": null,
       "audio": {

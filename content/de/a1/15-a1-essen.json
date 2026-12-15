@@ -20,6 +20,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le café",
+      "translationEn": "the coffee",
       "example": "Ich möchte einen Kaffee, bitte.",
       "note": null,
       "audio": {
@@ -34,6 +35,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le thé",
+      "translationEn": "the tea",
       "example": "Ich trinke sehr gern Tee.",
       "note": null,
       "audio": {
@@ -48,6 +50,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’eau",
+      "translationEn": "the water",
       "example": "Ein Wasser, bitte.",
       "note": "das Mineralwasser : l’eau minérale",
       "audio": {
@@ -62,6 +65,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le lait",
+      "translationEn": "the milk",
       "example": "Wir haben keine Milch mehr.",
       "note": null,
       "audio": {
@@ -76,6 +80,7 @@
       "plural": "Brote",
       "partOfSpeech": "noun",
       "translation": "le pain",
+      "translationEn": "the bread",
       "example": "Das Brot ist dunkel und sehr lecker.",
       "note": null,
       "audio": {
@@ -90,6 +95,7 @@
       "plural": "Brötchen",
       "partOfSpeech": "noun",
       "translation": "le petit pain",
+      "translationEn": "the bread roll",
       "example": "Sechs Brötchen, bitte.",
       "note": "en Bavière et en Autriche : die Semmel",
       "audio": {
@@ -104,6 +110,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le fromage",
+      "translationEn": "the cheese",
       "example": "Was kostet der Käse?",
       "note": null,
       "audio": {
@@ -118,6 +125,7 @@
       "plural": "Eier",
       "partOfSpeech": "noun",
       "translation": "l’œuf",
+      "translationEn": "the egg",
       "example": "Zum Frühstück esse ich zwei Eier.",
       "note": null,
       "audio": {
@@ -132,6 +140,7 @@
       "plural": "Äpfel",
       "partOfSpeech": "noun",
       "translation": "la pomme",
+      "translationEn": "the apple",
       "example": "Ich esse jeden Tag einen Apfel.",
       "note": null,
       "audio": {
@@ -146,6 +155,7 @@
       "plural": "Kartoffeln",
       "partOfSpeech": "noun",
       "translation": "la pomme de terre",
+      "translationEn": "the potato",
       "example": "Ich möchte ein Kilo Kartoffeln.",
       "note": null,
       "audio": {
@@ -160,6 +170,7 @@
       "plural": "Tomaten",
       "partOfSpeech": "noun",
       "translation": "la tomate",
+      "translationEn": "the tomato",
       "example": "Was kosten die Tomaten?",
       "note": null,
       "audio": {
@@ -174,6 +185,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les fruits",
+      "translationEn": "the fruit (in general)",
       "example": "Am Samstag kaufe ich Obst auf dem Markt.",
       "note": "sans pluriel : das Obst = les fruits en général",
       "audio": {
@@ -188,6 +200,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les légumes",
+      "translationEn": "the vegetables",
       "example": "Isst du gern Gemüse?",
       "note": "sans pluriel : das Gemüse = les légumes en général",
       "audio": {
@@ -202,6 +215,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la viande",
+      "translationEn": "the meat",
       "example": "Ich esse kein Fleisch.",
       "note": null,
       "audio": {
@@ -216,6 +230,7 @@
       "plural": "Fische",
       "partOfSpeech": "noun",
       "translation": "le poisson",
+      "translationEn": "the fish",
       "example": "Ich esse sehr gern Fisch.",
       "note": null,
       "audio": {
@@ -230,6 +245,7 @@
       "plural": "Nudeln",
       "partOfSpeech": "noun",
       "translation": "la pâte (les pâtes)",
+      "translationEn": "the noodle (noodles, pasta)",
       "example": "Ich esse gern Nudeln mit Tomatensoße.",
       "note": "surtout au pluriel : die Nudeln",
       "audio": {
@@ -244,6 +260,7 @@
       "plural": "Kuchen",
       "partOfSpeech": "noun",
       "translation": "le gâteau",
+      "translationEn": "the cake",
       "example": "Ein Stück Kuchen, bitte.",
       "note": null,
       "audio": {
@@ -258,6 +275,7 @@
       "plural": "Kilos",
       "partOfSpeech": "noun",
       "translation": "le kilo",
+      "translationEn": "the kilo",
       "example": "Ein Kilo Äpfel, bitte.",
       "note": "sans « de » : ein Kilo Äpfel",
       "audio": {
@@ -272,6 +290,7 @@
       "plural": "Flaschen",
       "partOfSpeech": "noun",
       "translation": "la bouteille",
+      "translationEn": "the bottle",
       "example": "Eine Flasche Wasser, bitte.",
       "note": null,
       "audio": {
@@ -286,6 +305,7 @@
       "plural": "Rechnungen",
       "partOfSpeech": "noun",
       "translation": "l’addition, la facture",
+      "translationEn": "the check (in a restaurant), the bill, the invoice",
       "example": "Die Rechnung, bitte!",
       "note": null,
       "audio": {
@@ -300,6 +320,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "manger",
+      "translationEn": "to eat",
       "example": "Was essen Sie gern?",
       "note": "du isst, er isst",
       "audio": {
@@ -314,6 +335,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "boire",
+      "translationEn": "to drink",
       "example": "Was möchten Sie trinken?",
       "note": null,
       "audio": {
@@ -328,6 +350,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "vouloir (poli), aimer (je voudrais)",
+      "translationEn": "would like (polite form of “to want”)",
       "example": "Was möchten Sie?",
       "note": "ich möchte, du möchtest, er möchte (sans -t)",
       "audio": {
@@ -342,6 +365,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "coûter",
+      "translationEn": "to cost",
       "example": "Die Tomaten kosten drei Euro.",
       "note": "Was kostet der Käse? Was kosten die Äpfel?",
       "audio": {
@@ -356,6 +380,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "volontiers ; aimer (faire)",
+      "translationEn": "gladly; to like (doing something)",
       "example": "Ich esse gern Fisch.",
       "note": "après le verbe conjugué ; nicht gern : ne pas aimer",
       "audio": {

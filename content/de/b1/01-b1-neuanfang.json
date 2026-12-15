@@ -22,6 +22,7 @@
       "plural": "Umzüge",
       "partOfSpeech": "noun",
       "translation": "le déménagement",
+      "translationEn": "the move (house), the relocation",
       "example": "Nach dem Umzug kannte ich in Leipzig fast niemanden.",
       "note": null,
       "audio": {
@@ -36,6 +37,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "déménager",
+      "translationEn": "to move (house)",
       "example": "Im Mai wollen wir nach Leipzig umziehen.",
       "note": "séparable : um|ziehen · Perfekt avec sein : ist umgezogen",
       "audio": {
@@ -50,6 +52,7 @@
       "plural": "Neuanfänge",
       "partOfSpeech": "noun",
       "translation": "le nouveau départ",
+      "translationEn": "the fresh start, the new beginning",
       "example": "Der Neuanfang war nicht leicht, aber spannend.",
       "note": null,
       "audio": {
@@ -64,6 +67,7 @@
       "plural": "Wendepunkte",
       "partOfSpeech": "noun",
       "translation": "le tournant",
+      "translationEn": "the turning point",
       "example": "Der Lauftreff war ein Wendepunkt in meinem ersten Jahr.",
       "note": null,
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Herausforderungen",
       "partOfSpeech": "noun",
       "translation": "le défi",
+      "translationEn": "the challenge",
       "example": "Die Sprache war für mich die größte Herausforderung.",
       "note": null,
       "audio": {
@@ -92,6 +97,7 @@
       "plural": "Erfahrungen",
       "partOfSpeech": "noun",
       "translation": "l’expérience",
+      "translationEn": "the experience",
       "example": "Das war eine wichtige Erfahrung für mich.",
       "note": "Erfahrungen sammeln : acquérir de l’expérience",
       "audio": {
@@ -106,6 +112,7 @@
       "plural": "Stellen",
       "partOfSpeech": "noun",
       "translation": "le poste, l’emploi",
+      "translationEn": "the position, the job",
       "example": "Meine Firma hat mir in Hamburg eine Stelle angeboten.",
       "note": null,
       "audio": {
@@ -120,6 +127,7 @@
       "plural": "Gegenden",
       "partOfSpeech": "noun",
       "translation": "le coin, le quartier, la région",
+      "translationEn": "the area, the neighbourhood, the region",
       "example": "Ich kenne die Gegend noch nicht gut.",
       "note": null,
       "audio": {
@@ -134,6 +142,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prendre ses marques, s’acclimater",
+      "translationEn": "to settle in, to acclimatise",
       "example": "Ich habe mich schnell in der neuen Stadt eingewöhnt.",
       "note": "séparable : ein|gewöhnen · sich in + datif eingewöhnen",
       "audio": {
@@ -148,6 +157,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’habituer",
+      "translationEn": "to get used to",
       "example": "Langsam habe ich mich an das Wetter gewöhnt.",
       "note": "sich an + accusatif gewöhnen",
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’y retrouver, se repérer",
+      "translationEn": "to find one’s way around, to cope",
       "example": "Am Anfang fand ich mich in der Universität kaum zurecht.",
       "note": "séparable : zurecht|finden",
       "audio": {
@@ -176,6 +187,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "se faire des contacts, trouver sa place",
+      "translationEn": "to make friends, to fit in",
       "example": "Im Lauftreff habe ich schnell Anschluss gefunden.",
       "note": null,
       "audio": {
@@ -190,6 +202,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avoir le mal du pays",
+      "translationEn": "to be homesick",
       "example": "In den ersten Wochen hatte ich oft Heimweh.",
       "note": null,
       "audio": {
@@ -204,6 +217,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prendre une décision",
+      "translationEn": "to make a decision",
       "example": "Nach zwei Wochen habe ich eine Entscheidung getroffen.",
       "note": "treffen, traf, hat getroffen",
       "audio": {
@@ -218,6 +232,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "regretter l’absence de (… me manque)",
+      "translationEn": "to miss (someone, something)",
       "example": "Ich vermisse meine Familie.",
       "note": "Ich vermisse dich = tu me manques (sujet inversé)",
       "audio": {
@@ -232,6 +247,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "démissionner, résilier",
+      "translationEn": "to resign, to cancel (a contract)",
       "example": "Im März kündigte ich meine Stelle.",
       "note": "die Stelle / die Wohnung kündigen",
       "audio": {
@@ -246,6 +262,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "arriver",
+      "translationEn": "to arrive",
       "example": "Unser Zug soll um acht Uhr in Leipzig ankommen.",
       "note": "séparable : an|kommen · ist angekommen",
       "audio": {
@@ -260,6 +277,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "changer, évoluer",
+      "translationEn": "to change, to evolve",
       "example": "Seit dem Umzug hat sich viel verändert.",
       "note": null,
       "audio": {
@@ -274,6 +292,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’inscrire",
+      "translationEn": "to register, to sign up",
       "example": "Ich möchte mich für den Lauftreff anmelden.",
       "note": "séparable : an|melden · sich für + accusatif / bei + datif",
       "audio": {
@@ -288,6 +307,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "à l’époque",
+      "translationEn": "back then, at that time",
       "example": "Damals hatte ich noch keine Wohnung.",
       "note": null,
       "audio": {
@@ -302,6 +322,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "depuis (ce moment-là)",
+      "translationEn": "since then",
       "example": "Seitdem gehe ich jede Woche zum Lauftreff.",
       "note": "adverbe : verbe juste après (Seitdem gehe ich …)",
       "audio": {
@@ -316,6 +337,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "après que",
+      "translationEn": "after (+ clause)",
       "example": "Nachdem ich die Wohnung gefunden hatte, war alles leichter.",
       "note": "+ Plusquamperfekt si la principale est au passé ; verbe final",
       "audio": {
@@ -330,6 +352,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "quand, lorsque (une fois, au passé)",
+      "translationEn": "when (a single event in the past)",
       "example": "Als ich ankam, kannte ich niemanden.",
       "note": "fait unique au passé ; wenn = chaque fois",
       "audio": {
@@ -344,6 +367,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "pas sûr de soi, hésitant",
+      "translationEn": "unsure of oneself, hesitant",
       "example": "Beim ersten Treffen war ich ziemlich unsicher.",
       "note": "contraire : selbstsicher",
       "audio": {

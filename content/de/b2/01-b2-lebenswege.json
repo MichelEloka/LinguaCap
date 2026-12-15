@@ -20,6 +20,7 @@
       "plural": "Lebenswege",
       "partOfSpeech": "noun",
       "translation": "le parcours de vie",
+      "translationEn": "the life path, the course of one’s life",
       "example": "Im Erzählcafé hört man sehr unterschiedliche Lebenswege.",
       "note": null,
       "audio": {
@@ -34,6 +35,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "émigrer",
+      "translationEn": "to emigrate",
       "example": "Ihre Großeltern sind in den Sechzigerjahren nach Kanada ausgewandert.",
       "note": "séparable : aus|wandern · parfait avec sein",
       "audio": {
@@ -48,6 +50,7 @@
       "plural": "Auswanderungen",
       "partOfSpeech": "noun",
       "translation": "l’émigration",
+      "translationEn": "the emigration",
       "example": "Die Auswanderung war für sie leichter als die Rückkehr.",
       "note": "contraire : die Einwanderung (l’immigration)",
       "audio": {
@@ -62,6 +65,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le retour",
+      "translationEn": "the return",
       "example": "Nach ihrer Rückkehr fühlte sie sich zuerst fremd.",
       "note": "sans pluriel · zurückkehren : revenir",
       "audio": {
@@ -76,6 +80,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’origine",
+      "translationEn": "the origin, the background",
       "example": "Seine Herkunft hört man an seinem Akzent.",
       "note": "sans pluriel dans ce sens",
       "audio": {
@@ -90,6 +95,7 @@
       "plural": "Herkunftssprachen",
       "partOfSpeech": "noun",
       "translation": "la langue d’origine (de la famille)",
+      "translationEn": "the heritage language (of one’s family)",
       "example": "Viele Schulen bieten Unterricht in der Herkunftssprache an.",
       "note": "Fugen-s : Herkunft + s + Sprache",
       "audio": {
@@ -104,6 +110,7 @@
       "plural": "Muttersprachen",
       "partOfSpeech": "noun",
       "translation": "la langue maternelle",
+      "translationEn": "the mother tongue, the native language",
       "example": "Ihre Muttersprache ist Türkisch, ihre Arbeitssprache Deutsch.",
       "note": null,
       "audio": {
@@ -118,6 +125,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "plurilingue",
+      "translationEn": "multilingual",
       "example": "Fast jedes zweite Kind wächst hier mehrsprachig auf.",
       "note": "mehrsprachig aufwachsen : grandir avec plusieurs langues",
       "audio": {
@@ -132,6 +140,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le plurilinguisme",
+      "translationEn": "the multilingualism",
       "example": "Die Schule sollte Mehrsprachigkeit als Kompetenz sehen.",
       "note": "sans pluriel",
       "audio": {
@@ -146,6 +155,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "s’établir, prendre pied",
+      "translationEn": "to gain a foothold, to settle in",
       "example": "Es hat zwei Jahre gedauert, bis sie in Bremen Fuß gefasst hatte.",
       "note": "in + datif : in einer Stadt Fuß fassen",
       "audio": {
@@ -160,6 +170,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’acclimater, s’habituer",
+      "translationEn": "to settle in, to get used to (a new place)",
       "example": "Wir haben uns schnell in der neuen Stadt eingelebt.",
       "note": "séparable : ein|leben · in + datif",
       "audio": {
@@ -174,6 +185,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "se jeter à l’eau, sauter dans le grand bain",
+      "translationEn": "to jump in at the deep end, to take the plunge",
       "example": "Ohne ein Wort Deutsch nach Bremen zu ziehen hieß, ins kalte Wasser zu springen.",
       "note": "au sens figuré",
       "audio": {
@@ -188,6 +200,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avoir le mal du pays",
+      "translationEn": "to be homesick",
       "example": "Im ersten Winter hatte er schreckliches Heimweh.",
       "note": "das Heimweh, sans pluriel",
       "audio": {
@@ -202,6 +215,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "regretter (une action)",
+      "translationEn": "to regret (an action)",
       "example": "Ich bereue meine Entscheidung nicht.",
       "note": "etwas bereuen · es bereuen, … zu haben",
       "audio": {
@@ -216,6 +230,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "regretter, déplorer",
+      "translationEn": "to regret, to be sorry",
       "example": "Er bedauert, dass er nicht früher Deutsch gelernt hat.",
       "note": null,
       "audio": {
@@ -230,6 +245,7 @@
       "plural": "Wendepunkte",
       "partOfSpeech": "noun",
       "translation": "le tournant",
+      "translationEn": "the turning point",
       "example": "Die Geburt ihres Sohnes war ein Wendepunkt in ihrem Leben.",
       "note": null,
       "audio": {
@@ -244,6 +260,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "oser franchir le pas",
+      "translationEn": "to take the plunge, to dare to take the step",
       "example": "Ich bin froh, den Schritt gewagt zu haben.",
       "note": null,
       "audio": {
@@ -258,6 +275,7 @@
       "plural": "Umschulungen",
       "partOfSpeech": "noun",
       "translation": "la reconversion (formation à un nouveau métier)",
+      "translationEn": "the retraining (for a new occupation)",
       "example": "Nach der Schließung der Werft hätte er eine Umschulung machen können.",
       "note": "umschulen : se reconvertir",
       "audio": {
@@ -272,6 +290,7 @@
       "plural": "Anerkennungen",
       "partOfSpeech": "noun",
       "translation": "la reconnaissance (d’un diplôme)",
+      "translationEn": "the recognition (of a qualification)",
       "example": "Die Anerkennung ihres Abschlusses hat acht Monate gedauert.",
       "note": "einen Abschluss anerkennen lassen",
       "audio": {
@@ -286,6 +305,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "se sentir chez soi, se sentir appartenir à",
+      "translationEn": "to feel at home, to feel a sense of belonging (to)",
       "example": "Nach zehn Jahren fühlt er sich der Stadt zugehörig.",
       "note": "+ datif · die Zugehörigkeit",
       "audio": {
@@ -300,6 +320,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "marquer, façonner",
+      "translationEn": "to shape, to leave a mark on",
       "example": "Die Jahre im Ausland haben sie stark geprägt.",
       "note": null,
       "audio": {
@@ -314,6 +335,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "rétrospectivement, avec le recul",
+      "translationEn": "in retrospect, looking back",
       "example": "Rückblickend hätte ich mich besser vorbereiten sollen.",
       "note": "verbe juste après : Rückblickend hätte ich …",
       "audio": {
@@ -328,6 +350,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "après coup",
+      "translationEn": "in hindsight, afterwards",
       "example": "Im Nachhinein war es die richtige Entscheidung.",
       "note": "Nachhinein avec majuscule",
       "audio": {
@@ -342,6 +365,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "en vouloir à quelqu’un de quelque chose",
+      "translationEn": "to hold something against someone",
       "example": "Sie hat ihren Eltern lange übel genommen, dass sie so früh übersetzen musste.",
       "note": "aussi en un mot : übelnehmen",
       "audio": {
@@ -356,6 +380,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "interpréter (à l’oral)",
+      "translationEn": "to interpret (orally)",
       "example": "Als Kind musste sie beim Arzt für ihre Mutter dolmetschen.",
       "note": "die Dolmetscherin : l’interprète",
       "audio": {
@@ -370,6 +395,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "reconnaissable entre tous, indéniable",
+      "translationEn": "unmistakable",
       "example": "Er spricht fließend, mit unverkennbarem Akzent.",
       "note": null,
       "audio": {

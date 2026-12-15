@@ -284,6 +284,8 @@ interface MockV4Detail {
 interface MockVocabulary {
   id: string; word: string; article: LexiconEntry['article']; plural: string | null; partOfSpeech: LexiconEntry['partOfSpeech'];
   translation: string; example: string | null; note: string | null;
+  /** Traduction anglaise (EVO-070), comme les fichiers `content/de/**`. */
+  translationEn: string | null;
 }
 
 /** Versions publiées, par niveau : un niveau est ouvert si et seulement s'il en a une (comme le catalogue). */
@@ -3776,6 +3778,7 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * routes d'administration, qu'il complète par `next()`).
  * EVO-073 et EVO-074 : avis des élèves sur leur professeur (`mock-reviews`, juste avant `mock-directory`, dont il complète
  * l'annuaire et la fin de l'accompagnement par `next()`).
+ * EVO-070 : langue de l'interface (`mock-locale`, juste après `mock-admins` : il complète les profils par `next()`).
  * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
@@ -3784,7 +3787,7 @@ function loadExtensions(): Promise<Route[]> {
     return [] as Route[];
   });
   extensionRoutes ??= Promise.all([
-    load('mock-admins', import('./mock-admins')),
+    load('mock-admins', import('./mock-admins')), load('mock-locale', import('./mock-locale')),
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-reports', import('./mock-reports')),
     load('mock-followers', import('./mock-followers')), load('mock-exams', import('./mock-exams')),
@@ -4377,9 +4380,19 @@ const EXPLANATIONS: Record<string, Record<string, string>> = {
   },
 };
 
+/** Traductions anglaises des mots du simulateur (EVO-070) ; « leute » n'en a pas : la française la remplace. */
+const ENGLISH_WORDS: Record<string, string> = {
+  hallo: 'Hi! Hello!', 'guten-morgen': 'Good morning!', tschuess: 'Bye! (when leaving)', heissen: 'to be called', kommen: 'to come',
+  wohnen: 'to live (somewhere)', sprechen: 'to speak', name: 'the name', land: 'the country', sprache: 'the language',
+  lehrerin: 'the (female) teacher', woher: 'where from', 'freut-mich': 'Nice to meet you!', kopf: 'the head', bauch: 'the stomach',
+  hals: 'the throat, the neck', ruecken: 'the back', fieber: 'the fever', erkaeltung: 'the cold', termin: 'the appointment',
+  rezept: 'the prescription', apotheke: 'the pharmacy', wehtun: 'to hurt', 'sich-ausruhen': 'to rest', krank: 'ill, sick',
+  gesund: 'healthy', 'gute-besserung': 'Get well soon!',
+};
 const word = (id: string, value: string, partOfSpeech: MockVocabulary['partOfSpeech'], translation: string, example: string,
   extra: Partial<Pick<MockVocabulary, 'article' | 'plural' | 'note'>> = {}): MockVocabulary => ({
   id, word: value, article: extra.article ?? null, plural: extra.plural ?? null, partOfSpeech, translation, example, note: extra.note ?? null,
+  translationEn: ENGLISH_WORDS[id] ?? null,
 });
 const VOCABULARY: Record<string, MockVocabulary[]> = {
   'a1-hallo': [

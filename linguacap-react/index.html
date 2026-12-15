@@ -19,6 +19,8 @@
       (function () {
         var choice = null;
         try { choice = localStorage.getItem('linguacap.theme'); } catch (error) { /* navigation privée */ }
+        // Langue de l'interface (EVO-070) : annoncée dès le chargement aux lecteurs d'écran et aux traducteurs du navigateur.
+        try { if (localStorage.getItem('linguacap.locale') === 'en') document.documentElement.setAttribute('lang', 'en'); } catch (error) { /* navigation privée */ }
         var dark = choice === 'dark' || (choice !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
         if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121311');

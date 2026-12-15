@@ -49,7 +49,9 @@
 @keyframes acc-ring { to { stroke-dashoffset: 33; } }
 
 /* ---------- Panneau du formulaire ---------- */
-.acc-panel { display: grid; place-items: center; min-width: 0; padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 5vw, 3rem); background: var(--surface); }
+.acc-panel { position: relative; display: grid; place-items: center; min-width: 0; padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 5vw, 3rem); background: var(--surface); }
+.acc-locale { position: absolute; top: clamp(.75rem, 2vw, 1.25rem); right: clamp(.75rem, 2vw, 1.25rem); z-index: 1; }
+.acc-pitch .acc-pitch-alt { margin: -1rem 0 0; color: var(--muted); font-size: clamp(1.1rem, 1.6vw, 1.35rem); }
 .acc-form { display: grid; gap: 1.5rem; width: min(100%, 400px); animation: lc-fade-up var(--t-slow) var(--ease) .05s both; }
 .acc-head { display: grid; gap: .55rem; }
 .acc-head-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: .45rem; border: 1px solid var(--line); border-radius: var(--r-md);

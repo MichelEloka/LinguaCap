@@ -26,6 +26,7 @@
       "plural": "Wohnungen",
       "partOfSpeech": "noun",
       "translation": "l’appartement, le logement",
+      "translationEn": "the flat, the apartment",
       "example": "Die Wohnung gefällt mir sehr gut.",
       "note": "die Zweizimmerwohnung : le deux-pièces",
       "audio": {
@@ -40,6 +41,7 @@
       "plural": "Zimmer",
       "partOfSpeech": "noun",
       "translation": "la pièce, la chambre",
+      "translationEn": "the room, the bedroom",
       "example": "Dein Zimmer ist 16 Quadratmeter groß.",
       "note": "compte les pièces principales, sans cuisine ni salle de bains",
       "audio": {
@@ -54,6 +56,7 @@
       "plural": "Wohnzimmer",
       "partOfSpeech": "noun",
       "translation": "le salon",
+      "translationEn": "the living room",
       "example": "Das Wohnzimmer ist richtig groß!",
       "note": null,
       "audio": {
@@ -68,6 +71,7 @@
       "plural": "Küchen",
       "partOfSpeech": "noun",
       "translation": "la cuisine",
+      "translationEn": "the kitchen",
       "example": "Die Küche liegt zwischen dem Bad und dem Wohnzimmer.",
       "note": "die Einbauküche : la cuisine équipée",
       "audio": {
@@ -82,6 +86,7 @@
       "plural": "Bäder",
       "partOfSpeech": "noun",
       "translation": "la salle de bains",
+      "translationEn": "the bathroom",
       "example": "Links ist das Bad, rechts das Schlafzimmer.",
       "note": null,
       "audio": {
@@ -96,6 +101,7 @@
       "plural": "Flure",
       "partOfSpeech": "noun",
       "translation": "le couloir, l’entrée",
+      "translationEn": "the hallway, the entrance hall",
       "example": "Der große Spiegel liegt im Flur.",
       "note": null,
       "audio": {
@@ -110,6 +116,7 @@
       "plural": "Keller",
       "partOfSpeech": "noun",
       "translation": "la cave",
+      "translationEn": "the cellar",
       "example": "Mein Fahrrad steht im Keller.",
       "note": null,
       "audio": {
@@ -124,6 +131,7 @@
       "plural": "Balkone",
       "partOfSpeech": "noun",
       "translation": "le balcon",
+      "translationEn": "the balcony",
       "example": "Die Wohnung hat einen Balkon.",
       "note": null,
       "audio": {
@@ -138,6 +146,7 @@
       "plural": "Schränke",
       "partOfSpeech": "noun",
       "translation": "l’armoire, le placard",
+      "translationEn": "the wardrobe, the cupboard",
       "example": "Der Schrank bleibt an der Tür.",
       "note": "der Kühlschrank : le réfrigérateur",
       "audio": {
@@ -152,6 +161,7 @@
       "plural": "Regale",
       "partOfSpeech": "noun",
       "translation": "l’étagère",
+      "translationEn": "the shelf, the bookcase",
       "example": "Die Bücher stehen schon im Regal.",
       "note": null,
       "audio": {
@@ -166,6 +176,7 @@
       "plural": "Teppiche",
       "partOfSpeech": "noun",
       "translation": "le tapis",
+      "translationEn": "the rug, the carpet",
       "example": "Ich lege den Teppich vor die Tür.",
       "note": null,
       "audio": {
@@ -180,6 +191,7 @@
       "plural": "Spiegel",
       "partOfSpeech": "noun",
       "translation": "le miroir",
+      "translationEn": "the mirror",
       "example": "Morgen hängen wir den Spiegel im Bad auf.",
       "note": null,
       "audio": {
@@ -194,6 +206,7 @@
       "plural": "Mieten",
       "partOfSpeech": "noun",
       "translation": "le loyer",
+      "translationEn": "the rent",
       "example": "Die Miete ist ziemlich hoch.",
       "note": "Kaltmiete : hors charges · Warmmiete : charges comprises",
       "audio": {
@@ -208,6 +221,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les charges",
+      "translationEn": "the additional costs (utilities, service charges)",
       "example": "Die Nebenkosten sind 130 Euro im Monat.",
       "note": "toujours au pluriel ; abréviation NK",
       "audio": {
@@ -222,6 +236,7 @@
       "plural": "Kautionen",
       "partOfSpeech": "noun",
       "translation": "la caution, le dépôt de garantie",
+      "translationEn": "the deposit, the security deposit",
       "example": "Die Kaution beträgt drei Kaltmieten.",
       "note": null,
       "audio": {
@@ -236,6 +251,7 @@
       "plural": "Vermieter",
       "partOfSpeech": "noun",
       "translation": "le propriétaire (qui loue)",
+      "translationEn": "the landlord",
       "example": "Wenn die Heizung kaputt ist, ruft man den Vermieter an.",
       "note": "au féminin : die Vermieterin · le locataire : der Mieter",
       "audio": {
@@ -250,6 +266,7 @@
       "plural": "Mitbewohner",
       "partOfSpeech": "noun",
       "translation": "le colocataire",
+      "translationEn": "the flatmate, the roommate",
       "example": "Wir suchen einen netten Mitbewohner.",
       "note": "au féminin : die Mitbewohnerin",
       "audio": {
@@ -264,6 +281,7 @@
       "plural": "Wohngemeinschaften",
       "partOfSpeech": "noun",
       "translation": "la colocation",
+      "translationEn": "the flat share, the shared flat",
       "example": "Ich wohne in einer Wohngemeinschaft.",
       "note": "abréviation : die WG, die WGs",
       "audio": {
@@ -278,6 +296,7 @@
       "plural": "Nachbarn",
       "partOfSpeech": "noun",
       "translation": "le voisin",
+      "translationEn": "the neighbour",
       "example": "Mein Nachbar wohnt im vierten Stock.",
       "note": "au féminin : die Nachbarin",
       "audio": {
@@ -292,6 +311,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "déménager",
+      "translationEn": "to move (house)",
       "example": "Anfang März kann ich umziehen.",
       "note": "séparable : um|ziehen · Perfekt : ist umgezogen",
       "audio": {
@@ -306,6 +326,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "emménager",
+      "translationEn": "to move in",
       "example": "Am Samstag möchte ich einziehen.",
       "note": "séparable : ein|ziehen · contraire : ausziehen",
       "audio": {
@@ -320,6 +341,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "mettre, placer (debout)",
+      "translationEn": "to put, to place (upright)",
       "example": "Kannst du die Milch in den Kühlschrank stellen?",
       "note": "Wohin? + accusatif",
       "audio": {
@@ -334,6 +356,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "être (debout), se trouver",
+      "translationEn": "to stand, to be (upright), to be located",
       "example": "Die Milch soll im Kühlschrank stehen.",
       "note": "Wo? + datif · Perfekt : hat gestanden",
       "audio": {
@@ -348,6 +371,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "poser (à plat)",
+      "translationEn": "to lay, to put (down flat)",
       "example": "Ich will das Handy auf den Tisch legen.",
       "note": "Wohin? + accusatif",
       "audio": {
@@ -362,6 +386,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "être posé (à plat), se trouver",
+      "translationEn": "to lie (flat), to be located",
       "example": "Die Brille muss auf dem Nachttisch liegen.",
       "note": "Wo? + datif · Perfekt : hat gelegen",
       "audio": {
@@ -376,6 +401,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "accrocher ; être accroché",
+      "translationEn": "to hang (up); to be hanging",
       "example": "Darf ich Bilder an die Wände hängen?",
       "note": "Wohin? + acc. (hat gehängt) · Wo? + datif (hat gehangen)",
       "audio": {
@@ -390,6 +416,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "clair, lumineux",
+      "translationEn": "bright, light",
       "example": "Das Schlafzimmer ist schön hell.",
       "note": "contraire : dunkel",
       "audio": {

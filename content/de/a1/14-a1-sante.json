@@ -19,6 +19,7 @@
       "plural": "Köpfe",
       "partOfSpeech": "noun",
       "translation": "la tête",
+      "translationEn": "the head",
       "example": "Mein Kopf tut weh.",
       "note": null,
       "audio": {
@@ -33,6 +34,7 @@
       "plural": "Hälse",
       "partOfSpeech": "noun",
       "translation": "la gorge ; le cou",
+      "translationEn": "the throat; the neck",
       "example": "Mein Hals tut weh.",
       "note": null,
       "audio": {
@@ -47,6 +49,7 @@
       "plural": "Bäuche",
       "partOfSpeech": "noun",
       "translation": "le ventre",
+      "translationEn": "the stomach, the belly",
       "example": "Mein Bauch tut weh.",
       "note": null,
       "audio": {
@@ -61,6 +64,7 @@
       "plural": "Schmerzen",
       "partOfSpeech": "noun",
       "translation": "la douleur",
+      "translationEn": "the pain",
       "example": "Haben Sie Schmerzen?",
       "note": "surtout au pluriel : Ich habe Schmerzen.",
       "audio": {
@@ -75,6 +79,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le mal de tête",
+      "translationEn": "the headache",
       "example": "Ich habe Kopfschmerzen und Husten.",
       "note": "toujours au pluriel, sans article : Ich habe Kopfschmerzen.",
       "audio": {
@@ -89,6 +94,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le mal de gorge",
+      "translationEn": "the sore throat",
       "example": "Seit gestern habe ich Halsschmerzen.",
       "note": "toujours au pluriel ; de même : Bauchschmerzen",
       "audio": {
@@ -103,6 +109,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la toux",
+      "translationEn": "the cough",
       "example": "Ich habe Husten.",
       "note": "Ich habe Husten : je tousse.",
       "audio": {
@@ -117,6 +124,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "… fait mal",
+      "translationEn": "… hurts",
       "example": "Mein Kopf tut weh.",
       "note": "verbe séparable weh|tun",
       "audio": {
@@ -131,6 +139,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "malade",
+      "translationEn": "sick, ill",
       "example": "Ich bin krank.",
       "note": null,
       "audio": {
@@ -145,6 +154,7 @@
       "plural": "Termine",
       "partOfSpeech": "noun",
       "translation": "le rendez-vous",
+      "translationEn": "the appointment",
       "example": "Ich möchte einen Termin, bitte.",
       "note": null,
       "audio": {
@@ -159,6 +169,7 @@
       "plural": "Praxen",
       "partOfSpeech": "noun",
       "translation": "le cabinet (médical)",
+      "translationEn": "the practice (doctor’s office)",
       "example": "Die Praxis ist in der Marktstraße fünf.",
       "note": null,
       "audio": {
@@ -173,6 +184,7 @@
       "plural": "Apotheken",
       "partOfSpeech": "noun",
       "translation": "la pharmacie",
+      "translationEn": "the pharmacy",
       "example": "Wo ist die nächste Apotheke?",
       "note": null,
       "audio": {
@@ -187,6 +199,7 @@
       "plural": "Ärzte",
       "partOfSpeech": "noun",
       "translation": "le médecin",
+      "translationEn": "the doctor",
       "example": "Ich gehe heute zum Arzt.",
       "note": "féminin : die Ärztin, die Ärztinnen",
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "depuis",
+      "translationEn": "since, for (a period of time)",
       "example": "Ich habe seit gestern Husten.",
       "note": "+ datif ; avec le présent, comme en français",
       "audio": {
@@ -215,6 +229,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "hier",
+      "translationEn": "yesterday",
       "example": "Seit gestern Abend habe ich Halsschmerzen.",
       "note": null,
       "audio": {
@@ -229,6 +244,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "demain",
+      "translationEn": "tomorrow",
       "example": "Morgen rufe ich in der Praxis an.",
       "note": "heute Morgen : ce matin",
       "audio": {
@@ -243,6 +259,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "téléphoner, appeler",
+      "translationEn": "to call, to phone",
       "example": "Ich möchte in der Praxis anrufen.",
       "note": "séparable : an|rufen ; ich rufe … an",
       "audio": {
@@ -257,6 +274,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "aider",
+      "translationEn": "to help",
       "example": "Können Sie mir bitte helfen?",
       "note": "+ datif : mir, Ihnen",
       "audio": {
@@ -271,6 +289,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "ouvert",
+      "translationEn": "open",
       "example": "Ist die Apotheke noch offen?",
       "note": "contraire : geschlossen",
       "audio": {
@@ -285,6 +304,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ça me convient.",
+      "translationEn": "That suits me.",
       "example": "Heute um elf Uhr? Ja, das passt.",
       "note": null,
       "audio": {

@@ -25,6 +25,7 @@
       "plural": "Grundschulen",
       "partOfSpeech": "noun",
       "translation": "l’école primaire",
+      "translationEn": "the primary school, the elementary school",
       "example": "Alle Kinder gehen zuerst in die Grundschule.",
       "note": null,
       "audio": {
@@ -39,6 +40,7 @@
       "plural": "Gymnasien",
       "partOfSpeech": "noun",
       "translation": "le lycée (filière générale)",
+      "translationEn": "the academic secondary school (≈ grammar school)",
       "example": "Felix geht aufs Gymnasium.",
       "note": "faux ami : ce n’est pas une salle de sport",
       "audio": {
@@ -53,6 +55,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’examen de fin d’études secondaires",
+      "translationEn": "the school-leaving exam (university entrance qualification)",
       "example": "Nach dem Gymnasium macht man das Abitur.",
       "note": "comparable au baccalauréat",
       "audio": {
@@ -67,6 +70,7 @@
       "plural": "Noten",
       "partOfSpeech": "noun",
       "translation": "la note",
+      "translationEn": "the grade, the mark",
       "example": "Eine Eins ist die beste Note.",
       "note": "de 1 (sehr gut) à 6 (ungenügend)",
       "audio": {
@@ -81,6 +85,7 @@
       "plural": "Fächer",
       "partOfSpeech": "noun",
       "translation": "la matière (scolaire)",
+      "translationEn": "the (school) subject",
       "example": "Mein Lieblingsfach ist Geschichte.",
       "note": null,
       "audio": {
@@ -95,6 +100,7 @@
       "plural": "Ausbildungen",
       "partOfSpeech": "noun",
       "translation": "la formation professionnelle",
+      "translationEn": "the vocational training, the apprenticeship",
       "example": "Jana macht eine Ausbildung zur Elektronikerin.",
       "note": "en alternance : entreprise et école professionnelle",
       "audio": {
@@ -109,6 +115,7 @@
       "plural": "Betriebe",
       "partOfSpeech": "noun",
       "translation": "l’entreprise",
+      "translationEn": "the company, the business",
       "example": "Der Azubi arbeitet drei Tage im Betrieb.",
       "note": null,
       "audio": {
@@ -123,6 +130,7 @@
       "plural": "Berufsschulen",
       "partOfSpeech": "noun",
       "translation": "l’école professionnelle",
+      "translationEn": "the vocational school",
       "example": "Zwei Tage pro Woche lernt sie in der Berufsschule.",
       "note": null,
       "audio": {
@@ -137,6 +145,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire des études supérieures",
+      "translationEn": "to study (at university)",
       "example": "Meine Schwester möchte Medizin studieren.",
       "note": "réviser un examen : lernen",
       "audio": {
@@ -151,6 +160,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’environnement",
+      "translationEn": "the environment",
       "example": "Wir wollen die Umwelt schützen.",
       "note": null,
       "audio": {
@@ -165,6 +175,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les déchets, les ordures",
+      "translationEn": "the waste, the rubbish",
       "example": "Bei uns trennen alle den Müll.",
       "note": null,
       "audio": {
@@ -179,6 +190,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "trier, séparer",
+      "translationEn": "to sort, to separate",
       "example": "In Deutschland muss man den Müll trennen.",
       "note": null,
       "audio": {
@@ -193,6 +205,7 @@
       "plural": "Biotonnen",
       "partOfSpeech": "noun",
       "translation": "la poubelle des déchets organiques",
+      "translationEn": "the organic waste bin",
       "example": "Kartoffelschalen kommen in die Biotonne.",
       "note": null,
       "audio": {
@@ -207,6 +220,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les vieux papiers",
+      "translationEn": "the waste paper (for recycling)",
       "example": "Alte Zeitungen kommen ins Altpapier.",
       "note": null,
       "audio": {
@@ -221,6 +235,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la consigne",
+      "translationEn": "the deposit (on bottles)",
       "example": "Für die Flasche bekomme ich 25 Cent Pfand zurück.",
       "note": "die Pfandflasche : la bouteille consignée",
       "audio": {
@@ -235,6 +250,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "écologique",
+      "translationEn": "environmentally friendly, eco-friendly",
       "example": "Das Fahrrad ist umweltfreundlich.",
       "note": null,
       "audio": {
@@ -249,6 +265,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "économiser",
+      "translationEn": "to save",
       "example": "Ich möchte Energie sparen.",
       "note": null,
       "audio": {
@@ -263,6 +280,7 @@
       "plural": "Vorurteile",
       "partOfSpeech": "noun",
       "translation": "le préjugé",
+      "translationEn": "the prejudice",
       "example": "Ich glaube, das ist ein Vorurteil.",
       "note": "v se prononce [f] ; accent sur VOR",
       "audio": {
@@ -277,6 +295,7 @@
       "plural": "Klischees",
       "partOfSpeech": "noun",
       "translation": "le cliché",
+      "translationEn": "the cliché, the stereotype",
       "example": "Die Pünktlichkeit ist ein Klischee.",
       "note": null,
       "audio": {
@@ -291,6 +310,7 @@
       "plural": "Traditionen",
       "partOfSpeech": "noun",
       "translation": "la tradition",
+      "translationEn": "the tradition",
       "example": "Diese Tradition ist bei uns sehr wichtig.",
       "note": null,
       "audio": {
@@ -305,6 +325,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "ponctuel, à l’heure",
+      "translationEn": "punctual, on time",
       "example": "Bei der Arbeit sind alle pünktlich.",
       "note": null,
       "audio": {
@@ -319,6 +340,7 @@
       "plural": "Feiertage",
       "partOfSpeech": "noun",
       "translation": "le jour férié",
+      "translationEn": "the public holiday",
       "example": "Der 3. Oktober ist ein Feiertag.",
       "note": null,
       "audio": {
@@ -333,6 +355,7 @@
       "plural": "Feste",
       "partOfSpeech": "noun",
       "translation": "la fête",
+      "translationEn": "the festival, the celebration",
       "example": "Der Karneval ist das schönste Fest im Jahr.",
       "note": null,
       "audio": {
@@ -347,6 +370,7 @@
       "plural": "Weihnachtsmärkte",
       "partOfSpeech": "noun",
       "translation": "le marché de Noël",
+      "translationEn": "the Christmas market",
       "example": "Wir treffen uns auf dem Weihnachtsmarkt.",
       "note": null,
       "audio": {
@@ -361,6 +385,7 @@
       "plural": "Meinungen",
       "partOfSpeech": "noun",
       "translation": "l’opinion, l’avis",
+      "translationEn": "the opinion, the view",
       "example": "Meiner Meinung nach ist das System sinnvoll.",
       "note": "Meiner Meinung nach + verbe en 2e position",
       "audio": {
@@ -375,6 +400,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "trouver (donner son avis)",
+      "translationEn": "to find, to think (giving an opinion)",
       "example": "Ich finde, dass das System sinnvoll ist.",
       "note": "Ich finde, dass … : verbe conjugué à la fin",
       "audio": {
@@ -389,6 +415,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "croire",
+      "translationEn": "to believe, to think",
       "example": "Ich glaube, das ist ein Klischee.",
       "note": null,
       "audio": {
@@ -403,6 +430,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "sensé, utile",
+      "translationEn": "sensible, useful",
       "example": "Ich finde die Mülltrennung sinnvoll.",
       "note": null,
       "audio": {
@@ -417,6 +445,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "tutoyer",
+      "translationEn": "to address someone informally (with “du”)",
       "example": "Wollen wir uns duzen?",
       "note": "das Du anbieten : proposer le tutoiement",
       "audio": {
@@ -431,6 +460,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "vouvoyer",
+      "translationEn": "to address someone formally (with “Sie”)",
       "example": "Meine Professorin muss ich siezen.",
       "note": null,
       "audio": {

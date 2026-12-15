@@ -23,6 +23,7 @@
       "plural": "Verfilmungen",
       "partOfSpeech": "noun",
       "translation": "l’adaptation cinématographique",
+      "translationEn": "the film adaptation",
       "example": "Die Verfilmung des Romans läuft seit Oktober im Kino.",
       "note": "verfilmen : adapter au cinéma",
       "audio": {
@@ -37,6 +38,7 @@
       "plural": "Vorlagen",
       "partOfSpeech": "noun",
       "translation": "l’œuvre originale, le modèle",
+      "translationEn": "the original (work), the source material",
       "example": "Der Film hält sich nicht eng an die literarische Vorlage.",
       "note": null,
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Handlungen",
       "partOfSpeech": "noun",
       "translation": "l’intrigue, l’action",
+      "translationEn": "the plot, the action",
       "example": "Die Handlung spielt in einem einzigen Sommer.",
       "note": null,
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Hauptfiguren",
       "partOfSpeech": "noun",
       "translation": "le personnage principal",
+      "translationEn": "the main character",
       "example": "Die Hauptfigur des Romans arbeitet nachts auf einer Fähre.",
       "note": null,
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Perspektiven",
       "partOfSpeech": "noun",
       "translation": "le point de vue (narratif)",
+      "translationEn": "the (narrative) perspective, the point of view",
       "example": "Der Roman erzählt die Geschichte aus drei Perspektiven.",
       "note": "aus der Sicht von … : du point de vue de …",
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Rezensionen",
       "partOfSpeech": "noun",
       "translation": "la critique, le compte rendu",
+      "translationEn": "the review",
       "example": "Vor dem Kinobesuch lese ich gern eine Rezension.",
       "note": "synonyme : die Kritik",
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le public",
+      "translationEn": "the audience",
       "example": "Das Publikum hat am Ende lange applaudiert.",
       "note": "sans pluriel · verbe au singulier",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Leinwände",
       "partOfSpeech": "noun",
       "translation": "l’écran (de cinéma)",
+      "translationEn": "the (cinema) screen",
       "example": "Diese Bilder muss man auf der großen Leinwand sehen.",
       "note": null,
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Hauptrollen",
       "partOfSpeech": "noun",
       "translation": "le rôle principal",
+      "translationEn": "the leading role, the lead",
       "example": "Die Hauptrolle spielt eine bisher unbekannte Schauspielerin.",
       "note": "eine Rolle besetzen : attribuer un rôle",
       "audio": {
@@ -149,6 +158,7 @@
       "plural": "Debüts",
       "partOfSpeech": "noun",
       "translation": "le premier roman, le premier film",
+      "translationEn": "the debut (first novel, first film)",
       "example": "„Nachtfähre“ ist das Debüt einer jungen Autorin.",
       "note": "der Debütroman",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "captivant",
+      "translationEn": "gripping, captivating",
       "example": "Den fesselnden Roman habe ich in zwei Nächten gelesen.",
       "note": "fesseln : captiver",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "qui traîne en longueur",
+      "translationEn": "long-winded, dragging",
       "example": "Der Mittelteil des Films ist etwas langatmig.",
       "note": null,
       "audio": {
@@ -191,6 +203,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "complexe, à plusieurs niveaux",
+      "translationEn": "complex, multilayered",
       "example": "Die Figuren sind vielschichtig und widersprüchlich.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "prévisible",
+      "translationEn": "predictable",
       "example": "Das Ende war leider ziemlich vorhersehbar.",
       "note": null,
       "audio": {
@@ -219,6 +233,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "kitsch, mièvre",
+      "translationEn": "kitschy, schmaltzy",
       "example": "Mit Musik und Sonnenaufgang wirkt die Schlussszene kitschig.",
       "note": "der Kitsch",
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "parler de, avoir pour sujet",
+      "translationEn": "to be about, to deal with",
       "example": "Der Roman handelt von zwei Geschwistern, die sich fremd geworden sind.",
       "note": "+ datif · es handelt sich um : il s’agit de",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se confronter à, examiner en profondeur",
+      "translationEn": "to grapple with, to examine closely",
       "example": "Der Film setzt sich mit Schuld und Vergebung auseinander.",
       "note": "+ datif · séparable : auseinander|setzen",
       "audio": {
@@ -261,6 +278,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "critiquer",
+      "translationEn": "to criticize",
       "example": "Der Kritiker übt vor allem am Ende des Films Kritik.",
       "note": "+ datif",
       "audio": {
@@ -275,6 +293,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "faire réfléchir",
+      "translationEn": "to make people think, to be thought-provoking",
       "example": "Ein guter Film regt zum Nachdenken an.",
       "note": "séparable : an|regen",
       "audio": {
@@ -289,6 +308,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prendre la défense de, plaider pour",
+      "translationEn": "to stand up for, to make a case for",
       "example": "Die Autorin bricht eine Lanze für das Kino.",
       "note": "+ accusatif",
       "audio": {
@@ -303,6 +323,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être dans l’air du temps",
+      "translationEn": "to capture the spirit of the times, to strike a chord",
       "example": "Mit seinem Thema trifft der Roman den Nerv der Zeit.",
       "note": null,
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se laisser prendre par, accepter de s’engager dans",
+      "translationEn": "to let oneself get drawn into, to open oneself up to",
       "example": "Im Kino lässt man sich ganz auf eine Geschichte ein.",
       "note": "+ accusatif · séparable : ein|lassen",
       "audio": {
@@ -331,6 +353,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’écarter de",
+      "translationEn": "to deviate from, to depart from",
       "example": "Eine Verfilmung darf von ihrer Vorlage abweichen.",
       "note": "+ datif · séparable : ab|weichen",
       "audio": {

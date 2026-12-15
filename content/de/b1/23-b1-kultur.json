@@ -24,6 +24,7 @@
       "plural": "Ausstellungen",
       "partOfSpeech": "noun",
       "translation": "l’exposition",
+      "translationEn": "the exhibition",
       "example": "Die Ausstellung zeigt Fotos vom alten Viertel.",
       "note": null,
       "audio": {
@@ -38,6 +39,7 @@
       "plural": "Aufführungen",
       "partOfSpeech": "noun",
       "translation": "la représentation (théâtre, concert)",
+      "translationEn": "the performance (theatre, concert)",
       "example": "Nach der Aufführung haben alle lange geklatscht.",
       "note": "aufführen : jouer, représenter",
       "audio": {
@@ -52,6 +54,7 @@
       "plural": "Vorstellungen",
       "partOfSpeech": "noun",
       "translation": "la séance, la représentation",
+      "translationEn": "the showing, the performance",
       "example": "Die Vorstellung beginnt um halb acht.",
       "note": "aussi : la présentation, l’idée",
       "audio": {
@@ -66,6 +69,7 @@
       "plural": "Veranstaltungen",
       "partOfSpeech": "noun",
       "translation": "l’événement, la manifestation",
+      "translationEn": "the event",
       "example": "Alle Veranstaltungen stehen im Programm.",
       "note": null,
       "audio": {
@@ -80,6 +84,7 @@
       "plural": "Führungen",
       "partOfSpeech": "noun",
       "translation": "la visite guidée",
+      "translationEn": "the guided tour",
       "example": "Die Führung beginnt samstags um elf Uhr.",
       "note": null,
       "audio": {
@@ -94,6 +99,7 @@
       "plural": "Theaterstücke",
       "partOfSpeech": "noun",
       "translation": "la pièce de théâtre",
+      "translationEn": "the play",
       "example": "Das Theaterstück ist eine Komödie.",
       "note": null,
       "audio": {
@@ -108,6 +114,7 @@
       "plural": "Bühnen",
       "partOfSpeech": "noun",
       "translation": "la scène",
+      "translationEn": "the stage",
       "example": "Auf der Bühne stehen nur ein paar Koffer.",
       "note": null,
       "audio": {
@@ -122,6 +129,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le public",
+      "translationEn": "the audience",
       "example": "Das Publikum hat viel gelacht.",
       "note": "singulier en allemand : das Publikum lacht",
       "audio": {
@@ -136,6 +144,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’entrée (prix)",
+      "translationEn": "the admission (fee)",
       "example": "Der Eintritt ist für Kinder frei.",
       "note": "Eintritt frei : entrée libre",
       "audio": {
@@ -150,6 +159,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "à tarif réduit",
+      "translationEn": "reduced, at a reduced rate",
       "example": "Für Studierende ist der Eintritt ermäßigt.",
       "note": "die Ermäßigung : la réduction",
       "audio": {
@@ -164,6 +174,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "complet (plus de billets)",
+      "translationEn": "sold out",
       "example": "Die Vorstellung am Samstag ist leider ausverkauft.",
       "note": null,
       "audio": {
@@ -178,6 +189,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "recommandable, à voir",
+      "translationEn": "worth recommending, worth seeing",
       "example": "Das Konzert ist sehr empfehlenswert.",
       "note": "empfehlen : recommander",
       "audio": {
@@ -192,6 +204,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "divertissant",
+      "translationEn": "entertaining",
       "example": "Wir haben einen unterhaltsamen Abend verbracht.",
       "note": null,
       "audio": {
@@ -206,6 +219,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "valoir la peine",
+      "translationEn": "to be worth it, to be worthwhile",
       "example": "Die Ausstellung lohnt sich wirklich.",
       "note": "Es lohnt sich, früh zu kommen.",
       "audio": {
@@ -220,6 +234,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "avoir lieu",
+      "translationEn": "to take place",
       "example": "Das Fest findet auf dem Dorfplatz statt.",
       "note": "séparable : statt|finden · Perfekt : hat stattgefunden",
       "audio": {
@@ -234,6 +249,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "applaudir",
+      "translationEn": "to clap, to applaud",
       "example": "Am Ende klatschten die Zuschauer minutenlang.",
       "note": null,
       "audio": {
@@ -248,6 +264,7 @@
       "plural": "Veranstaltungskalender",
       "partOfSpeech": "noun",
       "translation": "l’agenda culturel",
+      "translationEn": "the events calendar",
       "example": "Im Veranstaltungskalender steht, wann das Konzert ist.",
       "note": null,
       "audio": {
@@ -262,6 +279,7 @@
       "plural": "Feste",
       "partOfSpeech": "noun",
       "translation": "la fête",
+      "translationEn": "the celebration, the festival",
       "example": "Das Fest beginnt am 1. Mai um elf Uhr.",
       "note": "ein Fest feiern",
       "audio": {
@@ -276,6 +294,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "fêter, faire la fête",
+      "translationEn": "to celebrate, to party",
       "example": "Nach dem Aufstellen wird bis spät gefeiert.",
       "note": null,
       "audio": {
@@ -290,6 +309,7 @@
       "plural": "Bräuche",
       "partOfSpeech": "noun",
       "translation": "la coutume",
+      "translationEn": "the custom",
       "example": "Den Maibaum zu stehlen ist ein alter Brauch.",
       "note": "synonyme : die Tradition",
       "audio": {
@@ -304,6 +324,7 @@
       "plural": "Feiertage",
       "partOfSpeech": "noun",
       "translation": "le jour férié",
+      "translationEn": "the public holiday",
       "example": "Der 1. Mai ist in Deutschland ein Feiertag.",
       "note": null,
       "audio": {
@@ -318,6 +339,7 @@
       "plural": "Traditionen",
       "partOfSpeech": "noun",
       "translation": "la tradition",
+      "translationEn": "the tradition",
       "example": "Das Maifest hat im Dorf eine lange Tradition.",
       "note": null,
       "audio": {
@@ -332,6 +354,7 @@
       "plural": "Umzüge",
       "partOfSpeech": "noun",
       "translation": "le défilé (dans une fête)",
+      "translationEn": "the parade (at a festival)",
       "example": "Beim Umzug fahren geschmückte Wagen durch die Stadt.",
       "note": "aussi : le déménagement",
       "audio": {
@@ -346,6 +369,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se déguiser",
+      "translationEn": "to dress up (in costume)",
       "example": "Im Karneval verkleiden sich viele Menschen.",
       "note": "das Kostüm : le costume, le déguisement",
       "audio": {
@@ -360,6 +384,7 @@
       "plural": "Kritiken",
       "partOfSpeech": "noun",
       "translation": "la critique (article)",
+      "translationEn": "the review (in a newspaper)",
       "example": "Die Kritik in der Zeitung war sehr positiv.",
       "note": null,
       "audio": {

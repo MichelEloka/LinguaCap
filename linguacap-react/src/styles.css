@@ -215,6 +215,7 @@ a .stat-card:hover, a.stat-card:hover { border-color: var(--ink-2); }
 .primary-nav a[aria-current="page"]::after { transform: none; }
 .header-cta { margin-left: auto; }
 .primary-nav ~ .header-cta { margin-left: 0; }
+.header-locale { display: flex; flex-shrink: 0; }
 .primary-nav .mobile-access, .icon-button.menu-toggle { display: none; }
 .workspace-body { padding-block: 3rem 4.5rem; }
 .connected-panel { width: min(100%, 520px); }
@@ -241,6 +242,7 @@ a .stat-card:hover, a.stat-card:hover { border-color: var(--ink-2); }
   .site-header, .header-inner { min-height: 60px; }
   .header-inner { justify-content: space-between; }
   .header-cta { display: none; }
+  .header-locale { margin-left: auto; }
   .icon-button.menu-toggle { display: inline-flex; }
   .primary-nav {
     display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: .15rem; margin: 0;

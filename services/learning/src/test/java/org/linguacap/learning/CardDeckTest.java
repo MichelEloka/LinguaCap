@@ -51,7 +51,7 @@ class CardDeckTest {
             {'versionId': '7d0c1f5e-8a54-4c0e-9d7a-2f4f3c2b1a00', 'levelCode': 'A1', 'moduleId': 'a1-sante',
              'moduleTitle': 'Santé', 'entries': [
                {'id': 'kopf', 'word': 'Kopf', 'article': 'der', 'plural': 'Köpfe', 'partOfSpeech': 'noun',
-                'translation': 'la tête', 'example': 'Mein Kopf tut weh.', 'note': null,
+                'translation': 'la tête', 'translationEn': 'the head', 'example': 'Mein Kopf tut weh.', 'note': null,
                 'audio': {'assetId': 'a1-sante-lexique', 'assetVersion': 2, 'start': 0.0, 'end': 1.45}},
                {'id': 'weh-tun', 'word': 'wehtun', 'article': null, 'plural': null, 'partOfSpeech': 'verb',
                 'translation': 'faire mal', 'example': null, 'note': 'séparable : weh|tun',
@@ -76,6 +76,8 @@ class CardDeckTest {
         assertEquals("der", kopf.article());
         assertEquals("Köpfe", kopf.plural());
         assertEquals("la tête", kopf.translation());
+        assertEquals("the head", kopf.translationEn(), "traduction anglaise (EVO-070)");
+        assertNull(contents.get(1).translationEn(), "sans traduction anglaise : la française la remplace");
         assertEquals("Santé", kopf.moduleTitle());
         assertEquals(new CardRules.AudioRef("a1-sante-lexique", 2, 0.0, 1.45), kopf.audio());
         assertEquals(List.of("meaning", "recall", "gender", "pronunciation"), CardRules.facets(kopf));
@@ -189,6 +191,8 @@ class CardDeckTest {
         assertEquals("gender", view.facet());
         assertEquals("Kopf", view.word());
         assertEquals("der", view.article());
+        assertEquals("la tête", view.translation());
+        assertEquals("the head", view.translationEn());
         assertEquals(new CardResource.CardSource("lexicon", "A1", "a1-sante", "Santé", "kopf", null), view.source());
         assertEquals(new LexiconContent.LexiconAudio("https://media.example/lexique.mp3", 0.0, 1.45), view.audio());
         assertNull(view.dueAt(), "carte nouvelle");
@@ -202,6 +206,7 @@ class CardDeckTest {
         CardResource.CardView orphan = CardDeck.view(gone, null, Map.of(), NOW);
         assertEquals("", orphan.word(), "source disparue");
         assertEquals("", orphan.translation());
+        assertNull(orphan.translationEn());
         assertEquals(LEARNER, orphan.source().wordId());
         assertNull(orphan.next(), "carte suspendue : aucune note possible");
     }

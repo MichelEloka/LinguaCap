@@ -74,7 +74,7 @@ function ThreadRow({ thread, side, relation, current, onOpen }: { thread: Thread
           </span>
           {(side !== 'staff' || thread.channel !== 'teacher') && <small className="ex-row-role">{threadRole(thread, side, relation)}</small>}
           <span className="ex-row-preview">
-            <span>{last ? `${own ? 'Vous : ' : ''}${last.preview}` : side === 'staff' ? 'Aucun message pour le moment' : 'Écrivez le premier message'}</span>
+            <span>{last ? <>{own && 'Vous : '}<span translate="no">{last.preview}</span></> : side === 'staff' ? 'Aucun message pour le moment' : 'Écrivez le premier message'}</span>
             {thread.unread > 0 && <b className="ex-count" aria-hidden="true">{thread.unread > 9 ? '9+' : thread.unread}</b>}
           </span>
         </span>

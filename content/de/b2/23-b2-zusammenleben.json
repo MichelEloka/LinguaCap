@@ -22,6 +22,7 @@
       "plural": "Konflikte",
       "partOfSpeech": "noun",
       "translation": "le conflit",
+      "translationEn": "the conflict",
       "example": "Der Konflikt im Haus dauert schon seit dem Frühjahr.",
       "note": "einen Konflikt lösen, austragen",
       "audio": {
@@ -36,6 +37,7 @@
       "plural": "Missverständnisse",
       "partOfSpeech": "noun",
       "translation": "le malentendu",
+      "translationEn": "the misunderstanding",
       "example": "Beim Mittagessen haben sie das Missverständnis ausgeräumt.",
       "note": "ein Missverständnis ausräumen : dissiper un malentendu",
       "audio": {
@@ -50,6 +52,7 @@
       "plural": "Mediationen",
       "partOfSpeech": "noun",
       "translation": "la médiation",
+      "translationEn": "the mediation",
       "example": "Die Stadt bietet eine kostenlose Mediation für Nachbarn an.",
       "note": "der Mediator, die Mediatorin",
       "audio": {
@@ -64,6 +67,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "servir d’intermédiaire entre",
+      "translationEn": "to mediate between, to act as a go-between",
       "example": "Frau Wolters vermittelt zwischen den beiden Nachbarn.",
       "note": "+ datif",
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Vereinbarungen",
       "partOfSpeech": "noun",
       "translation": "l’accord, la convention",
+      "translationEn": "the agreement, the arrangement",
       "example": "Die Nachbarn haben eine Vereinbarung für vier Wochen getroffen.",
       "note": "eine Vereinbarung treffen",
       "audio": {
@@ -92,6 +97,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se mettre d’accord sur",
+      "translationEn": "to agree on",
       "example": "Wir konnten uns auf eine Probezeit einigen.",
       "note": "+ accusatif · die Einigung",
       "audio": {
@@ -106,6 +112,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "tenir compte de, ménager",
+      "translationEn": "to be considerate of, to show consideration for",
       "example": "Bitte nehmen Sie Rücksicht auf die Nachbarn, die nachts arbeiten.",
       "note": "+ accusatif · rücksichtsvoll",
       "audio": {
@@ -120,6 +127,7 @@
       "plural": "Vorurteile",
       "partOfSpeech": "noun",
       "translation": "le préjugé",
+      "translationEn": "the prejudice",
       "example": "Gemeinsame Projekte helfen, Vorurteile abzubauen.",
       "note": "Vorurteile abbauen : faire reculer les préjugés",
       "audio": {
@@ -134,6 +142,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "mettre quelqu’un dans une case",
+      "translationEn": "to pigeonhole someone",
       "example": "Man sollte niemanden wegen seiner Herkunft in eine Schublade stecken.",
       "note": null,
       "audio": {
@@ -148,6 +157,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se plaindre de",
+      "translationEn": "to complain about",
       "example": "Herr Wieczorek hat sich bei der Hausverwaltung über den Lärm beschwert.",
       "note": "+ accusatif · bei jemandem",
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "aborder, évoquer (un sujet)",
+      "translationEn": "to raise, to bring up (a topic)",
       "example": "Ich möchte heute ein schwieriges Thema zur Sprache bringen.",
       "note": "passif : zur Sprache kommen",
       "audio": {
@@ -176,6 +187,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "remettre en question",
+      "translationEn": "to question, to call into question",
       "example": "Niemand will Ihre Erfahrung in Frage stellen.",
       "note": "aussi : infrage stellen · in Frage kommen : entrer en ligne de compte",
       "audio": {
@@ -190,6 +202,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "jouer un rôle",
+      "translationEn": "to play a role",
       "example": "Der Kontext spielt bei der Kommunikation eine große Rolle.",
       "note": null,
       "audio": {
@@ -204,6 +217,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "s’accommoder de (un inconvénient)",
+      "translationEn": "to put up with (a drawback)",
       "example": "Für eine ruhige Wohnung nehme ich einen längeren Weg in Kauf.",
       "note": null,
       "audio": {
@@ -218,6 +232,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "exprimer",
+      "translationEn": "to express",
       "example": "Mit seiner Entschuldigung hat er seinen guten Willen zum Ausdruck gebracht.",
       "note": "passif : zum Ausdruck kommen",
       "audio": {
@@ -232,6 +247,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "entrer en conflit avec",
+      "translationEn": "to come into conflict with",
       "example": "Ohne es zu wollen, ist er mit seinen Nachbarn in Konflikt geraten.",
       "note": "+ datif · geraten : arriver dans (sans le vouloir)",
       "audio": {
@@ -246,6 +262,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prêter (une intention) à quelqu’un",
+      "translationEn": "to attribute (an intention) to someone, to insinuate",
       "example": "Ich will Ihnen keine böse Absicht unterstellen.",
       "note": "jemandem etwas unterstellen · inséparable dans ce sens",
       "audio": {
@@ -260,6 +277,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "demander des précisions",
+      "translationEn": "to ask for clarification",
       "example": "Wenn mich etwas irritiert, frage ich lieber nach.",
       "note": "séparable : nach|fragen",
       "audio": {
@@ -274,6 +292,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "sensible, susceptible",
+      "translationEn": "sensitive, touchy",
       "example": "Bei Kritik an seiner Arbeit ist er sehr empfindlich.",
       "note": null,
       "audio": {
@@ -288,6 +307,7 @@
       "plural": "Ich-Botschaften",
       "partOfSpeech": "noun",
       "translation": "le message en « je »",
+      "translationEn": "the “I” statement",
       "example": "Eine Ich-Botschaft beschreibt, wie es mir geht, statt den anderen anzuklagen.",
       "note": null,
       "audio": {
@@ -302,6 +322,7 @@
       "plural": "Hausordnungen",
       "partOfSpeech": "noun",
       "translation": "le règlement intérieur (d’un immeuble)",
+      "translationEn": "the house rules (of a building)",
       "example": "Laut Hausordnung gehören Fahrräder nicht in den Flur.",
       "note": null,
       "audio": {
@@ -316,6 +337,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’interlocuteur, la personne en face",
+      "translationEn": "the other person (in a conversation), the person opposite",
       "example": "Unterstellen Sie Ihrem Gegenüber zunächst eine gute Absicht.",
       "note": "sans pluriel dans ce sens",
       "audio": {
@@ -330,6 +352,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’excuser auprès de … pour",
+      "translationEn": "to apologize to … for",
       "example": "Ich möchte mich bei Ihnen für die Zettel entschuldigen.",
       "note": "bei + datif (personne), für + accusatif (chose)",
       "audio": {

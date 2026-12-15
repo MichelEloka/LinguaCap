@@ -19,6 +19,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je m’intéresse à …",
+      "translationEn": "I’m interested in …",
       "example": "Ich interessiere mich für Ihren Intensivkurs im Juli.",
       "note": "+ accusatif",
       "audio": {
@@ -33,6 +34,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "J’aimerais savoir si …",
+      "translationEn": "I would like to know whether …",
       "example": "Ich würde gern wissen, ob die Prüfung im Preis enthalten ist.",
       "note": "verbe à la fin après ob",
       "audio": {
@@ -47,6 +49,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Pourriez-vous m’indiquer … ?",
+      "translationEn": "Could you please tell me …?",
       "example": "Könnten Sie mir bitte mitteilen, wie viele Personen in einer Gruppe sind?",
       "note": "séparable : mit|teilen",
       "audio": {
@@ -61,6 +64,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être compris dans le prix",
+      "translationEn": "to be included in the price",
       "example": "Das Lehrbuch ist im Preis enthalten.",
       "note": null,
       "audio": {
@@ -75,6 +79,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Pour moi, il est important que …",
+      "translationEn": "For me, it is important that …",
       "example": "Für mich ist wichtig, dass der Kurs abends stattfindet.",
       "note": "verbe à la fin après dass",
       "audio": {
@@ -89,6 +94,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "par rapport à, comparé à",
+      "translationEn": "compared to, in comparison with",
       "example": "Im Vergleich zu Kurs A ist Kurs B billiger.",
       "note": "+ datif",
       "audio": {
@@ -103,6 +109,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Un avantage, c’est que …",
+      "translationEn": "One advantage is that …",
       "example": "Ein Vorteil ist, dass man zu Hause lernen kann.",
       "note": "contraire : Ein Nachteil ist, dass …",
       "audio": {
@@ -117,6 +124,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se décider pour, choisir",
+      "translationEn": "to decide on, to choose",
       "example": "Am Ende habe ich mich für den Abendkurs entschieden.",
       "note": "+ accusatif · entschied, hat entschieden",
       "audio": {
@@ -131,6 +139,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "À mon avis …",
+      "translationEn": "In my opinion …",
       "example": "Meiner Meinung nach ist eine Lerngruppe sehr hilfreich.",
       "note": "le verbe suit directement : Meiner Meinung nach ist …",
       "audio": {
@@ -145,6 +154,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je suis d’avis que …",
+      "translationEn": "I am of the opinion that …",
       "example": "Ich bin der Meinung, dass Apps einen Kurs nicht ersetzen.",
       "note": null,
       "audio": {
@@ -159,6 +169,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "d’un côté …, de l’autre …",
+      "translationEn": "on the one hand …, on the other hand …",
       "example": "Einerseits sind Apps billig, andererseits fehlt der Kontakt zu anderen.",
       "note": "verbe juste après chaque connecteur",
       "audio": {
@@ -173,6 +184,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Tout compte fait …, en résumé …",
+      "translationEn": "All in all …, to sum up …",
       "example": "Alles in allem finde ich den Präsenzkurs besser.",
       "note": null,
       "audio": {
@@ -187,6 +199,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Merci d’avance.",
+      "translationEn": "Thank you in advance.",
       "example": "Vielen Dank im Voraus für Ihre Antwort.",
       "note": null,
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Dans l’attente de votre réponse.",
+      "translationEn": "I look forward to your reply.",
       "example": "Ich freue mich auf Ihre Antwort und grüße Sie herzlich.",
       "note": "sich freuen auf + accusatif",
       "audio": {
@@ -215,6 +229,7 @@
       "plural": "Anzahlungen",
       "partOfSpeech": "noun",
       "translation": "l’acompte",
+      "translationEn": "the deposit, the down payment",
       "example": "Bei der Anmeldung zahlt man eine Anzahlung von 100 Euro.",
       "note": null,
       "audio": {

@@ -18,6 +18,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "demi ; (heure) et demie, avant l’heure suivante",
+      "translationEn": "half; (time) half an hour before the next hour (“halb acht” = 7:30)",
       "example": "Es ist halb acht.",
       "note": "halb acht = 7 h 30 : la demi-heure avant huit heures",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": "Viertel",
       "partOfSpeech": "noun",
       "translation": "le quart",
+      "translationEn": "the quarter",
       "example": "Es ist Viertel nach acht.",
       "note": "Viertel nach acht = 8 h 15 ; Viertel vor acht = 7 h 45",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "après ; (heure) et …",
+      "translationEn": "after; (time) past …",
       "example": "Der Kurs fängt um Viertel nach neun an.",
       "note": null,
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "avant ; (heure) moins …",
+      "translationEn": "before; (time) to …",
       "example": "Wir essen um Viertel vor zwölf.",
       "note": null,
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se lever",
+      "translationEn": "to get up",
       "example": "Ich stehe um halb sieben auf.",
       "note": "séparable : auf|stehen",
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prendre le petit-déjeuner",
+      "translationEn": "to have breakfast",
       "example": "Wir frühstücken um sieben Uhr.",
       "note": null,
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "commencer",
+      "translationEn": "to begin, to start",
       "example": "Wir fangen um neun Uhr an.",
       "note": "séparable : an|fangen ; er fängt an",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "déjeuner",
+      "translationEn": "to have lunch",
       "example": "Wann isst du zu Mittag?",
       "note": "du isst, er isst",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire les courses",
+      "translationEn": "to do the shopping, to go shopping",
       "example": "Danach kaufe ich ein.",
       "note": "séparable : ein|kaufen",
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "téléphoner à, appeler",
+      "translationEn": "to call, to phone",
       "example": "Am Abend rufen wir Papa an.",
       "note": "séparable : an|rufen ; + accusatif : Ich rufe dich an.",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "avant, auparavant",
+      "translationEn": "before, beforehand",
       "example": "Vorher fahre ich mit dem Bus.",
       "note": null,
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "ensuite, après",
+      "translationEn": "afterwards, after that",
       "example": "Danach kaufe ich ein.",
       "note": null,
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "le matin",
+      "translationEn": "in the morning, mornings",
       "example": "Morgens frühstücke ich um sieben.",
       "note": null,
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "le soir",
+      "translationEn": "in the evening, evenings",
       "example": "Abends rufe ich Papa an.",
       "note": null,
       "audio": {

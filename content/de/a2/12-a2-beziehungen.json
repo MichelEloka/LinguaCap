@@ -26,6 +26,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "avoir l’air, ressembler à",
+      "translationEn": "to look, to look like",
       "example": "Wie soll er denn aussehen?",
       "note": "séparable : aus|sehen — Wie sieht er aus?",
       "audio": {
@@ -40,6 +41,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’apparence, l’aspect",
+      "translationEn": "the appearance, the looks",
       "example": "Für mich ist das Aussehen nicht so wichtig.",
       "note": null,
       "audio": {
@@ -54,6 +56,7 @@
       "plural": "Haare",
       "partOfSpeech": "noun",
       "translation": "le cheveu ; les cheveux (pluriel)",
+      "translationEn": "a hair; die Haare (plural) = hair",
       "example": "Sie hat lange blonde Haare.",
       "note": "on dit surtout die Haare, au pluriel",
       "audio": {
@@ -68,6 +71,7 @@
       "plural": "Brillen",
       "partOfSpeech": "noun",
       "translation": "les lunettes",
+      "translationEn": "the glasses",
       "example": "Jonas trägt eine Brille.",
       "note": "un singulier en allemand : eine Brille",
       "audio": {
@@ -82,6 +86,7 @@
       "plural": "Bärte",
       "partOfSpeech": "noun",
       "translation": "la barbe",
+      "translationEn": "the beard",
       "example": "Mein Onkel hat einen langen Bart.",
       "note": null,
       "audio": {
@@ -96,6 +101,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "mince",
+      "translationEn": "slim, slender",
       "example": "Er ist groß und schlank.",
       "note": "plus poli que dünn",
       "audio": {
@@ -110,6 +116,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "aimable",
+      "translationEn": "friendly, kind",
       "example": "Die Nachbarin von oben ist immer freundlich.",
       "note": null,
       "audio": {
@@ -124,6 +131,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "drôle, amusant",
+      "translationEn": "funny, fun",
       "example": "Jonas ist lustig, aber am Anfang ein bisschen schüchtern.",
       "note": null,
       "audio": {
@@ -138,6 +146,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "serviable",
+      "translationEn": "helpful",
       "example": "Mein Kollege ist sehr hilfsbereit.",
       "note": null,
       "audio": {
@@ -152,6 +161,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "honnête, franc",
+      "translationEn": "honest, frank",
       "example": "Eine gute Freundin ist ehrlich.",
       "note": null,
       "audio": {
@@ -166,6 +176,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "patient",
+      "translationEn": "patient",
       "example": "Ein Lehrer muss geduldig sein.",
       "note": "contraire : ungeduldig",
       "audio": {
@@ -180,6 +191,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "timide",
+      "translationEn": "shy",
       "example": "Am Anfang war sie ein bisschen schüchtern.",
       "note": "contraire : offen",
       "audio": {
@@ -194,6 +206,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "sociable",
+      "translationEn": "sociable, outgoing",
       "example": "Mein Bruder ist gesellig und geht gern auf Partys.",
       "note": null,
       "audio": {
@@ -208,6 +221,7 @@
       "plural": "Bekannten",
       "partOfSpeech": "noun",
       "translation": "la connaissance (personne)",
+      "translationEn": "the acquaintance",
       "example": "Er ist ein guter Bekannter von mir.",
       "note": "se décline comme un adjectif : ein Bekannter, eine Bekannte",
       "audio": {
@@ -222,6 +236,7 @@
       "plural": "Kollegen",
       "partOfSpeech": "noun",
       "translation": "le collègue",
+      "translationEn": "the colleague",
       "example": "Ich habe einen sehr netten Kollegen.",
       "note": "accusatif et datif : den / dem Kollegen ; féminin : die Kollegin",
       "audio": {
@@ -236,6 +251,7 @@
       "plural": "Nachbarn",
       "partOfSpeech": "noun",
       "translation": "le voisin",
+      "translationEn": "the neighbour",
       "example": "Unser Nachbar ist heute schlecht gelaunt.",
       "note": "accusatif et datif : den / dem Nachbarn ; féminin : die Nachbarin",
       "audio": {
@@ -250,6 +266,7 @@
       "plural": "Kumpels",
       "partOfSpeech": "noun",
       "translation": "le pote, le copain",
+      "translationEn": "the mate, the buddy",
       "example": "Am Samstag treffe ich meinen Kumpel.",
       "note": "familier, sans forme féminine",
       "audio": {
@@ -264,6 +281,7 @@
       "plural": "Freundschaften",
       "partOfSpeech": "noun",
       "translation": "l’amitié",
+      "translationEn": "the friendship",
       "example": "In einer Freundschaft ist Vertrauen wichtig.",
       "note": null,
       "audio": {
@@ -278,6 +296,7 @@
       "plural": "Einladungen",
       "partOfSpeech": "noun",
       "translation": "l’invitation",
+      "translationEn": "the invitation",
       "example": "Ich danke dir für die Einladung.",
       "note": null,
       "audio": {
@@ -292,6 +311,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "inviter",
+      "translationEn": "to invite",
       "example": "Ich möchte dich zu meiner Party einladen.",
       "note": "séparable : ein|laden · du lädst ein",
       "audio": {
@@ -306,6 +326,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire la connaissance de",
+      "translationEn": "to get to know, to meet",
       "example": "Ich möchte deine Freunde gern kennenlernen.",
       "note": "Perfekt : Wir haben uns im Tanzkurs kennengelernt.",
       "audio": {
@@ -320,6 +341,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se retrouver, se voir",
+      "translationEn": "to meet (up), to see each other",
       "example": "Die Kollegen treffen sich oft in der Mittagspause.",
       "note": "wir treffen uns · Perfekt : haben sich getroffen",
       "audio": {
@@ -334,6 +356,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se réjouir",
+      "translationEn": "to be happy, to look forward to",
       "example": "Alle freuen sich auf das Wochenende.",
       "note": "auf + accusatif : à venir · über + accusatif : déjà là",
       "audio": {
@@ -348,6 +371,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se donner rendez-vous",
+      "translationEn": "to arrange to meet, to make a date",
       "example": "Sie wollen sich zum Mittagessen verabreden.",
       "note": "Perfekt : haben sich verabredet",
       "audio": {
@@ -362,6 +386,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "tomber amoureux",
+      "translationEn": "to fall in love",
       "example": "Vielleicht verlieben sie sich auf der Party.",
       "note": "in + accusatif : Sie hat sich in Jonas verliebt.",
       "audio": {
@@ -376,6 +401,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "plaire",
+      "translationEn": "to please (… gefällt mir = I like …)",
       "example": "Wie hat dir die Party gefallen?",
       "note": "+ datif : Die Arbeit gefällt mir.",
       "audio": {
@@ -390,6 +416,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "aider",
+      "translationEn": "to help",
       "example": "Kannst du mir bitte helfen?",
       "note": "+ datif · du hilfst",
       "audio": {
@@ -404,6 +431,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "appartenir",
+      "translationEn": "to belong (to)",
       "example": "Die Jacke soll meiner Schwester gehören.",
       "note": "+ datif : Wem gehört die Jacke?",
       "audio": {
@@ -418,6 +446,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "remercier",
+      "translationEn": "to thank",
       "example": "Wir möchten dir für die Hilfe danken.",
       "note": "+ datif, et für + accusatif pour la raison",
       "audio": {

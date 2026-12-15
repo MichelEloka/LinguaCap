@@ -80,7 +80,7 @@ function SummaryList({ request }: { request: TeacherRequest }) {
 
 function MessageQuote({ text }: { text: string }) {
   return text.trim()
-    ? <blockquote className="dir-quote"><Quote size={14} aria-hidden="true" />{text}</blockquote>
+    ? <blockquote className="dir-quote" translate="no"><Quote size={14} aria-hidden="true" />{text}</blockquote>
     : <p className="dir-quote is-empty">Pas de message joint à la demande.</p>;
 }
 

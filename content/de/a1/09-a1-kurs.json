@@ -23,6 +23,7 @@
       "plural": "Tische",
       "partOfSpeech": "noun",
       "translation": "la table",
+      "translationEn": "the table",
       "example": "Der Tisch ist groß.",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": "Stühle",
       "partOfSpeech": "noun",
       "translation": "la chaise",
+      "translationEn": "the chair",
       "example": "Da ist kein Stuhl.",
       "note": null,
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Kulis",
       "partOfSpeech": "noun",
       "translation": "le stylo à bille",
+      "translationEn": "the ballpoint pen",
       "example": "Hier ist ein Kuli.",
       "note": "forme courte de der Kugelschreiber",
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Bleistifte",
       "partOfSpeech": "noun",
       "translation": "le crayon",
+      "translationEn": "the pencil",
       "example": "Hier ist ein Bleistift.",
       "note": null,
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Tafeln",
       "partOfSpeech": "noun",
       "translation": "le tableau",
+      "translationEn": "the board (blackboard, whiteboard)",
       "example": "Die Tafel ist digital.",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Lampen",
       "partOfSpeech": "noun",
       "translation": "la lampe",
+      "translationEn": "the lamp",
       "example": "Das ist eine Lampe.",
       "note": null,
       "audio": {
@@ -107,6 +113,7 @@
       "plural": "Türen",
       "partOfSpeech": "noun",
       "translation": "la porte",
+      "translationEn": "the door",
       "example": "Die Tür ist offen.",
       "note": null,
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Uhren",
       "partOfSpeech": "noun",
       "translation": "l’horloge, la montre ; l’heure (dans « acht Uhr »)",
+      "translationEn": "the clock, the watch; o’clock (in “acht Uhr”)",
       "example": "Die Uhr ist neu. Es ist acht Uhr.",
       "note": null,
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Taschen",
       "partOfSpeech": "noun",
       "translation": "le sac",
+      "translationEn": "the bag",
       "example": "In meiner Tasche ist ein Handy.",
       "note": null,
       "audio": {
@@ -149,6 +158,7 @@
       "plural": "Bücher",
       "partOfSpeech": "noun",
       "translation": "le livre",
+      "translationEn": "the book",
       "example": "Das Buch ist für alle.",
       "note": null,
       "audio": {
@@ -163,6 +173,7 @@
       "plural": "Hefte",
       "partOfSpeech": "noun",
       "translation": "le cahier",
+      "translationEn": "the notebook, the exercise book",
       "example": "Das ist kein Heft.",
       "note": null,
       "audio": {
@@ -177,6 +188,7 @@
       "plural": "Wörterbücher",
       "partOfSpeech": "noun",
       "translation": "le dictionnaire",
+      "translationEn": "the dictionary",
       "example": "Das ist ein Wörterbuch.",
       "note": null,
       "audio": {
@@ -191,6 +203,7 @@
       "plural": "Handys",
       "partOfSpeech": "noun",
       "translation": "le téléphone portable",
+      "translationEn": "the cell phone, the mobile phone",
       "example": "Im Kurs ist mein Handy aus.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": "Fenster",
       "partOfSpeech": "noun",
       "translation": "la fenêtre",
+      "translationEn": "the window",
       "example": "Das Fenster ist offen.",
       "note": null,
       "audio": {
@@ -219,6 +233,7 @@
       "plural": "Kurse",
       "partOfSpeech": "noun",
       "translation": "le cours",
+      "translationEn": "the course, the class",
       "example": "Der Kurs beginnt um neun Uhr.",
       "note": null,
       "audio": {
@@ -233,6 +248,7 @@
       "plural": "Hausaufgaben",
       "partOfSpeech": "noun",
       "translation": "le devoir (à la maison)",
+      "translationEn": "the homework assignment (homework)",
       "example": "Ich habe heute keine Hausaufgaben.",
       "note": null,
       "audio": {
@@ -247,6 +263,7 @@
       "plural": "Bibliotheken",
       "partOfSpeech": "noun",
       "translation": "la bibliothèque",
+      "translationEn": "the library",
       "example": "Am Freitag lerne ich in der Bibliothek.",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": "Wochen",
       "partOfSpeech": "noun",
       "translation": "la semaine",
+      "translationEn": "the week",
       "example": "Hier ist meine Woche.",
       "note": null,
       "audio": {
@@ -275,6 +293,7 @@
       "plural": "Montage",
       "partOfSpeech": "noun",
       "translation": "le lundi",
+      "translationEn": "Monday",
       "example": "Der Kurs ist am Montag.",
       "note": "tous les jours sont masculins : am Montag, am Dienstag…",
       "audio": {
@@ -289,6 +308,7 @@
       "plural": "Wochenenden",
       "partOfSpeech": "noun",
       "translation": "le week-end",
+      "translationEn": "the weekend",
       "example": "Am Wochenende habe ich keine Kurse.",
       "note": null,
       "audio": {
@@ -303,6 +323,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "commencer",
+      "translationEn": "to begin, to start",
       "example": "Wir beginnen um neun Uhr.",
       "note": "der Kurs beginnt",
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire des études",
+      "translationEn": "to study (at university)",
       "example": "Was studieren Sie?",
       "note": "à l’université ; ich studiere Medizin (sans article)",
       "audio": {
@@ -331,6 +353,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "apprendre, réviser",
+      "translationEn": "to learn, to study",
       "example": "Wir lernen Deutsch.",
       "note": null,
       "audio": {
@@ -345,6 +368,7 @@
       "plural": null,
       "partOfSpeech": "other",
       "translation": "pas de, pas un",
+      "translationEn": "no, not a, not any",
       "example": "Das ist kein Heft. Das ist keine Lampe.",
       "note": "nie un nom : kein (masc., neutre), keine (fém., pluriel)",
       "audio": {
@@ -359,6 +383,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Quelle heure est-il ?",
+      "translationEn": "What time is it?",
       "example": "Wie spät ist es? – Es ist zehn Uhr.",
       "note": null,
       "audio": {

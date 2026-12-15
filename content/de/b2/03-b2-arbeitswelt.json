@@ -22,6 +22,7 @@
       "plural": "Arbeitswelten",
       "partOfSpeech": "noun",
       "translation": "le monde du travail",
+      "translationEn": "the world of work",
       "example": "Die Arbeitswelt verändert sich durch künstliche Intelligenz schnell.",
       "note": null,
       "audio": {
@@ -36,6 +37,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "l’intelligence artificielle (IA)",
+      "translationEn": "artificial intelligence (AI)",
       "example": "In vielen Büros gehört künstliche Intelligenz längst zum Alltag.",
       "note": "die künstliche Intelligenz · abréviation : die KI",
       "audio": {
@@ -50,6 +52,7 @@
       "plural": "Homeoffices",
       "partOfSpeech": "noun",
       "translation": "le télétravail",
+      "translationEn": "the home office (working from home)",
       "example": "Sie arbeitet zwei Tage pro Woche im Homeoffice.",
       "note": "im Homeoffice arbeiten · prononciation anglaise",
       "audio": {
@@ -64,6 +67,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le fait d’être joignable",
+      "translationEn": "the availability (being reachable)",
       "example": "Ständige Erreichbarkeit macht viele Beschäftigte müde.",
       "note": "sans pluriel · erreichbar : joignable",
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Feierabende",
       "partOfSpeech": "noun",
       "translation": "la fin de la journée de travail, la soirée libre",
+      "translationEn": "the end of the working day, free time after work",
       "example": "Nach Feierabend liest er keine dienstlichen E-Mails mehr.",
       "note": "Feierabend machen : finir sa journée",
       "audio": {
@@ -92,6 +97,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "décrocher, se détendre (aussi : éteindre)",
+      "translationEn": "to switch off, to unwind (also: to turn off)",
       "example": "Am Wochenende kann ich endlich abschalten.",
       "note": "séparable : ab|schalten",
       "audio": {
@@ -106,6 +112,7 @@
       "plural": "Betriebsräte",
       "partOfSpeech": "noun",
       "translation": "le comité d’entreprise, l’élu du personnel",
+      "translationEn": "the works council, the employee representative",
       "example": "Der Betriebsrat hat eine neue Vereinbarung durchgesetzt.",
       "note": "désigne l’instance ou l’un de ses membres",
       "audio": {
@@ -120,6 +127,7 @@
       "plural": "Vereinbarungen",
       "partOfSpeech": "noun",
       "translation": "l’accord",
+      "translationEn": "the agreement",
       "example": "Die Vereinbarung gilt seit Januar für alle Beschäftigten.",
       "note": "eine Vereinbarung schließen : conclure un accord",
       "audio": {
@@ -134,6 +142,7 @@
       "plural": "Geschäftsleitungen",
       "partOfSpeech": "noun",
       "translation": "la direction (de l’entreprise)",
+      "translationEn": "the management (of the company)",
       "example": "Die Geschäftsleitung hat die neuen Regeln vorgestellt.",
       "note": null,
       "audio": {
@@ -148,6 +157,7 @@
       "plural": "Beschäftigten",
       "partOfSpeech": "noun",
       "translation": "la salariée, l’employée",
+      "translationEn": "the (female) employee",
       "example": "Alle Beschäftigten wurden zu den neuen Regeln befragt.",
       "note": "adjectif substantivé : ein Beschäftigter, eine Beschäftigte",
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "automatiser",
+      "translationEn": "to automate",
       "example": "Viele Routinetätigkeiten lassen sich automatisieren.",
       "note": null,
       "audio": {
@@ -176,6 +187,7 @@
       "plural": "Routinetätigkeiten",
       "partOfSpeech": "noun",
       "translation": "la tâche routinière",
+      "translationEn": "the routine task",
       "example": "Die Software übernimmt vor allem Routinetätigkeiten.",
       "note": null,
       "audio": {
@@ -190,6 +202,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "remplacer",
+      "translationEn": "to replace",
       "example": "Urteilsvermögen lässt sich kaum ersetzen.",
       "note": "ersetzbar : remplaçable",
       "audio": {
@@ -204,6 +217,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la pénurie de main-d’œuvre qualifiée",
+      "translationEn": "the shortage of skilled workers",
       "example": "Wegen des Fachkräftemangels bleiben viele Stellen frei.",
       "note": "sans pluriel · die Fachkraft : le professionnel qualifié",
       "audio": {
@@ -218,6 +232,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "former (le personnel)",
+      "translationEn": "to train (staff)",
       "example": "Die Beschäftigten hätten früher geschult werden müssen.",
       "note": "die Schulung : la formation",
       "audio": {
@@ -232,6 +247,7 @@
       "plural": "Weiterbildungen",
       "partOfSpeech": "noun",
       "translation": "la formation continue",
+      "translationEn": "the further training, the continuing education",
       "example": "Weiterbildung sollte während der Arbeitszeit stattfinden.",
       "note": "sich weiterbilden : se former",
       "audio": {
@@ -246,6 +262,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "introduire, mettre en place",
+      "translationEn": "to introduce, to implement",
       "example": "Die Software wurde vor einem Jahr eingeführt.",
       "note": "séparable : ein|führen · die Einführung",
       "audio": {
@@ -260,6 +277,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "compréhensible, transparent",
+      "translationEn": "understandable, transparent",
       "example": "Die Entscheidung ist für alle nachvollziehbar.",
       "note": "= kann nachvollzogen werden",
       "audio": {
@@ -274,6 +292,7 @@
       "plural": "Kernarbeitszeiten",
       "partOfSpeech": "noun",
       "translation": "les plages horaires fixes (présence obligatoire)",
+      "translationEn": "the core working hours (when attendance is required)",
       "example": "Besprechungen finden nur in der Kernarbeitszeit statt.",
       "note": null,
       "audio": {
@@ -288,6 +307,7 @@
       "plural": "Bereitschaften",
       "partOfSpeech": "noun",
       "translation": "l’astreinte",
+      "translationEn": "the on-call duty",
       "example": "Wer Bereitschaft hat, bekommt einen Zuschlag.",
       "note": "Bereitschaft haben : être d’astreinte",
       "audio": {
@@ -302,6 +322,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les heures supplémentaires",
+      "translationEn": "the overtime (hours)",
       "example": "Im Dezember hat sie viele Überstunden gemacht.",
       "note": "toujours au pluriel dans ce sens · Überstunden machen",
       "audio": {
@@ -316,6 +337,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’épuisement",
+      "translationEn": "the exhaustion",
       "example": "Die Zahl der Krankmeldungen wegen Erschöpfung ist gestiegen.",
       "note": "sans pluriel · erschöpft : épuisé",
       "audio": {
@@ -330,6 +352,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "infantiliser, mettre sous tutelle",
+      "translationEn": "to treat like a child, to patronize",
       "example": "Viele fühlen sich durch strenge Regeln bevormundet.",
       "note": "bevormundend : paternaliste",
       "audio": {
@@ -344,6 +367,7 @@
       "plural": "Viertagewochen",
       "partOfSpeech": "noun",
       "translation": "la semaine de quatre jours",
+      "translationEn": "the four-day week",
       "example": "Die Firma hat die Viertagewoche ein halbes Jahr lang getestet.",
       "note": null,
       "audio": {
@@ -358,6 +382,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "adopter une disposition, une règle",
+      "translationEn": "to adopt a provision, to lay down a rule",
       "example": "Für die Chats muss noch eine Regelung getroffen werden.",
       "note": "die Regelung : la règle, le dispositif",
       "audio": {

@@ -18,6 +18,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je comprends bien que …",
+      "translationEn": "I can well understand that …",
       "example": "Ich kann gut verstehen, dass du nach diesem Jahr erschöpft bist.",
       "note": "verbe à la fin après dass",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ce qui plaide pour …, c’est que …",
+      "translationEn": "What speaks in favour of … is that …",
       "example": "Für die Auszeit spricht, dass du endlich abschalten könntest.",
       "note": "contraire : Gegen … spricht, dass …",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "D’un autre côté …",
+      "translationEn": "On the other hand …",
       "example": "Auf der anderen Seite verdienst du in dieser Zeit nichts.",
       "note": "verbe juste après : Auf der anderen Seite verdienst du …",
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je te conseillerais de …",
+      "translationEn": "I would advise you to …",
       "example": "Ich würde dir raten, zuerst mit deiner Chefin zu sprechen.",
       "note": "raten + datif ; infinitif avec zu",
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Il serait judicieux de …",
+      "translationEn": "It would be sensible to …",
       "example": "Es wäre sinnvoll, die Regel zuerst drei Monate zu testen.",
       "note": null,
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Il y a du vrai, mais …",
+      "translationEn": "There’s something in that, but …",
       "example": "Da ist etwas dran, aber man muss auch die Kosten sehen.",
       "note": "familier mais courant en réunion",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je vois les choses un peu différemment.",
+      "translationEn": "I see it a little differently.",
       "example": "Ich sehe das etwas anders als Herr Krull.",
       "note": "désaccord poli",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ma proposition serait …",
+      "translationEn": "My suggestion would be …",
       "example": "Mein Vorschlag wäre, keine Mails nach 19 Uhr zu verschicken.",
       "note": null,
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "revenir sur quelque chose, répondre à (un argument)",
+      "translationEn": "to address something, to respond to (an argument)",
       "example": "Ich möchte kurz auf Ihr Argument eingehen.",
       "note": "+ accusatif ; séparable : ein|gehen",
       "audio": {
@@ -144,6 +153,7 @@
       "plural": "Einwände",
       "partOfSpeech": "noun",
       "translation": "l’objection",
+      "translationEn": "the objection",
       "example": "Ich verstehe Ihren Einwand, aber die Kosten sind gering.",
       "note": "einen Einwand erheben : faire une objection",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": "Kompromisse",
       "partOfSpeech": "noun",
       "translation": "le compromis",
+      "translationEn": "the compromise",
       "example": "Wir haben uns auf einen Kompromiss geeinigt.",
       "note": "einen Kompromiss finden, eingehen",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": "Auszeiten",
       "partOfSpeech": "noun",
       "translation": "la pause, le congé (pour souffler)",
+      "translationEn": "the break, the time off (to recharge)",
       "example": "Sie überlegt, eine Auszeit von drei Monaten zu nehmen.",
       "note": null,
       "audio": {
@@ -186,6 +198,7 @@
       "plural": "Packungsbeilagen",
       "partOfSpeech": "noun",
       "translation": "la notice (d’un médicament)",
+      "translationEn": "the package leaflet (of a medicine)",
       "example": "Lesen Sie vor der Einnahme die Packungsbeilage.",
       "note": "familier : der Beipackzettel",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": "Dosierungen",
       "partOfSpeech": "noun",
       "translation": "la posologie",
+      "translationEn": "the dosage",
       "example": "Halten Sie sich an die empfohlene Dosierung.",
       "note": null,
       "audio": {
@@ -214,6 +228,7 @@
       "plural": "Gegenanzeigen",
       "partOfSpeech": "noun",
       "translation": "la contre-indication",
+      "translationEn": "the contraindication",
       "example": "Unter „Gegenanzeigen“ steht, wer das Mittel nicht nehmen darf.",
       "note": "surtout au pluriel",
       "audio": {
@@ -228,6 +243,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la capacité de réaction, les réflexes",
+      "translationEn": "the ability to react, the reflexes",
       "example": "Das Mittel kann das Reaktionsvermögen beeinträchtigen.",
       "note": "sans pluriel",
       "audio": {
@@ -242,6 +258,7 @@
       "plural": "Krankenversicherungen",
       "partOfSpeech": "noun",
       "translation": "l’assurance maladie",
+      "translationEn": "the health insurance",
       "example": "In Deutschland ist die Krankenversicherung Pflicht.",
       "note": "gesetzlich / privat versichert sein",
       "audio": {
@@ -256,6 +273,7 @@
       "plural": "Beiträge",
       "partOfSpeech": "noun",
       "translation": "la cotisation ; la contribution",
+      "translationEn": "the premium (insurance); the contribution",
       "example": "Der Beitrag hängt vom Einkommen ab.",
       "note": "aussi : la contribution (Diskussionsbeitrag)",
       "audio": {

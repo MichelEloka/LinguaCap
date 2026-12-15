@@ -455,6 +455,8 @@ export interface LexiconEntry {
   /** Obligatoire pour un nom, sauf « toujours au pluriel » (voir `note`). */
   article: GermanArticle | null;
   plural: string | null; partOfSpeech: PartOfSpeech; translation: string;
+  /** Traduction anglaise (EVO-070, 160 caractères au plus) ; montrée à la place de `translation` dans l'interface anglaise. */
+  translationEn?: string | null;
   example: string | null;
   /** 120 caractères au plus : « séparable : an|fangen », « + accusatif », « toujours au pluriel »… */
   note: string | null;

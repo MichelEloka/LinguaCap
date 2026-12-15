@@ -423,6 +423,17 @@ final class AccountRules {
         return code;
     }
 
+    /** Langues maternelles proposées (EVO-070) : langue de l'interface et des traductions de mots. */
+    static final Set<String> NATIVE_LANGUAGES = Set.of("fr", "en");
+
+    /** Langue maternelle choisie : fr ou en (400 sinon), pour tout rôle. */
+    static String checkNativeLanguage(String value) {
+        if (value == null || !NATIVE_LANGUAGES.contains(value)) {
+            throw HttpError.badRequest("Choisissez le français (fr) ou l’anglais (en).");
+        }
+        return value;
+    }
+
     /**
      * Choix de la langue par l'élève lui-même : réservé à l'élève autonome, la langue d'un élève accompagné étant
      * fixée par son professeur référent.

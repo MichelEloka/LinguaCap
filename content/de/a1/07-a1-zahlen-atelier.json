@@ -18,6 +18,7 @@
       "plural": "Telefonnummern",
       "partOfSpeech": "noun",
       "translation": "le numéro de téléphone",
+      "translationEn": "the phone number",
       "example": "Wie ist Ihre Telefonnummer?",
       "note": null,
       "audio": {
@@ -32,6 +33,7 @@
       "plural": "Nummern",
       "partOfSpeech": "noun",
       "translation": "le numéro",
+      "translationEn": "the number",
       "example": "Können Sie die Nummer bitte wiederholen?",
       "note": null,
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’âge",
+      "translationEn": "the age",
       "example": "Alter: 42.",
       "note": "sur une fiche",
       "audio": {
@@ -60,6 +63,7 @@
       "plural": "Anmeldungen",
       "partOfSpeech": "noun",
       "translation": "l’inscription ; l’accueil",
+      "translationEn": "the registration; the reception (desk)",
       "example": "Die Anmeldung ist hier.",
       "note": null,
       "audio": {
@@ -74,6 +78,7 @@
       "plural": "Gruppen",
       "partOfSpeech": "noun",
       "translation": "le groupe",
+      "translationEn": "the group",
       "example": "Ich bin in der Gruppe blau.",
       "note": null,
       "audio": {
@@ -88,6 +93,7 @@
       "plural": "Plätze",
       "partOfSpeech": "noun",
       "translation": "la place",
+      "translationEn": "the place, the seat",
       "example": "Ihr Platz ist Nummer vierzehn.",
       "note": null,
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "répéter",
+      "translationEn": "to repeat",
       "example": "Können Sie das bitte wiederholen?",
       "note": null,
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "exactement ; oui, c’est ça",
+      "translationEn": "exactly; yes, that’s right",
       "example": "Wohnen Sie in Hamburg? – Ja, genau.",
       "note": null,
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "ensuite, puis",
+      "translationEn": "then, next",
       "example": "Null, eins, sieben, sechs. Dann: vier, drei.",
       "note": null,
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "pronoun",
       "translation": "votre (poli)",
+      "translationEn": "your (formal)",
       "example": "Wie ist Ihre Postleitzahl?",
       "note": "majuscule comme Sie ; Ihre devant un nom féminin",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Quel âge avez-vous ?",
+      "translationEn": "How old are you?",
       "example": "Wie alt sind Sie? – Ich bin zweiundzwanzig.",
       "note": "familier : Wie alt bist du?",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "number",
       "translation": "zéro",
+      "translationEn": "zero",
       "example": "Null, eins, sieben, sechs.",
       "note": null,
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "number",
       "translation": "quatorze",
+      "translationEn": "fourteen",
       "example": "Vierzehn oder vierzig?",
       "note": "-zehn : de 13 à 19",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "number",
       "translation": "quarante",
+      "translationEn": "forty",
       "example": "Ich bin vierzig Jahre alt.",
       "note": "-zig : les dizaines à partir de 20",
       "audio": {
@@ -214,6 +228,7 @@
       "plural": null,
       "partOfSpeech": "number",
       "translation": "trente",
+      "translationEn": "thirty",
       "example": "Er ist dreißig Jahre alt.",
       "note": "avec ß, sans -zig",
       "audio": {

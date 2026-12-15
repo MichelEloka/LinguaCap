@@ -18,6 +18,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Au centre (de l’histoire), il y a…",
+      "translationEn": "At the centre (of the story) is…",
       "example": "Im Mittelpunkt steht ein zwölfjähriges Mädchen.",
       "note": null,
       "audio": {
@@ -32,6 +33,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "L’action se déroule à / dans…",
+      "translationEn": "The story is set in…",
       "example": "Die Handlung spielt in einem Dorf an der Küste.",
       "note": null,
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ce qui est particulièrement réussi, c’est…",
+      "translationEn": "What is particularly successful is…",
       "example": "Besonders gelungen ist die Kameraarbeit.",
       "note": "gelungen : réussi",
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "convaincre par",
+      "translationEn": "to impress with, to win people over with",
       "example": "Die Hauptdarstellerin überzeugt durch ihr natürliches Spiel.",
       "note": "+ accusatif",
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Moins convaincant, en revanche, est…",
+      "translationEn": "Less convincing, on the other hand, is…",
       "example": "Weniger überzeugend ist dagegen das Drehbuch.",
       "note": "pour nuancer après un éloge",
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Malgré ces faiblesses…",
+      "translationEn": "Despite these weaknesses…",
       "example": "Trotz dieser Schwächen ist der Film sehenswert.",
       "note": "trotz + génitif",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "qui vaut la peine d’être vu",
+      "translationEn": "worth seeing",
       "example": "Die Ausstellung ist absolut sehenswert.",
       "note": "aussi : lesenswert, hörenswert",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "ne pas manquer quelque chose",
+      "translationEn": "not to miss something",
       "example": "Wer ruhige Filme mag, sollte sich diesen Film nicht entgehen lassen.",
       "note": "sich (datif)",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": "Drehbücher",
       "partOfSpeech": "noun",
       "translation": "le scénario",
+      "translationEn": "the screenplay, the script",
       "example": "Das Drehbuch hat in der zweiten Hälfte Schwächen.",
       "note": null,
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le travail de la caméra, la photographie (d’un film)",
+      "translationEn": "the camera work, the cinematography",
       "example": "Die Kameraarbeit ist das Beste an diesem Film.",
       "note": "sans pluriel",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": "Untertitel",
       "partOfSpeech": "noun",
       "translation": "le sous-titre",
+      "translationEn": "the subtitle",
       "example": "Der Film läuft im Original mit Untertiteln.",
       "note": "im Original mit Untertiteln (OmU) : en VOST",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": "Ausstellungen",
       "partOfSpeech": "noun",
       "translation": "l’exposition",
+      "translationEn": "the exhibition",
       "example": "Die Ausstellung läuft noch bis zum 15. März.",
       "note": null,
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "saisissant, pénétrant",
+      "translationEn": "striking, haunting",
       "example": "Gerade ihre Zurückhaltung macht die Bilder so eindringlich.",
       "note": null,
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "valoir la peine",
+      "translationEn": "to be worth it, to be worthwhile",
       "example": "Der Film lohnt sich, auch wenn das Ende schwach ist.",
       "note": "es lohnt sich, … zu …",
       "audio": {
@@ -214,6 +228,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "marquer quelqu’un (durablement)",
+      "translationEn": "to shape someone, to leave a lasting mark on someone",
       "example": "Manche Bücher können einen Menschen ein Leben lang prägen.",
       "note": "die Prägung",
       "audio": {

@@ -18,6 +18,7 @@
       "plural": "Bücher",
       "partOfSpeech": "noun",
       "translation": "le livre",
+      "translationEn": "the book",
       "example": "Mein Buch ist blau.",
       "note": null,
       "audio": {
@@ -32,6 +33,7 @@
       "plural": "Häuser",
       "partOfSpeech": "noun",
       "translation": "la maison",
+      "translationEn": "the house",
       "example": "Das Haus ist neu.",
       "note": null,
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le fromage",
+      "translationEn": "the cheese",
       "example": "Der Käse ist gut.",
       "note": null,
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "beau, joli",
+      "translationEn": "beautiful, pretty",
       "example": "Das Buch ist sehr schön.",
       "note": "avec tréma ; sans tréma, schon veut dire « déjà »",
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "déjà",
+      "translationEn": "already",
       "example": "Ich bin schon hier.",
       "note": null,
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "neuf, nouveau",
+      "translationEn": "new",
       "example": "Das Buch ist neu.",
       "note": null,
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "bleu",
+      "translationEn": "blue",
       "example": "Dein Buch ist blau.",
       "note": null,
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "vert",
+      "translationEn": "green",
       "example": "Mein Buch ist grün.",
       "note": null,
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "tard",
+      "translationEn": "late",
       "example": "Es ist schon spät.",
       "note": null,
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "ici",
+      "translationEn": "here",
       "example": "Die Bücher sind hier.",
       "note": null,
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "pronoun",
       "translation": "mon",
+      "translationEn": "my",
       "example": "Das hier ist mein Buch.",
       "note": "au pluriel : meine Bücher",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "pronoun",
       "translation": "ton",
+      "translationEn": "your (informal)",
       "example": "Dein Buch ist blau.",
       "note": "au pluriel : deine Bücher",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "number",
       "translation": "deux",
+      "translationEn": "two",
       "example": "Hier sind zwei Bücher.",
       "note": null,
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "number",
       "translation": "trois",
+      "translationEn": "three",
       "example": "Eins, zwei, drei.",
       "note": null,
       "audio": {
@@ -214,6 +228,7 @@
       "plural": null,
       "partOfSpeech": "number",
       "translation": "sept",
+      "translationEn": "seven",
       "example": "Ich habe sieben Bücher.",
       "note": null,
       "audio": {

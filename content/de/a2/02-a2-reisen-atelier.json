@@ -22,6 +22,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "être annulé (train, cours)",
+      "translationEn": "to be canceled (train, class)",
       "example": "Bei Schnee können Züge ausfallen.",
       "note": "séparable : aus|fallen · Perfekt : ist ausgefallen",
       "audio": {
@@ -36,6 +37,7 @@
       "plural": "Anschlüsse",
       "partOfSpeech": "noun",
       "translation": "la correspondance",
+      "translationEn": "the connection (train, bus)",
       "example": "Der Anschluss fährt von Gleis drei.",
       "note": null,
       "audio": {
@@ -50,6 +52,7 @@
       "plural": "Verbindungen",
       "partOfSpeech": "noun",
       "translation": "la liaison, l’itinéraire",
+      "translationEn": "the connection, the route",
       "example": "Ich drucke Ihnen die Verbindung aus.",
       "note": null,
       "audio": {
@@ -64,6 +67,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "être valable",
+      "translationEn": "to be valid",
       "example": "Das Ticket soll auch für den nächsten Zug gelten.",
       "note": "es gilt · Perfekt : hat gegolten",
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Fahrpläne",
       "partOfSpeech": "noun",
       "translation": "l’horaire (des trains, des bus)",
+      "translationEn": "the timetable, the schedule (trains, buses)",
       "example": "Auf dem Fahrplan steht 9.13 Uhr.",
       "note": null,
       "audio": {
@@ -92,6 +97,7 @@
       "plural": "Hinweise",
       "partOfSpeech": "noun",
       "translation": "l’avis, l’indication",
+      "translationEn": "the notice, the note",
       "example": "Lesen Sie den Hinweis am Gleis.",
       "note": null,
       "audio": {
@@ -106,6 +112,7 @@
       "plural": "Schalter",
       "partOfSpeech": "noun",
       "translation": "le guichet",
+      "translationEn": "the counter, the ticket window",
       "example": "Am Schalter bekomme ich eine neue Verbindung.",
       "note": null,
       "audio": {
@@ -120,6 +127,7 @@
       "plural": "Bahnsteige",
       "partOfSpeech": "noun",
       "translation": "le quai",
+      "translationEn": "the platform",
       "example": "Der Zug wartet schon am Bahnsteig.",
       "note": null,
       "audio": {
@@ -134,6 +142,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prévenir, informer",
+      "translationEn": "to let someone know, to inform",
       "example": "Ich möchte meinem Hotel Bescheid sagen.",
       "note": "jemandem Bescheid sagen : + datif",
       "audio": {
@@ -148,6 +157,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "imprimer",
+      "translationEn": "to print (out)",
       "example": "Können Sie mir die Verbindung ausdrucken?",
       "note": "séparable : aus|drucken",
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire son enregistrement (à l’hôtel)",
+      "translationEn": "to check in (at a hotel)",
       "example": "Kann ich nach 14 Uhr noch einchecken?",
       "note": "séparable : ein|checken",
       "audio": {
@@ -176,6 +187,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "environ",
+      "translationEn": "about, approximately",
       "example": "Wann bin ich ungefähr in Leipzig?",
       "note": null,
       "audio": {
@@ -190,6 +202,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "assez",
+      "translationEn": "enough",
       "example": "Habe ich in Kassel genug Zeit?",
       "note": null,
       "audio": {
@@ -204,6 +217,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "seulement, pas avant",
+      "translationEn": "only, not until",
       "example": "Ich komme erst um 14.35 Uhr an.",
       "note": "erst um … : pas avant … heures",
       "audio": {

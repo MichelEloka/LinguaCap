@@ -44,9 +44,12 @@ public class LexiconContent {
     public record Lexicon(UUID trackVersionId, String levelCode, String moduleId, String moduleTitle,
                           List<LexiconEntry> entries) {}
 
-    /** article : der, die, das ou null ; audio : segment du son de lexique, ou null si l'entrée n'a pas de son. */
+    /**
+     * article : der, die, das ou null ; translationEn : traduction anglaise (EVO-070), ou null ; audio : segment du son
+     * de lexique, ou null si l'entrée n'a pas de son.
+     */
     public record LexiconEntry(String id, String word, String article, String plural, String partOfSpeech,
-                               String translation, String example, String note, LexiconAudio audio) {}
+                               String translation, String translationEn, String example, String note, LexiconAudio audio) {}
 
     /** url : adresse temporaire du son du module (null si Médias ne l'a pas fournie) ; start et end en secondes. */
     public record LexiconAudio(String url, double start, double end) {}
@@ -151,7 +154,8 @@ public class LexiconContent {
             }
             entries.add(new LexiconEntry(entry.path("id").asText(), entry.path("word").asText(""),
                     text(entry.path("article")), text(entry.path("plural")), text(entry.path("partOfSpeech")),
-                    entry.path("translation").asText(""), text(entry.path("example")), text(entry.path("note")), sound));
+                    entry.path("translation").asText(""), text(entry.path("translationEn")), text(entry.path("example")),
+                    text(entry.path("note")), sound));
         }
         String versionId = vocabulary.path("versionId").asText("");
         return new Lexicon(versionId.isEmpty() ? null : UUID.fromString(versionId), text(vocabulary.path("levelCode")),

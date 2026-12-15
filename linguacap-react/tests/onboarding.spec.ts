@@ -4,6 +4,8 @@ test.use({ baseURL: 'http://127.0.0.1:5191' });
 
 async function completeFirstQuestions(page: Page, available: boolean) {
   await page.goto('/espace?as=professeur-nouveau&reset=1');
+  // Langue de l'interface (EVO-070) : demandée avant l'accueil, à la première connexion.
+  await page.getByRole('button', { name: /^Français/ }).click();
   await page.getByRole('button', { name: 'Commencer', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Quelles langues enseignez-vous ?' })).toBeVisible();
   const flag = page.getByText('Allemand', { exact: true }).locator('xpath=ancestor::label').locator('img');

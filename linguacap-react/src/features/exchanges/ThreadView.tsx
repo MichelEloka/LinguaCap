@@ -365,7 +365,7 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
             {pending.map((item) => (
               <div key={item.clientId}>
                 <article className={`ex-msg is-own is-pending${item.failed ? ' is-failed' : ''}`}>
-                  <div className="ex-bubble"><p>{item.text}</p>
+                  <div className="ex-bubble"><p translate="no">{item.text}</p>
                     <span className="ex-msg-state">{item.failed ? <><AlertCircle size={13} aria-hidden="true" /> Non envoyé</> : <><Clock3 size={13} aria-hidden="true" /> Envoi…</>}</span>
                   </div>
                 </article>

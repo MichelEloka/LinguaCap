@@ -19,6 +19,7 @@
       "plural": "Bewerbungen",
       "partOfSpeech": "noun",
       "translation": "la candidature",
+      "translationEn": "the application",
       "example": "Vielen Dank für Ihre Bewerbung!",
       "note": null,
       "audio": {
@@ -33,6 +34,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "postuler comme, se porter candidat comme",
+      "translationEn": "to apply as, to apply to be",
       "example": "Ich möchte mich als Lesepatin bewerben.",
       "note": "sich bewerben um eine Stelle (+ accusatif)",
       "audio": {
@@ -47,6 +49,7 @@
       "plural": "Anzeigen",
       "partOfSpeech": "noun",
       "translation": "l’annonce",
+      "translationEn": "the advertisement, the ad",
       "example": "Ich habe Ihre Anzeige in der Stadtteilzeitung gelesen.",
       "note": null,
       "audio": {
@@ -61,6 +64,7 @@
       "plural": "Betreffe",
       "partOfSpeech": "noun",
       "translation": "l’objet (d’un courriel)",
+      "translationEn": "the subject (of an email)",
       "example": "Im Betreff steht: Bewerbung als Lesepatin.",
       "note": null,
       "audio": {
@@ -75,6 +79,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être disponible",
+      "translationEn": "to be available",
       "example": "Ich stehe dienstags ab 15 Uhr zur Verfügung.",
       "note": null,
       "audio": {
@@ -89,6 +94,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "acquérir de l’expérience",
+      "translationEn": "to gain experience",
       "example": "In einem Sportverein habe ich viel Erfahrung gesammelt.",
       "note": null,
       "audio": {
@@ -103,6 +109,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la formation de départ, la prise de poste",
+      "translationEn": "the initial training, the induction",
       "example": "Gibt es eine Einarbeitung für neue Helfer?",
       "note": null,
       "audio": {
@@ -117,6 +124,7 @@
       "plural": "Lesepatinnen",
       "partOfSpeech": "noun",
       "translation": "la bénévole qui lit avec des enfants",
+      "translationEn": "the reading mentor (female volunteer who reads with children)",
       "example": "Als Lesepatin lese ich einmal pro Woche mit Kindern.",
       "note": "der Lesepate (n-Deklination : den Lesepaten)",
       "audio": {
@@ -131,6 +139,7 @@
       "plural": "Rückmeldungen",
       "partOfSpeech": "noun",
       "translation": "le retour, l’avis (feedback)",
+      "translationEn": "the feedback, the response",
       "example": "Danke für deine Rückmeldung!",
       "note": null,
       "audio": {
@@ -145,6 +154,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ce qui m’a particulièrement plu, c’est que …",
+      "translationEn": "What I particularly liked was that …",
       "example": "Mir hat besonders gefallen, dass du viele Beispiele gebracht hast.",
       "note": null,
       "audio": {
@@ -159,6 +169,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "J’aurais encore une question sur …",
+      "translationEn": "I have one more question about …",
       "example": "Ich hätte noch eine Frage zu den Kosten.",
       "note": "zu + datif",
       "audio": {
@@ -173,6 +184,7 @@
       "plural": "Einwände",
       "partOfSpeech": "noun",
       "translation": "l’objection",
+      "translationEn": "the objection",
       "example": "Das ist ein berechtigter Einwand.",
       "note": null,
       "audio": {
@@ -187,6 +199,7 @@
       "plural": "Pflichten",
       "partOfSpeech": "noun",
       "translation": "l’obligation, le devoir",
+      "translationEn": "the obligation, the duty",
       "example": "Ein soziales Jahr ist in Deutschland keine Pflicht.",
       "note": "verpflichtend : obligatoire",
       "audio": {
@@ -201,6 +214,7 @@
       "plural": "Freiwilligendienste",
       "partOfSpeech": "noun",
       "translation": "le service volontaire",
+      "translationEn": "the voluntary service",
       "example": "Nach dem Abitur hat er einen Freiwilligendienst gemacht.",
       "note": null,
       "audio": {
@@ -215,6 +229,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la responsabilité",
+      "translationEn": "the responsibility",
       "example": "Bei dieser Arbeit lernt man, Verantwortung zu übernehmen.",
       "note": "Verantwortung übernehmen",
       "audio": {
@@ -229,6 +244,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "en langage simple",
+      "translationEn": "in plain language, in simple language",
       "example": "Kannst du das in einfacher Sprache erklären?",
       "note": null,
       "audio": {
@@ -243,6 +259,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Veuillez agréer mes salutations distinguées (lettre formelle)",
+      "translationEn": "Yours sincerely (formal letter)",
       "example": "Mit freundlichen Grüßen, Inès Morel",
       "note": "pas de virgule après la formule en allemand",
       "audio": {

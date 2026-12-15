@@ -203,7 +203,8 @@ export function buildDocument(level, assets, { manifest = {} } = {}) {
       ...(bank ? { practice: module.practice ?? null } : {}),
       ...(v4 ? { vocabulary: (module.vocabulary ?? []).map((entry) => ({
         id: entry.id, word: entry.word, article: entry.article ?? null, plural: entry.plural ?? null,
-        partOfSpeech: entry.partOfSpeech, translation: entry.translation, example: entry.example ?? null, note: entry.note ?? null,
+        partOfSpeech: entry.partOfSpeech, translation: entry.translation,
+        ...(entry.translationEn ? { translationEn: entry.translationEn } : {}), example: entry.example ?? null, note: entry.note ?? null,
         audio: vocabularyAudio(entry, assets, manifest),
       })) } : {}),
     })),

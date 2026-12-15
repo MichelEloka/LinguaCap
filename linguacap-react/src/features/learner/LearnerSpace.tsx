@@ -358,7 +358,7 @@ function Messages() {
           {messages.map(message => (
             <article className="panel lc-message" key={message.id}>
               <span className="lc-tile-icon"><MessageCircle size={20} /></span>
-              <div><h2>{message.author}</h2><time dateTime={message.createdAt}>{formatDate(message.createdAt, { day: 'numeric', month: 'long', year: 'numeric' })}</time><p>{message.body}</p></div>
+              <div><h2>{message.author}</h2><time dateTime={message.createdAt}>{formatDate(message.createdAt, { day: 'numeric', month: 'long', year: 'numeric' })}</time><p translate="no">{message.body}</p></div>
             </article>
           ))}
         </div>

@@ -12,7 +12,7 @@ import { ProgressRing, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import { isOfflineQueued } from '../../integration/offline';
 import {
-  cardGrades, cardHeadword, cardLimits, facetLabels, gradeLabels, gradePreviews, isCardReadable, notifyCardsChanged, outcomeFor,
+  cardGrades, cardHeadword, cardLimits, facetLabels, gradeLabels, gradePreviews, isCardReadable, localizedCard, notifyCardsChanged, outcomeFor,
   type CardContext, type CardGrade, type CardReviewResult, type CardsDeck, type CardsSummary, type ReviewCard,
 } from '../../integration/cards';
 import type { GermanArticle } from '../../integration/v4';
@@ -206,7 +206,7 @@ export function CardSession({ token, context, sessionId = null, deck, compact = 
         offline: { label: 'Révision de carte' },
       });
       setSummary(result.summary);
-      const fresh = result.card;
+      const fresh = localizedCard(result.card);
       // Carte renvoyée par le service (prochaines échéances `next` à jour) ; son contenu a disparu : elle ne revient pas.
       const gone = !isCardReadable(fresh);
       setRun((value) => ({
@@ -285,7 +285,7 @@ export function CardSession({ token, context, sessionId = null, deck, compact = 
     try {
       const result = await requestApi<CardReviewResult>(`/learning/cards/${encodeURIComponent(card.id)}/unsuspend`, token, { method: 'POST', body: {} });
       setSummary(result.summary);
-      const back = { ...card, ...result.card, audio: result.card.audio ?? card.audio };
+      const back = { ...card, ...localizedCard(result.card), audio: result.card.audio ?? card.audio };
       if (isCardReadable(back)) {
         setRun((value) => (value.current && !value.ended ? { ...value, queue: [back, ...value.queue] } : nextRun([back, ...value.queue], value.later, value.key + 1)));
       }

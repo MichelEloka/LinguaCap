@@ -843,7 +843,7 @@ class AuthoringStore {
         return VersionDocument.nonNull(entries).stream().map(entry -> new VocabularyEntry(entry.id(),
                 VersionDocument.text(entry.word()), entry.article(), blankToNull(entry.plural()), entry.partOfSpeech(),
                 VersionDocument.text(entry.translation()), blankToNull(entry.example()), blankToNull(entry.note()),
-                entry.audio())).toList();
+                entry.audio(), blankToNull(entry.translationEn()))).toList();
     }
 
     private <T> T readJson(String value, Class<T> type) throws SQLException {

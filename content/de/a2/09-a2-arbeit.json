@@ -24,6 +24,7 @@
       "plural": "Berufe",
       "partOfSpeech": "noun",
       "translation": "le métier",
+      "translationEn": "the profession, the occupation",
       "example": "Was sind Sie von Beruf?",
       "note": "Ich bin Koch von Beruf : sans article",
       "audio": {
@@ -38,6 +39,7 @@
       "plural": "Ärzte",
       "partOfSpeech": "noun",
       "translation": "le médecin",
+      "translationEn": "the doctor",
       "example": "Der Arzt arbeitet in der Praxis.",
       "note": "au féminin : die Ärztin",
       "audio": {
@@ -52,6 +54,7 @@
       "plural": "Köche",
       "partOfSpeech": "noun",
       "translation": "le cuisinier",
+      "translationEn": "the cook, the chef",
       "example": "Der Koch arbeitet im Restaurant.",
       "note": "au féminin : die Köchin",
       "audio": {
@@ -66,6 +69,7 @@
       "plural": "Kollegen",
       "partOfSpeech": "noun",
       "translation": "le collègue",
+      "translationEn": "the colleague",
       "example": "Mein Kollege hilft mir gern.",
       "note": "au féminin : die Kollegin",
       "audio": {
@@ -80,6 +84,7 @@
       "plural": "Chefs",
       "partOfSpeech": "noun",
       "translation": "le chef, le patron",
+      "translationEn": "the boss, the manager",
       "example": "Der Chef ist heute nicht im Büro.",
       "note": "au féminin : die Chefin",
       "audio": {
@@ -94,6 +99,7 @@
       "plural": "Krankenhäuser",
       "partOfSpeech": "noun",
       "translation": "l’hôpital",
+      "translationEn": "the hospital",
       "example": "Die Krankenpflegerin arbeitet im Krankenhaus.",
       "note": null,
       "audio": {
@@ -108,6 +114,7 @@
       "plural": "Werkstätten",
       "partOfSpeech": "noun",
       "translation": "l’atelier, le garage",
+      "translationEn": "the workshop, the garage (repair shop)",
       "example": "Der Mechaniker arbeitet in der Werkstatt.",
       "note": null,
       "audio": {
@@ -122,6 +129,7 @@
       "plural": "Stellen",
       "partOfSpeech": "noun",
       "translation": "le poste, l’emploi",
+      "translationEn": "the position, the job",
       "example": "Ab wann ist die Stelle frei?",
       "note": "eine feste Stelle : un emploi stable",
       "audio": {
@@ -136,6 +144,7 @@
       "plural": "Stellenanzeigen",
       "partOfSpeech": "noun",
       "translation": "l’offre d’emploi",
+      "translationEn": "the job advertisement",
       "example": "Ich habe Ihre Stellenanzeige gelesen.",
       "note": null,
       "audio": {
@@ -150,6 +159,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "postuler",
+      "translationEn": "to apply (for a job)",
       "example": "Bis wann kann man sich bewerben?",
       "note": "um eine Stelle / als … ; er bewirbt sich · Perfekt : hat sich beworben",
       "audio": {
@@ -164,6 +174,7 @@
       "plural": "Bewerbungen",
       "partOfSpeech": "noun",
       "translation": "la candidature",
+      "translationEn": "the (job) application",
       "example": "Vielen Dank für Ihre Bewerbung.",
       "note": null,
       "audio": {
@@ -178,6 +189,7 @@
       "plural": "Lebensläufe",
       "partOfSpeech": "noun",
       "translation": "le CV",
+      "translationEn": "the CV, the résumé",
       "example": "Schicken Sie bitte auch Ihren Lebenslauf.",
       "note": null,
       "audio": {
@@ -192,6 +204,7 @@
       "plural": "Zeugnisse",
       "partOfSpeech": "noun",
       "translation": "le certificat, le bulletin",
+      "translationEn": "the certificate, the school report",
       "example": "Bringen Sie bitte Ihr Zeugnis mit.",
       "note": null,
       "audio": {
@@ -206,6 +219,7 @@
       "plural": "Vorstellungsgespräche",
       "partOfSpeech": "noun",
       "translation": "l’entretien d’embauche",
+      "translationEn": "the job interview",
       "example": "Das Vorstellungsgespräch ist am Donnerstag um halb zehn.",
       "note": null,
       "audio": {
@@ -220,6 +234,7 @@
       "plural": "Erfahrungen",
       "partOfSpeech": "noun",
       "translation": "l’expérience",
+      "translationEn": "the experience",
       "example": "Sie haben Erfahrung im Verkauf.",
       "note": null,
       "audio": {
@@ -234,6 +249,7 @@
       "plural": "Ausbildungen",
       "partOfSpeech": "noun",
       "translation": "la formation professionnelle",
+      "translationEn": "the vocational training, the apprenticeship",
       "example": "Ich mache eine Ausbildung zum Koch.",
       "note": "eine Ausbildung zum … / zur … machen",
       "audio": {
@@ -248,6 +264,7 @@
       "plural": "Betriebe",
       "partOfSpeech": "noun",
       "translation": "l’entreprise",
+      "translationEn": "the company, the business",
       "example": "Moussa lernt im Betrieb und in der Berufsschule.",
       "note": null,
       "audio": {
@@ -262,6 +279,7 @@
       "plural": "Berufsschulen",
       "partOfSpeech": "noun",
       "translation": "l’école professionnelle",
+      "translationEn": "the vocational school",
       "example": "Einmal pro Woche geht er in die Berufsschule.",
       "note": null,
       "audio": {
@@ -276,6 +294,7 @@
       "plural": "Praktika",
       "partOfSpeech": "noun",
       "translation": "le stage",
+      "translationEn": "the internship, the work placement",
       "example": "Im Sommer mache ich ein Praktikum.",
       "note": null,
       "audio": {
@@ -290,6 +309,7 @@
       "plural": "Gehälter",
       "partOfSpeech": "noun",
       "translation": "le salaire (mensuel)",
+      "translationEn": "the salary (monthly)",
       "example": "Das Gehalt ist am Anfang nicht hoch.",
       "note": null,
       "audio": {
@@ -304,6 +324,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "gagner (de l’argent)",
+      "translationEn": "to earn (money)",
       "example": "Am Anfang kann man nicht viel verdienen.",
       "note": null,
       "audio": {
@@ -318,6 +339,7 @@
       "plural": "Schichten",
       "partOfSpeech": "noun",
       "translation": "le poste, l’équipe (horaires)",
+      "translationEn": "the shift",
       "example": "Morgen habe ich die Schicht am Abend.",
       "note": "die Frühschicht, die Spätschicht, die Nachtschicht",
       "audio": {
@@ -332,6 +354,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à temps partiel",
+      "translationEn": "part-time",
       "example": "Ich arbeite in Teilzeit, dreißig Stunden pro Woche.",
       "note": "contraire : in Vollzeit",
       "audio": {
@@ -346,6 +369,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la fin de la journée de travail",
+      "translationEn": "the end of the working day",
       "example": "Um halb fünf habe ich Feierabend.",
       "note": null,
       "audio": {
@@ -360,6 +384,7 @@
       "plural": "Besprechungen",
       "partOfSpeech": "noun",
       "translation": "la réunion",
+      "translationEn": "the meeting",
       "example": "Frau Schneider ist gerade in einer Besprechung.",
       "note": null,
       "audio": {
@@ -374,6 +399,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "commencer",
+      "translationEn": "to start, to begin",
       "example": "Ich kann am ersten Mai anfangen.",
       "note": "séparable : an|fangen · Ich fange um acht Uhr an.",
       "audio": {
@@ -388,6 +414,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "rappeler (au téléphone)",
+      "translationEn": "to call back, to ring back",
       "example": "Könnte Frau Schneider mich bitte zurückrufen?",
       "note": "séparable : zurück|rufen",
       "audio": {
@@ -402,6 +429,7 @@
       "plural": "Nachrichten",
       "partOfSpeech": "noun",
       "translation": "le message",
+      "translationEn": "the message",
       "example": "Möchten Sie eine Nachricht hinterlassen?",
       "note": null,
       "audio": {
@@ -416,6 +444,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "fiable, sérieux",
+      "translationEn": "reliable, dependable",
       "example": "Ich bin ruhig und zuverlässig.",
       "note": null,
       "audio": {

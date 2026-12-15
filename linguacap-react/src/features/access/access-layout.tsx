@@ -3,15 +3,20 @@ import { Link } from 'react-router-dom';
 import { CalendarCheck2, Headphones, ListChecks, MessageSquare } from 'lucide-react';
 import { levelSeries, usePublicOffer } from '../../integration/languages';
 import { Logo } from '../../components/Logo';
+import { LocaleSwitch } from '../../i18n/LocaleSwitch';
 import './access.css';
 
 /**
  * Écran d'accès en deux panneaux : présentation de l'application (papier) et formulaire (feuille blanche), empilés sur
  * mobile. Les niveaux annoncés sont ceux du catalogue (« Allemand · niveaux A1, A2 et B1 ») ; sans la liste, « Parcours
  * d’allemand ». `pitch` remplace l'argumentaire du panneau de présentation (inscription, pages d'état d'un compte) ; `wide`
- * élargit le panneau du formulaire (inscription en étapes).
+ * élargit le panneau du formulaire (inscription en étapes). En haut du formulaire : la bascule de langue FR | EN.
  */
-export function AccessLayout({ children, pitch, wide = false }: { children: ReactNode; pitch?: ReactNode; wide?: boolean }) {
+export function AccessLayout({ children, pitch, wide = false, languageSwitch = true }: {
+  children: ReactNode; pitch?: ReactNode; wide?: boolean;
+  /** Bascule FR | EN (EVO-070) : sur les pages d'accès, pas sur celles d'un compte connecté (la langue du profil l'emporte). */
+  languageSwitch?: boolean;
+}) {
   const offer = usePublicOffer();
   const kicker = offer.codes.length
     ? `${offer.languages} · ${offer.codes.length > 1 ? 'niveaux' : 'niveau'} ${levelSeries(offer.codes)}` : `Parcours ${offer.of}`;
@@ -43,7 +48,10 @@ export function AccessLayout({ children, pitch, wide = false }: { children: Reac
           <div className="acc-card acc-card-score"><ListChecks size={16} strokeWidth={1.75} /><strong>6 / 6</strong><em>Exercice réussi</em></div>
         </div>
       </aside>
-      <div className="acc-panel">{children}</div>
+      <div className="acc-panel">
+        {languageSwitch && <div className="acc-locale"><LocaleSwitch /></div>}
+        {children}
+      </div>
     </div>
   );
 }

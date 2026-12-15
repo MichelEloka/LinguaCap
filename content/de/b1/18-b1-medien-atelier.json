@@ -19,6 +19,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à mon avis",
+      "translationEn": "in my opinion",
       "example": "Meiner Meinung nach brauchen wir eine Lokalzeitung.",
       "note": "en tête : inversion (Meiner Meinung nach ist …)",
       "audio": {
@@ -33,6 +34,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être d’avis",
+      "translationEn": "to be of the opinion, to think",
       "example": "Ich bin der Meinung, dass soziale Medien nützlich sind.",
       "note": null,
       "audio": {
@@ -47,6 +49,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "d’un côté… de l’autre",
+      "translationEn": "on the one hand … on the other hand",
       "example": "Einerseits ist das praktisch, andererseits auch gefährlich.",
       "note": "inversion après chacun des deux mots",
       "audio": {
@@ -61,6 +64,7 @@
       "plural": "Gegenargumente",
       "partOfSpeech": "noun",
       "translation": "le contre-argument",
+      "translationEn": "the counter-argument",
       "example": "Ein Gegenargument ist der Preis.",
       "note": null,
       "audio": {
@@ -75,6 +79,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "premièrement",
+      "translationEn": "firstly",
       "example": "Erstens ist die Lokalzeitung genau.",
       "note": "zweitens, drittens · inversion après erstens",
       "audio": {
@@ -89,6 +94,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "en outre, de plus",
+      "translationEn": "moreover, in addition, besides",
       "example": "Außerdem prüfen die Journalisten ihre Quellen.",
       "note": null,
       "audio": {
@@ -103,6 +109,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "dans l’ensemble, en somme",
+      "translationEn": "all in all, on the whole",
       "example": "Alles in allem finde ich die Idee gut.",
       "note": null,
       "audio": {
@@ -117,6 +124,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "approuver, être d’accord avec",
+      "translationEn": "to agree (with), to approve",
       "example": "Da kann ich dir nur zustimmen.",
       "note": "séparable : zu|stimmen · + datif",
       "audio": {
@@ -131,6 +139,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "contredire",
+      "translationEn": "to contradict, to disagree with",
       "example": "Da muss ich dir leider widersprechen.",
       "note": "inséparable · + datif",
       "audio": {
@@ -145,6 +154,7 @@
       "plural": "Hinweise",
       "partOfSpeech": "noun",
       "translation": "l’indication, le signalement",
+      "translationEn": "the hint, the tip, the pointer",
       "example": "Danke für den Hinweis!",
       "note": null,
       "audio": {
@@ -159,6 +169,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "rectifier",
+      "translationEn": "to correct, to set the record straight",
       "example": "Ich möchte eine Information richtigstellen.",
       "note": "séparable : richtig|stellen",
       "audio": {
@@ -173,6 +184,7 @@
       "plural": "Falschmeldungen",
       "partOfSpeech": "noun",
       "translation": "la fausse information",
+      "translationEn": "the false report",
       "example": "Das war leider eine Falschmeldung.",
       "note": null,
       "audio": {
@@ -187,6 +199,7 @@
       "plural": "Abonnements",
       "partOfSpeech": "noun",
       "translation": "l’abonnement",
+      "translationEn": "the subscription",
       "example": "Ein Abonnement der Zeitung kostet zwölf Euro im Monat.",
       "note": "familier : das Abo",
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se renseigner, demander des précisions",
+      "translationEn": "to inquire, to ask for details",
       "example": "Ich frage lieber noch einmal bei der Stadt nach.",
       "note": "séparable : nach|fragen",
       "audio": {
@@ -215,6 +229,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Qu’en pensez-vous ?",
+      "translationEn": "How do you see it? What do you think?",
       "example": "Ich finde das gut. Wie seht ihr das?",
       "note": "poli : Wie sehen Sie das?",
       "audio": {
@@ -229,6 +244,7 @@
       "plural": "Pressestellen",
       "partOfSpeech": "noun",
       "translation": "le service de presse",
+      "translationEn": "the press office",
       "example": "Die Pressestelle der Stadt hat die Mitteilung veröffentlicht.",
       "note": null,
       "audio": {

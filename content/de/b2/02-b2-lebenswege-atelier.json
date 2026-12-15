@@ -18,6 +18,7 @@
       "plural": "Erfahrungsberichte",
       "partOfSpeech": "noun",
       "translation": "le récit d’expérience",
+      "translationEn": "the account of one’s experience",
       "example": "Das Magazin sammelt Erfahrungsberichte zum Thema Auswandern.",
       "note": null,
       "audio": {
@@ -32,6 +33,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prendre une décision",
+      "translationEn": "to make a decision",
       "example": "Vor sieben Jahren habe ich eine Entscheidung getroffen, die mein Leben verändert hat.",
       "note": "jamais « eine Entscheidung nehmen »",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "À l’époque, je n’aurais jamais pensé que …",
+      "translationEn": "Back then, I would never have thought that …",
       "example": "Damals hätte ich nie gedacht, dass ich einmal ein Team leiten würde.",
       "note": "verbe à la fin après dass",
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Avec le recul, je dirais …",
+      "translationEn": "Looking back, I would say …",
       "example": "Rückblickend würde ich sagen, dass es die richtige Entscheidung war.",
       "note": null,
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Cela m’a demandé beaucoup d’énergie.",
+      "translationEn": "That took a lot of energy.",
       "example": "Die Anerkennung meines Abschlusses hat mich viel Kraft gekostet.",
       "note": "kosten + accusatif de la personne",
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les formalités",
+      "translationEn": "the formalities",
       "example": "Klären Sie die Formalitäten so früh wie möglich.",
       "note": "toujours au pluriel dans ce sens · die Formalität",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prévoir (du temps, de l’argent)",
+      "translationEn": "to allow (time, money) for, to plan in",
       "example": "Planen Sie für die ersten Monate mehr Zeit ein, als Sie glauben.",
       "note": "séparable : ein|planen",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être patient avec",
+      "translationEn": "to be patient with",
       "example": "Haben Sie Geduld mit sich selbst.",
       "note": "+ datif",
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Mon conseil à tous ceux qui …",
+      "translationEn": "My advice to everyone who …",
       "example": "Mein Rat an alle, die auswandern wollen: Lernen Sie die Sprache vorher.",
       "note": null,
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Mon exposé porte sur …",
+      "translationEn": "My presentation is about …",
       "example": "In meinem Vortrag geht es um Mehrsprachigkeit.",
       "note": "+ accusatif",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Permettez-moi de commencer par …",
+      "translationEn": "Let me begin with …",
       "example": "Lassen Sie mich mit einer persönlichen Erfahrung beginnen.",
       "note": "+ datif",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "J’en viens à mon point suivant.",
+      "translationEn": "I now come to my next point.",
       "example": "Ich komme jetzt zu meinem nächsten Punkt: den Vorteilen.",
       "note": null,
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "En résumé, on peut dire que …",
+      "translationEn": "In summary, it can be said that …",
       "example": "Zusammenfassend lässt sich sagen, dass Mehrsprachigkeit vor allem eine Chance ist.",
       "note": "verbe à la fin après dass",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Là, je dois vous contredire.",
+      "translationEn": "I have to disagree with you there.",
       "example": "Da muss ich widersprechen: Kinder lernen Deutsch auch in der Kita.",
       "note": "jemandem widersprechen (datif) · inséparable",
       "audio": {
@@ -214,6 +228,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "En bref : …",
+      "translationEn": "In short: …",
       "example": "Kurz gesagt: Jede Familie muss ihren eigenen Weg finden.",
       "note": null,
       "audio": {
@@ -228,6 +243,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Comme le raconte …",
+      "translationEn": "As … tells it, …",
       "example": "Wie seine Schwester erzählt, reparierte er schon als Kind Fahrräder.",
       "note": "indiquer la source d’une information",
       "audio": {
@@ -242,6 +258,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être fier de",
+      "translationEn": "to be proud of",
       "example": "Sein Vater ist heute sehr stolz auf ihn.",
       "note": "+ accusatif",
       "audio": {

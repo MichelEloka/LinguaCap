@@ -23,6 +23,7 @@
       "plural": "Stellenanzeigen",
       "partOfSpeech": "noun",
       "translation": "l’offre d’emploi",
+      "translationEn": "the job advertisement",
       "example": "Ich habe die Stellenanzeige gestern im Internet gelesen.",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "postuler à",
+      "translationEn": "to apply for",
       "example": "Ich möchte mich um die Stelle am Empfang bewerben.",
       "note": "+ accusatif · er bewirbt sich, hat sich beworben",
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Bewerbungen",
       "partOfSpeech": "noun",
       "translation": "la candidature",
+      "translationEn": "the application",
       "example": "Schicken Sie Ihre Bewerbung bitte per E-Mail.",
       "note": null,
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Lebensläufe",
       "partOfSpeech": "noun",
       "translation": "le CV",
+      "translationEn": "the CV, the résumé",
       "example": "In meinem Lebenslauf stehen meine Ausbildung und meine Berufserfahrung.",
       "note": null,
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Zeugnisse",
       "partOfSpeech": "noun",
       "translation": "le certificat (de travail), le bulletin",
+      "translationEn": "the reference (from an employer), the school report",
       "example": "Bringen Sie bitte Ihre Zeugnisse im Original mit.",
       "note": "das Arbeitszeugnis : l’attestation de l’employeur",
       "audio": {
@@ -93,6 +98,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’expérience professionnelle",
+      "translationEn": "the work experience",
       "example": "Für diese Stelle brauchen Sie keine Berufserfahrung.",
       "note": "sans pluriel",
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les connaissances, les compétences",
+      "translationEn": "the knowledge, the skills",
       "example": "Gute Deutschkenntnisse sind für die Stelle wichtig.",
       "note": "toujours au pluriel dans ce sens · die Deutschkenntnisse",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à temps partiel / à temps plein",
+      "translationEn": "part-time / full-time",
       "example": "Sie arbeitet in Teilzeit, zwanzig Stunden pro Woche.",
       "note": null,
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Probezeiten",
       "partOfSpeech": "noun",
       "translation": "la période d’essai",
+      "translationEn": "the probation period, the trial period",
       "example": "Die Probezeit dauert drei Monate.",
       "note": null,
       "audio": {
@@ -149,6 +158,7 @@
       "plural": "Gehälter",
       "partOfSpeech": "noun",
       "translation": "le salaire",
+      "translationEn": "the salary",
       "example": "Über das Gehalt sprechen wir im zweiten Gespräch.",
       "note": null,
       "audio": {
@@ -163,6 +173,7 @@
       "plural": "Vorstellungsgespräche",
       "partOfSpeech": "noun",
       "translation": "l’entretien d’embauche",
+      "translationEn": "the job interview",
       "example": "Das Vorstellungsgespräch findet am Donnerstag um vierzehn Uhr statt.",
       "note": null,
       "audio": {
@@ -177,6 +188,7 @@
       "plural": "Arbeitgeber",
       "partOfSpeech": "noun",
       "translation": "l’employeur",
+      "translationEn": "the employer",
       "example": "Mein letzter Arbeitgeber war ein Hotel in Lyon.",
       "note": "contraire : der Arbeitnehmer (le salarié)",
       "audio": {
@@ -191,6 +203,7 @@
       "plural": "Aufgaben",
       "partOfSpeech": "noun",
       "translation": "la tâche, la mission",
+      "translationEn": "the task, the duty",
       "example": "Zu Ihren Aufgaben gehört die Anmeldung neuer Kursteilnehmer.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": "Einarbeitungen",
       "partOfSpeech": "noun",
       "translation": "la formation au poste, l’intégration",
+      "translationEn": "the on-the-job training, the induction",
       "example": "In der ersten Woche gibt es eine gründliche Einarbeitung.",
       "note": null,
       "audio": {
@@ -219,6 +233,7 @@
       "plural": "Kollegen",
       "partOfSpeech": "noun",
       "translation": "le collègue",
+      "translationEn": "the colleague",
       "example": "Ich frage meinen Kollegen, wann die Besprechung beginnt.",
       "note": "n-Deklination : den, dem, des Kollegen",
       "audio": {
@@ -233,6 +248,7 @@
       "plural": "Praktikanten",
       "partOfSpeech": "noun",
       "translation": "le stagiaire",
+      "translationEn": "the intern, the trainee",
       "example": "Wir suchen einen Praktikanten für drei Monate.",
       "note": "n-Deklination : den, dem, des Praktikanten",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "fiable",
+      "translationEn": "reliable",
       "example": "Das Team sucht eine zuverlässige Kollegin.",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "résistant au stress",
+      "translationEn": "resilient, able to work under pressure",
       "example": "Am Empfang muss man freundlich und belastbar sein.",
       "note": null,
       "audio": {
@@ -275,6 +293,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "acquérir de l’expérience",
+      "translationEn": "to gain experience",
       "example": "Im Hotel habe ich viel Erfahrung gesammelt.",
       "note": null,
       "audio": {
@@ -289,6 +308,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "être responsable de, s’occuper de",
+      "translationEn": "to be responsible for, to be in charge of",
       "example": "Frau Brenner ist für die Bewerbungen zuständig.",
       "note": "+ accusatif",
       "audio": {
@@ -303,6 +323,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "convenir de, fixer",
+      "translationEn": "to agree on, to arrange",
       "example": "Wir vereinbaren einen Termin für das Gespräch.",
       "note": "einen Termin vereinbaren",
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se préparer à",
+      "translationEn": "to prepare for",
       "example": "Ich bereite mich gut auf das Gespräch vor.",
       "note": "+ accusatif · séparable : vor|bereiten",
       "audio": {
@@ -331,6 +353,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prévenir, informer",
+      "translationEn": "to let (someone) know, to inform",
       "example": "Wenn Sie später kommen, sagen Sie bitte kurz Bescheid.",
       "note": "jemandem (datif) Bescheid sagen",
       "audio": {

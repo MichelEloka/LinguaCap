@@ -19,6 +19,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "travailler",
+      "translationEn": "to work",
       "example": "Wo arbeiten Sie?",
       "note": "du arbeitest, er arbeitet",
       "audio": {
@@ -33,6 +34,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire des études",
+      "translationEn": "to study (at university)",
       "example": "Was studieren Sie?",
       "note": "studieren an der Uni",
       "audio": {
@@ -47,6 +49,7 @@
       "plural": "Berufe",
       "partOfSpeech": "noun",
       "translation": "le métier, la profession",
+      "translationEn": "the occupation, the profession",
       "example": "Was sind Sie von Beruf?",
       "note": null,
       "audio": {
@@ -61,6 +64,7 @@
       "plural": "Arbeiten",
       "partOfSpeech": "noun",
       "translation": "le travail",
+      "translationEn": "the work, the job",
       "example": "Die Arbeit fängt um acht Uhr an.",
       "note": null,
       "audio": {
@@ -75,6 +79,7 @@
       "plural": "Jobs",
       "partOfSpeech": "noun",
       "translation": "le petit boulot, l’emploi",
+      "translationEn": "the side job, the job",
       "example": "Mein Job ist im Kino.",
       "note": null,
       "audio": {
@@ -89,6 +94,7 @@
       "plural": "Verkäufer",
       "partOfSpeech": "noun",
       "translation": "le vendeur",
+      "translationEn": "the salesperson, the sales clerk",
       "example": "Jona ist Verkäufer.",
       "note": "féminin : die Verkäuferin, die Verkäuferinnen",
       "audio": {
@@ -103,6 +109,7 @@
       "plural": "Fahrer",
       "partOfSpeech": "noun",
       "translation": "le chauffeur, le conducteur",
+      "translationEn": "the driver",
       "example": "Ben arbeitet als Fahrer.",
       "note": "féminin : die Fahrerin, die Fahrerinnen",
       "audio": {
@@ -117,6 +124,7 @@
       "plural": "Firmen",
       "partOfSpeech": "noun",
       "translation": "l’entreprise",
+      "translationEn": "the company, the firm",
       "example": "Die Firma ist in Köln.",
       "note": null,
       "audio": {
@@ -131,6 +139,7 @@
       "plural": "Läden",
       "partOfSpeech": "noun",
       "translation": "le magasin, la boutique",
+      "translationEn": "the store, the shop",
       "example": "Ich arbeite in einem Laden.",
       "note": null,
       "audio": {
@@ -145,6 +154,7 @@
       "plural": "Buchläden",
       "partOfSpeech": "noun",
       "translation": "la librairie",
+      "translationEn": "the bookstore, the bookshop",
       "example": "Der Buchladen ist am Markt.",
       "note": null,
       "audio": {
@@ -159,6 +169,7 @@
       "plural": "Kinos",
       "partOfSpeech": "noun",
       "translation": "le cinéma",
+      "translationEn": "the movie theater, the cinema",
       "example": "Am Freitag arbeite ich im Kino.",
       "note": null,
       "audio": {
@@ -173,6 +184,7 @@
       "plural": "Unis",
       "partOfSpeech": "noun",
       "translation": "l’université (familier)",
+      "translationEn": "the university (informal: “uni”)",
       "example": "Ich studiere an der Uni.",
       "note": "forme courte de die Universität",
       "audio": {
@@ -187,6 +199,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "comme, en tant que",
+      "translationEn": "as (in the role of)",
       "example": "Ich arbeite als Verkäuferin.",
       "note": "als + métier, sans article",
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "chez (un employeur)",
+      "translationEn": "at, for (an employer)",
       "example": "Ich arbeite bei Nordlicht.",
       "note": "bei + nom de l’entreprise",
       "audio": {
@@ -215,6 +229,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "de … à … (une plage horaire)",
+      "translationEn": "from … to … (a time span)",
       "example": "Ich arbeite von neun bis elf Uhr.",
       "note": null,
       "audio": {
@@ -229,6 +244,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avoir le temps, être libre",
+      "translationEn": "to have time, to be free",
       "example": "Hast du am Freitag Zeit?",
       "note": null,
       "audio": {
@@ -243,6 +259,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se retrouver, se rencontrer",
+      "translationEn": "to meet (up), to get together",
       "example": "Treffen wir uns vor dem Buchladen?",
       "note": "wir treffen uns",
       "audio": {
@@ -257,6 +274,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "exactement, précisément",
+      "translationEn": "exactly, precisely",
       "example": "Wo arbeitest du genau?",
       "note": null,
       "audio": {

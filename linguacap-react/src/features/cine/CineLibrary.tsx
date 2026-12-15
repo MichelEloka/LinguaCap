@@ -88,7 +88,7 @@ function Recommendations({ items, films, token, onChanged }: { items: FilmRecomm
               <div className="cine-reco-main">
                 <p className="cine-reco-kicker">Par {recommenderLabels[item.recommendedByRole] ?? 'votre professeur'} · {film?.title ?? 'Ciné-club'}</p>
                 <h3>{sequence?.title ?? 'Séquence proposée'}</h3>
-                {item.note && <p className="cine-reco-text">« {item.note} »</p>}
+                {item.note && <p className="cine-reco-text">« <span translate="no">{item.note}</span> »</p>}
                 {sequence?.lastResult && <p className="cine-reco-done"><Check size={14} aria-hidden="true" /> Déjà faite : {sequence.lastResult.correct}/{sequence.lastResult.total}</p>}
               </div>
               <div className="cine-reco-actions">

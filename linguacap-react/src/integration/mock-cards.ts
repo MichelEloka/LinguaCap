@@ -36,6 +36,8 @@ import type { GermanArticle, Lexicon, LexiconAudio, PartOfSpeech } from './v4';
 interface Snapshot {
   levelCode: LevelCode | null; moduleId: string | null; moduleTitle: string | null; entryId: string | null; wordId: string | null;
   word: string; article: GermanArticle | null; plural: string | null; partOfSpeech: PartOfSpeech | null; translation: string; example: string | null;
+  /** Traduction anglaise de l'entrée du lexique (EVO-070) ; absente d'un mot du carnet. */
+  translationEn?: string | null;
 }
 interface CardRec {
   id: string; learnerId: string; languageId: string; sourceKind: CardSourceKind; sourceRef: string; facet: CardFacet; state: CardState;
@@ -173,7 +175,7 @@ async function entriesOf(learner: UserRec, request: Context['request'], extra: S
       entries.push({
         kind: 'lexicon', ref: `${module.levelCode}/${module.moduleId}/${entry.id}`, order: order++, levelCode: module.levelCode, moduleId: module.moduleId,
         moduleTitle: lexicon?.moduleTitle ?? null, entryId: entry.id, wordId: null, word: entry.word, article: entry.article, plural: entry.plural,
-        partOfSpeech: entry.partOfSpeech, translation: entry.translation, example: entry.example, audio: entry.audio,
+        partOfSpeech: entry.partOfSpeech, translation: entry.translation, translationEn: entry.translationEn ?? null, example: entry.example, audio: entry.audio,
       });
     }
   }
@@ -369,7 +371,7 @@ function viewOf(card: CardRec, entries: Map<string, Entry> | null): ReviewCard {
     id: card.id, facet: card.facet, state: card.state, dueAt: card.dueAt, intervalDays: card.intervalDays,
     source: { kind: card.sourceKind, levelCode: source.levelCode, moduleId: source.moduleId, moduleTitle: source.moduleTitle, entryId: source.entryId, wordId: source.wordId },
     word: gone ? '' : source.word, article: source.article, plural: source.plural, partOfSpeech: source.partOfSpeech,
-    translation: gone ? '' : source.translation,
+    translation: gone ? '' : source.translation, translationEn: gone ? null : source.translationEn ?? null,
     example: source.example, audio: entry?.audio?.url ? { url: entry.audio.url, start: entry.audio.start, end: entry.audio.end } : null,
     next: card.state === 'suspended' ? null : cardOutcomes(card, new Date(), fuzzOf(card)),
   };

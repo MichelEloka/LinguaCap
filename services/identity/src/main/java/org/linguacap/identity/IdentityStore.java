@@ -32,6 +32,7 @@ class IdentityStore {
     private static final String ACCOUNT = """
             select p.id, p.display_name, p.role, p.teacher_id, p.status, p.last_seen_at, p.language_id,
                    p.email, p.bio, p.photo_id, p.photo_url, p.tester, p.test_account, p.admin_rank, p.self_deactivated_at,
+                   p.native_language,
                    coalesce((select array_agg(r.right_name || ':' || r.granted::text) from identity.account_rights r
                              where r.profile_id = p.id), '{}') as right_overrides,
                    d.id as deletion_id, d.status as deletion_status, d.scheduled_for as deletion_scheduled_for,
@@ -677,6 +678,19 @@ class IdentityStore {
         });
     }
 
+    /** Langue maternelle de la personne (EVO-070, valeur vérifiée par AccountRules.checkNativeLanguage). */
+    void chooseNativeLanguage(Account caller, String nativeLanguage) {
+        db.transaction("choose native language", connection -> {
+            try (PreparedStatement update = connection.prepareStatement(
+                    "update identity.profiles set native_language = ? where id = ? and status <> 'erased'")) {
+                update.setString(1, nativeLanguage);
+                update.setObject(2, caller.id());
+                if (update.executeUpdate() == 0) throw HttpError.notFound("Compte introuvable.");
+            }
+            return null;
+        });
+    }
+
     /** Enregistre la langue choisie par un élève autonome (règles vérifiées par AccountRules.checkLanguageChoice). */
     void chooseLanguage(Account learner, String languageId, String requestId) {
         db.transaction("choose language", connection -> {
@@ -984,7 +998,8 @@ class IdentityStore {
                         rows.getObject("photo_id", UUID.class), rows.getString("photo_url"), deletion,
                         Set.copyOf(texts(rows.getArray("acceptances"))), rows.getBoolean("tester"),
                         rows.getBoolean("test_account"), rows.getString("admin_rank"),
-                        overrides(rows.getArray("right_overrides")), rows.getObject("self_deactivated_at", OffsetDateTime.class));
+                        overrides(rows.getArray("right_overrides")), rows.getObject("self_deactivated_at", OffsetDateTime.class),
+                        rows.getString("native_language"));
             }
         }
     }

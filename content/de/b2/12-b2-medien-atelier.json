@@ -18,6 +18,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je suis cette discussion depuis un moment.",
+      "translationEn": "I have been following this discussion for a while.",
       "example": "Ich verfolge diese Diskussion schon eine Weile und möchte etwas beitragen.",
       "note": "entrée en matière d’un message de forum",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "… écrit que … serait …",
+      "translationEn": "… writes that … is … (reported speech)",
       "example": "Holger schreibt, ein Verbot sei die einzige Lösung.",
       "note": "rapporter un avis : Konjunktiv I",
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je considère … comme …",
+      "translationEn": "I consider … (to be) …",
       "example": "Ein generelles Verbot halte ich für den falschen Weg.",
       "note": "halten für + accusatif",
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Certes …, mais …",
+      "translationEn": "Admittedly …, but …",
       "example": "Zwar stören Handys im Unterricht, aber ein Verbot löst das Problem nicht.",
       "note": "concéder, puis objecter",
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "En bref : …",
+      "translationEn": "In short: …",
       "example": "Kurz gesagt: Regeln ja, Verbot nein.",
       "note": null,
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Qu’en pensez-vous ?",
+      "translationEn": "What do you all think?",
       "example": "Was meint ihr, wäre so ein Kompromiss umsetzbar?",
       "note": "dans un forum, on se tutoie souvent",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la liberté d’expression",
+      "translationEn": "the freedom of expression",
       "example": "Die Meinungsfreiheit ist ein Grundrecht.",
       "note": "sans pluriel",
       "audio": {
@@ -116,6 +123,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la censure",
+      "translationEn": "the censorship",
       "example": "Ist das Löschen von Falschmeldungen schon Zensur?",
       "note": null,
       "audio": {
@@ -130,6 +138,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "signaler, étiqueter",
+      "translationEn": "to label, to flag",
       "example": "Falschmeldungen sollten deutlich gekennzeichnet werden.",
       "note": "die Kennzeichnung",
       "audio": {
@@ -144,6 +153,7 @@
       "plural": "Klarnamen",
       "partOfSpeech": "noun",
       "translation": "le vrai nom (en ligne)",
+      "translationEn": "the real name (online)",
       "example": "Sollte man im Netz nur mit seinem Klarnamen schreiben dürfen?",
       "note": "die Klarnamenpflicht",
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’anonymat",
+      "translationEn": "the anonymity",
       "example": "Die Anonymität schützt Menschen, die Missstände melden.",
       "note": "anonym : anonyme",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "insulter, offenser",
+      "translationEn": "to insult, to offend",
       "example": "Wer andere im Netz beleidigt, kann angezeigt werden.",
       "note": "die Beleidigung",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "enquêter, se documenter",
+      "translationEn": "to research, to investigate",
       "example": "Für den Artikel hat sie zwei Wochen recherchiert.",
       "note": "die Recherche",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": "Redaktionen",
       "partOfSpeech": "noun",
       "translation": "la rédaction",
+      "translationEn": "the editorial team, the newsroom",
       "example": "Die Lokalredaktion berichtet über die Gemeinderatssitzung.",
       "note": null,
       "audio": {
@@ -214,6 +228,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "cesser de paraître, être arrêté",
+      "translationEn": "to cease publication, to be discontinued",
       "example": "Die Lokalzeitung wurde im letzten Jahr eingestellt.",
       "note": "einstellen : arrêter (aussi : embaucher)",
       "audio": {
@@ -228,6 +243,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "obtenir de bons / mauvais résultats",
+      "translationEn": "to do well / badly, to get good / poor results",
       "example": "Bei solchen Tests wollen alle gut abschneiden.",
       "note": "séparable : ab|schneiden ; hat abgeschnitten",
       "audio": {

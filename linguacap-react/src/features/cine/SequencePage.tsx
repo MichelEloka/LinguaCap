@@ -171,7 +171,7 @@ function SequenceReader({ token, filmId, sequenceId }: { token: string; filmId: 
         {recommendation && (
           <div className="cine-reco-note">
             <MessageSquareQuote size={16} aria-hidden="true" />
-            <p><strong>Proposée par {recommenderLabels[recommendation.recommendedByRole] ?? 'votre professeur'}</strong>{recommendation.note ? <> : « {recommendation.note} »</> : '.'}</p>
+            <p><strong>Proposée par {recommenderLabels[recommendation.recommendedByRole] ?? 'votre professeur'}</strong>{recommendation.note ? <> : « <span translate="no">{recommendation.note}</span> »</> : '.'}</p>
           </div>
         )}
       </header>

@@ -1,14 +1,8 @@
 import type { Goal, Session } from '../../domain/types';
+import { weekdayShortNames } from '../../i18n/locale';
 
-export const weekdays = [
-  { short: 'Lun', full: 'Lundi' },
-  { short: 'Mar', full: 'Mardi' },
-  { short: 'Mer', full: 'Mercredi' },
-  { short: 'Jeu', full: 'Jeudi' },
-  { short: 'Ven', full: 'Vendredi' },
-  { short: 'Sam', full: 'Samedi' },
-  { short: 'Dim', full: 'Dimanche' },
-];
+export const weekdays = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
+  .map((full, index) => ({ short: weekdayShortNames()[index], full }));
 
 export function formatDate(value: string, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }) {
   const date = new Date(value.length === 10 ? `${value}T12:00:00` : value);

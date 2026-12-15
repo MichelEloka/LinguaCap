@@ -25,6 +25,7 @@
       "plural": "Sehenswürdigkeiten",
       "partOfSpeech": "noun",
       "translation": "le monument, le lieu à voir",
+      "translationEn": "the sight, the place of interest",
       "example": "Berlin hat viele Sehenswürdigkeiten.",
       "note": null,
       "audio": {
@@ -39,6 +40,7 @@
       "plural": "Tore",
       "partOfSpeech": "noun",
       "translation": "la porte (monumentale)",
+      "translationEn": "the (monumental) gate",
       "example": "Wir treffen uns vor dem Brandenburger Tor.",
       "note": null,
       "audio": {
@@ -53,6 +55,7 @@
       "plural": "Türme",
       "partOfSpeech": "noun",
       "translation": "la tour",
+      "translationEn": "the tower",
       "example": "Der Fernsehturm ist 368 Meter hoch.",
       "note": "der Fernsehturm : la tour de télévision",
       "audio": {
@@ -67,6 +70,7 @@
       "plural": "Mauern",
       "partOfSpeech": "noun",
       "translation": "le mur",
+      "translationEn": "the wall (e.g. the Berlin Wall)",
       "example": "Die Mauer stand von 1961 bis 1989 mitten in Berlin.",
       "note": null,
       "audio": {
@@ -81,6 +85,7 @@
       "plural": "Grenzen",
       "partOfSpeech": "noun",
       "translation": "la frontière",
+      "translationEn": "the border",
       "example": "An der Grenze mussten wir lange warten.",
       "note": null,
       "audio": {
@@ -95,6 +100,7 @@
       "plural": "Geschichten",
       "partOfSpeech": "noun",
       "translation": "l’histoire",
+      "translationEn": "the history (also: the story)",
       "example": "Die Geschichte von Berlin ist spannend.",
       "note": "aussi : une histoire, un récit",
       "audio": {
@@ -109,6 +115,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la réunification",
+      "translationEn": "the reunification",
       "example": "Die Wiedervereinigung war 1990.",
       "note": null,
       "audio": {
@@ -123,6 +130,7 @@
       "plural": "Kriege",
       "partOfSpeech": "noun",
       "translation": "la guerre",
+      "translationEn": "the war",
       "example": "Nach dem Krieg war Berlin geteilt.",
       "note": "der Frieden : la paix",
       "audio": {
@@ -137,6 +145,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "divisé, partagé",
+      "translationEn": "divided, shared",
       "example": "Berlin war über vierzig Jahre geteilt.",
       "note": null,
       "audio": {
@@ -151,6 +160,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "à l’époque",
+      "translationEn": "back then, at that time",
       "example": "Damals war ich neunzehn.",
       "note": null,
       "audio": {
@@ -165,6 +175,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "autrefois, avant",
+      "translationEn": "in the past, formerly",
       "example": "Früher gab es hier eine Mauer.",
       "note": null,
       "audio": {
@@ -179,6 +190,7 @@
       "plural": "U-Bahnen",
       "partOfSpeech": "noun",
       "translation": "le métro",
+      "translationEn": "the underground, the subway",
       "example": "Nehmen Sie lieber die U-Bahn.",
       "note": null,
       "audio": {
@@ -193,6 +205,7 @@
       "plural": "S-Bahnen",
       "partOfSpeech": "noun",
       "translation": "le train urbain (comme le RER)",
+      "translationEn": "the suburban train, the commuter rail",
       "example": "Die S-Bahn fährt bis zum Ostbahnhof.",
       "note": null,
       "audio": {
@@ -207,6 +220,7 @@
       "plural": "Straßenbahnen",
       "partOfSpeech": "noun",
       "translation": "le tramway",
+      "translationEn": "the tram, the streetcar",
       "example": "Die Straßenbahn hält vor dem Bahnhof.",
       "note": null,
       "audio": {
@@ -221,6 +235,7 @@
       "plural": "Linien",
       "partOfSpeech": "noun",
       "translation": "la ligne",
+      "translationEn": "the line",
       "example": "Nehmen Sie die Linie U5.",
       "note": null,
       "audio": {
@@ -235,6 +250,7 @@
       "plural": "Haltestellen",
       "partOfSpeech": "noun",
       "translation": "l’arrêt",
+      "translationEn": "the stop (bus, tram)",
       "example": "Wo ist die nächste Haltestelle?",
       "note": null,
       "audio": {
@@ -249,6 +265,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "monter (dans un véhicule)",
+      "translationEn": "to get on, to get in (a vehicle)",
       "example": "Hier können Sie in die U6 einsteigen.",
       "note": "séparable : ein|steigen · Perfekt : ist eingestiegen",
       "audio": {
@@ -263,6 +280,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "descendre (d’un véhicule)",
+      "translationEn": "to get off, to get out (of a vehicle)",
       "example": "Am Ostbahnhof müssen Sie aussteigen.",
       "note": "séparable : aus|steigen · Perfekt : ist ausgestiegen",
       "audio": {
@@ -277,6 +295,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "changer (de ligne)",
+      "translationEn": "to change (lines), to transfer",
       "example": "Am Alexanderplatz müssen Sie umsteigen.",
       "note": "séparable : um|steigen · Perfekt : ist umgestiegen",
       "audio": {
@@ -291,6 +310,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "tourner (dans une rue)",
+      "translationEn": "to turn (into a street)",
       "example": "An der Kreuzung müssen Sie links abbiegen.",
       "note": "séparable : Biegen Sie links ab.",
       "audio": {
@@ -305,6 +325,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "tout droit",
+      "translationEn": "straight ahead, straight on",
       "example": "Gehen Sie geradeaus bis zur Ampel.",
       "note": null,
       "audio": {
@@ -319,6 +340,7 @@
       "plural": "Kreuzungen",
       "partOfSpeech": "noun",
       "translation": "le carrefour",
+      "translationEn": "the crossroads, the intersection",
       "example": "Nehmen Sie die nächste Kreuzung rechts.",
       "note": null,
       "audio": {
@@ -333,6 +355,7 @@
       "plural": "Ampeln",
       "partOfSpeech": "noun",
       "translation": "le feu (de circulation)",
+      "translationEn": "the traffic lights",
       "example": "An der Ampel biegen Sie rechts ab.",
       "note": null,
       "audio": {
@@ -347,6 +370,7 @@
       "plural": "Richtungen",
       "partOfSpeech": "noun",
       "translation": "la direction",
+      "translationEn": "the direction",
       "example": "Fahren Sie Richtung Ostbahnhof.",
       "note": null,
       "audio": {
@@ -361,6 +385,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "connaître les lieux, s’y retrouver",
+      "translationEn": "to know one’s way around",
       "example": "In Berlin muss man sich gut auskennen.",
       "note": "séparable : Ich kenne mich hier nicht aus.",
       "audio": {
@@ -375,6 +400,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à proximité, près de",
+      "translationEn": "nearby, close by",
       "example": "Die Station ist ganz in der Nähe.",
       "note": "in der Nähe von + datif",
       "audio": {
@@ -389,6 +415,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "depuis",
+      "translationEn": "since",
       "example": "Seit 1990 ist Deutschland wieder vereint.",
       "note": "+ datif ; avec le présent",
       "audio": {
@@ -403,6 +430,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "il y a (temps)",
+      "translationEn": "ago (vor dreißig Jahren = thirty years ago)",
       "example": "Vor dreißig Jahren war die Stadt geteilt.",
       "note": "+ datif : vor zwei Jahren",
       "audio": {

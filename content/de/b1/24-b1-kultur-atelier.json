@@ -19,6 +19,7 @@
       "plural": "Einladungen",
       "partOfSpeech": "noun",
       "translation": "l’invitation",
+      "translationEn": "the invitation",
       "example": "Die Einladung hängt im Treppenhaus.",
       "note": null,
       "audio": {
@@ -33,6 +34,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "inviter",
+      "translationEn": "to invite",
       "example": "Wir laden alle Nachbarn zum Hoffest ein.",
       "note": "séparable : ein|laden · Perfekt : hat eingeladen",
       "audio": {
@@ -47,6 +49,7 @@
       "plural": "Rückblicke",
       "partOfSpeech": "noun",
       "translation": "le regard en arrière, le bilan",
+      "translationEn": "the look back, the review",
       "example": "Im Rückblick war das Fest ein großer Erfolg.",
       "note": null,
       "audio": {
@@ -61,6 +64,7 @@
       "plural": "Hoffeste",
       "partOfSpeech": "noun",
       "translation": "la fête dans la cour (d’immeuble)",
+      "translationEn": "the courtyard party (of a building)",
       "example": "Unser Hoffest findet im Juni statt.",
       "note": null,
       "audio": {
@@ -75,6 +79,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Nous aurions dû …",
+      "translationEn": "We should have …",
       "example": "Wir hätten mehr Stühle organisieren sollen.",
       "note": "hätten + infinitif + sollen, en fin de phrase",
       "audio": {
@@ -89,6 +94,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Il aurait mieux valu …",
+      "translationEn": "It would have been better to …",
       "example": "Es wäre besser gewesen, früher anzufangen.",
       "note": null,
       "audio": {
@@ -103,6 +109,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "apporter",
+      "translationEn": "to bring (along)",
       "example": "Bringt bitte etwas für das Buffet mit!",
       "note": "séparable : mit|bringen · Perfekt : hat mitgebracht",
       "audio": {
@@ -117,6 +124,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se mettre d’accord sur",
+      "translationEn": "to agree on",
       "example": "Wir haben uns auf Samstag geeinigt.",
       "note": "+ accusatif",
       "audio": {
@@ -131,6 +139,7 @@
       "plural": "Gegenvorschläge",
       "partOfSpeech": "noun",
       "translation": "la contre-proposition",
+      "translationEn": "the counter-proposal",
       "example": "Ich hätte einen Gegenvorschlag.",
       "note": null,
       "audio": {
@@ -145,6 +154,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "d’accord",
+      "translationEn": "agreed, in agreement",
       "example": "Einverstanden, dann machen wir es so.",
       "note": "mit etwas einverstanden sein : être d’accord avec",
       "audio": {
@@ -159,6 +169,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je serais plutôt pour …",
+      "translationEn": "I’d be more in favour of …",
       "example": "Ich wäre eher für eine Playlist.",
       "note": "für + accusatif",
       "audio": {
@@ -173,6 +184,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ça a l’air bien, mais …",
+      "translationEn": "That sounds good, but …",
       "example": "Das klingt gut, aber eine Band ist zu teuer.",
       "note": null,
       "audio": {
@@ -187,6 +199,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le repos nocturne (heures de silence)",
+      "translationEn": "the night-time rest (quiet hours)",
       "example": "Um 22 Uhr beginnt die Nachtruhe.",
       "note": null,
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "ranger",
+      "translationEn": "to tidy up, to clear up",
       "example": "Nach dem Fest räumen alle zusammen auf.",
       "note": "séparable : auf|räumen",
       "audio": {
@@ -215,6 +229,7 @@
       "plural": "Zelte",
       "partOfSpeech": "noun",
       "translation": "la tente, le chapiteau",
+      "translationEn": "the tent, the marquee",
       "example": "Bei Regen feiern wir im Zelt.",
       "note": null,
       "audio": {
@@ -229,6 +244,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Nous avons hâte de vous voir !",
+      "translationEn": "We look forward to seeing you!",
       "example": "Bis Samstag, wir freuen uns auf euch!",
       "note": "sich freuen auf + accusatif : se réjouir à l’avance",
       "audio": {

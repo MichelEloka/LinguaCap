@@ -22,6 +22,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’échange (d’un article)",
+      "translationEn": "the exchange (of an item)",
       "example": "Ein Umtausch ist bis zum 28. Mai möglich.",
       "note": "verbe : umtauschen",
       "audio": {
@@ -36,6 +37,7 @@
       "plural": "Ärmel",
       "partOfSpeech": "noun",
       "translation": "la manche",
+      "translationEn": "the sleeve",
       "example": "Die Ärmel sind mir zu kurz.",
       "note": null,
       "audio": {
@@ -50,6 +52,7 @@
       "plural": "Modelle",
       "partOfSpeech": "noun",
       "translation": "le modèle",
+      "translationEn": "the model",
       "example": "Haben Sie das Modell in Größe M?",
       "note": null,
       "audio": {
@@ -64,6 +67,7 @@
       "plural": "Waren",
       "partOfSpeech": "noun",
       "translation": "la marchandise, l’article",
+      "translationEn": "the goods, the item",
       "example": "Die Ware darf nicht getragen sein.",
       "note": null,
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Unterschiede",
       "partOfSpeech": "noun",
       "translation": "la différence",
+      "translationEn": "the difference",
       "example": "Ist das neue Modell teurer, zahlen Sie den Unterschied.",
       "note": null,
       "audio": {
@@ -92,6 +97,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "payer en plus",
+      "translationEn": "to pay extra",
       "example": "Wie viel muss ich dazuzahlen?",
       "note": "séparable : dazu|zahlen — Ich zahle zehn Euro dazu.",
       "audio": {
@@ -106,6 +112,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "autant que",
+      "translationEn": "just as much as",
       "example": "Kostet die graue Jacke genauso viel wie die blaue?",
       "note": null,
       "audio": {
@@ -120,6 +127,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "court",
+      "translationEn": "short",
       "example": "Die Ärmel sind ein bisschen zu kurz.",
       "note": "contraire : lang",
       "audio": {
@@ -134,6 +142,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "long",
+      "translationEn": "long",
       "example": "Die Hose ist mir zu lang.",
       "note": null,
       "audio": {
@@ -148,6 +157,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "bleu foncé",
+      "translationEn": "dark blue",
       "example": "Ich möchte diese dunkelblaue Jacke umtauschen.",
       "note": "hell- : clair · dunkel- : foncé",
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "mettre de côté (un article)",
+      "translationEn": "to put aside, to hold (an item)",
       "example": "Könnten Sie mir den Pullover bis morgen zurücklegen?",
       "note": "séparable : zurück|legen",
       "audio": {
@@ -176,6 +187,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "vérifier, aller voir",
+      "translationEn": "to check, to have a look",
       "example": "Ich kann gern im Lager nachschauen.",
       "note": "séparable : nach|schauen",
       "audio": {
@@ -190,6 +202,7 @@
       "plural": "Lager",
       "partOfSpeech": "noun",
       "translation": "la réserve, l’entrepôt",
+      "translationEn": "the stockroom, the warehouse",
       "example": "Vielleicht haben wir die Jacke noch im Lager.",
       "note": null,
       "audio": {
@@ -204,6 +217,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "en espèces",
+      "translationEn": "(in) cash",
       "example": "Zahlen Sie bar oder mit Karte?",
       "note": null,
       "audio": {
@@ -218,6 +232,7 @@
       "plural": "Karten",
       "partOfSpeech": "noun",
       "translation": "la carte (bancaire)",
+      "translationEn": "the (bank) card",
       "example": "Kann ich mit Karte zahlen?",
       "note": "mit Karte zahlen : payer par carte",
       "audio": {
@@ -232,6 +247,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "tout de suite",
+      "translationEn": "right away, in a moment",
       "example": "Den neuen Kassenbon bekommen Sie gleich.",
       "note": null,
       "audio": {

@@ -23,6 +23,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "parce que",
+      "translationEn": "because",
       "example": "Ich komme später, weil mein Bus Verspätung hat.",
       "note": "verbe conjugué à la fin de la proposition",
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "conjunction",
       "translation": "car",
+      "translationEn": "because, as, for",
       "example": "Wir nehmen den Bus, denn das Wetter ist schlecht.",
       "note": "ordre d’une principale : verbe en 2e position",
       "audio": {
@@ -51,6 +53,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "c’est pourquoi, donc",
+      "translationEn": "that’s why, therefore, so",
       "example": "Der Aufzug ist kaputt. Deshalb nehmen wir die Treppe.",
       "note": "en tête de phrase, le verbe suit directement",
       "audio": {
@@ -65,6 +68,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "quand même, malgré cela",
+      "translationEn": "still, anyway, despite that",
       "example": "Es regnet stark. Trotzdem findet das Fest statt.",
       "note": "en tête de phrase, le verbe suit directement",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Räume",
       "partOfSpeech": "noun",
       "translation": "la salle, la pièce",
+      "translationEn": "the room, the hall",
       "example": "Der Raum neben der Bibliothek ist frei.",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Heizungen",
       "partOfSpeech": "noun",
       "translation": "le chauffage",
+      "translationEn": "the heating",
       "example": "Im alten Raum ist die Heizung kaputt.",
       "note": null,
       "audio": {
@@ -107,6 +113,7 @@
       "plural": "Schlüssel",
       "partOfSpeech": "noun",
       "translation": "la clé",
+      "translationEn": "the key",
       "example": "Den Schlüssel habe ich schon.",
       "note": null,
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Eingänge",
       "partOfSpeech": "noun",
       "translation": "l’entrée",
+      "translationEn": "the entrance",
       "example": "Wir treffen uns am Eingang.",
       "note": "der Haupteingang : l’entrée principale",
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Seiteneingänge",
       "partOfSpeech": "noun",
       "translation": "l’entrée latérale",
+      "translationEn": "the side entrance",
       "example": "Deshalb treffen wir uns am Seiteneingang.",
       "note": null,
       "audio": {
@@ -149,6 +158,7 @@
       "plural": "Teilnehmer",
       "partOfSpeech": "noun",
       "translation": "le participant",
+      "translationEn": "the participant",
       "example": "Wir schreiben jedem Teilnehmer eine Nachricht.",
       "note": "au féminin : die Teilnehmerin, die Teilnehmerinnen",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": "Verspätungen",
       "partOfSpeech": "noun",
       "translation": "le retard",
+      "translationEn": "the delay",
       "example": "Mein Bus hat zehn Minuten Verspätung.",
       "note": null,
       "audio": {
@@ -177,6 +188,7 @@
       "plural": "Lieferungen",
       "partOfSpeech": "noun",
       "translation": "la livraison",
+      "translationEn": "the delivery",
       "example": "Die Lieferung kommt erst um zwölf.",
       "note": null,
       "audio": {
@@ -191,6 +203,7 @@
       "plural": "Zettel",
       "partOfSpeech": "noun",
       "translation": "le petit mot, la feuille volante",
+      "translationEn": "the note, the slip of paper",
       "example": "Kannst du einen Zettel an die Tür hängen?",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": "Aufzüge",
       "partOfSpeech": "noun",
       "translation": "l’ascenseur",
+      "translationEn": "the lift, the elevator",
       "example": "Der Aufzug ist kaputt.",
       "note": null,
       "audio": {
@@ -219,6 +233,7 @@
       "plural": "Treppen",
       "partOfSpeech": "noun",
       "translation": "l’escalier",
+      "translationEn": "the stairs, the staircase",
       "example": "Wir nehmen die Treppe.",
       "note": null,
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "cassé, en panne",
+      "translationEn": "broken, out of order",
       "example": "Die Heizung ist kaputt.",
       "note": null,
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "fermé",
+      "translationEn": "closed",
       "example": "Raum 7 ist heute geschlossen.",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "manquer",
+      "translationEn": "to be missing, to be absent",
       "example": "Heute fehlen zwei Personen.",
       "note": null,
       "audio": {
@@ -275,6 +293,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "reporter, décaler",
+      "translationEn": "to postpone, to reschedule",
       "example": "Wir müssen den Kochkurs verschieben.",
       "note": "Perfekt : hat verschoben",
       "audio": {
@@ -289,6 +308,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "déplacer (un événement)",
+      "translationEn": "to move (an event), to relocate",
       "example": "Können wir das Treffen in Raum 12 verlegen?",
       "note": null,
       "audio": {
@@ -303,6 +323,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "avoir lieu",
+      "translationEn": "to take place",
       "example": "Das Fest kann trotzdem stattfinden.",
       "note": "séparable : statt|finden — Das Fest findet statt.",
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "comme prévu",
+      "translationEn": "as planned",
       "example": "Wir beginnen wie geplant um fünfzehn Uhr.",
       "note": null,
       "audio": {

@@ -23,6 +23,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le changement climatique",
+      "translationEn": "the climate change",
       "example": "Die Folgen des Klimawandels sind auch in Deutschland spürbar.",
       "note": "sans pluriel",
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la transition énergétique",
+      "translationEn": "the energy transition",
       "example": "Die Energiewende entscheidet sich auch in den Heizungskellern.",
       "note": "sans pluriel",
       "audio": {
@@ -51,6 +53,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "les énergies renouvelables",
+      "translationEn": "renewable energies, renewables",
       "example": "Der Anteil erneuerbarer Energien am Strom wächst jedes Jahr.",
       "note": "die Erneuerbaren (familier, au pluriel)",
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Wärmepumpen",
       "partOfSpeech": "noun",
       "translation": "la pompe à chaleur",
+      "translationEn": "the heat pump",
       "example": "Im Herbst soll die alte Gasheizung einer Wärmepumpe weichen.",
       "note": null,
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Windräder",
       "partOfSpeech": "noun",
       "translation": "l’éolienne",
+      "translationEn": "the wind turbine",
       "example": "Die Windräder sollen über zweihundert Meter hoch sein.",
       "note": "die Windkraftanlage (terme technique)",
       "audio": {
@@ -93,6 +98,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les émissions, le rejet",
+      "translationEn": "the emissions, the discharge",
       "example": "Der Ausstoß von CO₂ soll bis 2045 auf null sinken.",
       "note": "sans pluriel · aus|stoßen : émettre, rejeter",
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la consommation",
+      "translationEn": "the consumption",
       "example": "Nach der Dämmung sank der Verbrauch um ein Viertel.",
       "note": "verbrauchen : consommer",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Genossenschaften",
       "partOfSpeech": "noun",
       "translation": "la coopérative",
+      "translationEn": "the cooperative",
       "example": "Jede Einwohnerin kann Mitglied der Genossenschaft werden.",
       "note": null,
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Gutachten",
       "partOfSpeech": "noun",
       "translation": "l’expertise, le rapport d’expert",
+      "translationEn": "the expert report, the assessment",
       "example": "Die Verwalterin hat ein unabhängiges Gutachten in Auftrag gegeben.",
       "note": "ein Gutachten in Auftrag geben : commander une expertise",
       "audio": {
@@ -149,6 +158,7 @@
       "plural": "Eigentümer",
       "partOfSpeech": "noun",
       "translation": "le propriétaire",
+      "translationEn": "the owner",
       "example": "Die Eigentümer stimmen im März über die neue Heizung ab.",
       "note": "féminin : die Eigentümerin",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "rénover (un bâtiment)",
+      "translationEn": "to renovate (a building)",
       "example": "Mit den Einnahmen will die Gemeinde den Kindergarten sanieren.",
       "note": "die Sanierung : la rénovation",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "isoler (thermiquement)",
+      "translationEn": "to insulate (thermally)",
       "example": "Wenn man das Dach dämmt, sinkt der Energiebedarf.",
       "note": "die Dämmung : l’isolation",
       "audio": {
@@ -191,6 +203,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "économiser",
+      "translationEn": "to save, to economize",
       "example": "Mit der neuen Heizung sparen wir viel Energie ein.",
       "note": "séparable : ein|sparen",
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "subventionner, encourager",
+      "translationEn": "to subsidize, to encourage",
       "example": "Der Staat fördert den Einbau von Wärmepumpen.",
       "note": "die Förderung · das Fördergeld : la subvention",
       "audio": {
@@ -219,6 +233,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "être rentable, porter ses fruits",
+      "translationEn": "to pay off, to be worth it",
       "example": "Die Investition zahlt sich erst in fünfzehn Jahren aus.",
       "note": "séparable : aus|zahlen · synonymes : sich lohnen, sich rechnen",
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "renoncer à",
+      "translationEn": "to do without, to give up",
       "example": "Viele wollen nicht auf ihr Auto verzichten.",
       "note": "+ accusatif",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "avoir des répercussions sur",
+      "translationEn": "to have an impact on, to affect",
       "example": "Der CO₂-Preis wirkt sich auf die Heizkosten aus.",
       "note": "+ accusatif · séparable : aus|wirken",
       "audio": {
@@ -261,6 +278,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "exprimer des réserves",
+      "translationEn": "to express reservations, to voice concerns",
       "example": "Viele Nachbarn haben in der Versammlung Bedenken geäußert.",
       "note": "die Bedenken (pluriel) : les réserves, les craintes",
       "audio": {
@@ -275,6 +293,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "accepter (un inconvénient)",
+      "translationEn": "to accept something, to put up with something (a drawback)",
       "example": "Für sauberen Strom nehmen wir den Anblick der Windräder in Kauf.",
       "note": null,
       "audio": {
@@ -289,6 +308,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "à long terme",
+      "translationEn": "in the long run, in the long term",
       "example": "Auf lange Sicht ist die Wärmepumpe günstiger.",
       "note": "synonyme : langfristig",
       "audio": {
@@ -303,6 +323,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "neutre en carbone",
+      "translationEn": "carbon-neutral, climate-neutral",
       "example": "Spätestens 2045 soll Deutschland klimaneutral sein.",
       "note": null,
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "de toute façon",
+      "translationEn": "anyway, in any case",
       "example": "Die alte Heizung muss ohnehin bald ersetzt werden.",
       "note": "synonyme familier : sowieso",
       "audio": {
@@ -331,6 +353,7 @@
       "plural": "Bürgerbeteiligungen",
       "partOfSpeech": "noun",
       "translation": "la participation citoyenne",
+      "translationEn": "the citizen participation",
       "example": "Ohne echte Bürgerbeteiligung fühlen sich viele übergangen.",
       "note": null,
       "audio": {
@@ -345,6 +368,7 @@
       "plural": "Einwände",
       "partOfSpeech": "noun",
       "translation": "l’objection",
+      "translationEn": "the objection",
       "example": "Die Einwände der Skeptiker sind schnell aufgezählt.",
       "note": "einwenden : objecter",
       "audio": {

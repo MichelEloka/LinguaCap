@@ -367,7 +367,7 @@ class CardDeck {
                 source, content == null ? "" : content.word(), content == null ? null : content.article(),
                 content == null ? null : content.plural(), content == null ? null : content.partOfSpeech(),
                 content == null || content.translation() == null ? "" : content.translation(),
-                content == null ? null : content.example(), audio,
+                content == null ? null : content.translationEn(), content == null ? null : content.example(), audio,
                 outcomes(card, now));
     }
 
@@ -403,7 +403,7 @@ class CardDeck {
                     place.levelCode(), place.moduleId(), title, entryId, null, entry.path("word").asText(""),
                     article(entry.path("article")), text(entry.path("plural")), text(entry.path("partOfSpeech")),
                     text(entry.path("translation")), text(entry.path("example")), audio(entry.path("audio")),
-                    base + index++));
+                    base + index++, text(entry.path("translationEn"))));
         }
         return contents;
     }

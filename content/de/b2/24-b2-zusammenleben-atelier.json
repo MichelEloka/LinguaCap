@@ -18,6 +18,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Si je vous comprends bien…",
+      "translationEn": "If I understand you correctly…",
       "example": "Wenn ich Sie richtig verstehe, geht es Ihnen vor allem um Ruhe.",
       "note": "verbe de la principale en tête : …, geht es …",
       "audio": {
@@ -32,6 +33,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ce qui compte pour vous, c’est donc que…",
+      "translationEn": "So what matters to you is that…",
       "example": "Ihnen ist also wichtig, dass die Kinder draußen spielen können.",
       "note": null,
       "audio": {
@@ -46,6 +48,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "J’ai l’impression que…",
+      "translationEn": "I have the impression that…",
       "example": "Ich habe den Eindruck, dass beide Seiten eine Lösung wollen.",
       "note": "message en « je »",
       "audio": {
@@ -60,6 +63,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Pourrions-nous convenir que… ?",
+      "translationEn": "Could we agree that…?",
       "example": "Könnten wir uns darauf einigen, dass wir die Regel vier Wochen testen?",
       "note": "sich einigen auf + accusatif",
       "audio": {
@@ -74,6 +78,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Serait-il envisageable que… ?",
+      "translationEn": "Would it be conceivable that…?",
       "example": "Wäre es denkbar, dass die Familien den Gießdienst am Wochenende übernehmen?",
       "note": null,
       "audio": {
@@ -88,6 +93,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "faire un pas l’un vers l’autre",
+      "translationEn": "to meet each other halfway",
       "example": "Wenn beide Seiten aufeinander zugehen, findet sich eine Lösung.",
       "note": "séparable : zu|gehen",
       "audio": {
@@ -102,6 +108,7 @@
       "plural": "Sichtweisen",
       "partOfSpeech": "noun",
       "translation": "le point de vue",
+      "translationEn": "the point of view",
       "example": "Zuerst hören wir uns beide Sichtweisen an.",
       "note": null,
       "audio": {
@@ -116,6 +123,7 @@
       "plural": "Anliegen",
       "partOfSpeech": "noun",
       "translation": "la demande, la préoccupation",
+      "translationEn": "the request, the concern",
       "example": "Ich habe Ihr Anliegen an die Hausverwaltung weitergegeben.",
       "note": null,
       "audio": {
@@ -130,6 +138,7 @@
       "plural": "Bedürfnisse",
       "partOfSpeech": "noun",
       "translation": "le besoin",
+      "translationEn": "the need",
       "example": "Hinter jeder Forderung steht ein Bedürfnis, zum Beispiel nach Ruhe.",
       "note": null,
       "audio": {
@@ -144,6 +153,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "neutre",
+      "translationEn": "neutral",
       "example": "Als Vermittlerin muss ich neutral bleiben.",
       "note": null,
       "audio": {
@@ -158,6 +168,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "objectif, factuel",
+      "translationEn": "objective, factual",
       "example": "Bitte bleiben Sie sachlich, auch wenn Sie verärgert sind.",
       "note": "contraire : persönlich, emotional",
       "audio": {
@@ -172,6 +183,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "arbitrer, apaiser (un conflit)",
+      "translationEn": "to settle, to mediate (a dispute)",
       "example": "Konfliktlotsen helfen, Streit unter Schülern zu schlichten.",
       "note": "die Schlichtung",
       "audio": {
@@ -186,6 +198,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "ravaler (sa colère, une remarque)",
+      "translationEn": "to swallow, to bottle up (anger, a remark)",
       "example": "Man sollte Ärger nicht zu lange herunterschlucken.",
       "note": "séparable : herunter|schlucken (familier)",
       "audio": {
@@ -200,6 +213,7 @@
       "plural": "Arbeitssprachen",
       "partOfSpeech": "noun",
       "translation": "la langue de travail",
+      "translationEn": "the working language",
       "example": "In unserem Team ist Deutsch die Arbeitssprache.",
       "note": null,
       "audio": {
@@ -214,6 +228,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se faire comprendre, communiquer",
+      "translationEn": "to make oneself understood, to communicate",
       "example": "Im Team verständigen wir uns meistens auf Deutsch.",
       "note": "auch : sich verständigen auf (+ acc.) : convenir de",
       "audio": {

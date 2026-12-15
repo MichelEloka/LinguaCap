@@ -19,6 +19,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "déplacer un rendez-vous",
+      "translationEn": "to reschedule an appointment, to postpone an appointment",
       "example": "Ich möchte meinen Termin am Dienstag verschieben.",
       "note": "auf + accusatif : auf Donnerstag verschieben",
       "audio": {
@@ -33,6 +34,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "annuler un rendez-vous",
+      "translationEn": "to cancel an appointment",
       "example": "Wenn Sie nicht kommen können, sagen Sie den Termin bitte rechtzeitig ab.",
       "note": "séparable : ab|sagen",
       "audio": {
@@ -47,6 +49,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "se rendre à un rendez-vous (formel)",
+      "translationEn": "to attend an appointment (formal)",
       "example": "Leider kann ich den Termin am Montag nicht wahrnehmen.",
       "note": "séparable : wahr|nehmen",
       "audio": {
@@ -61,6 +64,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Serait-il possible de … ?",
+      "translationEn": "Would it be possible to …?",
       "example": "Wäre es möglich, den Termin auf Donnerstag zu verschieben?",
       "note": "infinitif avec zu à la fin",
       "audio": {
@@ -75,6 +79,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "établir une attestation",
+      "translationEn": "to issue a certificate",
       "example": "Könnten Sie mir eine Bescheinigung für meinen Arbeitgeber ausstellen?",
       "note": "die Bescheinigung : l’attestation",
       "audio": {
@@ -89,6 +94,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je vous prie de bien vouloir m’envoyer … / Je vous demande …",
+      "translationEn": "I would kindly ask you for … / Please send me …",
       "example": "Ich bitte Sie um eine kurze Bestätigung per E-Mail.",
       "note": "bitten um + accusatif",
       "audio": {
@@ -103,6 +109,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Merci de votre compréhension.",
+      "translationEn": "Thank you for your understanding.",
       "example": "Vielen Dank für Ihr Verständnis und freundliche Grüße.",
       "note": null,
       "audio": {
@@ -117,6 +124,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je suis désolé(e).",
+      "translationEn": "I’m sorry.",
       "example": "Du schläfst schlecht? Das tut mir wirklich leid.",
       "note": null,
       "audio": {
@@ -131,6 +139,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Tu devrais …",
+      "translationEn": "You should …",
       "example": "Du solltest abends nicht so lange am Handy sein.",
       "note": "infinitif à la fin",
       "audio": {
@@ -145,6 +154,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "À ta place, je …",
+      "translationEn": "If I were you, I would …",
       "example": "An deiner Stelle würde ich nach drei Uhr keinen Kaffee mehr trinken.",
       "note": null,
       "audio": {
@@ -159,6 +169,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Et si tu … ?",
+      "translationEn": "What if you …? / How about …?",
       "example": "Wie wäre es, wenn du nach der Arbeit spazieren gehst?",
       "note": "verbe à la fin après wenn",
       "audio": {
@@ -173,6 +184,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ça aide si …",
+      "translationEn": "It helps if …",
       "example": "Es hilft, wenn man jeden Tag zur gleichen Zeit ins Bett geht.",
       "note": null,
       "audio": {
@@ -187,6 +199,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je m’inquiète pour toi.",
+      "translationEn": "I’m worried about you.",
       "example": "Du arbeitest so viel, ich mache mir Sorgen um dich.",
       "note": "sich Sorgen machen um + accusatif",
       "audio": {
@@ -201,6 +214,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Bon rétablissement !",
+      "translationEn": "Get well soon!",
       "example": "Gute Besserung und melde dich bald!",
       "note": null,
       "audio": {
@@ -215,6 +229,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Prends bien soin de toi !",
+      "translationEn": "Take good care of yourself!",
       "example": "Bis bald, und pass gut auf dich auf!",
       "note": "séparable : auf|passen",
       "audio": {

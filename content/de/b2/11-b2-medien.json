@@ -21,6 +21,7 @@
       "plural": "Falschmeldungen",
       "partOfSpeech": "noun",
       "translation": "la fausse information",
+      "translationEn": "the false report, the fake news",
       "example": "Die Falschmeldung wurde hunderttausend Mal geteilt.",
       "note": "aussi : die Fake News (pluriel)",
       "audio": {
@@ -35,6 +36,7 @@
       "plural": "Richtigstellungen",
       "partOfSpeech": "noun",
       "translation": "le rectificatif",
+      "translationEn": "the correction (published)",
       "example": "Die Richtigstellung erreichte nur wenige Menschen.",
       "note": "richtigstellen : rectifier",
       "audio": {
@@ -49,6 +51,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "diffuser, propager",
+      "translationEn": "to spread, to circulate",
       "example": "Falschmeldungen verbreiten sich schneller als wahre Nachrichten.",
       "note": "sich verbreiten : se propager",
       "audio": {
@@ -63,6 +66,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "partager",
+      "translationEn": "to share",
       "example": "Viele teilen Artikel, ohne sie gelesen zu haben.",
       "note": null,
       "audio": {
@@ -77,6 +81,7 @@
       "plural": "Quellen",
       "partOfSpeech": "noun",
       "translation": "la source",
+      "translationEn": "the source",
       "example": "Prüfen Sie immer die Quelle einer Meldung.",
       "note": "eine Quelle prüfen, angeben",
       "audio": {
@@ -91,6 +96,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "crédible",
+      "translationEn": "credible",
       "example": "Ist diese Seite eine glaubwürdige Quelle?",
       "note": "die Glaubwürdigkeit",
       "audio": {
@@ -105,6 +111,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "trompeur",
+      "translationEn": "misleading",
       "example": "Die Überschrift ist irreführend.",
       "note": null,
       "audio": {
@@ -119,6 +126,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "racoleur, sensationnaliste",
+      "translationEn": "sensationalist, lurid",
       "example": "Reißerische Schlagzeilen werden besonders oft geteilt.",
       "note": null,
       "audio": {
@@ -133,6 +141,7 @@
       "plural": "Schlagzeilen",
       "partOfSpeech": "noun",
       "translation": "le gros titre",
+      "translationEn": "the headline",
       "example": "Die Schlagzeile passt nicht zum Inhalt des Artikels.",
       "note": null,
       "audio": {
@@ -147,6 +156,7 @@
       "plural": "Algorithmen",
       "partOfSpeech": "noun",
       "translation": "l’algorithme",
+      "translationEn": "the algorithm",
       "example": "Der Algorithmus zeigt bevorzugt Inhalte, die Reaktionen auslösen.",
       "note": null,
       "audio": {
@@ -161,6 +171,7 @@
       "plural": "Faktenchecks",
       "partOfSpeech": "noun",
       "translation": "la vérification des faits",
+      "translationEn": "the fact check",
       "example": "Die Redaktion hat einen Faktencheck veröffentlicht.",
       "note": null,
       "audio": {
@@ -175,6 +186,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "l’éducation aux médias",
+      "translationEn": "the media education, the media literacy",
       "example": "Medienbildung sollte in allen Fächern vorkommen.",
       "note": "aussi : die Medienkompetenz",
       "audio": {
@@ -189,6 +201,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la protection des données",
+      "translationEn": "the data protection",
       "example": "Beim Datenschutz hat die EU strenge Regeln.",
       "note": "die Datenschutz-Grundverordnung (DSGVO) : le RGPD",
       "audio": {
@@ -203,6 +216,7 @@
       "plural": "Einwilligungen",
       "partOfSpeech": "noun",
       "translation": "le consentement",
+      "translationEn": "the consent",
       "example": "Eine Einwilligung kann man jederzeit widerrufen.",
       "note": "einwilligen in + accusatif",
       "audio": {
@@ -217,6 +231,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "révoquer, retirer",
+      "translationEn": "to revoke, to withdraw",
       "example": "Sie können Ihre Einwilligung jederzeit widerrufen.",
       "note": "widerrief, hat widerrufen ; non séparable",
       "audio": {
@@ -231,6 +246,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "demander des informations (officiellement)",
+      "translationEn": "to request information (officially)",
       "example": "Jeder darf Auskunft über seine gespeicherten Daten verlangen.",
       "note": "die Auskunft : le renseignement",
       "audio": {
@@ -245,6 +261,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "effacer, supprimer",
+      "translationEn": "to delete, to erase",
       "example": "Ich habe vier Apps gelöscht.",
       "note": null,
       "audio": {
@@ -259,6 +276,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la publicité",
+      "translationEn": "the advertising, the advertisement",
       "example": "Für gezielte Werbung zahlen Firmen mehr Geld.",
       "note": "gezielte Werbung : la publicité ciblée",
       "audio": {
@@ -273,6 +291,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "affirmer, prétendre",
+      "translationEn": "to claim, to assert",
       "example": "Er behauptet, das Foto sei echt.",
       "note": "die Behauptung",
       "audio": {
@@ -287,6 +306,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "admettre, concéder",
+      "translationEn": "to admit, to concede",
       "example": "Die Redaktion räumte ein, sie habe einen Fehler gemacht.",
       "note": "séparable : ein|räumen",
       "audio": {
@@ -301,6 +321,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "contester, nier",
+      "translationEn": "to deny, to dispute",
       "example": "Der Nutzer bestreitet, das Video gefälscht zu haben.",
       "note": "bestritt, hat bestritten",
       "audio": {
@@ -315,6 +336,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "selon, d’après",
+      "translationEn": "according to",
       "example": "Laut der Studie erkennen viele Jugendliche Falschmeldungen nicht.",
       "note": "+ datif (ou génitif)",
       "audio": {
@@ -329,6 +351,7 @@
       "plural": null,
       "partOfSpeech": "preposition",
       "translation": "selon, d’après",
+      "translationEn": "according to",
       "example": "Der Studie zufolge schneiden Jugendliche mit Projekterfahrung besser ab.",
       "note": "placé après le nom, + datif",
       "audio": {
@@ -343,6 +366,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "soi-disant, prétendument",
+      "translationEn": "allegedly, supposedly",
       "example": "Das Video zeigt angeblich eine Explosion.",
       "note": null,
       "audio": {

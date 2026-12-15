@@ -22,6 +22,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la recherche (scientifique)",
+      "translationEn": "the (scientific) research",
       "example": "Forschung findet nicht nur im Labor statt.",
       "note": "sans pluriel au sens général · forschen : faire de la recherche",
       "audio": {
@@ -36,6 +37,7 @@
       "plural": "Studien",
       "partOfSpeech": "noun",
       "translation": "l’étude",
+      "translationEn": "the study",
       "example": "Die Studie ist in einer Fachzeitschrift veröffentlicht.",
       "note": null,
       "audio": {
@@ -50,6 +52,7 @@
       "plural": "Untersuchungen",
       "partOfSpeech": "noun",
       "translation": "l’examen, l’enquête, l’étude",
+      "translationEn": "the examination, the investigation, the study",
       "example": "Eine Untersuchung mit zwanzig Personen ist meist zu klein.",
       "note": "untersuchen : examiner, étudier",
       "audio": {
@@ -64,6 +67,7 @@
       "plural": "Ergebnisse",
       "partOfSpeech": "noun",
       "translation": "le résultat",
+      "translationEn": "the result",
       "example": "Die Ergebnisse sind noch nicht überprüft.",
       "note": null,
       "audio": {
@@ -78,6 +82,7 @@
       "plural": "Erkenntnisse",
       "partOfSpeech": "noun",
       "translation": "la connaissance, le constat",
+      "translationEn": "the finding, the insight",
       "example": "Eine neue Erkenntnis muss von anderen Teams bestätigt werden.",
       "note": "Erkenntnisse gewinnen : acquérir des connaissances",
       "audio": {
@@ -92,6 +97,7 @@
       "plural": "Stichproben",
       "partOfSpeech": "noun",
       "translation": "l’échantillon",
+      "translationEn": "the sample",
       "example": "Die Stichprobe ist für allgemeine Aussagen zu klein.",
       "note": null,
       "audio": {
@@ -106,6 +112,7 @@
       "plural": "Zusammenhänge",
       "partOfSpeech": "noun",
       "translation": "le lien, la corrélation",
+      "translationEn": "the connection, the correlation",
       "example": "Ein Zusammenhang ist noch keine Ursache.",
       "note": "einen Zusammenhang nachweisen : démontrer un lien",
       "audio": {
@@ -120,6 +127,7 @@
       "plural": "Ursachen",
       "partOfSpeech": "noun",
       "translation": "la cause",
+      "translationEn": "the cause",
       "example": "Ist der Kaffee wirklich die Ursache?",
       "note": "verursachen : causer",
       "audio": {
@@ -134,6 +142,7 @@
       "plural": "Kontrollgruppen",
       "partOfSpeech": "noun",
       "translation": "le groupe témoin",
+      "translationEn": "the control group",
       "example": "Man vergleicht die Versuchsgruppe mit einer Kontrollgruppe.",
       "note": null,
       "audio": {
@@ -148,6 +157,7 @@
       "plural": "Fachzeitschriften",
       "partOfSpeech": "noun",
       "translation": "la revue scientifique",
+      "translationEn": "the scientific journal, the specialist journal",
       "example": "Der Artikel erscheint in einer angesehenen Fachzeitschrift.",
       "note": null,
       "audio": {
@@ -162,6 +172,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "publier",
+      "translationEn": "to publish",
       "example": "Das Team will seine Daten bald veröffentlichen.",
       "note": "die Veröffentlichung : la publication",
       "audio": {
@@ -176,6 +187,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "évaluer, expertiser (par des pairs)",
+      "translationEn": "to assess, to review (by peers)",
       "example": "Unabhängige Fachleute begutachten die Studie.",
       "note": "das Gutachten : l’expertise",
       "audio": {
@@ -190,6 +202,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "analyser, exploiter (des données)",
+      "translationEn": "to analyse, to evaluate (data)",
       "example": "Im Herbst werten wir alle Daten aus.",
       "note": "séparable : aus|werten · die Auswertung",
       "audio": {
@@ -204,6 +217,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "collecter des données",
+      "translationEn": "to collect data",
       "example": "Allein hätte das Team nie so viele Daten erheben können.",
       "note": "die Datenerhebung",
       "audio": {
@@ -218,6 +232,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "prouver, démontrer",
+      "translationEn": "to prove, to demonstrate",
       "example": "Eine Ursache lässt sich nur mit einem Experiment nachweisen.",
       "note": "séparable : nach|weisen · der Nachweis",
       "audio": {
@@ -232,6 +247,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "vérifier, contrôler",
+      "translationEn": "to check, to verify",
       "example": "Alle Fotos werden von Fachleuten überprüft.",
       "note": "non séparable · die Überprüfung",
       "audio": {
@@ -246,6 +262,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’imposer",
+      "translationEn": "to prevail, to catch on",
       "example": "Manche Erfindungen setzen sich erst nach Jahrzehnten durch.",
       "note": "séparable : durch|setzen",
       "audio": {
@@ -260,6 +277,7 @@
       "plural": "Laien",
       "partOfSpeech": "noun",
       "translation": "le profane, le non-spécialiste",
+      "translationEn": "the layperson, the non-specialist",
       "example": "Auch Laien können zur Forschung beitragen.",
       "note": "n-Deklination : den, dem, des Laien",
       "audio": {
@@ -274,6 +292,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la science participative",
+      "translationEn": "the citizen science",
       "example": "Bürgerwissenschaft ergänzt die klassische Forschung.",
       "note": "sans pluriel · aussi : Citizen Science",
       "audio": {
@@ -288,6 +307,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "anonymisé",
+      "translationEn": "anonymized",
       "example": "Die Daten sind anonymisiert.",
       "note": "anonymisieren : anonymiser",
       "audio": {
@@ -302,6 +322,7 @@
       "plural": "Erfindungen",
       "partOfSpeech": "noun",
       "translation": "l’invention",
+      "translationEn": "the invention",
       "example": "Nicht jede Erfindung wird zu einer Innovation.",
       "note": "erfinden : inventer · entdecken : découvrir",
       "audio": {
@@ -316,6 +337,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "contribuer à",
+      "translationEn": "to contribute to",
       "example": "Jeder kann etwas zur Forschung beitragen.",
       "note": "+ datif · séparable : bei|tragen",
       "audio": {
@@ -330,6 +352,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "arriver à la conclusion",
+      "translationEn": "to come to the conclusion",
       "example": "Die Forschenden kommen zu dem Schluss, dass weitere Studien nötig sind.",
       "note": null,
       "audio": {
@@ -344,6 +367,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "avoir lieu, s’effectuer (style administratif)",
+      "translationEn": "to take place, to be carried out (formal, administrative style)",
       "example": "Die Auswertung erfolgt im Herbst.",
       "note": "verbe du style nominal : = wird durchgeführt",
       "audio": {

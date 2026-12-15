@@ -16,6 +16,7 @@
  * Ce module ne contient que des types et de petites aides (libellés, aperçu des prochaines échéances, jour de Paris) :
  * aucun appel réseau.
  */
+import { activeLocale } from '../i18n/locale';
 import { pilotToday, PILOT_ZONE } from './pilot-day';
 import type { LevelCode } from './v2';
 import type { GermanArticle, PartOfSpeech } from './v4';
@@ -65,6 +66,8 @@ export interface ReviewCard {
   plural: string | null;
   partOfSpeech: PartOfSpeech | null;
   translation: string;
+  /** Traduction anglaise de l'entrée du lexique (EVO-070) ; null pour un mot du carnet. Voir `localizedCard`. */
+  translationEn?: string | null;
   example: string | null;
   audio: CardAudio | null;
   /**
@@ -162,8 +165,15 @@ export const cardHeadword = (card: Pick<ReviewCard, 'word' | 'article'>) => (car
  * d'un module, par exemple) ; une telle carte est sautée plutôt qu'affichée cassée.
  */
 export const isCardReadable = (card: Pick<ReviewCard, 'word' | 'translation'>) => Boolean(card.word?.trim() && card.translation?.trim());
-/** Jeu sans les cartes dont le contenu a disparu. */
-export const readableDeck = (deck: CardsDeck): CardsDeck => ({ ...deck, cards: deck.cards.filter(isCardReadable) });
+/**
+ * Carte dans la langue de l'interface (EVO-070) : en anglais, la traduction anglaise du lexique remplace la française
+ * partout (recto, verso, jeux, annonces) ; sans traduction anglaise, la française reste.
+ */
+export function localizedCard<T extends Pick<ReviewCard, 'translation'> & { translationEn?: string | null }>(card: T): T {
+  return activeLocale() === 'en' && card.translationEn?.trim() ? { ...card, translation: card.translationEn } : card;
+}
+/** Jeu sans les cartes dont le contenu a disparu, dans la langue de l'interface. */
+export const readableDeck = (deck: CardsDeck): CardsDeck => ({ ...deck, cards: deck.cards.filter(isCardReadable).map(localizedCard) });
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Jour du pilote (Paris) et aperçu des échéances

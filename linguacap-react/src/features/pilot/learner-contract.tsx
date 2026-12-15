@@ -521,7 +521,7 @@ export function LearnerContractPage({ token, profile, onProfileChange }: {
                 <div><strong>{teacher.displayName}</strong>
                   {teacher.gradingDelayHours && <small>Corrige {(gradingDelayLabels[teacher.gradingDelayHours as GradingDelayHours] ?? '').toLowerCase()}</small>}</div>
               </div>
-              {teacher.bio && <p className="lct-text">{teacher.bio}</p>}
+              {teacher.bio && <p className="lct-text" translate="no">{teacher.bio}</p>}
               <MyTeacherReview token={token} teacherId={teacher.id} teacherName={teacher.displayName} />
               <LeaveTeacherButton token={token} teacherName={teacher.displayName} className="btn btn-ghost btn-sm lct-leave"
                 onLeft={(next) => { setTeacher(null); onProfileChange?.(next); refresh(); }} />

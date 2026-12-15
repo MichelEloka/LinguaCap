@@ -23,6 +23,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "attendre",
+      "translationEn": "to wait",
       "example": "Wir müssen auf die Bestätigung warten.",
       "note": "auf + accusatif : auf den Bus warten",
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "parler",
+      "translationEn": "to speak, to talk",
       "example": "Ich möchte mit dem Kursleiter sprechen.",
       "note": "mit + datif (avec qqn), über + accusatif (de qqch) · er spricht",
       "audio": {
@@ -51,6 +53,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’intéresser",
+      "translationEn": "to be interested (in)",
       "example": "Viele Leute interessieren sich für den Fotokurs.",
       "note": "für + accusatif · ich interessiere mich",
       "audio": {
@@ -65,6 +68,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "s’inscrire",
+      "translationEn": "to register, to sign up",
       "example": "Man kann sich bis Mittwoch anmelden.",
       "note": "séparable : an|melden · für + accusatif : sich für den Kurs anmelden",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Anmeldungen",
       "partOfSpeech": "noun",
       "translation": "l’inscription",
+      "translationEn": "the registration, the sign-up",
       "example": "Die Anmeldung ist bis Mittwoch möglich.",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Bestätigungen",
       "partOfSpeech": "noun",
       "translation": "la confirmation",
+      "translationEn": "the confirmation",
       "example": "Ich warte noch auf die Bestätigung.",
       "note": null,
       "audio": {
@@ -107,6 +113,7 @@
       "plural": "Antworten",
       "partOfSpeech": "noun",
       "translation": "la réponse",
+      "translationEn": "the answer, the reply",
       "example": "Wir warten auf die Antwort vom Verein.",
       "note": null,
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Kursleiter",
       "partOfSpeech": "noun",
       "translation": "le responsable du cours",
+      "translationEn": "the course leader, the instructor",
       "example": "Herr Brand ist der Kursleiter.",
       "note": "au féminin : die Kursleiterin",
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Kurse",
       "partOfSpeech": "noun",
       "translation": "le cours, l’atelier",
+      "translationEn": "the course, the class, the workshop",
       "example": "Der Kurs findet am Samstag statt.",
       "note": null,
       "audio": {
@@ -149,6 +158,7 @@
       "plural": "Vereine",
       "partOfSpeech": "noun",
       "translation": "l’association, le club",
+      "translationEn": "the club, the association",
       "example": "Der Verein bietet einen Tanzkurs an.",
       "note": null,
       "audio": {
@@ -163,6 +173,7 @@
       "plural": "Ausstellungen",
       "partOfSpeech": "noun",
       "translation": "l’exposition",
+      "translationEn": "the exhibition",
       "example": "Interessierst du dich für die Ausstellung?",
       "note": null,
       "audio": {
@@ -177,6 +188,7 @@
       "plural": "Bürgerhäuser",
       "partOfSpeech": "noun",
       "translation": "la maison de quartier",
+      "translationEn": "the community centre",
       "example": "Wir treffen uns vor dem Bürgerhaus.",
       "note": null,
       "audio": {
@@ -191,6 +203,7 @@
       "plural": "Raumnummern",
       "partOfSpeech": "noun",
       "translation": "le numéro de salle",
+      "translationEn": "the room number",
       "example": "Ohne die Raumnummer finde ich den Kurs nicht.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "participer",
+      "translationEn": "to take part, to join in",
       "example": "Ich möchte am Samstag mitmachen.",
       "note": "séparable : mit|machen",
       "audio": {
@@ -219,6 +233,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "proposer, offrir",
+      "translationEn": "to offer",
       "example": "Das Bürgerhaus will einen Fotokurs anbieten.",
       "note": "séparable : an|bieten · Perfekt : hat angeboten",
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "à quoi, quoi (après warten)",
+      "translationEn": "what … for (with warten: Worauf wartest du? = What are you waiting for?)",
       "example": "Worauf wartest du?",
       "note": "pour une chose ; pour une personne : auf wen?",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "qui (attendre quelqu’un)",
+      "translationEn": "who … for (waiting for someone)",
       "example": "Auf wen wartest du? – Auf meine Schwester.",
       "note": "accusatif : pour une personne",
       "audio": {
@@ -261,6 +278,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "avec qui",
+      "translationEn": "with whom, who … with",
       "example": "Mit wem sprichst du?",
       "note": "datif : pour une personne",
       "audio": {
@@ -275,6 +293,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "pour quoi, à quoi",
+      "translationEn": "what … for, what … in",
       "example": "Wofür interessierst du dich?",
       "note": "pour une chose ; pour une personne : für wen?",
       "audio": {
@@ -289,6 +308,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "avec quoi, par quel moyen",
+      "translationEn": "with what, how (by what means)",
       "example": "Womit fährst du zum Kurs?",
       "note": "pour un objet ou un moyen de transport",
       "audio": {

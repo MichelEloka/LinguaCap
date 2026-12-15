@@ -248,12 +248,13 @@ public class CardResource {
      * Carte servie. state : new, learning, review, relearning (suspended après « Ne plus montrer ») ; dueAt : null pour
      * une carte nouvelle ; word, article (der, die, das ou null), plural, partOfSpeech, translation (traduction du
      * lexique, ou note de l'élève pour un mot du carnet ; word et translation vides pour une carte dont la source a
-     * disparu), example ; audio : segment du son de lexique (url null si Médias ne l'a pas fournie, ou sans jeton de
-     * l'élève), null sans son ; next (ajout au plan) : issue de chaque note, null pour une carte suspendue.
+     * disparu), translationEn (traduction anglaise du lexique, EVO-070, ou null), example ; audio : segment du son de
+     * lexique (url null si Médias ne l'a pas fournie, ou sans jeton de l'élève), null sans son ; next (ajout au plan) :
+     * issue de chaque note, null pour une carte suspendue.
      */
     public record CardView(UUID id, String facet, String state, String dueAt, int intervalDays, CardSource source,
                            String word, String article, String plural, String partOfSpeech, String translation,
-                           String example, LexiconContent.LexiconAudio audio, CardOutcomes next) {}
+                           String translationEn, String example, LexiconContent.LexiconAudio audio, CardOutcomes next) {}
 
     /**
      * Source : kind lexicon (levelCode, moduleId, moduleTitle, entryId) ou word (wordId, avec l'entrée de lexique à

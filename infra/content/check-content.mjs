@@ -921,6 +921,7 @@ function checkVocabulary(where, module, keys, enforced, used, profile = NEUTRAL)
     ids.add(entry?.id);
     sized(at, entry?.word, 1, 80, 'le mot');
     sized(at, entry?.translation, 1, 160, 'la traduction');
+    if (entry?.translationEn !== null && entry?.translationEn !== undefined) sized(at, entry.translationEn, 1, 160, 'la traduction anglaise');
     if (!PARTS_OF_SPEECH.has(entry?.partOfSpeech)) fail(at, `nature « ${entry?.partOfSpeech} » inconnue (${[...PARTS_OF_SPEECH].join(', ')})`);
     if (![null, 'der', 'die', 'das'].includes(entry?.article ?? null)) fail(at, 'article der, die, das ou null');
     if (entry?.plural !== null && entry?.plural !== undefined) sized(at, entry.plural, 1, 80, 'le pluriel');

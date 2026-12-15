@@ -7,6 +7,7 @@ import { Flame, Moon } from 'lucide-react';
 import { Card } from '../../design/kit';
 import { useLive } from '../../integration/live';
 import { flameLevel, readStreak, streakDays, type LearningStreak, type StreakDay } from '../../integration/streak';
+import { weekdayInitials } from '../../i18n/locale';
 import './streak.css';
 
 /** Série de l'élève connecté (`learnerId` absent) ou d'un élève suivi. `null` : service antérieur ou indisponible. */
@@ -45,7 +46,7 @@ export function StreakFlame({ current, size = 56 }: { current: number; size?: nu
   );
 }
 
-const weekdayInitials = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const dayInitials = weekdayInitials();
 const weekdayNames = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 const statusText: Record<StreakDay['status'], string> = {
   kept: 'tenu', missed: 'manqué', pending: 'séance à faire aujourd’hui', planned: 'séance prévue', rest: 'repos',
@@ -60,7 +61,7 @@ export function StreakWeek({ week }: { week: StreakDay[] }) {
           <span className="sk-day-mark" aria-hidden="true">
             {day.status === 'kept' ? <Flame size={16} strokeWidth={2.2} /> : day.status === 'rest' ? <Moon size={12} /> : null}
           </span>
-          <span className="sk-day-name" aria-hidden="true">{weekdayInitials[index]}</span>
+          <span className="sk-day-name" aria-hidden="true">{dayInitials[index]}</span>
           <span className="sr-only">{`${weekdayNames[index]} : ${statusText[day.status]}`}</span>
         </li>
       ))}

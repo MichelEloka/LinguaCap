@@ -473,7 +473,9 @@ public class Gateway {
                     || path.matches("learning/enrollments/" + UUID_PATH + "/(availability|starting-point)")) return learning;
             if (path.matches("admin/users/" + UUID_PATH + "/(status|role|permissions|teacher|reviewer|testing|rights|rank)")) return identity;
             if (path.equals("tests/results") || path.matches("tests/module-reviews/" + SLUG)) return tracking;
-            if (path.equals("me/language") || path.equals("me/teacher-profile")) return identity;
+            if (path.equals("me/language") || path.equals("me/teacher-profile") || path.equals("me/native-language")) {
+                return identity;
+            }
             if (path.matches("catalogue/placement-tests/" + UUID_PATH)) return catalogue;
             if (path.matches("assessments/(placements|practice)/" + UUID_PATH + "/answers")) return assessment;
             if (path.matches("learning/paths/" + UUID_PATH + "/(objective|availability)")) return learning;

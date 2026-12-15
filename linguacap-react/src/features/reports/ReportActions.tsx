@@ -65,14 +65,15 @@ export function ReportLink({ token, target, label = 'Signaler', description }: {
  * masqué avec texte (administration) → le texte, atténué, avec la mention.
  */
 export function ModeratedText({ text, hidden }: { text: string; hidden: boolean }) {
-  if (!hidden) return <p>{text}</p>;
+  // Texte d'une personne : jamais traduit par l'interface anglaise (EVO-070).
+  if (!hidden) return <p translate="no">{text}</p>;
   // Hors administration, le serveur sert `hiddenMessageText` à la place du texte (vide pour un service plus ancien).
   if (!text.trim() || text.trim() === hiddenMessageText) {
     return <p className="rp-hidden-text"><EyeOff size={14} aria-hidden="true" /> Message masqué par la modération</p>;
   }
   return (
     <>
-      <p className="rp-hidden-original">{text}</p>
+      <p className="rp-hidden-original" translate="no">{text}</p>
       <span className="rp-hidden-flag"><EyeOff size={12} aria-hidden="true" /> Masqué par la modération</span>
     </>
   );

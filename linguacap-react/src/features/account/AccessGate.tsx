@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  CalendarX2, CheckCircle2, Clock3, Download, EyeOff, GraduationCap, Hourglass, LogOut, MailCheck, MoonStar, Power, RotateCcw, ShieldAlert,
-  ShieldCheck, Trash2, Undo2, UserCheck,
+  CalendarX2, CheckCircle2, Clock3, Download, EyeOff, GraduationCap, Hourglass, Languages, LogOut, MailCheck, MoonStar, Power, RotateCcw,
+  ShieldAlert, ShieldCheck, Trash2, Undo2, UserCheck,
 } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
@@ -9,9 +9,10 @@ import { Callout, useToast } from '../../design/kit';
 import { languageName } from '../../domain/languages';
 import { fetchProfile, isRestricted, type Profile, type ProfileV2 } from '../../integration/api';
 import {
-  cancelMyDeletion, daysUntil, downloadMyData, fetchMyDeletion, formatLongDate, formatShortDate, reactivateMyAccount, withdrawSignup,
-  type AccountDeletion,
+  cancelMyDeletion, chooseNativeLanguage, daysUntil, downloadMyData, fetchMyDeletion, formatLongDate, formatShortDate, reactivateMyAccount,
+  withdrawSignup, type AccountDeletion,
 } from '../../integration/account';
+import { activeLocale, locales, localeNames, type Locale } from '../../i18n/locale';
 import { AccessHead, AccessLayout } from '../access/access-layout';
 import './account.css';
 
@@ -28,8 +29,14 @@ export function AccessGate({ profile, token, children, onSignOut, signingOut = f
   signingOut?: boolean;
   onProfileChange?: (profile: ProfileV2) => void;
 }) {
-  if (!isRestricted(profile)) return <>{children}</>;
   const signOut = onSignOut ?? (() => undefined);
+  if (!isRestricted(profile)) {
+    // Langue pas encore choisie (EVO-070) : la question passe avant l'espace, une seule fois.
+    if (profile.nativeLanguage === null && onProfileChange) {
+      return <LanguageQuestion token={token} onSignOut={signOut} signingOut={signingOut} onProfileChange={onProfileChange} />;
+    }
+    return <>{children}</>;
+  }
   const state = profile.access?.state;
   if (state === 'pending_approval') return <PendingApproval profile={profile} token={token} onSignOut={signOut} signingOut={signingOut} />;
   if (state === 'deletion_scheduled') {
@@ -46,6 +53,67 @@ function SignOutButton({ onSignOut, signingOut, primary = false }: { onSignOut: 
     <button type="button" className={`btn ${primary ? 'btn-primary' : 'btn-ghost'} btn-block`} onClick={onSignOut} disabled={signingOut}>
       <LogOut size={17} aria-hidden="true" /> {signingOut ? 'Déconnexion…' : 'Se déconnecter'}
     </button>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Langue de l'interface, demandée à la première connexion (EVO-070)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Chaque langue se présente dans sa langue : la page est bilingue et ne se traduit pas. */
+const languageOffers: Record<Locale, { title: string; text: string }> = {
+  fr: { title: 'Français', text: 'L’interface en français, les mots allemands traduits en français.' },
+  en: { title: 'English', text: 'The interface in English, German words translated into English.' },
+};
+
+function LanguageQuestion({ token, onSignOut, signingOut, onProfileChange }: {
+  token: string; onSignOut: () => void; signingOut: boolean; onProfileChange: (profile: ProfileV2) => void;
+}) {
+  const [busy, setBusy] = useState<Locale | null>(null);
+  const [error, setError] = useState('');
+  // La langue déjà choisie sur la page de connexion de ce navigateur est proposée en premier.
+  const preferred = activeLocale();
+  const ordered = [preferred, ...locales.filter((locale) => locale !== preferred)];
+
+  async function choose(locale: Locale) {
+    setBusy(locale);
+    setError('');
+    try {
+      onProfileChange(await chooseNativeLanguage(token, locale));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'L’enregistrement a échoué. Réessayez. · Saving failed. Please try again.');
+      setBusy(null);
+    }
+  }
+
+  return (
+    <AccessLayout languageSwitch={false} pitch={(
+      <div translate="no">
+        <h2>Bienvenue sur LinguaCap.</h2>
+        <p className="acc-pitch-alt" lang="en">Welcome to LinguaCap.</p>
+      </div>
+    )}>
+      <div className="acc-form acct-state lq-form" translate="no">
+        <AccessHead icon={<Languages size={24} aria-hidden="true" />} title="Choisissez votre langue">
+          <span lang="en" className="lq-alt">Choose your language</span>
+        </AccessHead>
+        <div className="lq-options" role="group" aria-label="Langue · Language">
+          {ordered.map((locale) => (
+            <button key={locale} type="button" lang={locale} className={`lq-option${locale === preferred ? ' is-preferred' : ''}`}
+              onClick={() => void choose(locale)} disabled={busy !== null || signingOut} aria-busy={busy === locale || undefined}>
+              <strong>{languageOffers[locale].title}</strong>
+              <span>{languageOffers[locale].text}</span>
+            </button>
+          ))}
+        </div>
+        {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
+        <p className="acct-hint">
+          Modifiable à tout moment dans « Mon profil › Préférences ».<br />
+          <span lang="en">You can change it at any time in “My profile › Preferences”.</span>
+        </p>
+        <div className="acct-actions"><SignOutButton onSignOut={onSignOut} signingOut={signingOut} /></div>
+      </div>
+    </AccessLayout>
   );
 }
 
@@ -81,7 +149,7 @@ function PendingApproval({ profile, token, onSignOut, signingOut }: { profile: P
   }
 
   return (
-    <AccessLayout pitch={(
+    <AccessLayout languageSwitch={false} pitch={(
       <>
         <h2>Bienvenue chez LinguaCap, {profile.displayName.split(' ')[0]}.</h2>
         <ol className="acct-pitch-steps">
@@ -187,7 +255,7 @@ function DeletionScheduled({ profile, token, onSignOut, signingOut, onProfileCha
   }
 
   return (
-    <AccessLayout pitch={(
+    <AccessLayout languageSwitch={false} pitch={(
       <>
         <h2>Vos données vous appartiennent.</h2>
         <ul>
@@ -275,7 +343,7 @@ function Deactivated({ profile, token, onSignOut, signingOut, onProfileChange }:
   }
 
   return (
-    <AccessLayout pitch={(
+    <AccessLayout languageSwitch={false} pitch={(
       <>
         <h2>Votre compte vous attend.</h2>
         <ul>
@@ -326,7 +394,7 @@ function RestrictedAccount({ token, onSignOut, signingOut, onProfileChange }: {
     }
   }
   return (
-    <AccessLayout>
+    <AccessLayout languageSwitch={false}>
       <div className="acc-form acct-state">
         <AccessHead icon={<ShieldAlert size={24} aria-hidden="true" />} tone="warning" title="Votre compte est momentanément restreint">
           Votre espace n’est pas disponible pour le moment. Réessayez dans quelques instants ou contactez l’administration.

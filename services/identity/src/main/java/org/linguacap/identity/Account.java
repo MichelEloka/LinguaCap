@@ -19,12 +19,13 @@ import org.linguacap.identity.IdentityResource.Profile;
  * adminRank : rang d'un administrateur (EVO-069) : super (supra administrateur), chief (chef administrateur) ou null ;
  * rightOverrides : écarts aux droits par défaut du compte (droit → donné ou retiré), voir {@link AdminRights}.
  * selfDeactivatedAt : date à laquelle la personne a elle-même désactivé son compte (EVO-071), ou null.
+ * nativeLanguage : langue maternelle (EVO-070), fr ou en ; null tant que la personne ne l'a pas choisie.
  */
 record Account(UUID id, String displayName, String role, UUID teacherId, String status,
                OffsetDateTime lastSeenAt, Set<String> permissions, String languageId,
                String email, String bio, UUID photoId, String photoUrl, OpenDeletion deletion,
                Set<String> acceptances, boolean tester, boolean testAccount, String adminRank,
-               Map<String, Boolean> rightOverrides, OffsetDateTime selfDeactivatedAt) {
+               Map<String, Boolean> rightOverrides, OffsetDateTime selfDeactivatedAt, String nativeLanguage) {
 
     /** Demande de suppression ouverte : statut, date d'exécution et origine (self ou admin). */
     record OpenDeletion(UUID id, String status, OffsetDateTime scheduledFor, String requestedBy) {
@@ -38,6 +39,16 @@ record Account(UUID id, String displayName, String role, UUID teacherId, String 
         bio = bio == null ? "" : bio;
         acceptances = acceptances == null ? Set.of() : Set.copyOf(acceptances);
         rightOverrides = rightOverrides == null ? Map.of() : Map.copyOf(rightOverrides);
+    }
+
+    /** Compte qui n'a pas encore choisi sa langue maternelle. */
+    Account(UUID id, String displayName, String role, UUID teacherId, String status,
+            OffsetDateTime lastSeenAt, Set<String> permissions, String languageId,
+            String email, String bio, UUID photoId, String photoUrl, OpenDeletion deletion,
+            Set<String> acceptances, boolean tester, boolean testAccount, String adminRank,
+            Map<String, Boolean> rightOverrides, OffsetDateTime selfDeactivatedAt) {
+        this(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, email, bio, photoId, photoUrl,
+                deletion, acceptances, tester, testAccount, adminRank, rightOverrides, selfDeactivatedAt, null);
     }
 
     /** Compte qui ne s'est pas désactivé lui-même. */
@@ -125,13 +136,15 @@ record Account(UUID id, String displayName, String role, UUID teacherId, String 
 
     Account withEmail(String verifiedEmail) {
         return new Account(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, verifiedEmail,
-                bio, photoId, photoUrl, deletion, acceptances, tester, testAccount, adminRank, rightOverrides, selfDeactivatedAt);
+                bio, photoId, photoUrl, deletion, acceptances, tester, testAccount, adminRank, rightOverrides, selfDeactivatedAt,
+                nativeLanguage);
     }
 
     /** Rang et écarts de droits (EVO-069). */
     Account withRank(String rank, Map<String, Boolean> overrides) {
         return new Account(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, email,
-                bio, photoId, photoUrl, deletion, acceptances, tester, testAccount, rank, overrides, selfDeactivatedAt);
+                bio, photoId, photoUrl, deletion, acceptances, tester, testAccount, rank, overrides, selfDeactivatedAt,
+                nativeLanguage);
     }
 
     /** Voit les comptes de test (annuaire, EVO-058) : testeur, compte de test ou administration. */

@@ -14,6 +14,7 @@ import { countWord, levelRange, levelSeries, usePublicLanguages, usePublicOffer 
 import { levelLabel, type PublicLanguageLevel } from '../../integration/v2';
 import { useToast } from '../../design/kit';
 import { promptInstall, useInstall } from '../install/install';
+import { weekdayInitials } from '../../i18n/locale';
 import './home.css';
 import '../legal/legal.css';
 
@@ -32,7 +33,7 @@ const steps = [
   { icon: MessageSquare, title: 'Progressez accompagné', text: 'Votre professeur voit vos résultats, corrige vos évaluations et vous encourage.' },
 ];
 
-const week = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const week = weekdayInitials();
 
 /** Piste sonore figée de la tuile « Des leçons vivantes » (hauteurs en %), la première partie « déjà écoutée ». */
 const wave = [38, 62, 46, 80, 54, 70, 36, 58, 88, 64, 42, 74, 50, 66, 34, 56, 78, 48, 60, 40, 72, 52, 44, 68, 36, 58, 46, 30];

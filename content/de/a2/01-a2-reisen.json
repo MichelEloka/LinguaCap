@@ -23,6 +23,7 @@
       "plural": "Züge",
       "partOfSpeech": "noun",
       "translation": "le train",
+      "translationEn": "the train",
       "example": "Der Zug fährt um acht Uhr zwölf ab.",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": "Flugzeuge",
       "partOfSpeech": "noun",
       "translation": "l’avion",
+      "translationEn": "the airplane, the plane",
       "example": "Wir sind mit dem Flugzeug nach Lissabon geflogen.",
       "note": "mit dem Flugzeug fliegen",
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Bahnhöfe",
       "partOfSpeech": "noun",
       "translation": "la gare",
+      "translationEn": "the train station",
       "example": "Wir treffen uns am Bahnhof.",
       "note": null,
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Fahrkarten",
       "partOfSpeech": "noun",
       "translation": "le billet (de train, de bus)",
+      "translationEn": "the ticket (train, bus)",
       "example": "Ich kaufe die Fahrkarte am Automaten.",
       "note": "einfach : aller simple · hin und zurück : aller-retour",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": "Gleise",
       "partOfSpeech": "noun",
       "translation": "la voie, le quai",
+      "translationEn": "the track, the platform",
       "example": "Der Zug fährt von Gleis sechs ab.",
       "note": null,
       "audio": {
@@ -93,6 +98,7 @@
       "plural": "Abfahrten",
       "partOfSpeech": "noun",
       "translation": "le départ",
+      "translationEn": "the departure",
       "example": "Die Abfahrt ist um zehn Uhr vierzehn.",
       "note": null,
       "audio": {
@@ -107,6 +113,7 @@
       "plural": "Ankünfte",
       "partOfSpeech": "noun",
       "translation": "l’arrivée",
+      "translationEn": "the arrival",
       "example": "Die Ankunft in Hamburg ist um zwölf Uhr fünf.",
       "note": null,
       "audio": {
@@ -121,6 +128,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "changer (de train, de bus)",
+      "translationEn": "to change (trains, buses), to transfer",
       "example": "Muss ich in Köln umsteigen?",
       "note": "séparable : um|steigen · Perfekt : ist umgestiegen",
       "audio": {
@@ -135,6 +143,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "arriver",
+      "translationEn": "to arrive",
       "example": "Wir wollen am Abend ankommen.",
       "note": "séparable : an|kommen · Perfekt : ist angekommen",
       "audio": {
@@ -149,6 +158,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "rater, manquer",
+      "translationEn": "to miss",
       "example": "Wir haben den Zug verpasst.",
       "note": "Perfekt sans ge- : hat verpasst",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "réserver",
+      "translationEn": "to reserve, to book",
       "example": "Möchten Sie einen Sitzplatz reservieren?",
       "note": "Perfekt sans ge- : hat reserviert",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "passer la nuit, loger",
+      "translationEn": "to stay overnight, to spend the night",
       "example": "Wir haben in einer Pension übernachtet.",
       "note": "Perfekt sans ge- : hat übernachtet",
       "audio": {
@@ -191,6 +203,7 @@
       "plural": "Einzelzimmer",
       "partOfSpeech": "noun",
       "translation": "la chambre simple",
+      "translationEn": "the single room",
       "example": "Ich habe ein Einzelzimmer reserviert.",
       "note": null,
       "audio": {
@@ -205,6 +218,7 @@
       "plural": "Doppelzimmer",
       "partOfSpeech": "noun",
       "translation": "la chambre double",
+      "translationEn": "the double room",
       "example": "Haben Sie noch ein Doppelzimmer frei?",
       "note": null,
       "audio": {
@@ -219,6 +233,7 @@
       "plural": "Jugendherbergen",
       "partOfSpeech": "noun",
       "translation": "l’auberge de jeunesse",
+      "translationEn": "the youth hostel",
       "example": "Wir übernachten in einer Jugendherberge.",
       "note": null,
       "audio": {
@@ -233,6 +248,7 @@
       "plural": "Ferienwohnungen",
       "partOfSpeech": "noun",
       "translation": "la location de vacances",
+      "translationEn": "the vacation rental (apartment)",
       "example": "Wir haben eine Ferienwohnung am Strand gemietet.",
       "note": null,
       "audio": {
@@ -247,6 +263,7 @@
       "plural": "Koffer",
       "partOfSpeech": "noun",
       "translation": "la valise",
+      "translationEn": "the suitcase",
       "example": "Mein Koffer ist zu schwer.",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": "Rucksäcke",
       "partOfSpeech": "noun",
       "translation": "le sac à dos",
+      "translationEn": "the backpack",
       "example": "Ich reise nur mit einem Rucksack.",
       "note": null,
       "audio": {
@@ -275,6 +293,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "les bagages",
+      "translationEn": "the luggage, the baggage",
       "example": "Mein Gepäck ist nicht angekommen.",
       "note": "toujours au singulier en allemand",
       "audio": {
@@ -289,6 +308,7 @@
       "plural": "Reisepässe",
       "partOfSpeech": "noun",
       "translation": "le passeport",
+      "translationEn": "the passport",
       "example": "Ihren Reisepass, bitte!",
       "note": null,
       "audio": {
@@ -303,6 +323,7 @@
       "plural": "Urlaube",
       "partOfSpeech": "noun",
       "translation": "les vacances, le congé",
+      "translationEn": "the vacation, the holiday; the leave (from work)",
       "example": "Wie war dein Urlaub?",
       "note": "Urlaub machen : partir en vacances",
       "audio": {
@@ -317,6 +338,7 @@
       "plural": "Meere",
       "partOfSpeech": "noun",
       "translation": "la mer",
+      "translationEn": "the sea",
       "example": "Im August fahren wir ans Meer.",
       "note": "wohin? ans Meer · wo? am Meer",
       "audio": {
@@ -331,6 +353,7 @@
       "plural": "Berge",
       "partOfSpeech": "noun",
       "translation": "la montagne",
+      "translationEn": "the mountain",
       "example": "Am vorletzten Tag sind wir auf einen Berg gestiegen.",
       "note": "wohin? in die Berge · wo? in den Bergen",
       "audio": {
@@ -345,6 +368,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le temps (météo)",
+      "translationEn": "the weather",
       "example": "Wie ist das Wetter heute?",
       "note": null,
       "audio": {
@@ -359,6 +383,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "pleuvoir",
+      "translationEn": "to rain",
       "example": "Am Sonntag hat es den ganzen Tag geregnet.",
       "note": "es regnet : il pleut",
       "audio": {
@@ -373,6 +398,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "ensoleillé",
+      "translationEn": "sunny",
       "example": "Heute ist es sonnig und warm.",
       "note": null,
       "audio": {
@@ -387,6 +413,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "nuageux, couvert",
+      "translationEn": "cloudy, overcast",
       "example": "Im Norden ist es noch bewölkt.",
       "note": null,
       "audio": {
@@ -401,6 +428,7 @@
       "plural": "Gewitter",
       "partOfSpeech": "noun",
       "translation": "l’orage",
+      "translationEn": "the thunderstorm",
       "example": "Am Nachmittag gibt es ein Gewitter.",
       "note": null,
       "audio": {

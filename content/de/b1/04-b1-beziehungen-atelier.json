@@ -23,6 +23,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Tu devrais …",
+      "translationEn": "You should …",
       "example": "Du solltest offen mit ihr reden.",
       "note": "conseil ; infinitif à la fin",
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "À ta place, je …",
+      "translationEn": "If I were you, I would …",
       "example": "An deiner Stelle würde ich sie anrufen.",
       "note": "infinitif à la fin",
       "audio": {
@@ -51,6 +53,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Et si … ?",
+      "translationEn": "What if …? / How about …?",
       "example": "Wie wäre es, wenn ihr zusammen etwas unternehmt?",
       "note": "proposition ; verbe à la fin après wenn",
       "audio": {
@@ -65,6 +68,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je comprends tout à fait.",
+      "translationEn": "I completely understand.",
       "example": "Du bist enttäuscht? Das kann ich gut nachvollziehen.",
       "note": "nachvollziehen : séparable, nach|vollziehen",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "donner un conseil",
+      "translationEn": "to give (a piece of) advice",
       "example": "Kannst du mir einen Rat geben?",
       "note": "jemandem (datif) einen Rat geben",
       "audio": {
@@ -93,6 +98,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "prendre le temps",
+      "translationEn": "to take (the) time",
       "example": "Nimm dir Zeit für ein ruhiges Gespräch.",
       "note": "pronom au datif (mir, dir) ; für + accusatif",
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "faire des reproches",
+      "translationEn": "to reproach (someone), to blame",
       "example": "Mach ihr keine Vorwürfe, sprich lieber über deine Gefühle.",
       "note": "jemandem (datif) Vorwürfe machen",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Je suis désolé(e) que …",
+      "translationEn": "I’m sorry that …",
       "example": "Es tut mir leid, dass ich nicht gekommen bin.",
       "note": "verbe à la fin après dass",
       "audio": {
@@ -135,6 +143,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Ce n’était pas mon intention.",
+      "translationEn": "I didn’t mean it like that.",
       "example": "Entschuldige, das war nicht so gemeint.",
       "note": null,
       "audio": {
@@ -149,6 +158,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "proposer",
+      "translationEn": "to suggest, to propose",
       "example": "Ich schlage vor, dass wir uns am Samstag treffen.",
       "note": "séparable : vor|schlagen · schlug vor, hat vorgeschlagen",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": "Vorschläge",
       "partOfSpeech": "noun",
       "translation": "la proposition",
+      "translationEn": "the suggestion, the proposal",
       "example": "Darf ich einen Vorschlag machen?",
       "note": "einen Vorschlag machen",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "réparer (une faute)",
+      "translationEn": "to make up for (a wrong)",
       "example": "Wie kann ich das wiedergutmachen?",
       "note": "séparable : wieder|gut|machen",
       "audio": {
@@ -191,6 +203,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "pardonner",
+      "translationEn": "to forgive",
       "example": "Kannst du mir noch einmal verzeihen?",
       "note": "+ datif · verzieh, hat verziehen",
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "other",
       "translation": "donc, voyons (particule : invitation, rappel)",
+      "translationEn": "do …, why not (particle: invitation, reminder)",
       "example": "Komm doch mit ins Kino!",
       "note": "particule modale : rend une invitation plus engageante",
       "audio": {
@@ -219,6 +233,7 @@
       "plural": null,
       "partOfSpeech": "other",
       "translation": "un peu, donc (particule : demande adoucie)",
+      "translationEn": "just (particle: softened request)",
       "example": "Ruf mich mal an, wenn du Zeit hast.",
       "note": "particule modale : rend une demande plus légère",
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "C’est vraiment génial !",
+      "translationEn": "That’s really great!",
       "example": "Du hast die Prüfung bestanden? Das ist ja toll!",
       "note": "ja, particule modale : étonnement ou évidence partagée",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Courage ! Ne te laisse pas abattre !",
+      "translationEn": "Chin up! Don’t let it get you down!",
       "example": "Kopf hoch, das wird schon wieder!",
       "note": null,
       "audio": {

@@ -23,6 +23,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la publicité",
+      "translationEn": "the advertising",
       "example": "Kaum eine Werbung kommt heute ohne Umweltversprechen aus.",
       "note": "sans pluriel ; der Werbespot : le spot publicitaire",
       "audio": {
@@ -37,6 +38,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire de la publicité en mettant en avant",
+      "translationEn": "to advertise (a product) by highlighting, to use as a selling point",
       "example": "Die Firma wirbt mit einem grünen Blatt auf der Verpackung.",
       "note": "+ datif · wirbt, warb, hat geworben · werben für : faire de la publicité pour",
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Verbraucher",
       "partOfSpeech": "noun",
       "translation": "le consommateur",
+      "translationEn": "the consumer",
       "example": "Viele Verbraucher achten beim Einkauf auf Siegel.",
       "note": "féminin : die Verbraucherin",
       "audio": {
@@ -65,6 +68,7 @@
       "plural": "Siegel",
       "partOfSpeech": "noun",
       "translation": "le label",
+      "translationEn": "the label, the (quality) seal",
       "example": "Ein gutes Siegel wird von einer unabhängigen Stelle vergeben.",
       "note": null,
       "audio": {
@@ -79,6 +83,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "durable, responsable",
+      "translationEn": "sustainable, responsible",
       "example": "Viele Kunden zahlen für nachhaltige Produkte gern etwas mehr.",
       "note": "die Nachhaltigkeit : la durabilité",
       "audio": {
@@ -93,6 +98,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "trompeur",
+      "translationEn": "misleading",
       "example": "Die Aussage auf der Verpackung ist irreführend.",
       "note": "in die Irre führen : induire en erreur",
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "promettre",
+      "translationEn": "to promise",
       "example": "Werbung sollte nichts versprechen, was das Produkt nicht halten kann.",
       "note": "verspricht, versprach, hat versprochen · das Versprechen : la promesse",
       "audio": {
@@ -121,6 +128,7 @@
       "plural": "Hersteller",
       "partOfSpeech": "noun",
       "translation": "le fabricant",
+      "translationEn": "the manufacturer",
       "example": "Der Hersteller muss seine Angaben belegen können.",
       "note": null,
       "audio": {
@@ -135,6 +143,7 @@
       "plural": "Kaufentscheidungen",
       "partOfSpeech": "noun",
       "translation": "la décision d’achat",
+      "translationEn": "the purchasing decision",
       "example": "Für eine Kaufentscheidung haben wir oft nur ein paar Sekunden.",
       "note": "eine Entscheidung treffen : prendre une décision",
       "audio": {
@@ -149,6 +158,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "la durée de vie",
+      "translationEn": "the lifespan, the service life",
       "example": "Eine lange Lebensdauer ist gut für die Umwelt.",
       "note": "sans pluriel",
       "audio": {
@@ -163,6 +173,7 @@
       "plural": "Abonnements",
       "partOfSpeech": "noun",
       "translation": "l’abonnement",
+      "translationEn": "the subscription",
       "example": "Das kostenlose Probeabonnement verlängert sich automatisch.",
       "note": "familier : das Abo, die Abos",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "résilier",
+      "translationEn": "to cancel, to terminate (a contract, a subscription)",
       "example": "Er hat das Abo sofort gekündigt.",
       "note": "die Kündigung : la résiliation",
       "audio": {
@@ -191,6 +203,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se laisser prendre à, se faire avoir par",
+      "translationEn": "to fall for, to be taken in by",
       "example": "Viele fallen auf solche Tricks herein.",
       "note": "+ accusatif · séparable : herein|fallen · ist hereingefallen",
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "donner l’impression",
+      "translationEn": "to give the impression",
       "example": "Die Werbung erweckt den Eindruck, als wäre das Produkt besonders gesund.",
       "note": null,
       "audio": {
@@ -219,6 +233,7 @@
       "plural": null,
       "partOfSpeech": "expression",
       "translation": "Les apparences sont trompeuses.",
+      "translationEn": "Appearances are deceptive.",
       "example": "Die Verpackung ist grün, aber der Schein trügt.",
       "note": null,
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "dépendant de",
+      "translationEn": "dependent on",
       "example": "Viele Kunden sind von schönen Bildern abhängig.",
       "note": "+ datif · es hängt davon ab, ob … : cela dépend de …",
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "fier de",
+      "translationEn": "proud of",
       "example": "Sie ist stolz auf ihr repariertes Fahrrad.",
       "note": "+ accusatif · stolz darauf, dass …",
       "audio": {
@@ -261,6 +278,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "satisfait de",
+      "translationEn": "satisfied with, happy with",
       "example": "Ich bin mit meiner alten Jacke immer noch zufrieden.",
       "note": "+ datif",
       "audio": {
@@ -275,6 +293,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "responsable de",
+      "translationEn": "responsible for",
       "example": "Wer ist für die Angaben auf der Verpackung verantwortlich?",
       "note": "+ accusatif",
       "audio": {
@@ -289,6 +308,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "convaincu de",
+      "translationEn": "convinced of",
       "example": "Sie ist von dem Produkt nicht überzeugt.",
       "note": "+ datif · davon überzeugt, dass …",
       "audio": {
@@ -303,6 +323,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "méfiant à l’égard de",
+      "translationEn": "suspicious of, distrustful of",
       "example": "Viele sind gegenüber grüner Werbung misstrauisch.",
       "note": "+ datif · gegenüber peut se placer après le nom",
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "prêt à",
+      "translationEn": "ready to, willing to",
       "example": "Sind Sie bereit, für fair produzierte Kleidung mehr zu bezahlen?",
       "note": "+ datif ou zu + infinitif",
       "audio": {
@@ -331,6 +353,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "d’occasion",
+      "translationEn": "second-hand, used",
       "example": "Sie kauft Möbel am liebsten gebraucht.",
       "note": "aus zweiter Hand : de seconde main",
       "audio": {
@@ -345,6 +368,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le droit de rétractation",
+      "translationEn": "the right of withdrawal, the right to cancel",
       "example": "Bei Onlinekäufen gilt in der Regel ein Widerrufsrecht von vierzehn Tagen.",
       "note": "sans pluriel",
       "audio": {

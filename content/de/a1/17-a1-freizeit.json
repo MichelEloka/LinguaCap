@@ -23,6 +23,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le temps libre",
+      "translationEn": "the free time, the spare time",
       "example": "Was machst du gern in deiner Freizeit?",
       "note": null,
       "audio": {
@@ -37,6 +38,7 @@
       "plural": "Hobbys",
       "partOfSpeech": "noun",
       "translation": "le loisir, le passe-temps",
+      "translationEn": "the hobby, the pastime",
       "example": "Mein Hobby ist Musik.",
       "note": null,
       "audio": {
@@ -51,6 +53,7 @@
       "plural": "Zeiten",
       "partOfSpeech": "noun",
       "translation": "le temps (disponible)",
+      "translationEn": "the time (available, to spare)",
       "example": "Hast du am Samstag Zeit?",
       "note": null,
       "audio": {
@@ -65,6 +68,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "jouer",
+      "translationEn": "to play",
       "example": "Wollen wir Volleyball spielen?",
       "note": "Fußball / Gitarre spielen",
       "audio": {
@@ -79,6 +83,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "lire",
+      "translationEn": "to read",
       "example": "Am Abend will ich ein Buch lesen.",
       "note": "ich lese, du liest, er liest",
       "audio": {
@@ -93,6 +98,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "nager",
+      "translationEn": "to swim",
       "example": "Wollen wir schwimmen gehen?",
       "note": null,
       "audio": {
@@ -107,6 +113,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "danser",
+      "translationEn": "to dance",
       "example": "Wir wollen heute Abend tanzen.",
       "note": null,
       "audio": {
@@ -121,6 +128,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "faire du vélo",
+      "translationEn": "to cycle, to ride a bike",
       "example": "Wollen wir zusammen Rad fahren?",
       "note": "ich fahre Rad, du fährst Rad",
       "audio": {
@@ -135,6 +143,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "retrouver, rencontrer",
+      "translationEn": "to meet",
       "example": "Am Wochenende will ich Freunde treffen.",
       "note": "ich treffe, du triffst",
       "audio": {
@@ -149,6 +158,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "se promener",
+      "translationEn": "to go for a walk",
       "example": "Am Sonntag wollen wir spazieren gehen.",
       "note": null,
       "audio": {
@@ -163,6 +173,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "pouvoir ; savoir (faire)",
+      "translationEn": "can, to be able to; to know how to",
       "example": "Wir können im Park spielen.",
       "note": "ich kann, du kannst, er kann ; infinitif à la fin",
       "audio": {
@@ -177,6 +188,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "vouloir",
+      "translationEn": "to want",
       "example": "Wollen wir ins Kino gehen?",
       "note": "ich will, du willst, er will ; infinitif à la fin",
       "audio": {
@@ -191,6 +203,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "devoir",
+      "translationEn": "to have to, must",
       "example": "Wir müssen heute lernen.",
       "note": "ich muss, du musst, er muss",
       "audio": {
@@ -205,6 +218,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "volontiers ; aimer (faire)",
+      "translationEn": "gladly; to like (doing something)",
       "example": "Ich lese gern.",
       "note": "gern, lieber, am liebsten",
       "audio": {
@@ -219,6 +233,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "plutôt ; préférer (faire)",
+      "translationEn": "rather; to prefer (doing something)",
       "example": "Ich spiele lieber Volleyball als Tennis.",
       "note": "pour comparer : lieber … als …",
       "audio": {
@@ -233,6 +248,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "malheureusement",
+      "translationEn": "unfortunately",
       "example": "Leider habe ich keine Zeit.",
       "note": null,
       "audio": {
@@ -247,6 +263,7 @@
       "plural": null,
       "partOfSpeech": "adverb",
       "translation": "ensemble",
+      "translationEn": "together",
       "example": "Wir trinken zusammen Kaffee.",
       "note": null,
       "audio": {
@@ -261,6 +278,7 @@
       "plural": "Kinos",
       "partOfSpeech": "noun",
       "translation": "le cinéma",
+      "translationEn": "the movie theater, the cinema",
       "example": "Am Abend gehen wir ins Kino.",
       "note": "ins Kino = in das Kino",
       "audio": {
@@ -275,6 +293,7 @@
       "plural": "Schwimmbäder",
       "partOfSpeech": "noun",
       "translation": "la piscine",
+      "translationEn": "the swimming pool",
       "example": "Ich gehe ins Schwimmbad.",
       "note": null,
       "audio": {
@@ -289,6 +308,7 @@
       "plural": "Parks",
       "partOfSpeech": "noun",
       "translation": "le parc",
+      "translationEn": "the park",
       "example": "Wir spielen im Park Volleyball.",
       "note": null,
       "audio": {
@@ -303,6 +323,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le plaisir, l’amusement",
+      "translationEn": "the fun, the enjoyment",
       "example": "Das macht Spaß!",
       "note": "Das macht Spaß : c’est amusant",
       "audio": {
@@ -317,6 +338,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le temps (météo)",
+      "translationEn": "the weather",
       "example": "Wie ist das Wetter heute?",
       "note": null,
       "audio": {
@@ -331,6 +353,7 @@
       "plural": null,
       "partOfSpeech": "noun",
       "translation": "le soleil",
+      "translationEn": "the sun",
       "example": "Die Sonne scheint.",
       "note": null,
       "audio": {
@@ -345,6 +368,7 @@
       "plural": null,
       "partOfSpeech": "verb",
       "translation": "pleuvoir",
+      "translationEn": "to rain",
       "example": "Am Samstag kann es regnen.",
       "note": "es regnet : il pleut",
       "audio": {
@@ -359,6 +383,7 @@
       "plural": null,
       "partOfSpeech": "adjective",
       "translation": "froid",
+      "translationEn": "cold",
       "example": "Im Winter ist es kalt.",
       "note": null,
       "audio": {

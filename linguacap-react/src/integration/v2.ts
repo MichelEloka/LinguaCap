@@ -8,6 +8,7 @@
  * Les ajouts de la V4 (questions typées, missions, lexique) sont décrits dans v4.ts.
  */
 import type { ActivityKind, QuestionView, ServedMission } from './v4';
+import { weekdayShortNames } from '../i18n/locale';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Fondations
@@ -642,7 +643,7 @@ export const additionStatusLabels: Record<Addition['status'], string> = {
 
 /** Jours de la semaine (index 0 = lundi = weekday 1). */
 export const weekdayLabels = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] as const;
-export const weekdayShortLabels = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'] as const;
+export const weekdayShortLabels = weekdayShortNames();
 export function weekdayLabel(weekday: number): string {
   return weekdayLabels[weekday - 1] ?? '';
 }
