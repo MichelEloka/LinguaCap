@@ -29,14 +29,24 @@ test('la vitrine est servie à tout navigateur, téléphone et tablette compris 
   // L'application installée se reconnaît dans la page elle-même et y mène à la connexion.
 });
 
-test('domaine racine redirigé vers LinguaCap ; ads.txt servi en texte, jamais remplacé par la page (EVO-085)', async () => {
-  for (const url of ['https://emichfer.org/ads.txt', 'https://emichfer.org/', 'http://emichfer.org/espace?x=1', 'https://www.emichfer.org/conditions']) {
+test('domaine racine redirigé vers LinguaCap sauf ads.txt, servi sur place en texte, jamais remplacé par la page (EVO-085)', async () => {
+  for (const url of ['https://emichfer.org/', 'https://emichfer.org/espace?x=1', 'https://www.emichfer.org/conditions']) {
     const response = await worker.fetch(new Request(url), { ASSETS: assets });
     const target = new URL(url);
     expect(response.status, url).toBe(301);
     expect(response.headers.get('location')).toBe(`${siteOrigin}${target.pathname}${target.search}`);
   }
   expect(siteOrigin).toBe('https://linguacap.emichfer.org');
+  // En http, d'abord le passage en https sur le même domaine.
+  const plain = await worker.fetch(new Request('http://emichfer.org/ads.txt'), { ASSETS: assets });
+  expect(plain.status).toBe(301);
+  expect(plain.headers.get('location')).toBe('https://emichfer.org/ads.txt');
+  for (const host of ['emichfer.org', 'www.emichfer.org']) {
+    const sellers = { fetch: async () => new Response('google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0') };
+    const direct = await worker.fetch(new Request(`https://${host}/ads.txt`), { ASSETS: sellers });
+    expect(direct.status, host).toBe(200);
+    expect(direct.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+  }
 
   // Sans fichier publié, l'application monopage répondrait par sa page : 404 en texte à la place.
   const spa = { fetch: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }) };

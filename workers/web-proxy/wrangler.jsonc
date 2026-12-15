@@ -11,6 +11,14 @@
     {
       "pattern": "linguacap.emichfer.org",
       "custom_domain": true
+    },
+    {
+      "pattern": "emichfer.org",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.emichfer.org",
+      "custom_domain": true
     }
   ],
   "assets": {

@@ -74,8 +74,9 @@ export async function keepWarm(env: Environment): Promise<number> {
 }
 
 /**
- * Domaine racine (EVO-085) : Google AdSense examine `emichfer.org` et y lit `ads.txt`. Toute adresse du domaine racine
- * est redirigée vers la même adresse de LinguaCap (Google accepte un `ads.txt` atteint par redirection).
+ * Domaine racine (EVO-085) : Google AdSense examine `emichfer.org` et y lit `ads.txt`, servi tel quel sur place (sans
+ * redirection, que tout robot lit sans détour). Toute autre adresse du domaine racine est redirigée vers la même adresse
+ * de LinguaCap.
  */
 export const rootHosts: ReadonlySet<string> = new Set(['emichfer.org', 'www.emichfer.org']);
 export const siteOrigin = 'https://linguacap.emichfer.org';
@@ -83,7 +84,9 @@ export const siteOrigin = 'https://linguacap.emichfer.org';
 export default {
   async fetch(request: Request, env: Environment): Promise<Response> {
     const incoming = new URL(request.url);
-    if (rootHosts.has(incoming.hostname)) return Response.redirect(`${siteOrigin}${incoming.pathname}${incoming.search}`, 301);
+    if (rootHosts.has(incoming.hostname) && incoming.pathname !== '/ads.txt') {
+      return Response.redirect(`${siteOrigin}${incoming.pathname}${incoming.search}`, 301);
+    }
     // Le site n'est servi qu'en HTTPS : une adresse http est redirigée définitivement.
     if (incoming.protocol === 'http:') {
       incoming.protocol = 'https:';

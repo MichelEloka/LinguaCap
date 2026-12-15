@@ -524,10 +524,11 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     script de Google chargé seulement pour les comptes qui voient les annonces ; élève de moins de 15 ans : traitement
     des enfants de Google (aucune annonce ciblée) ; consentement européen par le message de Google.
   - Worker : cadres de Google permis par la politique de sécurité ; `ads.txt` servi en texte (404 tant qu’il n’existe
-    pas) ; redirection prête du domaine racine `emichfer.org` vers LinguaCap (examen AdSense et `ads.txt`), à rattacher
-    au Worker après accord. Politique de confidentialité : section « Publicités ».
-  - Reste à faire par le responsable produit : compte AdSense, identifiant d’éditeur et numéros des 4 blocs
-    d’annonces, message de consentement européen, catégories sensibles bloquées, déclaration « Contient des annonces »
+    pas) ; domaines `emichfer.org` et `www.emichfer.org` rattachés au Worker : `ads.txt` servi sur place, toute autre
+    adresse redirigée vers LinguaCap (examen AdSense). Identifiant d’éditeur posé (`ads-config.ts`, `public/ads.txt`,
+    balise `google-adsense-account`). Politique de confidentialité : section « Publicités ».
+  - Reste à faire par le responsable produit : validation du site `emichfer.org` et demande d’examen dans AdSense,
+    numéros des 4 blocs d’annonces, message de consentement européen, catégories sensibles bloquées, déclaration « Contient des annonces »
     sur le Play Store.
 
 
