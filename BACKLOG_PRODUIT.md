@@ -63,6 +63,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-082 | Micro des exercices oraux : l’élève est compris du premier coup, prononciation approchée comprise | P0 · ✅ livré | L | EVO-056 |
 | EVO-083 | Ciné-club : la vidéo se pilote par la barre de LinguaCap (lecture, pause, avancer, reculer, vitesse, sous-titres, son) | P0 · ✅ livré | M | EVO-055 |
 | EVO-084 | Page vitrine : absente de l’application installée seulement, toujours ouverte dans le navigateur, même sur téléphone | P0 · ✅ livré | S | EVO-077 |
+| EVO-085 | Publicités Google AdSense intégrées à la plateforme, coupables compte par compte par le supra ou le chef administrateur | P0 · ✅ fait, à déployer | L | — |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -507,6 +508,28 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Redirection du Worker retirée : il ne sait pas distinguer l’application d’un navigateur de téléphone. Un navigateur,
     sur téléphone, tablette ou ordinateur, reçoit la vitrine ; le plein écran (vidéo, F11) ne compte pas comme
     application.
+- ✅ **EVO-085 Publicités Google AdSense.** *Fait le 15/12/2026, à déployer ; annonces visibles dès que les identifiants
+  AdSense sont saisis.* Demande du responsable produit : monétisation par la publicité, plateforme utilisée surtout au
+  Cameroun ; tout le monde voit les annonces sauf le supra et le chef administrateur ; un bouton active ou coupe les
+  publicités d’un compte, réservé au supra et au chef administrateur ; annonces proprement intégrées.
+  - Réglage par compte (`identity.profiles.ads_enabled`, activé par défaut ; migration `20261219000100`),
+    `PUT /admin/users/{id}/ads` et `GET /me` → `ads { shown, child }` (contrat 1.29.0). Section « Publicités » de la fiche
+    de compte : interrupteur actif pour le supra et le chef administrateur seulement ; toujours coupé pour eux-mêmes.
+    Le compte relit son réglage en direct.
+  - Emplacements : accueil de chaque espace (élève, professeur, administration, suiveur), bibliothèque (cours et
+    Ciné-club), résultats (séance terminée, examens et examen de passage, examen blanc corrigé, épreuve
+    d’entraînement), fin d’une série de cartes. Jamais dans une séance, un exercice, un examen en cours, un exercice au
+    micro, une vidéo du Ciné-club ni la vitrine.
+  - Mention « Publicité », cadre aux couleurs de LinguaCap (mode sombre et téléphone compris), replié sans annonce ;
+    script de Google chargé seulement pour les comptes qui voient les annonces ; élève de moins de 15 ans : traitement
+    des enfants de Google (aucune annonce ciblée) ; consentement européen par le message de Google.
+  - Worker : cadres de Google permis par la politique de sécurité ; `ads.txt` servi en texte (404 tant qu’il n’existe
+    pas) ; redirection prête du domaine racine `emichfer.org` vers LinguaCap (examen AdSense et `ads.txt`), à rattacher
+    au Worker après accord. Politique de confidentialité : section « Publicités ».
+  - Reste à faire par le responsable produit : compte AdSense, identifiant d’éditeur et numéros des 4 blocs
+    d’annonces, message de consentement européen, catégories sensibles bloquées, déclaration « Contient des annonces »
+    sur le Play Store.
+
 
 ## P1 · Correctifs
 
@@ -709,6 +732,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 11. ✅ **« Mobile natif »** : EVO-077, 078, 079, 076, puis EVO-080 (temps réel partout) et EVO-081 (« En ligne ») ; livrés en production le 15/12/2026.
 12. ✅ **« Micro et Ciné-club »** : EVO-082 (écoute et notation de la parole), EVO-083 (vidéo pilotée par LinguaCap),
     EVO-084 (vitrine dans le navigateur, pas dans l’application) ; livrés en production le 15/12/2026.
+13. **« Publicité »** : EVO-085 (annonces Google AdSense) ; fait, à déployer.
 
 ## Questions encore ouvertes
 
