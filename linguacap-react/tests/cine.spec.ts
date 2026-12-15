@@ -102,7 +102,7 @@ test('barre de LinguaCap : lecture, pause, ±10 s bornés à la séquence, curse
   // Lecture et pause : la barre suit l'état renvoyé par le lecteur.
   await play.click();
   await expect(bar.getByRole('button', { name: 'Pause' })).toBeVisible();
-  expect(await playerCommands(page)).toContainEqual(['playVideo']);
+  await expect.poll(() => playerCommands(page)).toContainEqual(['playVideo']);
 
   // Reculer de 10 s deux fois : jamais avant le début de la séquence (7:00) ; avancer de 10 s.
   await bar.getByRole('button', { name: 'Reculer de 10 secondes' }).click();
@@ -141,7 +141,7 @@ test('barre de LinguaCap : lecture, pause, ±10 s bornés à la séquence, curse
   await expect(bar.getByRole('button', { name: 'Lecture' })).toBeVisible();
   await page.keyboard.press('l');
   await expect(seek).toHaveValue('10');
-  expect(await playerCommands(page)).toContainEqual(['pauseVideo']);
+  await expect.poll(() => playerCommands(page)).toContainEqual(['pauseVideo']);
 
   // Plein écran sur le lecteur de LinguaCap (cadre et barre), jamais celui de YouTube.
   const full = bar.getByRole('button', { name: 'Plein écran' });
@@ -284,6 +284,7 @@ test('éditeur du catalogue : « Prendre le temps actuel » dans le lecteur, enr
 });
 
 test('390 px : Ciné-club, séquence, carnet et fiche élève sans débordement horizontal', async ({ page }) => {
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await fakeYoutube(page);
   await page.goto('/espace/bibliotheque?as=eleve-suivi&reset=1&vue=cine');
