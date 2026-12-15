@@ -157,6 +157,8 @@ public class FollowerResource {
     // ---- Commun ----
 
     private Response invite(Account caller, UUID learnerId, FollowerInvitation request) {
+        // Droit d'inviter retirable par l'administration (EVO-069).
+        AdminRights.require(caller, AdminRights.INVITE);
         if (request == null) throw HttpError.badRequest("Indiquez l’adresse, le nom et le lien du suiveur.");
         String email = AccountRules.checkInvitationFields(request.email(), request.displayName());
         String displayName = FollowerRules.checkDisplayName(request.displayName());

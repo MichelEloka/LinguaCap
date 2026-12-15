@@ -425,7 +425,7 @@ public class Gateway {
             // d'inscription et les suppressions.
             if (path.equals("me/signup/withdraw") || path.equals("me/deletion") || path.equals("me/deletion/cancel")
                     || path.equals("me/terms") || path.matches("admin/signups/" + UUID_PATH + "/(approve|reject)")
-                    || path.matches("admin/users/" + UUID_PATH + "/deletion(/cancel)?")) return identity;
+                    || path.matches("admin/users/" + UUID_PATH + "/(deletion(/cancel)?|super-admin)")) return identity;
             // EVO-014 : modifications de séance, ressources du professeur, cours proposés et fichiers des ressources.
             if (path.matches("learning/paths/" + UUID_PATH + "/adjustments")
                     || path.matches("learning/paths/" + UUID_PATH + "/adjustments/" + UUID_PATH + "/cancel")
@@ -462,7 +462,7 @@ public class Gateway {
                     && !path.equals(RESOURCE_FILES)) return media;
             if (path.matches("learning/sessions/" + UUID_PATH + "/activities/" + SLUG + "/progress")
                     || path.matches("learning/enrollments/" + UUID_PATH + "/(availability|starting-point)")) return learning;
-            if (path.matches("admin/users/" + UUID_PATH + "/(status|role|permissions|teacher|reviewer|testing)")) return identity;
+            if (path.matches("admin/users/" + UUID_PATH + "/(status|role|permissions|teacher|reviewer|testing|rights|rank)")) return identity;
             if (path.equals("tests/results") || path.matches("tests/module-reviews/" + SLUG)) return tracking;
             if (path.equals("me/language") || path.equals("me/teacher-profile")) return identity;
             if (path.matches("catalogue/placement-tests/" + UUID_PATH)) return catalogue;

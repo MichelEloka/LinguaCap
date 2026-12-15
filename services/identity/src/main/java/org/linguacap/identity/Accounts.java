@@ -1,6 +1,7 @@
 package org.linguacap.identity;
 
 import jakarta.enterprise.context.RequestScoped;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.WebApplicationException;
 import java.time.OffsetDateTime;
@@ -21,6 +22,16 @@ class Accounts {
     @Inject Actor actor;
     @Inject IdentityStore store;
     @Inject InvitationStore invitations;
+
+    /**
+     * Supra administrateur (EVO-069) : empreinte SHA-256 (hexadécimale) de son adresse normalisée, jamais l'adresse en
+     * clair ; vide : pas d'amorçage.
+     */
+    @ConfigProperty(name = "lingua.super-admin.email-sha256", defaultValue = "")
+    String superAdminEmailSha256;
+
+    /** Un supra administrateur existe (amorçage fait ou inutile) : plus aucune lecture pour le vérifier. */
+    private static volatile boolean superAdminSettled;
 
     private Account resolved;
 
@@ -71,11 +82,21 @@ class Accounts {
         if ("disabled".equals(account.status())) {
             throw HttpError.forbidden("Ce compte est désactivé. Contactez l’administration de LinguaCap.");
         }
+        account = claimSuperAdmin(account, email);
         if (AccountRules.lastSeenIsStale(account.lastSeenAt(), OffsetDateTime.now())) {
             store.touch(id);
         }
         resolved = account;
         return account;
+    }
+
+    /** Amorçage du supra administrateur : l'administrateur dont l'adresse vérifiée correspond, s'il n'y en a aucun. */
+    private Account claimSuperAdmin(Account account, String email) {
+        if (superAdminSettled || account.adminRank() != null || !account.is("admin") || !actor.emailVerified()) return account;
+        if (!AccountRules.matchesSha256(email, superAdminEmailSha256)) return account;
+        Account claimed = store.claimSuperAdmin(account.id(), actor.requestId());
+        superAdminSettled = true;
+        return claimed == null ? account : claimed;
     }
 
     Account requireAdmin() {

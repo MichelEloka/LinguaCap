@@ -17,6 +17,9 @@ GRANT DELETE ON identity.invitations TO lingua_identity;
 -- (EVO-023), effacés avec l'élève, le suiveur ou le professeur (sort E). Masquage dans l'annuaire et moins de 15 ans :
 -- colonnes de identity.teacher_profiles et identity.profiles, déjà modifiables.
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.follower_links, identity.teacher_requests TO lingua_identity;
+-- EVO-069 (20261217000100) : droits par compte (écarts aux droits par défaut), effacés avec le compte. Rang d'un
+-- administrateur : colonne de identity.profiles, déjà modifiable.
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.account_rights TO lingua_identity;
 
 GRANT USAGE ON SCHEMA catalogue TO lingua_catalogue;
 GRANT SELECT, INSERT, UPDATE ON catalogue.levels TO lingua_catalogue;

@@ -305,6 +305,14 @@ Déclencheurs par instruction (schéma `lingua_realtime`) : une écriture en lot
 - Synthèse du suiveur : `streak { current, best }`. Rappel du soir `reminder_streak` (« Votre série de N jours est en jeu ») à partir de 3 jours quand la séance du jour n’est pas faite.
 - Migration `20261216000100` (`learning.streak_celebrations`, sort **E**, export personnel ; droits dans `infra/pilot/db-grants.sql`).
 
+## Supra administrateur, chef administrateur et droits (contrat 1.21.0, EVO-069)
+
+- Le rôle reste `admin` ; `adminRank` (`super` | `chief` | null) le précise, dans `CurrentProfile` et `AdminUser`, avec `rights` (droits effectifs, `AdminRight`). Les autres services reconnaissent tous les administrateurs comme avant.
+- Supra administrateur : un seul, amorcé par l’empreinte SHA-256 de son adresse (`lingua.super-admin.email-sha256`, jamais l’adresse en clair) à sa connexion s’il n’y en a aucun ; tous les droits sans retrait possible ; absent de `GET /admin/users` et 404 sur sa fiche pour tout autre compte ; son nom est remplacé par « L’équipe LinguaCap » (auteurs d’invitations, d’affectations, de suppressions, de décisions d’inscription, messagerie). Personne ne le supprime, ne le désactive ni ne change son rôle (règles du service et déclencheur `identity.protect_super_admin`) ; il transfère son rôle par `POST /admin/users/{userId}/super-admin` `{ confirmEmail }` et devient alors chef administrateur.
+- Chef administrateur : facultatif, un seul, nommé et destitué par le supra administrateur (`PUT /admin/users/{userId}/rank` `{ rank: chief | admin }`) ; tous les droits par défaut, que seul le supra peut lui retirer ; personne d’autre n’agit sur lui.
+- Droits par compte : `PUT /admin/users/{userId}/rights` `{ rights }` (liste complète). Par défaut, un administrateur sans rang n’agit pas sur les autres administrateurs (`admins.appoint`, `admins.disable`, `admins.delete`) ni sur leurs droits (`rights.manage`) ; l’administration retire ou rend le droit d’inviter (`invite`) aux élèves et professeurs (`invite.revoke`). Chaque action d’administration vérifie son droit (403 sinon) ; inviter (invitations, suiveurs) exige `invite`.
+- Migration `20261217000100` (`identity.profiles.admin_rank`, `identity.account_rights` : sort **E**, rang remis à null **A** ; droits dans `infra/pilot/db-grants.sql`). Événements `identity.rights_changed`, `identity.admin_rank_changed`, `identity.super_admin_transferred`, `identity.super_admin_claimed`.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

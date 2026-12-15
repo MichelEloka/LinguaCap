@@ -31,7 +31,7 @@ class SignupStore {
     private static final String VIEW = """
             select r.id, r.email, r.display_name, r.role, r.language_id, r.languages, r.motivation, r.link,
                    r.terms_version, r.privacy_version, r.accepted_at, r.status, r.user_id, r.email_verified_at,
-                   r.decided_by, d.display_name as decided_by_name, r.decided_at, r.decision_note, r.created_at,
+                   r.decided_by, case when d.admin_rank = 'super' then 'L’équipe LinguaCap' else d.display_name end as decided_by_name, r.decided_at, r.decision_note, r.created_at,
                    r.status = 'awaiting_approval' and r.email_verified_at < now() - make_interval(days => %d) as overdue
             from identity.signup_requests r
             left join identity.profiles d on d.id = r.decided_by

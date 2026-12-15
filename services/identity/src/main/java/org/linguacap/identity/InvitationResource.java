@@ -42,6 +42,8 @@ public class InvitationResource {
         if (AccountRules.directlyInvitableRoles(caller.role()).isEmpty()) {
             throw HttpError.forbidden("Seuls les professeurs et administrateurs peuvent inviter.");
         }
+        // Droit d'inviter retirable par l'administration (EVO-069).
+        AdminRights.require(caller, AdminRights.INVITE);
         if (request == null) {
             throw HttpError.badRequest("Les informations de l’invitation sont requises.");
         }
@@ -73,6 +75,7 @@ public class InvitationResource {
     public Invitation resend(@PathParam("id") UUID id) {
         Account caller = accounts.current();
         authorize(caller, id);
+        AdminRights.require(caller, AdminRights.INVITE);
         supabase.requireConfigured();
         return send(caller, invitations.extend(id), true);
     }

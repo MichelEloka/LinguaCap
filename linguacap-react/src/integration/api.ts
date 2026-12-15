@@ -8,6 +8,7 @@ import {
   type QueuedWrite,
 } from './offline';
 import { levelCodes, type CurrentProfileV2, type LevelCode, type TeacherProfile } from './v2';
+import { adminRights, type AdminRank, type AdminRight } from './admin-rights';
 
 /**
  * Simulateur (`npm run dev:mock`) : en développement seulement, l'API et Supabase Auth sont remplacés par un simulateur
@@ -37,8 +38,9 @@ function createAuthClient(): AuthClient | null {
  * EVO-058 (mock-testing.ts) : `eleve-testeur` (Awa Diallo, élève suivie par Marie Weber, marquée testeuse par
  * l'administration) et `admin-testeur` (Sarah Lemoine, administratrice testeuse) ; `admin` (Inès Morel) n'est pas testeuse.
  */
+/** EVO-069 (mock-admins.ts) : `supra-admin` (Hélène Vasseur, supra administratrice, invisible des autres comptes). */
 export const mockRoles = ['eleve-autonome', 'eleve-suivi', 'eleve-parcours', 'professeur', 'professeur-nouveau', 'admin', 'equipe',
-  'inscription-attente', 'suppression-programmee', 'suiveur', 'suiveur-tutrice', 'eleve-testeur', 'admin-testeur'] as const;
+  'inscription-attente', 'suppression-programmee', 'suiveur', 'suiveur-tutrice', 'eleve-testeur', 'admin-testeur', 'supra-admin'] as const;
 const mockRoleKey = 'linguacap-mock-role';
 const mockSignedOutKey = 'linguacap-mock-sortie';
 
@@ -52,6 +54,7 @@ function mockRoleFromEmail(email: string): (typeof mockRoles)[number] {
   // Testeurs (EVO-058) : Sarah Lemoine, administratrice testeuse ; Awa Diallo, élève testeuse.
   if (value.includes('sarah') || (value.includes('testeur') && value.includes('admin'))) return 'admin-testeur';
   if (value.includes('testeur') || value.includes('awa')) return 'eleve-testeur';
+  if (value.includes('supra') || value.includes('helene') || value.includes('hélène')) return 'supra-admin';
   if (value.includes('nouveau')) return 'professeur-nouveau';
   if (value.includes('prof')) return 'professeur';
   if (value.includes('admin')) return 'admin';
@@ -262,6 +265,12 @@ export interface Profile {
    */
   tester?: boolean;
   testAccount?: boolean;
+  /**
+   * Administration (EVO-069, contrat 1.21.0) : rang (super : supra administrateur, chief : chef administrateur, null sinon)
+   * et droits effectifs du compte ; absents d'une passerelle antérieure (droits par défaut du rôle, voir admin-rights.ts).
+   */
+  adminRank?: AdminRank | null;
+  rights?: AdminRight[];
 }
 
 /**
@@ -313,6 +322,8 @@ export const sessionExpiredEvent = 'linguacap:session-expired';
  * relit le profil et la garde d'accès affiche la page d'état du compte.
  */
 export const accessRestrictedEvent = 'linguacap:access-restricted';
+/** Émis quand le rang ou les droits de l'appelant changent (transfert du rôle de supra administrateur) : l'espace relit le profil. */
+export const profileChangedEvent = 'linguacap:profile-changed';
 
 export function canEditCatalogue(profile: Profile) {
   return profile.role === 'admin' || profile.permissions.includes('catalogue');
@@ -676,6 +687,8 @@ export function parseProfile(result: unknown): ProfileV2 {
       photoId: nullableString(data.photoId), photoUrl: safePhotoUrl(data.photoUrl),
       access: parseAccess(data.access), termsPending: data.termsPending === true,
       tester: data.tester === true, testAccount: data.testAccount === true,
+      adminRank: data.adminRank === 'super' || data.adminRank === 'chief' ? data.adminRank : null,
+      rights: Array.isArray(data.rights) ? strings(data.rights).filter((item): item is AdminRight => adminRights.includes(item as AdminRight)) : undefined,
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

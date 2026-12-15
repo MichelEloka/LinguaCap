@@ -6,12 +6,16 @@
  * Recette (EVO-058) : « Testeur » (espace Tests) et « Compte de test » (masqué des vrais comptes, exclu des indicateurs).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { BookOpen, Camera, CircleCheck, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, KeyRound, PenLine, Power, Quote, ShieldCheck, Trash2, UserRoundCheck, UsersRound } from 'lucide-react';
+import { ArrowRightLeft, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, KeyRound, PenLine, Power, Quote, ShieldCheck, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Callout, Drawer, Facts, Segmented, SkeletonCard, Timeline, useToast } from '../../design/kit';
 import { languageName } from '../../domain/languages';
-import { requestApi, roleNames, type AccountRole, type Permission } from '../../integration/api';
+import { profileChangedEvent, requestApi, roleNames, type AccountRole, type Permission, type Profile } from '../../integration/api';
+import {
+  actOnRefusal, adjustableRights, hasRight, isChiefAdmin, isSuperAdmin, rankNames, rightDetails, rightsChangeRefusal,
+  type AdminRight, type RightsHolder,
+} from '../../integration/admin-rights';
 import type { TeacherProfile } from '../../integration/v2';
 import { parseDeletion, type AccountDeletion } from '../../integration/account';
 import { DeletionSection } from '../account/DeletionsPanel';
@@ -117,11 +121,58 @@ function TeacherResponses({ response }: { response: TeacherProfile | null | unde
   );
 }
 
-export function UserSheet({ userId, token, users, currentUserId, onClose, onChanged }: {
+const rightGroups: { group: 'invite' | 'accounts' | 'admins'; label: string; icon: typeof UserPlus }[] = [
+  { group: 'invite', label: 'Invitations', icon: UserPlus },
+  { group: 'accounts', label: 'Comptes', icon: UsersRound },
+  { group: 'admins', label: 'Administrateurs', icon: Crown },
+];
+
+/**
+ * Droits du compte (EVO-069) : chaque droit réglable, coché s'il est effectif. Réglable par qui a le droit voulu
+ * (« Gérer les droits des administrateurs » pour un administrateur, « Retirer le droit d'inviter » pour un élève ou un
+ * professeur) ; on ne donne ni ne retire un droit qu'on n'a pas.
+ */
+function RightsSection({ caller, target, rights, busy, onSave }: {
+  caller: RightsHolder; target: RightsHolder; rights: readonly AdminRight[]; busy: boolean; onSave: (rights: AdminRight[], message: string) => void;
+}) {
+  const adjustable = adjustableRights(target.role);
+  if (adjustable.length === 0) return null;
+  const refusal = rightsChangeRefusal(caller, target);
+  const superTarget = isSuperAdmin(target);
+  function toggle(right: AdminRight, enabled: boolean) {
+    const next = adjustable.filter((item) => item === right ? enabled : rights.includes(item));
+    onSave(next, `Droit « ${rightDetails[right].title} » ${enabled ? 'donné' : 'retiré'}.`);
+  }
+  return (
+    <SheetSection icon={<KeyRound size={18} />} title="Droits"
+      description={superTarget ? 'Le supra administrateur a tous les droits, sans retrait possible.'
+        : target.role === 'admin' ? 'Ce que cet administrateur peut faire. Par défaut, un administrateur n’agit pas sur les autres administrateurs.'
+        : 'L’administration peut retirer le droit d’inviter, puis le rendre à tout moment.'}>
+      {refusal && !superTarget && <p className="admin-hint">{refusal}</p>}
+      {rightGroups.map(({ group, label, icon: Icon }) => {
+        const list = adjustable.filter((right) => rightDetails[right].group === group);
+        if (list.length === 0) return null;
+        return (
+          <div key={group} className="admin-switches" role="group" aria-label={`Droits · ${label}`}>
+            {list.map((right) => (
+              <SwitchRow key={right} icon={<Icon size={18} />} title={rightDetails[right].title} description={rightDetails[right].description}
+                checked={rights.includes(right)} disabled={busy || Boolean(refusal) || superTarget || !hasRight(caller, right)}
+                onChange={(enabled) => toggle(right, enabled)} />
+            ))}
+          </div>
+        );
+      })}
+    </SheetSection>
+  );
+}
+
+export function UserSheet({ userId, token, users, currentUserId, caller, onClose, onChanged }: {
   userId: string;
   token: string;
   users: AdminUser[];
   currentUserId: string;
+  /** Administrateur qui consulte la fiche : ses droits décident des actions proposées (EVO-069). */
+  caller: Pick<Profile, 'id' | 'role' | 'adminRank' | 'rights' | 'email'>;
   onClose: () => void;
   onChanged: () => void;
 }) {
@@ -132,6 +183,9 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
   const [confirming, setConfirming] = useState(false);
   const [removingPhoto, setRemovingPhoto] = useState(false);
   const [roleChoice, setRoleChoice] = useState<AccountRole | null>(null);
+  const [rankConfirm, setRankConfirm] = useState<'chief' | 'admin' | null>(null);
+  const [transferring, setTransferring] = useState(false);
+  const [transferEmail, setTransferEmail] = useState('');
   const id = encodeURIComponent(userId);
 
   useEffect(() => {
@@ -152,7 +206,30 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
     reviewer: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/reviewer`, token, { method: 'PUT', body }),
     photo: (_body?: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/photo`, token, { method: 'DELETE' }),
     testing: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/testing`, token, { method: 'PUT', body }),
+    rights: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/rights`, token, { method: 'PUT', body }),
+    rank: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/rank`, token, { method: 'PUT', body }),
   };
+
+  /** Transfert du rôle de supra administrateur : l'appelant devient chef administrateur, son espace se relit. */
+  async function transfer(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!user) return;
+    setBusy(true);
+    setError('');
+    try {
+      await requestApi<AdminUserDetail>(`/admin/users/${id}/super-admin`, token, { method: 'POST', body: { confirmEmail: transferEmail } });
+      setTransferring(false);
+      toast(`${user.displayName} est maintenant supra administrateur. Vous êtes chef administrateur.`);
+      onChanged();
+      window.dispatchEvent(new Event(profileChangedEvent));
+      onClose();
+    } catch (requestError) {
+      setError(getError(requestError));
+      setTransferring(false);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function change(path: keyof typeof requests, body: unknown, message: string) {
     setBusy(true);
@@ -174,6 +251,16 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
   const reviewers = users.filter((item) => item.role !== 'learner' && item.status === 'active' && item.permissions.includes('correction'));
   const self = user?.id === currentUserId;
   const active = user?.status === 'active';
+  // Droits de l'appelant sur ce compte (EVO-069) : chaque action indique pourquoi elle est fermée.
+  const target: RightsHolder | null = user ? { id: user.id, role: user.role, status: user.status, adminRank: user.adminRank ?? null, rights: user.rights } : null;
+  const refusal = (accountsRight: AdminRight, adminsRight?: AdminRight) => (target && !self ? actOnRefusal(caller, target, accountsRight, adminsRight) : null);
+  const editRefusal = refusal('accounts.edit');
+  const statusRefusal = refusal('accounts.disable', 'admins.disable');
+  const deleteRefusal = refusal('accounts.delete', 'admins.delete');
+  const roleRefusal = target && isChiefAdmin(target) && !isSuperAdmin(caller) ? refusal('admins.appoint', 'admins.appoint')
+    : target && isChiefAdmin(target) ? 'Destituez d’abord le chef administrateur pour changer son rôle.'
+    : refusal(user?.role === 'admin' ? 'admins.appoint' : 'accounts.role', 'admins.appoint');
+  const callerIsSuper = isSuperAdmin(caller);
   const [deletionOverride, setDeletionOverride] = useState<{ value: AccountDeletion | null } | null>(null);
   const deletion = deletionOverride ? deletionOverride.value : parseDeletion(detail?.deletion ?? null);
   const followedLearners = users.filter((item) => item.teacherId === userId && item.status === 'active').length;
@@ -199,7 +286,7 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
               <div>
                 <strong>{user.displayName}</strong>
                 <small>{user.email ?? 'Adresse inconnue'}</small>
-                <span className="admin-identity-badges"><RoleBadge role={user.role} /><StateBadge active={active} /><TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
+                <span className="admin-identity-badges"><RoleBadge role={user.role} rank={user.adminRank} /><StateBadge active={active} /><TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
               </div>
             </div>
             <Facts items={[
@@ -217,7 +304,8 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
                 description="Visible par les personnes qui voient déjà ce profil. Si elle ne convient pas, retirez-la. La personne pourra en déposer une autre.">
                 <div className="pf-admin-photo">
                   <Avatar name={user.displayName} src={user.photoUrl} size={72} />
-                  <button type="button" className="btn btn-outline admin-danger-button" disabled={busy} onClick={() => setRemovingPhoto(true)}>
+                  <button type="button" className="btn btn-outline admin-danger-button" disabled={busy || Boolean(editRefusal)} title={editRefusal ?? undefined}
+                    onClick={() => setRemovingPhoto(true)}>
                     <Trash2 size={17} aria-hidden="true" /> Retirer la photo
                   </button>
                 </div>
@@ -229,11 +317,11 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
                 <SheetSection icon={<GraduationCap size={18} />} title="Suivi pédagogique"
                   description={user.teacherId ? 'Le professeur suit le parcours et corrige les productions.' : 'Élève autonome : ses productions vont au correcteur désigné.'}>
                   <AssignmentField key={`teacher-${user.teacherId ?? ''}`} label="Professeur référent" value={user.teacherId ?? ''} options={withCurrent(teachers, user.teacherId, user.teacherName)}
-                    emptyLabel="Aucun : élève autonome" actionLabel="Réaffecter" busy={busy}
+                    emptyLabel="Aucun : élève autonome" actionLabel="Réaffecter" busy={busy || Boolean(editRefusal)}
                     onSave={(teacherId) => void change('teacher', { teacherId: teacherId || null }, teacherId ? 'Professeur référent mis à jour.' : 'L’élève est maintenant autonome.')} />
                   {!user.teacherId && (
                     <AssignmentField key={`reviewer-${user.reviewerId ?? ''}`} label="Correcteur désigné" value={user.reviewerId ?? ''} options={withCurrent(reviewers, user.reviewerId, user.reviewerName)}
-                      emptyLabel="Aucun correcteur" actionLabel="Désigner" busy={busy}
+                      emptyLabel="Aucun correcteur" actionLabel="Désigner" busy={busy || Boolean(editRefusal)}
                       onSave={(reviewerId) => void change('reviewer', { reviewerId: reviewerId || null }, reviewerId ? 'Correcteur désigné.' : 'Désignation retirée.')} />
                   )}
                 </SheetSection>
@@ -254,7 +342,7 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
             ) : (
               <SheetSection icon={<ShieldCheck size={18} />} title="Rôle et permissions"
                 description="Le rôle ouvre un espace ; les permissions ajoutent le catalogue ou la correction.">
-                {self ? <Callout tone="info">Vous ne pouvez pas changer votre propre rôle.</Callout> : (
+                {self ? <Callout tone="info">Vous ne pouvez pas changer votre propre rôle.</Callout> : roleRefusal ? <p className="admin-hint">{roleRefusal}</p> : (
                   <div className="admin-role-picker">
                     <span className="admin-field-label">Rôle</span>
                     <Segmented label="Rôle du compte" options={staffRoles} value={(roleChoice ?? user.role) as Exclude<AccountRole, 'learner'>}
@@ -263,7 +351,8 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
                       <div className="admin-role-confirm">
                         <p>Passer de <strong>{roleNames[user.role]}</strong> à <strong>{roleNames[roleChoice]}</strong> ?</p>
                         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setRoleChoice(null)}>Annuler</button>
-                        <button type="button" className="btn btn-primary btn-sm" disabled={busy}
+                        <button type="button" className="btn btn-primary btn-sm" disabled={busy || (roleChoice === 'admin' && !hasRight(caller, 'admins.appoint'))}
+                          title={roleChoice === 'admin' && !hasRight(caller, 'admins.appoint') ? 'Il vous faut le droit « Nommer des administrateurs ».' : undefined}
                           onClick={() => void change('role', { role: roleChoice }, `Rôle changé : ${roleNames[roleChoice]}.`)}>
                           Changer le rôle
                         </button>
@@ -275,7 +364,7 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
                   {(['catalogue', 'correction'] as Permission[]).map((permission) => {
                     const Icon = permissionDetails[permission].icon;
                     return <SwitchRow key={permission} icon={<Icon size={18} />} title={permissionDetails[permission].title}
-                      description={permissionDetails[permission].description} checked={user.permissions.includes(permission)} disabled={busy}
+                      description={permissionDetails[permission].description} checked={user.permissions.includes(permission)} disabled={busy || Boolean(editRefusal)}
                       onChange={(enabled) => togglePermission(permission, enabled)} />;
                   })}
                 </div>
@@ -286,10 +375,10 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
               description={user.tester && user.testerSince ? `Testeur depuis le ${formatDate(user.testerSince)}. Ses retours arrivent dans l’espace « Tests ».`
                 : 'Un testeur vérifie chaque fonctionnalité et donne son avis depuis l’espace « Tests ».'}>
               <div className="admin-switches" role="group" aria-label="Recette">
-                <SwitchRow icon={<FlaskConical size={18} />} title="Testeur" description="Accède à l’espace Tests" checked={user.tester === true} disabled={busy}
+                <SwitchRow icon={<FlaskConical size={18} />} title="Testeur" description="Accède à l’espace Tests" checked={user.tester === true} disabled={busy || Boolean(editRefusal)}
                   onChange={(enabled) => void change('testing', { tester: enabled, testAccount: user.testAccount === true },
                     enabled ? `${user.displayName} est maintenant testeur.` : `${user.displayName} n’est plus testeur.`)} />
-                <SwitchRow icon={<EyeOff size={18} />} title="Compte de test" description="Masqué des vrais comptes, exclu des indicateurs" checked={user.testAccount === true} disabled={busy}
+                <SwitchRow icon={<EyeOff size={18} />} title="Compte de test" description="Masqué des vrais comptes, exclu des indicateurs" checked={user.testAccount === true} disabled={busy || Boolean(editRefusal)}
                   onChange={(enabled) => void change('testing', { tester: user.tester === true, testAccount: enabled },
                     enabled ? 'Compte marqué comme compte de test.' : 'Ce compte redevient un vrai compte.')} />
               </div>
@@ -297,7 +386,7 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
 
             <SheetSection icon={active ? <KeyRound size={18} /> : <UserRoundCheck size={18} />} title="Accès au compte" tone={active ? 'danger' : undefined}
               description={active ? 'Le compte peut se connecter et utiliser LinguaCap.' : 'Toutes les actions de ce compte sont refusées.'}>
-              {self ? <p className="admin-hint">Vous ne pouvez pas désactiver votre propre compte.</p> : active ? (
+              {self ? <p className="admin-hint">Vous ne pouvez pas désactiver votre propre compte.</p> : statusRefusal ? <p className="admin-hint">{statusRefusal}</p> : active ? (
                 <button type="button" className="btn btn-outline admin-danger-button" disabled={busy} onClick={() => setConfirming(true)}>
                   <Power size={17} aria-hidden="true" /> Désactiver le compte
                 </button>
@@ -308,11 +397,72 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
                 </button>
               )}
             </SheetSection>
-            <DeletionSection token={token} user={user} deletion={deletion} self={self} learners={followedLearners}
+            {target && (user.role === 'admin' || adjustableRights(user.role).length > 0) && (
+              <RightsSection caller={caller} target={target} rights={user.rights ?? []} busy={busy}
+                onSave={(rights, message) => void change('rights', { rights }, message)} />
+            )}
+            {user.role === 'admin' && callerIsSuper && !self && (
+              <SheetSection icon={<Crown size={18} />} title="Rang dans l’administration"
+                description={user.adminRank === 'chief' ? 'Chef administrateur : tous les droits par défaut, que vous pouvez lui retirer.'
+                  : 'Le chef administrateur, facultatif et unique, a par défaut les mêmes droits que vous. Vous pouvez le destituer à tout moment.'}>
+                <div className="admin-rank-actions">
+                  {user.adminRank === 'chief' ? (
+                    <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setRankConfirm('admin')}>
+                      Destituer le chef administrateur
+                    </button>
+                  ) : (
+                    <button type="button" className="btn btn-soft" disabled={busy || !active} onClick={() => setRankConfirm('chief')}>
+                      <Crown size={17} aria-hidden="true" /> Nommer chef administrateur
+                    </button>
+                  )}
+                  <button type="button" className="btn btn-outline admin-danger-button" disabled={busy || !active}
+                    onClick={() => { setTransferEmail(''); setTransferring(true); }}>
+                    <ArrowRightLeft size={17} aria-hidden="true" /> Transférer mon rôle de supra administrateur
+                  </button>
+                </div>
+              </SheetSection>
+            )}
+            <DeletionSection token={token} user={user} deletion={deletion} self={self} learners={followedLearners} locked={deleteRefusal}
               onChanged={(value) => { setDeletionOverride({ value }); onChanged(); }} />
           </div>
         )}
       </Drawer>
+      {rankConfirm && user && (
+        <Dialog title={rankConfirm === 'chief' ? 'Nommer le chef administrateur ?' : 'Destituer le chef administrateur ?'} onClose={() => setRankConfirm(null)}>
+          <div className="admin-confirm">
+            <p>{rankConfirm === 'chief'
+              ? <><strong>{user.displayName}</strong> aura par défaut les mêmes droits que vous, sauf transférer votre rôle. S’il y a déjà un chef administrateur, il redevient administrateur.</>
+              : <><strong>{user.displayName}</strong> redevient administrateur, avec les droits par défaut d’un administrateur.</>}</p>
+            <div className="admin-confirm-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setRankConfirm(null)}>Annuler</button>
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => {
+                const rank = rankConfirm;
+                setRankConfirm(null);
+                void change('rank', { rank }, rank === 'chief' ? `${user.displayName} est chef administrateur.` : `${user.displayName} n’est plus chef administrateur.`);
+              }}>{rankConfirm === 'chief' ? 'Nommer' : 'Destituer'}</button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+      {transferring && user && (
+        <Dialog title="Transférer votre rôle de supra administrateur ?" onClose={() => setTransferring(false)}>
+          <form className="admin-confirm" onSubmit={(event) => void transfer(event)}>
+            <p><strong>{user.displayName}</strong> deviendra supra administrateur : invisible des autres comptes, avec tous les droits.
+              Vous deviendrez chef administrateur, et seul le nouveau supra administrateur pourra vous rendre ce rôle.</p>
+            <div className="field">
+              <label htmlFor="admin-transfer-email">Votre adresse électronique, pour confirmer</label>
+              <input id="admin-transfer-email" type="email" autoComplete="email" required value={transferEmail}
+                onChange={(event) => setTransferEmail(event.target.value)} />
+            </div>
+            <div className="admin-confirm-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setTransferring(false)}>Annuler</button>
+              <button type="submit" className="btn btn-danger" disabled={busy || !transferEmail.trim()}>
+                <ArrowRightLeft size={17} aria-hidden="true" /> Transférer
+              </button>
+            </div>
+          </form>
+        </Dialog>
+      )}
       {removingPhoto && user && (
         <Dialog title="Retirer cette photo ?" onClose={() => setRemovingPhoto(false)}>
           <div className="admin-confirm">

@@ -31,7 +31,9 @@ class IdentityStore {
     /** Compte et sa demande de suppression ouverte (au plus une, account_deletions_open_idx) : lu à chaque /v1/me. */
     private static final String ACCOUNT = """
             select p.id, p.display_name, p.role, p.teacher_id, p.status, p.last_seen_at, p.language_id,
-                   p.email, p.bio, p.photo_id, p.photo_url, p.tester, p.test_account,
+                   p.email, p.bio, p.photo_id, p.photo_url, p.tester, p.test_account, p.admin_rank,
+                   coalesce((select array_agg(r.right_name || ':' || r.granted::text) from identity.account_rights r
+                             where r.profile_id = p.id), '{}') as right_overrides,
                    d.id as deletion_id, d.status as deletion_status, d.scheduled_for as deletion_scheduled_for,
                    d.requested_by_role as deletion_requested_by,
                    coalesce((select array_agg(t.document || ':' || t.version) from identity.terms_acceptances t
@@ -48,9 +50,11 @@ class IdentityStore {
 
     private static final String ADMIN_USERS = """
             select p.id, p.display_name, p.role, p.status, p.teacher_id, t.display_name as teacher_name, p.language_id,
-                   r.reviewer_id, rp.display_name as reviewer_name, p.created_at, p.last_seen_at, p.disabled_at,
+                   r.reviewer_id, case when rp.admin_rank = 'super' then 'L’équipe LinguaCap' else rp.display_name end as reviewer_name, p.created_at, p.last_seen_at, p.disabled_at,
                    coalesce(p.email, i.email) as email, p.bio, p.photo_url, p.tester, p.test_account, p.tester_since,
-                   i.created_at as invited_at, i.accepted_at as activated_at,
+                   i.created_at as invited_at, i.accepted_at as activated_at, p.admin_rank,
+                   coalesce((select array_agg(r.right_name || ':' || r.granted::text) from identity.account_rights r
+                             where r.profile_id = p.id), '{}') as right_overrides,
                    coalesce(array_agg(pe.permission order by pe.permission)
                             filter (where pe.permission is not null), '{}') as permissions
             from identity.profiles p
@@ -60,7 +64,7 @@ class IdentityStore {
             left join identity.invitations i on i.invited_user_id = p.id and i.accepted_at is not null
             left join identity.permissions pe on pe.profile_id = p.id
             where %s
-            group by p.id, t.display_name, r.reviewer_id, rp.display_name, i.email, i.created_at, i.accepted_at
+            group by p.id, t.display_name, r.reviewer_id, rp.display_name, rp.admin_rank, i.email, i.created_at, i.accepted_at
             order by p.display_name, p.id
             """;
 
@@ -333,6 +337,146 @@ class IdentityStore {
             db.record(connection, "identity.permissions_changed", "account", targetId, null, requestId,
                     Map.of("permissions", List.copyOf(wanted), "by", callerId.toString()));
             return null;
+        });
+    }
+
+    /**
+     * Droits d'un compte (EVO-069) : la liste complète des droits voulus remplace les écarts aux droits par défaut.
+     * Émet identity.rights_changed { rights (effectifs), by } ; rien ne change : aucun événement.
+     */
+    void updateRights(Account caller, UUID targetId, List<String> requested, String requestId) {
+        db.transaction("update rights", connection -> {
+            Account target = lock(connection, targetId);
+            if (!AdminRights.sees(caller, target)) throw HttpError.notFound("Compte introuvable.");
+            Map<String, Boolean> overrides = AdminRights.checkRightsChange(caller, target, requested);
+            if (overrides.equals(target.rightOverrides())) return null;
+            writeOverrides(connection, targetId, overrides, caller.id());
+            db.record(connection, "identity.rights_changed", "account", targetId, null, requestId,
+                    Map.of("rights", List.copyOf(AdminRights.effective(target.role(), target.adminRank(), overrides)),
+                            "by", caller.id().toString()));
+            return null;
+        });
+    }
+
+    private static void writeOverrides(Connection connection, UUID profileId, Map<String, Boolean> overrides, UUID by)
+            throws SQLException {
+        try (PreparedStatement delete = connection.prepareStatement(
+                "delete from identity.account_rights where profile_id = ?")) {
+            delete.setObject(1, profileId);
+            delete.executeUpdate();
+        }
+        for (Map.Entry<String, Boolean> entry : overrides.entrySet()) {
+            try (PreparedStatement insert = connection.prepareStatement("""
+                    insert into identity.account_rights (profile_id, right_name, granted, set_by) values (?, ?, ?, ?)
+                    """)) {
+                insert.setObject(1, profileId);
+                insert.setString(2, entry.getKey());
+                insert.setBoolean(3, entry.getValue());
+                insert.setObject(4, by);
+                insert.executeUpdate();
+            }
+        }
+    }
+
+    private static void setRank(Connection connection, UUID profileId, String rank) throws SQLException {
+        try (PreparedStatement update = connection.prepareStatement(
+                "update identity.profiles set admin_rank = ?, updated_at = now() where id = ?")) {
+            update.setString(1, rank);
+            update.setObject(2, profileId);
+            update.executeUpdate();
+        }
+    }
+
+    /** Chef administrateur actuel (verrouillé), ou null. */
+    private static UUID lockChief(Connection connection) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "select id from identity.profiles where admin_rank = 'chief' for update");
+             ResultSet rows = statement.executeQuery()) {
+            return rows.next() ? rows.getObject(1, UUID.class) : null;
+        }
+    }
+
+    /**
+     * Nomme (chief) ou destitue (admin) le chef administrateur, par le supra administrateur (EVO-069). Nommer un chef
+     * destitue le précédent ; le nouveau rang repart des droits par défaut. Émet identity.admin_rank_changed.
+     */
+    void updateRank(Account caller, UUID targetId, String rank, String requestId) {
+        db.transaction("update admin rank", connection -> {
+            Account target = lock(connection, targetId);
+            if (!AdminRights.sees(caller, target)) throw HttpError.notFound("Compte introuvable.");
+            String wanted = AdminRights.checkRankChange(caller, target, rank);
+            if (Objects.equals(wanted, target.adminRank())) return null;
+            UUID previous = lockChief(connection);
+            if (wanted != null && previous != null && !previous.equals(targetId)) {
+                setRank(connection, previous, null);
+                writeOverrides(connection, previous, Map.of(), caller.id());
+                db.record(connection, "identity.admin_rank_changed", "account", previous, null, requestId,
+                        Map.of("from", AdminRights.CHIEF, "to", "admin", "by", caller.id().toString()));
+            }
+            setRank(connection, targetId, wanted);
+            writeOverrides(connection, targetId, Map.of(), caller.id());
+            db.record(connection, "identity.admin_rank_changed", "account", targetId, null, requestId,
+                    Map.of("from", target.adminRank() == null ? "admin" : target.adminRank(),
+                            "to", wanted == null ? "admin" : wanted, "by", caller.id().toString()));
+            return null;
+        });
+    }
+
+    /**
+     * Transfert du rôle de supra administrateur (EVO-069) : la cible devient supra administrateur, l'ancien devient
+     * chef administrateur (l'ancien chef, s'il n'est pas la cible, redevient administrateur). Seule cette transaction
+     * peut retirer le rang « super » (réglage local lingua.super_transfer, vérifié par identity.protect_super_admin).
+     */
+    void transferSuperAdmin(Account caller, UUID targetId, String confirmEmail, String requestId) {
+        db.transaction("transfer super admin", connection -> {
+            Account me = lock(connection, caller.id());
+            Account target = lock(connection, targetId);
+            AdminRights.checkTransfer(me, target, confirmEmail);
+            UUID chief = lockChief(connection);
+            try (PreparedStatement allow = connection.prepareStatement(
+                    "select set_config('lingua.super_transfer', 'on', true)")) {
+                allow.executeQuery().close();
+            }
+            if (chief != null) setRank(connection, chief, null);
+            setRank(connection, me.id(), null);
+            setRank(connection, targetId, AdminRights.SUPER);
+            setRank(connection, me.id(), AdminRights.CHIEF);
+            try (PreparedStatement close = connection.prepareStatement(
+                    "select set_config('lingua.super_transfer', '', true)")) {
+                close.executeQuery().close();
+            }
+            writeOverrides(connection, targetId, Map.of(), me.id());
+            writeOverrides(connection, me.id(), Map.of(), me.id());
+            if (chief != null && !chief.equals(targetId)) writeOverrides(connection, chief, Map.of(), me.id());
+            db.record(connection, "identity.super_admin_transferred", "account", targetId, null, requestId,
+                    Map.of("from", me.id().toString(), "to", targetId.toString()));
+            return null;
+        });
+    }
+
+    /**
+     * Amorçage du supra administrateur (EVO-069) : un administrateur actif dont l'adresse vérifiée correspond à celle
+     * configurée le devient, s'il n'y en a encore aucun. Renvoie son compte relu s'il l'est devenu, sinon null.
+     */
+    Account claimSuperAdmin(UUID id, String requestId) {
+        return db.transaction("claim super admin", connection -> {
+            try (PreparedStatement lockAdmins = connection.prepareStatement(
+                    "select id from identity.profiles where role = 'admin' order by id for update")) {
+                lockAdmins.executeQuery().close();
+            }
+            int updated;
+            try (PreparedStatement update = connection.prepareStatement("""
+                    update identity.profiles set admin_rank = 'super', updated_at = now()
+                    where id = ? and role = 'admin' and status = 'active'
+                      and not exists (select 1 from identity.profiles where admin_rank = 'super')
+                    """)) {
+                update.setObject(1, id);
+                updated = update.executeUpdate();
+            }
+            if (updated == 0) return null;
+            writeOverrides(connection, id, Map.of(), id);
+            db.record(connection, "identity.super_admin_claimed", "account", id, null, requestId, Map.of());
+            return findAccount(connection, id);
         });
     }
 
@@ -772,7 +916,8 @@ class IdentityStore {
                         rows.getString("language_id"), rows.getString("email"), rows.getString("bio"),
                         rows.getObject("photo_id", UUID.class), rows.getString("photo_url"), deletion,
                         Set.copyOf(texts(rows.getArray("acceptances"))), rows.getBoolean("tester"),
-                        rows.getBoolean("test_account"));
+                        rows.getBoolean("test_account"), rows.getString("admin_rank"),
+                        overrides(rows.getArray("right_overrides")));
             }
         }
     }
@@ -862,8 +1007,8 @@ class IdentityStore {
     private List<Assignment> history(Connection connection, String table, String personColumn, UUID learnerId)
             throws SQLException {
         String sql = """
-                select a.%1$s as person_id, person.display_name as person_name, a.assigned_by,
-                       author.display_name as assigned_by_name, a.started_at, a.ended_at
+                select a.%1$s as person_id, case when person.admin_rank = 'super' then 'L’équipe LinguaCap' else person.display_name end as person_name, a.assigned_by,
+                       case when author.admin_rank = 'super' then 'L’équipe LinguaCap' else author.display_name end as assigned_by_name, a.started_at, a.ended_at
                 from identity.%2$s a
                 join identity.profiles person on person.id = a.%1$s
                 left join identity.profiles author on author.id = a.assigned_by
@@ -896,7 +1041,19 @@ class IdentityStore {
                 text(rows.getObject("created_at", OffsetDateTime.class)),
                 text(rows.getObject("disabled_at", OffsetDateTime.class)),
                 rows.getString("bio"), rows.getString("photo_url"), rows.getBoolean("tester"),
-                rows.getBoolean("test_account"), text(rows.getObject("tester_since", OffsetDateTime.class)));
+                rows.getBoolean("test_account"), text(rows.getObject("tester_since", OffsetDateTime.class)),
+                rows.getString("admin_rank"), List.copyOf(AdminRights.effective(rows.getString("role"),
+                        rows.getString("admin_rank"), overrides(rows.getArray("right_overrides")))));
+    }
+
+    /** Écarts de droits lus sous la forme « droit:true|false » (EVO-069). */
+    static Map<String, Boolean> overrides(Array array) throws SQLException {
+        Map<String, Boolean> overrides = new HashMap<>();
+        for (String item : texts(array)) {
+            int colon = item.lastIndexOf(':');
+            if (colon > 0) overrides.put(item.substring(0, colon), Boolean.parseBoolean(item.substring(colon + 1)));
+        }
+        return overrides;
     }
 
     static List<String> texts(Array array) throws SQLException {

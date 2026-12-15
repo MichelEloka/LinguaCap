@@ -1,6 +1,7 @@
 package org.linguacap.identity;
 
 import java.time.OffsetDateTime;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.linguacap.identity.IdentityResource.Profile;
@@ -15,11 +16,14 @@ import org.linguacap.identity.IdentityResource.Profile;
  * acceptances : textes juridiques acceptés, sous la forme « document:version » (terms:2026-12, privacy:2026-12).
  * tester : testeur (EVO-058), marqué par l'administration ou hérité d'une invitation de testeur, indépendant du rôle ;
  * testAccount : compte de test, créé par l'invitation d'un testeur, masqué des vrais comptes.
+ * adminRank : rang d'un administrateur (EVO-069) : super (supra administrateur), chief (chef administrateur) ou null ;
+ * rightOverrides : écarts aux droits par défaut du compte (droit → donné ou retiré), voir {@link AdminRights}.
  */
 record Account(UUID id, String displayName, String role, UUID teacherId, String status,
                OffsetDateTime lastSeenAt, Set<String> permissions, String languageId,
                String email, String bio, UUID photoId, String photoUrl, OpenDeletion deletion,
-               Set<String> acceptances, boolean tester, boolean testAccount) {
+               Set<String> acceptances, boolean tester, boolean testAccount, String adminRank,
+               Map<String, Boolean> rightOverrides) {
 
     /** Demande de suppression ouverte : statut, date d'exécution et origine (self ou admin). */
     record OpenDeletion(UUID id, String status, OffsetDateTime scheduledFor, String requestedBy) {
@@ -32,6 +36,16 @@ record Account(UUID id, String displayName, String role, UUID teacherId, String 
     Account {
         bio = bio == null ? "" : bio;
         acceptances = acceptances == null ? Set.of() : Set.copyOf(acceptances);
+        rightOverrides = rightOverrides == null ? Map.of() : Map.copyOf(rightOverrides);
+    }
+
+    /** Compte sans rang ni écart de droits. */
+    Account(UUID id, String displayName, String role, UUID teacherId, String status,
+            OffsetDateTime lastSeenAt, Set<String> permissions, String languageId,
+            String email, String bio, UUID photoId, String photoUrl, OpenDeletion deletion,
+            Set<String> acceptances, boolean tester, boolean testAccount) {
+        this(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, email, bio, photoId, photoUrl,
+                deletion, acceptances, tester, testAccount, null, Map.of());
     }
 
     /** Compte qui n'est ni testeur ni compte de test. */
@@ -95,7 +109,13 @@ record Account(UUID id, String displayName, String role, UUID teacherId, String 
 
     Account withEmail(String verifiedEmail) {
         return new Account(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, verifiedEmail,
-                bio, photoId, photoUrl, deletion, acceptances, tester, testAccount);
+                bio, photoId, photoUrl, deletion, acceptances, tester, testAccount, adminRank, rightOverrides);
+    }
+
+    /** Rang et écarts de droits (EVO-069). */
+    Account withRank(String rank, Map<String, Boolean> overrides) {
+        return new Account(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, email,
+                bio, photoId, photoUrl, deletion, acceptances, tester, testAccount, rank, overrides);
     }
 
     /** Voit les comptes de test (annuaire, EVO-058) : testeur, compte de test ou administration. */

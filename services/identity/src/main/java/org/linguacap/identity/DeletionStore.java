@@ -34,7 +34,7 @@ class DeletionStore {
     static final String STALE_PROCESSING = "30 minutes";
     private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() {};
     private static final String ADMIN_VIEW = """
-            select d.id, d.user_id, p.display_name, p.role, d.status, d.requested_by_role, rb.display_name as requested_by_name,
+            select d.id, d.user_id, p.display_name, p.role, d.status, d.requested_by_role, case when rb.admin_rank = 'super' then 'L’équipe LinguaCap' else rb.display_name end as requested_by_name,
                    d.requested_at, d.scheduled_for, d.reason, d.steps::text as steps, d.last_error, d.cancelled_at,
                    d.completed_at,
                    case when p.role = 'teacher' then (select count(*) from identity.profiles l
@@ -112,6 +112,10 @@ class DeletionStore {
 
     private Scheduled insert(Connection connection, Account target, UUID requestedBy, String role, String reason,
                              boolean now, String requestId) throws SQLException {
+        // Personne, pas même lui, ne programme la suppression du supra administrateur (EVO-069).
+        if (AdminRights.superAdmin(target)) {
+            throw HttpError.conflict("Le supra administrateur ne peut pas être supprimé : transférez d’abord ce rôle.");
+        }
         UUID id;
         OffsetDateTime scheduledFor;
         try (PreparedStatement insert = connection.prepareStatement("""
@@ -499,6 +503,7 @@ class DeletionStore {
                     where teacher_id = ? and accepted_at is null and cancelled_at is null
                     """, userId));
             counts.put("permissions", update(connection, "delete from identity.permissions where profile_id = ?", userId));
+            counts.put("rights", update(connection, "delete from identity.account_rights where profile_id = ?", userId));
             counts.put("reviewerAssignmentsClosed", update(connection, """
                     update identity.reviewer_assignments set ended_at = now()
                     where (learner_id = ? or reviewer_id = ?) and ended_at is null
@@ -515,7 +520,7 @@ class DeletionStore {
                     update identity.profiles
                     set status = 'erased', display_name = ?, email = null, photo_id = null, photo_url = null, bio = '',
                         teacher_id = null, last_seen_at = null, disabled_at = null, under_15 = false,
-                        adult_declared_at = null, tester = false, tester_since = null,
+                        adult_declared_at = null, tester = false, tester_since = null, admin_rank = null,
                         erased_at = coalesce(erased_at, now()), updated_at = now()
                     where id = ?
                     """)) {

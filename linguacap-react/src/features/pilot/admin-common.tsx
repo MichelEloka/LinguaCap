@@ -1,5 +1,6 @@
 /** Éléments communs aux écrans d'administration : formats de date, badges de rôle et d'état, interrupteur. */
 import type { ChangeEvent, ReactNode } from 'react';
+import { rankNames, type AdminRank } from '../../integration/admin-rights';
 import { FlaskConical } from 'lucide-react';
 import { roleNames, type AccountRole } from '../../integration/api';
 
@@ -26,7 +27,9 @@ export function getError(error: unknown, fallback = 'Cette action est temporaire
   return error instanceof Error ? error.message : fallback;
 }
 
-export function RoleBadge({ role }: { role: AccountRole }) {
+/** Rôle, ou rang d'un administrateur (EVO-069) : « Supra administrateur », « Chef administrateur ». */
+export function RoleBadge({ role, rank }: { role: AccountRole; rank?: AdminRank | null }) {
+  if (role === 'admin' && rank) return <span className={`badge admin-role is-admin is-${rank}`}>{rankNames[rank]}</span>;
   return <span className={`badge admin-role is-${role}`}>{roleNames[role]}</span>;
 }
 

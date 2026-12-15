@@ -71,6 +71,7 @@ public class DirectoryResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public DirectoryCard visibility(@PathParam("id") UUID teacherId, DirectoryVisibility change) {
         Account caller = accounts.requireAdmin();
+        AdminRights.require(caller, AdminRights.ACCOUNTS_EDIT);
         if (change == null || change.hidden() == null) throw HttpError.badRequest("Indiquez hidden (vrai ou faux).");
         String reason = TeacherRequestRules.checkText(change.reason(), TeacherRequestRules.HIDDEN_REASON_LENGTH,
                 "Le motif");

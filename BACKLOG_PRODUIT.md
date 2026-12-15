@@ -47,7 +47,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-066 | Série de jours prévus tenus d’affilée avec flammes, félicitations et confettis aux paliers | P0 · ✅ fait, à déployer | M | EVO-065 |
 | EVO-067 | Mode hors ligne : l’application reste utilisable sans réseau et tout se synchronise au retour d’internet | P0 · ✅ fait, à déployer | L | EVO-065 |
 | EVO-068 | Quatre nouveaux jeux de cartes au choix dans « Mes cartes » : Paires, Écrire le mot, Écoute, Contre-la-montre | P0 · ✅ fait, à déployer | M | EVO-047 |
-| EVO-069 | Supra administrateur unique et transférable, chef administrateur facultatif, droits fins sur toutes les actions | P0 · (en cours) | L | — |
+| EVO-069 | Supra administrateur unique et transférable, chef administrateur facultatif, droits fins sur toutes les actions | P0 · ✅ fait, à déployer | L | — |
 | EVO-070 | Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment | P0 · (en cours) | L | — |
 | EVO-071 | Supprimer son compte et ses données, ou seulement le désactiver | P0 · (en cours) | M | EVO-069 |
 | EVO-072 | Un élève peut quitter son professeur, et un professeur son élève | P0 · (en cours) | M | — |
@@ -299,12 +299,30 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     60 secondes, vrai ou faux au clavier ou au toucher, score et séries.
   - Aucun changement d’API ni de base.
 
-- **EVO-069 Supra administrateur et chef administrateur.** *(en cours)* Demande du responsable produit du 15 décembre
-  2026 : un seul supra administrateur (le responsable produit), qui peut transférer ce rôle, voit tout le monde mais que
-  personne ne voit, et que personne ne peut supprimer. Il supprime des administrateurs, désactive des comptes, donne et
-  retire des droits (dont la suppression d’administrateurs et l’invitation). Le chef administrateur, facultatif, est nommé
-  par le supra administrateur ; il a par défaut les mêmes droits, que le supra administrateur peut lui retirer, et peut
-  être destitué. Les administrateurs peuvent retirer le droit d’inviter aux utilisateurs.
+- ✅ **EVO-069 Supra administrateur et chef administrateur.** *Fait le 15 décembre 2026, à déployer.* Demande du
+  responsable produit du 15 décembre 2026 : un seul supra administrateur (le responsable produit), qui peut transférer ce
+  rôle, voit tout le monde mais que personne ne voit, et que personne ne peut supprimer. Il supprime des administrateurs,
+  désactive des comptes, donne et retire des droits (dont la suppression d’administrateurs et l’invitation). Le chef
+  administrateur, facultatif, est nommé par le supra administrateur ; il a par défaut les mêmes droits, que le supra
+  administrateur peut lui retirer, et peut être destitué. Les administrateurs peuvent retirer le droit d’inviter aux
+  utilisateurs.
+  - Rang : le rôle reste « Administration » ; un rang facultatif (`identity.profiles.admin_rank`, `super` ou `chief`),
+    un seul de chaque, garanti par la base. Le supra administrateur est désigné à sa connexion par l’empreinte SHA-256 de
+    son adresse vérifiée (réglage `LINGUACAP_SUPER_ADMIN_EMAIL_SHA256`, aucune adresse en clair dans le dépôt), s’il est
+    déjà administrateur actif et qu’aucun supra n’existe.
+  - Droits (11) : inviter, retirer le droit d’inviter, modifier les comptes, changer les rôles, désactiver et supprimer
+    des comptes, valider les inscriptions, nommer, désactiver et supprimer des administrateurs, gérer les droits des
+    administrateurs. Par défaut : administrateur sans rang, les sept premiers ; chef et supra, tous ; élève et
+    professeur, inviter. Les écarts sont gardés dans `identity.account_rights` (migration `20261217000100`) et vérifiés
+    par le service sur chaque action (403 avec le droit manquant) ; l’écran grise ce qui n’est pas permis et dit pourquoi.
+  - Personne n’agit sur le supra administrateur ; seul lui agit sur le chef. Nul ne donne un droit qu’il n’a pas ni ne
+    change les siens. Nommer un chef destitue le précédent. Transfert (confirmé par la saisie de sa propre adresse) : le
+    nouveau supra prend le rang, l’ancien devient chef, l’ancien chef redevient administrateur.
+  - Invisible : absent de la liste des utilisateurs et de sa fiche pour les autres ; ses actions et messages sont signés
+    « L’équipe LinguaCap ». Un déclencheur de base refuse sa suppression, sa désactivation, le changement de son rôle et
+    le retrait de son rang hors transfert ; sa demande de suppression de compte est refusée.
+  - Contrat 1.21.0 : `PUT /admin/users/{id}/rights`, `PUT /admin/users/{id}/rank`, `POST /admin/users/{id}/super-admin` ;
+    `adminRank` et `rights` sur le profil courant et la fiche.
 
 - **EVO-070 Anglais comme langue maternelle.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : les
   utilisateurs peuvent choisir l’anglais comme langue maternelle, la question est posée à l’initialisation du compte et

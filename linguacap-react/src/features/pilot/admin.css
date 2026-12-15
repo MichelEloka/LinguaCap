@@ -5,6 +5,8 @@
 /* ---------- Badges de rôle et d'état ---------- */
 /* Un seul traitement pour tous les rôles (pastille à contour) : aucune couleur par rôle. */
 .admin-role { color: var(--ink-2); background: var(--surface); border-color: var(--line-strong); letter-spacing: .01em; }
+/* Rang d'un administrateur (EVO-069) : même pastille, encre de la marque pour le distinguer sans alerte. */
+.admin-role.is-super, .admin-role.is-chief { color: var(--brand-700, var(--brand)); border-color: var(--brand); }
 .admin-state { color: var(--muted); background: var(--sunken); }
 .admin-state.is-active { color: var(--ink-2); }
 .admin-state > i, .admin-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--subtle); }
@@ -305,3 +307,6 @@ tr:hover .admin-open, tr.is-selected .admin-open { color: var(--ink); background
   .admin-kpi-hero-body .kit-ring { align-self: center; }
   .admin-kpi-rates { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Rang dans l'administration (EVO-069) ---------- */
+.admin-rank-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.20.0",
+    "version": "1.21.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -10599,6 +10599,153 @@
         }
       }
     },
+    "/admin/users/{userId}/rights": {
+      "put": {
+        "operationId": "setUserRights",
+        "summary": "Régler les droits d’un compte (administration)",
+        "description": "Droits d’un administrateur : rights.manage (le chef : supra seulement) ; droit d’inviter d’un élève ou d’un professeur : invite.revoke. On ne donne ni ne retire un droit qu’on n’a pas. 409 : son propre compte, supra administrateur, compte inactif ou sans droit réglable.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RightsChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fiche mise à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/users/{userId}/rank": {
+      "put": {
+        "operationId": "setUserRank",
+        "summary": "Nommer ou destituer le chef administrateur (supra administrateur)",
+        "description": "Cible : administrateur actif, vrai compte, sans suppression en cours. Le nouveau rang repart des droits par défaut. 403 : appelant autre que le supra administrateur.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RankChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fiche mise à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/users/{userId}/super-admin": {
+      "post": {
+        "operationId": "transferSuperAdmin",
+        "summary": "Transférer le rôle de supra administrateur",
+        "description": "Par le supra administrateur seul, à un administrateur actif (vrai compte, sans suppression en cours) ; l’appelant devient chef administrateur, l’ancien chef redevient administrateur. Renvoie la fiche du nouveau supra administrateur.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuperAdminTransfer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rôle transféré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/tests/me": {
       "get": {
         "operationId": "getMyTests",
@@ -11784,6 +11931,24 @@
           "testAccount": {
             "type": "boolean",
             "description": "Compte de test, créé par l’invitation d’un testeur (1.17.0) : masqué des vrais comptes."
+          },
+          "adminRank": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdminRank"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rang de l’administrateur connecté (1.21.0), null sinon."
+          },
+          "rights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRight"
+            },
+            "description": "Droits effectifs du compte (1.21.0) ; absent d’une version antérieure."
           }
         }
       },
@@ -13018,6 +13183,24 @@
             ],
             "format": "date-time",
             "description": "Date du marquage testeur (1.17.0) ; null sinon."
+          },
+          "adminRank": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdminRank"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rang (1.21.0). Le supra administrateur n’apparaît qu’à lui-même : ni dans la liste ni en fiche (404) pour les autres."
+          },
+          "rights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRight"
+            },
+            "description": "Droits effectifs du compte (1.21.0)."
           }
         }
       },
@@ -31590,6 +31773,78 @@
             "description": "Palier à fêter (l’élève seulement)"
           }
         }
+      },
+      "AdminRank": {
+        "type": "string",
+        "enum": [
+          "super",
+          "chief"
+        ],
+        "description": "Rang d’un administrateur (1.21.0, EVO-069) : super (supra administrateur : un seul, transférable, invisible des autres comptes, jamais supprimable ni désactivable) ou chief (chef administrateur : facultatif, un seul, nommé et destitué par le supra administrateur). Le rôle reste admin."
+      },
+      "AdminRight": {
+        "type": "string",
+        "enum": [
+          "invite",
+          "invite.revoke",
+          "accounts.edit",
+          "accounts.role",
+          "accounts.disable",
+          "accounts.delete",
+          "signups.decide",
+          "admins.appoint",
+          "admins.disable",
+          "admins.delete",
+          "rights.manage"
+        ],
+        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite."
+      },
+      "RightsChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rights"
+        ],
+        "properties": {
+          "rights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRight"
+            }
+          }
+        },
+        "description": "Liste complète des droits voulus (1.21.0) parmi ceux que le compte peut avoir : tous pour un administrateur, invite pour un élève ou un professeur."
+      },
+      "RankChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rank"
+        ],
+        "properties": {
+          "rank": {
+            "type": "string",
+            "enum": [
+              "chief",
+              "admin"
+            ]
+          }
+        },
+        "description": "chief : nommer le chef administrateur (l’ancien redevient administrateur) ; admin : le destituer (1.21.0)."
+      },
+      "SuperAdminTransfer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "confirmEmail"
+        ],
+        "properties": {
+          "confirmEmail": {
+            "type": "string",
+            "maxLength": 320
+          }
+        },
+        "description": "Adresse du supra administrateur actuel, saisie pour confirmer le transfert (1.21.0)."
       }
     }
   }

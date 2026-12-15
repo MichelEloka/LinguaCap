@@ -3764,6 +3764,8 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * `GET /notifications/summary` par `next()`).
  * EVO-058 : testeurs et comptes de test (`mock-testing`, juste après `mock-account` : il complète `GET /me`, les comptes,
  * les invitations, l'annuaire, les indicateurs et la cloche par `next()` ; `mock-reports` lui emprunte les drapeaux).
+ * EVO-069 : supra administrateur, chef administrateur et droits (`mock-admins`, en tête : ses gardes passent avant toutes les
+ * routes d'administration, qu'il complète par `next()`).
  * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
@@ -3772,6 +3774,7 @@ function loadExtensions(): Promise<Route[]> {
     return [] as Route[];
   });
   extensionRoutes ??= Promise.all([
+    load('mock-admins', import('./mock-admins')),
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-reports', import('./mock-reports')),
     load('mock-followers', import('./mock-followers')), load('mock-exams', import('./mock-exams')),

@@ -184,7 +184,9 @@ export function DeletionsPanel({ token, deletions, error, onReload, onOpenUser }
 }
 
 /** Section « Suppression du compte » de la fiche d'un utilisateur. */
-export function DeletionSection({ token, user, deletion, self, learners, onChanged }: {
+export function DeletionSection({ token, user, deletion, self, learners, onChanged, locked }: {
+  /** Raison pour laquelle l'appelant ne peut pas supprimer ce compte (droits, EVO-069), ou absent. */
+  locked?: string | null;
   token: string;
   user: { id: string; displayName: string; role: AccountRole };
   deletion: AccountDeletion | null;
@@ -243,6 +245,8 @@ export function DeletionSection({ token, user, deletion, self, learners, onChang
       <SheetSection icon={<Trash2 size={18} />} title="Suppression du compte" tone="danger" description={description}>
         {self ? (
           <p className="admin-hint">Pour supprimer votre propre compte, passez par Mon profil › Connexion et sécurité.</p>
+        ) : locked ? (
+          <p className="admin-hint">{locked}</p>
         ) : current ? (
           <div className="acct-deletion-state">
             <span className="acct-row-tags">

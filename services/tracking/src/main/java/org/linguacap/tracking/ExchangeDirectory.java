@@ -32,6 +32,8 @@ import org.linguacap.tracking.ExchangeStore.Person;
 @RequestScoped
 class ExchangeDirectory {
     static final Set<String> ROLES = Set.of("learner", "teacher", "staff", "admin", "follower");
+    /** Nom montré à la place de celui du supra administrateur (EVO-069), comme côté Identités et Apprentissage. */
+    static final String HIDDEN_NAME = "L’équipe LinguaCap";
     private static final int BATCH = 200;
 
     @Inject Actor actor;
@@ -72,7 +74,10 @@ class ExchangeDirectory {
         // La permission Correction ne vaut que pour le personnel : jamais pour un élève ni pour un suiveur.
         boolean staff = ExchangeRules.STAFF_ROLES.contains(role);
         caller = new Caller(id, role, staff && Permissions.has(me, Permissions.CORRECTION));
-        store.remember(List.of(new Person(id, me.path("displayName").asText(""), role, text(me, "photoUrl"))));
+        // Supra administrateur (EVO-069) : invisible des autres comptes, ses messages portent le nom de l'équipe.
+        boolean hidden = "super".equals(me.path("adminRank").asText(""));
+        store.remember(List.of(new Person(id, hidden ? HIDDEN_NAME : me.path("displayName").asText(""), role,
+                hidden ? null : text(me, "photoUrl"))));
         return caller;
     }
 

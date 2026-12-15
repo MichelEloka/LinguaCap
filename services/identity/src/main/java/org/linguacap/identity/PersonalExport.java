@@ -15,6 +15,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -158,6 +159,9 @@ class PersonalExport {
             }
         }
         profile.putPOJO("permissions", account.permissions().stream().sorted().toList());
+        // Droits du compte et rang d'un administrateur (EVO-069).
+        profile.putPOJO("rights", List.copyOf(AdminRights.effective(account)));
+        profile.put("adminRank", account.adminRank());
         if (account.is("teacher")) {
             try (PreparedStatement query = connection.prepareStatement("""
                     select languages, levels, max_learners, grading_delay_hours, bio, accepting_new_students,

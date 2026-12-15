@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react';
+import type { AdminRank, AdminRight } from '../../integration/admin-rights';
 import { useSearchParams } from 'react-router-dom';
 import { Ban, ChevronRight, Clock3, FlaskConical, Languages, MailCheck, RefreshCw, Send, TimerOff, UserPlus, UserRound, UserRoundX, UsersRound, X } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
@@ -41,6 +42,9 @@ export interface Invitation {
 export interface AdminUser {
   id: string;
   displayName: string;
+  /** Rang d'un administrateur et droits effectifs (EVO-069, contrat 1.21.0). */
+  adminRank?: AdminRank | null;
+  rights?: AdminRight[];
   email: string | null;
   role: AccountRole;
   /** `pending` : inscription publique à valider ; `erased` : compte supprimé (absents de la liste sauf filtre explicite). */
@@ -504,7 +508,7 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
                           <TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
                       </span>
                     </th>
-                    <td className="admin-cell-role"><RoleBadge role={user.role} /></td>
+                    <td className="admin-cell-role"><RoleBadge role={user.role} rank={user.adminRank} /></td>
                     <td className="admin-cell-attach"><Attachment user={user} learners={followers.get(user.id) ?? 0} /></td>
                     <td className="admin-cell-seen">
                       {user.lastSeenAt ? <span className="admin-cell-stack"><span><span className="admin-mobile-label">Dernière activité </span>{formatRelative(user.lastSeenAt)}</span><small>{formatDate(user.lastSeenAt, true)}</small></span>
@@ -526,7 +530,7 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
         <p className="admin-panel-foot">{visible.length} compte{visible.length > 1 ? 's' : ''} affiché{visible.length > 1 ? 's' : ''} sur {users.length}</p>
       )}
       {selected && users && (
-        <UserSheet userId={selected} token={token} users={users} currentUserId={profile.id}
+        <UserSheet userId={selected} token={token} users={users} currentUserId={profile.id} caller={profile}
           onClose={() => setSelected(null)} onChanged={() => { setRefresh((count) => count + 1); onChanged?.(); }} />
       )}
     </section>

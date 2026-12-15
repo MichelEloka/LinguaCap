@@ -25,7 +25,7 @@ import org.linguacap.identity.InvitationResource.Invitation;
 class InvitationStore {
     private static final String SELECT = """
             select i.id, i.email, i.display_name, i.role, i.teacher_id, t.display_name as teacher_name, i.language_id,
-                   i.invited_by, ib.display_name as invited_by_name, i.invited_user_id, i.created_at, i.sent_at,
+                   i.invited_by, case when ib.admin_rank = 'super' then 'L’équipe LinguaCap' else ib.display_name end as invited_by_name, i.invited_user_id, i.created_at, i.sent_at,
                    i.last_sent_at, i.send_count, i.expires_at, i.cancelled_at, i.accepted_at, i.signup_request_id,
                    i.test_account, s.status as signup_status, now() as checked_at
             from identity.invitations i

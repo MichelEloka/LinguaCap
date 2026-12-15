@@ -129,6 +129,7 @@ public class SignupResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public AdminUserDetail approve(@PathParam("id") UUID id, Approval approval) {
         Account caller = accounts.requireAdmin();
+        AdminRights.require(caller, AdminRights.SIGNUPS_DECIDE);
         Approval request = approval == null ? new Approval(null, null) : approval;
         SignupStore.Decision decision = store.approve(caller.id(), id, request.teacherId(), request.note(),
                 accounts.requestId());
@@ -146,6 +147,7 @@ public class SignupResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public SignupDetail reject(@PathParam("id") UUID id, Refusal refusal) {
         Account caller = accounts.requireAdmin();
+        AdminRights.require(caller, AdminRights.SIGNUPS_DECIDE);
         if (refusal == null) throw HttpError.badRequest("Indiquez le motif du refus (interne).");
         String message = SignupRules.checkApplicantMessage(refusal.message());
         SignupStore.Rejection rejection = store.reject(caller.id(), id, refusal.note(), accounts.requestId());

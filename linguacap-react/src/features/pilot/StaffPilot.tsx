@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { hasRight } from '../../integration/admin-rights';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { Mail, MailCheck, UserCheck, UserPlus } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
@@ -56,13 +57,17 @@ function StaffInvitations({ profile, token, teacherLanguages }: { profile: Profi
   const [inviteOpen, setInviteOpen] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const admin = profile.role === 'admin';
+  // Droit d'inviter retirable par l'administration (EVO-069) : la liste reste visible, sans nouvelle invitation.
+  const canInvite = hasRight(profile, 'invite');
   return (
     <div className="staff-page">
       <PageHeading title="Invitations" description="Envoyez, relancez ou annulez les invitations à rejoindre LinguaCap." action={
-        <button type="button" className="btn btn-primary" onClick={() => setInviteOpen(true)}>
+        <button type="button" className="btn btn-primary" onClick={() => setInviteOpen(true)} disabled={!canInvite}
+          title={canInvite ? undefined : 'Votre droit d’inviter a été retiré par l’administration.'}>
           <UserPlus size={17} aria-hidden="true" /> {admin ? 'Inviter un utilisateur' : 'Inviter un élève'}
         </button>
       } />
+      {!canInvite && <p className="inline-message warning" role="status">Votre droit d’inviter a été retiré par l’administration : vous gardez la liste de vos invitations.</p>}
       <ol className="staff-steps lc-stagger" aria-label="Fonctionnement des invitations">
         {inviteSteps.map(({ icon: Icon, title, text }, index) => (
           <li key={title} className="staff-step">

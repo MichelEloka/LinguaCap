@@ -7,7 +7,8 @@ import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
 import { Badge, PageHeading } from '../../components/ui';
 import { apiBase, authLinkParams, isApiMode } from '../../app/config';
-import { accessRestrictedEvent, checkHealth, fetchProfile, roleNames, sessionExpiredEvent, storedSession, supabase } from '../../integration/api';
+import { accessRestrictedEvent, checkHealth, fetchProfile, profileChangedEvent, roleNames, sessionExpiredEvent, storedSession, supabase } from '../../integration/api';
+import { rankNames } from '../../integration/admin-rights';
 import { forgetOfflineAccount, useOfflineSync, warmOfflineShell } from '../../integration/offline-sync';
 import type { Profile } from '../../integration/api';
 import { forgetPostponedTerms, legalTextsValidated, screenPattern, signupOpen, termsPostponed } from '../../integration/account';
@@ -426,7 +427,11 @@ export function ConnectedPage() {
       fetchProfile(token).then(setProfile, () => undefined).finally(() => { rereading.current = false; });
     }
     window.addEventListener(accessRestrictedEvent, reread);
-    return () => window.removeEventListener(accessRestrictedEvent, reread);
+    window.addEventListener(profileChangedEvent, reread);
+    return () => {
+      window.removeEventListener(accessRestrictedEvent, reread);
+      window.removeEventListener(profileChangedEvent, reread);
+    };
   }, [token]);
 
   async function signOut() {
@@ -464,7 +469,7 @@ export function ConnectedPage() {
     return (
       <AccessGate profile={profile} token={token} onSignOut={signOut} signingOut={signOutBusy} onProfileChange={setProfile}>
         <TesterProvider tester={profile.tester} testAccount={profile.testAccount}>
-        <WorkspaceFrame links={links} title={roleNames[profile.role]} name={profile.displayName}
+        <WorkspaceFrame links={links} title={profile.role === 'admin' && profile.adminRank ? rankNames[profile.adminRank] : roleNames[profile.role]} name={profile.displayName}
           onSignOut={signOut} signingOut={signOutBusy} photoUrl={profile.photoUrl} profileHref="/espace/profil"
           onReportProblem={() => setReporting(screenPattern(window.location.pathname))}
           reportsHref={reportsInNavigation ? undefined : '/espace/signalements'}

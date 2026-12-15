@@ -20,7 +20,8 @@ import { errorText, firstNameOf } from '../exchanges/common';
 import { FollowerLinkRow, InviteFollowerForm } from './follower-parts';
 import './follower.css';
 
-export function MyFollowersPanel({ token }: { token: string }) {
+/** canInvite : droit d'inviter (EVO-069), retirable par l'administration. */
+export function MyFollowersPanel({ token, canInvite = true }: { token: string; canInvite?: boolean }) {
   const toast = useToast();
   const [links, setLinks] = useState<FollowerLink[] | null>(null);
   const [error, setError] = useState('');
@@ -115,15 +116,17 @@ export function MyFollowersPanel({ token }: { token: string }) {
         <Card title="Mes suiveurs" icon={<UsersRound size={18} />}
           description={`Un parent, un tuteur ou un proche suit vos progrès et vous écrit. ${followerLimits.openLinks} suiveurs au plus.`}
           action={(
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => setInviting(true)} disabled={full}
-              title={full ? 'Trois suiveurs au plus : retirez-en un pour en inviter un autre.' : undefined}>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setInviting(true)} disabled={full || !canInvite}
+              title={!canInvite ? 'Votre droit d’inviter a été retiré par l’administration.'
+                : full ? 'Trois suiveurs au plus : retirez-en un pour en inviter un autre.' : undefined}>
               <UserPlus size={16} aria-hidden="true" /> Inviter
             </button>
           )}>
           {open.length === 0 ? (
             <EmptyState icon={<UsersRound size={24} />} title="Personne ne suit encore vos progrès"
               description="Invitez un parent ou un proche : il verra votre avancement et pourra vous encourager par message."
-              action={<button type="button" className="btn btn-soft" onClick={() => setInviting(true)}><UserPlus size={16} aria-hidden="true" /> Inviter un suiveur</button>} />
+              action={canInvite ? <button type="button" className="btn btn-soft" onClick={() => setInviting(true)}><UserPlus size={16} aria-hidden="true" /> Inviter un suiveur</button>
+                : <p className="muted">Votre droit d’inviter a été retiré par l’administration.</p>} />
           ) : (
             <ul className="fl-links">
               {open.map((link) => (

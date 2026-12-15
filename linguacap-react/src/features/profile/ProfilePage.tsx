@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { hasRight } from '../../integration/admin-rights';
 import { useSearchParams } from 'react-router-dom';
 import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
 import { Dialog, PageHeading } from '../../components/ui';
@@ -101,7 +102,7 @@ export function ProfilePage({ profile, token, onProfileChange }: {
       <Tabs tabs={tabs} value={tab} onChange={choose} label="Sections du profil" idPrefix="profil" />
       <TabPanel id={tab} idPrefix="profil">
         {tab === 'profil' && <ProfileTab me={me} token={token} onChange={update} onPhoto={() => setEditingPhoto(true)} />}
-        {tab === 'suiveurs' && me.role === 'learner' && <MyFollowersPanel token={token} />}
+        {tab === 'suiveurs' && me.role === 'learner' && <MyFollowersPanel token={token} canInvite={hasRight(me, 'invite')} />}
         {tab === 'preferences' && <PreferencesPanel />}
         {tab === 'securite' && <SecurityPanel me={me} onRefresh={refresh} />}
         {tab === 'notifications' && <NotificationsPanel role={me.role} token={token} userId={me.id} />}

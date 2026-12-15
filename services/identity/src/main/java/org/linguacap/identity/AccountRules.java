@@ -56,6 +56,18 @@ final class AccountRules {
         return email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
     }
 
+    /** Adresse normalisée dont l'empreinte SHA-256 (hexadécimale, casse indifférente) vaut celle attendue. */
+    static boolean matchesSha256(String normalizedEmail, String expectedHex) {
+        if (normalizedEmail == null || normalizedEmail.isEmpty() || expectedHex == null || expectedHex.isBlank()) return false;
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(normalizedEmail.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(digest).equals(expectedHex.strip().toLowerCase(Locale.ROOT));
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            return false;
+        }
+    }
+
     /** Adresse normalisée valide (forme et longueur), par exemple celle recopiée de Supabase Auth. */
     static boolean validEmail(String normalized) {
         return normalized != null && normalized.length() >= 3 && normalized.length() <= 254
@@ -298,6 +310,9 @@ final class AccountRules {
     static void checkSelfDeletion(Account caller, String confirmEmail) {
         if (caller.pending()) {
             throw HttpError.conflict("Votre inscription est en attente : retirez plutôt votre demande.");
+        }
+        if (AdminRights.superAdmin(caller)) {
+            throw HttpError.conflict("Le supra administrateur ne peut pas supprimer son compte : transférez d’abord ce rôle.");
         }
         String typed = normalizeEmail(confirmEmail);
         if (typed.isEmpty() || caller.email() == null || !typed.equals(normalizeEmail(caller.email()))) {

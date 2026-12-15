@@ -467,4 +467,106 @@ class IdentityDatabaseTest {
         assertFalse(identities.testAccounts().contains(learner));
         assertEquals(409, status(() -> identities.updateTesting(admin, learner, true, true, "")));
     }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // EVO-069 : supra administrateur, chef administrateur, droits par compte.
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /** Instruction refusée par la base (déclencheur ou contrainte) sans abîmer la transaction du test. */
+    private boolean refused(String sql, Object... parameters) throws SQLException {
+        Savepoint savepoint = connection.setSavepoint();
+        try {
+            execute(sql, parameters);
+            connection.releaseSavepoint(savepoint);
+            return false;
+        } catch (SQLException expected) {
+            connection.rollback(savepoint);
+            return true;
+        }
+    }
+
+    private UUID superAdmin() throws SQLException {
+        org.junit.jupiter.api.Assumptions.assumeTrue("0".equals(
+                text("select count(*) from identity.profiles where admin_rank = 'super'")), "base sans supra administrateur");
+        UUID id = admin();
+        assertNotNull(identities.claimSuperAdmin(id, ""));
+        return id;
+    }
+
+    @Test
+    void laBaseProtegeLeSupraAdministrateur() throws SQLException {
+        UUID supra = superAdmin();
+        assertEquals("super", text("select admin_rank from identity.profiles where id = ?", supra));
+        assertEquals(1, events("identity.super_admin_claimed", supra));
+        // Un seul supra : l'amorçage ne se refait pas, un second rang « super » est refusé.
+        UUID other = admin();
+        assertNull(identities.claimSuperAdmin(other, ""));
+        assertTrue(refused("update identity.profiles set admin_rank = 'super' where id = ?", other));
+        // Ni suppression, ni désactivation, ni changement de rôle, ni retrait du rang hors transfert.
+        assertTrue(refused("delete from identity.profiles where id = ?", supra));
+        assertTrue(refused("update identity.profiles set status = 'disabled', disabled_at = now() where id = ?", supra));
+        assertTrue(refused("update identity.profiles set role = 'teacher', admin_rank = null where id = ?", supra));
+        assertTrue(refused("update identity.profiles set admin_rank = null where id = ?", supra));
+        assertTrue(refused("update identity.profiles set status = 'erased' where id = ?", supra));
+        // Son nom et sa présentation restent modifiables.
+        assertFalse(refused("update identity.profiles set display_name = 'Nouveau nom' where id = ?", supra));
+        // Les règles du service le refusent aussi.
+        Account caller = identities.findAccount(other);
+        assertEquals(409, status(() -> AdminRights.checkActOn(caller, identities.findAccount(supra),
+                AdminRights.ACCOUNTS_DELETE, AdminRights.ADMINS_DELETE)));
+        assertEquals(409, status(() -> deletions.requestBySelf(supra, "")));
+        assertEquals(409, status(() -> deletions.requestByAdmin(other, supra, "now", "", "")));
+    }
+
+    @Test
+    void leTransfertEchangeLesRangsEtLeChefEstUnique() throws SQLException {
+        UUID supra = superAdmin();
+        UUID chief = admin();
+        UUID heir = admin();
+        Account me = identities.findAccount(supra);
+        identities.updateRank(me, chief, "chief", "");
+        assertEquals("chief", text("select admin_rank from identity.profiles where id = ?", chief));
+        // Nommer un autre chef destitue le premier.
+        identities.updateRank(me, heir, "chief", "");
+        assertNull(text("select admin_rank from identity.profiles where id = ?", chief));
+        assertEquals("chief", text("select admin_rank from identity.profiles where id = ?", heir));
+        identities.updateRank(me, chief, "chief", "");
+        // Transfert à un administrateur : il devient supra, l'ancien supra devient chef, l'ancien chef administrateur.
+        assertEquals(400, status(() -> identities.transferSuperAdmin(me, heir, "autre@example.org", "")));
+        identities.transferSuperAdmin(me, heir, me.email(), "");
+        assertEquals("super", text("select admin_rank from identity.profiles where id = ?", heir));
+        assertEquals("chief", text("select admin_rank from identity.profiles where id = ?", supra));
+        assertNull(text("select admin_rank from identity.profiles where id = ?", chief));
+        assertEquals(1, events("identity.super_admin_transferred", heir));
+        // Le réglage du transfert ne survit pas à l'opération.
+        assertTrue(refused("update identity.profiles set admin_rank = null where id = ?", heir));
+        // L'ancien supra, désormais chef, ne peut plus rien sur le nouveau.
+        Account former = identities.findAccount(supra);
+        assertEquals(403, status(() -> identities.transferSuperAdmin(former, chief, former.email(), "")));
+    }
+
+    @Test
+    void lesDroitsSontGardesCommeEcartsAuxDroitsParDefaut() throws SQLException {
+        UUID admin = admin();
+        UUID learner = profile("learner", "active", null);
+        Account caller = identities.findAccount(admin);
+        identities.updateRights(caller, learner, List.of(), "");
+        assertEquals("invite:false", text(
+                "select right_name || ':' || granted::text from identity.account_rights where profile_id = ?", learner));
+        assertFalse(AdminRights.effective(identities.findAccount(learner)).contains("invite"));
+        assertEquals(1, events("identity.rights_changed", learner));
+        // Rendu : plus aucun écart.
+        identities.updateRights(caller, learner, List.of("invite"), "");
+        assertEquals("0", text("select count(*) from identity.account_rights where profile_id = ?", learner));
+        assertTrue(AdminRights.effective(identities.findAccount(learner)).contains("invite"));
+        // Liste de l'administration : droits effectifs et rang.
+        AdminUserResource.AdminUser listed = identities.users(null).stream()
+                .filter(user -> user.id().equals(learner)).findFirst().orElseThrow();
+        assertEquals(List.of("invite"), listed.rights());
+        assertNull(listed.adminRank());
+        // Effacé : les écarts disparaissent.
+        identities.updateRights(caller, learner, List.of(), "");
+        deletions.anonymize(learner, admin, "");
+        assertEquals("0", text("select count(*) from identity.account_rights where profile_id = ?", learner));
+    }
 }

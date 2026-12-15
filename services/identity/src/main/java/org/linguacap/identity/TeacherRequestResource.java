@@ -121,6 +121,7 @@ public class TeacherRequestResource {
     public TeacherRequest withdraw(@PathParam("id") UUID id, JsonNode body) {
         DeletionResource.requireObject(body);
         Account caller = accounts.requireAdmin();
+        AdminRights.require(caller, AdminRights.ACCOUNTS_EDIT);
         return store.withdraw(caller, id, accounts.requestId()).view(null);
     }
 

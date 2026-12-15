@@ -82,6 +82,10 @@
       "title": "Utilisateurs : suppressions de comptes"
     },
     {
+      "id": "droits",
+      "title": "Utilisateurs : rangs et droits"
+    },
+    {
       "id": "indicateurs",
       "title": "Indicateurs"
     },
@@ -2016,6 +2020,75 @@
       ],
       "expected": "La suppression passe à « Annulée » et le compte reste actif. Le même bouton existe dans la fiche du compte.",
       "condition": "Une suppression programmée"
+    },
+    {
+      "id": "admin.droits.inviter",
+      "area": "droits",
+      "title": "Retirer puis rendre le droit d’inviter à un utilisateur",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un élève ou d’un professeur, section « Droits ».",
+        "Décocher « Inviter », puis se connecter avec ce compte et ouvrir « Mon profil › Suiveurs » (élève) ou « Invitations » (professeur).",
+        "Revenir à la fiche et recocher « Inviter »."
+      ],
+      "expected": "« Droit « Inviter » retiré. » puis le bouton d’invitation du compte est grisé avec « Votre droit d’inviter a été retiré par l’administration » ; une fois rendu, il invite de nouveau."
+    },
+    {
+      "id": "admin.droits.administrateurs",
+      "area": "droits",
+      "title": "Agir sur un autre administrateur selon ses droits",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "En tant qu’administrateur sans rang, ouvrir la fiche d’un autre administrateur.",
+        "Lire les sections « Accès au compte », « Suppression du compte » et « Droits »."
+      ],
+      "expected": "Les boutons sont remplacés par « Il vous faut le droit « Désactiver des administrateurs » », « … « Supprimer des administrateurs » » et « … « Gérer les droits des administrateurs » » ; aucun changement n’est possible."
+    },
+    {
+      "id": "admin.droits.regler",
+      "area": "droits",
+      "title": "Donner ou retirer un droit à un administrateur",
+      "where": "/espace/utilisateurs",
+      "condition": "Supra administrateur, chef administrateur ou droit « Gérer les droits des administrateurs »",
+      "steps": [
+        "Ouvrir la fiche d’un administrateur, section « Droits ».",
+        "Cocher « Supprimer des administrateurs », puis le décocher."
+      ],
+      "expected": "Chaque changement affiche « Droit « … » donné. » ou « … retiré. » et s’applique aussitôt ; un droit que vous n’avez pas vous-même reste grisé."
+    },
+    {
+      "id": "admin.droits.chef",
+      "area": "droits",
+      "title": "Nommer puis destituer le chef administrateur",
+      "where": "/espace/utilisateurs",
+      "condition": "Supra administrateur",
+      "steps": [
+        "Ouvrir la fiche d’un administrateur, section « Rang dans l’administration ».",
+        "Cliquer « Nommer chef administrateur » et confirmer, puis « Destituer le chef administrateur »."
+      ],
+      "expected": "Le badge « Chef administrateur » apparaît sur la fiche et dans la liste, avec tous les droits cochés ; nommer un autre chef destitue le précédent ; destitué, il redevient administrateur."
+    },
+    {
+      "id": "admin.droits.supra-invisible",
+      "area": "droits",
+      "title": "Le supra administrateur n’apparaît à personne",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Avec un compte d’administrateur qui n’est pas supra, parcourir la liste des utilisateurs, les invitations et les messages."
+      ],
+      "expected": "Le supra administrateur n’apparaît dans aucune liste ; ses actions sont signées « L’équipe LinguaCap »."
+    },
+    {
+      "id": "admin.droits.transfert",
+      "area": "droits",
+      "title": "Transférer le rôle de supra administrateur",
+      "where": "/espace/utilisateurs",
+      "condition": "Supra administrateur",
+      "steps": [
+        "Ouvrir la fiche d’un administrateur actif et cliquer « Transférer mon rôle de supra administrateur ».",
+        "Saisir une autre adresse que la sienne et valider, puis recommencer avec sa propre adresse."
+      ],
+      "expected": "Une mauvaise adresse est refusée ; avec la bonne, « … est maintenant supra administrateur. Vous êtes chef administrateur. », l’espace affiche « Chef administrateur » et le nouveau supra disparaît de la liste."
     },
     {
       "id": "admin.indicateurs.consulter",
