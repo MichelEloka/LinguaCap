@@ -4002,6 +4002,56 @@
       "expected": "La liste distingue ce que le suiveur voit et ce qu’il ne voit « Jamais »."
     },
     {
+      "id": "learner.profil.moins-15-echeance",
+      "area": "profil",
+      "title": "Voir l’échéance pour trouver un suiveur (moins de 15 ans)",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec un compte d’élève marqué « moins de 15 ans » qui n’a pas encore de suiveur accepté.",
+        "Lire le bandeau en haut de l’espace.",
+        "Cliquer « Voir mes suiveurs » (ou « Inviter un suiveur » sans invitation en cours)."
+      ],
+      "expected": "Le bandeau donne la date limite et les jours restants (« Plus que … jours pour qu’un suiveur accepte de vous suivre » la dernière semaine, en rouge) et rappelle que, sans suiveur à cette date, le compte et les données seront supprimés ; tout l’espace reste ouvert. Une invitation en attente est rappelée (« Invitation envoyée à … : elle attend sa réponse. »). Le lien ouvre « Mes suiveurs », avec la fenêtre d’invitation pour « Inviter un suiveur ». Le bandeau ne s’affiche pas pendant une séance ou un exercice.",
+      "condition": "Élève de moins de 15 ans sans suiveur accepté"
+    },
+    {
+      "id": "learner.profil.moins-15-rappel",
+      "area": "profil",
+      "title": "Recevoir le rappel « Votre compte a besoin d’un suiveur »",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir la cloche.",
+        "Cliquer l’avis « Votre compte a besoin d’un suiveur »."
+      ],
+      "expected": "L’avis rappelle la date limite et mène à « Mes suiveurs ». Les rappels arrivent 7, 14 et 21 jours après le début, puis chaque jour la dernière semaine.",
+      "condition": "Élève de moins de 15 ans sans suiveur accepté"
+    },
+    {
+      "id": "learner.profil.moins-15-suiveur-accepte",
+      "area": "profil",
+      "title": "Voir le bandeau de l’échéance disparaître quand un suiveur accepte",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Inviter un parent ou un tuteur dans « Mes suiveurs ».",
+        "Le faire accepter l’invitation (depuis son e-mail ou son espace de suiveur).",
+        "Revenir dans l’espace."
+      ],
+      "expected": "Le suiveur passe « Actif » et le bandeau de l’échéance disparaît : le compte n’a plus de date limite.",
+      "condition": "Élève de moins de 15 ans sans suiveur accepté"
+    },
+    {
+      "id": "learner.profil.badge-identite-verifiee",
+      "area": "profil",
+      "title": "Voir le badge « Identité vérifiée » d’un suiveur",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Ouvrir « Mes suiveurs ».",
+        "Regarder la ligne de chaque suiveur actif."
+      ],
+      "expected": "Le suiveur dont l’équipe LinguaCap a vérifié la pièce d’identité porte le badge « Identité vérifiée » ; les autres n’en ont pas et gardent exactement le même accès.",
+      "condition": "Suiveur actif dont la pièce d’identité a été vérifiée"
+    },
+    {
       "id": "learner.telephone.barre",
       "area": "telephone",
       "title": "Naviguer avec la barre du bas",

@@ -351,6 +351,31 @@
       "expected": "Le panneau « Suiveurs » s’ouvre. « Élève marqué « moins de 15 ans ». » puis « Mention « moins de 15 ans » retirée. » s’affichent ; le badge « Moins de 15 ans » apparaît puis disparaît sur la ligne « Suiveurs »."
     },
     {
+      "id": "teacher.fiche-eleve.echeance-moins-15",
+      "area": "fiche-eleve",
+      "title": "Voir l’échéance d’un élève de moins de 15 ans sans suiveur",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir la fiche d’un élève marqué « moins de 15 ans » sans suiveur accepté.",
+        "Lire la ligne « Suiveurs », puis cliquer « Gérer ».",
+        "Ouvrir la cloche."
+      ],
+      "expected": "La ligne porte « Suiveur attendu dans … jours » (en rouge la dernière semaine) ; le panneau « Suiveurs » indique « Suiveur à trouver avant le … » et que le compte sera supprimé sans suiveur accepté. La cloche porte l’avis « … n’a pas encore de suiveur ». Dès qu’un suiveur accepte, le panneau indique que le compte n’a plus d’échéance.",
+      "condition": "Élève de moins de 15 ans sans suiveur accepté"
+    },
+    {
+      "id": "teacher.fiche-eleve.badge-identite-verifiee",
+      "area": "fiche-eleve",
+      "title": "Voir le badge « Identité vérifiée » d’un suiveur de l’élève",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir la fiche d’un élève suivi.",
+        "Sur la ligne « Suiveurs », cliquer « Gérer »."
+      ],
+      "expected": "Le suiveur actif dont la pièce d’identité a été vérifiée porte le badge « Identité vérifiée ».",
+      "condition": "Élève avec un suiveur actif dont la pièce d’identité a été vérifiée"
+    },
+    {
       "id": "teacher.fiche-eleve.inviter-suiveur",
       "area": "fiche-eleve",
       "title": "Inviter ou proposer un suiveur pour l’élève",

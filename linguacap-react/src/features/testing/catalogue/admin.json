@@ -22,6 +22,14 @@
       "title": "Suiveurs d’un élève"
     },
     {
+      "id": "mineurs",
+      "title": "Mineurs sans suiveur"
+    },
+    {
+      "id": "identites",
+      "title": "Pièces d’identité des suiveurs"
+    },
+    {
       "id": "messages",
       "title": "Messages"
     },
@@ -767,6 +775,92 @@
       ],
       "expected": "Les élèves suivis sont listés ; la fiche ne propose ni changement de rôle ni permission.",
       "condition": "Un compte suiveur actif"
+    },
+    {
+      "id": "admin.mineurs.liste",
+      "area": "mineurs",
+      "title": "Suivre les élèves de moins de 15 ans sans suiveur",
+      "where": "/espace/utilisateurs?onglet=mineurs",
+      "steps": [
+        "Ouvrir « Utilisateurs », onglet « Mineurs sans suiveur ».",
+        "Basculer entre « Tous » et « Moins de 7 jours ».",
+        "Cliquer « Ouvrir la fiche » sur une ligne."
+      ],
+      "expected": "Chaque élève apparaît avec son échéance (« Échéance le … · dans … jours »), « Moins de 7 jours » en rouge la dernière semaine, ses invitations en attente et son professeur (ou « Élève autonome ») ; la fiche s’ouvre dans « Comptes » avec le badge « Suiveur attendu avant le … ». Un élève disparaît de la liste dès qu’un suiveur accepte.",
+      "condition": "Un élève de moins de 15 ans sans suiveur accepté"
+    },
+    {
+      "id": "admin.mineurs.a-traiter",
+      "area": "mineurs",
+      "title": "Voir les élèves sans suiveur dans « À traiter »",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir la cloche.",
+        "Cliquer « Élèves sans suiveur » dans « À traiter »."
+      ],
+      "expected": "L’entrée compte les élèves dont l’échéance tombe dans moins de 7 jours et ouvre l’onglet « Mineurs sans suiveur ».",
+      "condition": "Un élève de moins de 15 ans sans suiveur accepté, échéance dans moins de 7 jours"
+    },
+    {
+      "id": "admin.mineurs.suppression-automatique",
+      "area": "mineurs",
+      "title": "Retrouver une suppression automatique faute de suiveur",
+      "where": "/espace/utilisateurs?onglet=suppressions",
+      "steps": [
+        "Ouvrir « Utilisateurs », onglet « Suppressions ».",
+        "Choisir « Terminées »."
+      ],
+      "expected": "L’élève supprimé par le traitement quotidien apparaît avec « Suppression automatique (moins de 15 ans sans suiveur) » et le motif « Élève de moins de 15 ans sans suiveur accepté dans les 30 jours. ».",
+      "condition": "Échéance d’un élève de moins de 15 ans passée sans suiveur accepté"
+    },
+    {
+      "id": "admin.identites.liste",
+      "area": "identites",
+      "title": "Voir les pièces d’identité envoyées par les suiveurs",
+      "where": "/espace/utilisateurs?onglet=identites",
+      "condition": "Supra administrateur, chef administrateur ou droit « Vérifier les pièces d’identité »",
+      "steps": [
+        "Ouvrir « Utilisateurs », onglet « Pièces d’identité ».",
+        "Changer le filtre « État » (« À vérifier », « Vérifiées », « Refusées », « Retirées », « Expirées », « Toutes »)."
+      ],
+      "expected": "Chaque pièce indique le suiveur, les élèves qu’il suit (« Moins de 15 ans », « Invitation »), son état et la date limite de la décision ; les pièces traitées gardent la date, l’auteur et le motif d’un refus. La cloche compte les pièces à vérifier dans « À traiter »."
+    },
+    {
+      "id": "admin.identites.verifier",
+      "area": "identites",
+      "title": "Examiner et vérifier une pièce d’identité",
+      "where": "/espace/utilisateurs?onglet=identites",
+      "condition": "Supra administrateur, chef administrateur ou droit « Vérifier les pièces d’identité », une pièce en attente",
+      "steps": [
+        "Cliquer « Examiner » sur une pièce à vérifier.",
+        "Regarder l’image (ou cliquer « Ouvrir la pièce » pour un PDF) ; l’adresse est valable 60 secondes, puis « Recharger la pièce » (ou « Redemander l’adresse ») en demande une nouvelle.",
+        "Cliquer « Vérifier l’identité »."
+      ],
+      "expected": "« Identité de … vérifiée : le fichier est effacé. » s’affiche ; la pièce passe dans « Vérifiées » et le suiveur porte le badge « Identité vérifiée » chez ses élèves et leurs professeurs."
+    },
+    {
+      "id": "admin.identites.refuser",
+      "area": "identites",
+      "title": "Refuser une pièce d’identité avec un motif",
+      "where": "/espace/utilisateurs?onglet=identites",
+      "condition": "Supra administrateur, chef administrateur ou droit « Vérifier les pièces d’identité », une pièce en attente",
+      "steps": [
+        "Cliquer « Examiner » sur une pièce à vérifier, puis « Refuser… ».",
+        "Cliquer « Refuser la pièce » sans motif, puis saisir un motif (500 caractères au plus) et cliquer de nouveau."
+      ],
+      "expected": "Sans motif, « Indiquez le motif du refus. » s’affiche. Ensuite, « Pièce de … refusée : le motif lui est envoyé et le fichier est effacé. » s’affiche ; le suiveur lit le motif dans son onglet « Identité » et peut envoyer une autre pièce."
+    },
+    {
+      "id": "admin.identites.fiche-suiveur",
+      "area": "identites",
+      "title": "Voir la pièce d’identité sur la fiche d’un suiveur",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un suiveur dans « Comptes ».",
+        "Lire la section « Pièce d’identité »."
+      ],
+      "expected": "La section donne l’état de la dernière pièce (aucune, en attente, vérifiée, refusée avec le motif, retirée, expirée) ; « Examiner la pièce » ouvre l’onglet « Pièces d’identité », ou un message indique le droit qui manque.",
+      "condition": "Un compte suiveur"
     },
     {
       "id": "admin.messages.boite",
@@ -2220,6 +2314,19 @@
         "Revenir sur sa fiche et retirer le droit."
       ],
       "expected": "« Droit « Régler les publicités » donné. » s’affiche ; l’administrateur voit alors « Publicités » dans le menu et peut régler les publicités d’un compte. Le droit retiré, le menu disparaît. Seul le supra administrateur peut retirer ce droit au chef administrateur."
+    },
+    {
+      "id": "admin.droits.pieces-identite",
+      "area": "droits",
+      "title": "Donner le droit de vérifier les pièces d’identité",
+      "where": "/espace/utilisateurs",
+      "condition": "Supra administrateur ou chef administrateur",
+      "steps": [
+        "Se connecter avec un administrateur sans rang : l’onglet « Pièces d’identité » n’existe pas et « À traiter » ne compte pas les pièces.",
+        "Avec le supra ou le chef, ouvrir sa fiche, section « Droits », groupe « Pièces d’identité », et activer « Vérifier les pièces d’identité ».",
+        "Revenir avec l’administrateur dans « Utilisateurs »."
+      ],
+      "expected": "« Droit « Vérifier les pièces d’identité » donné. » s’affiche ; l’administrateur voit alors l’onglet « Pièces d’identité » et les pièces à vérifier dans « À traiter ». L’onglet « Mineurs sans suiveur » reste visible de toute l’administration."
     },
     {
       "id": "admin.droits.inscriptions",

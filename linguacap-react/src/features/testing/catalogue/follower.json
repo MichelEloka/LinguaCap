@@ -30,6 +30,10 @@
       "title": "Profil du suiveur"
     },
     {
+      "id": "identite",
+      "title": "Pièce d’identité (facultative)"
+    },
+    {
       "id": "recommandation",
       "title": "Note de recommandation"
     }
@@ -659,6 +663,73 @@
         "Réactiver « Suiveurs »."
       ],
       "expected": "Seules « Suiveurs » et « Signalements » sont proposées ; « Suiveurs » masquée, les avis d’invitation, d’étape et du lundi disparaissent de la cloche, les messages non lus restent dans « À traiter »."
+    },
+    {
+      "id": "follower.identite.onglet",
+      "area": "identite",
+      "title": "Découvrir l’onglet « Identité » de mon profil",
+      "where": "/espace/profil?onglet=identite",
+      "steps": [
+        "Ouvrir « Mon profil », onglet « Identité ».",
+        "Lire « Facultatif, jamais bloquant », « Comment ça se passe » et « Qui voit le badge »."
+      ],
+      "expected": "L’onglet explique que la pièce est facultative, que l’accès aux élèves suivis n’en dépend pas, que le fichier est effacé dès la décision, au retrait ou au bout de 30 jours, et que seuls les élèves suivis, leurs professeurs et l’équipe voient le badge."
+    },
+    {
+      "id": "follower.identite.envoyer",
+      "area": "identite",
+      "title": "Envoyer ma pièce d’identité",
+      "where": "/espace/profil?onglet=identite",
+      "steps": [
+        "Dans « Envoyer une pièce », choisir une photo JPEG ou PNG, ou un PDF, de 5 Mo au plus (ou la glisser dans le cadre).",
+        "Cliquer « Envoyer la pièce »."
+      ],
+      "expected": "« Pièce envoyée : l’équipe LinguaCap la vérifiera. » s’affiche ; l’état « Pièce en attente de vérification » indique la date limite de la décision et le formulaire d’envoi disparaît."
+    },
+    {
+      "id": "follower.identite.fichier-refuse",
+      "area": "identite",
+      "title": "Choisir un fichier qui n’est pas une pièce acceptée",
+      "where": "/espace/profil?onglet=identite",
+      "steps": [
+        "Choisir un fichier texte, puis un fichier de plus de 5 Mo."
+      ],
+      "expected": "Un message explique le problème (« Choisissez une photo JPEG ou PNG, ou un PDF, de votre pièce d’identité. », « Une pièce d’identité pèse 5 Mo au plus. ») et « Envoyer la pièce » reste grisé."
+    },
+    {
+      "id": "follower.identite.retirer",
+      "area": "identite",
+      "title": "Retirer ma pièce avant la vérification",
+      "where": "/espace/profil?onglet=identite",
+      "steps": [
+        "Avec une pièce en attente, cliquer « Retirer la pièce ».",
+        "Dans la fenêtre « Retirer votre pièce d’identité ? », cliquer « Retirer la pièce »."
+      ],
+      "expected": "« Pièce retirée : son fichier est effacé. » s’affiche ; l’état devient « Pièce retirée le … » et « Envoyer une autre pièce » est proposé. « Garder la pièce » ferme la fenêtre sans rien changer.",
+      "condition": "Pièce d’identité en attente de vérification"
+    },
+    {
+      "id": "follower.identite.verifiee",
+      "area": "identite",
+      "title": "Voir mon identité vérifiée",
+      "where": "/espace/profil?onglet=identite",
+      "steps": [
+        "Après la vérification par l’équipe, ouvrir la cloche, puis l’onglet « Identité »."
+      ],
+      "expected": "L’avis « Votre identité est vérifiée » est arrivé ; l’onglet affiche « Identité vérifiée le … » et précise que le fichier a été effacé. Les élèves suivis voient le badge « Identité vérifiée » à côté de mon nom.",
+      "condition": "Pièce d’identité vérifiée par l’administration"
+    },
+    {
+      "id": "follower.identite.refusee",
+      "area": "identite",
+      "title": "Lire le motif d’une pièce refusée et en envoyer une autre",
+      "where": "/espace/profil?onglet=identite",
+      "steps": [
+        "Après un refus, ouvrir la cloche, puis l’onglet « Identité ».",
+        "Envoyer une nouvelle pièce."
+      ],
+      "expected": "L’avis « Votre pièce d’identité n’a pas été acceptée » est arrivé ; l’onglet affiche « Pièce refusée le … » avec « Motif : … » et propose « Envoyer une autre pièce ».",
+      "condition": "Pièce d’identité refusée par l’administration"
     },
     {
       "id": "follower.recommandation.repondre",
