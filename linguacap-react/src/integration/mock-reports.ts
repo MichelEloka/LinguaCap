@@ -25,6 +25,8 @@
  *   `target=feature` et de l'élément `reports` de la cloche ; lien `/espace/tests?fonction=<id>`, avis aux titres des
  *   retours de test ; un « corrigé » (`fixed`) d'un « ne marche pas » remet le verdict du testeur à « À retester ».
  *   `createFeatureReport` sert aussi PUT /tests/results et POST /tests/ideas (mock-testing).
+ * - Écoles (EVO-100) : cibles `peer_message` et `wall_post`, reçues de mock-schools (`createSchoolReport`, qui vérifie la
+ *   cible) ; traitées par l'administration seule ; le masquage depuis le signalement n'est pas simulé (`canHide` faux).
  */
 import type { Context, Route, UserRec } from './mock-api';
 import { conflict, extensionState, forbidden, IDS, invalid, newId, notFound, now, state, userById, UUID, VERSIONS } from './mock-api';
@@ -52,6 +54,10 @@ interface ReportRecord {
   screen: string | null; excerpt: string; technical: ReportTechnical; text: string;
   /** Fonctionnalité testée (cible `feature`) ; absent d'un état enregistré avant EVO-058. */
   featureId?: string | null;
+  /** Message entre élèves, publication du fil d'une école (EVO-100, cibles vérifiées par mock-schools) et leur texte entier. */
+  peerMessageId?: string | null;
+  wallPostId?: string | null;
+  messageText?: string | null;
   status: ReportStatus; resolution: ReportResolution | null; duplicateOf: string | null; assigneeId: string | null; clientId: string;
   createdAt: string; updatedAt: string; reporterSeenAt: string | null; events: EventRecord[];
 }
@@ -141,6 +147,8 @@ function link(report: ReportRecord, actor: UserRec, mine: boolean) {
   }
   if (report.targetKind === 'message') return '/espace/messages';
   if (report.targetKind === 'question_message') return '/espace/questions';
+  if (report.targetKind === 'peer_message') return mine ? '/espace/ecole?onglet=messages' : null;
+  if (report.targetKind === 'wall_post') return mine ? '/espace/ecole?onglet=fil' : null;
   return null;
 }
 
@@ -169,6 +177,8 @@ function reportView(report: ReportRecord, actor: UserRec, withEvents = true): Re
       activityId: report.activityId, activityTitle: report.activityTitle, anchor: report.anchor ? { ...report.anchor, excerpt } : null, excerpt,
       context: report.context, sessionId: report.sessionId, messageId: report.messageId, questionMessageId: report.questionMessageId,
       messageHidden: hidden, link: link(report, actor, mine), featureId: report.featureId ?? null,
+      peerMessageId: report.peerMessageId ?? null, wallPostId: report.wallPostId ?? null,
+      messageText: isAdmin(actor) ? report.messageText ?? null : null,
     },
     screen: report.screen, technical: staff || mine ? { ...report.technical } : null, text: report.text,
     reporter: staff ? person(report.reporterId, report.reporterRole) : null,
@@ -336,7 +346,8 @@ async function questionMessageTarget(actor: UserRec, messageId: unknown, request
 /** Même élément (débit de 3 en cours) : comme la requête de `ReportStore.create`. */
 const sameElement = (a: ReportRecord, b: ReportRecord) => a.targetKind === b.targetKind && (a.featureId ?? null) === (b.featureId ?? null) && a.levelCode === b.levelCode
   && a.activityId === b.activityId && (a.anchor?.kind ?? null) === (b.anchor?.kind ?? null) && (a.anchor?.ref ?? null) === (b.anchor?.ref ?? null)
-  && a.messageId === b.messageId && a.questionMessageId === b.questionMessageId && (a.targetKind !== 'screen' || a.screen === b.screen);
+  && a.messageId === b.messageId && a.questionMessageId === b.questionMessageId && (a.targetKind !== 'screen' || a.screen === b.screen)
+  && (a.peerMessageId ?? null) === (b.peerMessageId ?? null) && (a.wallPostId ?? null) === (b.wallPostId ?? null);
 
 /**
  * Retour d'un testeur (cible `feature`) : « ne marche pas » (`bug`, ou autre catégorie de signalement) ou idée (`idea`).
@@ -374,6 +385,33 @@ export function createFeatureReport(actor: UserRec, fields: { category: unknown;
   data().next += 1;
   data().reports.push(record);
   return { status: 201, body: reportView(record, actor) };
+}
+
+/**
+ * Message entre élèves ou publication du fil d'une école (EVO-100) : cible lue et vérifiée par mock-schools (membre,
+ * pas son propre message), puis mêmes règles que POST /reports (catégorie, texte, `clientId` rejoué → 200, débits).
+ * Traités par l'administration seule ; lien vers l'école pour le signaleur.
+ */
+export function createSchoolReport(actor: UserRec, body: Json, target: { kind: 'peer_message' | 'wall_post'; id: string; text: string }) {
+  const category = body.category as ReportCategory;
+  if (category === 'idea') throw invalid('Une idée d’amélioration se propose sur une fonctionnalité, depuis l’espace « Tests ».');
+  if (!categories.includes(category)) {
+    throw invalid('Catégorie inconnue : bogue, erreur dans le contenu, son ou image défectueux, contenu inapproprié ou autre.');
+  }
+  const text = checkText(body.text, reportLimits.text, 'Le signalement') as string;
+  if (!isUuid(body.clientId)) throw invalid('Identifiant d’envoi (clientId) attendu.');
+  const replay = data().reports.find((report) => report.reporterId === actor.id && report.clientId === body.clientId);
+  if (replay) return { status: 200, body: reportView(replay, actor) };
+  const at = now();
+  const record: ReportRecord = {
+    id: newId(), number: 0, reporterId: actor.id, reporterRole: actor.role, category, targetKind: target.kind, languageId: actor.languageId,
+    levelCode: null, trackVersionId: null, activityId: null, activityTitle: null, anchor: null, context: null, sessionId: null,
+    messageId: null, questionMessageId: null, peerMessageId: target.kind === 'peer_message' ? target.id : null,
+    wallPostId: target.kind === 'wall_post' ? target.id : null, messageText: target.text, screen: null, excerpt: clip(target.text),
+    technical: technicalOf(body.technical), text, status: 'new', resolution: null, duplicateOf: null, assigneeId: null,
+    clientId: body.clientId, createdAt: at, updatedAt: at, reporterSeenAt: at, events: [],
+  };
+  return storeReport(actor, record);
 }
 
 /** Retour d'exemple (données de mock-testing) : rangé tel quel, avec son historique. */
@@ -487,6 +525,11 @@ async function createReport({ actor, body, request }: Context) {
       record.activityId = target.activityId;
     }
   }
+  return storeReport(actor, record);
+}
+
+/** Débits (10 par jour du pilote, 3 en cours sur un même élément), numéro, puis 201 et le signalement. */
+function storeReport(actor: UserRec, record: ReportRecord) {
   // Les retours des testeurs (`feature`) ne comptent pas dans les 10 signalements par jour.
   const mine = data().reports.filter((report) => report.reporterId === actor.id && !isFeature(report));
   const today = pilotToday();

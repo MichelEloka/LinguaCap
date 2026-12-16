@@ -36,7 +36,7 @@ export const reportCategories: readonly ReportCategory[] = ['bug', 'content', 'm
  * `feature` (EVO-058) : fonctionnalité du catalogue des testeurs (`featureId`), retour « ne marche pas » ou idée d'un
  * testeur, traité par l'administration seule ; exclu de « Mes signalements » et de la file sans le filtre `target=feature`.
  */
-export type ReportTargetKind = 'activity' | 'message' | 'question_message' | 'screen' | 'feature';
+export type ReportTargetKind = 'activity' | 'message' | 'question_message' | 'screen' | 'feature' | 'peer_message' | 'wall_post';
 /** Où se trouvait l'élément signalé ; un signalement `exam` n'est servi qu'à l'administration. */
 export type ReportContext = 'session' | 'library' | 'practice' | 'cine' | 'exam' | 'screen';
 export type ReportStatus = 'new' | 'in_progress' | 'resolved' | 'rejected';
@@ -67,6 +67,9 @@ export interface ReportTargetRequest {
   questionMessageId?: string;
   /** `feature` : fonctionnalité du catalogue des testeurs (testeur seulement). */
   featureId?: string;
+  /** `peer_message` : message entre élèves ; `wall_post` : publication du fil d'une école (EVO-100, contrat 1.34.0). */
+  peerMessageId?: string;
+  wallPostId?: string;
 }
 export interface CreateReportRequest {
   category: ReportCategory;
@@ -101,6 +104,11 @@ export interface ReportTargetView {
   link: string | null;
   /** `feature` : fonctionnalité testée (contrat 1.17.0) ; null ailleurs, absent d'un service antérieur. */
   featureId?: string | null;
+  /** Message entre élèves ou publication du fil d'une école signalés (EVO-100) ; null ailleurs. */
+  peerMessageId?: string | null;
+  wallPostId?: string | null;
+  /** Texte entier du message ou de la publication signalés, pour l'administration seule (null sinon). */
+  messageText?: string | null;
 }
 
 /**
@@ -192,6 +200,7 @@ export const reportResolutionLabels: Record<ReportResolution, string> = {
 
 export const reportTargetLabels: Record<ReportTargetKind, string> = {
   activity: 'Activité', message: 'Message', question_message: 'Réponse à une question', screen: 'Écran', feature: 'Fonctionnalité',
+  peer_message: 'Message entre élèves', wall_post: 'Publication du fil de l’école',
 };
 
 /**

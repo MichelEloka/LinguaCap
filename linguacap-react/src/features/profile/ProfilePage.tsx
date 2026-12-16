@@ -24,6 +24,7 @@ import { TeacherReviewsPanel } from '../directory/teacher-reviews';
 import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCard';
 import './profile.css';
 import { useLiveSignal } from '../../integration/live';
+import { RankingPreference } from '../school/RankingPreference';
 
 type TabId = 'profil' | 'suiveurs' | 'avis' | 'preferences' | 'securite' | 'notifications';
 const tabIds: readonly TabId[] = ['profil', 'suiveurs', 'avis', 'preferences', 'securite', 'notifications'];
@@ -351,6 +352,7 @@ function PreferencesPanel({ me, token, onChange }: { me: ProfileV2; token: strin
         <DevicePermissionList token={token} profile={me} showUnavailable />
       </Card>
       <AnalyticsConsentCard me={me} token={token} onChange={(analyticsConsent) => onChange({ ...me, analyticsConsent })} />
+      {me.role === 'learner' && <RankingPreference token={token} />}
     </div>
   );
 }

@@ -4,7 +4,7 @@
  * Données dans `extensionState('school-admin')`, recopiées avec l'état (`?reset` les efface).
  *
  * Écoles d'exemple :
- * - « École des Tilleuls » (`…ec01`, bleu marine, code K7M2Q9XA) : principale Marie Weber (`?as=professeur`), professeure
+ * - « École des Tilleuls » (`…ec01`, bleu marine, code DEUTSCH2) : principale Marie Weber (`?as=professeur`), professeure
  *   Sophie Lambert ; élèves Nora Lefèvre (`?as=eleve-parcours`) et Yanis Benali (référente Marie Weber), Chloé Martin
  *   (référente Sophie Lambert) ; demandes en attente d'Élise Fontaine (professeure) et de Tom Girard (élève). Léa Durand
  *   reste une élève personnelle de Marie Weber, hors de l'école.
@@ -70,7 +70,7 @@ function seed(): SchoolData {
   return {
     schools: [
       school({
-        id: SCHOOL_IDS.tilleuls, name: 'École des Tilleuls', color: 'marine', inviteCode: 'K7M2Q9XA', createdBy: IDS.weber,
+        id: SCHOOL_IDS.tilleuls, name: 'École des Tilleuls', color: 'marine', inviteCode: 'DEUTSCH2', createdBy: IDS.weber,
         description: 'Allemand de la sixième à la terminale : petits groupes, préparation au Goethe-Zertifikat et échanges avec notre école partenaire de Fribourg.',
         members: [
           active(IDS.weber, 'Marie Weber', 'principal', 40),

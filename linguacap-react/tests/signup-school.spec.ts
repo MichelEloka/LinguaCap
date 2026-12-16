@@ -110,7 +110,7 @@ test('élève par e-mail avec un code : code inconnu expliqué, code valide acce
   await page.getByRole('button', { name: /Continuer/ }).click();
   // Message du service, tel quel.
   await expect(page.getByText('Code inconnu.', { exact: true })).toBeVisible();
-  await code.fill('k7m2-q9xa');
+  await code.fill('deut-sch2');
   await expect(page.getByText('Vous rejoindrez École des Tilleuls dès l’ouverture de votre compte.')).toBeVisible();
 
   await learnerDetails(page, 'Malo Petit', 'malo.petit@exemple.fr');
@@ -118,7 +118,7 @@ test('élève par e-mail avec un code : code inconnu expliqué, code valide acce
   await acceptTerms(page);
   await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
   await expect(page.getByText(SENT)).toBeVisible();
-  expect(await lastIntent(page)).toMatchObject({ role: 'learner', intent: { action: 'code', code: 'K7M2Q9XA' }, analyticsConsent: false });
+  expect(await lastIntent(page)).toMatchObject({ role: 'learner', intent: { action: 'code', code: 'DEUTSCH2' }, analyticsConsent: false });
 });
 
 test('professeur par e-mail qui crée son école : nom déjà pris refusé par le service, corrigé depuis le récapitulatif', async ({ page }) => {
@@ -173,7 +173,7 @@ test('Google, élève avec le code de son école : compte ouvert dans l’école
   await page.getByRole('radio', { name: /J’apprends une langue/ }).check();
   await page.getByRole('radio', { name: /^Avec mon école/ }).check();
   await page.getByRole('radio', { name: 'Avec un code' }).click();
-  await page.getByLabel('Code de votre école').fill('K7M2Q9XA');
+  await page.getByLabel('Code de votre école').fill('DEUTSCH2');
   await expect(page.getByText('Vous rejoindrez École des Tilleuls dès l’ouverture de votre compte.')).toBeVisible();
   await page.getByRole('radio', { name: /^Allemand/ }).check();
   await page.getByLabel('Nom affiché').fill('Zoé Bernard');

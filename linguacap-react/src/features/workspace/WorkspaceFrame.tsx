@@ -60,7 +60,7 @@ const sectionViews = [/^\/espace\/exercices\/[^/]+$/, /^\/espace\/eleves\/demand
  * n'y paraît qu'une fois le titre de la page passé), bouton de retour sur les écrans de détail, écrans de travail en plein
  * écran (`focusScreens`), « Plus » et le menu du compte en feuilles qui montent du bas.
  */
-export function WorkspaceFrame({ links, title, name, children, onSignOut, signingOut, demo, bell, photoUrl, profileHref, onReportProblem, reportsHref, onGiveFeedback, feedbackHref }: {
+export function WorkspaceFrame({ links, title, name, children, onSignOut, signingOut, demo, bell, photoUrl, profileHref, onReportProblem, reportsHref, onGiveFeedback, feedbackHref, schoolLogo }: {
   links: WorkspaceLink[];
   title: string;
   name?: string;
@@ -81,6 +81,8 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   onGiveFeedback?: () => void;
   /** « Mes retours » (EVO-091) : avis et notes de l'appelant, réponses de l'équipe. */
   feedbackHref?: string;
+  /** Logo de l'école d'un membre actif (EVO-098), à côté de « LinguaCap » (barre latérale, barre du haut sur téléphone). */
+  schoolLogo?: { url: string; name: string } | null;
 }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -196,6 +198,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
             <Logo className="ws-logo" size={26} />
             <LogoMark className="ws-logo-mark" size={30} />
           </Link>
+          {schoolLogo && <img className="ws-school-logo" src={schoolLogo.url} alt={schoolLogo.name} title={schoolLogo.name} />}
           <strong className="ws-sheet-title">Plus</strong>
           <button className="ws-icon-button ws-close" type="button" onClick={() => setMoreAt(null)} aria-label="Fermer le menu"><X size={20} aria-hidden="true" /></button>
         </div>
@@ -226,6 +229,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
           <button className="ws-icon-button ws-back" type="button" onClick={goBack} aria-label="Revenir à l’écran précédent">
             <ChevronLeft size={24} strokeWidth={1.9} aria-hidden="true" /></button>
           <Link to={home} className="ws-top-brand" aria-label="LinguaCap, page principale"><LogoMark size={28} /></Link>
+          {schoolLogo && <img className="ws-top-school" src={schoolLogo.url} alt={schoolLogo.name} />}
           <div className="ws-crumb"><span>{title}</span>{screen && <strong>{screen}</strong>}</div>
           {demo ? <span className="ws-demo-chip"><i /> Démonstration</span> : name && (
             <div className="ws-top-actions">

@@ -54,6 +54,10 @@
       "title": "Corrections"
     },
     {
+      "id": "ecole",
+      "title": "Mon école"
+    },
+    {
       "id": "ressources",
       "title": "Mes ressources"
     },
@@ -1294,6 +1298,173 @@
       ],
       "expected": "La répétition quitte la file et la suivante s’ouvre automatiquement.",
       "condition": "Répétition orale envoyée par un élève"
+    },
+    {
+      "id": "teacher.ecole.creer",
+      "area": "ecole",
+      "title": "Créer une école",
+      "where": "/espace/ecole",
+      "steps": [
+        "Ouvrir « Mon école ».",
+        "Dans « Créer une école », saisir le nom et éventuellement une présentation, puis « Créer l’école »."
+      ],
+      "expected": "« École créée : vous en êtes le principal. » s’affiche ; la page montre l’école avec les onglets « Présentation », « Membres », « Demandes », « Journal » et « Réglages ».",
+      "condition": "Compte professeur sans école"
+    },
+    {
+      "id": "teacher.ecole.rejoindre",
+      "area": "ecole",
+      "title": "Rejoindre une école existante",
+      "where": "/espace/ecole",
+      "steps": [
+        "Dans « Rejoindre une école », chercher l’école par son nom, puis « Demander à rejoindre » ; ou saisir son code dans « J’ai un code d’invitation ».",
+        "Pour une demande, la retirer avec « Retirer ma demande »."
+      ],
+      "expected": "La demande affiche « Demande en attente » jusqu’à la réponse du principal ; le code fait entrer directement dans l’école.",
+      "condition": "Compte professeur sans école"
+    },
+    {
+      "id": "teacher.ecole.presentation",
+      "area": "ecole",
+      "title": "Modifier le nom et la présentation de l’école",
+      "where": "/espace/ecole?onglet=presentation",
+      "steps": [
+        "Dans la carte « Présentation », cliquer sur « Modifier ».",
+        "Changer le nom ou la présentation, puis « Enregistrer »."
+      ],
+      "expected": "« Présentation enregistrée. » s’affiche et le nouveau texte est visible de tous les membres.",
+      "condition": "Principal de l’école"
+    },
+    {
+      "id": "teacher.ecole.code",
+      "area": "ecole",
+      "title": "Partager ou renouveler le code d’invitation",
+      "where": "/espace/ecole?onglet=presentation",
+      "steps": [
+        "Dans « Code d’invitation », cliquer sur « Copier ».",
+        "Cliquer sur « Nouveau code », puis « Créer un nouveau code »."
+      ],
+      "expected": "« Code copié. » s’affiche ; le nouveau code remplace l’ancien, qui ne permet plus d’entrer dans l’école.",
+      "condition": "« Nouveau code » : principal seulement"
+    },
+    {
+      "id": "teacher.ecole.couleur",
+      "area": "ecole",
+      "title": "Choisir la couleur de l’école",
+      "where": "/espace/ecole?onglet=presentation",
+      "steps": [
+        "Dans « Couleur de l’école », choisir une des huit couleurs.",
+        "Recharger la page."
+      ],
+      "expected": "L’espace entier change de couleur aussitôt, avec un aperçu ; « Couleur de l’école enregistrée. » s’affiche. La couleur reste au rechargement et s’applique aux autres membres.",
+      "condition": "Principal de l’école"
+    },
+    {
+      "id": "teacher.ecole.logo",
+      "area": "ecole",
+      "title": "Ajouter puis retirer le logo de l’école",
+      "where": "/espace/ecole?onglet=presentation",
+      "steps": [
+        "Dans la carte « Logo », choisir une image JPEG ou PNG de 512 Ko au plus.",
+        "Cliquer ensuite sur « Retirer le logo » et confirmer."
+      ],
+      "expected": "« Logo enregistré. » s’affiche ; le logo apparaît à côté de « LinguaCap » (barre latérale, barre du haut sur téléphone). Un autre format est refusé avec un message clair. Une fois retiré, l’initiale de l’école le remplace.",
+      "condition": "Principal de l’école"
+    },
+    {
+      "id": "teacher.ecole.demandes",
+      "area": "ecole",
+      "title": "Accepter ou refuser une demande",
+      "where": "/espace/ecole?onglet=demandes",
+      "steps": [
+        "Ouvrir l’onglet « Demandes ».",
+        "Cliquer sur « Accepter » ou « Refuser », écrire éventuellement un message, puis valider."
+      ],
+      "expected": "« Demande acceptée. » ou « Demande refusée. » s’affiche ; la personne acceptée apparaît dans l’onglet « Membres ».",
+      "condition": "Demande en attente ; demandes de professeurs et, selon les réglages, d’élèves : principal seulement"
+    },
+    {
+      "id": "teacher.ecole.membres",
+      "area": "ecole",
+      "title": "Gérer les membres et les référents",
+      "where": "/espace/ecole?onglet=membres",
+      "steps": [
+        "Ouvrir l’onglet « Membres ».",
+        "Changer le référent d’un élève dans la liste déroulante.",
+        "Retirer un membre et confirmer."
+      ],
+      "expected": "Le référent choisi apparaît sous l’élève ; le membre retiré disparaît de la liste, et ses élèves sont confiés au principal.",
+      "condition": "Principal de l’école"
+    },
+    {
+      "id": "teacher.ecole.principal",
+      "area": "ecole",
+      "title": "Transmettre le rôle de principal",
+      "where": "/espace/ecole?onglet=membres",
+      "steps": [
+        "Dans « Professeurs de l’école », cliquer sur « Nommer principal » et confirmer."
+      ],
+      "expected": "L’autre professeur devient principal ; les réglages, la couleur et le logo ne vous sont plus proposés.",
+      "condition": "Principal d’une école d’au moins deux professeurs"
+    },
+    {
+      "id": "teacher.ecole.reglages",
+      "area": "ecole",
+      "title": "Régler l’école",
+      "where": "/espace/ecole?onglet=reglages",
+      "steps": [
+        "Ouvrir l’onglet « Réglages ».",
+        "Changer « Qui répond aux demandes des élèves », puis activer ou couper le code d’invitation, le fil, les messages entre élèves, le classement et la visibilité dans la recherche."
+      ],
+      "expected": "Chaque changement affiche « Réglage enregistré. » et prend effet aussitôt pour les membres (onglets « Fil de l’école » et « Classement » masqués quand ils sont coupés).",
+      "condition": "Principal de l’école"
+    },
+    {
+      "id": "teacher.ecole.fil",
+      "area": "ecole",
+      "title": "Publier sur le fil et le modérer",
+      "where": "/espace/ecole?onglet=fil",
+      "steps": [
+        "Publier un message sur le fil.",
+        "Sous la publication d’un élève, cliquer sur « Masquer » et confirmer."
+      ],
+      "expected": "La publication apparaît en tête du fil. Une publication masquée est remplacée pour tous par un texte de modération.",
+      "condition": "Fil activé par l’école"
+    },
+    {
+      "id": "teacher.ecole.classement",
+      "area": "ecole",
+      "title": "Consulter le classement des élèves",
+      "where": "/espace/ecole?onglet=classement",
+      "steps": [
+        "Ouvrir l’onglet « Classement ».",
+        "Changer de niveau visé et de période."
+      ],
+      "expected": "Le classement s’affiche en lecture seule, par niveau visé, avec les ex æquo.",
+      "condition": "Classement activé par l’école"
+    },
+    {
+      "id": "teacher.ecole.quitter",
+      "area": "ecole",
+      "title": "Quitter l’école",
+      "where": "/espace/ecole?onglet=presentation",
+      "steps": [
+        "Dans « Quitter l’école », cliquer sur le bouton, puis confirmer."
+      ],
+      "expected": "Un professeur quitte l’école et ses élèves sont confiés au principal. Le principal doit d’abord transmettre son rôle ; seul professeur, il supprime l’école en partant (« Quitter et supprimer l’école »).",
+      "condition": "Membre d’une école"
+    },
+    {
+      "id": "teacher.ecole.inviter",
+      "area": "ecole",
+      "title": "Inviter un élève dans son école",
+      "where": "/espace/invitations",
+      "steps": [
+        "Cliquer sur « Inviter un élève ».",
+        "Laisser cochée « Ajouter à mon école », remplir l’invitation, puis l’envoyer."
+      ],
+      "expected": "À l’activation de son compte, l’élève entre dans l’école et vous restez son professeur référent.",
+      "condition": "Professeur membre d’une école"
     },
     {
       "id": "teacher.ressources.liste",

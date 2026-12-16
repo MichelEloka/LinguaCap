@@ -350,6 +350,9 @@ export function ReportDetail({ token, id, others, onBack, onChange }: {
             {(target.kind === 'message' || target.kind === 'question_message') && target.link && (
               <Link className="btn btn-outline btn-sm" to={target.link}><MessagesSquare size={15} aria-hidden="true" /> {target.kind === 'message' ? 'Ouvrir le fil' : 'Ouvrir la question'}</Link>
             )}
+            {(target.kind === 'peer_message' || target.kind === 'wall_post') && target.link && (
+              <Link className="btn btn-outline btn-sm" to={target.link}><MessagesSquare size={15} aria-hidden="true" /> {target.kind === 'wall_post' ? 'Ouvrir le fil de l’école' : 'Ouvrir la conversation'}</Link>
+            )}
           </div>
           {target.messageHidden && (
             <p className="rp-hidden-note"><EyeOff size={15} aria-hidden="true" /> Message masqué : hors administration, le fil affiche « {hiddenMessageText} ». Son auteur n’est pas prévenu.</p>

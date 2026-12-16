@@ -43,7 +43,7 @@ export function bellViewerOf(role?: AccountRole, learner?: boolean): BellViewer 
 
 const todoIcons: Record<BellKind, LucideIcon> = {
   contracts: FileSignature, corrections: ClipboardCheck, questions: HelpCircle, answers: MessageSquareReply, messages: MessageCircle, reports: Flag,
-  signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus, tests: FlaskConical, feedback: MessageSquareHeart,
+  signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus, tests: FlaskConical, feedback: MessageSquareHeart, peers: UsersRound,
 };
 /**
  * Traitement neutre pour chaque genre (charte « Cahier ») ; seule une demande d'inscription en attente depuis plus de
@@ -92,6 +92,7 @@ const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: 
   teacher_requests: { title: 'Demandes de suivi', hint: 'Des élèves autonomes souhaitent votre accompagnement' },
   tests: { title: 'Retours des testeurs', hint: 'Retours et avis sur les modules à lire' },
   feedback: { title: 'Avis des utilisateurs', hint: 'Avis à traiter et contenus mal notés' },
+  peers: { title: 'Messages de vos camarades', hint: 'Des élèves de votre école vous ont écrit' },
 };
 // Un genre inconnu de cette version de l'interface (ajout du service) reste affiché, sous un libellé neutre.
 const textsOf = (item: TodoItem) => todoTexts[item.kind] ?? { title: 'À consulter', hint: '' };

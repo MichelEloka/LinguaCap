@@ -34,6 +34,10 @@
       "title": "Professeurs (élève autonome)"
     },
     {
+      "id": "ecole",
+      "title": "Mon école"
+    },
+    {
       "id": "resultats",
       "title": "Mes résultats"
     },
@@ -1809,6 +1813,174 @@
       "expected": "La page demande « Choisissez d’abord la langue que vous apprenez ».",
       "condition": "Élève autonome, langue pas encore choisie",
       "only": "autonome"
+    },
+    {
+      "id": "learner.ecole.rejoindre-code",
+      "area": "ecole",
+      "title": "Rejoindre une école avec un code d’invitation",
+      "where": "/espace/ecole",
+      "steps": [
+        "Ouvrir « Mon école ».",
+        "Dans « J’ai un code d’invitation », saisir le code donné par l’école (avec ou sans tiret, en minuscules ou en majuscules).",
+        "Cliquer sur « Rejoindre l’école »."
+      ],
+      "expected": "« Bienvenue à … ! » s’affiche ; la page montre l’école avec ses onglets « Camarades », « Classement », « Fil de l’école », « Messages » et « L’école ». L’espace prend la couleur de l’école. Un code inconnu affiche un message clair.",
+      "condition": "Compte élève sans école ; code d’invitation de l’école activé"
+    },
+    {
+      "id": "learner.ecole.demande",
+      "area": "ecole",
+      "title": "Demander à rejoindre une école, puis retirer la demande",
+      "where": "/espace/ecole",
+      "steps": [
+        "Dans « Rejoindre une école », chercher une école par son nom.",
+        "Cliquer sur « Demander à rejoindre », écrire éventuellement un message, puis « Envoyer la demande ».",
+        "Cliquer sur « Retirer ma demande » et confirmer."
+      ],
+      "expected": "Après l’envoi, « Demande en attente » s’affiche avec la date et le message. Une fois la demande retirée, la page propose de nouveau de rejoindre une école.",
+      "condition": "Compte élève sans école"
+    },
+    {
+      "id": "learner.ecole.camarades",
+      "area": "ecole",
+      "title": "Voir ses camarades d’école",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Ouvrir « Mon école », onglet « Camarades »."
+      ],
+      "expected": "Chaque élève apparaît sous la forme « Prénom I. » avec sa photo, son niveau visé, sa progression et ses points de la semaine. Votre ligne porte « (vous) ».",
+      "condition": "Élève membre d’une école"
+    },
+    {
+      "id": "learner.ecole.classement",
+      "area": "ecole",
+      "title": "Consulter le classement de son niveau visé",
+      "where": "/espace/ecole?onglet=classement",
+      "steps": [
+        "Ouvrir l’onglet « Classement ».",
+        "Choisir un niveau visé, puis « Progression » ou « Cette semaine »."
+      ],
+      "expected": "Seuls les élèves qui visent ce niveau sont classés. Vous y êtes toujours, mis en avant. Deux élèves à égalité partagent le même rang, marqué « ex æquo ».",
+      "condition": "Classement activé par l’école"
+    },
+    {
+      "id": "learner.ecole.ne-pas-apparaitre",
+      "area": "ecole",
+      "title": "Ne pas apparaître dans le classement",
+      "where": "/espace/profil?onglet=preferences",
+      "steps": [
+        "Dans « Mon profil », onglet « Préférences », carte « Classement de l’école », activer « Ne pas apparaître dans le classement ».",
+        "Ouvrir « Mon école », onglet « Classement ».",
+        "Avec un compte de camarade, ouvrir le même classement."
+      ],
+      "expected": "Vous vous voyez toujours, avec le rappel « Vous êtes retiré du classement ». Vos camarades ne vous voient plus, ni dans le classement ni dans la liste des camarades.",
+      "condition": "Élève membre d’une école"
+    },
+    {
+      "id": "learner.ecole.fil",
+      "area": "ecole",
+      "title": "Publier sur le fil de l’école",
+      "where": "/espace/ecole?onglet=fil",
+      "steps": [
+        "Ouvrir l’onglet « Fil de l’école ».",
+        "Écrire un message dans « Publier sur le fil », puis cliquer sur « Publier »."
+      ],
+      "expected": "« Publié sur le fil de l’école. » s’affiche ; la publication apparaît en tête du fil, pour les professeurs et les élèves de l’école.",
+      "condition": "Fil activé par l’école"
+    },
+    {
+      "id": "learner.ecole.signaler-publication",
+      "area": "ecole",
+      "title": "Signaler une publication du fil",
+      "where": "/espace/ecole?onglet=fil",
+      "steps": [
+        "Sous la publication d’un camarade, cliquer sur « Signaler ».",
+        "Décrire le problème, puis « Envoyer »."
+      ],
+      "expected": "La fenêtre cite la publication et son auteur ; après l’envoi, « Merci, l’équipe va regarder. » s’affiche.",
+      "condition": "Fil activé par l’école"
+    },
+    {
+      "id": "learner.ecole.ecrire",
+      "area": "ecole",
+      "title": "Écrire à un camarade",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Dans l’onglet « Camarades », cliquer sur « Écrire » à côté d’un camarade.",
+        "Écrire un message, puis l’envoyer avec le bouton ou la touche Entrée."
+      ],
+      "expected": "La conversation s’ouvre dans l’onglet « Messages » et le message y apparaît. Le camarade le voit dans sa cloche (« Messages de vos camarades »), puis vous voyez « Lu » quand il l’a ouvert.",
+      "condition": "Messages entre élèves activés par l’école ; vous et votre camarade avez 15 ans ou plus"
+    },
+    {
+      "id": "learner.ecole.messages-recus",
+      "area": "ecole",
+      "title": "Lire le message d’un camarade",
+      "where": "/espace/ecole?onglet=messages",
+      "steps": [
+        "Ouvrir la cloche, puis « Messages de vos camarades ».",
+        "Ouvrir la conversation marquée d’une pastille."
+      ],
+      "expected": "Le message s’affiche ; la pastille de la conversation disparaît et la cloche se met à jour.",
+      "condition": "Un camarade vous a écrit"
+    },
+    {
+      "id": "learner.ecole.signaler-message",
+      "area": "ecole",
+      "title": "Signaler le message d’un camarade",
+      "where": "/espace/ecole?onglet=messages",
+      "steps": [
+        "Dans une conversation, sous un message reçu, cliquer sur « Signaler ».",
+        "Décrire le problème, puis « Envoyer »."
+      ],
+      "expected": "La fenêtre cite le message et son auteur ; après l’envoi, « Merci, l’équipe va regarder. » s’affiche.",
+      "condition": "Un camarade vous a écrit"
+    },
+    {
+      "id": "learner.ecole.messages-coupes",
+      "area": "ecole",
+      "title": "Conversations quand l’école coupe les messages entre élèves",
+      "where": "/espace/ecole?onglet=messages",
+      "steps": [
+        "Ouvrir l’onglet « Messages », puis une conversation."
+      ],
+      "expected": "Un rappel indique que les messages entre élèves sont désactivés ; les conversations restent lisibles avec « Conversation en lecture seule », sans champ pour écrire. Le bouton « Écrire » disparaît des camarades.",
+      "condition": "Le principal a désactivé « Messages entre élèves »"
+    },
+    {
+      "id": "learner.ecole.moins-de-15-ans",
+      "area": "ecole",
+      "title": "Messages entre élèves avant 15 ans",
+      "where": "/espace/ecole?onglet=messages",
+      "steps": [
+        "Ouvrir l’onglet « Messages ».",
+        "Ouvrir l’onglet « Camarades »."
+      ],
+      "expected": "L’onglet « Messages » affiche « Les messages privés entre élèves ne sont pas ouverts aux élèves de moins de 15 ans. » ; aucun bouton « Écrire » n’apparaît, et vos camarades ne peuvent pas vous écrire.",
+      "condition": "Élève de moins de 15 ans membre d’une école"
+    },
+    {
+      "id": "learner.ecole.logo",
+      "area": "ecole",
+      "title": "Logo et couleur de l’école dans l’espace",
+      "where": "/espace",
+      "steps": [
+        "Parcourir l’espace sur ordinateur, puis sur téléphone."
+      ],
+      "expected": "Le logo de l’école apparaît à côté de « LinguaCap » (barre latérale sur ordinateur, barre du haut sur téléphone) sans rien décaler ; l’espace prend la couleur de l’école. Les pages publiques restent en vert.",
+      "condition": "Élève membre d’une école qui a un logo"
+    },
+    {
+      "id": "learner.ecole.quitter",
+      "area": "ecole",
+      "title": "Quitter son école",
+      "where": "/espace/ecole?onglet=presentation",
+      "steps": [
+        "Ouvrir l’onglet « L’école ».",
+        "Cliquer sur « Quitter l’école », puis confirmer."
+      ],
+      "expected": "« Vous avez quitté l’école. » s’affiche ; la page propose de nouveau de rejoindre une école et l’espace reprend le vert de LinguaCap.",
+      "condition": "Élève membre d’une école"
     },
     {
       "id": "learner.resultats.synthese",

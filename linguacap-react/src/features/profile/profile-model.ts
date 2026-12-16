@@ -130,17 +130,26 @@ async function storageToken(token: string) {
  */
 export async function sendProfilePhoto(token: string, photo: Blob, onStep: (step: PhotoStep, progress?: number) => void,
   signal: AbortSignal): Promise<ProfileV2> {
+  return depositPhoto(token, photo, 'image/jpeg', onStep, signal, (finalized) => saveProfile(token, { photoId: finalized.id }));
+}
+
+/**
+ * Dépôt d'une image par la route des photos de profil, en trois temps (réservation, dépôt, finalisation), puis `attach`
+ * (photo du profil, logo d'une école : EVO-098). Une erreur porte un message prêt à afficher.
+ */
+export async function depositPhoto<T>(token: string, photo: Blob, mimeType: 'image/jpeg' | 'image/png',
+  onStep: (step: PhotoStep, progress?: number) => void, signal: AbortSignal, attach: (finalized: PhotoFinalized) => Promise<T>): Promise<T> {
   let step: PhotoStep = 'reserve';
   try {
     onStep(step);
     const reservation = await requestApi<PhotoReservation>('/media/profile-photo', token,
-      { method: 'POST', body: { mimeType: 'image/jpeg', size: photo.size } });
+      { method: 'POST', body: { mimeType, size: photo.size } });
     step = 'upload';
     onStep(step, 0);
     if (reservation.uploadUrl) {
       // Dépôt direct (POST, apikey, jeton de session, type), comme les productions orales.
-      const file = new File([photo], 'photo.jpg', { type: 'image/jpeg' });
-      await uploadToStorage(reservation.uploadUrl, file, 'image/jpeg', await storageToken(token), (value) => onStep('upload', value), signal);
+      const file = new File([photo], mimeType === 'image/png' ? 'photo.png' : 'photo.jpg', { type: mimeType });
+      await uploadToStorage(reservation.uploadUrl, file, mimeType, await storageToken(token), (value) => onStep('upload', value), signal);
     } else {
       await mockProfilePhotoUpload(reservation.id, photo);
     }
@@ -151,7 +160,7 @@ export async function sendProfilePhoto(token: string, photo: Blob, onStep: (step
       { method: 'POST', body: {} });
     step = 'attach';
     onStep(step);
-    return await saveProfile(token, { photoId: finalized.id });
+    return await attach(finalized);
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new Error(photoErrorText(step, error));

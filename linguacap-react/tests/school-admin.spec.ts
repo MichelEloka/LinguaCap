@@ -45,7 +45,7 @@ test('administrateur sans le droit : liste, recherche, filtre d’état et fiche
 
   const sheet = await openSheet(page, 'École des Tilleuls');
   await expect(page).toHaveURL(/ecole=00000000-0000-4000-8000-00000000ec01/);
-  await expect(sheet.getByText('K7M2Q9XA')).toBeVisible();
+  await expect(sheet.getByText('DEUTSCH2')).toBeVisible();
   const teachers = sheet.getByRole('list', { name: 'Professeurs de l’école' });
   await expect(teachers.getByRole('listitem').filter({ hasText: 'Marie Weber' })).toContainText('Principal');
   await expect(teachers.getByText('Sophie Lambert')).toBeVisible();
