@@ -199,6 +199,7 @@ class PhoneResourceTest {
                 @Override OffsetDateTime signupSubmittedAt(UUID userId) { return START; }
                 @Override IdentityResource.TeacherProfile teacherProfile(UUID teacherId) { return null; }
                 @Override AdSettings adSettings() { return AdSettings.DEFAULT; }
+                @Override AnalyticsConsent analyticsConsent(UUID id) { return new AnalyticsConsent(false, null); }
                 @Override SignupSettings signupSettings() {
                     return new SignupSettings(true, true, true, requiredSetting, null, null);
                 }

@@ -396,7 +396,18 @@ class NotificationFeed {
         } catch (SQLException error) {
             LOG.warnf("Notification purge failed (SQLSTATE %s)", error.getSQLState());
         }
+        // Journal « qui a fait quoi » gardé 12 mois (décision du 16/12/2026, politique de confidentialité).
+        try (Connection connection = dataSource.getConnection();
+             var delete = connection.prepareStatement(JOURNAL_PURGE)) {
+            int purged = delete.executeUpdate();
+            if (purged > 0) LOG.infof("Purged %d journal entries older than 12 months", purged);
+        } catch (SQLException error) {
+            LOG.warnf("Journal purge failed (SQLSTATE %s)", error.getSQLState());
+        }
     }
+
+    /** Entrées du journal de plus de 12 mois. */
+    static final String JOURNAL_PURGE = "delete from tracking.activity_log where occurred_at < now() - interval '12 months'";
 
     private JsonNode page(String producer, Outbox.Cursor from, int limit) {
         String base = switch (producer) {

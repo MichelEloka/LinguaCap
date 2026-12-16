@@ -50,9 +50,12 @@ public class IdentityEvents {
     @Path("/test-accounts")
     public TestAccounts testAccounts() {
         actor.id();
-        return new TestAccounts(store.testAccounts());
+        return new TestAccounts(store.testAccounts(), store.withoutAnalyticsConsent());
     }
 
-    /** ids : identifiants des comptes de test. */
-    public record TestAccounts(List<UUID> ids) {}
+    /**
+     * ids : identifiants des comptes de test ; withoutConsent : comptes sans accord à l'analyse d'utilisation (plan des
+     * écoles §9). Les deux sont écartés des indicateurs.
+     */
+    public record TestAccounts(List<UUID> ids, List<UUID> withoutConsent) {}
 }

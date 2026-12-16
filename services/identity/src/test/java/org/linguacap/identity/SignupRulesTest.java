@@ -73,6 +73,18 @@ class SignupRulesTest {
         assertEquals("https://www.example.org/jonas", teacher.link());
     }
 
+    /** Accord à l'analyse d'utilisation (plan des écoles §9) : facultatif, faux par défaut, booléen seulement. */
+    @Test
+    void lAccordALAnalyseEstFacultatif() {
+        assertFalse(SignupRules.check(learner("lea@example.org"), OPEN, TERMS).analyticsConsent());
+        assertTrue(SignupRules.check(learner("lea@example.org").put("analyticsConsent", true), OPEN, TERMS).analyticsConsent());
+        assertFalse(SignupRules.check(teacher("jonas@example.org").put("analyticsConsent", false), OPEN, TERMS).analyticsConsent());
+        assertEquals(400, refused(learner("lea@example.org").put("analyticsConsent", "oui")));
+        SignupRules.SignupForm withSchool = SignupRules.check(learner("lea@example.org").put("analyticsConsent", true), OPEN, TERMS)
+                .withSchool(null);
+        assertTrue(withSchool.analyticsConsent(), "L'accord suit la demande quand l'école est contrôlée");
+    }
+
     @Test
     void unFormulaireInvalideEstRefuse() {
         assertEquals(400, refused(learner("lea@example.org").put("isAdmin", true)));

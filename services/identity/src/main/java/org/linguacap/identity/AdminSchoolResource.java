@@ -33,6 +33,7 @@ import org.linguacap.identity.SchoolRules.School;
 public class AdminSchoolResource {
     @Inject Accounts accounts;
     @Inject SchoolStore store;
+    @Inject ProfilePhotos photos;
 
     /** Écoles actives et suspendues (q : nom contenant le texte ; status : active, suspended ou deleted). */
     @GET
@@ -89,6 +90,23 @@ public class AdminSchoolResource {
     public AdminSchoolDetail delete(@PathParam("id") UUID id, JsonNode body) {
         Account caller = manager();
         store.delete(caller, id, reason(body, true), accounts.requestId());
+        SchoolResource.removeLogo(photos, caller, id, accounts);
+        return view(id);
+    }
+
+    /** Retrait du logo d'une école (modération) { photoId: null } ; l'administration n'en dépose pas. */
+    @PUT
+    @Path("/{id}/logo")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public AdminSchoolDetail logo(@PathParam("id") UUID id, JsonNode body) {
+        Account caller = manager();
+        SchoolRules.fields(body, Set.of("photoId"));
+        if (body != null && body.hasNonNull("photoId")) {
+            throw HttpError.badRequest("L’administration retire le logo d’une école (photoId null) mais n’en dépose pas.");
+        }
+        store.checkLogo(caller, id, true);
+        photos.setSchoolLogo(caller.id(), id, null, accounts.token(), accounts.requestId());
+        store.setLogo(caller, id, null, true, accounts.requestId());
         return view(id);
     }
 

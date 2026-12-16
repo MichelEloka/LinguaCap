@@ -142,11 +142,13 @@ class TestingRulesTest {
         events.actor = new AccessGuardTest.FixedActor(UUID.randomUUID());
         events.store = new IdentityStore() {
             @Override List<UUID> testAccounts() { return List.of(first, second); }
+            @Override List<UUID> withoutAnalyticsConsent() { return List.of(second); }
         };
         JsonNode body = new ObjectMapper().valueToTree(events.testAccounts());
         assertEquals(2, body.path("ids").size());
         assertEquals(first.toString(), body.path("ids").path(0).asText());
-        assertEquals(List.of("ids"), List.copyOf(iterable(body.fieldNames())));
+        assertEquals(List.of(second.toString()), List.of(body.path("withoutConsent").path(0).asText()));
+        assertEquals(List.of("ids", "withoutConsent"), List.copyOf(iterable(body.fieldNames())));
     }
 
     @Test

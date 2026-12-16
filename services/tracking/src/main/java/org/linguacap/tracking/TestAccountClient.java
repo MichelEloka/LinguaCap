@@ -27,7 +27,7 @@ class TestAccountClient {
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
 
-    /** Identifiants des comptes de test, ou null si Identités ne les a pas servis. */
+    /** Comptes écartés des indicateurs (comptes de test, comptes sans accord d’analyse), ou null si Identités ne les a pas servis. */
     Set<UUID> ids(UUID callerId) {
         try {
             var result = services.exchange(identityUrl, PATH, "GET", callerId, null, "", "", false, RequestLog.active());
@@ -44,13 +44,19 @@ class TestAccountClient {
         }
     }
 
-    /** Réponse d'Identités { ids: [uuid…] } (identifiants illisibles ignorés), ou null : statut autre que 200, forme inconnue. */
+    /**
+     * Réponse d'Identités { ids: [uuid…], withoutConsent: [uuid…] } : comptes de test et comptes sans accord à l'analyse
+     * d'utilisation (plan des écoles §9), tous écartés des indicateurs (identifiants illisibles ignorés) ; null : statut
+     * autre que 200, forme inconnue.
+     */
     static Set<UUID> parse(int status, JsonNode body) {
         if (status != 200 || body == null || !body.path("ids").isArray()) return null;
         Set<UUID> ids = new LinkedHashSet<>();
-        for (JsonNode id : body.path("ids")) {
-            UUID value = id.isTextual() ? ExchangeRules.uuidOrNull(id.asText()) : null;
-            if (value != null) ids.add(value);
+        for (String field : new String[] {"ids", "withoutConsent"}) {
+            for (JsonNode id : body.path(field)) {
+                UUID value = id.isTextual() ? ExchangeRules.uuidOrNull(id.asText()) : null;
+                if (value != null) ids.add(value);
+            }
         }
         return ids;
     }

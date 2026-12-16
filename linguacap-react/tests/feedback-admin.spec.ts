@@ -23,7 +23,7 @@ test('tableau de bord : chiffres clés, période, filtres et évolution sur 12 m
   await expect(stats).toContainText('Invitations suivies d’une note');
   await expect(stats).toContainText('Avis à traiter');
   // Le compte de test (Tom) est exclu et annoncé.
-  await expect(page.locator('.fb-dash-meta')).toContainText('1 compte de test exclu des indicateurs');
+  await expect(page.locator('.fb-dash-meta')).toContainText('1 compte exclu des indicateurs (tests ou sans accord d’analyse)');
   await expect(page.getByRole('heading', { name: 'Notes par genre de contenu' })).toBeVisible();
   await expect(page.getByRole('img', { name: /^Note moyenne par semaine, sur 5 :/ })).toBeVisible();
 

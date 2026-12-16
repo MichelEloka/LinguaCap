@@ -36,7 +36,7 @@ final class SignupRules {
     static final String ACCEPTED_MESSAGE = "Si cette adresse peut être utilisée, vous allez recevoir un e-mail pour "
             + "confirmer votre adresse et choisir votre mot de passe.";
     private static final Set<String> FIELDS = Set.of("role", "displayName", "email", "languageId", "languages",
-            "motivation", "link", "termsVersion", "privacyVersion", "adult", "captchaToken", "school");
+            "motivation", "link", "termsVersion", "privacyVersion", "adult", "captchaToken", "school", "analyticsConsent");
     /** Champs refusés quand une session termine son inscription : son adresse est déjà vérifiée, pas d'anti-robot. */
     private static final Set<String> SESSION_FORBIDDEN = Set.of("email", "captchaToken");
     /**
@@ -56,12 +56,20 @@ final class SignupRules {
      */
     record SignupForm(String role, String displayName, String email, String languageId, List<String> languages,
                       String motivation, String link, String termsVersion, String privacyVersion, String captchaToken,
-                      SchoolRules.Intent school) {
+                      SchoolRules.Intent school, boolean analyticsConsent) {
         /** Demande sans école. */
         SignupForm(String role, String displayName, String email, String languageId, List<String> languages,
                    String motivation, String link, String termsVersion, String privacyVersion, String captchaToken) {
             this(role, displayName, email, languageId, languages, motivation, link, termsVersion, privacyVersion,
-                    captchaToken, null);
+                    captchaToken, null, false);
+        }
+
+        /** Demande sans décision sur l'analyse d'utilisation (non coché : pas d'accord). */
+        SignupForm(String role, String displayName, String email, String languageId, List<String> languages,
+                   String motivation, String link, String termsVersion, String privacyVersion, String captchaToken,
+                   SchoolRules.Intent school) {
+            this(role, displayName, email, languageId, languages, motivation, link, termsVersion, privacyVersion,
+                    captchaToken, school, false);
         }
 
         boolean learner() {
@@ -71,7 +79,7 @@ final class SignupRules {
         /** Intention d'école contrôlée en base (l'école d'un code y est résolue). */
         SignupForm withSchool(SchoolRules.Intent checked) {
             return new SignupForm(role, displayName, email, languageId, languages, motivation, link, termsVersion,
-                    privacyVersion, captchaToken, checked);
+                    privacyVersion, captchaToken, checked, analyticsConsent);
         }
 
         /** Intention d'école gardée sur la demande (identity.signup_requests.school_intent), ou null. */
@@ -141,7 +149,7 @@ final class SignupRules {
             }
             String languageId = AccountRules.checkOpenLanguage(text(body, "languageId"), openLanguages);
             return new SignupForm(role, displayName, email, languageId, List.of(), "", null, terms, privacy, token,
-                    SchoolRules.checkIntent(body.get("school"), role));
+                    SchoolRules.checkIntent(body.get("school"), role), analyticsConsent(body));
         }
         if (present(body, "languageId")) {
             throw HttpError.badRequest("Un professeur indique les langues qu’il enseigne.");
@@ -150,7 +158,17 @@ final class SignupRules {
         String motivation = checkMotivation(text(body, "motivation"));
         String link = checkLink(text(body, "link"));
         return new SignupForm(role, displayName, email, null, languages, motivation, link, terms, privacy, token,
-                SchoolRules.checkIntent(body.get("school"), role));
+                SchoolRules.checkIntent(body.get("school"), role), analyticsConsent(body));
+    }
+
+    /** Accord facultatif à l'analyse d'utilisation : absent ou faux, pas d'accord ; autre chose qu'un booléen : 400. */
+    static boolean analyticsConsent(JsonNode body) {
+        JsonNode value = body.get("analyticsConsent");
+        if (value == null || value.isNull()) return false;
+        if (!value.isBoolean()) {
+            throw HttpError.badRequest("Indiquez si vous acceptez l’analyse de votre utilisation (vrai ou faux).");
+        }
+        return value.asBoolean();
     }
 
     /** Langues enseignées : une à cinq, connues et ouvertes, sans doublon (ordre conservé). */

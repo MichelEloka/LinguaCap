@@ -158,7 +158,7 @@ class ForwardingTest {
             } else if (path.matches("/v1/(messages|questions|notifications|me/profile|admin/users|media/profile-photo"
                     + "|learning/(practice|cards|streak)|tracks"
                     // Vague 3 : suppression, export, inscription, signalements, séances, ressources, examens de passage.
-                    + "|me/(deletion|export|signup|terms|phone)|admin/(signups|deletions)|reports|learning/(paths|resources|course-recommendations)"
+                    + "|me/(deletion|export|signup|terms|phone|analytics-consent)|admin/(signups|deletions)|reports|learning/(paths|resources|course-recommendations)"
                     + "|media/resource-files|assessments/exams"
                     // Vague 4 : examens blancs, réglage d'auto-évaluation, suiveurs, synthèse du suiveur, annuaire et demandes.
                     + "|assessments/(mock-exams|grading-settings)|me/(followers|followed|directory-card)|learners/[0-9a-f-]{36}/(followers|under-15)"

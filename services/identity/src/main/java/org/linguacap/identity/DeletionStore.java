@@ -549,6 +549,7 @@ class DeletionStore {
                         adult_declared_at = null, tester = false, tester_since = null, admin_rank = null,
                         self_deactivated_at = null, native_language = null,
                         phone = null, phone_pending = null, phone_verified_at = null,
+                        analytics_consent = false, analytics_consent_at = null,
                         erased_at = coalesce(erased_at, now()), updated_at = now()
                     where id = ?
                     """)) {

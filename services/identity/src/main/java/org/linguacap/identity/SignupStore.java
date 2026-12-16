@@ -169,8 +169,8 @@ class SignupStore {
             Array languages = connection.createArrayOf("text", form.languages().toArray());
             try (PreparedStatement insert = connection.prepareStatement("""
                     insert into identity.signup_requests (email, display_name, role, language_id, languages, motivation,
-                        link, terms_version, privacy_version, accepted_at, school_intent)
-                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, now(), ?::jsonb)
+                        link, terms_version, privacy_version, accepted_at, school_intent, analytics_consent)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, now(), ?::jsonb, ?)
                     returning id
                     """)) {
                 insert.setString(1, form.email());
@@ -183,6 +183,7 @@ class SignupStore {
                 insert.setString(8, form.termsVersion());
                 insert.setString(9, form.privacyVersion());
                 insert.setString(10, form.schoolIntent());
+                insert.setBoolean(11, form.analyticsConsent());
                 try (ResultSet rows = insert.executeQuery()) {
                     rows.next();
                     signupId = rows.getObject(1, UUID.class);
@@ -298,9 +299,9 @@ class SignupStore {
             try (PreparedStatement insert = connection.prepareStatement("""
                     insert into identity.signup_requests (email, display_name, role, language_id, languages, motivation,
                         link, terms_version, privacy_version, accepted_at, status, user_id, email_verified_at, source,
-                        access_opened_at, school_intent)
+                        access_opened_at, school_intent, analytics_consent)
                     values (?, ?, ?, ?, ?, ?, ?, ?, ?, now(), 'awaiting_approval', ?, now(), 'google',
-                            case when ? then now() end, ?::jsonb)
+                            case when ? then now() end, ?::jsonb, ?)
                     returning id
                     """)) {
                 insert.setString(1, form.email());
@@ -315,6 +316,7 @@ class SignupStore {
                 insert.setObject(10, userId);
                 insert.setBoolean(11, immediate);
                 insert.setString(12, form.schoolIntent());
+                insert.setBoolean(13, form.analyticsConsent());
                 try (ResultSet rows = insert.executeQuery()) {
                     rows.next();
                     signupId = rows.getObject(1, UUID.class);
@@ -339,8 +341,9 @@ class SignupStore {
                 accepted.setObject(1, signupId);
                 try (ResultSet rows = accepted.executeQuery()) {
                     rows.next();
-                    acceptTerms(connection, userId, form.termsVersion(), form.privacyVersion(),
-                            rows.getObject(1, OffsetDateTime.class));
+                    OffsetDateTime acceptedAt = rows.getObject(1, OffsetDateTime.class);
+                    acceptTerms(connection, userId, form.termsVersion(), form.privacyVersion(), acceptedAt);
+                    if (form.analyticsConsent()) IdentityStore.analyticsConsent(connection, userId, true, acceptedAt);
                 }
             }
             db.record(connection, "identity.signup_requested", "signup_request", signupId, null, requestId,
@@ -398,12 +401,13 @@ class SignupStore {
         String privacy;
         OffsetDateTime acceptedAt;
         List<String> languages;
+        boolean consent;
         try (PreparedStatement update = connection.prepareStatement("""
                 update identity.signup_requests
                 set status = 'awaiting_approval', user_id = ?, email_verified_at = now(), updated_at = now(),
                     access_opened_at = case when ? then now() end
                 where id = ? and status = 'email_pending'
-                returning terms_version, privacy_version, accepted_at, languages
+                returning terms_version, privacy_version, accepted_at, languages, analytics_consent
                 """)) {
             update.setObject(1, userId);
             update.setBoolean(2, immediate);
@@ -414,9 +418,12 @@ class SignupStore {
                 privacy = rows.getString(2);
                 acceptedAt = rows.getObject(3, OffsetDateTime.class);
                 languages = IdentityStore.texts(rows.getArray(4));
+                consent = rows.getBoolean(5);
             }
         }
         acceptTerms(connection, userId, terms, privacy, acceptedAt);
+        // Accord à l'analyse d'utilisation donné sur le formulaire : daté de l'envoi du formulaire.
+        if (consent) IdentityStore.analyticsConsent(connection, userId, true, acceptedAt);
         return languages;
     }
 

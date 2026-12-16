@@ -407,6 +407,44 @@ class SchoolStore {
         });
     }
 
+    /**
+     * Logo : contrôle avant l'appel à Médias (principal d'une école active, ou administration pour une école non
+     * supprimée, qui ne peut que le retirer).
+     */
+    void checkLogo(Account caller, UUID schoolId, boolean admin) {
+        db.read("check school logo", connection -> {
+            Roster roster = roster(connection, schoolId, false);
+            if (admin) {
+                requireNotDeleted(roster);
+            } else {
+                SchoolRules.checkOpen(roster == null ? null : roster.school());
+                SchoolRules.requirePrincipal(caller, roster);
+            }
+            return null;
+        });
+    }
+
+    /** Logo posé ou retiré (adresse publique donnée par Médias) ; événement identity.school_updated { logo }. */
+    void setLogo(Account caller, UUID schoolId, String url, boolean admin, String requestId) {
+        db.transaction("set school logo", connection -> {
+            Tx tx = new Tx(connection, db, identities, requestId);
+            Roster roster = roster(connection, schoolId, true);
+            if (admin) {
+                requireNotDeleted(roster);
+            } else {
+                SchoolRules.checkOpen(roster == null ? null : roster.school());
+                SchoolRules.requirePrincipal(caller, roster);
+            }
+            FollowerStore.execute(connection, "update identity.schools set logo_url = ?, updated_at = now() where id = ?",
+                    url, schoolId);
+            Map<String, Object> data = data(schoolId, caller.id());
+            data.put("name", roster.school().name());
+            data.put("logo", url == null ? "removed" : "set");
+            tx.event("identity.school_updated", schoolId, null, data);
+            return null;
+        });
+    }
+
     /** Réglages (principal) : désactiver le code l'efface, le réactiver en crée un nouveau. */
     void settings(Account caller, UUID schoolId, SchoolRules.SettingsChange change, String requestId) {
         db.transaction("update school settings", connection -> {
@@ -980,7 +1018,7 @@ class SchoolStore {
             }
             FollowerStore.execute(connection, """
                     update identity.schools
-                    set deleted_at = now(), deleted_by = ?, deletion_reason = ?, invite_code = null,
+                    set deleted_at = now(), deleted_by = ?, deletion_reason = ?, invite_code = null, logo_url = null,
                         description = case when ? then '' else description end, updated_at = now()
                     where id = ?
                     """, by, reason == null ? "" : reason, erasure, schoolId);
