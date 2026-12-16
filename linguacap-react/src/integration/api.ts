@@ -10,6 +10,7 @@ import {
 import { levelCodes, type CurrentProfileV2, type LevelCode, type TeacherProfile } from './v2';
 import { adminRights, type AdminRank, type AdminRight } from './admin-rights';
 import { accountAdPlacements, type AdPlacement } from '../features/ads/ads-config';
+import { isSchoolColor, type SchoolColor } from '../design/palette';
 
 /**
  * Simulateur (`npm run dev:mock`) : en développement seulement, l'API et Supabase Auth sont remplacés par un simulateur
@@ -316,6 +317,22 @@ export interface Profile {
    * (`required`) et envoi des SMS en service (`available`). Absent d'une passerelle antérieure : en sommeil.
    */
   phone?: AccountPhone;
+  /**
+   * École du compte (EVO-098, contrat 1.34.0) : rôle dans l'école (principal, professeur, élève), adhésion active ou
+   * demande en attente, couleur principale choisie par l'école. null sans école ; absent d'une passerelle antérieure.
+   */
+  school?: AccountSchool | null;
+}
+
+export type SchoolRole = 'principal' | 'teacher' | 'learner';
+export interface AccountSchool { id: string; name: string; role: SchoolRole; status: 'active' | 'pending'; color: SchoolColor }
+export function parseAccountSchool(value: unknown): AccountSchool | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const data = value as Record<string, unknown>;
+  if (typeof data.id !== 'string' || typeof data.name !== 'string') return null;
+  const role: SchoolRole = data.role === 'principal' || data.role === 'teacher' ? data.role : 'learner';
+  return { id: data.id, name: data.name, role, status: data.status === 'pending' ? 'pending' : 'active',
+    color: isSchoolColor(data.color) ? data.color : 'sapin' };
 }
 
 /** Téléphone du compte connecté (EVO-096) ; seuls ce compte et l'administration lisent le numéro. */
@@ -784,7 +801,7 @@ export function parseProfile(result: unknown): ProfileV2 {
       adminRank: data.adminRank === 'super' || data.adminRank === 'chief' ? data.adminRank : null,
       rights: Array.isArray(data.rights) ? strings(data.rights).filter((item): item is AdminRight => adminRights.includes(item as AdminRight)) : undefined,
       nativeLanguage: data.nativeLanguage === 'fr' || data.nativeLanguage === 'en' ? data.nativeLanguage : 'nativeLanguage' in data ? null : 'fr',
-      ads: parseAds(data.ads), phone: parsePhone(data.phone),
+      ads: parseAds(data.ads), phone: parsePhone(data.phone), school: parseAccountSchool(data.school),
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

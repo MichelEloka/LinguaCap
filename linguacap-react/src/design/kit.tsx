@@ -138,7 +138,8 @@ export function useToast() {
 
 /** Teintes éteintes, accordées au papier et à l'encre de la charte (aucune couleur vive). */
 // Avatars à initiales : tons de terre et d'encre, proches de l'accent, pour distinguer les personnes sans multiplier les couleurs.
-const avatarColors = ['#1f5b47', '#3b3934', '#6b4f3a', '#3f5f5a', '#55524b'];
+// Le premier fond suit la couleur principale (celle de l'école d'un membre, EVO-098, sinon le vert sapin).
+const avatarColors = ['var(--brand)', '#3b3934', '#6b4f3a', '#3f5f5a', '#55524b'];
 
 export function initialsOf(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || '·';

@@ -1,6 +1,7 @@
 @import '@fontsource-variable/instrument-sans/index.css';
 @import '@fontsource-variable/source-serif-4/opsz.css';
 @import './design/tokens.css';
+@import './design/palettes.css';
 @import './design/kit.css';
 
 :root {

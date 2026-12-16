@@ -35,6 +35,7 @@ import { GoogleButton, googleSignInAvailable, OrSeparator } from '../account/Goo
 import { SignupCompletionPage } from '../account/SignupCompletion';
 import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
 import { followProfileLocale } from '../../i18n/locale';
+import { applyPalette } from '../../design/palette';
 import { AccessHead, AccessLayout } from './access-layout';
 import './access.css';
 
@@ -444,6 +445,14 @@ export function ConnectedPage() {
   // Accueil plein écran affiché (élève ou professeur) : « Préparer cet appareil » attend sa fermeture.
   const journeyOpen = useJourneyOpen();
 
+  // Couleur de l'école (EVO-098) : remplace le vert de LinguaCap dans l'espace d'un membre actif ; les pages publiques
+  // reprennent le vert en quittant l'espace (le souvenir du navigateur reste pour le prochain chargement).
+  const schoolColor = profile?.school?.status === 'active' ? profile.school.color : null;
+  useEffect(() => {
+    if (profileId) applyPalette(schoolColor);
+    return () => applyPalette(null, false);
+  }, [profileId, schoolColor]);
+
   // Langue de l'interface (EVO-070) : celle du profil l'emporte sur celle de ce navigateur (la page se recharge alors).
   const nativeLanguage = profile?.nativeLanguage;
   useEffect(() => { followProfileLocale(nativeLanguage); }, [nativeLanguage]);
@@ -511,6 +520,7 @@ export function ConnectedPage() {
       else {
         setLiveScope(null);
         forgetUnlock();
+        applyPalette(null);
         // Les lectures gardées du compte quittent l'appareil ; ses écritures en attente partiront à sa prochaine connexion.
         await forgetOfflineAccount(token);
         // Dans l'application installée, pas de vitrine (EVO-077, EVO-084) : la connexion.

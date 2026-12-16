@@ -1,0 +1,141 @@
+/*
+ * Couleur principale d'une école (EVO-098) : le vert sapin de LinguaCap est remplacé, pour les membres d'une école, par
+ * la couleur choisie par son professeur principal. Seule la famille --brand change (boutons, liens, accents, graphiques,
+ * anneau de focus) ; les couleurs d'état (succès, alerte, danger) et celles des genres grammaticaux restent les mêmes.
+ * Fichier produit par un script qui vérifie chaque contraste (WCAG AA, 4,5:1) : texte blanc sur l'accent, accent sur le
+ * papier, texte foncé sur les fonds teintés, accent clair sur l'encre, et leurs équivalents en thème sombre. Ne pas
+ * modifier les valeurs à la main. `data-palette` est posé sur <html> par l'espace connecté (design/palette.ts).
+ */
+/* Bleu marine */
+:root[data-palette='marine'] {
+  --brand: #1d4f8b;
+  --brand-600: #184275;
+  --brand-700: #14365f;
+  --brand-50: #edf1f6;
+  --brand-100: #dbe3ec;
+  --brand-300: #a9bcd3;
+  --ring: 0 0 0 3px rgb(29 79 139 / 20%);
+}
+:root[data-theme='dark'][data-palette='marine'] {
+  --brand: #93abc7;
+  --brand-600: #a5b9d1;
+  --brand-700: #bbcadc;
+  --brand-50: #141f29;
+  --brand-100: #152536;
+  --brand-300: #1d4f8b;
+  --ring: 0 0 0 3px rgb(147 171 199 / 32%);
+}
+/* Bleu pétrole */
+:root[data-palette='petrole'] {
+  --brand: #0f5f6b;
+  --brand-600: #0d505a;
+  --brand-700: #0a4149;
+  --brand-50: #ecf2f3;
+  --brand-100: #d9e5e7;
+  --brand-300: #a4c2c7;
+  --ring: 0 0 0 3px rgb(15 95 107 / 20%);
+}
+:root[data-theme='dark'][data-palette='petrole'] {
+  --brand: #8cb2b8;
+  --brand-600: #9fbfc4;
+  --brand-700: #b7cfd3;
+  --brand-50: #112223;
+  --brand-100: #112a2c;
+  --brand-300: #0f5f6b;
+  --ring: 0 0 0 3px rgb(140 178 184 / 32%);
+}
+/* Violet */
+:root[data-palette='violet'] {
+  --brand: #5a3d8f;
+  --brand-600: #4c3378;
+  --brand-700: #3d2961;
+  --brand-50: #f2eff6;
+  --brand-100: #e5e0ed;
+  --brand-300: #c0b5d4;
+  --ring: 0 0 0 3px rgb(90 61 143 / 20%);
+}
+:root[data-theme='dark'][data-palette='violet'] {
+  --brand: #b0a2c9;
+  --brand-600: #bdb1d2;
+  --brand-700: #cec5dd;
+  --brand-50: #201b2a;
+  --brand-100: #282037;
+  --brand-300: #5a3d8f;
+  --ring: 0 0 0 3px rgb(176 162 201 / 32%);
+}
+/* Bordeaux */
+:root[data-palette='bordeaux'] {
+  --brand: #8c2a3c;
+  --brand-600: #762332;
+  --brand-700: #5f1d29;
+  --brand-50: #f6eeef;
+  --brand-100: #eddde0;
+  --brand-300: #d3aeb5;
+  --ring: 0 0 0 3px rgb(140 42 60 / 20%);
+}
+:root[data-theme='dark'][data-palette='bordeaux'] {
+  --brand: #c899a1;
+  --brand-600: #d1aab1;
+  --brand-700: #dcbfc4;
+  --brand-50: #2a181a;
+  --brand-100: #371a1e;
+  --brand-300: #8c2a3c;
+  --ring: 0 0 0 3px rgb(200 153 161 / 32%);
+}
+/* Framboise */
+:root[data-palette='framboise'] {
+  --brand: #9b2c64;
+  --brand-600: #822554;
+  --brand-700: #691e44;
+  --brand-50: #f7eef3;
+  --brand-100: #efdde6;
+  --brand-300: #d9afc4;
+  --ring: 0 0 0 3px rgb(155 44 100 / 20%);
+}
+:root[data-theme='dark'][data-palette='framboise'] {
+  --brand: #cf9ab5;
+  --brand-600: #d7abc1;
+  --brand-700: #e1c0d0;
+  --brand-50: #2d1822;
+  --brand-100: #3b1a2a;
+  --brand-300: #9b2c64;
+  --ring: 0 0 0 3px rgb(207 154 181 / 32%);
+}
+/* Terre cuite */
+:root[data-palette='terracotta'] {
+  --brand: #9c3f1e;
+  --brand-600: #833519;
+  --brand-700: #6a2b14;
+  --brand-50: #f7f0ed;
+  --brand-100: #efe0db;
+  --brand-300: #d9b6aa;
+  --ring: 0 0 0 3px rgb(156 63 30 / 20%);
+}
+:root[data-theme='dark'][data-palette='terracotta'] {
+  --brand: #cfa393;
+  --brand-600: #d7b2a5;
+  --brand-700: #e1c5bc;
+  --brand-50: #2e1c14;
+  --brand-100: #3b2015;
+  --brand-300: #9c3f1e;
+  --ring: 0 0 0 3px rgb(207 163 147 / 32%);
+}
+/* Ardoise */
+:root[data-palette='ardoise'] {
+  --brand: #3e4a5d;
+  --brand-600: #343e4e;
+  --brand-700: #2a323f;
+  --brand-50: #f0f1f2;
+  --brand-100: #e0e2e5;
+  --brand-300: #b6bac1;
+  --ring: 0 0 0 3px rgb(62 74 93 / 20%);
+}
+:root[data-theme='dark'][data-palette='ardoise'] {
+  --brand: #a2a8b1;
+  --brand-600: #b2b7be;
+  --brand-700: #c5c9ce;
+  --brand-50: #1b1e20;
+  --brand-100: #1f2428;
+  --brand-300: #3e4a5d;
+  --ring: 0 0 0 3px rgb(162 168 177 / 32%);
+}
