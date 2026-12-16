@@ -22,6 +22,7 @@ import { ResourceView } from '../sessions/ResourceView';
 import type { TeacherNote, TeacherResourceView } from '../../integration/sessions';
 import { MockSessionItem } from '../practice/MockSessionItem';
 import { ModuleReviewButton } from '../testing/module-reviews';
+import { ModuleEndPrompt } from '../feedback/prompts';
 import './learner-session.css';
 import '../../components/certificate-goal.css';
 import { AdSlot } from '../ads/ads';
@@ -325,6 +326,9 @@ function StudyRail({ activities, view, finished, onGo }: {
 
 function SessionComplete({ detail, grades, token }: { detail: SessionDetail; grades: Grade[]; token: string }) {
   const [next, setNext] = useState<SessionSummary | null>(null);
+  // Dernière séance de son module terminée : invitation discrète à noter le module (EVO-091).
+  const [moduleDone, setModuleDone] = useState(false);
+  const moduleId = detail.session.moduleId ?? null;
   useEffect(() => {
     let active = true;
     requestApi<Enrollment | null>('/learning/enrollment', token).then((enrollment) => {
@@ -332,9 +336,11 @@ function SessionComplete({ detail, grades, token }: { detail: SessionDetail; gra
       const upcoming = [...enrollment.sessions].sort((a, b) => a.position - b.position)
         .find((session) => session.id !== detail.session.id && session.status !== 'completed');
       setNext(upcoming ?? null);
+      setModuleDone(Boolean(moduleId) && enrollment.sessions.filter((session) => session.moduleId === moduleId && session.id !== detail.session.id)
+        .every((session) => session.status === 'completed'));
     }).catch(() => undefined);
     return () => { active = false; };
-  }, [token, detail.session.id]);
+  }, [token, detail.session.id, moduleId]);
 
   const results = detail.activities.flatMap((activity) => {
     const grade = activity.attemptId ? grades.find((item) => item.id === activity.attemptId) : undefined;
@@ -380,6 +386,7 @@ function SessionComplete({ detail, grades, token }: { detail: SessionDetail; gra
           </ul>
         </div>
       )}
+      {moduleDone && moduleId && <ModuleEndPrompt token={token} moduleId={moduleId} levelCode={detail.levelCode} />}
       <div className="study-done-actions">
         {next && (
           <Link className="btn btn-primary btn-lg" to={`/espace/seance/${encodeURIComponent(next.id)}`}>

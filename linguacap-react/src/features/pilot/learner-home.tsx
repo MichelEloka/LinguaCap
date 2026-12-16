@@ -35,6 +35,7 @@ import { shortMoment } from '../exchanges/common';
 import { CardsTodayCard } from '../cards/CardsTodayCard';
 import { PracticeRecoCard } from '../practice/PracticeRecoCard';
 import { CourseRecoCard } from '../sessions/CourseRecoCard';
+import { NpsCard } from '../feedback/NpsCard';
 import { PlanningSessionRow } from './learner-views';
 import { StreakCard } from '../streak/streak-ui';
 import '../exchanges/home.css';
@@ -414,6 +415,8 @@ export function HomeView({ token, enrollment, results, threads, path = null, pro
         <MessagePreview threads={threads} />
         <LibraryCard path={path} />
       </div>
+      {/* Note de recommandation (EVO-091), environ tous les trois mois. */}
+      <NpsCard token={token} role="learner" />
       <AdSlot placement="accueil" />
     </div>
   );

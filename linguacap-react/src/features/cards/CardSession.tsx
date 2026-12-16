@@ -21,6 +21,8 @@ import { errorText, plural } from './cards-data';
 import { Flashcard, genderArticles } from './Flashcard';
 import './cards.css';
 import { AdSlot } from '../ads/ads';
+import { featureTarget } from '../../integration/feedback';
+import { RatingPrompt } from '../feedback/ratings';
 
 /** Avance permise sur une carte en étape quand il ne reste rien d'autre (comme « apprendre en avance » : 20 min). */
 const AHEAD_MS = 20 * 60_000;
@@ -388,6 +390,10 @@ export function CardSession({ token, context, sessionId = null, deck, compact = 
             </button>
           </>
         )} />
+      {/* Avis sur les cartes de révision (EVO-091), après une vraie série seulement. */}
+      {!compact && totals.reviewed > 0 && (
+        <RatingPrompt token={token} target={featureTarget('learner.cartes', 'Cartes de révision')} question="Que pensez-vous des cartes de révision ?" />
+      )}
       {/* Fin d'une série de cartes (EVO-085) ; jamais dans l'étape de révision d'une séance (compact). */}
       {!compact && <AdSlot placement="cartes" />}
       </>

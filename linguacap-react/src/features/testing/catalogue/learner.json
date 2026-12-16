@@ -84,6 +84,10 @@
     {
       "id": "avis-modules",
       "title": "Avis de testeur sur les modules"
+    },
+    {
+      "id": "notes",
+      "title": "Noter les cours, modules, exercices et examens"
     }
   ],
   "features": [
@@ -4032,6 +4036,90 @@
       ],
       "expected": "Chaque module du parcours apparaît avec sa note ou « Pas encore noté », et « Modifier » ouvre l’avis ; un avis lu par l’équipe porte « Pris en compte par l’équipe ».",
       "condition": "Élève testeur"
+    },
+    {
+      "id": "learner.notes.module-bibliotheque",
+      "area": "notes",
+      "title": "Noter un module depuis la bibliothèque",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir un module de la bibliothèque et cliquer « Noter ce module ».",
+        "Choisir 2 étoiles (« Insuffisant »), cocher un motif comme « Trop long », écrire un commentaire.",
+        "Cliquer « Enregistrer ma note »."
+      ],
+      "expected": "Les motifs n’apparaissent que pour une note de 3 ou moins ; après l’enregistrement, le bouton devient « Ma note » avec 2 étoiles et rouvre « Modifier ma note ». La note figure dans « Mes retours »."
+    },
+    {
+      "id": "learner.notes.cours",
+      "area": "notes",
+      "title": "Noter le cours d’un niveau",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir la bibliothèque sur un niveau.",
+        "Sous la progression du cours, cliquer « Noter ce cours ».",
+        "Choisir une note et cliquer « Enregistrer ma note »."
+      ],
+      "expected": "Le panneau « Noter ce cours » porte le nom du cours (par exemple « Allemand A1 ») ; le bouton affiche ensuite « Ma note » avec les étoiles."
+    },
+    {
+      "id": "learner.notes.fin-module",
+      "area": "notes",
+      "title": "Invitation à noter à la fin d’un module",
+      "where": "/espace",
+      "steps": [
+        "Terminer la dernière séance d’un module.",
+        "Sur l’écran de fin de séance, lire la carte « Qu’avez-vous pensé de ce module ? ».",
+        "Choisir une note et cliquer « Envoyer ma note » (ou « Ne pas noter » pour la refermer)."
+      ],
+      "expected": "La carte n’apparaît qu’une fois par module, jamais pour un module déjà noté ; après l’envoi elle affiche « Merci pour votre note ! » avec un lien vers « Mes retours ». « Ne pas noter » la retire sans rien enregistrer.",
+      "condition": "Toutes les séances du module terminées"
+    },
+    {
+      "id": "learner.notes.exercice",
+      "area": "notes",
+      "title": "Invitation à noter une série d’exercices",
+      "where": "/espace/exercices",
+      "steps": [
+        "Dans « Exercices », faire une série sans minuteur jusqu’au score.",
+        "Sous le résultat, répondre à « Cette série vous a-t-elle plu ? »."
+      ],
+      "expected": "La carte apparaît au plus une fois par semaine pour les exercices, et jamais deux invitations à moins de 20 h d’écart ; la note est enregistrée pour cette série.",
+      "condition": "Pas d’autre invitation à noter dans les 20 dernières heures"
+    },
+    {
+      "id": "learner.notes.examen",
+      "area": "notes",
+      "title": "Noter un examen blanc ou un entraînement au bilan",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Terminer un entraînement au bilan ou un examen blanc jusqu’au résultat.",
+        "Répondre à « Comment avez-vous trouvé cet examen ? »."
+      ],
+      "expected": "La carte apparaît sous le résultat, une seule fois par examen ; la note et ses motifs figurent dans « Mes retours »."
+    },
+    {
+      "id": "learner.notes.cartes",
+      "area": "notes",
+      "title": "Noter les cartes de révision",
+      "where": "/espace/cartes",
+      "steps": [
+        "Réviser au moins une carte jusqu’à la fin de la session.",
+        "Répondre à « Que pensez-vous des cartes de révision ? »."
+      ],
+      "expected": "La note est enregistrée pour la fonctionnalité « Cartes de révision » et la carte n’est plus proposée ensuite.",
+      "condition": "Pas d’autre invitation à noter dans les 20 dernières heures"
+    },
+    {
+      "id": "learner.notes.recommandation",
+      "area": "notes",
+      "title": "Répondre à « Recommanderiez-vous LinguaCap à un proche ? »",
+      "where": "/espace",
+      "steps": [
+        "Sur « Aujourd’hui », lire la carte de recommandation.",
+        "Choisir une note de 0 à 10, écrire éventuellement ce qu’il faudrait améliorer, puis « Envoyer ma réponse »."
+      ],
+      "expected": "La carte affiche « Merci pour votre réponse ! » ; « Pas cette fois » la retire sans rien enregistrer. Dans les deux cas, elle ne revient pas avant trois mois.",
+      "condition": "Compte ouvert depuis plus de 14 jours, pas de réponse depuis 90 jours"
     }
   ]
 }

@@ -68,6 +68,10 @@
     {
       "id": "espace-testeur",
       "title": "Espace testeur"
+    },
+    {
+      "id": "avis-notes",
+      "title": "Donner son avis et « Mes retours »"
     }
   ],
   "features": [
@@ -1703,6 +1707,58 @@
         "Se connecter avec un compte qui a choisi le français."
       ],
       "expected": "La page passe en anglais et le reste dans ce navigateur ; une fois connecté, la langue du compte l’emporte."
+    },
+    {
+      "id": "common.avis-notes.donner-avis",
+      "area": "avis-notes",
+      "title": "Donner son avis sur LinguaCap depuis le menu du compte",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir le menu du compte (la photo ou les initiales en haut à droite) et choisir « Donner mon avis ».",
+        "Laisser « LinguaCap en général », écrire un avis, garder « Joindre l’écran actuel » coché.",
+        "Cliquer « Envoyer mon avis », puis « Mes retours »."
+      ],
+      "expected": "Le panneau « Merci pour votre avis » affiche le numéro de l’avis ; « Mes retours » le montre dans « Mes avis » avec l’état « Envoyé ». Le texte est limité à 1 000 caractères.",
+      "condition": "Connecté (tous les rôles)"
+    },
+    {
+      "id": "common.avis-notes.fonctionnalite",
+      "area": "avis-notes",
+      "title": "Donner son avis sur une fonctionnalité, avec une note",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir le menu du compte et choisir « Donner mon avis ».",
+        "Choisir « Une fonctionnalité », puis une fonctionnalité dans la liste.",
+        "Choisir une note (de « À revoir » à « Excellent »), écrire un avis et cliquer « Envoyer mon avis »."
+      ],
+      "expected": "La liste ne propose que les fonctionnalités de votre rôle et les communes ; la note apparaît dans « Mes retours › Mes notes » avec le nom de la fonctionnalité, l’avis dans « Mes avis ». « Retirer la note » permet d’envoyer un avis sans note.",
+      "condition": "Connecté (tous les rôles)"
+    },
+    {
+      "id": "common.avis-notes.mes-retours",
+      "area": "avis-notes",
+      "title": "Retrouver et modifier ses avis et ses notes",
+      "where": "/espace/mes-retours",
+      "steps": [
+        "Ouvrir le menu du compte et choisir « Mes retours ».",
+        "Lire « Mes avis » et « Mes notes ».",
+        "Cliquer « Modifier » sur une note, changer la note et cliquer « Enregistrer ma note »."
+      ],
+      "expected": "Chaque avis montre son sujet, son numéro, sa date et son état ; chaque note montre le contenu, les étoiles et les motifs choisis. La note modifiée est mise à jour aussitôt. Personne d’autre que l’équipe ne voit ces retours.",
+      "condition": "Connecté (tous les rôles)"
+    },
+    {
+      "id": "common.avis-notes.reponse-equipe",
+      "area": "avis-notes",
+      "title": "Lire la réponse de l’équipe à son avis",
+      "where": "/espace/mes-retours",
+      "steps": [
+        "Envoyer un avis, puis demander à un administrateur d’y répondre et de le marquer comme traité.",
+        "Ouvrir la cloche et cliquer l’avis « L’équipe LinguaCap a répondu à votre avis ».",
+        "Revenir dans « Mes retours »."
+      ],
+      "expected": "La notification ouvre « Mes retours » sur l’avis, mis en évidence, avec la réponse signée « L’équipe LinguaCap ». Une fois traité, l’avis passe à « Traité » et figure dans « Vous avez dit, nous avons fait ».",
+      "condition": "Après une réponse de l’administration"
     }
   ]
 }

@@ -37,6 +37,8 @@ import '../pilot/learner-dashboard.css';
 import '../pilot/exams.css';
 import { useLiveSignal } from '../../integration/live';
 import { AdSlot } from '../ads/ads';
+import { examTarget } from '../../integration/feedback';
+import { RatingPrompt } from '../feedback/ratings';
 
 const dayTime = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const timeOnly = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -498,6 +500,8 @@ function ResultView({ token, mock, subject, onMock }: { token: string; mock: Moc
         <Link className="btn btn-soft" to={practiceLevelHref(mock.levelCode)}><Flag size={17} aria-hidden="true" /> Voir les exercices à revoir</Link>
         <Link className="btn btn-ghost" to={mockBlockHref(mock.levelCode)}>Autres examens blancs <ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
+      {/* Examen blanc remis : invitation discrète à noter le sujet (EVO-091). */}
+      <RatingPrompt token={token} target={examTarget(`blanc-${mock.subjectKey}`, mock.title, mock.levelCode)} />
       {subject && <History level={mock.levelCode} subject={subject} />}
     </div>
   );

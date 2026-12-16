@@ -76,6 +76,10 @@
     {
       "id": "telephone",
       "title": "Sur téléphone"
+    },
+    {
+      "id": "notes",
+      "title": "Noter les cours et les outils"
     }
   ],
   "features": [
@@ -1687,6 +1691,52 @@
         "Sur téléphone ou tablette, ouvrir « Mes élèves », puis la fiche d’un élève."
       ],
       "expected": "Aucun bouton « Actualiser » : les listes et la fiche se tiennent à jour seules. Si la connexion est coupée plus de quelques secondes, une pastille « Reconnexion… » s’affiche en bas, puis disparaît au retour."
+    },
+    {
+      "id": "teacher.notes.cours",
+      "area": "notes",
+      "title": "Noter un cours depuis « Ajouter des cours »",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans l’onglet « Parcours » d’un élève, cliquer sur « Ajouter des cours » et choisir un niveau.",
+        "Dans la barre d’outils, cliquer « Noter ce cours ».",
+        "Choisir une note et cliquer « Enregistrer ma note »."
+      ],
+      "expected": "La note porte sur le cours du niveau affiché ; le bouton affiche ensuite « Ma note » avec les étoiles. Le professeur ne peut pas noter les modules ni les exercices."
+    },
+    {
+      "id": "teacher.notes.corrections",
+      "area": "notes",
+      "title": "Noter l’outil de correction",
+      "where": "/espace/corrections",
+      "steps": [
+        "Corriger une copie et enregistrer la correction.",
+        "Répondre à « Que pensez-vous de l’outil de correction ? »."
+      ],
+      "expected": "La carte apparaît après l’enregistrement d’une correction, une seule fois ; la note est rangée sous la fonctionnalité « Corrections »."
+    },
+    {
+      "id": "teacher.notes.fiche-eleve",
+      "area": "notes",
+      "title": "Noter la fiche de suivi d’un élève",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir la fiche de trois élèves différents.",
+        "Sur la troisième, répondre à « Que pensez-vous de la fiche de suivi d’un élève ? »."
+      ],
+      "expected": "La carte n’apparaît qu’après trois fiches ouvertes sur cet appareil, une seule fois ; la note est rangée sous « Fiche d’un élève »."
+    },
+    {
+      "id": "teacher.notes.recommandation",
+      "area": "notes",
+      "title": "Répondre à « Recommanderiez-vous LinguaCap à un collègue ? »",
+      "where": "/espace",
+      "steps": [
+        "Sur la vue d’ensemble, lire la carte de recommandation.",
+        "Choisir une note de 0 à 10, puis « Envoyer ma réponse »."
+      ],
+      "expected": "La carte affiche « Merci pour votre réponse ! » ; avec ou sans réponse, elle ne revient pas avant trois mois.",
+      "condition": "Compte ouvert depuis plus de 14 jours, pas de réponse depuis 90 jours"
     }
   ]
 }

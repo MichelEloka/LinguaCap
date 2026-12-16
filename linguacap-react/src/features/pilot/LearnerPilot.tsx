@@ -30,6 +30,8 @@ const CardsPage = lazy(() => import('../cards/CardsPage').then((module) => ({ de
 const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) => ({ default: module.ProfilePage })));
 // Vague 3 : « Mes signalements » (EVO-048, lot F7), ouvert depuis le menu du compte et les avis de réponse.
 const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
+// EVO-091 : « Mes retours » (avis et notes de l'appelant), ouvert depuis le menu du compte et les avis de réponse.
+const MyFeedbackPage = lazy(() => import('../feedback/MyFeedbackPage').then((module) => ({ default: module.MyFeedbackPage })));
 // Vague 4 : annuaire des professeurs et demande de suivi (EVO-023, lot F12), pour l'élève autonome.
 const DirectoryPage = lazy(() => import('../directory/DirectoryPage').then((module) => ({ default: module.DirectoryPage })));
 // Recette (EVO-058) : espace « Tests » du testeur (fonctionnalités à vérifier, retours, avis sur les modules).
@@ -131,6 +133,7 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       <Route path="questions" element={lazyPage(<QuestionsPage token={token} side="learner" />)} />
       <Route path="notifications" element={lazyPage(<NotificationsPage token={token} learner />)} />
       <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side="reporter" />)} />
+      <Route path="mes-retours" element={lazyPage(<MyFeedbackPage token={token} role="learner" />)} />
       <Route path="exercices/*" element={lazyPage(<PracticePage token={token} />)} />
       <Route path="cartes" element={lazyPage(<CardsPage token={token} />)} />
       {/* Annuaire : ouvert dès la langue choisie (l'écran le demande sinon) ; un élève accompagné y lit son professeur. */}

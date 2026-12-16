@@ -12,6 +12,7 @@ import { rankNames } from '../../integration/admin-rights';
 import { forgetOfflineAccount, useOfflineSync, warmOfflineShell } from '../../integration/offline-sync';
 import type { Profile } from '../../integration/api';
 import { legalTextsValidated, screenPattern, signupOpen } from '../../integration/account';
+import { setFeedbackViewer } from '../../integration/feedback';
 import { cancelPushDispatch, forgetDevicePush, requestPushDispatch, syncDevicePush } from '../../integration/push';
 import { forgetUnlock } from '../../integration/device-lock';
 import { DeviceSetupGate, markFreshSignIn, UnlockScreen, useDeviceLock } from '../device/DeviceSetup';
@@ -68,6 +69,8 @@ const FollowerPilot = lazy(() => import('../follower/FollowerPilot').then((modul
 // Signalement d'un écran (EVO-048, lot F7) : « Signaler un problème » du menu du compte.
 const StreakCelebrationGate = lazy(() => import('../streak/StreakCelebration').then((module) => ({ default: module.StreakCelebrationGate })));
 const ReportDialog = lazy(() => import('../reports/ReportDialog').then((module) => ({ default: module.ReportDialog })));
+// « Donner mon avis » (EVO-091) : avis sur LinguaCap ou une fonctionnalité, depuis le menu du compte.
+const FeedbackDialog = lazy(() => import('../feedback/FeedbackDialog').then((module) => ({ default: module.FeedbackDialog })));
 
 /** Champ de mot de passe avec bouton d'affichage (placé hors du libellé pour garder un nom accessible exact). */
 function PasswordField({ label, value, onChange, autoComplete, minLength }: {
@@ -372,6 +375,8 @@ export function ConnectedPage() {
   const [signOutError, setSignOutError] = useState('');
   /** Écran signalé (modèle de route, sans identifiant) pendant que le formulaire de signalement est ouvert. */
   const [reporting, setReporting] = useState<string | null>(null);
+  /** Écran affiché à l'ouverture de « Donner mon avis ». */
+  const [giving, setGiving] = useState<string | null>(null);
   // Jeton stable pour un même compte : le renouvellement du jeton par Supabase (environ toutes les heures) ne recharge ni
   // le profil ni l'espace, et un exercice en cours n'est jamais perdu. Chaque appel envoie le jeton valide du moment
   // (`currentToken`, dans requestApi).
@@ -494,6 +499,7 @@ export function ConnectedPage() {
   }
 
   if (profile && token) {
+    setFeedbackViewer(profile.role);
     // Trois embranchements : élève, suiveur (jamais StaffPilot ni ses liens), personnel. « Tests » (EVO-058) ferme la
     // liste pour un testeur ou l'administration, après les quatre liens de la barre du bas.
     const links = withTestsLink(profile.role === 'learner'
@@ -511,6 +517,7 @@ export function ConnectedPage() {
           onSignOut={signOut} signingOut={signOutBusy} photoUrl={profile.photoUrl} profileHref="/espace/profil"
           onReportProblem={() => setReporting(screenPattern(window.location.pathname))}
           reportsHref={reportsInNavigation ? undefined : '/espace/signalements'}
+          onGiveFeedback={() => setGiving(window.location.pathname)} feedbackHref="/espace/mes-retours"
           bell={<NotificationBell key={profile.id} token={token} role={profile.role} />}>
           {signOutError && <p className="inline-message warning" role="alert">{signOutError}</p>}
           <RealtimeIndicator />
@@ -541,6 +548,12 @@ export function ConnectedPage() {
         {reporting && (
           <Suspense fallback={null}>
             <ReportDialog token={token} target={{ kind: 'screen', screen: reporting }} onClose={() => setReporting(null)} />
+          </Suspense>
+        )}
+        {giving && (
+          <Suspense fallback={null}>
+            <FeedbackDialog token={token} role={profile.role} screen={giving} onClose={() => setGiving(null)}
+              onReportProblem={() => setReporting(screenPattern(giving))} />
           </Suspense>
         )}
       </AccessGate>

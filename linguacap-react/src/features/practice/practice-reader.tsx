@@ -23,6 +23,8 @@ import { QuestionAnchorsProvider, QuestionModeButton } from '../exchanges/Questi
 import { Difficulty, errorText, isDone, nextSeries, plural, sectionSkill, SkillTile, usePractice } from './practice-common';
 import '../pilot/learner-session.css';
 import '../library/library.css';
+import { exerciseTarget } from '../../integration/feedback';
+import { RatingPrompt } from '../feedback/ratings';
 
 const clock = (seconds: number) => {
   const value = Math.abs(Math.round(seconds));
@@ -287,6 +289,10 @@ function ActivityStage({ token, versionId, activityId, back, kicker, badges, til
                     {next && <button type="button" className="btn btn-primary" onClick={() => navigate(next.href)}>{next.label} <ArrowRight size={16} aria-hidden="true" /></button>}
                   </div>
                 </div>
+              )}
+              {/* Série corrigée (hors examen chronométré) : invitation discrète à la noter (EVO-091). */}
+              {exercise && grade && timerMinutes === null && (
+                <RatingPrompt token={token} target={exerciseTarget(activity.id, activity.title, activity.levelCode)} />
               )}
             </article>
           </QuestionAnchorsProvider>

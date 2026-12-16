@@ -3792,7 +3792,8 @@ function loadExtensions(): Promise<Route[]> {
   });
   extensionRoutes ??= Promise.all([
     load('mock-admins', import('./mock-admins')), load('mock-ads', import('./mock-ads')), load('mock-locale', import('./mock-locale')),
-    load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')), load('mock-goals', import('./mock-goals')),
+    load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')),
+    load('mock-feedback', import('./mock-feedback')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-reports', import('./mock-reports')),
     load('mock-followers', import('./mock-followers')), load('mock-exams', import('./mock-exams')),
     load('mock-blancs', import('./mock-blancs')), load('mock-reviews', import('./mock-reviews')), load('mock-directory', import('./mock-directory')),
@@ -3880,7 +3881,8 @@ const signalKinds: [RegExp, string[]][] = [
   [/^\/(me\/deletion|admin\/deletions|admin\/users\/[^/]+\/deletion)/, ['deletions', 'accounts']],
   [/^\/(admin\/users|invitations|admin\/teachers)/, ['accounts', 'assignments']], [/^\/teacher-requests/, ['directory', 'assignments']],
   [/^\/(me\/followers|follower-invitations|followers|learners\/[^/]+\/followers)/, ['followers']],
-  [/^\/(tests|testing|module-reviews)/, ['tests']],
+  [/^\/(tests|testing|module-reviews)/, ['tests']], [/^\/feedback/, ['feedback']],
+  [/^\/feedback\/[^/]+\/(reply|handle)$/, ['notifications']],
   // EVO-080 : cartes et mots, résultats, catalogue publié, ressources, comptes ; EVO-081 : présence.
   [/^\/learning\/(cards|words)/, ['cards']], [/^\/assessments\//, ['results']], [/^\/learning\/(practice|cine)/, ['results']],
   [/^\/(catalogue|media)\//, ['catalogue']], [/^\/learning\/resources/, ['resources']],

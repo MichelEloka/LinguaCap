@@ -27,6 +27,8 @@ import { LexiconLoader } from '../pilot/study-lexicon';
 import { CineSection, useCine } from '../cine/CineLibrary';
 import { PracticeBanner } from '../practice/PracticeBanner';
 import { ModuleReviewCard, reviewedModule } from '../testing/module-reviews';
+import { courseTarget, moduleTarget } from '../../integration/feedback';
+import { RateButton } from '../feedback/ratings';
 import '../pilot/learner-dashboard.css';
 import './library.css';
 import { useLiveTick } from '../../integration/live';
@@ -162,11 +164,13 @@ function ModuleDetail({ level, module, token, languageId, onBack }: { level: Lib
           {module.vocabularyCount > 0 && <span><BookA size={15} aria-hidden="true" /> {module.vocabularyCount} mots</span>}
           {competences.map((name) => { const Icon = competenceIcons[name] ?? BookOpen; return <span key={name} className="lib-chip"><Icon size={13} aria-hidden="true" />{competenceLabels[name] ?? name}</span>; })}
         </div>
-        {module.vocabularyCount > 0 && (
-          <div className="lib-module-tools">
+        <div className="lib-module-tools">
+          {module.vocabularyCount > 0 && (
             <LexiconLoader key={`${level.trackVersionId}/${module.id}`} token={token} versionId={level.trackVersionId} moduleId={module.id} notebook />
-          </div>
-        )}
+          )}
+          {/* Note du module (EVO-091), lue par l'administration seule. */}
+          <RateButton token={token} role="learner" target={moduleTarget(module, level, languageId)} />
+        </div>
       </header>
       <ModuleReviewCard token={token} module={reviewedModule(level, module, languageId)} />
       <ul className="kit-list lib-activities lc-stagger">
@@ -321,6 +325,10 @@ export function LibraryPage({ token }: { token: string }) {
                     <span>{scored.length ? `${Math.round((scored.length / exercises.length) * 100)} % des exercices déjà faits` : 'Aucun exercice fait pour l’instant : lancez-vous !'}</span>
                     <i><b style={{ width: `${Math.max(2, (scored.length / exercises.length) * 100)}%` }} /></i>
                   </div>
+                )}
+                {library.languageId && (
+                  <RateButton token={token} role="learner" className="btn btn-ghost btn-sm lib-rate-course"
+                    target={courseTarget(library.languageId, level.levelCode, level.levelTitle, level.trackVersionId)} />
                 )}
               </div>
             </div>

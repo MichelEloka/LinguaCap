@@ -20,6 +20,7 @@ import { useAttention } from '../exchanges/attention';
 import { StaffQuestionsCard } from '../exchanges/QuestionsPage';
 import { OnlineBadge } from '../presence/OnlineBadge';
 import { AdSlot } from '../ads/ads';
+import { NpsCard } from '../feedback/NpsCard';
 
 const todayLabel = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -354,6 +355,7 @@ export function StaffHome({ profile, educator, token }: { profile: Profile; educ
           <Link className="btn btn-primary" to="/espace/invitations"><UserPlus size={17} aria-hidden="true" /> {admin ? 'Inviter un utilisateur' : 'Inviter un élève'}</Link>
         )} />
       {educator ? <EducatorDashboard admin={admin} token={token} /> : <TeamHome profile={profile} />}
+      {profile.role === 'teacher' && <NpsCard token={token} role="teacher" />}
       <AdSlot placement="accueil" />
     </div>
   );

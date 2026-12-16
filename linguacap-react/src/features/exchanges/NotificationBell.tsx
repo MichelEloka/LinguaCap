@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   AlarmClock, ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
-  FlaskConical, History, MessageCircle, MessageSquareReply, Route as RouteIcon, Settings2, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
+  FlaskConical, History, MessageCircle, MessageSquareHeart, MessageSquareReply, Route as RouteIcon, Settings2, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
@@ -43,7 +43,7 @@ export function bellViewerOf(role?: AccountRole, learner?: boolean): BellViewer 
 
 const todoIcons: Record<BellKind, LucideIcon> = {
   contracts: FileSignature, corrections: ClipboardCheck, questions: HelpCircle, answers: MessageSquareReply, messages: MessageCircle, reports: Flag,
-  signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus, tests: FlaskConical,
+  signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus, tests: FlaskConical, feedback: MessageSquareHeart,
 };
 /**
  * Traitement neutre pour chaque genre (charte « Cahier ») ; seule une demande d'inscription en attente depuis plus de
@@ -61,7 +61,7 @@ function linkOf(item: TodoItem) {
 }
 const noticeIcons: Record<string, LucideIcon> = {
   planning: CalendarClock, path: RouteIcon, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck, report: Flag,
-  follow: UsersRound, directory: UserRoundCheck, tester: FlaskConical, reminder: AlarmClock,
+  follow: UsersRound, directory: UserRoundCheck, tester: FlaskConical, reminder: AlarmClock, feedback: MessageSquareHeart,
 };
 
 const detailNames: Record<string, [string, string]> = {
@@ -69,6 +69,8 @@ const detailNames: Record<string, [string, string]> = {
   overdue: ['en attente depuis plus de 14 jours', 'en attente depuis plus de 14 jours'],
   // Retours des testeurs (EVO-058) : « ne marche pas » et idées nouveaux, avis sur les modules à lire.
   feedback: ['retour nouveau', 'retours nouveaux'], reviews: ['avis sur un module', 'avis sur des modules'],
+  // Avis des utilisateurs (EVO-091) : à traiter et contenus mal notés.
+  new: ['avis à traiter', 'avis à traiter'], lowRated: ['contenu mal noté', 'contenus mal notés'],
 };
 function detailText(item: TodoItem) {
   if (!item.detail) return null;
@@ -89,6 +91,7 @@ const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: 
   deletions: { title: 'Suppressions en attente', hint: 'Élèves à confier ou exécution à reprendre' },
   teacher_requests: { title: 'Demandes de suivi', hint: 'Des élèves autonomes souhaitent votre accompagnement' },
   tests: { title: 'Retours des testeurs', hint: 'Retours et avis sur les modules à lire' },
+  feedback: { title: 'Avis des utilisateurs', hint: 'Avis à traiter et contenus mal notés' },
 };
 // Un genre inconnu de cette version de l'interface (ajout du service) reste affiché, sous un libellé neutre.
 const textsOf = (item: TodoItem) => todoTexts[item.kind] ?? { title: 'À consulter', hint: '' };

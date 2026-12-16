@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Bell, ChevronLeft, Ellipsis, Flag, Inbox, LogOut, PanelLeftClose, PanelLeftOpen, Smartphone, UserRound, X } from 'lucide-react';
+import { Bell, ChevronLeft, Ellipsis, Flag, Inbox, LogOut, MessageSquareHeart, MessagesSquare, PanelLeftClose, PanelLeftOpen, Smartphone, UserRound, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Avatar, Skeleton } from '../../design/kit';
@@ -32,7 +32,7 @@ function initialCollapsed() {
 const otherScreens: [RegExp, string][] = [
   [/\/seance\//, 'Séance'], [/\/evaluation\//, 'Évaluation'], [/\/diagnostic/, 'Diagnostic'], [/\/cine\//, 'Ciné-club'],
   [/^\/espace\/profil/, 'Mon profil'], [/^\/espace\/notifications/, 'Notifications'], [/^\/espace\/questions/, 'Mes questions'],
-  [/^\/espace\/signalements/, 'Mes signalements'], [/^\/espace\/suivi\//, 'Suivi'],
+  [/^\/espace\/signalements/, 'Mes signalements'], [/^\/espace\/suivi\//, 'Suivi'], [/^\/espace\/mes-retours/, 'Mes retours'],
 ];
 
 /**
@@ -60,7 +60,7 @@ const sectionViews = [/^\/espace\/exercices\/[^/]+$/, /^\/espace\/eleves\/demand
  * n'y paraît qu'une fois le titre de la page passé), bouton de retour sur les écrans de détail, écrans de travail en plein
  * écran (`focusScreens`), « Plus » et le menu du compte en feuilles qui montent du bas.
  */
-export function WorkspaceFrame({ links, title, name, children, onSignOut, signingOut, demo, bell, photoUrl, profileHref, onReportProblem, reportsHref }: {
+export function WorkspaceFrame({ links, title, name, children, onSignOut, signingOut, demo, bell, photoUrl, profileHref, onReportProblem, reportsHref, onGiveFeedback, feedbackHref }: {
   links: WorkspaceLink[];
   title: string;
   name?: string;
@@ -77,6 +77,10 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   onReportProblem?: () => void;
   /** « Mes signalements » dans le menu du compte (quand la navigation n'a pas d'entrée « Signalements »). */
   reportsHref?: string;
+  /** « Donner mon avis » (EVO-091) : avis sur LinguaCap ou une fonctionnalité, proposé dans le menu du compte. */
+  onGiveFeedback?: () => void;
+  /** « Mes retours » (EVO-091) : avis et notes de l'appelant, réponses de l'équipe. */
+  feedbackHref?: string;
 }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -240,7 +244,10 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
                     {bell && <Link role="menuitem" to="/espace/notifications"><Bell size={17} aria-hidden="true" /> Notifications</Link>}
                     {!install.installed && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setInstallGuide(true); }}>
                       <Smartphone size={17} aria-hidden="true" /> Installer l’application</button>}
-                    {(onReportProblem || reportsHref) && <span className="ws-menu-separator" role="separator" />}
+                    {(onGiveFeedback || feedbackHref || onReportProblem || reportsHref) && <span className="ws-menu-separator" role="separator" />}
+                    {onGiveFeedback && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onGiveFeedback(); }}>
+                      <MessageSquareHeart size={17} aria-hidden="true" /> Donner mon avis</button>}
+                    {feedbackHref && <Link role="menuitem" to={feedbackHref}><MessagesSquare size={17} aria-hidden="true" /> Mes retours</Link>}
                     {onReportProblem && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onReportProblem(); }}>
                       <Flag size={17} aria-hidden="true" /> Signaler un problème</button>}
                     {reportsHref && <Link role="menuitem" to={reportsHref}><Inbox size={17} aria-hidden="true" /> Mes signalements</Link>}

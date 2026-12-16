@@ -23,6 +23,8 @@ import { errorText, momentText } from '../onboarding/onboarding-kit';
 import './library.css';
 import '../practice/practice.css';
 import { AdSlot } from '../ads/ads';
+import { examTarget } from '../../integration/feedback';
+import { RatingPrompt } from '../feedback/ratings';
 
 type SaveStatus = 'idle' | 'pending' | 'saving' | 'saved' | 'error';
 const partIcons: Record<string, typeof BookOpen> = { lecture: BookOpen, ecoute: Headphones, 'expression-ecrite': PenLine, 'expression-orale': Mic };
@@ -297,6 +299,8 @@ export function PracticeExamPage({ token }: { token: string }) {
           {exam.review
             ? <ExamCorrection exam={exam} review={exam.review} />
             : <Callout tone="info" title="Corrigé indisponible pour le moment">Vos scores par partie indiquent quoi revoir ; le corrigé détaillé s’affichera ici dès que le service le proposera.</Callout>}
+          {/* Entraînement corrigé : invitation discrète à le noter (EVO-091). */}
+          <RatingPrompt token={token} target={examTarget(`entrainement-${exam.levelCode}`, `Entraînement · ${examKindLabels[exam.kind]} ${exam.levelCode}`, exam.levelCode)} />
           <AdSlot placement="examens" />
         </div>
       ) : (

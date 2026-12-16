@@ -21,6 +21,7 @@ import { FollowerSummary } from './FollowerSummary';
 import './follower.css';
 import { OnlineBadge } from '../presence/OnlineBadge';
 import { AdSlot } from '../ads/ads';
+import { NpsCard } from '../feedback/NpsCard';
 
 export function FollowerHome({ token, profile }: { token: string; profile: Profile }) {
   const [list, setList] = useState<FollowedList | null>(null);
@@ -64,7 +65,7 @@ export function FollowerHome({ token, profile }: { token: string; profile: Profi
         {invitations && <div className="fl-page fl-page-top">{invitations}</div>}
         <FollowerSummary key={only.learnerId} token={token} profile={profile} learnerId={only.learnerId} link={only}
           onLeft={() => setReload((value) => value + 1)} />
-        <div className="fl-page"><AdSlot placement="accueil" /></div>
+        <div className="fl-page"><NpsCard token={token} role="follower" /><AdSlot placement="accueil" /></div>
       </>
     );
   }
@@ -84,6 +85,7 @@ export function FollowerHome({ token, profile }: { token: string; profile: Profi
           {list.learners.map((learner) => <LearnerCard key={learner.learnerId} token={token} learner={learner} followerId={profile.id} />)}
         </ul>
       )}
+      <NpsCard token={token} role="follower" />
       <AdSlot placement="accueil" />
     </div>
   );

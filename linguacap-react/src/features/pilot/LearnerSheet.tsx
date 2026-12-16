@@ -39,6 +39,7 @@ import { ThreadView } from '../exchanges/ThreadView';
 import { StaffQuestionsTab } from '../exchanges/QuestionsPage';
 import './reviews.css';
 import { OnlineBadge } from '../presence/OnlineBadge';
+import { LearnerSheetPrompt } from '../feedback/prompts';
 
 interface Sheet {
   profile: { id: string; displayName: string };
@@ -593,8 +594,10 @@ function ReleaseLearner({ token, learnerId, name }: { token: string; learnerId: 
 }
 
 /** `canRelease` : professeur référent, qui peut laisser l'élève (EVO-072). */
-export function LearnerSheetPage({ learnerId, token, canMessage = false, canRelease = false }: {
+export function LearnerSheetPage({ learnerId, token, canMessage = false, canRelease = false, askFeedback = false }: {
   learnerId: string; token: string; canMessage?: boolean; canRelease?: boolean;
+  /** Professeur : invitation discrète à noter la fiche de suivi (EVO-091). */
+  askFeedback?: boolean;
 }) {
   const [params, setParams] = useSearchParams();
   const [focusComposer, setFocusComposer] = useState(false);
@@ -745,7 +748,7 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false, canRele
           </TabPanel>
         </>
       )}
-
+      {askFeedback && sheet && <LearnerSheetPrompt token={token} learnerId={learnerId} />}
     </div>
   );
 }

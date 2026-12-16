@@ -71,7 +71,7 @@ export const termsDocument: LegalDocument = {
     { id: 'vos-contenus', title: 'Vos contenus', blocks: [
       'Vous restez titulaire de ce que vous produisez (messages, textes, enregistrements, ressources d’un professeur). Vous autorisez LinguaCap à les conserver et à les montrer aux seules personnes qui en ont besoin pour votre apprentissage : votre professeur, votre correcteur et l’équipe.',
       'Un professeur ne dépose que des ressources dont il détient les droits ou dont la licence permet l’usage avec ses élèves.',
-      'Vos avis et vos notes sur LinguaCap (application, fonctionnalités, cours, modules, exercices, examens) ne sont lus que par l’administration, pour améliorer le service ; elle peut vous répondre. Ils doivent rester honnêtes et respectueux.',
+      'Vos avis et vos notes sur LinguaCap (application, fonctionnalités, cours, modules, exercices, examens) ne sont lus que par l’administration, pour améliorer le service ; ni votre professeur ni les autres utilisateurs ne les voient. L’administration peut vous répondre. Ils doivent rester honnêtes et respectueux.',
     ] },
     { id: 'disponibilite', title: 'Disponibilité du service', blocks: [
       'LinguaCap est en phase pilote : ses fonctions évoluent et le service peut être interrompu pour maintenance. L’équipe s’efforce de prévenir à l’avance des interruptions prévues.',
@@ -115,7 +115,7 @@ export const privacyDocument: LegalDocument = {
         'Inscription : rôle demandé, langues, présentation et lien professionnel d’un professeur, versions des textes acceptées et date d’acceptation, confirmation d’avoir au moins 15 ans. Élève de moins de 15 ans : la mention « moins de 15 ans » et la confirmation de l’accord d’un parent par la personne qui l’a invité, avec son auteur et sa date.',
         'Apprentissage : objectif, planning, séances, progression, réponses aux exercices, productions écrites et orales, résultats et corrections, carnet de mots et cartes de révision.',
         'Échanges : messages, questions sur le cours, signalements et notifications.',
-        'Avis : vos avis sur LinguaCap et ses fonctionnalités, vos notes des cours, modules, exercices et examens, les motifs choisis, votre réponse à la question « Recommanderiez-vous LinguaCap ? » et les réponses de l’équipe.',
+        'Avis : vos avis sur LinguaCap et ses fonctionnalités, vos notes des cours, modules, exercices et examens, les motifs choisis, votre réponse à la question « Recommanderiez-vous LinguaCap ? », les réponses de l’équipe, l’adresse de l’écran d’où vous écrivez si vous choisissez de la joindre, et les invitations à noter déjà montrées (pour ne pas vous les reproposer).',
         'Données techniques : journaux des services (méthode, adresse de la page sans donnée personnelle, statut, durée), sans adresse IP enregistrée par LinguaCap ; contexte joint à un signalement (version de l’application, taille d’écran, navigateur, système).',
       ] },
     ] },
@@ -153,7 +153,7 @@ export const privacyDocument: LegalDocument = {
       ] },
     ] },
     { id: 'suppression', title: 'Ce que devient votre compte supprimé', blocks: [
-      'Sont effacés : votre profil (nom, adresse, téléphone, photo, présentation), votre compte d’authentification, vos messages et vos questions, vos réponses, vos textes et vos enregistrements, votre carnet de mots, vos cartes, les fichiers que vous avez déposés, ainsi que le texte de vos avis, les motifs choisis et les réponses de l’équipe.',
+      'Sont effacés : votre profil (nom, adresse, téléphone, photo, présentation), votre compte d’authentification, vos messages et vos questions, vos réponses, vos textes et vos enregistrements, votre carnet de mots, vos cartes, les fichiers que vous avez déposés, ainsi que le texte de vos avis, les motifs choisis, les réponses de l’équipe et les invitations à noter déjà montrées.',
       'Restent, sans lien avec vous : les chiffres (séances faites, scores, notes données aux contenus, dates), rattachés à un identifiant qui ne renvoie plus à personne. Un signalement garde son texte, qui décrit un contenu, mais plus son auteur.',
     ] },
     { id: 'droits', title: 'Vos droits', blocks: [

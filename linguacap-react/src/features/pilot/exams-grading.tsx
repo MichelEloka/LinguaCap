@@ -28,6 +28,7 @@ import {
   type ExamPart, type ExamView, type QueueItem,
 } from './exams-shared';
 import { useLiveTick } from '../../integration/live';
+import { correctionSavedEvent } from '../../integration/feedback';
 
 type Points = Record<string, Record<string, number | null>>;
 const tabNames: Record<string, string> = { lecture: 'Lecture', ecoute: 'Écoute', 'expression-ecrite': 'Écrit', 'expression-orale': 'Oral' };
@@ -189,6 +190,7 @@ function GradingCopy({ token, attemptId, item, next, onGraded, mock = false }: {
       setExam(graded);
       setTab('resultat');
       toast(`Correction enregistrée${name.current ? ` pour ${name.current}` : ''}.`);
+      window.dispatchEvent(new Event(correctionSavedEvent));
       onGraded();
     } catch (failure) {
       setError(getError(failure));

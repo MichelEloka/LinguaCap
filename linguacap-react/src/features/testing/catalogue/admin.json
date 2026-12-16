@@ -100,6 +100,10 @@
     {
       "id": "recette",
       "title": "Recette par les testeurs"
+    },
+    {
+      "id": "avis-notes",
+      "title": "Avis et notes des utilisateurs"
     }
   ],
   "features": [
@@ -2510,6 +2514,80 @@
       ],
       "expected": "L’administrateur testeur a son propre tableau (fonctionnalités communes et de l’administration) en plus des onglets de suivi.",
       "condition": "Administrateur testeur"
+    },
+    {
+      "id": "admin.avis-notes.tableau",
+      "area": "avis-notes",
+      "title": "Lire le tableau de bord des avis et des notes",
+      "where": "/espace/avis",
+      "steps": [
+        "Ouvrir « Avis » dans le menu.",
+        "Passer de « 30 jours » à « 90 jours » puis « 12 mois » ; filtrer sur un rôle puis sur un genre de contenu.",
+        "Ouvrir « Évolution sur 12 mois » sous la note de recommandation."
+      ],
+      "expected": "Les tuiles « Note moyenne », « Note de recommandation », « Invitations suivies d’une note » et « Avis à traiter » suivent les filtres, comme les notes par genre de contenu, la note moyenne par semaine, les motifs et les tableaux « Par rôle » et « Par fonctionnalité ». Les comptes de test sont exclus et comptés à part.",
+      "condition": "Administration"
+    },
+    {
+      "id": "admin.avis-notes.contenus-a-revoir",
+      "area": "avis-notes",
+      "title": "Repérer les contenus mal notés",
+      "where": "/espace/avis?onglet=contenus",
+      "steps": [
+        "Ouvrir l’onglet « Contenus à revoir ».",
+        "Cliquer « Voir les notes » sur un contenu."
+      ],
+      "expected": "La liste montre les contenus notés en moyenne sous 3 sur 5 avec au moins 5 notes, les plus mal notés d’abord, avec leurs motifs ; le panneau détaille la répartition des étoiles et chaque note avec son auteur (« Compte de test » signalé).",
+      "condition": "Administration"
+    },
+    {
+      "id": "admin.avis-notes.repondre",
+      "area": "avis-notes",
+      "title": "Répondre à un avis",
+      "where": "/espace/avis?onglet=boite",
+      "steps": [
+        "Ouvrir l’onglet « Boîte de réception » et cliquer un avis « À traiter ».",
+        "Écrire une réponse dans « Répondre à {prénom} » et cliquer « Envoyer la réponse »."
+      ],
+      "expected": "La réponse s’ajoute sous l’avis, signée « L’équipe LinguaCap » ; l’auteur reçoit « L’équipe a répondu à votre avis » dans sa cloche.",
+      "condition": "Administration"
+    },
+    {
+      "id": "admin.avis-notes.traiter",
+      "area": "avis-notes",
+      "title": "Marquer un avis comme traité, puis le remettre à traiter",
+      "where": "/espace/avis?onglet=boite",
+      "steps": [
+        "Ouvrir un avis « À traiter » et cliquer « Marquer comme traité ».",
+        "Écrire ce qui a été fait (facultatif) et cliquer « Confirmer : traité ».",
+        "Filtrer sur « Traités », rouvrir l’avis et cliquer « Remettre à traiter »."
+      ],
+      "expected": "L’avis passe à « Traité » et quitte la file « À traiter » ; l’auteur reçoit « Vous avez dit, nous avons fait ». Remis à traiter, il revient dans la file et les compteurs suivent.",
+      "condition": "Administration"
+    },
+    {
+      "id": "admin.avis-notes.filtres",
+      "area": "avis-notes",
+      "title": "Filtrer la boîte de réception",
+      "where": "/espace/avis?onglet=boite",
+      "steps": [
+        "Dans « Boîte de réception », passer de « À traiter » à « Traités » puis « Tous ».",
+        "Filtrer par genre (« LinguaCap en général », « Fonctionnalité », « Commentaire d’une note », « Note de recommandation ») puis par rôle."
+      ],
+      "expected": "La liste suit les filtres et les compteurs des onglets restent justes ; sans résultat, un message l’indique.",
+      "condition": "Administration"
+    },
+    {
+      "id": "admin.avis-notes.cloche",
+      "area": "avis-notes",
+      "title": "Être prévenu des avis à traiter",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir la cloche.",
+        "Cliquer « Avis des utilisateurs »."
+      ],
+      "expected": "La ligne compte les avis à traiter, comme le badge du lien « Avis » dans le menu, et cite les contenus mal notés ; elle ouvre la boîte de réception.",
+      "condition": "Administration"
     }
   ]
 }

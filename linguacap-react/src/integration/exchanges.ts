@@ -258,7 +258,8 @@ export function sameAnchor(stored: QuestionAnchor, element: QuestionAnchor): 'ex
  * d'élèves sans réponse, réponses non vues (élève), messages non lus, signalements (plus tard).
  */
 /** `tests` (EVO-058, administration) : retours des testeurs nouveaux et avis sur les modules à lire (`detail` : feedback, reviews). */
-export type TodoKind = 'contracts' | 'corrections' | 'questions' | 'answers' | 'messages' | 'reports' | 'teacher_requests' | 'tests';
+/** `feedback` (EVO-091, administration) : avis des utilisateurs à traiter et contenus mal notés (`detail` : new, lowRated). */
+export type TodoKind = 'contracts' | 'corrections' | 'questions' | 'answers' | 'messages' | 'reports' | 'teacher_requests' | 'tests' | 'feedback';
 export interface TodoItem { kind: TodoKind; count: number; link: string; detail?: Record<string, number> | null }
 /** `unavailable` : sources injoignables (jamais comptées 0) ; `unreadUpdates` : avis non lus. */
 export interface NotificationSummary {
@@ -293,10 +294,11 @@ export const todoLabels: Record<TodoKind, { one: string; many: string; staff?: s
   reports: { one: 'signalement', many: 'signalements' },
   teacher_requests: { one: 'demande de suivi', many: 'demandes de suivi' },
   tests: { one: 'retour de testeur', many: 'retours de testeurs' },
+  feedback: { one: 'avis à traiter', many: 'avis à traiter' },
 };
 export const unavailableLabels: Record<TodoKind, string> = {
   contracts: 'Contrats', corrections: 'Corrections', questions: 'Questions', answers: 'Réponses', messages: 'Messages', reports: 'Signalements',
-  teacher_requests: 'Demandes de suivi', tests: 'Retours des testeurs',
+  teacher_requests: 'Demandes de suivi', tests: 'Retours des testeurs', feedback: 'Avis des utilisateurs',
 };
 
 /** Catégories d'avis que l'élève ou le personnel peut masquer (les « À traiter » ne se masquent pas). */
@@ -312,6 +314,8 @@ export const notificationCategories: { kind: string; label: string; hint: string
   { kind: 'directory', label: 'Annuaire des professeurs', hint: 'Demande de suivi acceptée, refusée ou expirée' },
   // Rappels automatiques (EVO-062 et EVO-064, contrat 1.18.0) : créés par le traitement de Suivi, aux heures de Paris.
   { kind: 'reminder', label: 'Rappels', hint: 'Séance du jour, série en jeu, relances, bilans, cartes, élèves en alerte, point du jour' },
+  // Avis et notes (EVO-091, contrat 1.31.0) : réponse de l'équipe à un avis, avis traité.
+  { kind: 'feedback', label: 'Réponses à vos avis', hint: 'Réponse de l’équipe LinguaCap, avis traité' },
 ];
 /** Catégorie d'un avis d'après son genre (`planning_updated` → `planning`). */
 export const notificationCategory = (kind: string) => kind.split('_')[0];

@@ -28,6 +28,8 @@ import '../sessions/sessions.css';
 import { capitalize, localDate } from './learner-calendar';
 import { LevelSpans, errorText, formatShortDay, useLoad } from './staff-contracts';
 import { plural } from './staff-kit';
+import { courseTarget } from '../../integration/feedback';
+import { RateButton } from '../feedback/ratings';
 
 interface Choice { level: LibraryLevel; module: LibraryModule; activity: LibraryActivityItem | null }
 type Source = 'library' | 'resources';
@@ -255,6 +257,11 @@ export function AddCourseDrawer({ path, learnerName, token, onClose, onChanged, 
               )}
               <SearchField value={query} onChange={setQuery} label={wantsResources ? 'Rechercher une ressource' : 'Rechercher un cours'}
                 placeholder={wantsResources ? 'Rechercher une ressource' : 'Rechercher un module ou une activité'} />
+              {/* Professeur : note du cours du niveau affiché (EVO-091), lue par l'administration seule. */}
+              {!wantsResources && level && library.data?.languageId && (
+                <RateButton token={token} className="btn btn-ghost btn-sm"
+                  target={courseTarget(library.data.languageId, level.levelCode, level.levelTitle, level.trackVersionId)} />
+              )}
             </div>
 
             {wantsResources ? (

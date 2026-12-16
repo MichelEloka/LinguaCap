@@ -28,6 +28,10 @@
     {
       "id": "profil",
       "title": "Profil du suiveur"
+    },
+    {
+      "id": "recommandation",
+      "title": "Note de recommandation"
     }
   ],
   "features": [
@@ -655,6 +659,18 @@
         "Réactiver « Suiveurs »."
       ],
       "expected": "Seules « Suiveurs » et « Signalements » sont proposées ; « Suiveurs » masquée, les avis d’invitation, d’étape et du lundi disparaissent de la cloche, les messages non lus restent dans « À traiter »."
+    },
+    {
+      "id": "follower.recommandation.repondre",
+      "area": "recommandation",
+      "title": "Répondre à « Recommanderiez-vous LinguaCap à un proche ? »",
+      "where": "/espace",
+      "steps": [
+        "Sur l’accueil du suivi, lire la carte de recommandation.",
+        "Choisir une note de 0 à 10, écrire éventuellement un commentaire, puis « Envoyer ma réponse »."
+      ],
+      "expected": "La carte affiche « Merci pour votre réponse ! » ; le commentaire devient un avis lu par l’administration, visible dans « Mes retours ».",
+      "condition": "Compte ouvert depuis plus de 14 jours, pas de réponse depuis 90 jours"
     }
   ]
 }

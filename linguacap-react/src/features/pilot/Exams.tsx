@@ -28,6 +28,9 @@ import {
 import './exams.css';
 import { useLiveSignal } from '../../integration/live';
 import { AdSlot } from '../ads/ads';
+import { correctionSavedEvent, examTarget, featureTarget } from '../../integration/feedback';
+import { useEventFlag } from '../feedback/prompts';
+import { RatingPrompt } from '../feedback/ratings';
 
 export { examNames };
 
@@ -342,6 +345,11 @@ function ExamPage({ token }: { token: string }) {
         </>
       )}
 
+      {/* Copie corrigée : invitation discrète à noter l'examen (EVO-091). */}
+      {exam?.status === 'graded' && (
+        <RatingPrompt token={token} target={examTarget(`passage-${exam.definition.levelCode}-${examKind}`,
+          `${passage ? PASSAGE_NAME : examNames[examKind]} ${exam.definition.levelCode}`, exam.definition.levelCode)} />
+      )}
       {exam?.status === 'graded' && <AdSlot placement="examens" />}
 
       {exam?.status === 'submitted' && !passage && (<>{errorBox}<SubmittedView exam={exam} />{historyCard}</>)}
@@ -459,17 +467,24 @@ function ExamPage({ token }: { token: string }) {
  * Page Corrections : onglets « Copies | Missions | Répétitions orales » au-dessus de la file et du détail. Les routes
  * des missions et des répétitions passent avant celle des copies (`:attemptId?`).
  */
-export function GradingPanel({ token }: { token: string }) {
+export function GradingPanel({ token, role }: { token: string; role?: string }) {
   const { pathname } = useLocation();
   const section = correctionSection(pathname);
   const { counts, refresh } = useCorrectionCounts(token, pathname);
+  // Avis des professeurs (EVO-091) : après une correction enregistrée, invitation discrète à noter l'outil de correction.
+  const saved = useEventFlag(correctionSavedEvent);
+  const [reviewed, setReviewed] = useState(false);
+  const changed = () => { refresh(); setReviewed(true); };
   return (
     <div className="rv-panel">
       <CorrectionsTabs section={section} counts={counts} />
+      {role === 'teacher' && (saved || reviewed) && (
+        <RatingPrompt token={token} target={featureTarget('teacher.corrections', 'Corrections')} question="Que pensez-vous de l’outil de correction ?" />
+      )}
       <div className="kit-tabpanel" role="tabpanel" id={`corrections-panel-${section}`} aria-labelledby={`corrections-${section}`}>
         <Routes>
-          <Route path="missions/:reviewId?" element={<ReviewsWorkspace token={token} kind="mission" onChanged={refresh} />} />
-          <Route path="oral/:reviewId?" element={<ReviewsWorkspace token={token} kind="speech" onChanged={refresh} />} />
+          <Route path="missions/:reviewId?" element={<ReviewsWorkspace token={token} kind="mission" onChanged={changed} />} />
+          <Route path="oral/:reviewId?" element={<ReviewsWorkspace token={token} kind="speech" onChanged={changed} />} />
           <Route path=":attemptId?" element={<GradingWorkspace token={token} />} />
         </Routes>
       </div>

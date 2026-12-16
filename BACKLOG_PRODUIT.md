@@ -69,7 +69,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-088 | Fiches gratuites « Apprendre l’allemand » ouvertes à tous, avec exercice d’essai ; robots.txt, plan du site et pages introuvables non indexées | P0 · ✅ fait, à déployer | M | EVO-085 |
 | EVO-089 | Textes juridiques complétés et validés, inscription publique ouverte ; accord d’un parent confirmé pour un élève de moins de 15 ans | P0 · ✅ fait, à déployer | M | EVO-086 |
 | EVO-090 | Fiches gratuites : encadré « avant-goût » vers l’inscription et la connexion, annonce discrète pour les visiteurs (emplacement « Fiches gratuites ») | P0 · ✅ fait, à déployer | S | EVO-088 |
-| EVO-091 | Avis et notes : chaque utilisateur donne son avis et note cours, modules, exercices et examens ; indicateurs, alertes et réponses pour l’administration | P0 · (en cours) | L | — |
+| EVO-091 | Avis et notes : chaque utilisateur donne son avis et note cours, modules, exercices et examens ; indicateurs, alertes et réponses pour l’administration | P0 · ✅ fait, à déployer | L | — |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -611,13 +611,30 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     jamais au milieu d’une explication ni d’un exercice, aucune pour un compte connecté.
   - Nouvel emplacement « Fiches gratuites » dans « Publicités » (réglage général et interrupteur), lu sans compte par
     `GET /public/ads` ; il réutilise le bloc AdSense de la bibliothèque.
-- **EVO-091 Avis et notes.** *(en cours)* Demande du responsable produit, 16/12/2026 : chaque utilisateur donne son
+- ✅ **EVO-091 Avis et notes.** *Fait le 16/12/2026, à déployer.* Demande du responsable produit, 16/12/2026 : chaque utilisateur donne son
   avis sur l’application, une fonctionnalité ou les cours, et note chaque cours, module, exercice ou examen ; les avis
   remontent à l’administration, avec des indicateurs pour améliorer l’expérience. Décisions : tous les comptes ;
   administration seule ; avis nominatifs, réponse et « traité » avec avis à l’auteur ; note de recommandation (0 à 10)
   environ tous les 3 mois ; alerte sur un contenu mal noté ; motifs rapides pour une note basse ; avis des professeurs
   sur les outils de suivi et de correction ; note discrète en fin d’activité, une fois par contenu, et « Donner mon
   avis » toujours accessible.
+  - Menu du compte : « Donner mon avis » (LinguaCap en général ou une fonctionnalité, note facultative, écran actuel
+    joint au choix, 5 avis par jour) et « Mes retours » (avis, réponses de l’équipe, « Vous avez dit, nous avons fait »,
+    notes modifiables).
+  - Notes de 1 à 5 avec motifs rapides pour 3 ou moins et commentaire facultatif : « Noter ce module » et « Noter ce
+    cours » dans la bibliothèque (cours aussi pour le professeur), invitations en fin de module, de série d’exercices,
+    d’examen (passage, blanc, entraînement) et de révision des cartes ; professeur : outil de correction et fiche de
+    suivi d’un élève. Le service décide de chaque invitation : une fois par contenu, 1 par 20 h, 3 par 7 jours, pause
+    de 30 jours après 3 sans réponse, un exercice par 7 jours.
+  - Note de recommandation (0 à 10) sur l’accueil de l’élève, du professeur et du suiveur : 14 jours après la
+    première visite, puis tous les 90 jours, jamais le jour d’une autre invitation.
+  - Administration (lien « Avis ») : tableau de bord (note moyenne, recommandation, invitations suivies d’une note,
+    avis à traiter et délai de première réponse ; notes par genre, par semaine, motifs, évolution sur 12 mois, par
+    rôle et par fonctionnalité ; comptes de test exclus), contenus à revoir (moyenne sous 3 avec au moins 5 notes),
+    boîte de réception (filtres, réponse, « traité » avec note montrée à l’auteur, remise à traiter) ; avis à
+    l’auteur dans sa cloche ; « Avis des utilisateurs » dans la cloche de l’administration et son récapitulatif.
+  - Données : 6 tables de Suivi ; à l’effacement d’un compte, avis, réponses et invitations effacés, notes et
+    recommandations gardées sans lien ; textes juridiques précisés (version inchangée).
 
 
 ## P1 · Correctifs
@@ -825,7 +842,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 14. ✅ **« Ciné-club conforme »** : EVO-087 (barre sous l’image, lien « Regarder sur YouTube ») ; livré en production le 15/12/2026.
 15. **« Contenu public et ouverture »** : EVO-088 (fiches « Apprendre l’allemand », robots.txt, plan du site), EVO-089
     (textes validés, inscription ouverte, accord d’un parent), EVO-090 (avant-goût et annonce des fiches) ; faits, à
-    déployer avec EVO-091 (avis et notes, en cours).
+    déployer avec EVO-091 (avis et notes, fait).
 
 ## Questions encore ouvertes
 
