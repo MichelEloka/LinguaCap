@@ -118,7 +118,7 @@ export function ProfilePage({ profile, token, onProfileChange }: {
         {tab === 'suiveurs' && me.role === 'learner' && <MyFollowersPanel token={token} canInvite={hasRight(me, 'invite')} />}
         {tab === 'avis' && me.role === 'teacher' && <TeacherReviewsPanel token={token} teacherId={me.id} />}
         {tab === 'preferences' && <PreferencesPanel me={me} token={token} onChange={update} />}
-        {tab === 'securite' && <SecurityPanel me={me} onRefresh={refresh} />}
+        {tab === 'securite' && <SecurityPanel me={me} token={token} onRefresh={refresh} />}
         {tab === 'notifications' && <NotificationsPanel role={me.role} token={token} userId={me.id} />}
       </TabPanel>
       {editingPhoto && <PhotoEditor token={token} role={me.role} onClose={() => setEditingPhoto(false)} onSaved={update} />}

@@ -12,6 +12,7 @@ import { createReauthClient, supabase, type ProfileV2 } from '../../integration/
 import { deactivateMyAccount, DELETION_GRACE_DAYS, downloadMyData, formatLongDate, requestMyDeletion } from '../../integration/account';
 import { isSuperAdmin } from '../../integration/admin-rights';
 import { authErrorText, PASSWORD_RULE_TEXT, passwordRules } from './profile-model';
+import { PhoneCard } from '../account/PhoneVerification';
 import '../account/account.css';
 
 /** Adresse de retour des liens de confirmation, autorisée telle quelle dans la configuration Auth. */
@@ -41,7 +42,7 @@ async function sessionToken(): Promise<string | null> {
  * déconnexion des autres appareils, export des données, désactivation (EVO-071) et suppression du compte (EVO-049). Tout passe par Supabase Auth dans le navigateur : aucun service LinguaCap ne voit
  * un mot de passe ni n'écrit l'adresse ; Identités recopie seulement l'adresse vérifiée à la lecture de /me.
  */
-export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () => Promise<void> }) {
+export function SecurityPanel({ me, token, onRefresh }: { me: ProfileV2; token?: string; onRefresh: () => Promise<void> }) {
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [user, setUser] = useState<User | null>(null);
@@ -191,6 +192,8 @@ export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () 
             </button>
           </div>
         </Card>
+
+        <PhoneCard me={me} token={token ?? null} onChanged={() => void onRefresh()} />
 
         <Card title="Mot de passe" icon={<KeyRound size={18} />} description={`${PASSWORD_RULE_TEXT}. Choisissez-en un que vous n’utilisez nulle part ailleurs.`}>
           {passwordChanged && (

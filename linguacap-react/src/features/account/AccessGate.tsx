@@ -14,6 +14,7 @@ import {
 } from '../../integration/account';
 import { activeLocale, locales, localeNames, type Locale } from '../../i18n/locale';
 import { AccessHead, AccessLayout } from '../access/access-layout';
+import { PhoneGate } from './PhoneVerification';
 import './account.css';
 
 /**
@@ -34,6 +35,10 @@ export function AccessGate({ profile, token, children, onSignOut, signingOut = f
     // Langue pas encore choisie (EVO-070) : la question passe avant l'espace, une seule fois.
     if (profile.nativeLanguage === null && onProfileChange) {
       return <LanguageQuestion token={token} onSignOut={signOut} signingOut={signingOut} onProfileChange={onProfileChange} />;
+    }
+    // Téléphone vérifié exigé par l'administration (EVO-096) : avant l'espace, une fois la langue choisie.
+    if (profile.phone?.required && onProfileChange) {
+      return <PhoneGate profile={profile as ProfileV2} token={token} onProfileChange={onProfileChange} onSignOut={signOut} signingOut={signingOut} />;
     }
     return <>{children}</>;
   }

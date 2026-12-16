@@ -149,7 +149,7 @@ class ForwardingTest {
             } else if (path.matches("/v1/(messages|questions|notifications|me/profile|admin/users|media/profile-photo"
                     + "|learning/(practice|cards|streak)|tracks"
                     // Vague 3 : suppression, export, inscription, signalements, séances, ressources, examens de passage.
-                    + "|me/(deletion|export|signup|terms)|admin/(signups|deletions)|reports|learning/(paths|resources|course-recommendations)"
+                    + "|me/(deletion|export|signup|terms|phone)|admin/(signups|deletions)|reports|learning/(paths|resources|course-recommendations)"
                     + "|media/resource-files|assessments/exams"
                     // Vague 4 : examens blancs, réglage d'auto-évaluation, suiveurs, synthèse du suiveur, annuaire et demandes.
                     + "|assessments/(mock-exams|grading-settings)|me/(followers|followed|directory-card)|learners/[0-9a-f-]{36}/(followers|under-15)"
@@ -629,6 +629,42 @@ class ForwardingTest {
         authorized().contentType(ContentType.JSON).body(request).when().post("/api/v1/me/terms")
                 .then().statusCode(403).body("code", equalTo("ACCOUNT_RESTRICTED")).body("state", equalTo("pending_approval"));
         assertFalse(Stub.HEADERS.containsKey("/v1/me/terms"), "garde des comptes restreints");
+    }
+
+    /**
+     * Vérification du téléphone par SMS (EVO-096) : code demandé puis code saisi, relayés à Identités comme me/terms,
+     * sans jeton ; compte ouvert seulement.
+     */
+    @Test
+    void laVerificationDuTelephoneEstRelayeeAIdentites() throws IOException {
+        Map<String, String> requests = Map.of("me/phone/code", "{\"phone\":\"+33612345678\"}",
+                "me/phone/verification", "{\"code\":\"123456\"}");
+        for (Map.Entry<String, String> entry : requests.entrySet()) {
+            String path = entry.getKey();
+            String request = entry.getValue();
+            Stub.me = OPEN_PROFILE;
+            authorized().contentType(ContentType.JSON).body(request).when().post("/api/v1/" + path)
+                    .then().statusCode(200).header("Cache-Control", "no-store").body("method", equalTo("POST"));
+            assertEquals(Stub.JSON.readTree(request), Stub.JSON.readTree(Stub.BODIES.get("/v1/" + path)), "corps transmis tel quel");
+            assertNull(Stub.HEADERS.get("/v1/" + path).get("authorization"), "aucun jeton vers Identités");
+            assertEquals(USER_ID, Stub.HEADERS.get("/v1/" + path).get("x-linguacap-actor"));
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body(request).when().post("/api/v1/" + path + "?phone=33612345678")
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+            authorized().contentType(ContentType.JSON).body("[]").when().post("/api/v1/" + path)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+            authorized().when().get("/api/v1/" + path).then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            authorized().contentType(ContentType.JSON).body(request).when().put("/api/v1/" + path)
+                    .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            assertFalse(Stub.HEADERS.containsKey("/v1/" + path), "aucun relais d'une demande refusée");
+            // Le compte doit être ouvert : la route n'est pas permise à un compte restreint.
+            assertFalse(Gateway.RESTRICTED_ROUTES.contains("POST " + path));
+            Stub.me = profile("{\"state\":\"pending_approval\"}");
+            authorized().contentType(ContentType.JSON).body(request).when().post("/api/v1/" + path)
+                    .then().statusCode(403).body("code", equalTo("ACCOUNT_RESTRICTED")).body("state", equalTo("pending_approval"));
+            assertFalse(Stub.HEADERS.containsKey("/v1/" + path), "garde des comptes restreints");
+        }
+        authorized().when().get("/api/v1/me/phone").then().statusCode(404).body("code", equalTo("NOT_FOUND"));
     }
 
     @Test

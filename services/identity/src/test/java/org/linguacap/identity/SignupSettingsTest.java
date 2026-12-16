@@ -62,7 +62,7 @@ class SignupSettingsTest {
     }
 
     /** Service de SMS configuré ou non, sans lecture de configuration. */
-    static final class FakePhone extends PhoneService {
+    static final class FakePhone extends PhoneSettings {
         final boolean available;
 
         FakePhone(boolean available) {

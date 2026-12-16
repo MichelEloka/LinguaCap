@@ -2041,6 +2041,19 @@
       "expected": "La fiche explique que la personne utilise déjà LinguaCap ; valider clôt l’examen sans prévenir la personne (la demande passe « Validée »). Refuser supprimerait le compte avec ce qu’elle y a fait."
     },
     {
+      "id": "admin.inscriptions.telephone-obligatoire",
+      "area": "inscriptions",
+      "title": "Rendre le téléphone vérifié obligatoire",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "condition": "Supra ou chef administrateur ; envoi des SMS configuré (Twilio)",
+      "steps": [
+        "Carte « Ouverture des inscriptions » : activer « Téléphone vérifié obligatoire ».",
+        "Se connecter avec un compte d’élève qui n’a pas de numéro vérifié.",
+        "Revenir et désactiver « Téléphone vérifié obligatoire »."
+      ],
+      "expected": "« Téléphone vérifié désormais obligatoire. » s’affiche ; l’élève voit « Vérifiez votre numéro de téléphone » avant son espace. Le supra et le chef administrateur ne sont jamais bloqués. Désactivé, plus rien n’est exigé."
+    },
+    {
       "id": "admin.inscriptions.ouverture-tout-ferme",
       "area": "inscriptions",
       "title": "Fermer les inscriptions des deux profils",

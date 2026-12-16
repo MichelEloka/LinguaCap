@@ -24,7 +24,7 @@ public class SignupSettingsResource {
     @Inject Accounts accounts;
     @Inject IdentityStore store;
 
-    @Inject PhoneService phone;
+    @Inject PhoneSettings phone;
 
     @ConfigProperty(name = "lingua.signup.open", defaultValue = "false") boolean available;
 
@@ -43,7 +43,9 @@ public class SignupSettingsResource {
         SignupSettings.Change wanted = change == null ? null
                 : new SignupSettings.Change(change.learner(), change.teacher(), change.immediateAccess(), change.phoneRequired());
         AccountRules.checkSignupSettingsChange(caller, wanted, phone.available());
-        return view(store.updateSignupSettings(caller.id(), wanted, accounts.requestId()));
+        SignupSettings updated = store.updateSignupSettings(caller.id(), wanted, accounts.requestId());
+        phone.forget();
+        return view(updated);
     }
 
     /**

@@ -34,6 +34,7 @@ public class IdentityResource {
     @Inject PersonalExport exports;
     @Inject SignupStore signups;
     @Inject Erasure erasure;
+    @Inject PhoneSettings phoneSettings;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
     String openLanguages;
@@ -320,7 +321,15 @@ public class IdentityResource {
                 AccountRules.termsPending(account, termsVersion), account.tester(), account.testAccount(),
                 AdminRights.superAdmin(account) || AdminRights.chief(account) ? account.adminRank() : null,
                 List.copyOf(AdminRights.effective(account)), account.nativeLanguage(),
-                ads(account));
+                ads(account), phone(account));
+    }
+
+    /**
+     * Téléphone du compte (EVO-096). Sans le composant (ressource construite à la main par un test), la vérification
+     * est en sommeil, comme sans Twilio.
+     */
+    private PhoneStatus phone(Account account) {
+        return phoneSettings == null ? PhoneRules.view(account, false, false) : phoneSettings.view(account);
     }
 
     /** Publicités du compte (EVO-085) : réglage du compte et réglage général de la plateforme. */
@@ -358,13 +367,21 @@ public class IdentityResource {
      * rôle ; testAccount : compte de test, créé par l'invitation d'un testeur ; adminRank : super (supra
      * administrateur), chief (chef administrateur) ou null ; rights : droits effectifs du compte (EVO-069) ;
      * nativeLanguage : langue de l'interface (fr ou en), null tant que la personne ne l'a pas choisie (EVO-070) ;
-     * ads : publicités montrées au compte (EVO-085).
+     * ads : publicités montrées au compte (EVO-085) ; phone : téléphone du compte et sa vérification (EVO-096).
      */
     public record CurrentProfile(UUID id, String displayName, String role, List<String> permissions,
                                  String languageId, UUID teacherId, TeacherProfile teacherProfile,
                                  String email, String bio, UUID photoId, String photoUrl, Access access,
                                  boolean termsPending, boolean tester, boolean testAccount, String adminRank,
-                                 List<String> rights, String nativeLanguage, Ads ads) {}
+                                 List<String> rights, String nativeLanguage, Ads ads, PhoneStatus phone) {}
+
+    /**
+     * Téléphone du compte (EVO-096). number : numéro vérifié (E.164), ou null ; pending : numéro auquel un code a été
+     * envoyé et qui attend sa vérification, ou null ; verified : le numéro est vérifié ; available : la vérification
+     * par SMS est en service (Twilio configuré) ; required : le compte doit vérifier son numéro (en service, exigée par
+     * le réglage, pas encore faite), jamais pour le supra administrateur ni le chef administrateur.
+     */
+    public record PhoneStatus(String number, String pending, boolean verified, boolean required, boolean available) {}
 
     /**
      * Publicités du compte (EVO-085). shown : jamais pour le supra et le chef administrateur, sinon selon le réglage

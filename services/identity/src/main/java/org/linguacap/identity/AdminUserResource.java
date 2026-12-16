@@ -261,13 +261,16 @@ public class AdminUserResource {
      * administrateur, vu de lui seul), chief (chef administrateur) ou null ; rights : droits effectifs (EVO-069).
      * selfDeactivated : compte désactivé par la personne elle-même, qui le réactive en se reconnectant (EVO-071).
      * adsEnabled : réglage des publicités du compte (EVO-085), sans effet sur le supra et le chef administrateur.
+     * phone : numéro de téléphone vérifié du compte (EVO-096), lu par l'administration seulement, ou null ;
+     * phoneVerified : ce numéro a été vérifié par un code SMS.
      */
     public record AdminUser(UUID id, String displayName, String email, String role, String status,
                             List<String> permissions, UUID teacherId, String teacherName, String languageId,
                             UUID reviewerId, String reviewerName, String invitedAt, String activatedAt,
                             String lastSeenAt, String createdAt, String disabledAt, String bio, String photoUrl,
                             boolean tester, boolean testAccount, String testerSince, String adminRank,
-                            List<String> rights, boolean selfDeactivated, boolean adsEnabled) {}
+                            List<String> rights, boolean selfDeactivated, boolean adsEnabled,
+                            String phone, boolean phoneVerified) {}
 
     public record Assignment(UUID personId, String personName, UUID assignedBy, String assignedByName,
                              String startedAt, String endedAt) {}

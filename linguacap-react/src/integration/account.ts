@@ -180,6 +180,25 @@ export function oauthFailure(location: Pick<Location, 'search' | 'hash'>): strin
   return 'La connexion avec Google n’a pas abouti. Réessayez, ou connectez-vous avec votre adresse e-mail.';
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Téléphone vérifié par SMS (EVO-096, contrat 1.33.0)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Demande un code pour ce numéro (forme libre : espaces, points, 00 ou + avec l'indicatif du pays). */
+export const requestPhoneCode = (token: string, phone: string) =>
+  requestApi<void>('/me/phone/code', token, { method: 'POST', body: { phone } });
+
+/** Saisit le code reçu : le numéro devient celui du compte ; renvoie le profil. */
+export async function verifyPhoneCode(token: string, code: string): Promise<ProfileV2> {
+  return parseProfile(await requestApi('/me/phone/verification', token, { method: 'POST', body: { code: code.replace(/\s+/g, '') } }));
+}
+
+/** Numéro affiché lisiblement : « +33 6 12 34 56 78 » pour la France, groupes de trois chiffres ailleurs. */
+export function formatPhone(number: string): string {
+  if (/^\+33[1-9]\d{8}$/.test(number)) return `+33 ${number[3]} ${number.slice(4).replace(/(\d{2})(?=\d)/g, '$1 ')}`;
+  return number.replace(/^(\+\d{1,3})(\d+)$/, (_, country: string, rest: string) => `${country} ${rest.replace(/(\d{3})(?=\d)/g, '$1 ')}`);
+}
+
 /** Retire la demande d'un compte en attente : le compte est effacé tout de suite (§7.5). */
 export function withdrawSignup(token: string) {
   return requestApi('/me/signup/withdraw', token, { method: 'POST', body: {} });

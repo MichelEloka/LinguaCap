@@ -3789,6 +3789,7 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * EVO-081 : présence « En ligne » (`mock-presence`, routes propres).
  * EVO-085 : publicités (`mock-ads`, juste après `mock-admins` : son réglage passe avant les routes des comptes, qu'il
  * complète par `next()`).
+ * EVO-096 : téléphone vérifié (`mock-phone`, avant `mock-account` : il complète `GET /me` et la fiche par `next()`).
  * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
@@ -3798,7 +3799,7 @@ function loadExtensions(): Promise<Route[]> {
   });
   extensionRoutes ??= Promise.all([
     load('mock-admins', import('./mock-admins')), load('mock-ads', import('./mock-ads')), load('mock-locale', import('./mock-locale')),
-    load('mock-signup-settings', import('./mock-signup-settings')),
+    load('mock-signup-settings', import('./mock-signup-settings')), load('mock-phone', import('./mock-phone')),
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')),
     load('mock-feedback', import('./mock-feedback')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-reports', import('./mock-reports')),

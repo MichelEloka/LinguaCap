@@ -686,6 +686,19 @@
       "expected": "Un second e-mail « Confirmez votre adresse pour LinguaCap » arrive ; le lien le plus récent ouvre le compte. Aucune demande en double n’apparaît chez l’administration."
     },
     {
+      "id": "common.securite.telephone",
+      "area": "securite",
+      "title": "Ajouter et vérifier son numéro de téléphone",
+      "where": "/espace/profil?onglet=securite",
+      "steps": [
+        "Carte « Téléphone » : « Ajouter un numéro ».",
+        "Saisir son numéro mobile avec l’indicatif (+33…, +237…), puis « Recevoir un code par SMS ».",
+        "Saisir le code reçu, puis « Valider le code »."
+      ],
+      "expected": "Le SMS arrive en moins d’une minute ; « Votre numéro de téléphone est vérifié. » s’affiche et la carte montre le numéro avec « Vérifié ». Un mauvais code affiche « Code incorrect. » ; trop de demandes rapprochées disent quand réessayer. L’administration lit le numéro dans la fiche du compte ; personne d’autre.",
+      "condition": "Envoi des SMS configuré (Twilio)"
+    },
+    {
       "id": "common.inscription.compte-eleve",
       "area": "inscription",
       "title": "Créer un compte élève en quatre étapes",

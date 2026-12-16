@@ -34,6 +34,7 @@ class IdentityStore {
             select p.id, p.display_name, p.role, p.teacher_id, p.status, p.last_seen_at, p.language_id,
                    p.email, p.bio, p.photo_id, p.photo_url, p.tester, p.test_account, p.admin_rank, p.self_deactivated_at,
                    p.native_language, p.ads_enabled, p.under_15,
+                   p.phone, p.phone_pending, p.phone_verified_at,
                    coalesce((select array_agg(r.right_name || ':' || r.granted::text) from identity.account_rights r
                              where r.profile_id = p.id), '{}') as right_overrides,
                    d.id as deletion_id, d.status as deletion_status, d.scheduled_for as deletion_scheduled_for,
@@ -55,7 +56,7 @@ class IdentityStore {
                    r.reviewer_id, case when rp.admin_rank = 'super' then 'L’équipe LinguaCap' else rp.display_name end as reviewer_name, p.created_at, p.last_seen_at, p.disabled_at,
                    coalesce(p.email, i.email) as email, p.bio, p.photo_url, p.tester, p.test_account, p.tester_since,
                    i.created_at as invited_at, i.accepted_at as activated_at, p.admin_rank, p.self_deactivated_at,
-                   p.ads_enabled,
+                   p.ads_enabled, p.phone, p.phone_verified_at,
                    coalesce((select array_agg(r.right_name || ':' || r.granted::text) from identity.account_rights r
                              where r.profile_id = p.id), '{}') as right_overrides,
                    coalesce(array_agg(pe.permission order by pe.permission)
@@ -1114,7 +1115,9 @@ class IdentityStore {
                         Set.copyOf(texts(rows.getArray("acceptances"))), rows.getBoolean("tester"),
                         rows.getBoolean("test_account"), rows.getString("admin_rank"),
                         overrides(rows.getArray("right_overrides")), rows.getObject("self_deactivated_at", OffsetDateTime.class),
-                        rows.getString("native_language"), rows.getBoolean("ads_enabled"), rows.getBoolean("under_15"));
+                        rows.getString("native_language"), rows.getBoolean("ads_enabled"), rows.getBoolean("under_15"),
+                        new Account.Phone(rows.getString("phone"), rows.getString("phone_pending"),
+                                rows.getObject("phone_verified_at", OffsetDateTime.class)));
             }
         }
     }
@@ -1242,7 +1245,8 @@ class IdentityStore {
                 rows.getString("admin_rank"), List.copyOf(AdminRights.effective(rows.getString("role"),
                         rows.getString("admin_rank"), overrides(rows.getArray("right_overrides")))),
                 "disabled".equals(rows.getString("status")) && rows.getObject("self_deactivated_at") != null,
-                rows.getBoolean("ads_enabled"));
+                rows.getBoolean("ads_enabled"),
+                rows.getString("phone"), rows.getString("phone") != null && rows.getObject("phone_verified_at") != null);
     }
 
     /** Écarts de droits lus sous la forme « droit:true|false » (EVO-069). */

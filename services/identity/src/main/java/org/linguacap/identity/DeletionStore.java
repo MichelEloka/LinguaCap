@@ -466,7 +466,8 @@ class DeletionStore {
      * invitations encore ouvertes vers ce professeur annulées, permissions et acceptations effacées, désignations de
      * correcteur closes, présentation du professeur vidée, journal des courriels effacé ; vague 4 : liens de suivi et
      * invitations de suiveur de l'élève effacés (FollowerStore.erase), demandes de suivi effacées et motif de masquage
-     * de l'annuaire vidé (TeacherRequestStore.erase), indicateurs « moins de 15 ans » et majorité déclarée remis à zéro.
+     * de l'annuaire vidé (TeacherRequestStore.erase), indicateurs « moins de 15 ans » et majorité déclarée remis à zéro ;
+     * EVO-096 : numéro de téléphone (vérifié ou en attente) remis à null, journal des codes SMS effacé.
      * L'événement identity.account_erased { role } n'est émis qu'au premier passage.
      */
     Map<String, Object> anonymize(UUID userId, UUID actorId, String requestId) {
@@ -519,6 +520,8 @@ class DeletionStore {
             counts.put("termsAcceptances", update(connection, "delete from identity.terms_acceptances where user_id = ?",
                     userId));
             counts.put("mails", update(connection, "delete from identity.mail_log where user_id = ?", userId));
+            // Journal des envois et des essais de code SMS (EVO-096) : il porte le numéro de téléphone.
+            counts.put("phoneChecks", update(connection, "delete from identity.phone_checks where user_id = ?", userId));
             boolean first = !target.erased();
             // Marquage testeur retiré ; test_account gardé (sans donnée personnelle, il sépare les chiffres, EVO-058).
             try (PreparedStatement erase = connection.prepareStatement("""
@@ -527,6 +530,7 @@ class DeletionStore {
                         teacher_id = null, last_seen_at = null, disabled_at = null, under_15 = false,
                         adult_declared_at = null, tester = false, tester_since = null, admin_rank = null,
                         self_deactivated_at = null, native_language = null,
+                        phone = null, phone_pending = null, phone_verified_at = null,
                         erased_at = coalesce(erased_at, now()), updated_at = now()
                     where id = ?
                     """)) {

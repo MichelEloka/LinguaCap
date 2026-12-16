@@ -71,9 +71,9 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-090 | Fiches gratuites : encadré « avant-goût » vers l’inscription et la connexion, annonce discrète pour les visiteurs (emplacement « Fiches gratuites ») | P0 · ✅ livré | S | EVO-088 |
 | EVO-091 | Avis et notes : chaque utilisateur donne son avis et note cours, modules, exercices et examens ; indicateurs, alertes et réponses pour l’administration | P0 · ✅ livré | L | — |
 | EVO-092 | Ouverture des inscriptions des élèves et des professeurs réglée par l’administration (droit délégable « Ouvrir ou fermer les inscriptions ») | P0 · ✅ livré | S | EVO-089 |
-| EVO-095 | Accès immédiat à l’inscription, réglé en un clic par l’administration (droit délégable « Régler l’accès immédiat ») ; la demande reste à examiner | P0 · (en cours) | M | EVO-092 |
-| EVO-096 | Téléphone vérifié par SMS (Twilio Verify), visible de l’administration seule ; exigible par le supra ou le chef administrateur | P0 · (en cours) | M | EVO-095 |
-| EVO-097 | Inscription et connexion avec Google pour les élèves et les professeurs ; inscription terminée après Google | P0 · (en cours) | M | EVO-095 |
+| EVO-095 | Accès immédiat à l’inscription, réglé en un clic par l’administration (droit délégable « Régler l’accès immédiat ») ; la demande reste à examiner | P0 · ✅ fait, à déployer | M | EVO-092 |
+| EVO-096 | Téléphone vérifié par SMS (Twilio Verify), visible de l’administration seule ; exigible par le supra ou le chef administrateur | P0 · ✅ fait, à déployer | M | EVO-095 |
+| EVO-097 | Inscription et connexion avec Google pour les élèves et les professeurs ; inscription terminée après Google | P0 · ✅ fait, à déployer | M | EVO-095 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -84,7 +84,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-042 | Fiabiliser la mise en pause dans le suivi | P1 · ✅ livré | S | — |
 | EVO-060 | Invitations bloquées par la limite d’e-mails de Supabase | P1 · ✅ livré | S | — |
 | EVO-093 | Textes juridiques recouverts par l’accueil plein écran d’un nouveau compte | P1 · ✅ fait, à déployer | S | EVO-086 |
-| EVO-094 | E-mail d’inscription jamais reçu pour une adresse déjà connue ou une demande non confirmée | P1 · (en cours) | S | EVO-016 |
+| EVO-094 | E-mail d’inscription jamais reçu pour une adresse déjà connue ou une demande non confirmée | P1 · ✅ fait, à déployer | S | EVO-016 |
 | EVO-043 | Validation de la prononciation et de la répétition à voix haute | P2 · ✅ livré | XL | — |
 | EVO-044 | Corrigé détaillé après un exercice (juste, faux, pourquoi) | P2 · ✅ livré | L | — |
 | EVO-045 | Espace exercices par niveau et par type | P2 · ✅ livré | M | — |
@@ -641,18 +641,23 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     l’auteur dans sa cloche ; « Avis des utilisateurs » dans la cloche de l’administration et son récapitulatif.
   - Données : 6 tables de Suivi ; à l’effacement d’un compte, avis, réponses et invitations effacés, notes et
     recommandations gardées sans lien ; textes juridiques précisés (version inchangée).
-- **EVO-095 Accès immédiat à l’inscription** (en cours). Décision du responsable produit, 16/12/2026 : pour l’instant,
+- ✅ **EVO-095 Accès immédiat à l’inscription.** *Fait le 16/12/2026, à déployer.* Décision du responsable produit, 16/12/2026 : pour l’instant,
   inscription avec accès immédiat ; l’administration garde valider, refuser et supprimer. Le supra et le chef
   administrateur le règlent en un clic et peuvent donner ce droit à un administrateur ; coupé, les comptes attendent la
   validation, comme avant. Le réglage vaut pour les élèves et pour les professeurs.
   - Accès immédiat : le compte s’ouvre dès l’adresse vérifiée ; la demande reste « à examiner », marquée « Compte déjà
     ouvert » ; valider clôt l’examen sans courriel ; refuser supprime le compte avec ce qu’il a fait.
   - Droit « Régler l’accès immédiat » (`signups.immediate`), délégable comme les autres.
-- **EVO-096 Téléphone vérifié** (en cours). Décision du 16/12/2026 : tout le monde vérifie son adresse e-mail et son
+- ✅ **EVO-096 Téléphone vérifié.** *Fait le 16/12/2026, à déployer.* Décision du 16/12/2026 : tout le monde vérifie son adresse e-mail et son
   numéro de téléphone ; seule l’administration les voit ; Twilio. Code par SMS envoyé par Identités (Twilio Verify) à un
   compte connecté seulement, avec des limites par compte, par numéro et pour toute la plateforme. En sommeil tant que les
   clés Twilio ne sont pas configurées ; le supra ou le chef administrateur rend ensuite le téléphone obligatoire.
-- **EVO-097 Inscription et connexion avec Google** (en cours). Décision du 16/12/2026 : élèves et professeurs. « Se
+  - « Mon profil › Sécurité », carte « Téléphone » : ajouter, changer, vérifier son numéro ; écran « Vérifiez votre
+    numéro de téléphone » avant l’espace quand il est obligatoire (jamais pour le supra ni le chef).
+  - Numéro lu par l’administration seule, dans la fiche du compte ; exporté et effacé avec le compte.
+  - Branchement : `.travail/CONFIGURER-TWILIO.cmd` (valeurs saisies par le responsable produit, rangées dans Google
+    Secret Manager).
+- ✅ **EVO-097 Inscription et connexion avec Google.** *Fait le 16/12/2026, à déployer.* Décision du 16/12/2026 : élèves et professeurs. « Se
   connecter avec Google » et « S’inscrire avec Google » ; à la première connexion, « Terminez votre inscription » : profil,
   langue, nom, 15 ans ou plus, textes. Accès immédiat ou validation selon le réglage. L’inscription de nouveaux comptes
   Google demande « Allow new users to sign up » dans Supabase (réglage du responsable produit).
@@ -697,7 +702,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     donne alors un message exact (l’invitation est enregistrée, à renvoyer dans quelques minutes).
   - Reste soumis à la limite de Supabase : « Mot de passe oublié » depuis l’écran de connexion (appel direct du
     navigateur). La relever dans Supabase (Authentication, Rate Limits) si besoin.
-- **EVO-094 E-mail d’inscription jamais reçu** (en cours). Constat du responsable produit, 16/12/2026 : « l’envoi
+- ✅ **EVO-094 E-mail d’inscription jamais reçu.** *Fait le 16/12/2026, à déployer.* Constat du responsable produit, 16/12/2026 : « l’envoi
   d’e-mail de vérification des inscrits ne fonctionne pas ». Les journaux de production montrent que l’envoi fonctionne
   (Resend), mais qu’une demande pour une adresse déjà connue était ignorée en silence, par prudence (aucune énumération
   des comptes) : la seule demande du 16/12 venait d’une adresse qui avait déjà un compte. De même, remplir de nouveau le

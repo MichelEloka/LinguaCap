@@ -71,6 +71,9 @@ export interface AdminUser {
   testerSince?: string | null;
   /** Publicités (EVO-085, contrat 1.29.0) : réglage du compte, activé par défaut ; sans effet sur le supra et le chef. */
   adsEnabled?: boolean;
+  /** Téléphone vérifié (EVO-096, contrat 1.33.0) : lu par l'administration seule ; null sans numéro vérifié. */
+  phone?: string | null;
+  phoneVerified?: boolean;
 }
 
 const permissionNames: Record<Permission, string> = { catalogue: 'Catalogue', correction: 'Correction' };

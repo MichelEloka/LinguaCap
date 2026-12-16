@@ -428,6 +428,29 @@ L’administration ouvre ou ferme, chacune de son côté, les inscriptions des �
 
 **Mise en production** : migration `20261221000200` (table `identity.signup_settings`, une ligne, les deux rôles ouverts ; droit `signups.open` ajouté à `identity.account_rights`) ; Identités et la passerelle avant l’interface.
 
+## Inscription : accès immédiat, nouvelles des adresses connues, Google (contrat 1.33.0, EVO-094, EVO-095, EVO-097)
+
+Service : Identités et passerelle.
+
+- **Accès immédiat (EVO-095)** : `SignupSettings` et `SignupSettingsChange` ajoutent `immediateAccess` (droit délégable `signups.immediate`, supra et chef administrateur par défaut) et `phoneRequired` (supra ou chef administrateur seulement ; 409 pour l’activer tant que `phoneAvailable` est faux) ; `SignupSettings` ajoute aussi `phoneAvailable`. Chaque réglage d’un `PUT /admin/signup-settings` exige son propre droit. `PublicSignupSettings` ajoute `immediateAccess`. Accès immédiat (vrai par défaut) : l’adresse vérifiée ouvre aussitôt le compte, la demande reste `awaiting_approval` avec `accessOpened: true` ; la valider clôt l’examen sans courriel, la refuser supprime le compte. `account_activated` porte `immediate: true`.
+- **Nouvelles des adresses connues (EVO-094)** : `POST /public/signup` répond toujours 202 de la même façon ; une adresse qui a déjà un compte reçoit un courriel « Vous avez déjà un compte LinguaCap » (un par jour au plus, par Resend), une demande pas encore confirmée ou une invitation en cours reçoit de nouveau son lien (toutes les 5 minutes au plus, six envois au plus).
+- **Google (EVO-097)** : une session reconnue (adresse vérifiée) sans compte LinguaCap reçoit 403 `SIGNUP_REQUIRED` sur `GET /me` et sur toute route ; seule `POST /signup/completion` (`SignupCompletionRequest` : les champs de `PublicSignupRequest` sans `email` ni `captchaToken`) lui est relayée, avec son adresse vérifiée. 204 ; compte ouvert aussitôt avec l’accès immédiat, en attente de validation sinon. `SignupRequestSummary` ajoute `accessOpened` et `source` (`email` ou `google`).
+
+**Mise en production** : migration `20261222000200` (colonnes `immediate_access` et `phone_required` de `identity.signup_settings`, `access_opened_at` et `source` de `identity.signup_requests`, droit `signups.immediate`) ; Identités et la passerelle avant l’interface. L’inscription de nouveaux comptes Google demande « Allow new users to sign up » dans Supabase Auth.
+
+## Vérification du téléphone par SMS (contrat 1.33.0, EVO-096)
+
+Chaque compte vérifie un numéro de téléphone par un code reçu par SMS. Service : Identités, qui appelle Twilio Verify (jamais Supabase) pour le compte connecté seulement. En sommeil tant que Twilio n’est pas configuré (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`) : rien n’est exigé et les deux routes répondent 503 « La vérification du téléphone n’est pas disponible pour le moment. ».
+
+- `GET /me` (et toute route qui renvoie `CurrentProfile`) ajoute `phone` : `AccountPhone { number, pending, verified, required, available }`. `available` : Twilio configuré ; `required` : en service, exigée par le réglage `phoneRequired` des inscriptions (faux par défaut, réglé par le supra ou le chef administrateur) et pas encore faite, jamais pour le supra administrateur ni le chef administrateur.
+- `POST /me/phone/code` `{ phone }` → 204 : numéro ramené à la forme E.164 (400 sinon), gardé comme numéro en attente, code envoyé dans la langue de l’interface. 409 avec le moment où réessayer : 30 secondes entre deux envois, 3 envois par 10 minutes et 6 par 24 heures pour un compte, 5 par 24 heures pour un numéro, 300 par heure pour la plateforme ; 409 aussi pour un numéro déjà vérifié par ce compte ou déjà porté par 5 comptes.
+- `POST /me/phone/verification` `{ code }` → `CurrentProfile` : le numéro en attente devient le numéro vérifié. 409 « Demandez d’abord un code. », « Code incorrect. », « Ce code a expiré : demandez-en un nouveau. », ou trop d’essais (10 par heure pour un compte).
+- Compte ouvert seulement : les deux routes ne sont pas permises en état restreint.
+- Seule l’administration lit le numéro d’un autre compte : `AdminUser` ajoute `phone` et `phoneVerified` ; aucun autre schéma ne le porte.
+- Migration `20261222000100` : colonnes `identity.profiles.phone`, `phone_pending`, `phone_verified_at` (sort **A** à l’effacement, remises à null) et table `identity.phone_checks` (journal des envois et des essais pour les débits, sans le code, purgé à 30 jours par le traitement quotidien ; sort **E** ; droits dans `infra/pilot/db-grants.sql`) ; numéro et journal dans l’export des données personnelles.
+
+**Mise en production** : migration `20261222000100` avant Identités (le profil et la fiche de l’administration lisent les nouvelles colonnes) ; Identités et la passerelle avant l’interface. Sans les trois valeurs de Twilio, tout reste en sommeil.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

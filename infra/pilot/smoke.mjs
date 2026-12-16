@@ -3548,6 +3548,24 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
   console.log('Recette réussie · ouverture des inscriptions par rôle : lecture, droit délégable, 409 d’un rôle fermé.');
 
+  // EVO-096 : vérification du téléphone par SMS. Twilio n'est pas configuré en recette : la fonction est en sommeil, rien
+  // n'est exigé ni retenu, les deux routes répondent 503 ; seule l'administration lit le numéro d'un compte (aucun ici).
+  const dormantPhone = { number: null, pending: null, verified: false, required: false, available: false };
+  const phoneUnavailable = 'La vérification du téléphone n’est pas disponible pour le moment.';
+  assert.deepEqual((await api('/me', teacher.token)).phone, dormantPhone);
+  assert.deepEqual((await api('/me', admin.token)).phone, dormantPhone);
+  assert.equal((await post('/me/phone/code', teacher.token, { phone: '+33 6 12 34 56 78' }, 503)).message, phoneUnavailable);
+  assert.equal((await post('/me/phone/verification', teacher.token, { code: '123456' }, 503)).message, phoneUnavailable);
+  assert.deepEqual((await api('/me', teacher.token)).phone, dormantPhone, 'Rien n’est retenu en sommeil');
+  const phoneRefused = await post('/me/phone/code', pendingToken, { phone: '+33 6 12 34 56 78' }, 403);
+  assert.equal(phoneRefused.code, 'ACCOUNT_RESTRICTED', 'Téléphone : route non permise en état restreint');
+  const phoneListed = (await api('/admin/users', admin.token)).find((user) => user.id === teacher.id);
+  assert.deepEqual([phoneListed.phone, phoneListed.phoneVerified], [null, false]);
+  const phoneDetail = (await api(`/admin/users/${teacher.id}`, admin.token)).user;
+  assert.deepEqual([phoneDetail.phone, phoneDetail.phoneVerified], [null, false]);
+  assert.ok((await api('/learners', admin.token)).every((profile) => !('phone' in profile)), 'Le numéro reste à l’administration');
+  console.log('Recette réussie · vérification du téléphone en sommeil : rien d’exigé, 503, numéro lu par l’administration seule.');
+
   // 9. Validation (élève autonome) : compte ouvert, account_activated (source signup) ; refus : compte supprimé ; retrait.
   await post(`/admin/signups/${awaiting.id}/approve`, teacher.token, {}, 403);
   const approved = await post(`/admin/signups/${awaiting.id}/approve`, admin.token, { note: 'Bienvenue.' });

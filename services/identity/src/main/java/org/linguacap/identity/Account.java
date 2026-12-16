@@ -22,13 +22,26 @@ import org.linguacap.identity.IdentityResource.Profile;
  * nativeLanguage : langue maternelle (EVO-070), fr ou en ; null tant que la personne ne l'a pas choisie.
  * adsEnabled : publicités activées sur le compte (EVO-085), vrai par défaut ; under15 : élève marqué « moins de 15 ans »
  * (EVO-022), dont les publicités sont demandées avec le traitement des enfants.
+ * phone : numéro de téléphone du compte et sa vérification par SMS (EVO-096), jamais null.
  */
 record Account(UUID id, String displayName, String role, UUID teacherId, String status,
                OffsetDateTime lastSeenAt, Set<String> permissions, String languageId,
                String email, String bio, UUID photoId, String photoUrl, OpenDeletion deletion,
                Set<String> acceptances, boolean tester, boolean testAccount, String adminRank,
                Map<String, Boolean> rightOverrides, OffsetDateTime selfDeactivatedAt, String nativeLanguage,
-               boolean adsEnabled, boolean under15) {
+               boolean adsEnabled, boolean under15, Phone phone) {
+
+    /**
+     * Téléphone du compte (EVO-096). number : numéro vérifié (E.164) ; pending : numéro auquel un code a été demandé et
+     * qui attend sa vérification ; verifiedAt : date de la vérification. Tout est null tant que rien n'a été demandé.
+     */
+    record Phone(String number, String pending, OffsetDateTime verifiedAt) {
+        static final Phone NONE = new Phone(null, null, null);
+
+        boolean verified() {
+            return number != null && verifiedAt != null;
+        }
+    }
 
     /** Demande de suppression ouverte : statut, date d'exécution et origine (self ou admin). */
     record OpenDeletion(UUID id, String status, OffsetDateTime scheduledFor, String requestedBy) {
@@ -42,6 +55,19 @@ record Account(UUID id, String displayName, String role, UUID teacherId, String 
         bio = bio == null ? "" : bio;
         acceptances = acceptances == null ? Set.of() : Set.copyOf(acceptances);
         rightOverrides = rightOverrides == null ? Map.of() : Map.copyOf(rightOverrides);
+        phone = phone == null ? Phone.NONE : phone;
+    }
+
+    /** Compte sans numéro de téléphone (EVO-096). */
+    Account(UUID id, String displayName, String role, UUID teacherId, String status,
+            OffsetDateTime lastSeenAt, Set<String> permissions, String languageId,
+            String email, String bio, UUID photoId, String photoUrl, OpenDeletion deletion,
+            Set<String> acceptances, boolean tester, boolean testAccount, String adminRank,
+            Map<String, Boolean> rightOverrides, OffsetDateTime selfDeactivatedAt, String nativeLanguage,
+            boolean adsEnabled, boolean under15) {
+        this(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, email, bio, photoId, photoUrl,
+                deletion, acceptances, tester, testAccount, adminRank, rightOverrides, selfDeactivatedAt, nativeLanguage,
+                adsEnabled, under15, Phone.NONE);
     }
 
     /** Compte aux publicités activées par défaut, qui n'est pas marqué « moins de 15 ans ». */
@@ -151,14 +177,14 @@ record Account(UUID id, String displayName, String role, UUID teacherId, String 
     Account withEmail(String verifiedEmail) {
         return new Account(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, verifiedEmail,
                 bio, photoId, photoUrl, deletion, acceptances, tester, testAccount, adminRank, rightOverrides, selfDeactivatedAt,
-                nativeLanguage, adsEnabled, under15);
+                nativeLanguage, adsEnabled, under15, phone);
     }
 
     /** Rang et écarts de droits (EVO-069). */
     Account withRank(String rank, Map<String, Boolean> overrides) {
         return new Account(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, email,
                 bio, photoId, photoUrl, deletion, acceptances, tester, testAccount, rank, overrides, selfDeactivatedAt,
-                nativeLanguage, adsEnabled, under15);
+                nativeLanguage, adsEnabled, under15, phone);
     }
 
     /** Voit les comptes de test (annuaire, EVO-058) : testeur, compte de test ou administration. */

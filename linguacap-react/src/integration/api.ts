@@ -311,6 +311,22 @@ export interface Profile {
    * avec le traitement des enfants pour un élève de moins de 15 ans. Absentes d'une passerelle antérieure : aucune.
    */
   ads?: AccountAds;
+  /**
+   * Téléphone (EVO-096, contrat 1.33.0) : numéro vérifié, numéro en attente d'un code, vérification exigée de ce compte
+   * (`required`) et envoi des SMS en service (`available`). Absent d'une passerelle antérieure : en sommeil.
+   */
+  phone?: AccountPhone;
+}
+
+/** Téléphone du compte connecté (EVO-096) ; seuls ce compte et l'administration lisent le numéro. */
+export interface AccountPhone { number: string | null; pending: string | null; verified: boolean; required: boolean; available: boolean }
+const dormantPhone: AccountPhone = { number: null, pending: null, verified: false, required: false, available: false };
+export function parsePhone(value: unknown): AccountPhone {
+  if (typeof value !== 'object' || value === null) return dormantPhone;
+  const data = value as Record<string, unknown>;
+  const text = (item: unknown) => (typeof item === 'string' && /^\+[1-9][0-9]{7,14}$/.test(item) ? item : null);
+  return { number: text(data.number), pending: text(data.pending), verified: data.verified === true,
+    required: data.required === true && data.available === true, available: data.available === true };
 }
 
 export type NativeLanguage = 'fr' | 'en';
@@ -768,7 +784,7 @@ export function parseProfile(result: unknown): ProfileV2 {
       adminRank: data.adminRank === 'super' || data.adminRank === 'chief' ? data.adminRank : null,
       rights: Array.isArray(data.rights) ? strings(data.rights).filter((item): item is AdminRight => adminRights.includes(item as AdminRight)) : undefined,
       nativeLanguage: data.nativeLanguage === 'fr' || data.nativeLanguage === 'en' ? data.nativeLanguage : 'nativeLanguage' in data ? null : 'fr',
-      ads: parseAds(data.ads),
+      ads: parseAds(data.ads), phone: parsePhone(data.phone),
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

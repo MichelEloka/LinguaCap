@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.32.0",
+    "version": "1.33.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -7445,6 +7445,87 @@
         }
       }
     },
+    "/me/phone/code": {
+      "post": {
+        "operationId": "requestPhoneCode",
+        "summary": "Demander un code SMS pour vérifier son numéro de téléphone (1.33.0, EVO-096)",
+        "description": "Compte ouvert seulement (403 ACCOUNT_RESTRICTED sinon, route non permise en état restreint). Le numéro, ramené à la forme E.164 (espaces, points, tirets et parenthèses retirés, « 00 » initial lu comme « + »), devient le numéro en attente du compte (`CurrentProfile.phone.pending`) et un code lui est envoyé par SMS, dans la langue de l’interface du compte. 400 pour un numéro incomplet ou sans indicatif du pays, pour un numéro qui ne peut pas recevoir de SMS, ou pour un champ inconnu. 409, avec un message qui dit quand réessayer : numéro déjà vérifié par ce compte (« Ce numéro est déjà vérifié. »), numéro déjà porté par 5 comptes, 30 secondes entre deux envois, 3 envois par 10 minutes et 6 par 24 heures pour un compte, 5 envois par 24 heures pour un numéro, 300 envois par heure pour la plateforme. 503 « La vérification du téléphone n’est pas disponible pour le moment. » tant que la vérification par SMS n’est pas en service (`CurrentProfile.phone.available` faux) ou si l’envoi est indisponible.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneCodeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Code envoyé par SMS"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/phone/verification": {
+      "post": {
+        "operationId": "verifyPhoneCode",
+        "summary": "Saisir le code reçu par SMS (1.33.0, EVO-096)",
+        "description": "Compte ouvert seulement (403 ACCOUNT_RESTRICTED sinon, route non permise en état restreint). Code accepté : le numéro en attente devient le numéro vérifié du compte (`CurrentProfile.phone.number`, `verified` vrai, `pending` null). 400 pour un code qui n’a pas 4 à 10 chiffres ou pour un champ inconnu. 409 : « Demandez d’abord un code. » (aucun numéro en attente), « Code incorrect. », « Ce code a expiré : demandez-en un nouveau. », ou trop d’essais (10 par heure pour un compte ; le message dit quand réessayer). 503 « La vérification du téléphone n’est pas disponible pour le moment. » tant que la vérification par SMS n’est pas en service ou si le contrôle du code est indisponible.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneVerificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil avec le numéro vérifié",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/me/signup/withdraw": {
       "post": {
         "operationId": "withdrawSignup",
@@ -13224,7 +13305,8 @@
           "termsPending",
           "tester",
           "testAccount",
-          "ads"
+          "ads",
+          "phone"
         ],
         "properties": {
           "id": {
@@ -13356,6 +13438,9 @@
           },
           "ads": {
             "$ref": "#/components/schemas/AccountAds"
+          },
+          "phone": {
+            "$ref": "#/components/schemas/AccountPhone"
           }
         }
       },
@@ -14470,7 +14555,9 @@
           "tester",
           "testAccount",
           "testerSince",
-          "adsEnabled"
+          "adsEnabled",
+          "phone",
+          "phoneVerified"
         ],
         "properties": {
           "id": {
@@ -14621,6 +14708,18 @@
           "adsEnabled": {
             "type": "boolean",
             "description": "Réglage des publicités du compte (1.29.0, EVO-085), activé par défaut ; sans effet sur le supra et le chef administrateur, qui n’en voient jamais."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\+[1-9][0-9]{7,14}$",
+            "description": "Numéro de téléphone vérifié du compte (E.164 ; 1.33.0, EVO-096) ; null sans numéro vérifié. Servi à l’administration seulement : aucune autre route ne donne le numéro d’un autre compte."
+          },
+          "phoneVerified": {
+            "type": "boolean",
+            "description": "Le numéro de téléphone du compte a été vérifié par un code SMS (1.33.0, EVO-096)."
           }
         }
       },
@@ -32761,6 +32860,78 @@
           }
         },
         "description": "Publicités du compte connecté (EVO-085, 1.29.0)."
+      },
+      "AccountPhone": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "pending",
+          "verified",
+          "required",
+          "available"
+        ],
+        "properties": {
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\+[1-9][0-9]{7,14}$",
+            "description": "Numéro vérifié (E.164) ; null tant qu’aucun numéro n’est vérifié."
+          },
+          "pending": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\+[1-9][0-9]{7,14}$",
+            "description": "Numéro auquel un code a été envoyé (POST /me/phone/code) et qui attend sa vérification (POST /me/phone/verification) ; null sinon."
+          },
+          "verified": {
+            "type": "boolean",
+            "description": "Le numéro est vérifié."
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Le compte doit vérifier son numéro : vérification en service, exigée par le réglage de la plateforme et pas encore faite. Jamais vrai pour le supra administrateur ni pour le chef administrateur."
+          },
+          "available": {
+            "type": "boolean",
+            "description": "La vérification par SMS est en service. Faux : rien n’est exigé et les routes /me/phone/code et /me/phone/verification répondent 503."
+          }
+        },
+        "description": "Téléphone du compte connecté et sa vérification par SMS (1.33.0, EVO-096)."
+      },
+      "PhoneCodeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phone"
+        ],
+        "properties": {
+          "phone": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Numéro complet, avec l’indicatif du pays (par exemple +33 6 12 34 56 78) ; espaces, points, tirets et parenthèses admis, « 00 » initial lu comme « + »."
+          }
+        },
+        "description": "Numéro de téléphone à vérifier (1.33.0, EVO-096)."
+      },
+      "PhoneVerificationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{4,10}$",
+            "description": "Code reçu par SMS : 4 à 10 chiffres."
+          }
+        },
+        "description": "Code reçu par SMS (1.33.0, EVO-096)."
       },
       "TestResult": {
         "type": "object",

@@ -502,6 +502,8 @@ public class Gateway {
                     || path.equals("me/deactivation") || path.equals("me/reactivation") || path.equals("me/terms")
                     || path.matches("admin/signups/" + UUID_PATH + "/(approve|reject)")
                     || path.matches("admin/users/" + UUID_PATH + "/(deletion(/cancel)?|super-admin)")) return identity;
+            // EVO-096 : vérification du téléphone par SMS (compte ouvert, comme me/terms) : code demandé, puis code saisi.
+            if (path.equals("me/phone/code") || path.equals("me/phone/verification")) return identity;
             // EVO-014 : modifications de séance, ressources du professeur, cours proposés et fichiers des ressources.
             if (path.matches("learning/paths/" + UUID_PATH + "/adjustments")
                     || path.matches("learning/paths/" + UUID_PATH + "/adjustments/" + UUID_PATH + "/cancel")

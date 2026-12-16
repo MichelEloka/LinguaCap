@@ -17,7 +17,7 @@ import {
   type AdminRight, type RightsHolder,
 } from '../../integration/admin-rights';
 import type { TeacherProfile } from '../../integration/v2';
-import { parseDeletion, type AccountDeletion } from '../../integration/account';
+import { formatPhone, parseDeletion, type AccountDeletion } from '../../integration/account';
 import { DeletionSection } from '../account/DeletionsPanel';
 import { DirectoryAdminPanel } from '../directory/DirectoryAdminPanel';
 import { AdminTeacherReviews } from '../directory/teacher-reviews';
@@ -301,6 +301,7 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
               <div>
                 <strong>{user.displayName}</strong>
                 <small>{user.email ?? 'Adresse inconnue'}</small>
+                {user.phone && <small className="admin-phone">{formatPhone(user.phone)}{user.phoneVerified ? ' · vérifié' : ''}</small>}
                 <span className="admin-identity-badges"><OnlineBadge id={user.id} /><RoleBadge role={user.role} rank={user.adminRank} /><StateBadge active={active} selfDeactivated={user.selfDeactivated} /><TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
               </div>
             </div>
