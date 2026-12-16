@@ -121,4 +121,8 @@ GRANT EXECUTE ON FUNCTION lingua_realtime.ensure(), lingua_realtime.outbox_pendi
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_queue TO lingua_tracking;
 -- EVO-081 (20261218000200) : présence « En ligne » (effacement : ligne du compte supprimée), battements de l'interface.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.presence TO lingua_tracking;
+-- EVO-091 (20261221000100) : avis et notes (effacement : avis, réponses, invitations et état supprimés, notes et
+-- recommandations anonymisées).
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.feedback, tracking.feedback_replies, tracking.ratings,
+    tracking.nps_responses, tracking.feedback_prompts, tracking.feedback_states TO lingua_tracking;
 COMMIT;

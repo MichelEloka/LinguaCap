@@ -12,6 +12,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -200,9 +201,80 @@ class ErasureDatabaseTest {
             Map<String, Integer> again = TrackingErasure.erase(connection, learner);
             assertTrue(again.values().stream().allMatch(value -> value == 0), "Rejeu sans effet : " + again);
             JsonNode export = TrackingErasure.export(connection, JSON, learner);
-            for (String list : new String[] {"messages", "questions", "answers", "reports", "reportReplies", "notifications"}) {
+            for (String list : new String[] {"messages", "questions", "answers", "reports", "reportReplies", "notifications",
+                    "feedback", "ratings", "npsResponses", "feedbackPrompts"}) {
                 assertTrue(export.path(list).isEmpty(), "Plus rien à exporter : " + list);
             }
+        });
+    }
+
+    @Test
+    void lEffacementEffaceLesAvisEtAnonymiseLesNotesEtLesRecommandations() throws Exception {
+        rolledBack(connection -> {
+            UUID learner = UUID.randomUUID();
+            UUID other = UUID.randomUUID();
+            UUID admin = UUID.randomUUID();
+            OffsetDateTime now = OffsetDateTime.now();
+            String module = "m-" + UUID.randomUUID().toString().substring(0, 8);
+            UUID own = FeedbackStore.create(connection, new FeedbackStore.NewFeedback(learner, "learner", true, "app", null,
+                    null, "Ajoutez un mode sombre.", UUID.randomUUID()), now).item().id();
+            FeedbackStore.reply(connection, own, admin, "Bonne idée, c’est noté.", UUID.randomUUID(), now);
+            assertTrue(FeedbackStore.claim(connection, learner, "learner", "exercise", "ex-1", now, 0).ask());
+            FeedbackStore.saveRating(connection, FeedbackRules.newRating(learner, "learner", true, "module", module, "Hallo !",
+                    "A1", "de", null, 2, List.of("audio"), "Le son est trop bas."), now.plusSeconds(1), 0);
+            FeedbackStore.nps(connection, new FeedbackStore.NewNps(learner, "learner", true, 9, "Super.", UUID.randomUUID()),
+                    now.plusSeconds(2));
+            UUID others = FeedbackStore.create(connection, new FeedbackStore.NewFeedback(other, "teacher", false, "app",
+                    null, null, "Merci.", UUID.randomUUID()), now).item().id();
+            FeedbackStore.reply(connection, others, admin, "Avec plaisir.", UUID.randomUUID(), now);
+            FeedbackStore.handle(connection, others, admin, null, now);
+
+            ObjectNode export = TrackingErasure.export(connection, JSON, learner);
+            assertEquals(3, export.path("feedback").size(), "Avis libre, commentaire de la note et de la recommandation");
+            JsonNode first = export.path("feedback").get(0);
+            assertEquals("Ajoutez un mode sombre.", first.path("text").asText());
+            assertEquals("Bonne idée, c’est noté.", first.path("replies").get(0).path("text").asText());
+            assertFalse(export.toString().contains(admin.toString()), "Aucun identifiant de l’équipe");
+            assertEquals(1, export.path("ratings").size());
+            assertEquals("Le son est trop bas.", export.path("ratings").get(0).path("comment").asText());
+            assertEquals("audio", export.path("ratings").get(0).path("reasons").get(0).asText());
+            assertEquals(9, export.path("npsResponses").get(0).path("score").asInt());
+            assertEquals("Super.", export.path("npsResponses").get(0).path("comment").asText());
+            assertEquals("exercise:ex-1", export.path("feedbackPrompts").get(0).path("promptKey").asText());
+
+            Map<String, Integer> counts = TrackingErasure.erase(connection, learner);
+            assertEquals(1, counts.get("tracking.ratings"), "Note anonymisée (A)");
+            assertEquals(1, counts.get("tracking.nps_responses"), "Recommandation anonymisée (A)");
+            assertEquals(1, counts.get("tracking.feedback_replies"), "Réponse à son avis effacée");
+            assertEquals(3, counts.get("tracking.feedback"), "Ses avis effacés (E)");
+            assertEquals(1, counts.get("tracking.feedback_prompts"));
+            assertEquals(1, counts.get("tracking.feedback_states"));
+            assertEquals(1, count(connection, """
+                    select count(*) from tracking.ratings
+                    where rater_id is null and target_ref = ? and rating = 2 and reasons = '{}' and feedback_id is null
+                        and test_account and rater_role = 'learner' and level_code = 'A1'
+                    """, module), "Chiffre, contenu, rôle et compte de test gardés ; motifs vidés");
+            assertEquals(0, count(connection, "select count(*) from tracking.nps_responses where respondent_id = ?", learner));
+            assertEquals(0, count(connection, "select count(*) from tracking.feedback where author_id = ?", learner));
+            assertEquals(2, count(connection, "select count(*) from tracking.feedback_replies where feedback_id = ?", others),
+                    "Les avis des autres sont intacts");
+            assertTrue(TrackingErasure.erase(connection, learner).values().stream().allMatch(value -> value == 0));
+            JsonNode erased = TrackingErasure.export(connection, JSON, learner);
+            for (String list : new String[] {"feedback", "ratings", "npsResponses", "feedbackPrompts"}) {
+                assertTrue(erased.path(list).isEmpty(), "Plus rien à exporter : " + list);
+            }
+
+            Map<String, Integer> staff = TrackingErasure.erase(connection, admin);
+            assertEquals(2, staff.get("tracking.feedback_replies"), "Sa réponse et son « traité » restent, sans auteur");
+            assertEquals(1, staff.get("tracking.feedback"), "Ne figure plus sur l’avis traité");
+            assertEquals(2, count(connection, """
+                    select count(*) from tracking.feedback_replies where feedback_id = ? and author_id is null
+                    """, others));
+            assertEquals(1, count(connection, """
+                    select count(*) from tracking.feedback
+                    where id = ? and status = 'handled' and handled_at is not null and handled_by is null
+                    """, others));
+            assertTrue(TrackingErasure.erase(connection, admin).values().stream().allMatch(value -> value == 0));
         });
     }
 

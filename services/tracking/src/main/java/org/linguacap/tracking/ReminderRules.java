@@ -67,6 +67,8 @@ final class ReminderRules {
         DELETIONS("/espace/utilisateurs?onglet=suppressions"),
         REPORTS("/espace/signalements"),
         TESTS("/espace/tests?onglet=retours"),
+        /** Avis et notes (EVO-091) : avis à traiter dans la boîte de réception de l'administration. */
+        FEEDBACK("/espace/avis?onglet=boite"),
         ALERTS("/espace/alertes"),
         QUESTIONS("/espace/questions"),
         MESSAGES("/espace/messages");
@@ -313,6 +315,7 @@ final class ReminderRules {
             case DELETIONS -> many ? "suppressions de compte en attente" : "suppression de compte en attente";
             case REPORTS -> many ? "signalements à traiter" : "signalement à traiter";
             case TESTS -> many ? "retours de testeurs à lire" : "retour de testeur à lire";
+            case FEEDBACK -> "avis à traiter";
             case ALERTS -> many ? "élèves à relancer" : "élève à relancer";
             case QUESTIONS -> many ? "questions sur le cours" : "question sur le cours";
             case MESSAGES -> many ? "messages non lus" : "message non lu";

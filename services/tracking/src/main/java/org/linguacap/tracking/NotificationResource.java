@@ -41,7 +41,8 @@ import org.linguacap.tracking.ExchangeStore.AvisRow;
  * chez Identités ({@code teacherRequests}, absent avant son déploiement : rien n'est affiché).
  *
  * <p>Administration (EVO-058) : retours des testeurs à l'état « nouveau » et avis sur les modules non pris en compte
- * ({@code tests}, détail { feedback, reviews }), hors de l'élément des signalements.
+ * ({@code tests}, détail { feedback, reviews }), hors de l'élément des signalements. Avis et notes (EVO-091) : avis à
+ * traiter ({@code feedback}, détail { new, lowRated } : contenus en alerte, comptes de test exclus).
  */
 @Path("/v1/notifications")
 @Produces(MediaType.APPLICATION_JSON)
@@ -56,6 +57,7 @@ public class NotificationResource {
     @Inject NotificationFeed feed;
     @Inject ReportStore reports;
     @Inject TestStore tests;
+    @Inject FeedbackStore feedback;
     @Inject Pushes pushes;
 
     static final Duration DISPATCH_IMPORT_WAIT = Duration.ofSeconds(3);
@@ -138,6 +140,16 @@ public class NotificationResource {
                 add(todo, "tests", pending.feedback() + pending.reviews(), "/espace/tests?onglet=retours", detail);
             } catch (WebApplicationException error) {
                 unavailable.add("tests");
+            }
+            // Avis et notes (EVO-091) : avis à traiter, contenus en alerte en détail.
+            try {
+                FeedbackStore.Todo pending = feedback.todo();
+                Map<String, Integer> detail = new LinkedHashMap<>();
+                detail.put("new", pending.fresh());
+                detail.put("lowRated", pending.lowRated());
+                add(todo, "feedback", pending.fresh(), FeedbackRules.BOX_LINK, detail);
+            } catch (WebApplicationException error) {
+                unavailable.add("feedback");
             }
         }
         if (accounts != null) {

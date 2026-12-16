@@ -42,13 +42,20 @@ import org.linguacap.common.HttpError;
  *   ({@code push_subscriptions}, EVO-063) et les envois en attente qui la concernent ({@code push_queue}, EVO-078) ;
  *   sa présence « En ligne » ({@code presence}, EVO-081) ;
  *   ses verdicts et ses
- *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ;</li>
+ *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ; ses avis et leurs réponses
+ *   ({@code feedback}, {@code feedback_replies}, EVO-091, avis liés à ses notes et à sa recommandation compris), ses
+ *   invitations à noter montrées ({@code feedback_prompts}) et son état ({@code feedback_states}) ;</li>
  *   <li><b>A</b> (anonymisé) : ses signalements ({@code reports.reporter_id} à null, contexte technique vidé, texte
  *   gardé : il décrit un contenu), ceux qu'elle avait pris en charge ({@code assignee_id}), ses réponses et notes
  *   ({@code report_events.author_id}) ; l'extrait d'un signalement qui citait un message effacé est vidé ; un professeur
  *   ou un correcteur effacé disparaît de l'équipe des élèves ({@code learner_contacts}), un suiveur effacé de leurs
  *   suiveurs ({@code learner_contacts.follower_ids}) ; ses retours de testeur comme ses autres signalements ; un
- *   administrateur effacé ne figure plus sur les avis qu'il avait pris en compte ({@code module_reviews.handled_by}) ;</li>
+ *   administrateur effacé ne figure plus sur les avis qu'il avait pris en compte ({@code module_reviews.handled_by}) ;
+ *   ses notes ({@code ratings.rater_id} à null, motifs vidés, avis lié détaché ; chiffre, contenu, rôle, compte de test
+ *   et dates gardés) et ses réponses à la note de recommandation ({@code nps_responses.respondent_id} à null), EVO-091 ;
+ *   un administrateur effacé laisse ses réponses aux avis des autres sans auteur ({@code feedback_replies.author_id},
+ *   affichées « Ancien membre de l'équipe ») et ne figure plus sur ceux qu'il avait traités
+ *   ({@code feedback.handled_by}) ;</li>
  *   <li><b>G</b> (gardé) : messages et réponses d'un membre du personnel dans les fils et les questions des autres élèves
  *   (affichés « Ancien membre de l'équipe »), messages d'un suiveur effacé dans le fil de l'élève (affichés « Ancien
  *   suiveur », sans écriture possible), masquage ({@code hidden_by}), indicateurs et journal
@@ -185,14 +192,37 @@ public class TrackingErasure {
         reviews += update(connection,
                 "update tracking.module_reviews set handled_by = null where handled_by = ?", userId);
         counts.put("tracking.module_reviews", reviews);
+        // Avis et notes (EVO-091) : notes et recommandations anonymisées (leurs avis liés sont effacés ensuite).
+        counts.put("tracking.ratings", update(connection, """
+                update tracking.ratings set rater_id = null, reasons = '{}', feedback_id = null where rater_id = ?
+                """, userId));
+        counts.put("tracking.nps_responses", update(connection,
+                "update tracking.nps_responses set respondent_id = null, feedback_id = null where respondent_id = ?",
+                userId));
+        int replies = update(connection, """
+                delete from tracking.feedback_replies
+                where feedback_id in (select id from tracking.feedback where author_id = ?)
+                """, userId);
+        replies += update(connection,
+                "update tracking.feedback_replies set author_id = null where author_id = ?", userId);
+        counts.put("tracking.feedback_replies", replies);
+        int feedback = update(connection, "delete from tracking.feedback where author_id = ?", userId);
+        feedback += update(connection,
+                "update tracking.feedback set handled_by = null where handled_by = ?", userId);
+        counts.put("tracking.feedback", feedback);
+        counts.put("tracking.feedback_prompts", update(connection,
+                "delete from tracking.feedback_prompts where user_id = ?", userId));
+        counts.put("tracking.feedback_states", update(connection,
+                "delete from tracking.feedback_states where user_id = ?", userId));
         return counts;
     }
 
     /**
      * Données de la personne tenues par Suivi : messages de ses fils (élève) et messages qu'elle a écrits ailleurs
      * (personnel), ses questions et ses réponses, ses signalements avec les réponses visibles (retours de testeur
-     * compris), ses avis et ses réglages, ses verdicts et ses avis sur les modules de testeur (EVO-058). Les auteurs du
-     * personnel sont désignés par leur rôle, jamais par leur nom.
+     * compris), ses avis et ses réglages, ses verdicts et ses avis sur les modules de testeur (EVO-058), ses avis sur
+     * LinguaCap avec les réponses de l'équipe, ses notes, ses réponses à la note de recommandation et les invitations à
+     * noter qui lui ont été montrées (EVO-091). Les auteurs du personnel sont désignés par leur rôle, jamais par leur nom.
      */
     static ObjectNode export(Connection connection, ObjectMapper json, UUID userId) throws SQLException {
         ObjectNode data = json.createObjectNode();
@@ -357,6 +387,7 @@ public class TrackingErasure {
                 }
             }
         }
+        exportFeedback(connection, data, userId);
         ArrayNode muted = data.putObject("notificationSettings").putArray("muted");
         try (var query = connection.prepareStatement("select muted from tracking.notification_settings where user_id = ?")) {
             query.setObject(1, userId);
@@ -367,6 +398,99 @@ public class TrackingErasure {
             }
         }
         return data;
+    }
+
+    /**
+     * Avis et notes (EVO-091) : ses avis (réponses de l'équipe, sans signataire), ses notes avec leur commentaire, ses
+     * réponses à la note de recommandation et les invitations à noter montrées.
+     */
+    private static void exportFeedback(Connection connection, ObjectNode data, UUID userId) throws SQLException {
+        ArrayNode feedback = data.putArray("feedback");
+        Map<UUID, ArrayNode> repliesOf = new HashMap<>();
+        try (var query = connection.prepareStatement("""
+                select id, number, kind, area, screen, text, status, created_at, updated_at, handled_at
+                from tracking.feedback where author_id = ? order by created_at, id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    ObjectNode item = feedback.addObject();
+                    item.put("number", rows.getLong("number")).put("kind", rows.getString("kind"))
+                            .put("area", rows.getString("area")).put("screen", rows.getString("screen"))
+                            .put("text", rows.getString("text")).put("status", rows.getString("status"))
+                            .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)))
+                            .put("updatedAt", instant(rows.getObject("updated_at", OffsetDateTime.class)))
+                            .put("handledAt", instant(rows.getObject("handled_at", OffsetDateTime.class)));
+                    repliesOf.put(rows.getObject("id", UUID.class), item.putArray("replies"));
+                }
+            }
+        }
+        try (var query = connection.prepareStatement("""
+                select r.feedback_id, r.kind, r.text, r.created_at from tracking.feedback_replies r
+                join tracking.feedback f on f.id = r.feedback_id
+                where f.author_id = ? order by r.created_at, r.id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    ArrayNode replies = repliesOf.get(rows.getObject("feedback_id", UUID.class));
+                    if (replies == null) continue;
+                    replies.addObject().put("kind", rows.getString("kind")).put("text", rows.getString("text"))
+                            .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)));
+                }
+            }
+        }
+        ArrayNode ratings = data.putArray("ratings");
+        try (var query = connection.prepareStatement("""
+                select r.target_kind, r.target_ref, r.target_title, r.level_code, r.language_id, r.rating, r.reasons,
+                       f.text as comment, r.source, r.created_at, r.updated_at
+                from tracking.ratings r left join tracking.feedback f on f.id = r.feedback_id
+                where r.rater_id = ? order by r.created_at, r.id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    ObjectNode item = ratings.addObject();
+                    item.put("targetKind", rows.getString("target_kind")).put("targetRef", rows.getString("target_ref"))
+                            .put("targetTitle", rows.getString("target_title"))
+                            .put("levelCode", rows.getString("level_code"))
+                            .put("languageId", rows.getString("language_id")).put("rating", rows.getInt("rating"));
+                    ArrayNode reasons = item.putArray("reasons");
+                    for (String reason : FeedbackStore.strings(rows, "reasons")) reasons.add(reason);
+                    item.put("comment", rows.getString("comment")).put("source", rows.getString("source"))
+                            .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)))
+                            .put("updatedAt", instant(rows.getObject("updated_at", OffsetDateTime.class)));
+                }
+            }
+        }
+        ArrayNode nps = data.putArray("npsResponses");
+        try (var query = connection.prepareStatement("""
+                select n.score, f.text as comment, n.created_at
+                from tracking.nps_responses n left join tracking.feedback f on f.id = n.feedback_id
+                where n.respondent_id = ? order by n.created_at, n.id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    nps.addObject().put("score", rows.getInt("score")).put("comment", rows.getString("comment"))
+                            .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)));
+                }
+            }
+        }
+        ArrayNode prompts = data.putArray("feedbackPrompts");
+        try (var query = connection.prepareStatement("""
+                select prompt_key, shown_at, answered_at from tracking.feedback_prompts
+                where user_id = ? order by shown_at, prompt_key limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    prompts.addObject().put("promptKey", rows.getString("prompt_key"))
+                            .put("shownAt", instant(rows.getObject("shown_at", OffsetDateTime.class)))
+                            .put("answeredAt", instant(rows.getObject("answered_at", OffsetDateTime.class)));
+                }
+            }
+        }
     }
 
     private static int update(Connection connection, String sql, Object... parameters) throws SQLException {

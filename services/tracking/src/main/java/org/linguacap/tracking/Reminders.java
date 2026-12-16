@@ -614,8 +614,8 @@ class Reminders {
     /**
      * Comptes du Suivi : messages des élèves non lus (fil « teacher » de ses élèves, « reviewer » de ceux qu'il corrige,
      * fil de l'équipe pour l'administration), questions ouvertes de ses élèves, élèves en alerte sans encouragement
-     * depuis 7 jours (professeur référent ; administration : élèves sans professeur) ; administration : signalements et
-     * retours des testeurs à traiter.
+     * depuis 7 jours (professeur référent ; administration : élèves sans professeur) ; administration : signalements,
+     * retours des testeurs et avis (EVO-091) à traiter.
      */
     static Map<Todo, Integer> localCounts(Connection connection, Staff person, OffsetDateTime now) throws SQLException {
         Set<UUID> taught = learners(connection, "teacher_id", person.id());
@@ -637,6 +637,7 @@ class Reminders {
             counts.put(Todo.REPORTS, ReportStore.todo(connection, new ReportRules.Viewer(person.id(), "admin", true)));
             TestStore.Todo tests = TestStore.todo(connection);
             counts.put(Todo.TESTS, tests.feedback() + tests.reviews());
+            counts.put(Todo.FEEDBACK, FeedbackStore.todo(connection).fresh());
         }
         counts.put(Todo.ALERTS, alerts);
         return counts;

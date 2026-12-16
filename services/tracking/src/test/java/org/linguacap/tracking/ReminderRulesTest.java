@@ -147,6 +147,11 @@ class ReminderRulesTest {
         assertEquals("Aujourd’hui : 2 demandes d’élèves à examiner, 3 inscriptions à examiner (dont 2 en retard),"
                 + " 1 signalement à traiter (dont 1 en retard) et 4 retours de testeurs à lire.",
                 ReminderRules.daily(WEBER, admin, overdue).body(), "Retard borné au nombre d’éléments");
+
+        Avis feedback = ReminderRules.daily(WEBER, Map.of(Todo.FEEDBACK, 2));
+        assertEquals("Aujourd’hui : 2 avis à traiter.", feedback.body(), "Avis et notes (EVO-091)");
+        assertEquals("/espace/avis?onglet=boite", feedback.link());
+        assertEquals("Aujourd’hui : 1 avis à traiter.", ReminderRules.daily(WEBER, Map.of(Todo.FEEDBACK, 1)).body());
     }
 
     @Test

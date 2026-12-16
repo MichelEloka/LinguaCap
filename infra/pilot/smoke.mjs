@@ -4530,6 +4530,139 @@ const v4AssertResult = (attempt, format) => {
     + 'testeur en compte de test, masquage dans l’annuaire, indicateurs à part, avis et retrait.');
 }
 
+// Avis et notes (EVO-091) : avis libres (débit du jour, rejeu), invitations à noter décidées par le serveur, notes des
+// contenus (motifs, commentaire lié, source de l'invitation), note de recommandation (posée dès la première visite en
+// recette), boîte de réception de l'administration (réponse, « traité », réouverture), avis à l'auteur, cloche, indicateurs.
+{
+  const rater = await v4Learner('v6-avis');
+  const other = await v4Learner('v6-avis-tiers');
+  const module = contentA1.modules[0];
+  const newFeedback = (token, body, status = 201) => post('/feedback', token, { clientId: randomUUID(), ...body }, status);
+
+  // 1. Avis libres : 201 puis 200 au rejeu ; rubrique exigée (400) et de son profil (403) ; 5 par jour (409) ; lu par son auteur.
+  const appBody = { kind: 'app', text: 'LinguaCap m’aide à réviser chaque jour.', clientId: randomUUID() };
+  const appItem = await post('/feedback', rater.token, appBody, 201);
+  assert.deepEqual([appItem.kind, appItem.status, appItem.author, appItem.testAccount, appItem.replies],
+    ['app', 'new', null, false, []], 'Avis servi à son auteur : sans auteur ni drapeau');
+  assert.equal((await post('/feedback', rater.token, appBody, 200)).id, appItem.id, 'Avis rejoué : le même');
+  await newFeedback(rater.token, { kind: 'feature', text: 'Très pratique.' }, 400);
+  await newFeedback(rater.token, { kind: 'feature', area: 'teacher.planning', text: 'Très pratique.' }, 403);
+  await newFeedback(rater.token, { kind: 'app', text: '   ' }, 400);
+  const featureItem = await newFeedback(rater.token, { kind: 'feature', area: 'learner.cartes', screen: '/espace/cartes',
+    text: 'Les cartes sont lentes à charger.' });
+  assert.deepEqual([featureItem.area, featureItem.screen], ['learner.cartes', '/espace/cartes']);
+  for (let n = 3; n <= 5; n++) await newFeedback(rater.token, { kind: 'app', text: `Avis numéro ${n}.` });
+  await newFeedback(rater.token, { kind: 'app', text: 'Un avis de trop.' }, 409);
+  assert.equal((await api(`/feedback/${appItem.id}`, rater.token)).id, appItem.id);
+  await api(`/feedback/${appItem.id}`, other.token, { status: 404 });
+
+  // 2. Invitations décidées par le serveur : une fois par contenu, jamais un cours, ask false (jamais 403) pour qui ne note pas.
+  const promptBody = { targetKind: 'module', targetRef: module.id };
+  assert.deepEqual(await post('/feedback/prompts', rater.token, promptBody), { ask: true, promptKey: `module:${module.id}` });
+  assert.deepEqual(await post('/feedback/prompts', rater.token, promptBody), { ask: false, promptKey: null }, 'Une fois par contenu');
+  assert.equal((await post('/feedback/prompts', rater.token, { targetKind: 'course', targetRef: 'de-a1' })).ask, false,
+    'Jamais un cours');
+  assert.equal((await post('/feedback/prompts', teacher.token, promptBody)).ask, false, 'Professeur : pas un module');
+  await post('/feedback/prompts', rater.token, { targetKind: 'lesson', targetRef: 'hallo' }, 400);
+
+  // 3. Notes : motifs pour 3 ou moins, droit de noter, une note par contenu (modifiable), source de l'invitation, commentaire lié.
+  const ratingPath = `/feedback/ratings/module/${module.id}`;
+  const ratingBody = { title: module.title, levelCode: 'A1', languageId: 'de', trackVersionId: trackA1.versionId, rating: 2,
+    reasons: ['audio', 'too_hard'], comment: 'Le son des dialogues est trop bas.' };
+  await put(ratingPath, rater.token, { ...ratingBody, rating: 4 }, 400);
+  await put(ratingPath, teacher.token, ratingBody, 403);
+  const rated = await put(ratingPath, rater.token, ratingBody);
+  assert.deepEqual([rated.targetRef, rated.rating, rated.reasons, rated.source, rated.comment],
+    [module.id, 2, ['too_hard', 'audio'], 'prompt', ratingBody.comment], 'Note après une invitation : source prompt');
+  assert.ok(rated.feedbackId, 'Commentaire : avis lié');
+  const updated = await put(ratingPath, rater.token, { title: module.title, rating: 4 });
+  assert.deepEqual([updated.rating, updated.reasons, updated.comment, updated.feedbackId, updated.levelCode, updated.source],
+    [4, [], ratingBody.comment, rated.feedbackId, 'A1', 'prompt'], 'Note modifiée : commentaire, niveau et source gardés');
+  assert.equal((await put('/feedback/ratings/exam/passage-a1-final', rater.token, { title: 'Examen final A1', rating: 5 })).source,
+    'manual');
+  await put('/feedback/ratings/feature/teacher.planning', rater.token, { title: 'Planning', rating: 5 }, 403);
+  assert.equal((await put('/feedback/ratings/course/de-a1', teacher.token, { title: 'Allemand A1', rating: 5 })).rating, 5,
+    'Professeur : note d’un cours');
+  const mine = await api('/feedback/me', rater.token);
+  assert.ok(mine.ratings.some((item) => item.targetRef === module.id && item.rating === 4), '« Mes retours » : ses notes');
+  assert.ok(mine.items.some((item) => item.id === rated.feedbackId && item.kind === 'rating' && item.rating?.rating === 4),
+    '« Mes retours » : le commentaire de sa note');
+  assert.deepEqual([mine.nps.eligible, mine.nps.lastAnsweredAt], [true, null]);
+
+  // 4. Note de recommandation : invitation dès la première visite (réglage de recette), 201 puis 200 au rejeu, 409 ensuite.
+  const npsPrompt = await post('/feedback/prompts', other.token, { targetKind: 'nps' });
+  assert.equal(npsPrompt.ask, true, 'Recommandation posée dès la première visite (FEEDBACK_NPS_FIRST_DAYS=0)');
+  assert.match(npsPrompt.promptKey, /^nps:\d{4}-\d{2}-\d{2}$/);
+  assert.equal((await post('/feedback/prompts', other.token, { targetKind: 'nps' })).ask, false, 'Puis dans 90 jours');
+  const npsBody = { score: 9, comment: 'Je recommande LinguaCap à mes amis.', clientId: randomUUID() };
+  const nps = await post('/feedback/nps', other.token, npsBody, 201);
+  assert.deepEqual([nps.score, nps.comment], [9, npsBody.comment]);
+  assert.equal((await post('/feedback/nps', other.token, npsBody, 200)).id, nps.id, 'Réponse rejouée : la même');
+  await post('/feedback/nps', other.token, { score: 7, clientId: randomUUID() }, 409);
+  await post('/feedback/nps', admin.token, { score: 9, clientId: randomUUID() }, 403);
+  assert.ok((await api('/feedback/me', other.token)).nps.lastAnsweredAt, 'Dernière réponse servie');
+
+  // 5. Boîte de réception : administration seule (l'équipe : 403), filtres, auteur nommé, note liée et recommandation.
+  await api('/feedback/inbox', rater.token, { status: 403 });
+  await api('/feedback/inbox', staffToken, { status: 403 });
+  await api('/feedback/inbox?status=open', admin.token, { status: 400 });
+  const box = await api('/feedback/inbox?status=new&kind=feature&role=learner&area=learner.cartes', admin.token);
+  assert.ok(box.items.some((item) => item.id === featureItem.id && item.author?.id === rater.id && item.testAccount === false),
+    'Auteur nommé pour l’administration');
+  assert.ok(box.counts.new >= 1 && typeof box.counts.handled === 'number');
+  assert.ok((await api('/feedback/inbox?kind=rating&targetKind=module', admin.token)).items
+    .some((item) => item.id === rated.feedbackId && item.rating?.targetRef === module.id), 'Note liée');
+  assert.ok((await api('/feedback/inbox?kind=nps', admin.token)).items
+    .some((item) => item.npsScore === 9 && item.author?.id === other.id), 'Note de recommandation liée');
+
+  // 6. Réponse (rejeu sans doublon), « traité » (409 ensuite), réouverture (409 ensuite) ; réponses signées de l'équipe.
+  const replyBody = { text: 'Merci, nous allons accélérer les cartes.', clientId: randomUUID() };
+  await post(`/feedback/${featureItem.id}/reply`, rater.token, replyBody, 403);
+  assert.equal((await post(`/feedback/${featureItem.id}/reply`, admin.token, replyBody)).replies.length, 1);
+  assert.equal((await post(`/feedback/${featureItem.id}/reply`, admin.token, replyBody)).replies.length, 1, 'Réponse rejouée');
+  const handledText = 'Les cartes se chargent deux fois plus vite.';
+  assert.equal((await post(`/feedback/${featureItem.id}/handle`, admin.token, { text: handledText })).status, 'handled');
+  await post(`/feedback/${featureItem.id}/handle`, admin.token, {}, 409);
+  assert.equal((await post(`/feedback/${featureItem.id}/reopen`, admin.token, {})).status, 'new');
+  await post(`/feedback/${featureItem.id}/reopen`, admin.token, {}, 409);
+  await post(`/feedback/${randomUUID()}/handle`, admin.token, {}, 404);
+  const seen = await api(`/feedback/${featureItem.id}`, rater.token);
+  assert.deepEqual(seen.replies.map((item) => [item.kind, item.author]),
+    [['reply', 'L’équipe LinguaCap'], ['handled', 'L’équipe LinguaCap']], 'Réponses signées de l’équipe');
+  assert.equal((await api(`/feedback/${featureItem.id}`, admin.token)).author?.id, rater.id);
+
+  // 7. Avis à l'auteur vers « Mes retours » ; catégorie « feedback » masquable.
+  const link = `/espace/mes-retours?retour=${featureItem.id}`;
+  const notices = await v3Notices(rater.token);
+  assert.ok(notices.some((item) => item.kind === 'feedback_answered' && item.link === link), 'Avis : réponse de l’équipe');
+  assert.ok(notices.some((item) => item.kind === 'feedback_handled' && item.link === link
+    && item.title === 'Vous avez dit, nous avons fait' && item.body === handledText), 'Avis : « Vous avez dit, nous avons fait »');
+  assert.deepEqual((await put('/notifications/settings', rater.token, { muted: ['feedback'] })).muted, ['feedback']);
+  assert.ok(!(await v3Notices(rater.token)).some((item) => item.kind.startsWith('feedback_')), 'Catégorie « feedback » masquée');
+  await put('/notifications/settings', rater.token, { muted: [] });
+
+  // 8. Cloche, notes d'un contenu et indicateurs (administration seule).
+  const todo = (await bell(admin.token)).todo.find((item) => item.kind === 'feedback');
+  assert.ok(todo && todo.count >= 1 && todo.link === '/espace/avis?onglet=boite' && typeof todo.detail?.lowRated === 'number',
+    'Avis à traiter dans la cloche de l’administration');
+  assert.ok(!(await bell(rater.token)).todo.some((item) => item.kind === 'feedback'));
+  const ratings = await api(`/feedback/ratings?targetKind=module&targetRef=${module.id}`, admin.token);
+  assert.ok(ratings.items.some((item) => item.rater?.id === rater.id && item.rating === 4 && item.comment === ratingBody.comment));
+  assert.ok(ratings.summary.count >= 1 && ratings.summary.distribution.length === 5 && ratings.summary.reasons.length === 6);
+  await api(`/feedback/ratings?targetKind=module&targetRef=${module.id}`, rater.token, { status: 403 });
+  const kpis = await api('/feedback/kpis', admin.token);
+  assert.ok(kpis.ratingsByKind.find((item) => item.targetKind === 'module')?.count >= 1, 'Notes des modules');
+  assert.ok(kpis.promptFunnel.shown >= 2 && kpis.promptFunnel.answered >= 2, 'Invitations montrées et suivies');
+  assert.ok(kpis.nps.responses >= 1 && kpis.inbox.new >= 1);
+  assert.deepEqual(kpis.alertRule, { below: 3, minCount: 5 });
+  assert.equal(typeof kpis.testAccountsExcluded, 'number');
+  await api('/feedback/kpis?from=2020-01-01', admin.token, { status: 400 });
+  await api('/feedback/kpis', staffToken, { status: 403 });
+  console.log('Recette des avis et notes réussie · avis libres (rejeu, 5 par jour), invitations décidées par le serveur, notes '
+    + '(motifs, commentaire lié, source), recommandation (rejeu, 80 jours), boîte de réception (réponse, « traité », '
+    + 'réouverture), avis à l’auteur masquables, cloche, notes d’un contenu et indicateurs.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {

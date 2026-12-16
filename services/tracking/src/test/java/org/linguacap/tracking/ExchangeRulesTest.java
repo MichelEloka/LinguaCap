@@ -347,6 +347,8 @@ class ExchangeRulesTest {
         assertEquals(List.of("directory", "reminder"), ExchangeRules.muted(List.of("reminder", "directory")),
                 "Rappels automatiques (1.18.0)");
         assertEquals(ExchangeRules.AVIS_KINDS, ExchangeRules.muted(ExchangeRules.AVIS_KINDS));
-        assertEquals(9, ExchangeRules.AVIS_KINDS.size(), "9 catégories masquables au plus (contrat)");
+        assertEquals(List.of("reminder", "feedback"), ExchangeRules.muted(List.of("feedback", "reminder")),
+                "Avis et notes (1.31.0)");
+        assertEquals(10, ExchangeRules.AVIS_KINDS.size(), "10 catégories masquables au plus (contrat)");
     }
 }
