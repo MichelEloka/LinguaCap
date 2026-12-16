@@ -2142,6 +2142,18 @@
       "condition": "Une suppression programmée"
     },
     {
+      "id": "admin.suppressions.maintenant",
+      "area": "suppressions",
+      "title": "Supprimer définitivement maintenant une suppression programmée",
+      "where": "/espace/utilisateurs?onglet=suppressions",
+      "condition": "Une suppression programmée",
+      "steps": [
+        "Onglet « Suppressions » : sur une suppression en cours, choisir « Supprimer maintenant » (ou, dans la fiche du compte, « Supprimer définitivement maintenant »).",
+        "Lire l’avertissement, indiquer un motif si besoin, puis « Supprimer définitivement »."
+      ],
+      "expected": "« Suppression définitive du compte de … lancée. » s’affiche ; la suppression passe dans « Terminées » et le compte devient « Compte supprimé ». Un professeur qui suit encore des élèves attend qu’ils soient confiés. « Annuler » reste possible tant que la suppression n’a pas commencé."
+    },
+    {
       "id": "admin.droits.inviter",
       "area": "droits",
       "title": "Retirer puis rendre le droit d’inviter à un utilisateur",

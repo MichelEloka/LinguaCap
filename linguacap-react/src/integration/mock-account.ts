@@ -455,7 +455,15 @@ function scheduleDeletion({ actor, params, body }: Context) {
   if (user.id === actor.id) throw conflict('Votre propre compte se supprime depuis Mon profil.');
   if (body.when !== 'grace' && body.when !== 'now') throw invalid('Moment de la suppression : grace ou now.');
   if (typeof body.reason !== 'string' || body.reason.length > 500) throw invalid('Motif interne : 500 caractères au plus.');
-  if (openDeletionOf(user.id)) throw conflict('Une suppression est déjà programmée pour ce compte.');
+  const open = openDeletionOf(user.id);
+  if (open) {
+    // Comme Identités : une suppression déjà programmée peut être avancée à maintenant, jamais reprogrammée.
+    if (body.when !== 'now' || open.status === 'processing') throw conflict('Une suppression est déjà programmée pour ce compte.');
+    open.scheduledFor = now();
+    if (body.reason.trim()) open.reason = body.reason.trim();
+    runDue();
+    return { status: 201, body: adminDeletion(open) };
+  }
   if (user.role === 'admin' && user.status === 'active' && activeAdmins().length <= 1) throw conflict('Le dernier compte d’administration ne peut pas être supprimé.');
   const deletion: DeletionRec = { id: newId(), userId: user.id, displayName: user.displayName, role: user.role, requestedBy: 'admin',
     requestedByName: actor.displayName, reason: body.reason.trim(), requestedAt: now(), scheduledFor: body.when === 'now' ? now() : ahead(GRACE_DAYS),

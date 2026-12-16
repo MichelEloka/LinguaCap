@@ -18,6 +18,57 @@ import { formatDate, getError, RoleBadge, SheetSection } from '../pilot/admin-co
 import { notifyAttentionChanged } from '../exchanges/attention';
 import './account.css';
 
+/**
+ * Suppression programmée avancée à maintenant (choix de l'administration : l'annuler, ou supprimer définitivement
+ * sans attendre la fin du délai). Le service exécute aussitôt ; un professeur qui suit encore des élèves attend
+ * qu'ils soient confiés.
+ */
+function HastenDialog({ token, userId, name, onClose, onDone }: {
+  token: string; userId: string; name: string; onClose: () => void; onDone: (deletion: AccountDeletion | null) => void;
+}) {
+  const toast = useToast();
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function confirm() {
+    setBusy(true);
+    setError('');
+    try {
+      const deletion = await scheduleUserDeletion(token, userId, { when: 'now', reason: reason.trim() });
+      toast(`Suppression définitive du compte de ${name} lancée.`);
+      notifyAttentionChanged();
+      onDone(deletion);
+    } catch (failure) {
+      setError(getError(failure));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog title="Supprimer définitivement maintenant ?" onClose={onClose}>
+      <div className="admin-confirm">
+        <p>Le compte de <strong>{name}</strong> et ses données personnelles sont effacés tout de suite, sans attendre la fin
+          du délai. Cette action est définitive : elle ne pourra plus être annulée.</p>
+        <label>Motif interne (facultatif)
+          <textarea rows={2} maxLength={SIGNUP_LIMITS.reasonMax} value={reason} onChange={(event) => setReason(event.target.value)}
+            placeholder="Demande écrite reçue le… (administration seulement)" />
+        </label>
+        {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
+        <div className="admin-confirm-actions">
+          <button type="button" className="btn btn-outline" onClick={onClose}>Garder le délai</button>
+          <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void confirm()}>
+            <Trash2 size={17} aria-hidden="true" /> {busy ? 'Suppression…' : 'Supprimer définitivement'}
+          </button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+/** Suppression encore en attente de son exécution : elle peut être avancée à maintenant. */
+const hastenable = (deletion: AccountDeletion) => ['scheduled', 'waiting', 'failed'].includes(deletion.status);
+
 export const deletionStatusLabels: Record<DeletionStatus, { label: string; tone: 'blue' | 'green' | 'amber' | 'neutral' | 'red' }> = {
   scheduled: { label: 'Programmée', tone: 'blue' },
   waiting: { label: 'En attente', tone: 'amber' },
@@ -79,6 +130,7 @@ export function DeletionsPanel({ token, deletions, error, onReload, onOpenUser }
   const toast = useToast();
   const [filter, setFilter] = useState<DeletionFilter>('open');
   const [cancelling, setCancelling] = useState<AccountDeletion | null>(null);
+  const [hastening, setHastening] = useState<AccountDeletion | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState('');
   const isOpen = (deletion: AccountDeletion) => openDeletion(deletion) || deletion.status === 'processing';
@@ -155,6 +207,10 @@ export function DeletionsPanel({ token, deletions, error, onReload, onOpenUser }
                           <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setCancelling(deletion)}
                             aria-label={`Annuler la suppression du compte de ${name}`}><RotateCcw size={15} aria-hidden="true" /> Annuler</button>
                         )}
+                        {hastenable(deletion) && (
+                          <button type="button" className="btn btn-ghost btn-sm admin-danger-button" disabled={busy} onClick={() => setHastening(deletion)}
+                            aria-label={`Supprimer définitivement maintenant le compte de ${name}`}><Trash2 size={15} aria-hidden="true" /> Supprimer maintenant</button>
+                        )}
                         <button type="button" className="btn btn-soft btn-sm" onClick={() => onOpenUser(deletion.userId)}
                           aria-label={`Ouvrir la fiche de ${name}`}>Fiche <ChevronRight size={15} aria-hidden="true" /></button>
                       </span>
@@ -165,6 +221,10 @@ export function DeletionsPanel({ token, deletions, error, onReload, onOpenUser }
             })}
           </ul>
         )}
+      {hastening && (
+        <HastenDialog token={token} userId={hastening.userId} name={hastening.userName ?? 'cette personne'}
+          onClose={() => setHastening(null)} onDone={() => { setHastening(null); onReload(); }} />
+      )}
       {cancelling && (
         <Dialog title="Annuler cette suppression ?" onClose={() => setCancelling(null)}>
           <div className="admin-confirm">
@@ -200,6 +260,7 @@ export function DeletionSection({ token, user, deletion, self, learners, onChang
   const [when, setWhen] = useState<DeletionWhen>('grace');
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const [hastening, setHastening] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const current = deletion && (openDeletion(deletion) || deletion.status === 'processing') ? deletion : null;
@@ -261,11 +322,18 @@ export function DeletionSection({ token, user, deletion, self, learners, onChang
             {current.status === 'failed' && current.lastError && <Callout tone="warning" title="Dernière erreur">{current.lastError}</Callout>}
             {current.reason && <p className="acct-reason">Motif : {current.reason}</p>}
             <DeletionSteps deletion={current} />
-            {cancellableDeletion(current) && (
-              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void cancel()}>
-                <RotateCcw size={17} aria-hidden="true" /> Annuler la suppression
-              </button>
-            )}
+            <div className="admin-confirm-actions">
+              {cancellableDeletion(current) && (
+                <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void cancel()}>
+                  <RotateCcw size={17} aria-hidden="true" /> Annuler la suppression
+                </button>
+              )}
+              {hastenable(current) && (
+                <button type="button" className="btn btn-outline admin-danger-button" disabled={busy} onClick={() => setHastening(true)}>
+                  <Trash2 size={17} aria-hidden="true" /> Supprimer définitivement maintenant
+                </button>
+              )}
+            </div>
           </div>
         ) : !composing ? (
           <button type="button" className="btn btn-outline admin-danger-button" onClick={() => setComposing(true)}>
@@ -298,6 +366,10 @@ export function DeletionSection({ token, user, deletion, self, learners, onChang
         )}
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
       </SheetSection>
+      {hastening && (
+        <HastenDialog token={token} userId={user.id} name={user.displayName} onClose={() => setHastening(false)}
+          onDone={(next) => { setHastening(false); onChanged(next); }} />
+      )}
       {confirming && (
         <Dialog title={when === 'now' ? 'Supprimer ce compte maintenant ?' : 'Programmer la suppression ?'} onClose={() => setConfirming(false)}>
           <div className="admin-confirm">

@@ -295,7 +295,23 @@ test('administration : suppression programmée depuis la fiche, liste « Suppres
 
   await page.getByRole('radio', { name: /^En cours/ }).click();
   await rows.getByRole('button', { name: 'Ouvrir la fiche de Théo Garnier' }).click();
-  await expect(page.getByRole('dialog', { name: 'Fiche de Théo Garnier' }).getByText('Demandée par la personne', { exact: false })).toBeVisible();
+  const theo = page.getByRole('dialog', { name: 'Fiche de Théo Garnier' });
+  await expect(theo.getByText('Demandée par la personne', { exact: false })).toBeVisible();
+  // Les deux choix d'une suppression programmée : l'annuler, ou supprimer définitivement sans attendre le délai.
+  await expect(theo.getByRole('button', { name: 'Annuler la suppression' })).toBeVisible();
+  await theo.getByRole('button', { name: 'Supprimer définitivement maintenant' }).click();
+  const confirm = page.getByRole('dialog', { name: 'Supprimer définitivement maintenant ?' });
+  await expect(confirm.getByText('Cette action est définitive', { exact: false })).toBeVisible();
+  await confirm.getByLabel('Motif interne (facultatif)').fill('Demande confirmée par écrit.');
+  await confirm.getByRole('button', { name: 'Supprimer définitivement' }).click();
+  await expect(page.getByText('Suppression définitive du compte de Théo Garnier lancée.')).toBeVisible();
+  // La fiche s'ouvre dans l'onglet « Comptes » : retour à la liste des suppressions.
+  await page.keyboard.press('Escape');
+  await page.getByRole('tab', { name: /Suppressions/ }).click();
+  await page.getByRole('radio', { name: /^Terminées/ }).click();
+  await expect(rows.getByText('Compte supprimé').first()).toBeVisible();
+  await page.getByRole('radio', { name: /^En cours/ }).click();
+  await expect(rows.getByText('Théo Garnier')).toHaveCount(0);
 });
 
 test('navigation : quatre raccourcis mobiles par rôle, « Ressources » et « Signalements » ajoutés après eux', async ({ page }) => {
