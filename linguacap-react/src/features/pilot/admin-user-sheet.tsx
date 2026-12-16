@@ -6,7 +6,7 @@
  * Recette (EVO-058) : « Testeur » (espace Tests) et « Compte de test » (masqué des vrais comptes, exclu des indicateurs).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRightLeft, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, KeyRound, Megaphone, PenLine, Power, Quote, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
+import { ArrowRightLeft, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, KeyRound, Megaphone, PenLine, Power, Quote, School, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Callout, Drawer, Facts, Segmented, SkeletonCard, Timeline, useToast } from '../../design/kit';
@@ -124,11 +124,12 @@ function TeacherResponses({ response }: { response: TeacherProfile | null | unde
   );
 }
 
-const rightGroups: { group: 'invite' | 'accounts' | 'admins' | 'ads'; label: string; icon: typeof UserPlus }[] = [
+const rightGroups: { group: 'invite' | 'accounts' | 'admins' | 'ads' | 'schools'; label: string; icon: typeof UserPlus }[] = [
   { group: 'invite', label: 'Invitations', icon: UserPlus },
   { group: 'accounts', label: 'Comptes', icon: UsersRound },
   { group: 'admins', label: 'Administrateurs', icon: Crown },
   { group: 'ads', label: 'Publicités', icon: Megaphone },
+  { group: 'schools', label: 'Écoles', icon: School },
 ];
 
 /**
