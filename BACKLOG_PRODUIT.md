@@ -79,6 +79,11 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-100 | Camarades d’école : les élèves se voient, voient leur progression et s’écrivent ; fil de l’école | P0 · ✅ livré | M | EVO-098 |
 | EVO-101 | Classement par niveau visé (B1, B2…) ; accord facultatif à l’analyse d’utilisation ; textes juridiques 2026-12-16 | P0 · ✅ livré | M | EVO-098 |
 | EVO-102 | Élèves de moins de 15 ans : suiveur accepté sous 30 jours, sinon suppression complète ; pièce d’identité du suiveur vérifiée par l’administration ; rappels | P0 · ✅ livré | L | EVO-089 |
+| EVO-103 | Élèves rattachés à l’école de leur professeur (demandes reçues et futures comprises), avertissement avant de rejoindre ; départ du professeur : élèves gardés par l’école ; départ de l’élève par la fin d’accompagnement | P0 · (en cours) | M | EVO-098 |
+| EVO-104 | Le principal invite des professeurs par e-mail : compte ouvert directement dans l’école, ou invitation acceptée par un professeur déjà inscrit ; retrait d’un membre par l’administration | P0 · (en cours) | M | EVO-098 |
+| EVO-105 | Annuaire : nom et logo de l’école du professeur, retrait de la recherche par le professeur, élève prévenu qu’il rejoint l’école ; école visible ou non dans la recherche | P0 · (en cours) | S | EVO-023 |
+| EVO-106 | Avis et rappels des écoles (rattachement, invitations de professeurs, départs, demandes en attente) | P0 · (en cours) | S | EVO-103 |
+| EVO-107 | Référencement Google : pages publiques prérendues, titres, descriptions, données structurées, plan du site, pages de destination | P0 · (en cours) | M | EVO-088 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -707,6 +712,21 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   effacée après la décision. Rappels à l’élève, au suiveur et à l’administration (vérifications en attente).
 
 
+- **EVO-103 Élèves rattachés à l’école de leur professeur.** *(en cours)* Décisions du responsable produit, 16/12/2026 :
+  tous les élèves d’un professeur membre d’une école sont dans l’école, y compris ceux dont il acceptera la demande ;
+  le professeur est averti avant de rejoindre ou de créer une école. S’il part, ses élèves restent et le principal
+  devient leur professeur. Un élève ne quitte l’école qu’en mettant fin à l’accompagnement de son professeur.
+- **EVO-104 Invitations de professeurs par le principal.** *(en cours)* Par e-mail : une adresse inconnue ouvre un
+  compte professeur directement dans l’école (l’administration est prévenue et peut le retirer) ; un professeur déjà
+  inscrit accepte ou refuse l’invitation.
+- **EVO-105 Annuaire et écoles.** *(en cours)* La carte d’un professeur montre le nom et le logo de son école ; il peut
+  se retirer de la recherche ; l’élève qui le choisit est prévenu qu’il rejoint l’école et que ce professeur sera son
+  professeur principal. L’école choisit d’être visible ou non dans la recherche.
+- **EVO-106 Avis et rappels des écoles.** *(en cours)* Rattachement des élèves, invitations (rappels à J+3 et J+7,
+  expiration), départs, demandes d’adhésion en attente.
+- **EVO-107 Référencement Google.** *(en cours)* Demande du 16/12/2026 : être le mieux classé possible. Pages publiques
+  prérendues, titres et descriptions par page, balises canoniques et de partage, données structurées, plan du site
+  généré, pages de destination ; actions du responsable produit listées (Search Console, sitemap, liens entrants).
 ## P1 · Correctifs
 
 - ✅ **EVO-038 Débutant déclaré.** Un élève qui se déclare totalement débutant a un parcours déjà adapté : aucun diagnostic ni question supplémentaire. Le bandeau « Diagnostic initial à passer » ne doit plus apparaître pour lui.
