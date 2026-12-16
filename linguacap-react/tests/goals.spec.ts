@@ -5,7 +5,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // refusée puis corrigée, ligne « Objectif : … » du parcours, de l'accueil et du contrat, élément « examen blanc » d'une
 // séance (composant du lot F9), avenant qui change le certificat (élève puis professeur), vues du professeur (Awa) ; cloche
 // du professeur avec les modules des objectifs et des examens blancs chargés ensemble ; aucun débordement à 390 px.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 // Le serveur de développement compile les écrans à la demande : lent au premier passage quand la suite tourne en parallèle.
 test.describe.configure({ timeout: 120_000 });

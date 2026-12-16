@@ -3,7 +3,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // Écoute au micro commune (speech/listen.ts) sur la répétition orale du simulateur : la reconnaissance simulée reproduit
 // les défauts des vrais navigateurs (micro lent à s'ouvrir, « rien entendu », pause au milieu de la phrase, texte
 // provisoire jamais rendu final sur Android) et une prononciation approchée ; l'élève réussit du premier coup.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 const A1 = 'b1000000-0000-4000-8000-0000000000a1';

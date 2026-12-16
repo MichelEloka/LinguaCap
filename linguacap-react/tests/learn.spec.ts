@@ -7,7 +7,7 @@ import { guideBySlug, guides } from '../src/features/learn/guides';
 // Rubrique publique « Apprendre l'allemand » (EVO-088) sur le simulateur (port 5191) : liste des fiches et filtre par
 // thème, fiche (sommaire, tableau, exercice d'essai corrigé, fil d'Ariane, fiches voisines), titre et description pour
 // les moteurs de recherche, page introuvable non indexée, affichage à 390 px ; robots.txt et plan du site publiés.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 test.describe.configure({ timeout: 90_000 });
 

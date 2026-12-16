@@ -4,7 +4,7 @@ import { actOnRefusal, defaultRights, effectiveRights, rightsChangeRefusal } fro
 // Supra administrateur, chef administrateur et droits (EVO-069) sur le simulateur (`npm run dev:mock`, port 5191).
 // Hélène Vasseur (`?as=supra-admin`) est supra administratrice ; Inès Morel (`?as=admin`) et Sarah Lemoine
 // (`?as=admin-testeur`) sont administratrices sans rang. L'état du simulateur suit d'un compte à l'autre sans `reset`.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 test.describe.configure({ timeout: 90_000 });
 

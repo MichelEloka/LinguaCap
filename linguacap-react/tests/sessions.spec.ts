@@ -4,7 +4,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // ajoutée), gère ses ressources et propose un cours hors planning ; l'élève voit la note, la ressource et la proposition.
 // Comptes du simulateur : Marie Weber (`?as=professeur`), référente de Nora Lefèvre (`?as=eleve-parcours`). L'état vit
 // dans le stockage du navigateur : professeur et élève partagent donc la même page d'un même test.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 // Premier chargement à froid du simulateur (compilation à la demande, plusieurs fichiers en parallèle) : 15 s.
 const expect = baseExpect.configure({ timeout: 15_000 });
 

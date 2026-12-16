@@ -5,7 +5,7 @@ import { extractTexts, readDictionary } from '../scripts/i18n-extract.mjs';
  * Interface en anglais (EVO-070) : chaque texte français relevé a sa traduction, les traductions gardent les parties
  * variables, la langue se choisit à la première connexion et dans les préférences, et l'espace se redessine en anglais.
  */
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 
 test('chaque texte français de l’interface a sa traduction anglaise', () => {
   const dictionary = readDictionary();
@@ -75,7 +75,7 @@ test('les préférences changent la langue à tout moment, dates et mots compris
 
 test('les pages d’accès basculent en anglais avant toute connexion', async ({ page }) => {
   // Serveur sans simulateur ni Supabase : aucune session ouverte d'office, la page de connexion (démonstration) s'affiche.
-  await page.goto('http://127.0.0.1:5183/connexion');
+  await page.goto((process.env.LINGUACAP_DEMO_URL ?? 'http://127.0.0.1:5183') + '/connexion');
   await page.getByRole('group', { name: 'Langue · Language' }).getByRole('button', { name: 'EN' }).click();
   await english(page);
   await expect(page.getByRole('heading', { name: en('Se connecter à LinguaCap'), level: 1 })).toBeVisible();

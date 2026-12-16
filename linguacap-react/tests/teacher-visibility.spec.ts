@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // EVO-038 et EVO-039 sur le simulateur : un débutant déclaré n'a pas de diagnostic, et son professeur voit l'accueil
 // et le parcours dès sa création (brouillon compris), sans attendre la synchronisation périodique du Suivi.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 
 /** Léa (élève suivie) se déclare débutante puis valide son objectif : le parcours est créé au brouillon. */
 async function beginnerDraft(page: Page) {

@@ -5,7 +5,7 @@ import { adsense, servesAds } from '../src/features/ads/ads-config';
 // script d'AdSense est remplacé par une régie locale qui remplit chaque bloc (ou le laisse vide sur demande) et note les
 // demandes. Les identifiants fictifs passent par `lc-ads-test` : sans eux, le simulateur n'affiche aucune annonce.
 // L'état du simulateur suit d'un compte à l'autre sans `reset`.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 test.describe.configure({ timeout: 90_000 });
 

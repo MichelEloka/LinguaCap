@@ -8,7 +8,7 @@ import type { ReviewCard } from '../src/integration/cards';
 // manches de paires, propositions d'écoute) puis chaque jeu de la page « Mes cartes » (choix gardé, réponses enregistrées
 // comme des révisions, bilan), et 390 px sans débordement. Nora (élève en parcours) a dix cartes nouvelles du jour sur
 // « a1-hallo » : la face « sens » de dix mots (Hallo!, Guten Morgen!, Tschüs!, heißen, kommen, der Name…).
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 test.describe.configure({ timeout: 90_000 });
 

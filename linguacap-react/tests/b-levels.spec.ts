@@ -4,7 +4,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // ouvert, aucun marqueur visible), missions sur grille (grille avant la remise, correction refusée tant qu'un critère
 // manque, score après le retour, auto-évaluation sans correcteur) et moyenne par critère dans la fiche élève.
 // Simulateur : `npm run dev:mock`, port 5191 ; module B1 détaillé « b1-arbeit » et son atelier.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 // Parcours à plusieurs écrans (élève, professeur, élève) : 60 s par test.
 test.setTimeout(60_000);
 // Premier chargement à froid du simulateur (Vite compile à la demande, plusieurs tests en parallèle) : attentes de 15 s.

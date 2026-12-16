@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 
 async function completeFirstQuestions(page: Page, available: boolean) {
   await page.goto('/espace?as=professeur-nouveau&reset=1');

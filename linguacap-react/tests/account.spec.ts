@@ -4,7 +4,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // juridiques, inscription en étapes (élève, professeur), attente de validation, demandes d'inscription de
 // l'administration, suppression programmée (page d'état, export, annulation), suppression demandée depuis Mon profil ou
 // programmée par l'administration, navigation (raccourcis mobiles) et affichage à 390 px.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 /**
  * Premier affichage de l'espace : serveur de développement à froid, tous les fichiers servis lus un à un et transformés à la
@@ -175,7 +175,7 @@ test('compte en attente de validation : page d’état sans espace, retrait de l
   await page.getByRole('button', { name: 'Retirer ma demande' }).click();
   const dialog = page.getByRole('dialog', { name: 'Retirer votre demande ?' });
   await dialog.getByRole('button', { name: 'Retirer ma demande' }).click();
-  await expect(page).toHaveURL(/127\.0\.0\.1:5191\/$/);
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
   await expect(page.getByText('Votre demande est retirée et vos informations effacées.')).toBeVisible();
 });
 
@@ -380,7 +380,7 @@ test('textes juridiques : acceptation obligatoire pour tout compte, invité comp
   // « Se déconnecter » depuis la fenêtre ; à la connexion suivante elle revient, « J'accepte » au clavier.
   await page.setViewportSize({ width: 1366, height: 900 });
   await dialog.getByRole('button', { name: 'Se déconnecter' }).click();
-  await expect(page).toHaveURL(/127\.0\.0\.1:5191\/$/);
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
   await page.goto('/connexion');
   await page.getByLabel('Adresse e-mail').fill('nora.lefevre@exemple.fr');
   await page.getByLabel('Mot de passe', { exact: true }).fill(MOCK_PASSWORD);

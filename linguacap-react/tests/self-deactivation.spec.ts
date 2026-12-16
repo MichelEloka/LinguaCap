@@ -3,7 +3,7 @@ import { expect as baseExpect, test } from '@playwright/test';
 // Désactiver son compte (EVO-071) sur le simulateur (`npm run dev:mock`, port 5191) : depuis « Mon profil › Sécurité »,
 // page « compte désactivé » à la reconnexion avec réactivation confirmée, élève masqué chez son professeur, mention
 // « Mis en pause » pour l'administration ; le supra administrateur ne peut ni désactiver ni supprimer son compte.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 const FIRST_LOAD = { timeout: 45_000 };
 test.describe.configure({ timeout: 120_000 });

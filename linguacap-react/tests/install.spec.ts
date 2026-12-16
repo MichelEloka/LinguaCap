@@ -5,7 +5,7 @@ import { generatedPublicFiles, hostedPublicFiles } from '../hosted-public';
 // Application installable sur le simulateur : bandeau des téléphones dans l'espace, guide (menu du compte, page publique
 // /application, vitrine, connexion), invite d'installation du navigateur simulée (`beforeinstallprompt`), appli déjà
 // ouverte depuis l'écran d'accueil.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';

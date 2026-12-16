@@ -6,7 +6,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // écoutes par document, signalement sans question sur le cours, oral par fichier, correction par épreuve, échec puis
 // nouvel essai sept jours plus tard avec un autre sujet, niveau suivant fermé, carte de la fiche élève et réouverture
 // d'une épreuve (elle repasse « à passer », l'élève la reprend avec le temps accordé), affichage à 390 px.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 // Parcours longs (quatre épreuves, correction, nouvel essai) et écrans compilés à la demande quand la suite tourne en parallèle.
 test.describe.configure({ timeout: 90_000 });

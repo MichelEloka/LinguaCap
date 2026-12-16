@@ -8,7 +8,7 @@ import { SPOKEN_RATE, spokenSamples } from '../src/integration/mock-api';
 // zones de parole d'une enveloppe, rapprochement des zones et des unités (refus sans correspondance sûre), unité active
 // pendant la lecture. Puis, sur le simulateur (`npm run dev:mock`, port 5191), les sons de leçon synthétiques du module
 // « a1-hallo » (bibliothèque) décodés par le navigateur et alignés unité par unité, au rythme prévu par le simulateur.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 const ALPHABET = 'A, B, C, D, E, F, G\nH, I, J, K, L, M, N\nO, P, Q, R, S, T, U\nV, W, X, Y, Z';

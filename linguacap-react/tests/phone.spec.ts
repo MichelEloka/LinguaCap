@@ -3,7 +3,7 @@ import { expect as baseExpect, test } from '@playwright/test';
 // Téléphone vérifié par SMS (EVO-096) sur le simulateur (`npm run dev:mock`, port 5191 ; code reçu : 123456) :
 // vérification rendue obligatoire par le supra administrateur, écran avant l'espace, carte « Téléphone » du profil,
 // numéro lu par l'administration seule ; jamais exigée du supra ni du chef administrateur.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 const FIRST_LOAD = { timeout: 45_000 };
 test.describe.configure({ timeout: 120_000 });

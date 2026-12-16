@@ -4,7 +4,7 @@ import { expect as baseExpect, test, type Locator, type Page } from '@playwright
 // Playwright (`setOffline`, comme le mode avion) : bandeau, écrans déjà ouverts resservis depuis l'appareil, révisions de
 // cartes et messages gardés puis envoyés au retour d'Internet, action non rejouable refusée avec un message clair.
 // Les écrans sont ouverts par la navigation de l'espace (sans rechargement : le serveur de développement est coupé lui aussi).
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 test.describe.configure({ timeout: 90_000 });
 

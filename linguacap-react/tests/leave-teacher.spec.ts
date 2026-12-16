@@ -2,7 +2,7 @@ import { expect as baseExpect, test } from '@playwright/test';
 
 // Fin de l'accompagnement (EVO-072) sur le simulateur (`npm run dev:mock`, port 5191) : l'élève quitte son professeur depuis
 // « Mon contrat » et retrouve l'annuaire ; le professeur laisse un élève depuis sa fiche et ne le voit plus dans sa liste.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 const FIRST_LOAD = { timeout: 45_000 };
 test.describe.configure({ timeout: 120_000 });

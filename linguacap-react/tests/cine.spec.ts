@@ -6,7 +6,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // LinguaCap à la place de celles de YouTube (EVO-083) et affichage à 390 px.
 // Aucun accès réel à YouTube : toute requête vers ses domaines est interceptée et remplacée par un lecteur local, qui
 // répond à l'API postMessage du cadre comme le lecteur officiel et garde la liste des commandes reçues.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 const LEA = '00000000-0000-4000-8000-000000000102';

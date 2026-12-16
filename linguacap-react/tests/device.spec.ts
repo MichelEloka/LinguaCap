@@ -7,8 +7,8 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // - déverrouillage par empreinte avec un lecteur d'empreinte virtuel de Chrome (WebAuthn), sur « localhost » (une
 //   adresse IP ne peut pas porter de clé WebAuthn).
 const expect = baseExpect.configure({ timeout: 15_000 });
-const mock = 'http://127.0.0.1:5191';
-const mockLocal = 'http://localhost:5191';
+const mock = process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191';
+const mockLocal = mock.replace('127.0.0.1', 'localhost');
 const android = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
 
 test.describe('téléphone', () => {
@@ -16,13 +16,13 @@ test.describe('téléphone', () => {
 
   test('dans le navigateur, la vitrine reste l’adresse d’accueil, sans débordement', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveURL(/127\.0\.0\.1:5183\/$/);
+    await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
     await expect(page.getByRole('link', { name: 'LinguaCap, accueil' }).first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     // Le logo de la page de connexion ramène à la vitrine.
     await page.goto('/connexion');
     await page.getByRole('link', { name: 'LinguaCap, page d’accueil' }).click();
-    await expect(page).toHaveURL(/127\.0\.0\.1:5183\/$/);
+    await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
   });
 
   test('dans l’application installée, l’adresse d’accueil mène à la connexion, sans vitrine', async ({ page }) => {
@@ -56,7 +56,7 @@ test.describe('téléphone', () => {
 
 test('sur ordinateur, la vitrine reste l’adresse d’accueil', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveURL(/127\.0\.0\.1:5183\/$/);
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
   await expect(page.getByRole('link', { name: 'LinguaCap, accueil' }).first()).toBeVisible();
 });
 

@@ -3,7 +3,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // Mode sombre (EVO-075) sur le simulateur (`npm run dev:mock`, port 5191) : thème de l'appareil par défaut, choix
 // « Clair » ou « Sombre » dans le menu du compte et dans « Mon profil › Préférences », gardé dans le navigateur, posé
 // avant le premier rendu ; page hors connexion au même thème.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 const themeOf = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme);

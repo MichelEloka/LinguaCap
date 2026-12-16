@@ -8,7 +8,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // la professeure, réglage « Productions d’entraînement en auto-évaluation » puis estimation personnelle (telc A1, l'écrit
 // dans Lesen), élément de séance d'un objectif Goethe A1 servi par un modèle LinguaCap, sujet proposé par la professeure
 // (fiche élève › Entraînement) puis vu par Léa dans ses recommandations jusqu'à sa présentation ; aucun débordement à 390 px.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 // Parcours longs (quatre épreuves) et écrans compilés à la demande quand la suite tourne en parallèle.
 test.describe.configure({ timeout: 150_000 });

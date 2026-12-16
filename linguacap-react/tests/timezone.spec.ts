@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // Le serveur date les parcours dans le fuseau de Paris. Un élève hors d'Europe qui choisit son objectif le soir est déjà
 // au lendemain pour le serveur : le début proposé doit être le jour du pilote, sinon la validation est refusée
 // (« Le début doit être compris entre aujourd’hui et dans un an », vu par la recette CI à 0 h 14, heure de Paris).
-test.use({ baseURL: 'http://127.0.0.1:5191', timezoneId: 'America/Montreal' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191', timezoneId: 'America/Montreal' });
 
 test('à 18 h 30 à Montréal (0 h 30 à Paris), l’objectif commence le jour de Paris et se valide', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-23T23:30:00Z'));

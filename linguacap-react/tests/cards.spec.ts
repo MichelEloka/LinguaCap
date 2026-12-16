@@ -9,7 +9,7 @@ import {
 // révision d'un module, statistiques du professeur en lecture seule, et 390 px sans débordement horizontal.
 // Léa (élève suivie) a commencé trois modules et révise depuis une semaine ; Nora (élève en parcours) a commencé « a1-hallo »
 // (cartes nouvelles) ; Hugo (élève autonome) n'a rien commencé.
-test.use({ baseURL: process.env.F3_BASE_URL ?? 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.F3_BASE_URL ?? process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 test.describe.configure({ timeout: 90_000 });
 

@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 // GET /public/languages). B1, publié, apparaît partout sans code dédié ; B2, au catalogue sans version publiée, est
 // « Bientôt » là où il donne une perspective (bibliothèque, questionnaire du professeur, résultat du test) et absent des
 // choix actionnables (cibles, contrats) comme de la vitrine. L'échelle CECRL ne sert qu'à ordonner et nommer.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 // Le serveur de développement compile les écrans à la demande : lent au premier passage quand la suite tourne en parallèle.
 test.describe.configure({ timeout: 60_000 });
 /** Première attente d'un test (compilation à la demande des écrans). */

@@ -5,7 +5,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // d'épreuves et chronomètre facultatif (avertissement à 5 minutes, remise possible après la fin), corrigé du bilan
 // d'entraînement après la remise seulement, onglet « Entraînement » de la fiche élève, genres de versions dans l'éditeur
 // du catalogue, affichage à 390 px.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 const LEA = '00000000-0000-4000-8000-000000000102';

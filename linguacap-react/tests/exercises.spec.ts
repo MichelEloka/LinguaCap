@@ -2,7 +2,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 
 // Exercices typés de la V4 (lot A3) sur le simulateur : saisie de chaque type, remise, corrigé, répétition orale,
 // repli par enregistrement, bibliothèque. Les sessions sont simulées (`npm run dev:mock`, port 5191).
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 // Premier chargement à froid du simulateur (Vite compile l'application à la demande, plusieurs tests en parallèle) : plus
 // de 5 s sur un poste chargé. Les attentes visibles de ce fichier ont donc 15 s.
 const expect = baseExpect.configure({ timeout: 15_000 });

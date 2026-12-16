@@ -3,7 +3,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // Ouverture des inscriptions par rôle (EVO-092) sur le simulateur (`npm run dev:mock`, port 5191) : carte « Ouverture des
 // inscriptions » de l'onglet « Demandes d'inscription », profil fermé grisé à l'inscription, « Créer un compte » retiré
 // de l'accueil et de la connexion quand les deux profils sont fermés, droit « Ouvrir ou fermer les inscriptions » délégable.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 const FIRST_LOAD = { timeout: 45_000 };
 test.describe.configure({ timeout: 90_000 });

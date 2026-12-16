@@ -4,7 +4,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // réencodée sans métadonnées, retrait ; adresse e-mail avec double confirmation et mot de passe par Supabase Auth (simulé) ;
 // préférences d'enseignement du professeur ; catégories d'avis ; retrait d'une photo par l'administration et photo vue
 // par ceux qui voient déjà le profil ; affichage à 390 px.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 /** Mot de passe initial des comptes du simulateur (`mockPassword`, mock-auth.ts). */

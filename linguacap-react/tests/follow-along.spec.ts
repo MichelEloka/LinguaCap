@@ -4,7 +4,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // dont chaque unité est une rafale sonore. Le navigateur décode le son, aligne les unités, allume celle qui est jouée
 // et la rejoue au clic ; « À vous » fait prononcer chaque lettre (reconnaissance vocale simulée) et « J'ai terminé la
 // leçon » attend la fin de l'entraînement, sauf choix explicite de continuer sans micro.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 const A1 = 'b1000000-0000-4000-8000-0000000000a1';

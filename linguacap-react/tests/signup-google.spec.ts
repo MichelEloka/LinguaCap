@@ -6,7 +6,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // - EVO-095 : accès immédiat, réglé dans la carte « Ouverture des inscriptions » avec le droit délégable « Régler l'accès
 //   immédiat » ; coupé, le compte attend la validation ; la demande d'un compte déjà ouvert reste à examiner ;
 // - EVO-096 : « Téléphone vérifié obligatoire », réservé au supra et au chef administrateur.
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 const FIRST_LOAD = { timeout: 45_000 };
 test.describe.configure({ timeout: 120_000 });

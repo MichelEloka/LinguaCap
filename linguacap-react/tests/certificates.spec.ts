@@ -4,7 +4,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // parcours de l'élève, espace exercices (liste et bloc repliable), avertissement de non-affiliation partout, saisie dans
 // l'éditeur du catalogue (ordre, portée « Plusieurs niveaux », retrait) répercutée chez l'élève ; banque d'examens de
 // passage lue dans le catalogue (sujets à la structure identique, lecture seule).
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 // Le serveur de développement compile les écrans à la demande : lent au premier passage quand la suite tourne en parallèle.
 test.describe.configure({ timeout: 60_000 });

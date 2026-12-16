@@ -2,7 +2,7 @@ import { expect as baseExpect, test } from '@playwright/test';
 
 // Avis des élèves sur leur professeur (EVO-074) sur le simulateur (`npm run dev:mock`, port 5191) : le professeur lit ses
 // avis et en demande à ses élèves depuis son profil ; l'élève sollicité note son professeur depuis « Mon contrat ».
-test.use({ baseURL: 'http://127.0.0.1:5191' });
+test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 const FIRST_LOAD = { timeout: 45_000 };
 test.describe.configure({ timeout: 120_000 });
