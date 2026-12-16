@@ -365,13 +365,27 @@ class DeletionStore {
 
     /**
      * Raison d'attendre avant d'exécuter : professeur qui a encore des élèves (« learners », avec leur nombre) ou
-     * dernier administrateur actif (« last_admin ») ; null si rien ne bloque.
+     * dernier administrateur actif (« last_admin ») ; null si rien ne bloque. Les élèves de son école qu'un autre
+     * professeur actif de l'école reprendra à l'effacement (EVO-098) ne comptent pas.
      */
     Map<String, Object> blocker(UUID userId, String role) {
         return db.read("check deletion blockers", connection -> {
             if ("teacher".equals(role)) {
-                try (PreparedStatement count = connection.prepareStatement(
-                        "select count(*) from identity.profiles where teacher_id = ? and status <> 'erased'")) {
+                try (PreparedStatement count = connection.prepareStatement("""
+                        select count(*) from identity.profiles l
+                        where l.teacher_id = ? and l.status <> 'erased'
+                          and not exists (
+                              select 1 from identity.school_members lm
+                              join identity.school_members tm on tm.school_id = lm.school_id
+                                   and tm.profile_id = l.teacher_id and tm.status = 'active'
+                              join identity.schools s on s.id = lm.school_id and s.deleted_at is null
+                              where lm.profile_id = l.id and lm.status = 'active' and lm.role = 'learner'
+                                and exists (select 1 from identity.school_members o
+                                            join identity.profiles op on op.id = o.profile_id
+                                            where o.school_id = lm.school_id and o.status = 'active'
+                                              and o.role in ('principal', 'teacher') and o.profile_id <> l.teacher_id
+                                              and op.status = 'active'))
+                        """)) {
                     count.setObject(1, userId);
                     try (ResultSet rows = count.executeQuery()) {
                         rows.next();
@@ -467,7 +481,8 @@ class DeletionStore {
      * correcteur closes, présentation du professeur vidée, journal des courriels effacé ; vague 4 : liens de suivi et
      * invitations de suiveur de l'élève effacés (FollowerStore.erase), demandes de suivi effacées et motif de masquage
      * de l'annuaire vidé (TeacherRequestStore.erase), indicateurs « moins de 15 ans » et majorité déclarée remis à zéro ;
-     * EVO-096 : numéro de téléphone (vérifié ou en attente) remis à null, journal des codes SMS effacé.
+     * EVO-096 : numéro de téléphone (vérifié ou en attente) remis à null, journal des codes SMS effacé ;
+     * EVO-098 : adhésion à une école effacée (SchoolStore.erase).
      * L'événement identity.account_erased { role } n'est émis qu'au premier passage.
      */
     Map<String, Object> anonymize(UUID userId, UUID actorId, String requestId) {
@@ -491,6 +506,9 @@ class DeletionStore {
             // Avant l'effacement des invitations : un lien de suivi peut viser l'invitation de la personne.
             counts.putAll(FollowerStore.erase(connection, db, userId, uuidArray(connection, invitations), requestId));
             counts.putAll(TeacherRequestStore.erase(connection, db, userId, requestId));
+            // Adhésion à une école (EVO-098) : effacée ; élèves de l'école repris, rôle de principal transmis ou école
+            // supprimée.
+            counts.putAll(SchoolStore.erase(connection, db, identities, userId, actorId, requestId));
             update(connection, """
                     update identity.signup_requests set invitation_id = null
                     where id = any(?) or invitation_id = any(?)

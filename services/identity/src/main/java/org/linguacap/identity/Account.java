@@ -197,8 +197,16 @@ record Account(UUID id, String displayName, String role, UUID teacherId, String 
         return acceptances.contains("terms:" + version) && acceptances.contains("privacy:" + version);
     }
 
-    /** Profil vu par ceux qui voient déjà le compte (son professeur, l'administration, lui-même). */
+    /**
+     * Profil vu par ceux qui voient déjà le compte (son professeur, un professeur de son école, l'administration,
+     * lui-même) ; schoolId : école active de l'élève (EVO-098), ou null.
+     */
+    Profile toProfile(UUID schoolId) {
+        return new Profile(id, displayName, role, teacherId, languageId, bio, photoUrl, schoolId);
+    }
+
+    /** Profil d'un compte hors école. */
     Profile toProfile() {
-        return new Profile(id, displayName, role, teacherId, languageId, bio, photoUrl);
+        return toProfile(null);
     }
 }

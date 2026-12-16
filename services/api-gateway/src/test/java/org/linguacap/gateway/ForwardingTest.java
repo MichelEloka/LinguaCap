@@ -54,6 +54,7 @@ class ForwardingTest {
     static final String VERSION_ID = "b1000000-0000-4000-8000-0000000000a1";
     static final String BEFORE = "2026-11-25T09:30:00.000Z";
     static final String RESOURCE_ID = "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b";
+    static final String SCHOOL_ID = "5d1e2f3a-4b5c-4d6e-8f70-8192a3b4c5d6";
     /** Profil d'Identités avec l'état d'accès donné (fragment JSON de la clé `access`, ou rien). */
     static String profile(String access) {
         return "{\"id\":\"" + USER_ID + "\",\"role\":\"learner\"" + (access == null ? "" : ",\"access\":" + access) + "}";
@@ -130,6 +131,14 @@ class ForwardingTest {
             } else if (path.equals("/v1/public/signup-settings")) {
                 status = 200;
                 answer = "{\"learner\":true,\"teacher\":false,\"immediateAccess\":true}";
+            } else if (path.equals("/v1/public/schools")) {
+                status = 200;
+                answer = "[{\"id\":\"" + SCHOOL_ID + "\",\"name\":\"École Goethe\",\"description\":\"\",\"teacherCount\":2,"
+                        + "\"learnerCount\":9}]";
+            } else if (path.startsWith("/v1/public/schools/code/")) {
+                status = path.endsWith("/K7M2Q9XA") ? 200 : 404;
+                answer = status == 200 ? "{\"id\":\"" + SCHOOL_ID + "\",\"name\":\"École Goethe\"}"
+                        : "{\"code\":\"NOT_FOUND\",\"message\":\"Code inconnu.\"}";
             } else if (path.equals("/v1/signup/completion")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
@@ -154,8 +163,8 @@ class ForwardingTest {
                     // Vague 4 : examens blancs, réglage d'auto-évaluation, suiveurs, synthèse du suiveur, annuaire et demandes.
                     + "|assessments/(mock-exams|grading-settings)|me/(followers|followed|directory-card)|learners/[0-9a-f-]{36}/(followers|under-15)"
                     + "|teachers|teacher-requests|admin/teachers|tracking/followed"
-                    // EVO-081 : présence « En ligne » ; EVO-091 : avis et notes.
-                    + "|presence|feedback).*")) {
+                    // EVO-081 : présence « En ligne » ; EVO-091 : avis et notes ; EVO-098 : écoles.
+                    + "|presence|feedback|schools|admin/schools).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -693,7 +702,8 @@ class ForwardingTest {
                 .then().statusCode(400).body("code", equalTo("INVALID_INPUT")).header("Cache-Control", "no-store");
         given().header("X-Linguacap-Origin", ORIGIN).contentType(ContentType.JSON).body("[]")
                 .when().post("/api/v1/public/signup").then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
-        String large = "{\"role\":\"teacher\",\"motivation\":\"" + "a".repeat(4100) + "\"}";
+        // 8 Ko au plus depuis EVO-098 (présentation du professeur et description de l'école à créer).
+        String large = "{\"role\":\"teacher\",\"motivation\":\"" + "a".repeat(8200) + "\"}";
         given().header("X-Linguacap-Origin", ORIGIN).contentType(ContentType.JSON).body(large)
                 .when().post("/api/v1/public/signup").then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
         given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON).when().get("/api/v1/public/signup")
@@ -988,6 +998,134 @@ class ForwardingTest {
             authorized().contentType(ContentType.JSON).body("{}")
                     .when().post("/api/v1/assessments/mock-exams/" + MISSION_ID + refused).then().statusCode(404).body("code", equalTo("NOT_FOUND"));
             assertTrue(Stub.HEADERS.isEmpty(), "route absente du contrat : " + refused);
+        }
+    }
+
+    /**
+     * Écoles à l'inscription (EVO-098), sans session : seul q est relayé, encodé ; mise en cache une minute ; acteur
+     * anonyme, ni jeton ni adresse ; secret du proxy exigé ; autre paramètre refusé sans appel.
+     */
+    @Test
+    void lesEcolesSeCherchentSansSessionEtSeMettentEnCacheUneMinute() {
+        given().header("X-Linguacap-Origin", ORIGIN).header("Authorization", "Bearer " + TOKEN).accept(ContentType.JSON)
+                .queryParam("q", "École Goethe")
+                .when().get("/api/v1/public/schools")
+                .then().statusCode(200).contentType(ContentType.JSON)
+                .header("Cache-Control", "public, max-age=60")
+                .body("[0].name", equalTo("École Goethe"));
+        Map<String, String> sent = Stub.HEADERS.get("/v1/public/schools");
+        assertEquals("q=%C3%89cole%20Goethe", sent.get(":query"), "texte cherché relayé encodé");
+        assertEquals(INTERNAL, sent.get("x-linguacap-internal"));
+        assertEquals("00000000-0000-0000-0000-000000000000", sent.get("x-linguacap-actor"), "Acteur anonyme.");
+        assertNull(sent.get("authorization"), "Aucun jeton d'utilisateur ne part vers Identités.");
+        assertNull(sent.get("x-linguacap-actor-email"), "Aucune adresse ne part vers Identités.");
+        assertFalse(Stub.HEADERS.containsKey("/auth/v1/user"), "La route publique ne vérifie aucune session.");
+        assertFalse(Stub.HEADERS.containsKey("/v1/me"), "La route publique ne lit aucun profil.");
+        // Sans q : relayée telle quelle (Identités répond 400 en deçà de 2 caractères).
+        Stub.HEADERS.clear();
+        given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON).when().get("/api/v1/public/schools")
+                .then().statusCode(200);
+        assertNull(Stub.HEADERS.get("/v1/public/schools").get(":query"));
+        Stub.HEADERS.clear();
+        for (String refused : new String[] {"/api/v1/public/schools?page=1", "/api/v1/public/schools?q=ab&q=cd",
+                "/api/v1/public/schools?q=ab&status=active", "/api/v1/public/schools?q=" + "x".repeat(81)}) {
+            given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON).urlEncodingEnabled(false).when().get(refused)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT")).header("Cache-Control", "no-store");
+        }
+        given().accept(ContentType.JSON).when().get("/api/v1/public/schools?q=Goethe")
+                .then().statusCode(403).header("Cache-Control", "no-store");
+        assertFalse(Stub.HEADERS.containsKey("/v1/public/schools"), "Aucun appel pour une requête refusée.");
+    }
+
+    @Test
+    void lEcoleDUnCodeSeLitSansSessionEtUnCodeMalFormeNEstPasRelaye() {
+        given().header("X-Linguacap-Origin", ORIGIN).header("Authorization", "Bearer " + TOKEN).accept(ContentType.JSON)
+                .when().get("/api/v1/public/schools/code/K7M2Q9XA")
+                .then().statusCode(200).header("Cache-Control", "public, max-age=60").body("name", equalTo("École Goethe"));
+        Map<String, String> sent = Stub.HEADERS.get("/v1/public/schools/code/K7M2Q9XA");
+        assertEquals("00000000-0000-0000-0000-000000000000", sent.get("x-linguacap-actor"), "Acteur anonyme.");
+        assertNull(sent.get("authorization"));
+        assertFalse(Stub.HEADERS.containsKey("/auth/v1/user"));
+        // Code inconnu chez Identités : 404 jamais mis en cache.
+        given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON).when().get("/api/v1/public/schools/code/ZZZZZZZZ")
+                .then().statusCode(404).header("Cache-Control", "no-store").body("code", equalTo("NOT_FOUND"));
+        Stub.HEADERS.clear();
+        given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON).urlEncodingEnabled(false)
+                .when().get("/api/v1/public/schools/code/K7M2-Q9XA")
+                .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON)
+                .when().get("/api/v1/public/schools/code/K7M2Q9XA?x=1")
+                .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+        given().accept(ContentType.JSON).when().get("/api/v1/public/schools/code/K7M2Q9XA")
+                .then().statusCode(403);
+        given().header("X-Linguacap-Origin", ORIGIN).contentType(ContentType.JSON).body("{}")
+                .when().post("/api/v1/public/schools/code/K7M2Q9XA")
+                .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        assertTrue(Stub.HEADERS.keySet().stream().noneMatch(path -> path.startsWith("/v1/public/schools")),
+                "aucun relais d'un code mal formé ni d'une requête refusée");
+    }
+
+    /**
+     * Écoles avec session (EVO-098) : filtres de la recherche et de la liste de l'administration (q encodé, état strict),
+     * routes d'écriture vers Identités, sans jeton ni adresse ; routes absentes du contrat refusées.
+     */
+    @Test
+    void lesRoutesDesEcolesVontAIdentitesAvecLeursFiltres() {
+        authorized().queryParam("q", "Goethe Institut").when().get("/api/v1/schools/search")
+                .then().statusCode(200).header("Cache-Control", "no-store");
+        assertEquals("q=Goethe%20Institut", Stub.HEADERS.get("/v1/schools/search").get(":query"));
+        authorized().queryParam("q", "goe").queryParam("status", "suspended").when().get("/api/v1/admin/schools")
+                .then().statusCode(200);
+        assertEquals(Set.of("q=goe", "status=suspended"), Set.of(Stub.HEADERS.get("/v1/admin/schools").get(":query").split("&")));
+        Stub.HEADERS.clear();
+        for (String refused : new String[] {"/schools/search?status=active", "/schools/search?q=ab&q=cd",
+                "/admin/schools?status=open", "/admin/schools?learnerId=" + USER_ID, "/schools/mine?q=ab",
+                "/admin/schools/" + SCHOOL_ID + "?status=active"}) {
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+            nothingRelayed(refused);
+        }
+        String school = "/schools/" + SCHOOL_ID;
+        String member = "/" + RESOURCE_ID;
+        Map<String, String> writes = new LinkedHashMap<>();
+        writes.put("POST /schools", "{\"name\":\"École Goethe\"}");
+        writes.put("POST /schools/join", "{\"code\":\"K7M2Q9XA\"}");
+        writes.put("POST /schools/requests/cancel", "{}");
+        writes.put("POST " + school + "/requests", "{\"message\":\"Bonjour\"}");
+        writes.put("POST " + school + "/requests" + member + "/accept", "{}");
+        writes.put("POST " + school + "/requests" + member + "/refuse", "{\"message\":\"Complet.\"}");
+        writes.put("POST " + school + "/members" + member + "/remove", "{}");
+        writes.put("POST " + school + "/leave", "{}");
+        writes.put("POST " + school + "/code", "{}");
+        writes.put("POST " + school + "/principal", "{\"memberId\":\"" + RESOURCE_ID + "\"}");
+        writes.put("PUT " + school, "{\"description\":\"Cours du soir.\"}");
+        writes.put("PUT " + school + "/settings", "{\"wallEnabled\":false}");
+        writes.put("PUT " + school + "/learners/" + USER_ID + "/referent", "{\"teacherId\":\"" + RESOURCE_ID + "\"}");
+        writes.put("PUT /admin/schools/" + SCHOOL_ID, "{\"name\":\"École Schiller\"}");
+        for (String action : List.of("suspend", "reactivate", "deletion", "principal")) {
+            writes.put("POST /admin/schools/" + SCHOOL_ID + "/" + action, "{\"reason\":\"Recette.\"}");
+        }
+        writes.forEach((route, body) -> {
+            Stub.HEADERS.clear();
+            String method = route.substring(0, route.indexOf(' '));
+            String path = route.substring(route.indexOf(' ') + 1);
+            authorized().contentType(ContentType.JSON).body(body).when().request(method, "/api/v1" + path)
+                    .then().statusCode(200).body("method", equalTo(method));
+            Map<String, String> sent = Stub.HEADERS.get("/v1" + path);
+            assertEquals(USER_ID, sent.get("x-linguacap-actor"), route);
+            assertNull(sent.get("authorization"), "aucun jeton vers " + route);
+            assertNull(sent.get("x-linguacap-actor-email"), "aucune adresse vers " + route);
+        });
+        for (String unknown : new String[] {"GET " + school, "DELETE " + school, "POST " + school + "/requests" + member,
+                "POST " + school + "/members" + member + "/promote", "POST /admin/schools/" + SCHOOL_ID + "/restore",
+                "GET /schools/" + SCHOOL_ID + "/members", "POST /schools/mine"}) {
+            Stub.HEADERS.clear();
+            String method = unknown.substring(0, unknown.indexOf(' '));
+            var request = authorized();
+            if (!method.equals("GET") && !method.equals("DELETE")) request = request.contentType(ContentType.JSON).body("{}");
+            request.when().request(method, "/api/v1" + unknown.substring(unknown.indexOf(' ') + 1))
+                    .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            assertTrue(Stub.HEADERS.isEmpty(), "route absente du contrat : " + unknown);
         }
     }
 

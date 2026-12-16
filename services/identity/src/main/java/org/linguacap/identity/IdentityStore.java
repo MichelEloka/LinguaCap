@@ -111,9 +111,10 @@ class IdentityStore {
             UUID signupRequestId;
             boolean under15;
             boolean testAccount;
+            UUID schoolId;
             try (PreparedStatement statement = connection.prepareStatement("""
                     select i.id, i.display_name, i.role, i.teacher_id, i.invited_by, i.language_id, i.signup_request_id,
-                           i.under_15, i.test_account, s.status as signup_status
+                           i.under_15, i.test_account, i.school_id, s.status as signup_status
                     from identity.invitations i
                     left join identity.signup_requests s on s.id = i.signup_request_id
                     where i.email = ? and i.accepted_at is null and i.cancelled_at is null and i.expires_at > now()
@@ -133,6 +134,7 @@ class IdentityStore {
                     signupRequestId = rows.getObject("signup_request_id", UUID.class);
                     under15 = rows.getBoolean("under_15");
                     testAccount = rows.getBoolean("test_account");
+                    schoolId = rows.getObject("school_id", UUID.class);
                     // Inscription close (expirée, retirée, refusée) : le lien ne crée plus de compte.
                     if (signupRequestId != null && !"email_pending".equals(rows.getString("signup_status"))) {
                         return findAccount(connection, id);
@@ -181,7 +183,11 @@ class IdentityStore {
                 List<String> taught = SignupStore.verified(connection, signupRequestId, id, immediate);
                 db.record(connection, "identity.signup_verified", "signup_request", signupRequestId, null, requestId,
                         Map.of("role", role, "immediate", immediate));
-                if (immediate) SignupStore.open(connection, db, id, role, languageId, taught, invitationId, requestId);
+                if (immediate) {
+                    SignupStore.open(connection, db, id, role, languageId, taught, invitationId, requestId);
+                    // Intention d'école de l'inscription (EVO-098), appliquée à l'ouverture du compte.
+                    SchoolStore.applyIntent(connection, db, this, signupRequestId, id, requestId);
+                }
                 return findAccount(connection, id);
             }
             Map<String, Object> data = new HashMap<>();
@@ -191,6 +197,10 @@ class IdentityStore {
             data.put("languageId", languageId);
             db.record(connection, "identity.account_activated", "account", id,
                     "learner".equals(role) ? id : null, requestId, data);
+            // Élève invité par un professeur de son école (EVO-098) : il y entre, son référent restant l'inviteur.
+            if (schoolId != null && "learner".equals(role)) {
+                SchoolStore.applyInvitation(connection, db, this, schoolId, id, teacherId, requestId);
+            }
             // Invité d'un testeur (EVO-058) : compte de test et testeur dès l'activation, avec l'avis « Vous êtes testeur ».
             if (testAccount) {
                 db.record(connection, "identity.tester_granted", "account", id, null, requestId, Map.of("by", "invitation"));
@@ -201,24 +211,32 @@ class IdentityStore {
 
     /**
      * Élèves d'un professeur, ou tous pour l'administration (teacherId null). Un élève qui a désactivé lui-même son
-     * compte (EVO-071) n'apparaît plus chez son professeur, ni donc dans sa messagerie.
+     * compte (EVO-071) n'apparaît plus chez son professeur, ni donc dans sa messagerie. Un professeur voit aussi les
+     * élèves de son école active (EVO-098) ; chaque élève porte l'école active dont il est membre (schoolId).
      */
     List<Profile> learners(UUID teacherId) {
         String sql = """
-                select id, display_name, role, teacher_id, language_id, bio, photo_url
-                from identity.profiles
-                where role = 'learner' and status in ('active', 'disabled')
-                """ + (teacherId == null ? "" : " and teacher_id = ? and self_deactivated_at is null")
-                + " order by display_name, id";
+                select p.id, p.display_name, p.role, p.teacher_id, p.language_id, p.bio, p.photo_url,
+                       %s as school_id
+                from identity.profiles p
+                where p.role = 'learner' and p.status in ('active', 'disabled')
+                """.formatted(SchoolStore.activeSchoolOf("p.id", "'learner'"))
+                + (teacherId == null ? "" : " and p.self_deactivated_at is null and (p.teacher_id = ? or "
+                        + SchoolStore.sameSchool("?", "p.id") + ")")
+                + " order by p.display_name, p.id";
         return db.read("list learners", connection -> {
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                if (teacherId != null) statement.setObject(1, teacherId);
+                if (teacherId != null) {
+                    statement.setObject(1, teacherId);
+                    statement.setObject(2, teacherId);
+                }
                 try (ResultSet rows = statement.executeQuery()) {
                     List<Profile> learners = new ArrayList<>();
                     while (rows.next()) {
                         learners.add(new Profile(rows.getObject("id", UUID.class), rows.getString("display_name"),
                                 rows.getString("role"), rows.getObject("teacher_id", UUID.class),
-                                rows.getString("language_id"), rows.getString("bio"), rows.getString("photo_url")));
+                                rows.getString("language_id"), rows.getString("bio"), rows.getString("photo_url"),
+                                rows.getObject("school_id", UUID.class)));
                     }
                     return learners;
                 }
@@ -344,6 +362,10 @@ class IdentityStore {
             AccountRules.checkRoleChange(callerId, target, role, otherActiveAdmins(connection, target),
                     learnersOf(connection, targetId));
             if (role.equals(target.role())) return null;
+            // Un professeur qui change de rôle quitte son école (EVO-098) ; un principal transmet d'abord son rôle (409).
+            if (target.is("teacher")) {
+                SchoolStore.leaveOnRoleChange(connection, db, this, targetId, callerId, requestId);
+            }
             try (PreparedStatement update = connection.prepareStatement(
                     "update identity.profiles set role = ? where id = ?")) {
                 update.setString(1, role);

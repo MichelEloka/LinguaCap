@@ -9,6 +9,7 @@ import org.linguacap.common.HttpError;
 import org.linguacap.common.RequestLog;
 import org.linguacap.common.Secrets;
 import org.linguacap.common.ServiceClient;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -63,6 +64,17 @@ public class Gateway {
     private static final String MOCK_SECTION = MOCK_EXAM + "/sections/(lesen|hoeren|schreiben|sprechen)";
     /** Demande de suivi adressée à un professeur de l'annuaire (EVO-023). */
     private static final String TEACHER_REQUEST = "teacher-requests/" + UUID_PATH;
+    /** École (EVO-098) : routes d'Identités sous son identifiant. */
+    private static final String SCHOOL = "schools/" + UUID_PATH;
+    /** École vue par l'administration (EVO-098). */
+    private static final String ADMIN_SCHOOL = "admin/schools/" + UUID_PATH;
+    /**
+     * Texte cherché (écoles, EVO-098) : 80 caractères au plus, sans caractère de contrôle ; Identités en vérifie le sens
+     * (2 caractères au moins). Seul paramètre relayé encodé, ses valeurs étant libres.
+     */
+    private static final String SEARCH_TEXT = "[^\\p{Cntrl}]{1,80}";
+    /** Code d'invitation d'une école dans l'adresse publique : lettres et chiffres (Identités en vérifie la forme). */
+    private static final String SCHOOL_CODE = "[A-Za-z0-9]{1,16}";
     /**
      * Routes permises à un compte dont l'accès est restreint (`access.state` autre que `open` : inscription en attente,
      * suppression programmée, compte désactivé par la personne) ; toute autre route répond 403 ACCOUNT_RESTRICTED sans
@@ -77,8 +89,8 @@ public class Gateway {
      * réponse 403 SIGNUP_REQUIRED d'Identités, « pas encore de compte », laisse passer cette route.
      */
     static final String SIGNUP_COMPLETION = "signup/completion";
-    /** Corps d'une demande d'inscription publique : 4 Ko au plus. */
-    private static final int SIGNUP_MAX_BYTES = 4096;
+    /** Corps d’une demande d’inscription publique : 8 Ko au plus (présentation et école à créer, EVO-098). */
+    private static final int SIGNUP_MAX_BYTES = 8192;
     private static final ZoneId PILOT_ZONE = ZoneId.of("Europe/Paris");
     /** Instant UTC d'une page plus ancienne (forme toISOString) : relayé tel quel, sans caractère à encoder. */
     private static final String INSTANT = "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z";
@@ -108,6 +120,7 @@ public class Gateway {
      * Vague 3 : ressources d'un professeur (administration), signalements (portée, état, catégorie), demandes d'inscription
      * et suppressions par état, comptes de l’administration par statut (inscriptions en attente et comptes effacés compris).
      * Vague 4 : examens blancs d'un niveau (élève, ou élève consulté), annuaire (langue, niveau), demandes de suivi par état.
+     * EVO-098 : recherche d'écoles (texte), écoles de l'administration (texte, état).
      */
     private static final Map<String, Map<String, String>> FILTERS = Map.ofEntries(Map.entry("tracking/kpis", KPI_FILTERS),
             Map.entry("tracks", Map.of("kind", "course|practice|certification")),
@@ -133,7 +146,9 @@ public class Gateway {
             Map.entry("admin/users", Map.of("status", "active|disabled|pending|erased")),
             Map.entry("assessments/mock-exams", Map.of("level", "[ABC][12]", "learnerId", UUID_PATH)),
             Map.entry("teachers", Map.of("languageId", "[a-z]{2}", "level", "[ABC][12]")),
-            Map.entry("teacher-requests", Map.of("status", "pending|accepted|declined|cancelled|expired|withdrawn")));
+            Map.entry("teacher-requests", Map.of("status", "pending|accepted|declined|cancelled|expired|withdrawn")),
+            Map.entry("schools/search", Map.of("q", SEARCH_TEXT)),
+            Map.entry("admin/schools", Map.of("q", SEARCH_TEXT, "status", "active|suspended|deleted")));
     private static final UUID HEALTH_ACTOR = new UUID(0, 0);
     /** Acteur anonyme des lectures publiques (aucune session) : le service appelé ne lit jamais d'identité. */
     private static final UUID PUBLIC_ACTOR = new UUID(0, 0);
@@ -141,6 +156,8 @@ public class Gateway {
     private static final String PUBLIC_CACHE = "public, max-age=300";
     /** Rôles ouverts à l'inscription (EVO-092) : une minute seulement, pour qu'une fermeture se voie vite. */
     private static final String SIGNUP_SETTINGS_CACHE = "public, max-age=60";
+    /** Écoles lues sans session à l'inscription (EVO-098) : une minute, pour qu'une suspension se voie vite. */
+    private static final String SCHOOLS_CACHE = "public, max-age=60";
 
     @Inject ServiceClient services;
     @Inject SupabaseAuth auth;
@@ -222,8 +239,50 @@ public class Gateway {
     }
 
     /**
+     * Écoles cherchées sans session (EVO-098, inscription) : traitée comme {@code public/signup-settings} (secret du proxy
+     * exigé, acteur anonyme, mise en cache une minute), seul q (texte cherché) est relayé, encodé ; réponse d'Identités
+     * sans nom de personne.
+     */
+    @GET
+    @Path("public/schools")
+    public Response publicSchools() {
+        verifyOrigin();
+        String query = "";
+        for (var entry : uri.getQueryParameters().entrySet()) {
+            if (!entry.getKey().equals("q") || entry.getValue().size() != 1 || !entry.getValue().get(0).matches(SEARCH_TEXT)) {
+                throw HttpError.badRequest("Paramètre de recherche invalide.");
+            }
+            query = "?q=" + encode(entry.getValue().get(0));
+        }
+        String requestId = RequestLog.current();
+        var result = services.exchange(identity, "/v1/public/schools" + query, "GET", PUBLIC_ACTOR, null, "", "", false,
+                requestId);
+        return Response.status(result.status()).type(MediaType.APPLICATION_JSON_TYPE)
+                .header("Cache-Control", result.status() == 200 ? SCHOOLS_CACHE : "no-store")
+                .header("X-Request-Id", requestId).entity(result.body()).build();
+    }
+
+    /**
+     * École d'un code d'invitation actif, sans session (EVO-098, inscription) : aucun paramètre, code de lettres et de
+     * chiffres seulement (404 sinon, sans appel), acteur anonyme, mise en cache une minute.
+     */
+    @GET
+    @Path("public/schools/code/{code}")
+    public Response publicSchoolCode(@PathParam("code") String code) {
+        verifyOrigin();
+        if (!uri.getQueryParameters().isEmpty()) throw HttpError.badRequest("Paramètre de recherche invalide.");
+        if (code == null || !code.matches(SCHOOL_CODE)) throw HttpError.notFound("Code inconnu.");
+        String requestId = RequestLog.current();
+        var result = services.exchange(identity, "/v1/public/schools/code/" + code, "GET", PUBLIC_ACTOR, null, "", "",
+                false, requestId);
+        return Response.status(result.status()).type(MediaType.APPLICATION_JSON_TYPE)
+                .header("Cache-Control", result.status() == 200 ? SCHOOLS_CACHE : "no-store")
+                .header("X-Request-Id", requestId).entity(result.body()).build();
+    }
+
+    /**
      * Demande d'inscription publique (EVO-016) : seconde route métier sans session, traitée comme {@code public/languages}.
-     * Le secret de liaison du proxy reste exigé ; aucun paramètre n'est relayé ; le corps (un objet JSON de 4 Ko au plus)
+     * Le secret de liaison du proxy reste exigé ; aucun paramètre n'est relayé ; le corps (un objet JSON de 8 Ko au plus)
      * part tel quel vers Identités, qui vérifie l'anti-robot (Turnstile) et les débits. Ni jeton d'utilisateur, ni adresse
      * de session, ni adresse IP ne sont transmis ; acteur anonyme. Réponse jamais mise en cache.
      */
@@ -304,7 +363,9 @@ public class Gateway {
                     throw HttpError.badRequest(path.equals("tracking/kpis") ? "Filtre d’indicateur invalide."
                             : "Paramètre de recherche invalide.");
                 }
-                filters.append(filters.isEmpty() ? "?" : "&").append(entry.getKey()).append('=').append(entry.getValue().get(0));
+                // Le texte cherché (EVO-098) est libre : il part encodé ; les autres valeurs, de forme stricte, telles quelles.
+                String value = entry.getKey().equals("q") ? encode(entry.getValue().get(0)) : entry.getValue().get(0);
+                filters.append(filters.isEmpty() ? "?" : "&").append(entry.getKey()).append('=').append(value);
             }
             learnerQuery = filters.toString();
         } else if (!params.isEmpty()) {
@@ -442,6 +503,9 @@ public class Gateway {
                     // EVO-073 : avis des élèves sur un professeur.
                     || path.matches("teachers/" + UUID_PATH + "/reviews")) return identity;
             if (path.matches("tracking/followed/" + UUID_PATH)) return tracking;
+            // EVO-098 : écoles (recherche, mon école) et écoles de l'administration.
+            if (path.equals("schools/search") || path.equals("schools/mine") || path.equals("admin/schools")
+                    || path.matches(ADMIN_SCHOOL)) return identity;
         }
         if (method.equals("POST")) {
             if (path.equals("invitations") || path.matches("invitations/" + UUID_PATH + "/(resend|cancel)")) return identity;
@@ -538,6 +602,13 @@ public class Gateway {
                     || path.equals("teacher-requests") || path.matches(TEACHER_REQUEST + "/(accept|decline|cancel|withdraw)")) {
                 return identity;
             }
+            // EVO-098 : écoles (création, demandes, code, réponses, retrait, départ, code renouvelé, principal) et
+            // décisions de l'administration (suspension, réactivation, suppression, principal).
+            if (path.equals("schools") || path.equals("schools/join") || path.equals("schools/requests/cancel")
+                    || path.matches(SCHOOL + "/(requests|leave|code|principal)")
+                    || path.matches(SCHOOL + "/requests/" + UUID_PATH + "/(accept|refuse)")
+                    || path.matches(SCHOOL + "/members/" + UUID_PATH + "/remove")
+                    || path.matches(ADMIN_SCHOOL + "/(suspend|reactivate|deletion|principal)")) return identity;
         }
         if (method.equals("PUT")) {
             if (path.equals("learning/goal")) return learning;
@@ -574,6 +645,11 @@ public class Gateway {
             // EVO-074 : avis d'un élève sur son professeur, actuel ou ancien.
             if (path.matches("learners/" + UUID_PATH + "/under-15") || path.matches("admin/teachers/" + UUID_PATH + "/directory")
                     || path.matches("teachers/" + UUID_PATH + "/review")) {
+                return identity;
+            }
+            // EVO-098 : école (nom et description, réglages, référent d'un élève) ; école vue par l'administration.
+            if (path.matches(SCHOOL) || path.matches(SCHOOL + "/settings")
+                    || path.matches(SCHOOL + "/learners/" + UUID_PATH + "/referent") || path.matches(ADMIN_SCHOOL)) {
                 return identity;
             }
         }
@@ -624,6 +700,11 @@ public class Gateway {
             throw HttpError.badRequest("Clé de remise invalide.");
         }
         return services.exchange(target, path, method, user.id(), body, token, email, user.emailVerified(), requestId, key == null ? "" : key);
+    }
+
+    /** Valeur libre d'un paramètre (texte cherché) encodée pour l'adresse relayée : espaces en %20. */
+    static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
     private void verifyOrigin() {

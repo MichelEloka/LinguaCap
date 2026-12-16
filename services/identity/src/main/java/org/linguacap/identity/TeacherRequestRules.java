@@ -53,7 +53,19 @@ final class TeacherRequestRules {
                         OffsetDateTime onboardedAt, Boolean acceptingNewStudents, String courseCreationMode,
                         List<String> languages, List<String> levels, Integer maxLearners, Integer gradingDelayHours,
                         int activeLearners, int pendingRequests, OffsetDateTime hiddenAt, String hiddenReason,
-                        OffsetDateTime createdAt, boolean testAccount, int reviewCount, long reviewTotal) {
+                        OffsetDateTime createdAt, boolean testAccount, int reviewCount, long reviewTotal,
+                        String schoolName) {
+
+        /** Professeur hors école (EVO-098). */
+        TeacherFacts(UUID id, String displayName, String photoUrl, String bio, String status, boolean deletionOpen,
+                     OffsetDateTime onboardedAt, Boolean acceptingNewStudents, String courseCreationMode,
+                     List<String> languages, List<String> levels, Integer maxLearners, Integer gradingDelayHours,
+                     int activeLearners, int pendingRequests, OffsetDateTime hiddenAt, String hiddenReason,
+                     OffsetDateTime createdAt, boolean testAccount, int reviewCount, long reviewTotal) {
+            this(id, displayName, photoUrl, bio, status, deletionOpen, onboardedAt, acceptingNewStudents,
+                    courseCreationMode, languages, levels, maxLearners, gradingDelayHours, activeLearners, pendingRequests,
+                    hiddenAt, hiddenReason, createdAt, testAccount, reviewCount, reviewTotal, null);
+        }
 
         /** Professeur sans avis. */
         TeacherFacts(UUID id, String displayName, String photoUrl, String bio, String status, boolean deletionOpen,
@@ -116,14 +128,16 @@ final class TeacherRequestRules {
 
     /**
      * Fiche servie : présentation, langues, niveaux, délai, mode de construction, disponibilité, ancienneté, compte de
-     * test (EVO-058) ; élèves suivis, moyenne au dixième (null sans avis) et nombre des avis visibles (EVO-073).
+     * test (EVO-058) ; élèves suivis, moyenne au dixième (null sans avis) et nombre des avis visibles (EVO-073) ; école
+     * active du professeur (EVO-098), ou null.
      */
     static DirectoryResource.DirectoryTeacher card(TeacherFacts teacher) {
         return new DirectoryResource.DirectoryTeacher(teacher.id(), teacher.displayName(), teacher.photoUrl(),
                 teacher.bio() == null ? "" : teacher.bio(), teacher.languages(), teacher.levels(),
                 teacher.gradingDelayHours(), teacher.courseCreationMode(), availability(teacher),
                 IdentityStore.text(teacher.createdAt()), teacher.testAccount(), teacher.activeLearners(),
-                ReviewRules.average(teacher.reviewTotal(), teacher.reviewCount()), teacher.reviewCount());
+                ReviewRules.average(teacher.reviewTotal(), teacher.reviewCount()), teacher.reviewCount(),
+                teacher.schoolName());
     }
 
     /**

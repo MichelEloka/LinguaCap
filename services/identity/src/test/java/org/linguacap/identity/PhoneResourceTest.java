@@ -537,8 +537,8 @@ class PhoneResourceTest {
         assertTrue(components(CurrentProfile.class).contains("phone"));
         assertEquals(List.of("number", "pending", "verified", "required", "available"), components(PhoneStatus.class));
         assertTrue(components(AdminUserResource.AdminUser.class).containsAll(List.of("phone", "phoneVerified")));
-        // Élève vu par son professeur ou son correcteur : aucun champ nouveau.
-        assertEquals(List.of("id", "displayName", "role", "teacherId", "languageId", "bio", "photoUrl"),
+        // Élève vu par son professeur ou son correcteur : aucun numéro (seule son école active s'y ajoute, EVO-098).
+        assertEquals(List.of("id", "displayName", "role", "teacherId", "languageId", "bio", "photoUrl", "schoolId"),
                 components(IdentityResource.Profile.class));
         // Réglages des inscriptions : « téléphone exigé » et « SMS en service », aucun numéro.
         Set<Class<?>> allowed = Set.of(CurrentProfile.class, PhoneStatus.class, AdminUserResource.AdminUser.class,
@@ -548,7 +548,8 @@ class PhoneResourceTest {
                 ReviewResource.class, SignupResource.class, TeacherRequestResource.class, DeletionResource.class,
                 AttentionResource.class, AdSettingsResource.class, SignupSettingsResource.class, PublicAdsResource.class,
                 IdentityStore.class, FollowerStore.class, ReviewStore.class, TeacherRequestStore.class, SignupStore.class,
-                InvitationStore.class, DeletionStore.class);
+                InvitationStore.class, DeletionStore.class, SchoolResource.class, AdminSchoolResource.class,
+                SchoolStore.class, SchoolRules.class);
         for (Class<?> owner : served) {
             for (Class<?> dto : owner.getDeclaredClasses()) {
                 if (!dto.isRecord() || allowed.contains(dto)) continue;

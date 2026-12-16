@@ -3700,6 +3700,110 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
     + 'utilisée sans lien, anti-robot et corps refusés, validation (account_activated source signup), refus et retrait effaçant le compte.');
 }
 
+// Écoles (EVO-098) : création, demandes et code, référents, accès des professeurs de l'école, couleur, départ, administration.
+{
+  localSql(local.container, `update identity.profiles set admin_rank = null where admin_rank = 'chief';
+    update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`);
+  const head = await createAccount('ecole-principal', 'teacher', null);
+  const colleague = await createAccount('ecole-prof', 'teacher', null);
+  const coded = await createAccount('ecole-code', 'learner', null);
+  const asking = await createAccount('ecole-demande', 'learner', null);
+  const personal = await createAccount('ecole-perso', 'learner', head.id);
+  const outside = await createAccount('ecole-externe', 'learner', otherTeacher.id);
+  const name = `École de recette ${suffix}`;
+  const search = `?q=${encodeURIComponent(suffix)}`;
+
+  // Création : le professeur devient principal ; nom unique sans tenir compte de la casse ; réservée aux professeurs.
+  const created = await post('/schools', head.token, { name, description: 'École de la recette.' }, 201);
+  assert.deepEqual([created.me.role, created.status, created.color, created.logoUrl], ['principal', 'active', 'sapin', null]);
+  assert.match(created.inviteCode, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/);
+  assert.equal((await post('/schools', colleague.token, { name: name.toUpperCase() }, 409)).message, 'Ce nom d’école est déjà pris.');
+  await post('/schools', coded.token, { name: 'École d’un élève' }, 403);
+  assert.ok((await api(`/schools/search${search}`, coded.token)).some((item) => item.id === created.id), 'Recherche avec session');
+  assert.ok((await api(`/public/schools${search}`)).some((item) => item.id === created.id), 'Recherche à l’inscription');
+  assert.deepEqual(await api(`/public/schools/code/${created.inviteCode.toLowerCase()}`), { id: created.id, name });
+  await api('/public/schools?q=a', null, { status: 400 });
+
+  // Un deuxième professeur demande ; seul le principal répond aux demandes des professeurs.
+  const requested = await post(`/schools/${created.id}/requests`, colleague.token, { message: 'Je souhaite enseigner ici.' }, 201);
+  assert.equal(requested.me.status, 'pending');
+  assert.deepEqual((await api('/me', colleague.token)).school,
+    { id: created.id, name, role: 'teacher', status: 'pending', color: 'sapin', logoUrl: null });
+  await post(`/schools/${created.id}/requests/${colleague.id}/accept`, colleague.token, {}, 403);
+  assert.equal((await post(`/schools/${created.id}/requests/${colleague.id}/accept`, head.token, {})).teachers.length, 2);
+
+  // Élève entré par le code : le principal devient son référent ; code inconnu : 404.
+  await post('/schools/join', asking.token, { code: 'ZZZZZZZZ' }, 404);
+  assert.equal((await post('/schools/join', coded.token, { code: created.inviteCode })).me.role, 'learner');
+  assert.equal((await api('/me', coded.token)).teacherId, head.id, 'Référent : le principal');
+
+  // Élève qui demande, accepté par un professeur qui n'est pas le principal : il devient son référent.
+  await post(`/schools/${created.id}/requests`, asking.token, { message: 'Bonjour !' }, 201);
+  const accepted = await post(`/schools/${created.id}/requests/${asking.id}/accept`, colleague.token, { message: 'Bienvenue !' });
+  assert.ok(accepted.learners.some((item) => item.id === asking.id && item.referentId === colleague.id));
+  assert.equal((await api('/me', asking.token)).teacherId, colleague.id);
+
+  // Accès élargi : un professeur de l'école lit l'élève dont il n'est pas le référent, jamais l'élève personnel du principal.
+  const read = await api(`/learners/${coded.id}`, colleague.token);
+  assert.deepEqual([read.teacherId, read.schoolId], [head.id, created.id], 'teacherId reste le référent');
+  const colleagueLearners = await api('/learners', colleague.token);
+  assert.ok(colleagueLearners.some((item) => item.id === coded.id && item.schoolId === created.id));
+  assert.ok(!colleagueLearners.some((item) => item.id === personal.id), 'Élève personnel absent de la liste');
+  await api(`/learners/${personal.id}`, colleague.token, { status: 403 });
+  await api(`/learners/${coded.id}`, otherTeacher.token, { status: 403 });
+
+  // Référent hors de l'école : 409, par une demande comme par le code.
+  assert.equal((await post(`/schools/${created.id}/requests`, outside.token, {}, 409)).message,
+    'Mettez d’abord fin à l’accompagnement de votre professeur (Mon contrat) pour rejoindre une école.');
+  await post('/schools/join', outside.token, { code: created.inviteCode }, 409);
+
+  // Principal : référent changé, réglages, couleur (vue par un membre dans GET /me), code renouvelé.
+  const moved = await put(`/schools/${created.id}/learners/${coded.id}/referent`, head.token, { teacherId: colleague.id });
+  assert.ok(moved.learners.some((item) => item.id === coded.id && item.referentId === colleague.id));
+  await put(`/schools/${created.id}/learners/${coded.id}/referent`, colleague.token, { teacherId: head.id }, 403);
+  const tuned = await put(`/schools/${created.id}/settings`, head.token, { learnerApproval: 'principal', rankingEnabled: false });
+  assert.deepEqual([tuned.settings.learnerApproval, tuned.settings.rankingEnabled, tuned.settings.wallEnabled],
+    ['principal', false, true]);
+  assert.equal((await put(`/schools/${created.id}`, head.token, { color: 'vert' }, 400)).message, 'Couleur inconnue.');
+  assert.equal((await put(`/schools/${created.id}`, head.token, { color: 'marine' })).color, 'marine');
+  assert.equal((await api('/me', coded.token)).school.color, 'marine', 'Couleur de l’école dans le profil d’un membre');
+  const renewed = await post(`/schools/${created.id}/code`, head.token, {});
+  assert.notEqual(renewed.inviteCode, created.inviteCode);
+  await api(`/public/schools/code/${created.inviteCode}`, null, { status: 404 });
+
+  // Départ : le principal ne part pas tant qu'un professeur peut reprendre son rôle ; le professeur qui part laisse
+  // ses élèves de l'école au principal.
+  assert.equal((await post(`/schools/${created.id}/leave`, head.token, {}, 409)).message,
+    'Transmettez d’abord votre rôle de principal à un professeur de l’école.');
+  assert.deepEqual(await post(`/schools/${created.id}/leave`, colleague.token, {}), { left: true, schoolDeleted: false });
+  assert.equal((await api('/me', coded.token)).teacherId, head.id, 'Référent repris par le principal');
+  assert.equal((await api('/me', asking.token)).teacherId, head.id, 'Référent repris par le principal');
+  assert.equal((await api('/me', colleague.token)).school, null);
+
+  // Administration : toute l'administration lit ; sans « schools.manage », 403 ; le chef suspend puis réactive, puis
+  // supprime l'école (membres détachés, élèves gardant leur référent).
+  assert.ok((await api(`/admin/schools${search}`, admin.token)).some((item) => item.id === created.id));
+  assert.equal((await api(`/admin/schools/${created.id}`, admin.token)).learners.length, 2);
+  assert.equal((await post(`/admin/schools/${created.id}/suspend`, admin.token, { reason: 'Recette.' }, 403)).message,
+    'Vous n’avez pas le droit de gérer les écoles.');
+  await post(`/admin/schools/${created.id}/suspend`, chief.token, {}, 400);
+  assert.equal((await post(`/admin/schools/${created.id}/suspend`, chief.token, { reason: 'Recette : suspension.' })).status,
+    'suspended');
+  assert.equal((await api('/schools/mine', coded.token, { status: 409 })).message, 'Cette école est suspendue.');
+  assert.ok(!(await api(`/public/schools${search}`)).some((item) => item.id === created.id), 'École suspendue absente');
+  assert.equal((await post(`/admin/schools/${created.id}/reactivate`, chief.token, {})).status, 'active');
+  const deleted = await post(`/admin/schools/${created.id}/deletion`, chief.token, { reason: 'Fin de la recette.' });
+  assert.deepEqual([deleted.status, deleted.teachers.length, deleted.learners.length], ['deleted', 0, 0]);
+  const afterDeletion = await api('/me', coded.token);
+  assert.deepEqual([afterDeletion.school, afterDeletion.teacherId], [null, head.id], 'Élève détaché, référent gardé');
+  assert.ok(Number(localQuery(local.container, `select count(*) from identity.outbox_events where subject_kind = 'school'
+    and subject_id = '${created.id}' and actor_id is not null and data ? 'by';`)) >= 10, 'Événements des écoles avec leur auteur');
+  localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
+  console.log('Recette des écoles réussie · création et nom unique, recherche et code sans session, demandes (principal, '
+    + 'professeur de l’école), entrée par le code, référents, accès élargi sans les élèves personnels, référent hors école '
+    + 'refusé, réglages et couleur, départ, droit schools.manage, suspension, réactivation et suppression.');
+}
+
 // Examens de passage (EVO-017) : banque d'essai (trois mini-variantes A1), tirage, épreuves chronométrées, décision par épreuve.
 {
   const { ESSAI_DIRS, loadLevel: loadBank } = await import('../content/content-lib.mjs');

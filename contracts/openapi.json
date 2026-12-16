@@ -86,7 +86,8 @@
           "403": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "EVO-098 : un professeur voit aussi les élèves de son école active, chacun avec schoolId ; ses élèves personnels hors école restent invisibles des autres professeurs de l’école."
       }
     },
     "/learners/{learnerId}": {
@@ -118,7 +119,8 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "EVO-098 : aussi pour un professeur de la même école active que l’élève ; teacherId reste son référent, schoolId son école."
       }
     },
     "/learners/{learnerId}/release": {
@@ -12402,6 +12404,1106 @@
           }
         }
       }
+    },
+    "/schools/search": {
+      "get": {
+        "operationId": "searchSchools",
+        "summary": "Chercher une école (élève, professeur)",
+        "description": "EVO-098. Écoles actives et listées dont le nom contient q (casse ignorée), celles qui commencent par lui d’abord, 20 au plus. 400 moins de 2 caractères ; 403 hors élève et professeur. La passerelle ne relaie que q.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolSearchQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Écoles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "$ref": "#/components/schemas/SchoolCard"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools": {
+      "post": {
+        "operationId": "createSchool",
+        "summary": "Créer son école (professeur sans école, qui en devient le principal)",
+        "description": "EVO-098. Code d’invitation créé, réglages par défaut. Événements identity.school_created et identity.school_member_joined (via creation). 400 nom (3 à 80 caractères, une lettre) ou description (1 000) invalides ; 403 hors professeur ; 409 adhésion existante ou « Ce nom d’école est déjà pris. » (casse ignorée).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "École créée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/mine": {
+      "get": {
+        "operationId": "getMySchool",
+        "summary": "Mon école (membre actif, ou demande en attente)",
+        "description": "EVO-098. 403 hors élève et professeur ; 404 « Vous ne faites partie d’aucune école. » ; 409 « Cette école est suspendue. ».",
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/join": {
+      "post": {
+        "operationId": "joinSchoolByCode",
+        "summary": "Entrer dans une école par son code (élève)",
+        "description": "EVO-098. Entrée directe (identity.school_member_joined via code) ; référent : le principal si l’élève n’en a pas (identity.teacher_assigned, source school). Une demande en attente auprès de la même école est convertie. 403 hors élève ; 404 « Code inconnu. » ; 409 école suspendue, autre adhésion, ou « Mettez d’abord fin à l’accompagnement de votre professeur (Mon contrat) pour rejoindre une école. ».",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolJoinRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École rejointe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/requests/cancel": {
+      "post": {
+        "operationId": "cancelSchoolRequest",
+        "summary": "Retirer sa demande d’adhésion en attente",
+        "description": "EVO-098. 404 « Vous n’avez aucune demande en attente. ».",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Demande retirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolCancelResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}": {
+      "put": {
+        "operationId": "updateSchool",
+        "summary": "Nom, description et couleur de l’école (principal)",
+        "description": "EVO-098. Événement identity.school_updated { name, color } (si quelque chose change). 400 champs, dont « Couleur inconnue. » hors de la palette ; 403 hors principal ; 404 école inconnue ; 409 école suspendue ou nom pris.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/requests": {
+      "post": {
+        "operationId": "requestSchoolMembership",
+        "summary": "Demander à entrer dans une école (élève ou professeur sans école)",
+        "description": "EVO-098. Demande en attente (identity.school_request_created) ; l’école renvoyée montre la demande (me.status pending). 403 hors élève et professeur ; 404 école inconnue ; 409 école suspendue, adhésion existante, ou référent hors de l’école (« Mettez d’abord fin à l’accompagnement de votre professeur (Mon contrat) pour rejoindre une école. »).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Demande enregistrée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/requests/{memberId}/accept": {
+      "post": {
+        "operationId": "acceptSchoolRequest",
+        "summary": "Accepter une demande d’adhésion",
+        "description": "EVO-098. Demandes de professeurs : le principal ; d’élèves : tout professeur de l’école, ou le principal seul (learnerApproval principal). Adhésion active (identity.school_member_joined via request) ; un élève sans référent reçoit le professeur qui accepte (identity.teacher_assigned, source school). 409 aussi si son référent est hors de l’école. 403 hors droit ; 404 école ou demande inconnue ; 409 école suspendue.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/SchoolMemberIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/requests/{memberId}/refuse": {
+      "post": {
+        "operationId": "refuseSchoolRequest",
+        "summary": "Refuser une demande d’adhésion",
+        "description": "EVO-098. Demandes de professeurs : le principal ; d’élèves : tout professeur de l’école, ou le principal seul (learnerApproval principal). Demande effacée (identity.school_request_refused). 403 hors droit ; 404 école ou demande inconnue ; 409 école suspendue.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/SchoolMemberIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/members/{memberId}/remove": {
+      "post": {
+        "operationId": "removeSchoolMember",
+        "summary": "Retirer un membre (principal)",
+        "description": "EVO-098. identity.school_member_left (reason removed). Professeur retiré : les élèves de l’école dont il était le référent passent au principal ; élève retiré : autonome si son référent était de l’école. 403 hors principal ; 404 membre inconnu ; 409 école suspendue, ou retrait de soi-même.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/SchoolMemberIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/leave": {
+      "post": {
+        "operationId": "leaveSchool",
+        "summary": "Quitter son école",
+        "description": "EVO-098. Permis même pour une école suspendue. identity.school_member_left (reason left) ; mêmes effets que le retrait. Le principal : 409 « Transmettez d’abord votre rôle de principal à un professeur de l’école. » tant qu’un autre professeur existe ; seul professeur, son départ supprime l’école (identity.school_deleted, élèves détachés gardant leur référent). 404 sans adhésion active à cette école.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Départ enregistré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolLeaveResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/settings": {
+      "put": {
+        "operationId": "updateSchoolSettings",
+        "summary": "Réglages de l’école (principal)",
+        "description": "EVO-098. identity.school_settings_changed (tous les réglages). 400 aucun réglage ou valeur invalide ; 403 hors principal ; 404 école inconnue ; 409 école suspendue.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolSettingsChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/code": {
+      "post": {
+        "operationId": "renewSchoolCode",
+        "summary": "Nouveau code d’invitation (principal)",
+        "description": "EVO-098. L’ancien code cesse de valoir. identity.school_settings_changed (codeRenewed true). 403 hors principal ; 404 école inconnue ; 409 école suspendue ou code désactivé.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École avec son nouveau code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/principal": {
+      "post": {
+        "operationId": "changeSchoolPrincipal",
+        "summary": "Transmettre le rôle de principal (principal)",
+        "description": "EVO-098. À un professeur actif de l’école ; l’ancien principal redevient professeur (identity.school_principal_changed). 403 hors principal ; 404 école inconnue ; 409 école suspendue, ou membre qui n’est pas un professeur actif de l’école.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolPrincipalChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/learners/{learnerId}/referent": {
+      "put": {
+        "operationId": "changeSchoolReferent",
+        "summary": "Changer le référent d’un élève de l’école (principal)",
+        "description": "EVO-098. Parmi les professeurs actifs de l’école (identity.teacher_assigned, source school). 403 hors principal ; 404 école inconnue ou élève hors de l’école ; 409 école suspendue, ou professeur hors de l’école.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/SchoolLearnerIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolReferentChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/public/schools": {
+      "get": {
+        "operationId": "searchPublicSchools",
+        "summary": "Chercher une école à l’inscription, sans compte",
+        "description": "EVO-098. Mêmes règles que GET /schools/search. Route lue sans session, comme /public/signup-settings : la passerelle exige le secret de liaison du proxy, ne relaie que q (400 pour tout autre paramètre) et répond avec Cache-Control: public, max-age=60. 400 moins de 2 caractères.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolSearchQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Écoles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "$ref": "#/components/schemas/SchoolCard"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "public, max-age=60",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/public/schools/code/{code}": {
+      "get": {
+        "operationId": "getPublicSchoolByCode",
+        "summary": "École d’un code d’invitation, sans compte",
+        "description": "EVO-098. Code actif d’une école active : { id, name } ; 404 « Code inconnu. » sinon. Aucun paramètre ; Cache-Control: public, max-age=60.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolCodePath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "École du code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolCodeView"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "public, max-age=60",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/schools": {
+      "get": {
+        "operationId": "listAdminSchools",
+        "summary": "Écoles (administration)",
+        "description": "EVO-098. Toute l’administration (403 sinon). Sans état : écoles actives et suspendues ; 500 au plus.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdminSchoolQuery"
+          },
+          {
+            "$ref": "#/components/parameters/AdminSchoolStatusQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Écoles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminSchool"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/schools/{schoolId}": {
+      "get": {
+        "operationId": "getAdminSchool",
+        "summary": "Fiche d’une école (administration)",
+        "description": "EVO-098. Toute l’administration. 404 école inconnue.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSchoolDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateAdminSchool",
+        "summary": "Nom, description et couleur d’une école (droit schools.manage)",
+        "description": "EVO-098. 400 champs, dont « Couleur inconnue. » ; 403 « Vous n’avez pas le droit de gérer les écoles. » ; 404 ; 409 nom pris ou école supprimée. identity.school_updated { name, color }.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/schools/{schoolId}/suspend": {
+      "post": {
+        "operationId": "suspendSchool",
+        "summary": "Suspendre une école (droit schools.manage)",
+        "description": "EVO-098. Motif requis (400). L’école n’apparaît plus, ses pages répondent 409 « Cette école est suspendue. », l’accès élargi de ses professeurs cesse (seul le référent garde l’accès). identity.school_suspended. 409 déjà suspendue ou supprimée. 403 sans le droit ; 404 école inconnue.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSchoolReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/schools/{schoolId}/reactivate": {
+      "post": {
+        "operationId": "reactivateSchool",
+        "summary": "Réactiver une école suspendue (droit schools.manage)",
+        "description": "EVO-098. Motif facultatif. identity.school_reactivated. 409 école non suspendue ou supprimée. 403 sans le droit ; 404 école inconnue.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSchoolReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/schools/{schoolId}/deletion": {
+      "post": {
+        "operationId": "deleteSchool",
+        "summary": "Supprimer une école (droit schools.manage)",
+        "description": "EVO-098. Motif requis (400). Adhésions closes (identity.school_member_left, reason school_deleted), demandes refusées, élèves gardant leur référent comme élèves personnels, comptes intacts. identity.school_deleted. 409 déjà supprimée. 403 sans le droit ; 404 école inconnue.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSchoolReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/schools/{schoolId}/principal": {
+      "post": {
+        "operationId": "changeAdminSchoolPrincipal",
+        "summary": "Changer le principal d’une école (droit schools.manage)",
+        "description": "EVO-098. À un professeur actif de l’école (identity.school_principal_changed). 403 sans le droit ; 404 ; 409 école supprimée, ou membre qui n’est pas un professeur actif de l’école.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolPrincipalChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -13248,6 +14350,83 @@
           "$ref": "#/components/schemas/RatingTargetRef"
         },
         "example": "b1-alltag"
+      },
+      "SchoolIdPath": {
+        "name": "schoolId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "5d1e2f3a-4b5c-4d6e-8f70-8192a3b4c5d6",
+        "description": "École (EVO-098)."
+      },
+      "SchoolMemberIdPath": {
+        "name": "memberId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "6e2f3a4b-5c6d-4e7f-8091-a2b3c4d5e6f7",
+        "description": "Compte membre de l’école, ou qui demande à y entrer (EVO-098)."
+      },
+      "SchoolLearnerIdPath": {
+        "name": "learnerId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "7f3a4b5c-6d7e-4f80-9102-b3c4d5e6f708",
+        "description": "Élève membre de l’école (EVO-098)."
+      },
+      "SchoolCodePath": {
+        "name": "code",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,16}$"
+        },
+        "example": "K7M2Q9XA",
+        "description": "Code d’invitation d’une école : 8 caractères parmi ABCDEFGHJKLMNPQRSTUVWXYZ23456789 (casse indifférente)."
+      },
+      "SchoolSearchQuery": {
+        "name": "q",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "description": "Texte cherché dans le nom de l’école (2 à 80 caractères ; 400 en deçà, par Identités)."
+      },
+      "AdminSchoolQuery": {
+        "name": "q",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "description": "Texte cherché dans le nom de l’école (facultatif)."
+      },
+      "AdminSchoolStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "active",
+            "suspended",
+            "deleted"
+          ]
+        },
+        "description": "État ; sans état : écoles actives et suspendues."
       }
     },
     "responses": {
@@ -13344,7 +14523,8 @@
           "tester",
           "testAccount",
           "ads",
-          "phone"
+          "phone",
+          "school"
         ],
         "properties": {
           "id": {
@@ -13479,6 +14659,17 @@
           },
           "phone": {
             "$ref": "#/components/schemas/AccountPhone"
+          },
+          "school": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MySchool"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "École du compte (EVO-098) : membre (status active) ou demande en attente (pending) ; null sans école. Seuls élèves et professeurs en ont une."
           }
         }
       },
@@ -13491,7 +14682,8 @@
           "teacherId",
           "languageId",
           "bio",
-          "photoUrl"
+          "photoUrl",
+          "schoolId"
         ],
         "properties": {
           "id": {
@@ -13534,6 +14726,17 @@
               "null"
             ],
             "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+          },
+          "schoolId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "École active dont l’élève est membre actif (EVO-098), ou null. teacherId reste son référent."
           }
         }
       },
@@ -13596,6 +14799,17 @@
           "parentalConsent": {
             "type": "boolean",
             "description": "Élève de moins de 15 ans (1.30.0) : l’auteur confirme avoir l’accord écrit d’un parent ou du représentant légal ; exigé avec under15 = true, gardé à l’historique (identity.invitation_sent)."
+          },
+          "schoolId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EVO-098 : école de l’inviteur (professeur actif de cette école active, 403 sinon ; 400 pour un autre rôle que learner ou un inviteur qui n’est pas professeur) ; l’élève y entre à l’activation, l’inviteur restant son référent. Un échec à l’activation (école suspendue ou supprimée, inviteur parti) laisse l’élève personnel de l’inviteur."
           }
         },
         "description": "Une adresse a une seule invitation : inviter de nouveau une adresse non activée réémet son invitation."
@@ -14456,7 +15670,8 @@
           "createdAt",
           "expiresAt",
           "languageId",
-          "testAccount"
+          "testAccount",
+          "schoolId"
         ],
         "properties": {
           "id": {
@@ -14574,6 +15789,17 @@
           "testAccount": {
             "type": "boolean",
             "description": "L’invitation crée un compte de test, lui-même testeur (invitation d’un testeur, 1.17.0)."
+          },
+          "schoolId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "École dans laquelle l’élève invité entre à l’activation (EVO-098), ou null."
           }
         }
       },
@@ -27921,9 +29147,17 @@
             "minLength": 1,
             "maxLength": 2048,
             "description": "Jeton Turnstile, vérifié par Identités."
+          },
+          "school": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolIntent"
+              }
+            ],
+            "description": "Intention d’école facultative (EVO-098)."
           }
         },
-        "description": "Corps de 4 Ko au plus (400 au-delà, à la passerelle)."
+        "description": "Corps de 8 Ko au plus (400 au-delà, à la passerelle et chez Identités)."
       },
       "SignupAccepted": {
         "type": "object",
@@ -32376,7 +33610,8 @@
           "testAccount",
           "learners",
           "average",
-          "reviewCount"
+          "reviewCount",
+          "schoolName"
         ],
         "properties": {
           "id": {
@@ -32469,6 +33704,13 @@
             "type": "integer",
             "minimum": 0,
             "description": "Nombre d’avis visibles (1.25.0) ; le détail : GET /teachers/{teacherId}/reviews."
+          },
+          "schoolName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "École active dont le professeur est membre (EVO-098), ou null."
           }
         },
         "description": "Fiche d’un professeur dans l’annuaire (1.16.0) : faits, sans tarif, sans adresse ni contact ; depuis 1.25.0 (EVO-073), élèves suivis et moyenne des avis de ses élèves."
@@ -33562,9 +34804,10 @@
           "rights.manage",
           "ads.manage",
           "signups.open",
-          "signups.immediate"
+          "signups.immediate",
+          "schools.manage"
         ],
-        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut)."
+        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles."
       },
       "RightsChange": {
         "type": "object",
@@ -35298,9 +36541,914 @@
             "type": "boolean",
             "const": true,
             "description": "Au moins 15 ans."
+          },
+          "school": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolIntent"
+              }
+            ],
+            "description": "Intention d’école facultative (EVO-098)."
           }
         },
-        "description": "1.33.0, EVO-097. Mêmes champs que PublicSignupRequest, sans adresse (celle de la session, vérifiée, est reprise) ni anti-robot (la session en tient lieu). Corps de 4 Ko au plus."
+        "description": "1.33.0, EVO-097. Mêmes champs que PublicSignupRequest, sans adresse (celle de la session, vérifiée, est reprise) ni anti-robot (la session en tient lieu). Corps de 8 Ko au plus."
+      },
+      "SchoolLearnerApproval": {
+        "type": "string",
+        "enum": [
+          "any_teacher",
+          "principal"
+        ],
+        "description": "Qui accepte les demandes des élèves : tout professeur de l’école (défaut) ou le principal seul."
+      },
+      "SchoolMemberRole": {
+        "type": "string",
+        "enum": [
+          "principal",
+          "teacher",
+          "learner"
+        ]
+      },
+      "SchoolColor": {
+        "type": "string",
+        "enum": [
+          "sapin",
+          "marine",
+          "petrole",
+          "violet",
+          "bordeaux",
+          "framboise",
+          "terracotta",
+          "ardoise"
+        ],
+        "description": "Couleur principale d’une école (EVO-098), clé d’une palette fixe, sapin par défaut : l’interface remplace son vert par elle pour les membres de l’école. Choisie par le principal ou l’administration (PUT /schools/{schoolId}, PUT /admin/schools/{schoolId} ; 400 « Couleur inconnue. » hors de la palette)."
+      },
+      "SchoolSettings": {
+        "type": "object",
+        "required": [
+          "learnerApproval",
+          "codeEnabled",
+          "wallEnabled",
+          "peerMessages",
+          "rankingEnabled",
+          "listed"
+        ],
+        "properties": {
+          "learnerApproval": {
+            "$ref": "#/components/schemas/SchoolLearnerApproval"
+          },
+          "codeEnabled": {
+            "type": "boolean",
+            "description": "Code d’invitation actif (faux : aucun code)."
+          },
+          "wallEnabled": {
+            "type": "boolean",
+            "description": "Fil de l’école ouvert."
+          },
+          "peerMessages": {
+            "type": "boolean",
+            "description": "Messages entre élèves de l’école permis (jamais avant 15 ans)."
+          },
+          "rankingEnabled": {
+            "type": "boolean",
+            "description": "Classement de l’école ouvert."
+          },
+          "listed": {
+            "type": "boolean",
+            "description": "Visible dans la recherche d’écoles."
+          }
+        },
+        "description": "Réglages d’une école (EVO-098)."
+      },
+      "SchoolSettingsChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "learnerApproval": {
+            "$ref": "#/components/schemas/SchoolLearnerApproval"
+          },
+          "codeEnabled": {
+            "type": "boolean"
+          },
+          "wallEnabled": {
+            "type": "boolean"
+          },
+          "peerMessages": {
+            "type": "boolean"
+          },
+          "rankingEnabled": {
+            "type": "boolean"
+          },
+          "listed": {
+            "type": "boolean"
+          }
+        },
+        "description": "Réglages à changer (un au moins). Désactiver le code l’efface ; le réactiver en crée un nouveau."
+      },
+      "SchoolPerson": {
+        "type": "object",
+        "required": [
+          "id",
+          "displayName",
+          "photoUrl"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SchoolCard": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "color",
+          "logoUrl",
+          "teacherCount",
+          "learnerCount"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "color": {
+            "$ref": "#/components/schemas/SchoolColor"
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2048,
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaCap ; null sans logo."
+          },
+          "teacherCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Professeurs actifs (principal compris)."
+          },
+          "learnerCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Élèves actifs."
+          }
+        },
+        "description": "École trouvée par la recherche (EVO-098) : faits publics, sans nom de personne ; aussi servie sans session à l’inscription."
+      },
+      "SchoolCodeView": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "description": "École d’un code d’invitation actif (inscription sans session)."
+      },
+      "MySchool": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "status",
+          "color",
+          "logoUrl"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/SchoolMemberRole"
+          },
+          "color": {
+            "$ref": "#/components/schemas/SchoolColor"
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2048,
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaCap ; null sans logo."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active"
+            ],
+            "description": "pending : demande en attente ; active : membre."
+          }
+        },
+        "description": "École du compte dans GET /me (EVO-098)."
+      },
+      "SchoolMembership": {
+        "type": "object",
+        "required": [
+          "role",
+          "status",
+          "requestedAt",
+          "joinedAt",
+          "message"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/SchoolMemberRole"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active"
+            ]
+          },
+          "requestedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "joinedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Message de sa demande (vide sinon)."
+          }
+        },
+        "description": "Adhésion de l’appelant à l’école affichée."
+      },
+      "SchoolMember": {
+        "type": "object",
+        "required": [
+          "id",
+          "displayName",
+          "photoUrl",
+          "role",
+          "joinedAt",
+          "referentId"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/SchoolMemberRole"
+          },
+          "joinedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "referentId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Référent d’un élève (null pour un professeur)."
+          }
+        },
+        "description": "Membre actif d’une école."
+      },
+      "SchoolRequest": {
+        "type": "object",
+        "required": [
+          "memberId",
+          "displayName",
+          "photoUrl",
+          "role",
+          "message",
+          "requestedAt"
+        ],
+        "properties": {
+          "memberId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "learner"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "requestedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Demande d’adhésion en attente."
+      },
+      "SchoolDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "color",
+          "logoUrl",
+          "status",
+          "createdAt",
+          "principal",
+          "teacherCount",
+          "learnerCount",
+          "me",
+          "settings",
+          "inviteCode",
+          "teachers",
+          "learners",
+          "requests"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "color": {
+            "$ref": "#/components/schemas/SchoolColor"
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2048,
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaCap ; null sans logo."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "principal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SchoolPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "teacherCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "learnerCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "me": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SchoolMembership"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SchoolSettings"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Membres actifs seulement."
+          },
+          "inviteCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$",
+            "description": "Professeurs et principal seulement ; null quand le code est désactivé."
+          },
+          "teachers": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SchoolMember"
+            },
+            "description": "Membres actifs seulement (principal compris)."
+          },
+          "learners": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SchoolMember"
+            },
+            "description": "Professeurs et principal seulement, avec le référent de chaque élève."
+          },
+          "requests": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SchoolRequest"
+            },
+            "description": "Professeurs : demandes d’élèves qu’ils peuvent accepter (learnerApproval any_teacher) ; principal : toutes les demandes."
+          }
+        },
+        "description": "École vue par un compte (EVO-098). null : non visible pour lui. Demande en attente : l’école seule (me.status pending) ; élève actif : réglages et professeurs ; professeur : aussi élèves, code et demandes d’élèves ; principal : toutes les demandes. Comptes fermés exclus des listes."
+      },
+      "SchoolCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "SchoolUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "color": {
+            "$ref": "#/components/schemas/SchoolColor"
+          }
+        },
+        "description": "Nom, description, couleur principale, un ou plusieurs (absents : inchangés)."
+      },
+      "SchoolMessageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "description": "Message facultatif (demande, acceptation ou refus) ; celui d’une réponse part avec l’événement (identity.school_member_joined, identity.school_request_refused) pour prévenir la personne."
+      },
+      "SchoolJoinRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Code d’invitation (espaces, tirets et casse ignorés)."
+          }
+        }
+      },
+      "SchoolPrincipalChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "memberId"
+        ],
+        "properties": {
+          "memberId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "SchoolReferentChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "teacherId"
+        ],
+        "properties": {
+          "teacherId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "SchoolCancelResult": {
+        "type": "object",
+        "required": [
+          "cancelled"
+        ],
+        "properties": {
+          "cancelled": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "SchoolLeaveResult": {
+        "type": "object",
+        "required": [
+          "left",
+          "schoolDeleted"
+        ],
+        "properties": {
+          "left": {
+            "type": "boolean",
+            "const": true
+          },
+          "schoolDeleted": {
+            "type": "boolean",
+            "description": "Le principal, seul professeur, a quitté : l’école est supprimée."
+          }
+        }
+      },
+      "SchoolIntent": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "name"
+            ],
+            "properties": {
+              "action": {
+                "const": "create"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "description": "Professeur : créer son école (il en devient le principal)."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "schoolId"
+            ],
+            "properties": {
+              "action": {
+                "const": "join"
+              },
+              "schoolId": {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            },
+            "description": "Professeur ou élève : demander à rejoindre une école (demande en attente)."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "code"
+            ],
+            "properties": {
+              "action": {
+                "const": "code"
+              },
+              "code": {
+                "type": "string",
+                "maxLength": 20
+              }
+            },
+            "description": "Élève : entrer dans l’école par son code (référent : le principal)."
+          }
+        ],
+        "description": "Intention d’école d’une inscription (EVO-098) : contrôlée à la demande (400 forme, action réservée à l’autre rôle ; 409 nom pris, école supprimée ou suspendue, code inconnu), gardée sur la demande et appliquée quand le compte s’ouvre (accès immédiat, inscription terminée ou validation). Un échec à ce moment n’empêche pas l’ouverture du compte : l’intention est abandonnée et notée."
+      },
+      "AdminSchoolReason": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "description": "Motif interne (requis pour suspendre et supprimer, facultatif pour réactiver)."
+      },
+      "AdminSchool": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "color",
+          "logoUrl",
+          "status",
+          "listed",
+          "principal",
+          "teacherCount",
+          "learnerCount",
+          "pendingRequests",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "$ref": "#/components/schemas/SchoolColor"
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2048,
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaCap ; null sans logo."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "deleted"
+            ]
+          },
+          "listed": {
+            "type": "boolean"
+          },
+          "principal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SchoolPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "teacherCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "learnerCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pendingRequests": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "École dans la liste de l’administration (EVO-098)."
+      },
+      "AdminSchoolDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "color",
+          "logoUrl",
+          "status",
+          "settings",
+          "inviteCode",
+          "principal",
+          "teacherCount",
+          "learnerCount",
+          "pendingRequests",
+          "teachers",
+          "learners",
+          "requests",
+          "createdBy",
+          "createdAt",
+          "updatedAt",
+          "suspendedAt",
+          "suspensionReason",
+          "deletedAt",
+          "deletionReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "color": {
+            "$ref": "#/components/schemas/SchoolColor"
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2048,
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaCap ; null sans logo."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "deleted"
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SchoolSettings"
+          },
+          "inviteCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "principal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SchoolPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "teacherCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "learnerCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pendingRequests": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "teachers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolMember"
+            }
+          },
+          "learners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolMember"
+            }
+          },
+          "requests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolRequest"
+            }
+          },
+          "createdBy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "suspendedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "suspensionReason": {
+            "type": "string",
+            "description": "Motif interne (vide sans suspension)."
+          },
+          "deletedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "deletionReason": {
+            "type": "string",
+            "description": "Motif interne (vide sans suppression)."
+          }
+        },
+        "description": "Fiche d’une école pour l’administration (EVO-098) : tous les membres actifs et toutes les demandes, réglages, code, motifs internes. Une école supprimée garde sa fiche, sans membre."
       }
     }
   }

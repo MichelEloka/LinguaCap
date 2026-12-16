@@ -33,6 +33,12 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON identity.review_requests TO lingua_ident
 -- EVO-096 (20261222000100) : journal des envois et des essais de code SMS (débits et audit), jamais modifié, purgé à
 -- 30 jours, effacé avec le compte. Numéro de téléphone : colonnes de identity.profiles, déjà modifiables.
 GRANT SELECT, INSERT, DELETE ON identity.phone_checks TO lingua_identity;
+-- EVO-098 (20261223000200) : écoles (gardées, jamais supprimées par le service : une école supprimée garde sa ligne) et
+-- adhésions (effacées à leur fin et avec le compte, sort E). Intention d'école de l'inscription et école d'une
+-- invitation : colonnes de identity.signup_requests et identity.invitations, déjà modifiables ; droit
+-- « schools.manage » : valeur de identity.account_rights, déjà modifiable.
+GRANT SELECT, INSERT, UPDATE ON identity.schools TO lingua_identity;
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.school_members TO lingua_identity;
 
 GRANT USAGE ON SCHEMA catalogue TO lingua_catalogue;
 GRANT SELECT, INSERT, UPDATE ON catalogue.levels TO lingua_catalogue;

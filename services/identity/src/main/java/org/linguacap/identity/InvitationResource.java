@@ -21,6 +21,7 @@ public class InvitationResource {
     @Inject IdentityStore store;
     @Inject InvitationStore invitations;
     @Inject SupabaseInvites supabase;
+    @Inject SchoolStore schools;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
     String openLanguages;
@@ -63,10 +64,11 @@ public class InvitationResource {
                 AccountRules.openLanguages(openLanguages));
         boolean under15 = AccountRules.checkInvitationUnder15(role, request.under15(), request.parentalConsent());
         boolean testAccount = AccountRules.invitationTestAccount(caller.tester(), caller.role(), request.testAccount());
+        UUID schoolId = school(caller, role, request.schoolId());
         supabase.requireConfigured();
 
         InvitationStore.Row reserved = invitations.reserve(caller, email, request.displayName().strip(), role, teacherId,
-                languageId, under15, testAccount);
+                languageId, under15, testAccount, schoolId);
         return Response.status(Response.Status.CREATED)
                 .entity(send(caller, reserved, reserved.sendCount() > 0, under15)).build();
     }
@@ -106,6 +108,21 @@ public class InvitationResource {
         if (!visible) throw HttpError.notFound("Invitation introuvable.");
     }
 
+    /**
+     * École de l'élève invité (EVO-098, facultative) : seulement par un professeur actif de cette école active, pour
+     * un élève ; il y entre à l'activation, l'inviteur restant son référent.
+     */
+    private UUID school(Account caller, String role, UUID schoolId) {
+        if (schoolId == null) return null;
+        if (!"learner".equals(role) || !caller.is("teacher")) {
+            throw HttpError.badRequest("Seul un professeur d’une école invite un élève dans son école.");
+        }
+        if (!schools.teachesIn(caller.id(), schoolId)) {
+            throw HttpError.forbidden("Vous n’enseignez pas dans cette école, ou elle n’est pas active.");
+        }
+        return schoolId;
+    }
+
     private UUID resolveTeacher(Account caller, String role, UUID requestedTeacher) {
         if (caller.is("teacher")) {
             if (requestedTeacher != null && !caller.id().equals(requestedTeacher)) {
@@ -131,13 +148,18 @@ public class InvitationResource {
      * parentalConsent = true, l'auteur confirmant avoir l'accord d'un parent ou du représentant légal (EVO-089).
      * testAccount (facultatif, administration testeuse seulement, vrai par défaut) : false pour inviter un vrai compte ;
      * ignoré pour tout autre inviteur, dont l'invitation suit le marquage testeur (EVO-058).
+     * schoolId (facultatif, EVO-098) : école de l'inviteur, professeur actif de cette école, dans laquelle l'élève entre
+     * à l'activation (référent : l'inviteur).
      */
     public record InvitationRequest(String email, String displayName, String role, UUID teacherId, String languageId,
-                                    Boolean under15, Boolean testAccount, Boolean parentalConsent) {}
+                                    Boolean under15, Boolean testAccount, Boolean parentalConsent, UUID schoolId) {}
 
-    /** testAccount : l'invitation crée un compte de test, lui-même testeur (invitation d'un testeur, EVO-058). */
+    /**
+     * testAccount : l'invitation crée un compte de test, lui-même testeur (invitation d'un testeur, EVO-058) ;
+     * schoolId : école dans laquelle l'élève entre à l'activation (EVO-098), ou null.
+     */
     public record Invitation(UUID id, String email, String displayName, String role, UUID teacherId,
                              String teacherName, String languageId, UUID invitedBy, String invitedByName, String status, int sendCount,
                              String createdAt, String sentAt, String lastSentAt, String expiresAt,
-                             String cancelledAt, String acceptedAt, boolean testAccount) {}
+                             String cancelledAt, String acceptedAt, boolean testAccount, UUID schoolId) {}
 }

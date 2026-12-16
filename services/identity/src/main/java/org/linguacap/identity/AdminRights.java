@@ -40,15 +40,20 @@ final class AdminRights {
     static final String SIGNUPS_OPEN = "signups.open";
     /** Régler l'accès immédiat à l'inscription (EVO-095) : compte ouvert dès l'adresse vérifiée, ou après validation. */
     static final String SIGNUPS_IMMEDIATE = "signups.immediate";
+    /**
+     * Gérer les écoles (EVO-098) : nom et description, suspension et réactivation, suppression, changement de
+     * principal. Toute l'administration lit les écoles.
+     */
+    static final String SCHOOLS_MANAGE = "schools.manage";
 
     /** Tous les droits, dans l'ordre de présentation. */
     static final List<String> ALL = List.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE, ACCOUNTS_DISABLE,
             ACCOUNTS_DELETE, SIGNUPS_DECIDE, ADMINS_APPOINT, ADMINS_DISABLE, ADMINS_DELETE, RIGHTS_MANAGE, ADS_MANAGE,
-            SIGNUPS_OPEN, SIGNUPS_IMMEDIATE);
+            SIGNUPS_OPEN, SIGNUPS_IMMEDIATE, SCHOOLS_MANAGE);
     /**
      * Droits d'un administrateur sans rang : tout, sauf agir sur les autres administrateurs, sur les droits, sur les
-     * publicités, sur l'ouverture des inscriptions et sur leur accès immédiat (que le supra ou le chef administrateur
-     * peut lui donner).
+     * publicités, sur l'ouverture des inscriptions, sur leur accès immédiat et sur les écoles (que le supra ou le chef
+     * administrateur peut lui donner).
      */
     static final Set<String> ADMIN_DEFAULTS = Set.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE,
             ACCOUNTS_DISABLE, ACCOUNTS_DELETE, SIGNUPS_DECIDE);
@@ -119,6 +124,7 @@ final class AdminRights {
             case ADS_MANAGE -> "Vous n’avez pas le droit de régler les publicités.";
             case SIGNUPS_OPEN -> "Vous n’avez pas le droit d’ouvrir ou de fermer les inscriptions.";
             case SIGNUPS_IMMEDIATE -> "Vous n’avez pas le droit de régler l’accès immédiat à l’inscription.";
+            case SCHOOLS_MANAGE -> "Vous n’avez pas le droit de gérer les écoles.";
             default -> "Vous n’avez pas le droit de modifier ce compte.";
         };
     }

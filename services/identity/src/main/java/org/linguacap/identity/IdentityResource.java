@@ -35,6 +35,7 @@ public class IdentityResource {
     @Inject SignupStore signups;
     @Inject Erasure erasure;
     @Inject PhoneSettings phoneSettings;
+    @Inject SchoolStore schools;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
     String openLanguages;
@@ -258,6 +259,10 @@ public class IdentityResource {
                 profile.gradingDelayHours(), profile.languages(), teacher.photoUrl()));
     }
 
+    /**
+     * Élèves visibles : tous pour l'administration ; pour un professeur, ses élèves (référent) et les élèves de son
+     * école active (EVO-098), chacun avec schoolId. Ses élèves personnels hors école ne sont vus que de lui.
+     */
     @GET
     @Path("/learners")
     public List<Profile> learners() {
@@ -302,9 +307,12 @@ public class IdentityResource {
         Account caller = accounts.current();
         Account learner = store.findAccount(id);
         // Une inscription en attente et un compte supprimé ne sont plus des élèves consultables (EVO-016, EVO-049) ;
-        // le suiveur, même lié, n'y a pas accès (vague 4).
-        AccountRules.checkLearnerView(caller, learner);
-        return learner.toProfile();
+        // le suiveur, même lié, n'y a pas accès (vague 4). Un professeur de la même école active le voit (EVO-098) ;
+        // teacherId reste son référent.
+        SchoolStore.Context school = schools == null || learner == null ? SchoolStore.Context.NONE
+                : schools.context(caller.id(), id);
+        AccountRules.checkLearnerView(caller, learner, school.sameSchool());
+        return learner.toProfile(school.learnerSchoolId());
     }
 
     /** Profil de l'appelant ; le profil enseignant n'est joint qu'aux professeurs (vide avant le questionnaire). */
@@ -321,7 +329,17 @@ public class IdentityResource {
                 AccountRules.termsPending(account, termsVersion), account.tester(), account.testAccount(),
                 AdminRights.superAdmin(account) || AdminRights.chief(account) ? account.adminRank() : null,
                 List.copyOf(AdminRights.effective(account)), account.nativeLanguage(),
-                ads(account), phone(account));
+                ads(account), phone(account), school(account));
+    }
+
+    /**
+     * École du compte (EVO-098) : { id, name, role, status }, status pending pour une demande ; null sans école.
+     * Seuls élèves et professeurs en ont une.
+     */
+    private SchoolResource.MySchool school(Account account) {
+        if (schools == null || !account.is("learner") && !account.is("teacher")) return null;
+        SchoolRules.Membership membership = schools.membership(account.id());
+        return membership == null ? null : membership.view();
     }
 
     /**
@@ -367,13 +385,15 @@ public class IdentityResource {
      * rôle ; testAccount : compte de test, créé par l'invitation d'un testeur ; adminRank : super (supra
      * administrateur), chief (chef administrateur) ou null ; rights : droits effectifs du compte (EVO-069) ;
      * nativeLanguage : langue de l'interface (fr ou en), null tant que la personne ne l'a pas choisie (EVO-070) ;
-     * ads : publicités montrées au compte (EVO-085) ; phone : téléphone du compte et sa vérification (EVO-096).
+     * ads : publicités montrées au compte (EVO-085) ; phone : téléphone du compte et sa vérification (EVO-096) ;
+     * school : école du compte et son adhésion (EVO-098), ou null.
      */
     public record CurrentProfile(UUID id, String displayName, String role, List<String> permissions,
                                  String languageId, UUID teacherId, TeacherProfile teacherProfile,
                                  String email, String bio, UUID photoId, String photoUrl, Access access,
                                  boolean termsPending, boolean tester, boolean testAccount, String adminRank,
-                                 List<String> rights, String nativeLanguage, Ads ads, PhoneStatus phone) {}
+                                 List<String> rights, String nativeLanguage, Ads ads, PhoneStatus phone,
+                                 SchoolResource.MySchool school) {}
 
     /**
      * Téléphone du compte (EVO-096). number : numéro vérifié (E.164), ou null ; pending : numéro auquel un code a été
@@ -414,9 +434,12 @@ public class IdentityResource {
     /** requestedBy : self ou admin ; cancellable : le titulaire peut encore l'annuler. */
     public record DeletionAccess(String scheduledFor, String requestedBy, boolean cancellable) {}
 
-    /** Profil d'un élève vu par son professeur, l'administration ou lui-même : présentation et photo comprises. */
+    /**
+     * Profil d'un élève vu par son professeur, l'administration ou lui-même : présentation et photo comprises ;
+     * teacherId : son référent ; schoolId : école active dont il est membre actif (EVO-098), ou null.
+     */
     public record Profile(UUID id, String displayName, String role, UUID teacherId, String languageId, String bio,
-                          String photoUrl) {}
+                          String photoUrl, UUID schoolId) {}
 
     public record LanguageChoice(String languageId) {}
 
