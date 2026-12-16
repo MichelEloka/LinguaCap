@@ -765,6 +765,86 @@
       "condition": "Inscriptions ouvertes, demande non encore validée"
     },
     {
+      "id": "common.inscription.parcours-explique",
+      "area": "inscription",
+      "title": "Choisir comment utiliser LinguaCap à l’inscription",
+      "where": "/inscription",
+      "steps": [
+        "Choisir « J’apprends une langue », lire les trois choix, puis choisir « Avec un professeur ».",
+        "Revenir, choisir « J’enseigne » et lire les trois choix."
+      ],
+      "expected": "Chaque choix a une phrase claire ; « Seul, à mon rythme » et « En indépendant » sont choisis d’avance ; « Avec un professeur » explique d’ouvrir le lien d’invitation, sinon de choisir son professeur dans l’annuaire une fois le compte ouvert."
+    },
+    {
+      "id": "common.inscription.ecole-par-nom",
+      "area": "inscription",
+      "title": "Rejoindre son école par son nom (élève)",
+      "where": "/inscription",
+      "steps": [
+        "Choisir « J’apprends une langue » puis « Avec mon école ».",
+        "Taper « tilleul » dans « Nom de votre école » et choisir « École des Tilleuls ».",
+        "Terminer l’inscription."
+      ],
+      "expected": "« École choisie : École des Tilleuls » s’affiche ; le récapitulatif indique « Demande pour rejoindre École des Tilleuls » ; une école suspendue n’apparaît pas."
+    },
+    {
+      "id": "common.inscription.ecole-par-code",
+      "area": "inscription",
+      "title": "Rejoindre son école avec son code (élève)",
+      "where": "/inscription",
+      "steps": [
+        "Choisir « Avec mon école » puis « Avec un code ».",
+        "Saisir un code inconnu, puis le code donné par l’école (tirets et minuscules acceptés)."
+      ],
+      "expected": "Un code inconnu est refusé avec le message du service ; un code valide affiche « Vous rejoindrez … dès l’ouverture de votre compte. » et l’élève a le principal pour référent.",
+      "condition": "Code d’invitation d’une école active"
+    },
+    {
+      "id": "common.inscription.creer-ecole",
+      "area": "inscription",
+      "title": "Créer son école à l’inscription (professeur)",
+      "where": "/inscription",
+      "steps": [
+        "Choisir « J’enseigne » puis « Je crée mon école ».",
+        "Donner le nom d’une école existante et terminer, puis corriger le nom depuis le récapitulatif."
+      ],
+      "expected": "Un nom déjà pris est refusé avec « Ce nom d’école est déjà pris. » ; corrigé, la demande part et le professeur devient principal de son école à l’ouverture du compte."
+    },
+    {
+      "id": "common.inscription.rejoindre-ecole-professeur",
+      "area": "inscription",
+      "title": "Rejoindre son école (professeur)",
+      "where": "/inscription",
+      "steps": [
+        "Choisir « J’enseigne » puis « Je rejoins mon école ».",
+        "Chercher l’école par son nom, la choisir et terminer."
+      ],
+      "expected": "Aucun code n’est proposé au professeur ; sa demande attend l’accord du principal et apparaît dans la fiche de l’école côté administration."
+    },
+    {
+      "id": "common.inscription.google-ecole",
+      "area": "inscription",
+      "title": "Choisir son école en terminant une inscription avec Google",
+      "where": "/inscription",
+      "steps": [
+        "Cliquer « S’inscrire avec Google ».",
+        "Sur « Terminez votre inscription », choisir un profil, puis une école (nom ou code) ou en créer une."
+      ],
+      "expected": "Les mêmes choix qu’à l’inscription par e-mail ; l’école est appliquée dès l’ouverture du compte.",
+      "condition": "Compte Google sans compte LinguaCap"
+    },
+    {
+      "id": "common.inscription.accord-analyse",
+      "area": "inscription",
+      "title": "Accepter ou non l’analyse de son utilisation",
+      "where": "/inscription",
+      "steps": [
+        "Au récapitulatif (ou en terminant une inscription Google), lire la case « J’accepte que mon utilisation soit analysée pour améliorer LinguaCap ».",
+        "S’inscrire une fois sans la cocher, une fois en la cochant."
+      ],
+      "expected": "La case est facultative et décochée ; sans elle, l’inscription aboutit et le compte est exclu des statistiques ; le choix se change ensuite dans « Mon profil › Préférences »."
+    },
+    {
       "id": "common.juridique.conditions",
       "area": "juridique",
       "title": "Lire les conditions d’utilisation",
@@ -1208,6 +1288,17 @@
       ],
       "expected": "« Annuler » ne change rien ; « Votre photo est retirée. » s’affiche et les initiales réapparaissent partout.",
       "condition": "Une photo est enregistrée"
+    },
+    {
+      "id": "common.profil.accord-analyse",
+      "area": "profil",
+      "title": "Donner ou retirer l’accord d’analyse",
+      "where": "/espace/profil?onglet=preferences",
+      "steps": [
+        "Dans « Préférences », carte « Amélioration de LinguaCap », activer l’interrupteur.",
+        "Recharger la page, puis le désactiver."
+      ],
+      "expected": "Chaque changement est confirmé (« Merci : … » puis « Accord retiré : … ») ; la phrase sous l’interrupteur dit ce qui change et la date de la décision s’affiche."
     },
     {
       "id": "common.securite.changer-adresse",
