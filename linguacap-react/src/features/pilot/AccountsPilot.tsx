@@ -140,6 +140,9 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
   // Administration testeuse : compte de test par défaut, décochable (un vrai compte invité par un testeur).
   const [testAccount, setTestAccount] = useState(true);
   const tester = profile.tester === true;
+  // École du professeur (EVO-098) : l'élève invité y entre à l'activation de son compte, le professeur restant son référent.
+  const school = !admin && profile.role === 'teacher' && profile.school?.status === 'active' ? profile.school : null;
+  const [addToSchool, setAddToSchool] = useState(true);
   const selectable = invitationLanguages(admin ? undefined : teacherLanguages);
   const [languageId, setLanguageId] = useState<string | null>(selectable[0] ?? null);
   const learnerInvite = !admin || role === 'learner';
@@ -170,6 +173,7 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
           ...(learnerInvite && under15 ? { under15: true, parentalConsent } : {}),
           // Recette (1.17.0) : seule l'administration testeuse choisit ; les autres invitations d'un testeur sont des comptes de test.
           ...(admin && tester ? { testAccount } : {}),
+          ...(school && addToSchool ? { schoolId: school.id } : {}),
         },
       }));
     } catch (requestError) {
@@ -235,6 +239,15 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
               <small>Masqué des vrais comptes et exclu des indicateurs ; la personne sera testeuse elle aussi.</small>
             </span>
             <input type="checkbox" className="fl-switch" checked={testAccount} onChange={(event) => setTestAccount(event.target.checked)} />
+          </label>
+        )}
+        {school && (
+          <label className="fl-under15 is-compact">
+            <span className="fl-under15-text">
+              <strong>Ajouter à mon école</strong>
+              <small>{`L’élève entrera dans ${school.name} à l’activation de son compte ; vous restez son professeur référent.`}</small>
+            </span>
+            <input type="checkbox" className="fl-switch" checked={addToSchool} onChange={(event) => setAddToSchool(event.target.checked)} />
           </label>
         )}
         {tester && !admin && <TesterInviteNote />}

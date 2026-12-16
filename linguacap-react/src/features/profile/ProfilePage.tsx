@@ -24,6 +24,7 @@ import { TeacherReviewsPanel } from '../directory/teacher-reviews';
 import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCard';
 import './profile.css';
 import { useLiveSignal } from '../../integration/live';
+import { RankingPreference } from '../school/RankingPreference';
 
 type TabId = 'profil' | 'suiveurs' | 'avis' | 'preferences' | 'securite' | 'notifications';
 const tabIds: readonly TabId[] = ['profil', 'suiveurs', 'avis', 'preferences', 'securite', 'notifications'];
@@ -347,6 +348,7 @@ function PreferencesPanel({ me, token, onChange }: { me: ProfileV2; token: strin
         description="Autorisations de LinguaCap sur ce téléphone ou cet ordinateur, et déverrouillage par empreinte. Elles valent pour cet appareil seulement.">
         <DevicePermissionList token={token} profile={me} showUnavailable />
       </Card>
+      {me.role === 'learner' && <RankingPreference token={token} />}
     </div>
   );
 }

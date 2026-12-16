@@ -8,6 +8,11 @@
 .ws-brand-row { display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 0 .45rem; }
 .ws-brand { display: flex; align-items: center; min-width: 0; }
 .ws-logo-mark { display: none; }
+/* Logo de l'école (EVO-098) : à côté de « LinguaCap », sans le pousser ; jamais plus haut que le logo. */
+.ws-school-logo, .ws-top-school { display: block; flex: 0 1 auto; width: auto; max-width: 96px; height: 28px; object-fit: contain;
+  border-radius: var(--r-sm); }
+.ws-school-logo { margin: 0 auto 0 .65rem; padding-left: .65rem; border-left: 1px solid var(--line); box-sizing: content-box; }
+.ws-top-school { display: none; max-width: 72px; height: 26px; }
 .ws-icon-button.ws-close, .ws-sheet-title { display: none; }
 .ws-context { margin: 1.5rem .7rem .5rem; color: var(--subtle); font-size: .6875rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -44,6 +49,7 @@
   .ws.is-collapsed .ws-logo, .ws.is-collapsed .ws-context, .ws.is-collapsed .ws-nav span, .ws.is-collapsed .ws-account-text,
   .ws.is-collapsed .ws-role-switch { display: none; }
   .ws.is-collapsed .ws-logo-mark { display: block; }
+  .ws.is-collapsed .ws-school-logo { display: none; }
   .ws.is-collapsed .ws-brand-row { justify-content: center; padding: 0; }
   .ws.is-collapsed .ws-nav { margin-top: 1.5rem; }
   .ws.is-collapsed .ws-nav a { justify-content: center; padding-inline: 0; }
@@ -112,7 +118,7 @@
   .ws-sidebar.is-open { transform: none; visibility: visible; }
   .ws-sidebar::before { content: ''; display: block; flex: 0 0 auto; width: 36px; height: 4px; margin: 0 auto .35rem; border-radius: var(--r-full); background: var(--line-strong); }
   .ws-brand-row { min-height: 44px; padding: 0; }
-  .ws-brand, .ws-context { display: none; }
+  .ws-brand, .ws-context, .ws-school-logo { display: none; }
   .ws-sheet-title { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--ink); }
   .ws-icon-button.ws-close { display: grid; width: 40px; height: 40px; margin-right: -.4rem; }
   .ws-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .6rem; }
@@ -136,6 +142,8 @@
     transition: border-color var(--t-base) ease; }
   .ws.is-scrolled .ws-top, .ws.is-detail .ws-top { border-bottom-color: var(--line); }
   .ws-top-brand { display: grid; }
+  .ws-top-school { display: block; }
+  .ws.is-detail .ws-top-school { display: none; }
   .ws.is-detail .ws-top { padding-left: .25rem; }
   .ws.is-detail .ws-top-brand { display: none; }
   .ws.is-detail .ws-back { display: grid; width: 44px; height: 44px; margin-right: -.25rem; color: var(--ink); }

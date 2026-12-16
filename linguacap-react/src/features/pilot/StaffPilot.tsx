@@ -39,6 +39,8 @@ const RequestsPage = lazy(() => import('../directory/RequestsPage').then((module
 const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ default: module.TestsPage })));
 // Publicités (EVO-085) : réglage général, droit « Régler les publicités ».
 const AdSettingsPage = lazy(() => import('../ads/AdSettingsPage').then((module) => ({ default: module.AdSettingsPage })));
+// « Mon école » (EVO-098 à EVO-101) : professeurs, avec ou sans école.
+const SchoolPage = lazy(() => import('../school/SchoolPage').then((module) => ({ default: module.SchoolPage })));
 
 export type { TrackingAlert, TrackingSummary } from './staff-kit';
 export { goalStatusNames } from './staff-kit';
@@ -161,6 +163,7 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {/* File des signalements pour l'administration et la permission Catalogue ; « Mes signalements » pour les autres. */}
         <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side={handlesReports(profile) ? 'staff' : 'reporter'} />)} />
         <Route path="notifications" element={lazyPage(<NotificationsPage token={token} learner={false} />)} />
+        {profile.role === 'teacher' && <Route path="ecole" element={lazyPage(<SchoolPage token={token} profile={profile} />)} />}
         <Route path="mes-retours" element={lazyPage(<MyFeedbackPage token={token} role={profile.role} />)} />
         {admin && <Route path="avis" element={lazyPage(<FeedbackAdminPage token={token} />)} />}
         <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />
