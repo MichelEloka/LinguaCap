@@ -4987,9 +4987,11 @@ const v4AssertResult = (attempt, format) => {
   assert.equal((await api('/me/teacher', pupil.token))?.id, principal.id, 'Le professeur qui accepte devient le référent');
 
   // Décisions du plan : référent seulement.
-  await refusedWith('/learning/enrollments', colleague.token, goalFor(pupil.id),
+  // Version A1 en cours : celle de `goalFor` (début de recette) n'est plus proposée depuis l'import des contenus.
+  const schoolGoal = goalFor(pupil.id, { trackVersionId: trackA1.versionId });
+  await refusedWith('/learning/enrollments', colleague.token, schoolGoal,
     'Seul le professeur référent de l’élève lui attribue un parcours.');
-  const enrollment = await post('/learning/enrollments', principal.token, goalFor(pupil.id), 201);
+  const enrollment = await post('/learning/enrollments', principal.token, schoolGoal, 201);
   await refusedWith(goalPath(enrollment.id, 'proposal/validate'), colleague.token, { number: 1 },
     'Seul le professeur référent de l’élève valide son parcours.');
   await post(goalPath(enrollment.id, 'proposal/validate'), principal.token, { number: 1 });
