@@ -4,18 +4,24 @@
  * (EVO-049) : programmer, annuler, état des étapes. Vague 4 : suiveurs d'un élève (EVO-022, lecture des fils sans écriture),
  * élèves suivis par un suiveur (rôle fixe, sans permission) et panneau « Annuaire » d'un professeur (EVO-023, lot F12).
  * Recette (EVO-058) : « Testeur » (espace Tests) et « Compte de test » (masqué des vrais comptes, exclu des indicateurs).
+ * EVO-102 : échéance du suiveur d'un élève de moins de 15 ans (`minor`) et pièce d'identité d'un suiveur (`identityCheck`).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRightLeft, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, KeyRound, Megaphone, PenLine, Power, Quote, School, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
-import { Dialog } from '../../components/ui';
+import { ArrowRightLeft, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, Hourglass, IdCard, KeyRound, Megaphone, PenLine, Power, Quote, School, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Badge, Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Callout, Drawer, Facts, Segmented, SkeletonCard, Timeline, useToast } from '../../design/kit';
 import { languageName } from '../../domain/languages';
-import { profileChangedEvent, requestApi, roleNames, type AccountRole, type Permission, type Profile } from '../../integration/api';
+import { parseMinorStatus, profileChangedEvent, requestApi, roleNames, type AccountRole, type Permission, type Profile } from '../../integration/api';
 import {
   actOnRefusal, adjustableRights, hasRight, isChiefAdmin, isSuperAdmin, rankNames, rightDetails, rightsChangeRefusal,
-  type AdminRight, type RightsHolder,
+  type AdminRight, type RightGroup, type RightsHolder,
 } from '../../integration/admin-rights';
+import {
+  deadlineTone, identityDate, identityMimeLabels, parisDaysLeft, parseIdentityCheckState,
+} from '../../integration/identity-checks';
+import { deadlineShort } from '../minors/minor-parts';
 import type { TeacherProfile } from '../../integration/v2';
 import { formatPhone, parseDeletion, type AccountDeletion } from '../../integration/account';
 import { DeletionSection } from '../account/DeletionsPanel';
@@ -50,6 +56,38 @@ interface AdminUserDetail {
   deletion?: unknown;
   /** Élève : ses liens de suivi ; suiveur : les élèves qu'il suit, liens de tous états (contrat 1.16.0). */
   followLinks?: unknown[];
+  /** Élève de moins de 15 ans : échéance du suiveur accepté (contrat 1.35.0, EVO-102) ; absent sinon. */
+  minor?: unknown;
+  /** Suiveur : pièce d'identité (dernière envoyée) et vérification (contrat 1.35.0, EVO-102). */
+  identityCheck?: unknown;
+}
+
+/** Pièce d'identité d'un suiveur, dans sa fiche (EVO-102) : état de la vérification, lien vers l'onglet de décision. */
+function IdentitySection({ raw, canVerify }: { raw: unknown; canVerify: boolean }) {
+  const state = parseIdentityCheckState(raw);
+  const check = state.check;
+  return (
+    <SheetSection icon={<IdCard size={18} />} title="Pièce d’identité"
+      description="Facultative : envoyée par le suiveur, vérifiée par l’administration, effacée dès la décision.">
+      {state.verified ? (
+        <p className="admin-hint"><Badge tone="green">Identité vérifiée</Badge> le {identityDate(state.verifiedAt)}</p>
+      ) : !check ? (
+        <p className="admin-history-empty">Aucune pièce envoyée.</p>
+      ) : check.status === 'pending' ? (
+        <div className="acct-deletion-state">
+          <p className="admin-hint"><Badge tone="blue">En attente de vérification</Badge> {identityMimeLabels[check.mimeType]} envoyée le {identityDate(check.submittedAt)}, à décider avant le {identityDate(check.expiresAt)}.</p>
+          {canVerify ? <Link className="btn btn-soft btn-sm" to="/espace/utilisateurs?onglet=identites">Examiner la pièce</Link>
+            : <p className="admin-hint">Il vous faut le droit « {rightDetails['identities.verify'].title} » pour l’examiner.</p>}
+        </div>
+      ) : (
+        <p className="admin-hint">
+          {check.status === 'refused' ? `Dernière pièce refusée le ${identityDate(check.decidedAt)}${check.refusalReason ? ` : ${check.refusalReason}` : '.'}`
+            : check.status === 'withdrawn' ? `Dernière pièce retirée par le suiveur le ${identityDate(check.decidedAt)}.`
+            : `Dernière pièce expirée sans décision le ${identityDate(check.decidedAt ?? check.expiresAt)}.`}
+        </p>
+      )}
+    </SheetSection>
+  );
 }
 
 const permissionDetails: Record<Permission, { title: string; description: string; icon: typeof BookOpen }> = {
@@ -124,12 +162,13 @@ function TeacherResponses({ response }: { response: TeacherProfile | null | unde
   );
 }
 
-const rightGroups: { group: 'invite' | 'accounts' | 'admins' | 'ads' | 'schools'; label: string; icon: typeof UserPlus }[] = [
+const rightGroups: { group: RightGroup; label: string; icon: typeof UserPlus }[] = [
   { group: 'invite', label: 'Invitations', icon: UserPlus },
   { group: 'accounts', label: 'Comptes', icon: UsersRound },
   { group: 'admins', label: 'Administrateurs', icon: Crown },
   { group: 'ads', label: 'Publicités', icon: Megaphone },
   { group: 'schools', label: 'Écoles', icon: School },
+  { group: 'identities', label: 'Pièces d’identité', icon: IdCard },
 ];
 
 /**
@@ -279,6 +318,7 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
   const callerIsSuper = isSuperAdmin(caller);
   const [deletionOverride, setDeletionOverride] = useState<{ value: AccountDeletion | null } | null>(null);
   const deletion = deletionOverride ? deletionOverride.value : parseDeletion(detail?.deletion ?? null);
+  const minor = user?.role === 'learner' ? parseMinorStatus(detail?.minor) : undefined;
   const followedLearners = users.filter((item) => item.teacherId === userId && item.status === 'active').length;
   // La personne actuellement rattachée reste proposée même si elle n'est plus disponible.
   const withCurrent = (list: AdminUser[], id: string | null | undefined, name: string | null | undefined) =>
@@ -303,7 +343,13 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
                 <strong>{user.displayName}</strong>
                 <small>{user.email ?? 'Adresse inconnue'}</small>
                 {user.phone && <small className="admin-phone">{formatPhone(user.phone)}{user.phoneVerified ? ' · vérifié' : ''}</small>}
-                <span className="admin-identity-badges"><OnlineBadge id={user.id} /><RoleBadge role={user.role} rank={user.adminRank} /><StateBadge active={active} selfDeactivated={user.selfDeactivated} /><TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
+                <span className="admin-identity-badges"><OnlineBadge id={user.id} /><RoleBadge role={user.role} rank={user.adminRank} /><StateBadge active={active} selfDeactivated={user.selfDeactivated} /><TestingBadges tester={user.tester} testAccount={user.testAccount} />
+                  {minor?.deadline && !minor.followerAccepted && (
+                    <Badge tone={deadlineTone(parisDaysLeft(minor.deadline)) === 'urgent' ? 'red' : 'amber'}>
+                      <Hourglass size={12} aria-hidden="true" />{deadlineShort(minor.deadline)}
+                    </Badge>
+                  )}
+                </span>
               </div>
             </div>
             <Facts items={[
@@ -358,10 +404,13 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
                 </SheetSection>
               </>
             ) : user.role === 'follower' ? (
-              <SheetSection icon={<HeartHandshake size={18} />} title="Élèves suivis"
-                description="Un suiveur n’a ni rôle à changer ni permission : il lit la synthèse des élèves qui l’ont accepté et leur écrit.">
-                <FollowedLinks links={(detail.followLinks ?? []).map(parseFollowerLink).filter((link) => link.id)} users={users} />
-              </SheetSection>
+              <>
+                <SheetSection icon={<HeartHandshake size={18} />} title="Élèves suivis"
+                  description="Un suiveur n’a ni rôle à changer ni permission : il lit la synthèse des élèves qui l’ont accepté et leur écrit.">
+                  <FollowedLinks links={(detail.followLinks ?? []).map(parseFollowerLink).filter((link) => link.id)} users={users} />
+                </SheetSection>
+                {detail.identityCheck !== undefined && <IdentitySection raw={detail.identityCheck} canVerify={hasRight(caller, 'identities.verify')} />}
+              </>
             ) : (
               <SheetSection icon={<ShieldCheck size={18} />} title="Rôle et permissions"
                 description="Le rôle ouvre un espace ; les permissions ajoutent le catalogue ou la correction.">

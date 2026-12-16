@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   AlarmClock, ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
-  FlaskConical, History, MessageCircle, MessageSquareHeart, MessageSquareReply, Route as RouteIcon, Settings2, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
+  FlaskConical, History, Hourglass, IdCard, MessageCircle, MessageSquareHeart, MessageSquareReply, Route as RouteIcon, Settings2, ShieldCheck, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
@@ -26,10 +26,14 @@ import './exchanges.css';
 /**
  * Genres « À traiter » de l'administration pour les comptes (contrat 1.15.0, vague 3) : demandes d'inscription à valider,
  * suppressions en attente (élèves à confier ou échec). Ajoutés ici sans élargir `TodoKind` (integration/exchanges.ts).
+ * EVO-102 (contrat 1.35.0) : `minors`, élèves de moins de 15 ans sans suiveur à moins de 7 jours de l'échéance ;
+ * `identity_checks`, pièces d'identité des suiveurs à vérifier (droit « identities.verify » seulement).
  */
-type AccountTodoKind = 'signups' | 'deletions';
+type AccountTodoKind = 'signups' | 'deletions' | 'minors' | 'identity_checks';
 type BellKind = TodoKind | AccountTodoKind;
-const accountUnavailable: Record<AccountTodoKind, string> = { signups: 'Demandes d’inscription', deletions: 'Suppressions' };
+const accountUnavailable: Record<AccountTodoKind, string> = {
+  signups: 'Demandes d’inscription', deletions: 'Suppressions', minors: 'Élèves sans suiveur', identity_checks: 'Pièces d’identité',
+};
 const unavailableText = (kind: string) => (unavailableLabels as Record<string, string | undefined>)[kind] ?? accountUnavailable[kind as AccountTodoKind] ?? 'Une source';
 
 /** Point de vue de la cloche : élève, personnel (professeur, correcteur, équipe, administration) ou suiveur. */
@@ -44,12 +48,15 @@ export function bellViewerOf(role?: AccountRole, learner?: boolean): BellViewer 
 const todoIcons: Record<BellKind, LucideIcon> = {
   contracts: FileSignature, corrections: ClipboardCheck, questions: HelpCircle, answers: MessageSquareReply, messages: MessageCircle, reports: Flag,
   signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus, tests: FlaskConical, feedback: MessageSquareHeart, peers: UsersRound,
+  minors: Hourglass, identity_checks: IdCard,
 };
 /**
  * Traitement neutre pour chaque genre (charte « Cahier ») ; seule une demande d'inscription en attente depuis plus de
  * 14 jours (`detail.overdue`, si le service le précise) passe en rouge : c'est une vraie alerte.
  */
-const toneOf = (item: TodoItem) => ((item.kind as BellKind) === 'signups' && (item.detail?.overdue ?? 0) > 0 ? 'red' : 'neutral');
+const toneOf = (item: TodoItem) => (((item.kind as BellKind) === 'signups' && (item.detail?.overdue ?? 0) > 0)
+  // Élèves de moins de 15 ans à moins de 7 jours de la suppression de leur compte (EVO-102) : une vraie alerte aussi.
+  || (item.kind as BellKind) === 'minors' ? 'red' : 'neutral');
 /**
  * Lien d'un « À traiter » : Suivi envoie `/espace/utilisateurs` pour les demandes d'inscription et les suppressions ;
  * la cloche ouvre directement l'onglet concerné de la page Utilisateurs.
@@ -62,6 +69,8 @@ function linkOf(item: TodoItem) {
 const noticeIcons: Record<string, LucideIcon> = {
   planning: CalendarClock, path: RouteIcon, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck, report: Flag,
   follow: UsersRound, directory: UserRoundCheck, tester: FlaskConical, reminder: AlarmClock, feedback: MessageSquareHeart,
+  // EVO-102 : échéance du suiveur d'un élève de moins de 15 ans, décision sur la pièce d'identité d'un suiveur.
+  account: ShieldCheck,
 };
 
 const detailNames: Record<string, [string, string]> = {
@@ -93,6 +102,8 @@ const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: 
   tests: { title: 'Retours des testeurs', hint: 'Retours et avis sur les modules à lire' },
   feedback: { title: 'Avis des utilisateurs', hint: 'Avis à traiter et contenus mal notés' },
   peers: { title: 'Messages de vos camarades', hint: 'Des élèves de votre école vous ont écrit' },
+  minors: { title: 'Élèves sans suiveur', hint: 'Moins de 15 ans, compte supprimé dans moins de 7 jours sans suiveur accepté' },
+  identity_checks: { title: 'Pièces d’identité à vérifier', hint: 'Envoyées par des suiveurs, effacées après la décision' },
 };
 // Un genre inconnu de cette version de l'interface (ajout du service) reste affiché, sous un libellé neutre.
 const textsOf = (item: TodoItem) => todoTexts[item.kind] ?? { title: 'À consulter', hint: '' };

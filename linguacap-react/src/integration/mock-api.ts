@@ -3792,6 +3792,9 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * EVO-096 : téléphone vérifié (`mock-phone`, avant `mock-account` : il complète `GET /me` et la fiche par `next()`).
  * EVO-098 à EVO-101 : écoles, fil, classement et messages entre élèves (`mock-schools`, avant `mock-reports` dont il prend
  * les signalements `peer_message` et `wall_post`, et avant `mock-profile` : il complète `GET /me` par `next()`).
+ * EVO-102 : mineurs et suiveurs, pièces d'identité (`mock-minors`, juste après `mock-consent` : il complète `GET /me`, la
+ * fiche d'un compte, les suppressions et la cloche par `next()`, avant `mock-account` et `mock-followers`, dont il
+ * fournit le badge « Identité vérifiée » et l'échéance du suiveur).
  * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
@@ -3805,6 +3808,7 @@ function loadExtensions(): Promise<Route[]> {
     // EVO-098, EVO-099 : écoles de l'inscription et de l'administration (avant mock-account, dont il contrôle l'intention
     // d'école et l'accord d'analyse), accord d'analyse sur le profil, journal « qui a fait quoi ».
     load('mock-school-admin', import('./mock-school-admin')), load('mock-consent', import('./mock-consent')),
+    load('mock-minors', import('./mock-minors')),
     load('mock-journal', import('./mock-journal')),
     load('mock-phone', import('./mock-phone')),
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')),
@@ -3904,6 +3908,8 @@ const signalKinds: [RegExp, string[]][] = [
   [/^\/(me\/deletion|admin\/deletions|admin\/users\/[^/]+\/deletion)/, ['deletions', 'accounts']],
   [/^\/(admin\/users|invitations|admin\/teachers)/, ['accounts', 'assignments']], [/^\/teacher-requests/, ['directory', 'assignments']],
   [/^\/(me\/followers|follower-invitations|followers|learners\/[^/]+\/followers)/, ['followers']],
+  // EVO-102 : pièce d'identité d'un suiveur (badge des liens), décision de l'administration (avis au suiveur).
+  [/^\/(me\/identity-(document|check)|admin\/identity-checks)/, ['accounts', 'followers', 'notifications']],
   [/^\/(tests|testing|module-reviews)/, ['tests']], [/^\/feedback/, ['feedback']],
   [/^\/feedback\/[^/]+\/(reply|handle)$/, ['notifications']],
   // EVO-080 : cartes et mots, résultats, catalogue publié, ressources, comptes ; EVO-081 : présence.

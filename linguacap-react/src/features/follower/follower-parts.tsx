@@ -13,6 +13,7 @@ import {
 import { errorText, PersonAvatar } from '../exchanges/common';
 import { TesterInviteNote, useTester } from '../testing/tester-context';
 import { OnlineBadge } from '../presence/OnlineBadge';
+import { IdentityVerifiedBadge } from '../minors/minor-parts';
 
 const longDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 /** « 3 novembre 2026 » ; vide sans date. */
@@ -62,6 +63,8 @@ export function FollowerLinkRow({ link, viewer, actions, children }: { link: Fol
           <strong>{name}</strong>
           <OnlineBadge id={link.status === 'active' ? link.followerId : null} />
           <Badge tone={status.tone}>{status[viewer]}</Badge>
+          {/* Pièce d'identité vérifiée par l'administration (EVO-102), après l'accord du suiveur. */}
+          {link.identityVerified && link.status === 'active' && <IdentityVerifiedBadge />}
         </div>
         <span className="fl-link-relation">
           {relationLabels[link.relation].label}

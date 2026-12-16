@@ -1,10 +1,11 @@
 /**
  * Onglet « Mes suiveurs » du profil de l'élève (EVO-022, `/espace/profil?onglet=suiveurs`) : liens en cours, propositions
  * du professeur à accepter ou refuser, invitation dans un panneau, retrait (absent pour un lien imposé : « Ce suivi a été
- * mis en place par votre professeur »), historique et rappel de ce que voit un suiveur.
+ * mis en place par votre professeur »), historique et rappel de ce que voit un suiveur. `?inviter=1` (bandeau de l'élève
+ * de moins de 15 ans, EVO-102) ouvre directement l'invitation.
  */
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Check, Eye, EyeOff, History, Lock, MessageCircle, RefreshCw, UserPlus, UsersRound, X } from 'lucide-react';
 import { Dialog, EmptyState } from '../../components/ui';
 import { Card, Drawer, SkeletonCard, useToast } from '../../design/kit';
@@ -31,6 +32,8 @@ export function MyFollowersPanel({ token, canInvite = true }: { token: string; c
   const [inviting, setInviting] = useState(false);
   const [removing, setRemoving] = useState<FollowerLink | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const askedInvite = params.get('inviter') === '1';
 
   useEffect(() => {
     let active = true;
@@ -41,6 +44,14 @@ export function MyFollowersPanel({ token, canInvite = true }: { token: string; c
     );
     return () => { active = false; };
   }, [token, reload]);
+
+  // Invitation demandée par l'adresse : ouverte une fois la liste lue (si l'élève peut encore inviter), puis l'adresse
+  // redevient celle de l'onglet.
+  useEffect(() => {
+    if (!askedInvite || !links) return;
+    if (canInvite && links.filter(isOpenLink).length < followerLimits.openLinks) setInviting(true);
+    setParams((current) => { const next = new URLSearchParams(current); next.delete('inviter'); return next; }, { replace: true });
+  }, [askedInvite, links, canInvite, setParams]);
 
   const refresh = () => setReload((value) => value + 1);
   const replace = (next: FollowerLink) => setLinks((current) => current?.map((link) => (link.id === next.id ? next : link)) ?? current);

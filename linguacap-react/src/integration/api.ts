@@ -45,9 +45,13 @@ function createAuthClient(): AuthClient | null {
  * EVO-097 (mock-account.ts) : `google-nouveau` (Zoé Bernard), session Google sans compte LinguaCap : `GET /me` répond
  * 403 SIGNUP_REQUIRED jusqu'à `POST /signup/completion`. Choisie par les boutons Google du simulateur.
  */
+/**
+ * EVO-102 (mock-minors.ts) : `eleve-mineur` (Yanis Benali, élève de Marie Weber, moins de 15 ans, sans suiveur accepté :
+ * échéance dans quatre jours, invitation d'Anne Rousseau encore ouverte).
+ */
 export const mockRoles = ['eleve-autonome', 'eleve-suivi', 'eleve-parcours', 'professeur', 'professeur-nouveau', 'admin', 'equipe',
   'inscription-attente', 'suppression-programmee', 'suiveur', 'suiveur-tutrice', 'eleve-testeur', 'admin-testeur', 'supra-admin',
-  'google-nouveau'] as const;
+  'google-nouveau', 'eleve-mineur'] as const;
 const mockRoleKey = 'linguacap-mock-role';
 const mockSignedOutKey = 'linguacap-mock-sortie';
 
@@ -62,6 +66,8 @@ function mockRoleFromEmail(email: string): (typeof mockRoles)[number] {
   if (value.includes('sarah') || (value.includes('testeur') && value.includes('admin'))) return 'admin-testeur';
   if (value.includes('testeur') || value.includes('awa')) return 'eleve-testeur';
   if (value.includes('supra') || value.includes('helene') || value.includes('hélène')) return 'supra-admin';
+  // Mineur (EVO-102) : Yanis Benali, moins de 15 ans, sans suiveur accepté.
+  if (value.includes('mineur') || value.includes('yanis')) return 'eleve-mineur';
   if (value.includes('nouveau')) return 'professeur-nouveau';
   if (value.includes('prof')) return 'professeur';
   if (value.includes('admin')) return 'admin';
@@ -327,6 +333,25 @@ export interface Profile {
    * compte est exclu des statistiques et indicateurs de l'administration. Absent d'une passerelle antérieure : inconnu.
    */
   analyticsConsent?: AnalyticsConsent;
+  /**
+   * Élève de moins de 15 ans (EVO-102, contrat 1.35.0) : échéance du suiveur accepté. Absent pour tout autre compte et
+   * d'une passerelle antérieure.
+   */
+  minor?: MinorStatus;
+}
+
+/**
+ * Échéance d'un élève de moins de 15 ans : sans suiveur qui a accepté le lien à cette date (`deadline`), le compte est
+ * supprimé entièrement ; null dès qu'un suiveur a accepté. `daysLeft` : jours civils restants (Paris), null sans échéance.
+ * L'accès n'est jamais bloqué.
+ */
+export interface MinorStatus { deadline: string | null; followerAccepted: boolean; daysLeft: number | null }
+export function parseMinorStatus(value: unknown): MinorStatus | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const data = value as Record<string, unknown>;
+  const deadline = typeof data.deadline === 'string' && data.deadline ? data.deadline : null;
+  const days = typeof data.daysLeft === 'number' && Number.isFinite(data.daysLeft) ? Math.max(0, Math.round(data.daysLeft)) : null;
+  return { deadline, followerAccepted: data.followerAccepted === true, daysLeft: deadline ? days : null };
 }
 
 /** Accord d'analyse : donné ou non, avec la date de la dernière décision (null : jamais décidé, donc pas d'accord). */
@@ -691,6 +716,13 @@ export async function mockProfilePhotoUpload(id: string, file: Blob): Promise<vo
   await mockUploadProfilePhoto(id, file);
 }
 
+/** Simulateur seulement : dépôt d'une pièce d'identité réservée sans adresse de stockage (EVO-102), même règle. */
+export async function mockIdentityDocumentUpload(id: string, file: Blob): Promise<void> {
+  if (!isMockMode) return;
+  const { mockUploadIdentityDocument } = await import('./mock-minors');
+  await mockUploadIdentityDocument(id, file);
+}
+
 /**
  * Envoie un fichier directement dans Supabase Storage, au chemin réservé par Médias, avec la progression.
  * La politique de stockage n'accepte que l'auteur du dépôt, avant son expiration.
@@ -816,7 +848,7 @@ export function parseProfile(result: unknown): ProfileV2 {
       rights: Array.isArray(data.rights) ? strings(data.rights).filter((item): item is AdminRight => adminRights.includes(item as AdminRight)) : undefined,
       nativeLanguage: data.nativeLanguage === 'fr' || data.nativeLanguage === 'en' ? data.nativeLanguage : 'nativeLanguage' in data ? null : 'fr',
       ads: parseAds(data.ads), phone: parsePhone(data.phone), school: parseAccountSchool(data.school),
-      analyticsConsent: parseAnalyticsConsent(data.analyticsConsent),
+      analyticsConsent: parseAnalyticsConsent(data.analyticsConsent), minor: parseMinorStatus(data.minor),
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

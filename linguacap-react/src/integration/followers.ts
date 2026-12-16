@@ -60,10 +60,25 @@ export interface FollowerLink {
   endedReason: FollowerEndReason | null;
   /** Invitation : fin de validité ; null sinon. */
   expiresAt?: string | null;
+  /**
+   * Pièce d'identité du suiveur vérifiée par l'administration (EVO-102, contrat 1.35.0) : badge « Identité vérifiée »
+   * sur un lien actif. Absent d'une passerelle antérieure : false.
+   */
+  identityVerified: boolean;
 }
 export interface FollowerLinkList { followers: FollowerLink[] }
-/** Suiveurs d'un élève vus par son référent ou l'administration, avec la case « moins de 15 ans ». */
-export interface LearnerFollowers { learnerId: string; under15: boolean; followers: FollowerLink[] }
+/**
+ * Suiveurs d'un élève vus par son référent ou l'administration, avec la case « moins de 15 ans » et, pour un élève de
+ * moins de 15 ans (EVO-102), l'échéance du suiveur accepté (`followerDeadline`, null avec un lien actif) et la présence
+ * d'un lien actif (`followerAccepted`).
+ */
+export interface LearnerFollowers {
+  learnerId: string;
+  under15: boolean;
+  followers: FollowerLink[];
+  followerDeadline: string | null;
+  followerAccepted: boolean;
+}
 export interface FollowerInviteRequest { email: string; displayName: string; relation: FollowerRelation }
 export interface FollowerInviteResult { message: string }
 
@@ -201,14 +216,20 @@ export function parseFollowerLink(raw: unknown): FollowerLink {
     displayName: text(data.displayName, 'Suiveur'), photoUrl: textOrNull(data.photoUrl), relation: relationOf(data.relation), status,
     invitedByRole: inviter(data.invitedByRole), invitedByName: textOrNull(data.invitedByName), imposed: data.imposed === true,
     createdAt: text(data.createdAt), acceptedAt: textOrNull(data.acceptedAt), endedAt: textOrNull(data.endedAt),
-    endedReason: endReason(data.endedReason), expiresAt: textOrNull(data.expiresAt),
+    endedReason: endReason(data.endedReason), expiresAt: textOrNull(data.expiresAt), identityVerified: data.identityVerified === true,
   };
 }
 export const parseFollowerLinks = (raw: unknown): FollowerLink[] =>
   list(isObject(raw) ? raw.followers : null).map(parseFollowerLink).filter((link) => link.id);
 export function parseLearnerFollowers(raw: unknown, learnerId: string): LearnerFollowers {
   const data = isObject(raw) ? raw : {};
-  return { learnerId: text(data.learnerId, learnerId), under15: data.under15 === true, followers: parseFollowerLinks(data) };
+  const followers = parseFollowerLinks(data);
+  return {
+    learnerId: text(data.learnerId, learnerId), under15: data.under15 === true, followers,
+    followerDeadline: textOrNull(data.followerDeadline),
+    // Passerelle antérieure : un lien actif suffit.
+    followerAccepted: typeof data.followerAccepted === 'boolean' ? data.followerAccepted : followers.some((link) => link.status === 'active'),
+  };
 }
 export function parseFollowedList(raw: unknown): FollowedList {
   const data = isObject(raw) ? raw : {};

@@ -18,6 +18,7 @@ import { errorText, firstNameOf } from '../exchanges/common';
 import { ThreadView } from '../exchanges/ThreadView';
 import { FollowerLinkRow, InviteFollowerForm } from './follower-parts';
 import { ParentalConsentCheck } from '../../components/ParentalConsent';
+import { MinorDeadlineNote } from '../minors/minor-parts';
 import './follower.css';
 
 export type FollowerManagerRole = 'admin' | 'teacher';
@@ -159,6 +160,8 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
             } else void setUnder15(false);
           }} />
       </label>
+      {/* Moins de 15 ans sans suiveur accepté (EVO-102) : échéance au-delà de laquelle le compte est supprimé. */}
+      {data.under15 && <MinorDeadlineNote deadline={data.followerDeadline} accepted={data.followerAccepted} learnerName={learnerName} />}
 
       <section className="fl-section" aria-label="Suiveurs en cours">
         <header className="fl-section-head">
