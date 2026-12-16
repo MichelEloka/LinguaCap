@@ -230,6 +230,9 @@ final class JournalRules {
             case "identity.school_member_joined", "identity.school_member_left", "identity.school_request_created",
                  "identity.school_request_refused", "identity.school_request_cancelled" -> uuid(data, "memberId");
             case "identity.school_principal_changed" -> uuid(data, "to");
+            // EVO-102 : le sujet est la vérification ; le compte concerné est le suiveur.
+            case "identity.identity_document_submitted", "identity.identity_check_withdrawn",
+                 "identity.identity_check_verified", "identity.identity_check_refused" -> uuid(data, "followerId");
             default -> type.startsWith("identity.") ? subjectId : null;
         };
         return target != null && target.equals(learnerId) ? null : target;
