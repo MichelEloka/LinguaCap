@@ -27,13 +27,22 @@ class TestAccountClient {
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
 
-    /** Identifiants des comptes de test, ou null si Identités ne les a pas servis. */
+    /** Comptes écartés des indicateurs (comptes de test, comptes sans accord d’analyse), ou null si Identités ne les a pas servis. */
     Set<UUID> ids(UUID callerId) {
+        Excluded lists = lists(callerId);
+        return lists == null ? null : lists.all();
+    }
+
+    /**
+     * Comptes de test seuls et tous les comptes écartés des indicateurs (test ou sans accord), ou null si Identités ne
+     * les a pas servis : une note d'un compte sans accord sort des synthèses mais n'est pas marquée « compte de test ».
+     */
+    Excluded lists(UUID callerId) {
         try {
             var result = services.exchange(identityUrl, PATH, "GET", callerId, null, "", "", false, RequestLog.active());
-            Set<UUID> ids = parse(result.status(), result.body());
-            if (ids == null) LOG.warnf("Test accounts unavailable (HTTP %d): KPIs served without exclusion", result.status());
-            return ids;
+            Excluded lists = parseLists(result.status(), result.body());
+            if (lists == null) LOG.warnf("Test accounts unavailable (HTTP %d): KPIs served without exclusion", result.status());
+            return lists;
         } catch (WebApplicationException error) {
             LOG.warnf("Test accounts unavailable (HTTP %d): KPIs served without exclusion",
                     error.getResponse().getStatus());
@@ -44,11 +53,30 @@ class TestAccountClient {
         }
     }
 
-    /** Réponse d'Identités { ids: [uuid…] } (identifiants illisibles ignorés), ou null : statut autre que 200, forme inconnue. */
+    /** Comptes de test ({@code tests}) et tous les comptes écartés des indicateurs ({@code all}, tests compris). */
+    record Excluded(Set<UUID> tests, Set<UUID> all) {}
+
+    /**
+     * Réponse d'Identités { ids: [uuid…], withoutConsent: [uuid…] } : comptes de test et comptes sans accord à l'analyse
+     * d'utilisation (plan des écoles §9), tous écartés des indicateurs (identifiants illisibles ignorés) ; null : statut
+     * autre que 200, forme inconnue.
+     */
     static Set<UUID> parse(int status, JsonNode body) {
+        Excluded lists = parseLists(status, body);
+        return lists == null ? null : lists.all();
+    }
+
+    static Excluded parseLists(int status, JsonNode body) {
         if (status != 200 || body == null || !body.path("ids").isArray()) return null;
+        Set<UUID> tests = uuids(body.path("ids"));
+        Set<UUID> all = new LinkedHashSet<>(tests);
+        all.addAll(uuids(body.path("withoutConsent")));
+        return new Excluded(tests, all);
+    }
+
+    private static Set<UUID> uuids(JsonNode array) {
         Set<UUID> ids = new LinkedHashSet<>();
-        for (JsonNode id : body.path("ids")) {
+        for (JsonNode id : array) {
             UUID value = id.isTextual() ? ExchangeRules.uuidOrNull(id.asText()) : null;
             if (value != null) ids.add(value);
         }

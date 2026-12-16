@@ -1235,7 +1235,7 @@ function propose(actor: UserRec, body: Json): { status: number; body: PracticeRe
   const learner = learnerById(body.learnerId);
   const role = actor.role === 'admin' ? 'admin' : actor.role === 'teacher' && learner.teacherId === actor.id ? 'teacher'
     : learner.reviewerId === actor.id ? 'reviewer' : null;
-  if (!role) throw forbidden('Seuls le professeur référent, le correcteur désigné et l’administration proposent une série à cet élève.');
+  if (!role) throw forbidden('Seuls les professeurs de l’élève, son correcteur désigné et l’administration proposent une série.');
   const note = typeof body.note === 'string' ? body.note.trim() : '';
   if (note.length > practiceLimits.noteChars) throw invalid(`Le mot compte ${practiceLimits.noteChars} caractères au plus.`);
   const mock = isMockKey(body.activityId);

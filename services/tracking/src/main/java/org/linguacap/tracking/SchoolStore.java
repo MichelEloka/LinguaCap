@@ -561,6 +561,11 @@ class SchoolStore {
                 learners);
     }
 
+    /** Réglage de l'élève : retiré du classement et de la liste des camarades (faux par défaut). */
+    boolean hidden(UUID learner) {
+        return transaction("read ranking setting", connection -> hidden(connection, List.of(learner)).contains(learner));
+    }
+
     boolean setHidden(UUID learner, boolean hidden) {
         return transaction("save ranking setting", connection -> setHidden(connection, learner, hidden));
     }

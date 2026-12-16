@@ -12,7 +12,7 @@ import { Dialog } from '../../components/ui';
 import { Callout, useToast } from '../../design/kit';
 import type { Profile } from '../../integration/api';
 import { acceptCurrentTerms, failureStatus, legalTextsValidated } from '../../integration/account';
-import { versionLabel, PRIVACY_VERSION, TERMS_VERSION } from '../legal/legal-texts';
+import { versionLabel, PRIVACY_VERSION, TERMS_CHANGES, TERMS_VERSION } from '../legal/legal-texts';
 import './account.css';
 
 export function TermsPrompt({ profile, token, onAccepted, onSignOut, signingOut = false }: {
@@ -44,6 +44,7 @@ export function TermsPrompt({ profile, token, onAccepted, onSignOut, signingOut 
       <div className="acct-terms">
         <p>Pour utiliser LinguaCap, lisez puis acceptez les conditions d’utilisation et la politique de confidentialité en
           vigueur. Chaque compte les accepte, une fois par version des textes.</p>
+        {TERMS_CHANGES && <p className="acct-terms-changes">{TERMS_CHANGES}</p>}
         <ul className="acct-terms-links">
           <li>
             <Link to="/conditions" target="_blank" rel="noopener">

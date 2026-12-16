@@ -989,6 +989,10 @@ const runJob = async (kind = 'sync', { allowErrors = false } = {}) => {
   if (!allowErrors) assert.deepEqual(result.errors ?? {}, {}, `Le suivi traite tous les événements (${kind})`);
   return result;
 };
+// Accord à l'analyse d'utilisation (plan des écoles §9) : sans lui, un compte est écarté des indicateurs. Les comptes de
+// la recette l'accordent ici avant chaque lecture d'indicateurs ; le bloc « Accord à l'analyse » vérifie l'exclusion.
+const consentAll = () => localSql(local.container, `update identity.profiles set analytics_consent = true,
+  analytics_consent_at = coalesce(analytics_consent_at, now()) where not analytics_consent and status <> 'erased';`);
 await json(`${trackingJobs}/v1/internal/tracking/jobs/sync`, { method: 'POST', status: 403 });
 const firstRun = await runJob();
 assert.ok(firstRun.imported > 0, 'Les événements des services sont importés');
@@ -1178,6 +1182,7 @@ await api('/tracking/kpis?inconnu=1', admin.token, { status: 400 });
 await api('/tracking/kpis?from=2026-02-31', admin.token, { status: 400 });
 await runJob();
 const horizon = `?from=${inDays(-1)}&to=${inDays(120)}`;
+consentAll();
 const dashboard = await api('/tracking/kpis' + horizon, admin.token);
 const teacherKpis = dashboard.teacherOnboarding;
 assert.ok(teacherKpis.teachers >= 2 && teacherKpis.byLanguage.de >= 2 && teacherKpis.byLevel.A1 >= 2);
@@ -2224,6 +2229,7 @@ if (!hasB2) {
 
 // 8. Indicateurs : filtre B1 accepté, parcours B1 comptés.
 await runJob();
+consentAll();
 const b1Kpis = await api('/tracking/kpis' + horizon + '&level=B1', admin.token);
 assert.ok(b1Kpis.goals >= 1, 'Les parcours B1 de la recette sont comptés');
 console.log(`Recette B1 réussie · route publique (${publishedCodes.join(', ')}) mise en cache, niveaux dynamiques `
@@ -2360,6 +2366,7 @@ if (hasB2) {
 
   // 5. Indicateurs : filtre B2 accepté, parcours B2 comptés.
   await runJob();
+  consentAll();
   const b2Kpis = await api('/tracking/kpis' + horizon + '&level=B2', admin.token);
   assert.ok(b2Kpis.goals >= 1, 'Les parcours B2 de la recette sont comptés');
   console.log(`Recette B2 réussie · quatre niveaux publiés (route publique, catalogue, durées B2 de ${b2Months.standard} mois en standard `
@@ -3476,7 +3483,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
 {
   const signup = (body, status = 202) => json(gateway + '/api/v1/public/signup', { method: 'POST', body, status });
   const request = (label, extra = {}) => ({ role: 'learner', displayName: `Inscription ${label}`, email: `v3-${label}-${suffix}@example.org`,
-    languageId: 'de', termsVersion: '2026-12', privacyVersion: '2026-12', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', ...extra });
+    languageId: 'de', termsVersion: '2026-12-16', privacyVersion: '2026-12-16', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', ...extra });
   const signupOf = async (email, status = 'awaiting_approval') => (await api(`/admin/signups?status=${status}`, admin.token)).signups
     .find((item) => item.email === email);
   const loginFails = v3LoginFails;
@@ -3493,12 +3500,12 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const pendingMe = await api('/me', pendingToken);
   assert.deepEqual([pendingMe.access.state, pendingMe.access.signup?.role], ['pending_approval', 'learner']);
   await assertRestricted(pendingToken, 'pending_approval');
-  const termsRefused = await post('/me/terms', pendingToken, { termsVersion: '2026-12', privacyVersion: '2026-12' }, 403);
+  const termsRefused = await post('/me/terms', pendingToken, { termsVersion: '2026-12-16', privacyVersion: '2026-12-16' }, 403);
   assert.equal(termsRefused.code, 'ACCOUNT_RESTRICTED', 'Textes juridiques : route non permise en état restreint');
   const awaiting = await signupOf(learnerRequest.email);
   assert.deepEqual([awaiting.status, awaiting.emailVerified], ['awaiting_approval', true]);
   const detail = await api(`/admin/signups/${awaiting.id}`, admin.token);
-  assert.deepEqual([detail.termsVersion, detail.privacyVersion, detail.userId], ['2026-12', '2026-12', pendingMe.id]);
+  assert.deepEqual([detail.termsVersion, detail.privacyVersion, detail.userId], ['2026-12-16', '2026-12-16', pendingMe.id]);
   await api('/admin/signups', teacher.token, { status: 403 });
   const userIds = async (status) => (await api(`/admin/users${status ? `?status=${status}` : ''}`, admin.token)).map((user) => user.id);
   assert.ok((await userIds('pending')).includes(pendingMe.id) && !(await userIds()).includes(pendingMe.id),
@@ -3602,9 +3609,9 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   assert.deepEqual([newTeacher.role, newTeacher.access.state, newTeacher.permissions], ['teacher', 'open', []],
     'Professeur validé : aucune permission par défaut');
   // §7.6 : textes juridiques acceptés par un compte existant (versions courantes seulement), compte resté ouvert.
-  await post('/me/terms', teacher.token, { termsVersion: '2020-01', privacyVersion: '2026-12' }, 400);
-  await post('/me/terms', teacher.token, { termsVersion: '2026-12', privacyVersion: '2026-12', accepted: true }, 400);
-  assert.equal((await post('/me/terms', teacher.token, { termsVersion: '2026-12', privacyVersion: '2026-12' })).termsPending, false);
+  await post('/me/terms', teacher.token, { termsVersion: '2020-01', privacyVersion: '2026-12-16' }, 400);
+  await post('/me/terms', teacher.token, { termsVersion: '2026-12-16', privacyVersion: '2026-12-16', accepted: true }, 400);
+  assert.equal((await post('/me/terms', teacher.token, { termsVersion: '2026-12-16', privacyVersion: '2026-12-16' })).termsPending, false);
   const accepted = await api('/me', teacher.token);
   assert.deepEqual([accepted.access.state, accepted.termsPending], ['open', false], 'Textes acceptés, compte ouvert');
 
@@ -3665,8 +3672,8 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const sessionToken = await login(sessionEmail);
   assert.equal((await api('/me', sessionToken, { status: 403 })).code, 'SIGNUP_REQUIRED', 'Session sans compte : inscription à terminer');
   assert.equal((await api('/learners', sessionToken, { status: 403 })).code, 'SIGNUP_REQUIRED', 'Aucune autre route sans compte');
-  const completion = { role: 'learner', displayName: 'Session Google', languageId: 'de', termsVersion: '2026-12',
-    privacyVersion: '2026-12', adult: true };
+  const completion = { role: 'learner', displayName: 'Session Google', languageId: 'de', termsVersion: '2026-12-16',
+    privacyVersion: '2026-12-16', adult: true };
   // Professeur avec un lien professionnel (échec en base corrigé le 16/12/2026) : une autre session sans compte.
   const teacherSessionEmail = `v3-session-prof-${suffix}@example.org`;
   await auth('/admin/users', { method: 'POST', headers: { apikey: local.secret,
@@ -3675,7 +3682,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const teacherSession = await login(teacherSessionEmail);
   await post('/signup/completion', teacherSession, { role: 'teacher', displayName: 'Session Google professeur', languages: ['de'],
     motivation: 'Professeur d’allemand depuis huit ans, en lycée et auprès d’adultes.', link: 'https://www.example.org/prof',
-    termsVersion: '2026-12', privacyVersion: '2026-12', adult: true }, 204);
+    termsVersion: '2026-12-16', privacyVersion: '2026-12-16', adult: true }, 204);
   assert.deepEqual([(await api('/me', teacherSession)).role, (await signupOf(teacherSessionEmail)).source], ['teacher', 'google'],
     'Professeur inscrit avec Google, lien compris');
   await post('/signup/completion', sessionToken, { ...completion, email: 'autre@example.org' }, 400);
@@ -3971,6 +3978,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
     where bucket_id = 'linguacap-productions' and name like '${learner.id}/%';`));
   const kpis = async () => {
     await runJob();
+    consentAll();
     const dashboard = await api('/tracking/kpis', admin.token);
     return JSON.stringify([dashboard.activation, dashboard.goalsValidated, dashboard.goalsAwaitingGrading]);
   };
@@ -4759,12 +4767,15 @@ const v4AssertResult = (attempt, format) => {
   const onboardedBefore = (await kpis()).teacherOnboarding.teachers;
   const ids = async (token) => (await api('/teachers', token)).teachers;
   assert.ok((await ids(plain.token)).some((item) => item.id === testerTeacher.id && item.testAccount === false), 'Vrai compte : listé');
+  // Comptes ayant accepté l'analyse : seul le marquage « compte de test » écarte ce professeur des indicateurs.
+  consentAll();
+  const excludedBeforeMark = (await kpis()).testAccountsExcluded;
   await testing(testerTeacher.id, { tester: true, testAccount: true });
   assert.ok(!(await ids(plain.token)).some((item) => item.id === testerTeacher.id), 'Compte de test : masqué des vrais comptes');
   assert.ok((await ids(tester.token)).some((item) => item.id === testerTeacher.id && item.testAccount === true), 'Listé pour un testeur');
   await post('/teacher-requests', plain.token, { teacherId: testerTeacher.id }, 409);
   const after = await kpis();
-  assert.equal(after.testAccountsExcluded, excludedBefore + 2, 'Deux comptes de test exclus des indicateurs');
+  assert.equal(after.testAccountsExcluded, excludedBeforeMark + 1, 'Le professeur marqué compte de test sort des indicateurs');
   assert.equal(after.teacherOnboarding.teachers, onboardedBefore - 1, 'Le professeur de test sort des indicateurs');
 
   // 10. Avis : « Vous êtes testeur », réponse et « à retester » vers l'espace Tests ; retrait du testeur.
@@ -4897,6 +4908,7 @@ const v4AssertResult = (attempt, format) => {
   assert.ok(todo && todo.count >= 1 && todo.link === '/espace/avis?onglet=boite' && typeof todo.detail?.lowRated === 'number',
     'Avis à traiter dans la cloche de l’administration');
   assert.ok(!(await bell(rater.token)).todo.some((item) => item.kind === 'feedback'));
+  consentAll(); // Le résumé des notes, comme les indicateurs, écarte les comptes sans accord à l'analyse.
   const ratings = await api(`/feedback/ratings?targetKind=module&targetRef=${module.id}`, admin.token);
   assert.ok(ratings.items.some((item) => item.rater?.id === rater.id && item.rating === 4 && item.comment === ratingBody.comment));
   assert.ok(ratings.summary.count >= 1 && ratings.summary.distribution.length === 5 && ratings.summary.reasons.length === 6);
@@ -4912,6 +4924,34 @@ const v4AssertResult = (attempt, format) => {
   console.log('Recette des avis et notes réussie · avis libres (rejeu, 5 par jour), invitations décidées par le serveur, notes '
     + '(motifs, commentaire lié, source), recommandation (rejeu, 80 jours), boîte de réception (réponse, « traité », '
     + 'réouverture), avis à l’auteur masquables, cloche, notes d’un contenu et indicateurs.');
+}
+
+// --- Accord à l'analyse d'utilisation (plan des écoles §9) ------------------------------------------------------------
+// Facultatif, non donné par défaut, donné ou retiré à tout moment ; sans lui, le compte sort des indicateurs ; exporté.
+{
+  const excluded = async () => (await api('/tracking/kpis' + horizon, admin.token)).testAccountsExcluded;
+  const person = await v4Learner('accord-analyse');
+  assert.deepEqual((await api('/me', person.token)).analyticsConsent, { granted: false, decidedAt: null },
+    'Pas d’accord par défaut');
+  const before = await excluded();
+  const granted = await put('/me/analytics-consent', person.token, { granted: true });
+  assert.equal(granted.granted, true);
+  assert.ok(!Number.isNaN(Date.parse(granted.decidedAt)), 'Accord daté');
+  assert.equal(await excluded(), before - 1, 'Accord : le compte entre dans les indicateurs');
+  assert.deepEqual(await put('/me/analytics-consent', person.token, { granted: true }), granted, 'Rejoué : date inchangée');
+  const withdrawn = await put('/me/analytics-consent', person.token, { granted: false });
+  assert.equal(withdrawn.granted, false);
+  assert.equal(await excluded(), before, 'Retrait : le compte sort des indicateurs');
+  await put('/me/analytics-consent', person.token, { granted: 'oui' }, 400);
+  await put('/me/analytics-consent', person.token, { granted: true, autre: 1 }, 400);
+  const download = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${person.token}` },
+    signal: AbortSignal.timeout(20_000) });
+  assert.equal(download.status, 200);
+  const exported = JSON.stringify(await download.json());
+  assert.ok(exported.includes('"analyticsConsent":false') && exported.includes('"analyticsConsentAt":"'),
+    'L’export contient l’accord et la date de la dernière décision');
+  console.log('Recette de l’accord à l’analyse réussie · non donné par défaut, donné puis retiré (indicateurs), rejeu, '
+    + 'champs contrôlés, export.');
 }
 
 // --- Écoles, Apprentissage et Évaluations (EVO-098, plan écoles §2 et §5) ---------------------------------------
@@ -5351,7 +5391,7 @@ if (process.argv.includes('--browser')) {
   localSql(local.container, `update identity.profiles set native_language = 'fr' where native_language is null;`);
   // Et ils ont accepté les textes juridiques en vigueur (sinon leur fenêtre d'acceptation recouvre l'espace).
   localSql(local.container, `insert into identity.terms_acceptances (user_id, document, version)
-    select p.id, d.document, '2026-12' from identity.profiles p cross join (values ('terms'), ('privacy')) as d (document)
+    select p.id, d.document, '2026-12-16' from identity.profiles p cross join (values ('terms'), ('privacy')) as d (document)
     where p.status = 'active' on conflict do nothing;`);
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });

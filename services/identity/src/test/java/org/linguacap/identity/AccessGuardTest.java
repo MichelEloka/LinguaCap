@@ -50,6 +50,7 @@ class AccessGuardTest {
             @Override OffsetDateTime signupSubmittedAt(UUID userId) { return SUBMITTED; }
             @Override IdentityResource.TeacherProfile teacherProfile(UUID teacherId) { return null; }
             @Override AdSettings adSettings() { return AdSettings.DEFAULT; }
+            @Override AnalyticsConsent analyticsConsent(UUID id) { return new AnalyticsConsent(false, null); }
         };
     }
 
@@ -161,6 +162,7 @@ class AccessGuardTest {
             @Override Account findAccount(UUID id) { return legacy; }
             @Override void touch(UUID id) { }
             @Override AdSettings adSettings() { return AdSettings.DEFAULT; }
+            @Override AnalyticsConsent analyticsConsent(UUID id) { return new AnalyticsConsent(false, null); }
             @Override int acceptTerms(UUID userId, String version) {
                 recorded.add(userId + "/" + version);
                 return 2;

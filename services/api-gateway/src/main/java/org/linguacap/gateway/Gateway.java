@@ -530,7 +530,7 @@ public class Gateway {
             // classement, fil de l'école, conversations entre élèves.
             if (path.matches(SCHOOL + "/(journal|classmates|ranking|wall)") || path.equals("admin/journal")
                     || path.matches("learners/" + UUID_PATH + "/history") || path.equals("peers/threads")
-                    || path.matches(PEER + "/messages")) return tracking;
+                    || path.matches(PEER + "/messages") || path.equals("me/ranking")) return tracking;
         }
         if (method.equals("POST")) {
             if (path.equals("invitations") || path.matches("invitations/" + UUID_PATH + "/(resend|cancel)")) return identity;
@@ -678,6 +678,10 @@ public class Gateway {
             // EVO-098 : école (nom et description, réglages, référent d'un élève) ; école vue par l'administration.
             if (path.matches(SCHOOL) || path.matches(SCHOOL + "/settings")
                     || path.matches(SCHOOL + "/learners/" + UUID_PATH + "/referent") || path.matches(ADMIN_SCHOOL)) {
+                return identity;
+            }
+            // Logo de l'école (principal ; l'administration le retire) ; consentement à l'analyse d'utilisation.
+            if (path.matches(SCHOOL + "/logo") || path.matches(ADMIN_SCHOOL + "/logo") || path.equals("me/analytics-consent")) {
                 return identity;
             }
             // EVO-101 (Suivi) : se retirer du classement de son école, ou y revenir.

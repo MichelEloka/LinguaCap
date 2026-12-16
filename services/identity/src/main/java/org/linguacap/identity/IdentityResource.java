@@ -41,7 +41,7 @@ public class IdentityResource {
     String openLanguages;
 
     /** Version courante des conditions d'utilisation et de la politique de confidentialité (§7.6). */
-    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12")
+    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12-16")
     String termsVersion;
 
     /**
@@ -329,7 +329,30 @@ public class IdentityResource {
                 AccountRules.termsPending(account, termsVersion), account.tester(), account.testAccount(),
                 AdminRights.superAdmin(account) || AdminRights.chief(account) ? account.adminRank() : null,
                 List.copyOf(AdminRights.effective(account)), account.nativeLanguage(),
-                ads(account), phone(account), school(account));
+                ads(account), phone(account), school(account), analyticsConsent(account));
+    }
+
+    /** Accord à l'analyse d'utilisation (plan des écoles §9). */
+    private IdentityStore.AnalyticsConsent analyticsConsent(Account account) {
+        return store.analyticsConsent(account.id());
+    }
+
+    /**
+     * Donner ou retirer l'accord à l'analyse d'utilisation { granted } (tout compte ouvert) : sans accord, le compte est
+     * écarté des indicateurs et statistiques de l'administration.
+     */
+    @PUT
+    @Path("/me/analytics-consent")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public IdentityStore.AnalyticsConsent analyticsConsentChange(JsonNode body) {
+        Account caller = accounts.current();
+        if (body == null || !body.isObject() || !body.path("granted").isBoolean()) {
+            throw HttpError.badRequest("Indiquez granted (vrai ou faux).");
+        }
+        body.fieldNames().forEachRemaining(field -> {
+            if (!"granted".equals(field)) throw HttpError.badRequest("Champ inconnu : " + field + ".");
+        });
+        return store.setAnalyticsConsent(caller, body.path("granted").asBoolean());
     }
 
     /**
@@ -386,14 +409,15 @@ public class IdentityResource {
      * administrateur), chief (chef administrateur) ou null ; rights : droits effectifs du compte (EVO-069) ;
      * nativeLanguage : langue de l'interface (fr ou en), null tant que la personne ne l'a pas choisie (EVO-070) ;
      * ads : publicités montrées au compte (EVO-085) ; phone : téléphone du compte et sa vérification (EVO-096) ;
-     * school : école du compte et son adhésion (EVO-098), ou null.
+     * school : école du compte et son adhésion (EVO-098), ou null ; analyticsConsent : accord à l'analyse d'utilisation
+     * et date de la dernière décision (plan des écoles §9).
      */
     public record CurrentProfile(UUID id, String displayName, String role, List<String> permissions,
                                  String languageId, UUID teacherId, TeacherProfile teacherProfile,
                                  String email, String bio, UUID photoId, String photoUrl, Access access,
                                  boolean termsPending, boolean tester, boolean testAccount, String adminRank,
                                  List<String> rights, String nativeLanguage, Ads ads, PhoneStatus phone,
-                                 SchoolResource.MySchool school) {}
+                                 SchoolResource.MySchool school, IdentityStore.AnalyticsConsent analyticsConsent) {}
 
     /**
      * Téléphone du compte (EVO-096). number : numéro vérifié (E.164), ou null ; pending : numéro auquel un code a été

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.33.0",
+    "version": "1.34.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -13915,6 +13915,29 @@
             "$ref": "#/components/responses/Error"
           }
         }
+      },
+      "get": {
+        "operationId": "getMyRanking",
+        "summary": "Réglage du classement de l’élève (EVO-101)",
+        "description": "Vrai : l’élève est retiré du classement et de la liste des camarades (il s’y voit toujours). 403 hors élève.",
+        "responses": {
+          "200": {
+            "description": "Réglage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankingSetting"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
       }
     },
     "/peers/threads": {
@@ -14089,6 +14112,148 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/logo": {
+      "put": {
+        "operationId": "updateSchoolLogo",
+        "summary": "Logo de l’école (principal)",
+        "description": "EVO-098. L’image passe à l’école chez Médias (JPEG ou PNG contrôlé et réencodé) ; montré aux membres à côté du logo de LinguaCap. identity.school_updated { logo: set | removed }. 400 champ inconnu ; 403 hors principal ; 404 école ou image inconnue ; 409 école suspendue, image pas prête ou photo de profil ; 503 Médias indisponible.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolLogoChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/schools/{schoolId}/logo": {
+      "put": {
+        "operationId": "removeAdminSchoolLogo",
+        "summary": "Retirer le logo d’une école (droit schools.manage)",
+        "description": "EVO-098, modération. 400 photoId non null ; 403 sans le droit ; 404 ; 409 école supprimée ; 503 Médias indisponible.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSchoolLogoChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/analytics-consent": {
+      "put": {
+        "operationId": "updateAnalyticsConsent",
+        "summary": "Donner ou retirer l’accord à l’analyse d’utilisation",
+        "description": "Plan des écoles §9. Tout compte ouvert. Rejoué à l’identique : date inchangée. 400 corps invalide.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticsConsentChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accord",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsConsent"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -15224,7 +15389,8 @@
           "testAccount",
           "ads",
           "phone",
-          "school"
+          "school",
+          "analyticsConsent"
         ],
         "properties": {
           "id": {
@@ -15370,6 +15536,14 @@
               }
             ],
             "description": "École du compte (EVO-098) : membre (status active) ou demande en attente (pending) ; null sans école. Seuls élèves et professeurs en ont une."
+          },
+          "analyticsConsent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnalyticsConsent"
+              }
+            ],
+            "description": "Accord à l'analyse d'utilisation et date de la dernière décision."
           }
         }
       },
@@ -29863,6 +30037,11 @@
               }
             ],
             "description": "Intention d’école facultative (EVO-098)."
+          },
+          "analyticsConsent": {
+            "type": "boolean",
+            "default": false,
+            "description": "Accord facultatif à l'analyse d'utilisation (case non cochée par défaut) ; gardé sur la demande et posé sur le compte à son ouverture, daté de l'envoi du formulaire."
           }
         },
         "description": "Corps de 8 Ko au plus (400 au-delà, à la passerelle et chez Identités)."
@@ -37306,6 +37485,11 @@
               }
             ],
             "description": "Intention d’école facultative (EVO-098)."
+          },
+          "analyticsConsent": {
+            "type": "boolean",
+            "default": false,
+            "description": "Accord facultatif à l'analyse d'utilisation (case non cochée par défaut) ; gardé sur la demande et posé sur le compte à son ouverture, daté de l'envoi du formulaire."
           }
         },
         "description": "1.33.0, EVO-097. Mêmes champs que PublicSignupRequest, sans adresse (celle de la session, vérifiée, est reprise) ni anti-robot (la session en tient lieu). Corps de 8 Ko au plus."
@@ -38852,6 +39036,77 @@
               "null"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "SchoolLogoChange": {
+        "type": "object",
+        "required": [
+          "photoId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "photoId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Image déposée par la route de la photo de profil (POST /media/profile-photo puis finalize), sans l'associer au profil ; null retire le logo."
+          }
+        }
+      },
+      "AdminSchoolLogoChange": {
+        "type": "object",
+        "required": [
+          "photoId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "photoId": {
+            "type": "null",
+            "description": "L'administration retire le logo ; elle n'en dépose pas."
+          }
+        }
+      },
+      "AnalyticsConsent": {
+        "type": "object",
+        "required": [
+          "granted",
+          "decidedAt"
+        ],
+        "additionalProperties": false,
+        "description": "Accord à l'analyse d'utilisation (plan des écoles §9) : facultatif, faux par défaut, retirable ; sans accord, le compte est écarté des indicateurs et statistiques de l'administration.",
+        "properties": {
+          "granted": {
+            "type": "boolean"
+          },
+          "decidedAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date de la dernière décision (accord ou retrait) ; null tant que rien n'a été décidé."
+          }
+        }
+      },
+      "AnalyticsConsentChange": {
+        "type": "object",
+        "required": [
+          "granted"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "granted": {
+            "type": "boolean"
           }
         }
       }

@@ -451,6 +451,19 @@ Chaque compte vérifie un numéro de téléphone par un code reçu par SMS. Serv
 
 **Mise en production** : migration `20261222000100` avant Identités (le profil et la fiche de l’administration lisent les nouvelles colonnes) ; Identités et la passerelle avant l’interface. Sans les trois valeurs de Twilio, tout reste en sommeil.
 
+## Écoles, journal, camarades et classement, accord à l’analyse (contrat 1.34.0, EVO-098 à EVO-101)
+
+Services : Identités (écoles, adhésions, référents, logo, accord), Apprentissage et Évaluations (droits des professeurs de l’école, auteur des événements), Suivi (journal, camarades, classement, fil de l’école, messages entre élèves), passerelle. Référence : `.travail/plan-ecoles.md` (hors dépôt) et les descriptions des routes.
+
+- **Écoles (EVO-098)** : `/schools/search`, `POST /schools`, `/schools/mine`, demandes (`/schools/{id}/requests`, accepter, refuser, annuler), `POST /schools/join` (code), retrait, départ, `PUT /schools/{id}` (nom, description, couleur parmi 8), `/settings`, `/code`, `/principal`, référent d’un élève, `PUT /schools/{id}/logo` `{ photoId }` (image déposée par la route de la photo de profil ; null la retire) ; sans session : `/public/schools?q=` et `/public/schools/code/{code}` ; administration (droit délégable `schools.manage`) : `/admin/schools…` (suspendre, réactiver, supprimer, principal, retrait du logo). `CurrentProfile.school` : `MySchool { id, name, role, status, color, logoUrl }`. Inscription : `school` (`create`, `join`, `code`). Tous les professeurs de l’école suivent, conseillent et corrigent ses élèves ; seul le référent décide du parcours et du contrat (403 explicite sinon).
+- **Auteur des événements** : l’enveloppe porte `actor: { id }` (absent pour un traitement planifié) ; nouveau genre de sujet `school`.
+- **Journal « qui a fait quoi » (EVO-099)** : `GET /schools/{id}/journal`, `GET /admin/journal`, `GET /learners/{id}/history` (`JournalPage { entries, nextCursor }`) ; jamais le supra administrateur ; gardé 12 mois (purge par le traitement des notifications de Suivi) ; « Compte supprimé » à l’effacement.
+- **Camarades, fil, messages entre élèves (EVO-100)** : `/schools/{id}/classmates`, `/schools/{id}/wall` (publier, masquer), `/peers/threads`, `/peers/{learnerId}/messages`, `/peers/{learnerId}/read` ; jamais de message privé pour un élève de moins de 15 ans (409) ; signalement des cibles `wall_post` et `peer_message`. `ThreadMessage.authorSchoolName`. Temps réel : genres `school` et `peers`.
+- **Classement (EVO-101)** : `/schools/{id}/ranking?level=&period=progress|week` ; `GET|PUT /me/ranking { hidden }` (élève).
+- **Accord à l’analyse d’utilisation** : `CurrentProfile.analyticsConsent { granted, decidedAt }`, `PUT /me/analytics-consent { granted }`, `analyticsConsent` facultatif dans `PublicSignupRequest` et `SignupCompletionRequest` (faux par défaut). Sans accord, le compte est écarté des indicateurs de l’administration comme un compte de test (`testAccountsExcluded` compte désormais les deux) ; accord et date dans l’export.
+
+**Mise en production** : migrations `20261223000100` (auteur des événements), `20261223000200` (écoles), `20261223000500` (Suivi), `20261223000600` (accord à l’analyse), puis `infra/pilot/db-grants.sql` ; services avant l’interface. Les indicateurs de l’administration ne comptent plus que les comptes qui ont donné leur accord.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

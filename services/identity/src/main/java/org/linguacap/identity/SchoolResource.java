@@ -33,6 +33,7 @@ public class SchoolResource {
     @Inject Actor actor;
     @Inject Accounts accounts;
     @Inject SchoolStore store;
+    @Inject ProfilePhotos photos;
 
     /** Écoles actives et listées dont le nom contient q (2 caractères au moins), 20 au plus ; élèves et professeurs. */
     @GET
@@ -167,6 +168,7 @@ public class SchoolResource {
         SchoolRules.fields(body, Set.of());
         boolean deleted = store.leave(caller, id, accounts.requestId());
         accounts.forget();
+        if (deleted) removeLogo(photos, caller, id, accounts);
         return Map.of("left", true, "schoolDeleted", deleted);
     }
 
@@ -181,6 +183,25 @@ public class SchoolResource {
         Account caller = accounts.current();
         Change change = change(body);
         store.update(caller, id, change, false, accounts.requestId());
+        return view(caller, id);
+    }
+
+    /**
+     * Logo de l'école (principal) { photoId } : image déposée avant par la route de la photo de profil (sans l'associer
+     * au profil) ; photoId null retire le logo. Montré aux membres à côté du logo de LinguaCap.
+     */
+    @PUT
+    @Path("/schools/{id}/logo")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public SchoolDetail logo(@PathParam("id") UUID id, JsonNode body) {
+        Account caller = accounts.current();
+        SchoolRules.fields(body, Set.of("photoId"));
+        UUID photoId = body == null || body.path("photoId").isNull() || body.path("photoId").isMissingNode() ? null
+                : SchoolRules.uuid(body, "photoId", "Image du logo inconnue.");
+        store.checkLogo(caller, id, false);
+        String url = photos.setSchoolLogo(caller.id(), id, photoId, accounts.token(), accounts.requestId());
+        store.setLogo(caller, id, url, false, accounts.requestId());
+        accounts.forget();
         return view(caller, id);
     }
 
@@ -227,6 +248,15 @@ public class SchoolResource {
         UUID teacherId = SchoolRules.uuid(body, "teacherId", "Choisissez le professeur référent.");
         store.changeReferent(caller, id, learnerId, teacherId, accounts.requestId());
         return view(caller, id);
+    }
+
+    /** École supprimée : ses images de logo sont retirées chez Médias (au mieux ; sinon au prochain passage). */
+    static void removeLogo(ProfilePhotos photos, Account caller, UUID schoolId, Accounts accounts) {
+        try {
+            photos.setSchoolLogo(caller.id(), schoolId, null, accounts.token(), accounts.requestId());
+        } catch (RuntimeException ignored) {
+            // L'adresse du logo est déjà effacée de l'école ; les fichiers restants ne sont plus montrés.
+        }
     }
 
     /** Recherche sans session (inscription) : mêmes règles que la recherche ; seul q est relayé par la passerelle. */

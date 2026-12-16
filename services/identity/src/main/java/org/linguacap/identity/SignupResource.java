@@ -45,7 +45,7 @@ public class SignupResource {
     @Inject SchoolStore schools;
 
     @ConfigProperty(name = "lingua.signup.open", defaultValue = "false") boolean open;
-    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12") String termsVersion;
+    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12-16") String termsVersion;
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de") String openLanguages;
 
     /**

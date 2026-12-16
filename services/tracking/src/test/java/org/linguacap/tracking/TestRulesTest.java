@@ -193,6 +193,18 @@ class TestRulesTest {
         assertNull(TestAccountClient.parse(200, JSON.readTree("{}")), "Forme inconnue : sans exclusion");
     }
 
+    @Test
+    void lesComptesSansAccordSortentDesIndicateursSansDevenirDesComptesDeTest() throws Exception {
+        UUID test = UUID.fromString("11111111-2222-4333-8444-555555555555");
+        UUID noConsent = UUID.fromString("66666666-7777-4888-8999-000000000000");
+        TestAccountClient.Excluded lists = TestAccountClient.parseLists(200,
+                JSON.readTree("{\"ids\":[\"" + test + "\"],\"withoutConsent\":[\"" + noConsent + "\",\"x\"]}"));
+        assertEquals(Set.of(test), lists.tests(), "Marqués « compte de test » : les comptes de test seuls");
+        assertEquals(Set.of(test, noConsent), lists.all(), "Écartés des indicateurs : test et sans accord");
+        assertEquals(Set.of(test, noConsent), TestAccountClient.parse(200,
+                JSON.readTree("{\"ids\":[\"" + test + "\"],\"withoutConsent\":[\"" + noConsent + "\"]}")));
+    }
+
     private static OffsetDateTime at(String local) {
         return java.time.LocalDateTime.parse(local).atZone(KpiRules.PARIS).toOffsetDateTime();
     }

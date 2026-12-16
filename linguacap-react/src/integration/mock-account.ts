@@ -276,7 +276,7 @@ async function signupFields(body: Json, request: Context['request'], session: bo
   if (role !== 'learner' && role !== 'teacher') throw invalid('Profil inconnu.');
   const displayName = text(body.displayName, 'displayName', 2, 80);
   for (const key of ['termsVersion', 'privacyVersion']) {
-    if (typeof body[key] !== 'string' || !/^\d{4}-\d{2}$/.test(body[key] as string)) throw invalid(`Champ ${key} invalide.`);
+    if (typeof body[key] !== 'string' || !/^\d{4}-\d{2}(-\d{2})?$/.test(body[key] as string)) throw invalid(`Champ ${key} invalide.`);
   }
   if (body.adult !== true) throw invalid('L’inscription est réservée aux personnes de 15 ans ou plus.');
   const open = await openLanguages(request);

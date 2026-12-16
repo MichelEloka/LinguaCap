@@ -195,6 +195,7 @@ class SchoolResourceTest {
         @Override IdentityResource.TeacherProfile teacherProfile(UUID teacherId) { return null; }
         @Override AdSettings adSettings() { return AdSettings.DEFAULT; }
         @Override List<String> teacherLanguages(UUID teacherId) { return List.of(); }
+        @Override AnalyticsConsent analyticsConsent(UUID id) { return new AnalyticsConsent(false, null); }
     }
 
     /** Une école active (principal, professeur, élève) et une école suspendue ; les deux magasins simulés. */

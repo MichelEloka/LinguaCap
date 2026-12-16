@@ -817,6 +817,62 @@ class IdentityStore {
     }
 
     /** Langue maternelle de la personne (EVO-070, valeur vérifiée par AccountRules.checkNativeLanguage). */
+    /** Accord à l'analyse d'utilisation (plan des écoles §9) : granted et date de la dernière décision, ou null. */
+    record AnalyticsConsent(boolean granted, String decidedAt) {}
+
+    AnalyticsConsent analyticsConsent(UUID accountId) {
+        return db.read("read analytics consent", connection -> {
+            try (PreparedStatement query = connection.prepareStatement(
+                    "select analytics_consent, analytics_consent_at from identity.profiles where id = ?")) {
+                query.setObject(1, accountId);
+                try (ResultSet rows = query.executeQuery()) {
+                    if (!rows.next()) return new AnalyticsConsent(false, null);
+                    return new AnalyticsConsent(rows.getBoolean(1), text(rows.getObject(2, OffsetDateTime.class)));
+                }
+            }
+        });
+    }
+
+    /** Donne ou retire l'accord (rejoué à l'identique : date inchangée). */
+    AnalyticsConsent setAnalyticsConsent(Account caller, boolean granted) {
+        db.transaction("set analytics consent", connection -> {
+            analyticsConsent(connection, caller.id(), granted, OffsetDateTime.now());
+            return null;
+        });
+        return analyticsConsent(caller.id());
+    }
+
+    /** Dans une transaction : décision datée de at, sauf si elle ne change rien. */
+    static void analyticsConsent(Connection connection, UUID accountId, boolean granted, OffsetDateTime at)
+            throws SQLException {
+        try (PreparedStatement update = connection.prepareStatement("""
+                update identity.profiles set analytics_consent = ?, analytics_consent_at = ?, updated_at = now()
+                where id = ? and status <> 'erased' and (analytics_consent <> ? or analytics_consent_at is null)
+                """)) {
+            update.setBoolean(1, granted);
+            update.setObject(2, at);
+            update.setObject(3, accountId);
+            update.setBoolean(4, granted);
+            update.executeUpdate();
+        }
+    }
+
+    /**
+     * Comptes sans accord à l'analyse d'utilisation (effacés compris) : écartés des indicateurs de l'administration,
+     * comme les comptes de test.
+     */
+    List<UUID> withoutAnalyticsConsent() {
+        return db.read("list accounts without analytics consent", connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "select id from identity.profiles where not analytics_consent order by id");
+                 ResultSet rows = statement.executeQuery()) {
+                List<UUID> ids = new ArrayList<>();
+                while (rows.next()) ids.add(rows.getObject(1, UUID.class));
+                return ids;
+            }
+        });
+    }
+
     void chooseNativeLanguage(Account caller, String nativeLanguage) {
         db.transaction("choose native language", connection -> {
             try (PreparedStatement update = connection.prepareStatement(

@@ -7,11 +7,15 @@
  * les pages l'annonceraient en tête et les inscriptions publiques resteraient fermées.
  * Chaque version acceptée est présentée à tous les comptes, invités compris, avant d'utiliser LinguaCap.
  *
- * Versions : envoyées avec chaque demande d'inscription (`termsVersion`, `privacyVersion`, format « AAAA-MM ») et
- * enregistrées par Identités ; elles doivent rester égales au réglage `lingua.terms.version` du service.
+ * Versions : envoyées avec chaque demande d'inscription (`termsVersion`, `privacyVersion`, format « AAAA-MM » ou
+ * « AAAA-MM-JJ ») et enregistrées par Identités ; elles doivent rester égales au réglage `lingua.terms.version` du
+ * service. Version du 16/12/2026 : écoles, journal des actions, camarades et classement, messages entre élèves, suiveur
+ * obligatoire avant 15 ans, pièces d'identité des suiveurs, accord facultatif à l'analyse d'utilisation.
  */
-export const TERMS_VERSION = '2026-12';
-export const PRIVACY_VERSION = '2026-12';
+export const TERMS_VERSION = '2026-12-16';
+export const PRIVACY_VERSION = '2026-12-16';
+/** Ce qui change dans la version en vigueur, montré dans la fenêtre d'acceptation (vide : rien à signaler). */
+export const TERMS_CHANGES = 'Nouveautés : les écoles (qui voit quoi, journal des actions gardé 12 mois), les camarades, le classement et les messages entre élèves, le suiveur obligatoire avant 15 ans, la pièce d’identité facultative des suiveurs et votre accord, facultatif, à l’analyse de votre utilisation.';
 /** Passe à `true` quand le responsable produit a validé les deux textes (et seulement alors). */
 export const LEGAL_TEXTS_VALIDATED = true;
 
@@ -215,7 +219,10 @@ export const legalDocuments = { terms: termsDocument, privacy: privacyDocument }
 
 /** « décembre 2026 » pour la version « 2026-12 ». */
 export function versionLabel(version: string) {
-  const [year, month] = version.split('-').map(Number);
+  const [year, month, day] = version.split('-').map(Number);
   if (!year || !month) return version;
+  if (day) {
+    return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(year, month - 1, day));
+  }
   return new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1));
 }

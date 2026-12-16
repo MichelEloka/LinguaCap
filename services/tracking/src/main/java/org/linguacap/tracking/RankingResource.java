@@ -2,6 +2,7 @@ package org.linguacap.tracking;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -18,6 +19,12 @@ import org.linguacap.tracking.ExchangeRules.Caller;
 public class RankingResource {
     @Inject ExchangeDirectory directory;
     @Inject SchoolStore schools;
+
+    /** Réglage courant de l'élève (Mon profil › Préférences). */
+    @GET
+    public RankingSetting read() {
+        return new RankingSetting(schools.hidden(learner().id()));
+    }
 
     @PUT
     @Consumes(MediaType.APPLICATION_JSON)

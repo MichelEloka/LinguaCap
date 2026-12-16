@@ -148,7 +148,7 @@ export function FeedbackDashboard({ token }: { token: string }) {
       <div className="fb-dash-meta">
         <p>Du <strong>{longDate.format(localDate(kpis.from))}</strong> au <strong>{longDate.format(localDate(kpis.to))}</strong>
           {kpis.testAccountsExcluded > 0 && <><span aria-hidden="true"> · </span>
-            {plural(kpis.testAccountsExcluded, 'compte de test exclu', 'comptes de test exclus')} des indicateurs</>}</p>
+            {plural(kpis.testAccountsExcluded, 'compte exclu des indicateurs', 'comptes exclus des indicateurs')} (tests ou sans accord d’analyse)</>}</p>
         <button type="button" className="icon-button" onClick={() => setRefresh((value) => value + 1)} aria-label="Actualiser les indicateurs" title="Actualiser">
           <RefreshCw size={17} aria-hidden="true" />
         </button>
