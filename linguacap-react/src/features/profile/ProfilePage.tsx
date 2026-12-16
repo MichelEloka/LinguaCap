@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { hasRight } from '../../integration/admin-rights';
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Languages, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Smartphone, Star, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
+import { Bell, Camera, ChartColumn, ChartNoAxesColumn, Eye, Hourglass, IdCard, ImagePlus, Languages, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Smartphone, Star, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
 import { Dialog, PageHeading } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Card, TabPanel, Tabs, useToast } from '../../design/kit';
@@ -9,8 +9,8 @@ import { DevicePermissionList } from '../device/DeviceSetup';
 import { ThemePicker } from '../../design/ThemePicker';
 import { LocalePicker } from '../../i18n/LocaleSwitch';
 import { activeLocale, type Locale } from '../../i18n/locale';
-import { chooseNativeLanguage } from '../../integration/account';
-import { roleNames, type Profile, type ProfileV2 } from '../../integration/api';
+import { chooseNativeLanguage, updateAnalyticsConsent } from '../../integration/account';
+import { roleNames, type AnalyticsConsent, type Profile, type ProfileV2 } from '../../integration/api';
 import { gradingDelayLabels } from '../../integration/v2';
 import { languageName } from '../../domain/languages';
 import { NotificationsPanel } from './NotificationsPanel';
@@ -313,7 +313,10 @@ function teacherTitle(languageIds: readonly string[]) {
 }
 
 /** Ce que voient les autres, mis à jour pendant la saisie : carte de professeur pour les élèves, fiche pour le personnel. */
-/** Onglet « Préférences » : langue de l'interface (EVO-070, enregistrée sur le compte) et apparence (EVO-075). */
+/**
+ * Onglet « Préférences » : langue de l'interface (EVO-070, enregistrée sur le compte), apparence (EVO-075), cet appareil
+ * et accord d'analyse de l'utilisation (décision du 16/12/2026).
+ */
 function PreferencesPanel({ me, token, onChange }: { me: ProfileV2; token: string; onChange: (profile: ProfileV2) => void }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -347,7 +350,67 @@ function PreferencesPanel({ me, token, onChange }: { me: ProfileV2; token: strin
         description="Autorisations de LinguaCap sur ce téléphone ou cet ordinateur, et déverrouillage par empreinte. Elles valent pour cet appareil seulement.">
         <DevicePermissionList token={token} profile={me} showUnavailable />
       </Card>
+      <AnalyticsConsentCard me={me} token={token} onChange={(analyticsConsent) => onChange({ ...me, analyticsConsent })} />
     </div>
+  );
+}
+
+const consentDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
+
+/**
+ * Accord d'analyse de l'utilisation : facultatif, retirable à tout moment (`PUT /me/analytics-consent`). Sans accord, le
+ * compte est exclu des statistiques et indicateurs de l'administration, comme un compte de test.
+ */
+function AnalyticsConsentCard({ me, token, onChange }: { me: ProfileV2; token: string; onChange: (consent: AnalyticsConsent) => void }) {
+  const toast = useToast();
+  const [consent, setConsent] = useState<AnalyticsConsent | null>(me.analyticsConsent ?? null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  // Profil reçu sans l'accord (passerelle antérieure, réponse d'une autre route) : relu une fois.
+  useEffect(() => {
+    if (me.analyticsConsent) { setConsent(me.analyticsConsent); return; }
+    let active = true;
+    readProfile(token).then((profile) => { if (active && profile.analyticsConsent) setConsent(profile.analyticsConsent); }, () => undefined);
+    return () => { active = false; };
+  }, [me.analyticsConsent, token]);
+
+  async function toggle(granted: boolean) {
+    setBusy(true);
+    setError('');
+    try {
+      const saved = await updateAnalyticsConsent(token, granted);
+      setConsent(saved);
+      onChange(saved);
+      toast(saved.granted ? 'Merci : votre utilisation aidera à améliorer LinguaCap.' : 'Accord retiré : votre compte est exclu des statistiques.');
+    } catch (failure) {
+      setError(failure instanceof Error && failure.message ? failure.message : 'Votre choix n’a pas pu être enregistré. Réessayez.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const granted = consent?.granted === true;
+  return (
+    <Card title="Amélioration de LinguaCap" icon={<ChartColumn size={18} />}
+      description="Facultatif et retirable à tout moment. Nous mesurons l’usage des écrans pour corriger ce qui gêne et améliorer les parcours ; jamais le contenu de vos messages ni de vos travaux.">
+      <label className={`pf-toggle${granted ? ' is-on' : ''}`}>
+        <span className="pf-toggle-icon" aria-hidden="true">{granted ? <ChartColumn size={18} /> : <ChartNoAxesColumn size={18} />}</span>
+        <span className="pf-toggle-text">
+          <strong>J’accepte que mon utilisation soit analysée pour améliorer LinguaCap</strong>
+          <small>{granted
+            ? 'Votre utilisation compte dans les statistiques de LinguaCap.'
+            : 'Sans votre accord, votre compte est exclu des statistiques de LinguaCap.'}</small>
+        </span>
+        <input type="checkbox" role="switch" className="pf-switch" checked={granted} disabled={busy || consent === null}
+          onChange={(event) => void toggle(event.target.checked)} />
+      </label>
+      {consent?.decidedAt && (
+        <p className="pf-muted-note">{consent.granted
+          ? `Accord donné le ${consentDate.format(new Date(consent.decidedAt))}.`
+          : `Sans accord depuis le ${consentDate.format(new Date(consent.decidedAt))}.`}</p>
+      )}
+      {error && <p className="inline-message warning" role="alert">{error}</p>}
+    </Card>
   );
 }
 
