@@ -31,6 +31,12 @@ c’est en écrire une nouvelle.
 
 ## Versions
 
+## v2026.12.16.5 — Correctif du logo des écoles
+
+Mise en production du 16/12/2026 · commit `965e9dd` · contrat 1.35.0
+
+- Le dépôt du logo d’une école échouait (« service indisponible ») : Identités appelait Médias à un chemin inexistant. La recette dépose désormais un vrai logo.
+
 ## v2026.12.16.4 — Écoles, journal, camarades et classement, mineurs et suiveurs
 
 Mise en production du 16/12/2026 · commit `0740e52` · contrat 1.35.0
