@@ -56,6 +56,27 @@ public class ProfilePhotoInternalResource {
         return new CurrentPhoto(change.current() == null ? null : internal(change.current()));
     }
 
+    /**
+     * Logo d'une école (EVO-098), demandé par Identités après ses contrôles (professeur principal ou administration) :
+     * ownerId a déposé la photo (par la route de la photo de profil, sans l'associer à son profil), schoolId la reçoit.
+     * photoId null : l'école n'a plus de logo. Les fichiers remplacés sont effacés avec le jeton relayé, à défaut lors
+     * d'un prochain dépôt.
+     */
+    @PUT
+    @Path("/school-logos/{schoolId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public CurrentPhoto schoolLogo(@PathParam("schoolId") UUID schoolId, CurrentRequest request) {
+        actor.id();
+        if (request == null || request.ownerId() == null) throw HttpError.badRequest("Auteur du logo requis.");
+        ProfilePhotoStore.Change change = store.setSchoolLogo(request.ownerId(), schoolId, request.photoId());
+        String token = actor.token();
+        if (!token.isEmpty()) {
+            files.erase(change.removed(), token);
+            files.purge(token);
+        }
+        return new CurrentPhoto(change.current() == null ? null : internal(change.current()));
+    }
+
     private InternalPhoto internal(ProfilePhotoStore.Photo photo) {
         return new InternalPhoto(photo.id(), photo.ownerId(), photo.status(), photo.attached(), files.url(photo));
     }

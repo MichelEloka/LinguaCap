@@ -184,6 +184,63 @@ class ProfilePhotoStore {
     }
 
     /**
+     * Logo d'une école (EVO-098) : la photo déposée par le professeur principal (uploaderId) devient la propriété de
+     * l'école (owner_id = schoolId) et lui est associée ; l'ancien logo de l'école est retiré (fichiers à effacer).
+     * Devenu celui de l'école, le logo n'est jamais confondu avec la photo de profil de la personne qui l'a déposé ni
+     * effacé avec son compte. photoId null : l'école n'a plus de logo. Rejouer le même choix ne change rien.
+     */
+    Change setSchoolLogo(UUID uploaderId, UUID schoolId, UUID photoId) {
+        return transaction("set school logo", connection -> {
+            List<Photo> current = new ArrayList<>();
+            try (var lock = connection.prepareStatement("""
+                    select * from media.profile_photos where owner_id = ? and status = 'available' order by created_at for update
+                    """)) {
+                lock.setObject(1, schoolId);
+                try (var rows = lock.executeQuery()) {
+                    while (rows.next()) current.add(read(rows));
+                }
+            }
+            Photo chosen = null;
+            if (photoId != null) {
+                Photo requested = find(connection, photoId);
+                boolean already = schoolId.equals(requested.ownerId());
+                if (!already && !uploaderId.equals(requested.ownerId())) throw HttpError.notFound("Image introuvable.");
+                if (!"available".equals(requested.status())) {
+                    throw HttpError.conflict("pending".equals(requested.status())
+                            ? "Cette image n’est pas encore prête : terminez son envoi."
+                            : "Cette image n’est plus disponible : choisissez-en une autre.");
+                }
+                if (!already && requested.attachedAt() != null) {
+                    throw HttpError.conflict("Cette image est votre photo de profil : déposez une image pour le logo.");
+                }
+                chosen = requested;
+            }
+            List<Photo> removed = new ArrayList<>();
+            for (Photo photo : current) {
+                if (chosen != null && photo.id().equals(chosen.id())) continue;
+                try (var update = connection.prepareStatement("""
+                        update media.profile_photos set status = 'removed', removed_at = now(), reason = 'Logo remplacé ou retiré.'
+                        where id = ?
+                        """)) {
+                    update.setObject(1, photo.id());
+                    update.executeUpdate();
+                }
+                removed.add(photo);
+            }
+            if (chosen != null && (!schoolId.equals(chosen.ownerId()) || chosen.attachedAt() == null)) {
+                try (var update = connection.prepareStatement(
+                        "update media.profile_photos set owner_id = ?, attached_at = coalesce(attached_at, now()) where id = ?")) {
+                    update.setObject(1, schoolId);
+                    update.setObject(2, chosen.id());
+                    update.executeUpdate();
+                }
+                chosen = find(connection, chosen.id());
+            }
+            return new Change(chosen, removed);
+        });
+    }
+
+    /**
      * Retire les dépôts abandonnés et les photos jamais associées, puis renvoie des photos dont les fichiers restent à
      * effacer (refusées ou retirées), les plus anciennes d'abord.
      */
