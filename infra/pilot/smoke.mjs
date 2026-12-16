@@ -4708,8 +4708,8 @@ const v4AssertResult = (attempt, format) => {
   assert.ok(swept.minorsDeleted >= 1, 'Élève supprimé par le traitement quotidien');
   const systemDeletion = (await api('/admin/deletions?status=done', admin.token)).deletions.find((item) => item.userId === late.id);
   assert.ok(systemDeletion?.completedAt, `Suppression exécutée (${systemDeletion?.status ?? 'absente'}${systemDeletion?.lastError ? ` : ${systemDeletion.lastError}` : ''})`);
-  assert.deepEqual([systemDeletion.requestedBy, systemDeletion.reason], ['system',
-    'Élève de moins de 15 ans sans suiveur accepté dans les 30 jours.']);
+  // Motif fixe à la demande, vidé à la fin de l'exécution comme pour toute suppression (pierre tombale sans motif).
+  assert.deepEqual([systemDeletion.requestedBy, systemDeletion.reason], ['system', '']);
   assert.equal(localQuery(local.container, `select count(*) from auth.users where id = '${late.id}';`), '0', 'Utilisateur Supabase supprimé');
   await runJob();
   assert.ok((await v3Notices(teacher.token)).some((item) => item.kind === 'account_minor_deleted' && item.link === '/espace/eleves'),
