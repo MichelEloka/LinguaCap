@@ -166,6 +166,23 @@ public class Gateway {
     }
 
     /**
+     * Emplacements publicitaires des pages publiques (fiches gratuites, EVO-090), sans session : lecture seule, traitée
+     * comme {@code public/languages} (secret du proxy exigé, aucun paramètre, acteur anonyme), réponse d'Identités sans
+     * donnée personnelle, mise en cache 5 minutes.
+     */
+    @GET
+    @Path("public/ads")
+    public Response publicAds() {
+        verifyOrigin();
+        if (!uri.getQueryParameters().isEmpty()) throw HttpError.badRequest("Paramètre de recherche invalide.");
+        String requestId = RequestLog.current();
+        var result = services.exchange(identity, "/v1/public/ads", "GET", PUBLIC_ACTOR, null, "", "", false, requestId);
+        return Response.status(result.status()).type(MediaType.APPLICATION_JSON_TYPE)
+                .header("Cache-Control", result.status() == 200 ? PUBLIC_CACHE : "no-store")
+                .header("X-Request-Id", requestId).entity(result.body()).build();
+    }
+
+    /**
      * Demande d'inscription publique (EVO-016) : seconde route métier sans session, traitée comme {@code public/languages}.
      * Le secret de liaison du proxy reste exigé ; aucun paramètre n'est relayé ; le corps (un objet JSON de 4 Ko au plus)
      * part tel quel vers Identités, qui vérifie l'anti-robot (Turnstile) et les débits. Ni jeton d'utilisateur, ni adresse

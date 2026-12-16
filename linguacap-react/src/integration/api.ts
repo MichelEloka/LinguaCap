@@ -9,7 +9,7 @@ import {
 } from './offline';
 import { levelCodes, type CurrentProfileV2, type LevelCode, type TeacherProfile } from './v2';
 import { adminRights, type AdminRank, type AdminRight } from './admin-rights';
-import { adPlacements, type AdPlacement } from '../features/ads/ads-config';
+import { accountAdPlacements, type AdPlacement } from '../features/ads/ads-config';
 
 /**
  * Simulateur (`npm run dev:mock`) : en développement seulement, l'API et Supabase Auth sont remplacés par un simulateur
@@ -208,6 +208,21 @@ export function createReauthClient(): AuthClient | null {
  * Supabase annonce « aucune session » tout en la gardant (il ne l'efface que si le service la refuse). L'espace s'ouvre
  * quand même avec elle, sur les données gardées ; Supabase renouvelle le jeton au retour d'Internet.
  */
+/**
+ * Un compte est-il connecté sur cet appareil ? Lu sans appel réseau, pour les pages publiques (annonces des fiches,
+ * EVO-090). Simulateur : vrai sauf après « Se déconnecter ».
+ */
+export function hasLocalSession(): boolean {
+  if (isMockMode) {
+    try {
+      return window.sessionStorage.getItem(mockSignedOutKey) !== '1';
+    } catch {
+      return false;
+    }
+  }
+  return storedSession() !== null;
+}
+
 export function storedSession(): Session | null {
   if (isMockMode || !supabase || !supabaseUrl) return null;
   try {
@@ -715,8 +730,8 @@ function parseAds(value: unknown): AccountAds {
   const shown = ads.shown === true;
   // Passerelle antérieure au réglage général : tous les emplacements quand le compte voit des annonces.
   const placements = Array.isArray(ads.placements)
-    ? adPlacements.filter((placement) => (ads.placements as unknown[]).includes(placement))
-    : shown ? [...adPlacements] : [];
+    ? accountAdPlacements.filter((placement) => (ads.placements as unknown[]).includes(placement))
+    : shown ? [...accountAdPlacements] : [];
   return { shown: shown && placements.length > 0, child: ads.child === true, placements: shown ? placements : [] };
 }
 

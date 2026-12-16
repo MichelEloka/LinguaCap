@@ -169,8 +169,8 @@ export const screens = [
   // Mon profil : export et suppression demandée par la personne.
   { name: 'comptes-profil-donnees', role: 'learner', path: '/espace', setup: scenario('eleve-autonome', none, '/espace/profil?onglet=securite', dataCards) },
   { name: 'comptes-profil-suppression', role: 'learner', path: '/espace', setup: scenario('eleve-autonome', none, '/espace/profil?onglet=securite', selfDeletion) },
-  // Textes juridiques des comptes existants (§7.6) : fenêtre d'acceptation (`?textes-valides`, développement seulement).
-  { name: 'comptes-textes', role: 'learner', path: '/espace', setup: scenario('eleve-suivi', none, '/espace/messages?textes-valides', settle(1_200)) },
+  // Textes juridiques des comptes existants (§7.6) : fenêtre d'acceptation (`?textes-a-accepter`, simulateur seulement).
+  { name: 'comptes-textes', role: 'learner', path: '/espace', setup: scenario('eleve-suivi', none, '/espace/messages?textes-a-accepter', settle(1_200)) },
 ];
 
 /**

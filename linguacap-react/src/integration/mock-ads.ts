@@ -3,7 +3,8 @@
  * - réglage par compte, activé par défaut ; `PUT /admin/users/{id}/ads` `{ enabled }` ; `adsEnabled` sur les comptes de
  *   l'administration ;
  * - réglage général : `GET /admin/ads` et `PUT /admin/ads` `{ enabled?, placements? }` (interrupteur de la plateforme,
- *   emplacements accueil, bibliotheque, module, examens, cartes) ;
+ *   emplacements accueil, bibliotheque, module, examens, cartes, fiches) ;
+ * - `GET /public/ads` (sans session, EVO-090) : emplacements publics actifs (`fiches`) ;
  * - les deux réglages demandent le droit « ads.manage » (supra et chef administrateur d'office, ou donné à un
  *   administrateur) ;
  * - `GET /me` → `ads { shown, child, placements }` (jamais pour le supra ni le chef administrateur ; child : élève de
@@ -12,7 +13,7 @@
 import { conflict, extensionState, forbidden, invalid, notFound, userById, UUID, type Context, type Json, type Route } from './mock-api';
 import { activeRightsOf, adminRankOf } from './mock-admins';
 import { learnerUnder15 } from './mock-followers';
-import { adPlacements, type AdPlacement } from '../features/ads/ads-config';
+import { accountAdPlacements, adPlacements, publicAdPlacements, type AdPlacement } from '../features/ads/ads-config';
 
 interface AdsData { disabled: string[]; enabled: boolean; off: AdPlacement[]; updatedAt: string | null }
 
@@ -32,7 +33,13 @@ async function mapNext<T>(context: Context, change: (payload: T) => T | void) {
 function placementsFor(id: string, role: string): AdPlacement[] {
   const data = ads();
   if (!data.enabled || !enabledFor(id) || ranked(id, role)) return [];
-  return adPlacements.filter((placement) => !data.off.includes(placement));
+  return accountAdPlacements.filter((placement) => !data.off.includes(placement));
+}
+
+/** GET /public/ads : emplacements publics actifs, selon le réglage général seul (aucun compte). */
+function publicSettings() {
+  const data = ads();
+  return { placements: data.enabled ? publicAdPlacements.filter((placement) => !data.off.includes(placement)) : [] };
 }
 
 const withAds = (context: Context) => mapNext<Json>(context, (profile) => {
@@ -89,7 +96,7 @@ function updateSettings(context: Context) {
   const entries = Object.entries((placements ?? {}) as Record<string, unknown>);
   if (enabled === undefined && entries.length === 0) throw invalid('Indiquez enabled, placements ou les deux.');
   for (const [placement, value] of entries) {
-    if (!adPlacements.includes(placement as AdPlacement)) throw invalid('Emplacement inconnu : accueil, bibliotheque, module, examens ou cartes.');
+    if (!adPlacements.includes(placement as AdPlacement)) throw invalid('Emplacement inconnu : accueil, bibliotheque, module, examens, cartes ou fiches.');
     if (typeof value !== 'boolean') throw invalid('Indiquez vrai ou faux pour chaque emplacement.');
   }
   const data = ads();
@@ -109,6 +116,7 @@ function updateSettings(context: Context) {
 }
 
 export const routes: Route[] = [
+  ['GET', /^\/public\/ads$/, publicSettings],
   ['GET', /^\/admin\/ads$/, getSettings],
   ['PUT', /^\/admin\/ads$/, updateSettings],
   ['PUT', new RegExp(`^/admin/users/${UUID}/ads$`), setAds],

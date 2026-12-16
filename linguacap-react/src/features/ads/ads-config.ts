@@ -11,13 +11,19 @@ export type AdUnit = typeof adUnits[number];
 
 /**
  * Emplacements réglables par l'administration (page « Publicités », droit « Régler les publicités ») ; même liste que
- * le serveur (`GET /me` → `ads.placements`). « Après une séance ou un module » et « résultats d'examens » partagent le
- * bloc AdSense des résultats.
+ * le serveur. « Après une séance ou un module » et « résultats d'examens » partagent le bloc AdSense des résultats ; les
+ * fiches gratuites, celui de la bibliothèque.
  */
-export const adPlacements = ['accueil', 'bibliotheque', 'module', 'examens', 'cartes'] as const;
+export const adPlacements = ['accueil', 'bibliotheque', 'module', 'examens', 'cartes', 'fiches'] as const;
 export type AdPlacement = typeof adPlacements[number];
+/**
+ * Emplacements publics (EVO-090) : pages ouvertes sans compte (fiches « Apprendre l'allemand »), lus par
+ * `GET /public/ads`, jamais dans `GET /me` → `ads.placements` (les autres emplacements, ceux d'un compte).
+ */
+export const publicAdPlacements: readonly AdPlacement[] = ['fiches'];
+export const accountAdPlacements: readonly AdPlacement[] = adPlacements.filter((placement) => !publicAdPlacements.includes(placement));
 export const adUnitOf: Record<AdPlacement, AdUnit> = {
-  accueil: 'accueil', bibliotheque: 'bibliotheque', module: 'resultats', examens: 'resultats', cartes: 'cartes',
+  accueil: 'accueil', bibliotheque: 'bibliotheque', module: 'resultats', examens: 'resultats', cartes: 'cartes', fiches: 'bibliotheque',
 };
 
 export interface AdsenseConfig { client: string; slots: Record<AdUnit, string> }

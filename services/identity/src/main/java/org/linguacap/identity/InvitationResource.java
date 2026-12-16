@@ -61,13 +61,14 @@ public class InvitationResource {
         String languageId = AccountRules.checkInvitationLanguage(role, request.languageId(),
                 teacherId == null ? List.of() : store.teacherLanguages(teacherId),
                 AccountRules.openLanguages(openLanguages));
-        boolean under15 = AccountRules.checkInvitationUnder15(role, request.under15());
+        boolean under15 = AccountRules.checkInvitationUnder15(role, request.under15(), request.parentalConsent());
         boolean testAccount = AccountRules.invitationTestAccount(caller.tester(), caller.role(), request.testAccount());
         supabase.requireConfigured();
 
         InvitationStore.Row reserved = invitations.reserve(caller, email, request.displayName().strip(), role, teacherId,
                 languageId, under15, testAccount);
-        return Response.status(Response.Status.CREATED).entity(send(caller, reserved, reserved.sendCount() > 0)).build();
+        return Response.status(Response.Status.CREATED)
+                .entity(send(caller, reserved, reserved.sendCount() > 0, under15)).build();
     }
 
     @POST
@@ -77,7 +78,7 @@ public class InvitationResource {
         authorize(caller, id);
         AdminRights.require(caller, AdminRights.INVITE);
         supabase.requireConfigured();
-        return send(caller, invitations.extend(id), true);
+        return send(caller, invitations.extend(id), true, false);
     }
 
     @POST
@@ -88,9 +89,11 @@ public class InvitationResource {
         return invitations.cancel(id, caller.id(), accounts.requestId()).view();
     }
 
-    private Invitation send(Account caller, InvitationStore.Row invitation, boolean reissued) {
+    /** parentalConsent : l'auteur vient de confirmer l'accord d'un parent (élève de moins de 15 ans), gardé à l'historique. */
+    private Invitation send(Account caller, InvitationStore.Row invitation, boolean reissued, boolean parentalConsent) {
         UUID userId = supabase.send(invitation.email(), invitation.displayName(), invitation.invitedUserId());
-        return invitations.markSent(invitation.id(), userId, caller.id(), reissued, accounts.requestId()).view();
+        return invitations.markSent(invitation.id(), userId, caller.id(), reissued, accounts.requestId(), false,
+                parentalConsent).view();
     }
 
     private void authorize(Account caller, UUID id) {
@@ -124,12 +127,13 @@ public class InvitationResource {
     /**
      * languageId (facultatif, élèves seulement) : langue apprise, parmi les langues ouvertes et celles du professeur
      * référent. Sans langue, l'élève reçoit à l'activation la première langue de son professeur, ou la choisit.
-     * under15 (facultatif, élèves seulement) : élève de moins de 15 ans (EVO-022, décision Q2).
+     * under15 (facultatif, élèves seulement) : élève de moins de 15 ans (EVO-022, décision Q2) ; exige
+     * parentalConsent = true, l'auteur confirmant avoir l'accord d'un parent ou du représentant légal (EVO-089).
      * testAccount (facultatif, administration testeuse seulement, vrai par défaut) : false pour inviter un vrai compte ;
      * ignoré pour tout autre inviteur, dont l'invitation suit le marquage testeur (EVO-058).
      */
     public record InvitationRequest(String email, String displayName, String role, UUID teacherId, String languageId,
-                                    Boolean under15, Boolean testAccount) {}
+                                    Boolean under15, Boolean testAccount, Boolean parentalConsent) {}
 
     /** testAccount : l'invitation crée un compte de test, lui-même testeur (invitation d'un testeur, EVO-058). */
     public record Invitation(UUID id, String email, String displayName, String role, UUID teacherId,

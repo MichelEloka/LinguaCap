@@ -1103,7 +1103,7 @@
       "steps": [
         "Ouvrir « Invitations ».",
         "Cliquer sur « Inviter un élève ».",
-        "Remplir « Nom complet » et « Adresse e-mail », puis choisir la « Langue apprise ».",
+        "Remplir « Nom complet » et « Adresse e-mail », choisir la « Langue apprise » et répondre « Non, 15 ans ou plus » à « L’élève a-t-il moins de 15 ans ? ».",
         "Cliquer sur « Envoyer l’invitation »."
       ],
       "expected": "La page présente les étapes « Invitez par e-mail », « Relancez si besoin », « Suivez l’élève ». L’envoi affiche « Invitation envoyée à … » et l’invitation apparaît « En attente », valable sept jours. La langue proposée fait partie des langues enseignées."
@@ -1114,11 +1114,11 @@
       "title": "Inviter un élève de moins de 15 ans",
       "where": "/espace/invitations",
       "steps": [
-        "Cliquer sur « Inviter un élève ».",
-        "Remplir le formulaire et activer « Élève de moins de 15 ans ».",
-        "Cliquer sur « Envoyer l’invitation »."
+        "Cliquer sur « Inviter un élève ».",
+        "Remplir le formulaire et répondre « Oui, moins de 15 ans » à « L’élève a-t-il moins de 15 ans ? ».",
+        "Cocher « J’ai l’accord écrit d’un parent ou du représentant légal… », puis cliquer sur « Envoyer l’invitation »."
       ],
-      "expected": "L’invitation part ; une fois l’élève inscrit, sa fiche porte le badge « Moins de 15 ans » et un parent invité ensuite le suit sans attendre l’accord de l’élève.",
+      "expected": "Sans la case d’accord, l’invitation ne part pas. Cochée, l’invitation part ; une fois l’élève inscrit, sa fiche porte le badge « Moins de 15 ans » et un parent invité ensuite le suit sans attendre l’accord de l’élève.",
       "condition": "Vérification complète après l’inscription de l’élève"
     },
     {

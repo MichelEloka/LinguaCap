@@ -20,9 +20,10 @@
  *   effacé il y a 6 jours.
  * - Désactivation par la personne (EVO-071) : `POST /me/deactivation` `{}` (409 au dernier administrateur actif ; le supra
  *   administrateur est refusé par mock-admins.ts) → profil `deactivated` ; `POST /me/reactivation` `{}` → profil ouvert.
- * - Textes juridiques (§7.6, Q9) : `GET /me` → `termsPending` (vrai pour un compte qui n'a pas accepté les versions
- *   courantes : tous les comptes d'exemple, sauf ceux venus d'une inscription) ; `POST /me/terms`
- *   `{ termsVersion, privacyVersion }` → `{ termsPending: false }`, 400 si une version n'est pas la courante.
+ * - Textes juridiques (§7.6, Q9) : `GET /me` → `termsPending`. Les comptes d'exemple ont accepté les versions courantes,
+ *   sauf dans un onglet ouvert avec `?textes-a-accepter` : ils doivent alors les accepter (`POST /me/terms`
+ *   `{ termsVersion, privacyVersion }` → `{ termsPending: false }`, 400 si une version n'est pas la courante) ; un compte
+ *   venu d'une inscription les a acceptées en s'inscrivant.
  */
 import { PRIVACY_VERSION, TERMS_VERSION } from '../features/legal/legal-texts';
 import { mockAuthAccounts, mockAuthEmail, saveMockAuthAccount } from './mock-auth';
@@ -454,7 +455,17 @@ const hiddenFromList = (id: string) => data().pending.includes(id) || data().era
 /** Versions courantes acceptées : après coup (`POST /me/terms`) ou à l'inscription publique. */
 const current = (accepted: { termsVersion: string; privacyVersion: string } | undefined) =>
   Boolean(accepted && accepted.termsVersion === TERMS_VERSION && accepted.privacyVersion === PRIVACY_VERSION);
-const termsPendingOf = (actor: UserRec) => !current(data().terms?.[actor.id])
+const termsPreviewKey = 'linguacap-mock-textes-a-accepter';
+/** `?textes-a-accepter` (onglet) : les comptes d'exemple n'ont pas encore accepté les textes en vigueur. */
+function termsPreview(): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).has('textes-a-accepter')) window.sessionStorage.setItem(termsPreviewKey, '1');
+    return window.sessionStorage.getItem(termsPreviewKey) === '1';
+  } catch {
+    return false;
+  }
+}
+const termsPendingOf = (actor: UserRec) => termsPreview() && !current(data().terms?.[actor.id])
   && !data().signups.some((signup) => signup.userId === actor.id && current(signup));
 
 function acceptTerms({ actor, body }: Context) {

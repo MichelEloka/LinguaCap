@@ -13,7 +13,8 @@
  * - Référent et administration : GET /learners/{id}/followers → `LearnerFollowers` ; POST /learners/{id}/followers
  *   `FollowerInviteRequest` → 202 `{ message }` (`pending_learner`, ou `active` et `imposed` pour un élève de moins de
  *   15 ans) ; POST /learners/{id}/followers/{linkId}/revoke `{}` (administration ; le référent pour un lien imposé) ;
- *   PUT /learners/{id}/under-15 `{ under15 }` → `LearnerFollowers`.
+ *   PUT /learners/{id}/under-15 `{ under15, parentalConsent }` → `LearnerFollowers` (passage à vrai sans
+ *   `parentalConsent: true` : 400, 1.30.0).
  * Route (Suivi) : GET /tracking/followed/{learnerId} → `FollowerView` (404 sans lien actif). `objective.examDate` reste null
  * tant que Suivi ne connaît pas de date de session.
  *

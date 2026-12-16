@@ -22,7 +22,7 @@
  */
 import type { Context, Route, UserRec } from './mock-api';
 import { streakSummary } from './mock-streak';
-import { conflict, extensionState, fixedId, forbidden, IDS, invalid, mockAccounts, newId, notFound, now, state, userById, UUID } from './mock-api';
+import { conflict, extensionState, fixedId, forbidden, IDS, invalid, mockAccounts, newId, notFound, now, parentalConsentRequired, state, userById, UUID } from './mock-api';
 import type { ExchangeRole, NotificationSummary, Thread, ThreadMessage } from './exchanges';
 import { FORMER_FOLLOWER, messageLimits } from './exchanges';
 import type {
@@ -342,6 +342,8 @@ async function staffRevoke({ actor, params, request }: Context) {
 function setUnder15({ actor, params, body }: Context) {
   const learner = educatorOf(actor, params[0]);
   if (typeof body.under15 !== 'boolean') throw invalid('Valeur attendue : under15 (vrai ou faux).');
+  // Passer à moins de 15 ans exige l'accord confirmé d'un parent (EVO-089), comme Identités.
+  if (body.under15 && !under15(learner.id) && body.parentalConsent !== true) throw invalid(parentalConsentRequired);
   const list = data().under15.filter((id) => id !== learner.id);
   if (body.under15) list.push(learner.id);
   data().under15 = list;

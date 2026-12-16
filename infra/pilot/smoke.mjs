@@ -4243,7 +4243,9 @@ const v4AssertResult = (attempt, format) => {
   const third = (await linksOf()).find((link) => link.displayName === 'Suiveur 3' && link.status === 'invited');
   await post(`/me/followers/${third.id}/revoke`, learner.token, {});
   await put(`/learners/${learner.id}/under-15`, learner.token, { under15: true }, 403);
-  assert.equal((await put(`/learners/${learner.id}/under-15`, teacher.token, { under15: true })).under15, true);
+  // Passage à « moins de 15 ans » : l'auteur confirme l'accord d'un parent (1.30.0), sinon 400.
+  await put(`/learners/${learner.id}/under-15`, teacher.token, { under15: true }, 400);
+  assert.equal((await put(`/learners/${learner.id}/under-15`, teacher.token, { under15: true, parentalConsent: true })).under15, true);
   await invite(teacher.token, 6, 202, `/learners/${learner.id}/followers`);
   const sixth = await activate(6);
   const imposed = await post(`/me/followed/${sixth.linkId}/accept`, sixth.token, { adultDeclared: true });
@@ -4633,15 +4635,26 @@ if (process.argv.includes('--browser')) {
   const deviceSetup = (opened) => opened.getByRole('dialog', { name: 'Préparer cet appareil' });
   const skipDeviceSetup = (opened) => opened.addLocatorHandler(deviceSetup(opened),
     (sheet) => sheet.getByRole('button', { name: 'Terminé' }).click());
+  // Textes juridiques validés (EVO-089) : un compte créé pendant la recette navigateur les accepte d'office (la fenêtre
+  // d'acceptation est vérifiée par l'API plus haut et par les tests de l'interface).
+  const termsDialog = (opened) => opened.getByRole('dialog', { name: 'Conditions d’utilisation et confidentialité' });
+  const acceptTerms = (opened) => opened.addLocatorHandler(termsDialog(opened),
+    (dialog) => dialog.getByRole('button', { name: 'J’accepte' }).click());
   const openPage = async (options) => {
     const opened = await browser.newPage(options);
+    await acceptTerms(opened);
     await skipDeviceSetup(opened);
     return opened;
   };
   // Les comptes de la recette parlent français (EVO-070) ; la question de langue est vérifiée à part, plus bas.
   localSql(local.container, `update identity.profiles set native_language = 'fr' where native_language is null;`);
+  // Et ils ont accepté les textes juridiques en vigueur (sinon leur fenêtre d'acceptation recouvre l'espace).
+  localSql(local.container, `insert into identity.terms_acceptances (user_id, document, version)
+    select p.id, d.document, '2026-12' from identity.profiles p cross join (values ('terms'), ('privacy')) as d (document)
+    where p.status = 'active' on conflict do nothing;`);
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await acceptTerms(page);
     await page.goto('http://127.0.0.1:5186/connexion');
     await page.getByLabel('Adresse e-mail').fill(email);
     await page.getByLabel('Mot de passe', { exact: true }).fill(password);

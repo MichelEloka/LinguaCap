@@ -72,12 +72,21 @@ class AccountRulesTest {
 
     @Test
     void laCaseMoinsDe15AnsNeConcerneQueLesEleves() {
-        assertTrue(AccountRules.checkInvitationUnder15("learner", true));
-        assertFalse(AccountRules.checkInvitationUnder15("learner", false));
-        assertFalse(AccountRules.checkInvitationUnder15("teacher", null));
-        assertFalse(AccountRules.checkInvitationUnder15("staff", false));
-        assertRefused(400, () -> AccountRules.checkInvitationUnder15("teacher", true));
-        assertRefused(400, () -> AccountRules.checkInvitationUnder15("follower", true));
+        assertTrue(AccountRules.checkInvitationUnder15("learner", true, true));
+        assertFalse(AccountRules.checkInvitationUnder15("learner", false, null));
+        assertFalse(AccountRules.checkInvitationUnder15("teacher", null, null));
+        assertFalse(AccountRules.checkInvitationUnder15("staff", false, null));
+        assertRefused(400, () -> AccountRules.checkInvitationUnder15("teacher", true, true));
+        assertRefused(400, () -> AccountRules.checkInvitationUnder15("follower", true, true));
+    }
+
+    @Test
+    void unEleveDeMoinsDe15AnsExigeLAccordDUnParent() {
+        assertRefused(400, () -> AccountRules.checkInvitationUnder15("learner", true, null));
+        assertRefused(400, () -> AccountRules.checkInvitationUnder15("learner", true, false));
+        assertTrue(AccountRules.checkInvitationUnder15("learner", true, true));
+        assertRefused(400, () -> AccountRules.checkParentalConsent(null));
+        AccountRules.checkParentalConsent(true);
     }
 
     @Test

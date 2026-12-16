@@ -3,12 +3,12 @@
  * administrateur d'office, ou un administrateur à qui l'un d'eux l'a donné (fiche du compte › Droits).
  * - « Toute la plateforme » : coupe ou rétablit toutes les annonces ; l'état des emplacements est gardé.
  * - « Emplacements » : chaque emplacement se coupe à part (accueil, bibliothèque, après une séance ou un module,
- *   résultats d'examens, fin des cartes).
+ *   résultats d'examens, fin des cartes, fiches gratuites ouvertes sans compte).
  * Le réglage d'un compte se fait depuis sa fiche (Utilisateurs). Chaque compte voit le changement à sa prochaine
  * ouverture de LinguaCap.
  */
 import { useEffect, useState } from 'react';
-import { BookOpen, GraduationCap, House, Layers, Megaphone, MonitorSmartphone, Trophy, type LucideIcon } from 'lucide-react';
+import { BookOpen, BookOpenText, GraduationCap, House, Layers, Megaphone, MonitorSmartphone, Trophy, type LucideIcon } from 'lucide-react';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import { formatDate, getError, SheetSection, SwitchRow } from '../pilot/admin-common';
@@ -24,6 +24,7 @@ export const placementDetails: Record<AdPlacement, { title: string; description:
   module: { title: 'Après une séance ou un module', description: 'Écran « Séance terminée », sous le bilan de l’élève', icon: GraduationCap },
   examens: { title: 'Résultats d’examens', description: 'Examen corrigé, examen blanc et épreuve d’entraînement', icon: Trophy },
   cartes: { title: 'Fin des cartes', description: 'Après une série de cartes de révision', icon: Layers },
+  fiches: { title: 'Fiches gratuites', description: 'Pages « Apprendre l’allemand » ouvertes sans compte, pour les visiteurs seulement', icon: BookOpenText },
 };
 
 export function parseAdSettings(value: unknown): AdSettings {

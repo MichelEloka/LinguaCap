@@ -181,6 +181,38 @@ test('« Mes suiveurs » : proposition du professeur, invitation, retrait ; lien
   await expect(anne.getByRole('link', { name: 'Écrire à Anne' })).toBeVisible();
 });
 
+test('invitation d’un élève : âge demandé, accord d’un parent exigé pour un élève de moins de 15 ans (EVO-089)', async ({ page }) => {
+  await page.goto('/espace/invitations?as=professeur&reset=1');
+  await page.getByRole('button', { name: 'Inviter un élève' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Inviter un élève' });
+  await drawer.getByLabel('Nom complet').fill('Sami Ndiaye');
+  await drawer.getByLabel('Adresse e-mail').fill('sami.ndiaye@exemple.fr');
+  const send = drawer.getByRole('button', { name: 'Envoyer l’invitation' });
+  const missing = (field: Locator) => field.evaluate((input) => (input as HTMLInputElement).validity.valueMissing);
+
+  // Sans réponse à la question de l'âge, le formulaire ne part pas.
+  await send.click();
+  await expect(drawer).toBeVisible();
+  expect(await missing(drawer.getByRole('radio', { name: 'Non, 15 ans ou plus' }))).toBe(true);
+
+  // Moins de 15 ans : l'accord écrit d'un parent est confirmé avant l'envoi.
+  await drawer.getByRole('radio', { name: 'Oui, moins de 15 ans' }).check();
+  const consent = drawer.getByRole('checkbox', { name: /J’ai l’accord écrit d’un parent ou du représentant légal/ });
+  await expect(consent).toBeVisible();
+  await send.click();
+  await expect(drawer).toBeVisible();
+  expect(await missing(consent)).toBe(true);
+  await consent.check();
+  await send.click();
+  await expect(drawer).toHaveCount(0);
+  await expect(page.getByRole('status').getByText('Invitation envoyée à sami.ndiaye@exemple.fr.')).toBeVisible();
+
+  // 15 ans ou plus : aucune case d'accord.
+  await page.getByRole('button', { name: 'Inviter un élève' }).click();
+  await drawer.getByRole('radio', { name: 'Non, 15 ans ou plus' }).check();
+  await expect(drawer.getByRole('checkbox', { name: /J’ai l’accord écrit/ })).toHaveCount(0);
+});
+
 test('administration : suiveurs d’un élève, case « moins de 15 ans », fil en lecture seule, élèves suivis d’un suiveur', async ({ page }) => {
   await page.goto('/espace/utilisateurs?as=admin&reset=1');
   await page.getByRole('button', { name: 'Ouvrir la fiche de Nora Lefèvre' }).click();
@@ -197,6 +229,18 @@ test('administration : suiveurs d’un élève, case « moins de 15 ans », fil 
   await under15.click();
   await expect(page.getByRole('status').getByText('Mention « moins de 15 ans » retirée.')).toBeVisible();
   await expect(under15).not.toBeChecked();
+  // Remettre la mention : l'accord d'un parent est confirmé d'abord (EVO-089) ; « Annuler » ne change rien.
+  await under15.click();
+  const consent = page.getByRole('dialog', { name: 'Élève de moins de 15 ans' });
+  await expect(consent.getByRole('button', { name: 'Confirmer' })).toBeDisabled();
+  await consent.getByRole('button', { name: 'Annuler' }).click();
+  await expect(consent).toHaveCount(0);
+  await expect(under15).not.toBeChecked();
+  await under15.click();
+  await consent.getByRole('checkbox', { name: /J’ai l’accord écrit d’un parent/ }).check();
+  await consent.getByRole('button', { name: 'Confirmer' }).click();
+  await expect(page.getByRole('status').getByText('Élève marqué « moins de 15 ans ».')).toBeVisible();
+  await expect(under15).toBeChecked();
   await sheet.getByRole('button', { name: 'Fermer' }).first().click();
 
   // Hugo : l'échange d'un suiveur supprimé reste lisible par l'administration.

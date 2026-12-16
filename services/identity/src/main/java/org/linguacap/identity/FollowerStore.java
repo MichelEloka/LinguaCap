@@ -386,15 +386,17 @@ class FollowerStore {
 
     /**
      * Élève de moins de 15 ans (référent ou administration). Repasser à faux libère les liens imposés : l'élève peut
-     * alors les retirer lui-même. Renvoie vrai si la valeur a changé.
+     * alors les retirer lui-même. Renvoie vrai si la valeur a changé. Passer un élève à moins de 15 ans exige l'accord
+     * confirmé d'un parent (parentalConsent, EVO-089), gardé à l'historique.
      */
-    boolean setUnder15(Caller caller, UUID learnerId, boolean under15, String requestId) {
+    boolean setUnder15(Caller caller, UUID learnerId, boolean under15, Boolean parentalConsent, String requestId) {
         return db.transaction("set under 15", connection -> {
             Account learner = identities.lockOrNull(connection, learnerId);
             FollowerRules.checkLearner(learner);
             FollowerRules.checkStaffAccess(caller, learner);
             AccountRules.checkManageable(learner);
             if (under15(connection, learnerId) == under15) return false;
+            if (under15) AccountRules.checkParentalConsent(parentalConsent);
             execute(connection, "update identity.profiles set under_15 = ?, updated_at = now() where id = ?",
                     under15, learnerId);
             if (!under15) {
@@ -404,6 +406,7 @@ class FollowerStore {
             Map<String, Object> data = new HashMap<>();
             data.put("learnerId", learnerId.toString());
             data.put("under15", under15);
+            data.put("parentalConsent", under15);
             data.put("actorRole", caller.role());
             data.put("actorId", caller.id().toString());
             db.record(connection, "identity.learner_under_fifteen_changed", "account", learnerId, learnerId, requestId,

@@ -143,14 +143,17 @@ public class FollowerResource {
         return store.staffRevoke(caller(caller), learnerId, linkId, accounts.requestId()).view();
     }
 
-    /** Case « Élève de moins de 15 ans » (référent, administration). */
+    /**
+     * Case « Élève de moins de 15 ans » (référent, administration) ; la cocher exige parentalConsent = true, l'auteur
+     * confirmant avoir l'accord d'un parent ou du représentant légal (EVO-089).
+     */
     @PUT
     @Path("/learners/{id}/under-15")
     @Consumes(MediaType.APPLICATION_JSON)
     public LearnerFollowers under15(@PathParam("id") UUID learnerId, Under15Change change) {
         Account caller = accounts.current();
         if (change == null || change.under15() == null) throw HttpError.badRequest("Indiquez under15 (vrai ou faux).");
-        store.setUnder15(caller(caller), learnerId, change.under15(), accounts.requestId());
+        store.setUnder15(caller(caller), learnerId, change.under15(), change.parentalConsent(), accounts.requestId());
         return followersOf(learnerId);
     }
 
@@ -231,7 +234,7 @@ public class FollowerResource {
 
     public record FollowAcceptance(Boolean adultDeclared) {}
 
-    public record Under15Change(Boolean under15) {}
+    public record Under15Change(Boolean under15, Boolean parentalConsent) {}
 
     /**
      * Lien vu par l'élève, son référent et l'administration (jamais d'adresse) : displayName et photoUrl sont ceux du

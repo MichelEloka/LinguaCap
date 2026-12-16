@@ -193,6 +193,24 @@ test('fiche : sommaire, tableau, exercice corrigé puis recommencé, fil d’Ari
   await expect(description(page)).not.toHaveAttribute('content', guide.summary);
 });
 
+test('avant-goût : le visiteur est invité à créer un compte ou à se connecter ; un compte connecté retrouve son espace', async ({ page }) => {
+  await asVisitor(page);
+  await page.goto('/apprendre/genre-des-noms');
+  const invite = page.getByRole('complementary', { name: 'Aller plus loin avec LinguaCap' });
+  await expect(invite.getByText('Ces fiches ne sont qu’un avant-goût')).toBeVisible();
+  await expect(invite.getByRole('listitem')).toHaveCount(4);
+  await expect(invite.getByRole('link', { name: 'Se connecter' })).toHaveAttribute('href', '/connexion');
+  await invite.getByRole('link', { name: 'Créer un compte' }).click();
+  await expect(page).toHaveURL(/\/inscription$/);
+  await expect(page.getByRole('heading', { name: 'Créer un compte', level: 1 })).toBeVisible();
+
+  // Compte déjà connecté sur l'appareil : ni « Créer un compte » ni « Se connecter ».
+  await page.goto('/apprendre?as=eleve-autonome');
+  await expect(invite.getByRole('link', { name: 'Retrouver mon espace' })).toHaveAttribute('href', '/espace');
+  await expect(invite.getByRole('link', { name: 'Créer un compte' })).toHaveCount(0);
+  await expect(invite.getByRole('link', { name: 'Se connecter' })).toHaveCount(0);
+});
+
 test('adresse inconnue : page introuvable non indexée, fiche inconnue comprise', async ({ page }) => {
   await asVisitor(page);
   await page.goto('/apprendre/fiche-qui-n-existe-pas');

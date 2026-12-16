@@ -122,6 +122,9 @@ class ForwardingTest {
             } else if (path.equals("/v1/public/signup")) {
                 status = 202;
                 answer = "{\"message\":\"Demande reçue.\",\"received\":" + body + "}";
+            } else if (path.equals("/v1/public/ads")) {
+                status = 200;
+                answer = "{\"placements\":[\"fiches\"]}";
             } else if (path.equals("/v1/public/languages")) {
                 status = catalogueStatus;
                 answer = status == 200 ? LANGUAGES : "{\"code\":\"UNAVAILABLE\",\"message\":\"Catalogue indisponible.\"}";
@@ -198,6 +201,24 @@ class ForwardingTest {
         assertNull(sent.get("x-linguacap-actor-email"), "Aucune adresse ne part vers le catalogue.");
         assertFalse(Stub.HEADERS.containsKey("/auth/v1/user"), "La route publique ne vérifie aucune session.");
         assertFalse(Stub.HEADERS.containsKey("/v1/me"), "La route publique ne lit aucun profil.");
+    }
+
+    @Test
+    void lesPublicitesDesFichesSeLisentSansSessionEtSeMettentEnCache() {
+        given().header("X-Linguacap-Origin", ORIGIN).header("Authorization", "Bearer " + TOKEN).accept(ContentType.JSON)
+                .when().get("/api/v1/public/ads")
+                .then().statusCode(200).contentType(ContentType.JSON)
+                .header("Cache-Control", "public, max-age=300")
+                .body("placements", equalTo(List.of("fiches")));
+        Map<String, String> sent = Stub.HEADERS.get("/v1/public/ads");
+        assertEquals(INTERNAL, sent.get("x-linguacap-internal"), "Le secret interne accompagne l'appel à Identités.");
+        assertEquals("00000000-0000-0000-0000-000000000000", sent.get("x-linguacap-actor"), "Acteur anonyme.");
+        assertNull(sent.get("authorization"), "Aucun jeton d'utilisateur ne part vers Identités.");
+        assertFalse(Stub.HEADERS.containsKey("/auth/v1/user"), "La route publique ne vérifie aucune session.");
+        given().accept(ContentType.JSON).when().get("/api/v1/public/ads")
+                .then().statusCode(403).header("Cache-Control", "no-store");
+        given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON).when().get("/api/v1/public/ads?page=1")
+                .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
     }
 
     @Test

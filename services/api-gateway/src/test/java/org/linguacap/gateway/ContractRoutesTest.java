@@ -126,11 +126,12 @@ class ContractRoutesTest {
     }
 
     /**
-     * Routes sans session : santé, langues publiées (vitrine) et demande d’inscription publique (vague 3, EVO-016), seule
-     * écriture sans session, protégée par l’anti-robot et les débits d’Identités.
+     * Routes sans session : santé, langues publiées (vitrine), emplacements publicitaires des fiches gratuites (EVO-090)
+     * et demande d’inscription publique (vague 3, EVO-016), seule écriture sans session, protégée par l’anti-robot et les
+     * débits d’Identités.
      */
     @Test
-    void leContratNeDeclareQueTroisRoutesSansSession() throws IOException {
+    void leContratNeDeclareQueQuatreRoutesSansSession() throws IOException {
         JsonNode paths = contract().path("paths");
         List<String> open = new ArrayList<>();
         for (Map.Entry<String, JsonNode> entry : paths.properties()) {
@@ -141,7 +142,7 @@ class ContractRoutesTest {
                 }
             }
         }
-        org.junit.jupiter.api.Assertions.assertEquals(List.of("GET /health", "GET /public/languages", "POST /public/signup"), open,
+        org.junit.jupiter.api.Assertions.assertEquals(List.of("GET /health", "GET /public/languages", "GET /public/ads", "POST /public/signup"), open,
                 "Toute route sans session doit être examinée : données publiques en lecture seule, ou demande d’inscription.");
     }
 

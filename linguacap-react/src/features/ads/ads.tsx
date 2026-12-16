@@ -5,7 +5,10 @@
  *   n'est chargé que pour eux, au premier emplacement affiché ;
  * - emplacements fixes (`AdSlot`), chacun coupable par l'administration (`ads.placements`) : accueil des espaces,
  *   bibliothèque, après une séance ou un module, résultats d'examens, fin des cartes ; jamais dans une séance, un
- *   exercice, un examen en cours, un exercice au micro, le lecteur du Ciné-club ni la vitrine ;
+ *   exercice, un examen en cours, un exercice au micro, le lecteur du Ciné-club ni la page d'accueil de la vitrine ;
+ * - fiches gratuites « Apprendre l'allemand » (EVO-090, `PublicAdsProvider`) : un emplacement discret par page, pour
+ *   les visiteurs sans compte connecté seulement (`GET /public/ads`, réglage général et emplacement « fiches ») ; un
+ *   compte connecté n'y voit aucune annonce (ses réglages ne sont pas lus hors de son espace) ;
  * - mention « Publicité », cadre aux couleurs de la plateforme ; l'emplacement disparaît s'il n'y a pas d'annonce ;
  * - élève de moins de 15 ans : traitement des enfants de Google (`data-tag-for-age-treatment="1"`, aucune publicité
  *   ciblée) ; ailleurs, le consentement des visiteurs d'Europe est recueilli par le message de Google (AdSense ›
@@ -14,8 +17,9 @@
  * dans le stockage local et remplacent le script de Google.
  */
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { isMockMode, type AccountAds } from '../../integration/api';
-import { adsense, adUnitOf, servesAds, type AdPlacement, type AdsenseConfig } from './ads-config';
+import { isApiMode } from '../../app/config';
+import { hasLocalSession, isMockMode, requestApi, type AccountAds } from '../../integration/api';
+import { adsense, adUnitOf, publicAdPlacements, servesAds, type AdPlacement, type AdsenseConfig } from './ads-config';
 import './ads.css';
 
 export const adsenseScriptOrigin = 'https://pagead2.googlesyndication.com';
@@ -53,6 +57,33 @@ export function AdsProvider({ ads, children }: { ads?: AccountAds; children: Rea
 }
 
 export const useAds = () => useContext(AdsContext);
+
+/** GET /public/ads, lu une fois par chargement de page : emplacements publics actifs ; aucune annonce en cas d'échec. */
+let publicAds: Promise<AdPlacement[]> | null = null;
+function readPublicAds(): Promise<AdPlacement[]> {
+  publicAds ??= requestApi<unknown>('/public/ads').then((value) => {
+    const listed = typeof value === 'object' && value !== null ? (value as { placements?: unknown }).placements : null;
+    return Array.isArray(listed) ? publicAdPlacements.filter((placement) => listed.includes(placement)) : [];
+  }, () => []);
+  return publicAds;
+}
+
+/**
+ * Annonces des pages publiques (EVO-090) : visiteur sans compte connecté sur cet appareil, emplacements de
+ * `GET /public/ads`. Sans traitement des enfants : l'inscription seule est réservée aux 15 ans ou plus, et le
+ * consentement des visiteurs d'Europe passe par le message de Google.
+ */
+export function PublicAdsProvider({ children }: { children: ReactNode }) {
+  const [visitor] = useState(() => isApiMode && !hasLocalSession());
+  const [placements, setPlacements] = useState<AdPlacement[]>([]);
+  useEffect(() => {
+    if (!visitor) return;
+    let active = true;
+    void readPublicAds().then((list) => { if (active) setPlacements(list); });
+    return () => { active = false; };
+  }, [visitor]);
+  return <AdsProvider ads={{ shown: placements.length > 0, child: false, placements }}>{children}</AdsProvider>;
+}
 
 type AdsQueue = { push: (options: object) => void } & unknown[];
 declare global {

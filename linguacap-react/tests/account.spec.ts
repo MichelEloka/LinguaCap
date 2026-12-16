@@ -50,7 +50,10 @@ test('vitrine : bouton « Créer un compte », pastille sans « sur invitation �
   await page.getByRole('navigation', { name: 'Textes juridiques' }).getByRole('link', { name: 'Conditions d’utilisation' }).click();
   await expect(page).toHaveURL(/\/conditions$/);
   await expect(page.getByRole('heading', { name: 'Conditions d’utilisation', level: 1 })).toBeVisible();
-  await expect(page.getByText('Texte provisoire, à valider par le responsable produit.')).toBeVisible();
+  // Textes validés (EVO-089) : plus de bandeau « provisoire », l'éditeur et son adresse de contact sont nommés.
+  await expect(page.getByRole('note', { name: 'Texte provisoire' })).toHaveCount(0);
+  await expect(page.getByText(/éditée par Michel Eloka/)).toBeVisible();
+  await expect(page.getByText('[à compléter', { exact: false })).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await page.getByRole('link', { name: 'Lire la politique de confidentialité' }).click();
   await expect(page.getByRole('heading', { name: 'Politique de confidentialité', level: 1 })).toBeVisible();
@@ -341,9 +344,10 @@ test('textes juridiques : acceptation obligatoire pour tout compte, invité comp
   const dialog = page.getByRole('dialog', { name: 'Conditions d’utilisation et confidentialité' });
   await expect(dialog).toHaveCount(0);
 
-  // `?textes-valides` (serveur de développement seulement) : la fenêtre recouvre l'espace et ne se ferme pas.
+  // `?textes-a-accepter` (simulateur) : les comptes d'exemple n'ont pas encore accepté les textes en vigueur ; la fenêtre
+  // recouvre l'espace et ne se ferme pas.
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/espace?textes-valides');
+  await page.goto('/espace?textes-a-accepter');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('link', { name: /Conditions d’utilisation/ })).toHaveAttribute('href', '/conditions');
   await expect(dialog.getByRole('link', { name: /Conditions d’utilisation/ })).toHaveAttribute('target', '_blank');

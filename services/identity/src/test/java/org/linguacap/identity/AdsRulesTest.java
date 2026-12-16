@@ -118,7 +118,8 @@ class AdsRulesTest {
     @Test
     void leReglageGeneralCoupeLaPlateformeOuDesEmplacements() {
         Account learner = account("learner", null);
-        assertEquals(AdSettings.PLACEMENTS, AccountRules.adPlacements(learner, ON));
+        // Les emplacements des espaces seulement : celui des fiches publiques ne concerne que les visiteurs (EVO-090).
+        assertEquals(List.of("accueil", "bibliotheque", "module", "examens", "cartes"), AccountRules.adPlacements(learner, ON));
         AdSettings sansCartes = ON.with(null, Map.of("cartes", false, "module", false));
         assertEquals(List.of("accueil", "bibliotheque", "examens"), AccountRules.adPlacements(learner, sansCartes));
         assertTrue(AccountRules.adsShown(learner, sansCartes));
@@ -138,6 +139,20 @@ class AdsRulesTest {
         assertEquals(List.of(), AccountRules.adPlacements(account("learner", null, "active", false, false), ON));
         assertTrue(ON.with(null, Map.of("cartes", true)).sameAs(ON));
         assertFalse(ON.with(false, null).sameAs(ON));
+    }
+
+    @Test
+    void lesFichesPubliquesSuiventLeReglageGeneralSansCompte() {
+        assertTrue(AdSettings.PLACEMENTS.contains("fiches"));
+        assertEquals(List.of("fiches"), ON.publicPlacements());
+        assertFalse(ON.accountPlacements().contains("fiches"));
+        assertEquals(List.of(), ON.with(null, Map.of("fiches", false)).publicPlacements());
+        assertEquals(List.of(), ON.with(false, null).publicPlacements());
+        // Couper les fiches ne touche pas aux espaces, et inversement.
+        assertEquals(ON.accountPlacements(), ON.with(null, Map.of("fiches", false)).accountPlacements());
+        assertEquals(List.of("fiches"), ON.with(null, Map.of("accueil", false)).publicPlacements());
+        assertTrue(ON.placements().containsKey("fiches"));
+        assertDoesNotThrow(() -> AccountRules.checkAdSettingsChange(account("admin", AdminRights.SUPER), null, Map.of("fiches", false)));
     }
 
     @Test

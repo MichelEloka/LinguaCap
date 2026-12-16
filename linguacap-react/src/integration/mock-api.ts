@@ -96,6 +96,8 @@ export class HttpError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) { super(message); }
 }
 export const invalid = (message: string) => new HttpError(400, 'INVALID_INPUT', message);
+/** Élève de moins de 15 ans sans l'accord confirmé d'un parent (EVO-089), message d'Identités. */
+export const parentalConsentRequired = 'Pour un élève de moins de 15 ans, confirmez avoir l’accord d’un parent ou du représentant légal.';
 export const forbidden = (message = 'Cette action n’est pas autorisée pour votre profil.') => new HttpError(403, 'FORBIDDEN', message);
 export const notFound = (message = 'Élément introuvable.') => new HttpError(404, 'NOT_FOUND', message);
 export const conflict = (message: string) => new HttpError(409, 'CONFLICT', message);
@@ -3050,6 +3052,11 @@ function invite(actor: UserRec, body: Json) {
   const role = String(body.role ?? '') as Role;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !displayName) throw invalid('Adresse et nom attendus.');
   if (!['learner', 'teacher', 'staff'].includes(role) || (actor.role === 'teacher' && role !== 'learner')) throw forbidden('Rôle non autorisé.');
+  // Élève de moins de 15 ans (EVO-022) : l'auteur confirme l'accord d'un parent (EVO-089), comme Identités.
+  if (body.under15 === true) {
+    if (role !== 'learner') throw invalid('La case « moins de 15 ans » concerne uniquement les invitations d’élèves.');
+    if (body.parentalConsent !== true) throw invalid(parentalConsentRequired);
+  }
   const languageId = typeof body.languageId === 'string' ? body.languageId : role === 'learner' ? 'de' : null;
   if (languageId && findLanguage(languageId)?.status !== 'available') throw conflict('Cette langue n’est pas encore ouverte.');
   if (actor.role === 'teacher' && languageId && actor.teacherProfile && !actor.teacherProfile.languages.includes(languageId)) {
@@ -3802,8 +3809,11 @@ function loadExtensions(): Promise<Route[]> {
  */
 export const RESTRICTED_ROUTES: readonly string[] = ['GET /me', 'GET /me/deletion', 'POST /me/deletion', 'POST /me/deletion/cancel',
   'GET /me/export', 'POST /me/signup/withdraw', 'POST /me/reactivation'];
-/** Routes lues sans session, comme à la passerelle : santé, langues publiées (vitrine) et demande d'inscription publique. */
-const PUBLIC_ROUTES: readonly string[] = ['GET /health', 'GET /public/languages', 'POST /public/signup'];
+/**
+ * Routes lues sans session, comme à la passerelle : santé, langues publiées (vitrine), annonces des fiches publiques
+ * (EVO-090) et demande d'inscription publique.
+ */
+const PUBLIC_ROUTES: readonly string[] = ['GET /health', 'GET /public/languages', 'GET /public/ads', 'POST /public/signup'];
 const restrictedMessages: Record<string, string> = {
   pending_approval: 'Votre demande d’inscription attend la validation de l’équipe LinguaCap.',
   deletion_scheduled: 'La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.',
@@ -3838,7 +3848,7 @@ async function dispatch(method: Method, path: string, token: string | undefined,
   const url = new URL(path, 'http://simulateur.local');
   const matching = [...await loadExtensions(), ...routes].filter(([verb, pattern]) => verb === method && pattern.test(url.pathname));
   if (!matching.length) throw notFound(`Route non simulée : ${method} ${url.pathname}.`);
-  // /health, /public/languages et /public/signup se lisent sans session (comme la passerelle).
+  // /health, /public/languages, /public/ads et /public/signup se lisent sans session (comme la passerelle).
   const isPublic = PUBLIC_ROUTES.includes(`${method} ${url.pathname}`);
   const actor = isPublic ? (undefined as unknown as UserRec) : actorOf(token);
   if (!isPublic) await guardAccess(method, url.pathname, token);

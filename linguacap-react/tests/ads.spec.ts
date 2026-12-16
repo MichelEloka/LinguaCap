@@ -147,10 +147,10 @@ test('page « Publicités » : le supra coupe un emplacement puis toute la plate
   await expect(page.getByRole('heading', { name: 'Publicités', level: 1 })).toBeVisible();
   const platform = page.getByRole('switch', { name: /^Publicités sur LinguaCap/ });
   await expect(platform).toBeChecked();
-  await expect(page.getByText('Actives à 5 emplacements sur 5')).toBeVisible();
+  await expect(page.getByText('Actives à 6 emplacements sur 6')).toBeVisible();
   await page.getByRole('switch', { name: /^Accueil/ }).click();
   await expect(page.getByText('Emplacement « Accueil » coupé.')).toBeVisible();
-  await expect(page.getByText('Actives à 4 emplacements sur 5')).toBeVisible();
+  await expect(page.getByText('Actives à 5 emplacements sur 6')).toBeVisible();
 
   // L'élève n'a plus d'annonce à l'accueil, mais en garde une dans la bibliothèque.
   await page.goto('/espace?as=eleve-parcours');
@@ -186,13 +186,49 @@ test('page « Publicités » : le supra coupe un emplacement puis toute la plate
   await expect(page.getByText('Publicités rétablies sur LinguaCap.')).toBeVisible();
   await page.getByRole('switch', { name: /^Accueil/ }).click();
   await expect(page.getByText('Emplacement « Accueil » rétabli.')).toBeVisible();
-  await expect(page.getByText('Actives à 5 emplacements sur 5')).toBeVisible();
+  await expect(page.getByText('Actives à 6 emplacements sur 6')).toBeVisible();
   // Elle règle aussi les publicités d'un compte.
   await page.goto(`/espace/utilisateurs?as=admin&fiche=${NORA}`);
   await expect(page.getByRole('dialog', { name: 'Fiche de Nora Lefèvre' }).getByRole('switch', { name: /^Publicités activées/ })).toBeEnabled();
 
   await page.goto('/espace?as=eleve-parcours');
   await expect(page.getByRole('complementary', { name: 'Publicité' }).getByText('Annonce de test 1111111111')).toBeVisible();
+});
+
+test('fiches gratuites : une annonce discrète pour le visiteur, aucune pour un compte connecté ; emplacement coupable', async ({ page }) => {
+  await fakeAds(page);
+  // Visiteur : la session simulée est fermée à chaque page (`?as=` la rouvre).
+  await page.addInitScript(() => window.sessionStorage.setItem('linguacap-mock-sortie', '1'));
+  await page.goto('/apprendre');
+  const ad = page.getByRole('complementary', { name: 'Publicité' });
+  await expect(ad.getByText('Annonce de test 2222222222')).toBeVisible();
+  await expect(page.locator('.ad-slot')).toHaveCount(1);
+  await expect(page.locator('.ad-slot')).toHaveAttribute('data-placement', 'fiches');
+  // Sous l'appel à créer un compte, jamais au milieu des fiches.
+  await expect(page.locator('.ln-invite + .ad-slot')).toHaveCount(1);
+  expect((await adRequests(page)).map(({ age }) => age)).toEqual([null]);
+
+  // Fiche : une seule annonce, après l'exercice d'essai.
+  await page.goto('/apprendre/genre-des-noms');
+  await expect(ad.getByText('Annonce de test 2222222222')).toBeVisible();
+  await expect(page.locator('.ad-slot')).toHaveCount(1);
+  await expect(page.locator('.ln-exercise + .ad-slot')).toHaveCount(1);
+
+  // Compte connecté sur l'appareil : aucune annonce sur les fiches (ses réglages valent dans son espace).
+  await page.goto('/apprendre?as=eleve-parcours');
+  await expect(page.getByRole('heading', { name: 'Fiches gratuites pour apprendre l’allemand', level: 1 })).toBeVisible();
+  await page.waitForTimeout(800);
+  await expect(page.locator('.ad-slot')).toHaveCount(0);
+
+  // Le supra coupe l'emplacement « Fiches gratuites » : plus d'annonce pour les visiteurs.
+  await page.goto('/espace/publicites?as=supra-admin');
+  await page.getByRole('switch', { name: /^Fiches gratuites/ }).click();
+  await expect(page.getByText('Emplacement « Fiches gratuites » coupé.')).toBeVisible();
+  await expect(page.getByText('Actives à 5 emplacements sur 6')).toBeVisible();
+  await page.goto('/apprendre');
+  await expect(page.getByRole('heading', { name: 'Fiches gratuites pour apprendre l’allemand', level: 1 })).toBeVisible();
+  await page.waitForTimeout(800);
+  await expect(page.locator('.ad-slot')).toHaveCount(0);
 });
 
 test('sans identifiants AdSense, aucune annonce ni aucun script de Google', async ({ page }) => {

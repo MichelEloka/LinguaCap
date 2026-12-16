@@ -17,6 +17,7 @@ import {
 import { errorText, firstNameOf } from '../exchanges/common';
 import { ThreadView } from '../exchanges/ThreadView';
 import { FollowerLinkRow, InviteFollowerForm } from './follower-parts';
+import { ParentalConsentCheck } from '../../components/ParentalConsent';
 import './follower.css';
 
 export type FollowerManagerRole = 'admin' | 'teacher';
@@ -43,6 +44,9 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
   // Administration : fils élève ↔ suiveur qui ont des messages (lecture seule), y compris ceux d'un suiveur supprimé.
   const [threads, setThreads] = useState<Thread[]>([]);
   const [busy, setBusy] = useState(false);
+  // Passage à « moins de 15 ans » (EVO-089) : l'auteur confirme d'abord l'accord d'un parent.
+  const [confirmingUnder15, setConfirmingUnder15] = useState(false);
+  const [parentalConsent, setParentalConsent] = useState(false);
   const admin = viewerRole === 'admin';
   const who = learnerName ? firstNameOf(learnerName) : 'l’élève';
 
@@ -71,8 +75,10 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
   async function setUnder15(value: boolean) {
     setBusy(true);
     try {
-      const next = parseLearnerFollowers(await requestApi(`/learners/${encodeURIComponent(learnerId)}/under-15`, token, { method: 'PUT', body: { under15: value } }), learnerId);
+      const body = value ? { under15: true, parentalConsent: true } : { under15: false };
+      const next = parseLearnerFollowers(await requestApi(`/learners/${encodeURIComponent(learnerId)}/under-15`, token, { method: 'PUT', body }), learnerId);
       update(next);
+      setConfirmingUnder15(false);
       toast(value ? 'Élève marqué « moins de 15 ans ».' : 'Mention « moins de 15 ans » retirée.');
     } catch (failure) {
       toast(errorText(failure), 'warning');
@@ -146,7 +152,12 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
           </small>
         </span>
         <input id={switchId} type="checkbox" role="switch" className="fl-switch" checked={data.under15} disabled={busy}
-          onChange={(event) => void setUnder15(event.target.checked)} />
+          onChange={(event) => {
+            if (event.target.checked) {
+              setParentalConsent(false);
+              setConfirmingUnder15(true);
+            } else void setUnder15(false);
+          }} />
       </label>
 
       <section className="fl-section" aria-label="Suiveurs en cours">
@@ -245,6 +256,20 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
               </button>
             </div>
           </div>
+        </Dialog>
+      )}
+
+      {confirmingUnder15 && (
+        <Dialog title="Élève de moins de 15 ans" onClose={() => setConfirmingUnder15(false)}>
+          <form className="fl-confirm" onSubmit={(event) => { event.preventDefault(); if (parentalConsent) void setUnder15(true); }}>
+            <p>Un élève de moins de 15 ans n’utilise LinguaCap qu’avec l’accord d’un parent ou du représentant légal. Le suiveur
+              invité ensuite par le professeur référent ou l’équipe sera rattaché sans l’accord de {who}.</p>
+            <ParentalConsentCheck checked={parentalConsent} onChange={setParentalConsent} />
+            <div className="fl-confirm-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setConfirmingUnder15(false)}>Annuler</button>
+              <button type="submit" className="btn btn-primary" disabled={busy || !parentalConsent}>Confirmer</button>
+            </div>
+          </form>
         </Dialog>
       )}
     </div>

@@ -14,6 +14,7 @@ import { availableLanguages, languageName, languages as allLanguages } from '../
 import { formatDate, formatRelative, getError, RoleBadge, StateBadge, TestingBadges } from './admin-common';
 import { UserSheet } from './admin-user-sheet';
 import { TesterInviteNote } from '../testing/tester-context';
+import { ParentalConsentCheck } from '../../components/ParentalConsent';
 import './admin.css';
 import '../follower/follower.css';
 import { OnlineBadge } from '../presence/OnlineBadge';
@@ -128,7 +129,10 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
   const { users } = useAdminUsers(token, admin);
   const teachers = (users ?? []).filter((user) => user.role === 'teacher' && user.status === 'active');
   const [role, setRole] = useState<InviteRole>('learner');
-  const [under15, setUnder15] = useState(false);
+  // Âge de l'élève invité (EVO-089) : question obligatoire ; moins de 15 ans, l'auteur confirme l'accord d'un parent.
+  const [age, setAge] = useState<'under15' | 'over15' | null>(null);
+  const [parentalConsent, setParentalConsent] = useState(false);
+  const under15 = age === 'under15';
   // Administration testeuse : compte de test par défaut, décochable (un vrai compte invité par un testeur).
   const [testAccount, setTestAccount] = useState(true);
   const tester = profile.tester === true;
@@ -157,8 +161,9 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
           teacherId: admin && role === 'learner' && teacherId ? teacherId : null,
           // La langue ne concerne que les invitations d'élèves (le serveur refuse les autres).
           ...(learnerInvite && languageId ? { languageId } : {}),
-          // Élève de moins de 15 ans (1.16.0) : un suiveur invité ensuite par le référent ou l'administration est rattaché sans son accord.
-          ...(learnerInvite && under15 ? { under15: true } : {}),
+          // Élève de moins de 15 ans (1.16.0) : un suiveur invité ensuite par le référent ou l'administration est rattaché sans son accord ;
+          // l'accord d'un parent est confirmé par l'auteur (1.30.0).
+          ...(learnerInvite && under15 ? { under15: true, parentalConsent } : {}),
           // Recette (1.17.0) : seule l'administration testeuse choisit ; les autres invitations d'un testeur sont des comptes de test.
           ...(admin && tester ? { testAccount } : {}),
         },
@@ -205,13 +210,19 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
           </div>
         )}
         {learnerInvite && (
-          <label className="fl-under15 is-compact">
-            <span className="fl-under15-text">
-              <strong>Élève de moins de 15 ans</strong>
-              <small>Un parent ou un tuteur que vous inviterez ensuite le suivra sans attendre l’accord de l’élève.</small>
-            </span>
-            <input type="checkbox" role="switch" className="fl-switch" checked={under15} onChange={(event) => setUnder15(event.target.checked)} />
-          </label>
+          <fieldset className="fl-age">
+            <legend>L’élève a-t-il moins de 15 ans ?</legend>
+            <div className="fl-age-options">
+              <label><input type="radio" name="age" value="over15" required checked={age === 'over15'} onChange={() => setAge('over15')} /> Non, 15 ans ou plus</label>
+              <label><input type="radio" name="age" value="under15" required checked={under15} onChange={() => setAge('under15')} /> Oui, moins de 15 ans</label>
+            </div>
+            {under15 && (
+              <>
+                <p className="admin-hint">Un parent ou un tuteur que vous inviterez ensuite le suivra sans attendre l’accord de l’élève.</p>
+                <ParentalConsentCheck checked={parentalConsent} onChange={setParentalConsent} />
+              </>
+            )}
+          </fieldset>
         )}
         {tester && admin && (
           <label className="fl-under15 is-compact">

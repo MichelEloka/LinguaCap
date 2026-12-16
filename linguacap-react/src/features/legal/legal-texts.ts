@@ -1,9 +1,11 @@
 /*
  * Textes juridiques (EVO-016, plan vague 3, §7.6 et Q9) : conditions d'utilisation et politique de confidentialité.
  *
- * CONTENU PROVISOIRE, À VALIDER PAR LE RESPONSABLE PRODUIT. Les passages entre crochets (« [à compléter …] ») attendent une
- * information que seul l'éditeur du service peut fournir. Tant que `LEGAL_TEXTS_VALIDATED` vaut `false`, les pages
- * l'annoncent en tête et les inscriptions publiques restent fermées côté service (réglage `SIGNUP_OPEN` d'Identités).
+ * Textes validés par le responsable produit (15/12/2026), complétés le 16/12/2026 avec les informations de l'éditeur
+ * (EVO-089) : éditeur, contact, droit applicable, accord d'un parent pour un élève de moins de 15 ans, hébergement,
+ * transferts, durées, publicités des fiches gratuites, avis et notes. Si `LEGAL_TEXTS_VALIDATED` repassait à `false`,
+ * les pages l'annonceraient en tête et les inscriptions publiques resteraient fermées.
+ * Chaque version acceptée est présentée à tous les comptes, invités compris, avant d'utiliser LinguaCap.
  *
  * Versions : envoyées avec chaque demande d'inscription (`termsVersion`, `privacyVersion`, format « AAAA-MM ») et
  * enregistrées par Identités ; elles doivent rester égales au réglage `lingua.terms.version` du service.
@@ -11,7 +13,7 @@
 export const TERMS_VERSION = '2026-12';
 export const PRIVACY_VERSION = '2026-12';
 /** Passe à `true` quand le responsable produit a validé les deux textes (et seulement alors). */
-export const LEGAL_TEXTS_VALIDATED = false;
+export const LEGAL_TEXTS_VALIDATED = true;
 
 export type LegalBlock = string | { list: string[] };
 export interface LegalSection { id: string; title: string; blocks: LegalBlock[] }
@@ -32,22 +34,23 @@ export const termsDocument: LegalDocument = {
   summary: 'Les règles d’usage de LinguaCap : qui peut s’inscrire, ce que chacun s’engage à faire et ce que LinguaCap garantit.',
   sections: [
     { id: 'objet', title: 'Objet', blocks: [
-      'Ces conditions encadrent l’utilisation de LinguaCap, application d’apprentissage des langues (aujourd’hui l’allemand, pour des francophones), éditée par [à compléter : nom et forme de l’éditeur, adresse, numéro d’immatriculation].',
+      'Ces conditions encadrent l’utilisation de LinguaCap, application d’apprentissage des langues (aujourd’hui l’allemand, pour des francophones), éditée par Michel Eloka, à titre individuel, domicilié à Paris (75008), France. Contact : contact@emichfer.org.',
       'En créant un compte ou en l’utilisant, vous acceptez ces conditions et la politique de confidentialité.',
     ] },
     { id: 'acces', title: 'Accès au service', blocks: [
       'On rejoint LinguaCap de deux façons :',
       { list: [
-        'par une inscription publique, comme élève autonome ou comme professeur : l’équipe LinguaCap examine chaque demande et l’accepte ou la refuse ;',
+        'par une inscription publique, comme élève autonome ou comme professeur, avec une adresse e-mail ou, lorsque c’est proposé, un compte Google : selon le réglage de l’équipe LinguaCap, le compte s’ouvre aussitôt ou après l’examen de la demande ;',
         'par l’invitation d’un professeur ou de l’administration, sans examen supplémentaire.',
       ] },
-      'Il faut avoir au moins 15 ans pour s’inscrire seul. En dessous, l’accès se fait seulement par l’invitation d’un professeur [à compléter : modalités d’accord du représentant légal].',
-      'L’équipe peut refuser une demande d’inscription sans avoir à la motiver ; la demande refusée est effacée aussitôt.',
+      'Il faut avoir au moins 15 ans pour s’inscrire seul. Un élève de moins de 15 ans ne rejoint LinguaCap que sur l’invitation d’un professeur ou de l’équipe LinguaCap, qui confirme avoir l’accord écrit d’un parent ou du représentant légal de l’élève. Ce parent peut à tout moment demander l’accès aux données de l’enfant, leur correction ou la suppression du compte en écrivant à contact@emichfer.org.',
+      'L’équipe peut refuser une demande d’inscription sans avoir à la motiver ; la demande refusée est effacée aussitôt. Un compte ouvert aussitôt peut aussi être supprimé après vérification.',
     ] },
     { id: 'compte', title: 'Votre compte', blocks: [
       { list: [
-        'Les informations que vous donnez (nom affiché, adresse e-mail, présentation) doivent être exactes ; votre adresse est vérifiée par un lien envoyé par e-mail.',
-        'Votre mot de passe est personnel : ne le communiquez à personne. LinguaCap ne vous le demandera jamais.',
+        'Les informations que vous donnez (nom affiché, adresse e-mail, numéro de téléphone, présentation) doivent être exactes. Votre adresse e-mail est vérifiée par un lien envoyé par e-mail et, lorsque LinguaCap vous le demande, votre numéro de téléphone par un code envoyé par SMS.',
+        'Votre adresse e-mail et votre numéro de téléphone ne sont visibles que de l’administration de LinguaCap, qui s’en sert pour gérer les comptes et vous contacter si besoin. Seule exception : le professeur qui vous a invité voit l’adresse à laquelle il a envoyé son invitation.',
+        'Votre mot de passe est personnel : ne le communiquez à personne. LinguaCap ne vous le demandera jamais. Si vous vous connectez avec votre compte Google, c’est Google qui vérifie votre identité.',
         'Signalez-nous sans attendre tout usage de votre compte que vous n’avez pas autorisé.',
       ] },
     ] },
@@ -68,6 +71,7 @@ export const termsDocument: LegalDocument = {
     { id: 'vos-contenus', title: 'Vos contenus', blocks: [
       'Vous restez titulaire de ce que vous produisez (messages, textes, enregistrements, ressources d’un professeur). Vous autorisez LinguaCap à les conserver et à les montrer aux seules personnes qui en ont besoin pour votre apprentissage : votre professeur, votre correcteur et l’équipe.',
       'Un professeur ne dépose que des ressources dont il détient les droits ou dont la licence permet l’usage avec ses élèves.',
+      'Vos avis et vos notes sur LinguaCap (application, fonctionnalités, cours, modules, exercices, examens) ne sont lus que par l’administration, pour améliorer le service ; elle peut vous répondre. Ils doivent rester honnêtes et respectueux.',
     ] },
     { id: 'disponibilite', title: 'Disponibilité du service', blocks: [
       'LinguaCap est en phase pilote : ses fonctions évoluent et le service peut être interrompu pour maintenance. L’équipe s’efforce de prévenir à l’avance des interruptions prévues.',
@@ -77,7 +81,9 @@ export const termsDocument: LegalDocument = {
       'Vous pouvez supprimer votre compte à tout moment depuis « Mon profil › Sécurité ». La suppression a lieu 14 jours plus tard et vous pouvez l’annuler d’ici là. Avant, vous pouvez télécharger vos données.',
     ] },
     { id: 'responsabilite', title: 'Responsabilité', blocks: [
-      '[À compléter par le responsable produit : limites de responsabilité, garanties, force majeure.]',
+      'LinguaCap est conçu et entretenu avec soin, mais sans garantie de résultat : vos progrès dépendent de votre travail, et un niveau validé dans LinguaCap ne garantit pas la réussite à un examen officiel.',
+      'L’éditeur n’est pas responsable d’un dommage dû à une cause qui ne lui est pas imputable : panne de votre appareil, de votre connexion ou d’un prestataire technique, usage du service contraire à ces conditions, cas de force majeure. Il ne répond pas non plus des contenus publiés par les utilisateurs ni des sites tiers vers lesquels LinguaCap renvoie (annonces, vidéos YouTube).',
+      'Rien dans ces conditions n’écarte ni ne limite la responsabilité de l’éditeur lorsque la loi l’interdit, ni les droits que vous tenez de la loi en tant que consommateur.',
     ] },
     { id: 'donnees', title: 'Données personnelles', blocks: [
       'Le traitement de vos données est décrit dans la politique de confidentialité.',
@@ -86,7 +92,9 @@ export const termsDocument: LegalDocument = {
       'Chaque version de ces conditions est datée. Une nouvelle version vous est présentée à votre connexion suivante.',
     ] },
     { id: 'contact', title: 'Droit applicable et contact', blocks: [
-      '[À compléter : droit applicable, juridiction compétente, médiation de la consommation le cas échéant, adresse de contact.]',
+      'Ces conditions sont soumises au droit camerounais. Si vous résidez dans un autre pays, vous gardez la protection que vous assurent les dispositions impératives de la loi de votre pays de résidence.',
+      'En cas de difficulté, écrivez d’abord à contact@emichfer.org : nous cherchons avec vous une solution amiable. À défaut, le litige est porté devant les juridictions camerounaises compétentes, sauf si la loi de votre pays de résidence vous permet de saisir les juridictions de votre domicile.',
+      'Pour toute question sur LinguaCap : contact@emichfer.org.',
     ] },
   ],
 };
@@ -99,14 +107,15 @@ export const privacyDocument: LegalDocument = {
   summary: 'Les données que LinguaCap traite, pourquoi, qui les voit, combien de temps elles sont gardées et comment exercer vos droits.',
   sections: [
     { id: 'responsable', title: 'Responsable du traitement', blocks: [
-      '[À compléter : identité et coordonnées du responsable du traitement, et du délégué à la protection des données s’il en est désigné un.]',
+      'Le responsable du traitement est Michel Eloka, éditeur de LinguaCap à titre individuel, domicilié à Paris (75008), France. Pour toute question sur vos données ou pour exercer vos droits : contact@emichfer.org. Aucun délégué à la protection des données n’est désigné.',
     ] },
     { id: 'donnees', title: 'Données traitées', blocks: [
       { list: [
-        'Compte : nom affiché, adresse e-mail vérifiée, rôle, langue apprise ou langues enseignées, photo et présentation facultatives. Le mot de passe est confié au service d’authentification : LinguaCap ne le lit jamais.',
-        'Inscription : rôle demandé, langues, présentation et lien professionnel d’un professeur, versions des textes acceptées et date d’acceptation, confirmation d’avoir au moins 15 ans.',
+        'Compte : nom affiché, adresse e-mail vérifiée, numéro de téléphone mobile vérifié par SMS lorsque LinguaCap vous le demande, rôle, langue apprise ou langues enseignées, photo et présentation facultatives. Le mot de passe est confié au service d’authentification : LinguaCap ne le lit jamais. Si vous vous connectez avec Google, Google nous transmet votre nom, votre adresse e-mail et, le cas échéant, votre photo de profil.',
+        'Inscription : rôle demandé, langues, présentation et lien professionnel d’un professeur, versions des textes acceptées et date d’acceptation, confirmation d’avoir au moins 15 ans. Élève de moins de 15 ans : la mention « moins de 15 ans » et la confirmation de l’accord d’un parent par la personne qui l’a invité, avec son auteur et sa date.',
         'Apprentissage : objectif, planning, séances, progression, réponses aux exercices, productions écrites et orales, résultats et corrections, carnet de mots et cartes de révision.',
         'Échanges : messages, questions sur le cours, signalements et notifications.',
+        'Avis : vos avis sur LinguaCap et ses fonctionnalités, vos notes des cours, modules, exercices et examens, les motifs choisis, votre réponse à la question « Recommanderiez-vous LinguaCap ? » et les réponses de l’équipe.',
         'Données techniques : journaux des services (méthode, adresse de la page sans donnée personnelle, statut, durée), sans adresse IP enregistrée par LinguaCap ; contexte joint à un signalement (version de l’application, taille d’écran, navigateur, système).',
       ] },
     ] },
@@ -114,20 +123,23 @@ export const privacyDocument: LegalDocument = {
       { list: [
         'fournir le service : compte, parcours, séances, corrections ;',
         'permettre le suivi par votre professeur et votre correcteur ;',
-        'protéger le service : vérification anti-robot à l’inscription, limites d’envoi, sécurité des comptes ;',
-        'mesurer l’usage du pilote par des statistiques sans nom ;',
-        'financer le service par des annonces Google affichées dans votre espace (voir « Publicités ») ;',
+        'protéger le service : vérification anti-robot à l’inscription, vérification de l’adresse e-mail et du numéro de téléphone, limites d’envoi, sécurité des comptes ;',
+        'mesurer l’usage du service par des statistiques sans nom ;',
+        'améliorer les cours et l’application à partir de vos avis et de vos notes, et vous répondre ;',
+        'financer le service par des annonces Google affichées dans votre espace et sur les fiches gratuites ouvertes sans compte (voir « Publicités ») ;',
         'vous écrire quand c’est nécessaire : inscription validée ou refusée, suppression programmée ou effectuée.',
       ] },
-      'Bases légales : [à valider par le responsable produit : exécution du contrat, intérêt légitime, consentement selon les traitements].',
+      'Bases légales : l’exécution du contrat qui vous lie à LinguaCap (compte, parcours, suivi, échanges, courriels de service) ; l’intérêt légitime de l’éditeur (sécurité du service, vérifications, statistiques sans nom, amélioration du service à partir de vos avis) ; votre consentement pour les annonces personnalisées et le lecteur YouTube, que vous pouvez retirer à tout moment.',
     ] },
     { id: 'destinataires', title: 'Qui y accède', blocks: [
       { list: [
         'vous-même ;',
         'votre professeur référent ou votre correcteur désigné, pour votre parcours, vos productions et vos messages ;',
-        'les membres habilités de l’équipe LinguaCap ;',
-        'nos prestataires techniques, pour notre compte seulement : Supabase (base de données, authentification, fichiers), Google Cloud Run (services), Cloudflare (relais du site et vérification anti-robot), Resend (courriels) [à compléter : pays d’hébergement et garanties des transferts].',
+        'vos suiveurs (un parent, par exemple), pour une synthèse de votre progression, quand vous les avez acceptés ou, pour un élève de moins de 15 ans, quand son professeur ou l’équipe les a rattachés ;',
+        'l’administration de LinguaCap : elle seule voit votre adresse e-mail, votre numéro de téléphone et vos avis (le professeur qui vous a invité voit seulement l’adresse à laquelle il a envoyé son invitation) ;',
+        'nos prestataires techniques, pour notre compte seulement : Supabase (base de données, authentification, fichiers ; hébergement en Irlande), Google Cloud Run (services ; hébergement en Belgique), Cloudflare (relais du site et vérification anti-robot), Resend (courriels) et Twilio (codes de vérification envoyés par SMS) ; Google aussi, si vous choisissez de vous connecter avec votre compte Google.',
       ] },
+      'Certains de ces prestataires peuvent traiter des données hors de l’Union européenne, notamment aux États-Unis. Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne ou par le cadre de protection des données entre l’Union européenne et les États-Unis.',
       'Vos données ne sont pas vendues. LinguaCap ne transmet à Google ni votre nom, ni votre adresse, ni votre travail : les annonces sont choisies par Google à partir de la page affichée et de votre navigateur (voir « Publicités »).',
     ] },
     { id: 'durees', title: 'Durées de conservation', blocks: [
@@ -136,32 +148,34 @@ export const privacyDocument: LegalDocument = {
         'demande d’inscription dont l’adresse n’est pas confirmée : expirée après 7 jours, effacée 30 jours plus tard ; demande refusée ou retirée : effacée aussitôt ;',
         'notifications : 90 jours ; journal des révisions de cartes : 12 mois ; journal des courriels envoyés (sans leur contenu) : 90 jours ;',
         'sauvegardes : 30 jours ; un compte effacé en disparaît au plus tard 30 jours après son effacement ;',
-        'journaux techniques des services : [à compléter : durée de conservation de l’hébergeur].',
+        'avis et notes : tant que votre compte existe (voir ci-dessous pour un compte supprimé) ;',
+        'journaux techniques des services : 30 jours au plus.',
       ] },
     ] },
     { id: 'suppression', title: 'Ce que devient votre compte supprimé', blocks: [
-      'Sont effacés : votre profil (nom, adresse, photo, présentation), votre compte d’authentification, vos messages et vos questions, vos réponses, vos textes et vos enregistrements, votre carnet de mots, vos cartes et les fichiers que vous avez déposés.',
-      'Restent, sans lien avec vous : les chiffres (séances faites, scores, dates), rattachés à un identifiant qui ne renvoie plus à personne. Un signalement garde son texte, qui décrit un contenu, mais plus son auteur.',
+      'Sont effacés : votre profil (nom, adresse, téléphone, photo, présentation), votre compte d’authentification, vos messages et vos questions, vos réponses, vos textes et vos enregistrements, votre carnet de mots, vos cartes, les fichiers que vous avez déposés, ainsi que le texte de vos avis, les motifs choisis et les réponses de l’équipe.',
+      'Restent, sans lien avec vous : les chiffres (séances faites, scores, notes données aux contenus, dates), rattachés à un identifiant qui ne renvoie plus à personne. Un signalement garde son texte, qui décrit un contenu, mais plus son auteur.',
     ] },
     { id: 'droits', title: 'Vos droits', blocks: [
       { list: [
         'accès et portabilité : « Mon profil › Sécurité › Télécharger mes données » produit un document JSON de vos données ;',
         'rectification : « Mon profil » ;',
         'effacement : « Mon profil › Sécurité › Supprimer mon compte » ;',
-        'limitation et opposition : [à compléter : adresse de contact] ;',
-        'réclamation auprès de la Commission nationale de l’informatique et des libertés (CNIL).',
+        'limitation, opposition et toute autre demande : écrivez à contact@emichfer.org, nous répondons dans un délai d’un mois ;',
+        'réclamation auprès de la Commission nationale de l’informatique et des libertés (CNIL) ou de l’autorité de protection des données de votre pays.',
       ] },
     ] },
     { id: 'mineurs', title: 'Mineurs', blocks: [
-      'L’inscription publique est réservée aux personnes d’au moins 15 ans. En dessous, l’accès passe par l’invitation d’un professeur [à compléter : modalités d’accord du représentant légal].',
+      'L’inscription publique est réservée aux personnes d’au moins 15 ans. Un élève plus jeune ne rejoint LinguaCap que sur l’invitation d’un professeur ou de l’équipe, qui confirme avoir l’accord écrit d’un parent ou du représentant légal ; cette confirmation est gardée avec son auteur et sa date.',
+      'Le parent ou le représentant légal exerce les droits de l’enfant (accès, correction, suppression du compte) en écrivant à contact@emichfer.org. Aucune annonce personnalisée n’est montrée à un élève de moins de 15 ans.',
     ] },
     { id: 'publicites', title: 'Publicités', blocks: [
-      'Votre espace affiche des annonces Google AdSense à quelques emplacements (accueil, bibliothèque, résultats, fin des cartes), jamais pendant un cours, un exercice, un examen ni une vidéo du Ciné-club. L’administration peut les couper pour un compte.',
+      'Votre espace affiche des annonces Google AdSense à quelques emplacements (accueil, bibliothèque, résultats, fin des cartes), jamais pendant un cours, un exercice, un examen ni une vidéo du Ciné-club. Les fiches gratuites « Apprendre l’allemand » en montrent une, discrète, aux visiteurs qui ne sont pas connectés. L’administration peut couper les annonces d’un compte ou d’un emplacement.',
       'Google peut déposer des cookies et lire des identifiants de votre navigateur pour choisir, limiter et mesurer les annonces ; il agit alors comme responsable de ses propres traitements, décrits dans ses règles de confidentialité. En Europe, au Royaume-Uni et en Suisse, votre choix vous est demandé à votre arrivée : sans votre accord, les annonces ne sont pas personnalisées. Vous pouvez aussi régler les annonces dans les paramètres de votre compte Google.',
-      'Pour un élève de moins de 15 ans, les annonces sont demandées avec le traitement des enfants : jamais d’annonce personnalisée. [à valider par le responsable produit]',
+      'Pour un élève de moins de 15 ans, les annonces sont demandées avec le traitement des enfants : jamais d’annonce personnalisée.',
     ] },
     { id: 'stockage', title: 'Cookies et stockage dans le navigateur', blocks: [
-      'LinguaCap lui-même n’utilise aucun traceur publicitaire ; les annonces de Google en déposent (voir « Publicités »). Le navigateur garde votre session de connexion et quelques préférences d’affichage. La vérification anti-robot de l’inscription est fournie par Cloudflare [à vérifier : informations déposées par ce service]. Les vidéos du Ciné-club passent par le lecteur YouTube sans cookie, chargé seulement après votre accord.',
+      'LinguaCap lui-même n’utilise aucun traceur publicitaire ; les annonces de Google en déposent (voir « Publicités »). Le navigateur garde votre session de connexion et quelques préférences d’affichage. La vérification anti-robot de l’inscription est fournie par Cloudflare Turnstile : elle examine des informations techniques sur votre navigateur et votre appareil, dont l’adresse IP, pour distinguer une personne d’un robot, et Cloudflare s’engage à ne pas s’en servir pour de la publicité. Les vidéos du Ciné-club passent par le lecteur YouTube sans cookie, chargé seulement après votre accord.',
     ] },
     { id: 'securite', title: 'Sécurité', blocks: [
       'Les échanges sont chiffrés (HTTPS), chaque rôle n’accède qu’à ce dont il a besoin, les fichiers privés ne sont servis que par des adresses temporaires et les mots de passe ne sont jamais lus par LinguaCap.',

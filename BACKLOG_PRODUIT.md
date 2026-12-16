@@ -67,6 +67,9 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-086 | Textes juridiques acceptés par tout compte, invité compris, avant d’utiliser LinguaCap | P0 · ✅ livré | S | EVO-016 |
 | EVO-087 | Ciné-club conforme aux règles de YouTube : barre collée sous l’image, discrète pendant la lecture, lien « Regarder sur YouTube » | P0 · ✅ livré | S | EVO-083 |
 | EVO-088 | Fiches gratuites « Apprendre l’allemand » ouvertes à tous, avec exercice d’essai ; robots.txt, plan du site et pages introuvables non indexées | P0 · ✅ fait, à déployer | M | EVO-085 |
+| EVO-089 | Textes juridiques complétés et validés, inscription publique ouverte ; accord d’un parent confirmé pour un élève de moins de 15 ans | P0 · ✅ fait, à déployer | M | EVO-086 |
+| EVO-090 | Fiches gratuites : encadré « avant-goût » vers l’inscription et la connexion, annonce discrète pour les visiteurs (emplacement « Fiches gratuites ») | P0 · ✅ fait, à déployer | S | EVO-088 |
+| EVO-091 | Avis et notes : chaque utilisateur donne son avis et note cours, modules, exercices et examens ; indicateurs, alertes et réponses pour l’administration | P0 · (en cours) | L | — |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -557,9 +560,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     fenêtre revient à chaque ouverture tant que le compte n’a pas accepté ; une nouvelle version la fait revenir.
   - « Plus tard » retiré (report gardé dans l’onglet, oublié à la connexion) ; le serveur garde la règle
     `termsPending` et l’enregistrement de l’acceptation (`POST /me/terms`).
-  - Reste à compléter par le responsable produit avant d’activer : éditeur (nom, forme, adresse, immatriculation),
-    adresse de contact, droit applicable et juridiction, autorité de contrôle, accord du représentant légal des moins
-    de 15 ans, pays d’hébergement et transferts, durée des journaux.
+  - Textes complétés et validés avec EVO-089 : la fenêtre s’active avec ce déploiement.
 - ✅ **EVO-087 Ciné-club conforme aux règles de YouTube.** *Livré le 15/12/2026 (289e36d).* Demande du responsable
   produit : boutons superposés à la vidéo, apparaissant au toucher, logo YouTube retiré puis remis aux couleurs de
   LinguaCap avec son lien. Les règles de YouTube interdisent tout élément posé sur le lecteur et toute retouche de son
@@ -588,6 +589,35 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Moteurs de recherche : `robots.txt` (espaces connectés et API exclus, robot d’AdSense admis partout) et
     `sitemap.xml` (accueil, fiches, application, textes juridiques) publiés par la version hébergée ; une adresse
     inconnue, fiche comprise, affiche « Page introuvable » avec la consigne de ne pas l’indexer.
+- ✅ **EVO-089 Textes juridiques validés, inscription ouverte, accord d’un parent.** *Fait le 16/12/2026, à déployer.*
+  Le responsable produit fournit les informations de l’éditeur et demande d’ouvrir l’inscription.
+  - Textes complétés : éditeur Michel Eloka, à titre individuel, Paris (75008) ; contact contact@emichfer.org ; droit
+    camerounais, protections impératives du pays de résidence gardées ; réclamation à la CNIL ou à l’autorité du pays ;
+    hébergement en Irlande (Supabase) et en Belgique (Cloud Run), transferts encadrés ; journaux 30 jours au plus ;
+    limites de responsabilité ; vérification anti-robot décrite. Ils annoncent aussi ce qui arrive (connexion avec
+    Google, numéro de téléphone vérifié par SMS, accès immédiat réglable, avis et notes) pour ne pas redemander
+    l’acceptation. L’administration seule voit l’adresse e-mail et le téléphone (le professeur qui invite voit
+    l’adresse de son invitation). Bandeau « provisoire » retiré ; la fenêtre d’acceptation (EVO-086) s’active.
+  - Inscription publique ouverte (élève autonome ou professeur), examinée par l’administration ; 15 ans minimum.
+  - Moins de 15 ans : l’invitation d’un élève demande toujours son âge ; « moins de 15 ans » exige de cocher « J’ai
+    l’accord écrit d’un parent ou du représentant légal… », de même que le passage d’un élève à « moins de 15 ans » dans
+    sa fiche (fenêtre de confirmation). Le serveur refuse sans cet accord et le garde dans l’historique (auteur, date).
+- ✅ **EVO-090 Fiches gratuites : avant-goût et annonce discrète.** *Fait le 16/12/2026, à déployer.* Demande du
+  responsable produit : les fiches ne sont qu’un « amuse-gueule », avec de quoi s’inscrire ou se connecter, et des
+  publicités discrètes sur la version gratuite.
+  - Encadré « Ces fiches ne sont qu’un avant-goût » en bas de chaque page : ce qu’apporte le parcours complet,
+    « Créer un compte » et « Se connecter » ; un compte déjà connecté voit « Retrouver mon espace ».
+  - Une annonce par page pour les visiteurs non connectés : sous l’encadré de la liste, après l’exercice d’une fiche ;
+    jamais au milieu d’une explication ni d’un exercice, aucune pour un compte connecté.
+  - Nouvel emplacement « Fiches gratuites » dans « Publicités » (réglage général et interrupteur), lu sans compte par
+    `GET /public/ads` ; il réutilise le bloc AdSense de la bibliothèque.
+- **EVO-091 Avis et notes.** *(en cours)* Demande du responsable produit, 16/12/2026 : chaque utilisateur donne son
+  avis sur l’application, une fonctionnalité ou les cours, et note chaque cours, module, exercice ou examen ; les avis
+  remontent à l’administration, avec des indicateurs pour améliorer l’expérience. Décisions : tous les comptes ;
+  administration seule ; avis nominatifs, réponse et « traité » avec avis à l’auteur ; note de recommandation (0 à 10)
+  environ tous les 3 mois ; alerte sur un contenu mal noté ; motifs rapides pour une note basse ; avis des professeurs
+  sur les outils de suivi et de correction ; note discrète en fin d’activité, une fois par contenu, et « Donner mon
+  avis » toujours accessible.
 
 
 ## P1 · Correctifs
@@ -793,7 +823,9 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     EVO-084 (vitrine dans le navigateur, pas dans l’application) ; livrés en production le 15/12/2026.
 13. ✅ **« Publicité »** : EVO-085 (annonces Google AdSense), EVO-086 (textes juridiques acceptés par tous) ; livrés en production le 15/12/2026.
 14. ✅ **« Ciné-club conforme »** : EVO-087 (barre sous l’image, lien « Regarder sur YouTube ») ; livré en production le 15/12/2026.
-15. **« Contenu public »** : EVO-088 (fiches « Apprendre l’allemand », robots.txt, plan du site) ; fait, à déployer.
+15. **« Contenu public et ouverture »** : EVO-088 (fiches « Apprendre l’allemand », robots.txt, plan du site), EVO-089
+    (textes validés, inscription ouverte, accord d’un parent), EVO-090 (avant-goût et annonce des fiches) ; faits, à
+    déployer avec EVO-091 (avis et notes, en cours).
 
 ## Questions encore ouvertes
 

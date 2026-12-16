@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.29.0",
+    "version": "1.30.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -2879,6 +2879,43 @@
                   "items": {
                     "$ref": "#/components/schemas/PublicLanguage"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/public/ads": {
+      "get": {
+        "operationId": "getPublicAds",
+        "summary": "Emplacements publicitaires des pages publiques, sans compte",
+        "description": "Route lue sans session, comme /public/languages : la passerelle exige le secret de liaison du proxy, ne relaie aucun paramètre et répond avec Cache-Control: public, max-age=300. Réglage général des publicités (droit « Régler les publicités ») appliqué aux fiches gratuites ; aucune donnée personnelle.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Emplacements publics actifs",
+            "headers": {
+              "Cache-Control": {
+                "description": "public, max-age=300",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAds"
                 }
               }
             }
@@ -12691,11 +12728,15 @@
           "under15": {
             "type": "boolean",
             "default": false,
-            "description": "Élève invité de moins de 15 ans (professeur référent, administration ; refusé pour un autre rôle) : un suiveur invité ensuite par eux est rattaché sans son accord (1.16.0)."
+            "description": "Élève invité de moins de 15 ans (professeur référent, administration ; refusé pour un autre rôle) : un suiveur invité ensuite par eux est rattaché sans son accord (1.16.0). Exige parentalConsent = true (1.30.0, 400 sinon)."
           },
           "testAccount": {
             "type": "boolean",
             "description": "Administration testeuse seulement (1.17.0) : false pour inviter un vrai compte (true par défaut) ; ignoré pour les autres, dont l’invitation suit leur marquage testeur."
+          },
+          "parentalConsent": {
+            "type": "boolean",
+            "description": "Élève de moins de 15 ans (1.30.0) : l’auteur confirme avoir l’accord écrit d’un parent ou du représentant légal ; exigé avec under15 = true, gardé à l’historique (identity.invitation_sent)."
           }
         },
         "description": "Une adresse a une seule invitation : inviter de nouveau une adresse non activée réémet son invitation."
@@ -31023,6 +31064,10 @@
         "properties": {
           "under15": {
             "type": "boolean"
+          },
+          "parentalConsent": {
+            "type": "boolean",
+            "description": "Exigé (true) pour passer l’élève à moins de 15 ans (1.30.0, 400 sinon) : l’auteur confirme avoir l’accord écrit d’un parent ou du représentant légal."
           }
         }
       },
@@ -32881,7 +32926,8 @@
           "bibliotheque",
           "module",
           "examens",
-          "cartes"
+          "cartes",
+          "fiches"
         ],
         "properties": {
           "accueil": {
@@ -32898,9 +32944,12 @@
           },
           "cartes": {
             "type": "boolean"
+          },
+          "fiches": {
+            "type": "boolean"
           }
         },
-        "description": "État propre de chaque emplacement d’annonces (EVO-085, 1.29.0) : accueil des espaces, bibliothèque, après une séance ou un module (module), résultats d’examens (examens), fin d’une série de cartes."
+        "description": "État propre de chaque emplacement d’annonces (EVO-085, 1.29.0) : accueil des espaces, bibliothèque, après une séance ou un module (module), résultats d’examens (examens), fin d’une série de cartes, fiches gratuites des pages publiques (fiches, 1.30.0)."
       },
       "AdSettings": {
         "type": "object",
@@ -32954,12 +33003,35 @@
               },
               "cartes": {
                 "type": "boolean"
+              },
+              "fiches": {
+                "type": "boolean"
               }
             },
             "description": "Emplacements à régler ; les autres gardent leur état."
           }
         },
         "description": "Changement partiel du réglage général des publicités (EVO-085, 1.29.0)."
+      },
+      "PublicAds": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "placements"
+        ],
+        "properties": {
+          "placements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "fiches"
+              ]
+            },
+            "description": "Emplacements des pages publiques où une annonce peut paraître ; vide quand la plateforme ou l’emplacement est coupé."
+          }
+        },
+        "description": "Publicités des pages publiques pour les visiteurs sans compte (EVO-090, 1.30.0) : fiches gratuites « Apprendre l’allemand »."
       }
     }
   }

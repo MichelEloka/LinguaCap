@@ -724,11 +724,12 @@
       "title": "Indiquer qu’un élève a moins de 15 ans",
       "where": "/espace/utilisateurs",
       "steps": [
-        "Ouvrir « Utilisateurs », puis la fiche d’un élève.",
-        "Dans « Suiveurs », activer « Élève de moins de 15 ans ».",
+        "Ouvrir « Utilisateurs », puis la fiche d’un élève.",
+        "Dans « Suiveurs », activer « Élève de moins de 15 ans » : la fenêtre « Élève de moins de 15 ans » s’ouvre.",
+        "Cocher « J’ai l’accord écrit d’un parent ou du représentant légal… », puis cliquer « Confirmer ».",
         "Le désactiver."
       ],
-      "expected": "Le réglage est enregistré ; au retrait, « Mention « moins de 15 ans » retirée. » s’affiche. Les liens imposés portent « Imposé, élève de moins de 15 ans »."
+      "expected": "« Confirmer » reste grisé tant que la case d’accord n’est pas cochée ; « Annuler » ne change rien. Confirmé, « Élève marqué « moins de 15 ans ». » s’affiche ; au retrait, « Mention « moins de 15 ans » retirée. ». Les liens imposés portent « Imposé, élève de moins de 15 ans »."
     },
     {
       "id": "admin.suiveurs.eleves-suivis",
@@ -935,9 +936,9 @@
         "Ouvrir « Invitations » et cliquer « Inviter un utilisateur ».",
         "Dans « Rôle », choisir « Élève ».",
         "Remplir « Nom complet », « Adresse e-mail », « Professeur référent » (ou « Aucun : élève autonome ») et « Langue apprise ».",
-        "Activer « Élève de moins de 15 ans » si besoin, puis cliquer « Envoyer l’invitation »."
+        "Répondre à « L’élève a-t-il moins de 15 ans ? » ; pour « Oui, moins de 15 ans », cocher « J’ai l’accord écrit d’un parent ou du représentant légal… », puis cliquer « Envoyer l’invitation »."
       ],
-      "expected": "« Invitation envoyée à {adresse}. » s’affiche et l’invitation apparaît « En attente » dans la liste."
+      "expected": "Sans réponse à la question de l’âge, ou sans la case d’accord pour un élève de moins de 15 ans, l’invitation ne part pas. Sinon, « Invitation envoyée à {adresse}. » s’affiche et l’invitation apparaît « En attente » dans la liste."
     },
     {
       "id": "admin.invitations.inviter-professeur",
@@ -2193,7 +2194,7 @@
         "Couper l’emplacement « Accueil », puis ouvrir l’espace d’un élève.",
         "Revenir sur « Publicités » et rétablir « Accueil »."
       ],
-      "expected": "« Emplacement « Accueil » coupé. » s’affiche et le compteur passe à 4 emplacements sur 5 ; l’élève n’a plus d’annonce à l’accueil mais en garde dans la bibliothèque. Rétabli, l’annonce revient à l’accueil."
+      "expected": "« Emplacement « Accueil » coupé. » s’affiche et le compteur passe à 5 emplacements sur 6 ; l’élève n’a plus d’annonce à l’accueil mais en garde dans la bibliothèque. Rétabli, l’annonce revient à l’accueil."
     },
     {
       "id": "admin.publicites.plateforme",
@@ -2207,6 +2208,19 @@
         "Revenir sur « Publicités » et les rétablir."
       ],
       "expected": "« Publicités coupées sur toute la plateforme. » s’affiche ; plus personne ne voit d’annonce, et les emplacements gardent leur état. Rétablies, les annonces reviennent aux emplacements actifs."
+    },
+    {
+      "id": "admin.publicites.fiches",
+      "area": "publicites",
+      "title": "Annonce des fiches gratuites pour les visiteurs",
+      "where": "/espace/publicites",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Régler les publicités »",
+      "steps": [
+        "Dans « Publicités », repérer l’emplacement « Fiches gratuites ».",
+        "Dans une fenêtre de navigation privée (sans être connecté), ouvrir /apprendre puis une fiche.",
+        "Couper « Fiches gratuites », puis rouvrir /apprendre dans la fenêtre privée."
+      ],
+      "expected": "Le visiteur voit une seule annonce discrète sous la mention « Publicité » : en bas de la liste, ou après l’exercice d’une fiche ; un compte connecté n’en voit aucune sur les fiches. Coupé, plus aucune annonce sur les fiches. (Les annonces ne s’affichent que sur linguacap.emichfer.org.)"
     },
     {
       "id": "admin.telephone.barre-du-bas",

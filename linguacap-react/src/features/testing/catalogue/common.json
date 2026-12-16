@@ -278,13 +278,26 @@
     {
       "id": "common.apprendre.aller-plus-loin",
       "area": "apprendre",
-      "title": "Encadré « Un parcours complet, à votre rythme »",
+      "title": "Encadré « Ces fiches ne sont qu’un avant-goût »",
       "where": "/apprendre",
       "steps": [
-        "En bas de la liste ou d’une fiche, cliquer « Découvrir le parcours », revenir, puis cliquer « Se connecter »."
+        "En bas de la liste ou d’une fiche, lire l’encadré, cliquer « Découvrir le parcours » et revenir.",
+        "Cliquer « Créer un compte », revenir, puis cliquer « Se connecter ».",
+        "Se connecter, puis rouvrir une fiche."
       ],
-      "expected": "« Découvrir le parcours » ouvre l’accueil à la section « Le parcours » ; « Se connecter » ouvre /connexion.",
-      "condition": "Non connecté"
+      "expected": "L’encadré dit que les fiches ne sont qu’un avant-goût et liste ce qu’apporte le parcours complet. « Découvrir le parcours » ouvre l’accueil à la section « Le parcours », « Créer un compte » ouvre /inscription et « Se connecter » /connexion. Connecté, l’encadré propose seulement « Retrouver mon espace »."
+    },
+    {
+      "id": "common.apprendre.publicite",
+      "area": "apprendre",
+      "title": "Annonce discrète sur les fiches gratuites",
+      "where": "/apprendre",
+      "condition": "Non connecté, sur linguacap.emichfer.org",
+      "steps": [
+        "Dans une fenêtre de navigation privée, ouvrir /apprendre et descendre en bas de la liste.",
+        "Ouvrir une fiche et descendre après l’exercice d’essai."
+      ],
+      "expected": "Une seule annonce par page, sous la mention « Publicité », après le contenu (jamais au milieu d’une explication ni d’un exercice) ; si Google n’a pas d’annonce, rien ne s’affiche. Un compte connecté n’en voit aucune sur les fiches."
     },
     {
       "id": "common.apprendre.fiche-inconnue",
@@ -618,7 +631,7 @@
         "Cliquer « Se connecter », revenir, puis cliquer « Retour à l’accueil »."
       ],
       "expected": "« Les inscriptions ouvriront bientôt » s’affiche avec « Vous avez reçu une invitation ? » ; aucun « Créer un compte » n’apparaît sur l’accueil ni sur la connexion.",
-      "condition": "Inscriptions fermées (état actuel tant que les textes juridiques sont provisoires)"
+      "condition": "Inscriptions refermées par l’équipe (elles sont ouvertes depuis le 16/12/2026)"
     },
     {
       "id": "common.inscription.compte-eleve",
@@ -696,7 +709,7 @@
         "Cliquer un titre du « Sommaire ».",
         "Sur téléphone, ouvrir le « Sommaire » repliable en tête du texte."
       ],
-      "expected": "La page affiche le titre, « Version de décembre 2026 · 2026-12 », le bandeau « Texte provisoire, à valider par le responsable produit. » et des sections numérotées ; le sommaire mène à la section choisie."
+      "expected": "La page affiche le titre, « Version de décembre 2026 · 2026-12 » et des sections numérotées, sans bandeau « Texte provisoire » ; l’éditeur (Michel Eloka) et l’adresse contact@emichfer.org sont indiqués. Le sommaire mène à la section choisie."
     },
     {
       "id": "common.juridique.confidentialite",
@@ -720,7 +733,7 @@
         "Dans « Conditions d’utilisation et confidentialité », ouvrir les deux liens.",
         "Cliquer « J’accepte »."
       ],
-      "expected": "Les liens s’ouvrent dans un nouvel onglet ; « Merci : les textes en vigueur sont acceptés. » s’affiche, l’espace s’ouvre et la fenêtre ne revient plus. Tant que les textes sont provisoires (état actuel), aucune fenêtre ne s’affiche.",
+      "expected": "Les liens s’ouvrent dans un nouvel onglet ; « Merci : les textes en vigueur sont acceptés. » s’affiche, l’espace s’ouvre et la fenêtre ne revient plus.",
       "condition": "Textes juridiques validés et pas encore acceptés par le compte"
     },
     {

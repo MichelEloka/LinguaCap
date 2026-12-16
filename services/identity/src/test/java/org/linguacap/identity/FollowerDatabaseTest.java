@@ -229,11 +229,15 @@ class FollowerDatabaseTest {
     void unLienImposeExigeLaMajoriteEtNeSeRetirePasParLEleveNiLeSuiveur() throws SQLException {
         Account teacher = account(profile("teacher", "active", null));
         Account learner = account(profile("learner", "active", teacher.id()));
-        assertTrue(followers.setUnder15(caller(teacher), learner.id(), true, ""));
-        assertFalse(followers.setUnder15(caller(teacher), learner.id(), true, ""));
+        // Moins de 15 ans : l'accord d'un parent confirmé par l'auteur est exigé (EVO-089), puis gardé à l'historique.
+        assertEquals(400, status(() -> followers.setUnder15(caller(teacher), learner.id(), true, null, "")));
+        assertEquals(0, events("identity.learner_under_fifteen_changed", learner.id()));
+        assertTrue(followers.setUnder15(caller(teacher), learner.id(), true, true, ""));
+        assertFalse(followers.setUnder15(caller(teacher), learner.id(), true, null, ""));
         assertEquals(1, events("identity.learner_under_fifteen_changed", learner.id()));
+        assertEquals("true", eventData("identity.learner_under_fifteen_changed", learner.id(), "parentalConsent"));
         Account stranger = account(profile("teacher", "active", null));
-        assertEquals(403, status(() -> followers.setUnder15(caller(stranger), learner.id(), false, "")));
+        assertEquals(403, status(() -> followers.setUnder15(caller(stranger), learner.id(), false, null, "")));
 
         followers.invite(caller(teacher), learner.id(), "papa@test.example.org", "Papa", "parent", "");
         UUID link = linkOf(learner.id(), "papa@test.example.org");

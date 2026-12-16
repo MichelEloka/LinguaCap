@@ -114,15 +114,27 @@ final class AccountRules {
 
     /**
      * Case « moins de 15 ans » d'une invitation : réservée aux invitations d'élèves (400 sinon) ; le professeur
-     * référent ou l'administration la posent.
+     * référent ou l'administration la posent. Un élève de moins de 15 ans n'est invité que si l'inviteur confirme avoir
+     * l'accord d'un parent ou du représentant légal (parentalConsent, EVO-089 ; 400 sinon).
      */
-    static boolean checkInvitationUnder15(String role, Boolean under15) {
+    static boolean checkInvitationUnder15(String role, Boolean under15, Boolean parentalConsent) {
         if (under15 == null || !under15) return false;
         if (!"learner".equals(role)) {
             throw HttpError.badRequest("La case « moins de 15 ans » concerne uniquement les invitations d’élèves.");
         }
+        checkParentalConsent(parentalConsent);
         return true;
     }
+
+    /** Élève de moins de 15 ans : l'accord d'un parent ou du représentant légal est confirmé par l'auteur (EVO-089). */
+    static void checkParentalConsent(Boolean parentalConsent) {
+        if (!Boolean.TRUE.equals(parentalConsent)) {
+            throw HttpError.badRequest(PARENTAL_CONSENT_REQUIRED);
+        }
+    }
+
+    static final String PARENTAL_CONSENT_REQUIRED =
+            "Pour un élève de moins de 15 ans, confirmez avoir l’accord d’un parent ou du représentant légal.";
 
     static String invitationStatus(OffsetDateTime acceptedAt, OffsetDateTime cancelledAt,
                                    OffsetDateTime expiresAt, OffsetDateTime now) {
@@ -230,11 +242,12 @@ final class AccountRules {
 
     /**
      * Publicités (EVO-085) : jamais pour le supra administrateur ni pour le chef administrateur ; pour tout autre compte,
-     * selon son réglage (activé par défaut), aux emplacements actifs du réglage général (aucun s'il est coupé).
+     * selon son réglage (activé par défaut), aux emplacements actifs des espaces dans le réglage général (aucun s'il est
+     * coupé). Les emplacements des pages publiques (fiches gratuites) ne concernent que les visiteurs sans compte.
      */
     static List<String> adPlacements(Account account, AdSettings settings) {
         if (!account.adsEnabled() || AdminRights.superAdmin(account) || AdminRights.chief(account)) return List.of();
-        return settings.activePlacements();
+        return settings.accountPlacements();
     }
 
     static boolean adsShown(Account account, AdSettings settings) {
@@ -261,7 +274,7 @@ final class AccountRules {
         if (placements == null) return;
         for (Map.Entry<String, Boolean> placement : placements.entrySet()) {
             if (!AdSettings.PLACEMENTS.contains(placement.getKey())) {
-                throw HttpError.badRequest("Emplacement inconnu : accueil, bibliotheque, module, examens ou cartes.");
+                throw HttpError.badRequest("Emplacement inconnu : accueil, bibliotheque, module, examens, cartes ou fiches.");
             }
             if (placement.getValue() == null) throw HttpError.badRequest("Indiquez vrai ou faux pour chaque emplacement.");
         }

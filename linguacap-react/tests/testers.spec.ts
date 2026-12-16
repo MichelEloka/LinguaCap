@@ -200,6 +200,7 @@ test('comptes sans « Tests », mention et case des invitations d’un testeur',
   await expect(dialog.getByRole('checkbox', { name: /Compte de test/ })).toBeChecked();
   await dialog.getByLabel('Nom complet').fill('Bastien Roy');
   await dialog.getByLabel('Adresse e-mail').fill('bastien.roy@exemple.fr');
+  await dialog.getByRole('radio', { name: 'Non, 15 ans ou plus' }).check();
   await dialog.getByRole('button', { name: 'Envoyer l’invitation' }).click();
   await expect(page.getByRole('row', { name: /Bastien Roy/ }).getByText('Compte de test')).toBeVisible();
   await expect(page.getByRole('row', { name: /Lina Martin/ }).getByText('Compte de test')).toBeVisible();
