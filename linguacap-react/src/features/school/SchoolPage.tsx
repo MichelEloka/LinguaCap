@@ -21,7 +21,7 @@ import { NoSchool, PendingSchool } from './school-join';
 import { memberCounts, refreshProfile, RoleBadge, SchoolMark } from './school-parts';
 import { ClassmatesPanel, RankingPanel } from './school-ranking';
 import { PeersPanel } from './school-peers';
-import { TeacherMembers, TeacherPresentation, TeacherRequests, TeacherSettings } from './school-teacher';
+import { LeaveCard, TeacherMembers, TeacherPresentation, TeacherRequests, TeacherSettings } from './school-teacher';
 import { WallPanel } from './school-wall';
 import './school.css';
 
@@ -54,7 +54,7 @@ function SchoolHeader({ school }: { school: SchoolDetail }) {
   );
 }
 
-function SchoolInfo({ school }: { school: SchoolDetail }) {
+function SchoolInfo({ token, school, onChange }: { token: string; school: SchoolDetail; onChange: (school: SchoolDetail | null) => void }) {
   return (
     <div className="sc-grid">
       <Card title="Présentation" icon={<BookOpenText size={18} />}>
@@ -80,6 +80,7 @@ function SchoolInfo({ school }: { school: SchoolDetail }) {
           ))}
         </ul>
       </Card>
+      <LeaveCard token={token} school={school} onChange={onChange} />
     </div>
   );
 }
@@ -179,7 +180,7 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
               <PeersPanel token={token} school={school} selected={peer}
                 onSelect={(learnerId) => choose('messages', learnerId ? { eleve: learnerId } : undefined)} />
             )}
-            {tab === 'presentation' && <SchoolInfo school={school} />}
+            {tab === 'presentation' && <SchoolInfo token={token} school={school} onChange={change} />}
           </>
         )}
       </TabPanel>

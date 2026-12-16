@@ -241,16 +241,20 @@ function LogoCard({ token, school, onChange }: { token: string; school: SchoolDe
   );
 }
 
-function LeaveCard({ token, school, onChange }: { token: string; school: SchoolDetail; onChange: Change }) {
+/** Départ d'un membre : professeur (règles du principal) ou élève (autonome ensuite si son référent enseigne dans l'école). */
+export function LeaveCard({ token, school, onChange }: { token: string; school: SchoolDetail; onChange: Change }) {
   const [leaving, setLeaving] = useState(false);
   const toast = useToast();
   const principal = isPrincipal(school);
+  const learner = school.me?.role === 'learner';
   const alone = (school.teachers ?? []).length <= 1;
   return (
     <Card title="Quitter l’école" icon={<LogOut size={18} />}
-      description={principal
-        ? alone ? 'Vous êtes le seul professeur : en partant, vous supprimez l’école.' : 'Transmettez d’abord votre rôle de principal à un autre professeur de l’école (onglet « Membres »).'
-        : 'Vos élèves de l’école seront confiés au principal.'}>
+      description={learner
+        ? 'Vous ne verrez plus vos camarades, le classement ni le fil. Si votre professeur référent enseigne dans l’école, vous poursuivez ensuite en autonomie.'
+        : principal
+          ? alone ? 'Vous êtes le seul professeur : en partant, vous supprimez l’école.' : 'Transmettez d’abord votre rôle de principal à un autre professeur de l’école (onglet « Membres »).'
+          : 'Vos élèves de l’école seront confiés au principal.'}>
       <div className="sc-row">
         <button type="button" className="btn btn-outline" disabled={principal && !alone} onClick={() => setLeaving(true)}>
           <LogOut size={16} aria-hidden="true" /> {principal && alone ? 'Quitter et supprimer l’école' : 'Quitter l’école'}

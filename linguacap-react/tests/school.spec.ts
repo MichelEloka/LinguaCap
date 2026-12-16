@@ -191,6 +191,14 @@ test('élève sans école : code d’invitation, puis demande retirée ; la coul
   await expect.poll(() => palette(page)).toBe('marine');
   await expect(tabs(page).getByRole('tab')).toHaveText(['Camarades', 'Classement', 'Fil de l’école', 'Messages', 'L’école']);
   await expect(page.getByRole('list', { name: 'Élèves de l’école' }).getByText('Hugo P. (vous)')).toBeVisible();
+
+  // Départ de l'élève depuis l'onglet « L’école » : la page revient au choix d'une école, l'espace reprend le vert.
+  await tabs(page).getByRole('tab', { name: 'L’école' }).click();
+  await page.getByRole('button', { name: 'Quitter l’école' }).click();
+  await page.getByRole('dialog', { name: 'Quitter l’école' }).getByRole('button', { name: 'Quitter l’école' }).click();
+  await expect(page.getByText('Vous avez quitté l’école.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'J’ai un code d’invitation' })).toBeVisible();
+  await expect.poll(() => palette(page)).not.toBe('marine');
 });
 
 test('élève : camarades, classement par niveau visé, fil et signalement, préférence « Ne pas apparaître »', async ({ page }) => {
