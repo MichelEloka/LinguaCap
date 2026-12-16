@@ -41,7 +41,7 @@ public class IdentityResource {
     String openLanguages;
 
     /** Version courante des conditions d'utilisation et de la politique de confidentialité (§7.6). */
-    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12")
+    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12-16")
     String termsVersion;
 
     /**

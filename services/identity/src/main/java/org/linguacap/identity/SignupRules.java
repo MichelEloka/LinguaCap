@@ -45,7 +45,8 @@ final class SignupRules {
      */
     static final int RESEND_MINUTES = 5;
     static final int RESEND_MAX_SENDS = 6;
-    private static final Pattern VERSION = Pattern.compile("[0-9]{4}-[0-9]{2}");
+    /** Version des textes juridiques : « AAAA-MM » ou, depuis le 16/12/2026, « AAAA-MM-JJ ». */
+    private static final Pattern VERSION = Pattern.compile("[0-9]{4}-[0-9]{2}(-[0-9]{2})?");
     private static final Pattern LINK = Pattern.compile("https://[^\\s]{4," + MAX_LINK + "}");
 
     private SignupRules() {}
