@@ -39,6 +39,12 @@ GRANT SELECT, INSERT, DELETE ON identity.phone_checks TO lingua_identity;
 -- « schools.manage » : valeur de identity.account_rights, déjà modifiable.
 GRANT SELECT, INSERT, UPDATE ON identity.schools TO lingua_identity;
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.school_members TO lingua_identity;
+-- EVO-102 (20261224000100) : rappels du compte à rebours d'un élève de moins de 15 ans (jamais modifiés, effacés avec
+-- l'élève ou l'invitation relancée, sort E) et vérifications des pièces d'identité des suiveurs (effacées avec le
+-- suiveur, sort E ; auteur de la décision vidé à l'effacement de l'administrateur, sort A). Échéance : colonne de
+-- identity.profiles, déjà modifiable ; droit « identities.verify » : valeur de identity.account_rights.
+GRANT SELECT, INSERT, DELETE ON identity.minor_reminders TO lingua_identity;
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.identity_checks TO lingua_identity;
 
 GRANT USAGE ON SCHEMA catalogue TO lingua_catalogue;
 GRANT SELECT, INSERT, UPDATE ON catalogue.levels TO lingua_catalogue;
@@ -65,6 +71,9 @@ GRANT SELECT, INSERT, UPDATE ON media.profile_photos TO lingua_media;
 -- enregistrements et des photos d'un compte supprimé (EVO-049).
 GRANT SELECT, INSERT, UPDATE, DELETE ON media.teacher_files, media.teacher_file_grants TO lingua_media;
 GRANT DELETE ON media.productions, media.profile_photos TO lingua_media;
+-- EVO-102 (20261224000200) : pièces d'identité des suiveurs (espace privé) et autorisations de lecture de 60 secondes
+-- de l'administration, effacées avec le suiveur (sort E).
+GRANT SELECT, INSERT, UPDATE, DELETE ON media.identity_documents, media.identity_document_grants TO lingua_media;
 
 GRANT USAGE ON SCHEMA learning TO lingua_learning;
 GRANT SELECT, INSERT, UPDATE ON learning.goal_plans TO lingua_learning;

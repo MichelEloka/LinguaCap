@@ -39,6 +39,11 @@ final class MediaRules {
     static final int PHOTO_MIN_SIDE = 128;
     static final int PHOTO_MAX_SIDE = 6000;
     static final long PHOTO_MAX_PIXELS = 36_000_000L;
+    /**
+     * Pièce d'identité d'un suiveur (EVO-102) : photo JPEG ou PNG, ou PDF, de 5 Mo au plus, gardée telle quelle dans
+     * l'espace privé (ni réencodée ni copiée) et effacée dès la décision de l'administration.
+     */
+    static final long IDENTITY_MAX_BYTES = 5L * 1024 * 1024;
     private static final Map<String, String> PRODUCTION_EXTENSIONS = Map.of(
             "audio/webm", "webm", "audio/ogg", "ogg", "audio/mp4", "m4a", "audio/mpeg", "mp3", "audio/wav", "wav");
 
@@ -396,6 +401,40 @@ final class MediaRules {
             value |= (long) (data[offset + index] & 0xFF) << shift;
         }
         return value;
+    }
+
+    /** Extension d'une pièce d'identité (JPEG, PNG ou PDF), ou null si le type n'est pas accepté. */
+    static String identityExtension(String mimeType) {
+        if ("image/jpeg".equals(mimeType)) return "jpg";
+        if ("image/png".equals(mimeType)) return "png";
+        if ("application/pdf".equals(mimeType)) return "pdf";
+        return null;
+    }
+
+    /** Raison du refus de la réservation d'une pièce d'identité, ou null. */
+    static String identityReservationRefusal(String mimeType, long size) {
+        if (identityExtension(mimeType) == null) return "Choisissez une photo JPEG ou PNG, ou un PDF, de votre pièce d’identité.";
+        if (size <= 0 || size > IDENTITY_MAX_BYTES) return "Une pièce d’identité pèse 5 Mo au plus.";
+        return null;
+    }
+
+    /**
+     * Raison du refus de la pièce reçue (fichier complet), ou null : taille, type réel lu dans les octets et, pour un
+     * PDF, marqueur de fin (un fichier tronqué ne se lirait pas à la vérification).
+     */
+    static String identityRefusal(String declaredMime, long declaredSize, byte[] file) {
+        if (identityExtension(declaredMime) == null) return "Choisissez une photo JPEG ou PNG, ou un PDF, de votre pièce d’identité.";
+        if (file == null || file.length == 0) return "La pièce reçue est vide.";
+        if (file.length > IDENTITY_MAX_BYTES) return "La pièce dépasse 5 Mo.";
+        if (file.length != declaredSize) return "La pièce reçue ne correspond pas à celle annoncée : relancez l’envoi.";
+        if (!declaredMime.equals(detect(file))) {
+            return "Le contenu du fichier ne correspond pas à son type (" + resourceLabel(declaredMime) + " attendu).";
+        }
+        if ("application/pdf".equals(declaredMime)) {
+            byte[] tail = java.util.Arrays.copyOfRange(file, Math.max(0, file.length - PDF_TAIL_BYTES), file.length);
+            if (!pdfComplete(tail)) return "Le PDF reçu est incomplet : relancez l’envoi.";
+        }
+        return null;
     }
 
     static String label(String mimeType) {

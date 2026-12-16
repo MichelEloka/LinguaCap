@@ -52,7 +52,13 @@ class Mailer {
         INVITATION("invitation"), SIGNUP_CONFIRMATION("signup_confirmation"),
         FOLLOWER_INVITATION("follower_invitation"), PASSWORD_SETUP("password_setup"),
         /** Inscription demandée avec l'adresse d'un compte existant (EVO-094) : rappel, sans rien changer au compte. */
-        SIGNUP_KNOWN_ACCOUNT("signup_known_account");
+        SIGNUP_KNOWN_ACCOUNT("signup_known_account"),
+        /**
+         * EVO-102 : rappel à l'élève de moins de 15 ans sans suiveur accepté (params deadline, daysLeft), au professeur
+         * référent (mêmes params), et relance par lien d'activation du parent invité (params link, name, deadline).
+         */
+        MINOR_REMINDER("minor_reminder"), MINOR_REMINDER_TEACHER("minor_reminder_teacher"),
+        FOLLOWER_REMINDER("follower_reminder");
 
         final String code;
 
@@ -247,6 +253,44 @@ class Mailer {
                 action = params.get("link");
                 actionLabel = "Activer mon compte";
                 notes.add(linkNote + " S’il ne fonctionne plus, demandez à l’élève de vous renvoyer l’invitation.");
+            }
+            case FOLLOWER_REMINDER -> {
+                subject = "Rappel : un élève attend votre accord sur LinguaCap";
+                paragraphs.add("Un élève de moins de 15 ans vous a invité à suivre ses progrès en allemand sur LinguaCap. "
+                        + "Pour garder son compte, il a besoin qu’un parent ou un tuteur accepte de le suivre.");
+                String deadline = params.getOrDefault("deadline", "");
+                paragraphs.add(deadline.isBlank()
+                        ? "Sans suiveur, son compte sera supprimé à l’échéance."
+                        : "Sans suiveur d’ici le " + deadline + ", son compte sera supprimé.");
+                paragraphs.add("Activez votre compte en choisissant votre mot de passe, puis acceptez l’invitation.");
+                action = params.get("link");
+                actionLabel = "Activer mon compte";
+                notes.add(linkNote + " Vous ne connaissez pas cet élève ? Ignorez ce message.");
+            }
+            case MINOR_REMINDER -> {
+                subject = "Votre compte LinguaCap a besoin d’un suiveur";
+                String deadline = params.getOrDefault("deadline", "");
+                paragraphs.add("Comme vous avez moins de 15 ans, un parent ou un tuteur doit accepter de suivre vos "
+                        + "progrès sur LinguaCap.");
+                paragraphs.add(deadline.isBlank()
+                        ? "Sans suiveur à l’échéance, votre compte sera supprimé."
+                        : "Sans suiveur d’ici le " + deadline + ", votre compte sera supprimé.");
+                paragraphs.add("Invitez-le depuis « Mes suiveurs », ou demandez-lui d’accepter l’invitation qu’il a "
+                        + "reçue.");
+                action = appUrl + "/espace";
+                actionLabel = "Ouvrir mon espace";
+            }
+            case MINOR_REMINDER_TEACHER -> {
+                subject = "Un de vos élèves n’a pas encore de suiveur";
+                String deadline = params.getOrDefault("deadline", "");
+                paragraphs.add("Un élève de moins de 15 ans que vous accompagnez n’a pas encore de parent ou de tuteur "
+                        + "qui suit ses progrès sur LinguaCap.");
+                paragraphs.add(deadline.isBlank()
+                        ? "Sans suiveur à l’échéance, son compte sera supprimé."
+                        : "Sans suiveur d’ici le " + deadline + ", son compte sera supprimé.");
+                paragraphs.add("Vous pouvez inviter un suiveur depuis sa fiche.");
+                action = appUrl + "/espace";
+                actionLabel = "Ouvrir mon espace";
             }
             case SIGNUP_CONFIRMATION -> {
                 subject = "Confirmez votre adresse pour LinguaCap";

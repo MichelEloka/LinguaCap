@@ -12,6 +12,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +42,9 @@ class SupabaseInvites {
     /** Raison de l'envoi : choisit le texte du message. */
     enum Purpose {
         INVITATION(Mailer.Kind.INVITATION, true), SIGNUP(Mailer.Kind.SIGNUP_CONFIRMATION, false),
-        FOLLOWER(Mailer.Kind.FOLLOWER_INVITATION, true);
+        FOLLOWER(Mailer.Kind.FOLLOWER_INVITATION, true),
+        /** Relance d'un parent invité par un élève de moins de 15 ans qui n'a pas encore de suiveur (EVO-102). */
+        FOLLOWER_REMINDER(Mailer.Kind.FOLLOWER_REMINDER, true);
 
         final Mailer.Kind kind;
         /** Le nom saisi par l'inviteur salue la personne ; jamais celui d'une inscription publique (adresse non vérifiée). */
@@ -110,11 +113,26 @@ class SupabaseInvites {
         return deliver(email, displayName, knownUserId, Purpose.FOLLOWER, false);
     }
 
+    /**
+     * Relance d'un parent invité qui n'a pas encore activé son compte (EVO-102) : lien d'activation neuf et échéance de
+     * l'élève ; mêmes règles que {@link #sendFollower}.
+     */
+    UUID sendFollowerReminder(String email, String displayName, UUID knownUserId, OffsetDateTime deadline) {
+        return deliver(email, displayName, knownUserId, Purpose.FOLLOWER_REMINDER, false,
+                Map.of("deadline", Mailer.frenchDate(deadline)));
+    }
+
     /** immediate : inscription à accès immédiat (EVO-095), le message de confirmation l'annonce. */
     private UUID deliver(String email, String displayName, UUID knownUserId, Purpose purpose, boolean immediate) {
+        return deliver(email, displayName, knownUserId, purpose, immediate, Map.of());
+    }
+
+    /** extra : paramètres propres au message (échéance d'une relance). */
+    private UUID deliver(String email, String displayName, UUID knownUserId, Purpose purpose, boolean immediate,
+                         Map<String, String> extra) {
         if (mailer != null && mailer.ready()) {
             try {
-                return deliverByMail(email, displayName, knownUserId, purpose, immediate);
+                return deliverByMail(email, displayName, knownUserId, purpose, immediate, extra);
             } catch (MailRefused refused) {
                 LOG.warnf("Auth link email %s not delivered through Resend: Supabase Auth sends it instead",
                         refused.kind.code);
@@ -127,13 +145,14 @@ class SupabaseInvites {
      * Le lien préparé par Supabase est envoyé par Resend. MailRefused (Supabase Auth envoie alors lui-même) si Resend
      * refuse le message ou si generate_link répond autrement qu'attendu.
      */
-    private UUID deliverByMail(String email, String displayName, UUID knownUserId, Purpose purpose, boolean immediate) {
+    private UUID deliverByMail(String email, String displayName, UUID knownUserId, Purpose purpose, boolean immediate,
+                               Map<String, String> extra) {
         HttpResponse<String> response = call("POST", "/auth/v1/admin/generate_link", Map.of("type", "invite",
                 "email", email, "data", Map.of("display_name", displayName), "redirect_to", siteUrl.orElseThrow()), false);
         String name = purpose.greetByName ? displayName : null;
         if (response.statusCode() / 100 == 2) {
             Link link = expected(link(response), purpose.kind);
-            mail(purpose.kind, email, name, link.url(), immediate);
+            mail(purpose.kind, email, name, link.url(), immediate, extra);
             return link.userId();
         }
         String code = errorCode(response);
@@ -146,7 +165,8 @@ class SupabaseInvites {
                         errorCode(recovery));
                 throw new MailRefused(Mailer.Kind.PASSWORD_SETUP);
             }
-            mail(Mailer.Kind.PASSWORD_SETUP, email, name, expected(link(recovery), Mailer.Kind.PASSWORD_SETUP).url(), false);
+            mail(Mailer.Kind.PASSWORD_SETUP, email, name, expected(link(recovery), Mailer.Kind.PASSWORD_SETUP).url(), false,
+                    Map.of());
             return knownUserId;
         }
         LOG.warnf("Supabase generate_link returned HTTP %d (%s)", response.statusCode(), code);
@@ -158,8 +178,9 @@ class SupabaseInvites {
         return link;
     }
 
-    private void mail(Mailer.Kind kind, String email, String name, String url, boolean immediate) {
-        Map<String, String> params = new HashMap<>();
+    private void mail(Mailer.Kind kind, String email, String name, String url, boolean immediate,
+                      Map<String, String> extra) {
+        Map<String, String> params = new HashMap<>(extra);
         params.put("link", url);
         if (name != null) params.put("name", name);
         if (immediate) params.put("immediate", "true");

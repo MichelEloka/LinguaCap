@@ -277,12 +277,17 @@ public class AdminUserResource {
 
     /**
      * deletion : dernière demande de suppression du compte (ouverte, faite ou annulée), ou null ; followLinks : liens
-     * de suivi d'un élève, ou élèves suivis par un suiveur (EVO-022), absent pour les autres rôles.
+     * de suivi d'un élève, ou élèves suivis par un suiveur (EVO-022), absent pour les autres rôles ; minor (EVO-102) :
+     * échéance d'un élève de moins de 15 ans, absente sinon ; identityCheck (EVO-102) : pièce d'identité d'un suiveur et
+     * badge « Identité vérifiée », absente pour les autres rôles.
      */
     public record AdminUserDetail(AdminUser user, List<Assignment> teacherHistory, List<Assignment> reviewerHistory,
                                   IdentityResource.TeacherProfile teacherProfile, AdminDeletion deletion,
                                   @JsonInclude(JsonInclude.Include.NON_NULL)
-                                  List<FollowerResource.FollowerLink> followLinks) {}
+                                  List<FollowerResource.FollowerLink> followLinks,
+                                  @JsonInclude(JsonInclude.Include.NON_NULL) IdentityCheckResource.MinorStatus minor,
+                                  @JsonInclude(JsonInclude.Include.NON_NULL)
+                                  IdentityCheckResource.IdentityCheckState identityCheck) {}
 
     /** when : grace (14 jours) ou now ; reason : motif interne facultatif (500 caractères). */
     public record DeletionOrder(String when, String reason) {}

@@ -184,6 +184,18 @@ public class NotificationResource {
                         overdue > 0 ? Map.of("overdue", overdue) : null);
                 if (deletions < 0) unavailable.add("deletions");
                 else add(todo, "deletions", deletions, "/espace/utilisateurs?onglet=suppressions", null);
+                // EVO-102 : élèves de moins de 15 ans sans suiveur à moins de 7 jours de l'échéance ; pièces d'identité
+                // des suiveurs à vérifier (administrateur qui a le droit « identities.verify » seulement).
+                if (body.has("minorsDue")) {
+                    int minors = AttentionClient.count(body, "minorsDue");
+                    if (minors < 0) unavailable.add("minors");
+                    else add(todo, "minors", minors, "/espace/utilisateurs?onglet=mineurs", null);
+                }
+                if (body.has("identityChecks")) {
+                    int identityChecks = AttentionClient.count(body, "identityChecks");
+                    if (identityChecks < 0) unavailable.add("identity_checks");
+                    else add(todo, "identity_checks", identityChecks, "/espace/utilisateurs?onglet=identites", null);
+                }
             }
         }
         int total = unreadUpdates + todo.stream().mapToInt(Todo::count).sum();

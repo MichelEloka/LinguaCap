@@ -167,7 +167,9 @@ class ForwardingTest {
                     + "|presence|feedback|schools|admin/schools"
                     // EVO-099 à EVO-101 : pages d'une école, journal, historique, messages entre élèves, classement.
                     + "|admin/journal|learners/[0-9a-f-]{36}/history"
-                    + "|peers|me/ranking).*")) {
+                    + "|peers|me/ranking"
+                    // EVO-102 : pièce d'identité d'un suiveur, pièces à vérifier, mineurs sans suiveur.
+                    + "|me/identity-(document|check)|admin/(identity-checks|minors)).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -1196,5 +1198,58 @@ class ForwardingTest {
                     .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
         }
         nothingRelayed("routes internes");
+    }
+
+    /**
+     * EVO-102 : pièce d'identité d'un suiveur et mineurs. Le jeton part seulement avec la finalisation (Médias lit la pièce
+     * avec le jeton du suiveur) et avec l'adresse signée de l'administration ; jamais avec la réservation, l'état, le
+     * retrait, la décision ni la liste des mineurs. Le filtre d'état est relayé ; un autre est refusé.
+     */
+    @Test
+    void lesPiecesDIdentiteNeRelaientLeJetonQuAuDepotEtALaLecture() {
+        String check = "/admin/identity-checks/" + RESOURCE_ID;
+        Map<String, String> withToken = Map.of(
+                "POST /me/identity-document/" + RESOURCE_ID + "/finalize", "{}",
+                "GET " + check + "/file", "");
+        Map<String, String> withoutToken = Map.of(
+                "POST /me/identity-document", "{\"mimeType\":\"application/pdf\",\"size\":2048}",
+                "GET /me/identity-check", "",
+                "DELETE /me/identity-check", "",
+                "GET /admin/identity-checks", "",
+                "POST " + check + "/verify", "{}",
+                "POST " + check + "/refuse", "{\"reason\":\"Pièce illisible.\"}",
+                "GET /admin/minors", "");
+        for (var routes : List.of(withToken, withoutToken)) {
+            routes.forEach((route, body) -> {
+                Stub.HEADERS.clear();
+                String method = route.substring(0, route.indexOf(' '));
+                String path = route.substring(route.indexOf(' ') + 1);
+                var request = authorized();
+                if (!body.isEmpty()) request = request.contentType(ContentType.JSON).body(body);
+                request.when().request(method, "/api/v1" + path).then().statusCode(200).body("method", equalTo(method));
+                Map<String, String> sent = Stub.HEADERS.get("/v1" + path);
+                assertEquals(USER_ID, sent.get("x-linguacap-actor"), route);
+                assertNull(sent.get("x-linguacap-actor-email"), "aucune adresse vers " + route);
+                if (routes == withToken) assertEquals("Bearer " + TOKEN, sent.get("authorization"), "jeton vers " + route);
+                else assertNull(sent.get("authorization"), "aucun jeton vers " + route);
+            });
+        }
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/admin/identity-checks?status=refused").then().statusCode(200);
+        assertEquals("status=refused", Stub.HEADERS.get("/v1/admin/identity-checks").get(":query"));
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/admin/identity-checks?status=everything").then().statusCode(400);
+        nothingRelayed("filtre inconnu");
+        for (String unknown : new String[] {"GET /me/identity-document", "PUT /me/identity-check",
+                "DELETE " + check, "GET " + check, "POST /admin/minors", "GET /me/identity-document/" + RESOURCE_ID + "/file"}) {
+            Stub.HEADERS.clear();
+            String method = unknown.substring(0, unknown.indexOf(' '));
+            var request = authorized();
+            if (!method.equals("GET") && !method.equals("DELETE")) request = request.contentType(ContentType.JSON).body("{}");
+            request.when().request(method, "/api/v1" + unknown.substring(unknown.indexOf(' ') + 1))
+                    .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            assertTrue(Stub.HEADERS.isEmpty() || Stub.HEADERS.keySet().stream()
+                    .allMatch(key -> key.equals("/auth/v1/user") || key.equals("/v1/me")), "route absente : " + unknown);
+        }
     }
 }

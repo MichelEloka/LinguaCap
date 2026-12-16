@@ -54,7 +54,10 @@ final class JournalRules {
             "assessment.exercise_flagged", "identity.data_exported", "identity.signup_requested",
             "identity.signup_verified", "identity.signup_withdrawn", "identity.teacher_request_expired",
             // Actions propres au supra administrateur : jamais au journal, même avant que son rang soit projeté.
-            "identity.super_admin_claimed", "identity.super_admin_transferred");
+            "identity.super_admin_claimed", "identity.super_admin_transferred",
+            // EVO-102 : traitements quotidiens (rappels, expiration, suppression d'un élève sans suiveur).
+            "identity.minor_follower_reminder", "identity.minor_deleted_without_follower",
+            "identity.identity_check_expired");
 
     /** Phrase par type, quand elle ne dépend ni de l'auteur ni des données. */
     static final Map<String, String> SUMMARIES = Map.ofEntries(
@@ -89,6 +92,11 @@ final class JournalRules {
             Map.entry("identity.follower_linked", "a accepté un lien de suivi"),
             Map.entry("identity.follower_unlinked", "a mis fin à un lien de suivi"),
             Map.entry("identity.learner_under_fifteen_changed", "a modifié la mention « moins de 15 ans »"),
+            // EVO-102 : pièce d'identité d'un suiveur.
+            Map.entry("identity.identity_document_submitted", "a envoyé une pièce d’identité"),
+            Map.entry("identity.identity_check_withdrawn", "a retiré sa pièce d’identité"),
+            Map.entry("identity.identity_check_verified", "a vérifié une pièce d’identité"),
+            Map.entry("identity.identity_check_refused", "a refusé une pièce d’identité"),
             Map.entry("identity.teacher_request_created", "a demandé un suivi à un professeur"),
             Map.entry("identity.teacher_request_accepted", "a accepté une demande de suivi"),
             Map.entry("identity.teacher_request_declined", "a refusé une demande de suivi"),
@@ -222,6 +230,9 @@ final class JournalRules {
             case "identity.school_member_joined", "identity.school_member_left", "identity.school_request_created",
                  "identity.school_request_refused", "identity.school_request_cancelled" -> uuid(data, "memberId");
             case "identity.school_principal_changed" -> uuid(data, "to");
+            // EVO-102 : le sujet est la vérification ; le compte concerné est le suiveur.
+            case "identity.identity_document_submitted", "identity.identity_check_withdrawn",
+                 "identity.identity_check_verified", "identity.identity_check_refused" -> uuid(data, "followerId");
             default -> type.startsWith("identity.") ? subjectId : null;
         };
         return target != null && target.equals(learnerId) ? null : target;

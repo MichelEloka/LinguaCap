@@ -45,15 +45,20 @@ final class AdminRights {
      * principal. Toute l'administration lit les écoles.
      */
     static final String SCHOOLS_MANAGE = "schools.manage";
+    /**
+     * Vérifier les pièces d'identité des suiveurs (EVO-102) : lire la pièce par une adresse signée de courte durée, la
+     * valider ou la refuser avec un motif. Délégable comme la gestion des écoles.
+     */
+    static final String IDENTITIES_VERIFY = "identities.verify";
 
     /** Tous les droits, dans l'ordre de présentation. */
     static final List<String> ALL = List.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE, ACCOUNTS_DISABLE,
             ACCOUNTS_DELETE, SIGNUPS_DECIDE, ADMINS_APPOINT, ADMINS_DISABLE, ADMINS_DELETE, RIGHTS_MANAGE, ADS_MANAGE,
-            SIGNUPS_OPEN, SIGNUPS_IMMEDIATE, SCHOOLS_MANAGE);
+            SIGNUPS_OPEN, SIGNUPS_IMMEDIATE, SCHOOLS_MANAGE, IDENTITIES_VERIFY);
     /**
      * Droits d'un administrateur sans rang : tout, sauf agir sur les autres administrateurs, sur les droits, sur les
-     * publicités, sur l'ouverture des inscriptions, sur leur accès immédiat et sur les écoles (que le supra ou le chef
-     * administrateur peut lui donner).
+     * publicités, sur l'ouverture des inscriptions, sur leur accès immédiat, sur les écoles et sur les pièces d'identité
+     * des suiveurs (que le supra ou le chef administrateur peut lui donner).
      */
     static final Set<String> ADMIN_DEFAULTS = Set.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE,
             ACCOUNTS_DISABLE, ACCOUNTS_DELETE, SIGNUPS_DECIDE);
@@ -125,6 +130,7 @@ final class AdminRights {
             case SIGNUPS_OPEN -> "Vous n’avez pas le droit d’ouvrir ou de fermer les inscriptions.";
             case SIGNUPS_IMMEDIATE -> "Vous n’avez pas le droit de régler l’accès immédiat à l’inscription.";
             case SCHOOLS_MANAGE -> "Vous n’avez pas le droit de gérer les écoles.";
+            case IDENTITIES_VERIFY -> "Vous n’avez pas le droit de vérifier les pièces d’identité.";
             default -> "Vous n’avez pas le droit de modifier ce compte.";
         };
     }
