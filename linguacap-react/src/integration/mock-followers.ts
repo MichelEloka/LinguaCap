@@ -18,7 +18,9 @@
  *   effacé : « Ancien suiveur ».
  * - Données d'exemple : Léa et Claire (lien actif, dernier message de Claire non lu), proposition de Marie Weber (Marc
  *   Durand, attend l'accord de Léa) ; Hugo et Anne (actif) et un ancien suiveur effacé (fil fermé) ; Nora (moins de 15 ans)
- *   et Anne (lien imposé par Marie Weber) ; invitation de Yanis à Anne.
+ *   et Anne (lien imposé par Marie Weber) ; invitation de Yanis (moins de 15 ans, sans suiveur accepté : EVO-102) à Anne.
+ * - EVO-102 (mock-minors.ts) : badge `identityVerified` des liens et échéance du suiveur (`followerDeadline`,
+ *   `followerAccepted`) fournis par mock-minors (`setMinorRules`), qui garde les pièces d'identité et les échéances.
  */
 import type { Context, Route, UserRec } from './mock-api';
 import { streakSummary } from './mock-streak';
@@ -109,7 +111,7 @@ function seed(): FollowData {
         invitedBy: IDS.yanis, invitedByRole: 'learner', createdAt: hoursAgo(6) }),
     ],
     reads: [],
-    under15: [IDS.parcours],
+    under15: [IDS.parcours, IDS.yanis],
     adult: { [FOLLOWER_IDS.claire]: daysAgo(40), [FOLLOWER_IDS.anne]: daysAgo(29) },
     invites: [],
     seededMessages: false,
@@ -175,6 +177,14 @@ function statusOf(link: LinkRec): FollowerLinkStatus {
   return learner?.status === 'active' && follower?.status === 'active' ? 'active' : 'suspended';
 }
 
+/**
+ * Règles des mineurs et des pièces d'identité (EVO-102), branchées par mock-minors.ts au chargement : identité vérifiée
+ * d'un suiveur, échéance d'un élève de moins de 15 ans sans suiveur accepté. Sans elles : rien de vérifié, aucune échéance.
+ */
+interface MinorRules { identityVerified: (followerId: string) => boolean; deadline: (learnerId: string) => string | null }
+let minorRules: MinorRules = { identityVerified: () => false, deadline: () => null };
+export function setMinorRules(rules: MinorRules) { minorRules = rules; }
+
 function linkView(link: LinkRec): FollowerLink {
   const follower = link.followerId ? userById(link.followerId) : undefined;
   return {
@@ -183,6 +193,8 @@ function linkView(link: LinkRec): FollowerLink {
     invitedByName: link.invitedByRole === 'admin' ? 'L’équipe LinguaCap' : userById(link.invitedBy)?.displayName ?? null, imposed: link.imposed,
     createdAt: link.createdAt, acceptedAt: link.acceptedAt, endedAt: link.endedAt, endedReason: link.endedReason,
     expiresAt: link.status === 'invited' ? new Date(Date.parse(link.createdAt) + 7 * 86_400_000).toISOString() : null,
+    // Badge « Identité vérifiée » : après l'accord du suiveur seulement (EVO-102).
+    identityVerified: Boolean(link.followerId && link.status === 'active' && minorRules.identityVerified(link.followerId)),
   };
 }
 const order: Record<FollowerLinkStatus, number> = { pending_learner: 0, active: 1, suspended: 1, invited: 2, declined: 3, revoked: 3, expired: 3 };
@@ -320,7 +332,24 @@ function educatorOf(actor: UserRec, learnerId: string) {
   if (!isAdmin(actor) && !(actor.role === 'teacher' && learner.teacherId === actor.id)) throw forbidden('Cet élève n’est pas suivi par votre compte.');
   return learner;
 }
-const learnerFollowers = (learnerId: string): LearnerFollowers => ({ learnerId, under15: under15(learnerId), followers: linksOf(learnerId) });
+const learnerFollowers = (learnerId: string): LearnerFollowers => ({
+  learnerId, under15: under15(learnerId), followers: linksOf(learnerId),
+  followerDeadline: under15(learnerId) ? minorRules.deadline(learnerId) : null, followerAccepted: hasAcceptedFollower(learnerId),
+});
+
+/** Un suiveur a accepté le lien (lien actif), comme Identités (EVO-102). */
+export const hasAcceptedFollower = (learnerId: string) => data().links.some((link) => link.learnerId === learnerId && link.status === 'active');
+/** Invitations encore ouvertes d'un élève (en attente du suiveur ou de l'élève, 7 jours). */
+export const pendingFollowerCount = (learnerId: string) => data().links.filter((link) => link.learnerId === learnerId
+  && (link.status === 'invited' || link.status === 'pending_learner') && Date.parse(link.createdAt) + 7 * 86_400_000 > Date.now()).length;
+/** Élèves liés à un suiveur (liens ouverts ou actifs), pour la liste des pièces de l'administration (EVO-102). */
+export function linkedLearnersOf(followerId: string) {
+  return data().links.filter((link) => link.followerId === followerId
+    && (link.status === 'invited' || link.status === 'pending_learner' || link.status === 'active'))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .map((link) => ({ learnerId: link.learnerId, displayName: nameOf(link.learnerId, 'Élève'),
+      linkStatus: link.status as 'invited' | 'pending_learner' | 'active', under15: under15(link.learnerId) }));
+}
 
 async function staffRevoke({ actor, params, request }: Context) {
   const learner = educatorOf(actor, params[0]);

@@ -7,12 +7,13 @@
  * ni l'administration (403 de GET /learners/{id}/followers) : correcteur, équipe, autre professeur.
  */
 import { useEffect, useState } from 'react';
-import { ChevronRight, ShieldAlert, UsersRound } from 'lucide-react';
+import { ChevronRight, Hourglass, ShieldAlert, UsersRound } from 'lucide-react';
 import { Drawer } from '../../design/kit';
 import { requestApi, type AccountRole } from '../../integration/api';
 import { isOpenLink, type LearnerFollowers } from '../../integration/followers';
 import { FollowersManager, readLearnerFollowers, type FollowerManagerRole } from './FollowersManager';
 import { relationShort } from './follower-parts';
+import { daysLeftText, deadlineTone, parisDaysLeft } from '../../integration/identity-checks';
 import './follower.css';
 import { useLiveTick } from '../../integration/live';
 
@@ -70,6 +71,12 @@ export function LearnerFollowersLine({ token, learnerId, canInvite, learnerName,
           {extra && <small>{extra}</small>}
         </span>
         {data.under15 && <span className="badge badge-amber fl-line-badge"><ShieldAlert size={12} aria-hidden="true" /> Moins de 15 ans</span>}
+        {/* EVO-102 : sans suiveur accepté, le compte est supprimé à l'échéance. */}
+        {data.under15 && !data.followerAccepted && data.followerDeadline && (
+          <span className={`badge ${deadlineTone(parisDaysLeft(data.followerDeadline)) === 'urgent' ? 'badge-red' : 'badge-amber'} fl-line-badge`}>
+            <Hourglass size={12} aria-hidden="true" /> Suiveur attendu {daysLeftText(parisDaysLeft(data.followerDeadline))}
+          </span>
+        )}
         <button type="button" className="btn btn-ghost btn-sm fl-line-action" onClick={() => setOpen(true)}
           aria-label={`Gérer les suiveurs${count ? ` (${count})` : ''}`}>
           Gérer <ChevronRight size={16} aria-hidden="true" />

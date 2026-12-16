@@ -29,6 +29,7 @@ import { AdsProvider } from '../ads/ads';
 import { PageSkeleton, WorkspaceFrame, WorkspaceSkeleton } from '../workspace/WorkspaceFrame';
 import { NotificationBell } from '../exchanges/NotificationBell';
 import { RealtimeIndicator } from '../workspace/RealtimeIndicator';
+import { MinorDeadlineBanner } from '../minors/MinorDeadlineBanner';
 import { AccessGate } from '../account/AccessGate';
 import { TermsPrompt } from '../account/TermsPrompt';
 import { useJourneyOpen } from '../journey/journey-presence';
@@ -564,6 +565,8 @@ export function ConnectedPage() {
           bell={<NotificationBell key={profile.id} token={token} role={profile.role} />}>
           {signOutError && <p className="inline-message warning" role="alert">{signOutError}</p>}
           <RealtimeIndicator />
+          {/* Élève de moins de 15 ans sans suiveur accepté (EVO-102) : échéance et invitation, sans rien bloquer. */}
+          {profile.role === 'learner' && !termsDue && <MinorDeadlineBanner token={token} minor={profile.minor} />}
           {/* Palier de série atteint (EVO-066) : confettis et félicitations à l'ouverture de l'espace de l'élève. */}
           {profile.role === 'learner' && (
             <Suspense fallback={null}>

@@ -87,6 +87,16 @@ const stepLabel = (key: string) => stepNames[key] ?? key;
 
 const learnersText = (count: number) => `${count} élève${count > 1 ? 's' : ''} à confier`;
 
+/** Suppression du traitement quotidien (EVO-102) : élève de moins de 15 ans sans suiveur accepté à l'échéance. */
+export const SYSTEM_DELETION_LABEL = 'Suppression automatique (moins de 15 ans sans suiveur)';
+
+/** Auteur d'une suppression : la personne, l'administration (avec son nom) ou le traitement quotidien. */
+function requesterText(deletion: AccountDeletion, self: string, admin: string) {
+  if (deletion.requestedBy === 'system') return SYSTEM_DELETION_LABEL;
+  if (deletion.requestedBy === 'self') return self;
+  return `${admin}${deletion.requestedByName ? ` (${deletion.requestedByName})` : ''}`;
+}
+
 /** Une ligne d'état lisible : date prévue, attente, échec, fin. */
 function deletionLine(deletion: AccountDeletion) {
   if (deletion.status === 'scheduled') {
@@ -188,7 +198,7 @@ export function DeletionsPanel({ token, deletions, error, onReload, onOpenUser }
                     {erased ? <span className="acct-erased-avatar" aria-hidden="true"><UserRoundX size={18} /></span> : <Avatar name={name} size={40} />}
                     <span className="acct-row-main">
                       <strong>{name}</strong>
-                      <small>{deletion.requestedBy === 'self' ? 'À sa demande' : `Par l’administration${deletion.requestedByName ? ` (${deletion.requestedByName})` : ''}`}
+                      <small>{requesterText(deletion, 'À sa demande', 'Par l’administration')}
                         {' · '}le {formatDate(deletion.requestedAt)}</small>
                       <span className="acct-row-tags">
                         {deletion.role && !erased && <RoleBadge role={deletion.role as AccountRole} />}
@@ -312,7 +322,7 @@ export function DeletionSection({ token, user, deletion, self, learners, onChang
           <div className="acct-deletion-state">
             <span className="acct-row-tags">
               <Badge tone={deletionStatusLabels[current.status].tone}>{deletionStatusLabels[current.status].label}</Badge>
-              <small>{current.requestedBy === 'self' ? 'Demandée par la personne' : `Programmée par l’administration${current.requestedByName ? ` (${current.requestedByName})` : ''}`} le {formatDate(current.requestedAt)}</small>
+              <small>{requesterText(current, 'Demandée par la personne', 'Programmée par l’administration')} le {formatDate(current.requestedAt)}</small>
             </span>
             {current.status === 'waiting' && (
               <Callout tone="warning" title={current.learnersToReassign ? learnersText(current.learnersToReassign) : 'Élèves à confier'}>

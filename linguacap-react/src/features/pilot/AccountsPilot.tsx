@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react';
-import type { AdminRank, AdminRight } from '../../integration/admin-rights';
+import { hasRight, type AdminRank, type AdminRight } from '../../integration/admin-rights';
 import { useSearchParams } from 'react-router-dom';
-import { Ban, ChevronRight, Clock3, FlaskConical, Languages, MailCheck, RefreshCw, Send, TimerOff, UserPlus, UserRound, UserRoundX, UsersRound, X } from 'lucide-react';
+import { Ban, ChevronRight, Clock3, FlaskConical, Hourglass, IdCard, Languages, MailCheck, RefreshCw, Send, TimerOff, UserPlus, UserRound, UserRoundX, UsersRound, X } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { Avatar, Callout, Chip, Drawer, SearchField, Segmented, SkeletonCard, TabPanel, Tabs, Toolbar, useToast } from '../../design/kit';
 import { fetchDeletions, fetchSignups, openDeletion, type AccountDeletion, type SignupRequest } from '../../integration/account';
 import { SignupRequestsPanel } from '../account/SignupRequests';
 import { SignupSettingsCard } from '../account/SignupSettings';
 import { DeletionsPanel } from '../account/DeletionsPanel';
+import { IdentityChecksPanel, MinorsPanel } from '../minors/AdminMinorsPanels';
+import { fetchAdminIdentityChecks, fetchAdminMinors } from '../../integration/identity-checks';
 import { requestApi, type AccountRole, type Permission, type Profile } from '../../integration/api';
 import { useLiveSignal } from '../../integration/live';
 import { LanguagePicker } from '../../components/LanguagePicker';
@@ -572,26 +574,37 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
   );
 }
 
-type UsersTab = 'comptes' | 'demandes' | 'suppressions';
-const usersTabs: readonly UsersTab[] = ['comptes', 'demandes', 'suppressions'];
+type UsersTab = 'comptes' | 'demandes' | 'suppressions' | 'mineurs' | 'identites';
+const usersTabs: readonly UsersTab[] = ['comptes', 'demandes', 'suppressions', 'mineurs', 'identites'];
 
 /**
- * Page Utilisateurs de l'administration : comptes, demandes d'inscription (EVO-016) et suppressions (EVO-049). L'onglet
- * est dans l'adresse (`?onglet=demandes`, `?onglet=suppressions`) : la cloche y mène directement ; l'onglet Comptes garde
- * l'adresse `/espace/utilisateurs`. `?fiche=<id>` ouvre la fiche d'un compte (lien de l'onglet « Testeurs » des Tests).
+ * Page Utilisateurs de l'administration : comptes, demandes d'inscription (EVO-016) et suppressions (EVO-049) ; élèves de
+ * moins de 15 ans sans suiveur (EVO-102, toute l'administration) et pièces d'identité des suiveurs (EVO-102, droit
+ * « identities.verify »). L'onglet est dans l'adresse (`?onglet=demandes`, `?onglet=suppressions`, `?onglet=mineurs`,
+ * `?onglet=identites`) : la cloche y mène directement ; l'onglet Comptes garde l'adresse `/espace/utilisateurs`.
+ * `?fiche=<id>` ouvre la fiche d'un compte (lien de l'onglet « Testeurs » des Tests).
  */
 export function UsersWorkspace({ profile, token }: { profile: Profile; token: string }) {
   const [params, setParams] = useSearchParams();
   const requested = params.get('onglet');
-  const tab: UsersTab = usersTabs.includes(requested as UsersTab) ? requested as UsersTab : 'comptes';
+  const admin = profile.role === 'admin';
+  const verifier = admin && hasRight(profile, 'identities.verify');
+  // Un onglet absent pour ce compte (droit manquant) ramène aux comptes.
+  const allowed = (value: UsersTab) => (value !== 'mineurs' || admin) && (value !== 'identites' || verifier);
+  const tab: UsersTab = usersTabs.includes(requested as UsersTab) && allowed(requested as UsersTab) ? requested as UsersTab : 'comptes';
   const [signups, setSignups] = useState<SignupRequest[] | null>(null);
   const [signupsError, setSignupsError] = useState('');
   const [deletions, setDeletions] = useState<AccountDeletion[] | null>(null);
   const [deletionsError, setDeletionsError] = useState('');
-  const [reload, setReload] = useState({ signups: 0, deletions: 0 });
+  const [reload, setReload] = useState({ signups: 0, deletions: 0, minors: 0, checks: 0 });
+  const [minorCount, setMinorCount] = useState<number | null>(null);
+  const [checkCount, setCheckCount] = useState<number | null>(null);
   // Nouvelle inscription, suppression programmée ou effacée (EVO-065).
   useLiveSignal(['signups'], () => setReload((current) => ({ ...current, signups: current.signups + 1 })));
   useLiveSignal(['deletions'], () => setReload((current) => ({ ...current, deletions: current.deletions + 1 })));
+  // EVO-102 : suiveur accepté, mention « moins de 15 ans » changée, pièce envoyée ou décidée.
+  useLiveSignal(['followers', 'accounts'], () => setReload((current) => ({ ...current, minors: current.minors + 1, checks: current.checks + 1 })),
+    { minGapMs: 2000 });
   const [focusUser, setFocusUser] = useState<string | null>(() => params.get('fiche'));
 
   // La fiche demandée par l'adresse s'ouvre une fois ; l'adresse redevient celle de l'onglet.
@@ -620,6 +633,20 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
     return () => { active = false; };
   }, [token, reload.deletions]);
 
+  // Compteurs des onglets EVO-102 : élèves sans suiveur, pièces à vérifier (pour qui a le droit).
+  useEffect(() => {
+    if (!admin) return;
+    let active = true;
+    fetchAdminMinors(token).then((list) => { if (active) setMinorCount(list.length); }, () => { if (active) setMinorCount(null); });
+    return () => { active = false; };
+  }, [token, admin, reload.minors]);
+  useEffect(() => {
+    if (!verifier) return;
+    let active = true;
+    fetchAdminIdentityChecks(token, 'pending').then((list) => { if (active) setCheckCount(list.length); }, () => { if (active) setCheckCount(null); });
+    return () => { active = false; };
+  }, [token, verifier, reload.checks]);
+
   const select = useCallback((next: UsersTab) => {
     setParams((current) => {
       const updated = new URLSearchParams(current);
@@ -640,7 +667,7 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
     const shown = list.getBoundingClientRect();
     const target = button.getBoundingClientRect();
     list.scrollLeft += target.left - shown.left - (shown.width - target.width) / 2;
-  }, [tab, awaiting, pendingDeletions]);
+  }, [tab, awaiting, pendingDeletions, minorCount, checkCount]);
 
   return (
     <div className="acct-users">
@@ -648,6 +675,8 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
         { id: 'comptes', label: 'Comptes', icon: <UsersRound size={16} aria-hidden="true" /> },
         { id: 'demandes', label: 'Demandes d’inscription', icon: <UserPlus size={16} aria-hidden="true" />, count: awaiting || undefined },
         { id: 'suppressions', label: 'Suppressions', icon: <UserRoundX size={16} aria-hidden="true" />, count: pendingDeletions || undefined },
+        ...(admin ? [{ id: 'mineurs', label: 'Mineurs sans suiveur', icon: <Hourglass size={16} aria-hidden="true" />, count: minorCount || undefined }] : []),
+        ...(verifier ? [{ id: 'identites', label: 'Pièces d’identité', icon: <IdCard size={16} aria-hidden="true" />, count: checkCount || undefined }] : []),
       ]} />
       <TabPanel id={tab} idPrefix="utilisateurs">
         {tab === 'comptes' && (
@@ -666,6 +695,13 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
           <DeletionsPanel token={token} deletions={deletions} error={deletionsError}
             onReload={() => setReload((count) => ({ ...count, deletions: count.deletions + 1 }))}
             onOpenUser={(userId) => { setFocusUser(userId); select('comptes'); }} />
+        )}
+        {tab === 'mineurs' && admin && (
+          <MinorsPanel token={token} onLoaded={(list) => setMinorCount(list.length)}
+            onOpenUser={(userId) => { setFocusUser(userId); select('comptes'); }} />
+        )}
+        {tab === 'identites' && verifier && (
+          <IdentityChecksPanel token={token} onChanged={() => setReload((count) => ({ ...count, checks: count.checks + 1 }))} />
         )}
       </TabPanel>
     </div>

@@ -339,7 +339,11 @@ export interface AccountDeletion {
   /** Nom affiché tant que le compte existe ; « Compte supprimé » une fois l'effacement fait. */
   userName: string | null;
   role: AccountRole | null;
-  requestedBy: 'self' | 'admin';
+  /**
+   * `system` (EVO-102) : élève de moins de 15 ans sans suiveur accepté à l'échéance, supprimé par le traitement quotidien
+   * (motif dans `reason`, jamais annulable par l'élève).
+   */
+  requestedBy: 'self' | 'admin' | 'system';
   requestedByName: string | null;
   reason: string;
   requestedAt: string;
@@ -370,7 +374,7 @@ export function parseDeletion(raw: unknown): AccountDeletion | null {
   return {
     id: raw.id, userId: text(raw.userId), userName: textOrNull(raw.userName) ?? textOrNull(raw.displayName),
     role: role === 'learner' || role === 'teacher' || role === 'admin' || role === 'staff' ? role : null,
-    requestedBy: requester === 'admin' ? 'admin' : 'self', requestedByName: textOrNull(raw.requestedByName),
+    requestedBy: requester === 'admin' || requester === 'system' ? requester : 'self', requestedByName: textOrNull(raw.requestedByName),
     reason: text(raw.reason), requestedAt: text(raw.requestedAt, raw.scheduledFor), scheduledFor: raw.scheduledFor,
     status: deletionStatuses.has(text(raw.status)) ? raw.status as DeletionStatus : 'scheduled',
     cancellable: typeof raw.cancellable === 'boolean' ? raw.cancellable : raw.status === 'scheduled' || raw.status === 'waiting',

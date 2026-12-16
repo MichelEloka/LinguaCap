@@ -290,7 +290,8 @@ test('administration : suppression programmée depuis la fiche, liste « Suppres
   await page.getByRole('dialog', { name: 'Annuler cette suppression ?' }).getByRole('button', { name: 'Annuler la suppression' }).click();
   await expect(page.getByText('Suppression du compte de Hugo Petit annulée.')).toBeVisible();
   await page.getByRole('radio', { name: /^Terminées/ }).click();
-  await expect(rows.getByText('Compte supprimé')).toBeVisible();
+  // Deux comptes effacés : celui de l'exemple et la suppression automatique d'un élève sans suiveur (EVO-102).
+  await expect(rows.getByText('Compte supprimé').first()).toBeVisible();
   await expect(rows.getByText('Hugo Petit')).toBeVisible();
 
   await page.getByRole('radio', { name: /^En cours/ }).click();

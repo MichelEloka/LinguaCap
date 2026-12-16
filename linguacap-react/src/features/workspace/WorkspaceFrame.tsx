@@ -44,6 +44,8 @@ const focusScreens = [
   /^\/espace\/exercices\/[^/]+\/(?!certification\/[^/]+$)[^/]+\/[^/]+/, /^\/espace\/corrections\/(?!(missions|oral)$)[^/]+/,
   /^\/espace\/catalogue\/(versions|films)\/[^/]+/,
 ];
+/** Écran de travail en plein écran (séance, exercice, correction…) : les bandeaux de l'espace s'y effacent. */
+export const isFocusScreen = (pathname: string) => focusScreens.some((pattern) => pattern.test(pathname));
 
 /** Sous-adresses qui ne sont qu'une vue d'une section (niveau, onglet) : pas de bouton de retour. */
 const sectionViews = [/^\/espace\/exercices\/[^/]+$/, /^\/espace\/eleves\/demandes$/, /^\/espace\/catalogue\/films$/, /^\/espace\/corrections\/(missions|oral)$/];
@@ -106,7 +108,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   const mobileCount = links.length > 5 ? 4 : links.length;
   const inMore = !!active && links.indexOf(active) >= mobileCount;
   // Téléphones : plein écran pour les écrans de travail ; bouton de retour hors des pages principales des sections.
-  const focus = focusScreens.some((pattern) => pattern.test(pathname));
+  const focus = isFocusScreen(pathname);
   const detail = focus || !active || (pathname !== active.path && !sectionViews.some((pattern) => pattern.test(pathname)));
   // Écrans hors de la navigation (séance, évaluation, diagnostic) : le fil d'Ariane les nomme quand même.
   const screen = active?.label ?? otherScreens.find(([pattern]) => pattern.test(pathname))?.[1];
