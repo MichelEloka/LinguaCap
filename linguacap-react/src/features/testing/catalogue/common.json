@@ -766,6 +766,19 @@
       "condition": "Textes juridiques validés et pas encore acceptés par le compte"
     },
     {
+      "id": "common.juridique.textes-avant-accueil",
+      "area": "juridique",
+      "title": "Nouveau compte : les textes passent avant l’accueil plein écran",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec un compte invité qui n’a pas encore fait son accueil (nouvel élève ou nouveau professeur).",
+        "Attendre une dizaine de secondes devant « Conditions d’utilisation et confidentialité », sans rien toucher.",
+        "Cliquer « J’accepte », puis terminer l’accueil."
+      ],
+      "expected": "La fenêtre des textes reste seule à l’écran et « J’accepte » reste cliquable : l’accueil plein écran ne s’ouvre pas par-dessus. Il s’ouvre après « J’accepte ». « Préparer cet appareil » n’est proposé qu’une fois l’accueil terminé, sur la page d’accueil de l’espace.",
+      "condition": "Textes juridiques validés et pas encore acceptés par un compte qui n’a pas fait son accueil"
+    },
+    {
       "id": "common.cadre.barre-laterale",
       "area": "cadre",
       "title": "Barre latérale : entrées de l’espace et page active",

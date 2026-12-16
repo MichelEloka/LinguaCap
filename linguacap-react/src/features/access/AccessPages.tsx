@@ -30,6 +30,7 @@ import { NotificationBell } from '../exchanges/NotificationBell';
 import { RealtimeIndicator } from '../workspace/RealtimeIndicator';
 import { AccessGate } from '../account/AccessGate';
 import { TermsPrompt } from '../account/TermsPrompt';
+import { useJourneyOpen } from '../journey/journey-presence';
 import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
 import { followProfileLocale } from '../../i18n/locale';
 import { AccessHead, AccessLayout } from './access-layout';
@@ -420,6 +421,8 @@ export function ConnectedPage() {
   // Déverrouillage par empreinte (EVO-079) : verrou dû dès le premier affichage de l'espace (profil lu) si LinguaCap n'a
   // pas servi depuis 30 minutes.
   const lock = useDeviceLock(profileId);
+  // Accueil plein écran affiché (élève ou professeur) : « Préparer cet appareil » attend sa fermeture.
+  const journeyOpen = useJourneyOpen();
 
   // Langue de l'interface (EVO-070) : celle du profil l'emporte sur celle de ce navigateur (la page se recharge alors).
   const nativeLanguage = profile?.nativeLanguage;
@@ -502,6 +505,10 @@ export function ConnectedPage() {
 
   if (profile && token) {
     setFeedbackViewer(profile.role);
+    // Textes juridiques à accepter (§7.6) : avant tout écran du compte. Tant que la fenêtre d'acceptation est due, l'espace
+    // n'est pas monté derrière elle : un accueil plein écran (fenêtre modale lui aussi, ouvert après elle une fois ses
+    // données lues) la recouvrirait et la laisserait hors d'atteinte jusqu'à la fin de l'accueil.
+    const termsDue = Boolean(profile.termsPending) && legalTextsValidated();
     // Trois embranchements : élève, suiveur (jamais StaffPilot ni ses liens), personnel. « Tests » (EVO-058) ferme la
     // liste pour un testeur ou l'administration, après les quatre liens de la barre du bas.
     const links = withTestsLink(profile.role === 'learner'
@@ -526,27 +533,30 @@ export function ConnectedPage() {
           {/* Palier de série atteint (EVO-066) : confettis et félicitations à l'ouverture de l'espace de l'élève. */}
           {profile.role === 'learner' && (
             <Suspense fallback={null}>
-              <StreakCelebrationGate token={token}
-                paused={Boolean(profile.termsPending) && legalTextsValidated()} />
+              <StreakCelebrationGate token={token} paused={termsDue} />
             </Suspense>
           )}
           {/* Un professeur pas encore accueilli ne voit pas l'espace avant l'accueil : la toile nuit le recouvre pendant le chargement. */}
           <Suspense fallback={profile.role === 'teacher' && profile.teacherProfile && !profile.teacherProfile.onboardedAt
             ? createPortal(<div className="acc-journey-boot" role="status" aria-label="Préparation de votre accueil…" />, document.body)
             : <PageSkeleton label="Chargement de votre espace…" />}>
-            {profile.role === 'learner'
-              ? <LearnerPilot key={profile.id} token={token} name={profile.displayName} profile={profile} onProfileChange={setProfile} />
-              : profile.role === 'follower'
-                ? <FollowerPilot key={profile.id} token={token} profile={profile} onProfileChange={setProfile} />
-                : <StaffPilot key={profile.id} profile={profile} token={token} onProfileChange={setProfile} />}
+            {termsDue ? <PageSkeleton />
+              : profile.role === 'learner'
+                ? <LearnerPilot key={profile.id} token={token} name={profile.displayName} profile={profile} onProfileChange={setProfile} />
+                : profile.role === 'follower'
+                  ? <FollowerPilot key={profile.id} token={token} profile={profile} onProfileChange={setProfile} />
+                  : <StaffPilot key={profile.id} profile={profile} token={token} onProfileChange={setProfile} />}
           </Suspense>
         </WorkspaceFrame>
         </AdsProvider>
         </TesterProvider>
-        <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })}
-          onSignOut={signOut} signingOut={signOutBusy} />
+        {/* Une seule fenêtre d'office à la fois, par priorité : verrou, textes à accepter, accueil plein écran, appareil. */}
+        {!lock.locked && (
+          <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })}
+            onSignOut={signOut} signingOut={signOutBusy} />
+        )}
         <DeviceSetupGate key={`device-${profile.id}`} token={token} profile={profile}
-          paused={lock.locked || (Boolean(profile.termsPending) && legalTextsValidated())} />
+          paused={lock.locked || termsDue || journeyOpen} />
         {reporting && (
           <Suspense fallback={null}>
             <ReportDialog token={token} target={{ kind: 'screen', screen: reporting }} onClose={() => setReporting(null)} />

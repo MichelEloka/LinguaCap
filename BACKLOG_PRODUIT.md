@@ -80,6 +80,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-041 | Organisation des cours rendue cohérente | P1 · ✅ livré | L | — |
 | EVO-042 | Fiabiliser la mise en pause dans le suivi | P1 · ✅ livré | S | — |
 | EVO-060 | Invitations bloquées par la limite d’e-mails de Supabase | P1 · ✅ livré | S | — |
+| EVO-093 | Textes juridiques recouverts par l’accueil plein écran d’un nouveau compte | P1 · ✅ fait, à déployer | S | EVO-086 |
 | EVO-043 | Validation de la prononciation et de la répétition à voix haute | P2 · ✅ livré | XL | — |
 | EVO-044 | Corrigé détaillé après un exercice (juste, faux, pourquoi) | P2 · ✅ livré | L | — |
 | EVO-045 | Espace exercices par niveau et par type | P2 · ✅ livré | M | — |
@@ -677,6 +678,19 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     donne alors un message exact (l’invitation est enregistrée, à renvoyer dans quelques minutes).
   - Reste soumis à la limite de Supabase : « Mot de passe oublié » depuis l’écran de connexion (appel direct du
     navigateur). La relever dans Supabase (Authentication, Rate Limits) si besoin.
+- ✅ **EVO-093 Textes juridiques recouverts par l’accueil plein écran.** *Fait le 16/12/2026, à déployer.* Constat du
+  16/12/2026 : en recette, la première connexion d’un nouveau professeur échouait une fois sur trois. Cause : la fenêtre des textes à accepter et
+  l’accueil plein écran sont deux fenêtres modales ; l’accueil, ouvert une fois ses données lues, passait devant la
+  fenêtre des textes, hors d’atteinte jusqu’à la fin de l’accueil. Un nouveau compte invité (élève ou professeur)
+  faisait donc tout son accueil avant de voir les textes, au lieu de les accepter d’abord. Personne n’était bloqué.
+  - Les textes passent avant tout écran du compte : l’espace n’est monté qu’après « J’accepte ».
+  - « Préparer cet appareil » attend la fin d’un accueil plein écran (elle s’ouvrait par-dessus, ou dessous si l’accueil
+    chargeait lentement).
+  - Verrou par empreinte : la fenêtre des textes et « Préparer cet appareil » attendent le déverrouillage (la fenêtre
+    des textes recouvrait le bouton « Déverrouiller avec l’empreinte »).
+  - Recette : la première connexion du nouveau professeur vérifie l’ordre sans acceptation d’office, au rythme d’une
+    personne qui lit ; les clics d’office sont bornés. Tests de l’interface : textes avant l’accueil (professeur et
+    élève), feuille de l’appareil après l’accueil, verrou avant les textes.
 
 ## P2 · Fonctionnalités prioritaires
 

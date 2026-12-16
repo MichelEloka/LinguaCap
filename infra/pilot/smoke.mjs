@@ -4799,8 +4799,11 @@ if (process.argv.includes('--browser')) {
   // Après une connexion par mot de passe, la feuille « Préparer cet appareil » (EVO-078) s'ouvre : vérifiée sur le premier
   // téléphone, puis refermée d'office (« Terminé ») sur toutes les pages, sans rien autoriser.
   const deviceSetup = (opened) => opened.getByRole('dialog', { name: 'Préparer cet appareil' });
+  // Clic borné : une feuille qui se retire d'elle-même (verrou, accueil plein écran qui s'ouvre) n'est plus à fermer ; une
+  // feuille restée là sans pouvoir être fermée fait échouer l'étape avec sa raison.
   const skipDeviceSetup = (opened) => opened.addLocatorHandler(deviceSetup(opened),
-    (sheet) => sheet.getByRole('button', { name: 'Terminé' }).click());
+    (sheet) => sheet.getByRole('button', { name: 'Terminé' }).click({ timeout: 10_000 })
+      .catch(async (error) => { if (await sheet.isVisible()) throw error; }));
   // Textes juridiques validés (EVO-089) : un compte créé pendant la recette navigateur les accepte d'office (la fenêtre
   // d'acceptation est vérifiée par l'API plus haut et par les tests de l'interface).
   const termsDialog = (opened) => opened.getByRole('dialog', { name: 'Conditions d’utilisation et confidentialité' });
@@ -4828,10 +4831,11 @@ if (process.argv.includes('--browser')) {
     opened.on('requestfailed', (request) => note(`requête en échec : ${request.method()} ${request.url()} · ${request.failure()?.errorText ?? ''}`));
     opened.on('framenavigated', (frame) => { if (frame === opened.mainFrame()) note(`navigation : ${frame.url()}`); });
   };
-  const openPage = async (options) => {
+  /** `terms: false` : la fenêtre des textes juridiques n'est pas acceptée d'office (l'étape la vérifie elle-même). */
+  const openPage = async (options, { terms = true } = {}) => {
     const opened = await browser.newPage(options);
     keepJournal(opened);
-    await acceptTerms(opened);
+    if (terms) await acceptTerms(opened);
     await skipDeviceSetup(opened);
     return opened;
   };
@@ -5018,8 +5022,8 @@ if (process.argv.includes('--browser')) {
     console.log('Recette navigateur réussie · séance A1 importée : textes de leçon et d’exercice, illustrations et sons sur mobile.');
 
     // Incrément Parcours : accueil complet d'un élève autonome, questionnaire d'un nouveau professeur, décision de contrat.
-    const signIn = async (viewport, accountEmail) => {
-      const signedIn = await openPage({ viewport });
+    const signIn = async (viewport, accountEmail, handlers) => {
+      const signedIn = await openPage({ viewport }, handlers);
       await signedIn.goto('http://127.0.0.1:5186/connexion');
       await signedIn.getByLabel('Adresse e-mail').fill(accountEmail);
       await signedIn.getByLabel('Mot de passe', { exact: true }).fill(password);
@@ -5103,11 +5107,31 @@ if (process.argv.includes('--browser')) {
     console.log('Recette navigateur réussie · accueil de l’élève autonome sur mobile : langue, test à paliers, niveau, objectif, jours, planning, '
       + `départ, bibliothèque avec ${hasB2 ? 'les onglets B1 et B2 ouverts' : 'l’onglet B1 et B2 « Bientôt »'}.`);
 
-    // (b) Nouveau professeur : questionnaire d'accueil en plein écran jusqu'à « Valider mon profil ».
+    // (b) Nouveau professeur : les textes juridiques d'abord, puis le questionnaire d'accueil en plein écran jusqu'à
+    // « Valider mon profil ». L'accueil est une fenêtre modale ouverte une fois ses données lues, donc après la fenêtre
+    // des textes : monté derrière elle, il passait devant et la laissait hors d'atteinte (clic sur « J'accepte »
+    // intercepté, étape en échec une fois sur trois). Il n'est plus monté avant l'acceptation : vérifié ici sans
+    // acceptation d'office, au rythme d'une personne qui lit avant de cliquer.
     const newTeacher = await createStaff('navigateur-prof', 'teacher');
-    const questionnaire = await signIn(phone, newTeacher.email);
-    await diagnosed(questionnaire, 'accueil du nouveau professeur', () =>
-      expect(questionnaire.getByRole('heading', { name: 'Bienvenue Recette !' })).toBeVisible({ timeout: 15_000 }));
+    assert.equal((await api('/me', newTeacher.token)).termsPending, true, 'Un compte créé après coup doit accepter les textes');
+    const questionnaire = await signIn(phone, newTeacher.email, { terms: false });
+    const teacherTerms = termsDialog(questionnaire);
+    const teacherWelcome = questionnaire.getByRole('dialog', { name: 'Accueil professeur' });
+    await diagnosed(questionnaire, 'textes juridiques du nouveau professeur', async () => {
+      await expect(teacherTerms).toBeVisible({ timeout: 15_000 });
+      await questionnaire.waitForTimeout(2_500);
+      await expect(teacherWelcome).toHaveCount(0);
+      await expect(deviceSetup(questionnaire)).toHaveCount(0);
+      await teacherTerms.getByRole('button', { name: 'J’accepte' }).click({ timeout: 10_000 });
+      await expect(teacherTerms).toHaveCount(0, { timeout: 15_000 });
+    });
+    assert.equal((await api('/me', newTeacher.token)).termsPending, false, 'L’acceptation du nouveau professeur est enregistrée');
+    await diagnosed(questionnaire, 'accueil du nouveau professeur', async () => {
+      await expect(teacherWelcome.getByRole('heading', { name: 'Bienvenue Recette !' })).toBeVisible({ timeout: 15_000 });
+      // « Préparer cet appareil » (connexion par mot de passe) attend la fin de l'accueil au lieu de s'ouvrir par-dessus.
+      await questionnaire.waitForTimeout(2_000);
+      await expect(deviceSetup(questionnaire)).toHaveCount(0);
+    });
     await questionnaire.getByRole('button', { name: 'Commencer', exact: true }).click();
     await expect(questionnaire.getByRole('heading', { name: 'Quelles langues enseignez-vous ?' })).toBeVisible();
     await expect(questionnaire.getByRole('checkbox', { name: /^Allemand/ })).toBeChecked();

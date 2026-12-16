@@ -61,6 +61,25 @@ test('un professeur disponible prépare sa présentation avec les animations dé
   await expect(page).not.toHaveURL(/\/espace\/invitations/);
 });
 
+test('« Préparer cet appareil » attend la fin de l’accueil du professeur au lieu de s’ouvrir par-dessus', async ({ page }) => {
+  // Connexion par mot de passe qui vient d'aboutir : la feuille est due (device.spec.ts). Ouverte pendant l'accueil, elle
+  // le recouvrait ; ouverte avant lui (accueil lent à charger), elle passait dessous, hors d'atteinte.
+  await page.addInitScript(() => sessionStorage.setItem('linguacap.just-signed-in', '1'));
+  const sheet = page.getByRole('dialog', { name: 'Préparer cet appareil' });
+  const welcome = page.getByRole('dialog', { name: 'Accueil professeur' });
+  await completeFirstQuestions(page, true);
+  // Sept écrans d'accueil plus tard, bien après le délai d'ouverture de la feuille : elle ne s'est pas ouverte.
+  await expect(welcome.getByRole('heading', { name: 'Présentez-vous en quelques mots' })).toBeVisible();
+  await expect(sheet).toHaveCount(0);
+  await page.getByRole('button', { name: 'Continuer', exact: true }).click();
+  await page.getByRole('button', { name: 'Valider mon profil' }).click();
+  // Accueil terminé, retour sur la page d'accueil de l'espace : la feuille est proposée, seule.
+  await expect(welcome).toHaveCount(0, { timeout: 15_000 });
+  await expect(sheet).toBeVisible({ timeout: 15_000 });
+  await sheet.getByRole('button', { name: 'Terminé' }).click();
+  await expect(sheet).toHaveCount(0);
+});
+
 test('l’élève retrouve la signature, le choix des langues et l’entrée du test', async ({ page }) => {
   await page.goto('/espace?as=eleve-autonome&reset=1');
   await expect(page.getByRole('heading', { name: 'Quelle langue voulez-vous apprendre ?' })).toBeVisible({ timeout: 15_000 });

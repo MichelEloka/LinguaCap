@@ -378,6 +378,46 @@ test('textes juridiques : acceptation obligatoire pour tout compte, invité comp
   await page.reload();
   await expect(page.getByRole('navigation', { name: 'Sections de l’application' })).toBeVisible();
   await expect(dialog).toHaveCount(0);
+});
+
+test('textes juridiques : un nouveau compte accepte avant son accueil plein écran, qui ne recouvre jamais la fenêtre', async ({ page }) => {
+  // L'accueil plein écran est une fenêtre modale ouverte une fois ses données lues, donc après la fenêtre des textes : monté
+  // derrière elle, il passait devant et la laissait hors d'atteinte jusqu'à la fin de l'accueil. Il n'est plus monté
+  // tant que les textes ne sont pas acceptés.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const dialog = page.getByRole('dialog', { name: 'Conditions d’utilisation et confidentialité' });
+  const accept = dialog.getByRole('button', { name: 'J’accepte' });
+  /** Élément réellement au-dessus, au centre de « J'accepte » : le bouton lui-même, et non un accueil qui le recouvre. */
+  const acceptOnTop = () => accept.evaluate((button) => {
+    const box = button.getBoundingClientRect();
+    const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return top === button || button.contains(top);
+  });
+
+  // Professeur invité, pas encore accueilli (Lukas choisit d'abord sa langue).
+  const teacherWelcome = page.getByRole('dialog', { name: 'Accueil professeur' });
+  await page.goto('/espace?as=professeur-nouveau&reset=1&textes-a-accepter');
+  await page.getByRole('button', { name: /^Français/ }).click(FIRST_LOAD);
+  await expect(dialog).toBeVisible(FIRST_LOAD);
+  // Au rythme d'une personne qui lit avant de cliquer : l'accueil aurait eu tout le temps de s'ouvrir.
+  await page.waitForTimeout(2500);
+  await expect(teacherWelcome).toHaveCount(0);
+  expect(await acceptOnTop()).toBe(true);
+  await accept.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(teacherWelcome.getByRole('heading', { name: 'Bienvenue Lukas !' })).toBeVisible();
+
+  // Élève autonome sans parcours : même règle, l'accueil s'ouvre après l'acceptation.
+  const learnerWelcome = page.getByRole('dialog', { name: 'Accueil de l’élève' });
+  await page.goto('/espace?as=eleve-autonome&reset=1&textes-a-accepter');
+  await expect(dialog).toBeVisible(FIRST_LOAD);
+  await page.waitForTimeout(2500);
+  await expect(learnerWelcome).toHaveCount(0);
+  expect(await acceptOnTop()).toBe(true);
+  await accept.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(learnerWelcome).toBeVisible();
+  await expect(page).toHaveURL(/\/espace\/accueil\/langue/);
 
   // Un compte invité (professeur créé par invitation) accepte lui aussi avant d'utiliser son espace.
   await page.goto('/espace?as=professeur');

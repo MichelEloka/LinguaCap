@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type FormEventHandler, type ReactNode } from 'react';
 import { Logo } from '../../components/Logo';
 import { JourneyPath, type JourneyStep } from './JourneyPath';
+import { announceJourney } from './journey-presence';
 import './journey-shell.css';
 
 /** Ancienne liste des mots qui flottaient dans la toile : gardée pour compatibilité, le cadre « Cahier » ne les affiche plus. */
@@ -59,6 +60,10 @@ export function JourneyShell({
     if (!dialog.open) dialog.showModal();
     return () => { if (dialog.open) dialog.close(); };
   }, [modal]);
+
+  // Accueil affiché : ce que l'espace propose d'office (« Préparer cet appareil ») attend sa fermeture, pour ne jamais se
+  // retrouver dessous, hors d'atteinte.
+  useLayoutEffect(() => announceJourney(), []);
 
   useLayoutEffect(() => { sceneRef.current?.scrollTo?.({ top: 0 }); }, [current]);
 

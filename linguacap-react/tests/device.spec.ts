@@ -155,6 +155,22 @@ test.describe('empreinte', () => {
     await expect(page.getByRole('heading', { name: /Bonjour Nora/ })).toBeVisible();
     expect(await page.evaluate(() => document.getElementById('root')?.hasAttribute('inert'))).toBe(false);
 
+    // Textes juridiques à accepter pendant le verrou : une seule fenêtre à la fois, le verrou d'abord, les textes ensuite.
+    const terms = page.getByRole('dialog', { name: 'Conditions d’utilisation et confidentialité' });
+    await cdp.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
+    await agedNextLoad(page);
+    await page.goto(`${mockLocal}/espace?as=eleve-parcours&textes-a-accepter`);
+    await expect(lock).toBeVisible();
+    await expect(lock.getByRole('button', { name: 'Déverrouiller avec l’empreinte' })).toBeEnabled();
+    await expect(terms).toHaveCount(0);
+    await cdp.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: true });
+    await lock.getByRole('button', { name: 'Déverrouiller avec l’empreinte' }).click();
+    await expect(lock).toBeHidden();
+    await expect(terms).toBeVisible();
+    await terms.getByRole('button', { name: 'J’accepte' }).click();
+    await expect(terms).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: /Bonjour Nora/ })).toBeVisible();
+
     // Désactivée dans le profil : plus de verrou.
     await page.goto(`${mockLocal}/espace/profil?as=eleve-parcours&onglet=preferences`);
     await page.getByRole('listitem').filter({ hasText: 'Empreinte digitale' }).getByRole('button', { name: 'Désactiver' }).click();

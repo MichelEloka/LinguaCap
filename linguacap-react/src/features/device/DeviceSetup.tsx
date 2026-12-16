@@ -188,7 +188,9 @@ export function DevicePermissionList({ token, profile, showUnavailable = false }
 /**
  * Proposée sur la page d'accueil de l'espace : après chaque connexion par mot de passe (autorisations encore à demander
  * ou empreinte pas activée), puis, hors démonstration, tous les 7 jours tant que les notifications n'ont été ni
- * autorisées ni refusées. Jamais pendant le verrou, les conditions d'utilisation ou un écran de travail.
+ * autorisées ni refusées. Jamais pendant le verrou, les conditions d'utilisation ou un accueil plein écran (`paused`), ni
+ * sur un écran de travail. Déjà ouverte quand l'un d'eux arrive, elle se retire et revient ensuite sur la page d'accueil :
+ * un accueil plein écran ouvert après elle la recouvrirait, hors d'atteinte jusqu'à sa fermeture.
  */
 export function DeviceSetupGate({ token, profile, paused }: { token: string; profile: Profile; paused: boolean }) {
   const { pathname } = useLocation();
@@ -216,7 +218,7 @@ export function DeviceSetupGate({ token, profile, paused }: { token: string; pro
     return () => { active = false; window.clearTimeout(timer); };
   }, [paused, open, home, profile.id, profile.role]);
 
-  if (!open) return null;
+  if (!open || paused || !home) return null;
   const close = () => { postpone(profile.id); setOpen(false); };
   return (
     <Drawer title="Préparer cet appareil" onClose={close}
