@@ -47,6 +47,8 @@ interface SignupRec {
   motivation: string; link: string | null; termsVersion: string; privacyVersion: string; acceptedAt: string; status: SignupStatus;
   userId: string | null; emailVerifiedAt: string | null; decidedBy: { id: string | null; name: string } | null; decidedAt: string | null;
   decisionNote: string | null; createdAt: string;
+  /** Compte ouvert par l'accès immédiat (EVO-095) ; origine de la demande (EVO-097). Absents d'un état plus ancien. */
+  accessOpened?: boolean; source?: 'email' | 'google';
 }
 interface DeletionRec {
   id: string; userId: string; displayName: string; role: UserRec['role']; requestedBy: 'self' | 'admin'; requestedByName: string | null;
@@ -63,6 +65,8 @@ interface AccountData {
   exports: Record<string, string[]>;
   /** Textes acceptés après coup (§7.6), par compte ; absent d'un état enregistré avant cet ajout. */
   terms?: Record<string, { termsVersion: string; privacyVersion: string; acceptedAt: string }>;
+  /** Compte créé par l'inscription terminée de la session Google simulée (EVO-097). */
+  google?: string;
 }
 
 const ACCOUNT_IDS = {
@@ -137,6 +141,7 @@ function ensureAccounts() {
   add(newUser(ACCOUNT_IDS.erased, 'Compte supprimé', 'learner', { status: 'disabled', createdAt: ago(60) }));
   mockAccounts['inscription-attente'] = ACCOUNT_IDS.camille;
   mockAccounts['suppression-programmee'] = ACCOUNT_IDS.theo;
+  if (account.google && userById(account.google)) mockAccounts['google-nouveau'] = account.google;
   // Adresse Auth simulée des deux comptes (affichée par GET /me et la page d'état), sauf si elle a été changée.
   if (typeof window !== 'undefined') {
     const accounts = mockAuthAccounts();
@@ -225,7 +230,8 @@ const cancellableBySelf = (deletion: DeletionRec) => deletion.requestedBy === 's
 function signupSummary(signup: SignupRec) {
   return { id: signup.id, email: signup.email, displayName: signup.displayName, role: signup.role, languageId: signup.languageId,
     languages: signup.languages, status: signup.status, emailVerified: Boolean(signup.emailVerifiedAt), createdAt: signup.createdAt,
-    emailVerifiedAt: signup.emailVerifiedAt, decidedAt: signup.decidedAt };
+    emailVerifiedAt: signup.emailVerifiedAt, decidedAt: signup.decidedAt, accessOpened: Boolean(signup.accessOpened),
+    source: signup.source ?? 'email' };
 }
 function signupDetail(signup: SignupRec) {
   return { ...signupSummary(signup), motivation: signup.motivation, link: signup.link, termsVersion: signup.termsVersion,
@@ -251,16 +257,24 @@ const latestDeletionOf = (userId: string) => data().deletions.filter((deletion) 
 // Inscription publique
 // ---------------------------------------------------------------------------------------------------------------------
 
-async function publicSignup({ body, request }: Context) {
-  const allowed = ['role', 'displayName', 'email', 'languageId', 'languages', 'motivation', 'link', 'termsVersion', 'privacyVersion', 'adult', 'captchaToken'];
+interface SignupFields {
+  role: 'learner' | 'teacher'; displayName: string; languageId: string | null; languages: string[]; motivation: string; link: string | null;
+  termsVersion: string; privacyVersion: string;
+}
+
+/**
+ * Champs d'une inscription, comme Identités : demande publique (adresse et anti-robot) ou inscription terminée par une
+ * session (EVO-097 : ni adresse ni anti-robot, refusés s'ils sont envoyés).
+ */
+async function signupFields(body: Json, request: Context['request'], session: boolean): Promise<SignupFields> {
+  const allowed = ['role', 'displayName', 'languageId', 'languages', 'motivation', 'link', 'termsVersion', 'privacyVersion', 'adult',
+    ...(session ? [] : ['email', 'captchaToken'])];
   const unknown = Object.keys(body).find((key) => !allowed.includes(key));
   if (unknown) throw invalid(`Champ inconnu : ${unknown}.`);
-  if (body.captchaToken !== MOCK_CAPTCHA) throw new HttpError(403, 'CAPTCHA_FAILED', 'La vérification anti-robot a échoué.');
+  if (!session && body.captchaToken !== MOCK_CAPTCHA) throw new HttpError(403, 'CAPTCHA_FAILED', 'La vérification anti-robot a échoué.');
   const role = body.role;
   if (role !== 'learner' && role !== 'teacher') throw invalid('Profil inconnu.');
   const displayName = text(body.displayName, 'displayName', 2, 80);
-  const email = text(body.email, 'email', 3, 254).toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw invalid('Adresse e-mail invalide.');
   for (const key of ['termsVersion', 'privacyVersion']) {
     if (typeof body[key] !== 'string' || !/^\d{4}-\d{2}$/.test(body[key] as string)) throw invalid(`Champ ${key} invalide.`);
   }
@@ -285,7 +299,16 @@ async function publicSignup({ body, request }: Context) {
       link = body.link;
     }
   }
-  // Adresse déjà connue (compte ou demande ouverte) : même réponse, rien n'est créé (aucune énumération).
+  return { role, displayName, languageId, languages, motivation, link, termsVersion: body.termsVersion as string,
+    privacyVersion: body.privacyVersion as string };
+}
+
+async function publicSignup({ body, request }: Context) {
+  const { role, displayName, languageId, languages, motivation, link } = await signupFields(body, request, false);
+  const email = text(body.email, 'email', 3, 254).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw invalid('Adresse e-mail invalide.');
+  // Adresse déjà connue (compte ou demande ouverte) : même réponse, rien n'est créé (aucune énumération). Identités envoie
+  // alors un rappel ou le lien de nouveau (EVO-094) : rien à simuler ici, le simulateur n'envoie aucun e-mail.
   const known = state().users.some((user) => emailOf(user) === email || user.email.toLowerCase() === email)
     || data().signups.some((signup) => signup.email === email && (signup.status === 'email_pending' || signup.status === 'awaiting_approval'));
   if (!known) {
@@ -294,6 +317,38 @@ async function publicSignup({ body, request }: Context) {
       userId: null, emailVerifiedAt: null, decidedBy: null, decidedAt: null, decisionNote: null, createdAt: now() });
   }
   return { status: 202, body: { message: SENT_TEXT } };
+}
+
+/**
+ * Inscription terminée par la session Google simulée (EVO-097), comme Identités : compte ouvert aussitôt avec l'accès
+ * immédiat (EVO-095), en attente de validation sinon ; demande « google » déjà vérifiée, textes acceptés. 204.
+ */
+async function completeSignup({ body, request, sessionRole }: Context) {
+  if (sessionRole !== 'google-nouveau') throw conflict('Cette adresse a déjà un compte LinguaCap.');
+  if (mockAccounts['google-nouveau']) throw conflict('Cette adresse a déjà un compte LinguaCap.');
+  const fields = await signupFields(body, request, true);
+  const settings = await request<{ learner: boolean; teacher: boolean; immediateAccess: boolean }>('/public/signup-settings');
+  if (!settings[fields.role]) {
+    throw conflict(fields.role === 'teacher' ? 'Les inscriptions des professeurs sont fermées pour le moment.'
+      : 'Les inscriptions des élèves sont fermées pour le moment.');
+  }
+  const id = newId();
+  const email = mockAuthEmail('google-nouveau');
+  state().users.push(newUser(id, fields.displayName, fields.role, {
+    email, languageId: fields.languageId,
+    teacherProfile: fields.role === 'teacher' ? { languages: fields.languages, levels: [], maxLearners: null, gradingDelayHours: null, bio: '',
+      onboardedAt: null, acceptingNewStudents: null, courseCreationMode: null } : null,
+  }));
+  const immediate = settings.immediateAccess;
+  data().signups.push({ id: newId(), email, displayName: fields.displayName, role: fields.role, languageId: fields.languageId,
+    languages: fields.languages, motivation: fields.motivation, link: fields.link, termsVersion: fields.termsVersion,
+    privacyVersion: fields.privacyVersion, acceptedAt: now(), status: 'awaiting_approval', userId: id, emailVerifiedAt: now(),
+    decidedBy: null, decidedAt: null, decisionNote: null, createdAt: now(), accessOpened: immediate, source: 'google' });
+  if (!immediate) data().pending.push(id);
+  (data().terms ??= {})[id] = { termsVersion: fields.termsVersion, privacyVersion: fields.privacyVersion, acceptedAt: now() };
+  data().google = id;
+  mockAccounts['google-nouveau'] = id;
+  return { status: 204, body: null };
 }
 
 function withdraw({ actor }: Context) {
@@ -387,7 +442,9 @@ function reject({ actor, params, body }: Context) {
   signup.decidedBy = { id: actor.id, name: actor.displayName };
   signup.decidedAt = now();
   signup.decisionNote = note;
-  dropPendingUser(signup.userId);
+  // Compte déjà ouvert par l'accès immédiat (EVO-095) : supprimé avec ce qu'il a fait ; sinon jamais ouvert, retiré.
+  if (signup.accessOpened && signup.userId) erase(signup.userId);
+  else dropPendingUser(signup.userId);
   return signupDetail(signup);
 }
 
@@ -482,6 +539,7 @@ export function routes(): Route[] {
   ensureAccounts();
   return [
     ['POST', /^\/public\/signup$/, publicSignup],
+    ['POST', /^\/signup\/completion$/, completeSignup],
     ['GET', /^\/me$/, async ({ actor, next }) => {
       runDue();
       const profile = await next() as Json;

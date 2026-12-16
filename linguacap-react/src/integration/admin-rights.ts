@@ -9,11 +9,13 @@
  */
 export type AdminRank = 'super' | 'chief';
 export type AdminRight = 'invite' | 'invite.revoke' | 'accounts.edit' | 'accounts.role' | 'accounts.disable' | 'accounts.delete'
-  | 'signups.decide' | 'admins.appoint' | 'admins.disable' | 'admins.delete' | 'rights.manage' | 'ads.manage' | 'signups.open';
+  | 'signups.decide' | 'admins.appoint' | 'admins.disable' | 'admins.delete' | 'rights.manage' | 'ads.manage' | 'signups.open'
+  | 'signups.immediate';
 
 /** Tous les droits, dans l'ordre de présentation. */
 export const adminRights: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
-  'accounts.delete', 'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage', 'ads.manage', 'signups.open'];
+  'accounts.delete', 'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage', 'ads.manage', 'signups.open',
+  'signups.immediate'];
 const ADMIN_DEFAULTS: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide'];
 const INVITING_ROLES = new Set(['admin', 'teacher', 'learner']);
@@ -37,6 +39,8 @@ export const rightDetails: Record<AdminRight, { title: string; description: stri
   'ads.manage': { title: 'Régler les publicités', description: 'Couper ou rétablir les annonces de la plateforme, d’un emplacement ou d’un compte', group: 'ads' },
   // EVO-092 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne.
   'signups.open': { title: 'Ouvrir ou fermer les inscriptions', description: 'Ouvrir ou fermer les inscriptions des élèves et des professeurs', group: 'accounts' },
+  // EVO-095 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne.
+  'signups.immediate': { title: 'Régler l’accès immédiat', description: 'Ouvrir les comptes dès l’adresse vérifiée, ou après validation par l’administration', group: 'accounts' },
 };
 
 export interface RightsHolder {

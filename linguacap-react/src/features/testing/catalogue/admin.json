@@ -2016,6 +2016,31 @@
       "expected": "« Inscriptions des professeurs fermées. » s’affiche ; sur /inscription, le profil « Professeur » est grisé avec « Inscriptions fermées pour le moment. » et seul « Élève » reste possible. Rouvertes, les deux profils reviennent. Les demandes déjà reçues restent dans la liste, à valider ou refuser."
     },
     {
+      "id": "admin.inscriptions.acces-immediat",
+      "area": "inscriptions",
+      "title": "Couper puis rétablir l’accès immédiat à l’inscription",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Régler l’accès immédiat »",
+      "steps": [
+        "Onglet « Demandes d’inscription », carte « Ouverture des inscriptions » : couper « Accès immédiat ».",
+        "Dans une fenêtre privée, ouvrir /inscription et lire le texte sous « Créer un compte ».",
+        "Revenir et rétablir « Accès immédiat »."
+      ],
+      "expected": "« Accès immédiat coupé : les nouveaux comptes attendent votre validation. » s’affiche ; /inscription annonce « l’équipe valide votre demande avant d’ouvrir votre compte ». Rétabli, /inscription annonce « votre espace s’ouvre dès votre adresse confirmée »."
+    },
+    {
+      "id": "admin.inscriptions.compte-deja-ouvert",
+      "area": "inscriptions",
+      "title": "Examiner la demande d’un compte déjà ouvert",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "condition": "Accès immédiat activé et une inscription récente dont l’adresse est confirmée",
+      "steps": [
+        "Ouvrir la demande marquée « Compte déjà ouvert ».",
+        "Lire le cadre en tête de la fiche, puis « Valider l’inscription »."
+      ],
+      "expected": "La fiche explique que la personne utilise déjà LinguaCap ; valider clôt l’examen sans prévenir la personne (la demande passe « Validée »). Refuser supprimerait le compte avec ce qu’elle y a fait."
+    },
+    {
       "id": "admin.inscriptions.ouverture-tout-ferme",
       "area": "inscriptions",
       "title": "Fermer les inscriptions des deux profils",
@@ -2163,6 +2188,19 @@
         "Revenir sur sa fiche et retirer le droit."
       ],
       "expected": "« Droit « Ouvrir ou fermer les inscriptions » donné. » s’affiche ; l’administrateur peut alors fermer ou rouvrir les inscriptions de chaque profil. Le droit retiré, les interrupteurs redeviennent grisés."
+    },
+    {
+      "id": "admin.droits.acces-immediat",
+      "area": "droits",
+      "title": "Donner puis retirer le droit de régler l’accès immédiat",
+      "where": "/espace/utilisateurs",
+      "condition": "Supra administrateur ou chef administrateur",
+      "steps": [
+        "Ouvrir la fiche d’un administrateur sans rang, section « Droits », groupe « Comptes ».",
+        "Activer « Régler l’accès immédiat », puis se connecter avec ce compte et ouvrir l’onglet « Demandes d’inscription ».",
+        "Revenir sur sa fiche et retirer le droit."
+      ],
+      "expected": "« Droit « Régler l’accès immédiat » donné. » s’affiche ; l’administrateur peut alors couper ou rétablir l’accès immédiat, mais pas ouvrir ou fermer les profils sans leur propre droit. Le droit retiré, l’interrupteur redevient grisé."
     },
     {
       "id": "admin.droits.chef",

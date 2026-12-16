@@ -20,7 +20,7 @@ const mockDefaultEmails: Record<string, string> = {
   professeur: 'marie.weber@exemple.fr', 'professeur-nouveau': 'lukas.braun@exemple.fr', admin: 'ines.morel@exemple.fr', equipe: 'jonas.richter@exemple.fr',
   suiveur: 'claire.durand@exemple.fr', 'suiveur-tutrice': 'anne.rousseau@exemple.fr',
   'eleve-testeur': 'awa.diallo@exemple.fr', 'admin-testeur': 'sarah.lemoine@exemple.fr',
-  'supra-admin': 'helene.vasseur@exemple.fr',
+  'supra-admin': 'helene.vasseur@exemple.fr', 'google-nouveau': 'zoe.bernard@gmail.exemple',
 };
 
 export function mockAuthAccounts(): Record<string, MockAuthAccount> {

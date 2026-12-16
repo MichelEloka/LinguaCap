@@ -40,8 +40,13 @@ function createAuthClient(): AuthClient | null {
  * l'administration) et `admin-testeur` (Sarah Lemoine, administratrice testeuse) ; `admin` (Inès Morel) n'est pas testeuse.
  */
 /** EVO-069 (mock-admins.ts) : `supra-admin` (Hélène Vasseur, supra administratrice, invisible des autres comptes). */
+/**
+ * EVO-097 (mock-account.ts) : `google-nouveau` (Zoé Bernard), session Google sans compte LinguaCap : `GET /me` répond
+ * 403 SIGNUP_REQUIRED jusqu'à `POST /signup/completion`. Choisie par les boutons Google du simulateur.
+ */
 export const mockRoles = ['eleve-autonome', 'eleve-suivi', 'eleve-parcours', 'professeur', 'professeur-nouveau', 'admin', 'equipe',
-  'inscription-attente', 'suppression-programmee', 'suiveur', 'suiveur-tutrice', 'eleve-testeur', 'admin-testeur', 'supra-admin'] as const;
+  'inscription-attente', 'suppression-programmee', 'suiveur', 'suiveur-tutrice', 'eleve-testeur', 'admin-testeur', 'supra-admin',
+  'google-nouveau'] as const;
 const mockRoleKey = 'linguacap-mock-role';
 const mockSignedOutKey = 'linguacap-mock-sortie';
 
@@ -149,6 +154,15 @@ function createMockAuth(detached = false): AuthClient {
       session = null;
       emit('SIGNED_OUT');
       return { error: null };
+    },
+    /** Connexion Google simulée (EVO-097) : session `google-nouveau`, sans compte LinguaCap tant que l'inscription n'est pas terminée. */
+    async signInWithOAuth({ provider }: { provider: string }) {
+      if (detached || provider !== 'google') return { data: { provider, url: null }, error: mockAuthError('provider_disabled', 'Unsupported provider') };
+      window.sessionStorage.setItem(mockRoleKey, 'google-nouveau');
+      window.sessionStorage.removeItem(mockSignedOutKey);
+      session = sessionOf('google-nouveau');
+      emit('SIGNED_IN');
+      return { data: { provider, url: null }, error: null };
     },
     async resetPasswordForEmail() { return { data: {}, error: null }; },
     async reauthenticate() { return { data: { user: session?.user ?? null, session }, error: null }; },

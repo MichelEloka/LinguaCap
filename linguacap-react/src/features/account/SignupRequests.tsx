@@ -46,6 +46,16 @@ function Languages({ ids }: { ids: string[] }) {
   return <span className="acct-flags">{ids.map((id) => <span key={id}><LanguageFlag languageId={id} />{languageName(id)}</span>)}</span>;
 }
 
+/** Compte déjà ouvert par l'accès immédiat (EVO-095) ; inscription par Google (EVO-097). */
+function OriginBadges({ signup }: { signup: SignupRequest }) {
+  return (
+    <>
+      {signup.accessOpened && signup.status === 'awaiting_approval' && <Badge tone="blue">Compte déjà ouvert</Badge>}
+      {signup.source === 'google' && <Badge tone="neutral">Google</Badge>}
+    </>
+  );
+}
+
 function VerifiedBadge({ signup }: { signup: SignupRequest }) {
   return signup.emailVerified
     ? <Badge tone="green"><BadgeCheck size={13} aria-hidden="true" />Adresse vérifiée</Badge>
@@ -113,6 +123,7 @@ export function SignupRequestsPanel({ token, signups, error, onReload }: {
                       <span className="acct-row-tags">
                         <RoleBadge role={signup.role} />
                         <Languages ids={languagesOf(signup)} />
+                        <OriginBadges signup={signup} />
                       </span>
                     </span>
                     <span className="acct-row-side">
@@ -241,10 +252,16 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
             <div>
               <strong>{signup.displayName}</strong>
               <small>{signup.email}</small>
-              <span className="admin-identity-badges"><RoleBadge role={signup.role} /><Badge tone={statusLabels[signup.status].tone}>{statusLabels[signup.status].label}</Badge></span>
+              <span className="admin-identity-badges"><RoleBadge role={signup.role} /><Badge tone={statusLabels[signup.status].tone}>{statusLabels[signup.status].label}</Badge><OriginBadges signup={signup} /></span>
             </div>
           </div>
-          {signup.status === 'awaiting_approval' && waited > OVERDUE_DAYS && (
+          {signup.status === 'awaiting_approval' && signup.accessOpened && (
+            <Callout tone="info" title="Compte déjà ouvert par l’accès immédiat">
+              La personne utilise déjà LinguaCap. Validez pour clore l’examen (elle n’est pas prévenue), ou refusez : son compte
+              est alors supprimé, avec ce qu’elle y a fait.
+            </Callout>
+          )}
+          {signup.status === 'awaiting_approval' && !signup.accessOpened && waited > OVERDUE_DAYS && (
             <Callout tone="warning" title={`En attente depuis ${waited} jours`}>La personne attend une réponse : validez ou refusez sa demande.</Callout>
           )}
           {signup.status === 'email_pending' && (
@@ -255,7 +272,7 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
           )}
           <Facts items={[
             { label: 'Demande envoyée', value: formatDate(signup.createdAt, true) },
-            { label: 'Adresse', value: signup.emailVerified ? <span className="acct-ok"><BadgeCheck size={14} aria-hidden="true" />{signup.emailVerifiedAt ? `Confirmée le ${formatDate(signup.emailVerifiedAt)}` : 'Confirmée'}</span> : 'Pas encore confirmée' },
+            { label: 'Adresse', value: signup.emailVerified ? <span className="acct-ok"><BadgeCheck size={14} aria-hidden="true" />{signup.source === 'google' ? 'Vérifiée par Google' : signup.emailVerifiedAt ? `Confirmée le ${formatDate(signup.emailVerifiedAt)}` : 'Confirmée'}</span> : 'Pas encore confirmée' },
             { label: 'Âge', value: `${SIGNUP_LIMITS.minimumAge} ans ou plus (déclaré)` },
           ]} />
           <section className="admin-sheet-section">
@@ -302,9 +319,11 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
             <form id="acct-approve-form" className="admin-sheet-section acct-decision" onSubmit={approve}>
               <header>
                 <span className="admin-sheet-icon" aria-hidden="true"><UserCheck size={18} /></span>
-                <div><h3>Valider l’inscription</h3><p>{learner
-                  ? 'Le compte s’ouvre et l’accueil de l’élève commence à sa prochaine connexion.'
-                  : 'Le compte s’ouvre et l’accueil du professeur commence, prérempli avec ses langues. Aucune permission Catalogue ni Correction n’est donnée.'}</p></div>
+                <div><h3>Valider l’inscription</h3><p>{signup.accessOpened
+                  ? 'Le compte est déjà ouvert : la validation clôt l’examen, sans rien changer pour la personne.'
+                  : learner
+                    ? 'Le compte s’ouvre et l’accueil de l’élève commence à sa prochaine connexion.'
+                    : 'Le compte s’ouvre et l’accueil du professeur commence, prérempli avec ses langues. Aucune permission Catalogue ni Correction n’est donnée.'}</p></div>
               </header>
               {learner && (
                 <div className="admin-form-block">
@@ -331,7 +350,9 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
             <div className="admin-sheet-section is-danger acct-decision">
               <header>
                 <span className="admin-sheet-icon" aria-hidden="true"><UserX size={18} /></span>
-                <div><h3>Refuser la demande</h3><p>La demande est close et le compte effacé tout de suite. La personne reçoit un courriel de refus.</p></div>
+                <div><h3>Refuser la demande</h3><p>{signup.accessOpened
+                  ? 'La demande est close et le compte, déjà ouvert, est supprimé tout de suite avec ce que la personne y a fait. Elle reçoit un courriel de refus.'
+                  : 'La demande est close et le compte effacé tout de suite. La personne reçoit un courriel de refus.'}</p></div>
               </header>
               <label>Motif interne
                 <textarea rows={3} required maxLength={SIGNUP_LIMITS.reasonMax} value={reason} onChange={(event) => setReason(event.target.value)}

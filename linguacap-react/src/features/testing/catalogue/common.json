@@ -650,6 +650,42 @@
       "condition": "Inscriptions des élèves ou des professeurs fermées par l’administration"
     },
     {
+      "id": "common.inscription.google",
+      "area": "inscription",
+      "title": "S’inscrire avec Google",
+      "where": "/inscription",
+      "steps": [
+        "Sans être connecté, ouvrir /inscription et choisir « S’inscrire avec Google ».",
+        "Choisir son compte Google, puis remplir « Terminez votre inscription » : profil, langue, nom, accords.",
+        "Choisir « Terminer mon inscription »."
+      ],
+      "expected": "L’adresse du compte Google est affichée et vérifiée. Avec l’accès immédiat, l’espace s’ouvre aussitôt ; sinon la page « Votre demande est entre les mains de l’équipe » s’affiche. L’administration voit la demande marquée « Google ».",
+      "condition": "Inscription avec Google ouverte dans Supabase (« Allow new users to sign up »)"
+    },
+    {
+      "id": "common.inscription.adresse-connue",
+      "area": "inscription",
+      "title": "S’inscrire avec une adresse qui a déjà un compte",
+      "where": "/inscription",
+      "steps": [
+        "Sans être connecté, remplir l’inscription avec l’adresse d’un compte existant et envoyer.",
+        "Ouvrir la boîte mail de cette adresse."
+      ],
+      "expected": "La page affiche la même réponse que pour une nouvelle adresse. Un e-mail « Vous avez déjà un compte LinguaCap » arrive (un par jour au plus), avec « Me connecter » ; rien ne change sur le compte.",
+      "condition": "Envoi des e-mails par Resend configuré (production)"
+    },
+    {
+      "id": "common.inscription.lien-renvoye",
+      "area": "inscription",
+      "title": "Recevoir de nouveau son lien de confirmation",
+      "where": "/inscription",
+      "steps": [
+        "S’inscrire avec une nouvelle adresse, sans ouvrir le lien reçu.",
+        "Cinq minutes plus tard, refaire l’inscription avec la même adresse."
+      ],
+      "expected": "Un second e-mail « Confirmez votre adresse pour LinguaCap » arrive ; le lien le plus récent ouvre le compte. Aucune demande en double n’apparaît chez l’administration."
+    },
+    {
       "id": "common.inscription.compte-eleve",
       "area": "inscription",
       "title": "Créer un compte élève en quatre étapes",

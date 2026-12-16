@@ -3471,6 +3471,8 @@ async function updateCatalogueLevel({ actor, params, body, request }: Context): 
 
 export interface Context {
   actor: UserRec; body: Json; query: URLSearchParams; key: string | undefined; params: string[];
+  /** Rôle de la session simulée (jeton « mock-<rôle> ») : seule information d'une session sans compte (EVO-097). */
+  sessionRole?: string;
   /** Réponse de la route suivante qui correspond (celle d'ici après une extension) : pour la compléter. */
   next: () => unknown;
   /** Lit une autre route sous le même compte (sans délai simulé) ; ses erreurs sont des `HttpError`. */
@@ -3744,6 +3746,10 @@ const routes: Route[] = [
 function actorOf(token: string | undefined): UserRec {
   const role = token?.startsWith('mock-') ? token.slice(5) : '';
   const user = mockAccounts[role] ? userById(mockAccounts[role]) : undefined;
+  // Session Google sans compte LinguaCap (EVO-097) : comme Identités, l'inscription reste à terminer.
+  if (!user && role === 'google-nouveau') {
+    throw new HttpError(403, 'SIGNUP_REQUIRED', 'Terminez votre inscription pour ouvrir votre espace LinguaCap.');
+  }
   if (!user) throw new HttpError(401, 'UNAUTHENTICATED', 'Session requise.');
   if (user.status === 'disabled' && !user.selfDeactivatedAt) throw forbidden('Ce compte est désactivé.');
   user.lastSeenAt = now();
@@ -3853,8 +3859,12 @@ async function dispatch(method: Method, path: string, token: string | undefined,
   if (!matching.length) throw notFound(`Route non simulée : ${method} ${url.pathname}.`);
   // /health, /public/languages, /public/ads et /public/signup se lisent sans session (comme la passerelle).
   const isPublic = PUBLIC_ROUTES.includes(`${method} ${url.pathname}`);
-  const actor = isPublic ? (undefined as unknown as UserRec) : actorOf(token);
-  if (!isPublic) await guardAccess(method, url.pathname, token);
+  // Inscription à terminer (EVO-097) : seule route d'une session sans compte ; la passerelle ne lit pas de compte.
+  const completion = method === 'POST' && url.pathname === '/signup/completion';
+  const sessionRole = token?.startsWith('mock-') ? token.slice(5) : undefined;
+  if (completion && !sessionRole) throw new HttpError(401, 'UNAUTHENTICATED', 'Session requise.');
+  const actor = isPublic || completion ? (undefined as unknown as UserRec) : actorOf(token);
+  if (!isPublic && !completion) await guardAccess(method, url.pathname, token);
   if (method !== 'GET' && (typeof body !== 'object' || body === null || Array.isArray(body))) throw invalid('Un objet JSON est attendu.');
   const request = async <T,>(other: string, options?: { method: Method; body?: unknown }) =>
     structuredClone(payloadOf(await dispatch(options?.method ?? 'GET', other, token, (options?.body ?? {}) as Json, undefined)) ?? null) as T;
@@ -3862,7 +3872,7 @@ async function dispatch(method: Method, path: string, token: string | undefined,
     const route = matching[index];
     if (!route) throw notFound(`Route non simulée : ${method} ${url.pathname}.`);
     const params = (route[1].exec(url.pathname) ?? []).slice(1);
-    return route[2]({ actor, body, query: url.searchParams, key, params, next: () => run(index + 1), request });
+    return route[2]({ actor, body, query: url.searchParams, key, params, next: () => run(index + 1), request, sessionRole });
   };
   return run(0);
 }

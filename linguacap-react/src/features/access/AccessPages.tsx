@@ -11,7 +11,7 @@ import { accessRestrictedEvent, checkHealth, fetchProfile, isRestricted, onApiWr
 import { rankNames } from '../../integration/admin-rights';
 import { forgetOfflineAccount, useOfflineSync, warmOfflineShell } from '../../integration/offline-sync';
 import type { Profile } from '../../integration/api';
-import { legalTextsValidated, screenPattern, useSignupAvailable } from '../../integration/account';
+import { isSignupRequired, legalTextsValidated, oauthFailure, screenPattern, useSignupAvailable } from '../../integration/account';
 import { setFeedbackViewer } from '../../integration/feedback';
 import { cancelPushDispatch, forgetDevicePush, requestPushDispatch, syncDevicePush } from '../../integration/push';
 import { forgetUnlock } from '../../integration/device-lock';
@@ -31,6 +31,8 @@ import { RealtimeIndicator } from '../workspace/RealtimeIndicator';
 import { AccessGate } from '../account/AccessGate';
 import { TermsPrompt } from '../account/TermsPrompt';
 import { useJourneyOpen } from '../journey/journey-presence';
+import { GoogleButton, googleSignInAvailable, OrSeparator } from '../account/GoogleButton';
+import { SignupCompletionPage } from '../account/SignupCompletion';
 import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
 import { followProfileLocale } from '../../i18n/locale';
 import { AccessHead, AccessLayout } from './access-layout';
@@ -124,11 +126,16 @@ export function SignInPage() {
   const [recovering, setRecovering] = useState(searchParams.get('recuperation') === '1');
   const expired = searchParams.get('session') === 'expiree';
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  // Retour de Google refusé (inscription fermée côté Supabase, annulation…) : expliqué en tête du formulaire (EVO-097).
+  const [error, setError] = useState(() => oauthFailure(window.location) ?? '');
+  const fromGoogle = searchParams.get('retour') === 'google';
 
   useEffect(() => {
-    if (session) navigate('/espace', { replace: true });
-  }, [session, navigate]);
+    if (!session) return;
+    // Connexion avec Google : comme après un mot de passe, l'espace proposera de préparer l'appareil.
+    if (fromGoogle) markFreshSignIn();
+    navigate('/espace', { replace: true });
+  }, [session, navigate, fromGoogle]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -176,6 +183,12 @@ export function SignInPage() {
         ) : (
           <>
             <AccessHead icon={<LockKeyhole size={22} />} title="Se connecter à LinguaCap">{signupAvailable ? 'Connectez-vous avec l’adresse de votre compte.' : 'Connectez-vous avec l’adresse associée à votre invitation.'}</AccessHead>
+            {googleSignInAvailable() && (
+              <>
+                <GoogleButton onError={setError} onStart={() => setError('')} />
+                <OrSeparator />
+              </>
+            )}
             <form className="acc-fields" onSubmit={submit}>
               {expired && <p className="inline-message warning" role="status">Votre session a expiré. Reconnectez-vous pour continuer.</p>}
               <label className="field">Adresse e-mail<input required type="email" autoComplete="email" placeholder="prenom.nom@exemple.fr" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
@@ -373,6 +386,8 @@ export function ConnectedPage() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failure, setFailure] = useState('');
+  /** Session reconnue (Google) sans compte LinguaCap : l'inscription reste à terminer (EVO-097). */
+  const [signupNeeded, setSignupNeeded] = useState(false);
   const [retry, setRetry] = useState(0);
   const [signOutBusy, setSignOutBusy] = useState(false);
   const [signOutError, setSignOutError] = useState('');
@@ -397,9 +412,14 @@ export function ConnectedPage() {
     let active = true;
     setProfile(null);
     setFailure('');
+    setSignupNeeded(false);
     if (token) fetchProfile(token)
       .then((value) => { if (active) setProfile(value); })
-      .catch((error: unknown) => { if (active) setFailure(errorMessage(error)); });
+      .catch((error: unknown) => {
+        if (!active) return;
+        if (isSignupRequired(error)) setSignupNeeded(true);
+        else setFailure(errorMessage(error));
+      });
     return () => { active = false; };
   }, [token, retry]);
 
@@ -571,6 +591,16 @@ export function ConnectedPage() {
       </AccessGate>
       {lock.locked && <UnlockScreen profile={profile} onUnlocked={lock.unlock} onPassword={signOut} signingOut={signOutBusy} />}
       </>
+    );
+  }
+
+  // Première connexion avec Google (EVO-097) : profil, langue, 15 ans ou plus et textes, puis le profil est relu.
+  if (session && token && signupNeeded) {
+    const metadata = session.user.user_metadata as Record<string, unknown> | undefined;
+    const suggested = [metadata?.full_name, metadata?.name].find((value): value is string => typeof value === 'string' && value.trim() !== '');
+    return (
+      <SignupCompletionPage token={token} email={session.user.email ?? ''} suggestedName={suggested?.trim() ?? ''}
+        onDone={() => setRetry((value) => value + 1)} onSignOut={signOut} signingOut={signOutBusy} />
     );
   }
 

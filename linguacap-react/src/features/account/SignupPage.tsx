@@ -1,8 +1,9 @@
 /*
  * Inscription publique (EVO-016, plan vague 3 §7.2) : `/inscription`, une page en quatre étapes (profil, langue,
  * coordonnées, envoi). L'envoi part sans session (`POST /public/signup`) avec la vérification anti-robot ; la réponse est
- * toujours la même, qu'un compte existe ou non. La suite passe par l'e-mail reçu (`/activer-compte`), puis par la page
- * « Votre demande est entre les mains de l'équipe » jusqu'à la validation.
+ * toujours la même, qu'un compte existe ou non. La suite passe par l'e-mail reçu (`/activer-compte`) : avec l'accès
+ * immédiat (EVO-095), l'espace s'ouvre aussitôt ; sinon la page « Votre demande est entre les mains de l'équipe » attend
+ * la validation. « Continuer avec Google » (EVO-097) remplace le formulaire : l'inscription se termine après Google.
  */
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate } from 'react-router-dom';
@@ -22,6 +23,7 @@ import {
 import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/legal-texts';
 import { AccessHead, AccessLayout } from '../access/access-layout';
 import { TurnstileWidget } from './Turnstile';
+import { GoogleButton, googleSignInAvailable, OrSeparator } from './GoogleButton';
 import './account.css';
 
 const stepTitles = ['Votre profil', 'Votre langue', 'Vos coordonnées', 'Vérification et envoi'] as const;
@@ -47,7 +49,7 @@ const emptyDraft: Draft = {
  * Langues proposées : la liste statique (drapeaux, « Bientôt ») ; une langue est ouverte si le catalogue public l'annonce
  * avec des niveaux publiés (même règle que l'accueil). Sans réponse du catalogue, l'état de la liste statique.
  */
-function useSignupLanguages(): { shown: PickerLanguage[]; open: string[] } {
+export function useSignupLanguages(): { shown: PickerLanguage[]; open: string[] } {
   const { languages: published } = usePublicLanguages();
   return useMemo(() => {
     const open = published ? published.map((language) => language.id) : staticLanguages.filter((language) => language.status === 'available').map((language) => language.id);
@@ -90,7 +92,7 @@ function fieldErrors(draft: Draft, step: Step, open: readonly string[]): Record<
   return errors;
 }
 
-function FieldError({ id, message }: { id: string; message?: string }) {
+export function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? <small className="acct-field-error" id={id}>{message}</small> : null;
 }
 
@@ -101,7 +103,7 @@ export function SignupPage() {
   return <SignupWizard />;
 }
 
-function signupPitch(role: SignupRole | null): ReactNode {
+function signupPitch(role: SignupRole | null, immediate = true): ReactNode {
   if (role === 'teacher') {
     return (
       <>
@@ -120,7 +122,9 @@ function signupPitch(role: SignupRole | null): ReactNode {
       <ul>
         <li><CalendarCheck2 size={18} aria-hidden="true" />Un planning adapté à votre rythme</li>
         <li><Headphones size={18} aria-hidden="true" />Des leçons avec des voix natives et des exercices corrigés</li>
-        <li><ShieldCheck size={18} aria-hidden="true" />Chaque demande est relue par l’équipe avant l’ouverture du compte</li>
+        <li><ShieldCheck size={18} aria-hidden="true" />{immediate
+          ? 'Votre espace s’ouvre dès votre adresse confirmée'
+          : 'Chaque demande est relue par l’équipe avant l’ouverture du compte'}</li>
       </ul>
     </>
   );
@@ -224,17 +228,27 @@ function SignupWizard() {
   }
 
   if (closed || (roles && !roles.learner && !roles.teacher)) return <SignupClosed />;
-  if (sent) return <SignupSent email={sent.email} message={sent.message} role={draft.role ?? 'learner'} />;
+  const immediate = roles?.immediateAccess !== false;
+  if (sent) return <SignupSent email={sent.email} message={sent.message} role={draft.role ?? 'learner'} immediate={immediate} />;
 
   const describedBy = (key: string) => (visibleErrors[key] ? `signup-${key}-error` : undefined);
   const languagesText = teacher ? draft.languages.map(languageName).join(', ') : draft.languageId ? languageName(draft.languageId) : '—';
 
   return (
-    <AccessLayout wide pitch={signupPitch(draft.role)}>
+    <AccessLayout wide pitch={signupPitch(draft.role, immediate)}>
       <form className="acc-form acct-signup" onSubmit={submit} noValidate aria-describedby="signup-progress">
         <AccessHead icon={<UserPlus size={24} aria-hidden="true" />} title="Créer un compte">
-          Quelques informations, puis l’équipe valide votre demande avant d’ouvrir votre compte.
+          {immediate
+            ? 'Quelques informations, et votre espace s’ouvre dès votre adresse confirmée.'
+            : 'Quelques informations, puis l’équipe valide votre demande avant d’ouvrir votre compte.'}
         </AccessHead>
+        {step === 0 && googleSignInAvailable() && (
+          <div className="acct-google">
+            <GoogleButton signup onError={setFailure} onStart={() => setFailure('')} />
+            <p className="acct-hint">Votre adresse est vérifiée par Google : vous choisirez ensuite votre profil et votre langue.</p>
+            <OrSeparator />
+          </div>
+        )}
         <div className="acct-progress">
           <Steps total={4} current={step} done={step} label={`Étape ${step + 1} sur 4`} />
           <p id="signup-progress"><span>Étape {step + 1} sur 4</span>{stepTitles[step]}</p>
@@ -380,7 +394,7 @@ function RecapRow({ label, value, spoken, onEdit }: { label: string; value: Reac
   );
 }
 
-function Consent({ id, checked, onChange, error, children }: { id: string; checked: boolean; onChange: (value: boolean) => void; error?: string; children: ReactNode }) {
+export function Consent({ id, checked, onChange, error, children }: { id: string; checked: boolean; onChange: (value: boolean) => void; error?: string; children: ReactNode }) {
   return (
     <div className={`acct-consent${error ? ' is-invalid' : ''}`}>
       <label>
@@ -394,18 +408,22 @@ function Consent({ id, checked, onChange, error, children }: { id: string; check
 }
 
 /** Demande envoyée : même message que l'adresse soit nouvelle ou non. */
-function SignupSent({ email, message, role }: { email: string; message: string; role: SignupRole }) {
+function SignupSent({ email, message, role, immediate }: { email: string; message: string; role: SignupRole; immediate: boolean }) {
   return (
-    <AccessLayout pitch={signupPitch(role)}>
+    <AccessLayout pitch={signupPitch(role, immediate)}>
       <div className="acc-form acct-state" role="status">
         <AccessHead icon={<MailCheck size={24} aria-hidden="true" />} tone="success" title="Vérifiez votre boîte mail">
           {message || SIGNUP_SENT_TEXT}
         </AccessHead>
         <p className="acct-sent-address"><Mail size={16} aria-hidden="true" /><span className="acct-wrap">{email}</span></p>
+        <p className="acct-hint">Rien reçu après quelques minutes ? Regardez dans les indésirables. Vous avez déjà un compte avec
+          cette adresse ? L’e-mail vous le rappelle : connectez-vous, ou choisissez « Mot de passe oublié ».</p>
         <ol className="acct-next">
           <li><span><Inbox size={16} aria-hidden="true" /></span><div><strong>Ouvrez le lien reçu</strong><small>Valable {ACTIVATION_LINK_DAYS} jours. Pensez à regarder dans les indésirables.</small></div></li>
           <li><span><KeyRound size={16} aria-hidden="true" /></span><div><strong>Choisissez votre mot de passe</strong><small>Votre adresse est confirmée au même moment.</small></div></li>
-          <li><span><Clock3 size={16} aria-hidden="true" /></span><div><strong>L’équipe valide votre demande</strong><small>Vous recevez un e-mail dès que votre compte est ouvert.</small></div></li>
+          {immediate
+            ? <li><span><Check size={16} aria-hidden="true" /></span><div><strong>Votre espace s’ouvre</strong><small>Dès votre mot de passe choisi, sans attendre.</small></div></li>
+            : <li><span><Clock3 size={16} aria-hidden="true" /></span><div><strong>L’équipe valide votre demande</strong><small>Vous recevez un e-mail dès que votre compte est ouvert.</small></div></li>}
         </ol>
         <div className="acct-actions">
           <Link className="btn btn-primary btn-block" to="/"><ArrowLeft size={17} aria-hidden="true" /> Retour à l’accueil</Link>

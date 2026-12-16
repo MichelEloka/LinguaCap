@@ -110,3 +110,11 @@
 
 /* Professeur pas encore accueilli : une feuille de papier couvre l'espace pendant le chargement de l'accueil (pas d'éclair de l'espace). */
 .acc-journey-boot { position: fixed; inset: 0; z-index: 2000; background: var(--paper); }
+/* Connexion et inscription avec Google (EVO-097) : bouton blanc au « G » de Google, puis « ou » avant le formulaire. */
+.acc-google { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; background: var(--surface); color: var(--ink); }
+.acc-google svg { flex-shrink: 0; }
+.acc-or { display: flex; align-items: center; gap: .85rem; margin: 1.1rem 0; color: var(--muted); font-size: var(--text-xs); text-transform: uppercase;
+  letter-spacing: .08em; }
+.acc-or::before, .acc-or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.acct-google { display: grid; gap: .5rem; margin-bottom: .25rem; }
+.acct-google .acct-hint { margin: 0; text-align: center; }

@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { apiBase, isApiMode } from '../app/config';
 import { LEGAL_TEXTS_VALIDATED } from '../features/legal/legal-texts';
-import { currentToken, isMockMode, parseProfile, requestApi, sessionExpiredEvent, type AccountRole, type NativeLanguage, type ProfileV2 } from './api';
+import { currentToken, isMockMode, parseProfile, requestApi, sessionExpiredEvent, supabase, type AccountRole, type NativeLanguage, type ProfileV2 } from './api';
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -80,24 +80,33 @@ export async function submitSignup(form: SignupForm): Promise<string> {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Ouverture des inscriptions par rôle (EVO-092, contrat 1.32.0)
+// Réglages des inscriptions : ouverture par rôle (EVO-092, contrat 1.32.0), accès immédiat (EVO-095) et téléphone
+// exigé (EVO-096, contrat 1.33.0)
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Rôles ouverts à l'inscription publique : réglage de l'administration et `SIGNUP_OPEN` du service. */
-export interface PublicSignupSettings { learner: boolean; teacher: boolean }
-/** Réglage lu par l'administration ; `available` : inscription publique en service (`SIGNUP_OPEN`). */
-export interface SignupSettings extends PublicSignupSettings { available: boolean; updatedAt: string | null }
-export type SignupSettingsChange = Partial<PublicSignupSettings>;
+/**
+ * Réglages lus par la page d'inscription : rôles ouverts (réglage de l'administration et `SIGNUP_OPEN` du service) et
+ * accès immédiat (le compte s'ouvre dès l'adresse vérifiée, sans attendre l'administration).
+ */
+export interface PublicSignupSettings { learner: boolean; teacher: boolean; immediateAccess: boolean }
+/**
+ * Réglages lus par l'administration ; `phoneRequired` : téléphone exigé de chaque compte ; `phoneAvailable` : envoi des
+ * SMS configuré ; `available` : inscription publique en service (`SIGNUP_OPEN`).
+ */
+export interface SignupSettings extends PublicSignupSettings {
+  phoneRequired: boolean; phoneAvailable: boolean; available: boolean; updatedAt: string | null;
+}
+export type SignupSettingsChange = Partial<Pick<SignupSettings, 'learner' | 'teacher' | 'immediateAccess' | 'phoneRequired'>>;
 
-/** Rôles proposés quand la lecture échoue : le service refuse de toute façon un rôle fermé (409). */
-const bothOpen: PublicSignupSettings = { learner: true, teacher: true };
+/** Réglages supposés quand la lecture échoue : le service refuse de toute façon un rôle fermé (409). */
+const bothOpen: PublicSignupSettings = { learner: true, teacher: true, immediateAccess: true };
 let publicSignup: Promise<PublicSignupSettings> | null = null;
 
 /** GET /public/signup-settings, lu une fois par page (ou à nouveau avec `fresh`, après un refus 409). */
 export function readPublicSignupSettings(fresh = false): Promise<PublicSignupSettings> {
   if (fresh || !publicSignup) {
     publicSignup = requestApi<unknown>('/public/signup-settings').then((value) => (isObject(value)
-      ? { learner: value.learner !== false, teacher: value.teacher !== false }
+      ? { learner: value.learner !== false, teacher: value.teacher !== false, immediateAccess: value.immediateAccess !== false }
       : bothOpen), () => bothOpen);
   }
   return publicSignup;
@@ -112,7 +121,7 @@ export function usePublicSignupSettings(): PublicSignupSettings | null {
     void readPublicSignupSettings().then((value) => { if (active) setSettings(value); });
     return () => { active = false; };
   }, []);
-  return signupOpen ? settings : { learner: false, teacher: false };
+  return signupOpen ? settings : { learner: false, teacher: false, immediateAccess: false };
 }
 
 /** « Créer un compte » est-il proposé ? Oui tant qu'un rôle au moins est ouvert (ou pendant la lecture). */
@@ -125,6 +134,51 @@ export function useSignupAvailable(): boolean {
 export const fetchSignupSettings = (token: string) => requestApi<SignupSettings>('/admin/signup-settings', token);
 export const updateSignupSettings = (token: string, change: SignupSettingsChange) =>
   requestApi<SignupSettings>('/admin/signup-settings', token, { method: 'PUT', body: change });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Connexion et inscription avec Google (EVO-097, contrat 1.33.0)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Code d'erreur de `GET /me` pour une session reconnue (Google) qui n'a pas encore de compte LinguaCap. */
+export const SIGNUP_REQUIRED = 'SIGNUP_REQUIRED';
+export const isSignupRequired = (error: unknown) => isObject(error) && error.code === SIGNUP_REQUIRED;
+
+/** Inscription terminée par la session (POST /signup/completion) : mêmes champs que la demande publique, sans adresse ni anti-robot. */
+export type SignupCompletion = Omit<SignupForm, 'email' | 'captchaToken'>;
+export const completeSignup = (token: string, form: SignupCompletion) =>
+  requestApi<void>('/signup/completion', token, { method: 'POST', body: form });
+
+/**
+ * Ouvre la connexion Google (fournisseur de Supabase Auth). Le retour se fait sur la page de connexion, qui ouvre
+ * l'espace dès que la session est reconnue ; un refus de Google ou de Supabase y est expliqué (voir `oauthFailure`).
+ * Renvoie un message d'erreur si la redirection n'a pas pu partir.
+ */
+export async function signInWithGoogle(): Promise<string | null> {
+  if (!supabase) return 'La connexion est indisponible dans cet environnement.';
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google', options: { redirectTo: `${window.location.origin}/connexion?retour=google` },
+  });
+  return error ? 'La connexion avec Google n’a pas pu démarrer. Réessayez dans un instant.' : null;
+}
+
+/**
+ * Refus rapporté dans l'adresse de retour de Google ou de Supabase (`error`, `error_code`, `error_description`, dans la
+ * requête ou le fragment) : message à afficher, ou null. Les inscriptions fermées côté Supabase (« Allow new users to
+ * sign up ») donnent `signup_disabled`.
+ */
+export function oauthFailure(location: Pick<Location, 'search' | 'hash'>): string | null {
+  const params = new URLSearchParams(location.search);
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const error = params.get('error') ?? hash.get('error');
+  if (!error) return null;
+  const code = params.get('error_code') ?? hash.get('error_code') ?? '';
+  const description = params.get('error_description') ?? hash.get('error_description') ?? '';
+  if (code === 'signup_disabled' || /signups? not allowed/i.test(description)) {
+    return 'Ce compte Google n’est pas encore inscrit à LinguaCap : créez votre compte avec votre adresse e-mail.';
+  }
+  if (error === 'access_denied') return 'La connexion avec Google a été annulée.';
+  return 'La connexion avec Google n’a pas abouti. Réessayez, ou connectez-vous avec votre adresse e-mail.';
+}
 
 /** Retire la demande d'un compte en attente : le compte est effacé tout de suite (§7.5). */
 export function withdrawSignup(token: string) {
@@ -188,6 +242,10 @@ export interface SignupRequest {
   decisionNote: string | null;
   createdAt: string;
   updatedAt: string | null;
+  /** Compte déjà ouvert par l'accès immédiat (EVO-095, contrat 1.33.0) : la demande reste à examiner. */
+  accessOpened: boolean;
+  /** Origine (EVO-097) : formulaire et lien d'activation, ou première connexion avec Google. */
+  source: 'email' | 'google';
 }
 
 export function parseSignup(raw: unknown): SignupRequest | null {
@@ -203,6 +261,7 @@ export function parseSignup(raw: unknown): SignupRequest | null {
     emailVerifiedAt: textOrNull(raw.emailVerifiedAt), userId: textOrNull(raw.userId),
     decidedByName: textOrNull(raw.decidedByName) ?? (isObject(raw.decidedBy) ? textOrNull(raw.decidedBy.name) : null), decidedAt: textOrNull(raw.decidedAt), decisionNote: textOrNull(raw.decisionNote),
     createdAt: text(raw.createdAt, new Date(0).toISOString()), updatedAt: textOrNull(raw.updatedAt),
+    accessOpened: raw.accessOpened === true, source: raw.source === 'google' ? 'google' : 'email',
   };
 }
 
