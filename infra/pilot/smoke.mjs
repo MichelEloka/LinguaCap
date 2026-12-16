@@ -3588,12 +3588,16 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const withdrawnToken = await followInvitation(withdrawnRequest.email);
   assert.deepEqual(await post('/me/signup/withdraw', withdrawnToken, {}), { withdrawn: true });
   await loginFails(withdrawnRequest.email);
+  // Avec un lien professionnel : le contrôle du lien en base (300 caractères après https://) ne doit pas échouer.
+  const teacherLink = `https://www.example.org/${'p'.repeat(276)}`;
   const teacherRequest = request('professeur', { role: 'teacher', languageId: undefined, languages: ['de'],
-    motivation: 'Professeure d’allemand depuis dix ans, je prépare aux examens de niveau B1.' });
+    motivation: 'Professeure d’allemand depuis dix ans, je prépare aux examens de niveau B1.', link: teacherLink });
   await signup(teacherRequest);
   const teacherToken = await followInvitation(teacherRequest.email);
   await api('/me', teacherToken); // Activation au premier /me : la demande passe en awaiting_approval.
-  await post(`/admin/signups/${(await signupOf(teacherRequest.email)).id}/approve`, admin.token, {});
+  const teacherSignup = await signupOf(teacherRequest.email);
+  assert.equal((await api(`/admin/signups/${teacherSignup.id}`, admin.token)).link, teacherLink, 'Lien professionnel enregistré');
+  await post(`/admin/signups/${teacherSignup.id}/approve`, admin.token, {});
   const newTeacher = await api('/me', teacherToken);
   assert.deepEqual([newTeacher.role, newTeacher.access.state, newTeacher.permissions], ['teacher', 'open', []],
     'Professeur validé : aucune permission par défaut');
@@ -3663,6 +3667,17 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   assert.equal((await api('/learners', sessionToken, { status: 403 })).code, 'SIGNUP_REQUIRED', 'Aucune autre route sans compte');
   const completion = { role: 'learner', displayName: 'Session Google', languageId: 'de', termsVersion: '2026-12',
     privacyVersion: '2026-12', adult: true };
+  // Professeur avec un lien professionnel (échec en base corrigé le 16/12/2026) : une autre session sans compte.
+  const teacherSessionEmail = `v3-session-prof-${suffix}@example.org`;
+  await auth('/admin/users', { method: 'POST', headers: { apikey: local.secret,
+    ...(!local.secret.startsWith('sb_secret_') ? { Authorization: `Bearer ${local.secret}` } : {}) },
+    body: { email: teacherSessionEmail, password, email_confirm: true } });
+  const teacherSession = await login(teacherSessionEmail);
+  await post('/signup/completion', teacherSession, { role: 'teacher', displayName: 'Session Google professeur', languages: ['de'],
+    motivation: 'Professeur d’allemand depuis huit ans, en lycée et auprès d’adultes.', link: 'https://www.example.org/prof',
+    termsVersion: '2026-12', privacyVersion: '2026-12', adult: true }, 204);
+  assert.deepEqual([(await api('/me', teacherSession)).role, (await signupOf(teacherSessionEmail)).source], ['teacher', 'google'],
+    'Professeur inscrit avec Google, lien compris');
   await post('/signup/completion', sessionToken, { ...completion, email: 'autre@example.org' }, 400);
   await post('/signup/completion', sessionToken, { ...completion, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX' }, 400);
   await post('/signup/completion', sessionToken, { ...completion, adult: false }, 400);
