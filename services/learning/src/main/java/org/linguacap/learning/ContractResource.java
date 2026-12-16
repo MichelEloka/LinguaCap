@@ -61,6 +61,7 @@ public class ContractResource {
         UUID callerId = actor.id();
         PathRow path = readable(pathId);
         Viewer viewer = access.viewer(callerId, path.learnerId());
+        viewer.require(LearnerAccess.Decision.CONTRACT_PROPOSAL);
         ContractRules.Party party = viewer.party();
         if (party == null) throw HttpError.forbidden("Seuls l’élève, son professeur référent et l’administration proposent un contrat.");
         if (!"active".equals(path.status())) throw HttpError.conflict("Un contrat se propose sur un parcours en cours.");
@@ -150,7 +151,10 @@ public class ContractResource {
         return decide(pathId, number, request, false);
     }
 
-    /** Contrats en attente du professeur : ceux de ses élèves (tous les élèves pour l'administration). */
+    /**
+     * Contrats en attente du professeur : ceux des élèves dont il est le référent (tous les élèves pour
+     * l'administration). Les élèves de son école suivis par un autre référent n'y figurent pas (EVO-098).
+     */
     @GET
     @Path("/contracts/pending")
     public List<PendingContract> pending() {
@@ -171,20 +175,28 @@ public class ContractResource {
     }
 
     /**
-     * Élèves dont l'équipe décide les contrats en attente (pending_teacher), avec leurs noms : ceux du professeur
-     * référent ; pour l'administration, tous (liste des contrats, learnerIds null) ou seulement les élèves sans
-     * professeur référent ({@code unassignedOnly}, compte « À traiter » de la cloche : Q3, pas les contrats des
-     * professeurs). Règle partagée par GET /contracts/pending et la route interne d'attention.
+     * Élèves dont l'équipe décide les contrats en attente (pending_teacher), avec leurs noms : ceux dont le professeur
+     * est le référent (la liste d'Identités compte aussi les élèves de son école, EVO-098 : ils n'y entrent pas) ; pour
+     * l'administration, tous (liste des contrats, learnerIds null) ou seulement les élèves sans professeur référent
+     * ({@code unassignedOnly}, compte « À traiter » de la cloche : Q3, pas les contrats des professeurs). Règle partagée
+     * par GET /contracts/pending et la route interne d'attention.
      */
     EducatorScope educatorScope(UUID callerId, String role, boolean unassignedOnly) {
+        return scope(callerId, role, unassignedOnly, identities.learners(callerId));
+    }
+
+    /** Même règle à partir de la liste d'élèves servie par Identités (GET /v1/learners). */
+    static EducatorScope scope(UUID callerId, String role, boolean unassignedOnly, Iterable<JsonNode> learners) {
         Map<UUID, String> names = new HashMap<>();
         List<UUID> unassigned = new ArrayList<>();
-        for (JsonNode learner : identities.learners(callerId)) {
+        List<UUID> referred = new ArrayList<>();
+        for (JsonNode learner : learners) {
             UUID id = UUID.fromString(learner.path("id").asText());
             names.put(id, learner.path("displayName").asText(""));
             if (!learner.hasNonNull("teacherId")) unassigned.add(id);
+            else if (callerId.toString().equals(learner.path("teacherId").asText())) referred.add(id);
         }
-        if (!"admin".equals(role)) return new EducatorScope(names, names.keySet());
+        if (!"admin".equals(role)) return new EducatorScope(names, referred);
         return new EducatorScope(names, unassignedOnly ? unassigned : null);
     }
 
@@ -195,6 +207,7 @@ public class ContractResource {
         UUID callerId = actor.id();
         PathRow path = readable(pathId);
         Viewer viewer = access.viewer(callerId, path.learnerId());
+        viewer.require(LearnerAccess.Decision.CONTRACT_DECISION);
         if (!"active".equals(path.status())) throw HttpError.conflict("Ce parcours n’est plus actif.");
         String note = ContractRules.checkNote(request == null ? null : request.note());
         ContractRow row = contracts.list(pathId).stream().filter(contract -> contract.number() == number).findFirst()

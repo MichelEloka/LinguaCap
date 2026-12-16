@@ -28,7 +28,9 @@ import org.linguacap.common.ServiceClient;
 /**
  * File du professeur (EVO-043, EVO-044) : missions remises et répétitions orales enregistrées qui attendent un
  * retour, pour les élèves que l'appelant est habilité à corriger (professeur référent, correcteur désigné,
- * administration). Un enregistrement d'élève autonome sans correcteur n'apparaît que chez l'administration.
+ * administration ; EVO-098 : aussi les élèves de son école, Identités lui donnant canGrade, sans autre changement ici
+ * puisque la file part de toutes les remises en attente filtrées par canGrade). Un enregistrement d'élève autonome sans
+ * correcteur n'apparaît que chez l'administration.
  * Examens blancs (EVO-018) : productions à noter d'une tentative remise (genre mock, contexte practice, titre « Examen
  * blanc · telc B1 · Sujet 1 »). Réglage d'auto-évaluation actif (décision Q8) : les productions d'entraînement de
  * l'élève remises depuis qu'il est posé n'entrent plus dans la file (celles qui y étaient restent ; un examen blanc
@@ -129,8 +131,8 @@ public class ReviewQueueResource {
     }
 
     /**
-     * Personne qui traite les remises d'un élève : droit de correction chez Identités (référent, correcteur désigné,
-     * administration). {@code bellOfAdmin} : compte de la cloche de l'administration, réduit aux élèves sans professeur
+     * Personne qui traite les remises d'un élève : droit de correction chez Identités (référent, professeur de l'école
+     * de l'élève, correcteur désigné, administration). {@code bellOfAdmin} : compte de la cloche de l'administration, réduit aux élèves sans professeur
      * référent ni correcteur désigné (Q3 : les autres remises ont leur titulaire). Règle partagée par les files
      * /assessments/grading et /assessments/reviews et par la route interne d'attention.
      */
@@ -197,7 +199,25 @@ public class ReviewQueueResource {
         return rights;
     }
 
-    /** Professeur référent, correcteur désigné disposant de la permission Correction, ou administration. */
+    /**
+     * Place de l'appelant vis-à-vis d'un élève d'après la réponse d'Identités (canGrade, teacherId, reviewerId) :
+     * professeur référent, correcteur désigné, administration, ou professeur de l'école de l'élève (EVO-098 : Identités
+     * lui donne canGrade sans qu'il soit ni le référent ni le correcteur). null : aucun droit de correction.
+     */
+    enum Grader { REFERENT, REVIEWER, ADMIN, SCHOOL_TEACHER }
+
+    /** Ordre des règles antérieures : référent, puis correcteur désigné, puis administration, enfin école. */
+    static Grader grader(UUID callerId, boolean admin, JsonNode right) {
+        if (right == null || !right.path("canGrade").asBoolean()) return null;
+        if (callerId.toString().equals(right.path("teacherId").asText())) return Grader.REFERENT;
+        if (callerId.toString().equals(right.path("reviewerId").asText())) return Grader.REVIEWER;
+        return admin ? Grader.ADMIN : Grader.SCHOOL_TEACHER;
+    }
+
+    /**
+     * Professeur référent, professeur de l'école de l'élève (EVO-098), correcteur désigné disposant de la permission
+     * Correction, ou administration : canGrade d'Identités, seule source du droit de corriger.
+     */
     static boolean canGrade(ServiceClient services, String identityUrl, UUID callerId, UUID learnerId) {
         JsonNode right = rights(services, identityUrl, callerId, List.of(learnerId)).get(learnerId);
         return right != null && right.path("canGrade").asBoolean();

@@ -144,7 +144,8 @@ public class PracticeResource {
     /**
      * Propose une série d'une banque publiée (ou une partie d'un modèle de certification), ou un sujet d'examen blanc
      * publié (activityId « b1-m3 » ou « b1-c1 », EVO-018), de la langue et du niveau indiqués : professeur référent,
-     * correcteur désigné ou administration (403 pour tout autre compte, élève compris), même note de 300 caractères.
+     * professeur de l'école de l'élève (EVO-098), correcteur désigné ou administration (403 pour tout autre compte, élève
+     * compris), même note de 300 caractères.
      * Rien n'est planifié ; l'élève voit la proposition dans ses recommandations, sur la série ou vers la présentation du
      * sujet.
      */
@@ -156,7 +157,7 @@ public class PracticeResource {
         if (request == null || request.learnerId() == null) throw HttpError.badRequest("Indiquez l’élève, le niveau et la série.");
         String note = PracticeRules.recommendationNote(request.levelCode(), request.activityId(), request.note());
         if (callerId.equals(request.learnerId())) {
-            throw HttpError.forbidden("Seuls le professeur référent, le correcteur désigné et l’administration proposent une série.");
+            throw HttpError.forbidden("Seuls les professeurs de l’élève, son correcteur désigné et l’administration proposent une série.");
         }
         Reader staff = staff(callerId, request.learnerId());
         String levelCode = PracticeRules.level(request.levelCode());
@@ -256,8 +257,8 @@ public class PracticeResource {
 
     /**
      * Membre de l'équipe pédagogique de l'élève : Identités dit si l'appelant peut corriger cet élève (administration,
-     * professeur référent, correcteur désigné avec la permission Correction). La langue de l'élève vient d'Identités
-     * pour le référent et l'administration, sinon de son parcours.
+     * professeur référent, professeur de son école (EVO-098), correcteur désigné avec la permission Correction). La
+     * langue de l'élève vient d'Identités pour tous sauf le correcteur désigné, qui la lit dans son parcours.
      */
     private Reader staff(UUID callerId, UUID learnerId) {
         JsonNode right = null;
@@ -267,16 +268,15 @@ public class PracticeResource {
         }
         if (right == null) throw HttpError.notFound("Élève introuvable.");
         if (!right.path("canGrade").asBoolean()) {
-            throw HttpError.forbidden("Seuls l’élève, son professeur référent, son correcteur désigné et l’administration"
+            throw HttpError.forbidden("Seuls l’élève, ses professeurs, son correcteur désigné et l’administration"
                     + " ont accès à l’espace exercices de cet élève.");
         }
-        boolean admin = "admin".equals(identities.current(callerId).path("role").asText());
-        boolean referent = callerId.toString().equals(right.path("teacherId").asText());
-        String role = admin ? "admin" : referent ? "teacher" : "reviewer";
-        String languageId = admin || referent
+        LearnerAccess.Staff staff = LearnerAccess.staff(callerId,
+                "admin".equals(identities.current(callerId).path("role").asText()), right);
+        String languageId = staff.readsLearnerProfile()
                 ? LibraryContent.nullable(identities.learner(callerId, learnerId).path("languageId"))
                 : store.pathLanguage(learnerId);
-        return new Reader(callerId, learnerId, role, languageId);
+        return new Reader(callerId, learnerId, staff.role, languageId);
     }
 
     private static UUID id(String value) {

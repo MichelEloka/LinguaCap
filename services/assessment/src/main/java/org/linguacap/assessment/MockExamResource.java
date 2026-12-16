@@ -82,8 +82,8 @@ public class MockExamResource {
             JsonNode right = right(callerId, target);
             if (right == null) throw HttpError.notFound("Élève introuvable.");
             if (!right.path("canGrade").asBoolean()) {
-                throw HttpError.forbidden("Seuls le professeur référent, le correcteur désigné et l’administration voient"
-                        + " les examens blancs d’un élève.");
+                throw HttpError.forbidden("Seuls les professeurs de l’élève, son correcteur désigné et l’administration"
+                        + " voient ses examens blancs.");
             }
         }
         JsonNode catalogue = services.request(catalogueUrl, "/v1/internal/mock-exams?level="
@@ -388,7 +388,7 @@ public class MockExamResource {
         if (feedback.length() > MockRules.MAX_FEEDBACK) throw HttpError.badRequest("L’appréciation compte 4 000 caractères au plus.");
         ObjectNode parts = MockRules.gradingParts(mapper, attempt.definition(), attempt.texts(), attempt.recordings(),
                 request.parts());
-        String role = graderRole(graderId, right);
+        String role = graderRole(graderId, "admin".equals(identities.current(graderId).path("role").asText()), right);
         OffsetDateTime now = now();
         Attempt graded = store.change(id, current -> {
             checkGradable(current, false);
@@ -613,7 +613,7 @@ public class MockExamResource {
     private JsonNode graderRight(UUID callerId, Attempt attempt) {
         JsonNode right = right(callerId, attempt.learnerId());
         if (right == null || !right.path("canGrade").asBoolean()) {
-            throw HttpError.forbidden("Seuls l’élève, son professeur référent, son correcteur désigné et l’administration"
+            throw HttpError.forbidden("Seuls l’élève, ses professeurs, son correcteur désigné et l’administration"
                     + " voient cet examen blanc.");
         }
         return right;
@@ -623,10 +623,16 @@ public class MockExamResource {
         return ReviewQueueResource.rights(services, identityUrl, callerId, List.of(learnerId)).get(learnerId);
     }
 
-    /** Rôle de qui corrige : référent, correcteur désigné, sinon administration (seule autre personne habilitée). */
-    static String graderRole(UUID graderId, JsonNode right) {
-        if (graderId.toString().equals(right.path("teacherId").asText())) return "teacher";
-        if (graderId.toString().equals(right.path("reviewerId").asText())) return "reviewer";
+    /**
+     * Rôle de qui corrige : référent ou professeur de l'école de l'élève (teacher, EVO-098), correcteur désigné
+     * (reviewer), sinon administration (admin).
+     */
+    static String graderRole(UUID graderId, boolean admin, JsonNode right) {
+        ReviewQueueResource.Grader grader = ReviewQueueResource.grader(graderId, admin, right);
+        if (grader == ReviewQueueResource.Grader.REVIEWER) return "reviewer";
+        if (grader == ReviewQueueResource.Grader.REFERENT || grader == ReviewQueueResource.Grader.SCHOOL_TEACHER) {
+            return "teacher";
+        }
         return "admin";
     }
 

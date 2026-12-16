@@ -4810,6 +4810,100 @@ const v4AssertResult = (attempt, format) => {
     + 'réouverture), avis à l’auteur masquables, cloche, notes d’un contenu et indicateurs.');
 }
 
+// --- Écoles, Apprentissage et Évaluations (EVO-098, plan écoles §2 et §5) ---------------------------------------
+// Le professeur A crée l'école (principal) ; le professeur B la rejoint ; l'élève y entre par une demande acceptée par A,
+// qui devient son référent. B lit le parcours, corrige une mission et voit l'avancement ; seules les décisions du référent
+// (attribution, validation du planning, contrat) lui sont refusées (403 « Seul le professeur référent de l’élève … »).
+{
+  // Statut de création non figé par le plan (§3 : « → SchoolDetail ») : 200 ou 201.
+  const created = async (path, token, body) => {
+    const response = await fetch(gateway + '/api/v1' + path, { method: 'POST', body: JSON.stringify(body),
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(12_000) });
+    const content = await response.json().catch(() => ({}));
+    assert.ok([200, 201].includes(response.status), `POST ${path} · ${response.status} ${content.message ?? ''}`);
+    return content;
+  };
+  /** 403 avec le message attendu. */
+  const refusedWith = async (path, token, body, message) => {
+    const response = await fetch(gateway + '/api/v1' + path, { method: 'POST', body: JSON.stringify(body),
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(12_000) });
+    assert.equal(response.status, 403, `POST ${path} refusé au professeur de l’école`);
+    assert.equal((await response.json()).message, message);
+  };
+  const principal = await createStaff('ecole-a', 'teacher');
+  const colleague = await createStaff('ecole-b', 'teacher');
+  const school = await created('/schools', principal.token, { name: `École de recette ${suffix}`,
+    description: 'École de la recette des droits des professeurs.' });
+  assert.ok(school.id, 'École créée');
+  await post(`/schools/${school.id}/requests`, colleague.token, { message: 'Je rejoins l’équipe.' }, 201);
+  await created(`/schools/${school.id}/requests/${colleague.id}/accept`, principal.token, {});
+  const pupil = await v4Learner('ecole-eleve');
+  await post(`/schools/${school.id}/requests`, pupil.token, {}, 201);
+  await created(`/schools/${school.id}/requests/${pupil.id}/accept`, principal.token, {});
+  assert.equal((await api('/me/teacher', pupil.token))?.id, principal.id, 'Le professeur qui accepte devient le référent');
+
+  // Décisions du plan : référent seulement.
+  await refusedWith('/learning/enrollments', colleague.token, goalFor(pupil.id),
+    'Seul le professeur référent de l’élève lui attribue un parcours.');
+  const enrollment = await post('/learning/enrollments', principal.token, goalFor(pupil.id), 201);
+  await refusedWith(goalPath(enrollment.id, 'proposal/validate'), colleague.token, { number: 1 },
+    'Seul le professeur référent de l’élève valide son parcours.');
+  await post(goalPath(enrollment.id, 'proposal/validate'), principal.token, { number: 1 });
+
+  // Lecture : B lit le parcours de l'élève, sans aucun droit de décision ; un professeur hors de l'école est refusé.
+  const seen = await api(`/learning/path?learnerId=${pupil.id}`, colleague.token);
+  assert.equal(seen.id, (await api('/learning/path', pupil.token)).id, 'B lit le parcours de l’élève de son école');
+  assert.ok(Object.values(seen.permissions).every((allowed) => allowed === false), 'Aucune décision proposée à B');
+  await api(`/learning/path?learnerId=${pupil.id}`, otherTeacher.token, { status: 403 });
+
+  // Contrat : l'avenant de l'élève attend son référent ; B ne le voit pas dans ses contrats à décider et ne le valide pas.
+  const amendment = await post(`/learning/paths/${seen.id}/contracts`, pupil.token, { targetLevel: seen.targetLevel,
+    targetDate: seen.targetDate, weeklyMinutes: seen.contract.current.terms.weeklyMinutes, availability: seen.availability }, 201);
+  assert.equal(amendment.status, 'pending_teacher');
+  assert.ok(!(await api('/learning/contracts/pending', colleague.token)).some((item) => item.pathId === seen.id));
+  assert.ok((await api('/learning/contracts/pending', principal.token)).some((item) => item.pathId === seen.id));
+  await refusedWith(`/learning/paths/${seen.id}/contracts/${amendment.number}/accept`, colleague.token, {},
+    'Seul le professeur référent de l’élève valide ou refuse son contrat.');
+  await refusedWith(`/learning/paths/${seen.id}/contracts`, colleague.token, { targetLevel: seen.targetLevel,
+    targetDate: seen.targetDate, weeklyMinutes: seen.weeklyMinutes }, 'Seul le professeur référent de l’élève lui propose un contrat ou un avenant.');
+  const accepted = await post(`/learning/paths/${seen.id}/contracts/${amendment.number}/accept`, principal.token, { note: 'Validé.' });
+  assert.equal(accepted.contract.current?.number, amendment.number, 'Le référent valide le contrat');
+
+  // Correction : la mission, adressée au référent, figure dans la file de B, qui la corrige.
+  const mission = await sendMission({ api, token: pupil.token, upload: uploadRecording(pupil.token),
+    open: { trackVersionId: trackA1.versionId, activityId: missionA1.id } });
+  assert.deepEqual([mission.status, mission.reviewerKind], ['submitted', 'teacher']);
+  assert.ok((await api('/assessments/reviews', colleague.token)).some((item) => item.id === mission.id), 'File de B');
+  await api(`/assessments/missions/${mission.id}`, otherTeacher.token, { status: 403 });
+  assert.ok((await api(`/assessments/missions/${mission.id}`, colleague.token)).canReview, 'B peut corriger');
+  const reviewed = await post(`/assessments/missions/${mission.id}/review`, colleague.token,
+    { decision: 'validated', comment: 'Très bien, continue.' });
+  assert.equal(reviewed.review?.decision, 'validated');
+  // Journal « qui a fait quoi » : chaque action porte son auteur.
+  assert.equal(localQuery(local.container, `select actor_id from assessment.outbox_events
+    where type = 'assessment.mission_reviewed' and subject_id = '${mission.id}';`), colleague.id, 'Retour signé par B');
+  assert.equal(localQuery(local.container, `select actor_id from learning.outbox_events
+    where type = 'learning.contract_accepted' and subject_id = '${seen.id}:${amendment.number}';`), principal.id);
+  assert.notEqual(localQuery(local.container, `select count(*) from learning.outbox_events where type = 'learning.plan_validated'
+    and learner_id = '${pupil.id}' and actor_id = '${principal.id}';`), '0', 'Planning validé signé par A');
+
+  // Avancement interne pour le classement (Suivi, secret interne) : parcours en cours seulement.
+  const progressUrl = `${learningInternal}/v1/internal/learning/progress`;
+  const internal = { 'X-Linguacap-Internal': internalSecret, 'X-Linguacap-Actor': colleague.id };
+  const progress = await json(progressUrl, { method: 'POST', headers: internal,
+    body: { learnerIds: [pupil.id, otherTeacher.id, randomUUID()] } });
+  assert.equal(progress.length, 1, 'Seuls les élèves avec un parcours en cours');
+  assert.deepEqual([progress[0].learnerId, progress[0].startLevel, progress[0].targetLevel, progress[0].sessionsDone],
+    [pupil.id, seen.startLevel, seen.targetLevel, 0]);
+  assert.ok(progress[0].sessionsPlanned > 0 && progress[0].progressPercent === 0);
+  await json(progressUrl, { method: 'POST', body: { learnerIds: [pupil.id] }, status: 403 });
+  await json(progressUrl, { method: 'POST', headers: internal, status: 400,
+    body: { learnerIds: Array.from({ length: 501 }, () => randomUUID()) } });
+  console.log('Recette des écoles (Apprentissage, Évaluations) réussie · le professeur de l’école lit le parcours, corrige la '
+    + 'mission et ne décide rien (attribution, planning, contrat : 403) ; le référent décide ; auteurs dans les événements ; '
+    + 'avancement interne.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {

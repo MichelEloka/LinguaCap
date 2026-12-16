@@ -1265,7 +1265,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "409 si la version n’est plus publiée ou n’est pas un cours (« Une banque d’exercices ne s’attribue pas comme un cours. »)."
+        "description": "409 si la version n’est plus publiée ou n’est pas un cours (« Une banque d’exercices ne s’attribue pas comme un cours. »). Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/sessions/{sessionId}": {
@@ -1468,7 +1468,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/enrollments/{enrollmentId}/proposal": {
@@ -1558,7 +1559,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/enrollments/{enrollmentId}/pause": {
@@ -1607,7 +1609,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/enrollments/{enrollmentId}/resume": {
@@ -1669,7 +1672,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/enrollments/{enrollmentId}/diagnostic": {
@@ -1824,7 +1828,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/assessments/diagnostics": {
@@ -2754,7 +2759,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles."
       }
     },
     "/assessments/grading": {
@@ -2778,7 +2784,8 @@
           "401": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles."
       }
     },
     "/tracking/kpis": {
@@ -3908,7 +3915,8 @@
           "403": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       }
     },
     "/learning/paths/{pathId}/objective": {
@@ -4004,7 +4012,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/paths/{pathId}/proposal": {
@@ -4094,7 +4103,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/paths/{pathId}/pause": {
@@ -4143,7 +4153,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/paths/{pathId}/resume": {
@@ -4201,7 +4212,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/paths/{pathId}/advance": {
@@ -4250,7 +4262,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/paths/{pathId}/contracts": {
@@ -4285,7 +4298,8 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       },
       "post": {
         "operationId": "proposeContract",
@@ -4326,7 +4340,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/paths/{pathId}/contracts/{number}/accept": {
@@ -4377,7 +4392,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/paths/{pathId}/contracts/{number}/reject": {
@@ -4428,7 +4444,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/contracts/pending": {
@@ -4455,7 +4472,8 @@
           "403": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Professeur : contrats des élèves dont il est le référent ; les élèves de son école suivis par un autre référent n’y figurent pas (EVO-098). Administration : tous."
       }
     },
     "/learning/paths/{pathId}/additions": {
@@ -4490,7 +4508,8 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       },
       "post": {
         "operationId": "addCourse",
@@ -4532,7 +4551,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "409 si la version n’est pas publiée ou n’est pas un cours (banque d’exercices)."
+        "description": "409 si la version n’est pas publiée ou n’est pas un cours (banque d’exercices). Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/paths/{pathId}/additions/{additionId}/remove": {
@@ -4584,7 +4603,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/library": {
@@ -4950,7 +4970,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles."
       }
     },
     "/assessments/missions": {
@@ -5068,7 +5089,8 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles."
       },
       "put": {
         "operationId": "saveMission",
@@ -5314,7 +5336,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles."
       }
     },
     "/assessments/reviews": {
@@ -5341,7 +5364,8 @@
           "403": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles."
       }
     },
     "/learning/library/{versionId}/modules/{moduleId}/lexicon": {
@@ -5696,7 +5720,8 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       }
     },
     "/learning/words": {
@@ -5734,7 +5759,8 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       },
       "post": {
         "operationId": "addLearnerWord",
@@ -5888,11 +5914,12 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       },
       "post": {
         "operationId": "recommendFilmSequence",
-        "summary": "Proposer une séquence à un élève (référent, correcteur désigné ou administration ; refusé à un tiers)",
+        "summary": "Proposer une séquence à un élève (professeurs de l’élève, correcteur désigné ou administration ; refusé à un tiers)",
         "requestBody": {
           "required": true,
           "content": {
@@ -5929,7 +5956,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       }
     },
     "/learning/film-recommendations/{recommendationId}/dismiss": {
@@ -6936,7 +6964,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "level absent : le niveau en cours de l’élève, sinon le plus haut niveau doté d’une banque en dessous, sinon le premier ; 404 pour un niveau demandé sans banque publiée."
+        "description": "level absent : le niveau en cours de l’élève, sinon le plus haut niveau doté d’une banque en dessous, sinon le premier ; 404 pour un niveau demandé sans banque publiée. Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       }
     },
     "/learning/practice-recommendations": {
@@ -6974,11 +7002,12 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       },
       "post": {
         "operationId": "recommendPracticeSeries",
-        "summary": "Proposer une série (référent, correcteur désigné, administration)",
+        "summary": "Proposer une série (professeurs de l’élève, correcteur désigné, administration)",
         "requestBody": {
           "required": true,
           "content": {
@@ -7016,7 +7045,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Professeur référent, correcteur désigné ou administration : 403 pour tout autre compte, y compris une proposition à soi-même ; 404 si la série n’est pas dans une banque (ou un modèle) publiée de la langue et du niveau, ou si le sujet d’examen blanc (activityId b1-m3, b1-c1, 1.16.0) n’est pas publié pour la langue de l’élève et ce niveau ; 409 si une proposition est déjà ouverte sur cette série ou ce sujet."
+        "description": "Professeur référent, correcteur désigné ou administration : 403 pour tout autre compte, y compris une proposition à soi-même ; 404 si la série n’est pas dans une banque (ou un modèle) publiée de la langue et du niveau, ou si le sujet d’examen blanc (activityId b1-m3, b1-c1, 1.16.0) n’est pas publié pour la langue de l’élève et ce niveau ; 409 si une proposition est déjà ouverte sur cette série ou ce sujet. Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       }
     },
     "/learning/practice-recommendations/{recommendationId}/dismiss": {
@@ -7139,7 +7168,8 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       }
     },
     "/learning/cards/settings": {
@@ -7344,7 +7374,7 @@
       "get": {
         "operationId": "getLearningStreak",
         "summary": "Série de jours prévus tenus d’affilée (l’élève ; référent ou administration avec learnerId) (depuis 1.20.0)",
-        "description": "Jour prévu : au moins une séance prévue ce jour-là (heure de Paris) et encore prévue à la fin du jour. Jour tenu : toutes ses séances terminées avant la fin du jour. Les jours sans séance ne cassent pas la série ; aujourd’hui pas encore tenu non plus. celebrate : palier atteint et pas encore fêté (l’élève seulement).",
+        "description": "Jour prévu : au moins une séance prévue ce jour-là (heure de Paris) et encore prévue à la fin du jour. Jour tenu : toutes ses séances terminées avant la fin du jour. Les jours sans séance ne cassent pas la série ; aujourd’hui pas encore tenu non plus. celebrate : palier atteint et pas encore fêté (l’élève seulement). Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités.",
         "parameters": [
           {
             "$ref": "#/components/parameters/LearnerIdQuery"
@@ -8118,12 +8148,13 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       },
       "post": {
         "operationId": "adjustPath",
         "summary": "Modifier une séance à venir et proposer un planning (référent ou administration)",
-        "description": "409 : règle du planificateur (bilan ou examen retiré, activité commencée, prérequis non acquis, après l’examen, 20 retraits par niveau), parcours en pause ou terminé, niveau futur (notes et ajouts « fin de niveau » seulement), 50 modifications par parcours et par jour.",
+        "description": "409 : règle du planificateur (bilan ou examen retiré, activité commencée, prérequis non acquis, après l’examen, 20 retraits par niveau), parcours en pause ou terminé, niveau futur (notes et ajouts « fin de niveau » seulement), 50 modifications par parcours et par jour. Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »).",
         "requestBody": {
           "required": true,
           "content": {
@@ -8212,7 +8243,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : décision réservée au professeur référent de l’élève et à l’administration ; un professeur de l’école de l’élève qui n’est pas son référent reçoit 403 (« Seul le professeur référent de l’élève … »)."
       }
     },
     "/learning/resources": {
@@ -8411,7 +8443,7 @@
     "/learning/course-recommendations": {
       "get": {
         "operationId": "listCourseRecommendations",
-        "summary": "Cours proposés hors planning (élève ; référent et administration avec learnerId)",
+        "summary": "Cours proposés hors planning (élève ; ses professeurs et l’administration avec learnerId)",
         "parameters": [
           {
             "$ref": "#/components/parameters/LearnerIdQuery"
@@ -8440,11 +8472,12 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       },
       "post": {
         "operationId": "recommendCourse",
-        "summary": "Proposer un cours ou une ressource hors planning (référent, administration)",
+        "summary": "Proposer un cours ou une ressource hors planning (professeurs de l’élève : référent ou de son école ; administration)",
         "requestBody": {
           "required": true,
           "content": {
@@ -8481,7 +8514,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       }
     },
     "/learning/course-recommendations/{recommendationId}/dismiss": {
@@ -9299,7 +9333,7 @@
     "/assessments/exams/{attemptId}/sections/{section}/reopen": {
       "post": {
         "operationId": "reopenExamSection",
-        "summary": "Rouvrir une épreuve sur incident (référent, administration ; une fois par épreuve)",
+        "summary": "Rouvrir une épreuve sur incident (professeurs de l’élève : référent ou de son école ; administration ; une fois par épreuve)",
         "parameters": [
           {
             "$ref": "#/components/parameters/AttemptIdPath"
@@ -9318,7 +9352,7 @@
             }
           }
         },
-        "description": "Examen de passage seulement (rule passage) ; 409 : épreuve verrouillée, déjà commencée ou remise, temps écoulé.",
+        "description": "Examen de passage seulement (rule passage) ; 409 : épreuve verrouillée, déjà commencée ou remise, temps écoulé. Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles.",
         "responses": {
           "200": {
             "description": "Tentative à jour",
@@ -9351,7 +9385,7 @@
     "/assessments/mock-exams": {
       "get": {
         "operationId": "listMockExams",
-        "summary": "Examens blancs d’un niveau, par format, avec les tentatives (élève ; référent, correcteur désigné, administration avec learnerId)",
+        "summary": "Examens blancs d’un niveau, par format, avec les tentatives (élève ; ses professeurs, correcteur désigné, administration avec learnerId)",
         "parameters": [
           {
             "$ref": "#/components/parameters/MockLevelQuery"
@@ -9383,7 +9417,8 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       },
       "post": {
         "operationId": "startMockExam",
@@ -9777,7 +9812,7 @@
     "/assessments/mock-exams/{attemptId}/grading": {
       "post": {
         "operationId": "gradeMockExam",
-        "summary": "Corriger les productions sur la grille de la partie (référent, correcteur désigné, administration)",
+        "summary": "Corriger les productions sur la grille de la partie (professeurs de l’élève, correcteur désigné, administration)",
         "parameters": [
           {
             "$ref": "#/components/parameters/AttemptIdPath"
@@ -9819,7 +9854,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles."
       }
     },
     "/assessments/mock-exams/{attemptId}/self-assessment": {
@@ -9899,7 +9935,8 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève (membres actifs de la même école active) y ont accès comme son référent, droit décidé par Identités."
       },
       "put": {
         "operationId": "updateGradingSettings",
@@ -9942,7 +9979,8 @@
           "404": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Pose : le professeur référent, le correcteur désigné d’un élève autonome, l’administration. Écoles (EVO-098) : un professeur de l’école de l’élève qui n’est pas son référent lit le réglage mais reçoit 403 pour le poser (« Seul le professeur référent de l’élève règle son auto-évaluation. ») : le réglage décide qui corrige, ce n’est pas une correction."
       }
     },
     "/me/followers": {

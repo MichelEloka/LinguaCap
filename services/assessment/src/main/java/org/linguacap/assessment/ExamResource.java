@@ -254,8 +254,20 @@ public class ExamResource {
     }
 
     /**
-     * Rouvre une épreuve sur incident (professeur référent ou administration) : une fois par épreuve, 1 à 30 minutes,
-     * tant qu'aucune épreuve suivante n'a commencé et que la copie n'est pas corrigée.
+     * Qui rouvre une épreuve sur incident : le professeur référent, un professeur de l'école de l'élève (EVO-098 : canGrade
+     * donné par Identités, comme pour corriger la copie) ou l'administration ; le correcteur désigné, inchangé, ne rouvre
+     * pas.
+     */
+    static boolean mayReopen(UUID callerId, boolean admin, JsonNode right) {
+        if (admin) return true;
+        ReviewQueueResource.Grader grader = ReviewQueueResource.grader(callerId, false, right);
+        return grader == ReviewQueueResource.Grader.REFERENT || grader == ReviewQueueResource.Grader.SCHOOL_TEACHER;
+    }
+
+    /**
+     * Rouvre une épreuve sur incident (professeur référent, professeur de l'école de l'élève ou administration) : une
+     * fois par épreuve, 1 à 30 minutes, tant qu'aucune épreuve suivante n'a commencé et que la copie n'est pas
+     * corrigée. Annoncé à Suivi (assessment.exam_section_reopened, EVO-098) : épreuve et minutes, sans le motif.
      */
     @POST
     @Path("/exams/{id}/sections/{section}/reopen")
@@ -265,10 +277,9 @@ public class ExamResource {
         checkSectionId(section);
         ExamStore.Attempt attempt = passageOf(store.find(id));
         JsonNode right = rights(callerId, List.of(attempt.learnerId())).get(attempt.learnerId());
-        boolean referent = right != null && right.path("canGrade").asBoolean()
-                && callerId.toString().equals(right.path("teacherId").asText());
-        if (!referent && !"admin".equals(identities.current(callerId).path("role").asText())) {
-            throw HttpError.forbidden("Seuls le professeur référent et l’administration rouvrent une épreuve.");
+        if (!mayReopen(callerId, "admin".equals(identities.current(callerId).path("role").asText()), right)) {
+            throw HttpError.forbidden("Seuls les professeurs de l’élève (référent ou de son école) et l’administration"
+                    + " rouvrent une épreuve.");
         }
         if (request == null) throw HttpError.badRequest("Indiquez les minutes accordées et l’incident.");
         refreshed(attempt, callerId);
@@ -278,7 +289,8 @@ public class ExamResource {
             ArrayNode sections = ExamRules.JsonArrays.copy(current.sections());
             if ("in_progress".equals(current.status())) ExamRules.refresh(sections, now);
             ExamRules.reopen(sections, section, request.extraMinutes(), request.reason(), now);
-            return new ExamStore.PassageChange(sections, false, null, null, !"in_progress".equals(current.status()));
+            return new ExamStore.PassageChange(sections, false, null, null, !"in_progress".equals(current.status()),
+                    section, request.extraMinutes());
         });
         return view(reopened, callerId, true, right != null && right.path("canGrade").asBoolean());
     }
@@ -464,7 +476,8 @@ public class ExamResource {
         UUID graderId = actor.id();
         ExamStore.Attempt attempt = store.find(id);
         if (!canGrade(graderId, attempt.learnerId())) {
-            throw HttpError.forbidden("Seuls le professeur référent et le correcteur désigné corrigent cette tentative.");
+            throw HttpError.forbidden("Seuls les professeurs de l’élève, son correcteur désigné et l’administration"
+                    + " corrigent cette tentative.");
         }
         if (!"submitted".equals(attempt.status())) {
             throw HttpError.conflict("graded".equals(attempt.status()) ? "Cette tentative est déjà corrigée."

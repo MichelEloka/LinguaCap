@@ -108,8 +108,9 @@ public class CineResource {
     }
 
     /**
-     * Propose une séquence d'un film publié de la langue de l'élève : professeur référent, correcteur désigné ou
-     * administration (403 pour tout autre compte, élève compris). Rien n'est planifié.
+     * Propose une séquence d'un film publié de la langue de l'élève : professeur référent, professeur de l'école de
+     * l'élève (EVO-098), correcteur désigné ou administration (403 pour tout autre compte, élève compris). Rien n'est
+     * planifié.
      */
     @POST
     @Path("/film-recommendations")
@@ -119,7 +120,7 @@ public class CineResource {
         if (request == null || request.learnerId() == null) throw HttpError.badRequest("Indiquez l’élève et la séquence.");
         String note = CineRules.recommendationNote(request.sequenceId(), request.note());
         if (callerId.equals(request.learnerId())) {
-            throw HttpError.forbidden("Seuls le professeur référent, le correcteur désigné et l’administration proposent une séquence.");
+            throw HttpError.forbidden("Seuls les professeurs de l’élève, son correcteur désigné et l’administration proposent une séquence.");
         }
         Reader staff = staff(callerId, request.learnerId());
         JsonNode film = CineRules.filmOf(films(callerId, staff.languageId(), null), request.sequenceId());
@@ -172,8 +173,8 @@ public class CineResource {
 
     /**
      * Membre de l'équipe pédagogique de l'élève : Identités dit si l'appelant peut corriger cet élève (administration,
-     * professeur référent, correcteur désigné avec la permission Correction). La langue de l'élève vient d'Identités
-     * pour le référent et l'administration, sinon de son parcours.
+     * professeur référent, professeur de son école (EVO-098), correcteur désigné avec la permission Correction). La
+     * langue de l'élève vient d'Identités pour tous sauf le correcteur désigné, qui la lit dans son parcours.
      */
     private Reader staff(UUID callerId, UUID learnerId) {
         JsonNode right = null;
@@ -183,16 +184,15 @@ public class CineResource {
         }
         if (right == null) throw HttpError.notFound("Élève introuvable.");
         if (!right.path("canGrade").asBoolean()) {
-            throw HttpError.forbidden("Seuls l’élève, son professeur référent, son correcteur désigné et l’administration"
+            throw HttpError.forbidden("Seuls l’élève, ses professeurs, son correcteur désigné et l’administration"
                     + " ont accès au Ciné-club de cet élève.");
         }
-        boolean admin = "admin".equals(identities.current(callerId).path("role").asText());
-        boolean referent = callerId.toString().equals(right.path("teacherId").asText());
-        String role = admin ? "admin" : referent ? "teacher" : "reviewer";
-        String languageId = admin || referent
+        LearnerAccess.Staff staff = LearnerAccess.staff(callerId,
+                "admin".equals(identities.current(callerId).path("role").asText()), right);
+        String languageId = staff.readsLearnerProfile()
                 ? LibraryContent.nullable(identities.learner(callerId, learnerId).path("languageId"))
                 : store.pathLanguage(learnerId);
-        return new Reader(callerId, learnerId, role, languageId);
+        return new Reader(callerId, learnerId, staff.role, languageId);
     }
 
     /** Films publiés (sans questions) de la langue et du niveau, lus au catalogue ; toutes les langues si inconnue. */

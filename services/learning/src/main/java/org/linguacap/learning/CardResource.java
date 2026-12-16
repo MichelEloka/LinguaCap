@@ -193,9 +193,9 @@ public class CardResource {
     }
 
     /**
-     * Membre de l'équipe pédagogique de l'élève (référent, correcteur désigné avec la permission Correction,
-     * administration), décidé par Identités ; langue de l'élève lue chez Identités pour le référent et
-     * l'administration, sinon dans son parcours.
+     * Membre de l'équipe pédagogique de l'élève (référent, professeur de son école (EVO-098), correcteur désigné avec
+     * la permission Correction, administration), décidé par Identités ; langue de l'élève lue chez Identités pour tous
+     * sauf le correcteur désigné, qui la lit dans son parcours.
      */
     private String staffLanguage(UUID callerId, UUID learnerId) {
         JsonNode right = null;
@@ -206,12 +206,12 @@ public class CardResource {
         Access access = CardRules.summaryReader(false, null, right == null ? null : right.path("canGrade").asBoolean());
         if (access == Access.NOT_FOUND) throw HttpError.notFound("Élève introuvable.");
         if (access != Access.STAFF_READ) {
-            throw HttpError.forbidden("Seuls l’élève, son professeur référent, son correcteur désigné et l’administration"
+            throw HttpError.forbidden("Seuls l’élève, ses professeurs, son correcteur désigné et l’administration"
                     + " consultent ses cartes.");
         }
-        boolean admin = "admin".equals(identities.current(callerId).path("role").asText());
-        boolean referent = callerId.toString().equals(right.path("teacherId").asText());
-        String languageId = admin || referent
+        LearnerAccess.Staff staff = LearnerAccess.staff(callerId,
+                "admin".equals(identities.current(callerId).path("role").asText()), right);
+        String languageId = staff.readsLearnerProfile()
                 ? LibraryContent.nullable(identities.learner(callerId, learnerId).path("languageId"))
                 : notebook.pathLanguage(learnerId);
         return languageId == null ? LibraryContent.LEGACY_LANGUAGE : languageId;

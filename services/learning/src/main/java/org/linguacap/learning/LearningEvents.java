@@ -21,6 +21,7 @@ import org.jboss.logging.Logger;
 import org.linguacap.common.Actor;
 import org.linguacap.common.HttpError;
 import org.linguacap.common.Outbox;
+import org.linguacap.common.RequestLog;
 
 /**
  * Événements d'Apprentissage (DEV-073) : objectif fixé, planning validé, pause, reprise prévue, activité, séance
@@ -28,6 +29,10 @@ import org.linguacap.common.Outbox;
  * clé enrollmentId). Ils sont écrits dans la transaction de l'action et exportés pour Suivi en route interne.
  * Depuis P2 (contrat 1.14.0), les changements de planning, pauses, reprises et ajouts de cours portent l'auteur de
  * l'action (actorId), et les contrats l'auteur de la proposition (proposerId) : Suivi en tire les avis.
+ * Écoles (EVO-098) : chaque événement porte aussi l'auteur vérifié de la requête (colonne actor_id, enveloppe
+ * {@code actor}), événements d'état de l'objectif compris ; les actions de l'équipe qui n'en émettaient pas (séries et
+ * séquences proposées, modification annulée, point de départ confirmé) ont désormais le leur, pour le journal « qui a
+ * fait quoi » de Suivi. Données : identifiants et états seulement, jamais de note ni de texte.
  */
 @ApplicationScoped
 @Path("/v1/internal/learning/events")
@@ -185,15 +190,18 @@ public class LearningEvents {
             update.setObject(2, enrollmentId);
             update.executeUpdate();
         }
+        // Auteur vérifié de la requête (journal « qui a fait quoi », EVO-098), comme Outbox.emit ; null hors requête.
         try (var insert = connection.prepareStatement("insert into " + TABLE
-                + " (id, type, occurred_at, subject_kind, subject_id, learner_id, data) values (?, ?, ?, ?, ?, ?, ?::jsonb)")) {
+                + " (id, type, occurred_at, subject_kind, subject_id, learner_id, actor_id, data)"
+                + " values (?, ?, ?, ?, ?, ?, ?, ?::jsonb)")) {
             insert.setObject(1, UUID.randomUUID());
             insert.setString(2, type);
             insert.setObject(3, occurredAt);
             insert.setString(4, subjectKind);
             insert.setString(5, subjectId);
             insert.setObject(6, learnerId);
-            insert.setString(7, data.toString());
+            insert.setObject(7, RequestLog.actor());
+            insert.setString(8, data.toString());
             insert.executeUpdate();
         }
     }
@@ -375,6 +383,81 @@ public class LearningEvents {
                         recommendationId.toString(), rows.getObject("learner_id", UUID.class), null, data);
             }
         }
+    }
+
+    /**
+     * Modification d'une séance annulée par le professeur référent ou l'administration (EVO-098) : genre et
+     * identifiants des modifications annulées (les deux moitiés d'un déplacement ensemble), sans le texte d'une note.
+     */
+    void adjustmentCancelled(Connection connection, UUID pathId, java.util.List<AdjustmentStore.AdjustmentRow> cancelled)
+            throws SQLException {
+        if (cancelled.isEmpty()) return;
+        try (var query = connection.prepareStatement("select learner_id from learning.paths where id = ?")) {
+            query.setObject(1, pathId);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) return;
+                AdjustmentStore.AdjustmentRow first = cancelled.get(0);
+                ObjectNode data = json.createObjectNode().put("pathId", pathId.toString())
+                        .put("kind", first.groupId() != null && "day".equals(first.kind()) ? "move_session" : first.kind())
+                        .put("date", text(first.day())).put("activityId", first.activityId())
+                        .put("moduleId", first.moduleId());
+                ArrayNode ids = data.putArray("adjustmentIds");
+                cancelled.forEach(row -> ids.add(row.id().toString()));
+                withActor(data);
+                Outbox.emit(connection, TABLE, "learning.path_adjustment_cancelled", "adjustment", first.id().toString(),
+                        rows.getObject("learner_id", UUID.class), null, data);
+            }
+        }
+    }
+
+    /**
+     * Point de départ d'un niveau confirmé par le professeur référent ou l'administration (EVO-098) : modules acquis
+     * (identifiants) et prérequis. Sujet « goal » (l'inscription), sans clé enrollmentId dans les données : Suivi ne crée
+     * de ligne d'objectif que pour les événements qui en portent une.
+     */
+    void startingPointConfirmed(Connection connection, UUID enrollmentId) throws SQLException {
+        try (var query = connection.prepareStatement("""
+                select e.learner_id, e.level_code, e.acquired_modules, e.prerequisite_met, s.path_id
+                from learning.enrollments e left join learning.path_steps s on s.enrollment_id = e.id
+                where e.id = ?
+                """)) {
+            query.setObject(1, enrollmentId);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) return;
+                ObjectNode data = json.createObjectNode().put("pathId", text(rows.getObject("path_id", UUID.class)))
+                        .put("levelCode", rows.getString("level_code"))
+                        .put("prerequisiteMet", rows.getBoolean("prerequisite_met"));
+                ArrayNode acquired = data.putArray("acquiredModules");
+                java.sql.Array modules = rows.getArray("acquired_modules");
+                if (modules != null) {
+                    for (Object module : (Object[]) modules.getArray()) acquired.add(String.valueOf(module));
+                }
+                withActor(data);
+                Outbox.emit(connection, TABLE, "learning.starting_point_confirmed", "goal", enrollmentId.toString(),
+                        rows.getObject("learner_id", UUID.class), null, data);
+            }
+        }
+    }
+
+    /** Série d'exercices ou sujet d'examen blanc proposé à l'élève (EVO-098) : niveau et activité, sans la note. */
+    void practiceRecommended(Connection connection, PracticeRules.PracticeRecommendation recommendation)
+            throws SQLException {
+        ObjectNode data = json.createObjectNode().put("recommendationId", recommendation.id().toString())
+                .put("levelCode", recommendation.levelCode()).put("activityId", recommendation.activityId())
+                .put("recommendedByRole", recommendation.recommendedByRole());
+        withActor(data);
+        Outbox.emit(connection, TABLE, "learning.practice_recommended", "recommendation", recommendation.id().toString(),
+                recommendation.learnerId(), null, data);
+    }
+
+    /** Séquence du Ciné-club proposée à l'élève (EVO-098) : film et séquence, sans la note. */
+    void filmRecommended(Connection connection, CineRules.FilmRecommendation recommendation) throws SQLException {
+        ObjectNode data = json.createObjectNode().put("recommendationId", recommendation.id().toString())
+                .put("filmId", recommendation.filmId()).put("sequenceId", recommendation.sequenceId())
+                .put("recommendedByRole", recommendation.recommendedByRole());
+        withActor(data);
+        Outbox.emit(connection, TABLE, "learning.film_recommended", "recommendation", recommendation.id().toString(),
+                recommendation.learnerId(), null, data);
     }
 
     /**

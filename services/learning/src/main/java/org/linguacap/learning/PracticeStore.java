@@ -28,6 +28,7 @@ class PracticeStore {
     private static final String UNIQUE_VIOLATION = "23505";
 
     @Inject AgroalDataSource dataSource;
+    @Inject LearningEvents events;
 
     @FunctionalInterface
     interface Work<T> {
@@ -80,10 +81,14 @@ class PracticeStore {
                 insert.setObject(4, recommendedBy);
                 insert.setString(5, role);
                 insert.setString(6, note);
+                PracticeRecommendation created;
                 try (var rows = insert.executeQuery()) {
                     rows.next();
-                    return recommendation(rows);
+                    created = recommendation(rows);
                 }
+                // Proposition de l'équipe (EVO-098) : visible dans le journal « qui a fait quoi ».
+                events.practiceRecommended(connection, created);
+                return created;
             }
         });
     }
