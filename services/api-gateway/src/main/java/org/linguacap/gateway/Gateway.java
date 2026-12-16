@@ -66,6 +66,8 @@ public class Gateway {
     private static final String TEACHER_REQUEST = "teacher-requests/" + UUID_PATH;
     /** École (EVO-098) : routes d'Identités sous son identifiant. */
     private static final String SCHOOL = "schools/" + UUID_PATH;
+    /** EVO-102 : pièce d'identité d'un suiveur, vue et décidée par l'administration. */
+    private static final String IDENTITY_CHECK = "admin/identity-checks/" + UUID_PATH;
     /** École vue par l'administration (EVO-098). */
     private static final String ADMIN_SCHOOL = "admin/schools/" + UUID_PATH;
     /**
@@ -163,7 +165,9 @@ public class Gateway {
             Map.entry("admin/schools", Map.of("q", SEARCH_TEXT, "status", "active|suspended|deleted")),
             // EVO-099 : journal de l'administration (auteur, élève, école, type exact ou producteur, jours, page).
             Map.entry("admin/journal", Map.of("actorId", UUID_PATH, "learnerId", UUID_PATH, "schoolId", UUID_PATH,
-                    "type", "[a-z]+(\\.[a-z0-9_]{1,70})?", "from", DAY, "to", DAY, "cursor", SCHOOL_CURSOR)));
+                    "type", "[a-z]+(\\.[a-z0-9_]{1,70})?", "from", DAY, "to", DAY, "cursor", SCHOOL_CURSOR)),
+            // EVO-102 : pièces d'identité des suiveurs (administration).
+            Map.entry("admin/identity-checks", Map.of("status", "pending|verified|refused|withdrawn|expired|all")));
     private static final UUID HEALTH_ACTOR = new UUID(0, 0);
     /** Acteur anonyme des lectures publiques (aucune session) : le service appelé ne lit jamais d'identité. */
     private static final UUID PUBLIC_ACTOR = new UUID(0, 0);
@@ -531,6 +535,10 @@ public class Gateway {
             if (path.matches(SCHOOL + "/(journal|classmates|ranking|wall)") || path.equals("admin/journal")
                     || path.matches("learners/" + UUID_PATH + "/history") || path.equals("peers/threads")
                     || path.matches(PEER + "/messages")) return tracking;
+            // EVO-102 : pièce d'identité du suiveur ; pièces à vérifier, adresse signée d'une pièce et élèves de moins
+            // de 15 ans sans suiveur (administration).
+            if (path.equals("me/identity-check") || path.equals("admin/identity-checks")
+                    || path.matches(IDENTITY_CHECK + "/file") || path.equals("admin/minors")) return identity;
         }
         if (method.equals("POST")) {
             if (path.equals("invitations") || path.matches("invitations/" + UUID_PATH + "/(resend|cancel)")) return identity;
@@ -637,6 +645,9 @@ public class Gateway {
             // EVO-100 (Suivi) : publication et masquage sur le fil d'une école, message à un autre élève et accusé de lecture.
             if (path.matches(SCHOOL + "/wall") || path.matches(SCHOOL + "/wall/" + UUID_PATH + "/hide")
                     || path.matches(PEER + "/(messages|read)")) return tracking;
+            // EVO-102 : dépôt de la pièce d'identité d'un suiveur (réservation, finalisation) ; décision de l'administration.
+            if (path.equals("me/identity-document") || path.matches("me/identity-document/" + UUID_PATH + "/finalize")
+                    || path.matches(IDENTITY_CHECK + "/(verify|refuse)")) return identity;
         }
         if (method.equals("PUT")) {
             if (path.equals("learning/goal")) return learning;
@@ -686,6 +697,8 @@ public class Gateway {
         if ((method.equals("PATCH") || method.equals("DELETE")) && path.matches("learning/words/" + UUID_PATH)) return learning;
         // P2 : retrait d'une photo de profil par l'administration (modération).
         if (method.equals("DELETE") && path.matches(ADMIN_PHOTO)) return identity;
+        // EVO-102 : retrait par le suiveur de sa pièce d'identité en attente.
+        if (method.equals("DELETE") && path.equals("me/identity-check")) return identity;
         throw HttpError.notFound("Cette route API est inconnue.");
     }
 
@@ -704,6 +717,8 @@ public class Gateway {
         // signalements, l'inscription, la suppression ni l'export.
         // Vague 4 : examens blancs (adresses signées des supports, dépôt de l'oral) ; jamais pour le réglage d'auto-évaluation,
         // les suiveurs, la synthèse du suiveur, l'annuaire ni les demandes de suivi.
+        // EVO-102 : finalisation de la pièce d'identité d'un suiveur (Médias la lit avec son jeton) et adresse signée de la
+        // pièce pour l'administration (signée avec son jeton) ; jamais pour la réservation, la décision ni les mineurs.
         String token = target.equals(media) || method.equals("GET") && path.matches("/v1/learning/sessions/" + UUID_PATH)
                 || method.equals("GET") && path.matches("/v1/" + RESOURCE)
                 || method.equals("GET") && path.matches("/v1/learning/course-recommendations([?]learnerId=" + UUID_PATH + ")?")
@@ -717,6 +732,8 @@ public class Gateway {
                 || method.equals("POST") && path.matches("/v1/" + CARD_ACTION)
                 || method.equals("PUT") && path.equals("/v1/me/profile")
                 || method.equals("DELETE") && path.matches("/v1/" + ADMIN_PHOTO)
+                || method.equals("POST") && path.matches("/v1/me/identity-document/" + UUID_PATH + "/finalize")
+                || method.equals("GET") && path.matches("/v1/" + IDENTITY_CHECK + "/file")
                 ? user.token() : "";
         // L'adresse vérifiée ne part qu'avec le profil et avec l'inscription à terminer (EVO-097), qui en a besoin.
         String email = path.equals("/v1/me") || method.equals("POST") && path.equals("/v1/" + SIGNUP_COMPLETION)

@@ -14093,6 +14093,350 @@
           }
         }
       }
+    },
+    "/me/identity-document": {
+      "post": {
+        "operationId": "reserveIdentityDocument",
+        "summary": "Réserver le dépôt de sa pièce d’identité (suiveur)",
+        "description": "EVO-102. Suiveur seulement (403 pour un autre rôle). Facultatif, jamais bloquant. 409 si l’identité est déjà vérifiée, si une pièce attend déjà la vérification, ou au-delà de 10 réservations en 24 heures ; 400 pour un autre type que JPEG, PNG ou PDF, ou plus de 5 Mo. Le navigateur dépose ensuite le fichier à uploadUrl, puis appelle …/finalize.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityDocumentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dépôt réservé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityDocumentReservation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/identity-document/{documentId}/finalize": {
+      "post": {
+        "operationId": "finalizeIdentityDocument",
+        "summary": "Confier la pièce déposée à l’administration (suiveur)",
+        "description": "EVO-102. Médias lit la pièce avec le jeton du suiveur (relayé par la passerelle) et contrôle son type réel, sa taille et la fin d’un PDF : 422 avec la raison du refus (fichier effacé), 409 si la réservation a expiré ou si le fichier n’a pas été reçu en entier, 404 pour la pièce d’un autre compte. Rejouée, la finalisation renvoie le même état. Événement identity.identity_document_submitted { checkId, followerId }.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdentityDocumentIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pièce à vérifier",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityCheckState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/identity-check": {
+      "get": {
+        "operationId": "getMyIdentityCheck",
+        "summary": "Ma pièce d’identité et mon badge (suiveur)",
+        "description": "EVO-102. Suiveur seulement (403 sinon). verified : badge « Identité vérifiée » ; check : dernière pièce (son motif de refus compris).",
+        "responses": {
+          "200": {
+            "description": "État de la vérification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityCheckState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "withdrawIdentityCheck",
+        "summary": "Retirer sa pièce avant la décision (suiveur)",
+        "description": "EVO-102. 404 sans pièce en attente. Le fichier est effacé aussitôt (à défaut, par le traitement quotidien). Événement identity.identity_check_withdrawn.",
+        "responses": {
+          "200": {
+            "description": "État après le retrait",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityCheckState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/identity-checks": {
+      "get": {
+        "operationId": "listIdentityChecks",
+        "summary": "Pièces d’identité des suiveurs (administration)",
+        "description": "EVO-102. Droit identities.verify (403 sans lui). Le nom de l’auteur d’une décision n’est jamais celui du supra administrateur.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdentityCheckStatusQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pièces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminIdentityCheckList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/identity-checks/{checkId}/file": {
+      "get": {
+        "operationId": "getIdentityCheckFile",
+        "summary": "Adresse signée de la pièce (administration)",
+        "description": "EVO-102. Droit identities.verify. Adresse de 60 secondes signée avec le jeton de l’administrateur (relayé par la passerelle), valable pour lui seul ; 404 si la pièce n’est plus à vérifier ou si son fichier est effacé.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdentityCheckIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Adresse signée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityDocumentUrl"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/identity-checks/{checkId}/verify": {
+      "post": {
+        "operationId": "verifyIdentityCheck",
+        "summary": "Valider une pièce d’identité (administration)",
+        "description": "EVO-102. Droit identities.verify. 409 si la pièce n’attend plus de décision (déjà traitée, retirée, expirée). Le fichier est effacé aussitôt ; seule reste « identité vérifiée le …, par … ». Événement identity.identity_check_verified ; avis account_identity_verified au suiveur.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdentityCheckIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pièce vérifiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminIdentityCheck"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/identity-checks/{checkId}/refuse": {
+      "post": {
+        "operationId": "refuseIdentityCheck",
+        "summary": "Refuser une pièce d’identité avec un motif (administration)",
+        "description": "EVO-102. Droit identities.verify. Motif obligatoire (500 caractères au plus), montré au suiveur dans son espace, jamais dans un avis ni un événement. 409 si la pièce n’attend plus de décision. Le fichier est effacé aussitôt. Événement identity.identity_check_refused ; avis account_identity_refused au suiveur.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdentityCheckIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityCheckRefusal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pièce refusée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminIdentityCheck"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/minors": {
+      "get": {
+        "operationId": "listMinorsWithoutFollower",
+        "summary": "Élèves de moins de 15 ans sans suiveur accepté (administration)",
+        "description": "EVO-102. Toute l’administration. Échéance la plus proche d’abord ; à l’échéance, le traitement quotidien supprime le compte (demande « system »).",
+        "responses": {
+          "200": {
+            "description": "Élèves",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMinorList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -15127,6 +15471,43 @@
             "week"
           ]
         }
+      },
+      "IdentityDocumentIdPath": {
+        "name": "documentId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "8a4b5c6d-7e8f-4a90-a1b2-c3d4e5f60718",
+        "description": "Pièce d’identité réservée par POST /me/identity-document (EVO-102)."
+      },
+      "IdentityCheckIdPath": {
+        "name": "checkId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "9b5c6d7e-8f90-4ab1-b2c3-d4e5f6071829",
+        "description": "Vérification d’une pièce d’identité (EVO-102)."
+      },
+      "IdentityCheckStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "verified",
+            "refused",
+            "withdrawn",
+            "expired",
+            "all"
+          ]
+        },
+        "description": "pending par défaut (les plus anciennes d’abord) ; un autre état ou all : les plus récentes d’abord. 200 pièces au plus."
       }
     },
     "responses": {
@@ -15370,6 +15751,14 @@
               }
             ],
             "description": "École du compte (EVO-098) : membre (status active) ou demande en attente (pending) ; null sans école. Seuls élèves et professeurs en ont une."
+          },
+          "minor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinorStatus"
+              }
+            ],
+            "description": "EVO-102 : présent pour un élève de moins de 15 ans seulement (échéance du suiveur)."
           }
         }
       },
@@ -16785,6 +17174,22 @@
               "$ref": "#/components/schemas/FollowerLink"
             },
             "description": "Élève : ses liens de suivi ; suiveur : les élèves qu’il suit (liens de tous états) ; absent pour les autres rôles (1.16.0)."
+          },
+          "minor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinorStatus"
+              }
+            ],
+            "description": "EVO-102 : élève de moins de 15 ans ; absent sinon."
+          },
+          "identityCheck": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IdentityCheckState"
+              }
+            ],
+            "description": "EVO-102 : suiveur : pièce d’identité et badge ; absent pour les autres rôles."
           }
         }
       },
@@ -28031,7 +28436,9 @@
           "teacher_requests",
           "tests",
           "feedback",
-          "peers"
+          "peers",
+          "minors",
+          "identity_checks"
         ]
       },
       "AttentionItem": {
@@ -28064,7 +28471,8 @@
             },
             "description": "corrections : { copies, missions, oral } ; signups : { overdue } (demandes vérifiées sans décision depuis plus de 14 jours, facultatif) ; teacher_requests : { overdue } (demandes de suivi de plus de 5 jours, facultatif, 1.16.0) ; null ailleurs. ; tests : { feedback, reviews } (retours des testeurs et avis sur les modules à lire, administration, 1.17.0)."
           }
-        }
+        },
+        "description": " EVO-102 (administration) : minors, élèves de moins de 15 ans sans suiveur accepté à moins de 7 jours de l’échéance (/espace/utilisateurs?onglet=mineurs) ; identity_checks, pièces d’identité des suiveurs à vérifier, pour l’administrateur qui a le droit identities.verify (/espace/utilisateurs?onglet=identites)."
       },
       "NotificationSummary": {
         "type": "object",
@@ -28122,7 +28530,7 @@
           "reminder",
           "feedback"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur)."
       },
       "Notification": {
         "type": "object",
@@ -30155,8 +30563,10 @@
             "type": "string",
             "enum": [
               "self",
-              "admin"
-            ]
+              "admin",
+              "system"
+            ],
+            "description": "system (EVO-102) : élève de moins de 15 ans sans suiveur accepté à l’échéance, supprimé par le traitement quotidien (motif dans reason, jamais annulable par l’élève)."
           },
           "requestedAt": {
             "type": "string",
@@ -30282,8 +30692,10 @@
             "type": "string",
             "enum": [
               "self",
-              "admin"
-            ]
+              "admin",
+              "system"
+            ],
+            "description": "system (EVO-102) : élève de moins de 15 ans sans suiveur accepté à l’échéance, supprimé par le traitement quotidien (motif dans reason, jamais annulable par l’élève)."
           },
           "requestedByName": {
             "type": [
@@ -33599,7 +34011,8 @@
           "createdAt",
           "acceptedAt",
           "endedAt",
-          "endedReason"
+          "endedReason",
+          "identityVerified"
         ],
         "properties": {
           "id": {
@@ -33701,6 +34114,10 @@
               "null"
             ],
             "description": "Nom de l’élève suivi (fiche d’un suiveur dans l’administration) ; null ailleurs."
+          },
+          "identityVerified": {
+            "type": "boolean",
+            "description": "EVO-102 : badge « Identité vérifiée » du suiveur (pièce validée par l’administration), montré une fois son accord donné ; faux sinon."
           }
         },
         "description": "Lien de suivi vu par l’élève, son référent ou l’administration (1.16.0), sans adresse."
@@ -33724,7 +34141,9 @@
         "required": [
           "learnerId",
           "under15",
-          "followers"
+          "followers",
+          "followerDeadline",
+          "followerAccepted"
         ],
         "properties": {
           "learnerId": {
@@ -33739,6 +34158,18 @@
             "items": {
               "$ref": "#/components/schemas/FollowerLink"
             }
+          },
+          "followerDeadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "EVO-102 : élève de moins de 15 ans sans suiveur accepté : date de la suppression automatique de son compte ; null sinon."
+          },
+          "followerAccepted": {
+            "type": "boolean",
+            "description": "EVO-102 : un suiveur a accepté le lien (lien actif)."
           }
         }
       },
@@ -35562,9 +35993,10 @@
           "ads.manage",
           "signups.open",
           "signups.immediate",
-          "schools.manage"
+          "schools.manage",
+          "identities.verify"
         ],
-        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles."
+        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles. identities.verify (EVO-102) : vérifier les pièces d’identité des suiveurs (adresse signée, validation, refus avec motif) ; supra et chef administrateur par défaut, délégable."
       },
       "RightsChange": {
         "type": "object",
@@ -38852,6 +39284,427 @@
               "null"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "IdentityDocumentRequest": {
+        "type": "object",
+        "required": [
+          "mimeType",
+          "size"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "application/pdf"
+            ],
+            "description": "Photo JPEG ou PNG, ou PDF, du passeport ou de la carte d’identité."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5242880,
+            "description": "Octets (5 Mo au plus)."
+          }
+        },
+        "description": "EVO-102 : pièce d’identité d’un suiveur, facultative, jamais exigée."
+      },
+      "IdentityDocumentReservation": {
+        "type": "object",
+        "required": [
+          "id",
+          "uploadUrl",
+          "maxBytes",
+          "expiresAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Dépôt direct du navigateur (POST, jeton de la session, en-tête apikey) dans l’espace Storage privé linguacap-identity-documents, au nom aléatoire réservé."
+          },
+          "maxBytes": {
+            "type": "integer",
+            "description": "5 242 880."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fin de la réservation (30 minutes) : finaliser avant."
+          }
+        }
+      },
+      "IdentityCheckStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "verified",
+          "refused",
+          "withdrawn",
+          "expired"
+        ],
+        "description": "pending : à vérifier par l’administration ; verified, refused : décision ; withdrawn : retirée par le suiveur ; expired : 30 jours sans décision. Le fichier est effacé dès la clôture."
+      },
+      "IdentityCheck": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "mimeType",
+          "submittedAt",
+          "expiresAt",
+          "decidedAt",
+          "refusalReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IdentityCheckStatus"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "application/pdf"
+            ]
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Échéance de la vérification (30 jours après l’envoi)."
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Décision, retrait ou expiration ; null tant que la pièce est à vérifier."
+          },
+          "refusalReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Motif du refus (refused), null sinon."
+          }
+        }
+      },
+      "IdentityCheckState": {
+        "type": "object",
+        "required": [
+          "verified",
+          "verifiedAt",
+          "check"
+        ],
+        "properties": {
+          "verified": {
+            "type": "boolean",
+            "description": "Badge « Identité vérifiée »."
+          },
+          "verifiedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Date de la vérification réussie, null sinon."
+          },
+          "check": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IdentityCheck"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dernière pièce envoyée, null sans aucune."
+          }
+        }
+      },
+      "IdentityCheckRefusal": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Motif montré au suiveur (400 s’il est vide ou trop long)."
+          }
+        }
+      },
+      "IdentityDocumentUrl": {
+        "type": "object",
+        "required": [
+          "url",
+          "expiresAt",
+          "mimeType"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Adresse signée de la pièce, pour l’administrateur appelant seulement (autorisation Storage à son nom) ; jamais publique."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fin de validité (60 secondes)."
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "application/pdf"
+            ]
+          }
+        }
+      },
+      "IdentityLinkedLearner": {
+        "type": "object",
+        "required": [
+          "learnerId",
+          "displayName",
+          "linkStatus",
+          "under15"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "linkStatus": {
+            "type": "string",
+            "enum": [
+              "invited",
+              "pending_learner",
+              "active"
+            ]
+          },
+          "under15": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AdminIdentityCheck": {
+        "type": "object",
+        "required": [
+          "id",
+          "followerId",
+          "followerName",
+          "status",
+          "mimeType",
+          "submittedAt",
+          "expiresAt",
+          "decidedAt",
+          "decidedByName",
+          "refusalReason",
+          "fileAvailable",
+          "learners"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "followerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "followerName": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IdentityCheckStatus"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "application/pdf"
+            ]
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decidedByName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Auteur de la décision (« L’équipe LinguaCap » pour le supra administrateur) ; null sans décision ou si l’auteur a été supprimé."
+          },
+          "refusalReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "fileAvailable": {
+            "type": "boolean",
+            "description": "La pièce se lit encore (à vérifier, fichier présent) : GET …/file."
+          },
+          "learners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityLinkedLearner"
+            },
+            "description": "Élèves liés au suiveur (liens invités, en attente ou actifs)."
+          }
+        }
+      },
+      "AdminIdentityCheckList": {
+        "type": "object",
+        "required": [
+          "checks"
+        ],
+        "properties": {
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminIdentityCheck"
+            }
+          }
+        }
+      },
+      "MinorStatus": {
+        "type": "object",
+        "required": [
+          "deadline",
+          "followerAccepted",
+          "daysLeft"
+        ],
+        "properties": {
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Échéance : sans suiveur qui a accepté le lien à cette date, le compte est supprimé entièrement ; null dès qu’un suiveur a accepté. Si le dernier lien accepté prend fin, une nouvelle échéance de 30 jours commence."
+          },
+          "followerAccepted": {
+            "type": "boolean",
+            "description": "Un suiveur a accepté le lien (lien actif)."
+          },
+          "daysLeft": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Jours civils restants (Paris), null sans échéance."
+          }
+        },
+        "description": "EVO-102 : élève de moins de 15 ans. L’accès n’est jamais bloqué."
+      },
+      "AdminMinor": {
+        "type": "object",
+        "required": [
+          "learnerId",
+          "displayName",
+          "photoUrl",
+          "teacherId",
+          "teacherName",
+          "deadline",
+          "daysLeft",
+          "urgent",
+          "pendingFollowers"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "teacherId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "teacherName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "urgent": {
+            "type": "boolean",
+            "description": "Moins de 7 jours avant l’échéance (« À traiter »)."
+          },
+          "pendingFollowers": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Invitations de suivi encore ouvertes (invitées ou en attente de l’élève)."
+          }
+        }
+      },
+      "AdminMinorList": {
+        "type": "object",
+        "required": [
+          "minors"
+        ],
+        "properties": {
+          "minors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminMinor"
+            },
+            "description": "Échéance la plus proche d’abord, 500 au plus."
           }
         }
       }
