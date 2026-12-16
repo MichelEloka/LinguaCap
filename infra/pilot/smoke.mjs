@@ -4804,13 +4804,51 @@ if (process.argv.includes('--browser')) {
   // Textes juridiques validés (EVO-089) : un compte créé pendant la recette navigateur les accepte d'office (la fenêtre
   // d'acceptation est vérifiée par l'API plus haut et par les tests de l'interface).
   const termsDialog = (opened) => opened.getByRole('dialog', { name: 'Conditions d’utilisation et confidentialité' });
-  const acceptTerms = (opened) => opened.addLocatorHandler(termsDialog(opened),
-    (dialog) => dialog.getByRole('button', { name: 'J’accepte' }).click());
+  // Clic borné et journalisé : un clic qui n'aboutit pas (bouton recouvert, détaché…) échoue avec sa raison au lieu
+  // d'attendre sans fin.
+  const acceptTerms = (opened) => opened.addLocatorHandler(termsDialog(opened), async (dialog) => {
+    opened.journal.push(`${new Date().toISOString()} textes : clic sur « J’accepte » (${opened.url()})`);
+    try {
+      await dialog.getByRole('button', { name: 'J’accepte' }).click({ timeout: 10_000 });
+      opened.journal.push(`${new Date().toISOString()} textes : clic fait`);
+    } catch (error) {
+      opened.journal.push(`${new Date().toISOString()} textes : clic impossible · ${String(error?.message ?? error).split('\n').slice(0, 12).join(' | ')}`);
+      throw error;
+    }
+  });
+  /**
+   * Journal de chaque page (erreurs de la console et de la page, requêtes en échec, navigations), affiché quand une
+   * étape échoue : le seul témoin d'un écran resté bloqué dans la recette.
+   */
+  const keepJournal = (opened) => {
+    opened.journal = [];
+    const note = (line) => { opened.journal.push(`${new Date().toISOString()} ${line}`); if (opened.journal.length > 200) opened.journal.shift(); };
+    opened.on('console', (message) => { if (['error', 'warning'].includes(message.type())) note(`console ${message.type()} : ${message.text().slice(0, 300)}`); });
+    opened.on('pageerror', (error) => note(`erreur de la page : ${String(error?.message ?? error).slice(0, 300)}`));
+    opened.on('requestfailed', (request) => note(`requête en échec : ${request.method()} ${request.url()} · ${request.failure()?.errorText ?? ''}`));
+    opened.on('framenavigated', (frame) => { if (frame === opened.mainFrame()) note(`navigation : ${frame.url()}`); });
+  };
   const openPage = async (options) => {
     const opened = await browser.newPage(options);
+    keepJournal(opened);
     await acceptTerms(opened);
     await skipDeviceSetup(opened);
     return opened;
+  };
+  /** Étape navigateur avec diagnostic : en cas d'échec, adresse, journal, fenêtres ouvertes et texte de la page. */
+  const diagnosed = async (opened, label, step) => {
+    try {
+      await step();
+    } catch (error) {
+      const state = await opened.evaluate(() => ({
+        url: window.location.href,
+        dialogs: [...document.querySelectorAll('[role="dialog"]')].map((node) => node.getAttribute('aria-label') ?? node.textContent?.slice(0, 80)),
+        text: document.body.innerText.slice(0, 1500),
+        controller: Boolean(navigator.serviceWorker?.controller),
+      })).catch((failure) => ({ unreadable: String(failure) }));
+      console.error(`Diagnostic · ${label}\n${JSON.stringify(state, null, 1)}\n${(opened.journal ?? []).join('\n')}`);
+      throw error;
+    }
   };
   // Les comptes de la recette parlent français (EVO-070) ; la question de langue est vérifiée à part, plus bas.
   localSql(local.container, `update identity.profiles set native_language = 'fr' where native_language is null;`);
@@ -5068,7 +5106,8 @@ if (process.argv.includes('--browser')) {
     // (b) Nouveau professeur : questionnaire d'accueil en plein écran jusqu'à « Valider mon profil ».
     const newTeacher = await createStaff('navigateur-prof', 'teacher');
     const questionnaire = await signIn(phone, newTeacher.email);
-    await expect(questionnaire.getByRole('heading', { name: 'Bienvenue Recette !' })).toBeVisible({ timeout: 15_000 });
+    await diagnosed(questionnaire, 'accueil du nouveau professeur', () =>
+      expect(questionnaire.getByRole('heading', { name: 'Bienvenue Recette !' })).toBeVisible({ timeout: 15_000 }));
     await questionnaire.getByRole('button', { name: 'Commencer', exact: true }).click();
     await expect(questionnaire.getByRole('heading', { name: 'Quelles langues enseignez-vous ?' })).toBeVisible();
     await expect(questionnaire.getByRole('checkbox', { name: /^Allemand/ })).toBeChecked();
