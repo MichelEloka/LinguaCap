@@ -2003,6 +2003,43 @@
       "expected": "La demande apparaît d’elle-même dans la liste, et la pastille de la navigation se met à jour, sans recharger la page."
     },
     {
+      "id": "admin.inscriptions.ouverture",
+      "area": "inscriptions",
+      "title": "Fermer puis rouvrir les inscriptions des élèves ou des professeurs",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Ouvrir ou fermer les inscriptions »",
+      "steps": [
+        "Onglet « Demandes d’inscription », carte « Ouverture des inscriptions ».",
+        "Désactiver « Professeurs », puis ouvrir /inscription dans une fenêtre privée.",
+        "Revenir et réactiver « Professeurs »."
+      ],
+      "expected": "« Inscriptions des professeurs fermées. » s’affiche ; sur /inscription, le profil « Professeur » est grisé avec « Inscriptions fermées pour le moment. » et seul « Élève » reste possible. Rouvertes, les deux profils reviennent. Les demandes déjà reçues restent dans la liste, à valider ou refuser."
+    },
+    {
+      "id": "admin.inscriptions.ouverture-tout-ferme",
+      "area": "inscriptions",
+      "title": "Fermer les inscriptions des deux profils",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "condition": "Droit « Ouvrir ou fermer les inscriptions »",
+      "steps": [
+        "Désactiver « Élèves » et « Professeurs ».",
+        "Dans une fenêtre privée, ouvrir l’accueil, la page de connexion et /inscription.",
+        "Rouvrir les deux profils."
+      ],
+      "expected": "« Créer un compte » disparaît de l’accueil et de la connexion, la pastille de l’accueil reprend « … sur invitation » et /inscription affiche « Les inscriptions ouvriront bientôt ». Une fois rouverts, tout revient."
+    },
+    {
+      "id": "admin.inscriptions.ouverture-refus",
+      "area": "inscriptions",
+      "title": "Voir l’ouverture des inscriptions sans pouvoir la changer",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "condition": "Administrateur sans le droit « Ouvrir ou fermer les inscriptions »",
+      "steps": [
+        "Onglet « Demandes d’inscription », carte « Ouverture des inscriptions »."
+      ],
+      "expected": "L’état des deux profils se lit, mais les interrupteurs sont grisés avec « Il vous faut le droit « Ouvrir ou fermer les inscriptions », que le supra ou le chef administrateur peut vous donner. »"
+    },
+    {
       "id": "admin.suppressions.programmer",
       "area": "suppressions",
       "title": "Programmer la suppression d’un compte",
@@ -2113,6 +2150,19 @@
         "Revenir sur sa fiche et retirer le droit."
       ],
       "expected": "« Droit « Régler les publicités » donné. » s’affiche ; l’administrateur voit alors « Publicités » dans le menu et peut régler les publicités d’un compte. Le droit retiré, le menu disparaît. Seul le supra administrateur peut retirer ce droit au chef administrateur."
+    },
+    {
+      "id": "admin.droits.inscriptions",
+      "area": "droits",
+      "title": "Donner puis retirer le droit d’ouvrir ou fermer les inscriptions",
+      "where": "/espace/utilisateurs",
+      "condition": "Supra administrateur ou chef administrateur",
+      "steps": [
+        "Ouvrir la fiche d’un administrateur sans rang, section « Droits », groupe « Comptes ».",
+        "Activer « Ouvrir ou fermer les inscriptions », puis se connecter avec ce compte et ouvrir l’onglet « Demandes d’inscription ».",
+        "Revenir sur sa fiche et retirer le droit."
+      ],
+      "expected": "« Droit « Ouvrir ou fermer les inscriptions » donné. » s’affiche ; l’administrateur peut alors fermer ou rouvrir les inscriptions de chaque profil. Le droit retiré, les interrupteurs redeviennent grisés."
     },
     {
       "id": "admin.droits.chef",

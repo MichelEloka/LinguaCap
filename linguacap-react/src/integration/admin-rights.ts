@@ -9,11 +9,11 @@
  */
 export type AdminRank = 'super' | 'chief';
 export type AdminRight = 'invite' | 'invite.revoke' | 'accounts.edit' | 'accounts.role' | 'accounts.disable' | 'accounts.delete'
-  | 'signups.decide' | 'admins.appoint' | 'admins.disable' | 'admins.delete' | 'rights.manage' | 'ads.manage';
+  | 'signups.decide' | 'admins.appoint' | 'admins.disable' | 'admins.delete' | 'rights.manage' | 'ads.manage' | 'signups.open';
 
 /** Tous les droits, dans l'ordre de présentation. */
 export const adminRights: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
-  'accounts.delete', 'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage', 'ads.manage'];
+  'accounts.delete', 'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage', 'ads.manage', 'signups.open'];
 const ADMIN_DEFAULTS: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide'];
 const INVITING_ROLES = new Set(['admin', 'teacher', 'learner']);
@@ -35,6 +35,8 @@ export const rightDetails: Record<AdminRight, { title: string; description: stri
   'rights.manage': { title: 'Gérer les droits des administrateurs', description: 'Donner et retirer ces droits aux autres administrateurs', group: 'admins' },
   // EVO-085 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne.
   'ads.manage': { title: 'Régler les publicités', description: 'Couper ou rétablir les annonces de la plateforme, d’un emplacement ou d’un compte', group: 'ads' },
+  // EVO-092 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne.
+  'signups.open': { title: 'Ouvrir ou fermer les inscriptions', description: 'Ouvrir ou fermer les inscriptions des élèves et des professeurs', group: 'accounts' },
 };
 
 export interface RightsHolder {

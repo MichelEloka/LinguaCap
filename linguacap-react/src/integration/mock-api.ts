@@ -3792,6 +3792,7 @@ function loadExtensions(): Promise<Route[]> {
   });
   extensionRoutes ??= Promise.all([
     load('mock-admins', import('./mock-admins')), load('mock-ads', import('./mock-ads')), load('mock-locale', import('./mock-locale')),
+    load('mock-signup-settings', import('./mock-signup-settings')),
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')),
     load('mock-feedback', import('./mock-feedback')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-reports', import('./mock-reports')),
@@ -3812,9 +3813,10 @@ export const RESTRICTED_ROUTES: readonly string[] = ['GET /me', 'GET /me/deletio
   'GET /me/export', 'POST /me/signup/withdraw', 'POST /me/reactivation'];
 /**
  * Routes lues sans session, comme à la passerelle : santé, langues publiées (vitrine), annonces des fiches publiques
- * (EVO-090) et demande d'inscription publique.
+ * (EVO-090), rôles ouverts à l'inscription (EVO-092) et demande d'inscription publique.
  */
-const PUBLIC_ROUTES: readonly string[] = ['GET /health', 'GET /public/languages', 'GET /public/ads', 'POST /public/signup'];
+const PUBLIC_ROUTES: readonly string[] = ['GET /health', 'GET /public/languages', 'GET /public/ads', 'GET /public/signup-settings',
+  'POST /public/signup'];
 const restrictedMessages: Record<string, string> = {
   pending_approval: 'Votre demande d’inscription attend la validation de l’équipe LinguaCap.',
   deletion_scheduled: 'La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.',

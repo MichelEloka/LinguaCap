@@ -638,6 +638,18 @@
       "condition": "Inscriptions refermées par l’équipe (elles sont ouvertes depuis le 16/12/2026)"
     },
     {
+      "id": "common.inscription.profil-ferme",
+      "area": "inscription",
+      "title": "Inscription d’un seul profil fermée",
+      "where": "/inscription",
+      "steps": [
+        "Sans être connecté, ouvrir /inscription.",
+        "Lire les deux profils proposés à la première étape."
+      ],
+      "expected": "Le profil fermé est grisé avec « Inscriptions fermées pour le moment. » ; l’autre est déjà choisi et l’inscription se poursuit normalement.",
+      "condition": "Inscriptions des élèves ou des professeurs fermées par l’administration"
+    },
+    {
       "id": "common.inscription.compte-eleve",
       "area": "inscription",
       "title": "Créer un compte élève en quatre étapes",

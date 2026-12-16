@@ -6,6 +6,7 @@ import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { Avatar, Callout, Chip, Drawer, SearchField, Segmented, SkeletonCard, TabPanel, Tabs, Toolbar, useToast } from '../../design/kit';
 import { fetchDeletions, fetchSignups, openDeletion, type AccountDeletion, type SignupRequest } from '../../integration/account';
 import { SignupRequestsPanel } from '../account/SignupRequests';
+import { SignupSettingsCard } from '../account/SignupSettings';
 import { DeletionsPanel } from '../account/DeletionsPanel';
 import { requestApi, type AccountRole, type Permission, type Profile } from '../../integration/api';
 import { useLiveSignal } from '../../integration/live';
@@ -638,8 +639,12 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
             onChanged={() => setReload((count) => ({ ...count, deletions: count.deletions + 1 }))} />
         )}
         {tab === 'demandes' && (
-          <SignupRequestsPanel token={token} signups={signups} error={signupsError}
-            onReload={() => setReload((count) => ({ ...count, signups: count.signups + 1 }))} />
+          <>
+            {/* Ouverture des inscriptions par rôle (EVO-092) : visible de toute l'administration. */}
+            {profile.role === 'admin' && <SignupSettingsCard token={token} caller={profile} />}
+            <SignupRequestsPanel token={token} signups={signups} error={signupsError}
+              onReload={() => setReload((count) => ({ ...count, signups: count.signups + 1 }))} />
+          </>
         )}
         {tab === 'suppressions' && (
           <DeletionsPanel token={token} deletions={deletions} error={deletionsError}

@@ -3,6 +3,7 @@
  * (plan vague 3, §2, §5 et §7). L'état d'accès du compte connecté (`Profile.access`) est lu par api.ts ; ce module porte
  * les appels et la lecture prudente des réponses (un champ absent d'un service antérieur prend une valeur sûre).
  */
+import { useEffect, useState } from 'react';
 import { apiBase, isApiMode } from '../app/config';
 import { LEGAL_TEXTS_VALIDATED } from '../features/legal/legal-texts';
 import { currentToken, isMockMode, parseProfile, requestApi, sessionExpiredEvent, type AccountRole, type NativeLanguage, type ProfileV2 } from './api';
@@ -77,6 +78,53 @@ export async function submitSignup(form: SignupForm): Promise<string> {
   const result = await requestApi<unknown>('/public/signup', undefined, { method: 'POST', body: form });
   return isObject(result) && typeof result.message === 'string' && result.message.trim() ? result.message : SIGNUP_SENT_TEXT;
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Ouverture des inscriptions par rôle (EVO-092, contrat 1.32.0)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Rôles ouverts à l'inscription publique : réglage de l'administration et `SIGNUP_OPEN` du service. */
+export interface PublicSignupSettings { learner: boolean; teacher: boolean }
+/** Réglage lu par l'administration ; `available` : inscription publique en service (`SIGNUP_OPEN`). */
+export interface SignupSettings extends PublicSignupSettings { available: boolean; updatedAt: string | null }
+export type SignupSettingsChange = Partial<PublicSignupSettings>;
+
+/** Rôles proposés quand la lecture échoue : le service refuse de toute façon un rôle fermé (409). */
+const bothOpen: PublicSignupSettings = { learner: true, teacher: true };
+let publicSignup: Promise<PublicSignupSettings> | null = null;
+
+/** GET /public/signup-settings, lu une fois par page (ou à nouveau avec `fresh`, après un refus 409). */
+export function readPublicSignupSettings(fresh = false): Promise<PublicSignupSettings> {
+  if (fresh || !publicSignup) {
+    publicSignup = requestApi<unknown>('/public/signup-settings').then((value) => (isObject(value)
+      ? { learner: value.learner !== false, teacher: value.teacher !== false }
+      : bothOpen), () => bothOpen);
+  }
+  return publicSignup;
+}
+
+/** Rôles ouverts (null pendant la lecture) ; rien n'est lu quand l'inscription publique est fermée dans l'interface. */
+export function usePublicSignupSettings(): PublicSignupSettings | null {
+  const [settings, setSettings] = useState<PublicSignupSettings | null>(null);
+  useEffect(() => {
+    if (!signupOpen) return;
+    let active = true;
+    void readPublicSignupSettings().then((value) => { if (active) setSettings(value); });
+    return () => { active = false; };
+  }, []);
+  return signupOpen ? settings : { learner: false, teacher: false };
+}
+
+/** « Créer un compte » est-il proposé ? Oui tant qu'un rôle au moins est ouvert (ou pendant la lecture). */
+export function useSignupAvailable(): boolean {
+  const settings = usePublicSignupSettings();
+  return signupOpen && (settings === null || settings.learner || settings.teacher);
+}
+
+/** Réglage de l'administration (tout administrateur le lit ; le droit « signups.open » le change). */
+export const fetchSignupSettings = (token: string) => requestApi<SignupSettings>('/admin/signup-settings', token);
+export const updateSignupSettings = (token: string, change: SignupSettingsChange) =>
+  requestApi<SignupSettings>('/admin/signup-settings', token, { method: 'PUT', body: change });
 
 /** Retire la demande d'un compte en attente : le compte est effacé tout de suite (§7.5). */
 export function withdrawSignup(token: string) {

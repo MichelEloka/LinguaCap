@@ -16,8 +16,8 @@ import { languageName, languages as staticLanguages } from '../../domain/languag
 import { useSignedIn } from '../../integration/api';
 import { usePublicLanguages } from '../../integration/languages';
 import {
-  ACTIVATION_LINK_DAYS, emailPattern, failureStatus, linkPattern, SIGNUP_LIMITS, SIGNUP_SENT_TEXT, signupOpen, submitSignup,
-  type SignupForm, type SignupRole,
+  ACTIVATION_LINK_DAYS, emailPattern, failureStatus, linkPattern, readPublicSignupSettings, SIGNUP_LIMITS, SIGNUP_SENT_TEXT, signupOpen,
+  submitSignup, type PublicSignupSettings, type SignupForm, type SignupRole,
 } from '../../integration/account';
 import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/legal-texts';
 import { AccessHead, AccessLayout } from '../access/access-layout';
@@ -126,6 +126,12 @@ function signupPitch(role: SignupRole | null): ReactNode {
   );
 }
 
+/** Profil fermé par l'administration (EVO-092), comme le 409 du service. */
+const closedRoleText: Record<SignupRole, string> = {
+  learner: 'Les inscriptions des élèves sont fermées pour le moment.',
+  teacher: 'Les inscriptions des professeurs sont fermées pour le moment.',
+};
+
 function SignupWizard() {
   const { shown, open } = useSignupLanguages();
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -138,6 +144,18 @@ function SignupWizard() {
   const [failure, setFailure] = useState('');
   const [sent, setSent] = useState<{ message: string; email: string } | null>(null);
   const [closed, setClosed] = useState(false);
+  // Rôles ouverts par l'administration (EVO-092) ; un profil fermé reste visible, mais ne se choisit pas.
+  const [roles, setRoles] = useState<PublicSignupSettings | null>(null);
+  useEffect(() => {
+    let active = true;
+    void readPublicSignupSettings().then((value) => {
+      if (!active) return;
+      setRoles(value);
+      const only = value.learner !== value.teacher ? (value.learner ? 'learner' : 'teacher') : null;
+      if (only) setDraft((current) => (current.role ? current : { ...current, role: only }));
+    });
+    return () => { active = false; };
+  }, []);
   const heading = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
   const errors = fieldErrors(draft, step, open);
@@ -162,6 +180,7 @@ function SignupWizard() {
     event.preventDefault();
     if (busy) return;
     if (Object.keys(errors).length) { setShowErrors(true); return; }
+    if (draft.role && roles && !roles[draft.role]) { setFailure(closedRoleText[draft.role]); return; }
     if (step < 3) {
       const next = (step + 1) as Step;
       setReached((current) => (next > current ? next : current));
@@ -187,7 +206,11 @@ function SignupWizard() {
       const status = failureStatus(error);
       const message = error instanceof Error ? error.message : '';
       if (status === 409 && /bient[ôo]t/i.test(message)) setClosed(true);
-      else if (status === 403) setFailure('La vérification anti-robot n’a pas abouti. Elle recommence : renvoyez votre demande dans un instant.');
+      else if (status === 409 && /ferm[ée]es pour le moment/i.test(message)) {
+        // Profil fermé entre-temps par l'administration : la liste des profils se met à jour.
+        setFailure(message);
+        void readPublicSignupSettings(true).then(setRoles);
+      } else if (status === 403) setFailure('La vérification anti-robot n’a pas abouti. Elle recommence : renvoyez votre demande dans un instant.');
       else if (status === 409) setFailure(message || 'Trop de demandes en ce moment : réessayez un peu plus tard.');
       else if (status === 503) setFailure('La vérification est momentanément indisponible. Réessayez dans quelques minutes.');
       else if (status === 400) setFailure(message || 'Un champ n’est pas valide : vérifiez vos informations.');
@@ -200,7 +223,7 @@ function SignupWizard() {
     }
   }
 
-  if (closed) return <SignupClosed />;
+  if (closed || (roles && !roles.learner && !roles.teacher)) return <SignupClosed />;
   if (sent) return <SignupSent email={sent.email} message={sent.message} role={draft.role ?? 'learner'} />;
 
   const describedBy = (key: string) => (visibleErrors[key] ? `signup-${key}-error` : undefined);
@@ -229,15 +252,18 @@ function SignupWizard() {
               {([
                 { value: 'learner', icon: <GraduationCap size={22} aria-hidden="true" />, title: 'J’apprends une langue', text: 'Un parcours personnalisé, à votre rythme, en autonomie.' },
                 { value: 'teacher', icon: <Presentation size={22} aria-hidden="true" />, title: 'J’enseigne', text: 'Suivez vos élèves et construisez leurs parcours. Votre profil est vérifié par l’équipe.' },
-              ] as const).map((option) => (
-                <label key={option.value} className={`acct-role${draft.role === option.value ? ' is-selected' : ''}`}>
-                  <input type="radio" name="role" value={option.value} checked={draft.role === option.value}
-                    onChange={() => setDraft((current) => ({ ...current, role: option.value }))} />
-                  <span className="acct-role-icon">{option.icon}</span>
-                  <span className="acct-role-text"><strong>{option.title}</strong><small>{option.text}</small></span>
-                  <span className="acct-role-check" aria-hidden="true"><Check size={14} /></span>
-                </label>
-              ))}
+              ] as const).map((option) => {
+                const shut = roles !== null && !roles[option.value];
+                return (
+                  <label key={option.value} className={`acct-role${draft.role === option.value ? ' is-selected' : ''}${shut ? ' is-closed' : ''}`}>
+                    <input type="radio" name="role" value={option.value} checked={draft.role === option.value} disabled={shut}
+                      onChange={() => { setFailure(''); setDraft((current) => ({ ...current, role: option.value })); }} />
+                    <span className="acct-role-icon">{option.icon}</span>
+                    <span className="acct-role-text"><strong>{option.title}</strong><small>{shut ? 'Inscriptions fermées pour le moment.' : option.text}</small></span>
+                    <span className="acct-role-check" aria-hidden="true"><Check size={14} /></span>
+                  </label>
+                );
+              })}
               <FieldError id="signup-role-error" message={visibleErrors.role} />
               <p className="acct-hint">Un professeur vous a invité ? Utilisez plutôt le lien reçu par e-mail.</p>
             </fieldset>

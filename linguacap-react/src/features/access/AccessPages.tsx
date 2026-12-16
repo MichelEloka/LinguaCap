@@ -11,7 +11,7 @@ import { accessRestrictedEvent, checkHealth, fetchProfile, isRestricted, onApiWr
 import { rankNames } from '../../integration/admin-rights';
 import { forgetOfflineAccount, useOfflineSync, warmOfflineShell } from '../../integration/offline-sync';
 import type { Profile } from '../../integration/api';
-import { legalTextsValidated, screenPattern, signupOpen } from '../../integration/account';
+import { legalTextsValidated, screenPattern, useSignupAvailable } from '../../integration/account';
 import { setFeedbackViewer } from '../../integration/feedback';
 import { cancelPushDispatch, forgetDevicePush, requestPushDispatch, syncDevicePush } from '../../integration/push';
 import { forgetUnlock } from '../../integration/device-lock';
@@ -115,6 +115,7 @@ function useSession() {
 export function SignInPage() {
   const navigate = useNavigate();
   const install = useInstall();
+  const signupAvailable = useSignupAvailable();
   const [searchParams] = useSearchParams();
   const { session } = useSession();
   const [email, setEmail] = useState('');
@@ -173,7 +174,7 @@ export function SignInPage() {
           </>
         ) : (
           <>
-            <AccessHead icon={<LockKeyhole size={22} />} title="Se connecter à LinguaCap">{signupOpen ? 'Connectez-vous avec l’adresse de votre compte.' : 'Connectez-vous avec l’adresse associée à votre invitation.'}</AccessHead>
+            <AccessHead icon={<LockKeyhole size={22} />} title="Se connecter à LinguaCap">{signupAvailable ? 'Connectez-vous avec l’adresse de votre compte.' : 'Connectez-vous avec l’adresse associée à votre invitation.'}</AccessHead>
             <form className="acc-fields" onSubmit={submit}>
               {expired && <p className="inline-message warning" role="status">Votre session a expiré. Reconnectez-vous pour continuer.</p>}
               <label className="field">Adresse e-mail<input required type="email" autoComplete="email" placeholder="prenom.nom@exemple.fr" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
@@ -182,7 +183,7 @@ export function SignInPage() {
               {error && <p className="inline-message warning" role="alert">{error}</p>}
               <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy}>{busy ? 'Connexion en cours…' : 'Se connecter'}</button>
             </form>
-            {signupOpen && (
+            {signupAvailable && (
               <p className="acc-switch">Pas encore de compte ?
                 <Link className="text-link" to="/inscription"><UserPlus size={16} aria-hidden="true" />Créer un compte</Link></p>
             )}
@@ -251,6 +252,7 @@ function PasswordHints({ password, confirmation }: { password: string; confirmat
 
 export function SetPasswordPage({ invitation = false }: { invitation?: boolean }) {
   const { session, loading } = useSession();
+  const signupAvailable = useSignupAvailable();
   const navigate = useNavigate();
   const [invalidLink] = useState(linkError);
   const [password, setPassword] = useState('');
@@ -299,7 +301,7 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
           <div className="acc-fields">
             <p className="inline-message warning" role="alert">{invalidLink}</p>
             {invitation
-              ? <p className="muted">Demandez à la personne qui vous a invité de renvoyer l’invitation{signupOpen ? ', ou refaites une demande d’inscription' : ''}. Si vous aviez déjà choisi un mot de passe, connectez-vous directement.</p>
+              ? <p className="muted">Demandez à la personne qui vous a invité de renvoyer l’invitation{signupAvailable ? ', ou refaites une demande d’inscription' : ''}. Si vous aviez déjà choisi un mot de passe, connectez-vous directement.</p>
               : <Link className="btn btn-primary btn-lg btn-block" to="/connexion?recuperation=1">Demander un nouveau lien</Link>}
           </div>
         ) : loading ? (

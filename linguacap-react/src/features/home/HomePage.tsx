@@ -9,7 +9,7 @@ import { isApiMode } from '../../app/config';
 import { CertificateCorrespondence } from '../../components/CertificateEquivalences';
 import { LogoMark } from '../../components/Logo';
 import { availableLanguages, languages, languageStatusLabels } from '../../domain/languages';
-import { signupOpen } from '../../integration/account';
+import { useSignupAvailable } from '../../integration/account';
 import { countWord, levelRange, levelSeries, usePublicLanguages, usePublicOffer } from '../../integration/languages';
 import { levelLabel, type PublicLanguageLevel } from '../../integration/v2';
 import { useToast } from '../../design/kit';
@@ -161,12 +161,13 @@ function HeroProof() {
 
 /**
  * Pastille du héros : « Pilote d’allemand A1, A2 et B1 sur invitation », sans « sur invitation » quand les inscriptions sont
- * ouvertes (démonstration : « Parcours d’allemand A1 et A2 »).
+ * ouvertes pour un rôle au moins (démonstration : « Parcours d’allemand A1 et A2 »).
  */
 function HeroPill() {
   const offer = usePublicOffer();
+  const signupAvailable = useSignupAvailable();
   const levels = offer.codes.length ? ` ${levelSeries(offer.codes)}` : '';
-  const label = isApiMode ? `Pilote ${offer.of}${levels}${signupOpen ? '' : ' sur invitation'}` : `Parcours ${offer.of}${levels}`;
+  const label = isApiMode ? `Pilote ${offer.of}${levels}${signupAvailable ? '' : ' sur invitation'}` : `Parcours ${offer.of}${levels}`;
   return offer.pending
     ? <p className="home-pill" aria-hidden="true" style={{ visibility: 'hidden' }}>{label}</p>
     : <p className="home-pill lc-enter">{label}</p>;
@@ -218,7 +219,9 @@ function MobileAppSection() {
 }
 
 export default function HomePage() {
-  const signup = isApiMode && signupOpen;
+  // EVO-092 : « Créer un compte » tant que l'administration laisse un rôle au moins ouvert.
+  const signupAvailable = useSignupAvailable();
+  const signup = isApiMode && signupAvailable;
   const primary = !isApiMode
     ? <Link className="btn btn-primary btn-lg" to="/eleve">Essayer l’espace élève <ArrowRight size={18} /></Link>
     : signup ? <Link className="btn btn-primary btn-lg" to="/inscription">Créer un compte <ArrowRight size={18} /></Link>

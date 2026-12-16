@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { NotFound } from '../../components/NotFound';
 import { hasLocalSession } from '../../integration/api';
-import { signupOpen } from '../../integration/account';
+import { useSignupAvailable } from '../../integration/account';
 import { AdSlot, PublicAdsProvider } from '../ads/ads';
 import { guideBySlug, guidePath, guides, type Guide, type GuideBlock, type GuideQuestion, type GuideTheme } from './guides';
 import { guideLevels, guideThemes, levelLabel } from './learn-labels';
@@ -117,6 +117,7 @@ function LearnHubPage() {
  */
 function LearnInvite() {
   const [signedIn] = useState(hasLocalSession);
+  const signupAvailable = useSignupAvailable();
   return (
     <aside className="ln-invite" aria-label="Aller plus loin avec LinguaCap">
       <div className="ln-invite-text">
@@ -135,8 +136,8 @@ function LearnInvite() {
           <Link className="btn btn-primary" to="/espace">Retrouver mon espace <ArrowRight size={16} aria-hidden="true" /></Link>
         ) : (
           <>
-            {signupOpen && <Link className="btn btn-primary" to="/inscription"><UserPlus size={16} aria-hidden="true" />Créer un compte</Link>}
-            <Link className={`btn ${signupOpen ? 'btn-outline' : 'btn-primary'}`} to="/connexion"><LogIn size={16} aria-hidden="true" />Se connecter</Link>
+            {signupAvailable && <Link className="btn btn-primary" to="/inscription"><UserPlus size={16} aria-hidden="true" />Créer un compte</Link>}
+            <Link className={`btn ${signupAvailable ? 'btn-outline' : 'btn-primary'}`} to="/connexion"><LogIn size={16} aria-hidden="true" />Se connecter</Link>
           </>
         )}
       </div>

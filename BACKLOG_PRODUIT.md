@@ -70,6 +70,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-089 | Textes juridiques complétés et validés, inscription publique ouverte ; accord d’un parent confirmé pour un élève de moins de 15 ans | P0 · ✅ fait, à déployer | M | EVO-086 |
 | EVO-090 | Fiches gratuites : encadré « avant-goût » vers l’inscription et la connexion, annonce discrète pour les visiteurs (emplacement « Fiches gratuites ») | P0 · ✅ fait, à déployer | S | EVO-088 |
 | EVO-091 | Avis et notes : chaque utilisateur donne son avis et note cours, modules, exercices et examens ; indicateurs, alertes et réponses pour l’administration | P0 · ✅ fait, à déployer | L | — |
+| EVO-092 | Ouverture des inscriptions des élèves et des professeurs réglée par l’administration (droit délégable « Ouvrir ou fermer les inscriptions ») | P0 · ✅ fait, à déployer | S | EVO-089 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -635,6 +636,20 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     l’auteur dans sa cloche ; « Avis des utilisateurs » dans la cloche de l’administration et son récapitulatif.
   - Données : 6 tables de Suivi ; à l’effacement d’un compte, avis, réponses et invitations effacés, notes et
     recommandations gardées sans lien ; textes juridiques précisés (version inchangée).
+- ✅ **EVO-092 Ouverture des inscriptions par profil.** *Fait le 16/12/2026, à déployer.* Demande du responsable
+  produit, 16/12/2026 : l’administration ouvre ou ferme les inscriptions des professeurs ou des élèves, avec la même
+  délégation de droit que les autres réglages.
+  - Carte « Ouverture des inscriptions » en tête de l’onglet « Demandes d’inscription » (Utilisateurs) : un interrupteur
+    « Élèves » et un « Professeurs », date du dernier changement. Toute l’administration la voit ; le droit « Ouvrir ou
+    fermer les inscriptions » (supra et chef administrateur d’office, donné à un administrateur par l’un d’eux, groupe
+    « Comptes » de sa fiche) permet de la changer.
+  - Profil fermé : grisé à la première étape de l’inscription (« Inscriptions fermées pour le moment. »), l’autre profil
+    est déjà choisi ; une demande envoyée pour un profil fermé est refusée avant la vérification anti-robot. Les
+    demandes déjà reçues restent à valider ou refuser.
+  - Les deux profils fermés : « Créer un compte » disparaît de l’accueil, de la connexion et des fiches gratuites, la
+    pastille de l’accueil reprend « sur invitation », /inscription affiche « Les inscriptions ouvriront bientôt ».
+  - `SIGNUP_OPEN` reste l’interrupteur général. Une table d’Identités (une ligne), route publique
+    `GET /public/signup-settings` (cache d’une minute), contrat 1.32.0.
 
 
 ## P1 · Correctifs
@@ -842,7 +857,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 14. ✅ **« Ciné-club conforme »** : EVO-087 (barre sous l’image, lien « Regarder sur YouTube ») ; livré en production le 15/12/2026.
 15. **« Contenu public et ouverture »** : EVO-088 (fiches « Apprendre l’allemand », robots.txt, plan du site), EVO-089
     (textes validés, inscription ouverte, accord d’un parent), EVO-090 (avant-goût et annonce des fiches) ; faits, à
-    déployer avec EVO-091 (avis et notes, fait).
+    déployer avec EVO-091 (avis et notes) et EVO-092 (ouverture des inscriptions par profil), faits.
 
 ## Questions encore ouvertes
 

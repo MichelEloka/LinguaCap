@@ -242,3 +242,15 @@ button.acct-row:focus-visible { outline: none; box-shadow: inset var(--ring); }
 .lq-option.is-preferred { border-color: var(--brand); box-shadow: inset 3px 0 0 var(--brand); }
 .lq-option:disabled { cursor: progress; opacity: .7; }
 .lq-option[aria-busy="true"] { opacity: 1; }
+
+/* Ouverture des inscriptions par rôle (EVO-092), en tête de l'onglet « Demandes d'inscription ». */
+.acct-opening { display: grid; gap: .75rem; margin-bottom: var(--s-4); }
+.acct-opening-head { display: flex; gap: .75rem; align-items: flex-start; }
+.acct-opening-head h2 { margin: 0; font-size: var(--text-md); }
+.acct-opening-head p { margin: .15rem 0 0; color: var(--muted); font-size: var(--text-sm); }
+.acct-opening .admin-hint { margin: 0; }
+@media (min-width: 761px) { .acct-opening .admin-switches { grid-template-columns: 1fr 1fr; } }
+/* Profil fermé à l'inscription (EVO-092) : visible, mais ne se choisit pas. */
+.acct-role.is-closed { opacity: .6; border-style: dashed; }
+.acct-role.is-closed:hover { transform: none; border-color: var(--line-strong); }
+.acct-role.is-closed input { cursor: not-allowed; }
