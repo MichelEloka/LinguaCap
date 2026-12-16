@@ -28,7 +28,8 @@ import org.linguacap.common.ServiceClient;
  * Export des données personnelles d'un compte (EVO-049, Q3) : document JSON assemblé par Identités, avec sa propre
  * part (profil, profil enseignant, acceptations des textes, invitation, demande d'inscription, rattachements,
  * suppression, courriels envoyés ; vague 4 : suiveurs de l'élève sans adresse, élèves suivis par le suiveur, demandes
- * de suivi, sans le message de l'élève chez le professeur) et celle de chaque service lue par
+ * de suivi, sans le message de l'élève chez le professeur ; EVO-096 : numéro de téléphone et journal des codes SMS,
+ * sans les codes) et celle de chaque service lue par
  * {@code GET /v1/internal/<service>/personal-data?userId=} (Apprentissage, Évaluations, Suivi, Médias). Aucun fichier
  * n'est joint (sons, images, documents : seulement leur liste). 5 Mo au plus, 3 exports par jour (409). Une part
  * manquante rend l'export indisponible (503) plutôt qu'incomplet. Les notes internes de l'équipe ne sont pas jointes.
@@ -165,6 +166,10 @@ class PersonalExport {
         profile.put("adminRank", account.adminRank());
         // Publicités montrées au compte (EVO-085).
         profile.put("adsShown", AccountRules.adsShown(account, IdentityStore.adSettings(connection, false)));
+        // Téléphone (EVO-096) : numéro vérifié et sa date, numéro qui attend encore son code.
+        profile.put("phone", account.phone().number());
+        profile.put("phoneVerifiedAt", IdentityStore.text(account.phone().verifiedAt()));
+        profile.put("phonePending", account.phone().pending());
         if (account.is("teacher")) {
             try (PreparedStatement query = connection.prepareStatement("""
                     select languages, levels, max_learners, grading_delay_hours, bio, accepting_new_students,
@@ -321,6 +326,18 @@ class PersonalExport {
             try (ResultSet rows = query.executeQuery()) {
                 while (rows.next()) {
                     mails.addObject().put("kind", rows.getString("kind")).put("sentAt", text(rows, "sent_at"));
+                }
+            }
+        }
+        // Codes SMS des 30 derniers jours (EVO-096) : envois et essais, avec le numéro visé ; jamais le code.
+        ArrayNode phoneChecks = document.putArray("phoneChecks");
+        try (PreparedStatement query = connection.prepareStatement(
+                "select phone, action, outcome, created_at from identity.phone_checks where user_id = ? order by created_at")) {
+            query.setObject(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    phoneChecks.addObject().put("phone", rows.getString("phone")).put("action", rows.getString("action"))
+                            .put("outcome", rows.getString("outcome")).put("at", text(rows, "created_at"));
                 }
             }
         }
