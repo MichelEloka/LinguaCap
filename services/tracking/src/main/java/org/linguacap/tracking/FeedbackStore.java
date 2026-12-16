@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -509,9 +510,13 @@ class FeedbackStore {
      * simultanées n'en montrent qu'une. {@code ask} : l'invitation est notée comme montrée (recommandation : la suivante
      * dans 90 jours) ; un refus n'ajoute aucune invitation. La première demande de la note de recommandation retient la
      * première visite du compte (recommandation dans N jours).
+     *
+     * <p>L'heure est ramenée à la microseconde, la précision de la base : sinon une échéance écrite à l'instant (N = 0)
+     * relue arrondie pourrait paraître encore à venir.
      */
     static Decision claim(Connection connection, UUID userId, String role, String targetKind, String targetRef,
-                          OffsetDateTime now, int npsFirstDays) throws SQLException {
+                          OffsetDateTime requestedAt, int npsFirstDays) throws SQLException {
+        OffsetDateTime now = requestedAt.truncatedTo(ChronoUnit.MICROS);
         lockUser(connection, userId);
         boolean nps = FeedbackRules.NPS.equals(targetKind);
         if (nps) {
