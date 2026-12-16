@@ -347,8 +347,7 @@ export function parsePeerPage(value: unknown): PeerPage {
 // ---------------------------------------------------------------------------------------------------------------------
 
 const id = encodeURIComponent;
-const post = (body: object = {}) => ({ method: 'POST' as const, body });
-const put = (body: object) => ({ method: 'PUT' as const, body });
+// Méthode écrite en toutes lettres à chaque appel : tests/contract.spec.ts la relit pour vérifier le contrat.
 const statusOf = (error: unknown) => (error as { status?: unknown } | null)?.status;
 
 /** École de l'appelant (membre ou demande en attente), null sans école (404). */
@@ -368,60 +367,63 @@ export async function searchSchools(token: string, query: string): Promise<Schoo
 export async function createSchool(token: string, name: string, description: string): Promise<SchoolDetail> {
   const body: Data = { name: name.trim() };
   if (description.trim()) body.description = description.trim();
-  return parseSchoolDetail(await requestApi('/schools', token, post(body)));
+  return parseSchoolDetail(await requestApi('/schools', token, { method: 'POST', body }));
 }
 
 const withMessage = (message: string) => (message.trim() ? { message: message.trim() } : {});
 
 export async function requestToJoin(token: string, schoolId: string, message: string): Promise<SchoolDetail> {
-  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/requests`, token, post(withMessage(message))));
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/requests`, token, { method: 'POST', body: withMessage(message) }));
 }
 
 export async function joinWithCode(token: string, code: string): Promise<SchoolDetail> {
-  return parseSchoolDetail(await requestApi('/schools/join', token, post({ code: normalizeInviteCode(code) })));
+  return parseSchoolDetail(await requestApi('/schools/join', token, { method: 'POST', body: { code: normalizeInviteCode(code) } }));
 }
 
 export async function cancelSchoolRequest(token: string): Promise<void> {
-  await requestApi('/schools/requests/cancel', token, post());
+  await requestApi('/schools/requests/cancel', token, { method: 'POST', body: {} });
 }
 
 export async function answerSchoolRequest(token: string, schoolId: string, memberId: string, decision: 'accept' | 'refuse',
   message: string): Promise<SchoolDetail> {
-  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/requests/${id(memberId)}/${decision}`, token, post(withMessage(message))));
+  const body = withMessage(message);
+  return parseSchoolDetail(decision === 'accept'
+    ? await requestApi(`/schools/${id(schoolId)}/requests/${id(memberId)}/accept`, token, { method: 'POST', body })
+    : await requestApi(`/schools/${id(schoolId)}/requests/${id(memberId)}/refuse`, token, { method: 'POST', body }));
 }
 
 export async function removeSchoolMember(token: string, schoolId: string, memberId: string): Promise<SchoolDetail> {
-  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/members/${id(memberId)}/remove`, token, post()));
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/members/${id(memberId)}/remove`, token, { method: 'POST', body: {} }));
 }
 
 export async function leaveSchool(token: string, schoolId: string): Promise<SchoolLeaveResult> {
-  const data = record(await requestApi(`/schools/${id(schoolId)}/leave`, token, post()));
+  const data = record(await requestApi(`/schools/${id(schoolId)}/leave`, token, { method: 'POST', body: {} }));
   return { left: data.left === true, schoolDeleted: data.schoolDeleted === true };
 }
 
 export async function updateSchool(token: string, schoolId: string, change: SchoolUpdate): Promise<SchoolDetail> {
-  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}`, token, put(change)));
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}`, token, { method: 'PUT', body: change }));
 }
 
 export async function changeSchoolSettings(token: string, schoolId: string, change: SchoolSettingsChange): Promise<SchoolDetail> {
-  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/settings`, token, put(change)));
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/settings`, token, { method: 'PUT', body: change }));
 }
 
 export async function regenerateInviteCode(token: string, schoolId: string): Promise<SchoolDetail> {
-  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/code`, token, post()));
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/code`, token, { method: 'POST', body: {} }));
 }
 
 export async function passPrincipalRole(token: string, schoolId: string, memberId: string): Promise<SchoolDetail> {
-  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/principal`, token, post({ memberId })));
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/principal`, token, { method: 'POST', body: { memberId } }));
 }
 
 export async function changeReferent(token: string, schoolId: string, learnerId: string, teacherId: string): Promise<SchoolDetail> {
-  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/learners/${id(learnerId)}/referent`, token, put({ teacherId })));
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/learners/${id(learnerId)}/referent`, token, { method: 'PUT', body: { teacherId } }));
 }
 
 /** Logo de l'école : photo déjà déposée et finalisée (`photoId`), ou null pour le retirer. */
 export async function setSchoolLogo(token: string, schoolId: string, photoId: string | null): Promise<SchoolDetail> {
-  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/logo`, token, put({ photoId })));
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/logo`, token, { method: 'PUT', body: { photoId } }));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -444,7 +446,7 @@ export async function fetchRankingSetting(token: string): Promise<boolean> {
 }
 
 export async function saveRankingSetting(token: string, hidden: boolean): Promise<boolean> {
-  return record(await requestApi('/me/ranking', token, put({ hidden }))).hidden === true;
+  return record(await requestApi('/me/ranking', token, { method: 'PUT', body: { hidden } })).hidden === true;
 }
 
 export async function fetchWall(token: string, schoolId: string, cursor?: string | null): Promise<WallPage> {
@@ -453,11 +455,11 @@ export async function fetchWall(token: string, schoolId: string, cursor?: string
 }
 
 export async function publishOnWall(token: string, schoolId: string, message: string, clientId: string): Promise<WallPost> {
-  return parseWallPost(await requestApi(`/schools/${id(schoolId)}/wall`, token, post({ text: message, clientId })));
+  return parseWallPost(await requestApi(`/schools/${id(schoolId)}/wall`, token, { method: 'POST', body: { text: message, clientId } }));
 }
 
 export async function hideWallPost(token: string, schoolId: string, postId: string): Promise<WallPost> {
-  return parseWallPost(await requestApi(`/schools/${id(schoolId)}/wall/${id(postId)}/hide`, token, post()));
+  return parseWallPost(await requestApi(`/schools/${id(schoolId)}/wall/${id(postId)}/hide`, token, { method: 'POST', body: {} }));
 }
 
 export async function fetchPeerThreads(token: string): Promise<PeerThread[]> {
@@ -470,9 +472,9 @@ export async function fetchPeerMessages(token: string, learnerId: string, before
 }
 
 export async function sendPeerMessage(token: string, learnerId: string, message: string, clientId: string): Promise<PeerMessage> {
-  return parsePeerMessage(await requestApi(`/peers/${id(learnerId)}/messages`, token, post({ text: message, clientId })));
+  return parsePeerMessage(await requestApi(`/peers/${id(learnerId)}/messages`, token, { method: 'POST', body: { text: message, clientId } }));
 }
 
 export async function markPeerThreadRead(token: string, learnerId: string, upTo: string): Promise<number> {
-  return count(record(await requestApi(`/peers/${id(learnerId)}/read`, token, post({ upTo }))).unread);
+  return count(record(await requestApi(`/peers/${id(learnerId)}/read`, token, { method: 'POST', body: { upTo } })).unread);
 }

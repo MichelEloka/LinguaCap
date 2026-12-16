@@ -193,7 +193,7 @@ test('élève sans école : code d’invitation, puis demande retirée ; la coul
   await expect(page.getByRole('list', { name: 'Élèves de l’école' }).getByText('Hugo P. (vous)')).toBeVisible();
 
   // Départ de l'élève depuis l'onglet « L’école » : la page revient au choix d'une école, l'espace reprend le vert.
-  await tabs(page).getByRole('tab', { name: 'L’école' }).click();
+  await tabs(page).getByRole('tab', { name: 'L’école', exact: true }).click();
   await page.getByRole('button', { name: 'Quitter l’école' }).click();
   await page.getByRole('dialog', { name: 'Quitter l’école' }).getByRole('button', { name: 'Quitter l’école' }).click();
   await expect(page.getByText('Vous avez quitté l’école.')).toBeVisible();
