@@ -5156,9 +5156,13 @@ const v4AssertResult = (attempt, format) => {
   await refusedWith('/learning/enrollments', colleague.token, schoolGoal,
     'Seul le professeur référent de l’élève lui attribue un parcours.');
   const enrollment = await post('/learning/enrollments', principal.token, schoolGoal, 201);
-  await refusedWith(goalPath(enrollment.id, 'proposal/validate'), colleague.token, { number: 1 },
+  // Comme le parcours A1 de contenu : un module acquis, pour que le programme tienne dans le mois intensif.
+  await put(goalPath(enrollment.id, 'starting-point'), principal.token, { acquiredModules: ['a1-hallo'] });
+  const schoolProposal = await api(goalPath(enrollment.id, 'proposal'), principal.token);
+  assert.equal(schoolProposal.overflowCount, 0, 'Le programme de l’élève de l’école tient dans le mois intensif');
+  await refusedWith(goalPath(enrollment.id, 'proposal/validate'), colleague.token, { number: schoolProposal.number },
     'Seul le professeur référent de l’élève valide son parcours.');
-  await post(goalPath(enrollment.id, 'proposal/validate'), principal.token, { number: 1 });
+  await post(goalPath(enrollment.id, 'proposal/validate'), principal.token, { number: schoolProposal.number });
 
   // Lecture : B lit le parcours de l'élève, sans aucun droit de décision ; un professeur hors de l'école est refusé.
   const seen = await api(`/learning/path?learnerId=${pupil.id}`, colleague.token);
