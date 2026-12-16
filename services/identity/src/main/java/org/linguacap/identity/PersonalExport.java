@@ -29,7 +29,7 @@ import org.linguacap.common.ServiceClient;
  * part (profil, profil enseignant, acceptations des textes, invitation, demande d'inscription, rattachements,
  * suppression, courriels envoyés ; vague 4 : suiveurs de l'élève sans adresse, élèves suivis par le suiveur, demandes
  * de suivi, sans le message de l'élève chez le professeur ; EVO-096 : numéro de téléphone et journal des codes SMS,
- * sans les codes) et celle de chaque service lue par
+ * sans les codes ; EVO-098 : adhésion à une école, avec le message de sa demande) et celle de chaque service lue par
  * {@code GET /v1/internal/<service>/personal-data?userId=} (Apprentissage, Évaluations, Suivi, Médias). Aucun fichier
  * n'est joint (sons, images, documents : seulement leur liste). 5 Mo au plus, 3 exports par jour (409). Une part
  * manquante rend l'export indisponible (503) plutôt qu'incomplet. Les notes internes de l'équipe ne sont pas jointes.
@@ -304,6 +304,27 @@ class PersonalExport {
         if (account.is("follower")) followed(connection, id, document.putArray("followedLearners"));
         if (account.is("learner") || account.is("teacher")) {
             teacherRequests(connection, id, account.is("learner"), document.putArray("teacherRequests"));
+        }
+        // École (EVO-098) : adhésion active ou demande en attente, avec le message de la demande ; null sans école.
+        try (PreparedStatement query = connection.prepareStatement("""
+                select s.name, m.role, m.status, m.requested_at, m.joined_at, m.message
+                from identity.school_members m join identity.schools s on s.id = m.school_id
+                where m.profile_id = ?
+                """)) {
+            query.setObject(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                if (rows.next()) {
+                    ObjectNode school = document.putObject("school");
+                    school.put("schoolName", rows.getString("name"));
+                    school.put("role", rows.getString("role"));
+                    school.put("status", rows.getString("status"));
+                    school.put("requestedAt", text(rows, "requested_at"));
+                    school.put("joinedAt", text(rows, "joined_at"));
+                    school.put("message", rows.getString("message"));
+                } else {
+                    document.putNull("school");
+                }
+            }
         }
         ArrayNode deletions = document.putArray("deletions");
         try (PreparedStatement query = connection.prepareStatement("""

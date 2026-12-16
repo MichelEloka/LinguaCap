@@ -17,8 +17,8 @@ import org.linguacap.common.HttpError;
  * moins ; jeton anti-robot.
  */
 final class SignupRules {
-    /** Corps d'une demande publique : 4 Ko au plus. */
-    static final int MAX_BODY_BYTES = 4096;
+    /** Corps d'une demande publique : 8 Ko au plus (présentation du professeur et description d'une école, EVO-098). */
+    static final int MAX_BODY_BYTES = 8192;
     static final int MIN_MOTIVATION = 30;
     static final int MAX_MOTIVATION = 1000;
     static final int MAX_LANGUAGES = 5;
@@ -36,7 +36,7 @@ final class SignupRules {
     static final String ACCEPTED_MESSAGE = "Si cette adresse peut être utilisée, vous allez recevoir un e-mail pour "
             + "confirmer votre adresse et choisir votre mot de passe.";
     private static final Set<String> FIELDS = Set.of("role", "displayName", "email", "languageId", "languages",
-            "motivation", "link", "termsVersion", "privacyVersion", "adult", "captchaToken");
+            "motivation", "link", "termsVersion", "privacyVersion", "adult", "captchaToken", "school");
     /** Champs refusés quand une session termine son inscription : son adresse est déjà vérifiée, pas d'anti-robot. */
     private static final Set<String> SESSION_FORBIDDEN = Set.of("email", "captchaToken");
     /**
@@ -50,11 +50,33 @@ final class SignupRules {
 
     private SignupRules() {}
 
-    /** Demande validée et normalisée. learner : languageId ; teacher : languages, motivation et link (ou null). */
+    /**
+     * Demande validée et normalisée. learner : languageId ; teacher : languages, motivation et link (ou null) ; school :
+     * intention d'école (EVO-098), ou null.
+     */
     record SignupForm(String role, String displayName, String email, String languageId, List<String> languages,
-                      String motivation, String link, String termsVersion, String privacyVersion, String captchaToken) {
+                      String motivation, String link, String termsVersion, String privacyVersion, String captchaToken,
+                      SchoolRules.Intent school) {
+        /** Demande sans école. */
+        SignupForm(String role, String displayName, String email, String languageId, List<String> languages,
+                   String motivation, String link, String termsVersion, String privacyVersion, String captchaToken) {
+            this(role, displayName, email, languageId, languages, motivation, link, termsVersion, privacyVersion,
+                    captchaToken, null);
+        }
+
         boolean learner() {
             return "learner".equals(role);
+        }
+
+        /** Intention d'école contrôlée en base (l'école d'un code y est résolue). */
+        SignupForm withSchool(SchoolRules.Intent checked) {
+            return new SignupForm(role, displayName, email, languageId, languages, motivation, link, termsVersion,
+                    privacyVersion, captchaToken, checked);
+        }
+
+        /** Intention d'école gardée sur la demande (identity.signup_requests.school_intent), ou null. */
+        String schoolIntent() {
+            return school == null ? null : SchoolStore.write(school.data());
         }
     }
 
@@ -118,7 +140,8 @@ final class SignupRules {
                 throw HttpError.badRequest("La présentation et les langues enseignées concernent les professeurs.");
             }
             String languageId = AccountRules.checkOpenLanguage(text(body, "languageId"), openLanguages);
-            return new SignupForm(role, displayName, email, languageId, List.of(), "", null, terms, privacy, token);
+            return new SignupForm(role, displayName, email, languageId, List.of(), "", null, terms, privacy, token,
+                    SchoolRules.checkIntent(body.get("school"), role));
         }
         if (present(body, "languageId")) {
             throw HttpError.badRequest("Un professeur indique les langues qu’il enseigne.");
@@ -126,7 +149,8 @@ final class SignupRules {
         List<String> languages = checkLanguages(body.get("languages"), openLanguages);
         String motivation = checkMotivation(text(body, "motivation"));
         String link = checkLink(text(body, "link"));
-        return new SignupForm(role, displayName, email, null, languages, motivation, link, terms, privacy, token);
+        return new SignupForm(role, displayName, email, null, languages, motivation, link, terms, privacy, token,
+                SchoolRules.checkIntent(body.get("school"), role));
     }
 
     /** Langues enseignées : une à cinq, connues et ouvertes, sans doublon (ordre conservé). */

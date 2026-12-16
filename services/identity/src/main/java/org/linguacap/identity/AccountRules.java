@@ -356,11 +356,19 @@ final class AccountRules {
      * suiveur n'est jamais du personnel (vague 4) : même lié à l'élève, il ne voit que sa synthèse (Suivi).
      */
     static void checkLearnerView(Account caller, Account learner) {
+        checkLearnerView(caller, learner, false);
+    }
+
+    /**
+     * Fiche d'un élève avec l'accès par l'école (EVO-098) : sameSchool vrai quand l'appelant, professeur ou principal,
+     * et l'élève sont membres actifs de la même école active. Un élève personnel d'un professeur (hors école) reste
+     * invisible des autres professeurs de son école ; une école suspendue ne donne plus cet accès.
+     */
+    static void checkLearnerView(Account caller, Account learner, boolean sameSchool) {
         if (learner == null || !learner.is("learner") || learner.pending() || learner.erased()) {
             throw HttpError.notFound("Élève introuvable.");
         }
-        if (caller.is("admin")
-                || (caller.is("teacher") && caller.id().equals(learner.teacherId()))
+        if (caller.is("admin") || SchoolRules.teacherSees(caller, learner, sameSchool)
                 || caller.id().equals(learner.id())) {
             return;
         }

@@ -27,7 +27,7 @@ class InvitationStore {
             select i.id, i.email, i.display_name, i.role, i.teacher_id, t.display_name as teacher_name, i.language_id,
                    i.invited_by, case when ib.admin_rank = 'super' then 'L’équipe LinguaCap' else ib.display_name end as invited_by_name, i.invited_user_id, i.created_at, i.sent_at,
                    i.last_sent_at, i.send_count, i.expires_at, i.cancelled_at, i.accepted_at, i.signup_request_id,
-                   i.test_account, i.under_15, s.status as signup_status, now() as checked_at
+                   i.test_account, i.under_15, i.school_id, s.status as signup_status, now() as checked_at
             from identity.invitations i
             left join identity.signup_requests s on s.id = i.signup_request_id
             left join identity.profiles t on t.id = i.teacher_id
@@ -44,7 +44,7 @@ class InvitationStore {
                String languageId, UUID invitedBy, String invitedByName, UUID invitedUserId, OffsetDateTime createdAt,
                OffsetDateTime sentAt, OffsetDateTime lastSentAt, int sendCount, OffsetDateTime expiresAt,
                OffsetDateTime cancelledAt, OffsetDateTime acceptedAt, String status, UUID signupRequestId,
-               String signupStatus, boolean testAccount, boolean under15) {
+               String signupStatus, boolean testAccount, boolean under15, UUID schoolId) {
 
         /** Invitation née d'une inscription publique. */
         boolean signup() {
@@ -55,7 +55,7 @@ class InvitationStore {
             return new Invitation(id, email, displayName, role, teacherId, teacherName, languageId, invitedBy, invitedByName,
                     status, sendCount, IdentityStore.text(createdAt), IdentityStore.text(sentAt),
                     IdentityStore.text(lastSentAt), IdentityStore.text(expiresAt),
-                    IdentityStore.text(cancelledAt), IdentityStore.text(acceptedAt), testAccount);
+                    IdentityStore.text(cancelledAt), IdentityStore.text(acceptedAt), testAccount, schoolId);
         }
     }
 
@@ -115,14 +115,20 @@ class InvitationStore {
      */
     Row reserve(Account caller, String email, String displayName, String role, UUID teacherId, String languageId,
                 boolean under15, boolean testAccount) {
+        return reserve(caller, email, displayName, role, teacherId, languageId, under15, testAccount, null);
+    }
+
+    /** schoolId : école dans laquelle l'élève invité entre à l'activation (EVO-098), ou null. */
+    Row reserve(Account caller, String email, String displayName, String role, UUID teacherId, String languageId,
+                boolean under15, boolean testAccount, UUID schoolId) {
         return db.transaction("reserve invitation", connection -> {
             Row existing = find(connection, "i.email = ?", email, true);
             if (existing == null) {
                 try (PreparedStatement insert = connection.prepareStatement("""
                         insert into identity.invitations
                             (id, email, display_name, role, teacher_id, invited_by, expires_at, language_id, under_15,
-                             test_account)
-                        values (?, ?, ?, ?, ?, ?, now() + interval '7 days', ?, ?, ?)
+                             test_account, school_id)
+                        values (?, ?, ?, ?, ?, ?, now() + interval '7 days', ?, ?, ?, ?)
                         """)) {
                     insert.setObject(1, UUID.randomUUID());
                     insert.setString(2, email);
@@ -133,6 +139,7 @@ class InvitationStore {
                     insert.setString(7, languageId);
                     insert.setBoolean(8, under15);
                     insert.setBoolean(9, testAccount);
+                    insert.setObject(10, schoolId);
                     insert.executeUpdate();
                 }
                 return find(connection, "i.email = ?", email, false);
@@ -184,7 +191,7 @@ class InvitationStore {
                     update identity.invitations
                     set display_name = ?, role = ?, teacher_id = ?, language_id = ?, cancelled_at = null,
                         expires_at = now() + interval '7 days', invited_by = ?, signup_request_id = null,
-                        follow_learner_id = null, under_15 = ?, test_account = ?
+                        follow_learner_id = null, under_15 = ?, test_account = ?, school_id = ?
                     where id = ?
                     """)) {
                 update.setString(1, displayName);
@@ -195,7 +202,8 @@ class InvitationStore {
                         : existing.invitedBy(), java.sql.Types.OTHER);
                 update.setBoolean(6, under15);
                 update.setBoolean(7, testAccount);
-                update.setObject(8, existing.id());
+                update.setObject(8, schoolId);
+                update.setObject(9, existing.id());
                 update.executeUpdate();
             }
             return find(connection, "i.id = ?", existing.id(), false);
@@ -316,6 +324,6 @@ class InvitationStore {
                 rows.getInt("send_count"), expiresAt, cancelledAt, acceptedAt,
                 AccountRules.invitationStatus(acceptedAt, cancelledAt, expiresAt, now),
                 rows.getObject("signup_request_id", UUID.class), rows.getString("signup_status"),
-                rows.getBoolean("test_account"), rows.getBoolean("under_15"));
+                rows.getBoolean("test_account"), rows.getBoolean("under_15"), rows.getObject("school_id", UUID.class));
     }
 }

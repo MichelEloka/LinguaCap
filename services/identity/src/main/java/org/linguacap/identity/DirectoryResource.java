@@ -99,12 +99,13 @@ public class DirectoryResource {
      * Fiche de l'annuaire : availability open ou few (2 places ou moins) ; since : arrivée sur LinguaCap ;
      * gradingDelayHours et courseCreationMode : réponses du questionnaire, ou null ; testAccount : compte de test
      * (EVO-058), jamais servi à un vrai compte ; learners : élèves suivis aujourd'hui ; average et reviewCount : moyenne
-     * au dixième (null sans avis) et nombre des avis visibles de ses élèves (EVO-073).
+     * au dixième (null sans avis) et nombre des avis visibles de ses élèves (EVO-073) ; schoolName : nom de l'école
+     * active dont il est membre (EVO-098), ou null.
      */
     public record DirectoryTeacher(UUID id, String displayName, String photoUrl, String bio, List<String> languages,
                                    List<String> levels, Integer gradingDelayHours, String courseCreationMode,
                                    String availability, String since, boolean testAccount, int learners,
-                                   BigDecimal average, int reviewCount) {}
+                                   BigDecimal average, int reviewCount, String schoolName) {}
 
     /** reasons : raisons d'absence (DirectoryReason), vide quand la fiche est listée ; hidden : masquage, ou null. */
     public record DirectoryCard(boolean listed, List<String> reasons, DirectoryTeacher card, Hidden hidden) {}

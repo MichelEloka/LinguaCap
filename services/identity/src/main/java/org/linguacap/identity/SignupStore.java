@@ -169,8 +169,8 @@ class SignupStore {
             Array languages = connection.createArrayOf("text", form.languages().toArray());
             try (PreparedStatement insert = connection.prepareStatement("""
                     insert into identity.signup_requests (email, display_name, role, language_id, languages, motivation,
-                        link, terms_version, privacy_version, accepted_at)
-                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, now())
+                        link, terms_version, privacy_version, accepted_at, school_intent)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, now(), ?::jsonb)
                     returning id
                     """)) {
                 insert.setString(1, form.email());
@@ -182,6 +182,7 @@ class SignupStore {
                 insert.setString(7, form.link());
                 insert.setString(8, form.termsVersion());
                 insert.setString(9, form.privacyVersion());
+                insert.setString(10, form.schoolIntent());
                 try (ResultSet rows = insert.executeQuery()) {
                     rows.next();
                     signupId = rows.getObject(1, UUID.class);
@@ -217,7 +218,7 @@ class SignupStore {
                         update identity.invitations
                         set display_name = ?, role = ?, teacher_id = null, invited_by = null, language_id = ?,
                             signup_request_id = ?, cancelled_at = null, expires_at = now() + interval '7 days',
-                            test_account = false
+                            test_account = false, school_id = null
                         where id = ?
                         """)) {
                     update.setString(1, form.displayName());
@@ -297,9 +298,9 @@ class SignupStore {
             try (PreparedStatement insert = connection.prepareStatement("""
                     insert into identity.signup_requests (email, display_name, role, language_id, languages, motivation,
                         link, terms_version, privacy_version, accepted_at, status, user_id, email_verified_at, source,
-                        access_opened_at)
+                        access_opened_at, school_intent)
                     values (?, ?, ?, ?, ?, ?, ?, ?, ?, now(), 'awaiting_approval', ?, now(), 'google',
-                            case when ? then now() end)
+                            case when ? then now() end, ?::jsonb)
                     returning id
                     """)) {
                 insert.setString(1, form.email());
@@ -313,6 +314,7 @@ class SignupStore {
                 insert.setString(9, form.privacyVersion());
                 insert.setObject(10, userId);
                 insert.setBoolean(11, immediate);
+                insert.setString(12, form.schoolIntent());
                 try (ResultSet rows = insert.executeQuery()) {
                     rows.next();
                     signupId = rows.getObject(1, UUID.class);
@@ -347,6 +349,8 @@ class SignupStore {
                     Map.of("role", form.role(), "source", "google", "immediate", immediate));
             if (immediate) {
                 open(connection, db, userId, form.role(), form.languageId(), form.languages(), null, requestId);
+                // Intention d'école de l'inscription (EVO-098), appliquée à l'ouverture du compte.
+                SchoolStore.applyIntent(connection, db, identities, signupId, userId, requestId);
             }
             return identities.findAccount(connection, userId);
         });
@@ -538,6 +542,8 @@ class SignupStore {
             data.put("by", adminId.toString());
             db.record(connection, "identity.account_activated", "account", profile.id(),
                     profile.is("learner") ? profile.id() : null, requestId, data);
+            // Intention d'école de l'inscription (EVO-098), appliquée à l'ouverture du compte par la validation.
+            SchoolStore.applyIntent(connection, db, identities, id, profile.id(), requestId);
             return new Decision(profile.id(), profile.email(), profile.role(), true);
         });
     }

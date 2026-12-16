@@ -42,6 +42,7 @@ public class SignupResource {
     @Inject Mailer mailer;
     @Inject Erasure erasure;
     @Inject ObjectMapper json;
+    @Inject SchoolStore schools;
 
     @ConfigProperty(name = "lingua.signup.open", defaultValue = "false") boolean open;
     @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12") String termsVersion;
@@ -52,7 +53,8 @@ public class SignupResource {
      * identique (202), que l'adresse soit connue ou non : une adresse déjà utilisée ne reçoit rien. 400 champ
      * invalide ; 403 vérification anti-robot refusée ; 409 inscriptions fermées (SIGNUP_OPEN), rôle fermé par
      * l'administration (EVO-092, avant la vérification anti-robot) ou plafond global ; 503 vérification ou envoi
-     * indisponible.
+     * indisponible. Intention d'école facultative (school, EVO-098) : contrôlée ici (400, 409 : nom pris, école
+     * supprimée ou suspendue, code inconnu), gardée sur la demande et appliquée à l'ouverture du compte.
      */
     @POST
     @Path("/public/signup")
@@ -69,6 +71,7 @@ public class SignupResource {
         }
         SignupRules.SignupForm form = SignupRules.check(payload, AccountRules.openLanguages(openLanguages), termsVersion);
         if (!identities.signupSettings().open(form.role())) throw HttpError.conflict(SignupSettings.closedMessage(form.role()));
+        if (form.school() != null) form = form.withSchool(schools.checkIntent(form.school()));
         if (store.recentGlobal() >= SignupRules.GLOBAL_PER_HOUR) {
             throw HttpError.conflict("Trop de demandes, réessayez plus tard.");
         }
@@ -133,6 +136,7 @@ public class SignupResource {
                 AccountRules.openLanguages(openLanguages), termsVersion);
         SignupSettings settings = identities.signupSettings();
         if (!settings.open(form.role())) throw HttpError.conflict(SignupSettings.closedMessage(form.role()));
+        if (form.school() != null) form = form.withSchool(schools.checkIntent(form.school()));
         if (store.recentGlobal() >= SignupRules.GLOBAL_PER_HOUR) {
             throw HttpError.conflict("Trop de demandes, réessayez plus tard.");
         }
