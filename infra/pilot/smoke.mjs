@@ -4908,11 +4908,11 @@ const v4AssertResult = (attempt, format) => {
   assert.ok(todo && todo.count >= 1 && todo.link === '/espace/avis?onglet=boite' && typeof todo.detail?.lowRated === 'number',
     'Avis à traiter dans la cloche de l’administration');
   assert.ok(!(await bell(rater.token)).todo.some((item) => item.kind === 'feedback'));
+  consentAll(); // Le résumé des notes, comme les indicateurs, écarte les comptes sans accord à l'analyse.
   const ratings = await api(`/feedback/ratings?targetKind=module&targetRef=${module.id}`, admin.token);
   assert.ok(ratings.items.some((item) => item.rater?.id === rater.id && item.rating === 4 && item.comment === ratingBody.comment));
   assert.ok(ratings.summary.count >= 1 && ratings.summary.distribution.length === 5 && ratings.summary.reasons.length === 6);
   await api(`/feedback/ratings?targetKind=module&targetRef=${module.id}`, rater.token, { status: 403 });
-  consentAll();
   const kpis = await api('/feedback/kpis', admin.token);
   assert.ok(kpis.ratingsByKind.find((item) => item.targetKind === 'module')?.count >= 1, 'Notes des modules');
   assert.ok(kpis.promptFunnel.shown >= 2 && kpis.promptFunnel.answered >= 2, 'Invitations montrées et suivies');

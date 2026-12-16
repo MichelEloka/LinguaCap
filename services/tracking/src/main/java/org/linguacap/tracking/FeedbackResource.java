@@ -204,7 +204,7 @@ public class FeedbackResource {
         return item(store.reopen(feedbackId(feedbackId), OffsetDateTime.now()), true);
     }
 
-    /** Notes d'un contenu : synthèse sans les comptes de test, 200 notes au plus (auteur nommé). */
+    /** Notes d'un contenu : synthèse sans les comptes de test ni ceux sans accord d’analyse, 200 notes au plus (auteur nommé). */
     @GET
     @Path("/ratings")
     public RatingList ratings(@QueryParam("targetKind") String targetKind, @QueryParam("targetRef") String targetRef) {
@@ -212,8 +212,9 @@ public class FeedbackResource {
         FeedbackRules.requireAdmin(caller.role());
         String kind = FeedbackRules.targetKind(targetKind);
         String ref = FeedbackRules.targetRef(kind, targetRef);
-        Set<UUID> testIds = testAccounts.ids(caller.id());
-        FeedbackKpis.Summary summary = FeedbackKpis.summary(store.ratingFacts(kind, ref), testIds);
+        TestAccountClient.Excluded lists = testAccounts.lists(caller.id());
+        Set<UUID> testIds = lists == null ? null : lists.tests();
+        FeedbackKpis.Summary summary = FeedbackKpis.summary(store.ratingFacts(kind, ref), lists == null ? null : lists.all());
         List<RatingRow> rows = store.ratingsFor(kind, ref, FeedbackRules.LIST_LIMIT);
         Set<UUID> ids = new LinkedHashSet<>();
         for (RatingRow row : rows) if (row.raterId() != null) ids.add(row.raterId());
