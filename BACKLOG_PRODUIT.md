@@ -657,6 +657,9 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Numéro lu par l’administration seule, dans la fiche du compte ; exporté et effacé avec le compte.
   - Branchement : `.travail/CONFIGURER-TWILIO.cmd` (valeurs saisies par le responsable produit, rangées dans Google
     Secret Manager).
+  - **En pause** (décision du responsable produit, 16/12/2026 : l'envoi des SMS est payant) : Twilio n'est pas branché,
+    la vérification reste en sommeil (rien n'est demandé ni affiché aux utilisateurs). Pour la reprendre : compte Twilio
+    payant, `.travail/CONFIGURER-TWILIO.cmd`, puis, si voulu, « Téléphone vérifié obligatoire ».
 - ✅ **EVO-097 Inscription et connexion avec Google.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Décision du 16/12/2026 : élèves et professeurs. « Se
   connecter avec Google » et « S’inscrire avec Google » ; à la première connexion, « Terminez votre inscription » : profil,
   langue, nom, 15 ans ou plus, textes. Accès immédiat ou validation selon le réglage. L’inscription de nouveaux comptes
