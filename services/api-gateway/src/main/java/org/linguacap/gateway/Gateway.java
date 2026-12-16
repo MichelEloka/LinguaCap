@@ -132,6 +132,8 @@ public class Gateway {
     private static final UUID PUBLIC_ACTOR = new UUID(0, 0);
     /** Réponse publique réussie : données en lecture seule, mises en cache cinq minutes par le navigateur et le proxy. */
     private static final String PUBLIC_CACHE = "public, max-age=300";
+    /** Rôles ouverts à l'inscription (EVO-092) : une minute seulement, pour qu'une fermeture se voie vite. */
+    private static final String SIGNUP_SETTINGS_CACHE = "public, max-age=60";
 
     @Inject ServiceClient services;
     @Inject SupabaseAuth auth;
@@ -191,6 +193,24 @@ public class Gateway {
         var result = services.exchange(identity, "/v1/public/ads", "GET", PUBLIC_ACTOR, null, "", "", false, requestId);
         return Response.status(result.status()).type(MediaType.APPLICATION_JSON_TYPE)
                 .header("Cache-Control", result.status() == 200 ? PUBLIC_CACHE : "no-store")
+                .header("X-Request-Id", requestId).entity(result.body()).build();
+    }
+
+    /**
+     * Rôles ouverts à l'inscription publique (EVO-092), sans session : lecture seule, traitée comme {@code public/ads}
+     * (secret du proxy exigé, aucun paramètre, acteur anonyme), réponse d'Identités sans donnée personnelle, mise en
+     * cache une minute.
+     */
+    @GET
+    @Path("public/signup-settings")
+    public Response publicSignupSettings() {
+        verifyOrigin();
+        if (!uri.getQueryParameters().isEmpty()) throw HttpError.badRequest("Paramètre de recherche invalide.");
+        String requestId = RequestLog.current();
+        var result = services.exchange(identity, "/v1/public/signup-settings", "GET", PUBLIC_ACTOR, null, "", "", false,
+                requestId);
+        return Response.status(result.status()).type(MediaType.APPLICATION_JSON_TYPE)
+                .header("Cache-Control", result.status() == 200 ? SIGNUP_SETTINGS_CACHE : "no-store")
                 .header("X-Request-Id", requestId).entity(result.body()).build();
     }
 
@@ -340,7 +360,7 @@ public class Gateway {
         if (method.equals("GET")) {
             if (path.equals("me") || path.equals("learners") || path.matches("learners/" + UUID_PATH)) return identity;
             if (path.equals("invitations") || path.equals("admin/users") || path.matches("admin/users/" + UUID_PATH)
-                    || path.equals("admin/ads")) {
+                    || path.equals("admin/ads") || path.equals("admin/signup-settings")) {
                 return identity;
             }
             if (path.equals("levels") || path.equals("tracks") || path.matches("lessons/" + SLUG)) return catalogue;
@@ -511,7 +531,7 @@ public class Gateway {
             if (path.matches("learning/sessions/" + UUID_PATH + "/activities/" + SLUG + "/progress")
                     || path.matches("learning/enrollments/" + UUID_PATH + "/(availability|starting-point)")) return learning;
             if (path.matches("admin/users/" + UUID_PATH + "/(status|role|permissions|teacher|reviewer|testing|rights|rank|ads)")
-                    || path.equals("admin/ads")) return identity;
+                    || path.equals("admin/ads") || path.equals("admin/signup-settings")) return identity;
             if (path.equals("tests/results") || path.matches("tests/module-reviews/" + SLUG)) return tracking;
             // EVO-091 : note d'un contenu (une par compte et par contenu) ou d'une fonctionnalité.
             if (path.matches("feedback/ratings/(module|course|exercise|exam)/" + SLUG)

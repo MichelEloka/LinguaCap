@@ -142,7 +142,8 @@ class ContractRoutesTest {
                 }
             }
         }
-        org.junit.jupiter.api.Assertions.assertEquals(List.of("GET /health", "GET /public/languages", "GET /public/ads", "POST /public/signup"), open,
+        org.junit.jupiter.api.Assertions.assertEquals(List.of("GET /health", "GET /public/languages", "GET /public/ads", "POST /public/signup",
+                "GET /public/signup-settings"), open,
                 "Toute route sans session doit être examinée : données publiques en lecture seule, ou demande d’inscription.");
     }
 

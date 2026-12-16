@@ -23,6 +23,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON identity.account_rights TO lingua_identi
 -- EVO-085 (20261219000100) : réglage des publicités d'un compte : colonne de identity.profiles, déjà modifiable.
 -- EVO-085 (20261219000200) : réglage général des publicités (une ligne, jamais créée ni supprimée par le service).
 GRANT SELECT, UPDATE ON identity.ad_settings TO lingua_identity;
+-- EVO-092 (20261221000200) : ouverture des inscriptions des élèves et des professeurs (une ligne, jamais créée ni
+-- supprimée par le service). Droit « signups.open » : valeur de identity.account_rights, déjà modifiable.
+GRANT SELECT, UPDATE ON identity.signup_settings TO lingua_identity;
 -- EVO-073 et EVO-074 (20261217000300) : avis des élèves sur leur professeur et demandes d'avis, effacés avec le compte
 -- de l'élève ou du professeur.
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.teacher_reviews TO lingua_identity;

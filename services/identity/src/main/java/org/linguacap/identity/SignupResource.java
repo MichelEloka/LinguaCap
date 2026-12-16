@@ -50,8 +50,9 @@ public class SignupResource {
     /**
      * Demande publique, sans session (relayée par la passerelle avec son secret, aucun paramètre). Réponse toujours
      * identique (202), que l'adresse soit connue ou non : une adresse déjà utilisée ne reçoit rien. 400 champ
-     * invalide ; 403 vérification anti-robot refusée ; 409 inscriptions fermées (SIGNUP_OPEN) ou plafond global ;
-     * 503 vérification ou envoi indisponible.
+     * invalide ; 403 vérification anti-robot refusée ; 409 inscriptions fermées (SIGNUP_OPEN), rôle fermé par
+     * l'administration (EVO-092, avant la vérification anti-robot) ou plafond global ; 503 vérification ou envoi
+     * indisponible.
      */
     @POST
     @Path("/public/signup")
@@ -67,6 +68,7 @@ public class SignupResource {
             throw HttpError.badRequest("La demande doit être un objet JSON.");
         }
         SignupRules.SignupForm form = SignupRules.check(payload, AccountRules.openLanguages(openLanguages), termsVersion);
+        if (!identities.signupSettings().open(form.role())) throw HttpError.conflict(SignupSettings.closedMessage(form.role()));
         if (store.recentGlobal() >= SignupRules.GLOBAL_PER_HOUR) {
             throw HttpError.conflict("Trop de demandes, réessayez plus tard.");
         }

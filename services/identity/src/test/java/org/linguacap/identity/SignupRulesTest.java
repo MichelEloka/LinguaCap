@@ -192,7 +192,14 @@ class SignupRulesTest {
         }
     }
 
-    private record Route(SignupResource resource, FakeSignups store, FakeSupabase supabase) {}
+    /** Ouverture des inscriptions par rôle (EVO-092) : les deux rôles ouverts par défaut. */
+    static final class FakeIdentities extends IdentityStore {
+        SignupSettings settings = SignupSettings.DEFAULT;
+
+        @Override SignupSettings signupSettings() { return settings; }
+    }
+
+    private record Route(SignupResource resource, FakeSignups store, FakeSupabase supabase, FakeIdentities identities) {}
 
     private Route route(boolean open, Consumer<Route> setup) {
         SignupResource resource = new SignupResource();
@@ -208,9 +215,11 @@ class SignupRulesTest {
         resource.turnstile = turnstile;
         FakeSignups store = new FakeSignups();
         FakeSupabase supabase = new FakeSupabase();
+        FakeIdentities identities = new FakeIdentities();
         resource.store = store;
         resource.supabase = supabase;
-        Route route = new Route(resource, store, supabase);
+        resource.identities = identities;
+        Route route = new Route(resource, store, supabase, identities);
         setup.accept(route);
         return route;
     }
@@ -270,6 +279,34 @@ class SignupRulesTest {
         Route big = route(true, r -> { });
         assertEquals(400, status(() -> big.resource().signup(learner("lea@example.org")
                 .put("displayName", "x".repeat(SignupRules.MAX_BODY_BYTES)))));
+    }
+
+    @Test
+    void unRoleFermeParLAdministrationRepond409AvantLaVerificationAntiRobot() {
+        Route teachersClosed = route(true, r -> r.identities().settings = new SignupSettings(true, false, null, null));
+        WebApplicationException refused = assertThrows(WebApplicationException.class,
+                () -> teachersClosed.resource().signup(teacher("jonas@example.org").put("captchaToken", "faux")));
+        assertEquals(409, refused.getResponse().getStatus());
+        assertEquals("Les inscriptions des professeurs sont fermées pour le moment.",
+                ((Map<?, ?>) refused.getResponse().getEntity()).get("message"));
+        assertTrue(teachersClosed.store().prepared.isEmpty());
+        assertTrue(teachersClosed.supabase().sent.isEmpty());
+        // L'autre rôle reste ouvert.
+        assertAccepted(teachersClosed.resource().signup(learner("lea@example.org")));
+
+        Route learnersClosed = route(true, r -> r.identities().settings = new SignupSettings(false, true, null, null));
+        WebApplicationException learner = assertThrows(WebApplicationException.class,
+                () -> learnersClosed.resource().signup(learner("lea@example.org")));
+        assertEquals(409, learner.getResponse().getStatus());
+        assertEquals("Les inscriptions des élèves sont fermées pour le moment.",
+                ((Map<?, ?>) learner.getResponse().getEntity()).get("message"));
+        assertAccepted(learnersClosed.resource().signup(teacher("jonas@example.org")));
+        assertEquals(List.of("jonas@example.org"), learnersClosed.supabase().sent);
+
+        // SIGNUP_OPEN fermé l'emporte : « Les inscriptions ouvriront bientôt », quel que soit le réglage.
+        WebApplicationException general = assertThrows(WebApplicationException.class,
+                () -> route(false, r -> { }).resource().signup(learner("lea@example.org")));
+        assertEquals("Les inscriptions ouvriront bientôt.", ((Map<?, ?>) general.getResponse().getEntity()).get("message"));
     }
 
     @Test

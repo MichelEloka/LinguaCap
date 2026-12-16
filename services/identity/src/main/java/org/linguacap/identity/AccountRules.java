@@ -281,6 +281,15 @@ final class AccountRules {
     }
 
     /**
+     * Ouverture des inscriptions (EVO-092) : droit « signups.open » (supra et chef administrateur par défaut, ou
+     * administrateur qui l'a reçu ; 403) ; learner, teacher ou les deux sont attendus (400).
+     */
+    static void checkSignupSettingsChange(Account caller, Boolean learner, Boolean teacher) {
+        AdminRights.require(caller, AdminRights.SIGNUPS_OPEN);
+        if (learner == null && teacher == null) throw HttpError.badRequest("Indiquez learner, teacher ou les deux.");
+    }
+
+    /**
      * Réglage des publicités d'un compte (EVO-085) : droit « ads.manage » (supra et chef administrateur par défaut, ou
      * administrateur qui l'a reçu ; 403) ; la valeur est attendue (400) ; ni une pierre tombale ni une inscription en
      * attente, ni le supra ou le chef administrateur, qui n'en voient jamais (409).

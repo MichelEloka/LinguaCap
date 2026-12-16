@@ -3511,6 +3511,36 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   await json(gateway + '/api/v1/public/signup?source=x', { method: 'POST', body: request('requete'), status: 400 });
   // SIGNUP_OPEN=false (409 « Les inscriptions ouvriront bientôt ») demande de relancer Identités : couvert par ses tests.
 
+  // EVO-092 : ouverture des inscriptions par rôle. Toute l'administration lit le réglage ; le droit « signups.open »
+  // (supra et chef administrateur d'office, donné à un administrateur par l'un d'eux) le change ; un rôle fermé répond 409
+  // avant la vérification anti-robot, les demandes déjà reçues restent à traiter.
+  localSql(local.container, `update identity.profiles set admin_rank = null where admin_rank = 'chief';
+    update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`);
+  assert.deepEqual(await api('/public/signup-settings'), { learner: true, teacher: true });
+  const opening = await api('/admin/signup-settings', admin.token);
+  assert.deepEqual([opening.learner, opening.teacher, opening.available], [true, true, true]);
+  await api('/admin/signup-settings', teacher.token, { status: 403 });
+  await put('/admin/signup-settings', admin.token, { teacher: false }, 403);
+  await put('/admin/signup-settings', chief.token, {}, 400);
+  const teachersClosed = await put('/admin/signup-settings', chief.token, { teacher: false });
+  assert.deepEqual([teachersClosed.learner, teachersClosed.teacher], [true, false]);
+  assert.ok(teachersClosed.updatedAt, 'Dernier changement daté');
+  assert.deepEqual(await api('/public/signup-settings'), { learner: true, teacher: false });
+  const closedTeacherRequest = request('prof-ferme', { role: 'teacher', languageId: undefined, languages: ['de'],
+    motivation: 'Professeur d’allemand depuis dix ans, en lycée puis auprès d’adultes.', captchaToken: 'jeton-faux' });
+  assert.equal((await signup(closedTeacherRequest, 409)).message, 'Les inscriptions des professeurs sont fermées pour le moment.');
+  assert.equal(await signupOf(closedTeacherRequest.email, 'email_pending'), undefined, 'Aucune demande enregistrée pour un rôle fermé');
+  assert.equal((await signupOf(learnerRequest.email))?.status, 'awaiting_approval', 'Les demandes reçues restent à traiter');
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: [...adminDefaults, 'signups.open'] });
+  const reopened = await put('/admin/signup-settings', admin.token, { teacher: true, learner: true });
+  assert.deepEqual([reopened.learner, reopened.teacher], [true, true], 'Le droit donné, l’administrateur rouvre');
+  assert.equal(localQuery(local.container, `select data->>'by' || ' ' || (data->>'teacher') from identity.outbox_events
+    where type = 'identity.signup_settings_changed' order by occurred_at desc limit 1;`), `${admin.id} true`);
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: adminDefaults });
+  await put('/admin/signup-settings', admin.token, { learner: false }, 403);
+  localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
+  console.log('Recette réussie · ouverture des inscriptions par rôle : lecture, droit délégable, 409 d’un rôle fermé.');
+
   // 9. Validation (élève autonome) : compte ouvert, account_activated (source signup) ; refus : compte supprimé ; retrait.
   await post(`/admin/signups/${awaiting.id}/approve`, teacher.token, {}, 403);
   const approved = await post(`/admin/signups/${awaiting.id}/approve`, admin.token, { note: 'Bienvenue.' });

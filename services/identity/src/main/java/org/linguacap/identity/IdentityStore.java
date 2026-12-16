@@ -629,6 +629,49 @@ class IdentityStore {
         });
     }
 
+    /** Ouverture des inscriptions par rôle (EVO-092) ; les deux rôles ouverts si la ligne manque. */
+    SignupSettings signupSettings() {
+        return db.read("read signup settings", connection -> signupSettings(connection, false));
+    }
+
+    static SignupSettings signupSettings(Connection connection, boolean lock) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "select learner_open, teacher_open, updated_by, updated_at from identity.signup_settings where singleton"
+                        + (lock ? " for update" : ""));
+             ResultSet rows = statement.executeQuery()) {
+            if (!rows.next()) return SignupSettings.DEFAULT;
+            return new SignupSettings(rows.getBoolean("learner_open"), rows.getBoolean("teacher_open"),
+                    rows.getObject("updated_by", UUID.class), rows.getObject("updated_at", OffsetDateTime.class));
+        }
+    }
+
+    /**
+     * Changement partiel de l'ouverture des inscriptions, déjà contrôlé (AccountRules.checkSignupSettingsChange) : sans
+     * effet s'il ne change rien ; sinon enregistré avec son auteur et l'événement identity.signup_settings_changed.
+     */
+    SignupSettings updateSignupSettings(UUID callerId, Boolean learner, Boolean teacher, String requestId) {
+        return db.transaction("update signup settings", connection -> {
+            SignupSettings current = signupSettings(connection, true);
+            SignupSettings next = current.with(learner, teacher);
+            if (next.sameAs(current)) return current;
+            try (PreparedStatement update = connection.prepareStatement("""
+                    update identity.signup_settings
+                       set learner_open = ?, teacher_open = ?, updated_by = ?, updated_at = now()
+                     where singleton
+                    """)) {
+                update.setBoolean(1, next.learnerOpen());
+                update.setBoolean(2, next.teacherOpen());
+                update.setObject(3, callerId);
+                if (update.executeUpdate() != 1) {
+                    throw HttpError.unavailable("L’ouverture des inscriptions est temporairement indisponible.");
+                }
+            }
+            db.record(connection, "identity.signup_settings_changed", "platform", "signups", null, requestId,
+                    Map.of("learner", next.learnerOpen(), "teacher", next.teacherOpen(), "by", callerId.toString()));
+            return signupSettings(connection, false);
+        });
+    }
+
     /** Comptes de test non effacés (EVO-058) : exclus des indicateurs de l'administration par Suivi. */
     List<UUID> testAccounts() {
         return db.read("list test accounts", connection -> {
