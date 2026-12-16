@@ -1,0 +1,478 @@
+/*
+ * Écoles (EVO-098 à EVO-101, contrat 1.34.0) : routes des membres chez Identités (école, adhésions, demandes, réglages,
+ * code d'invitation, principal, référents, logo) et chez Suivi (camarades, classement, fil de l'école, messages entre
+ * élèves). Mêmes conventions que le reste de la passerelle : `null` explicite, dates ISO 8601, erreurs `{ code, message }`
+ * (400, 403, 404, 409) dont le message, en français, s'affiche tel quel.
+ *
+ * Identités :
+ * - GET /schools/mine → `SchoolDetail` (404 sans école) ; GET /schools/search?q= → `SchoolCard[]` (2 à 80 caractères) ;
+ *   POST /schools `{ name, description? }` (professeur) ; POST /schools/{id}/requests `{ message? }` ;
+ *   POST /schools/join `{ code }` (élève) ; POST /schools/requests/cancel `{}` → `{ cancelled }`.
+ * - Professeurs : POST /schools/{id}/requests/{memberId}/(accept|refuse) `{ message? }` ;
+ *   POST /schools/{id}/members/{memberId}/remove `{}` ; POST /schools/{id}/leave `{}` → `{ left, schoolDeleted }`.
+ * - Principal : PUT /schools/{id} `{ name?, description?, color? }` ; PUT /schools/{id}/settings ; POST /schools/{id}/code
+ *   `{}` (nouveau code) ; POST /schools/{id}/principal `{ memberId }` ; PUT /schools/{id}/learners/{learnerId}/referent
+ *   `{ teacherId }` ; PUT /schools/{id}/logo `{ photoId | null }` (photo déposée comme une photo de profil, en trois temps,
+ *   sans devenir la photo du compte).
+ * Suivi :
+ * - GET /schools/{id}/classmates ; GET /schools/{id}/ranking?level=&period=progress|week ; GET|PUT /me/ranking
+ *   `{ hidden }` (élève) ; GET /schools/{id}/wall?cursor= ; POST /schools/{id}/wall `{ text, clientId }` ;
+ *   POST /schools/{id}/wall/{postId}/hide `{}` (professeurs de l'école, administration).
+ * - Élèves : GET /peers/threads ; GET /peers/{learnerId}/messages?before= ; POST /peers/{learnerId}/messages
+ *   `{ text, clientId }` ; POST /peers/{learnerId}/read `{ upTo }`.
+ */
+import { isSchoolColor, type SchoolColor } from '../design/palette';
+import { requestApi, safePhotoUrl, type SchoolRole } from './api';
+import { levelCodes, type LevelCode } from './v2';
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------------------------------------------------
+
+export type SchoolStatus = 'active' | 'suspended' | 'deletion_scheduled';
+export type SchoolMemberStatus = 'pending' | 'active';
+export type LearnerApproval = 'any_teacher' | 'principal';
+
+/** École trouvée par la recherche (écoles listées et actives). */
+export interface SchoolCard {
+  id: string;
+  name: string;
+  description: string;
+  color: SchoolColor;
+  logoUrl: string | null;
+  teacherCount: number;
+  learnerCount: number;
+}
+
+export interface SchoolPerson { id: string; displayName: string; photoUrl: string | null }
+
+/** Adhésion de l'appelant : rôle, demande en attente ou membre actif, message de sa demande. */
+export interface SchoolMembership {
+  role: SchoolRole;
+  status: SchoolMemberStatus;
+  requestedAt: string | null;
+  joinedAt: string | null;
+  message: string | null;
+}
+
+/** Membre actif : `referentId`, professeur référent d'un élève (null pour un professeur ou un élève sans référent). */
+export interface SchoolMember {
+  id: string;
+  displayName: string;
+  photoUrl: string | null;
+  role: SchoolRole;
+  joinedAt: string | null;
+  referentId: string | null;
+}
+
+/** Demande d'adhésion que l'appelant peut trancher. */
+export interface SchoolRequest {
+  memberId: string;
+  displayName: string;
+  photoUrl: string | null;
+  role: 'teacher' | 'learner';
+  message: string | null;
+  requestedAt: string | null;
+}
+
+export interface SchoolSettings {
+  learnerApproval: LearnerApproval;
+  codeEnabled: boolean;
+  wallEnabled: boolean;
+  peerMessages: boolean;
+  rankingEnabled: boolean;
+  listed: boolean;
+}
+export type SchoolSettingsChange = Partial<SchoolSettings>;
+
+/**
+ * École vue par un membre. Selon l'appelant : demande en attente (école seule), élève (réglages et professeurs),
+ * professeur (élèves, code d'invitation, demandes qu'il peut trancher), principal (toutes les demandes).
+ */
+export interface SchoolDetail {
+  id: string;
+  name: string;
+  description: string;
+  color: SchoolColor;
+  logoUrl: string | null;
+  status: SchoolStatus;
+  createdAt: string | null;
+  principal: SchoolPerson | null;
+  teacherCount: number;
+  learnerCount: number;
+  me: SchoolMembership | null;
+  settings: SchoolSettings | null;
+  inviteCode: string | null;
+  teachers: SchoolMember[] | null;
+  learners: SchoolMember[] | null;
+  requests: SchoolRequest[] | null;
+}
+
+export interface SchoolUpdate { name?: string; description?: string; color?: SchoolColor }
+export interface SchoolLeaveResult { left: boolean; schoolDeleted: boolean }
+
+export interface Classmate {
+  learnerId: string;
+  name: string;
+  photoUrl: string | null;
+  targetLevel: LevelCode | null;
+  progressPercent: number | null;
+  weekPoints: number;
+  me: boolean;
+  canMessage: boolean;
+}
+export interface ClassmateList { schoolId: string; weekStart: string | null; classmates: Classmate[] }
+
+export type RankingPeriod = 'progress' | 'week';
+export interface RankingRow { rank: number; learnerId: string; name: string; photoUrl: string | null; value: number; me: boolean }
+export interface SchoolRanking {
+  schoolId: string;
+  level: LevelCode | null;
+  period: RankingPeriod;
+  levels: LevelCode[];
+  weekStart: string | null;
+  hidden: boolean;
+  rows: RankingRow[];
+}
+
+export type WallAuthorRole = 'principal' | 'teacher' | 'learner';
+export interface WallPost {
+  id: string;
+  schoolId: string;
+  authorId: string;
+  authorName: string;
+  authorRole: WallAuthorRole;
+  authorPhotoUrl: string | null;
+  text: string;
+  createdAt: string;
+  hidden: boolean;
+  mine: boolean;
+  canHide: boolean;
+}
+export interface WallPage { posts: WallPost[]; nextCursor: string | null; canPost: boolean; canModerate: boolean }
+
+export interface PeerLastMessage { id: string; mine: boolean; preview: string; sentAt: string }
+export interface PeerThread {
+  learnerId: string;
+  name: string;
+  photoUrl: string | null;
+  lastMessage: PeerLastMessage | null;
+  unread: number;
+  canWrite: boolean;
+  readOnlyReason: string | null;
+}
+export interface PeerMessage {
+  id: string;
+  authorId: string;
+  authorName: string;
+  text: string;
+  sentAt: string;
+  mine: boolean;
+  readByOther: boolean;
+  hidden: boolean;
+}
+/** Conversation : messages du plus ancien au plus récent ; `nextBefore`, borne de la page plus ancienne. */
+export interface PeerPage { thread: PeerThread; messages: PeerMessage[]; nextBefore: string | null }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Libellés
+// ---------------------------------------------------------------------------------------------------------------------
+
+export const schoolRoleLabels: Record<SchoolRole, string> = { principal: 'Principal', teacher: 'Professeur', learner: 'Élève' };
+export const learnerApprovalLabels: Record<LearnerApproval, string> = {
+  any_teacher: 'Tout professeur de l’école',
+  principal: 'Le principal seulement',
+};
+
+/** Code d'invitation lisible : deux groupes de quatre caractères (« TILL-2345 »). */
+export function formatInviteCode(code: string) {
+  const clean = code.replace(/[\s-]/g, '').toUpperCase();
+  return clean.length === 8 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean;
+}
+
+/** Code saisi par un élève : espaces, tirets et casse ignorés (comme le serveur). */
+export function normalizeInviteCode(code: string) {
+  return code.replace(/[\s-]/g, '').toUpperCase();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Lectures sûres
+// ---------------------------------------------------------------------------------------------------------------------
+
+type Data = Record<string, unknown>;
+const record = (value: unknown): Data => (typeof value === 'object' && value !== null ? value as Data : {});
+const text = (value: unknown, fallback = '') => (typeof value === 'string' ? value : fallback);
+const textOrNull = (value: unknown) => (typeof value === 'string' && value.trim() ? value : null);
+const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.round(value) : 0);
+const list = (value: unknown) => (Array.isArray(value) ? value : []);
+const levelSet = new Set<string>(levelCodes);
+const level = (value: unknown): LevelCode | null => (typeof value === 'string' && levelSet.has(value) ? value as LevelCode : null);
+const role = (value: unknown): SchoolRole => (value === 'principal' || value === 'teacher' ? value : 'learner');
+
+export function parseSchoolCard(value: unknown): SchoolCard {
+  const data = record(value);
+  return {
+    id: text(data.id), name: text(data.name), description: text(data.description),
+    color: isSchoolColor(data.color) ? data.color : 'sapin', logoUrl: safePhotoUrl(data.logoUrl),
+    teacherCount: count(data.teacherCount), learnerCount: count(data.learnerCount),
+  };
+}
+
+function parsePerson(value: unknown): SchoolPerson | null {
+  const data = record(value);
+  return typeof data.id === 'string' ? { id: data.id, displayName: text(data.displayName), photoUrl: safePhotoUrl(data.photoUrl) } : null;
+}
+
+function parseMember(value: unknown): SchoolMember {
+  const data = record(value);
+  return {
+    id: text(data.id), displayName: text(data.displayName), photoUrl: safePhotoUrl(data.photoUrl), role: role(data.role),
+    joinedAt: textOrNull(data.joinedAt), referentId: textOrNull(data.referentId),
+  };
+}
+
+function parseRequest(value: unknown): SchoolRequest {
+  const data = record(value);
+  return {
+    memberId: text(data.memberId), displayName: text(data.displayName), photoUrl: safePhotoUrl(data.photoUrl),
+    role: data.role === 'teacher' ? 'teacher' : 'learner', message: textOrNull(data.message), requestedAt: textOrNull(data.requestedAt),
+  };
+}
+
+function parseSettings(value: unknown): SchoolSettings | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const data = value as Data;
+  return {
+    learnerApproval: data.learnerApproval === 'principal' ? 'principal' : 'any_teacher', codeEnabled: data.codeEnabled === true,
+    wallEnabled: data.wallEnabled === true, peerMessages: data.peerMessages === true, rankingEnabled: data.rankingEnabled === true,
+    listed: data.listed === true,
+  };
+}
+
+export function parseSchoolDetail(value: unknown): SchoolDetail {
+  const data = record(value);
+  const me = typeof data.me === 'object' && data.me !== null ? data.me as Data : null;
+  const people = (items: unknown) => (Array.isArray(items) ? items.map(parseMember) : null);
+  return {
+    ...parseSchoolCard(data),
+    status: data.status === 'suspended' || data.status === 'deletion_scheduled' ? data.status : 'active',
+    createdAt: textOrNull(data.createdAt),
+    principal: parsePerson(data.principal),
+    me: me ? {
+      role: role(me.role), status: me.status === 'pending' ? 'pending' : 'active', requestedAt: textOrNull(me.requestedAt),
+      joinedAt: textOrNull(me.joinedAt), message: textOrNull(me.message),
+    } : null,
+    settings: parseSettings(data.settings),
+    inviteCode: textOrNull(data.inviteCode),
+    teachers: people(data.teachers),
+    learners: people(data.learners),
+    requests: Array.isArray(data.requests) ? data.requests.map(parseRequest) : null,
+  };
+}
+
+export function parseClassmates(value: unknown): ClassmateList {
+  const data = record(value);
+  return {
+    schoolId: text(data.schoolId), weekStart: textOrNull(data.weekStart),
+    classmates: list(data.classmates).map((item) => {
+      const mate = record(item);
+      return {
+        learnerId: text(mate.learnerId), name: text(mate.name), photoUrl: safePhotoUrl(mate.photoUrl), targetLevel: level(mate.targetLevel),
+        progressPercent: typeof mate.progressPercent === 'number' ? Math.max(0, Math.min(100, Math.round(mate.progressPercent))) : null,
+        weekPoints: count(mate.weekPoints), me: mate.me === true, canMessage: mate.canMessage === true,
+      };
+    }),
+  };
+}
+
+export function parseRanking(value: unknown): SchoolRanking {
+  const data = record(value);
+  return {
+    schoolId: text(data.schoolId), level: level(data.level), period: data.period === 'week' ? 'week' : 'progress',
+    levels: list(data.levels).map(level).filter((item): item is LevelCode => item !== null),
+    weekStart: textOrNull(data.weekStart), hidden: data.hidden === true,
+    rows: list(data.rows).map((item) => {
+      const row = record(item);
+      return {
+        rank: count(row.rank), learnerId: text(row.learnerId), name: text(row.name), photoUrl: safePhotoUrl(row.photoUrl),
+        value: count(row.value), me: row.me === true,
+      };
+    }),
+  };
+}
+
+export function parseWallPost(value: unknown): WallPost {
+  const data = record(value);
+  const author = data.authorRole === 'principal' || data.authorRole === 'teacher' ? data.authorRole : 'learner';
+  return {
+    id: text(data.id), schoolId: text(data.schoolId), authorId: text(data.authorId), authorName: text(data.authorName), authorRole: author,
+    authorPhotoUrl: safePhotoUrl(data.authorPhotoUrl), text: text(data.text), createdAt: text(data.createdAt), hidden: data.hidden === true,
+    mine: data.mine === true, canHide: data.canHide === true,
+  };
+}
+
+export function parseWallPage(value: unknown): WallPage {
+  const data = record(value);
+  return {
+    posts: list(data.posts).map(parseWallPost), nextCursor: textOrNull(data.nextCursor), canPost: data.canPost === true,
+    canModerate: data.canModerate === true,
+  };
+}
+
+export function parsePeerThread(value: unknown): PeerThread {
+  const data = record(value);
+  const last = typeof data.lastMessage === 'object' && data.lastMessage !== null ? data.lastMessage as Data : null;
+  return {
+    learnerId: text(data.learnerId), name: text(data.name), photoUrl: safePhotoUrl(data.photoUrl),
+    lastMessage: last ? { id: text(last.id), mine: last.mine === true, preview: text(last.preview), sentAt: text(last.sentAt) } : null,
+    unread: count(data.unread), canWrite: data.canWrite === true, readOnlyReason: textOrNull(data.readOnlyReason),
+  };
+}
+
+export function parsePeerMessage(value: unknown): PeerMessage {
+  const data = record(value);
+  return {
+    id: text(data.id), authorId: text(data.authorId), authorName: text(data.authorName), text: text(data.text), sentAt: text(data.sentAt),
+    mine: data.mine === true, readByOther: data.readByOther === true, hidden: data.hidden === true,
+  };
+}
+
+export function parsePeerPage(value: unknown): PeerPage {
+  const data = record(value);
+  return { thread: parsePeerThread(data.thread), messages: list(data.messages).map(parsePeerMessage), nextBefore: textOrNull(data.nextBefore) };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Appels (Identités)
+// ---------------------------------------------------------------------------------------------------------------------
+
+const id = encodeURIComponent;
+const post = (body: object = {}) => ({ method: 'POST' as const, body });
+const put = (body: object) => ({ method: 'PUT' as const, body });
+const statusOf = (error: unknown) => (error as { status?: unknown } | null)?.status;
+
+/** École de l'appelant (membre ou demande en attente), null sans école (404). */
+export async function fetchMySchool(token: string): Promise<SchoolDetail | null> {
+  try {
+    return parseSchoolDetail(await requestApi('/schools/mine', token));
+  } catch (error) {
+    if (statusOf(error) === 404) return null;
+    throw error;
+  }
+}
+
+export async function searchSchools(token: string, query: string): Promise<SchoolCard[]> {
+  return list(await requestApi(`/schools/search?q=${id(query.trim())}`, token)).map(parseSchoolCard);
+}
+
+export async function createSchool(token: string, name: string, description: string): Promise<SchoolDetail> {
+  const body: Data = { name: name.trim() };
+  if (description.trim()) body.description = description.trim();
+  return parseSchoolDetail(await requestApi('/schools', token, post(body)));
+}
+
+const withMessage = (message: string) => (message.trim() ? { message: message.trim() } : {});
+
+export async function requestToJoin(token: string, schoolId: string, message: string): Promise<SchoolDetail> {
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/requests`, token, post(withMessage(message))));
+}
+
+export async function joinWithCode(token: string, code: string): Promise<SchoolDetail> {
+  return parseSchoolDetail(await requestApi('/schools/join', token, post({ code: normalizeInviteCode(code) })));
+}
+
+export async function cancelSchoolRequest(token: string): Promise<void> {
+  await requestApi('/schools/requests/cancel', token, post());
+}
+
+export async function answerSchoolRequest(token: string, schoolId: string, memberId: string, decision: 'accept' | 'refuse',
+  message: string): Promise<SchoolDetail> {
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/requests/${id(memberId)}/${decision}`, token, post(withMessage(message))));
+}
+
+export async function removeSchoolMember(token: string, schoolId: string, memberId: string): Promise<SchoolDetail> {
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/members/${id(memberId)}/remove`, token, post()));
+}
+
+export async function leaveSchool(token: string, schoolId: string): Promise<SchoolLeaveResult> {
+  const data = record(await requestApi(`/schools/${id(schoolId)}/leave`, token, post()));
+  return { left: data.left === true, schoolDeleted: data.schoolDeleted === true };
+}
+
+export async function updateSchool(token: string, schoolId: string, change: SchoolUpdate): Promise<SchoolDetail> {
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}`, token, put(change)));
+}
+
+export async function changeSchoolSettings(token: string, schoolId: string, change: SchoolSettingsChange): Promise<SchoolDetail> {
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/settings`, token, put(change)));
+}
+
+export async function regenerateInviteCode(token: string, schoolId: string): Promise<SchoolDetail> {
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/code`, token, post()));
+}
+
+export async function passPrincipalRole(token: string, schoolId: string, memberId: string): Promise<SchoolDetail> {
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/principal`, token, post({ memberId })));
+}
+
+export async function changeReferent(token: string, schoolId: string, learnerId: string, teacherId: string): Promise<SchoolDetail> {
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/learners/${id(learnerId)}/referent`, token, put({ teacherId })));
+}
+
+/** Logo de l'école : photo déjà déposée et finalisée (`photoId`), ou null pour le retirer. */
+export async function setSchoolLogo(token: string, schoolId: string, photoId: string | null): Promise<SchoolDetail> {
+  return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/logo`, token, put({ photoId })));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Appels (Suivi)
+// ---------------------------------------------------------------------------------------------------------------------
+
+export async function fetchClassmates(token: string, schoolId: string): Promise<ClassmateList> {
+  return parseClassmates(await requestApi(`/schools/${id(schoolId)}/classmates`, token));
+}
+
+export async function fetchRanking(token: string, schoolId: string, period: RankingPeriod, level: LevelCode | null): Promise<SchoolRanking> {
+  const query = new URLSearchParams({ period });
+  if (level) query.set('level', level);
+  return parseRanking(await requestApi(`/schools/${id(schoolId)}/ranking?${query.toString()}`, token));
+}
+
+/** Retrait du classement (élève) : il s'y voit toujours, les autres ne le voient plus. */
+export async function fetchRankingSetting(token: string): Promise<boolean> {
+  return record(await requestApi('/me/ranking', token)).hidden === true;
+}
+
+export async function saveRankingSetting(token: string, hidden: boolean): Promise<boolean> {
+  return record(await requestApi('/me/ranking', token, put({ hidden }))).hidden === true;
+}
+
+export async function fetchWall(token: string, schoolId: string, cursor?: string | null): Promise<WallPage> {
+  const query = cursor ? `?cursor=${id(cursor)}` : '';
+  return parseWallPage(await requestApi(`/schools/${id(schoolId)}/wall${query}`, token));
+}
+
+export async function publishOnWall(token: string, schoolId: string, message: string, clientId: string): Promise<WallPost> {
+  return parseWallPost(await requestApi(`/schools/${id(schoolId)}/wall`, token, post({ text: message, clientId })));
+}
+
+export async function hideWallPost(token: string, schoolId: string, postId: string): Promise<WallPost> {
+  return parseWallPost(await requestApi(`/schools/${id(schoolId)}/wall/${id(postId)}/hide`, token, post()));
+}
+
+export async function fetchPeerThreads(token: string): Promise<PeerThread[]> {
+  return list(record(await requestApi('/peers/threads', token)).threads).map(parsePeerThread);
+}
+
+export async function fetchPeerMessages(token: string, learnerId: string, before?: string | null): Promise<PeerPage> {
+  const query = before ? `?before=${id(before)}` : '';
+  return parsePeerPage(await requestApi(`/peers/${id(learnerId)}/messages${query}`, token));
+}
+
+export async function sendPeerMessage(token: string, learnerId: string, message: string, clientId: string): Promise<PeerMessage> {
+  return parsePeerMessage(await requestApi(`/peers/${id(learnerId)}/messages`, token, post({ text: message, clientId })));
+}
+
+export async function markPeerThreadRead(token: string, learnerId: string, upTo: string): Promise<number> {
+  return count(record(await requestApi(`/peers/${id(learnerId)}/read`, token, post({ upTo }))).unread);
+}

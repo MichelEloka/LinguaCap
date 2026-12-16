@@ -325,14 +325,15 @@ export interface Profile {
 }
 
 export type SchoolRole = 'principal' | 'teacher' | 'learner';
-export interface AccountSchool { id: string; name: string; role: SchoolRole; status: 'active' | 'pending'; color: SchoolColor }
+/** École du compte ; `logoUrl` : logo choisi par le principal (montré à côté de « LinguaCap » pour les membres actifs). */
+export interface AccountSchool { id: string; name: string; role: SchoolRole; status: 'active' | 'pending'; color: SchoolColor; logoUrl: string | null }
 export function parseAccountSchool(value: unknown): AccountSchool | null {
   if (typeof value !== 'object' || value === null) return null;
   const data = value as Record<string, unknown>;
   if (typeof data.id !== 'string' || typeof data.name !== 'string') return null;
   const role: SchoolRole = data.role === 'principal' || data.role === 'teacher' ? data.role : 'learner';
   return { id: data.id, name: data.name, role, status: data.status === 'pending' ? 'pending' : 'active',
-    color: isSchoolColor(data.color) ? data.color : 'sapin' };
+    color: isSchoolColor(data.color) ? data.color : 'sapin', logoUrl: safePhotoUrl(data.logoUrl) };
 }
 
 /** Téléphone du compte connecté (EVO-096) ; seuls ce compte et l'administration lisent le numéro. */

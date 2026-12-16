@@ -47,7 +47,7 @@ export function MessageMenu({ token, messageId, excerpt, authorName }: { token: 
 
 /** Lien discret « Signaler » sous une réponse (ou une question) : ouvre le formulaire sur ce message. */
 export function ReportLink({ token, target, label = 'Signaler', description }: {
-  token: string; target: Extract<ReportDialogTarget, { kind: 'question_message' | 'message' }>; label?: string; description: string;
+  token: string; target: Extract<ReportDialogTarget, { kind: 'question_message' | 'message' | 'peer_message' | 'wall_post' }>; label?: string; description: string;
 }) {
   const [reporting, setReporting] = useState(false);
   return (

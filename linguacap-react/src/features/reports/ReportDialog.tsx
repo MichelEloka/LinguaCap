@@ -28,6 +28,9 @@ export type ReportDialogTarget =
     context: ReportContext; sessionId?: string | null }
   | { kind: 'message'; messageId: string; excerpt: string; authorName: string }
   | { kind: 'question_message'; questionMessageId: string; excerpt: string; authorName: string }
+  /** Message entre élèves, publication du fil d'une école (EVO-100). */
+  | { kind: 'peer_message'; peerMessageId: string; excerpt: string; authorName: string }
+  | { kind: 'wall_post'; wallPostId: string; excerpt: string; authorName: string }
   /** `screen` : chemin de l'écran (`location.pathname`) ; ramené à un modèle de route sans identifiant avant l'envoi. */
   | { kind: 'screen'; screen: string };
 
@@ -61,6 +64,8 @@ function requestTarget(target: ReportDialogTarget): { target: ReportTargetReques
     }
     case 'message': return { target: { kind: 'message', messageId: target.messageId } };
     case 'question_message': return { target: { kind: 'question_message', questionMessageId: target.questionMessageId } };
+    case 'peer_message': return { target: { kind: 'peer_message', peerMessageId: target.peerMessageId } };
+    case 'wall_post': return { target: { kind: 'wall_post', wallPostId: target.wallPostId } };
     default: return { target: { kind: 'screen', context: 'screen' }, screen: screenPattern(target.screen) };
   }
 }
@@ -86,7 +91,7 @@ function Quoted({ target }: { target: ReportDialogTarget }) {
   }
   return (
     <figure className="ex-quote rp-quote">
-      <figcaption>{target.kind === 'message' ? 'Message de' : 'Réponse de'} {target.authorName}</figcaption>
+      <figcaption>{target.kind === 'message' || target.kind === 'peer_message' ? 'Message de' : target.kind === 'wall_post' ? 'Publication de' : 'Réponse de'} {target.authorName}</figcaption>
       <blockquote>{target.excerpt.length > reportLimits.excerpt ? `${target.excerpt.slice(0, reportLimits.excerpt)}…` : target.excerpt}</blockquote>
     </figure>
   );

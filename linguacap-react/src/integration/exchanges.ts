@@ -259,7 +259,9 @@ export function sameAnchor(stored: QuestionAnchor, element: QuestionAnchor): 'ex
  */
 /** `tests` (EVO-058, administration) : retours des testeurs nouveaux et avis sur les modules à lire (`detail` : feedback, reviews). */
 /** `feedback` (EVO-091, administration) : avis des utilisateurs à traiter et contenus mal notés (`detail` : new, lowRated). */
-export type TodoKind = 'contracts' | 'corrections' | 'questions' | 'answers' | 'messages' | 'reports' | 'teacher_requests' | 'tests' | 'feedback';
+/** `peers` (EVO-100, élève) : messages non lus de ses camarades d'école (lien vers l'onglet « Messages » de l'école). */
+export type TodoKind = 'contracts' | 'corrections' | 'questions' | 'answers' | 'messages' | 'reports' | 'teacher_requests' | 'tests' | 'feedback'
+  | 'peers';
 export interface TodoItem { kind: TodoKind; count: number; link: string; detail?: Record<string, number> | null }
 /** `unavailable` : sources injoignables (jamais comptées 0) ; `unreadUpdates` : avis non lus. */
 export interface NotificationSummary {
@@ -295,10 +297,11 @@ export const todoLabels: Record<TodoKind, { one: string; many: string; staff?: s
   teacher_requests: { one: 'demande de suivi', many: 'demandes de suivi' },
   tests: { one: 'retour de testeur', many: 'retours de testeurs' },
   feedback: { one: 'avis à traiter', many: 'avis à traiter' },
+  peers: { one: 'message d’un camarade', many: 'messages de camarades' },
 };
 export const unavailableLabels: Record<TodoKind, string> = {
   contracts: 'Contrats', corrections: 'Corrections', questions: 'Questions', answers: 'Réponses', messages: 'Messages', reports: 'Signalements',
-  teacher_requests: 'Demandes de suivi', tests: 'Retours des testeurs', feedback: 'Avis des utilisateurs',
+  teacher_requests: 'Demandes de suivi', tests: 'Retours des testeurs', feedback: 'Avis des utilisateurs', peers: 'Messages entre élèves',
 };
 
 /** Catégories d'avis que l'élève ou le personnel peut masquer (les « À traiter » ne se masquent pas). */

@@ -95,6 +95,14 @@ function profileState(): ProfileState {
 }
 
 const person = (id: string): PersonRec => profileState().people[id] ?? { bio: '', photoId: null, photoUrl: null };
+
+/** Photo de profil d'un compte (mock-schools : membres d'une école), null sans photo. */
+export const mockPhotoOf = (id: string): string | null => person(id).photoUrl;
+/** Photo déposée et finalisée par `ownerId` (logo d'une école, EVO-098), null si elle n'est pas disponible. */
+export function mockAvailablePhoto(photoId: string, ownerId: string): string | null {
+  const photo = profileState().photos[photoId];
+  return photo && photo.ownerId === ownerId && photo.status === 'available' ? photo.url : null;
+}
 function updatePerson(id: string, change: Partial<PersonRec>) {
   profileState().people[id] = { ...person(id), ...change };
 }

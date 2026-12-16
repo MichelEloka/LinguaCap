@@ -3790,6 +3790,8 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * EVO-085 : publicités (`mock-ads`, juste après `mock-admins` : son réglage passe avant les routes des comptes, qu'il
  * complète par `next()`).
  * EVO-096 : téléphone vérifié (`mock-phone`, avant `mock-account` : il complète `GET /me` et la fiche par `next()`).
+ * EVO-098 à EVO-101 : écoles, fil, classement et messages entre élèves (`mock-schools`, avant `mock-reports` dont il prend
+ * les signalements `peer_message` et `wall_post`, et avant `mock-profile` : il complète `GET /me` par `next()`).
  * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
@@ -3802,7 +3804,8 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-signup-settings', import('./mock-signup-settings')), load('mock-phone', import('./mock-phone')),
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')),
     load('mock-feedback', import('./mock-feedback')), load('mock-goals', import('./mock-goals')),
-    load('mock-sessions', import('./mock-sessions')), load('mock-reports', import('./mock-reports')),
+    load('mock-sessions', import('./mock-sessions')), load('mock-schools', import('./mock-schools')),
+    load('mock-reports', import('./mock-reports')),
     load('mock-followers', import('./mock-followers')), load('mock-exams', import('./mock-exams')),
     load('mock-blancs', import('./mock-blancs')), load('mock-reviews', import('./mock-reviews')), load('mock-directory', import('./mock-directory')),
     load('mock-exchanges', import('./mock-exchanges')), load('mock-practice', import('./mock-practice')),
@@ -3901,6 +3904,9 @@ const signalKinds: [RegExp, string[]][] = [
   [/^\/(catalogue|media)\//, ['catalogue']], [/^\/learning\/resources/, ['resources']],
   [/^\/(me\/profile|me\/directory-card|me\/language|me\/native-language|admin\/users)/, ['accounts']],
   [/^\/teachers\//, ['directory']], [/^\/presence$/, ['presence']],
+  // EVO-098 à EVO-101 : écoles (adhésions, réglages, fil, classement), messages entre élèves.
+  [/^\/(schools|me\/ranking)/, ['school']], [/^\/schools(\/[^/]+)?\/(requests|join|members|leave|principal|learners)/, ['accounts', 'notifications']],
+  [/^\/peers\//, ['peers', 'notifications']],
 ];
 function signalChange(pathname: string) {
   if (typeof window === 'undefined') return;
