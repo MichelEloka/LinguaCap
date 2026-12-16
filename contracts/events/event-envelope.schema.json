@@ -23,6 +23,13 @@
       }
     },
     "learnerId": { "type": "string", "format": "uuid" },
+    "actor": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "description": "Auteur de l'action (compte dont la requête a écrit l'événement), pour la traçabilité « qui a fait quoi » ; absent pour un traitement planifié ou un événement antérieur au contrat 1.34.0.",
+      "properties": { "id": { "type": "string", "format": "uuid" } }
+    },
     "data": { "type": "object", "description": "Identifiants, états et horodatages utiles au type d'événement." }
   },
   "$defs": {

@@ -10,6 +10,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.UUID;
+import org.linguacap.common.RequestLog;
 import org.jboss.logging.Logger;
 import org.linguacap.common.HttpError;
 
@@ -71,8 +72,8 @@ class Database {
             throw new IllegalStateException("Événement non sérialisable", error);
         }
         try (PreparedStatement statement = connection.prepareStatement("""
-                insert into identity.outbox_events (id, type, subject_kind, subject_id, learner_id, request_id, data)
-                values (?, ?, ?, ?, ?, ?, ?::jsonb)
+                insert into identity.outbox_events (id, type, subject_kind, subject_id, learner_id, request_id, actor_id, data)
+                values (?, ?, ?, ?, ?, ?, ?, ?::jsonb)
                 """)) {
             statement.setObject(1, UUID.randomUUID());
             statement.setString(2, type);
@@ -80,7 +81,9 @@ class Database {
             statement.setString(4, String.valueOf(subjectId));
             statement.setObject(5, learnerId);
             statement.setString(6, requestId == null || requestId.isEmpty() ? null : requestId);
-            statement.setString(7, payload);
+            // Auteur de l'action (traçabilité « qui a fait quoi ») : null pour un traitement planifié.
+            statement.setObject(7, RequestLog.actor());
+            statement.setString(8, payload);
             statement.executeUpdate();
         }
     }

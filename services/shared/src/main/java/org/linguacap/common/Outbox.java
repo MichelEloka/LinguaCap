@@ -28,7 +28,7 @@ public final class Outbox {
     public static final int MAX_BATCH = 200;
     private static final Pattern CURSOR = Pattern.compile("(\\d{1,19}):(\\d{1,19})");
     private static final String COLUMNS = "sequence, id, type, version, occurred_at, subject_kind, subject_id, learner_id, "
-            + "request_id, data::text as data";
+            + "request_id, actor_id, data::text as data";
 
     private Outbox() {}
 
@@ -80,18 +80,23 @@ public final class Outbox {
         }
     }
 
-    /** Écrit un événement dans la table de sortie du service, avec la connexion de la transaction en cours. */
+    /**
+     * Écrit un événement dans la table de sortie du service, avec la connexion de la transaction en cours. L'auteur est
+     * celui de la requête en cours ({@link RequestLog#actor()}), null pour un traitement planifié.
+     */
     public static void emit(Connection connection, String table, String type, String subjectKind, String subjectId,
                             UUID learnerId, String requestId, ObjectNode data) throws SQLException {
         try (var insert = connection.prepareStatement("insert into " + table
-                + " (id, type, subject_kind, subject_id, learner_id, request_id, data) values (?, ?, ?, ?, ?, ?, ?::jsonb)")) {
+                + " (id, type, subject_kind, subject_id, learner_id, request_id, actor_id, data)"
+                + " values (?, ?, ?, ?, ?, ?, ?, ?::jsonb)")) {
             insert.setObject(1, UUID.randomUUID());
             insert.setString(2, type);
             insert.setString(3, subjectKind);
             insert.setString(4, subjectId);
             insert.setObject(5, learnerId);
             insert.setString(6, requestId == null || requestId.isEmpty() ? null : requestId);
-            insert.setString(7, data.toString());
+            insert.setObject(7, RequestLog.actor());
+            insert.setString(8, data.toString());
             insert.executeUpdate();
         }
     }
@@ -176,6 +181,9 @@ public final class Outbox {
         event.putObject("subject").put("kind", rows.getString("subject_kind")).put("id", rows.getString("subject_id"));
         UUID learnerId = rows.getObject("learner_id", UUID.class);
         if (learnerId != null) event.put("learnerId", learnerId.toString());
+        // Auteur de l'action (traçabilité) : absent d'un traitement planifié ou d'un événement antérieur.
+        UUID actorId = rows.getObject("actor_id", UUID.class);
+        if (actorId != null) event.putObject("actor").put("id", actorId.toString());
         event.set("data", parse(json, rows.getString("data")));
         return event;
     }

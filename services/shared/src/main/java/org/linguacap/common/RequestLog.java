@@ -17,6 +17,8 @@ import org.jboss.resteasy.reactive.server.ServerResponseFilter;
 public class RequestLog {
     public static final String HEADER = "X-Request-Id";
     static final String KEY = "requestId";
+    /** Auteur de la requête en cours (compte appelant vérifié par {@link Actor#id()}), pour les événements métier. */
+    static final String ACTOR = "actorId";
     private static final String STARTED = "linguacap.started";
     private static final Logger LOG = Logger.getLogger("org.linguacap.requests");
 
@@ -24,6 +26,28 @@ public class RequestLog {
     public static String current() {
         String id = active();
         return id.isEmpty() ? UUID.randomUUID().toString() : id;
+    }
+
+    /**
+     * Auteur de la requête en cours : compte dont l'identité a été vérifiée par {@link Actor#id()} pendant cette
+     * requête (secret interne compris) ; null hors requête, pour un traitement planifié ou un appel anonyme. Les
+     * événements métier le portent (traçabilité « qui a fait quoi »).
+     */
+    public static UUID actor() {
+        Object value = MDC.get(ACTOR);
+        if (!(value instanceof String text)) return null;
+        try {
+            return UUID.fromString(text);
+        } catch (IllegalArgumentException error) {
+            return null;
+        }
+    }
+
+    /** Retient l'auteur vérifié de la requête en cours ; l'identifiant nul (appel anonyme ou planifié) est ignoré. */
+    static void rememberActor(UUID actor) {
+        if (actor != null && (actor.getMostSignificantBits() != 0 || actor.getLeastSignificantBits() != 0)) {
+            MDC.put(ACTOR, actor.toString());
+        }
     }
 
     /** Identifiant de la requête en cours, vide hors requête. */
@@ -37,6 +61,7 @@ public class RequestLog {
         String incoming = request.getHeaderString(HEADER);
         String id = incoming != null && incoming.matches("[A-Za-z0-9-]{1,64}") ? incoming : UUID.randomUUID().toString();
         MDC.put(KEY, id);
+        MDC.remove(ACTOR);
         request.setProperty(STARTED, System.nanoTime());
     }
 
@@ -52,5 +77,6 @@ public class RequestLog {
             else LOG.info(line);
         }
         MDC.remove(KEY);
+        MDC.remove(ACTOR);
     }
 }

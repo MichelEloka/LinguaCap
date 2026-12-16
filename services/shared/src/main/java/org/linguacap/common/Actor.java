@@ -21,11 +21,15 @@ public class Actor {
         if (!Secrets.match(secret.orElse(null), headers.getHeaderString(INTERNAL_SECRET))) {
             throw HttpError.forbidden("Appel interne non autorisé.");
         }
+        UUID id;
         try {
-            return UUID.fromString(headers.getHeaderString(ID));
+            id = UUID.fromString(headers.getHeaderString(ID));
         } catch (IllegalArgumentException | NullPointerException e) {
             throw HttpError.unauthorized("Identité requise.");
         }
+        // Auteur vérifié de la requête : porté par les événements métier qu'elle écrit (journal « qui a fait quoi »).
+        RequestLog.rememberActor(id);
+        return id;
     }
 
     public String email() {
