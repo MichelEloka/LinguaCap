@@ -1,5 +1,5 @@
 import {
-  Bell, BookOpen, ClipboardCheck, FileSignature, Flag, FolderOpen, HelpCircle, LayoutGrid, LibraryBig, Mail, Megaphone, MessageSquareHeart, MessagesSquare, School, TrendingUp, UserRoundCog, Users,
+  Bell, BookOpen, ClipboardCheck, FileSignature, Flag, FolderOpen, HelpCircle, History, LayoutGrid, LibraryBig, Mail, Megaphone, MessageSquareHeart, MessagesSquare, School, TrendingUp, UserRoundCog, Users,
   type LucideIcon,
 } from 'lucide-react';
 import { canEditCatalogue, type Profile } from '../../integration/api';
@@ -26,7 +26,9 @@ interface StaffWorkspaceLink {
  * - « Publicités » (EVO-085) pour l'administrateur qui a le droit « Régler les publicités » (supra et chef d'office) ;
  * - « Avis » (EVO-091) pour l'administration, après « Indicateurs » : avis et notes des utilisateurs ;
  * - « Écoles » (EVO-098) pour l'administration, après « Utilisateurs » : toute l'administration consulte, le droit
- *   « Gérer les écoles » permet de modifier, suspendre, réactiver, supprimer une école ou d'en changer le principal.
+ *   « Gérer les écoles » permet de modifier, suspendre, réactiver, supprimer une école ou d'en changer le principal ;
+ * - « Journal » (EVO-099) pour l'administration, après « Écoles » : qui a fait quoi, filtres par auteur, élève, école,
+ *   type et dates.
  */
 export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
   const admin = profile.role === 'admin';
@@ -68,6 +70,7 @@ export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
     items.push(
       { path: '/espace/utilisateurs', label: 'Utilisateurs', icon: UserRoundCog },
       { path: '/espace/ecoles', label: 'Écoles', icon: School },
+      { path: '/espace/journal', label: 'Journal', icon: History },
       { path: '/espace/indicateurs', label: 'Indicateurs', icon: TrendingUp },
       { path: '/espace/avis', label: 'Avis', icon: MessageSquareHeart },
     );
