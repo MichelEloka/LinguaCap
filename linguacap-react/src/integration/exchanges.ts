@@ -76,6 +76,11 @@ export interface ThreadMessage {
   alertId: string | null;
   mine: boolean;
   readByOther: boolean;
+  /**
+   * EVO-099 : école du professeur auteur quand il est membre de l'école de l'élève, figée à l'envoi ;
+   * l'interface affiche « Prénom Nom · École ». Null ou absent sinon.
+   */
+  authorSchoolName?: string | null;
 }
 
 export interface ThreadList { threads: Thread[] }

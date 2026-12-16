@@ -1,5 +1,5 @@
 /*
- * Écoles vues par l'administration (EVO-098, contrat 1.34.0) : toute l'administration lit la liste (`GET /admin/schools`,
+ * Écoles vues par l'administration (EVO-098) : toute l'administration lit la liste (`GET /admin/schools`,
  * recherche `q` et état `status`) et les fiches (`GET /admin/schools/{id}`) ; le droit délégable « schools.manage »
  * (supra et chef administrateur d'office) permet de modifier le nom, la description et la couleur, de suspendre, de
  * réactiver, de supprimer une école (motif interne) et d'en changer le principal. Chaque action renvoie la fiche à jour.

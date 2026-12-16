@@ -1,5 +1,5 @@
 /*
- * Écoles à l'inscription (EVO-098, contrat 1.34.0), sans session : recherche par nom (`GET /public/schools?q=`, écoles
+ * Écoles à l'inscription (EVO-098), sans session : recherche par nom (`GET /public/schools?q=`, écoles
  * actives et visibles dans la recherche, 20 au plus) et école d'un code d'invitation (`GET /public/schools/code/{code}`,
  * 404 « Code inconnu. »). L'intention d'école choisie part avec la demande d'inscription (`school` de
  * PublicSignupRequest et de SignupCompletionRequest) ; Identités la contrôle (400, 409 explicites) et l'applique quand

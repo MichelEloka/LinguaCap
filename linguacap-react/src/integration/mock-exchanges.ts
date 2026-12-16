@@ -22,6 +22,8 @@ import {
   conflict, extensionState, forbidden, IDS, invalid, newId, notFound, now, readable, state, userById, UUID, VERSIONS,
 } from './mock-api';
 import type { LibraryActivity, PathView, PendingContract } from './v2';
+import { sharedSchoolName } from './mock-school-data';
+import { recordJournal } from './mock-journal';
 import type { ReviewQueueItem } from './v4';
 import type {
   AnchorKind, CourseQuestion, ExchangeRole, MessageChannel, NotificationItem, NotificationSummary, QuestionAnchor, QuestionContext,
@@ -35,6 +37,8 @@ type Json = Record<string, unknown>;
 interface MessageRecord {
   id: string; learnerId: string; channel: MessageChannel; authorId: string; authorRole: ExchangeRole; text: string; sentAt: string;
   clientId: string | null; alertId: string | null;
+  /** EVO-099 : école du professeur auteur, membre de l'école de l'élève, figée à l'envoi (« Prénom Nom · École »). */
+  authorSchoolName?: string | null;
 }
 interface ReadRecord { learnerId: string; channel: MessageChannel; readerId: string; readUntil: string }
 interface QuestionMessageRecord { id: string; authorId: string; authorRole: ExchangeRole; text: string; clientId: string | null; createdAt: string }
@@ -137,6 +141,7 @@ function messageView(message: MessageRecord, actor: UserRec, learner: UserRec): 
   return {
     id: message.id, authorId: message.authorId, authorRole: message.authorRole, authorName: authorName(message, actor.id === learner.id),
     text: message.text, sentAt: message.sentAt, alertId: message.alertId, mine: message.authorId === actor.id, readByOther: readByOther(message, learner),
+    authorSchoolName: message.authorSchoolName ?? null,
   };
 }
 function counterpartOf(actor: UserRec, learner: UserRec, channel: MessageChannel): Thread['counterpart'] {
@@ -230,8 +235,10 @@ function sendMessage(actor: UserRec, learnerId: string, channel: string, body: J
     id: newId(), learnerId: learner.id, channel: target.channel, authorId: actor.id,
     authorRole: actor.id === learner.id ? 'learner' : target.channel === 'team' ? 'admin' : target.channel === 'reviewer' ? 'reviewer' : 'teacher',
     text, sentAt: now(), clientId: body.clientId, alertId,
+    authorSchoolName: actor.id === learner.id ? null : sharedSchoolName(actor.id, learner.id),
   };
   data().messages.push(message);
+  recordJournal(actor.id, 'tracking.message_sent', 'a envoyé un message', { learner: learner.id });
   // Écrire vaut lecture de tout ce qui précède.
   markRead(actor, learner, target.channel, message.sentAt);
   return { status: 201, body: messageView(message, actor, learner) };
@@ -593,7 +600,9 @@ function seedExchanges(): ExchangeData {
   seed.reads.push({ learnerId: lea, channel: 'teacher', readerId: lea, readUntil: tip.sentAt });
   seed.reads.push({ learnerId: lea, channel: 'teacher', readerId: IDS.weber, readUntil: asked.sentAt });
   void first;
-  message(IDS.parcours, 'teacher', IDS.weber, 'teacher', 'Bienvenue Nora ! Ton parcours A1 → A2 commence aujourd’hui. Écris-moi ici si une consigne te semble floue : je réponds en général dans la journée.', hoursAgo(5));
+  // Marie Weber et Nora sont toutes deux de l'École des Tilleuls : le message porte l'école de son auteur (EVO-099).
+  message(IDS.parcours, 'teacher', IDS.weber, 'teacher', 'Bienvenue Nora ! Ton parcours A1 → A2 commence aujourd’hui. Écris-moi ici si une consigne te semble floue : je réponds en général dans la journée.', hoursAgo(5))
+    .authorSchoolName = 'École des Tilleuls';
   message(IDS.autonome, 'team', IDS.autonome, 'learner', 'Bonjour, je voudrais viser le niveau A2 plutôt que A1 : est-ce possible sans repasser le test de niveau ?', hoursAgo(20));
 
   const A1 = VERSIONS.A1.id;

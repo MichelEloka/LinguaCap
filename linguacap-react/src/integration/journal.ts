@@ -1,5 +1,5 @@
 /*
- * Journal « qui a fait quoi » (EVO-099, contrat 1.34.0), servi par Suivi, plus récent d'abord, par pages de 50
+ * Journal « qui a fait quoi » (EVO-099), servi par Suivi, plus récent d'abord, par pages de 50
  * (`nextCursor` : page suivante, null à la fin) :
  * - `GET /schools/{id}/journal?teacherId=&learnerId=&from=&to=&cursor=` : actions des professeurs de l'école et
  *   événements de l'école, pour ses professeurs (principal compris) et l'administration ;
