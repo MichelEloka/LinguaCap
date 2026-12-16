@@ -4547,6 +4547,170 @@ const v4AssertResult = (attempt, format) => {
     + 'retrait, accord de l’élève, moins de 15 ans, effacement du suiveur (« Ancien suiveur ») et de l’élève.');
 }
 
+// Mineurs et suiveurs, pièces d'identité (EVO-102) : échéance de 30 jours visible de l'élève, du référent et de
+// l'administration ; rappels et relance du parent invité par le traitement quotidien (échéance forcée en base), une seule
+// fois par jour ; pièce d'identité du suiveur déposée, refusée puis vérifiée, fichier effacé à la décision, adresse signée
+// refusée à un non-administrateur et à un administrateur sans le droit identities.verify ; badge ; suppression « system »
+// d'un élève dont l'échéance est passée.
+{
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const mails = async (email, atLeast) => {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      if ((await inbox(email)).length >= atLeast) break;
+      await pause(250);
+    }
+    return (await inbox(email)).length;
+  };
+  /** Échéance dont le début (J0) tombe il y a `day` jours civils de Paris, à midi : le traitement du jour est à J+day. */
+  const forceDay = (learnerId, day) => localSql(local.container, `update identity.profiles set follower_deadline_at =
+    ((((now() at time zone 'Europe/Paris')::date - ${day}) + time '12:00') at time zone 'Europe/Paris') + interval '720 hours'
+    where id = '${learnerId}';`);
+  const remindersOf = (learnerId) => localQuery(local.container,
+    `select count(*) from identity.minor_reminders where learner_id = '${learnerId}';`);
+
+  // 1. Échéance : absente avant « moins de 15 ans », puis visible de l'élève, du référent et de l'administration.
+  const minor = await v4Learner('v4-mineur', teacher.id);
+  assert.equal((await api('/me', minor.token)).minor, undefined, 'Aucune échéance avant « moins de 15 ans »');
+  await put(`/learners/${minor.id}/under-15`, teacher.token, { under15: true, parentalConsent: true });
+  const started = (await api('/me', minor.token)).minor;
+  assert.ok(started?.deadline && started.followerAccepted === false && started.daysLeft >= 30, 'Échéance de 30 jours pour l’élève');
+  const seenByTeacher = await api(`/learners/${minor.id}/followers`, teacher.token);
+  assert.deepEqual([seenByTeacher.followerDeadline, seenByTeacher.followerAccepted], [started.deadline, false],
+    'Échéance visible du référent');
+  assert.ok((await api('/admin/minors', admin.token)).minors.some((item) => item.learnerId === minor.id
+    && item.teacherId === teacher.id && item.urgent === false), 'Échéance visible de l’administration');
+  await api('/admin/minors', teacher.token, { status: 403 });
+  assert.equal((await api(`/admin/users/${minor.id}`, admin.token)).minor?.deadline, started.deadline);
+
+  // 2. Rappels de J+7 : élève et référent (avis), relance du parent invité sans compte ; rejoués le même jour, rien de plus.
+  const parentEmail = `v4-parent-mineur-${suffix}@example.org`;
+  await post('/me/followers', minor.token, { email: parentEmail, displayName: 'Parent du mineur', relation: 'parent' }, 202);
+  const invitedMails = await mails(parentEmail, 1);
+  assert.ok(invitedMails >= 1, 'Invitation du parent reçue');
+  await pause(1_200);
+  forceDay(minor.id, 7);
+  const reminded = await runDaily();
+  assert.ok(reminded.minorReminders >= 1 && reminded.parentReminders >= 1, 'Rappel et relance du jour');
+  assert.equal(remindersOf(minor.id), '2', 'Un rappel à l’élève, une relance du parent');
+  assert.equal(localQuery(local.container, `select data->>'day' from identity.outbox_events
+    where type = 'identity.minor_follower_reminder' and subject_id = '${minor.id}';`), '7');
+  assert.ok(await mails(parentEmail, invitedMails + 1) > invitedMails, 'Relance reçue par le parent invité');
+  await runDaily();
+  assert.equal(remindersOf(minor.id), '2', 'Rejoué le même jour : aucun rappel de plus');
+  await runJob();
+  assert.ok((await v3Notices(minor.token)).some((item) => item.kind === 'account_minor_reminder'
+    && item.link === '/espace/profil?onglet=suiveurs'), 'Avis de rappel à l’élève');
+  assert.ok((await v3Notices(teacher.token)).some((item) => item.kind === 'account_minor_reminder'
+    && item.link === `/espace/eleves/${minor.id}`), 'Avis de rappel au référent');
+
+  // 3. Moins de 7 jours : « À traiter » de l'administration.
+  localSql(local.container, `update identity.profiles set follower_deadline_at = now() + interval '3 days'
+    where id = '${minor.id}';`);
+  assert.ok(todoCount(await bell(admin.token), 'minors') >= 1, 'Mineur sans suiveur dans « À traiter »');
+  assert.ok((await api('/admin/minors', admin.token)).minors.some((item) => item.learnerId === minor.id && item.urgent
+    && item.pendingFollowers === 1));
+
+  // 4. Pièce d'identité du parent : dépôt réservé au suiveur, contrôle du fichier, une seule pièce en attente.
+  const parentToken = await followInvitation(parentEmail);
+  const parent = await api('/me', parentToken);
+  assert.equal(parent.role, 'follower');
+  const identityPdf = Buffer.concat([Buffer.from('%PDF-1.4\n%piece-recette\n'), Buffer.alloc(1_024, 0x20), Buffer.from('\n%%EOF\n')]);
+  const depositRequest = { mimeType: 'application/pdf', size: identityPdf.length };
+  await post('/me/identity-document', minor.token, depositRequest, 403);
+  await post('/me/identity-document', parentToken, { mimeType: 'image/gif', size: 100 }, 400);
+  await post('/me/identity-document', parentToken, { mimeType: 'application/pdf', size: 6 * 1024 * 1024 }, 400);
+  const deposit = async () => {
+    const slot = await post('/me/identity-document', parentToken, depositRequest, 201);
+    assert.ok(slot.uploadUrl.includes('/linguacap-identity-documents/') && !slot.uploadUrl.includes(parent.id) && slot.maxBytes === 5_242_880);
+    assert.ok(!(await sendFile(slot, identityPdf, 'application/pdf', minor.token)).ok, 'Un autre compte ne dépose pas au chemin réservé');
+    assert.ok((await sendFile(slot, identityPdf, 'application/pdf', parentToken)).ok, 'Dépôt direct du suiveur');
+    const state = await post(`/me/identity-document/${slot.id}/finalize`, parentToken, {});
+    assert.deepEqual([state.verified, state.check?.status, state.check?.mimeType], [false, 'pending', 'application/pdf']);
+    assert.equal((await post(`/me/identity-document/${slot.id}/finalize`, parentToken, {})).check.id, state.check.id, 'Finalisation rejouée');
+    return { slot, check: state.check, path: slot.uploadUrl.split('/').pop() };
+  };
+  const storedCount = (path) => localQuery(local.container, `select count(*) from storage.objects
+    where bucket_id = 'linguacap-identity-documents' and name = '${path}';`);
+  const firstPiece = await deposit();
+  assert.equal(storedCount(firstPiece.path), '1');
+  await post('/me/identity-document', parentToken, depositRequest, 409);
+  const ownRead = await fetch(firstPiece.slot.uploadUrl.replace('/storage/v1/object/', '/storage/v1/object/authenticated/'), {
+    headers: { Authorization: `Bearer ${parentToken}`, apikey: local.publishable }, signal: AbortSignal.timeout(8_000) });
+  assert.ok(!ownRead.ok, 'Le suiveur ne relit pas sa pièce une fois confiée');
+
+  // 5. Administration : droit identities.verify exigé (403 sans lui, et pour tout autre compte), adresse signée de 60 secondes
+  // pour l'administrateur autorisé ; refus avec motif puis vérification ; fichier effacé à chaque décision.
+  const fileOf = (check, token, status = 200) => api(`/admin/identity-checks/${check.id}/file`, token, { status });
+  for (const token of [parentToken, minor.token, teacher.token, admin.token]) await fileOf(firstPiece.check, token, 403);
+  await api('/admin/identity-checks', admin.token, { status: 403 });
+  assert.equal(todoCount(await bell(admin.token), 'identity_checks'), 0, 'Sans le droit, aucune pièce à traiter');
+  localSql(local.container, `update identity.profiles set admin_rank = null where admin_rank = 'chief';
+    update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`);
+  const listed = (await api('/admin/identity-checks', chief.token)).checks.find((item) => item.id === firstPiece.check.id);
+  assert.deepEqual([listed?.followerId, listed?.status, listed?.fileAvailable], [parent.id, 'pending', true]);
+  assert.ok(listed.learners.some((item) => item.learnerId === minor.id && item.under15), 'Élève lié à la pièce');
+  await api('/admin/identity-checks?status=autre', chief.token, { status: 400 });
+  assert.ok(todoCount(await bell(chief.token), 'identity_checks') >= 1, 'Pièce dans « À traiter » de qui a le droit');
+  const signedPiece = await fileOf(firstPiece.check, chief.token);
+  assert.equal(signedPiece.mimeType, 'application/pdf');
+  const readBack = await fetch(signedPiece.url, { signal: AbortSignal.timeout(8_000) });
+  assert.equal(readBack.status, 200, 'L’administrateur autorisé lit la pièce par l’adresse signée');
+  assert.ok(Buffer.from(await readBack.arrayBuffer()).subarray(0, 5).equals(Buffer.from('%PDF-')));
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: [...adminDefaults, 'identities.verify'] });
+  await post(`/admin/identity-checks/${firstPiece.check.id}/refuse`, admin.token, { reason: '  ' }, 400);
+  const refused = await post(`/admin/identity-checks/${firstPiece.check.id}/refuse`, admin.token,
+    { reason: 'Pièce illisible (recette).' });
+  assert.deepEqual([refused.status, refused.refusalReason, refused.fileAvailable], ['refused', 'Pièce illisible (recette).', false]);
+  await post(`/admin/identity-checks/${firstPiece.check.id}/verify`, admin.token, {}, 409);
+  await fileOf(firstPiece.check, admin.token, 404);
+  assert.equal(storedCount(firstPiece.path), '0', 'Fichier effacé dès la décision');
+  assert.ok(!(await fetch(signedPiece.url, { signal: AbortSignal.timeout(8_000) })).ok, 'Adresse signée sans fichier');
+  const afterRefusal = await api('/me/identity-check', parentToken);
+  assert.deepEqual([afterRefusal.verified, afterRefusal.check.status, afterRefusal.check.refusalReason],
+    [false, 'refused', 'Pièce illisible (recette).'], 'Le suiveur lit le motif');
+  const secondPiece = await deposit();
+  await post(`/admin/identity-checks/${secondPiece.check.id}/verify`, chief.token, {});
+  assert.equal(storedCount(secondPiece.path), '0', 'Fichier effacé dès la vérification');
+  const verifiedState = await api('/me/identity-check', parentToken);
+  assert.ok(verifiedState.verified && verifiedState.verifiedAt, 'Identité vérifiée');
+  await post('/me/identity-document', parentToken, depositRequest, 409);
+  assert.equal((await api(`/admin/users/${parent.id}`, chief.token)).identityCheck?.verified, true);
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: adminDefaults });
+  localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
+
+  // 6. Le parent accepte : l'échéance disparaît, le badge « Identité vérifiée » apparaît côté élève et référent.
+  const parentLink = (await api('/me/followed', parentToken)).invitations.find((item) => item.learnerId === minor.id);
+  await post(`/me/followed/${parentLink.linkId}/accept`, parentToken, { adultDeclared: true });
+  const settled = (await api('/me', minor.token)).minor;
+  assert.deepEqual([settled?.deadline ?? null, settled?.followerAccepted], [null, true], 'Suiveur accepté : plus d’échéance');
+  assert.equal((await api('/me/followers', minor.token)).followers.find((item) => item.followerId === parent.id)?.identityVerified,
+    true, 'Badge côté élève');
+  const teamView = await api(`/learners/${minor.id}/followers`, teacher.token);
+  assert.deepEqual([teamView.followerDeadline ?? null, teamView.followerAccepted], [null, true]);
+  assert.ok(teamView.followers.some((item) => item.followerId === parent.id && item.identityVerified), 'Badge côté référent');
+  await runJob();
+  assert.ok((await v3Notices(parentToken)).some((item) => item.kind === 'account_identity_verified'), 'Avis de vérification');
+
+  // 7. Échéance passée sans suiveur : suppression complète demandée par le système, avis au référent.
+  const late = await v4Learner('v4-mineur-sans-suiveur', teacher.id);
+  await put(`/learners/${late.id}/under-15`, teacher.token, { under15: true, parentalConsent: true });
+  localSql(local.container, `update identity.profiles set follower_deadline_at = now() - interval '1 minute'
+    where id = '${late.id}';`);
+  const swept = await runDaily();
+  assert.ok(swept.minorsDeleted >= 1, 'Élève supprimé par le traitement quotidien');
+  const systemDeletion = (await api('/admin/deletions?status=done', admin.token)).deletions.find((item) => item.userId === late.id);
+  assert.ok(systemDeletion?.completedAt, `Suppression exécutée (${systemDeletion?.status ?? 'absente'}${systemDeletion?.lastError ? ` : ${systemDeletion.lastError}` : ''})`);
+  assert.deepEqual([systemDeletion.requestedBy, systemDeletion.reason], ['system',
+    'Élève de moins de 15 ans sans suiveur accepté dans les 30 jours.']);
+  assert.equal(localQuery(local.container, `select count(*) from auth.users where id = '${late.id}';`), '0', 'Utilisateur Supabase supprimé');
+  await runJob();
+  assert.ok((await v3Notices(teacher.token)).some((item) => item.kind === 'account_minor_deleted' && item.link === '/espace/eleves'),
+    'Avis de suppression au référent');
+  console.log('Recette des mineurs et des pièces d’identité réussie · échéance visible de l’élève, du référent et de '
+    + 'l’administration, rappels et relance du parent une fois par jour, « À traiter », dépôt réservé au suiveur, droit '
+    + 'identities.verify, adresse signée, refus avec motif, vérification, fichiers effacés, badge, suppression « system ».');
+}
+
 // Annuaire des professeurs (EVO-023) : règles de listage, masquage, droits ; demande de suivi, acceptation avec relais du
 // contrat, refus avec motif, expiration par le traitement quotidien.
 {
