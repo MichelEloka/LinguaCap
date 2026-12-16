@@ -66,11 +66,11 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-085 | Publicités Google AdSense intégrées à la plateforme, réglables pour toute la plateforme, par emplacement et par compte (droit « Régler les publicités ») | P0 · ✅ livré | L | — |
 | EVO-086 | Textes juridiques acceptés par tout compte, invité compris, avant d’utiliser LinguaCap | P0 · ✅ livré | S | EVO-016 |
 | EVO-087 | Ciné-club conforme aux règles de YouTube : barre collée sous l’image, discrète pendant la lecture, lien « Regarder sur YouTube » | P0 · ✅ livré | S | EVO-083 |
-| EVO-088 | Fiches gratuites « Apprendre l’allemand » ouvertes à tous, avec exercice d’essai ; robots.txt, plan du site et pages introuvables non indexées | P0 · ✅ fait, à déployer | M | EVO-085 |
-| EVO-089 | Textes juridiques complétés et validés, inscription publique ouverte ; accord d’un parent confirmé pour un élève de moins de 15 ans | P0 · ✅ fait, à déployer | M | EVO-086 |
-| EVO-090 | Fiches gratuites : encadré « avant-goût » vers l’inscription et la connexion, annonce discrète pour les visiteurs (emplacement « Fiches gratuites ») | P0 · ✅ fait, à déployer | S | EVO-088 |
-| EVO-091 | Avis et notes : chaque utilisateur donne son avis et note cours, modules, exercices et examens ; indicateurs, alertes et réponses pour l’administration | P0 · ✅ fait, à déployer | L | — |
-| EVO-092 | Ouverture des inscriptions des élèves et des professeurs réglée par l’administration (droit délégable « Ouvrir ou fermer les inscriptions ») | P0 · ✅ fait, à déployer | S | EVO-089 |
+| EVO-088 | Fiches gratuites « Apprendre l’allemand » ouvertes à tous, avec exercice d’essai ; robots.txt, plan du site et pages introuvables non indexées | P0 · ✅ livré | M | EVO-085 |
+| EVO-089 | Textes juridiques complétés et validés, inscription publique ouverte ; accord d’un parent confirmé pour un élève de moins de 15 ans | P0 · ✅ livré | M | EVO-086 |
+| EVO-090 | Fiches gratuites : encadré « avant-goût » vers l’inscription et la connexion, annonce discrète pour les visiteurs (emplacement « Fiches gratuites ») | P0 · ✅ livré | S | EVO-088 |
+| EVO-091 | Avis et notes : chaque utilisateur donne son avis et note cours, modules, exercices et examens ; indicateurs, alertes et réponses pour l’administration | P0 · ✅ livré | L | — |
+| EVO-092 | Ouverture des inscriptions des élèves et des professeurs réglée par l’administration (droit délégable « Ouvrir ou fermer les inscriptions ») | P0 · ✅ livré | S | EVO-089 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -573,7 +573,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Lien « Regarder sur YouTube » dans la barre, aux couleurs de LinguaCap avec une icône neutre (« YouTube » quand la
     place manque, icône seule sur téléphone) : la vidéo s’ouvre dans un nouvel onglet au moment regardé et se met en
     pause dans LinguaCap. Le logo de YouTube reste celui du lecteur, intact.
-- ✅ **EVO-088 Fiches gratuites « Apprendre l’allemand ».** *Fait le 15/12/2026, à déployer.* Pour l’examen
+- ✅ **EVO-088 Fiches gratuites « Apprendre l’allemand ».** *Fait le 15/12/2026, livré en production le 16/12/2026.* Pour l’examen
   AdSense, le site manquait de contenu public : la vitrine, l’application mobile et les textes juridiques seulement. Le
   responsable produit a demandé de faire sans lui le contenu public, la page « À propos et contact » attendant ses
   réponses sur l’éditeur.
@@ -590,7 +590,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Moteurs de recherche : `robots.txt` (espaces connectés et API exclus, robot d’AdSense admis partout) et
     `sitemap.xml` (accueil, fiches, application, textes juridiques) publiés par la version hébergée ; une adresse
     inconnue, fiche comprise, affiche « Page introuvable » avec la consigne de ne pas l’indexer.
-- ✅ **EVO-089 Textes juridiques validés, inscription ouverte, accord d’un parent.** *Fait le 16/12/2026, à déployer.*
+- ✅ **EVO-089 Textes juridiques validés, inscription ouverte, accord d’un parent.** *Fait le 16/12/2026, livré en production le 16/12/2026.*
   Le responsable produit fournit les informations de l’éditeur et demande d’ouvrir l’inscription.
   - Textes complétés : éditeur Michel Eloka, à titre individuel, Paris (75008) ; contact contact@emichfer.org ; droit
     camerounais, protections impératives du pays de résidence gardées ; réclamation à la CNIL ou à l’autorité du pays ;
@@ -603,7 +603,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Moins de 15 ans : l’invitation d’un élève demande toujours son âge ; « moins de 15 ans » exige de cocher « J’ai
     l’accord écrit d’un parent ou du représentant légal… », de même que le passage d’un élève à « moins de 15 ans » dans
     sa fiche (fenêtre de confirmation). Le serveur refuse sans cet accord et le garde dans l’historique (auteur, date).
-- ✅ **EVO-090 Fiches gratuites : avant-goût et annonce discrète.** *Fait le 16/12/2026, à déployer.* Demande du
+- ✅ **EVO-090 Fiches gratuites : avant-goût et annonce discrète.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Demande du
   responsable produit : les fiches ne sont qu’un « amuse-gueule », avec de quoi s’inscrire ou se connecter, et des
   publicités discrètes sur la version gratuite.
   - Encadré « Ces fiches ne sont qu’un avant-goût » en bas de chaque page : ce qu’apporte le parcours complet,
@@ -612,7 +612,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     jamais au milieu d’une explication ni d’un exercice, aucune pour un compte connecté.
   - Nouvel emplacement « Fiches gratuites » dans « Publicités » (réglage général et interrupteur), lu sans compte par
     `GET /public/ads` ; il réutilise le bloc AdSense de la bibliothèque.
-- ✅ **EVO-091 Avis et notes.** *Fait le 16/12/2026, à déployer.* Demande du responsable produit, 16/12/2026 : chaque utilisateur donne son
+- ✅ **EVO-091 Avis et notes.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Demande du responsable produit, 16/12/2026 : chaque utilisateur donne son
   avis sur l’application, une fonctionnalité ou les cours, et note chaque cours, module, exercice ou examen ; les avis
   remontent à l’administration, avec des indicateurs pour améliorer l’expérience. Décisions : tous les comptes ;
   administration seule ; avis nominatifs, réponse et « traité » avec avis à l’auteur ; note de recommandation (0 à 10)
@@ -636,7 +636,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     l’auteur dans sa cloche ; « Avis des utilisateurs » dans la cloche de l’administration et son récapitulatif.
   - Données : 6 tables de Suivi ; à l’effacement d’un compte, avis, réponses et invitations effacés, notes et
     recommandations gardées sans lien ; textes juridiques précisés (version inchangée).
-- ✅ **EVO-092 Ouverture des inscriptions par profil.** *Fait le 16/12/2026, à déployer.* Demande du responsable
+- ✅ **EVO-092 Ouverture des inscriptions par profil.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Demande du responsable
   produit, 16/12/2026 : l’administration ouvre ou ferme les inscriptions des professeurs ou des élèves, avec la même
   délégation de droit que les autres réglages.
   - Carte « Ouverture des inscriptions » en tête de l’onglet « Demandes d’inscription » (Utilisateurs) : un interrupteur
@@ -855,9 +855,9 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     EVO-084 (vitrine dans le navigateur, pas dans l’application) ; livrés en production le 15/12/2026.
 13. ✅ **« Publicité »** : EVO-085 (annonces Google AdSense), EVO-086 (textes juridiques acceptés par tous) ; livrés en production le 15/12/2026.
 14. ✅ **« Ciné-club conforme »** : EVO-087 (barre sous l’image, lien « Regarder sur YouTube ») ; livré en production le 15/12/2026.
-15. **« Contenu public et ouverture »** : EVO-088 (fiches « Apprendre l’allemand », robots.txt, plan du site), EVO-089
-    (textes validés, inscription ouverte, accord d’un parent), EVO-090 (avant-goût et annonce des fiches) ; faits, à
-    déployer avec EVO-091 (avis et notes) et EVO-092 (ouverture des inscriptions par profil), faits.
+15. ✅ **« Contenu public et ouverture »** : EVO-088 (fiches « Apprendre l’allemand », robots.txt, plan du site), EVO-089
+    (textes validés, inscription ouverte, accord d’un parent), EVO-090 (avant-goût et annonce des fiches), EVO-091 (avis
+    et notes), EVO-092 (ouverture des inscriptions par profil) ; livrés en production le 16/12/2026.
 
 ## Questions encore ouvertes
 
