@@ -77,6 +77,8 @@ class ForwardingTest {
         static volatile int catalogueStatus = 200;
         /** Profil renvoyé par Identités à `/v1/me` (état d'accès de la vague 3 compris). */
         static volatile String me = OPEN_PROFILE;
+        /** Statut de la réponse de /v1/me (403 : session sans compte LinguaCap, ou compte refusé). */
+        static volatile int meStatus = 200;
         static final HttpServer SERVER = start();
 
         private static HttpServer start() {
@@ -117,7 +119,7 @@ class ForwardingTest {
                 answer = valid ? "{\"id\":\"" + USER_ID + "\",\"aud\":\"authenticated\",\"email\":\"prof@example.test\","
                         + "\"email_confirmed_at\":\"2026-11-24T08:00:00Z\"}" : "{\"msg\":\"invalid\"}";
             } else if (path.equals("/v1/me")) {
-                status = 200;
+                status = meStatus;
                 answer = me;
             } else if (path.equals("/v1/public/signup")) {
                 status = 202;
@@ -127,7 +129,10 @@ class ForwardingTest {
                 answer = "{\"placements\":[\"fiches\"]}";
             } else if (path.equals("/v1/public/signup-settings")) {
                 status = 200;
-                answer = "{\"learner\":true,\"teacher\":false}";
+                answer = "{\"learner\":true,\"teacher\":false,\"immediateAccess\":true}";
+            } else if (path.equals("/v1/signup/completion")) {
+                status = 200;
+                answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             } else if (path.equals("/v1/public/languages")) {
                 status = catalogueStatus;
                 answer = status == 200 ? LANGUAGES : "{\"code\":\"UNAVAILABLE\",\"message\":\"Catalogue indisponible.\"}";
@@ -182,6 +187,7 @@ class ForwardingTest {
     void reset() {
         Stub.catalogueStatus = 200;
         Stub.me = OPEN_PROFILE;
+        Stub.meStatus = 200;
         Stub.HEADERS.clear();
         Stub.BODIES.clear();
     }
@@ -555,6 +561,52 @@ class ForwardingTest {
         Stub.HEADERS.clear();
         authorized().when().get("/api/v1/me/inconnu").then().statusCode(404).body("code", equalTo("NOT_FOUND"));
         assertTrue(Stub.HEADERS.isEmpty(), "aucune vérification pour une route inconnue");
+    }
+
+    /**
+     * Inscription à terminer (EVO-097, première connexion avec Google) : seule route relayée pour une session qui n'a
+     * pas encore de compte LinguaCap (403 SIGNUP_REQUIRED au profil). La session est revérifiée et son adresse vérifiée
+     * part avec la demande. Tout autre refus du profil arrête la route, comme les autres.
+     */
+    @Test
+    void lInscriptionATerminerEstRelayeeSansCompteAvecLAdresseVerifiee() throws IOException {
+        String request = "{\"role\":\"learner\",\"displayName\":\"Ada Lovelace\",\"languageId\":\"de\","
+                + "\"termsVersion\":\"2026-12\",\"privacyVersion\":\"2026-12\",\"adult\":true}";
+        // Aucun compte : le profil répond 403 SIGNUP_REQUIRED, ce qui ne laisse passer que cette route.
+        Stub.meStatus = 403;
+        Stub.me = "{\"code\":\"SIGNUP_REQUIRED\",\"message\":\"Terminez votre inscription.\"}";
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body(request).when().post("/api/v1/signup/completion")
+                .then().statusCode(200).header("Cache-Control", "no-store").body("method", equalTo("POST"));
+        Map<String, String> sent = Stub.HEADERS.get("/v1/signup/completion");
+        assertEquals(Stub.JSON.readTree(request), Stub.JSON.readTree(Stub.BODIES.get("/v1/signup/completion")), "corps transmis tel quel");
+        assertEquals(USER_ID, sent.get("x-linguacap-actor"));
+        assertEquals("prof@example.test", sent.get("x-linguacap-actor-email"), "adresse vérifiée de la session");
+        assertEquals("true", sent.get("x-linguacap-actor-email-verified"));
+        assertNull(sent.get("authorization"), "aucun jeton vers Identités");
+        assertTrue(Stub.HEADERS.containsKey("/auth/v1/user"), "session revérifiée auprès de Supabase");
+        // Les autres routes restent fermées à une session sans compte.
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/learners").then().statusCode(403).body("code", equalTo("SIGNUP_REQUIRED"));
+        assertFalse(Stub.HEADERS.containsKey("/v1/learners"), "aucune autre route pour une session sans compte");
+        // Un autre refus du profil (compte désactivé, supprimé…) arrête aussi l'inscription à terminer.
+        Stub.me = "{\"code\":\"FORBIDDEN\",\"message\":\"Ce compte est désactivé.\"}";
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body(request).when().post("/api/v1/signup/completion")
+                .then().statusCode(403).body("code", equalTo("FORBIDDEN"));
+        assertFalse(Stub.HEADERS.containsKey("/v1/signup/completion"), "refus du profil : rien n'est relayé");
+        Stub.meStatus = 403;
+        Stub.me = "{\"code\":\"SIGNUP_REQUIRED\",\"message\":\"Terminez votre inscription.\"}";
+        // Aucun paramètre, aucune lecture : la route ne sert qu'à terminer une inscription.
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body(request).when().post("/api/v1/signup/completion?role=teacher")
+                .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+        authorized().when().get("/api/v1/signup/completion").then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        assertFalse(Stub.HEADERS.containsKey("/v1/signup/completion"), "aucun relais d'une demande refusée");
+        // Sans session : 401, rien n'est relayé.
+        given().header("X-Linguacap-Origin", ORIGIN).contentType(ContentType.JSON).body(request)
+                .when().post("/api/v1/signup/completion").then().statusCode(401).body("code", equalTo("UNAUTHENTICATED"));
+        assertFalse(Stub.HEADERS.containsKey("/v1/signup/completion"));
     }
 
     /** Textes juridiques acceptés par un compte existant (§7.6) : relayés à Identités comme les autres routes me/*, sans jeton. */

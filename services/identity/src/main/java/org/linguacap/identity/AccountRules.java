@@ -281,12 +281,27 @@ final class AccountRules {
     }
 
     /**
-     * Ouverture des inscriptions (EVO-092) : droit « signups.open » (supra et chef administrateur par défaut, ou
-     * administrateur qui l'a reçu ; 403) ; learner, teacher ou les deux sont attendus (400).
+     * Réglages des inscriptions : chaque réglage demandé exige son droit (403), au moins un réglage est attendu (400).
+     * Ouverture par rôle (EVO-092) : « signups.open » ; accès immédiat (EVO-095) : « signups.immediate » (supra et chef
+     * administrateur par défaut, ou administrateur qui a reçu le droit) ; téléphone exigé (EVO-096) : supra ou chef
+     * administrateur seulement, et jamais activé tant que le service de SMS n'est pas configuré (409).
      */
-    static void checkSignupSettingsChange(Account caller, Boolean learner, Boolean teacher) {
-        AdminRights.require(caller, AdminRights.SIGNUPS_OPEN);
-        if (learner == null && teacher == null) throw HttpError.badRequest("Indiquez learner, teacher ou les deux.");
+    private static final String PHONE_NOT_READY = "La vérification du téléphone n’est pas encore en service : configurez d’abord l’envoi des SMS.";
+
+    static void checkSignupSettingsChange(Account caller, SignupSettings.Change change, boolean phoneAvailable) {
+        if (change == null || change.empty()) {
+            throw HttpError.badRequest("Indiquez learner, teacher, immediateAccess ou phoneRequired.");
+        }
+        if (change.learner() != null || change.teacher() != null) AdminRights.require(caller, AdminRights.SIGNUPS_OPEN);
+        if (change.immediateAccess() != null) AdminRights.require(caller, AdminRights.SIGNUPS_IMMEDIATE);
+        if (change.phoneRequired() != null) {
+            if (!AdminRights.superAdmin(caller) && !AdminRights.chief(caller)) {
+                throw HttpError.forbidden("Seul le supra ou le chef administrateur règle la vérification du téléphone.");
+            }
+            if (change.phoneRequired() && !phoneAvailable) {
+                throw HttpError.conflict(PHONE_NOT_READY);
+            }
+        }
     }
 
     /**

@@ -181,18 +181,33 @@ class IdentityDatabaseTest {
         return new Erasure.Engine(ledger, ports);
     }
 
+    /** Accès immédiat coupé (EVO-095) : le compte attend la validation de l'administration, comme avant. */
+    private void validationFirst() throws SQLException {
+        execute("update identity.signup_settings set immediate_access = false where singleton");
+    }
+
     @Test
     void uneInscriptionOuvreUnCompteEnAttentePuisValide() throws SQLException {
+        validationFirst();
         UUID admin = admin();
         String email = "inscription-" + UUID.randomUUID().toString().substring(0, 8) + "@test.example.org";
-        SignupStore.Prepared prepared = signups.prepare(form("learner", email), "");
+        SignupStore.Prepared prepared = (SignupStore.Prepared) signups.prepare(form("learner", email), "");
         assertNotNull(prepared);
         assertTrue(prepared.createdInvitation());
-        // Demande ouverte pour la même adresse : ignorée en silence.
-        assertNull(signups.prepare(form("learner", email), ""));
 
         UUID userId = UUID.randomUUID();
         signups.delivered(prepared, userId, "");
+        // EVO-094 : demande ouverte pour la même adresse, lien envoyé il y a moins de 5 minutes : rien de plus.
+        assertNull(signups.prepare(form("learner", email), ""));
+        // Plus tard, le formulaire rempli de nouveau renvoie le même lien (aucune nouvelle demande).
+        execute("update identity.invitations set last_sent_at = now() - interval '6 minutes' where email = ?", email);
+        SignupStore.PendingLink again = (SignupStore.PendingLink) signups.prepare(form("learner", email), "");
+        assertTrue(again.signup());
+        assertEquals(prepared.invitationId(), again.invitationId());
+        assertEquals(userId, again.knownUserId());
+        signups.resent(again, userId, "");
+        assertEquals("2", text("select send_count from identity.invitations where email = ?", email));
+        assertEquals("1", text("select count(*) from identity.signup_requests where email = ?", email));
         Account pending = identities.activate(userId, email, "");
         assertEquals("pending", pending.status());
         assertEquals(AccountRules.ACCESS_PENDING, AccountRules.accessState(pending));
@@ -216,8 +231,85 @@ class IdentityDatabaseTest {
                 and subject_id = ?""", userId.toString()));
         assertEquals("0", text("select count(*) from identity.outbox_events where type = 'identity.teacher_assigned' "
                 + "and subject_id = ?", userId.toString()));
-        // Adresse désormais connue : nouvelle demande ignorée en silence (202 sans envoi).
-        assertNull(signups.prepare(form("teacher", email), ""));
+        // Adresse désormais connue (EVO-094) : rappel « vous avez déjà un compte », sans nouvelle demande.
+        SignupStore.KnownAccount known = (SignupStore.KnownAccount) signups.prepare(form("teacher", email), "");
+        assertEquals(userId, known.userId());
+        assertEquals("1", text("select count(*) from identity.signup_requests where email = ?", email));
+    }
+
+    /**
+     * EVO-095 : accès immédiat (réglage par défaut) : l'adresse vérifiée ouvre le compte aussitôt, la demande reste à
+     * examiner. Valider clôt l'examen sans rien changer au compte ; refuser le supprime comme une demande en attente.
+     */
+    @Test
+    void lAccesImmediatOuvreLeCompteEtLaDemandeResteAExaminer() throws SQLException {
+        UUID admin = admin();
+        String email = "immediat-" + UUID.randomUUID().toString().substring(0, 8) + "@test.example.org";
+        SignupStore.Prepared prepared = (SignupStore.Prepared) signups.prepare(form("teacher", email), "");
+        UUID userId = UUID.randomUUID();
+        signups.delivered(prepared, userId, "");
+        Account open = identities.activate(userId, email, "");
+        assertEquals("active", open.status());
+        assertEquals(AccountRules.ACCESS_OPEN, AccountRules.accessState(open));
+        assertEquals("awaiting_approval", text("select status from identity.signup_requests where id = ?",
+                prepared.requestId()));
+        assertNotNull(text("select access_opened_at from identity.signup_requests where id = ?", prepared.requestId()));
+        assertEquals(1, events("identity.account_activated", userId));
+        assertEquals("true", text("""
+                select data->>'immediate' from identity.outbox_events where type = 'identity.account_activated'
+                and subject_id = ?""", userId.toString()));
+        // Professeur : questionnaire d'accueil prérempli avec les langues de sa demande, comme après une validation.
+        assertEquals("{de}", text("select languages::text from identity.teacher_profiles where profile_id = ?", userId));
+        assertFalse(AccountRules.termsPending(open, TERMS));
+        SignupResource.SignupDetail detail = signups.detail(prepared.requestId());
+        assertTrue(detail.accessOpened());
+        assertEquals("email", detail.source());
+
+        SignupStore.Decision decision = signups.approve(admin, prepared.requestId(), null, "Profil vérifié", "");
+        assertFalse(decision.opened(), "compte déjà ouvert : aucun courriel de validation");
+        assertEquals("approved", text("select status from identity.signup_requests where id = ?", prepared.requestId()));
+        assertEquals(1, events("identity.account_activated", userId), "pas de seconde activation");
+
+        // Une autre inscription à accès immédiat, refusée : le compte ouvert est supprimé.
+        String other = "immediat-refus-" + UUID.randomUUID().toString().substring(0, 8) + "@test.example.org";
+        SignupStore.Prepared second = (SignupStore.Prepared) signups.prepare(form("learner", other), "");
+        UUID secondUser = UUID.randomUUID();
+        signups.delivered(second, secondUser, "");
+        assertEquals("active", identities.activate(secondUser, other, "").status());
+        SignupStore.Rejection rejection = signups.reject(admin, second.requestId(), "Inscription frauduleuse", "");
+        int[] auth = {0};
+        assertEquals(Erasure.Outcome.DONE, engine(auth).run(rejection.deletionId()));
+        assertEquals("erased", text("select status from identity.profiles where id = ?", secondUser));
+    }
+
+    /**
+     * EVO-097 : une session Google sans compte termine son inscription : demande « google » déjà vérifiée, compte
+     * ouvert (accès immédiat) ou en attente, textes acceptés ; une demande par e-mail non confirmée est close.
+     */
+    @Test
+    void uneSessionGoogleTermineSonInscription() throws SQLException {
+        String email = "google-" + UUID.randomUUID().toString().substring(0, 8) + "@test.example.org";
+        SignupStore.Prepared byMail = (SignupStore.Prepared) signups.prepare(form("learner", email), "");
+        signups.delivered(byMail, UUID.randomUUID(), "");
+        UUID userId = UUID.randomUUID();
+        Account account = signups.complete(userId, form("learner", email), true, "");
+        assertEquals("active", account.status());
+        assertEquals(email, account.email());
+        assertEquals("expired", text("select status from identity.signup_requests where id = ?", byMail.requestId()));
+        assertNotNull(text("select cancelled_at from identity.invitations where email = ?", email));
+        assertEquals("google", text("select source from identity.signup_requests where user_id = ?", userId));
+        assertEquals("awaiting_approval", text("select status from identity.signup_requests where user_id = ?", userId));
+        assertEquals("2", text("select count(*) from identity.terms_acceptances where user_id = ?", userId));
+        assertEquals(1, events("identity.account_activated", userId));
+        // Déjà inscrit : 409.
+        assertEquals(409, status(() -> signups.complete(userId, form("learner", email), true, "")));
+
+        validationFirst();
+        String later = "google-attente-" + UUID.randomUUID().toString().substring(0, 8) + "@test.example.org";
+        UUID waiting = UUID.randomUUID();
+        Account pending = signups.complete(waiting, form("teacher", later), false, "");
+        assertEquals("pending", pending.status());
+        assertEquals(0, events("identity.account_activated", waiting));
     }
 
     @Test
@@ -238,9 +330,10 @@ class IdentityDatabaseTest {
 
     @Test
     void unRefusEffaceLeCompteAussitot() throws SQLException {
+        validationFirst();
         UUID admin = admin();
         String email = "refus-" + UUID.randomUUID().toString().substring(0, 8) + "@test.example.org";
-        SignupStore.Prepared prepared = signups.prepare(form("teacher", email), "");
+        SignupStore.Prepared prepared = (SignupStore.Prepared) signups.prepare(form("teacher", email), "");
         UUID userId = UUID.randomUUID();
         signups.delivered(prepared, userId, "");
         identities.activate(userId, email, "");
@@ -448,7 +541,7 @@ class IdentityDatabaseTest {
                 "learner", null, "de");
         assertTrue(invitation.testAccount());
         execute("update identity.invitations set expires_at = now() - interval '1 minute' where id = ?", invitation.id());
-        SignupStore.Prepared prepared = signups.prepare(form("learner", email), "");
+        SignupStore.Prepared prepared = (SignupStore.Prepared) signups.prepare(form("learner", email), "");
         assertNotNull(prepared);
         assertEquals(invitation.id(), prepared.invitationId());
         assertEquals("false", text("select test_account::text from identity.invitations where id = ?", invitation.id()));

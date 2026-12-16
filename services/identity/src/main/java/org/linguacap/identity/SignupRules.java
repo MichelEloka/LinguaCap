@@ -37,6 +37,14 @@ final class SignupRules {
             + "confirmer votre adresse et choisir votre mot de passe.";
     private static final Set<String> FIELDS = Set.of("role", "displayName", "email", "languageId", "languages",
             "motivation", "link", "termsVersion", "privacyVersion", "adult", "captchaToken");
+    /** Champs refusés quand une session termine son inscription : son adresse est déjà vérifiée, pas d'anti-robot. */
+    private static final Set<String> SESSION_FORBIDDEN = Set.of("email", "captchaToken");
+    /**
+     * Lien encore valable redemandé par le formulaire (EVO-094 : demande non confirmée, invitation en cours) : renvoyé
+     * au plus toutes les 5 minutes, six envois au plus par lien.
+     */
+    static final int RESEND_MINUTES = 5;
+    static final int RESEND_MAX_SENDS = 6;
     private static final Pattern VERSION = Pattern.compile("[0-9]{4}-[0-9]{2}");
     private static final Pattern LINK = Pattern.compile("https://[^\\s]{4," + MAX_LINK + "}");
 
@@ -55,16 +63,39 @@ final class SignupRules {
      * ouverte ou des textes juridiques qui ont changé depuis l'affichage du formulaire.
      */
     static SignupForm check(JsonNode body, Set<String> openLanguages, String currentTermsVersion) {
+        return check(body, openLanguages, currentTermsVersion, null);
+    }
+
+    /**
+     * Inscription à terminer par une session déjà reconnue (EVO-097, première connexion avec Google) : mêmes règles,
+     * sans adresse (celle de la session, vérifiée, est reprise telle quelle) ni vérification anti-robot (la session
+     * en tient lieu). 400 si l'un de ces deux champs est envoyé.
+     */
+    static SignupForm checkCompletion(JsonNode body, String verifiedEmail, Set<String> openLanguages,
+                                      String currentTermsVersion) {
+        String email = AccountRules.normalizeEmail(verifiedEmail);
+        if (!AccountRules.validEmail(email)) {
+            throw HttpError.forbidden("L’adresse de cette session n’est pas vérifiée : reconnectez-vous.");
+        }
+        return check(body, openLanguages, currentTermsVersion, email);
+    }
+
+    /** sessionEmail null : demande publique (adresse et anti-robot attendus) ; sinon inscription d'une session. */
+    private static SignupForm check(JsonNode body, Set<String> openLanguages, String currentTermsVersion,
+                                    String sessionEmail) {
         if (body == null || !body.isObject()) throw HttpError.badRequest("La demande doit être un objet JSON.");
+        boolean session = sessionEmail != null;
         body.fieldNames().forEachRemaining(field -> {
-            if (!FIELDS.contains(field)) throw HttpError.badRequest("Champ inconnu : " + field + ".");
+            if (!FIELDS.contains(field) || session && SESSION_FORBIDDEN.contains(field)) {
+                throw HttpError.badRequest("Champ inconnu : " + field + ".");
+            }
         });
         String role = text(body, "role");
         if (!"learner".equals(role) && !"teacher".equals(role)) {
             throw HttpError.badRequest("Choisissez « J’apprends une langue » ou « J’enseigne ».");
         }
         String displayName = AccountRules.checkDisplayName(text(body, "displayName"));
-        String email = AccountRules.normalizeEmail(text(body, "email"));
+        String email = session ? sessionEmail : AccountRules.normalizeEmail(text(body, "email"));
         if (!AccountRules.validEmail(email)) throw HttpError.badRequest("L’adresse e-mail est invalide.");
         if (!body.path("adult").isBoolean() || !body.path("adult").asBoolean()) {
             throw HttpError.badRequest("L’inscription est réservée aux personnes de 15 ans ou plus.");
@@ -78,8 +109,8 @@ final class SignupRules {
             throw HttpError.conflict("Les conditions d’utilisation ou la politique de confidentialité ont changé : "
                     + "rechargez la page pour lire la version en vigueur.");
         }
-        String token = text(body, "captchaToken");
-        if (token == null || token.isBlank() || token.length() > MAX_CAPTCHA_TOKEN) {
+        String token = session ? "" : text(body, "captchaToken");
+        if (!session && (token == null || token.isBlank() || token.length() > MAX_CAPTCHA_TOKEN)) {
             throw HttpError.badRequest("Validez la vérification anti-robot.");
         }
         if ("learner".equals(role)) {
@@ -166,9 +197,17 @@ final class SignupRules {
         return text;
     }
 
+    /** Un lien déjà envoyé peut-il repartir ? Pas avant RESEND_MINUTES, ni au-delà de RESEND_MAX_SENDS envois. */
+    static boolean mayResend(java.time.OffsetDateTime lastSentAt, int sendCount, java.time.OffsetDateTime now) {
+        if (sendCount >= RESEND_MAX_SENDS) return false;
+        return lastSentAt == null || !lastSentAt.plusMinutes(RESEND_MINUTES).isAfter(now);
+    }
+
     /**
      * Sort d'une nouvelle demande pour une adresse : null si elle peut être enregistrée, sinon la raison pour laquelle
-     * elle est ignorée en silence (même réponse 202, aucun envoi). knownAccount : profil existant pour cette adresse ;
+     * aucune demande n'est créée (même réponse 202). Depuis EVO-094, la personne n'est plus laissée sans nouvelles :
+     * « account » reçoit un rappel (« vous avez déjà un compte »), « open_request » et « invitation » reçoivent de
+     * nouveau leur lien ; seul « address_limit » reste sans envoi. knownAccount : profil existant pour cette adresse ;
      * openRequest : demande ouverte ; recentRequests : demandes des 30 derniers jours ; invitationStatus : statut de
      * l'invitation de l'adresse (null si aucune) ; signupInvitation : invitation née d'une inscription.
      */

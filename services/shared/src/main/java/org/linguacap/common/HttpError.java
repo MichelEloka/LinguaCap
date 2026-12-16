@@ -9,6 +9,11 @@ import java.util.Map;
 public final class HttpError {
     /** Code d'erreur d'un compte dont l'accès est restreint (vague 3 : inscription en attente, suppression programmée). */
     public static final String ACCOUNT_RESTRICTED = "ACCOUNT_RESTRICTED";
+    /**
+     * Code d'erreur d'une session reconnue (adresse vérifiée) qui n'a pas encore de compte LinguaCap (EVO-097, première
+     * connexion avec Google) : l'interface propose de terminer l'inscription.
+     */
+    public static final String SIGNUP_REQUIRED = "SIGNUP_REQUIRED";
     private static final String ERROR_CODE = "[A-Z][A-Z_]{0,63}";
     private static final String ACCESS_STATE = "[a-z][a-z_]{0,39}";
 
@@ -42,6 +47,11 @@ public final class HttpError {
         }
         body.put("message", message);
         return build(403, body);
+    }
+
+    /** 403 {@code { code: "SIGNUP_REQUIRED", message }} : session reconnue, inscription à terminer. */
+    public static WebApplicationException signupRequired(String message) {
+        return create(403, SIGNUP_REQUIRED, message);
     }
 
     private static WebApplicationException create(int status, String code, String message) {

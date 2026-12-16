@@ -25,6 +25,8 @@ async function json(url, { method = 'GET', headers = {}, body, status = 200 } = 
     const details = await result.json().catch(() => ({}));
     assert.equal(result.status, status, `${method} ${new URL(url).pathname} · ${details.code ?? details.error_code ?? ''} ${details.message ?? ''}`);
   }
+  // Réponse sans contenu (204) : rien à lire.
+  if (result.status === 204) return null;
   return result.json();
 }
 
@@ -3478,6 +3480,10 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const signupOf = async (email, status = 'awaiting_approval') => (await api(`/admin/signups?status=${status}`, admin.token)).signups
     .find((item) => item.email === email);
   const loginFails = v3LoginFails;
+  // Accès immédiat (EVO-095) en service par défaut : les étapes 7 à 9 suivent le parcours avec validation d'abord (réglage
+  // coupé) ; l'accès immédiat, les nouvelles des adresses connues (EVO-094) et l'inscription terminée par une session
+  // (EVO-097) sont vérifiés à l'étape 10.
+  localSql(local.container, 'update identity.signup_settings set immediate_access = false;');
 
   // 7. Demande (202) ; courriel d'invitation ; activation : en attente, toute autre route refusée (403 ACCOUNT_RESTRICTED).
   const learnerRequest = request('eleve');
@@ -3499,11 +3505,12 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
     'Compte en attente listé sur filtre seulement (GET /admin/users?status=pending)');
   assert.ok(todoCount(await bell(admin.token), 'signups') >= 1, 'Compte « signups » dans la cloche de l’administration');
 
-  // 8. Adresse déjà utilisée : 202 sans courriel ; jeton anti-robot faux : 403 ; corps invalides : 400.
+  // 8. Adresse déjà utilisée : 202 sans lien d'activation (le rappel « vous avez déjà un compte » d'EVO-094 part par
+  // Resend, absent de la recette) ; jeton anti-robot faux : 403 ; corps invalides : 400.
   const mailsBefore = (await inbox(teacher.email)).length;
   await signup(request('existant', { email: teacher.email }));
   await new Promise((resolve) => setTimeout(resolve, 1_500));
-  assert.equal((await inbox(teacher.email)).length, mailsBefore, 'Aucun courriel vers une adresse déjà utilisée');
+  assert.equal((await inbox(teacher.email)).length, mailsBefore, 'Aucun lien d’activation vers une adresse déjà utilisée');
   await signup(request('robot', { captchaToken: 'jeton-faux' }), 403);
   await signup(request('mineur', { adult: false }), 400);
   await signup(request('inconnu', { surnom: 'x' }), 400);
@@ -3516,7 +3523,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   // avant la vérification anti-robot, les demandes déjà reçues restent à traiter.
   localSql(local.container, `update identity.profiles set admin_rank = null where admin_rank = 'chief';
     update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`);
-  assert.deepEqual(await api('/public/signup-settings'), { learner: true, teacher: true });
+  assert.deepEqual(await api('/public/signup-settings'), { learner: true, teacher: true, immediateAccess: false });
   const opening = await api('/admin/signup-settings', admin.token);
   assert.deepEqual([opening.learner, opening.teacher, opening.available], [true, true, true]);
   await api('/admin/signup-settings', teacher.token, { status: 403 });
@@ -3525,7 +3532,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const teachersClosed = await put('/admin/signup-settings', chief.token, { teacher: false });
   assert.deepEqual([teachersClosed.learner, teachersClosed.teacher], [true, false]);
   assert.ok(teachersClosed.updatedAt, 'Dernier changement daté');
-  assert.deepEqual(await api('/public/signup-settings'), { learner: true, teacher: false });
+  assert.deepEqual(await api('/public/signup-settings'), { learner: true, teacher: false, immediateAccess: false });
   const closedTeacherRequest = request('prof-ferme', { role: 'teacher', languageId: undefined, languages: ['de'],
     motivation: 'Professeur d’allemand depuis dix ans, en lycée puis auprès d’adultes.', captchaToken: 'jeton-faux' });
   assert.equal((await signup(closedTeacherRequest, 409)).message, 'Les inscriptions des professeurs sont fermées pour le moment.');
@@ -3578,9 +3585,86 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   assert.equal((await post('/me/terms', teacher.token, { termsVersion: '2026-12', privacyVersion: '2026-12' })).termsPending, false);
   const accepted = await api('/me', teacher.token);
   assert.deepEqual([accepted.access.state, accepted.termsPending], ['open', false], 'Textes acceptés, compte ouvert');
+
+  // 10. EVO-095 : accès immédiat, droit délégable « signups.immediate » (supra et chef d'office) ; téléphone exigé (EVO-096)
+  // réservé au supra et au chef, refusé tant que l'envoi des SMS n'est pas configuré (le cas de la recette).
+  localSql(local.container, `update identity.profiles set admin_rank = null where admin_rank = 'chief';
+    update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`);
+  await put('/admin/signup-settings', admin.token, { immediateAccess: true }, 403);
+  await put('/admin/signup-settings', admin.token, { phoneRequired: false }, 403);
+  await put('/admin/signup-settings', chief.token, { phoneRequired: true }, 409);
+  const immediateOn = await put('/admin/signup-settings', chief.token, { immediateAccess: true });
+  assert.deepEqual([immediateOn.immediateAccess, immediateOn.phoneRequired, immediateOn.phoneAvailable, immediateOn.learner],
+    [true, false, false, true], 'Accès immédiat rétabli, téléphone non exigé, SMS non configurés');
+  assert.deepEqual(await api('/public/signup-settings'), { learner: true, teacher: true, immediateAccess: true });
+  const immediateRequest = request('immediat');
+  await signup(immediateRequest);
+  const immediateToken = await followInvitation(immediateRequest.email);
+  const immediateMe = await api('/me', immediateToken);
+  assert.equal(immediateMe.access.state, 'open', 'Accès immédiat : le compte s’ouvre dès l’adresse vérifiée');
+  const openedRequest = await signupOf(immediateRequest.email);
+  assert.deepEqual([openedRequest.status, openedRequest.accessOpened, openedRequest.source], ['awaiting_approval', true, 'email'],
+    'La demande d’un compte déjà ouvert reste à examiner');
+  assert.equal(localQuery(local.container, `select data->>'immediate' from identity.outbox_events where type = 'identity.account_activated'
+    and subject_id = '${immediateMe.id}' order by sequence desc limit 1;`), 'true', 'account_activated porte immediate: true');
+  const confirmedRequest = await post(`/admin/signups/${openedRequest.id}/approve`, admin.token, {});
+  assert.equal(confirmedRequest.user.status, 'active');
+  assert.equal((await api(`/admin/signups/${openedRequest.id}`, admin.token)).status, 'approved', 'Validation : examen clos');
+
+  // EVO-094 : formulaire rempli de nouveau pour une demande pas encore confirmée : rien avant 5 minutes, puis le lien repart.
+  const unconfirmed = request('non-confirmee');
+  await signup(unconfirmed);
+  let unconfirmedMails = 0;
+  for (let attempt = 0; attempt < 20 && !unconfirmedMails; attempt++) {
+    unconfirmedMails = (await inbox(unconfirmed.email)).length;
+    if (!unconfirmedMails) await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  assert.equal(unconfirmedMails, 1, 'Premier lien d’activation reçu');
+  await signup(unconfirmed);
+  await new Promise((resolve) => setTimeout(resolve, 1_500));
+  assert.equal((await inbox(unconfirmed.email)).length, 1, 'Moins de 5 minutes : aucun nouvel envoi');
+  localSql(local.container, `update identity.invitations set last_sent_at = now() - interval '6 minutes' where email = '${unconfirmed.email}';`);
+  await signup(unconfirmed);
+  for (let attempt = 0; attempt < 20 && unconfirmedMails < 2; attempt++) {
+    unconfirmedMails = (await inbox(unconfirmed.email)).length;
+    if (unconfirmedMails < 2) await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  assert.equal(unconfirmedMails, 2, 'Lien renvoyé à la demande du formulaire');
+  assert.equal(localQuery(local.container, `select count(*) || '/' || max(send_count) from identity.signup_requests r
+    join identity.invitations i on i.signup_request_id = r.id where r.email = '${unconfirmed.email}';`), '1/2',
+    'Une seule demande, lien envoyé deux fois');
+
+  // EVO-097 : session reconnue sans compte LinguaCap (comme une première connexion avec Google) : 403 SIGNUP_REQUIRED,
+  // puis inscription terminée sans adresse ni anti-robot ; avec l'accès immédiat, le compte s'ouvre aussitôt.
+  const sessionEmail = `v3-session-${suffix}@example.org`;
+  await auth('/admin/users', { method: 'POST', headers: { apikey: local.secret,
+    ...(!local.secret.startsWith('sb_secret_') ? { Authorization: `Bearer ${local.secret}` } : {}) },
+    body: { email: sessionEmail, password, email_confirm: true } });
+  const sessionToken = await login(sessionEmail);
+  assert.equal((await api('/me', sessionToken, { status: 403 })).code, 'SIGNUP_REQUIRED', 'Session sans compte : inscription à terminer');
+  assert.equal((await api('/learners', sessionToken, { status: 403 })).code, 'SIGNUP_REQUIRED', 'Aucune autre route sans compte');
+  const completion = { role: 'learner', displayName: 'Session Google', languageId: 'de', termsVersion: '2026-12',
+    privacyVersion: '2026-12', adult: true };
+  await post('/signup/completion', sessionToken, { ...completion, email: 'autre@example.org' }, 400);
+  await post('/signup/completion', sessionToken, { ...completion, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX' }, 400);
+  await post('/signup/completion', sessionToken, { ...completion, adult: false }, 400);
+  await post('/signup/completion', sessionToken, completion, 204);
+  const sessionMe = await api('/me', sessionToken);
+  assert.deepEqual([sessionMe.role, sessionMe.access.state, sessionMe.termsPending, sessionMe.email],
+    ['learner', 'open', false, sessionEmail], 'Compte ouvert, textes acceptés, adresse de la session');
+  const sessionRequest = await signupOf(sessionEmail);
+  assert.deepEqual([sessionRequest.source, sessionRequest.accessOpened, sessionRequest.emailVerified], ['google', true, true]);
+  await post('/signup/completion', sessionToken, completion, 409);
+
+  // Validation d'abord pour l'étape navigateur (page « Votre demande est entre les mains de l'équipe »).
+  await put('/admin/signup-settings', chief.token, { immediateAccess: false });
+  localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
+  console.log('Recette réussie · accès immédiat (droit délégable, compte ouvert, demande à examiner), lien renvoyé à une demande '
+    + 'non confirmée, inscription terminée par une session sans compte (SIGNUP_REQUIRED, puis compte ouvert).');
+
   v3.pendingSignup = request('navigateur');
   console.log('Recette de l’inscription réussie · demande publique (202) et invitation, attente avec routes refusées, adresse déjà '
-    + 'utilisée sans courriel, anti-robot et corps refusés, validation (account_activated source signup), refus et retrait effaçant le compte.');
+    + 'utilisée sans lien, anti-robot et corps refusés, validation (account_activated source signup), refus et retrait effaçant le compte.');
 }
 
 // Examens de passage (EVO-017) : banque d'essai (trois mini-variantes A1), tirage, épreuves chronométrées, décision par épreuve.

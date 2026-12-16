@@ -95,6 +95,8 @@ class IdentityStore {
      * de son invitation, à défaut la première langue de son professeur référent ; sinon il la choisira lui-même.
      * Une invitation née d'une inscription publique (EVO-016) crée un compte « pending » : la demande passe à
      * awaiting_approval, les textes acceptés sont recopiés, et l'événement account_activated attend la validation.
+     * Avec l'accès immédiat (EVO-095), le compte est créé « active » et l'événement part aussitôt ; la demande reste
+     * à examiner.
      * L'invitation d'un testeur (EVO-058) crée un compte de test, lui-même testeur depuis son activation.
      */
     Account activate(UUID id, String verifiedEmail, String requestId) {
@@ -137,6 +139,8 @@ class IdentityStore {
                 }
             }
             boolean signup = signupRequestId != null;
+            // Accès immédiat (EVO-095) : l'inscription vérifiée ouvre le compte sans attendre l'administration.
+            boolean immediate = signup && signupSettings(connection, false).immediateAccess();
             if (!"learner".equals(role)) {
                 languageId = null;
             } else if (languageId == null && teacherId != null) {
@@ -156,7 +160,7 @@ class IdentityStore {
                 insert.setObject(4, teacherId);
                 insert.setString(5, languageId);
                 insert.setString(6, verifiedEmail);
-                insert.setString(7, signup ? "pending" : "active");
+                insert.setString(7, signup && !immediate ? "pending" : "active");
                 insert.setBoolean(8, under15 && "learner".equals(role));
                 insert.setBoolean(9, testAccount);
                 insert.setBoolean(10, testAccount);
@@ -173,9 +177,10 @@ class IdentityStore {
                 accept.executeUpdate();
             }
             if (signup) {
-                SignupStore.verified(connection, signupRequestId, id);
+                List<String> taught = SignupStore.verified(connection, signupRequestId, id, immediate);
                 db.record(connection, "identity.signup_verified", "signup_request", signupRequestId, null, requestId,
-                        Map.of("role", role));
+                        Map.of("role", role, "immediate", immediate));
+                if (immediate) SignupStore.open(connection, db, id, role, languageId, taught, invitationId, requestId);
                 return findAccount(connection, id);
             }
             Map<String, Object> data = new HashMap<>();
@@ -636,38 +641,44 @@ class IdentityStore {
 
     static SignupSettings signupSettings(Connection connection, boolean lock) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "select learner_open, teacher_open, updated_by, updated_at from identity.signup_settings where singleton"
-                        + (lock ? " for update" : ""));
+                "select learner_open, teacher_open, immediate_access, phone_required, updated_by, updated_at"
+                        + " from identity.signup_settings where singleton" + (lock ? " for update" : ""));
              ResultSet rows = statement.executeQuery()) {
             if (!rows.next()) return SignupSettings.DEFAULT;
             return new SignupSettings(rows.getBoolean("learner_open"), rows.getBoolean("teacher_open"),
+                    rows.getBoolean("immediate_access"), rows.getBoolean("phone_required"),
                     rows.getObject("updated_by", UUID.class), rows.getObject("updated_at", OffsetDateTime.class));
         }
     }
 
     /**
-     * Changement partiel de l'ouverture des inscriptions, déjà contrôlé (AccountRules.checkSignupSettingsChange) : sans
+     * Changement partiel des réglages des inscriptions, déjà contrôlé (AccountRules.checkSignupSettingsChange) : sans
      * effet s'il ne change rien ; sinon enregistré avec son auteur et l'événement identity.signup_settings_changed.
      */
-    SignupSettings updateSignupSettings(UUID callerId, Boolean learner, Boolean teacher, String requestId) {
+    SignupSettings updateSignupSettings(UUID callerId, SignupSettings.Change change, String requestId) {
         return db.transaction("update signup settings", connection -> {
             SignupSettings current = signupSettings(connection, true);
-            SignupSettings next = current.with(learner, teacher);
+            SignupSettings next = current.with(change);
             if (next.sameAs(current)) return current;
             try (PreparedStatement update = connection.prepareStatement("""
                     update identity.signup_settings
-                       set learner_open = ?, teacher_open = ?, updated_by = ?, updated_at = now()
+                       set learner_open = ?, teacher_open = ?, immediate_access = ?, phone_required = ?,
+                           updated_by = ?, updated_at = now()
                      where singleton
                     """)) {
                 update.setBoolean(1, next.learnerOpen());
                 update.setBoolean(2, next.teacherOpen());
-                update.setObject(3, callerId);
+                update.setBoolean(3, next.immediateAccess());
+                update.setBoolean(4, next.phoneRequired());
+                update.setObject(5, callerId);
                 if (update.executeUpdate() != 1) {
-                    throw HttpError.unavailable("L’ouverture des inscriptions est temporairement indisponible.");
+                    throw HttpError.unavailable("Les réglages des inscriptions sont temporairement indisponibles.");
                 }
             }
             db.record(connection, "identity.signup_settings_changed", "platform", "signups", null, requestId,
-                    Map.of("learner", next.learnerOpen(), "teacher", next.teacherOpen(), "by", callerId.toString()));
+                    Map.of("learner", next.learnerOpen(), "teacher", next.teacherOpen(),
+                            "immediateAccess", next.immediateAccess(), "phoneRequired", next.phoneRequired(),
+                            "by", callerId.toString()));
             return signupSettings(connection, false);
         });
     }

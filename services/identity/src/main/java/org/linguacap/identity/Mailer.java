@@ -27,7 +27,8 @@ import org.jboss.logging.Logger;
 
 /**
  * Courriels transactionnels d'Identités (Q1), envoyés par l'API HTTP de Resend : inscription validée, inscription
- * refusée, suppression programmée, suppression effectuée. Aucun contenu marketing.
+ * refusée, inscription demandée avec l'adresse d'un compte existant, suppression programmée, suppression effectuée.
+ * Aucun contenu marketing.
  * <p>
  * Un message par genre, par compte et par jour au plus ; journal identity.mail_log sans adresse ni contenu (genre,
  * date, identifiant du fournisseur), effacé avec le compte. Sans RESEND_API_KEY, rien ne part : une ligne de journal
@@ -49,7 +50,9 @@ class Mailer {
         SIGNUP_APPROVED("signup_approved"), SIGNUP_REJECTED("signup_rejected"),
         DELETION_SCHEDULED("deletion_scheduled"), DELETION_DONE("deletion_done"),
         INVITATION("invitation"), SIGNUP_CONFIRMATION("signup_confirmation"),
-        FOLLOWER_INVITATION("follower_invitation"), PASSWORD_SETUP("password_setup");
+        FOLLOWER_INVITATION("follower_invitation"), PASSWORD_SETUP("password_setup"),
+        /** Inscription demandée avec l'adresse d'un compte existant (EVO-094) : rappel, sans rien changer au compte. */
+        SIGNUP_KNOWN_ACCOUNT("signup_known_account");
 
         final String code;
 
@@ -247,8 +250,12 @@ class Mailer {
             }
             case SIGNUP_CONFIRMATION -> {
                 subject = "Confirmez votre adresse pour LinguaCap";
-                paragraphs.add("Merci pour votre demande d’inscription à LinguaCap. Confirmez votre adresse et "
-                        + "choisissez votre mot de passe : l’équipe examinera ensuite votre demande.");
+                // Accès immédiat (EVO-095) : l'espace s'ouvre dès l'adresse confirmée, sans attendre l'équipe.
+                paragraphs.add("true".equals(params.get("immediate"))
+                        ? "Merci pour votre inscription à LinguaCap. Confirmez votre adresse et choisissez votre mot "
+                          + "de passe : votre espace s’ouvre aussitôt."
+                        : "Merci pour votre demande d’inscription à LinguaCap. Confirmez votre adresse et "
+                          + "choisissez votre mot de passe : l’équipe examinera ensuite votre demande.");
                 action = params.get("link");
                 actionLabel = "Confirmer mon adresse";
                 notes.add(linkNote + " Vous n’êtes pas à l’origine de cette demande ? Ignorez ce message : sans "
@@ -261,6 +268,17 @@ class Mailer {
                 action = params.get("link");
                 actionLabel = "Choisir mon mot de passe";
                 notes.add(linkNote);
+            }
+            case SIGNUP_KNOWN_ACCOUNT -> {
+                subject = "Vous avez déjà un compte LinguaCap";
+                paragraphs.add("Une inscription à LinguaCap vient d’être demandée avec votre adresse. Vous avez déjà "
+                        + "un compte : il suffit de vous connecter.");
+                paragraphs.add("Mot de passe oublié ? Sur la page de connexion, choisissez « Mot de passe oublié » "
+                        + "pour en créer un nouveau.");
+                action = appUrl + "/connexion";
+                actionLabel = "Me connecter";
+                notes.add("Vous n’êtes pas à l’origine de cette demande ? Ignorez ce message : rien n’a changé sur "
+                        + "votre compte.");
             }
             case SIGNUP_APPROVED -> {
                 subject = "Votre compte LinguaCap est ouvert";

@@ -2936,7 +2936,7 @@
       "post": {
         "operationId": "requestSignup",
         "summary": "Demande d’inscription publique (élève autonome ou professeur)",
-        "description": "Seconde route sans session : la passerelle exige le secret de liaison du proxy, refuse tout paramètre et tout corps de plus de 4 Ko (400), ne transmet ni jeton ni adresse IP. Réponse toujours identique (202) : si l’adresse est utilisable, Identités envoie le lien d’activation existant (adresse vérifiée, mot de passe choisi) ; le compte reste en attente de validation. 403 : vérification anti-robot échouée ; 409 : inscriptions fermées (SIGNUP_OPEN), inscriptions de ce rôle fermées par l’administration (EVO-092, 1.32.0) ou trop de demandes ; 503 : vérification indisponible.",
+        "description": "Seconde route sans session : la passerelle exige le secret de liaison du proxy, refuse tout paramètre et tout corps de plus de 4 Ko (400), ne transmet ni jeton ni adresse IP. Réponse toujours identique (202) : si l’adresse est utilisable, Identités envoie le lien d’activation existant (adresse vérifiée, mot de passe choisi) ; le compte reste en attente de validation. 403 : vérification anti-robot échouée ; 409 : inscriptions fermées (SIGNUP_OPEN), inscriptions de ce rôle fermées par l’administration (EVO-092, 1.32.0) ou trop de demandes ; 503 : vérification indisponible. 1.33.0 (EVO-094) : la réponse reste identique, mais la personne n’est plus laissée sans nouvelles : une adresse qui a déjà un compte reçoit un rappel (« vous avez déjà un compte », un par jour au plus) ; une demande pas encore confirmée ou une invitation en cours reçoit de nouveau son lien (toutes les 5 minutes au plus, six envois au plus). 1.33.0 (EVO-095) : avec l’accès immédiat, le compte s’ouvre dès l’adresse vérifiée et la demande reste à examiner.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -7789,7 +7789,7 @@
             "$ref": "#/components/parameters/SignupIdPath"
           }
         ],
-        "description": "Élève : autonome par défaut ou rattaché au professeur teacherId. Courriel « inscription validée ». 409 : demande pas en attente de validation (adresse non vérifiée, déjà décidée).",
+        "description": "Élève : autonome par défaut ou rattaché au professeur teacherId. Courriel « inscription validée ». 409 : demande pas en attente de validation (adresse non vérifiée, déjà décidée). 1.33.0 (EVO-095) : pour un compte déjà ouvert par l’accès immédiat (`accessOpened`), la validation clôt l’examen sans courriel ; `teacherId` rattache l’élève comme depuis sa fiche ; 409 si le compte n’est plus actif.",
         "requestBody": {
           "required": true,
           "content": {
@@ -7874,7 +7874,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": " 1.33.0 (EVO-095) : un compte déjà ouvert par l’accès immédiat est supprimé de la même façon, avec ce qu’il a fait depuis ; 409 s’il est devenu administrateur ou si sa suppression est déjà programmée."
       }
     },
     "/admin/users/{userId}/deletion": {
@@ -12151,8 +12152,8 @@
     "/admin/signup-settings": {
       "get": {
         "operationId": "getSignupSettings",
-        "summary": "Ouverture des inscriptions des élèves et des professeurs",
-        "description": "EVO-092, 1.32.0. Lu par toute l’administration (rôle admin, 403 sinon) ; seul le droit `signups.open` permet de le changer.",
+        "summary": "Réglages des inscriptions : ouverture par rôle, accès immédiat, téléphone exigé",
+        "description": "EVO-092, 1.32.0 ; EVO-095 et EVO-096, 1.33.0. Lus par toute l’administration (rôle admin, 403 sinon) ; chaque réglage se change avec son droit.",
         "responses": {
           "200": {
             "description": "Ouverture des inscriptions",
@@ -12174,8 +12175,8 @@
       },
       "put": {
         "operationId": "updateSignupSettings",
-        "summary": "Ouvrir ou fermer les inscriptions des élèves ou des professeurs (droit signups.open)",
-        "description": "EVO-092, 1.32.0. Changement partiel : `learner`, `teacher` ou les deux. Droit `signups.open` (403) : supra et chef administrateur par défaut, ou administrateur qui l’a reçu de l’un d’eux ; 400 sans changement indiqué. Événement `identity.signup_settings_changed`. Fermer un rôle refuse ses nouvelles demandes (409) sans toucher aux demandes déjà reçues.",
+        "summary": "Changer les réglages des inscriptions (droit propre à chaque réglage)",
+        "description": "EVO-092, 1.32.0 ; EVO-095 et EVO-096, 1.33.0. Changement partiel. `learner`, `teacher` : droit `signups.open` ; `immediateAccess` : droit `signups.immediate` (supra et chef administrateur par défaut, ou administrateur qui a reçu le droit de l’un d’eux) ; `phoneRequired` : supra ou chef administrateur seulement. 403 sans le droit du réglage demandé ; 400 sans aucun réglage ; 409 pour exiger le téléphone tant que l’envoi des SMS n’est pas configuré. Sans effet si rien ne change ; sinon événement identity.signup_settings_changed.",
         "requestBody": {
           "required": true,
           "content": {
@@ -12205,6 +12206,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         }
       }
@@ -12212,8 +12216,8 @@
     "/public/signup-settings": {
       "get": {
         "operationId": "getPublicSignupSettings",
-        "summary": "Rôles ouverts à l’inscription publique, sans compte",
-        "description": "EVO-092, 1.32.0. Route lue sans session, comme /public/ads : la passerelle exige le secret de liaison du proxy, ne relaie aucun paramètre et répond avec Cache-Control: public, max-age=60. Vrai pour un rôle quand SIGNUP_OPEN est actif et que l’administration l’a ouvert.",
+        "summary": "Rôles ouverts à l’inscription publique et accès immédiat, sans compte",
+        "description": "EVO-092, 1.32.0. Route lue sans session, comme /public/ads : la passerelle exige le secret de liaison du proxy, ne relaie aucun paramètre et répond avec Cache-Control: public, max-age=60. Vrai pour un rôle quand SIGNUP_OPEN est actif et que l’administration l’a ouvert. 1.33.0 (EVO-095) : `immediateAccess` dit si le compte s’ouvre dès l’adresse vérifiée.",
         "security": [],
         "responses": {
           "200": {
@@ -12241,6 +12245,40 @@
             "$ref": "#/components/responses/Error"
           },
           "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/signup/completion": {
+      "post": {
+        "operationId": "completeSignup",
+        "summary": "Terminer son inscription avec une session déjà reconnue (première connexion avec Google)",
+        "description": "1.33.0, EVO-097. Seule route relayée pour une session sans compte LinguaCap : la passerelle revérifie la session, transmet son identifiant et son adresse vérifiée, et ne lit pas le profil (il n’existe pas encore ; GET /me répond 403 SIGNUP_REQUIRED jusque-là). Mêmes règles que la demande publique (rôle ouvert, langues ouvertes, 15 ans ou plus, textes en vigueur). Le compte est créé en attente de validation (access.state pending_approval) ou, avec l’accès immédiat (EVO-095), ouvert aussitôt ; l’interface relit ensuite GET /me. 400 champ invalide ou inconnu (dont email et captchaToken) ; 403 adresse de la session non vérifiée ; 409 inscriptions fermées, rôle fermé, compte ou adresse déjà inscrits, plafonds (trois demandes par adresse sur 30 jours, plafond global par heure), textes qui ont changé.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupCompletionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Inscription enregistrée"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -13140,7 +13178,7 @@
           "code": {
             "type": "string",
             "pattern": "^[A-Z][A-Z_]*$",
-            "description": "Code exploitable, par exemple INVALID_INPUT, INVALID_FILE, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, UNAVAILABLE ou ACCOUNT_RESTRICTED (compte restreint, 1.15.0)."
+            "description": "Code exploitable, par exemple INVALID_INPUT, INVALID_FILE, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, UNAVAILABLE ou ACCOUNT_RESTRICTED (compte restreint, 1.15.0) ou SIGNUP_REQUIRED (1.33.0, EVO-097 : session reconnue sans compte LinguaCap, inscription à terminer par POST /signup/completion)."
           },
           "message": {
             "type": "string",
@@ -27787,7 +27825,9 @@
           "emailVerified",
           "createdAt",
           "emailVerifiedAt",
-          "decidedAt"
+          "decidedAt",
+          "accessOpened",
+          "source"
         ],
         "properties": {
           "id": {
@@ -27845,6 +27885,18 @@
           "overdue": {
             "type": "boolean",
             "description": "Vérifiée et en attente de décision depuis plus de 14 jours."
+          },
+          "accessOpened": {
+            "type": "boolean",
+            "description": "1.33.0, EVO-095 : compte déjà ouvert par l’accès immédiat ; la demande reste à examiner (valider clôt l’examen sans courriel, refuser supprime le compte)."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "email",
+              "google"
+            ],
+            "description": "1.33.0, EVO-097 : email (formulaire et lien d’activation) ou google (première connexion avec Google, adresse vérifiée par Google)."
           }
         }
       },
@@ -33300,9 +33352,10 @@
           "admins.delete",
           "rights.manage",
           "ads.manage",
-          "signups.open"
+          "signups.open",
+          "signups.immediate"
         ],
-        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite."
+        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut)."
       },
       "RightsChange": {
         "type": "object",
@@ -34892,6 +34945,9 @@
         "required": [
           "learner",
           "teacher",
+          "immediateAccess",
+          "phoneRequired",
+          "phoneAvailable",
           "available",
           "updatedAt"
         ],
@@ -34903,6 +34959,18 @@
           "teacher": {
             "type": "boolean",
             "description": "Inscriptions des professeurs ouvertes par l’administration."
+          },
+          "immediateAccess": {
+            "type": "boolean",
+            "description": "Accès immédiat (1.33.0, EVO-095) : une inscription dont l’adresse est vérifiée ouvre aussitôt le compte, élève comme professeur ; la demande reste à examiner. Faux : le compte attend la validation de l’administration."
+          },
+          "phoneRequired": {
+            "type": "boolean",
+            "description": "Téléphone exigé (1.33.0, EVO-096) : chaque compte vérifie son numéro avant d’ouvrir son espace, sauf le supra et le chef administrateur. Sans effet tant que phoneAvailable est faux."
+          },
+          "phoneAvailable": {
+            "type": "boolean",
+            "description": "Envoi des SMS configuré (1.33.0, EVO-096) ; faux, le téléphone ne peut pas être exigé (409)."
           },
           "available": {
             "type": "boolean",
@@ -34917,7 +34985,7 @@
             "description": "Dernier changement, null s’il n’y en a jamais eu."
           }
         },
-        "description": "Ouverture des inscriptions par rôle (EVO-092, 1.32.0) ; les demandes déjà reçues restent à valider ou refuser."
+        "description": "Réglages des inscriptions : ouverture par rôle (EVO-092, 1.32.0 ; les demandes déjà reçues restent à valider ou refuser), accès immédiat (EVO-095, 1.33.0) et téléphone exigé (EVO-096, 1.33.0)."
       },
       "SignupSettingsChange": {
         "type": "object",
@@ -34928,16 +34996,25 @@
           },
           "teacher": {
             "type": "boolean"
+          },
+          "immediateAccess": {
+            "type": "boolean",
+            "description": "Droit signups.immediate."
+          },
+          "phoneRequired": {
+            "type": "boolean",
+            "description": "Supra ou chef administrateur seulement ; 409 pour l’activer tant que l’envoi des SMS n’est pas configuré."
           }
         },
-        "description": "Changement partiel : learner, teacher ou les deux ; un rôle non nommé garde son état."
+        "description": "Changement partiel : un ou plusieurs réglages parmi learner, teacher (droit signups.open), immediateAccess (droit signups.immediate) et phoneRequired (supra ou chef administrateur) ; un réglage non nommé garde son état."
       },
       "PublicSignupSettings": {
         "type": "object",
         "additionalProperties": false,
         "required": [
           "learner",
-          "teacher"
+          "teacher",
+          "immediateAccess"
         ],
         "properties": {
           "learner": {
@@ -34947,9 +35024,74 @@
           "teacher": {
             "type": "boolean",
             "description": "Un professeur peut demander à s’inscrire."
+          },
+          "immediateAccess": {
+            "type": "boolean",
+            "description": "Accès immédiat (1.33.0, EVO-095) : le compte s’ouvre dès l’adresse vérifiée, sans attendre l’administration."
           }
         },
-        "description": "Rôles ouverts à l’inscription publique (EVO-092, 1.32.0) : réglage de l’administration et SIGNUP_OPEN ; aucune donnée personnelle."
+        "description": "Réglages lus par la page d’inscription : rôles ouverts (EVO-092, 1.32.0 : réglage de l’administration et SIGNUP_OPEN) et accès immédiat (EVO-095, 1.33.0) ; aucune donnée personnelle."
+      },
+      "SignupCompletionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "displayName",
+          "termsVersion",
+          "privacyVersion",
+          "adult"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/SignupRole"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "languageId": {
+            "$ref": "#/components/schemas/LanguageId",
+            "description": "Élève : langue apprise, parmi les langues ouvertes (exigée)."
+          },
+          "languages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/LanguageId"
+            },
+            "description": "Professeur : langues enseignées, ouvertes (une au moins)."
+          },
+          "motivation": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Professeur : présentation de 30 à 1 000 caractères."
+          },
+          "link": {
+            "type": "string",
+            "pattern": "^https://[^\\s]{4,300}$",
+            "description": "Professeur : lien professionnel facultatif."
+          },
+          "termsVersion": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}$",
+            "description": "Version du texte accepté (« 2026-12 »)."
+          },
+          "privacyVersion": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}$",
+            "description": "Version du texte accepté (« 2026-12 »)."
+          },
+          "adult": {
+            "type": "boolean",
+            "const": true,
+            "description": "Au moins 15 ans."
+          }
+        },
+        "description": "1.33.0, EVO-097. Mêmes champs que PublicSignupRequest, sans adresse (celle de la session, vérifiée, est reprise) ni anti-robot (la session en tient lieu). Corps de 4 Ko au plus."
       }
     }
   }

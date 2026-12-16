@@ -139,7 +139,7 @@ class SupabaseInvitesTest {
     void inscriptionEtSuiveurOntLeurPropreMessage() {
         FakeMailer mailer = new FakeMailer();
         SupabaseInvites invites = invites(mailer);
-        invites.sendSignup("camille@example.org", "Camille", null);
+        invites.sendSignup("camille@example.org", "Camille", null, false);
         invites.sendFollower("parent@example.org", "Maman", null);
         assertEquals(List.of(Mailer.Kind.SIGNUP_CONFIRMATION, Mailer.Kind.FOLLOWER_INVITATION), mailer.kinds);
         assertFalse(mailer.params.get(0).containsKey("name"), "jamais le nom d'une inscription publique (adresse non vérifiée)");
@@ -157,7 +157,7 @@ class SupabaseInvitesTest {
 
         // Compte d'authentification inconnu de LinguaCap : rien n'est envoyé (aucune énumération des comptes).
         FakeMailer silent = new FakeMailer();
-        assertNull(invites(silent).sendSignup("lea@example.org", "Léa", null));
+        assertNull(invites(silent).sendSignup("lea@example.org", "Léa", null, true));
         assertTrue(silent.kinds.isEmpty());
         WebApplicationException conflict = assertThrows(WebApplicationException.class,
                 () -> invites(new FakeMailer()).send("lea@example.org", "Léa", null));

@@ -70,6 +70,13 @@ public class Gateway {
      */
     static final Set<String> RESTRICTED_ROUTES = Set.of("GET me", "GET me/deletion", "POST me/deletion", "POST me/deletion/cancel",
             "GET me/export", "POST me/signup/withdraw", "POST me/reactivation");
+    /**
+     * Seule route relayée pour une session reconnue qui n'a pas encore de compte LinguaCap (EVO-097, première connexion
+     * avec Google) : terminer son inscription. La session est revérifiée auprès de Supabase et son adresse vérifiée part
+     * avec la demande. Le profil est lu comme pour toute route (la garde des comptes restreints s'applique) ; seule la
+     * réponse 403 SIGNUP_REQUIRED d'Identités, « pas encore de compte », laisse passer cette route.
+     */
+    static final String SIGNUP_COMPLETION = "signup/completion";
     /** Corps d'une demande d'inscription publique : 4 Ko au plus. */
     private static final int SIGNUP_MAX_BYTES = 4096;
     private static final ZoneId PILOT_ZONE = ZoneId.of("Europe/Paris");
@@ -265,16 +272,23 @@ public class Gateway {
         String base = destination(path, method);
         String requestId = RequestLog.current();
         // Le profil (GET me) revérifie toujours la session : il recopie chez Identités l'adresse vérifiée par Supabase.
-        var user = auth.verify(headers.getHeaderString(HttpHeaders.AUTHORIZATION), method.equals("GET") && path.equals("me"));
+        boolean completion = method.equals("POST") && path.equals(SIGNUP_COMPLETION);
+        var user = auth.verify(headers.getHeaderString(HttpHeaders.AUTHORIZATION),
+                method.equals("GET") && path.equals("me") || completion);
         if (!path.equals("me") && !openProfiles.recentlyOpen(user.id())) {
             var profile = call(identity, "/v1/me", "GET", user, null, requestId);
-            if (profile.status() != 200) return response(profile.status(), profile.body(), requestId);
-            // Garde centrale des comptes restreints (vague 3) : avant tout relais, et même pour une requête mal formée.
-            String state = restrictedState(profile.body());
-            if (state != null && !RESTRICTED_ROUTES.contains(method + " " + path)) {
-                return response(403, HttpError.restricted(state, restrictedMessage(state)).getResponse().getEntity(), requestId);
+            // Pas encore de compte LinguaCap : seule l'inscription à terminer continue (EVO-097).
+            boolean signupRequired = completion && profile.status() == 403 && profile.body() != null
+                    && HttpError.SIGNUP_REQUIRED.equals(profile.body().path("code").asText());
+            if (profile.status() != 200 && !signupRequired) return response(profile.status(), profile.body(), requestId);
+            if (!signupRequired) {
+                // Garde centrale des comptes restreints (vague 3) : avant tout relais, et même pour une requête mal formée.
+                String state = restrictedState(profile.body());
+                if (state != null && !RESTRICTED_ROUTES.contains(method + " " + path)) {
+                    return response(403, HttpError.restricted(state, restrictedMessage(state)).getResponse().getEntity(), requestId);
+                }
+                if (state == null) openProfiles.remember(user.id());
             }
-            if (state == null) openProfiles.remember(user.id());
         }
         String learnerQuery = "";
         var params = uri.getQueryParameters();
@@ -483,6 +497,7 @@ public class Gateway {
             // son compte et sa réactivation (EVO-071, permise en état « deactivated ») ; textes juridiques
             // acceptés par un compte existant (compte ouvert, §7.6) ; décisions de l'administration sur les demandes
             // d'inscription et les suppressions.
+            if (path.equals(SIGNUP_COMPLETION)) return identity;
             if (path.equals("me/signup/withdraw") || path.equals("me/deletion") || path.equals("me/deletion/cancel")
                     || path.equals("me/deactivation") || path.equals("me/reactivation") || path.equals("me/terms")
                     || path.matches("admin/signups/" + UUID_PATH + "/(approve|reject)")
@@ -595,7 +610,9 @@ public class Gateway {
                 || method.equals("PUT") && path.equals("/v1/me/profile")
                 || method.equals("DELETE") && path.matches("/v1/" + ADMIN_PHOTO)
                 ? user.token() : "";
-        String email = path.equals("/v1/me") ? user.email() : "";
+        // L'adresse vérifiée ne part qu'avec le profil et avec l'inscription à terminer (EVO-097), qui en a besoin.
+        String email = path.equals("/v1/me") || method.equals("POST") && path.equals("/v1/" + SIGNUP_COMPLETION)
+                ? user.email() : "";
         String key = path.equals("/v1/assessments/quiz") || path.equals("/v1/assessments/diagnostics")
                 || path.equals("/v1/assessments/exercises")
                 || path.matches("/v1/assessments/(exams|placements|practice|missions)/" + UUID_PATH + "/submit")

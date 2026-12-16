@@ -158,16 +158,27 @@ class SignupRulesTest {
     }
 
     static final class FakeSignups extends SignupStore {
-        final Set<String> known = new HashSet<>();
+        /** Adresses d'un compte existant (rappel), de liens en cours (renvoi), ou au-delà des débits (rien). */
+        final Map<String, UUID> known = new java.util.HashMap<>();
+        final Set<String> pendingSignup = new HashSet<>();
+        final Set<String> pendingInvitation = new HashSet<>();
+        final Set<String> limited = new HashSet<>();
         final List<String> prepared = new ArrayList<>();
         final List<UUID> delivered = new ArrayList<>();
         final List<UUID> abandoned = new ArrayList<>();
+        final List<String> resent = new ArrayList<>();
+        final List<String> completed = new ArrayList<>();
         int recent;
 
         @Override int recentGlobal() { return recent; }
 
-        @Override Prepared prepare(SignupRules.SignupForm form, String requestId) {
-            if (known.contains(form.email())) return null;
+        @Override Outcome prepare(SignupRules.SignupForm form, String requestId) {
+            if (known.containsKey(form.email())) return new KnownAccount(known.get(form.email()), form.email());
+            if (pendingSignup.contains(form.email()) || pendingInvitation.contains(form.email())) {
+                return new PendingLink(UUID.randomUUID(), null, form.email(), "Nom saisi",
+                        pendingSignup.contains(form.email()));
+            }
+            if (limited.contains(form.email())) return null;
             prepared.add(form.email());
             return new Prepared(UUID.randomUUID(), UUID.randomUUID(), true, null, form.email(), form.displayName());
         }
@@ -175,21 +186,65 @@ class SignupRulesTest {
         @Override void delivered(Prepared prepared, UUID userId, String requestId) { delivered.add(prepared.requestId()); }
 
         @Override void abandon(Prepared prepared) { abandoned.add(prepared.requestId()); }
+
+        @Override void resent(PendingLink link, UUID userId, String requestId) { resent.add(link.email()); }
+
+        @Override Account complete(UUID userId, SignupRules.SignupForm form, boolean immediate, String requestId) {
+            completed.add(form.email() + "/" + form.role() + (immediate ? "/immédiat" : "/validation"));
+            return null;
+        }
     }
 
     static final class FakeSupabase extends SupabaseInvites {
         final List<String> sent = new ArrayList<>();
+        final List<String> sentAgain = new ArrayList<>();
+        final List<Boolean> immediate = new ArrayList<>();
         Set<String> knownToAuth = Set.of();
         RuntimeException failure;
 
         @Override void requireConfigured() { }
 
-        @Override UUID sendSignup(String email, String displayName, UUID knownUserId) {
+        @Override UUID sendSignup(String email, String displayName, UUID knownUserId, boolean immediateAccess) {
             if (failure != null) throw failure;
             if (knownToAuth.contains(email)) return null;
             sent.add(email);
+            immediate.add(immediateAccess);
             return UUID.randomUUID();
         }
+
+        @Override UUID sendAgain(String email, String displayName, UUID knownUserId, boolean signup, boolean immediateAccess) {
+            if (failure != null) throw failure;
+            sentAgain.add(email + (signup ? "/inscription" : "/invitation"));
+            return UUID.randomUUID();
+        }
+    }
+
+    /** Courriels transactionnels enregistrés au lieu d'être envoyés. */
+    static final class FakeMails extends Mailer {
+        final List<String> sent = new ArrayList<>();
+
+        @Override boolean send(Kind kind, UUID userId, String email, Map<String, String> params, boolean recordLog) {
+            sent.add(kind.code + ":" + email);
+            return true;
+        }
+    }
+
+    /** Session reconnue par la passerelle (EVO-097) : identifiant et adresse, vérifiée ou non. */
+    static final class SessionActor extends Actor {
+        final UUID id = UUID.randomUUID();
+        final String email;
+        final boolean verified;
+
+        SessionActor(String email, boolean verified) {
+            this.email = email;
+            this.verified = verified;
+        }
+
+        @Override public UUID id() { return id; }
+        @Override public String email() { return email; }
+        @Override public boolean emailVerified() { return verified; }
+        @Override public String token() { return ""; }
+        @Override public String requestId() { return ""; }
     }
 
     /** Ouverture des inscriptions par rôle (EVO-092) : les deux rôles ouverts par défaut. */
@@ -199,7 +254,8 @@ class SignupRulesTest {
         @Override SignupSettings signupSettings() { return settings; }
     }
 
-    private record Route(SignupResource resource, FakeSignups store, FakeSupabase supabase, FakeIdentities identities) {}
+    private record Route(SignupResource resource, FakeSignups store, FakeSupabase supabase, FakeIdentities identities,
+                         FakeMails mails) {}
 
     private Route route(boolean open, Consumer<Route> setup) {
         SignupResource resource = new SignupResource();
@@ -216,10 +272,12 @@ class SignupRulesTest {
         FakeSignups store = new FakeSignups();
         FakeSupabase supabase = new FakeSupabase();
         FakeIdentities identities = new FakeIdentities();
+        FakeMails mails = new FakeMails();
         resource.store = store;
         resource.supabase = supabase;
         resource.identities = identities;
-        Route route = new Route(resource, store, supabase, identities);
+        resource.mailer = mails;
+        Route route = new Route(resource, store, supabase, identities, mails);
         setup.accept(route);
         return route;
     }
@@ -239,12 +297,23 @@ class SignupRulesTest {
         assertTrue(route.store().abandoned.isEmpty());
     }
 
+    /**
+     * EVO-094 : une adresse qui a déjà un compte reçoit la même réponse et un rappel « vous avez déjà un compte »
+     * (au lieu du silence d'avant, qui laissait croire que l'e-mail de vérification ne partait pas) ; aucun lien.
+     */
     @Test
-    void uneAdresseExistanteRecoit202SansAucunEnvoi() {
-        Route route = route(true, r -> r.store().known.add("lea@example.org"));
+    void uneAdresseExistanteRecoit202EtUnRappelSansLien() {
+        UUID account = UUID.randomUUID();
+        Route route = route(true, r -> r.store().known.put("lea@example.org", account));
         assertAccepted(route.resource().signup(learner("Lea@example.org")));
         assertTrue(route.supabase().sent.isEmpty());
         assertTrue(route.store().delivered.isEmpty());
+        assertEquals(List.of("signup_known_account:lea@example.org"), route.mails().sent);
+
+        // Au-delà des débits de l'adresse : même réponse, plus rien n'est envoyé.
+        Route limited = route(true, r -> r.store().limited.add("lea@example.org"));
+        assertAccepted(limited.resource().signup(learner("lea@example.org")));
+        assertTrue(limited.supabase().sent.isEmpty() && limited.mails().sent.isEmpty());
 
         // Adresse inconnue d'Identités mais déjà présente dans Supabase Auth : même réponse, demande abandonnée.
         Route auth = route(true, r -> r.supabase().knownToAuth = Set.of("jonas@example.org"));
@@ -252,6 +321,94 @@ class SignupRulesTest {
         assertTrue(auth.supabase().sent.isEmpty());
         assertEquals(1, auth.store().abandoned.size());
         assertTrue(auth.store().delivered.isEmpty());
+    }
+
+    /**
+     * EVO-094 : une demande pas encore confirmée, ou une invitation en cours, reçoit de nouveau son lien quand on
+     * remplit le formulaire une seconde fois (avant : rien ne repartait pendant 7 jours).
+     */
+    @Test
+    void unLienEnCoursEstRenvoyeAuLieuDuSilence() {
+        Route route = route(true, r -> {
+            r.store().pendingSignup.add("lea@example.org");
+            r.store().pendingInvitation.add("jonas@example.org");
+        });
+        assertAccepted(route.resource().signup(learner("lea@example.org")));
+        assertAccepted(route.resource().signup(teacher("jonas@example.org")));
+        assertEquals(List.of("lea@example.org/inscription", "jonas@example.org/invitation"), route.supabase().sentAgain);
+        assertEquals(List.of("lea@example.org", "jonas@example.org"), route.store().resent);
+        assertTrue(route.store().prepared.isEmpty(), "aucune nouvelle demande");
+
+        // Un renvoi impossible (limite d'envoi) ne change pas la réponse.
+        Route failing = route(true, r -> {
+            r.store().pendingSignup.add("lea@example.org");
+            r.supabase().failure = HttpError.conflict("limite");
+        });
+        assertAccepted(failing.resource().signup(learner("lea@example.org")));
+        assertTrue(failing.store().resent.isEmpty());
+    }
+
+    /** EVO-095 : le message de confirmation annonce l'accès immédiat, ou l'examen par l'équipe s'il est coupé. */
+    @Test
+    void leLienDeConfirmationSuitLAccesImmediat() {
+        Route immediate = route(true, r -> { });
+        assertAccepted(immediate.resource().signup(learner("lea@example.org")));
+        Route reviewed = route(true, r -> r.identities().settings = new SignupSettings(true, true, false, false, null, null));
+        assertAccepted(reviewed.resource().signup(learner("lea@example.org")));
+        assertEquals(List.of(true), immediate.supabase().immediate);
+        assertEquals(List.of(false), reviewed.supabase().immediate);
+
+        Map<String, String> link = Map.of("link", "https://linguacap.example/activer");
+        Map<String, String> immediateLink = Map.of("link", "https://linguacap.example/activer", "immediate", "true");
+        String now = Mailer.compose(Mailer.Kind.SIGNUP_CONFIRMATION, immediateLink, "https://linguacap.example").text();
+        String later = Mailer.compose(Mailer.Kind.SIGNUP_CONFIRMATION, link, "https://linguacap.example").text();
+        assertTrue(now.contains("votre espace s’ouvre aussitôt"), now);
+        assertTrue(later.contains("l’équipe examinera ensuite votre demande"), later);
+        String reminder = Mailer.compose(Mailer.Kind.SIGNUP_KNOWN_ACCOUNT, Map.of(), "https://linguacap.example").text();
+        assertTrue(reminder.contains("Vous avez déjà un compte") && reminder.contains("https://linguacap.example/connexion"),
+                reminder);
+    }
+
+    /**
+     * EVO-097 : une session reconnue (Google) termine son inscription sans adresse ni anti-robot ; mêmes règles que la
+     * demande publique ; accès immédiat ou validation selon le réglage.
+     */
+    @Test
+    void uneSessionGoogleTermineSonInscription() {
+        Route route = route(true, r -> r.resource().actor = new SessionActor("ada@gmail.com", true));
+        ObjectNode body = learner("ignoree@example.org");
+        body.remove("email");
+        body.remove("captchaToken");
+        assertEquals(204, route.resource().complete(body).getStatus());
+        assertEquals(List.of("ada@gmail.com/learner/immédiat"), route.store().completed);
+        // Adresse et anti-robot viennent de la session : envoyés, ils sont refusés.
+        assertEquals(400, status(() -> route.resource().complete(learner("autre@example.org"))));
+        ObjectNode withToken = learner("x@example.org");
+        withToken.remove("email");
+        assertEquals(400, status(() -> route.resource().complete(withToken)));
+
+        Route reviewed = route(true, r -> {
+            r.resource().actor = new SessionActor("jonas@gmail.com", true);
+            r.identities().settings = new SignupSettings(true, true, false, false, null, null);
+        });
+        ObjectNode teacherBody = teacher("x@example.org");
+        teacherBody.remove("email");
+        teacherBody.remove("captchaToken");
+        assertEquals(204, reviewed.resource().complete(teacherBody).getStatus());
+        assertEquals(List.of("jonas@gmail.com/teacher/validation"), reviewed.store().completed);
+
+        // Adresse non vérifiée, inscriptions fermées, rôle fermé : refusés sans rien enregistrer.
+        Route unverified = route(true, r -> r.resource().actor = new SessionActor("ada@gmail.com", false));
+        assertEquals(403, status(() -> unverified.resource().complete(body)));
+        Route closed = route(false, r -> r.resource().actor = new SessionActor("ada@gmail.com", true));
+        assertEquals(409, status(() -> closed.resource().complete(body)));
+        Route learnersClosed = route(true, r -> {
+            r.resource().actor = new SessionActor("ada@gmail.com", true);
+            r.identities().settings = new SignupSettings(false, true, true, false, null, null);
+        });
+        assertEquals(409, status(() -> learnersClosed.resource().complete(body)));
+        assertTrue(unverified.store().completed.isEmpty() && closed.store().completed.isEmpty()
+                && learnersClosed.store().completed.isEmpty());
     }
 
     @Test
@@ -283,7 +440,7 @@ class SignupRulesTest {
 
     @Test
     void unRoleFermeParLAdministrationRepond409AvantLaVerificationAntiRobot() {
-        Route teachersClosed = route(true, r -> r.identities().settings = new SignupSettings(true, false, null, null));
+        Route teachersClosed = route(true, r -> r.identities().settings = new SignupSettings(true, false, true, false, null, null));
         WebApplicationException refused = assertThrows(WebApplicationException.class,
                 () -> teachersClosed.resource().signup(teacher("jonas@example.org").put("captchaToken", "faux")));
         assertEquals(409, refused.getResponse().getStatus());
@@ -294,7 +451,7 @@ class SignupRulesTest {
         // L'autre rôle reste ouvert.
         assertAccepted(teachersClosed.resource().signup(learner("lea@example.org")));
 
-        Route learnersClosed = route(true, r -> r.identities().settings = new SignupSettings(false, true, null, null));
+        Route learnersClosed = route(true, r -> r.identities().settings = new SignupSettings(false, true, true, false, null, null));
         WebApplicationException learner = assertThrows(WebApplicationException.class,
                 () -> learnersClosed.resource().signup(learner("lea@example.org")));
         assertEquals(409, learner.getResponse().getStatus());

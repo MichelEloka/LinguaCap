@@ -75,15 +75,75 @@ public class SignupResource {
         turnstile.verify(form.captchaToken());
         supabase.requireConfigured();
         String requestId = actor.requestId();
-        SignupStore.Prepared prepared = store.prepare(form, requestId);
-        if (prepared != null) deliver(prepared, requestId);
+        boolean immediate = identities.signupSettings().immediateAccess();
+        SignupStore.Outcome outcome = store.prepare(form, requestId);
+        if (outcome instanceof SignupStore.Prepared prepared) deliver(prepared, immediate, requestId);
+        else if (outcome instanceof SignupStore.KnownAccount known) remind(known);
+        else if (outcome instanceof SignupStore.PendingLink link) sendAgain(link, immediate, requestId);
         return Response.accepted(Map.of("message", SignupRules.ACCEPTED_MESSAGE)).build();
     }
 
-    private void deliver(SignupStore.Prepared prepared, String requestId) {
+    /**
+     * L'adresse a déjà un compte (EVO-094) : rappel « vous avez déjà un compte » au lieu du silence, un par jour au
+     * plus. Un échec d'envoi ne change pas la réponse.
+     */
+    private void remind(SignupStore.KnownAccount known) {
+        mailer.send(Mailer.Kind.SIGNUP_KNOWN_ACCOUNT, known.userId(), known.email(), Map.of(), true);
+    }
+
+    /**
+     * Lien encore valable pour cette adresse (EVO-094) : renvoyé au lieu du silence. Un échec (limite d'envoi,
+     * Supabase indisponible, lien lié à un autre compte) est journalisé sans changer la réponse.
+     */
+    private void sendAgain(SignupStore.PendingLink link, boolean immediate, String requestId) {
+        try {
+            UUID userId = supabase.sendAgain(link.email(), link.displayName(), link.knownUserId(), link.signup(), immediate);
+            if (userId != null) store.resent(link, userId, requestId);
+            else LOG.info("Pending link not sent again (auth_account)");
+        } catch (WebApplicationException error) {
+            LOG.infof("Pending link not sent again (HTTP %d)", error.getResponse().getStatus());
+        }
+    }
+
+    /**
+     * Inscription terminée par une session reconnue (EVO-097, première connexion avec Google) : la passerelle relaie
+     * l'identifiant et l'adresse vérifiée de la session, sans exiger de compte LinguaCap. Mêmes règles que la demande
+     * publique (rôle ouvert, langues, 15 ans ou plus, textes en vigueur), sans adresse ni anti-robot. Le compte est
+     * créé en attente de validation, ou ouvert aussitôt avec l'accès immédiat (EVO-095). 204 : l'interface relit
+     * ensuite le profil (GET /me). 400 champ invalide ; 403 adresse non vérifiée ; 409 inscriptions fermées, compte
+     * existant ou plafonds.
+     */
+    @POST
+    @Path("/signup/completion")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response complete(JsonNode payload) {
+        UUID userId = actor.id();
+        if (!open) throw HttpError.conflict("Les inscriptions ouvriront bientôt.");
+        if (!actor.emailVerified()) {
+            throw HttpError.forbidden("L’adresse de cette session n’est pas vérifiée : reconnectez-vous.");
+        }
+        try {
+            if (payload != null && json.writeValueAsBytes(payload).length > SignupRules.MAX_BODY_BYTES) {
+                throw HttpError.badRequest("La demande est trop volumineuse.");
+            }
+        } catch (JsonProcessingException error) {
+            throw HttpError.badRequest("La demande doit être un objet JSON.");
+        }
+        SignupRules.SignupForm form = SignupRules.checkCompletion(payload, actor.email(),
+                AccountRules.openLanguages(openLanguages), termsVersion);
+        SignupSettings settings = identities.signupSettings();
+        if (!settings.open(form.role())) throw HttpError.conflict(SignupSettings.closedMessage(form.role()));
+        if (store.recentGlobal() >= SignupRules.GLOBAL_PER_HOUR) {
+            throw HttpError.conflict("Trop de demandes, réessayez plus tard.");
+        }
+        store.complete(userId, form, settings.immediateAccess(), actor.requestId());
+        return Response.noContent().build();
+    }
+
+    private void deliver(SignupStore.Prepared prepared, boolean immediate, String requestId) {
         UUID userId;
         try {
-            userId = supabase.sendSignup(prepared.email(), prepared.displayName(), prepared.knownUserId());
+            userId = supabase.sendSignup(prepared.email(), prepared.displayName(), prepared.knownUserId(), immediate);
         } catch (WebApplicationException error) {
             store.abandon(prepared);
             if (error.getResponse().getStatus() == 409) throw HttpError.conflict("Trop de demandes, réessayez plus tard.");
@@ -135,8 +195,11 @@ public class SignupResource {
         Approval request = approval == null ? new Approval(null, null) : approval;
         SignupStore.Decision decision = store.approve(caller.id(), id, request.teacherId(), request.note(),
                 accounts.requestId());
-        mailer.send(Mailer.Kind.SIGNUP_APPROVED, decision.userId(), decision.email(),
-                Map.of("role", decision.role()), true);
+        // Compte déjà ouvert par l'accès immédiat (EVO-095) : la validation ne lui apprend rien, aucun courriel.
+        if (decision.opened()) {
+            mailer.send(Mailer.Kind.SIGNUP_APPROVED, decision.userId(), decision.email(),
+                    Map.of("role", decision.role()), true);
+        }
         return identities.user(decision.userId());
     }
 
@@ -164,12 +227,15 @@ public class SignupResource {
     public record Refusal(String note, String message) {}
 
     /**
+     * accessOpened (EVO-095) : compte déjà ouvert par l'accès immédiat, la demande restant à examiner ; source
+     * (EVO-097) : email (formulaire et lien d'activation) ou google (première connexion avec Google).
      * Demande vue dans la liste. status : email_pending (adresse non vérifiée), awaiting_approval, approved, rejected,
      * expired ou withdrawn ; overdue : vérifiée et en attente depuis plus de 14 jours.
      */
     public record SignupSummary(UUID id, String displayName, String email, String role, String languageId,
                                 List<String> languages, String status, boolean emailVerified, String createdAt,
-                                String emailVerifiedAt, String decidedAt, boolean overdue) {}
+                                String emailVerifiedAt, String decidedAt, boolean overdue, boolean accessOpened,
+                                String source) {}
 
     /** Administrateur qui a décidé (nom « Compte supprimé » s'il a depuis été effacé). */
     public record DecidedBy(UUID id, String name) {}
@@ -179,10 +245,10 @@ public class SignupResource {
                                List<String> languages, String status, boolean emailVerified, String createdAt,
                                String emailVerifiedAt, String decidedAt, boolean overdue, String motivation, String link,
                                String termsVersion, String privacyVersion, String acceptedAt, UUID userId,
-                               DecidedBy decidedBy, String decisionNote) {
+                               DecidedBy decidedBy, String decisionNote, boolean accessOpened, String source) {
         SignupSummary summary() {
             return new SignupSummary(id, displayName, email, role, languageId, languages, status, emailVerified,
-                    createdAt, emailVerifiedAt, decidedAt, overdue);
+                    createdAt, emailVerifiedAt, decidedAt, overdue, accessOpened, source);
         }
     }
 }

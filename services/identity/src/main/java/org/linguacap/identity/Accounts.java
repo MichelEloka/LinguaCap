@@ -69,6 +69,11 @@ class Accounts {
             }
         }
         if (account == null) {
+            // Adresse vérifiée (connexion avec Google, ou mot de passe choisi) sans compte LinguaCap : l'inscription
+            // reste à terminer (EVO-097) ; l'interface présente le formulaire au lieu d'un refus sec.
+            if (actor.emailVerified() && AccountRules.validEmail(email)) {
+                throw HttpError.signupRequired("Terminez votre inscription pour ouvrir votre espace LinguaCap.");
+            }
             throw HttpError.forbidden("Ce compte ne dispose pas encore d’un accès à LinguaCap.");
         }
         if (account.erased()) {

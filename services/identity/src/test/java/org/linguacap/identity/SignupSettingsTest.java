@@ -50,16 +50,41 @@ class SignupSettingsTest {
         @Override AdSettings adSettings() { return AdSettings.DEFAULT; }
         @Override SignupSettings signupSettings() { return settings; }
 
-        @Override SignupSettings updateSignupSettings(UUID callerId, Boolean learner, Boolean teacher, String requestId) {
-            SignupSettings next = settings.with(learner, teacher);
+        @Override SignupSettings updateSignupSettings(UUID callerId, SignupSettings.Change change, String requestId) {
+            SignupSettings next = settings.with(change);
             if (next.sameAs(settings)) return settings;
-            changes.add(callerId + ":" + next.learnerOpen() + "/" + next.teacherOpen());
-            settings = new SignupSettings(next.learnerOpen(), next.teacherOpen(), callerId, CHANGED);
+            changes.add(callerId + ":" + next.learnerOpen() + "/" + next.teacherOpen()
+                    + (next.immediateAccess() ? "" : " validation") + (next.phoneRequired() ? " téléphone" : ""));
+            settings = new SignupSettings(next.learnerOpen(), next.teacherOpen(), next.immediateAccess(),
+                    next.phoneRequired(), callerId, CHANGED);
             return settings;
         }
     }
 
+    /** Service de SMS configuré ou non, sans lecture de configuration. */
+    static final class FakePhone extends PhoneService {
+        final boolean available;
+
+        FakePhone(boolean available) {
+            this.available = available;
+        }
+
+        @Override boolean available() { return available; }
+    }
+
+    private static SignupSettings.Change change(Boolean learner, Boolean teacher) {
+        return new SignupSettings.Change(learner, teacher, null, null);
+    }
+
+    private static SignupSettingsResource.SignupSettingsChange roles(Boolean learner, Boolean teacher) {
+        return new SignupSettingsResource.SignupSettingsChange(learner, teacher, null, null);
+    }
+
     private static SignupSettingsResource resource(Account caller, boolean available) {
+        return resource(caller, available, false);
+    }
+
+    private static SignupSettingsResource resource(Account caller, boolean available, boolean phoneAvailable) {
         FakeStore store = new FakeStore(caller);
         Accounts accounts = new Accounts();
         accounts.actor = new AccessGuardTest.FixedActor(caller.id());
@@ -70,6 +95,7 @@ class SignupSettingsTest {
         resource.accounts = accounts;
         resource.store = store;
         resource.available = available;
+        resource.phone = new FakePhone(phoneAvailable);
         return resource;
     }
 
@@ -87,10 +113,69 @@ class SignupSettingsTest {
     @Test
     void leChangementDemandeLeDroitEtUnRoleAuMoins() {
         Account chief = account("admin", AdminRights.CHIEF, Map.of());
-        assertEquals(403, status(() -> AccountRules.checkSignupSettingsChange(account("admin", null, Map.of()), false, null)));
-        assertEquals(400, status(() -> AccountRules.checkSignupSettingsChange(chief, null, null)));
-        AccountRules.checkSignupSettingsChange(chief, false, null);
-        AccountRules.checkSignupSettingsChange(account("admin", null, Map.of("signups.open", true)), null, true);
+        assertEquals(403, status(() -> AccountRules.checkSignupSettingsChange(account("admin", null, Map.of()), change(false, null), false)));
+        assertEquals(400, status(() -> AccountRules.checkSignupSettingsChange(chief, change(null, null), false)));
+        assertEquals(400, status(() -> AccountRules.checkSignupSettingsChange(chief, null, false)));
+        AccountRules.checkSignupSettingsChange(chief, change(false, null), false);
+        AccountRules.checkSignupSettingsChange(account("admin", null, Map.of("signups.open", true)), change(null, true), false);
+    }
+
+    /** EVO-095 : l'accès immédiat a son propre droit, délégable comme les autres ; chaque réglage exige le sien. */
+    @Test
+    void lAccesImmediatASonPropreDroitDelegable() {
+        assertTrue(AdminRights.ALL.contains(AdminRights.SIGNUPS_IMMEDIATE));
+        assertTrue(AdminRights.effective(account("admin", AdminRights.SUPER, Map.of())).contains("signups.immediate"));
+        assertTrue(AdminRights.effective(account("admin", AdminRights.CHIEF, Map.of())).contains("signups.immediate"));
+        assertFalse(AdminRights.effective(account("admin", null, Map.of())).contains("signups.immediate"));
+        // Le supra peut le retirer au chef, comme tout droit ; un administrateur ne l'a que s'il l'a reçu.
+        assertFalse(AdminRights.effective(account("admin", AdminRights.CHIEF, Map.of("signups.immediate", false)))
+                .contains("signups.immediate"));
+        Account delegate = account("admin", null, Map.of("signups.immediate", true));
+        assertTrue(AdminRights.effective(delegate).contains("signups.immediate"));
+
+        SignupSettings.Change immediateOff = new SignupSettings.Change(null, null, false, null);
+        AccountRules.checkSignupSettingsChange(delegate, immediateOff, false);
+        // Le droit d'ouvrir ou de fermer les inscriptions ne donne pas celui de régler l'accès immédiat, et inversement.
+        Account opener = account("admin", null, Map.of("signups.open", true));
+        assertEquals(403, status(() -> AccountRules.checkSignupSettingsChange(opener, immediateOff, false)));
+        assertEquals(403, status(() -> AccountRules.checkSignupSettingsChange(delegate, change(false, null), false)));
+        assertEquals(403, status(() -> AccountRules.checkSignupSettingsChange(delegate,
+                new SignupSettings.Change(false, null, false, null), false)));
+
+        // Accès immédiat par défaut ; un changement partiel garde les autres réglages.
+        assertTrue(SignupSettings.DEFAULT.immediateAccess());
+        SignupSettings validated = SignupSettings.DEFAULT.with(immediateOff);
+        assertFalse(validated.immediateAccess());
+        assertTrue(validated.learnerOpen() && validated.teacherOpen());
+        assertFalse(validated.sameAs(SignupSettings.DEFAULT));
+    }
+
+    /** EVO-096 : le téléphone exigé se règle par le supra ou le chef seulement, et jamais sans service de SMS. */
+    @Test
+    void leTelephoneExigeEstAuSupraEtAuChefEtDemandeLeServiceDeSms() {
+        SignupSettings.Change on = new SignupSettings.Change(null, null, null, true);
+        Account chief = account("admin", AdminRights.CHIEF, Map.of());
+        Account superAdmin = account("admin", AdminRights.SUPER, Map.of());
+        Account everyRight = account("admin", null, Map.of("signups.open", true, "signups.immediate", true));
+        assertEquals(403, status(() -> AccountRules.checkSignupSettingsChange(everyRight, on, true)));
+        assertEquals(409, status(() -> AccountRules.checkSignupSettingsChange(chief, on, false)));
+        AccountRules.checkSignupSettingsChange(chief, on, true);
+        AccountRules.checkSignupSettingsChange(superAdmin, on, true);
+        // Le couper reste possible sans service de SMS (on ne reste jamais bloqué avec l'exigence active).
+        AccountRules.checkSignupSettingsChange(chief, new SignupSettings.Change(null, null, null, false), false);
+        assertFalse(SignupSettings.DEFAULT.phoneRequired());
+
+        SignupSettingsResource chiefs = resource(chief, true, true);
+        SignupSettingsResource.SignupSettingsView view = chiefs.settings();
+        assertTrue(view.immediateAccess() && view.phoneAvailable());
+        assertFalse(view.phoneRequired());
+        SignupSettingsResource.SignupSettingsView changed = chiefs.update(
+                new SignupSettingsResource.SignupSettingsChange(null, null, false, true));
+        assertFalse(changed.immediateAccess());
+        assertTrue(changed.phoneRequired());
+        assertTrue(changed.learner() && changed.teacher());
+        assertEquals(List.of(chief.id() + ":true/true validation téléphone"), ((FakeStore) chiefs.store).changes);
+        assertFalse(resource(chief, true, false).settings().phoneAvailable());
     }
 
     @Test
@@ -99,10 +184,10 @@ class SignupSettingsTest {
         assertTrue(open.open("learner") && open.open("teacher"));
         assertFalse(open.open("follower"));
         assertFalse(open.open(null));
-        SignupSettings teachersClosed = open.with(null, false);
+        SignupSettings teachersClosed = open.with(change(null, false));
         assertTrue(teachersClosed.learnerOpen());
         assertFalse(teachersClosed.teacherOpen());
-        assertTrue(open.with(true, null).sameAs(open));
+        assertTrue(open.with(change(true, null)).sameAs(open));
         assertEquals("Les inscriptions des professeurs sont fermées pour le moment.", SignupSettings.closedMessage("teacher"));
         assertEquals("Les inscriptions des élèves sont fermées pour le moment.", SignupSettings.closedMessage("learner"));
     }
@@ -113,32 +198,35 @@ class SignupSettingsTest {
         SignupSettingsResource.SignupSettingsView view = plain.settings();
         assertTrue(view.learner() && view.teacher() && view.available());
         assertNull(view.updatedAt());
-        assertEquals(403, status(() -> plain.update(new SignupSettingsResource.SignupSettingsChange(null, false))));
+        assertEquals(403, status(() -> plain.update(roles(null, false))));
 
         assertEquals(403, status(() -> resource(account("teacher", null, Map.of()), true).settings()));
 
         Account chief = account("admin", AdminRights.CHIEF, Map.of());
         SignupSettingsResource chiefs = resource(chief, true);
-        SignupSettingsResource.SignupSettingsView closed = chiefs.update(new SignupSettingsResource.SignupSettingsChange(null, false));
+        SignupSettingsResource.SignupSettingsView closed = chiefs.update(roles(null, false));
         assertTrue(closed.learner());
         assertFalse(closed.teacher());
         assertEquals(CHANGED, closed.updatedAt());
         assertEquals(List.of(chief.id() + ":true/false"), ((FakeStore) chiefs.store).changes);
         // Même état : rien n'est enregistré.
-        chiefs.update(new SignupSettingsResource.SignupSettingsChange(true, false));
+        chiefs.update(roles(true, false));
         assertEquals(1, ((FakeStore) chiefs.store).changes.size());
-        assertEquals(400, status(() -> chiefs.update(new SignupSettingsResource.SignupSettingsChange(null, null))));
+        assertEquals(400, status(() -> chiefs.update(roles(null, null))));
         assertEquals(400, status(() -> chiefs.update(null)));
     }
 
     @Test
     void laRoutePubliqueSuitSignupOpenEtLeReglage() {
         SignupSettingsResource open = resource(account("admin", AdminRights.CHIEF, Map.of()), true);
-        ((FakeStore) open.store).settings = new SignupSettings(true, false, null, null);
-        assertEquals(new SignupSettingsResource.PublicSignupSettings(true, false), open.publicSettings());
+        ((FakeStore) open.store).settings = new SignupSettings(true, false, true, false, null, null);
+        assertEquals(new SignupSettingsResource.PublicSignupSettings(true, false, true), open.publicSettings());
+        // Accès immédiat coupé : la page d'inscription annonce la validation par l'équipe.
+        ((FakeStore) open.store).settings = new SignupSettings(true, true, false, false, null, null);
+        assertEquals(new SignupSettingsResource.PublicSignupSettings(true, true, false), open.publicSettings());
 
         SignupSettingsResource notYet = resource(account("admin", AdminRights.CHIEF, Map.of()), false);
-        assertEquals(new SignupSettingsResource.PublicSignupSettings(false, false), notYet.publicSettings());
+        assertEquals(new SignupSettingsResource.PublicSignupSettings(false, false, true), notYet.publicSettings());
         assertFalse(notYet.settings().available());
     }
 }
