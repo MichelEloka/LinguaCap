@@ -4798,21 +4798,28 @@ if (process.argv.includes('--browser')) {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   // Après une connexion par mot de passe, la feuille « Préparer cet appareil » (EVO-078) s'ouvre : vérifiée sur le premier
   // téléphone, puis refermée d'office (« Terminé ») sur toutes les pages, sans rien autoriser.
-  const deviceSetup = (opened) => opened.getByRole('dialog', { name: 'Préparer cet appareil' });
+  // Les fenêtres ouvertes d'office se présentent dans la langue du compte (EVO-070) : elles sont reconnues en français
+  // comme en anglais (un compte qui vient de choisir l'anglais accepte les textes en anglais avant son accueil).
+  const english = JSON.parse(readFileSync(new URL('../../linguacap-react/src/i18n/en.json', import.meta.url), 'utf8'));
+  const inBothLanguages = (scope, role, name) => {
+    assert.ok(english[name], `Traduction anglaise manquante : ${name}`);
+    return scope.getByRole(role, { name, exact: true }).or(scope.getByRole(role, { name: english[name], exact: true }));
+  };
+  const deviceSetup = (opened) => inBothLanguages(opened, 'dialog', 'Préparer cet appareil');
   // Clic borné : une feuille qui se retire d'elle-même (verrou, accueil plein écran qui s'ouvre) n'est plus à fermer ; une
   // feuille restée là sans pouvoir être fermée fait échouer l'étape avec sa raison.
   const skipDeviceSetup = (opened) => opened.addLocatorHandler(deviceSetup(opened),
-    (sheet) => sheet.getByRole('button', { name: 'Terminé' }).click({ timeout: 10_000 })
+    (sheet) => inBothLanguages(sheet, 'button', 'Terminé').click({ timeout: 10_000 })
       .catch(async (error) => { if (await sheet.isVisible()) throw error; }));
   // Textes juridiques validés (EVO-089) : un compte créé pendant la recette navigateur les accepte d'office (la fenêtre
   // d'acceptation est vérifiée par l'API plus haut et par les tests de l'interface).
-  const termsDialog = (opened) => opened.getByRole('dialog', { name: 'Conditions d’utilisation et confidentialité' });
+  const termsDialog = (opened) => inBothLanguages(opened, 'dialog', 'Conditions d’utilisation et confidentialité');
   // Clic borné et journalisé : un clic qui n'aboutit pas (bouton recouvert, détaché…) échoue avec sa raison au lieu
   // d'attendre sans fin.
   const acceptTerms = (opened) => opened.addLocatorHandler(termsDialog(opened), async (dialog) => {
     opened.journal.push(`${new Date().toISOString()} textes : clic sur « J’accepte » (${opened.url()})`);
     try {
-      await dialog.getByRole('button', { name: 'J’accepte' }).click({ timeout: 10_000 });
+      await inBothLanguages(dialog, 'button', 'J’accepte').click({ timeout: 10_000 });
       opened.journal.push(`${new Date().toISOString()} textes : clic fait`);
     } catch (error) {
       opened.journal.push(`${new Date().toISOString()} textes : clic impossible · ${String(error?.message ?? error).split('\n').slice(0, 12).join(' | ')}`);
@@ -5033,16 +5040,19 @@ if (process.argv.includes('--browser')) {
     const phone = { width: 390, height: 844 };
 
     // Langue de l'interface (EVO-070) : un nouveau compte la choisit avant son espace ; en anglais, l'espace est traduit.
-    const english = JSON.parse(readFileSync(new URL('../../linguacap-react/src/i18n/en.json', import.meta.url), 'utf8'));
     const polyglot = await createAccount('navigateur-langue', 'learner', null);
     localSql(local.container, `update identity.profiles set native_language = null where id = '${polyglot.id}';`);
     const choosing = await signIn(phone, polyglot.email);
     await expect(choosing.getByRole('heading', { name: 'Choisissez votre langue' })).toBeVisible({ timeout: 15_000 });
     await choosing.getByRole('button', { name: /^English/ }).click();
+    // L'espace se recharge en anglais : la fenêtre des textes (« Terms of use and privacy ») est acceptée d'office, puis
+    // seulement l'accueil s'ouvre (EVO-093 : il ne s'ouvre plus derrière la fenêtre des textes).
     await expect(choosing).toHaveURL(/\/espace\/accueil\/langue$/, { timeout: 15_000 });
     await expect(choosing.locator('html')).toHaveAttribute('lang', 'en');
     await expect(choosing.getByRole('button', { name: english['Choisir cette langue'] })).toBeVisible({ timeout: 15_000 });
-    assert.equal((await api('/me', polyglot.token)).nativeLanguage, 'en');
+    const polyglotProfile = await api('/me', polyglot.token);
+    assert.deepEqual([polyglotProfile.nativeLanguage, polyglotProfile.termsPending], ['en', false],
+      'Langue choisie et textes acceptés en anglais avant l’accueil');
     await choosing.close();
     console.log('Recette navigateur réussie · question de langue à la première connexion, espace en anglais.');
 
