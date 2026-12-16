@@ -34,7 +34,8 @@ import org.linguacap.common.HttpError;
 class ExchangeStore {
     private static final Logger LOG = Logger.getLogger(ExchangeStore.class);
     private static final String MESSAGE_COLUMNS =
-            "id, learner_id, channel, author_id, author_role, text, sent_at, alert_id, resumed_at, hidden_at, follower_id";
+            "id, learner_id, channel, author_id, author_role, text, sent_at, alert_id, resumed_at, hidden_at, follower_id,"
+                    + " author_school_name";
     private static final String QUESTION_COLUMNS = """
             id, learner_id, language_id, level_code, track_version_id, activity_id, activity_title, anchor_kind, anchor_ref,
             anchor_index, excerpt, context, session_id, status, created_at, updated_at, learner_seen_at, staff_seen_at
@@ -162,11 +163,12 @@ class ExchangeStore {
 
     /**
      * hiddenAt : masqué par la modération (EVO-048), texte servi à l'administration seule ; followerId : suiveur du fil
-     * (canal follower seulement, null ailleurs).
+     * (canal follower seulement, null ailleurs) ; authorSchoolName (EVO-099) : école du professeur auteur, membre actif de
+     * l'école de l'élève, figée à l'envoi (null sinon).
      */
     record MessageRow(UUID id, UUID learnerId, String channel, UUID authorId, String authorRole, String text,
                       OffsetDateTime sentAt, UUID alertId, OffsetDateTime resumedAt, OffsetDateTime hiddenAt,
-                      UUID followerId) {
+                      UUID followerId, String authorSchoolName) {
         boolean hidden() {
             return hiddenAt != null;
         }
@@ -210,7 +212,7 @@ class ExchangeStore {
                         group by s.learner_id, s.channel
                     )
                     select l.id, l.learner_id, l.channel, l.author_id, l.author_role, l.text, l.sent_at, l.alert_id,
-                           l.resumed_at, l.hidden_at, l.follower_id, c.total, c.unread
+                           l.resumed_at, l.hidden_at, l.follower_id, l.author_school_name, c.total, c.unread
                     from last l join counts c on c.learner_id = l.learner_id and c.channel = l.channel
                     """)) {
                 Array ids = learnerIds == null ? null : connection.createArrayOf("uuid", learnerIds.toArray());
@@ -333,10 +335,18 @@ class ExchangeStore {
                 }
             }
         }
+        // Professeur membre actif de l'école de l'élève (EVO-099) : le nom de l'école est figé sur le message.
+        Sent sent;
         try (var insert = connection.prepareStatement("""
                 insert into tracking.encouragements (learner_id, author_id, text, alert_id, enrollment_id, channel,
-                    author_role, client_id, sent_at, follower_id)
-                values (?, ?, ?, ?, (select enrollment_id from tracking.alerts where id = ?), ?, ?, ?, clock_timestamp(), ?)
+                    author_role, client_id, sent_at, follower_id, author_school_name)
+                values (?, ?, ?, ?, (select enrollment_id from tracking.alerts where id = ?), ?, ?, ?, clock_timestamp(), ?,
+                    (select left(s.name, 160) from tracking.school_members t
+                     join tracking.schools s on s.id = t.school_id and s.status <> 'deleted'
+                     join tracking.school_members l on l.school_id = t.school_id and l.profile_id = ?
+                          and l.role = 'learner' and l.status = 'active'
+                     where t.profile_id = ? and t.status = 'active' and t.role in ('principal', 'teacher')
+                       and ?::text = 'teacher' and s.name <> '' limit 1))
                 returning""" + " " + MESSAGE_COLUMNS)) {
             insert.setObject(1, learnerId);
             insert.setObject(2, authorId);
@@ -347,11 +357,17 @@ class ExchangeStore {
             insert.setString(7, authorRole);
             insert.setObject(8, clientId);
             insert.setObject(9, followerId);
+            insert.setObject(10, learnerId);
+            insert.setObject(11, authorId);
+            insert.setString(12, authorRole);
             try (var rows = insert.executeQuery()) {
                 rows.next();
-                return new Sent(message(rows), false);
+                sent = new Sent(message(rows), false);
             }
         }
+        // Journal « qui a fait quoi » (EVO-099) : l'envoi, jamais le texte.
+        SchoolStore.own(connection, authorId, JournalRules.MESSAGE_SENT, learnerId, followerId, null, false);
+        return sent;
     }
 
     /**
@@ -447,7 +463,8 @@ class ExchangeStore {
                 rows.getString("channel"), rows.getObject("author_id", UUID.class), rows.getString("author_role"),
                 rows.getString("text"), rows.getObject("sent_at", OffsetDateTime.class),
                 rows.getObject("alert_id", UUID.class), rows.getObject("resumed_at", OffsetDateTime.class),
-                rows.getObject("hidden_at", OffsetDateTime.class), rows.getObject("follower_id", UUID.class));
+                rows.getObject("hidden_at", OffsetDateTime.class), rows.getObject("follower_id", UUID.class),
+                rows.getString("author_school_name"));
     }
 
     // --- Canal follower (EVO-022) -------------------------------------------------------------------------------
@@ -486,7 +503,7 @@ class ExchangeStore {
                     group by s.learner_id, s.follower_id
                 )
                 select l.id, l.learner_id, l.channel, l.author_id, l.author_role, l.text, l.sent_at, l.alert_id,
-                       l.resumed_at, l.hidden_at, l.follower_id, c.total, c.unread
+                       l.resumed_at, l.hidden_at, l.follower_id, l.author_school_name, c.total, c.unread
                 from last l join counts c on c.learner_id = l.learner_id and c.follower_id = l.follower_id
                 order by l.sent_at desc, l.id desc
                 """)) {
@@ -730,6 +747,8 @@ class ExchangeStore {
             insert.setString(3, question.text());
             insert.executeUpdate();
         }
+        SchoolStore.own(connection, question.learnerId(), JournalRules.QUESTION_ASKED, question.learnerId(), null, null,
+                false);
         return new Asked(question(connection, id), false);
     }
 
@@ -885,7 +904,10 @@ class ExchangeStore {
             update.setObject(4, questionId);
             update.executeUpdate();
         }
-        return new Posted(question(connection, questionId), false);
+        QuestionRow posted = question(connection, questionId);
+        SchoolStore.own(connection, authorId, learner ? JournalRules.QUESTION_ASKED : JournalRules.QUESTION_ANSWERED,
+                posted.learnerId(), null, null, false);
+        return new Posted(posted, false);
     }
 
     /** Question close (résolue). */

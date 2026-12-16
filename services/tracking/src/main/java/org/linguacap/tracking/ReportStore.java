@@ -34,16 +34,19 @@ class ReportStore {
                    r.excerpt, r.context, r.session_id, r.message_id, r.question_message_id, r.screen,
                    r.technical::text as technical, r.text, r.status, r.resolution, r.duplicate_of, r.feature_id,
                    d.number as duplicate_number, r.assignee_id, r.created_at, r.updated_at, r.reporter_seen_at,
-                   coalesce(e.hidden_at, qm.hidden_at) as message_hidden_at,
-                   (e.id is not null or qm.id is not null) as message_exists,
+                   coalesce(e.hidden_at, qm.hidden_at, pm.hidden_at, wp.hidden_at) as message_hidden_at,
+                   (e.id is not null or qm.id is not null or pm.id is not null or wp.id is not null) as message_exists,
                    exists (select 1 from tracking.report_events v
                            where v.report_id = r.id and v.visible_to_reporter
                              and v.author_id is distinct from r.reporter_id
-                             and v.created_at > coalesce(r.reporter_seen_at, '-infinity'::timestamptz)) as unseen
+                             and v.created_at > coalesce(r.reporter_seen_at, '-infinity'::timestamptz)) as unseen,
+                   r.peer_message_id, r.wall_post_id, coalesce(pm.text, wp.text) as target_text
             from tracking.reports r
             left join tracking.reports d on d.id = r.duplicate_of
             left join tracking.encouragements e on e.id = r.message_id
             left join tracking.course_question_messages qm on qm.id = r.question_message_id
+            left join tracking.peer_messages pm on pm.id = r.peer_message_id
+            left join tracking.wall_posts wp on wp.id = r.wall_post_id
             """;
 
     @Inject AgroalDataSource dataSource;
@@ -55,7 +58,8 @@ class ReportStore {
 
     /**
      * Signalement lu en base, avec l'état du message cité (masqué, encore présent), les réponses non vues et la
-     * fonctionnalité d'un retour de testeur (null ailleurs).
+     * fonctionnalité d'un retour de testeur (null ailleurs) ; peerMessageId, wallPostId (EVO-100) : message entre élèves
+     * ou publication du fil cités, targetText : leur texte entier (servi à l'administration seule).
      */
     record ReportRow(UUID id, long number, UUID reporterId, String reporterRole, String category, String targetKind,
                      String languageId, String levelCode, UUID trackVersionId, String activityId, String activityTitle,
@@ -63,7 +67,21 @@ class ReportStore {
                      UUID questionMessageId, String screen, String technical, String text, String status,
                      String resolution, UUID duplicateOf, Long duplicateNumber, UUID assigneeId, OffsetDateTime createdAt,
                      OffsetDateTime updatedAt, OffsetDateTime messageHiddenAt, boolean messageExists, boolean unseen,
-                     String featureId) {}
+                     String featureId, UUID peerMessageId, UUID wallPostId, String targetText) {
+        /** Signalement sans message entre élèves ni publication du fil (cibles antérieures à EVO-100). */
+        ReportRow(UUID id, long number, UUID reporterId, String reporterRole, String category, String targetKind,
+                  String languageId, String levelCode, UUID trackVersionId, String activityId, String activityTitle,
+                  ExchangeRules.Anchor anchor, String excerpt, String context, UUID sessionId, UUID messageId,
+                  UUID questionMessageId, String screen, String technical, String text, String status,
+                  String resolution, UUID duplicateOf, Long duplicateNumber, UUID assigneeId, OffsetDateTime createdAt,
+                  OffsetDateTime updatedAt, OffsetDateTime messageHiddenAt, boolean messageExists, boolean unseen,
+                  String featureId) {
+            this(id, number, reporterId, reporterRole, category, targetKind, languageId, levelCode, trackVersionId,
+                    activityId, activityTitle, anchor, excerpt, context, sessionId, messageId, questionMessageId, screen,
+                    technical, text, status, resolution, duplicateOf, duplicateNumber, assigneeId, createdAt, updatedAt,
+                    messageHiddenAt, messageExists, unseen, featureId, null, null, null);
+        }
+    }
 
     record EventRow(UUID id, UUID authorId, String authorRole, String kind, String status, String resolution, String text,
                     boolean visibleToReporter, OffsetDateTime createdAt) {}
@@ -76,7 +94,7 @@ class ReportStore {
                      String levelCode, UUID trackVersionId, String activityId, String activityTitle,
                      ExchangeRules.Anchor anchor, String excerpt, String context, UUID sessionId, UUID messageId,
                      UUID questionMessageId, String screen, String technical, String text, UUID clientId,
-                     String featureId) {
+                     String featureId, UUID peerMessageId, UUID wallPostId) {
         /** Signalement d'un élément de la plateforme (activité, message, réponse, écran) : sans fonctionnalité. */
         NewReport(UUID reporterId, String reporterRole, String category, String targetKind, String languageId,
                   String levelCode, UUID trackVersionId, String activityId, String activityTitle,
@@ -84,7 +102,16 @@ class ReportStore {
                   UUID questionMessageId, String screen, String technical, String text, UUID clientId) {
             this(reporterId, reporterRole, category, targetKind, languageId, levelCode, trackVersionId, activityId,
                     activityTitle, anchor, excerpt, context, sessionId, messageId, questionMessageId, screen, technical, text,
-                    clientId, null);
+                    clientId, null, null, null);
+        }
+
+        NewReport(UUID reporterId, String reporterRole, String category, String targetKind, String languageId,
+                  String levelCode, UUID trackVersionId, String activityId, String activityTitle,
+                  ExchangeRules.Anchor anchor, String excerpt, String context, UUID sessionId, UUID messageId,
+                  UUID questionMessageId, String screen, String technical, String text, UUID clientId, String featureId) {
+            this(reporterId, reporterRole, category, targetKind, languageId, levelCode, trackVersionId, activityId,
+                    activityTitle, anchor, excerpt, context, sessionId, messageId, questionMessageId, screen, technical, text,
+                    clientId, featureId, null, null);
         }
 
         /** Retour d'un testeur sur une fonctionnalité : bogue (« ne marche pas ») ou idée, sans autre cible. */
@@ -92,6 +119,20 @@ class ReportStore {
                                  String technical, String text, UUID clientId) {
             return new NewReport(reporterId, reporterRole, category, ReportRules.FEATURE, null, null, null, null, null,
                     null, "", null, null, null, null, screen, technical, text, clientId, featureId);
+        }
+
+        /** Message entre élèves (EVO-100) : extrait figé (300 caractères), le texte entier reste lu par l'administration. */
+        static NewReport peerMessage(UUID reporterId, String reporterRole, String category, UUID peerMessageId,
+                                     String excerpt, String screen, String technical, String text, UUID clientId) {
+            return new NewReport(reporterId, reporterRole, category, ReportRules.PEER_MESSAGE, null, null, null, null, null,
+                    null, excerpt, null, null, null, null, screen, technical, text, clientId, null, peerMessageId, null);
+        }
+
+        /** Publication du fil d'une école (EVO-100). */
+        static NewReport wallPost(UUID reporterId, String reporterRole, String category, UUID wallPostId, String excerpt,
+                                  String screen, String technical, String text, UUID clientId) {
+            return new NewReport(reporterId, reporterRole, category, ReportRules.WALL_POST, null, null, null, null, null,
+                    null, excerpt, null, null, null, null, screen, technical, text, clientId, null, null, wallPostId);
         }
 
         boolean feature() {
@@ -154,6 +195,7 @@ class ReportStore {
                   and anchor_kind is not distinct from ? and anchor_ref is not distinct from ?
                   and message_id is not distinct from ? and question_message_id is not distinct from ?
                   and (target_kind <> 'screen' or screen is not distinct from ?)
+                  and peer_message_id is not distinct from ? and wall_post_id is not distinct from ?
                 """)) {
             query.setObject(1, report.reporterId());
             query.setString(2, report.targetKind());
@@ -164,6 +206,8 @@ class ReportStore {
             query.setObject(7, report.messageId());
             query.setObject(8, report.questionMessageId());
             query.setString(9, report.screen());
+            query.setObject(10, report.peerMessageId());
+            query.setObject(11, report.wallPostId());
             ExchangeRules.checkRate(count(query), ReportRules.OPEN_PER_ELEMENT,
                     "Vous avez déjà 3 signalements en cours sur cet élément : l’équipe les examine.");
         }
@@ -197,9 +241,9 @@ class ReportStore {
                 insert into tracking.reports (reporter_id, reporter_role, category, target_kind, language_id, level_code,
                     track_version_id, activity_id, activity_title, anchor_kind, anchor_ref, anchor_index, excerpt, context,
                     session_id, message_id, question_message_id, screen, technical, text, client_id, feature_id, created_at,
-                    updated_at, reporter_seen_at)
+                    updated_at, reporter_seen_at, peer_message_id, wall_post_id)
                 values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, clock_timestamp(),
-                    clock_timestamp(), clock_timestamp())
+                    clock_timestamp(), clock_timestamp(), ?, ?)
                 returning id
                 """)) {
             int index = 1;
@@ -226,7 +270,9 @@ class ReportStore {
             insert.setString(index++, report.technical() == null ? "{}" : report.technical());
             insert.setString(index++, report.text());
             insert.setObject(index++, report.clientId());
-            insert.setString(index, report.featureId());
+            insert.setString(index++, report.featureId());
+            insert.setObject(index++, report.peerMessageId());
+            insert.setObject(index, report.wallPostId());
             try (var rows = insert.executeQuery()) {
                 rows.next();
                 return rows.getObject(1, UUID.class);
@@ -449,6 +495,7 @@ class ReportStore {
         }
         avis(connection, report, eventId, actor.id(), "report_answered",
                 ReportRules.answeredTitle(report.number(), report.targetKind()), ExchangeRules.preview(text));
+        SchoolStore.own(connection, actor.id(), JournalRules.REPORT_ANSWERED, null, null, null, false);
         return new Replied(report(connection, id), false);
     }
 
@@ -485,6 +532,7 @@ class ReportStore {
             }
         }
         close(connection, report, actor, ReportRules.RESOLVED, resolution, duplicateOf, duplicateNumber, text);
+        SchoolStore.own(connection, actor.id(), JournalRules.REPORT_RESOLVED, null, null, null, false);
         return report(connection, id);
     }
 
@@ -497,6 +545,7 @@ class ReportStore {
         ReportRow report = locked(connection, id);
         ReportRules.requireOpen(report.status());
         close(connection, report, actor, ReportRules.REJECTED, null, null, null, text);
+        SchoolStore.own(connection, actor.id(), JournalRules.REPORT_REJECTED, null, null, null, false);
         return report(connection, id);
     }
 
@@ -523,9 +572,32 @@ class ReportStore {
      */
     static ReportRow hideMessage(Connection connection, UUID id, Viewer actor) throws SQLException {
         ReportRow report = locked(connection, id);
-        boolean message = ReportRules.MESSAGE.equals(report.targetKind());
-        UUID target = message ? report.messageId() : report.questionMessageId();
-        String table = message ? "tracking.encouragements" : "tracking.course_question_messages";
+        // Cible masquable : message d'un fil, réponse à une question, message entre élèves, publication du fil (EVO-100).
+        UUID target;
+        String table;
+        String column;
+        switch (report.targetKind()) {
+            case ReportRules.MESSAGE -> {
+                target = report.messageId();
+                table = "tracking.encouragements";
+                column = "message_id";
+            }
+            case ReportRules.PEER_MESSAGE -> {
+                target = report.peerMessageId();
+                table = "tracking.peer_messages";
+                column = "peer_message_id";
+            }
+            case ReportRules.WALL_POST -> {
+                target = report.wallPostId();
+                table = "tracking.wall_posts";
+                column = "wall_post_id";
+            }
+            default -> {
+                target = report.questionMessageId();
+                table = "tracking.course_question_messages";
+                column = "question_message_id";
+            }
+        }
         try (var exists = connection.prepareStatement("select 1 from " + table + " where id = ? for update")) {
             exists.setObject(1, target);
             try (var rows = exists.executeQuery()) {
@@ -536,11 +608,13 @@ class ReportStore {
                 + " set hidden_at = clock_timestamp(), hidden_by = ? where id = ? and hidden_at is null")) {
             hide.setObject(1, actor.id());
             hide.setObject(2, target);
-            hide.executeUpdate();
+            if (hide.executeUpdate() > 0) {
+                SchoolStore.own(connection, actor.id(), JournalRules.MESSAGE_HIDDEN, null, null, null, false);
+            }
         }
         List<UUID> open = new ArrayList<>();
         try (var query = connection.prepareStatement("select id from tracking.reports where "
-                + (message ? "message_id" : "question_message_id") + " = ? and status in ('new', 'in_progress')"
+                + column + " = ? and status in ('new', 'in_progress')"
                 + " order by created_at, id for update")) {
             query.setObject(1, target);
             try (var rows = query.executeQuery()) {
@@ -686,7 +760,8 @@ class ReportStore {
                 rows.getObject("assignee_id", UUID.class), rows.getObject("created_at", OffsetDateTime.class),
                 rows.getObject("updated_at", OffsetDateTime.class),
                 rows.getObject("message_hidden_at", OffsetDateTime.class), rows.getBoolean("message_exists"),
-                rows.getBoolean("unseen"), rows.getString("feature_id"));
+                rows.getBoolean("unseen"), rows.getString("feature_id"), rows.getObject("peer_message_id", UUID.class),
+                rows.getObject("wall_post_id", UUID.class), rows.getString("target_text"));
     }
 
     private static int count(java.sql.PreparedStatement query) throws SQLException {

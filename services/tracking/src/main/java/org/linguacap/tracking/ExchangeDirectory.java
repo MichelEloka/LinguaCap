@@ -40,16 +40,26 @@ class ExchangeDirectory {
     @Inject IdentityClient identities;
     @Inject ServiceClient services;
     @Inject ExchangeStore store;
+    @Inject SchoolStore schools;
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
 
     private JsonNode me;
     private Caller caller;
+    private Set<UUID> schoolLearners;
 
-    /** Élève vu par Identités : nom, photo, professeur référent, correcteur désigné et droit de correction de l'appelant. */
-    record Learner(UUID id, String name, String photoUrl, UUID teacherId, UUID reviewerId, boolean canGrade) {
+    /**
+     * Élève vu par Identités : nom, photo, professeur référent, correcteur désigné et droit de correction de l'appelant ;
+     * schoolTeacher (EVO-098) : l'appelant est professeur actif de l'école active de l'élève (écoles projetées par Suivi).
+     */
+    record Learner(UUID id, String name, String photoUrl, UUID teacherId, UUID reviewerId, boolean canGrade,
+                   boolean schoolTeacher) {
+        Learner(UUID id, String name, String photoUrl, UUID teacherId, UUID reviewerId, boolean canGrade) {
+            this(id, name, photoUrl, teacherId, reviewerId, canGrade, false);
+        }
+
         Team team() {
-            return new Team(id, teacherId, reviewerId, canGrade);
+            return new Team(id, teacherId, reviewerId, canGrade, schoolTeacher);
         }
     }
 
@@ -78,7 +88,20 @@ class ExchangeDirectory {
         boolean hidden = "super".equals(me.path("adminRank").asText(""));
         store.remember(List.of(new Person(id, hidden ? HIDDEN_NAME : me.path("displayName").asText(""), role,
                 hidden ? null : text(me, "photoUrl"))));
+        // Journal (EVO-099) : le supra administrateur n'y figure jamais, même avant que son rang soit projeté.
+        if (hidden && schools != null) schools.markSuper(id);
         return caller;
+    }
+
+    /**
+     * Élèves de l'école de l'appelant professeur (membre actif d'une école active, plan §2), d'après les écoles
+     * projetées par Suivi ; vide pour un autre rôle ou hors école. Lu une fois par requête.
+     */
+    Set<UUID> schoolLearners() {
+        if (schoolLearners != null) return schoolLearners;
+        Caller current = caller();
+        schoolLearners = current.teacher() && schools != null ? schools.schoolLearnersOf(current.id()) : Set.of();
+        return schoolLearners;
     }
 
     /** Profil de l'appelant (GET /v1/me). */
@@ -97,6 +120,7 @@ class ExchangeDirectory {
         if (ids.isEmpty()) return learners;
         UUID callerId = caller().id();
         List<Person> seen = new ArrayList<>();
+        Set<UUID> school = schoolLearners();
         for (int from = 0; from < ids.size(); from += BATCH) {
             JsonNode rights = services.request(identityUrl, "/v1/internal/identity/graders", "POST", callerId,
                     Map.of("learnerIds", ids.subList(from, Math.min(ids.size(), from + BATCH))));
@@ -104,13 +128,34 @@ class ExchangeDirectory {
                 UUID id = ExchangeRules.uuidOrNull(right.path("learnerId").asText(null));
                 if (id == null) continue;
                 Learner learner = new Learner(id, right.path("displayName").asText(""), text(right, "photoUrl"),
-                        uuid(right, "teacherId"), uuid(right, "reviewerId"), right.path("canGrade").asBoolean(false));
+                        uuid(right, "teacherId"), uuid(right, "reviewerId"), right.path("canGrade").asBoolean(false),
+                        school.contains(id));
                 learners.put(id, learner);
                 seen.add(new Person(id, learner.name(), "learner", learner.photoUrl()));
             }
         }
         store.remember(seen);
         return learners;
+    }
+
+    /**
+     * Noms affichés d'élèves lus chez Identités pour le compte de l'appelant (camarades d'une école, EVO-100), sans rien
+     * retenir : la photo n'est servie qu'à qui peut corriger l'élève, et un nom sans photo ne doit pas effacer celle
+     * retenue par Suivi.
+     */
+    Map<UUID, String> learnerNames(Collection<UUID> learnerIds) {
+        Map<UUID, String> names = new LinkedHashMap<>();
+        List<UUID> ids = List.copyOf(new LinkedHashSet<>(learnerIds));
+        UUID callerId = caller().id();
+        for (int from = 0; from < ids.size(); from += BATCH) {
+            JsonNode rights = services.request(identityUrl, "/v1/internal/identity/graders", "POST", callerId,
+                    Map.of("learnerIds", ids.subList(from, Math.min(ids.size(), from + BATCH))));
+            for (JsonNode right : rights) {
+                UUID id = ExchangeRules.uuidOrNull(right.path("learnerId").asText(null));
+                if (id != null) names.put(id, right.path("displayName").asText(""));
+            }
+        }
+        return names;
     }
 
     /** Élève consulté, ou 404. */

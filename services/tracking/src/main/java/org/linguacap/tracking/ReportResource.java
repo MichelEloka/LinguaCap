@@ -50,6 +50,7 @@ public class ReportResource {
     @Inject ExchangeDirectory directory;
     @Inject ReportStore store;
     @Inject ExchangeStore exchanges;
+    @Inject SchoolStore schools;
     @Inject ServiceClient services;
     @Inject ObjectMapper json;
 
@@ -83,6 +84,8 @@ public class ReportResource {
             case ReportRules.QUESTION_MESSAGE -> questionMessage(caller, category, target, screen, technical, text, clientId);
             case ReportRules.FEATURE -> ReportStore.NewReport.feature(caller.id(), caller.role(), category,
                     ReportRules.featureId(target.featureId()), screen, technical, text, clientId);
+            case ReportRules.PEER_MESSAGE -> peerMessage(caller, category, target, screen, technical, text, clientId);
+            case ReportRules.WALL_POST -> wallPost(caller, category, target, screen, technical, text, clientId);
             default -> screen(caller, me, category, target, screen, technical, text, clientId);
         };
         ReportStore.Created created = store.create(report, OffsetDateTime.now());
@@ -294,6 +297,45 @@ public class ReportResource {
                 messageId, screen, technical, text, clientId);
     }
 
+    /**
+     * Message entre élèves (EVO-100) : l'un des deux élèves de la conversation seulement (404 sinon, sans rien révéler) ;
+     * jamais son propre message ; un message masqué n'est plus signalable.
+     */
+    private ReportStore.NewReport peerMessage(Caller caller, String category, TargetInput target, String screen,
+                                              String technical, String text, UUID clientId) {
+        UUID messageId = ExchangeRules.uuid(target.peerMessageId(), "Message signalé invalide.");
+        SchoolStore.PeerRow message = schools.peerMessage(messageId);
+        if (message == null || !caller.id().equals(message.senderId()) && !caller.id().equals(message.recipientId())
+                || message.hidden()) {
+            throw HttpError.notFound("Ce message est introuvable.");
+        }
+        if (caller.id().equals(message.senderId())) {
+            throw HttpError.badRequest("Vous ne pouvez pas signaler votre propre message.");
+        }
+        return ReportStore.NewReport.peerMessage(caller.id(), caller.role(), category, messageId,
+                ExchangeRules.clip(message.text(), ReportRules.EXCERPT_MAX), screen, technical, text, clientId);
+    }
+
+    /**
+     * Publication du fil d'une école (EVO-100) : un membre actif de l'école (404 sinon) ; jamais la sienne ; une
+     * publication masquée n'est plus signalable (hors administration).
+     */
+    private ReportStore.NewReport wallPost(Caller caller, String category, TargetInput target, String screen,
+                                           String technical, String text, UUID clientId) {
+        UUID postId = ExchangeRules.uuid(target.wallPostId(), "Publication signalée invalide.");
+        SchoolStore.WallRow post = schools.wallPost(postId);
+        SchoolRules.MemberRow membership = post == null || caller.admin() ? null : schools.membership(caller.id());
+        boolean member = membership != null && membership.active() && membership.schoolId().equals(post.schoolId());
+        if (post == null || !caller.admin() && (!member || post.hidden())) {
+            throw HttpError.notFound("Cette publication est introuvable.");
+        }
+        if (caller.id().equals(post.authorId())) {
+            throw HttpError.badRequest("Vous ne pouvez pas signaler votre propre message.");
+        }
+        return ReportStore.NewReport.wallPost(caller.id(), caller.role(), category, postId,
+                ExchangeRules.clip(post.text(), ReportRules.EXCERPT_MAX), screen, technical, text, clientId);
+    }
+
     /** Écran (modèle de route) ; pendant un examen, la partie citée (300 caractères au plus) et son identifiant. */
     private ReportStore.NewReport screen(Caller caller, JsonNode me, String category, TargetInput target, String screen,
                                          String technical, String text, UUID clientId) {
@@ -378,9 +420,13 @@ public class ReportResource {
         ExchangeRules.Anchor anchor = row.anchor();
         AnchorView anchorView = anchor == null ? null
                 : new AnchorView(anchor.kind(), anchor.ref(), anchor.index(), excerpt);
+        // Message entre élèves ou publication du fil (EVO-100) : l'administration lit le texte entier du message signalé.
+        String messageText = viewer.admin() && (ReportRules.PEER_MESSAGE.equals(row.targetKind())
+                || ReportRules.WALL_POST.equals(row.targetKind())) ? row.targetText() : null;
         Target target = new Target(row.targetKind(), row.languageId(), row.levelCode(), row.trackVersionId(),
                 row.activityId(), row.activityTitle(), anchorView, excerpt, row.context(), row.sessionId(), row.messageId(),
-                row.questionMessageId(), hidden, link(viewer, row, mine), row.featureId());
+                row.questionMessageId(), hidden, link(viewer, row, mine), row.featureId(), row.peerMessageId(),
+                row.wallPostId(), messageText);
         PersonView reporter = staff ? person(row.reporterId(), row.reporterRole(), people) : null;
         PersonView assignee = staff && row.assigneeId() != null ? person(row.assigneeId(), null, people) : null;
         List<Event> views = new ArrayList<>();
@@ -401,8 +447,7 @@ public class ReportResource {
                     event.visibleToReporter(), MessageResource.instant(event.createdAt())));
         }
         JsonNode technical = parse(row.technical());
-        boolean canHide = viewer.admin() && row.messageExists() && !hidden
-                && (ReportRules.MESSAGE.equals(row.targetKind()) || ReportRules.QUESTION_MESSAGE.equals(row.targetKind()));
+        boolean canHide = viewer.admin() && row.messageExists() && !hidden && ReportRules.messageKind(row.targetKind());
         return new Report(row.id(), row.number(), row.category(), row.status(), row.resolution(), row.duplicateOf(),
                 row.duplicateNumber(), target, row.screen(), staff || mine ? technical : null, row.text(), reporter,
                 assignee, mine, mine && row.unseen(), staff, canHide, MessageResource.instant(row.createdAt()),
@@ -421,6 +466,8 @@ public class ReportResource {
                     ? ExchangeRules.link(row.context(), row.sessionId(), row.trackVersionId(), row.activityId()) : null;
             case ReportRules.MESSAGE -> "/espace/messages";
             case ReportRules.QUESTION_MESSAGE -> "/espace/questions";
+            case ReportRules.PEER_MESSAGE -> mine ? ReportRules.PEERS_LINK : null;
+            case ReportRules.WALL_POST -> mine ? ReportRules.WALL_LINK : null;
             default -> null;
         };
     }
@@ -450,11 +497,12 @@ public class ReportResource {
 
     /**
      * Élément signalé ; screen accepté ici aussi (la forme du contrat le porte à la racine de la requête) ; featureId :
-     * fonctionnalité du catalogue des testeurs (cible feature).
+     * fonctionnalité du catalogue des testeurs (cible feature) ; peerMessageId, wallPostId (EVO-100) : message entre
+     * élèves, publication du fil d'une école.
      */
     public record TargetInput(String kind, String trackVersionId, String activityId, AnchorInput anchor, String context,
                               String sessionId, String messageId, String questionMessageId, String screen,
-                              String featureId) {}
+                              String featureId, String peerMessageId, String wallPostId) {}
 
     public record CreateRequest(String category, TargetInput target, String screen, JsonNode technical, String text,
                                 String clientId) {}
@@ -471,11 +519,13 @@ public class ReportResource {
 
     /**
      * messageHidden : message cité masqué par la modération ; link : écran utile au lecteur, ou null ; featureId :
-     * fonctionnalité testée (cible feature), null ailleurs.
+     * fonctionnalité testée (cible feature), null ailleurs ; peerMessageId, wallPostId (EVO-100) : message entre élèves
+     * ou publication du fil signalés ; messageText : leur texte entier, pour l'administration seule (null sinon).
      */
     public record Target(String kind, String languageId, String levelCode, UUID trackVersionId, String activityId,
                          String activityTitle, AnchorView anchor, String excerpt, String context, UUID sessionId,
-                         UUID messageId, UUID questionMessageId, boolean messageHidden, String link, String featureId) {}
+                         UUID messageId, UUID questionMessageId, boolean messageHidden, String link, String featureId,
+                         UUID peerMessageId, UUID wallPostId, String messageText) {}
 
     /** Personne citée : null id pour un compte supprimé (« Compte supprimé »). */
     public record PersonView(UUID id, String name, String role) {}

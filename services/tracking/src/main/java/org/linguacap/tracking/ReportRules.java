@@ -25,7 +25,9 @@ import org.linguacap.common.HttpError;
  */
 final class ReportRules {
     static final List<String> CATEGORIES = List.of("bug", "content", "media", "inappropriate", "other", "idea");
-    static final List<String> TARGET_KINDS = List.of("activity", "message", "question_message", "screen", "feature");
+    /** peer_message, wall_post (EVO-100) : message entre élèves, publication du fil d'une école (administration seule). */
+    static final List<String> TARGET_KINDS = List.of("activity", "message", "question_message", "screen", "feature",
+            "peer_message", "wall_post");
     static final List<String> STATUSES = List.of("new", "in_progress", "resolved", "rejected");
     /** Résolutions choisies par l'équipe ; « moderated » est posée par le masquage du message. */
     static final List<String> RESOLUTIONS = List.of("fixed", "duplicate", "not_reproducible", "not_an_issue", "other");
@@ -37,6 +39,10 @@ final class ReportRules {
     static final String SCREEN = "screen";
     /** Fonctionnalité du catalogue des testeurs (EVO-058). */
     static final String FEATURE = "feature";
+    /** Message entre deux élèves d'une école (EVO-100) : l'administration le lit alors en entier. */
+    static final String PEER_MESSAGE = "peer_message";
+    /** Publication du fil d'une école (EVO-100). */
+    static final String WALL_POST = "wall_post";
     static final String BUG = "bug";
     /** Proposition d'amélioration d'un testeur : cible feature seulement. */
     static final String IDEA = "idea";
@@ -113,6 +119,7 @@ final class ReportRules {
      * testeur, une fonctionnalité), jamais une activité ni une réponse à une question (403).
      */
     static void checkReporter(String role, String targetKind) {
+        // Fil d'école et messages entre élèves (EVO-100) : jamais un suiveur (refusé ci-dessous).
         if (ExchangeRules.FOLLOWER.equals(role) && !MESSAGE.equals(targetKind) && !SCREEN.equals(targetKind)
                 && !FEATURE.equals(targetKind)) {
             throw HttpError.forbidden("Un suiveur signale un message de ses échanges ou un écran.");
@@ -367,15 +374,26 @@ final class ReportRules {
         if (open(status)) throw HttpError.conflict("Ce signalement est encore ouvert.");
     }
 
-    /** Masquage : administration seule, signalement d'un message ou d'une réponse à une question. */
+    /**
+     * Masquage : administration seule, signalement d'un message, d'une réponse à une question, d'un message entre
+     * élèves ou d'une publication du fil d'une école.
+     */
     static void checkHide(Viewer viewer, String targetKind) {
         if (!viewer.admin()) throw HttpError.forbidden("Seule l’administration modère les messages.");
-        if (!MESSAGE.equals(targetKind) && !QUESTION_MESSAGE.equals(targetKind)) {
-            throw HttpError.conflict("Ce signalement ne porte pas sur un message.");
-        }
+        if (!messageKind(targetKind)) throw HttpError.conflict("Ce signalement ne porte pas sur un message.");
+    }
+
+    /** Cible masquable : un message (fil, question, entre élèves) ou une publication du fil d'une école. */
+    static boolean messageKind(String targetKind) {
+        return MESSAGE.equals(targetKind) || QUESTION_MESSAGE.equals(targetKind) || PEER_MESSAGE.equals(targetKind)
+                || WALL_POST.equals(targetKind);
     }
 
     // --- Avis au signaleur (catégorie « report ») ------------------------------------------------------------------
+
+    /** Écran de l'école (EVO-100) : messages entre élèves ou fil. */
+    static final String PEERS_LINK = "/espace/ecole?onglet=messages";
+    static final String WALL_LINK = "/espace/ecole?onglet=fil";
 
     static String link(UUID reportId) {
         return "/espace/signalements?report=" + reportId;

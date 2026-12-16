@@ -58,6 +58,7 @@ public class NotificationResource {
     @Inject ReportStore reports;
     @Inject TestStore tests;
     @Inject FeedbackStore feedback;
+    @Inject SchoolStore schools;
     @Inject Pushes pushes;
 
     static final Duration DISPATCH_IMPORT_WAIT = Duration.ofSeconds(3);
@@ -120,6 +121,14 @@ public class NotificationResource {
             add(todo, "questions", local.getOrDefault("questions", 0), "/espace/questions", null);
         }
         add(todo, "messages", local.getOrDefault("messages", 0), "/espace/messages", null);
+        // Messages entre élèves d'une école (EVO-100) : non lus de l'élève.
+        if (caller.learner() && schools != null) {
+            try {
+                add(todo, "peers", schools.peerUnread(caller.id()), ReportRules.PEERS_LINK, null);
+            } catch (WebApplicationException error) {
+                unavailable.add("peers");
+            }
+        }
         // Signalements (EVO-048) : nouveaux et pris en charge par l'appelant, dans sa portée (administration : tous ;
         // permission Catalogue : contenus et supports d'activité hors examen).
         ReportRules.Viewer viewer = ReportResource.viewer(caller, directory.me());

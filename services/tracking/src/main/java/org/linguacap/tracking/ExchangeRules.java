@@ -123,8 +123,21 @@ final class ExchangeRules {
         }
     }
 
-    /** Équipe d'un élève selon Identités : professeur référent, correcteur désigné, droit de correction de l'appelant. */
-    record Team(UUID learnerId, UUID teacherId, UUID reviewerId, boolean canGrade) {}
+    /**
+     * Équipe d'un élève selon Identités : professeur référent, correcteur désigné, droit de correction de l'appelant ;
+     * schoolTeacher (EVO-098, plan §2) : l'appelant est professeur (ou principal) actif de l'école active de l'élève,
+     * d'après les écoles projetées par Suivi.
+     */
+    record Team(UUID learnerId, UUID teacherId, UUID reviewerId, boolean canGrade, boolean schoolTeacher) {
+        Team(UUID learnerId, UUID teacherId, UUID reviewerId, boolean canGrade) {
+            this(learnerId, teacherId, reviewerId, canGrade, false);
+        }
+
+        /** Le professeur appelant parle au nom de l'équipe enseignante : référent, ou professeur de l'école de l'élève. */
+        boolean teaches(Caller caller) {
+            return caller.teacher() && (caller.id().equals(teacherId) || schoolTeacher);
+        }
+    }
 
     /**
      * Accès d'un appelant à un fil : lecture, écriture, rôle d'auteur de ses messages, raison de la lecture seule et
@@ -177,7 +190,8 @@ final class ExchangeRules {
         if (caller.learner()) throw HttpError.forbidden("Ces messages appartiennent à un autre élève.");
         switch (channel) {
             case TEACHER -> {
-                if (caller.teacher() && caller.id().equals(team.teacherId())) return new Access(true, TEACHER, null, true);
+                // Référent, ou professeur de l'école de l'élève (EVO-098) : tous écrivent dans le fil du professeur.
+                if (team.teacherId() != null && team.teaches(caller)) return new Access(true, TEACHER, null, true);
             }
             case REVIEWER -> {
                 if (caller.id().equals(team.reviewerId()) && team.teacherId() == null && team.canGrade()) {
@@ -268,7 +282,7 @@ final class ExchangeRules {
         if (caller.id().equals(team.learnerId())) return LEARNER;
         if (caller.learner()) throw HttpError.forbidden("Cette question appartient à un autre élève.");
         String responder = responder(team);
-        if (TEACHER.equals(responder) && caller.teacher() && caller.id().equals(team.teacherId())) return TEACHER;
+        if (TEACHER.equals(responder) && team.teaches(caller)) return TEACHER;
         if (REVIEWER.equals(responder) && caller.id().equals(team.reviewerId()) && team.canGrade()) return REVIEWER;
         if (caller.admin()) return ADMIN.equals(responder) ? ADMIN : "reader";
         throw HttpError.forbidden("Seuls l’élève, son professeur référent ou son correcteur désigné et l’administration"
