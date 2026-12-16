@@ -322,6 +322,19 @@ export interface Profile {
    * demande en attente, couleur principale choisie par l'école. null sans école ; absent d'une passerelle antérieure.
    */
   school?: AccountSchool | null;
+  /**
+   * Accord d'analyse de l'utilisation (décision du 16/12/2026) : facultatif, retirable à tout moment ; sans accord, le
+   * compte est exclu des statistiques et indicateurs de l'administration. Absent d'une passerelle antérieure : inconnu.
+   */
+  analyticsConsent?: AnalyticsConsent;
+}
+
+/** Accord d'analyse : donné ou non, avec la date de la dernière décision (null : jamais décidé, donc pas d'accord). */
+export interface AnalyticsConsent { granted: boolean; decidedAt: string | null }
+export function parseAnalyticsConsent(value: unknown): AnalyticsConsent | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const data = value as Record<string, unknown>;
+  return { granted: data.granted === true, decidedAt: typeof data.decidedAt === 'string' && data.decidedAt ? data.decidedAt : null };
 }
 
 export type SchoolRole = 'principal' | 'teacher' | 'learner';
@@ -802,6 +815,7 @@ export function parseProfile(result: unknown): ProfileV2 {
       rights: Array.isArray(data.rights) ? strings(data.rights).filter((item): item is AdminRight => adminRights.includes(item as AdminRight)) : undefined,
       nativeLanguage: data.nativeLanguage === 'fr' || data.nativeLanguage === 'en' ? data.nativeLanguage : 'nativeLanguage' in data ? null : 'fr',
       ads: parseAds(data.ads), phone: parsePhone(data.phone), school: parseAccountSchool(data.school),
+      analyticsConsent: parseAnalyticsConsent(data.analyticsConsent),
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

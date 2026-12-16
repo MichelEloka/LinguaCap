@@ -10,12 +10,12 @@
 export type AdminRank = 'super' | 'chief';
 export type AdminRight = 'invite' | 'invite.revoke' | 'accounts.edit' | 'accounts.role' | 'accounts.disable' | 'accounts.delete'
   | 'signups.decide' | 'admins.appoint' | 'admins.disable' | 'admins.delete' | 'rights.manage' | 'ads.manage' | 'signups.open'
-  | 'signups.immediate';
+  | 'signups.immediate' | 'schools.manage';
 
 /** Tous les droits, dans l'ordre de présentation. */
 export const adminRights: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage', 'ads.manage', 'signups.open',
-  'signups.immediate'];
+  'signups.immediate', 'schools.manage'];
 const ADMIN_DEFAULTS: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide'];
 const INVITING_ROLES = new Set(['admin', 'teacher', 'learner']);
@@ -23,7 +23,7 @@ const INVITING_ROLES = new Set(['admin', 'teacher', 'learner']);
 export const rankNames: Record<AdminRank, string> = { super: 'Supra administrateur', chief: 'Chef administrateur' };
 
 /** Libellé et explication de chaque droit, regroupés pour la fiche d'un compte. */
-export const rightDetails: Record<AdminRight, { title: string; description: string; group: 'invite' | 'accounts' | 'admins' | 'ads' }> = {
+export const rightDetails: Record<AdminRight, { title: string; description: string; group: 'invite' | 'accounts' | 'admins' | 'ads' | 'schools' }> = {
   invite: { title: 'Inviter', description: 'Élève : ses suiveurs ; professeur : ses élèves ; administration : tous les comptes', group: 'invite' },
   'invite.revoke': { title: 'Retirer le droit d’inviter', description: 'Retirer ou rendre le droit d’inviter aux élèves et professeurs', group: 'invite' },
   'accounts.edit': { title: 'Modifier les comptes', description: 'Professeur référent, correcteur, permissions, testeurs, photo, annuaire', group: 'accounts' },
@@ -41,6 +41,8 @@ export const rightDetails: Record<AdminRight, { title: string; description: stri
   'signups.open': { title: 'Ouvrir ou fermer les inscriptions', description: 'Ouvrir ou fermer les inscriptions des élèves et des professeurs', group: 'accounts' },
   // EVO-095 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne.
   'signups.immediate': { title: 'Régler l’accès immédiat', description: 'Ouvrir les comptes dès l’adresse vérifiée, ou après validation par l’administration', group: 'accounts' },
+  // EVO-098 : supra et chef administrateur par défaut ; toute l'administration lit les écoles, ce droit permet d'agir.
+  'schools.manage': { title: 'Gérer les écoles', description: 'Modifier une école, la suspendre, la réactiver, la supprimer ou en changer le principal', group: 'schools' },
 };
 
 export interface RightsHolder {

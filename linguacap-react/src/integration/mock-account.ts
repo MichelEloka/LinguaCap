@@ -267,8 +267,9 @@ interface SignupFields {
  * session (EVO-097 : ni adresse ni anti-robot, refusés s'ils sont envoyés).
  */
 async function signupFields(body: Json, request: Context['request'], session: boolean): Promise<SignupFields> {
+  // `school` (EVO-098) et `analyticsConsent` (accord d'analyse) : contrôlés et appliqués par mock-school-admin.ts.
   const allowed = ['role', 'displayName', 'languageId', 'languages', 'motivation', 'link', 'termsVersion', 'privacyVersion', 'adult',
-    ...(session ? [] : ['email', 'captchaToken'])];
+    'school', 'analyticsConsent', ...(session ? [] : ['email', 'captchaToken'])];
   const unknown = Object.keys(body).find((key) => !allowed.includes(key));
   if (unknown) throw invalid(`Champ inconnu : ${unknown}.`);
   if (!session && body.captchaToken !== MOCK_CAPTCHA) throw new HttpError(403, 'CAPTCHA_FAILED', 'La vérification anti-robot a échoué.');

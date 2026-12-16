@@ -6,7 +6,11 @@
 import { useEffect, useState } from 'react';
 import { apiBase, isApiMode } from '../app/config';
 import { LEGAL_TEXTS_VALIDATED } from '../features/legal/legal-texts';
-import { currentToken, isMockMode, parseProfile, requestApi, sessionExpiredEvent, supabase, type AccountRole, type NativeLanguage, type ProfileV2 } from './api';
+import {
+  currentToken, isMockMode, parseAnalyticsConsent, parseProfile, requestApi, sessionExpiredEvent, supabase, type AccountRole, type AnalyticsConsent,
+  type NativeLanguage, type ProfileV2,
+} from './api';
+import type { SchoolIntent } from './public-schools';
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -63,6 +67,10 @@ export interface SignupForm {
   /** « J'ai au moins 15 ans » (Q9). */
   adult: true;
   captchaToken: string;
+  /** Intention d'école facultative (EVO-098) : créer son école, en rejoindre une, y entrer par son code. */
+  school?: SchoolIntent;
+  /** Accord facultatif à l'analyse de l'utilisation (décision du 16/12/2026) : faux sans case cochée. */
+  analyticsConsent: boolean;
 }
 
 /** Réponse toujours identique (202), qu'un compte existe ou non (aucune énumération des adresses). */
@@ -147,6 +155,15 @@ export const isSignupRequired = (error: unknown) => isObject(error) && error.cod
 export type SignupCompletion = Omit<SignupForm, 'email' | 'captchaToken'>;
 export const completeSignup = (token: string, form: SignupCompletion) =>
   requestApi<void>('/signup/completion', token, { method: 'POST', body: form });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Accord d'analyse de l'utilisation (décision du 16/12/2026) : `PUT /me/analytics-consent` { granted } → { granted, decidedAt }
+// ---------------------------------------------------------------------------------------------------------------------
+
+export async function updateAnalyticsConsent(token: string, granted: boolean): Promise<AnalyticsConsent> {
+  const result = parseAnalyticsConsent(await requestApi<unknown>('/me/analytics-consent', token, { method: 'PUT', body: { granted } }));
+  return result ?? { granted, decidedAt: new Date().toISOString() };
+}
 
 /**
  * Ouvre la connexion Google (fournisseur de Supabase Auth). Le retour se fait sur la page de connexion, qui ouvre
