@@ -31,6 +31,19 @@ c’est en écrire une nouvelle.
 
 ## Versions
 
+## v2026.12.16.4 — Écoles, journal, camarades et classement, mineurs et suiveurs
+
+Mise en production du 16/12/2026 · commit `0740e52` · contrat 1.35.0
+
+- **EVO-098** · Écoles : licence facultative, professeur principal, professeurs qui rejoignent ou quittent, élèves par demande ou par code ; chaque professeur de l’école suit, conseille et corrige ; le référent seul décide du parcours ; couleur de l’école (palette de huit) à la place du vert et logo à côté de LinguaCap ; inscription avec choix expliqués (rejoindre une école par son nom ou son code, ou la créer) ; page « Écoles » de l’administration (droit délégable « Gérer les écoles »)
+- **EVO-099** · Journal « qui a fait quoi » : chaque action des professeurs et de l’administration porte son auteur (jamais le supra administrateur) ; journal de l’école, de l’administration et historique de la fiche élève, gardé 12 mois ; messages des professeurs signés « Prénom Nom · École »
+- **EVO-100** · Camarades d’école : les élèves se voient, voient où en est chacun et s’écrivent (pas sous 15 ans) ; fil de l’école modéré ; signalement des messages et des publications
+- **EVO-101** · Classement des élèves d’une école par niveau visé, que l’élève peut choisir de ne pas lire ; accord facultatif et révocable à l’analyse d’utilisation (inscription, Mon profil › Préférences, export) : sans accord, le compte sort des indicateurs ; textes juridiques en version 2026-12-16, acceptés de nouveau par tous à la prochaine connexion
+- **EVO-102** · Élèves de moins de 15 ans : un suiveur accepté dans les 30 jours, sinon suppression complète par le traitement quotidien (rien n’est bloqué) ; bandeau d’échéance, rappels à l’élève, au référent, au suiveur et à l’administration ; pièce d’identité du suiveur (JPEG, PNG, PDF, 5 Mo) vérifiée par l’administration (droit délégable « Vérifier les pièces d’identité »), effacée après la décision ; badge « Identité vérifiée »
+- L’administration choisit entre annuler une suppression programmée et supprimer définitivement maintenant.
+- Une note d’un compte sans accord d’analyse sort des synthèses sans être marquée « compte de test ».
+- Migrations : `20261223000100_outbox_actor`, `20261223000200_identity_schools`, `20261223000500_tracking_schools`, `20261223000600_identity_analytics_consent`, `20261223000700_identity_terms_version_day`, `20261224000100_identity_minors`, `20261224000200_media_identity_documents`
+
 ## v2026.12.16.3 — Correctif de l’inscription des professeurs
 
 Mise en production du 16/12/2026 · commit `7026249` · contrat 1.33.0

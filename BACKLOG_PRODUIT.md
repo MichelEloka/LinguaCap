@@ -74,11 +74,11 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-095 | Accès immédiat à l’inscription, réglé en un clic par l’administration (droit délégable « Régler l’accès immédiat ») ; la demande reste à examiner | P0 · ✅ livré | M | EVO-092 |
 | EVO-096 | Téléphone vérifié par SMS (Twilio Verify), visible de l’administration seule ; exigible par le supra ou le chef administrateur | P0 · ✅ livré | M | EVO-095 |
 | EVO-097 | Inscription et connexion avec Google pour les élèves et les professeurs ; inscription terminée après Google | P0 · ✅ livré | M | EVO-095 |
-| EVO-098 | Écoles : licence facultative, professeur principal, professeurs qui rejoignent ou quittent, élèves par demande ou code, couleur et logo de l’école à la place du vert | P0 · ✅ fait, à déployer | L | EVO-029 |
-| EVO-099 | Journal : traçabilité de toutes les actions des professeurs et de l’administration (sauf le supra), gardé 12 mois | P0 · ✅ fait, à déployer | M | EVO-098 |
-| EVO-100 | Camarades d’école : les élèves se voient, voient leur progression et s’écrivent ; fil de l’école | P0 · ✅ fait, à déployer | M | EVO-098 |
-| EVO-101 | Classement par niveau visé (B1, B2…) ; accord facultatif à l’analyse d’utilisation ; textes juridiques 2026-12-16 | P0 · ✅ fait, à déployer | M | EVO-098 |
-| EVO-102 | Élèves de moins de 15 ans : suiveur accepté sous 30 jours, sinon suppression complète ; pièce d’identité du suiveur vérifiée par l’administration ; rappels | P0 · ✅ fait, à déployer | L | EVO-089 |
+| EVO-098 | Écoles : licence facultative, professeur principal, professeurs qui rejoignent ou quittent, élèves par demande ou code, couleur et logo de l’école à la place du vert | P0 · ✅ livré | L | EVO-029 |
+| EVO-099 | Journal : traçabilité de toutes les actions des professeurs et de l’administration (sauf le supra), gardé 12 mois | P0 · ✅ livré | M | EVO-098 |
+| EVO-100 | Camarades d’école : les élèves se voient, voient leur progression et s’écrivent ; fil de l’école | P0 · ✅ livré | M | EVO-098 |
+| EVO-101 | Classement par niveau visé (B1, B2…) ; accord facultatif à l’analyse d’utilisation ; textes juridiques 2026-12-16 | P0 · ✅ livré | M | EVO-098 |
+| EVO-102 | Élèves de moins de 15 ans : suiveur accepté sous 30 jours, sinon suppression complète ; pièce d’identité du suiveur vérifiée par l’administration ; rappels | P0 · ✅ livré | L | EVO-089 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -683,24 +683,24 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     pastille de l’accueil reprend « sur invitation », /inscription affiche « Les inscriptions ouvriront bientôt ».
   - `SIGNUP_OPEN` reste l’interrupteur général. Une table d’Identités (une ligne), route publique
     `GET /public/signup-settings` (cache d’une minute), contrat 1.32.0.
-- ✅ **EVO-098 Écoles.** *Fait le 16/12/2026.* Décisions du responsable produit, 16/12/2026 : une école a un professeur principal
+- ✅ **EVO-098 Écoles.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Décisions du responsable produit, 16/12/2026 : une école a un professeur principal
   (celui qui la crée), d’autres professeurs la rejoignent ou la quittent ; la licence est facultative. Les élèves la
   rejoignent par une demande acceptée par un professeur de l’école ou par un code. Chaque professeur de l’école suit,
   conseille et corrige ses élèves. L’école choisit une couleur dans une palette ; elle remplace le vert de LinguaCap dans
   toute l’application de ses membres, et son logo s’affiche à côté de LinguaCap. À l’inscription, le choix « élève »,
   « professeur » ou « école » est expliqué. L’administration voit, renomme, retire le logo et supprime les écoles.
-- ✅ **EVO-099 Journal.** *Fait le 16/12/2026.* Toutes les actions des professeurs et de l’administration sont tracées (qui, quoi,
+- ✅ **EVO-099 Journal.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Toutes les actions des professeurs et de l’administration sont tracées (qui, quoi,
   quand, sur quel élève) ; le supra administrateur n’apparaît jamais dans un journal. L’administration voit tout le
   journal, l’école voit le sien, la fiche d’un élève montre son historique. Gardé 12 mois puis effacé.
-- ✅ **EVO-100 Camarades d’école.** *Fait le 16/12/2026.* Les élèves d’une même école se voient, voient où en est chacun et
+- ✅ **EVO-100 Camarades d’école.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Les élèves d’une même école se voient, voient où en est chacun et
   s’écrivent ; un fil de l’école réunit les messages des professeurs. Les messages des professeurs portent « Nom · École ».
-- ✅ **EVO-101 Classement, accord à l’analyse, textes juridiques.** *Fait le 16/12/2026.* Classement des élèves d’une école par niveau
+- ✅ **EVO-101 Classement, accord à l’analyse, textes juridiques.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Classement des élèves d’une école par niveau
   visé (B1, B2…), qu’un élève peut choisir de ne pas lire. Accord facultatif et révocable à l’analyse de son utilisation,
   demandé à l’inscription et réglable dans les préférences ; sans accord, le compte sort des indicateurs. Textes
   juridiques en version 2026-12-16 (écoles, journal, camarades et classement, messages entre élèves, suiveur avant
   15 ans, pièces d’identité, accord à l’analyse) ; tout le monde les accepte de nouveau à sa prochaine connexion, avec
   les nouveautés résumées dans la fenêtre d’acceptation.
-- ✅ **EVO-102 Mineurs et suiveurs.** *Fait le 16/12/2026.* Décisions du responsable produit, 16/12/2026 : un élève de moins de
+- ✅ **EVO-102 Mineurs et suiveurs.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Décisions du responsable produit, 16/12/2026 : un élève de moins de
   15 ans a 30 jours pour avoir un suiveur qui a accepté ; sinon son compte est supprimé complètement. Rien n’est
   bloquant pendant ces 30 jours. Les comptes existants comptent à partir de la mise en production. Le suiveur peut
   envoyer un passeport ou une carte d’identité, vérifié par l’administration sans bloquer l’accès ; la pièce est
@@ -937,6 +937,9 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 16. ✅ **« Inscription, lot 2 »** : EVO-093 (textes avant l’accueil plein écran), EVO-094 (e-mail d’inscription jamais
     reçu), EVO-095 (accès immédiat), EVO-096 (téléphone vérifié, en sommeil jusqu’aux clés Twilio), EVO-097 (Google) ;
     livrés en production le 16/12/2026.
+17. ✅ **« Écoles et mineurs »** : EVO-098 (écoles), EVO-099 (journal), EVO-100 (camarades, fil, messages entre élèves),
+    EVO-101 (classement, accord à l’analyse, textes juridiques 2026-12-16), EVO-102 (mineurs et suiveurs, pièces
+    d’identité) ; livrés en production le 16/12/2026 (version v2026.12.16.4).
 
 ## Questions encore ouvertes
 
