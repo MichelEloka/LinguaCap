@@ -1,0 +1,201 @@
+# Journal des versions de LinguaCap
+
+Chaque mise en production importante porte une **étiquette Git annotée** `vAAAA.MM.JJ.N` (date de la mise en production,
+puis son numéro dans la journée) posée sur le commit publié, et une **version GitHub** du même nom. Le message de
+l’étiquette reprend le contenu ci-dessous : fonctionnalités (numéros du backlog `EVO-…`), version du contrat d’API et
+migrations ajoutées. Liste des étiquettes : `git tag -l "v*" --sort=-creatordate` ; contenu d’une version :
+`git show v2026.12.16.2` ; différences entre deux versions : `git log --oneline v2026.12.16.1..v2026.12.16.2`.
+
+## Revenir à une version précédente
+
+La base de données n’avance que par migrations : on ne les défait pas. Chaque migration ajoute (tables, colonnes,
+droits) sans casser l’existant, si bien qu’un code plus ancien tourne sur un schéma plus récent. Corriger une migration,
+c’est en écrire une nouvelle.
+
+1. **En urgence, un service seulement (quelques secondes)** : Cloud Run garde les révisions précédentes, nommées
+   `linguacap-<service>-ci-<7 premiers caractères du commit>-…`. Trouver la révision du commit de la version voulue
+   (`git rev-parse --short v2026.12.16.1`), puis :
+   ```
+   gcloud run revisions list --service linguacap-identity --project linguacap-prod-dvfjor --region europe-west1
+   gcloud run services update-traffic linguacap-identity --to-revisions <révision>=100 --project linguacap-prod-dvfjor --region europe-west1
+   ```
+   Un service non republié par une version garde la révision de la version précédente. La prochaine mise en production
+   rend le trafic à la nouvelle révision.
+2. **En urgence, l’interface** : le Worker Cloudflare (`workers/web-proxy`) porte l’interface ;
+   `npx wrangler deployments list --config workers/web-proxy/wrangler.jsonc`, puis
+   `npx wrangler rollback <identifiant> --config workers/web-proxy/wrangler.jsonc`.
+3. **Durablement (recommandé)** : sur `develop`, annuler les commits fautifs (`git revert <premier>^..<dernier>`) ou
+   reprendre des fichiers d’une version (`git checkout v2026.12.16.1 -- <chemins>`), laisser passer la CI et la recette,
+   puis envoyer sur `production` : le déploiement automatique republie ce qui a changé. Ne jamais forcer la branche
+   `production` (`push --force`) : le plan de déploiement se compare à la dernière publication réussie.
+
+## Versions
+
+## v2026.12.16.3 — Correctif de l’inscription des professeurs
+
+Mise en production du 16/12/2026 · commit `7026249` · contrat 1.33.0
+
+- L’inscription d’un professeur avec un lien professionnel échouait en base (« service temporairement indisponible ») : contrôle du lien corrigé par la migration 20261222000300.
+- Migrations : `20261222000300_identity_signup_link_check`
+
+## v2026.12.16.2 — Inscription : e-mail, accès immédiat, Google ; SMS en sommeil
+
+Mise en production du 16/12/2026 · commit `8f7549c` · contrat 1.33.0
+
+- **EVO-093** · Textes juridiques recouverts par l’accueil plein écran d’un nouveau compte
+- **EVO-094** · E-mail d’inscription jamais reçu pour une adresse déjà connue ou une demande non confirmée
+- **EVO-095** · Accès immédiat à l’inscription, réglé en un clic par l’administration (droit délégable « Régler l’accès immédiat ») ; la demande reste à examiner
+- **EVO-096** · Téléphone vérifié par SMS (Twilio Verify), visible de l’administration seule ; exigible par le supra ou le chef administrateur
+- **EVO-097** · Inscription et connexion avec Google pour les élèves et les professeurs ; inscription terminée après Google
+- Vérification par SMS en pause (payante) : en sommeil sans la configuration de Twilio.
+- Migrations : `20261222000100_identity_phone_verification`, `20261222000200_identity_signup_access`
+
+## v2026.12.16.1 — Fiches gratuites, inscription publique ouverte, avis et notes
+
+Mise en production du 16/12/2026 · commit `808a781` · contrat 1.32.0
+
+- **EVO-088** · Fiches gratuites « Apprendre l’allemand » ouvertes à tous, avec exercice d’essai ; robots.txt, plan du site et pages introuvables non indexées
+- **EVO-089** · Textes juridiques complétés et validés, inscription publique ouverte ; accord d’un parent confirmé pour un élève de moins de 15 ans
+- **EVO-090** · Fiches gratuites : encadré « avant-goût » vers l’inscription et la connexion, annonce discrète pour les visiteurs (emplacement « Fiches gratuites »)
+- **EVO-091** · Avis et notes : chaque utilisateur donne son avis et note cours, modules, exercices et examens ; indicateurs, alertes et réponses pour l’administration
+- **EVO-092** · Ouverture des inscriptions des élèves et des professeurs réglée par l’administration (droit délégable « Ouvrir ou fermer les inscriptions »)
+- Migrations : `20261220000100_identity_ad_public_placement`, `20261221000100_tracking_feedback`, `20261221000200_identity_signup_settings`
+
+## v2026.12.15.5 — Ciné-club conforme aux règles de YouTube
+
+Mise en production du 15/12/2026 · commit `289e36d` · contrat 1.29.0
+
+- **EVO-087** · Ciné-club conforme aux règles de YouTube : barre collée sous l’image, discrète pendant la lecture, lien « Regarder sur YouTube »
+- Délai du job « Frontend et proxy » porté à 25 minutes.
+- Migrations : `20261219000200_identity_ad_settings`
+
+## v2026.12.15.4 — Publicités AdSense et textes acceptés par tous
+
+Mise en production du 15/12/2026 · commit `147ef7e` · contrat 1.29.0
+
+- **EVO-085** · Publicités Google AdSense intégrées à la plateforme, réglables pour toute la plateforme, par emplacement et par compte (droit « Régler les publicités »)
+- **EVO-086** · Textes juridiques acceptés par tout compte, invité compris, avant d’utiliser LinguaCap
+- Migrations : `20261219000100_identity_ads`
+
+## v2026.12.15.3 — Micro des exercices oraux, Ciné-club piloté, vitrine
+
+Mise en production du 15/12/2026 · commit `6858328` · contrat 1.28.0
+
+- **EVO-082** · Micro des exercices oraux : l’élève est compris du premier coup, prononciation approchée comprise
+- **EVO-083** · Ciné-club : la vidéo se pilote par la barre de LinguaCap (lecture, pause, avancer, reculer, vitesse, sous-titres, son)
+- **EVO-084** · Page vitrine : absente de l’application installée seulement, toujours ouverte dans le navigateur, même sur téléphone
+
+## v2026.12.15.2 — Téléphone et tablette, push, empreinte, temps réel partout, « En ligne »
+
+Mise en production du 15/12/2026 · commit `1333f6c` · contrat 1.28.0
+
+- **EVO-076** · Interface d’application sur téléphone et tablette : cours, accueil et toutes les pages sans blocs de site
+- **EVO-077** · Pas de page vitrine sur téléphone, tablette ni application : directement la connexion
+- **EVO-078** · Notifications push immédiates à toute heure pour tout ce qui est notifiable, et demande des autorisations de l’appareil
+- **EVO-079** · Déverrouillage par empreinte digitale (ordinateur et mobile) après 30 minutes sans utilisation
+- **EVO-080** · Temps réel partout : tout écran qui affiche une donnée se met à jour sans rechargement
+- **EVO-081** · Mention « En ligne » pour les contacts qui ont LinguaCap ouvert
+- Migrations : `20261218000100_tracking_push_queue`, `20261218000200_tracking_presence`, `20261218000300_realtime_everywhere`
+
+## v2026.12.15.1 — Application mobile, temps réel, hors ligne, droits fins, anglais
+
+Mise en production du 15/12/2026 · commit `189a610` · contrat 1.26.0
+
+- **EVO-061** · Interface mobile d’application : barres du haut et du bas, feuilles, écrans de travail en plein écran
+- **EVO-062** · Rappels automatiques dans les notifications : séance du jour, bilans, cartes du soir, point du jour du personnel
+- **EVO-063** · Notifications push sur l’appareil (téléphone, ordinateur, application Android)
+- **EVO-064** · Rappels et alertes complétés : relances d’inactivité, accueil, fin de pause, message non lu, bilan du lundi, contrat, élève en alerte, fiche d’annuaire, point du jour enrichi
+- **EVO-065** · Temps réel sur la plateforme : écrans tenus à jour sans rechargement, une seule mémoire dans le navigateur, plus de bouton « Actualiser » sur téléphone et tablette
+- **EVO-066** · Série de jours prévus tenus d’affilée avec flammes, félicitations et confettis aux paliers
+- **EVO-067** · Mode hors ligne : l’application reste utilisable sans réseau et tout se synchronise au retour d’internet
+- **EVO-068** · Quatre nouveaux jeux de cartes au choix dans « Mes cartes » : Paires, Écrire le mot, Écoute, Contre-la-montre
+- **EVO-069** · Supra administrateur unique et transférable, chef administrateur facultatif, droits fins sur toutes les actions
+- **EVO-070** · Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment
+- **EVO-071** · Supprimer son compte et ses données, ou seulement le désactiver
+- **EVO-072** · Un élève peut quitter son professeur, et un professeur son élève
+- **EVO-073** · Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur
+- **EVO-074** · Avis et note sur cinq étoiles des élèves sur leur professeur, à tout moment ; le professeur peut les demander
+- **EVO-075** · Mode sombre
+- Migrations : `20261214000100_tracking_reminders`, `20261215000100_tracking_push`, `20261216000100_learning_streaks`, `20261216000200_realtime`, `20261217000100_identity_admin_ranks`, `20261217000200_identity_self_deactivation`, `20261217000300_identity_teacher_reviews`, `20261217000400_identity_native_language`
+
+## v2026.12.14.1 — Identité visuelle « Cahier »
+
+Mise en production du 14/12/2026 · commit `5bdd5f9` · contrat 1.17.0
+
+- **EVO-059** · Nouvelle identité visuelle « Cahier » : toutes les pages et tous les composants redessinés (ordinateur et responsive)
+- **EVO-060** · Invitations bloquées par la limite d’e-mails de Supabase
+- Retour des deux logos d’origine, recolorés à la charte « Cahier ».
+
+## v2026.12.12.2 — Testeurs et comptes de test
+
+Mise en production du 12/12/2026 · commit `e6c018a` · contrat 1.17.0
+
+- **EVO-058** · Testeurs et comptes de test : recette de toutes les fonctionnalités, avis sur les modules, retours à l’administration
+- Migrations : `20261212000100_identity_testers`, `20261212000200_tracking_testers`
+
+## v2026.12.12.1 — Écoute suivie et application installable
+
+Mise en production du 12/12/2026 · commit `9702845` · contrat 1.16.0
+
+- **EVO-056** · Écoute suivie (surbrillance, réécoute au clic) et prononciation vérifiée dans les cours
+- **EVO-057** · Application mobile installable (Android et iPhone) ; Google Play plus tard
+- Allègement du résumé des notifications, du suivi et des séances pour tenir la charge.
+- Plus de page intermédiaire au rechargement ; page hors connexion et service worker v2.
+
+## v2026.12.10.1 — MVP complet
+
+Mise en production du 10/12/2026 · commit `96ddbee` · contrat 1.16.0
+
+- **EVO-011** · Centre de notifications
+- **EVO-012** · Messagerie dans les deux sens
+- **EVO-013** · Questions sur un élément du cours
+- **EVO-014** · Le professeur modifie, complète ou propose une séance à tout moment
+- **EVO-015** · Profil modifiable
+- **EVO-016** · Inscription publique validée par l’administration
+- **EVO-017** · Examens de passage de niveau exigeants, en plusieurs variantes
+- **EVO-018** · Séries d’examens blancs d’entraînement
+- **EVO-019** · Équivalences avec les certificats connus
+- **EVO-020** · Préparation aux certificats au format réel
+- **EVO-021** · Objectif « obtenir un certificat »
+- **EVO-022** · Suiveur d’un élève (parent, tuteur)
+- **EVO-023** · Annuaire des professeurs et demande de suivi
+- **EVO-038** · Débutant déclaré : parcours adapté d’office, sans diagnostic
+- **EVO-039** · Parcours d’un élève invisible côté professeur
+- **EVO-040** · Voix de synthèse A1 ralenties
+- **EVO-041** · Organisation des cours rendue cohérente
+- **EVO-042** · Fiabiliser la mise en pause dans le suivi
+- **EVO-043** · Validation de la prononciation et de la répétition à voix haute
+- **EVO-044** · Corrigé détaillé après un exercice (juste, faux, pourquoi)
+- **EVO-045** · Espace exercices par niveau et par type
+- **EVO-046** · Alphabet et phonétique pour les débutants totaux
+- **EVO-047** · Cartes de révision des mots déjà appris
+- **EVO-048** · Signalement d’un contenu (bogue, erreur, contenu inapproprié)
+- **EVO-049** · Suppression d’un compte
+- **EVO-051** · Cours B1 et B2 complets, niveaux dynamiques
+- **EVO-055** · Ciné-club : s’entraîner avec un film (Nicos Weg) et carnet de mots
+- Clés Turnstile et Resend posées en production ; inscription encore fermée.
+- Migrations : `20261130000100_learning_goal_event_clock`, `20261130000200_catalogue_pedagogy`, `20261130000300_learning_missions`, `20261130000400_assessment_pedagogy`, `20261201000100_outbox_transaction_cursor`, `20261201000200_assessment_exam_learning_ack`, `20261201000300_tracking_goal_paused_at`, `20261202000100_catalogue_level_b2`, `20261202000200_assessment_mission_rubric`, `20261203000100_catalogue_films`, `20261203000200_learning_film_words`, `20261204000100_catalogue_practice_kinds`, `20261204000200_learning_practice`, `20261204000300_learning_review_cards`, `20261204000400_tracking_exchanges`, `20261204000500_identity_profile`, `20261204000600_media_profile_photos`, `20261210000100_identity_signup`, `20261210000200_identity_deletion`, `20261210000300_learning_session_changes`, `20261210000400_media_teacher_files`, `20261210000500_tracking_reports`, `20261210000600_catalogue_exam_bank`, `20261210000700_assessment_exam_variants`, `20261210000800_catalogue_level_certificates`, `20261211000100_identity_followers`, `20261211000200_identity_teacher_directory`, `20261211000300_catalogue_mock_bank`, `20261211000400_catalogue_certificate_formats`, `20261211000500_assessment_mock_attempts`, `20261211000600_learning_certificate_goal`, `20261211000700_tracking_followers`
+
+## v2026.11.23.1 — Accueil sublimé
+
+Mise en production du 23/11/2026 · commit `e2fb856` · contrat 1.8.0
+
+- **EVO-033** · Accueil du professeur repensé : questions qui s’adaptent
+- **EVO-034** · Animation signature : le « L » du logo parcourt le chemin des questions
+- **EVO-035** · Accueil et espace élève : interface du même niveau d’exigence
+- **EVO-036** · Drapeaux dans le choix des langues
+- **EVO-037** · Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques
+
+## v2026.11.21.1 — Incrément Parcours et refonte en application
+
+Mise en production du 21/11/2026 · commit `ccfca1b` · contrat 1.8.0
+
+- Interface refondue en application (charte, composants, écrans).
+- Parcours multi-niveaux, test de niveau, contrat élève–professeur, bibliothèque.
+- Migrations : `20261128000100_catalogue_languages_placement`, `20261128000200_identity_onboarding`, `20261128000300_assessment_placement_practice`, `20261128000400_learning_paths`, `20261129000100_teacher_onboarding_answers`
+
+## v2026.11.20.1 — Pilote : incréments 1 à 10
+
+Mise en production du 20/11/2026 · commit `623050f` · contrat 1.7.0
+
+- Première plateforme : comptes et invitations, catalogue A1–A2 importé, parcours versionnés, séances et progression, diagnostic et replanification, tentatives et corrections (copies, productions orales privées), suivi, alertes et relances, indicateurs du pilote, médias privés.
