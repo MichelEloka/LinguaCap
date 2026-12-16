@@ -59,7 +59,7 @@ export function AdminJournalPage({ token }: { token: string }) {
           </button>
         )} />
       {warning && <Callout tone="warning" title="Filtres par personne indisponibles">{warning}</Callout>}
-      <section className="kit-card jr-card" aria-label="Journal des actions">
+      <section className="kit-card jr-card">
         <JournalList label="Journal des actions" reloadKey={reload} initialFilters={initial}
           read={(filters, cursor) => fetchAdminJournal(token, filters, cursor)}
           filters={{ actors: people.actors, learners: people.learners, schools, types: true, dates: true }}

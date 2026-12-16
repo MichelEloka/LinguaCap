@@ -19,9 +19,10 @@
 
 .sc-colors { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; border: 0; }
 .sc-colors legend { margin-bottom: .45rem; }
-.sc-color-choice { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .35rem .7rem; border: 1px solid var(--line);
-  border-radius: 999px; color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; cursor: pointer; }
-.sc-color-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.sc-color-choice { position: relative; display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .35rem .7rem;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; cursor: pointer; }
+/* Bouton radio invisible posé sur toute la pastille : clic, clavier et lecteurs d'écran passent par lui. */
+.sc-color-choice input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .sc-color-choice.is-selected { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); color: var(--ink); font-weight: 600; }
 .sc-color-choice:has(input:focus-visible) { box-shadow: var(--ring); }
 

@@ -33,7 +33,7 @@ const DELETED = 'Cette école a été supprimée.';
 const NAME_TAKEN = 'Ce nom d’école est déjà pris.';
 const UNKNOWN_CODE_SIGNUP = 'Ce code d’école est inconnu : vérifiez-le ou inscrivez-vous sans école.';
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const forbiddenCharacter = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f​-‏ -‮⁦-⁩﻿]/;
+const forbiddenCharacter = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Contrôles (SchoolRules)
