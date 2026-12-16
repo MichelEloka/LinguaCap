@@ -761,12 +761,18 @@ class NotificationFeed {
      *   professeur ;</li>
      *   <li>tester (EVO-058, {@code tester_granted}, compte marqué testeur par l'administration ou activé depuis
      *   l'invitation d'un testeur) : le compte, quel que soit son rôle (sujet de l'événement) ; {@code testing_changed}
-     *   (audit) : aucun avis.</li>
+     *   (audit) : aucun avis ;</li>
+     *   <li>account (EVO-102, jamais masquable) : rappel d'un élève de moins de 15 ans sans suiveur accepté
+     *   ({@code minor_follower_reminder}) : l'élève et son professeur référent ; élève supprimé faute de suiveur
+     *   ({@code minor_deleted_without_follower}) : son ancien référent, sans nom ni lien vers l'élève ; pièce d'identité
+     *   vérifiée, refusée ou expirée ({@code identity_check_verified|refused|expired}, sans élève) : le suiveur, sans le
+     *   motif d'un refus (lu dans son espace).</li>
      * </ul>
      * Un avis n'est jamais adressé à l'auteur de l'action ({@code actorId}).
      */
     static List<Avis> avis(Event event, Contacts contacts, Lookup lookup) {
         if (TESTER_GRANTED.equals(event.type())) return testerGranted(event);
+        if (event.type().startsWith(IDENTITY_CHECK)) return identityCheck(event);
         UUID learner = event.learnerId();
         JsonNode data = event.data();
         if (learner == null || data == null) return List.of();
@@ -858,6 +864,16 @@ class NotificationFeed {
                     teacherAssigned(avis, learner, uuid(data.path("teacherId")), lookup);
                 }
             }
+            // EVO-102 : élève de moins de 15 ans sans suiveur accepté (rappels, suppression à l'échéance).
+            case "identity.minor_follower_reminder" -> minorReminder(avis, learner, data, contacts, lookup);
+            case "identity.minor_deleted_without_follower" -> {
+                UUID teacher = uuid(data.path("teacherId"));
+                if (teacher != null) {
+                    avis.add(new Avis(teacher, "account_minor_deleted", "Un élève a été supprimé faute de suiveur",
+                            "Son compte de moins de 15 ans n’avait aucun suiveur accepté à l’échéance : ses données ont "
+                                    + "été effacées.", "/espace/eleves", null));
+                }
+            }
             case "identity.reviewer_assigned" -> {
                 UUID reviewer = uuid(data.path("reviewerId"));
                 if (reviewer == null) break;
@@ -876,6 +892,63 @@ class NotificationFeed {
         UUID actor = actor(data);
         if (actor != null) avis.removeIf(item -> actor.equals(item.recipientId()));
         return avis;
+    }
+
+    // --- Mineurs et suiveurs (EVO-102) --------------------------------------------------------------------------------
+
+    static final String IDENTITY_CHECK = "identity.identity_check_";
+
+    /**
+     * Rappel du compte à rebours : l'élève (« Mes suiveurs ») et son professeur référent (fiche de l'élève), avec la
+     * date de l'échéance ; jamais masquable (catégorie account).
+     */
+    private static void minorReminder(List<Avis> avis, UUID learner, JsonNode data, Contacts contacts, Lookup lookup) {
+        String day = deadlineDay(data.path("deadline"));
+        String until = day == null ? "à l’échéance" : "d’ici le " + day;
+        avis.add(new Avis(learner, "account_minor_reminder", "Votre compte a besoin d’un suiveur",
+                "Sans parent ou tuteur qui accepte de vous suivre " + until + ", votre compte sera supprimé. "
+                        + "Invitez-le depuis « Mes suiveurs ».", "/espace/profil?onglet=suiveurs", learner));
+        UUID teacher = uuid(data.path("teacherId"));
+        if (teacher == null) teacher = contacts.teacherId();
+        if (teacher == null) return;
+        String name = lookup.name(learner);
+        avis.add(new Avis(teacher, "account_minor_reminder", name == null || name.isBlank()
+                ? "Un élève de moins de 15 ans n’a pas de suiveur" : ExchangeRules.truncate(name, 60)
+                        + " n’a pas encore de suiveur",
+                "Sans suiveur accepté " + until + ", son compte sera supprimé. Vous pouvez en inviter un depuis sa fiche.",
+                "/espace/eleves/" + learner, learner));
+    }
+
+    /** Pièce d'identité vérifiée, refusée ou expirée : le suiveur (sujet de l'événement), sans le motif d'un refus. */
+    private static List<Avis> identityCheck(Event event) {
+        JsonNode data = event.data();
+        UUID follower = data == null ? null : uuid(data.path("followerId"));
+        if (follower == null || follower.equals(actor(data))) return List.of();
+        String link = "/espace/profil?onglet=identite";
+        return switch (event.type()) {
+            case "identity.identity_check_verified" -> List.of(new Avis(follower, "account_identity_verified",
+                    "Votre identité est vérifiée", "L’équipe LinguaCap a vérifié votre pièce d’identité ; le fichier "
+                            + "a été effacé.", link, null));
+            case "identity.identity_check_refused" -> List.of(new Avis(follower, "account_identity_refused",
+                    "Votre pièce d’identité n’a pas été acceptée", "Lisez le motif dans votre espace ; le fichier a été "
+                            + "effacé et vous pouvez en envoyer une autre.", link, null));
+            case "identity.identity_check_expired" -> List.of(new Avis(follower, "account_identity_expired",
+                    "Votre pièce d’identité n’a pas été vérifiée à temps", "Le fichier a été effacé au bout de 30 jours ; "
+                            + "vous pouvez en envoyer une nouvelle.", link, null));
+            default -> List.of();
+        };
+    }
+
+    /** Jour français d'une échéance ISO (date et heure), au fuseau de Paris, ou null. */
+    static String deadlineDay(JsonNode node) {
+        if (node == null || !node.isTextual()) return null;
+        try {
+            LocalDate day = java.time.OffsetDateTime.parse(node.asText())
+                    .atZoneSameInstant(java.time.ZoneId.of("Europe/Paris")).toLocalDate();
+            return (day.getDayOfMonth() == 1 ? "1er" : Integer.toString(day.getDayOfMonth())) + " " + DAY.format(day);
+        } catch (java.time.format.DateTimeParseException error) {
+            return null;
+        }
     }
 
     // --- Testeurs (EVO-058) -------------------------------------------------------------------------------------------
