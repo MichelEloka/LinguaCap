@@ -4810,6 +4810,177 @@ const v4AssertResult = (attempt, format) => {
     + 'réouverture), avis à l’auteur masquables, cloche, notes d’un contenu et indicateurs.');
 }
 
+// --- Écoles dans Suivi (EVO-099 à EVO-101) : fil, messages entre élèves, camarades, classement, journal ------------------
+// L'école est créée par les routes d'Identités (plan §3) : un principal, un professeur, deux élèves de 15 ans ou plus et un
+// élève de moins de 15 ans. Suivi projette ces événements (rattrapés à la lecture, toutes les 2 s au plus) : les premières
+// lectures sont donc réessayées un court instant.
+{
+  /** Réponse brute d'une route : statut et corps (message des refus). */
+  const raw = async (path, token, { method = 'GET', body } = {}) => {
+    const response = await fetch(gateway + '/api/v1' + path, {
+      method, headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000),
+    });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  /** Écriture d'Identités dont le statut de réussite (200, 201 ou 204) n'est pas fixé par le plan. */
+  const done = async (path, token, body = {}, method = 'POST') => {
+    const result = await raw(path, token, { method, body });
+    assert.ok([200, 201, 204].includes(result.status), `${method} ${path} : ${result.status} ${result.body?.message ?? ''}`);
+    return result.body;
+  };
+  /** Réessaie une vérification le temps que Suivi rattrape les événements d'Identités (6 s au plus). */
+  const eventually = async (check) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await check();
+      } catch (error) {
+        if (attempt >= 20) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+    }
+  };
+  const expectStatus = async (path, token, status, options) => {
+    const result = await raw(path, token, options);
+    assert.equal(result.status, status, `${options?.method ?? 'GET'} ${path} · ${result.body?.message ?? ''}`);
+    return result.body;
+  };
+
+  // 1. École : un principal (créateur), un professeur accepté, trois élèves acceptés par le professeur (référent).
+  const principal = await createStaff('principal-ecole', 'teacher');
+  const colleague = await createStaff('prof-ecole', 'teacher');
+  const lea = await v4Learner('ecole-lea');
+  const nora = await v4Learner('ecole-nora');
+  const young = await v4Learner('ecole-jeune');
+  const outsider = await v4Learner('ecole-dehors');
+  const schoolName = `École de recette ${suffix}`;
+  const created = await done('/schools', principal.token, { name: schoolName, description: 'École de la recette.' });
+  const schoolId = created.id ?? created.school?.id;
+  assert.match(schoolId ?? '', /^[0-9a-f-]{36}$/, 'École créée');
+  await done(`/schools/${schoolId}/requests`, colleague.token, {});
+  await done(`/schools/${schoolId}/requests/${colleague.id}/accept`, principal.token, {});
+  for (const learner of [lea, nora, young]) {
+    await done(`/schools/${schoolId}/requests`, learner.token, {});
+    await done(`/schools/${schoolId}/requests/${learner.id}/accept`, colleague.token, {});
+  }
+  // Moins de 15 ans : mention posée par son référent (accord d'un parent).
+  await done(`/learners/${young.id}/under-15`, colleague.token, { under15: true, parentalConsent: true }, 'PUT');
+  const school = `/schools/${schoolId}`;
+
+  // 2. Camarades : membres seulement ; « Prénom I. » ; l'élève de moins de 15 ans est un camarade sans message privé.
+  const classmates = await eventually(async () => {
+    const list = (await api(`${school}/classmates`, lea.token)).classmates;
+    assert.equal(list.find((item) => item.learnerId === young.id)?.canMessage, false, 'Moins de 15 ans projeté');
+    return list;
+  });
+  assert.deepEqual(new Set(classmates.map((item) => item.learnerId)), new Set([lea.id, nora.id, young.id]));
+  assert.equal(classmates.find((item) => item.me)?.learnerId, lea.id);
+  assert.equal(classmates.find((item) => item.learnerId === nora.id)?.name, 'Recette E.', '« Prénom I. »');
+  assert.equal(classmates.find((item) => item.learnerId === nora.id)?.canMessage, true);
+  assert.equal(typeof classmates[0].weekPoints, 'number');
+  await expectStatus(`${school}/classmates`, outsider.token, 403);
+  assert.equal((await api(`${school}/classmates`, admin.token)).classmates.length, 3, 'L’administration lit aussi');
+
+  // 3. Classement : membres seulement ; se retirer cache l'élève des autres, jamais de lui-même.
+  const ranking = await api(`${school}/ranking?period=week`, lea.token);
+  assert.deepEqual([ranking.schoolId, ranking.period, ranking.hidden, Array.isArray(ranking.rows)], [schoolId, 'week', false, true]);
+  await expectStatus(`${school}/ranking`, outsider.token, 403);
+  await expectStatus(`${school}/ranking?period=month`, lea.token, 400);
+  assert.deepEqual(await put('/me/ranking', lea.token, { hidden: true }), { hidden: true });
+  assert.ok(!(await api(`${school}/classmates`, nora.token)).classmates.some((item) => item.learnerId === lea.id),
+    'Élève retiré : absent des camarades des autres');
+  assert.ok((await api(`${school}/classmates`, lea.token)).classmates.some((item) => item.learnerId === lea.id && item.me),
+    'Toujours visible de lui-même');
+  assert.equal((await api(`${school}/ranking`, lea.token)).hidden, true);
+  await put('/me/ranking', colleague.token, { hidden: true }, 403);
+  assert.deepEqual(await put('/me/ranking', lea.token, { hidden: false }), { hidden: false });
+
+  // 4. Fil de l'école : publier (rejeu), lire (membres), masquer (professeurs de l'école), signal « school ».
+  const wallBody = { text: 'Qui révise le Perfekt samedi ?', clientId: randomUUID() };
+  const wallPost = await post(`${school}/wall`, lea.token, wallBody, 201);
+  assert.deepEqual([wallPost.authorName, wallPost.authorRole, wallPost.mine, wallPost.hidden], ['Recette E.', 'learner', true, false]);
+  assert.equal((await post(`${school}/wall`, lea.token, wallBody, 200)).id, wallPost.id, 'Publication rejouée');
+  assert.ok((await api(`${school}/wall`, nora.token)).posts.some((item) => item.id === wallPost.id && item.text === wallBody.text));
+  await expectStatus(`${school}/wall`, outsider.token, 403);
+  await post(`${school}/wall`, admin.token, { text: 'Bonjour', clientId: randomUUID() }, 403);
+  await post(`${school}/wall/${wallPost.id}/hide`, nora.token, {}, 403);
+  assert.equal((await post(`${school}/wall/${wallPost.id}/hide`, colleague.token, {})).hidden, true);
+  const hiddenPost = (await api(`${school}/wall`, nora.token)).posts.find((item) => item.id === wallPost.id);
+  assert.deepEqual([hiddenPost.hidden, hiddenPost.text], [true, 'Message masqué par la modération.']);
+  assert.equal((await api(`${school}/wall`, principal.token)).posts.find((item) => item.id === wallPost.id)?.text, wallBody.text,
+    'Les professeurs de l’école lisent la publication masquée');
+
+  // 5. Messages entre élèves : deux élèves de 15 ans ou plus ; 409 explicite si l'un des deux a moins de 15 ans.
+  const peerBody = { text: 'On révise ensemble samedi ?', clientId: randomUUID() };
+  const peerMessage = await post(`/peers/${nora.id}/messages`, lea.token, peerBody, 201);
+  assert.equal((await post(`/peers/${nora.id}/messages`, lea.token, peerBody, 200)).id, peerMessage.id, 'Message rejoué');
+  const noraThreads = (await api('/peers/threads', nora.token)).threads;
+  assert.deepEqual(noraThreads.map((item) => [item.learnerId, item.unread, item.canWrite]), [[lea.id, 1, true]]);
+  assert.equal((await post(`/peers/${lea.id}/read`, nora.token, { upTo: peerMessage.id })).unread, 0);
+  assert.equal((await api(`/peers/${lea.id}/messages`, nora.token)).messages.at(-1)?.text, peerBody.text);
+  const toYoung = await raw(`/peers/${young.id}/messages`, lea.token, { method: 'POST',
+    body: { text: 'Salut', clientId: randomUUID() } });
+  assert.deepEqual([toYoung.status, toYoung.body?.message], [409,
+    'Cet élève a moins de 15 ans : les messages privés ne lui sont pas ouverts.']);
+  const fromYoung = await raw(`/peers/${lea.id}/messages`, young.token, { method: 'POST',
+    body: { text: 'Salut', clientId: randomUUID() } });
+  assert.deepEqual([fromYoung.status, fromYoung.body?.message], [409,
+    'Les messages privés entre élèves ne sont pas ouverts aux élèves de moins de 15 ans.']);
+  await expectStatus(`/peers/${outsider.id}/messages`, lea.token, 403, { method: 'POST',
+    body: { text: 'Salut', clientId: randomUUID() } });
+  await expectStatus('/peers/threads', colleague.token, 403);
+  // Signalement par Nora : l'administration lit le message en entier.
+  const peerReport = await post('/reports', nora.token, { category: 'inappropriate', clientId: randomUUID(),
+    text: 'Message déplacé.', target: { kind: 'peer_message', peerMessageId: peerMessage.id } }, 201);
+  assert.equal((await api(`/reports/${peerReport.id}`, admin.token)).target.messageText, peerBody.text);
+  assert.equal((await api(`/reports/${peerReport.id}`, nora.token)).target.messageText, null);
+
+  // 6. Fil du professeur : le principal (non référent) écrit à Léa ; son message porte le nom de l'école.
+  const message = await eventually(() => post(`/messages/threads/${lea.id}/teacher`, principal.token,
+    { text: 'Bravo pour ta régularité !', clientId: randomUUID() }, 201));
+  const leaThread = await api(`/messages/threads/${lea.id}/teacher`, lea.token);
+  assert.equal(leaThread.messages.find((item) => item.id === message.id)?.authorSchoolName, schoolName,
+    '« Prénom Nom · École »');
+
+  // 7. Journal de l'école (ses professeurs), historique de l'élève, journal de l'administration ; jamais un élève.
+  const entry = (page) => page.entries.find((item) => item.action === 'tracking.message_sent' && item.actor.id === principal.id
+    && item.learner?.id === lea.id);
+  const schoolEntry = entry(await api(`${school}/journal?teacherId=${principal.id}`, colleague.token));
+  assert.deepEqual([schoolEntry?.actor.name, schoolEntry?.actor.schoolName, schoolEntry?.summary, schoolEntry?.school?.name],
+    ['Recette principal-ecole', schoolName, 'a envoyé un message', schoolName], 'Nom du professeur et de l’école');
+  assert.ok(!JSON.stringify(schoolEntry).includes('Bravo'), 'Jamais le texte d’un message');
+  assert.ok((await api(`${school}/journal`, principal.token)).entries.some((item) => item.action === 'tracking.wall_hidden'
+    && item.actor.id === colleague.id), 'Masquage du fil au journal de l’école');
+  await expectStatus(`${school}/journal`, lea.token, 403);
+  assert.ok(entry(await api(`/learners/${lea.id}/history`, colleague.token)), 'Historique de l’élève');
+  await expectStatus(`/learners/${lea.id}/history`, outsider.token, 403);
+  assert.ok(entry(await api(`/admin/journal?actorId=${principal.id}`, admin.token)), 'Journal de l’administration');
+  await expectStatus('/admin/journal', colleague.token, 403);
+  await expectStatus('/admin/journal?type=Bizarre', admin.token, 400);
+
+  // 8. Supra administrateur : ses actions ne figurent jamais au journal (recette : rang posé en base s'il n'y en a pas).
+  if (!localQuery(local.container, "select id from identity.profiles where admin_rank = 'super' limit 1;")) {
+    const supra = await createStaff('supra-ecole', 'admin');
+    localSql(local.container, `update identity.profiles set admin_rank = 'super' where id = '${supra.id}';`);
+    // Première lecture dans Suivi : son rang y est projeté aussitôt ; son message à l'élève n'est jamais tracé.
+    await api('/notifications/summary', supra.token);
+    await post(`/messages/threads/${lea.id}/team`, supra.token, { text: 'Bonjour de l’équipe.', clientId: randomUUID() }, 201);
+    const adminJournal = await api(`/admin/journal?learnerId=${lea.id}`, admin.token);
+    assert.ok(!adminJournal.entries.some((item) => item.actor.id === supra.id), 'Supra administrateur absent du journal');
+    assert.equal(localQuery(local.container, `select count(*) from tracking.activity_log where actor_id = '${supra.id}';`), '0');
+    localSql(local.container, `begin; select set_config('lingua.super_transfer', 'on', true);
+      update identity.profiles set admin_rank = null where id = '${supra.id}'; commit;`);
+  } else {
+    const existing = localQuery(local.container, "select id from identity.profiles where admin_rank = 'super' limit 1;");
+    assert.equal(localQuery(local.container, `select count(*) from tracking.activity_log where actor_id = '${existing}';`), '0',
+      'Supra administrateur absent du journal');
+  }
+  console.log('Recette des écoles (Suivi) réussie · camarades et classement réservés aux membres (retrait du classement), fil '
+    + '(rejeu, masquage), messages entre élèves (409 pour un élève de moins de 15 ans, signalement lu par l’administration), '
+    + 'message d’un professeur de l’école signé de l’école, journal de l’école, historique et journal de l’administration, '
+    + 'supra administrateur absent.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {
