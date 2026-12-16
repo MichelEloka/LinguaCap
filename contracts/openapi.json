@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.31.0",
+    "version": "1.32.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -2936,7 +2936,7 @@
       "post": {
         "operationId": "requestSignup",
         "summary": "Demande d’inscription publique (élève autonome ou professeur)",
-        "description": "Seconde route sans session : la passerelle exige le secret de liaison du proxy, refuse tout paramètre et tout corps de plus de 4 Ko (400), ne transmet ni jeton ni adresse IP. Réponse toujours identique (202) : si l’adresse est utilisable, Identités envoie le lien d’activation existant (adresse vérifiée, mot de passe choisi) ; le compte reste en attente de validation. 403 : vérification anti-robot échouée ; 409 : inscriptions fermées (SIGNUP_OPEN) ou trop de demandes ; 503 : vérification indisponible.",
+        "description": "Seconde route sans session : la passerelle exige le secret de liaison du proxy, refuse tout paramètre et tout corps de plus de 4 Ko (400), ne transmet ni jeton ni adresse IP. Réponse toujours identique (202) : si l’adresse est utilisable, Identités envoie le lien d’activation existant (adresse vérifiée, mot de passe choisi) ; le compte reste en attente de validation. 403 : vérification anti-robot échouée ; 409 : inscriptions fermées (SIGNUP_OPEN), inscriptions de ce rôle fermées par l’administration (EVO-092, 1.32.0) ou trop de demandes ; 503 : vérification indisponible.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -12143,6 +12143,104 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/signup-settings": {
+      "get": {
+        "operationId": "getSignupSettings",
+        "summary": "Ouverture des inscriptions des élèves et des professeurs",
+        "description": "EVO-092, 1.32.0. Lu par toute l’administration (rôle admin, 403 sinon) ; seul le droit `signups.open` permet de le changer.",
+        "responses": {
+          "200": {
+            "description": "Ouverture des inscriptions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateSignupSettings",
+        "summary": "Ouvrir ou fermer les inscriptions des élèves ou des professeurs (droit signups.open)",
+        "description": "EVO-092, 1.32.0. Changement partiel : `learner`, `teacher` ou les deux. Droit `signups.open` (403) : supra et chef administrateur par défaut, ou administrateur qui l’a reçu de l’un d’eux ; 400 sans changement indiqué. Événement `identity.signup_settings_changed`. Fermer un rôle refuse ses nouvelles demandes (409) sans toucher aux demandes déjà reçues.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupSettingsChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ouverture mise à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/public/signup-settings": {
+      "get": {
+        "operationId": "getPublicSignupSettings",
+        "summary": "Rôles ouverts à l’inscription publique, sans compte",
+        "description": "EVO-092, 1.32.0. Route lue sans session, comme /public/ads : la passerelle exige le secret de liaison du proxy, ne relaie aucun paramètre et répond avec Cache-Control: public, max-age=60. Vrai pour un rôle quand SIGNUP_OPEN est actif et que l’administration l’a ouvert.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Rôles ouverts",
+            "headers": {
+              "Cache-Control": {
+                "description": "public, max-age=60",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSignupSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -33201,9 +33299,10 @@
           "admins.disable",
           "admins.delete",
           "rights.manage",
-          "ads.manage"
+          "ads.manage",
+          "signups.open"
         ],
-        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite."
+        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite."
       },
       "RightsChange": {
         "type": "object",
@@ -34786,6 +34885,71 @@
           }
         },
         "description": "Indicateurs des avis et des notes (administration) sur la période (90 derniers jours par défaut, deux ans au plus) ; comptes de test exclus."
+      },
+      "SignupSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "learner",
+          "teacher",
+          "available",
+          "updatedAt"
+        ],
+        "properties": {
+          "learner": {
+            "type": "boolean",
+            "description": "Inscriptions des élèves ouvertes par l’administration."
+          },
+          "teacher": {
+            "type": "boolean",
+            "description": "Inscriptions des professeurs ouvertes par l’administration."
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Inscription publique en service (SIGNUP_OPEN) ; fausse, aucune demande n’est reçue quels que soient learner et teacher."
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Dernier changement, null s’il n’y en a jamais eu."
+          }
+        },
+        "description": "Ouverture des inscriptions par rôle (EVO-092, 1.32.0) ; les demandes déjà reçues restent à valider ou refuser."
+      },
+      "SignupSettingsChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "learner": {
+            "type": "boolean"
+          },
+          "teacher": {
+            "type": "boolean"
+          }
+        },
+        "description": "Changement partiel : learner, teacher ou les deux ; un rôle non nommé garde son état."
+      },
+      "PublicSignupSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "learner",
+          "teacher"
+        ],
+        "properties": {
+          "learner": {
+            "type": "boolean",
+            "description": "Un élève peut demander à s’inscrire."
+          },
+          "teacher": {
+            "type": "boolean",
+            "description": "Un professeur peut demander à s’inscrire."
+          }
+        },
+        "description": "Rôles ouverts à l’inscription publique (EVO-092, 1.32.0) : réglage de l’administration et SIGNUP_OPEN ; aucune donnée personnelle."
       }
     }
   }

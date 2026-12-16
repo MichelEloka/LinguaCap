@@ -417,6 +417,17 @@ Chaque compte donne son avis sur LinguaCap ou une fonctionnalité et note les co
 - Colonne `identity.profiles.native_language` : sort **A** à l’effacement (remise à null), dans l’export des données personnelles.
 - Mots en anglais : `translationEn` (160 caractères au plus, facultatif) sur les entrées du vocabulaire d’un module (`DraftVocabularyEntry`, fichiers `content/de/**` importés), servi par le lexique (`LexiconEntry`) et les cartes (`ReviewCard`, null pour un mot du carnet). L’interface anglaise le montre à la place de `translation`, qui reste la traduction de repli.
 
+## Ouverture des inscriptions par rôle (contrat 1.32.0, EVO-092)
+
+L’administration ouvre ou ferme, chacune de son côté, les inscriptions des élèves et des professeurs. Service : Identités. `SIGNUP_OPEN` reste l’interrupteur général de l’inscription publique ; le réglage par rôle s’y ajoute.
+
+- `GET /admin/signup-settings` → `SignupSettings { learner, teacher, available, updatedAt }` : lu par toute l’administration (403 pour les autres rôles) ; `available` reflète `SIGNUP_OPEN`.
+- `PUT /admin/signup-settings` `SignupSettingsChange { learner?, teacher? }` → `SignupSettings` : changement partiel (400 sans changement), droit `signups.open` (403). Nouveau droit délégable, comme `ads.manage` : supra et chef administrateur par défaut, un administrateur seulement si l’un d’eux le lui donne (`PUT /admin/users/{id}/rights`). Événement `identity.signup_settings_changed`.
+- `GET /public/signup-settings` → `PublicSignupSettings { learner, teacher }` : sans session (secret de liaison du proxy, aucun paramètre, `Cache-Control: public, max-age=60`) ; vrai quand `SIGNUP_OPEN` est actif et que le rôle est ouvert.
+- `POST /public/signup` : 409 « Les inscriptions des élèves sont fermées pour le moment. » ou « Les inscriptions des professeurs sont fermées pour le moment. » pour un rôle fermé. Les demandes déjà reçues restent à valider ou refuser.
+
+**Mise en production** : migration `20261221000200` (table `identity.signup_settings`, une ligne, les deux rôles ouverts ; droit `signups.open` ajouté à `identity.account_rights`) ; Identités et la passerelle avant l’interface.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.
