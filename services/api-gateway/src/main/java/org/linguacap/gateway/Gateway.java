@@ -83,6 +83,12 @@ public class Gateway {
     private static final Map<String, String> FOLLOWER_PAGE_FILTERS = Map.of("before", INSTANT, "limit", PAGE_LIMIT, "followerId", UUID_PATH);
     /** Écriture et accusé de lecture dans un fil du canal follower : seul paramètre relayé avec une écriture. */
     private static final Map<String, String> FOLLOWER_WRITE_FILTERS = Map.of("followerId", UUID_PATH);
+    /** Rubrique du catalogue des fonctionnalités (EVO-091) : « <profil>.<rubrique> ». */
+    private static final String FEEDBACK_AREA = "(learner|teacher|follower|admin|common)\\.[a-z0-9]+(-[a-z0-9]+)*";
+    /** Contenu noté (EVO-091) : identifiant de module, de cours, d'activité ou d'examen, ou rubrique de fonctionnalité. */
+    private static final String RATING_REF = "[a-z0-9][a-z0-9.-]{0,79}";
+    private static final String FEEDBACK_ROLE = "learner|teacher|follower|staff|admin";
+    private static final String RATING_KIND = "module|course|exercise|exam|feature";
     /** Filtres acceptés par le tableau de bord des indicateurs, chacun avec sa forme stricte. */
     private static final Map<String, String> KPI_FILTERS = Map.of("from", "\\d{4}-\\d{2}-\\d{2}", "to", "\\d{4}-\\d{2}-\\d{2}",
             "startLevel", "A0|[ABC][12]", "level", "[ABC][12]", "template", "standard|intensive|custom",
@@ -109,6 +115,12 @@ public class Gateway {
             Map.entry("reports", Map.of("scope", "mine|queue", "status", "new|in_progress|resolved|rejected",
                     "category", "bug|content|media|inappropriate|other|idea", "target", "feature")),
             Map.entry("tests/module-reviews", Map.of("moduleId", "[a-z0-9][a-z0-9-]{0,79}")),
+            // EVO-091 : avis et notes (administration) : boîte de réception, indicateurs, notes d'un contenu.
+            Map.entry("feedback/inbox", Map.of("status", "new|handled", "kind", "app|feature|rating|nps", "role", FEEDBACK_ROLE,
+                    "area", FEEDBACK_AREA, "targetKind", RATING_KIND)),
+            Map.entry("feedback/kpis", Map.of("from", "\\d{4}-\\d{2}-\\d{2}", "to", "\\d{4}-\\d{2}-\\d{2}", "role", FEEDBACK_ROLE,
+                    "level", "[ABC][12]", "targetKind", RATING_KIND)),
+            Map.entry("feedback/ratings", Map.of("targetKind", RATING_KIND, "targetRef", RATING_REF)),
             Map.entry("admin/signups", Map.of("status", "email_pending|awaiting_approval|approved|rejected|expired|withdrawn")),
             Map.entry("admin/deletions", Map.of("status", "scheduled|cancelled|waiting|processing|failed|done")),
             Map.entry("admin/users", Map.of("status", "active|disabled|pending|erased")),
@@ -384,6 +396,9 @@ public class Gateway {
             if (path.equals("reports") || path.matches("reports/" + UUID_PATH)) return tracking;
             // EVO-058 : testeurs (verdicts, avis sur les modules) et synthèse de la recette.
             if (path.equals("tests/me") || path.equals("tests/overview") || path.equals("tests/module-reviews")) return tracking;
+            // EVO-091 : avis et notes (mes retours ; boîte de réception, indicateurs et notes d'un contenu de l'administration).
+            if (path.equals("feedback/me") || path.equals("feedback/inbox") || path.equals("feedback/kpis")
+                    || path.equals("feedback/ratings") || path.matches("feedback/" + UUID_PATH)) return tracking;
             // Vague 4 : examens blancs et réglage d'auto-évaluation (EVO-018), suiveurs (EVO-022), annuaire et demandes (EVO-023).
             if (path.equals("assessments/mock-exams") || path.matches(MOCK_EXAM)
                     || path.matches("assessments/grading-settings/" + UUID_PATH)) return assessment;
@@ -461,6 +476,9 @@ public class Gateway {
             if (path.equals(RESOURCE_FILES) || path.matches(RESOURCE_FILES + "/" + UUID_PATH + "/finalize")) return media;
             // EVO-048 : signalements et leur traitement.
             if (path.equals("tests/ideas") || path.matches("tests/module-reviews/" + UUID_PATH + "/handle")) return tracking;
+            // EVO-091 : avis, invitation à noter, note de recommandation ; réponse, « traité » et réouverture (administration).
+            if (path.equals("feedback") || path.equals("feedback/prompts") || path.equals("feedback/nps")
+                    || path.matches("feedback/" + UUID_PATH + "/(reply|handle|reopen)")) return tracking;
             if (path.equals("reports")
                     || path.matches("reports/" + UUID_PATH + "/(take|reply|note|resolve|reject|reopen|hide-message|read)")) {
                 return tracking;
@@ -495,6 +513,9 @@ public class Gateway {
             if (path.matches("admin/users/" + UUID_PATH + "/(status|role|permissions|teacher|reviewer|testing|rights|rank|ads)")
                     || path.equals("admin/ads")) return identity;
             if (path.equals("tests/results") || path.matches("tests/module-reviews/" + SLUG)) return tracking;
+            // EVO-091 : note d'un contenu (une par compte et par contenu) ou d'une fonctionnalité.
+            if (path.matches("feedback/ratings/(module|course|exercise|exam)/" + SLUG)
+                    || path.matches("feedback/ratings/feature/" + FEEDBACK_AREA)) return tracking;
             if (path.equals("me/language") || path.equals("me/teacher-profile") || path.equals("me/native-language")) {
                 return identity;
             }

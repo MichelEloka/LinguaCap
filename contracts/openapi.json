@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.30.0",
+    "version": "1.31.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -11644,6 +11644,509 @@
           }
         }
       }
+    },
+    "/feedback/me": {
+      "get": {
+        "operationId": "getMyFeedback",
+        "summary": "Mes notes, mes avis et les réponses de l’équipe (« Mes retours »)",
+        "responses": {
+          "200": {
+            "description": "Mes retours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyFeedback"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback": {
+      "post": {
+        "operationId": "sendFeedback",
+        "summary": "Donner son avis sur LinguaCap ou une fonctionnalité (lu par l’administration seule)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avis déjà enregistré (même clientId)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackItem"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Avis enregistré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/prompts": {
+      "post": {
+        "operationId": "claimFeedbackPrompt",
+        "summary": "Proposer maintenant de noter ce contenu ? (une fois par contenu, fréquence limitée)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Décision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptDecision"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/nps": {
+      "post": {
+        "operationId": "sendNps",
+        "summary": "Note de recommandation de LinguaCap (0 à 10)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NpsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Réponse déjà enregistrée (même clientId)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpsResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Réponse enregistrée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/ratings/{targetKind}/{targetRef}": {
+      "put": {
+        "operationId": "saveRating",
+        "summary": "Noter un cours, un module, un exercice, un examen ou une fonctionnalité (1 à 5, motifs, commentaire)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RatingTargetKindPath"
+          },
+          {
+            "$ref": "#/components/parameters/RatingTargetRefPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Note enregistrée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rating"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/inbox": {
+      "get": {
+        "operationId": "listFeedbackInbox",
+        "summary": "Avis reçus, plus récents d’abord (administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FeedbackStatusQuery"
+          },
+          {
+            "$ref": "#/components/parameters/FeedbackKindQuery"
+          },
+          {
+            "$ref": "#/components/parameters/FeedbackRoleQuery"
+          },
+          {
+            "$ref": "#/components/parameters/FeedbackAreaQuery"
+          },
+          {
+            "$ref": "#/components/parameters/RatingTargetKindQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Boîte de réception",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackInbox"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/ratings": {
+      "get": {
+        "operationId": "listRatings",
+        "summary": "Notes d’un contenu (administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RatingTargetKindRequiredQuery"
+          },
+          {
+            "$ref": "#/components/parameters/RatingTargetRefQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/kpis": {
+      "get": {
+        "operationId": "getFeedbackKpis",
+        "summary": "Indicateurs des avis et des notes : moyennes, tendance, motifs, contenus en alerte, recommandation (administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/KpiFrom"
+          },
+          {
+            "$ref": "#/components/parameters/KpiTo"
+          },
+          {
+            "$ref": "#/components/parameters/FeedbackRoleQuery"
+          },
+          {
+            "$ref": "#/components/parameters/KpiLevel"
+          },
+          {
+            "$ref": "#/components/parameters/RatingTargetKindQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Indicateurs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackKpis"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/{feedbackId}": {
+      "get": {
+        "operationId": "getFeedback",
+        "summary": "Un avis et ses réponses (son auteur ou l’administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FeedbackIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Avis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/{feedbackId}/reply": {
+      "post": {
+        "operationId": "replyToFeedback",
+        "summary": "Répondre à l’auteur d’un avis (avis feedback_answered)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FeedbackIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackReplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avis à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/{feedbackId}/handle": {
+      "post": {
+        "operationId": "handleFeedback",
+        "summary": "Marquer un avis « traité » (avis feedback_handled)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FeedbackIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackHandleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avis traité",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/{feedbackId}/reopen": {
+      "post": {
+        "operationId": "reopenFeedback",
+        "summary": "Remettre un avis « à traiter » (administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FeedbackIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avis rouvert",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -12393,6 +12896,103 @@
           "$ref": "#/components/schemas/Uuid"
         },
         "example": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a99"
+      },
+      "FeedbackIdPath": {
+        "name": "feedbackId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "6d5c4b3a-2f1e-4a0b-9c8d-7e6f5a4b3c2d"
+      },
+      "RatingTargetKindPath": {
+        "name": "targetKind",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/RatingTargetKind"
+        },
+        "example": "module"
+      },
+      "RatingTargetRefPath": {
+        "name": "targetRef",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/RatingTargetRef"
+        },
+        "example": "b1-alltag"
+      },
+      "FeedbackStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/FeedbackStatus"
+        },
+        "example": "new"
+      },
+      "FeedbackKindQuery": {
+        "name": "kind",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/FeedbackKind"
+        },
+        "example": "feature"
+      },
+      "FeedbackRoleQuery": {
+        "name": "role",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "learner",
+            "teacher",
+            "follower",
+            "staff",
+            "admin"
+          ]
+        },
+        "example": "learner"
+      },
+      "FeedbackAreaQuery": {
+        "name": "area",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/FeedbackArea"
+        },
+        "example": "learner.cartes"
+      },
+      "RatingTargetKindQuery": {
+        "name": "targetKind",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/RatingTargetKind"
+        },
+        "example": "module"
+      },
+      "RatingTargetKindRequiredQuery": {
+        "name": "targetKind",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/RatingTargetKind"
+        },
+        "example": "module"
+      },
+      "RatingTargetRefQuery": {
+        "name": "targetRef",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/RatingTargetRef"
+        },
+        "example": "b1-alltag"
       }
     },
     "responses": {
@@ -25223,7 +25823,8 @@
           "signups",
           "deletions",
           "teacher_requests",
-          "tests"
+          "tests",
+          "feedback"
         ]
       },
       "AttentionItem": {
@@ -25311,9 +25912,10 @@
           "report",
           "follow",
           "directory",
-          "reminder"
+          "reminder",
+          "feedback"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled)."
       },
       "Notification": {
         "type": "object",
@@ -25439,7 +26041,7 @@
           "muted": {
             "type": "array",
             "uniqueItems": true,
-            "maxItems": 9,
+            "maxItems": 10,
             "items": {
               "$ref": "#/components/schemas/NotificationCategory"
             },
@@ -33032,6 +33634,1158 @@
           }
         },
         "description": "Publicités des pages publiques pour les visiteurs sans compte (EVO-090, 1.30.0) : fiches gratuites « Apprendre l’allemand »."
+      },
+      "FeedbackKind": {
+        "type": "string",
+        "enum": [
+          "app",
+          "feature",
+          "rating",
+          "nps"
+        ],
+        "description": "Avis : sur LinguaCap en général (app), sur une fonctionnalité (feature), commentaire d’une note (rating) ou de la note de recommandation (nps)."
+      },
+      "FeedbackStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "handled"
+        ],
+        "description": "new : à traiter par l’administration ; handled : traité (« Vous avez dit, nous avons fait »)."
+      },
+      "FeedbackArea": {
+        "type": "string",
+        "maxLength": 80,
+        "pattern": "^(learner|teacher|follower|admin|common)\\.[a-z0-9]+(-[a-z0-9]+)*$",
+        "example": "learner.cartes",
+        "description": "Rubrique du catalogue des fonctionnalités (« <profil>.<rubrique> ») : profil de l’auteur (staff et admin : admin) ou common."
+      },
+      "RatingTargetKind": {
+        "type": "string",
+        "enum": [
+          "module",
+          "course",
+          "exercise",
+          "exam",
+          "feature"
+        ]
+      },
+      "RatingTargetRef": {
+        "type": "string",
+        "maxLength": 80,
+        "pattern": "^[a-z0-9][a-z0-9.-]{0,79}$",
+        "description": "module : identifiant du module ; course : « <langue>-<niveau> » (de-b1) ; exercise : activité de l’espace exercices ; exam : passage-<niveau>-(final|midterm), blanc-<sujet> ou entrainement-<niveau> ; feature : FeedbackArea."
+      },
+      "RatingReason": {
+        "type": "string",
+        "enum": [
+          "too_hard",
+          "unclear",
+          "bug",
+          "audio",
+          "too_long",
+          "too_easy"
+        ],
+        "description": "Motif rapide d’une note de 3 ou moins."
+      },
+      "FeedbackRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "text",
+          "clientId"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "app",
+              "feature"
+            ]
+          },
+          "area": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "screen": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120,
+            "pattern": "^/[A-Za-z0-9/:._-]{0,119}$",
+            "description": "Modèle de route de l’écran, sans identifiant."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        },
+        "description": "Avis libre, lu par l’administration seule ; area exigée pour feature. 5 par jour (heure de Paris), 409 au-delà ; même clientId : 200 avec l’avis déjà enregistré."
+      },
+      "RatingRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "rating"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Titre du contenu noté, gardé tel quel."
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "languageId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z]{2}$"
+          },
+          "trackVersionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "reasons": {
+            "type": "array",
+            "maxItems": 6,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/RatingReason"
+            },
+            "description": "Note de 3 ou moins seulement (400 sinon)."
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "description": "Commentaire facultatif : crée ou modifie l’avis lié (kind rating), remis à traiter s’il change ; vide, il ne supprime rien."
+          }
+        },
+        "description": "Une note par compte et par contenu, modifiable. Élève : module, course, exercise, exam, feature ; professeur : course, feature ; suiveur, équipe et administration : feature (403 sinon). Fonctionnalité : rubrique de son profil ou common. 100 écritures par jour (409)."
+      },
+      "FeedbackRatingLink": {
+        "type": "object",
+        "required": [
+          "targetKind",
+          "targetRef",
+          "targetTitle",
+          "rating",
+          "reasons"
+        ],
+        "properties": {
+          "targetKind": {
+            "$ref": "#/components/schemas/RatingTargetKind"
+          },
+          "targetRef": {
+            "$ref": "#/components/schemas/RatingTargetRef"
+          },
+          "targetTitle": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RatingReason"
+            }
+          }
+        },
+        "description": "Note commentée par un avis de kind rating."
+      },
+      "FeedbackReply": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "author",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reply",
+              "handled"
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "description": "handled : note facultative de l’administration."
+          },
+          "author": {
+            "type": "string",
+            "description": "« L’équipe LinguaCap » pour l’auteur de l’avis ; nom de l’administrateur pour l’administration (« Ancien membre de l’équipe » après effacement)."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FeedbackItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "area",
+          "screen",
+          "text",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "handledAt",
+          "author",
+          "testAccount",
+          "rating",
+          "npsScore",
+          "replies"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Numéro lisible (« n° 42 »)."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FeedbackKind"
+          },
+          "area": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "screen": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "status": {
+            "$ref": "#/components/schemas/FeedbackStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "handledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "author": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "testAccount": {
+            "type": "boolean",
+            "description": "Administration : avis d’un compte de test (exclu des indicateurs) ; toujours faux pour l’auteur."
+          },
+          "rating": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackRatingLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "npsScore": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10
+          },
+          "replies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackReply"
+            }
+          }
+        },
+        "description": "author : administration seulement (null pour l’auteur lui-même)."
+      },
+      "Rating": {
+        "type": "object",
+        "required": [
+          "targetKind",
+          "targetRef",
+          "targetTitle",
+          "levelCode",
+          "languageId",
+          "trackVersionId",
+          "rating",
+          "reasons",
+          "comment",
+          "feedbackId",
+          "source",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "targetKind": {
+            "$ref": "#/components/schemas/RatingTargetKind"
+          },
+          "targetRef": {
+            "$ref": "#/components/schemas/RatingTargetRef"
+          },
+          "targetTitle": {
+            "type": "string"
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "languageId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trackVersionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RatingReason"
+            }
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "feedbackId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "prompt",
+              "manual"
+            ],
+            "description": "prompt : réponse à une invitation à noter montrée dans les 24 h."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MyFeedback": {
+        "type": "object",
+        "required": [
+          "ratings",
+          "items",
+          "nps"
+        ],
+        "properties": {
+          "ratings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rating"
+            },
+            "maxItems": 2000
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackItem"
+            },
+            "maxItems": 200
+          },
+          "nps": {
+            "type": "object",
+            "required": [
+              "eligible",
+              "lastAnsweredAt"
+            ],
+            "properties": {
+              "eligible": {
+                "type": "boolean",
+                "description": "Rôle qui répond à la note de recommandation (élève, professeur, suiveur)."
+              },
+              "lastAnsweredAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      },
+      "PromptRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "targetKind"
+        ],
+        "properties": {
+          "targetKind": {
+            "type": "string",
+            "enum": [
+              "module",
+              "course",
+              "exercise",
+              "exam",
+              "feature",
+              "nps"
+            ]
+          },
+          "targetRef": {
+            "$ref": "#/components/schemas/RatingTargetRef"
+          }
+        },
+        "description": "targetRef exigé sauf pour nps."
+      },
+      "PromptDecision": {
+        "type": "object",
+        "required": [
+          "ask",
+          "promptKey"
+        ],
+        "properties": {
+          "ask": {
+            "type": "boolean",
+            "description": "Vrai : l’invitation est montrée maintenant (et notée comme montrée). Une fois par contenu, jamais un contenu déjà noté, au plus 1 par 20 h et 3 par 7 jours (examens : 1 par 20 h seulement), pause de 30 jours après 3 invitations sans réponse, un exercice au plus par 7 jours, jamais un cours ; note de recommandation : 14 jours après la première visite puis tous les 90 jours, jamais le jour d’une autre invitation. Un compte qui ne peut pas noter ce contenu reçoit faux, jamais 403."
+          },
+          "promptKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "NpsRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "score",
+          "clientId"
+        ],
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        },
+        "description": "« Recommanderiez-vous LinguaCap ? » : élève, professeur, suiveur (403 sinon) ; 409 si déjà répondu dans les 80 derniers jours ; un commentaire crée un avis de kind nps."
+      },
+      "NpsResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "score",
+          "comment",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FeedbackReplyRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "clientId"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        },
+        "description": "Réponse visible de l’auteur (avis feedback_answered) ; même clientId : rien de plus."
+      },
+      "FeedbackHandleRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          }
+        },
+        "description": "Marquer « traité » (avis feedback_handled, « Vous avez dit, nous avons fait ») avec une note facultative ; 409 si déjà traité."
+      },
+      "FeedbackInbox": {
+        "type": "object",
+        "required": [
+          "items",
+          "counts"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/FeedbackItem"
+            }
+          },
+          "counts": {
+            "type": "object",
+            "required": [
+              "new",
+              "handled"
+            ],
+            "properties": {
+              "new": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "handled": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      },
+      "RatingSummary": {
+        "type": "object",
+        "required": [
+          "count",
+          "average",
+          "distribution",
+          "reasons"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "average": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "distribution": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Nombre de notes 1, 2, 3, 4 et 5."
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "reason",
+                "count"
+              ],
+              "properties": {
+                "reason": {
+                  "$ref": "#/components/schemas/RatingReason"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "RatingList": {
+        "type": "object",
+        "required": [
+          "summary",
+          "items"
+        ],
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/RatingSummary"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "rater",
+                "rating",
+                "reasons",
+                "comment",
+                "source",
+                "testAccount",
+                "createdAt",
+                "updatedAt"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "rater": {
+                  "$ref": "#/components/schemas/ReportPerson"
+                },
+                "rating": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RatingReason"
+                  }
+                },
+                "comment": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "prompt",
+                    "manual"
+                  ]
+                },
+                "testAccount": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        },
+        "description": "Notes d’un contenu (administration), plus récentes d’abord ; rater « Compte supprimé » (id null) après effacement. summary exclut les comptes de test."
+      },
+      "FeedbackKpis": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "testAccountsExcluded",
+          "ratingsByKind",
+          "ratingTrend",
+          "promptFunnel",
+          "reasons",
+          "lowRated",
+          "alertRule",
+          "nps",
+          "byArea",
+          "byRole",
+          "inbox"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "testAccountsExcluded": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Comptes de test écartés de tous les calculs."
+          },
+          "ratingsByKind": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "targetKind",
+                "count",
+                "average",
+                "distribution"
+              ],
+              "properties": {
+                "targetKind": {
+                  "$ref": "#/components/schemas/RatingTargetKind"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "average": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "distribution": {
+                  "type": "array",
+                  "minItems": 5,
+                  "maxItems": 5,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Nombre de notes 1, 2, 3, 4 et 5."
+                }
+              }
+            }
+          },
+          "ratingTrend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "weekStart",
+                "count",
+                "average"
+              ],
+              "properties": {
+                "weekStart": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "average": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "promptFunnel": {
+            "type": "object",
+            "required": [
+              "shown",
+              "answered",
+              "rate"
+            ],
+            "properties": {
+              "shown": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "answered": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Part des invitations suivies d’une note (0 à 1)."
+              }
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "reason",
+                "count",
+                "share"
+              ],
+              "properties": {
+                "reason": {
+                  "$ref": "#/components/schemas/RatingReason"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Part des notes de 3 ou moins qui citent ce motif."
+                }
+              }
+            }
+          },
+          "lowRated": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "targetKind",
+                "targetRef",
+                "targetTitle",
+                "levelCode",
+                "average",
+                "count",
+                "topReasons"
+              ],
+              "properties": {
+                "targetKind": {
+                  "$ref": "#/components/schemas/RatingTargetKind"
+                },
+                "targetRef": {
+                  "$ref": "#/components/schemas/RatingTargetRef"
+                },
+                "targetTitle": {
+                  "type": "string"
+                },
+                "levelCode": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/LevelCode"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "average": {
+                  "type": "number"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "topReasons": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "$ref": "#/components/schemas/RatingReason"
+                  }
+                }
+              }
+            },
+            "description": "Contenus en alerte, toutes périodes : moyenne strictement inférieure à alertRule.below avec au moins alertRule.minCount notes ; plus mal notés d’abord."
+          },
+          "alertRule": {
+            "type": "object",
+            "required": [
+              "below",
+              "minCount"
+            ],
+            "properties": {
+              "below": {
+                "type": "number"
+              },
+              "minCount": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "nps": {
+            "type": "object",
+            "required": [
+              "score",
+              "responses",
+              "promoters",
+              "passives",
+              "detractors",
+              "trend"
+            ],
+            "properties": {
+              "score": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": -100,
+                "maximum": 100,
+                "description": "% de réponses 9-10 moins % de réponses 0-6, arrondi ; null sans réponse."
+              },
+              "responses": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "promoters": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passives": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "detractors": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "trend": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "month",
+                    "score",
+                    "responses"
+                  ],
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}$"
+                    },
+                    "score": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "responses": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "description": "12 derniers mois jusqu’à la fin de période."
+              }
+            }
+          },
+          "byArea": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "area",
+                "feedback",
+                "ratings",
+                "average"
+              ],
+              "properties": {
+                "area": {
+                  "$ref": "#/components/schemas/FeedbackArea"
+                },
+                "feedback": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ratings": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "average": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "byRole": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "feedback",
+                "ratings",
+                "average"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "learner",
+                    "teacher",
+                    "follower",
+                    "staff",
+                    "admin"
+                  ]
+                },
+                "feedback": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ratings": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "average": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "inbox": {
+            "type": "object",
+            "required": [
+              "new",
+              "handled",
+              "medianHoursToFirstReply"
+            ],
+            "properties": {
+              "new": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "handled": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "medianHoursToFirstReply": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "description": "Indicateurs des avis et des notes (administration) sur la période (90 derniers jours par défaut, deux ans au plus) ; comptes de test exclus."
       }
     }
   }

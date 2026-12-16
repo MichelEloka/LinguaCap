@@ -146,8 +146,8 @@ class ForwardingTest {
                     // Vague 4 : examens blancs, réglage d'auto-évaluation, suiveurs, synthèse du suiveur, annuaire et demandes.
                     + "|assessments/(mock-exams|grading-settings)|me/(followers|followed|directory-card)|learners/[0-9a-f-]{36}/(followers|under-15)"
                     + "|teachers|teacher-requests|admin/teachers|tracking/followed"
-                    // EVO-081 : présence « En ligne ».
-                    + "|presence).*")) {
+                    // EVO-081 : présence « En ligne » ; EVO-091 : avis et notes.
+                    + "|presence|feedback).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -620,6 +620,42 @@ class ForwardingTest {
             authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused)
                     .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
             nothingRelayed(refused);
+        }
+    }
+
+    @Test
+    void lesFiltresDesAvisSontRelayesTelsQuels() {
+        Map<String, String> relayed = Map.of(
+                "/feedback/inbox?status=new&kind=rating&role=learner&targetKind=module", "/v1/feedback/inbox",
+                "/feedback/inbox?area=learner.cartes", "/v1/feedback/inbox",
+                "/feedback/kpis?from=2026-09-01&to=2026-12-16&role=teacher&level=B1&targetKind=course", "/v1/feedback/kpis",
+                "/feedback/ratings?targetKind=feature&targetRef=teacher.corrections", "/v1/feedback/ratings");
+        relayed.forEach((url, path) -> {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + url).then().statusCode(200).header("Cache-Control", "no-store");
+            assertEquals(Set.of(url.substring(url.indexOf('?') + 1).split("&")), Set.of(Stub.HEADERS.get(path).get(":query").split("&")), url);
+        });
+        for (String refused : new String[] {"/feedback/inbox?kind=bogus", "/feedback/inbox?status=new&status=handled",
+                "/feedback/inbox?learnerId=" + USER_ID, "/feedback/inbox?area=eleve.cartes", "/feedback/kpis?from=16-12-2026",
+                "/feedback/kpis?kind=autonomous", "/feedback/ratings?targetKind=lesson&targetRef=b1-alltag",
+                "/feedback/ratings?targetRef=B1", "/feedback/me?limit=5", "/feedback/" + USER_ID + "?status=new"}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+            nothingRelayed(refused);
+        }
+        // Notes : un contenu (identifiant) ou une fonctionnalité (rubrique) ; jamais un autre genre ni une rubrique inconnue.
+        for (String rated : new String[] {"module/b1-alltag", "course/de-b1", "exam/passage-b1-final", "feature/learner.cartes"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{\"title\":\"Titre\",\"rating\":4}")
+                    .when().put("/api/v1/feedback/ratings/" + rated).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1/feedback/ratings/" + rated), rated);
+        }
+        for (String refused : new String[] {"lesson/b1-alltag", "feature/eleve.cartes", "module/B1-Alltag"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{\"title\":\"Titre\",\"rating\":4}")
+                    .when().put("/api/v1/feedback/ratings/" + refused).then().statusCode(404);
+            assertFalse(Stub.HEADERS.containsKey("/v1/feedback/ratings/" + refused), refused);
         }
     }
 

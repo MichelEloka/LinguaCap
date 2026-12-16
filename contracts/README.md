@@ -307,6 +307,7 @@ Supabase Realtime (déjà fourni par Supabase, aucun serveur ni dépendance nouv
 | `catalogue` (EVO-080) | cours publié ou retiré, film publié, langue, niveau ; médiathèque | tout compte actif ; médiathèque : l’équipe du catalogue |
 | `resources` (EVO-080) | ressource d’un professeur | le professeur, l’administration |
 | `presence` (EVO-081) | un contact passe en ligne ou hors ligne (jamais à chaque battement) | ses contacts, l’administration |
+| `feedback` (EVO-091) | avis, réponse ou « traité », note, note de recommandation | l’auteur et l’administration |
 
 EVO-080 : l’administration reçoit aussi `messages` pour les fils professeur, correcteur et suiveur qu’elle consulte ; un lien de suiveur changé envoie aussi `learner` à l’équipe de l’élève. Migration `20261218000300` (fonctions et déclencheurs du schéma `lingua_realtime`, aucune table ni droit nouveau).
 
@@ -317,6 +318,32 @@ Déclencheurs par instruction (schéma `lingua_realtime`) : une écriture en lot
 **Interface** : une seule mémoire des données dans le navigateur (onglet en cours, par compte, vidée à la déconnexion) ; un écran revisité s’affiche sans relecture tant que le canal est ouvert ; un signal relit en arrière-plan les écrans ouverts ; une reconnexion relit ce qui est affiché. Canal fermé (hors ligne, onglet caché plus de 5 minutes) : relecture au retour, comme avant. Sur téléphone et tablette, plus de boutons « Actualiser » ni de glisser-pour-recharger.
 
 **Mise en production** : migration `20261216000200` (schéma `lingua_realtime`, déclencheurs, politique ; droits de Suivi dans `infra/pilot/db-grants.sql`) ; Suivi avant l’interface. Aucun réglage Supabase : Realtime est actif par défaut et les canaux privés n’exigent que la politique posée par la migration.
+
+## Avis et notes (contrat 1.31.0, EVO-091)
+
+Chaque compte donne son avis sur LinguaCap ou une fonctionnalité et note les cours, modules, exercices et examens ; tout remonte à l’administration seule (jamais aux autres utilisateurs, ni au professeur), avec des indicateurs pour améliorer l’expérience. Service : Suivi. Indépendant des avis des testeurs (EVO-058) et des signalements (EVO-048), qui ne changent pas.
+
+**Utilisateur** (tout compte ouvert ; jamais en accès restreint)
+- `GET /feedback/me` → `MyFeedback` (« Mes retours ») : ses notes, ses avis avec les réponses signées « L’équipe LinguaCap », `nps { eligible, lastAnsweredAt }`.
+- `POST /feedback` `{ kind: app|feature, area?, screen?, text, clientId }` → 201 `FeedbackItem` (200 et le même avis pour un `clientId` déjà reçu) : `area` (`FeedbackArea`, rubrique du catalogue des fonctionnalités, `<profil>.<rubrique>`) exigée pour `feature`, profil de l’auteur ou `common` (équipe et administration : `admin`) ; `screen` : modèle de route sans identifiant ; 5 par jour (heure de Paris), 409 au-delà.
+- `PUT /feedback/ratings/{targetKind}/{targetRef}` `RatingRequest { title, levelCode?, languageId?, trackVersionId?, rating 1–5, reasons?, comment? }` → `Rating` : une note par compte et par contenu, modifiable. Élève : `module`, `course` (`<langue>-<niveau>`, `de-b1`), `exercise` (activité de l’espace exercices), `exam` (`passage-<niveau>-(final|midterm)`, `blanc-<sujet>`, `entrainement-<niveau>`), `feature` ; professeur : `course`, `feature` ; suiveur, équipe, administration : `feature` ; 403 sinon. `reasons` (`too_hard`, `unclear`, `bug`, `audio`, `too_long`, `too_easy`) pour une note de 3 ou moins seulement. `comment` crée ou modifie l’avis lié (`kind: rating`), remis « à traiter » s’il change ; vide, il ne supprime rien. `source` : `prompt` si une invitation à noter ce contenu a été montrée dans les 24 h, sinon `manual`. 100 écritures par jour (409).
+- `POST /feedback/prompts` `{ targetKind, targetRef }` ou `{ targetKind: "nps" }` → `PromptDecision { ask, promptKey }` : décidé par le serveur, valable sur tous les appareils. Une fois par contenu, jamais un contenu déjà noté ; au plus 1 invitation par 20 h et 3 par 7 jours (examens : 1 par 20 h seulement) ; pause de 30 jours après 3 invitations sans réponse ; un exercice au plus par 7 jours ; jamais un cours (bouton « Noter ce cours » seulement). Note de recommandation : élève, professeur, suiveur, 14 jours après la première visite (réglage `lingua.feedback.nps-first-days`) puis tous les 90 jours, jamais le jour d’une autre invitation. `ask: true` note l’invitation comme montrée ; un refus ne laisse aucune trace ; jamais 403 (un compte qui ne peut pas noter reçoit `ask: false`).
+- `POST /feedback/nps` `{ score 0–10, comment?, clientId }` → 201 `NpsResponse` : « Recommanderiez-vous LinguaCap ? » ; élève, professeur, suiveur (403 sinon) ; 409 si déjà répondu dans les 80 derniers jours ; un commentaire crée un avis `kind: nps`.
+- `GET /feedback/{feedbackId}` → `FeedbackItem` : son auteur ou l’administration (404 sinon).
+
+**Administration** (tout administrateur ; 403 sinon)
+- `GET /feedback/inbox?status=&kind=&role=&area=&targetKind=` → `FeedbackInbox { items (200 au plus, plus récents d’abord), counts { new, handled } }` : auteur (`ReportPerson`), `testAccount`, note liée (`FeedbackRatingLink`) ou note de recommandation, réponses.
+- `POST /feedback/{id}/reply` `FeedbackReplyRequest { text, clientId }` → `FeedbackItem` : avis `feedback_answered` à l’auteur. `POST /feedback/{id}/handle` `{ text? }` : « traité » (409 si déjà traité), avis `feedback_handled` (« Vous avez dit, nous avons fait »). `POST /feedback/{id}/reopen` `{}` : remis « à traiter » (409 s’il l’est), sans avis.
+- `GET /feedback/ratings?targetKind=&targetRef=` → `RatingList` : synthèse (nombre, moyenne, répartition, motifs ; comptes de test exclus) et 200 notes au plus (auteur, « Compte supprimé » après effacement).
+- `GET /feedback/kpis?from=&to=&role=&level=&targetKind=` → `FeedbackKpis` (90 derniers jours par défaut, deux ans au plus) : notes par genre (moyenne, répartition), tendance par semaine, invitations montrées et suivies d’une note, motifs, contenus en alerte (`lowRated`, toutes périodes : moyenne strictement inférieure à 3 sur 5 avec au moins 5 notes, `alertRule`), note de recommandation (% de 9–10 moins % de 0–6, tendance sur 12 mois), par rubrique et par rôle, boîte de réception (à traiter, traités, délai médian de première réponse). Comptes de test exclus de tout calcul (`testAccountsExcluded`), y compris après leur effacement (`test_account` gardé sur chaque ligne).
+
+**Cloche et avis** : élément `feedback` `{ new, lowRated }` pour l’administration (lien `/espace/avis?onglet=boite`) ; catégorie d’avis `feedback` (masquable, `NotificationSettings.muted` : 10 catégories au plus) : `feedback_answered` et `feedback_handled`, lien `/espace/mes-retours?retour=<id>`. Signal temps réel `feedback` (l’auteur et l’administration). Aucun événement métier.
+
+**Passerelle** : filtres `feedback/inbox` (`status`, `kind`, `role`, `area`, `targetKind`), `feedback/kpis` (`from`, `to`, `role`, `level`, `targetKind`), `feedback/ratings` (`targetKind`, `targetRef`) ; note d’un contenu (`module|course|exercise|exam` + identifiant) ou d’une fonctionnalité (`feature` + rubrique).
+
+**Données** : migration `20261221000100` (Suivi) : `tracking.feedback`, `feedback_replies`, `ratings`, `nps_responses`, `feedback_prompts`, `feedback_states` ; droits dans `infra/pilot/db-grants.sql`. Effacement d’un compte : ses avis, leurs réponses, ses motifs, ses invitations montrées et son état **effacés** (E) ; ses notes et ses réponses de recommandation **anonymisées** (A : chiffre, contenu, rôle, compte de test et dates gardés) ; un administrateur effacé laisse ses réponses sans auteur. Export : `feedback`, `ratings`, `npsResponses`, `feedbackPrompts`.
+
+**Mise en production** : migration, Suivi, passerelle, interface (une interface en avance reçoit 404 et ne propose rien).
 
 ## Moins de 15 ans, fiches publiques (contrat 1.30.0, EVO-089 et EVO-090)
 
