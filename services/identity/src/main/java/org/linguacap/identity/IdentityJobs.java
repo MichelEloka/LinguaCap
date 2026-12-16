@@ -18,6 +18,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -32,8 +33,10 @@ import org.linguacap.common.Secrets;
  * suppressions échues (programmées, en attente d'une réaffectation, en échec), demandes d'inscription non vérifiées
  * expirées à 7 jours, demandes closes purgées à 30 jours (avec l'utilisateur Auth jamais activé), journal des
  * courriels purgé à 90 jours ; vague 4 : liens de suivi et demandes de suivi échus expirés, relais des demandes
- * acceptées vers Apprentissage rejoués ; EVO-096 : journal des codes SMS purgé à 30 jours. Idempotent ; un seul passage
- * à la fois (verrou consultatif).
+ * acceptées vers Apprentissage rejoués ; EVO-096 : journal des codes SMS purgé à 30 jours ; EVO-102 : rappels des
+ * élèves de moins de 15 ans sans suiveur accepté (élève, référent, parent invité), suppression de ceux dont l'échéance
+ * est passée, pièces d'identité des suiveurs expirées à 30 jours et fichiers des pièces closes effacés. Idempotent ; un
+ * seul passage à la fois (verrou consultatif).
  */
 @Path("/v1/internal/identity/jobs")
 @Produces(MediaType.APPLICATION_JSON)
@@ -56,16 +59,25 @@ public class IdentityJobs {
     @Inject FollowerStore followers;
     @Inject TeacherRequestStore requests;
     @Inject PhoneStore phones;
+    @Inject MinorStore minors;
+    @Inject IdentityCheckStore checks;
+    @Inject IdentityDocuments documents;
+    @Inject InvitationStore invitations;
 
     @ConfigProperty(name = "lingua.internal-secret") Optional<String> secret;
     @ConfigProperty(name = "lingua.cloud-run") boolean cloudRun;
     @ConfigProperty(name = "lingua.scheduler-account") Optional<String> schedulerAccount;
 
-    /** Résumé d'un passage ; ran faux si un autre passage était en cours. */
+    /**
+     * Résumé d'un passage ; ran faux si un autre passage était en cours. EVO-102 : minorReminders (rappels du jour aux
+     * élèves et à leur référent), parentReminders (invitations de suivi relancées), minorsDeleted (élèves supprimés
+     * faute de suiveur accepté), identityChecksExpired, identityDocumentsErased (fichiers effacés de Storage).
+     */
     public record Summary(boolean ran, int deletionsDone, int deletionsWaiting, int deletionsFailed,
                           int signupsExpired, int signupsPurged, int authUsersDeleted, int mailsPurged,
                           int followerLinksExpired, int teacherRequestsExpired, int handoversReplayed,
-                          int handoversPending, int phoneChecksPurged) {}
+                          int handoversPending, int phoneChecksPurged, int minorReminders, int parentReminders,
+                          int minorsDeleted, int identityChecksExpired, int identityDocumentsErased) {}
 
     @POST
     @Path("/daily")
@@ -75,7 +87,7 @@ public class IdentityJobs {
         try (Connection lock = dataSource.getConnection()) {
             if (!tryLock(lock)) {
                 LOG.info("Identity daily job already running: skipped");
-                return new Summary(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                return new Summary(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             }
             try {
                 return run();
@@ -116,6 +128,8 @@ public class IdentityJobs {
             if (signups.purge(purge)) purged++;
         }
         int mails = mailer.purge();
+        // EVO-102 : avant l'expiration des liens, pour qu'une invitation relancée aujourd'hui ne soit pas close.
+        MinorPass minorPass = minors();
         int linksExpired = followers.expire("");
         int requestsExpired = requests.expire("");
         int replayed = 0;
@@ -127,13 +141,82 @@ public class IdentityJobs {
         // Journal des envois et des essais de code SMS (EVO-096) : gardé 30 jours.
         int phoneChecks = phones.purge();
         Summary summary = new Summary(true, done, waiting, failed, expired, purged, authDeleted, mails, linksExpired,
-                requestsExpired, replayed, stillPending, phoneChecks);
+                requestsExpired, replayed, stillPending, phoneChecks, minorPass.reminders(), minorPass.relaunches(),
+                minorPass.deleted(), minorPass.checksExpired(), minorPass.documentsErased());
         LOG.infof("Identity daily job: %d deletions done, %d waiting, %d failed; %d signups expired, %d purged; "
                 + "%d mails purged; %d follower links and %d teacher requests expired; %d handovers replayed, %d pending; "
                 + "%d phone checks purged",
                 done, waiting, failed, expired, purged, mails, linksExpired, requestsExpired, replayed, stillPending,
                 phoneChecks);
+        LOG.infof("Identity daily job (minors): %d reminders, %d parent reminders, %d minors deleted; %d identity "
+                + "checks expired, %d identity documents erased", minorPass.reminders(), minorPass.relaunches(),
+                minorPass.deleted(), minorPass.checksExpired(), minorPass.documentsErased());
         return summary;
+    }
+
+    /** Résultat du passage des mineurs et des pièces d'identité (EVO-102). */
+    record MinorPass(int reminders, int relaunches, int deleted, int checksExpired, int documentsErased) {}
+
+    /**
+     * Mineurs et pièces d'identité (EVO-102) : rappels du jour (avis par l'événement, courriels à l'élève et au
+     * référent, relance du parent invité par un lien d'activation neuf), suppression des élèves dont l'échéance est
+     * passée, pièces expirées, fichiers des pièces closes et des dépôts abandonnés effacés. Chaque partie est
+     * indépendante : une erreur est notée et la suite du traitement continue.
+     */
+    private MinorPass minors() {
+        int reminders = 0;
+        int relaunched = 0;
+        int deleted = 0;
+        int checksExpired = 0;
+        int erased = 0;
+        try {
+            MinorStore.Pass pass = minors.remind("");
+            reminders = pass.reminders().size();
+            for (MinorStore.Reminder reminder : pass.reminders()) {
+                Map<String, String> params = Map.of("deadline", Mailer.frenchDate(reminder.deadline()),
+                        "daysLeft", String.valueOf(reminder.daysLeft()));
+                mailer.send(Mailer.Kind.MINOR_REMINDER, reminder.learnerId(), reminder.learnerEmail(), params, true);
+                if (reminder.teacherId() != null && reminder.teacherEmail() != null) {
+                    mailer.send(Mailer.Kind.MINOR_REMINDER_TEACHER, reminder.teacherId(), reminder.teacherEmail(),
+                            params, true);
+                }
+            }
+            for (MinorStore.Relaunch relaunch : pass.relaunches()) {
+                try {
+                    UUID userId = supabase.sendFollowerReminder(relaunch.email(), relaunch.displayName(),
+                            relaunch.invitedUserId(), relaunch.deadline());
+                    if (userId != null) invitations.markSent(relaunch.invitationId(), userId, null, true, "");
+                    relaunched++;
+                } catch (WebApplicationException error) {
+                    LOG.warnf("Follower reminder not delivered (HTTP %d)", error.getResponse().getStatus());
+                }
+            }
+        } catch (WebApplicationException error) {
+            LOG.warnf("Minor reminders postponed (HTTP %d)", error.getResponse().getStatus());
+        }
+        try {
+            for (UUID learnerId : minors.due()) {
+                UUID deletionId = minors.scheduleDeletion(learnerId, "");
+                if (deletionId == null) continue;
+                deleted++;
+                erasure.run(deletionId);
+            }
+        } catch (WebApplicationException error) {
+            LOG.warnf("Minor deletions postponed (HTTP %d)", error.getResponse().getStatus());
+        }
+        try {
+            checksExpired = checks.expire("");
+            List<UUID> closed = checks.toErase();
+            List<IdentityDocuments.Stored> stored = documents.discard(MinorRules.SYSTEM, closed, true, "");
+            List<UUID> removed = IdentityCheckResource.erase(supabase, stored);
+            documents.erased(MinorRules.SYSTEM, removed, "");
+            checks.erased(removed);
+            erased = removed.size();
+        } catch (WebApplicationException error) {
+            LOG.warnf("Identity documents erasure postponed (HTTP %d)", error.getResponse().getStatus());
+        }
+        minors.purge();
+        return new MinorPass(reminders, relaunched, deleted, checksExpired, erased);
     }
 
     private static boolean tryLock(Connection connection) throws SQLException {

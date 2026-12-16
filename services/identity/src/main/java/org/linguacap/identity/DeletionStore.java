@@ -110,6 +110,25 @@ class DeletionStore {
         return insert(connection, target, requestedBy, role, "", true, requestId).id();
     }
 
+    /**
+     * Suppression demandée par le système (EVO-102) : élève de moins de 15 ans sans suiveur accepté à l'échéance.
+     * Immédiate, avec son motif, auteur nul (MinorRules.SYSTEM) ; une demande ouverte non commencée est avancée à
+     * maintenant. Jamais annulable par l'élève.
+     */
+    UUID scheduleBySystem(Connection connection, Account target, String reason, String requestId) throws SQLException {
+        if (target.deletion() != null) {
+            try (PreparedStatement update = connection.prepareStatement("""
+                    update identity.account_deletions set scheduled_for = least(scheduled_for, now()), updated_at = now()
+                    where id = ? and status in ('scheduled', 'failed')
+                    """)) {
+                update.setObject(1, target.deletion().id());
+                update.executeUpdate();
+            }
+            return target.deletion().id();
+        }
+        return insert(connection, target, MinorRules.SYSTEM, "system", reason, true, requestId).id();
+    }
+
     private Scheduled insert(Connection connection, Account target, UUID requestedBy, String role, String reason,
                              boolean now, String requestId) throws SQLException {
         // Personne, pas même lui, ne programme la suppression du supra administrateur (EVO-069).
@@ -503,6 +522,18 @@ class DeletionStore {
                     """, uuidArray(connection, invitations)));
             invitations.addAll(ids(connection,
                     "select id from identity.invitations where signup_request_id = any(?)", uuidArray(connection, requests)));
+            // EVO-102 : rappels du compte à rebours de l'élève ou d'une invitation effacée avec lui (avant les
+            // invitations), pièces d'identité du suiveur (fichiers effacés par l'étape Médias) ; une décision prise par
+            // un administrateur supprimé reste, sans son auteur.
+            counts.put("minorReminders", update(connection, """
+                    delete from identity.minor_reminders
+                    where learner_id = ? or invitation_id = any(?)
+                       or invitation_id in (select id from identity.invitations where follow_learner_id = ?)
+                    """, userId, uuidArray(connection, invitations), userId));
+            counts.put("identityChecks", update(connection,
+                    "delete from identity.identity_checks where follower_id = ?", userId));
+            counts.put("identityDecisions", update(connection,
+                    "update identity.identity_checks set decided_by = null where decided_by = ?", userId));
             // Avant l'effacement des invitations : un lien de suivi peut viser l'invitation de la personne.
             counts.putAll(FollowerStore.erase(connection, db, userId, uuidArray(connection, invitations), requestId));
             counts.putAll(TeacherRequestStore.erase(connection, db, userId, requestId));

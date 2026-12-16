@@ -1,5 +1,6 @@
 package org.linguacap.identity;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -12,7 +13,10 @@ import org.linguacap.common.Actor;
  * (non exposée par la passerelle). Administration active : demandes d'inscription vérifiées à examiner (signups),
  * dont celles qui attendent depuis plus de 14 jours, et suppressions en attente d'une réaffectation des élèves ou en
  * échec (deletions). Professeur actif : demandes de suivi en attente (teacherRequests, EVO-023), dont celles qui
- * attendent depuis 5 jours (teacherRequestsOverdue). Autres comptes, suiveur compris : 0.
+ * attendent depuis 5 jours (teacherRequestsOverdue). Autres comptes, suiveur compris : 0. EVO-102 : pour
+ * l'administration, élèves de moins de 15 ans à moins de 7 jours de l'échéance sans suiveur accepté (minorsDue) et,
+ * pour l'administrateur qui a le droit « identities.verify », pièces d'identité des suiveurs à vérifier
+ * (identityChecks, absent sans le droit).
  */
 @Path("/v1/internal/identity/attention")
 @Produces(MediaType.APPLICATION_JSON)
@@ -22,27 +26,34 @@ public class AttentionResource {
     @Inject SignupStore signups;
     @Inject DeletionStore deletions;
     @Inject TeacherRequestStore requests;
+    @Inject MinorStore minors;
+    @Inject IdentityCheckStore checks;
 
     @GET
     public Attention attention() {
         Account caller = identities.findAccount(actor.id());
         if (caller != null && caller.is("teacher") && caller.active()) {
             TeacherRequestStore.Counts pending = requests.counts(caller.id());
-            return new Attention(0, 0, 0, 0, pending.pending(), pending.overdue());
+            return new Attention(0, 0, 0, 0, pending.pending(), pending.overdue(), null, null);
         }
-        if (caller == null || !caller.is("admin") || !caller.active()) return new Attention(0, 0, 0, 0, 0, 0);
+        if (caller == null || !caller.is("admin") || !caller.active()) return new Attention(0, 0, 0, 0, 0, 0, null, null);
         SignupStore.Counts signup = signups.counts();
         DeletionStore.Counts deletion = deletions.counts();
+        Integer identityChecks = AdminRights.can(caller, AdminRights.IDENTITIES_VERIFY) ? checks.pendingCount() : null;
         return new Attention(signup.toReview(), signup.overdue(), deletion.deletionsWaiting(), deletion.deletionsFailed(),
-                0, 0);
+                0, 0, minors.urgentCount(), identityChecks);
     }
 
     /**
      * signupsToReview : demandes vérifiées en attente de décision ; signupsOverdue : parmi elles, en attente depuis
      * plus de 14 jours ; deletionsWaiting : suppressions bloquées (élèves à confier) ; deletionsFailed : en échec,
      * reprises automatiquement ; teacherRequests : demandes de suivi en attente du professeur ; teacherRequestsOverdue :
-     * parmi elles, en attente depuis 5 jours.
+     * parmi elles, en attente depuis 5 jours ; minorsDue (EVO-102, administration) : élèves de moins de 15 ans sans
+     * suiveur accepté à moins de 7 jours de l'échéance ; identityChecks (administration avec « identities.verify ») :
+     * pièces d'identité à vérifier.
      */
     public record Attention(int signupsToReview, int signupsOverdue, int deletionsWaiting, int deletionsFailed,
-                            int teacherRequests, int teacherRequestsOverdue) {}
+                            int teacherRequests, int teacherRequestsOverdue,
+                            @JsonInclude(JsonInclude.Include.NON_NULL) Integer minorsDue,
+                            @JsonInclude(JsonInclude.Include.NON_NULL) Integer identityChecks) {}
 }

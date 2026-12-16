@@ -36,6 +36,7 @@ public class IdentityResource {
     @Inject Erasure erasure;
     @Inject PhoneSettings phoneSettings;
     @Inject SchoolStore schools;
+    @Inject MinorStore minors;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
     String openLanguages;
@@ -329,7 +330,17 @@ public class IdentityResource {
                 AccountRules.termsPending(account, termsVersion), account.tester(), account.testAccount(),
                 AdminRights.superAdmin(account) || AdminRights.chief(account) ? account.adminRank() : null,
                 List.copyOf(AdminRights.effective(account)), account.nativeLanguage(),
-                ads(account), phone(account), school(account));
+                ads(account), phone(account), school(account), minor(account));
+    }
+
+    /**
+     * Échéance d'un élève de moins de 15 ans (EVO-102) : { deadline, followerAccepted, daysLeft } ; deadline null dès
+     * qu'un suiveur a accepté le lien. Absente pour les autres comptes.
+     */
+    private IdentityCheckResource.MinorStatus minor(Account account) {
+        if (minors == null || !account.is("learner") || !account.under15()) return null;
+        MinorStore.Minor minor = minors.minor(account.id());
+        return minor == null ? null : minor.view(java.time.OffsetDateTime.now());
     }
 
     /**
@@ -393,7 +404,11 @@ public class IdentityResource {
                                  String email, String bio, UUID photoId, String photoUrl, Access access,
                                  boolean termsPending, boolean tester, boolean testAccount, String adminRank,
                                  List<String> rights, String nativeLanguage, Ads ads, PhoneStatus phone,
-                                 SchoolResource.MySchool school) {}
+                                 SchoolResource.MySchool school,
+                                 // EVO-102 : élève de moins de 15 ans seulement.
+                                 @com.fasterxml.jackson.annotation.JsonInclude(
+                                         com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                                 IdentityCheckResource.MinorStatus minor) {}
 
     /**
      * Téléphone du compte (EVO-096). number : numéro vérifié (E.164), ou null ; pending : numéro auquel un code a été

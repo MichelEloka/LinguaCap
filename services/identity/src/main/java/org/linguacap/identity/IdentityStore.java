@@ -277,10 +277,15 @@ class IdentityStore {
             List<FollowerResource.FollowerLink> followLinks = "learner".equals(user.role())
                     ? FollowerStore.views(connection, "learner_id", id)
                     : "follower".equals(user.role()) ? FollowerStore.views(connection, "follower_id", id) : null;
+            // EVO-102 : échéance d'un élève de moins de 15 ans ; pièce d'identité d'un suiveur.
+            MinorStore.Minor minor = "learner".equals(user.role()) ? MinorStore.minor(connection, id) : null;
+            IdentityCheckResource.IdentityCheckState identityCheck = "follower".equals(user.role())
+                    ? IdentityCheckStore.state(connection, id).view() : null;
             return new AdminUserDetail(user,
                     history(connection, "teacher_assignments", "teacher_id", id),
                     history(connection, "reviewer_assignments", "reviewer_id", id), teaching,
-                    DeletionStore.latest(connection, id), followLinks);
+                    DeletionStore.latest(connection, id), followLinks,
+                    minor == null ? null : minor.view(OffsetDateTime.now()), identityCheck);
         });
     }
 

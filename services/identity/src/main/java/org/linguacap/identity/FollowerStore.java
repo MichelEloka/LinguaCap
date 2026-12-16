@@ -31,7 +31,10 @@ class FollowerStore {
                    lp.display_name as learner_name, lp.photo_url as learner_photo, lp.language_id as learner_language,
                    lp.status as learner_status,
                    fp.display_name as follower_name, fp.photo_url as follower_photo, fp.status as follower_status,
-                   ib.display_name as invited_by_name, now() as checked_at
+                   ib.display_name as invited_by_name, now() as checked_at,
+                   -- Badge « Identité vérifiée » du suiveur (EVO-102).
+                   l.follower_id is not null and exists (select 1 from identity.identity_checks c
+                       where c.follower_id = l.follower_id and c.status = 'verified') as follower_verified
             from identity.follower_links l
             join identity.profiles lp on lp.id = l.learner_id
             left join identity.profiles fp on fp.id = l.follower_id
@@ -47,7 +50,7 @@ class FollowerStore {
                    OffsetDateTime expiresAt, OffsetDateTime acceptedAt, OffsetDateTime endedAt, String endedReason,
                    String learnerName, String learnerPhotoUrl, String learnerLanguageId, String learnerStatus,
                    String followerName, String followerPhotoUrl, String followerStatus, String invitedByName,
-                   OffsetDateTime checkedAt) {
+                   OffsetDateTime checkedAt, boolean followerVerified) {
 
         FollowerRules.Link rules() {
             return new FollowerRules.Link(id, learnerId, followerId, status, invitedByRole, invitedBy, imposed, expiresAt);
@@ -81,6 +84,16 @@ class FollowerStore {
             return followerName != null ? followerName : displayName;
         }
 
+        /**
+         * Badge « Identité vérifiée » (EVO-102) : montré une fois que le suiveur a donné son accord, comme son nom (rien
+         * n'est révélé d'un compte avant).
+         */
+        boolean shownVerified() {
+            String live = liveStatus();
+            boolean agreed = "active".equals(live) || "pending_learner".equals(live) || acceptedAt != null;
+            return agreed && followerVerified;
+        }
+
         FollowerResource.FollowerLink view() {
             boolean active = "active".equals(liveStatus());
             return new FollowerResource.FollowerLink(id, learnerId, followerId, shownFollowerName(),
@@ -88,7 +101,8 @@ class FollowerStore {
                     IdentityStore.text(createdAt), IdentityStore.text(acceptedAt),
                     IdentityStore.text(endedAt != null ? endedAt : "expired".equals(liveStatus()) ? expiresAt : null),
                     endedReason != null ? endedReason : "expired".equals(liveStatus()) ? "expired" : null,
-                    FollowerRules.OPEN.contains(liveStatus()) ? IdentityStore.text(expiresAt) : null, learnerName);
+                    FollowerRules.OPEN.contains(liveStatus()) ? IdentityStore.text(expiresAt) : null, learnerName,
+                    shownVerified());
         }
 
         FollowInternalResource.FollowLink internal() {
@@ -611,7 +625,7 @@ class FollowerStore {
                 rows.getString("ended_reason"), rows.getString("learner_name"), rows.getString("learner_photo"),
                 rows.getString("learner_language"), rows.getString("learner_status"), rows.getString("follower_name"),
                 rows.getString("follower_photo"), rows.getString("follower_status"), rows.getString("invited_by_name"),
-                rows.getObject("checked_at", OffsetDateTime.class));
+                rows.getObject("checked_at", OffsetDateTime.class), rows.getBoolean("follower_verified"));
     }
 
     static int count(Connection connection, String sql, Object... values) throws SQLException {

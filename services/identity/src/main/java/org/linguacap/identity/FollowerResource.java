@@ -35,6 +35,7 @@ public class FollowerResource {
     @Inject FollowerStore store;
     @Inject InvitationStore invitations;
     @Inject SupabaseInvites supabase;
+    @Inject MinorStore minors;
 
     // ---- Élève ----
 
@@ -188,8 +189,11 @@ public class FollowerResource {
         }
     }
 
+    /** Fiche des suiveurs ; EVO-102 : échéance d'un élève de moins de 15 ans sans suiveur accepté. */
     private LearnerFollowers followersOf(UUID learnerId) {
-        return new LearnerFollowers(learnerId, store.under15(learnerId), views(store.ofLearner(learnerId)));
+        MinorStore.Minor minor = minors.minor(learnerId);
+        return new LearnerFollowers(learnerId, store.under15(learnerId), views(store.ofLearner(learnerId)),
+                minor == null ? null : IdentityStore.text(minor.deadline()), minor != null && minor.followerAccepted());
     }
 
     private Followed followed(Account follower) {
@@ -241,14 +245,20 @@ public class FollowerResource {
      * compte du suiveur une fois son accord donné (photo seulement pour un lien actif), sinon le nom de l'invitation.
      * status : invited, pending_learner, active, declined, revoked ou expired ; endedReason : learner, follower,
      * staff, expired, erasure, ou null ; expiresAt : fin de validité d'une invitation ou d'une attente, null sinon ;
-     * learnerName : nom de l'élève suivi (fiche d'un suiveur dans l'administration).
+     * learnerName : nom de l'élève suivi (fiche d'un suiveur dans l'administration) ; identityVerified (EVO-102) : badge
+     * « Identité vérifiée » du suiveur, montré une fois son accord donné.
      */
     public record FollowerLink(UUID id, UUID learnerId, UUID followerId, String displayName, String photoUrl,
                                String relation, String status, String invitedByRole, String invitedByName,
                                boolean imposed, String createdAt, String acceptedAt, String endedAt,
-                               String endedReason, String expiresAt, String learnerName) {}
+                               String endedReason, String expiresAt, String learnerName, boolean identityVerified) {}
 
-    public record LearnerFollowers(UUID learnerId, boolean under15, List<FollowerLink> followers) {}
+    /**
+     * EVO-102 : followerDeadline, échéance d'un élève de moins de 15 ans qui n'a pas encore de suiveur accepté (son
+     * compte est supprimé à cette date), null sinon ; followerAccepted : un suiveur a accepté le lien.
+     */
+    public record LearnerFollowers(UUID learnerId, boolean under15, List<FollowerLink> followers, String followerDeadline,
+                                   boolean followerAccepted) {}
 
     /** Élève suivi : lien actif et compte de l'élève actif. */
     public record FollowedLearner(UUID linkId, UUID learnerId, String displayName, String photoUrl, String relation,
