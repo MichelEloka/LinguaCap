@@ -193,7 +193,9 @@ assert.equal((await api('/me', learnerToken)).ads.shown, false);
 assert.equal((await put(`/admin/users/${learner.id}/ads`, chief.token, { enabled: true })).user.adsEnabled, true);
 assert.equal((await api('/me', learnerToken)).ads.shown, true);
 // Réglage général : un emplacement coupé, puis toute la plateforme ; l'état des emplacements est gardé.
-const allOn = Object.fromEntries(adPlacements.map((placement) => [placement, true]));
+// Le réglage général compte aussi « fiches » (fiches publiques, EVO-090), jamais servi à un compte.
+const allOn = Object.fromEntries([...adPlacements, 'fiches'].map((placement) => [placement, true]));
+assert.deepEqual(await api('/public/ads'), { placements: ['fiches'] });
 assert.deepEqual(await api('/admin/ads', chief.token), { enabled: true, placements: allOn, updatedAt: null });
 await put('/admin/ads', chief.token, {}, 400);
 await put('/admin/ads', chief.token, { placements: { vitrine: false } }, 400);
@@ -203,6 +205,7 @@ assert.ok(withoutCards.updatedAt);
 assert.deepEqual((await api('/me', learnerToken)).ads.placements, adPlacements.filter((placement) => placement !== 'cartes'));
 assert.equal((await put('/admin/ads', chief.token, { enabled: false })).placements.cartes, false);
 assert.deepEqual((await api('/me', learnerToken)).ads, { shown: false, child: false, placements: [] });
+assert.deepEqual(await api('/public/ads'), { placements: [] });
 // Le chef donne le droit à l'administrateur de la recette, qui règle alors les publicités ; puis le lui retire.
 const adminDefaults = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable', 'accounts.delete', 'signups.decide'];
 await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: [...adminDefaults, 'ads.manage'] });
