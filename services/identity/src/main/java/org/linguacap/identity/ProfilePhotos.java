@@ -19,7 +19,7 @@ import org.linguacap.common.ServiceClient;
 class ProfilePhotos {
     private static final Logger LOG = Logger.getLogger(ProfilePhotos.class);
     private static final String CURRENT = "/v1/internal/media/profile-photos/current";
-    private static final String SCHOOL_LOGOS = "/v1/internal/media/school-logos/";
+    private static final String SCHOOL_LOGOS = "/v1/internal/media/profile-photos/school-logos/";
 
     @Inject ServiceClient services;
     @ConfigProperty(name = "lingua.services.media") String media;

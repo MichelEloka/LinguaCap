@@ -3774,6 +3774,15 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   assert.equal((await put(`/schools/${created.id}`, head.token, { color: 'vert' }, 400)).message, 'Couleur inconnue.');
   assert.equal((await put(`/schools/${created.id}`, head.token, { color: 'marine' })).color, 'marine');
   assert.equal((await api('/me', coded.token)).school.color, 'marine', 'Couleur de l’école dans le profil d’un membre');
+  // Logo : image déposée par la route de la photo de profil, posée par le principal (Médias la rattache à l'école), lue
+  // par un membre ; un professeur de l'école ne la change pas.
+  const logoSlot = await post('/media/profile-photo', head.token, { mimeType: 'image/jpeg', size: photo.length }, 201);
+  assert.ok((await sendFile(logoSlot, photo, 'image/jpeg', head.token)).ok, 'Dépôt du logo');
+  await post(`/media/profile-photo/${logoSlot.id}/finalize`, head.token, {});
+  await put(`/schools/${created.id}/logo`, colleague.token, { photoId: logoSlot.id }, 403);
+  const withLogo = await put(`/schools/${created.id}/logo`, head.token, { photoId: logoSlot.id });
+  assert.ok(/^https?:\/\//.test(withLogo.logoUrl ?? ''), 'Logo de l’école posé');
+  assert.equal((await api('/me', coded.token)).school.logoUrl, withLogo.logoUrl, 'Logo vu par un membre');
   const renewed = await post(`/schools/${created.id}/code`, head.token, {});
   assert.notEqual(renewed.inviteCode, created.inviteCode);
   await api(`/public/schools/code/${created.inviteCode}`, null, { status: 404 });
@@ -3799,6 +3808,8 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   assert.equal((await api('/schools/mine', coded.token, { status: 409 })).message, 'Cette école est suspendue.');
   assert.ok(!(await api(`/public/schools${search}`)).some((item) => item.id === created.id), 'École suspendue absente');
   assert.equal((await post(`/admin/schools/${created.id}/reactivate`, chief.token, {})).status, 'active');
+  assert.equal((await put(`/admin/schools/${created.id}/logo`, chief.token, { photoId: null })).logoUrl ?? null, null,
+    'Logo retiré par l’administration');
   const deleted = await post(`/admin/schools/${created.id}/deletion`, chief.token, { reason: 'Fin de la recette.' });
   assert.deepEqual([deleted.status, deleted.teachers.length, deleted.learners.length], ['deleted', 0, 0]);
   const afterDeletion = await api('/me', coded.token);
