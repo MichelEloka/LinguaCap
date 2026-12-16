@@ -135,6 +135,13 @@ public class TrackingErasure {
                     or question_message_id in (select m.id from tracking.course_question_messages m
                         join tracking.course_questions q on q.id = m.question_id where q.learner_id = ?))
                 """, userId, userId));
+        // Écoles (EVO-100) : extraits des messages entre élèves et des publications du fil effacés ci-dessous.
+        counts.merge("tracking.reports.excerpt", update(connection, """
+                update tracking.reports set excerpt = '', updated_at = now()
+                where excerpt <> '' and (
+                    peer_message_id in (select id from tracking.peer_messages where sender_id = ? or recipient_id = ?)
+                    or wall_post_id in (select id from tracking.wall_posts where author_id = ?))
+                """, userId, userId, userId), Integer::sum);
         counts.put("tracking.message_reads", update(connection,
                 "delete from tracking.message_reads where learner_id = ? or reader_id = ?", userId, userId));
         counts.put("tracking.follower_message_reads", update(connection, """
@@ -214,7 +221,37 @@ public class TrackingErasure {
                 "delete from tracking.feedback_prompts where user_id = ?", userId));
         counts.put("tracking.feedback_states", update(connection,
                 "delete from tracking.feedback_states where user_id = ?", userId));
+        eraseSchools(connection, userId, counts);
         return counts;
+    }
+
+    /**
+     * Écoles (EVO-099 à EVO-101) : journal anonymisé (A : noms « Compte supprimé », identifiants à null) ; publications du
+     * fil, messages entre élèves envoyés ou reçus et leurs accusés, adhésions projetées, état du compte et réglage du
+     * classement effacés (E).
+     */
+    private static void eraseSchools(Connection connection, UUID userId, Map<String, Integer> counts) throws SQLException {
+        int journal = update(connection, """
+                update tracking.activity_log set actor_id = null, actor_name = ? where actor_id = ?
+                """, JournalRules.DELETED, userId);
+        journal += update(connection, """
+                update tracking.activity_log set learner_id = null, learner_name = ? where learner_id = ?
+                """, JournalRules.DELETED, userId);
+        journal += update(connection, """
+                update tracking.activity_log set target_id = null, target_name = ? where target_id = ?
+                """, JournalRules.DELETED, userId);
+        counts.put("tracking.activity_log", journal);
+        counts.put("tracking.wall_posts", update(connection, "delete from tracking.wall_posts where author_id = ?", userId));
+        counts.put("tracking.peer_reads", update(connection,
+                "delete from tracking.peer_reads where reader_id = ? or other_id = ?", userId, userId));
+        counts.put("tracking.peer_messages", update(connection,
+                "delete from tracking.peer_messages where sender_id = ? or recipient_id = ?", userId, userId));
+        counts.put("tracking.school_members", update(connection,
+                "delete from tracking.school_members where profile_id = ?", userId));
+        counts.put("tracking.account_flags", update(connection,
+                "delete from tracking.account_flags where account_id = ?", userId));
+        counts.put("tracking.ranking_settings", update(connection,
+                "delete from tracking.ranking_settings where learner_id = ?", userId));
     }
 
     /**
@@ -388,6 +425,7 @@ public class TrackingErasure {
             }
         }
         exportFeedback(connection, data, userId);
+        exportSchools(connection, data, userId);
         ArrayNode muted = data.putObject("notificationSettings").putArray("muted");
         try (var query = connection.prepareStatement("select muted from tracking.notification_settings where user_id = ?")) {
             query.setObject(1, userId);
@@ -489,6 +527,47 @@ public class TrackingErasure {
                             .put("shownAt", instant(rows.getObject("shown_at", OffsetDateTime.class)))
                             .put("answeredAt", instant(rows.getObject("answered_at", OffsetDateTime.class)));
                 }
+            }
+        }
+    }
+
+    /**
+     * Écoles (EVO-100, EVO-101) : ses publications du fil, ses messages envoyés à d'autres élèves et reçus d'eux (sans
+     * leur nom : « mine » distingue les siens), son retrait du classement.
+     */
+    private static void exportSchools(Connection connection, ObjectNode data, UUID userId) throws SQLException {
+        ArrayNode wall = data.putArray("wallPosts");
+        try (var query = connection.prepareStatement("""
+                select text, created_at, hidden_at is not null as hidden from tracking.wall_posts
+                where author_id = ? order by created_at, id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    wall.addObject().put("text", rows.getString("text"))
+                            .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)))
+                            .put("hidden", rows.getBoolean("hidden"));
+                }
+            }
+        }
+        ArrayNode peers = data.putArray("peerMessages");
+        try (var query = connection.prepareStatement("""
+                select sender_id = ? as mine, text, sent_at, hidden_at is not null as hidden from tracking.peer_messages
+                where sender_id = ? or recipient_id = ? order by sent_at, id limit ?
+                """)) {
+            bind(query, userId, userId, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    peers.addObject().put("mine", rows.getBoolean("mine")).put("text", rows.getString("text"))
+                            .put("sentAt", instant(rows.getObject("sent_at", OffsetDateTime.class)))
+                            .put("hidden", rows.getBoolean("hidden"));
+                }
+            }
+        }
+        try (var query = connection.prepareStatement("select hidden from tracking.ranking_settings where learner_id = ?")) {
+            query.setObject(1, userId);
+            try (var rows = query.executeQuery()) {
+                data.putObject("ranking").put("hidden", rows.next() && rows.getBoolean(1));
             }
         }
     }

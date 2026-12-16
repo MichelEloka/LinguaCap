@@ -75,6 +75,18 @@ public class Gateway {
     private static final String SEARCH_TEXT = "[^\\p{Cntrl}]{1,80}";
     /** Code d'invitation d'une école dans l'adresse publique : lettres et chiffres (Identités en vérifie la forme). */
     private static final String SCHOOL_CODE = "[A-Za-z0-9]{1,16}";
+    /** Conversation entre deux élèves d'une école (EVO-100), désignée par l'autre élève. */
+    private static final String PEER = "peers/" + UUID_PATH;
+    /** Curseur d'une page du journal ou du fil d'une école : « <microsecondes>_<uuid> », relayé tel quel. */
+    private static final String SCHOOL_CURSOR = "\\d{1,19}_[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}";
+    private static final String DAY = "\\d{4}-\\d{2}-\\d{2}";
+    /** Journal d'une école (EVO-099) : auteur, élève, jours de Paris inclus, page. */
+    private static final Map<String, String> SCHOOL_JOURNAL_FILTERS = Map.of("teacherId", UUID_PATH, "learnerId", UUID_PATH,
+            "from", DAY, "to", DAY, "cursor", SCHOOL_CURSOR);
+    /** Classement d'une école (EVO-101) : niveau visé et période. */
+    private static final Map<String, String> RANKING_FILTERS = Map.of("level", "[ABC][12]", "period", "progress|week");
+    /** Fil d'une école et historique d'un élève : page seulement. */
+    private static final Map<String, String> CURSOR_FILTERS = Map.of("cursor", SCHOOL_CURSOR);
     /**
      * Routes permises à un compte dont l'accès est restreint (`access.state` autre que `open` : inscription en attente,
      * suppression programmée, compte désactivé par la personne) ; toute autre route répond 403 ACCOUNT_RESTRICTED sans
@@ -148,7 +160,10 @@ public class Gateway {
             Map.entry("teachers", Map.of("languageId", "[a-z]{2}", "level", "[ABC][12]")),
             Map.entry("teacher-requests", Map.of("status", "pending|accepted|declined|cancelled|expired|withdrawn")),
             Map.entry("schools/search", Map.of("q", SEARCH_TEXT)),
-            Map.entry("admin/schools", Map.of("q", SEARCH_TEXT, "status", "active|suspended|deleted")));
+            Map.entry("admin/schools", Map.of("q", SEARCH_TEXT, "status", "active|suspended|deleted")),
+            // EVO-099 : journal de l'administration (auteur, élève, école, type exact ou producteur, jours, page).
+            Map.entry("admin/journal", Map.of("actorId", UUID_PATH, "learnerId", UUID_PATH, "schoolId", UUID_PATH,
+                    "type", "[a-z]+(\\.[a-z0-9_]{1,70})?", "from", DAY, "to", DAY, "cursor", SCHOOL_CURSOR)));
     private static final UUID HEALTH_ACTOR = new UUID(0, 0);
     /** Acteur anonyme des lectures publiques (aucune session) : le service appelé ne lit jamais d'identité. */
     private static final UUID PUBLIC_ACTOR = new UUID(0, 0);
@@ -428,6 +443,11 @@ public class Gateway {
     private static Map<String, String> filtersOf(String path) {
         if (FILTERS.containsKey(path)) return FILTERS.get(path);
         if (path.matches(FOLLOWER_THREAD)) return FOLLOWER_PAGE_FILTERS;
+        // EVO-099 à EVO-101 : journal et classement d'une école, fil et historique (page), conversation entre élèves.
+        if (path.matches(SCHOOL + "/journal")) return SCHOOL_JOURNAL_FILTERS;
+        if (path.matches(SCHOOL + "/ranking")) return RANKING_FILTERS;
+        if (path.matches(SCHOOL + "/wall") || path.matches("learners/" + UUID_PATH + "/history")) return CURSOR_FILTERS;
+        if (path.matches(PEER + "/messages")) return PAGE_FILTERS;
         return path.matches(THREAD) ? PAGE_FILTERS : null;
     }
 
@@ -506,6 +526,11 @@ public class Gateway {
             // EVO-098 : écoles (recherche, mon école) et écoles de l'administration.
             if (path.equals("schools/search") || path.equals("schools/mine") || path.equals("admin/schools")
                     || path.matches(ADMIN_SCHOOL)) return identity;
+            // EVO-099 à EVO-101 (Suivi) : journal d'une école et de l'administration, historique d'un élève, camarades,
+            // classement, fil de l'école, conversations entre élèves.
+            if (path.matches(SCHOOL + "/(journal|classmates|ranking|wall)") || path.equals("admin/journal")
+                    || path.matches("learners/" + UUID_PATH + "/history") || path.equals("peers/threads")
+                    || path.matches(PEER + "/messages")) return tracking;
         }
         if (method.equals("POST")) {
             if (path.equals("invitations") || path.matches("invitations/" + UUID_PATH + "/(resend|cancel)")) return identity;
@@ -609,6 +634,9 @@ public class Gateway {
                     || path.matches(SCHOOL + "/requests/" + UUID_PATH + "/(accept|refuse)")
                     || path.matches(SCHOOL + "/members/" + UUID_PATH + "/remove")
                     || path.matches(ADMIN_SCHOOL + "/(suspend|reactivate|deletion|principal)")) return identity;
+            // EVO-100 (Suivi) : publication et masquage sur le fil d'une école, message à un autre élève et accusé de lecture.
+            if (path.matches(SCHOOL + "/wall") || path.matches(SCHOOL + "/wall/" + UUID_PATH + "/hide")
+                    || path.matches(PEER + "/(messages|read)")) return tracking;
         }
         if (method.equals("PUT")) {
             if (path.equals("learning/goal")) return learning;
@@ -652,6 +680,8 @@ public class Gateway {
                     || path.matches(SCHOOL + "/learners/" + UUID_PATH + "/referent") || path.matches(ADMIN_SCHOOL)) {
                 return identity;
             }
+            // EVO-101 (Suivi) : se retirer du classement de son école, ou y revenir.
+            if (path.equals("me/ranking")) return tracking;
         }
         if ((method.equals("PATCH") || method.equals("DELETE")) && path.matches("learning/words/" + UUID_PATH)) return learning;
         // P2 : retrait d'une photo de profil par l'administration (modération).

@@ -13504,6 +13504,595 @@
           }
         }
       }
+    },
+    "/schools/{schoolId}/journal": {
+      "get": {
+        "operationId": "getSchoolJournal",
+        "summary": "Journal de l’école : actions de ses professeurs et événements de l’école (EVO-099)",
+        "description": "Professeurs actifs de l’école (principal compris) et administration ; élève : 403 ; école suspendue : 409 « Cette école est suspendue. ». Plus récents d’abord, pages de 50.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/JournalTeacherQuery"
+          },
+          {
+            "$ref": "#/components/parameters/JournalLearnerQuery"
+          },
+          {
+            "$ref": "#/components/parameters/JournalFromQuery"
+          },
+          {
+            "$ref": "#/components/parameters/JournalToQuery"
+          },
+          {
+            "$ref": "#/components/parameters/JournalCursorQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page du journal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/classmates": {
+      "get": {
+        "operationId": "getSchoolClassmates",
+        "summary": "Camarades : élèves actifs de l’école, avancement et points de la semaine (EVO-100)",
+        "description": "Membres actifs de l’école et administration ; les élèves retirés du classement n’y figurent pas (sauf soi). Relu sur le signal temps réel « school ».",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Camarades",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassmateList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/ranking": {
+      "get": {
+        "operationId": "getSchoolRanking",
+        "summary": "Classement de l’école par niveau visé : progression ou points de la semaine (EVO-101)",
+        "description": "Points : 10 × séances terminées + 3 × exercices réussis + 5 × missions validées + 2 × jours travaillés, remis à zéro le lundi 00:00 (Paris). 409 « Le classement est désactivé dans cette école. ».",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/RankingLevelQuery"
+          },
+          {
+            "$ref": "#/components/parameters/RankingPeriodQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Classement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolRanking"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/wall": {
+      "get": {
+        "operationId": "getSchoolWall",
+        "summary": "Fil de l’école, plus récent d’abord (EVO-100)",
+        "description": "Membres actifs et administration ; 409 « Le fil de l’école est désactivé. ». Relu sur le signal temps réel « school ».",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/JournalCursorQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page du fil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postOnSchoolWall",
+        "summary": "Publier sur le fil de l’école (membres actifs)",
+        "description": "L’administration lit et modère sans publier (403). 20 publications par 10 minutes (409).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WallPostRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Publication déjà reçue (même clientId)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallPost"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Publication enregistrée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallPost"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/wall/{postId}/hide": {
+      "post": {
+        "operationId": "hideSchoolWallPost",
+        "summary": "Masquer une publication du fil (professeurs de l’école, administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/WallPostIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Publication masquée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WallPost"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/journal": {
+      "get": {
+        "operationId": "getAdminJournal",
+        "summary": "Journal « qui a fait quoi » de l’administration (EVO-099)",
+        "description": "Tout administrateur (403 sinon) ; jamais les actions du supra administrateur ; plus récents d’abord, pages de 50.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/JournalActorQuery"
+          },
+          {
+            "$ref": "#/components/parameters/JournalLearnerQuery"
+          },
+          {
+            "$ref": "#/components/parameters/JournalSchoolQuery"
+          },
+          {
+            "$ref": "#/components/parameters/JournalTypeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/JournalFromQuery"
+          },
+          {
+            "$ref": "#/components/parameters/JournalToQuery"
+          },
+          {
+            "$ref": "#/components/parameters/JournalCursorQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page du journal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learners/{learnerId}/history": {
+      "get": {
+        "operationId": "getLearnerHistory",
+        "summary": "Historique d’un élève : qui a fait quoi sur cet élève (EVO-099)",
+        "description": "Son professeur référent, les professeurs de son école et l’administration (403 sinon). Pages de 50.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/JournalCursorQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page de l’historique",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/ranking": {
+      "put": {
+        "operationId": "updateMyRanking",
+        "summary": "Se retirer du classement et de la liste des camarades, ou y revenir (élève, EVO-101)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RankingSetting"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Réglage enregistré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankingSetting"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/peers/threads": {
+      "get": {
+        "operationId": "listPeerThreads",
+        "summary": "Conversations de l’élève avec d’autres élèves de son école (EVO-100)",
+        "description": "Élèves seulement (403) ; 409 pour un élève de moins de 15 ans. Relu sur le signal temps réel « peers ».",
+        "responses": {
+          "200": {
+            "description": "Conversations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeerThreadList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/peers/{learnerId}/messages": {
+      "get": {
+        "operationId": "getPeerThread",
+        "summary": "Page d’une conversation entre deux élèves, du plus ancien au plus récent",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/BeforeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PageLimitQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page de la conversation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeerPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "sendPeerMessage",
+        "summary": "Écrire à un autre élève de son école",
+        "description": "Seulement entre élèves actifs d’une même école active, si l’école ouvre les messages entre élèves, jamais si l’un des deux a moins de 15 ans (409 explicite) ; 20 messages par 10 minutes.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeerMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Message déjà reçu (même clientId)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeerMessage"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Message envoyé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeerMessage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/peers/{learnerId}/read": {
+      "post": {
+        "operationId": "readPeerThread",
+        "summary": "Accusé de lecture d’une conversation entre élèves jusqu’à un message",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Non-lus restants de la conversation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadReadResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -14427,6 +15016,117 @@
           ]
         },
         "description": "État ; sans état : écoles actives et suspendues."
+      },
+      "WallPostIdPath": {
+        "name": "postId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "description": "Publication du fil de l’école.",
+        "example": "6a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+      },
+      "JournalCursorQuery": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "description": "Page suivante : valeur nextCursor de la page précédente (« <microsecondes>_<uuid> »).",
+        "schema": {
+          "type": "string",
+          "pattern": "^\\d{1,19}_[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+        },
+        "example": "1734339600000000_6a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+      },
+      "JournalFromQuery": {
+        "name": "from",
+        "in": "query",
+        "required": false,
+        "description": "Premier jour inclus (heure de Paris).",
+        "schema": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "example": "2026-12-01"
+      },
+      "JournalToQuery": {
+        "name": "to",
+        "in": "query",
+        "required": false,
+        "description": "Dernier jour inclus (heure de Paris).",
+        "schema": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "example": "2026-12-16"
+      },
+      "JournalTeacherQuery": {
+        "name": "teacherId",
+        "in": "query",
+        "required": false,
+        "description": "Auteur (professeur de l’école).",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "JournalLearnerQuery": {
+        "name": "learnerId",
+        "in": "query",
+        "required": false,
+        "description": "Élève concerné.",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "JournalActorQuery": {
+        "name": "actorId",
+        "in": "query",
+        "required": false,
+        "description": "Auteur de l’action.",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "JournalSchoolQuery": {
+        "name": "schoolId",
+        "in": "query",
+        "required": false,
+        "description": "École concernée, ou école de l’auteur au moment de l’action.",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "JournalTypeQuery": {
+        "name": "type",
+        "in": "query",
+        "required": false,
+        "description": "Type exact (« assessment.mission_reviewed ») ou producteur (identity, learning, assessment, tracking).",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z]+(\\.[a-z0-9_]{1,70})?$"
+        }
+      },
+      "RankingLevelQuery": {
+        "name": "level",
+        "in": "query",
+        "required": false,
+        "description": "Niveau visé ; par défaut celui de l’appelant, sinon le premier niveau présent.",
+        "schema": {
+          "$ref": "#/components/schemas/LevelCode"
+        }
+      },
+      "RankingPeriodQuery": {
+        "name": "period",
+        "in": "query",
+        "required": false,
+        "description": "progress (part du parcours faite, par défaut) ou week (points de la semaine).",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "progress",
+            "week"
+          ]
+        }
       }
     },
     "responses": {
@@ -26894,6 +27594,13 @@
           "hidden": {
             "type": "boolean",
             "description": "Masqué par la modération (1.15.0) : texte vide pour tout lecteur autre que l’administration, qui le lit encore ; l’interface affiche « Message masqué par la modération ». Absent avant 1.15.0 : faux."
+          },
+          "authorSchoolName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-099 : école du professeur auteur, membre de l’école de l’élève, figée à l’envoi ; l’interface affiche « Prénom Nom · École ». Null sinon (absent avant : null)."
           }
         }
       },
@@ -27323,7 +28030,8 @@
           "deletions",
           "teacher_requests",
           "tests",
-          "feedback"
+          "feedback",
+          "peers"
         ]
       },
       "AttentionItem": {
@@ -30569,7 +31277,9 @@
           "message",
           "question_message",
           "screen",
-          "feature"
+          "feature",
+          "peer_message",
+          "wall_post"
         ]
       },
       "ReportContext": {
@@ -30666,6 +31376,22 @@
           "featureId": {
             "$ref": "#/components/schemas/FeatureId",
             "description": "feature : fonctionnalité du catalogue des testeurs (testeur seulement, 403 sinon ; 1.17.0)."
+          },
+          "peerMessageId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "peer_message : message entre élèves dont l’appelant est le destinataire (404 sinon)."
+          },
+          "wallPostId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "wall_post : publication du fil de son école (404 sinon)."
           }
         }
       },
@@ -30722,7 +31448,10 @@
           "questionMessageId",
           "messageHidden",
           "link",
-          "featureId"
+          "featureId",
+          "peerMessageId",
+          "wallPostId",
+          "messageText"
         ],
         "properties": {
           "kind": {
@@ -30849,6 +31578,34 @@
               }
             ],
             "description": "feature : fonctionnalité testée (1.17.0)."
+          },
+          "peerMessageId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wallPostId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "messageText": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "description": "EVO-100 : texte entier du message entre élèves ou de la publication signalés, pour l’administration seule (null sinon)."
           }
         }
       },
@@ -37449,6 +38206,654 @@
           }
         },
         "description": "Fiche d’une école pour l’administration (EVO-098) : tous les membres actifs et toutes les demandes, réglages, code, motifs internes. Une école supprimée garde sa fiche, sans membre."
+      },
+      "JournalActor": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "schoolId",
+          "schoolName"
+        ],
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Nom figé à l’action ; « Compte supprimé » après effacement ; « Compte inconnu » si Suivi ne l’a jamais lu."
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "principal, teacher, learner (membre d’une école), sinon rôle du compte (admin, staff, follower)."
+          },
+          "schoolId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schoolName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "École de l’auteur au moment de l’action."
+          }
+        }
+      },
+      "JournalRef": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "JournalEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "occurredAt",
+          "action",
+          "summary",
+          "actor",
+          "learner",
+          "target",
+          "school"
+        ],
+        "description": "Entrée du journal « qui a fait quoi » (EVO-099) : jamais le texte d’un message ; le supra administrateur n’y figure jamais.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "action": {
+            "type": "string",
+            "pattern": "^[a-z]+\\.[a-z0-9_]+$",
+            "description": "Type d’événement (identity.*, learning.*, assessment.*) ou action de Suivi (tracking.*)."
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Phrase française courte (« a corrigé la mission : validée », « a rejoint l’école »)."
+          },
+          "actor": {
+            "$ref": "#/components/schemas/JournalActor"
+          },
+          "learner": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JournalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JournalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "school": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JournalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "JournalPage": {
+        "type": "object",
+        "required": [
+          "entries",
+          "nextCursor"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/JournalEntry"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{1,19}_[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+          }
+        }
+      },
+      "Classmate": {
+        "type": "object",
+        "required": [
+          "learnerId",
+          "name",
+          "photoUrl",
+          "targetLevel",
+          "progressPercent",
+          "weekPoints",
+          "me",
+          "canMessage"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "« Prénom I. »"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetLevel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progressPercent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "weekPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "canMessage": {
+            "type": "boolean",
+            "description": "L’appelant peut écrire à cet élève (messages entre élèves)."
+          }
+        }
+      },
+      "ClassmateList": {
+        "type": "object",
+        "required": [
+          "schoolId",
+          "weekStart",
+          "classmates"
+        ],
+        "properties": {
+          "schoolId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Lundi 00:00, heure de Paris."
+          },
+          "classmates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Classmate"
+            }
+          }
+        }
+      },
+      "RankingRow": {
+        "type": "object",
+        "required": [
+          "rank",
+          "learnerId",
+          "name",
+          "photoUrl",
+          "value",
+          "me"
+        ],
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Ex æquo au même rang (1, 1, 3)."
+          },
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Part du parcours faite (progress) ou points (week)."
+          },
+          "me": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SchoolRanking": {
+        "type": "object",
+        "required": [
+          "schoolId",
+          "level",
+          "period",
+          "levels",
+          "weekStart",
+          "hidden",
+          "rows"
+        ],
+        "properties": {
+          "schoolId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "level": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "progress",
+              "week"
+            ]
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LevelCode"
+            },
+            "description": "Niveaux visés présents dans l’école."
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "L’appelant s’est retiré du classement (il s’y voit toujours)."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankingRow"
+            }
+          }
+        }
+      },
+      "RankingSetting": {
+        "type": "object",
+        "required": [
+          "hidden"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "hidden": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WallPostRequest": {
+        "type": "object",
+        "required": [
+          "text",
+          "clientId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "clientId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "Un envoi répété renvoie la même publication (200)."
+          }
+        }
+      },
+      "WallPost": {
+        "type": "object",
+        "required": [
+          "id",
+          "schoolId",
+          "authorId",
+          "authorName",
+          "authorRole",
+          "authorPhotoUrl",
+          "text",
+          "createdAt",
+          "hidden",
+          "mine",
+          "canHide"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "schoolId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "authorId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "authorName": {
+            "type": "string",
+            "description": "« Prénom I. » pour un élève, nom complet pour un professeur."
+          },
+          "authorRole": {
+            "type": "string",
+            "enum": [
+              "principal",
+              "teacher",
+              "learner"
+            ]
+          },
+          "authorPhotoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "« Message masqué par la modération. » pour une publication masquée, sauf pour les professeurs de l’école et l’administration."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "canHide": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WallPage": {
+        "type": "object",
+        "required": [
+          "posts",
+          "nextCursor",
+          "canPost",
+          "canModerate"
+        ],
+        "properties": {
+          "posts": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/WallPost"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{1,19}_[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+          },
+          "canPost": {
+            "type": "boolean"
+          },
+          "canModerate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PeerMessageRequest": {
+        "type": "object",
+        "required": [
+          "text",
+          "clientId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "clientId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "Un envoi répété renvoie le même message (200)."
+          }
+        }
+      },
+      "PeerLastMessage": {
+        "type": "object",
+        "required": [
+          "id",
+          "mine",
+          "preview",
+          "sentAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "preview": {
+            "type": "string",
+            "maxLength": 140
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PeerThread": {
+        "type": "object",
+        "required": [
+          "learnerId",
+          "name",
+          "photoUrl",
+          "lastMessage",
+          "unread",
+          "canWrite",
+          "readOnlyReason"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastMessage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PeerLastMessage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "readOnlyReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pourquoi la conversation est en lecture seule (école quittée, messages désactivés, élève de moins de 15 ans…)."
+          }
+        }
+      },
+      "PeerThreadList": {
+        "type": "object",
+        "required": [
+          "threads"
+        ],
+        "properties": {
+          "threads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PeerThread"
+            }
+          }
+        }
+      },
+      "PeerMessage": {
+        "type": "object",
+        "required": [
+          "id",
+          "authorId",
+          "authorName",
+          "text",
+          "sentAt",
+          "mine",
+          "readByOther",
+          "hidden"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "authorId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "readByOther": {
+            "type": "boolean",
+            "description": "Lu par son destinataire."
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Masqué par la modération (texte remplacé)."
+          }
+        }
+      },
+      "PeerPage": {
+        "type": "object",
+        "required": [
+          "thread",
+          "messages",
+          "nextBefore"
+        ],
+        "properties": {
+          "thread": {
+            "$ref": "#/components/schemas/PeerThread"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PeerMessage"
+            }
+          },
+          "nextBefore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
       }
     }
   }

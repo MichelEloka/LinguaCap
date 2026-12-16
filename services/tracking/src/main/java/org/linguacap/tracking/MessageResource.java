@@ -212,6 +212,10 @@ public class MessageResource {
         if (caller.teacher()) {
             Map<UUID, Learner> roster = directory.roster();
             addInbox(threads, seen, caller, roster, ExchangeRules.TEACHER, true);
+            // Élèves de son école (EVO-098) : leurs fils « teacher » qui ont des messages, en plus de ses élèves référents.
+            Set<UUID> school = new HashSet<>(directory.schoolLearners());
+            school.removeAll(roster.keySet());
+            if (!school.isEmpty()) addInbox(threads, seen, caller, directory.learners(school), ExchangeRules.TEACHER, false);
         }
         if (caller.correction()) addInbox(threads, seen, caller, directory.reviewed(), ExchangeRules.REVIEWER, true);
         if (caller.admin()) {
@@ -466,7 +470,7 @@ public class MessageResource {
                 : context.followerName() == null ? ExchangeRules.FORMER_FOLLOWER : context.followerName();
         return new ThreadMessage(row.id(), row.authorId(), row.authorRole(), authorName, visibleText(caller, row),
                 instant(row.sentAt()), null, row.authorId().equals(caller.id()), readByOther(learner, row, reads),
-                row.hidden());
+                row.hidden(), null);
     }
 
     // --- Formes -------------------------------------------------------------------------------------------------
@@ -528,9 +532,11 @@ public class MessageResource {
             Person person = names.people().get(row.authorId());
             authorName = person != null ? person.name() : ExchangeRules.FORMER_STAFF;
         }
+        // L'équipe vue par l'élève reste « L'équipe LinguaCap » : seul un professeur porte le nom de son école.
+        String school = ExchangeRules.TEACHER.equals(row.authorRole()) ? row.authorSchoolName() : null;
         return new ThreadMessage(row.id(), row.authorId(), row.authorRole(), authorName, visibleText(caller, row),
                 instant(row.sentAt()), row.alertId(), row.authorId().equals(caller.id()), readByOther(learner, row, reads),
-                row.hidden());
+                row.hidden(), school);
     }
 
     /** Texte servi : un message masqué par la modération (EVO-048) n'est lu en clair que par l'administration. */
@@ -600,7 +606,11 @@ public class MessageResource {
                          Counterpart counterpart, LastMessage lastMessage, int unread, boolean canWrite,
                          String readOnlyReason, UUID followerId) {}
 
-    /** hidden (vague 3, ajout compatible) : masqué par la modération ; text vaut alors HIDDEN_TEXT hors administration. */
+    /**
+     * hidden (vague 3, ajout compatible) : masqué par la modération ; text vaut alors HIDDEN_TEXT hors administration.
+     * authorSchoolName (EVO-099, ajout compatible) : école du professeur auteur, membre de l'école de l'élève, figée à
+     * l'envoi (« Prénom Nom · École »), null sinon.
+     */
     public record ThreadMessage(UUID id, UUID authorId, String authorRole, String authorName, String text, String sentAt,
-                                UUID alertId, boolean mine, boolean readByOther, boolean hidden) {}
+                                UUID alertId, boolean mine, boolean readByOther, boolean hidden, String authorSchoolName) {}
 }

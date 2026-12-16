@@ -137,4 +137,11 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.presence TO lingua_tracking;
 -- recommandations anonymisées).
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.feedback, tracking.feedback_replies, tracking.ratings,
     tracking.nps_responses, tracking.feedback_prompts, tracking.feedback_states TO lingua_tracking;
+-- EVO-099 à EVO-101 (20261223000500) : écoles projetées, état des comptes (moins de 15 ans, supra administrateur),
+-- journal « qui a fait quoi » (effacement : noms « Compte supprimé », sort A), réglage du classement, fil de l'école,
+-- messages entre élèves et leurs accusés (effacement : sort E) ; event_log.actor_id, encouragements.author_school_name
+-- et cibles peer_message, wall_post de tracking.reports : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.schools, tracking.school_members, tracking.account_flags,
+    tracking.activity_log, tracking.ranking_settings, tracking.wall_posts, tracking.peer_messages, tracking.peer_reads
+    TO lingua_tracking;
 COMMIT;

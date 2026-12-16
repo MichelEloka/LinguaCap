@@ -715,6 +715,8 @@ class FeedbackStore {
         touch(connection, id, now);
         notice(connection, row, replyId, actorId, FeedbackRules.ANSWERED, FeedbackRules.ANSWERED_TITLE,
                 ExchangeRules.preview(text));
+        // Journal de l'administration (EVO-099) : la réponse, jamais son texte.
+        SchoolStore.own(connection, actorId, JournalRules.FEEDBACK_ANSWERED, null, null, null, false);
         return new Replied(feedback(connection, id), false);
     }
 
@@ -739,6 +741,7 @@ class FeedbackStore {
         UUID replyId = insertReply(connection, id, actorId, FeedbackRules.HANDLED, text, null, now);
         notice(connection, row, replyId, actorId, FeedbackRules.HANDLED_NOTICE, FeedbackRules.HANDLED_TITLE,
                 FeedbackRules.handledBody(text));
+        SchoolStore.own(connection, actorId, JournalRules.FEEDBACK_HANDLED, null, null, null, false);
         return feedback(connection, id);
     }
 

@@ -269,7 +269,8 @@ public class QuestionResource {
     }
 
     private static boolean canAnswer(Caller caller, Learner learner, String responder) {
-        if (ExchangeRules.TEACHER.equals(responder)) return caller.teacher() && caller.id().equals(learner.teacherId());
+        // Référent, ou professeur de l'école de l'élève (EVO-098).
+        if (ExchangeRules.TEACHER.equals(responder)) return learner.team().teaches(caller);
         if (ExchangeRules.REVIEWER.equals(responder)) return caller.id().equals(learner.reviewerId()) && learner.canGrade();
         return caller.admin();
     }

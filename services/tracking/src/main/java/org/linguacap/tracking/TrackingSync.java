@@ -148,14 +148,16 @@ class TrackingSync {
             }
             int count = 0;
             try (var query = connection.prepareStatement("""
-                    select event_id, producer, type, occurred_at, learner_id, data::text as data from tracking.event_log
+                    select event_id, producer, type, occurred_at, learner_id, subject_id, actor_id, data::text as data
+                    from tracking.event_log
                     order by occurred_at, producer, sequence
                     """); var rows = query.executeQuery()) {
                 List<Event> events = new ArrayList<>();
                 while (rows.next()) {
                     events.add(new Event(rows.getObject("event_id", UUID.class), rows.getString("type"),
                             rows.getObject("occurred_at", OffsetDateTime.class), rows.getObject("learner_id", UUID.class),
-                            parse(rows.getString("data"))));
+                            parse(rows.getString("data")), ExchangeRules.uuidOrNull(rows.getString("subject_id")),
+                            rows.getObject("actor_id", UUID.class)));
                 }
                 for (Event event : events) {
                     apply(connection, event);
@@ -173,11 +175,17 @@ class TrackingSync {
 
     /**
      * Événement d'un producteur ; subjectId : identifiant du sujet quand c'est un UUID (compte d'un événement
-     * d'Identités, ex. {@code identity.tester_granted}), null sinon ou s'il n'a pas été lu.
+     * d'Identités, ex. {@code identity.tester_granted}), null sinon ou s'il n'a pas été lu ; actorId : auteur de l'action
+     * (enveloppe {@code actor}, journal « qui a fait quoi »), null pour un traitement planifié ou un événement ancien.
      */
-    record Event(UUID id, String type, OffsetDateTime occurredAt, UUID learnerId, JsonNode data, UUID subjectId) {
+    record Event(UUID id, String type, OffsetDateTime occurredAt, UUID learnerId, JsonNode data, UUID subjectId,
+                 UUID actorId) {
         Event(UUID id, String type, OffsetDateTime occurredAt, UUID learnerId, JsonNode data) {
-            this(id, type, occurredAt, learnerId, data, null);
+            this(id, type, occurredAt, learnerId, data, null, null);
+        }
+
+        Event(UUID id, String type, OffsetDateTime occurredAt, UUID learnerId, JsonNode data, UUID subjectId) {
+            this(id, type, occurredAt, learnerId, data, subjectId, null);
         }
     }
 
@@ -199,11 +207,12 @@ class TrackingSync {
                     Event event = new Event(UUID.fromString(envelope.path("eventId").asText()), envelope.path("type").asText(),
                             OffsetDateTime.parse(envelope.path("occurredAt").asText()),
                             envelope.hasNonNull("learnerId") ? UUID.fromString(envelope.path("learnerId").asText()) : null,
-                            envelope.path("data"));
+                            envelope.path("data"), ExchangeRules.uuidOrNull(envelope.path("subject").path("id").asText(null)),
+                            ExchangeRules.uuidOrNull(envelope.path("actor").path("id").asText(null)));
                     try (var insert = connection.prepareStatement("""
                             insert into tracking.event_log (event_id, producer, sequence, type, occurred_at, learner_id,
-                                subject_kind, subject_id, data)
-                            values (?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb) on conflict do nothing
+                                subject_kind, subject_id, data, actor_id)
+                            values (?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?) on conflict do nothing
                             """)) {
                         insert.setObject(1, event.id());
                         insert.setString(2, producer.name());
@@ -214,6 +223,7 @@ class TrackingSync {
                         insert.setString(7, envelope.path("subject").path("kind").asText());
                         insert.setString(8, envelope.path("subject").path("id").asText());
                         insert.setString(9, event.data().toString());
+                        insert.setObject(10, event.actorId());
                         if (insert.executeUpdate() == 0) continue;
                     }
                     apply(connection, event);
@@ -269,9 +279,13 @@ class TrackingSync {
         return status == null && "learning.plan_validated".equals(type) ? "active" : status;
     }
 
-    /** Applique un événement aux synthèses ; un événement arrivé tard ne remplace pas un état plus récent. */
+    /**
+     * Applique un événement aux synthèses ; un événement arrivé tard ne remplace pas un état plus récent. Journal « qui a
+     * fait quoi » et écoles d'abord (EVO-099 à EVO-101, rejouables sans effet double).
+     */
     void apply(Connection connection, Event event) throws SQLException {
         JsonNode data = event.data();
+        SchoolStore.apply(connection, event);
         if (event.type().startsWith("identity.")) return;
         UUID enrollmentId = data.hasNonNull("enrollmentId") ? UUID.fromString(data.path("enrollmentId").asText()) : null;
         if (enrollmentId == null || event.learnerId() == null) return;

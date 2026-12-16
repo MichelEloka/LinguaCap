@@ -164,7 +164,10 @@ class ForwardingTest {
                     + "|assessments/(mock-exams|grading-settings)|me/(followers|followed|directory-card)|learners/[0-9a-f-]{36}/(followers|under-15)"
                     + "|teachers|teacher-requests|admin/teachers|tracking/followed"
                     // EVO-081 : présence « En ligne » ; EVO-091 : avis et notes ; EVO-098 : écoles.
-                    + "|presence|feedback|schools|admin/schools).*")) {
+                    + "|presence|feedback|schools|admin/schools"
+                    // EVO-099 à EVO-101 : pages d'une école, journal, historique, messages entre élèves, classement.
+                    + "|admin/journal|learners/[0-9a-f-]{36}/history"
+                    + "|peers|me/ranking).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -776,6 +779,57 @@ class ForwardingTest {
                     .when().put("/api/v1/feedback/ratings/" + refused).then().statusCode(404);
             assertFalse(Stub.HEADERS.containsKey("/v1/feedback/ratings/" + refused), refused);
         }
+    }
+
+    /**
+     * Écoles (EVO-099 à EVO-101) : journal de l'école et de l'administration, historique, classement, fil et
+     * conversations entre élèves relayés à Suivi avec leurs filtres stricts, sans le jeton de l'utilisateur.
+     */
+    @Test
+    void lesPagesDesEcolesSontRelayeesASuiviAvecLeursFiltres() {
+        String school = "/schools/" + RESOURCE_ID;
+        String cursor = "1734339600000000_" + WORD_ID;
+        Map<String, String> relayed = Map.of(
+                school + "/journal?teacherId=" + USER_ID + "&learnerId=" + WORD_ID + "&from=2026-12-01&to=2026-12-16&cursor="
+                        + cursor, "/v1" + school + "/journal",
+                "/admin/journal?actorId=" + USER_ID + "&schoolId=" + RESOURCE_ID + "&type=assessment.mission_reviewed"
+                        + "&cursor=" + cursor, "/v1/admin/journal",
+                "/admin/journal?type=identity", "/v1/admin/journal",
+                "/learners/" + USER_ID + "/history?cursor=" + cursor, "/v1/learners/" + USER_ID + "/history",
+                school + "/ranking?level=B1&period=week", "/v1" + school + "/ranking",
+                school + "/wall?cursor=" + cursor, "/v1" + school + "/wall",
+                "/peers/" + USER_ID + "/messages?before=" + BEFORE + "&limit=20", "/v1/peers/" + USER_ID + "/messages");
+        relayed.forEach((url, path) -> {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + url).then().statusCode(200).header("Cache-Control", "no-store");
+            assertEquals(Set.of(url.substring(url.indexOf('?') + 1).split("&")), Set.of(Stub.HEADERS.get(path).get(":query").split("&")), url);
+            assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
+        });
+        for (String plain : new String[] {school + "/classmates", "/peers/threads"}) {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + plain).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + plain), plain);
+        }
+        for (String refused : new String[] {school + "/journal?cursor=abc", school + "/journal?from=16-12-2026",
+                school + "/ranking?period=month", school + "/ranking?level=b1", school + "/classmates?learnerId=" + USER_ID,
+                "/admin/journal?type=Identity.School", "/admin/journal?learnerId=abc", school + "/wall?limit=5",
+                "/learners/" + USER_ID + "/history?learnerId=" + USER_ID}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+            nothingRelayed(refused);
+        }
+        for (String written : new String[] {school + "/wall", school + "/wall/" + WORD_ID + "/hide", "/peers/" + USER_ID + "/messages",
+                "/peers/" + USER_ID + "/read"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + written).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + written), written);
+        }
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body("{\"hidden\":true}").when().put("/api/v1/me/ranking").then().statusCode(200);
+        assertTrue(Stub.HEADERS.containsKey("/v1/me/ranking"));
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/schools/" + RESOURCE_ID + "/classmates")
+                .then().statusCode(404);
     }
 
     @Test

@@ -1,0 +1,302 @@
+package org.linguacap.tracking;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import org.linguacap.common.HttpError;
+
+/**
+ * Règles du journal « qui a fait quoi » (EVO-099, plan §4), sans accès à la base : quels événements y figurent, phrase
+ * française de chaque type d'événement (jamais le texte d'un message), curseur de pagination, bornes de dates.
+ *
+ * <p>Y figurent les événements des trois producteurs qui portent un auteur (enveloppe {@code actor}) et les actions de
+ * Suivi ; jamais un traitement planifié (sans auteur, ou acteur technique), jamais une consultation, jamais le supra
+ * administrateur (exclu à l'écriture et à la lecture par {@code tracking.account_flags}). Un type inconnu reçoit une phrase
+ * générique.
+ */
+final class JournalRules {
+    /** Pages de 50, plus récents d'abord. */
+    static final int PAGE = 50;
+    static final String DELETED = ReportRules.DELETED_ACCOUNT;
+    static final String GENERIC = "a effectué une modification";
+    private static final Pattern ACTION = Pattern.compile("[a-z]+\\.[a-z0-9_]{1,70}");
+    private static final Pattern CURSOR = Pattern.compile("(\\d{1,19})_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})");
+    private static final Pattern TYPE_FILTER = Pattern.compile("[a-z]+(\\.[a-z0-9_]{1,70})?");
+
+    // Actions de Suivi (écrites dans la transaction de l'action).
+    static final String MESSAGE_SENT = "tracking.message_sent";
+    static final String QUESTION_ASKED = "tracking.question_asked";
+    static final String QUESTION_ANSWERED = "tracking.question_answered";
+    static final String REPORT_ANSWERED = "tracking.report_answered";
+    static final String REPORT_RESOLVED = "tracking.report_resolved";
+    static final String REPORT_REJECTED = "tracking.report_rejected";
+    static final String MESSAGE_HIDDEN = "tracking.message_hidden";
+    static final String FEEDBACK_ANSWERED = "tracking.feedback_answered";
+    static final String FEEDBACK_HANDLED = "tracking.feedback_handled";
+    static final String WALL_POSTED = "tracking.wall_posted";
+    static final String WALL_HIDDEN = "tracking.wall_hidden";
+    static final String PEER_MESSAGE_SENT = "tracking.peer_message_sent";
+    static final String RANKING_HIDDEN = "tracking.ranking_hidden";
+    static final String RANKING_SHOWN = "tracking.ranking_shown";
+
+    /**
+     * Événements sans intérêt pour le journal : progression automatique, consultation, traitements techniques, étapes
+     * d'une inscription anonyme, contrôles de l'élève sur sa propre activité au fil de l'eau.
+     */
+    static final Set<String> SKIPPED = Set.of("learning.activity_progressed", "learning.goal_status_changed",
+            "assessment.exercise_flagged", "identity.data_exported", "identity.signup_requested",
+            "identity.signup_verified", "identity.signup_withdrawn", "identity.teacher_request_expired",
+            // Actions propres au supra administrateur : jamais au journal, même avant que son rang soit projeté.
+            "identity.super_admin_claimed", "identity.super_admin_transferred");
+
+    /** Phrase par type, quand elle ne dépend ni de l'auteur ni des données. */
+    static final Map<String, String> SUMMARIES = Map.ofEntries(
+            // Écoles (plan §1).
+            Map.entry("identity.school_created", "a créé l’école"),
+            Map.entry("identity.school_updated", "a modifié la présentation de l’école"),
+            Map.entry("identity.school_settings_changed", "a modifié les réglages de l’école"),
+            Map.entry("identity.school_request_created", "a demandé à rejoindre l’école"),
+            Map.entry("identity.school_request_refused", "a refusé une demande d’adhésion"),
+            Map.entry("identity.school_request_cancelled", "a retiré sa demande d’adhésion"),
+            Map.entry("identity.school_principal_changed", "a transmis le rôle de professeur principal"),
+            Map.entry("identity.school_suspended", "a suspendu l’école"),
+            Map.entry("identity.school_reactivated", "a réactivé l’école"),
+            Map.entry("identity.school_deleted", "a supprimé l’école"),
+            // Comptes et équipe.
+            Map.entry("identity.teacher_assigned", "a changé le professeur référent"),
+            Map.entry("identity.reviewer_assigned", "a désigné le correcteur"),
+            Map.entry("identity.invitation_sent", "a envoyé une invitation"),
+            Map.entry("identity.invitation_cancelled", "a annulé une invitation"),
+            Map.entry("identity.account_disabled", "a désactivé un compte"),
+            Map.entry("identity.account_enabled", "a réactivé un compte"),
+            Map.entry("identity.account_self_deactivated", "a désactivé son compte"),
+            Map.entry("identity.account_reactivated", "a réactivé son compte"),
+            Map.entry("identity.role_changed", "a changé le rôle d’un compte"),
+            Map.entry("identity.permissions_changed", "a modifié les permissions d’un compte"),
+            Map.entry("identity.rights_changed", "a modifié les droits d’un compte"),
+            Map.entry("identity.admin_rank_changed", "a changé le rang d’un administrateur"),
+            Map.entry("identity.signup_rejected", "a refusé une demande d’inscription"),
+            Map.entry("identity.deletion_requested", "a demandé la suppression d’un compte"),
+            Map.entry("identity.deletion_cancelled", "a annulé la suppression d’un compte"),
+            Map.entry("identity.follower_invited", "a invité un suiveur"),
+            Map.entry("identity.follower_linked", "a accepté un lien de suivi"),
+            Map.entry("identity.follower_unlinked", "a mis fin à un lien de suivi"),
+            Map.entry("identity.learner_under_fifteen_changed", "a modifié la mention « moins de 15 ans »"),
+            Map.entry("identity.teacher_request_created", "a demandé un suivi à un professeur"),
+            Map.entry("identity.teacher_request_accepted", "a accepté une demande de suivi"),
+            Map.entry("identity.teacher_request_declined", "a refusé une demande de suivi"),
+            Map.entry("identity.teacher_request_withdrawn", "a retiré une demande de suivi"),
+            Map.entry("identity.teacher_reviewed", "a donné un avis sur un professeur"),
+            Map.entry("identity.teacher_review_hidden", "a masqué un avis sur un professeur"),
+            Map.entry("identity.teacher_review_shown", "a rétabli un avis sur un professeur"),
+            Map.entry("identity.review_requested", "a demandé un avis à un élève"),
+            Map.entry("identity.directory_visibility_changed", "a modifié sa présence dans l’annuaire"),
+            Map.entry("identity.teacher_profile_updated", "a modifié son profil de professeur"),
+            Map.entry("identity.language_chosen", "a choisi la langue apprise"),
+            Map.entry("identity.tester_granted", "a ouvert l’espace des testeurs à un compte"),
+            Map.entry("identity.testing_changed", "a modifié le statut de testeur d’un compte"),
+            Map.entry("identity.ads_changed", "a modifié les publicités d’un compte"),
+            Map.entry("identity.ad_settings_changed", "a modifié le réglage des publicités"),
+            Map.entry("identity.signup_settings_changed", "a modifié les réglages de l’inscription"),
+            // Parcours (Apprentissage).
+            Map.entry("learning.contract_proposed", "a proposé un contrat"),
+            Map.entry("learning.contract_accepted", "a validé le contrat"),
+            Map.entry("learning.contract_rejected", "a refusé le contrat"),
+            Map.entry("learning.contract_withdrawn", "a retiré le contrat"),
+            Map.entry("learning.path_created", "a créé le parcours"),
+            Map.entry("learning.path_started", "a démarré le parcours"),
+            Map.entry("learning.path_completed", "a terminé le parcours"),
+            Map.entry("learning.path_step_activated", "a ouvert un nouveau niveau du parcours"),
+            Map.entry("learning.path_addition_created", "a ajouté un cours au parcours"),
+            Map.entry("learning.path_addition_removed", "a retiré un cours du parcours"),
+            Map.entry("learning.path_adjusted", "a modifié le planning"),
+            Map.entry("learning.course_recommended", "a recommandé un cours"),
+            Map.entry("learning.goal_set", "a fixé l’objectif"),
+            Map.entry("learning.plan_validated", "a validé le planning"),
+            Map.entry("learning.goal_paused", "a mis le parcours en pause"),
+            Map.entry("learning.goal_resumed", "a repris le parcours"),
+            Map.entry("learning.session_completed", "a terminé une séance"),
+            // Évaluations.
+            Map.entry("assessment.mission_submitted", "a remis la mission"),
+            Map.entry("assessment.attempt_submitted", "a remis le bilan"),
+            Map.entry("assessment.attempt_graded", "a corrigé le bilan"),
+            Map.entry("assessment.mock_submitted", "a remis un examen blanc"),
+            Map.entry("assessment.mock_graded", "a corrigé l’examen blanc"),
+            // Suivi.
+            Map.entry(MESSAGE_SENT, "a envoyé un message"),
+            Map.entry(QUESTION_ASKED, "a posé une question sur le cours"),
+            Map.entry(QUESTION_ANSWERED, "a répondu à une question sur le cours"),
+            Map.entry(REPORT_ANSWERED, "a répondu à un signalement"),
+            Map.entry(REPORT_RESOLVED, "a traité un signalement"),
+            Map.entry(REPORT_REJECTED, "a clos un signalement sans suite"),
+            Map.entry(MESSAGE_HIDDEN, "a masqué un message signalé"),
+            Map.entry(FEEDBACK_ANSWERED, "a répondu à un avis"),
+            Map.entry(FEEDBACK_HANDLED, "a traité un avis"),
+            Map.entry(WALL_POSTED, "a publié sur le fil de l’école"),
+            Map.entry(WALL_HIDDEN, "a masqué une publication du fil de l’école"),
+            Map.entry(PEER_MESSAGE_SENT, "a envoyé un message à un camarade"),
+            Map.entry(RANKING_HIDDEN, "s’est retiré du classement"),
+            Map.entry(RANKING_SHOWN, "est revenu dans le classement"));
+
+    private JournalRules() {}
+
+    /** Acteur technique (identifiant aux bits de poids fort nuls, ex. TrackingSync.SYSTEM) : jamais dans le journal. */
+    static boolean technical(UUID actor) {
+        return actor == null || actor.getMostSignificantBits() == 0;
+    }
+
+    /**
+     * Un événement d'un producteur figure-t-il au journal ? Auteur réel (ni absent, ni technique), type de forme valide,
+     * hors types écartés ; une correction automatique (auteur : l'élève lui-même) n'y figure pas. Le supra administrateur
+     * est écarté à part (état projeté en base).
+     */
+    static boolean recorded(String type, UUID actor, UUID learnerId, JsonNode data) {
+        if (technical(actor) || type == null || !ACTION.matcher(type).matches() || SKIPPED.contains(type)) return false;
+        if (("assessment.attempt_graded".equals(type) || "assessment.mock_graded".equals(type))
+                && actor.equals(learnerId)) {
+            return false;
+        }
+        // Départ d'une école à l'effacement du compte : traitement, pas une action de la personne.
+        return !("identity.school_member_left".equals(type) && "account_deleted".equals(data.path("reason").asText()));
+    }
+
+    /** Type d'action enregistrable (forme de la colonne action). */
+    static boolean validAction(String type) {
+        return type != null && ACTION.matcher(type).matches();
+    }
+
+    /**
+     * Phrase française courte d'un événement, sans le texte d'aucun message ; un type inconnu reçoit la phrase générique.
+     *
+     * @param actor   auteur de l'événement
+     * @param subject compte concerné (membre d'une école, compte visé), ou null
+     */
+    static String summary(String type, JsonNode data, UUID actor, UUID subject) {
+        boolean self = actor != null && actor.equals(subject);
+        switch (type) {
+            case "identity.school_member_joined" -> {
+                if (self) {
+                    return "code".equals(data.path("via").asText()) ? "a rejoint l’école avec le code d’invitation"
+                            : "a rejoint l’école";
+                }
+                return "learner".equals(data.path("role").asText()) ? "a accepté un élève dans l’école"
+                        : "a accepté un professeur dans l’école";
+            }
+            case "identity.school_member_left" -> {
+                if ("school_deleted".equals(data.path("reason").asText())) return "a clos l’adhésion à l’école supprimée";
+                return self ? "a quitté l’école" : "a retiré un membre de l’école";
+            }
+            case "identity.account_activated" -> {
+                return self ? "a activé son compte" : "a validé une inscription";
+            }
+            case "identity.profile_updated" -> {
+                return self ? "a modifié son profil" : "a modifié le profil d’un compte";
+            }
+            case "assessment.mission_reviewed" -> {
+                String decision = data.path("decision").asText("");
+                return switch (decision) {
+                    case "validated" -> "a corrigé la mission : validée";
+                    case "to_redo" -> "a corrigé la mission : à refaire";
+                    default -> "a corrigé la mission";
+                };
+            }
+            default -> {
+                return SUMMARIES.getOrDefault(type, GENERIC);
+            }
+        }
+    }
+
+    /**
+     * Compte concerné par un événement, autre que l'élève : membre d'une école (professeur), nouveau principal, compte
+     * visé par une action de l'administration ; null sinon (ou s'il se confond avec l'élève).
+     */
+    static UUID target(String type, JsonNode data, UUID learnerId, UUID subjectId) {
+        UUID target = switch (type) {
+            case "identity.school_member_joined", "identity.school_member_left", "identity.school_request_created",
+                 "identity.school_request_refused", "identity.school_request_cancelled" -> uuid(data, "memberId");
+            case "identity.school_principal_changed" -> uuid(data, "to");
+            default -> type.startsWith("identity.") ? subjectId : null;
+        };
+        return target != null && target.equals(learnerId) ? null : target;
+    }
+
+    /** Élève concerné : celui de l'enveloppe, sinon le membre élève d'un événement d'école. */
+    static UUID learner(String type, JsonNode data, UUID learnerId) {
+        if (learnerId != null) return learnerId;
+        if (type.startsWith("identity.school_") && "learner".equals(data.path("role").asText())) return uuid(data, "memberId");
+        return null;
+    }
+
+    static UUID uuid(JsonNode data, String field) {
+        return data != null && data.hasNonNull(field) ? ExchangeRules.uuidOrNull(data.get(field).asText()) : null;
+    }
+
+    // --- Pagination et filtres -------------------------------------------------------------------------------------
+
+    /** Position d'une page : instant et identifiant de la dernière entrée servie. */
+    record Cursor(OffsetDateTime at, UUID id) {
+        /** Forme relayée par la passerelle : « <microsecondes depuis l'époque>_<uuid> ». */
+        String encode() {
+            Instant instant = at.toInstant();
+            long micros = Math.multiplyExact(instant.getEpochSecond(), 1_000_000L) + instant.getNano() / 1_000;
+            return micros + "_" + id;
+        }
+    }
+
+    /** Curseur reçu (null s'il est absent) ; 400 s'il est mal formé. */
+    static Cursor cursor(String value) {
+        if (value == null || value.isBlank()) return null;
+        var matcher = CURSOR.matcher(value);
+        if (!matcher.matches()) throw HttpError.badRequest("Curseur de page invalide.");
+        try {
+            long micros = Long.parseLong(matcher.group(1));
+            Instant instant = Instant.ofEpochSecond(Math.floorDiv(micros, 1_000_000L), Math.floorMod(micros, 1_000_000L) * 1_000L);
+            return new Cursor(OffsetDateTime.ofInstant(instant, ZoneOffset.UTC), UUID.fromString(matcher.group(2)));
+        } catch (NumberFormatException | java.time.DateTimeException error) {
+            throw HttpError.badRequest("Curseur de page invalide.");
+        }
+    }
+
+    /** Début du jour (Paris) d'une date « from » incluse, ou null. */
+    static OffsetDateTime from(String value) {
+        LocalDate day = day(value, "from");
+        return day == null ? null : day.atStartOfDay(SchoolRules.ZONE).toOffsetDateTime();
+    }
+
+    /** Fin exclusive (lendemain, Paris) d'une date « to » incluse, ou null. */
+    static OffsetDateTime to(String value) {
+        LocalDate day = day(value, "to");
+        return day == null ? null : day.plusDays(1).atStartOfDay(SchoolRules.ZONE).toOffsetDateTime();
+    }
+
+    private static LocalDate day(String value, String name) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return LocalDate.parse(value);
+        } catch (DateTimeParseException error) {
+            throw HttpError.badRequest("Date « " + name + " » invalide : utilisez le format AAAA-MM-JJ.");
+        }
+    }
+
+    /** Filtre de type de l'administration : un type exact (« assessment.mission_reviewed ») ou un producteur. */
+    static String typeFilter(String value) {
+        if (value == null || value.isBlank()) return null;
+        if (!TYPE_FILTER.matcher(value).matches()) throw HttpError.badRequest("Type d’action invalide.");
+        return value;
+    }
+
+    /** Identifiant facultatif d'un filtre (400 s'il est mal formé). */
+    static UUID optionalId(String value, String name) {
+        if (value == null || value.isBlank()) return null;
+        UUID id = ExchangeRules.uuidOrNull(value);
+        if (id == null) throw HttpError.badRequest("Identifiant « " + name + " » invalide.");
+        return id;
+    }
+}
