@@ -28,6 +28,8 @@ class StorageSigner {
     private static final Logger LOG = Logger.getLogger(StorageSigner.class);
     /** Espace privé des fichiers des ressources du professeur. */
     static final String RESOURCES_BUCKET = "linguacap-resources";
+    /** Espace privé des pièces d'identité des suiveurs (EVO-102). */
+    static final String IDENTITY_BUCKET = "linguacap-identity-documents";
     /** Durée de validité d'une adresse signée, en secondes. */
     static final int SIGNED_SECONDS = 300;
 
@@ -52,11 +54,16 @@ class StorageSigner {
     record Probe(long size, String contentType, byte[] head) {}
 
     String sign(String bucket, String objectPath, String userToken) {
+        return sign(bucket, objectPath, userToken, SIGNED_SECONDS);
+    }
+
+    /** Adresse signée d'une durée choisie (pièce d'identité d'un suiveur, EVO-102 : 60 secondes). */
+    String sign(String bucket, String objectPath, String userToken, int seconds) {
         String locator = "/object/sign/" + bucket + "/" + objectPath;
         try {
             var request = base(locator, userToken)
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString("{\"expiresIn\":" + SIGNED_SECONDS + "}"))
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"expiresIn\":" + seconds + "}"))
                     .build();
             var response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
