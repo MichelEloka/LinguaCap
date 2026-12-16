@@ -395,6 +395,17 @@
       "condition": "Élève de test"
     },
     {
+      "id": "teacher.fiche-eleve.historique",
+      "area": "fiche-eleve",
+      "title": "Lire l’historique d’un élève",
+      "where": "/espace/eleves/:learnerId?onglet=historique",
+      "steps": [
+        "Ouvrir la fiche d’un de ses élèves, onglet « Historique »."
+      ],
+      "expected": "Qui a fait quoi sur cet élève, par jour : l’auteur « Prénom Nom · École », la phrase et l’heure, jamais le texte d’un message.",
+      "condition": "Professeur référent de l’élève, ou professeur de son école"
+    },
+    {
       "id": "teacher.seances.liste",
       "area": "seances",
       "title": "Parcourir et filtrer les séances de l’élève",

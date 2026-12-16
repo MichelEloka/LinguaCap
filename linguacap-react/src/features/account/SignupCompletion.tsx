@@ -3,6 +3,8 @@
  * par Google) mais n'a pas encore de compte LinguaCap (`GET /me` : 403 SIGNUP_REQUIRED). La personne choisit son profil
  * et sa langue, indique son nom, confirme avoir 15 ans ou plus et accepte les textes ; `POST /signup/completion` crée le
  * compte, ouvert aussitôt avec l'accès immédiat (EVO-095), ou en attente de validation sinon.
+ * EVO-098 : même choix de chemin que l'inscription par e-mail (seul, avec son école, avec un professeur ; professeur
+ * indépendant, qui crée ou rejoint son école) et accord facultatif à l'analyse de l'utilisation.
  */
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -15,7 +17,8 @@ import {
 } from '../../integration/account';
 import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/legal-texts';
 import { AccessHead, AccessLayout } from '../access/access-layout';
-import { Consent, FieldError, useSignupLanguages } from './SignupPage';
+import { ANALYTICS_HINT, Consent, FieldError, useSignupLanguages } from './SignupPage';
+import { emptySchoolDraft, SchoolPathChoice, schoolErrors, schoolIntentOf, type SchoolDraft } from './SignupSchool';
 import './account.css';
 
 const closedRoleText: Record<SignupRole, string> = {
@@ -37,6 +40,8 @@ export function SignupCompletionPage({ token, email, suggestedName, onDone, onSi
   const [terms, setTerms] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [adult, setAdult] = useState(false);
+  const [analytics, setAnalytics] = useState(false);
+  const [school, setSchool] = useState<SchoolDraft>(emptySchoolDraft);
   const [showErrors, setShowErrors] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
@@ -69,6 +74,7 @@ export function SignupCompletionPage({ token, email, suggestedName, onDone, onSi
   if (!terms) errors.terms = 'Acceptez les conditions d’utilisation pour continuer.';
   if (!privacy) errors.privacy = 'Confirmez avoir lu la politique de confidentialité.';
   if (!adult) errors.adult = `L’inscription est réservée aux personnes de ${SIGNUP_LIMITS.minimumAge} ans ou plus.`;
+  Object.assign(errors, schoolErrors(role, school));
   const visible = showErrors ? errors : {};
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -83,8 +89,10 @@ export function SignupCompletionPage({ token, email, suggestedName, onDone, onSi
       ...(teacher
         ? { languages, motivation: motivation.trim(), ...(link.trim() ? { link: link.trim() } : {}) }
         : { languageId: languageId ?? undefined }),
-      termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, adult: true,
+      termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, adult: true, analyticsConsent: analytics,
     };
+    const intent = schoolIntentOf(form.role, school);
+    if (intent) form.school = intent;
     try {
       await completeSignup(token, form);
       onDone();
@@ -127,6 +135,8 @@ export function SignupCompletionPage({ token, email, suggestedName, onDone, onSi
           })}
           <FieldError id="signup-role-error" message={visible.role} />
         </fieldset>
+        {role && <SchoolPathChoice role={role} draft={school} errors={visible}
+          onChange={(change) => { setFailure(''); setSchool((current) => change(current)); }} />}
 
         {role && (
           <div className="acct-languages">
@@ -178,6 +188,9 @@ export function SignupCompletionPage({ token, email, suggestedName, onDone, onSi
           </Consent>
           <Consent checked={adult} onChange={setAdult} error={visible.adult} id="adult">
             J’ai au moins {SIGNUP_LIMITS.minimumAge} ans
+          </Consent>
+          <Consent checked={analytics} onChange={setAnalytics} id="analytics" hint={ANALYTICS_HINT}>
+            J’accepte que mon utilisation soit analysée pour améliorer LinguaCap
           </Consent>
         </fieldset>
 

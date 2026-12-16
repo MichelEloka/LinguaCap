@@ -32,6 +32,8 @@ const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) =>
 // EVO-091 : « Mes retours » (avis et notes de l'appelant), ouvert depuis le menu du compte et les avis de réponse.
 const MyFeedbackPage = lazy(() => import('../feedback/MyFeedbackPage').then((module) => ({ default: module.MyFeedbackPage })));
 // EVO-091 : « Avis et notes » de l'administration (tableau de bord, contenus à revoir, boîte de réception).
+const AdminSchoolsPage = lazy(() => import('../schools/AdminSchoolsPage').then((module) => ({ default: module.AdminSchoolsPage })));
+const AdminJournalPage = lazy(() => import('../journal/AdminJournalPage').then((module) => ({ default: module.AdminJournalPage })));
 const FeedbackAdminPage = lazy(() => import('../feedback/FeedbackAdminPage').then((module) => ({ default: module.FeedbackAdminPage })));
 // Vague 4 : demandes de suivi venues de l'annuaire (EVO-023, lot F12), onglet de « Élèves ».
 const RequestsPage = lazy(() => import('../directory/RequestsPage').then((module) => ({ default: module.RequestsPage })));
@@ -150,6 +152,8 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
           <Route path="invitations" element={<StaffInvitations profile={profile} token={token} teacherLanguages={teacher.teacherProfile?.languages} />} />
         </>}
         {admin && <Route path="utilisateurs" element={<StaffSection title="Utilisateurs" description="Comptes, demandes d’inscription et suppressions : rôle, rattachement et accès de chacun."><UsersWorkspace profile={profile} token={token} /></StaffSection>} />}
+        {admin && <Route path="ecoles" element={lazyPage(<AdminSchoolsPage profile={profile} token={token} />)} />}
+        {admin && <Route path="journal" element={lazyPage(<AdminJournalPage token={token} />)} />}
         {allowed('publicites') && <Route path="publicites" element={lazyPage(<StaffSection title="Publicités" description="Annonces de la plateforme : interrupteur général et emplacements, à couper ou rétablir à tout moment."><AdSettingsPage token={token} /></StaffSection>)} />}
         {admin && <Route path="indicateurs" element={<StaffSection title="Indicateurs" description="Usages du pilote par période, niveau, cadence et type de parcours."><KpiPanel token={token} /></StaffSection>} />}
         {allowed('catalogue') && <Route path="catalogue/*" element={<StaffSection title="Catalogue" description="Niveaux d’allemand, versions des parcours et films du Ciné-club."><CataloguePanel token={token} /></StaffSection>} />}

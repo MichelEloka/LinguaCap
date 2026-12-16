@@ -1,0 +1,54 @@
+/*
+ * Inscription · chemin du profil et école (EVO-098) : choix compacts sous le rôle, recherche d'école, code d'invitation,
+ * création d'une école. Même charte que les cartes du rôle (account.css) : filet, accent pour le choix courant.
+ */
+.ss-path { display: grid; gap: .9rem; min-width: 0; }
+.ss-options { display: grid; gap: .5rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ss-legend { margin: 0 0 .5rem; padding: 0; color: var(--ink); font-size: var(--text-md); font-weight: 600; }
+.ss-option { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 60px; padding: .7rem .9rem;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); cursor: pointer;
+  transition: border-color var(--t-fast) ease, background var(--t-fast) ease; }
+.ss-option:hover { border-color: var(--ink-2); }
+.ss-option input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ss-option:has(input:focus-visible) { box-shadow: var(--ring); }
+.ss-option.is-selected { border-color: var(--brand); background: var(--brand-50); }
+.ss-option.is-selected .acct-role-check { background: var(--brand); box-shadow: none; color: var(--on-ink); }
+.ss-option-icon { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: var(--r-md);
+  background: var(--surface-2); color: var(--ink-2); }
+.ss-option.is-selected .ss-option-icon { background: var(--surface); color: var(--brand-700); }
+.ss-option-text { display: grid; gap: .1rem; flex: 1; min-width: 0; }
+.ss-option-text strong { color: var(--ink); font-size: var(--text-md); font-weight: 600; }
+.ss-option-text small { color: var(--muted); font-size: var(--text-sm); }
+
+.ss-finder, .ss-code, .ss-create { display: grid; gap: .6rem; min-width: 0; }
+.ss-search { display: grid; gap: .35rem; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
+.ss-search-field { position: relative; display: block; min-width: 0; }
+.ss-search-field > svg { position: absolute; left: .75rem; top: 50%; transform: translateY(-50%); color: var(--subtle); pointer-events: none; }
+.ss-search-field input { min-height: 44px; padding-left: 2.35rem; }
+.ss-chosen { display: flex; align-items: flex-start; gap: .45rem; margin: 0; color: var(--brand-700); font-size: var(--text-sm); font-weight: 600; }
+.ss-chosen svg { flex-shrink: 0; margin-top: .15rem; }
+
+.ss-results { display: grid; gap: .45rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ss-school { position: relative; display: flex; align-items: center; gap: .75rem; padding: .65rem .8rem; border: 1px solid var(--line);
+  border-radius: var(--r-md); background: var(--surface); cursor: pointer; transition: border-color var(--t-fast) ease, background var(--t-fast) ease; }
+.ss-school:hover { border-color: var(--ink-2); }
+.ss-school input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ss-school:has(input:focus-visible) { box-shadow: var(--ring); }
+.ss-school.is-selected { border-color: var(--brand); background: var(--brand-50); }
+.ss-school.is-selected .acct-role-check { background: var(--brand); box-shadow: none; color: var(--on-ink); }
+.ss-school-mark { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; overflow: hidden; border-radius: var(--r-md);
+  color: #fff; font-weight: 700; }
+.ss-school-mark img { width: 100%; height: 100%; object-fit: cover; }
+.ss-school-text { display: grid; gap: .1rem; flex: 1; min-width: 0; }
+.ss-school-text strong { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.ss-school-text small { color: var(--muted); font-size: var(--text-xs); }
+.ss-school-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+.ss-code-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
+.ss-code-row > label { flex: 1 1 12rem; }
+.ss-code-row > .btn { min-height: 44px; }
+.ss-code-input { min-height: 44px; font-family: var(--font-mono, ui-monospace, monospace); letter-spacing: .12em; text-transform: uppercase; }
+.ss-create textarea { min-height: 84px; }
+
+/* Accord facultatif sous les accords obligatoires : précision en petit, alignée sur le texte de la case. */
+.acct-consent-hint { display: block; padding: 0 .7rem 0 2.5rem; color: var(--muted); font-size: var(--text-xs); }

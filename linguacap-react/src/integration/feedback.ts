@@ -198,6 +198,8 @@ const areaTitles: Record<string, string> = {
   'admin.comptes': 'Utilisateurs',
   'admin.indicateurs': 'Indicateurs',
   'admin.publicites': 'Publicités',
+  'admin.ecoles': 'Écoles',
+  'admin.journal': 'Journal des actions',
   'common.application': 'Application mobile',
   'common.connexion': 'Connexion et mot de passe',
   'common.cadre': 'Navigation dans l’espace',

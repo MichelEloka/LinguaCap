@@ -355,6 +355,7 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
                         <div className="ex-bubble">
                           {!grouped && (!own || side === 'staff') && (
                             <span className="ex-msg-author">{own && message.mine ? 'Vous' : message.authorName}
+                              {message.authorSchoolName && !(own && message.mine) ? <span className="ex-msg-school" translate="no"> · {message.authorSchoolName}</span> : null}
                               {side === 'staff' && message.authorRole !== 'learner' && !message.mine ? <small> · {roleNamesOf[message.authorRole]}</small> : null}</span>
                           )}
                           <ModeratedText text={message.text} hidden={hidden} />

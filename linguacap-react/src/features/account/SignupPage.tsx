@@ -4,6 +4,9 @@
  * toujours la même, qu'un compte existe ou non. La suite passe par l'e-mail reçu (`/activer-compte`) : avec l'accès
  * immédiat (EVO-095), l'espace s'ouvre aussitôt ; sinon la page « Votre demande est entre les mains de l'équipe » attend
  * la validation. « Continuer avec Google » (EVO-097) remplace le formulaire : l'inscription se termine après Google.
+ * EVO-098 : l'étape « profil » demande aussi comment la personne utilise LinguaCap (seule, avec son école, avec un
+ * professeur ; professeur indépendant, qui crée ou rejoint son école) : l'intention d'école part avec la demande. Accord
+ * facultatif à l'analyse de l'utilisation (décision du 16/12/2026), non coché, à l'envoi.
  */
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate } from 'react-router-dom';
@@ -24,6 +27,7 @@ import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/legal-texts';
 import { AccessHead, AccessLayout } from '../access/access-layout';
 import { TurnstileWidget } from './Turnstile';
 import { GoogleButton, googleSignInAvailable, OrSeparator } from './GoogleButton';
+import { emptySchoolDraft, SchoolPathChoice, schoolErrors, schoolIntentOf, schoolRecap, type SchoolDraft } from './SignupSchool';
 import './account.css';
 
 const stepTitles = ['Votre profil', 'Votre langue', 'Vos coordonnées', 'Vérification et envoi'] as const;
@@ -40,9 +44,14 @@ interface Draft {
   terms: boolean;
   privacy: boolean;
   adult: boolean;
+  /** Accord facultatif à l'analyse de l'utilisation, non coché par défaut. */
+  analytics: boolean;
+  /** Chemin choisi après le rôle et école (EVO-098). */
+  school: SchoolDraft;
 }
 const emptyDraft: Draft = {
   role: null, languageId: null, languages: [], displayName: '', email: '', motivation: '', link: '', terms: false, privacy: false, adult: false,
+  analytics: false, school: emptySchoolDraft,
 };
 
 /**
@@ -68,6 +77,7 @@ export function useSignupLanguages(): { shown: PickerLanguage[]; open: string[] 
 function fieldErrors(draft: Draft, step: Step, open: readonly string[]): Record<string, string> {
   const errors: Record<string, string> = {};
   if (step === 0 && !draft.role) errors.role = 'Choisissez votre profil.';
+  if (step === 0) Object.assign(errors, schoolErrors(draft.role, draft.school));
   if (step === 1) {
     if (draft.role === 'learner' && (!draft.languageId || !open.includes(draft.languageId))) errors.language = 'Choisissez la langue que vous voulez apprendre.';
     if (draft.role === 'teacher' && draft.languages.length < 1) errors.language = 'Choisissez au moins une langue enseignée.';
@@ -202,7 +212,10 @@ function SignupWizard() {
         ? { languages: draft.languages, motivation: draft.motivation.trim(), ...(draft.link.trim() ? { link: draft.link.trim() } : {}) }
         : { languageId: draft.languageId ?? undefined }),
       termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, adult: true, captchaToken: captcha,
+      analyticsConsent: draft.analytics,
     };
+    const school = schoolIntentOf(form.role, draft.school);
+    if (school) form.school = school;
     try {
       const message = await submitSignup(form);
       setSent({ message, email: form.email });
@@ -233,6 +246,7 @@ function SignupWizard() {
 
   const describedBy = (key: string) => (visibleErrors[key] ? `signup-${key}-error` : undefined);
   const languagesText = teacher ? draft.languages.map(languageName).join(', ') : draft.languageId ? languageName(draft.languageId) : '—';
+  const schoolLine = draft.role ? schoolRecap(draft.role, draft.school) : null;
 
   return (
     <AccessLayout wide pitch={signupPitch(draft.role, immediate)}>
@@ -279,8 +293,12 @@ function SignupWizard() {
                 );
               })}
               <FieldError id="signup-role-error" message={visibleErrors.role} />
-              <p className="acct-hint">Un professeur vous a invité ? Utilisez plutôt le lien reçu par e-mail.</p>
+              {!draft.role && <p className="acct-hint">Un professeur vous a invité ? Utilisez plutôt le lien reçu par e-mail.</p>}
             </fieldset>
+          )}
+          {step === 0 && draft.role && (
+            <SchoolPathChoice role={draft.role} draft={draft.school} errors={visibleErrors}
+              onChange={(change) => { setFailure(''); setDraft((current) => ({ ...current, school: change(current.school) })); }} />
           )}
 
           {step === 1 && (
@@ -347,6 +365,7 @@ function SignupWizard() {
                 <RecapRow label="Adresse e-mail" value={draft.email.trim().toLowerCase()} onEdit={() => goTo(2)} />
                 {teacher && <RecapRow label="Présentation" value={<span className="acct-recap-quote">{draft.motivation.trim()}</span>} onEdit={() => goTo(2)} />}
                 {teacher && draft.link.trim() && <RecapRow label="Lien" value={draft.link.trim()} onEdit={() => goTo(2)} />}
+                {schoolLine && <RecapRow label={schoolLine.label} value={schoolLine.value} onEdit={() => goTo(0)} />}
               </dl>
               <fieldset className="acct-consents">
                 <legend className="sr-only">Accords</legend>
@@ -358,6 +377,9 @@ function SignupWizard() {
                 </Consent>
                 <Consent checked={draft.adult} onChange={(value) => update('adult', value)} error={visibleErrors.adult} id="adult">
                   J’ai au moins {SIGNUP_LIMITS.minimumAge} ans
+                </Consent>
+                <Consent checked={draft.analytics} onChange={(value) => update('analytics', value)} id="analytics" hint={ANALYTICS_HINT}>
+                  J’accepte que mon utilisation soit analysée pour améliorer LinguaCap
                 </Consent>
               </fieldset>
               <TurnstileWidget onToken={setCaptcha} resetKey={captchaReset} />
@@ -394,14 +416,22 @@ function RecapRow({ label, value, spoken, onEdit }: { label: string; value: Reac
   );
 }
 
-export function Consent({ id, checked, onChange, error, children }: { id: string; checked: boolean; onChange: (value: boolean) => void; error?: string; children: ReactNode }) {
+/** Accord d'analyse (décision du 16/12/2026) : ce que change le choix, et où le revoir. */
+export const ANALYTICS_HINT = 'Facultatif. Sans votre accord, votre compte est exclu des statistiques de LinguaCap. Vous pouvez changer d’avis à tout moment dans Mon profil, onglet Préférences.';
+
+/** Case d'accord ; `hint` : précision lue avec la case (accord facultatif). */
+export function Consent({ id, checked, onChange, error, hint, children }: {
+  id: string; checked: boolean; onChange: (value: boolean) => void; error?: string; hint?: string; children: ReactNode;
+}) {
+  const described = [hint ? `signup-${id}-hint` : '', error ? `signup-${id}-error` : ''].filter(Boolean).join(' ');
   return (
     <div className={`acct-consent${error ? ' is-invalid' : ''}`}>
       <label>
-        <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)}
-          aria-invalid={Boolean(error)} aria-describedby={error ? `signup-${id}-error` : undefined} />
+        <input type="checkbox" name={id} checked={checked} onChange={(event) => onChange(event.target.checked)}
+          aria-invalid={Boolean(error)} aria-describedby={described || undefined} />
         <span>{children}</span>
       </label>
+      {hint && <small className="acct-consent-hint" id={`signup-${id}-hint`}>{hint}</small>}
       <FieldError id={`signup-${id}-error`} message={error} />
     </div>
   );

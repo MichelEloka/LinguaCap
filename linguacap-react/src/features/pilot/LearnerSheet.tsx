@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Activity, AlarmClock, AlertTriangle, ArrowLeft, ArrowRight, BarChart3, Bell, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronRight,
-  ClipboardCheck, Clock, Compass, Dumbbell, Eye, FileSignature, Flag, HelpCircle, Hourglass, Layers, ListChecks, MessageCircle, MessagesSquare, Mic, Minus,
+  ClipboardCheck, Clock, Compass, Dumbbell, Eye, FileSignature, Flag, HelpCircle, History, Hourglass, Layers, ListChecks, MessageCircle, MessagesSquare, Mic, Minus,
   PauseCircle, Play, RefreshCw, Route, ShieldCheck, Target, Timer, Trophy, UserMinus,
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState, ProgressBar, StatCard, type BadgeTone } from '../../components/ui';
@@ -40,6 +40,7 @@ import { StaffQuestionsTab } from '../exchanges/QuestionsPage';
 import './reviews.css';
 import { OnlineBadge } from '../presence/OnlineBadge';
 import { LearnerSheetPrompt } from '../feedback/prompts';
+import { LearnerHistoryTab } from '../journal/LearnerHistoryTab';
 
 interface Sheet {
   profile: { id: string; displayName: string };
@@ -72,7 +73,8 @@ type SessionFilter = 'toutes' | 'a-faire' | 'retard' | 'terminees';
 const sessionFilters: { value: SessionFilter; label: string }[] = [
   { value: 'toutes', label: 'Toutes' }, { value: 'a-faire', label: 'À faire' }, { value: 'retard', label: 'En retard' }, { value: 'terminees', label: 'Terminées' },
 ];
-const tabIds = ['seances', 'parcours', 'resultats', 'entrainement', 'cine', 'questions', 'messages'] as const;
+/** « Historique » (EVO-099) : qui a fait quoi sur l'élève, pour son référent, les professeurs de son école et l'administration. */
+const tabIds = ['seances', 'parcours', 'resultats', 'entrainement', 'cine', 'questions', 'messages', 'historique'] as const;
 type SheetTab = typeof tabIds[number];
 /** Anciennes adresses : « Objectif et planning » est devenu « Parcours » ; « Ciné-club et mots », « Mots et cartes ». */
 const tabAliases: Record<string, SheetTab> = { objectif: 'parcours', cartes: 'cine', mots: 'cine' };
@@ -726,6 +728,7 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false, canRele
             { id: 'cine', label: 'Mots et cartes', icon: <Layers size={17} aria-hidden="true" /> },
             { id: 'questions', label: 'Questions', icon: <HelpCircle size={17} aria-hidden="true" /> },
             { id: 'messages', label: 'Messages', icon: <MessagesSquare size={17} aria-hidden="true" /> },
+            { id: 'historique', label: 'Historique', icon: <History size={17} aria-hidden="true" /> },
           ]} />
           <TabPanel id={tab} idPrefix="fiche">
             {tab === 'seances' && <SessionsTab sheet={sheet} token={token} onPath={() => openTab('parcours')} onChanged={() => { refresh(); pending.reload(); }} />}
@@ -745,6 +748,7 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false, canRele
             )}
             {tab === 'questions' && <StaffQuestionsTab token={token} learnerId={learnerId} />}
             {tab === 'messages' && <MessagesTab sheet={sheet} learnerId={learnerId} token={token} canMessage={canMessage} autoFocus={focusComposer} onSent={refresh} />}
+            {tab === 'historique' && <LearnerHistoryTab learnerId={learnerId} learnerName={sheet.profile.displayName} token={token} />}
           </TabPanel>
         </>
       )}

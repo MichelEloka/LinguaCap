@@ -86,6 +86,14 @@
       "title": "Utilisateurs : rangs et droits"
     },
     {
+      "id": "ecoles",
+      "title": "Écoles"
+    },
+    {
+      "id": "journal",
+      "title": "Journal des actions"
+    },
+    {
       "id": "indicateurs",
       "title": "Indicateurs"
     },
@@ -461,6 +469,18 @@
         "Ouvrir la fiche d’un élève qui a un planning."
       ],
       "expected": "Une pastille à flamme dans l’en-tête donne sa série de jours prévus tenus d’affilée et son record."
+    },
+    {
+      "id": "admin.fiche-eleve.historique",
+      "area": "fiche-eleve",
+      "title": "Lire l’historique d’un élève",
+      "where": "/espace/eleves/:learnerId?onglet=historique",
+      "steps": [
+        "Ouvrir la fiche d’un élève, onglet « Historique ».",
+        "Cliquer « Voir les actions plus anciennes » s’il apparaît."
+      ],
+      "expected": "Qui a fait quoi sur cet élève, par jour : ses professeurs (« Prénom Nom · École »), l’administration et lui-même ; jamais le texte d’un message.",
+      "condition": "Administration"
     },
     {
       "id": "admin.parcours.vue",
@@ -2262,6 +2282,18 @@
       "expected": "Une mauvaise adresse est refusée ; avec la bonne, « … est maintenant supra administrateur. Vous êtes chef administrateur. », l’espace affiche « Chef administrateur » et le nouveau supra disparaît de la liste."
     },
     {
+      "id": "admin.droits.gerer-ecoles",
+      "area": "droits",
+      "title": "Donner le droit « Gérer les écoles »",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un administrateur.",
+        "Dans « Droits », groupe « Écoles », activer « Gérer les écoles »."
+      ],
+      "expected": "« Droit « Gérer les écoles » donné. » s’affiche ; l’administrateur peut ensuite modifier, suspendre, réactiver et supprimer les écoles.",
+      "condition": "Supra ou chef administrateur"
+    },
+    {
       "id": "admin.indicateurs.consulter",
       "area": "indicateurs",
       "title": "Consulter les indicateurs du pilote",
@@ -2701,6 +2733,127 @@
       ],
       "expected": "La ligne compte les avis à traiter, comme le badge du lien « Avis » dans le menu, et cite les contenus mal notés ; elle ouvre la boîte de réception.",
       "condition": "Administration"
+    },
+    {
+      "id": "admin.ecoles.liste",
+      "area": "ecoles",
+      "title": "Consulter la liste des écoles",
+      "where": "/espace/ecoles",
+      "steps": [
+        "Ouvrir « Écoles » dans le menu.",
+        "Taper « lycée » dans « Rechercher une école ».",
+        "Choisir « Supprimées », puis « Suspendues », puis revenir à « Actives et suspendues »."
+      ],
+      "expected": "Chaque école montre sa couleur, son principal, ses professeurs, ses élèves, ses demandes en attente et son état ; la recherche et le filtre d’état réduisent la liste, les écoles supprimées n’apparaissent qu’avec leur filtre.",
+      "condition": "Administration"
+    },
+    {
+      "id": "admin.ecoles.fiche",
+      "area": "ecoles",
+      "title": "Ouvrir la fiche d’une école",
+      "where": "/espace/ecoles",
+      "steps": [
+        "Cliquer « École des Tilleuls ».",
+        "Parcourir « Présentation », « Professeurs », « Élèves », « Demandes en attente » et « Réglages »."
+      ],
+      "expected": "La fiche donne l’état, le principal, le code d’invitation et les compteurs ; chaque élève montre son professeur référent, chaque demande son auteur et sa date ; une école suspendue ou supprimée montre son motif interne.",
+      "condition": "Administration"
+    },
+    {
+      "id": "admin.ecoles.lecture-seule",
+      "area": "ecoles",
+      "title": "Consulter les écoles sans le droit de les gérer",
+      "where": "/espace/ecoles",
+      "steps": [
+        "Avec un administrateur sans le droit « Gérer les écoles », ouvrir « Écoles » puis une fiche."
+      ],
+      "expected": "« Vous consultez les écoles sans pouvoir les modifier » s’affiche ; la fiche n’offre ni « Modifier », ni « Nommer principal », ni suspension ou suppression, et explique quel droit demander.",
+      "condition": "Administrateur sans le droit « Gérer les écoles »"
+    },
+    {
+      "id": "admin.ecoles.modifier",
+      "area": "ecoles",
+      "title": "Modifier le nom, la description ou la couleur d’une école",
+      "where": "/espace/ecoles",
+      "steps": [
+        "Dans la fiche, cliquer « Modifier ».",
+        "Donner le nom d’une autre école, cliquer « Enregistrer », puis un nom libre.",
+        "Changer la description et la couleur, puis « Enregistrer »."
+      ],
+      "expected": "Un nom déjà pris est refusé avec « Ce nom d’école est déjà pris. » ; les changements valides s’affichent aussitôt avec « École modifiée. ».",
+      "condition": "Droit « Gérer les écoles »"
+    },
+    {
+      "id": "admin.ecoles.principal",
+      "area": "ecoles",
+      "title": "Changer le professeur principal",
+      "where": "/espace/ecoles",
+      "steps": [
+        "Dans « Professeurs », cliquer « Nommer principal » sur un autre professeur, puis confirmer."
+      ],
+      "expected": "Le professeur choisi porte « Principal » ; l’ancien principal reste professeur de l’école.",
+      "condition": "Droit « Gérer les écoles » ; école avec au moins deux professeurs"
+    },
+    {
+      "id": "admin.ecoles.suspendre",
+      "area": "ecoles",
+      "title": "Suspendre puis réactiver une école",
+      "where": "/espace/ecoles",
+      "steps": [
+        "Cliquer « Suspendre l’école », valider sans motif, puis avec un motif.",
+        "Cliquer « Réactiver l’école » et confirmer."
+      ],
+      "expected": "Sans motif, « Indiquez le motif. » ; suspendue, l’école montre son motif interne et disparaît de la recherche à l’inscription ; réactivée, elle redevient « Active ».",
+      "condition": "Droit « Gérer les écoles »"
+    },
+    {
+      "id": "admin.ecoles.supprimer",
+      "area": "ecoles",
+      "title": "Supprimer une école",
+      "where": "/espace/ecoles",
+      "steps": [
+        "Cliquer « Supprimer l’école ».",
+        "Saisir un motif, cocher « Je confirme la suppression définitive de cette école », puis confirmer."
+      ],
+      "expected": "Le bouton reste inactif sans la case ; supprimée, l’école n’a plus de membres, garde sa fiche avec son motif et ne figure plus que sous « Supprimées ».",
+      "condition": "Droit « Gérer les écoles »"
+    },
+    {
+      "id": "admin.journal.consulter",
+      "area": "journal",
+      "title": "Lire le journal des actions",
+      "where": "/espace/journal",
+      "steps": [
+        "Ouvrir « Journal » dans le menu.",
+        "Cliquer « Voir les actions plus anciennes » jusqu’à « Début du journal. »."
+      ],
+      "expected": "Les actions sont groupées par jour, les plus récentes d’abord ; chacune montre l’auteur « Prénom Nom · École », sa phrase, l’élève concerné (lien vers sa fiche) et l’heure, jamais le texte d’un message.",
+      "condition": "Administration"
+    },
+    {
+      "id": "admin.journal.filtres",
+      "area": "journal",
+      "title": "Filtrer le journal",
+      "where": "/espace/journal",
+      "steps": [
+        "Choisir un auteur, puis un élève, puis une école.",
+        "Choisir un type d’action, puis une période avec « Du » et « Au ».",
+        "Cliquer « Effacer les filtres »."
+      ],
+      "expected": "La liste ne garde que les actions qui répondent aux filtres ; sans résultat, « Aucune action pour ces filtres » s’affiche.",
+      "condition": "Administration"
+    },
+    {
+      "id": "admin.journal.supra-absent",
+      "area": "journal",
+      "title": "Actions du supra administrateur hors du journal",
+      "where": "/espace/journal",
+      "steps": [
+        "Avec le supra administrateur, suspendre une école.",
+        "Avec un autre administrateur, ouvrir le journal filtré sur cette école."
+      ],
+      "expected": "La suspension n’apparaît pas : le supra administrateur ne figure jamais dans le journal.",
+      "condition": "Accès au compte du supra administrateur"
     }
   ]
 }

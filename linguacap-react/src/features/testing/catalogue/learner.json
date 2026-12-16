@@ -971,6 +971,17 @@
       "expected": "Le message apparaît de lui-même dans la liste et dans le fil ouvert, en quelques secondes, sans recharger la page."
     },
     {
+      "id": "learner.messages.signature-ecole",
+      "area": "messages",
+      "title": "Voir l’école du professeur qui écrit",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir la conversation avec un professeur de son école."
+      ],
+      "expected": "Ses messages sont signés « Prénom Nom · École » ; un professeur hors de l’école de l’élève signe de son seul nom.",
+      "condition": "Élève membre d’une école"
+    },
+    {
       "id": "learner.exercices.niveau",
       "area": "exercices",
       "title": "Choisir le niveau dans l’espace exercices",

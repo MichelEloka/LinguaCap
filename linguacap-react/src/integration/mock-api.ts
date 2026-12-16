@@ -3799,7 +3799,12 @@ function loadExtensions(): Promise<Route[]> {
   });
   extensionRoutes ??= Promise.all([
     load('mock-admins', import('./mock-admins')), load('mock-ads', import('./mock-ads')), load('mock-locale', import('./mock-locale')),
-    load('mock-signup-settings', import('./mock-signup-settings')), load('mock-phone', import('./mock-phone')),
+    load('mock-signup-settings', import('./mock-signup-settings')),
+    // EVO-098, EVO-099 : écoles de l'inscription et de l'administration (avant mock-account, dont il contrôle l'intention
+    // d'école et l'accord d'analyse), accord d'analyse sur le profil, journal « qui a fait quoi ».
+    load('mock-school-admin', import('./mock-school-admin')), load('mock-consent', import('./mock-consent')),
+    load('mock-journal', import('./mock-journal')),
+    load('mock-phone', import('./mock-phone')),
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')),
     load('mock-feedback', import('./mock-feedback')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-reports', import('./mock-reports')),
@@ -3824,6 +3829,8 @@ export const RESTRICTED_ROUTES: readonly string[] = ['GET /me', 'GET /me/deletio
  */
 const PUBLIC_ROUTES: readonly string[] = ['GET /health', 'GET /public/languages', 'GET /public/ads', 'GET /public/signup-settings',
   'POST /public/signup'];
+/** Écoles de l'inscription (EVO-098), lues sans session : recherche par nom et école d'un code d'invitation. */
+const PUBLIC_SCHOOLS = /^\/public\/schools(\/code\/[^/]+)?$/;
 const restrictedMessages: Record<string, string> = {
   pending_approval: 'Votre demande d’inscription attend la validation de l’équipe LinguaCap.',
   deletion_scheduled: 'La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.',
@@ -3859,7 +3866,7 @@ async function dispatch(method: Method, path: string, token: string | undefined,
   const matching = [...await loadExtensions(), ...routes].filter(([verb, pattern]) => verb === method && pattern.test(url.pathname));
   if (!matching.length) throw notFound(`Route non simulée : ${method} ${url.pathname}.`);
   // /health, /public/languages, /public/ads et /public/signup se lisent sans session (comme la passerelle).
-  const isPublic = PUBLIC_ROUTES.includes(`${method} ${url.pathname}`);
+  const isPublic = PUBLIC_ROUTES.includes(`${method} ${url.pathname}`) || (method === 'GET' && PUBLIC_SCHOOLS.test(url.pathname));
   // Inscription à terminer (EVO-097) : seule route d'une session sans compte ; la passerelle ne lit pas de compte.
   const completion = method === 'POST' && url.pathname === '/signup/completion';
   const sessionRole = token?.startsWith('mock-') ? token.slice(5) : undefined;
