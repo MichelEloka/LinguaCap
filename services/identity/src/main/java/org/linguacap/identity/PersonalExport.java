@@ -302,6 +302,9 @@ class PersonalExport {
         }
         if (account.is("learner")) followers(connection, id, document.putArray("followers"));
         if (account.is("follower")) followed(connection, id, document.putArray("followedLearners"));
+        // Mineurs et pièces d'identité (EVO-102) : échéance et rappels de l'élève, vérifications du suiveur.
+        if (account.is("learner")) minor(connection, id, document);
+        if (account.is("follower")) identityChecks(connection, id, document.putArray("identityChecks"));
         if (account.is("learner") || account.is("teacher")) {
             teacherRequests(connection, id, account.is("learner"), document.putArray("teacherRequests"));
         }
@@ -437,6 +440,44 @@ class PersonalExport {
                     request.put("createdAt", text(rows, "created_at"));
                     request.put("expiresAt", text(rows, "expires_at"));
                     request.put("decidedAt", text(rows, "decided_at"));
+                }
+            }
+        }
+    }
+
+    /** Élève de moins de 15 ans : échéance en cours (null sans échéance) et rappels reçus (EVO-102). */
+    private static void minor(Connection connection, UUID learnerId, ObjectNode document) throws SQLException {
+        MinorStore.Minor minor = MinorStore.minor(connection, learnerId);
+        document.put("followerDeadline", minor == null ? null : IdentityStore.text(minor.deadline()));
+        ArrayNode reminders = document.putArray("minorReminders");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select deadline_at, day, sent_at from identity.minor_reminders
+                where learner_id = ? and audience = 'learner' order by sent_at
+                """)) {
+            query.setObject(1, learnerId);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    reminders.addObject().put("deadline", text(rows, "deadline_at")).put("day", rows.getInt("day"))
+                            .put("sentAt", text(rows, "sent_at"));
+                }
+            }
+        }
+    }
+
+    /** Vérifications de la pièce d'identité d'un suiveur : décisions et dates, jamais le fichier (EVO-102). */
+    private static void identityChecks(Connection connection, UUID followerId, ArrayNode list) throws SQLException {
+        try (PreparedStatement query = connection.prepareStatement("""
+                select mime_type, submitted_at, expires_at, decided_at, refusal_reason, file_erased_at,
+                       case when status = 'pending' and expires_at <= now() then 'expired' else status end as status
+                from identity.identity_checks where follower_id = ? order by submitted_at
+                """)) {
+            query.setObject(1, followerId);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    list.addObject().put("status", rows.getString("status")).put("mimeType", rows.getString("mime_type"))
+                            .put("submittedAt", text(rows, "submitted_at")).put("expiresAt", text(rows, "expires_at"))
+                            .put("decidedAt", text(rows, "decided_at")).put("refusalReason", rows.getString("refusal_reason"))
+                            .put("fileErasedAt", text(rows, "file_erased_at"));
                 }
             }
         }

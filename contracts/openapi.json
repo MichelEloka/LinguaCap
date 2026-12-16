@@ -30781,7 +30781,7 @@
           },
           "profile": {
             "type": "object",
-            "description": "Profil et acceptations des textes, suiveurs (relation, état, dates, sans adresse) ou élèves suivis, demandes de suivi (Identités)."
+            "description": "Profil et acceptations des textes, suiveurs (relation, état, dates, sans adresse) ou élèves suivis, demandes de suivi (Identités). EVO-102 : échéance du suiveur et rappels reçus d’un élève de moins de 15 ans (followerDeadline, minorReminders), vérifications d’identité d’un suiveur (identityChecks, sans le fichier)."
           },
           "learning": {
             "type": "object",
