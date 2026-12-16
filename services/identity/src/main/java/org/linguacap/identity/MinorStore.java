@@ -266,7 +266,10 @@ class MinorStore {
                 }
             }
             if (deadline == null || !target.is("learner")) return null;
+            // Suppression déjà demandée par le système (effacement interrompu, repris le lendemain) : aucun nouvel avis.
+            boolean already = target.deletion() != null && "system".equals(target.deletion().requestedBy());
             UUID deletionId = deletions.scheduleBySystem(connection, target, MinorRules.DELETION_REASON, requestId);
+            if (already) return deletionId;
             Map<String, Object> data = new HashMap<>();
             data.put("learnerId", learnerId.toString());
             data.put("teacherId", target.teacherId() == null ? null : target.teacherId().toString());
