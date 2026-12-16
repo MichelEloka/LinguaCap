@@ -139,6 +139,8 @@ class AdjustmentStore {
                     while (rows.next()) cancelled.add(row(rows));
                 }
             }
+            // Annulation par l'équipe (EVO-098) : visible dans le journal « qui a fait quoi ».
+            events.adjustmentCancelled(connection, pathId, cancelled);
             return cancelled;
         });
     }

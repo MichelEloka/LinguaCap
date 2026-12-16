@@ -55,8 +55,15 @@ class ExamStore {
     /**
      * Changement d'un examen de passage calculé sur la ligne verrouillée : nouvel état des épreuves, remise (première
      * remise ou nouvelle remise après une réouverture, à la date donnée), retour en cours après une réouverture.
+     * reopenedSection et extraMinutes : épreuve rouverte sur incident et minutes accordées (null sinon), annoncées à
+     * Suivi par assessment.exam_section_reopened (EVO-098).
      */
-    record PassageChange(ArrayNode sections, boolean submit, OffsetDateTime submittedAt, String submitKey, boolean reopen) {}
+    record PassageChange(ArrayNode sections, boolean submit, OffsetDateTime submittedAt, String submitKey, boolean reopen,
+                         String reopenedSection, Integer extraMinutes) {
+        PassageChange(ArrayNode sections, boolean submit, OffsetDateTime submittedAt, String submitKey, boolean reopen) {
+            this(sections, submit, submittedAt, submitKey, reopen, null, null);
+        }
+    }
 
     @FunctionalInterface
     interface PassageStep {
@@ -252,6 +259,7 @@ class ExamStore {
             }
             Attempt updated = find(connection, id, false);
             if (firstSubmit) emit(connection, "assessment.attempt_submitted", updated, true);
+            if (change.reopenedSection() != null) reopened(connection, updated, change);
             return updated;
         });
     }
@@ -412,6 +420,19 @@ class ExamStore {
         }
         Outbox.emit(connection, "assessment.outbox_events", type, "attempt", attempt.id().toString(), attempt.learnerId(),
                 null, data);
+    }
+
+    /**
+     * Épreuve d'un examen de passage rouverte sur incident par l'équipe (EVO-098, journal « qui a fait quoi ») :
+     * tentative, épreuve et minutes accordées, sans le motif ni clé enrollmentId (Suivi n'en tire pas d'objectif).
+     */
+    private void reopened(Connection connection, Attempt attempt, PassageChange change) throws SQLException {
+        var data = json.createObjectNode().put("attemptId", attempt.id().toString()).put("kind", attempt.kind())
+                .put("number", attempt.number()).put("status", attempt.status())
+                .put("section", change.reopenedSection());
+        if (change.extraMinutes() != null) data.put("extraMinutes", change.extraMinutes());
+        Outbox.emit(connection, "assessment.outbox_events", "assessment.exam_section_reopened", "attempt",
+                attempt.id().toString(), attempt.learnerId(), null, data);
     }
 
     private List<Attempt> list(String sql, UUID parameter) {

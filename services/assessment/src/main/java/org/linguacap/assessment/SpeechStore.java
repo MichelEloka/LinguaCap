@@ -18,6 +18,7 @@ import java.util.UUID;
 import org.jboss.logging.Logger;
 import org.linguacap.assessment.AssessmentResource.Grade;
 import org.linguacap.common.HttpError;
+import org.linguacap.common.Outbox;
 
 /**
  * Essais de répétition orale (EVO-043) : chaque essai reconnu est rescoré par le serveur ; dix essais reconnus au
@@ -167,6 +168,23 @@ class SpeechStore {
     }
 
     /**
+     * Répétition orale examinée par l'équipe (EVO-098, journal « qui a fait quoi ») : assessment.speech_reviewed, sujet
+     * « exercise » (la répétition appartient à un exercice ; aucun genre de sujet nouveau), identifiants et décision,
+     * sans l'enregistrement, la transcription ni le commentaire.
+     */
+    private void reviewed(Connection connection, Speech speech) throws SQLException {
+        ObjectNode data = json.createObjectNode().put("speechId", speech.id().toString())
+                .put("lessonId", speech.lessonId()).put("questionId", speech.questionId())
+                .put("activityId", speech.activityId())
+                .put("sessionId", speech.sessionId() == null ? null : speech.sessionId().toString())
+                .put("quizAttemptId", speech.quizAttemptId() == null ? null : speech.quizAttemptId().toString())
+                .put("decision", speech.reviewStatus())
+                .put("reviewedAt", speech.reviewedAt() == null ? null : speech.reviewedAt().toString());
+        Outbox.emit(connection, "assessment.outbox_events", "assessment.speech_reviewed", "exercise",
+                speech.id().toString(), speech.learnerId(), null, data);
+    }
+
+    /**
      * Décision du professeur sur un enregistrement : validé (la question devient juste) ou refusé (la question passe
      * « à revoir »). Si l'exercice est déjà remis, sa correction, son score et ses compteurs sont mis à jour.
      */
@@ -196,7 +214,9 @@ class SpeechStore {
                 update.executeUpdate();
             }
             if (speech.quizAttemptId() != null) updateExercise(connection, speech, decision, comment);
-            return find(connection, id, false);
+            Speech reviewed = find(connection, id, false);
+            reviewed(connection, reviewed);
+            return reviewed;
         });
     }
 

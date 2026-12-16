@@ -137,6 +137,7 @@ public class GoalResource {
             return pathResource.changeAvailability(path, access.viewer(callerId, row.learnerId()), request.days(),
                     request.targetDate() == null ? null : date(request.targetDate()));
         }
+        access.viewer(callerId, row.learnerId()).require(LearnerAccess.Decision.AVAILABILITY);
         List<Day> days = GoalRules.checkAvailability(request.days());
         LocalDate target = request.targetDate() == null ? null : date(request.targetDate());
         goals.replaceAvailability(enrollmentId, days, target);
@@ -173,6 +174,7 @@ public class GoalResource {
             pathResource.validateProposal(path, access.viewer(callerId, row.learnerId()), request.number());
             return view(goals.byId(enrollmentId), callerId);
         }
+        access.viewer(callerId, row.learnerId()).require(LearnerAccess.Decision.PATH_VALIDATION);
         if (!canValidate(callerId, row)) {
             throw HttpError.forbidden(accompanied(callerId, row)
                     ? "Le professeur référent valide le planning d’un élève accompagné."
@@ -195,7 +197,7 @@ public class GoalResource {
             pathResource.pausePath(path, access.viewer(callerId, row.learnerId()));
             return view(goals.byId(enrollmentId), callerId);
         }
-        requirePlanner(callerId, row);
+        requirePlanner(callerId, row, LearnerAccess.Decision.PAUSE);
         goals.pause(enrollmentId);
         return view(goals.byId(enrollmentId), callerId);
     }
@@ -215,7 +217,7 @@ public class GoalResource {
             active(row);
             return pathResource.resumePath(path, access.viewer(callerId, row.learnerId()), resume, target);
         }
-        requirePlanner(callerId, row);
+        requirePlanner(callerId, row, LearnerAccess.Decision.RESUME);
         GoalRules.checkDates(resume, target == null ? row.targetDate() : target, LocalDate.now(CourseRules.PILOT_ZONE));
         goals.planResume(enrollmentId, resume, target);
         return propose(goals.byId(enrollmentId), callerId, resume);
@@ -283,6 +285,7 @@ public class GoalResource {
         if (callerId.equals(row.learnerId())) {
             throw HttpError.forbidden("Le point de départ est confirmé par le professeur ou l’administration.");
         }
+        access.viewer(callerId, row.learnerId()).require(LearnerAccess.Decision.STARTING_POINT);
         active(row);
         if (request == null || request.acquiredModules() == null) throw HttpError.badRequest("Indiquez les modules acquis.");
         Set<String> trackModules = new HashSet<>();
@@ -415,17 +418,22 @@ public class GoalResource {
         return !identities.learner(callerId, row.learnerId()).path("teacherId").isNull();
     }
 
+    /** Validation d'un planning historique : jamais par un professeur de l'école qui n'est pas le référent (EVO-098). */
     private boolean canValidate(UUID callerId, GoalStore.EnrollmentRow row) {
-        boolean isLearner = callerId.equals(row.learnerId());
-        String role = isLearner ? "learner" : access.role(callerId);
-        return GoalRules.canValidate(isLearner, role, accompanied(callerId, row));
+        LearnerAccess.Viewer viewer = access.viewer(callerId, row.learnerId());
+        if (viewer.schoolTeacher()) return false;
+        return GoalRules.canValidate(viewer.learner(), viewer.learner() ? "learner" : viewer.role(), viewer.accompanied());
     }
 
-    /** Pause et reprise : le professeur référent ou l'administration, ou l'élève autonome lui-même. */
-    private void requirePlanner(UUID callerId, GoalStore.EnrollmentRow row) {
+    /**
+     * Pause et reprise : le professeur référent ou l'administration, ou l'élève autonome lui-même ; un professeur de
+     * l'école de l'élève qui n'est pas son référent reçoit 403 (EVO-098).
+     */
+    private void requirePlanner(UUID callerId, GoalStore.EnrollmentRow row, LearnerAccess.Decision decision) {
         if (callerId.equals(row.learnerId()) && accompanied(callerId, row)) {
             throw HttpError.forbidden("Votre professeur référent organise la pause et la reprise de votre parcours.");
         }
+        if (!callerId.equals(row.learnerId())) access.viewer(callerId, row.learnerId()).require(decision);
     }
 
     private static void active(GoalStore.EnrollmentRow row) {

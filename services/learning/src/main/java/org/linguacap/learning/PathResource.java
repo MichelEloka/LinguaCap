@@ -401,6 +401,7 @@ public class PathResource {
         UUID callerId = actor.id();
         PathRow path = readable(pathId);
         Viewer viewer = access.viewer(callerId, path.learnerId());
+        viewer.require(LearnerAccess.Decision.ADVANCE);
         if (!"active".equals(path.status())) throw HttpError.conflict("Ce parcours n’est plus actif.");
         List<StepRow> steps = paths.steps(pathId);
         StepRow active = activeStep(steps);
@@ -442,6 +443,7 @@ public class PathResource {
         UUID callerId = actor.id();
         PathRow path = readable(pathId);
         Viewer viewer = access.viewer(callerId, path.learnerId());
+        viewer.require(LearnerAccess.Decision.ADDITION);
         if (!viewer.educator()) throw HttpError.forbidden("Le professeur référent ou l’administration ajoute des cours.");
         if (!"active".equals(path.status())) throw HttpError.conflict("Des cours s’ajoutent à un parcours en cours.");
         boolean resource = request != null && request.resourceId() != null;
@@ -533,6 +535,7 @@ public class PathResource {
         UUID callerId = actor.id();
         PathRow path = readable(pathId);
         Viewer viewer = access.viewer(callerId, path.learnerId());
+        viewer.require(LearnerAccess.Decision.ADDITION_REMOVAL);
         if (!viewer.educator()) throw HttpError.forbidden("Le professeur référent ou l’administration retire un ajout.");
         AdditionRow row = paths.addition(additionId);
         if (row == null || !row.pathId().equals(pathId)) throw HttpError.notFound("Ajout introuvable.");
@@ -571,6 +574,7 @@ public class PathResource {
         UUID callerId = actor.id();
         PathRow path = readable(pathId);
         Viewer viewer = access.viewer(callerId, path.learnerId());
+        viewer.require(LearnerAccess.Decision.ADJUSTMENT);
         if (!viewer.educator()) throw HttpError.forbidden("Le professeur référent ou l’administration modifie une séance.");
         if (!"active".equals(path.status())) throw HttpError.conflict("Ce parcours n’est plus en cours.");
         if (path.pausedAt() != null) throw HttpError.conflict("Reprenez d’abord le parcours.");
@@ -607,6 +611,7 @@ public class PathResource {
         UUID callerId = actor.id();
         PathRow path = readable(pathId);
         Viewer viewer = access.viewer(callerId, path.learnerId());
+        viewer.require(LearnerAccess.Decision.ADJUSTMENT_CANCEL);
         if (!viewer.educator()) throw HttpError.forbidden("Le professeur référent ou l’administration annule une modification.");
         List<AdjustmentRow> cancelled = adjustments.cancel(pathId, adjustmentId, callerId);
         PathRow current = paths.byId(pathId);
@@ -832,6 +837,7 @@ public class PathResource {
     }
 
     PathProposal changeAvailability(PathRow path, Viewer viewer, List<Day> requested, LocalDate target) {
+        viewer.require(LearnerAccess.Decision.AVAILABILITY);
         PathRules.Permissions permissions = permissions(path, viewer);
         if (!permissions.canEditAvailability()) {
             if (!path.open()) throw HttpError.conflict("Ce parcours n’est plus actif.");
@@ -866,6 +872,7 @@ public class PathResource {
     }
 
     void validateProposal(PathRow path, Viewer viewer, int number) {
+        viewer.require(LearnerAccess.Decision.PATH_VALIDATION);
         if ("draft".equals(path.status())) {
             if (!viewer.learner()) throw HttpError.forbidden("L’élève valide lui-même son planning pour démarrer son parcours.");
             paths.start(path.id(), number, viewer.accompanied(), prerequisites(paths.steps(path.id()), viewer.callerId()));
@@ -888,6 +895,7 @@ public class PathResource {
     }
 
     void pausePath(PathRow path, Viewer viewer) {
+        viewer.require(LearnerAccess.Decision.PAUSE);
         if (viewer.learner() && viewer.accompanied()) {
             throw HttpError.forbidden("Votre professeur référent organise la pause et la reprise de votre parcours.");
         }
@@ -896,9 +904,11 @@ public class PathResource {
     }
 
     PathProposal resumePath(PathRow path, Viewer viewer, LocalDate resumeDate, LocalDate target) {
+        viewer.require(LearnerAccess.Decision.RESUME);
         if (viewer.learner() && viewer.accompanied()) {
             throw HttpError.forbidden("Votre professeur référent organise la pause et la reprise de votre parcours.");
         }
+        if (!viewer.learner() && !viewer.educator()) throw HttpError.forbidden("Vous ne pouvez pas reprendre ce parcours.");
         if (!"active".equals(path.status()) || path.pausedAt() == null) throw HttpError.conflict("Ce parcours n’est pas en pause.");
         if (target != null && !target.equals(path.targetDate())) {
             throw HttpError.conflict("La date cible d’un parcours démarré se modifie par un avenant au contrat.");

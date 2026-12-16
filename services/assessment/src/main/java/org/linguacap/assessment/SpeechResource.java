@@ -127,7 +127,8 @@ public class SpeechResource {
         SpeechStore.Speech speech = store.find(speechId);
         if (!callerId.equals(speech.learnerId())
                 && !ReviewQueueResource.canGrade(services, identityUrl, callerId, speech.learnerId())) {
-            throw HttpError.forbidden("Seuls l’élève, son professeur référent et son correcteur désigné consultent cette répétition.");
+            throw HttpError.forbidden("Seuls l’élève, ses professeurs, son correcteur désigné et l’administration"
+                    + " consultent cette répétition.");
         }
         return view(speech, callerId, sentence(speech, callerId), true);
     }
@@ -140,7 +141,8 @@ public class SpeechResource {
         UUID callerId = actor.id();
         SpeechStore.Speech speech = store.find(speechId);
         if (!ReviewQueueResource.canGrade(services, identityUrl, callerId, speech.learnerId())) {
-            throw HttpError.forbidden("Seuls le professeur référent, le correcteur désigné et l’administration valident cette répétition.");
+            throw HttpError.forbidden("Seuls les professeurs de l’élève, son correcteur désigné et l’administration"
+                    + " valident cette répétition.");
         }
         if (request == null || !"validated".equals(request.decision()) && !"rejected".equals(request.decision())) {
             throw HttpError.badRequest("Indiquez « validée » ou « refusée ».");

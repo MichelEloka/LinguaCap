@@ -26,6 +26,7 @@ class CineStore {
     private static final String UNIQUE_VIOLATION = "23505";
 
     @Inject AgroalDataSource dataSource;
+    @Inject LearningEvents events;
 
     @FunctionalInterface
     interface Work<T> {
@@ -152,10 +153,14 @@ class CineStore {
                 insert.setObject(4, recommendedBy);
                 insert.setString(5, role);
                 insert.setString(6, note);
+                FilmRecommendation created;
                 try (var rows = insert.executeQuery()) {
                     rows.next();
-                    return recommendation(rows);
+                    created = recommendation(rows);
                 }
+                // Proposition de l'équipe (EVO-098) : visible dans le journal « qui a fait quoi ».
+                events.filmRecommended(connection, created);
+                return created;
             }
         });
     }

@@ -21,9 +21,10 @@ import org.linguacap.common.HttpError;
 import org.linguacap.common.ServiceClient;
 
 /**
- * Cours proposé hors planning (EVO-014) : le professeur référent ou l'administration propose à l'élève une activité ou
- * un module d'une version de cours publiée de sa langue, ou une de ses ressources, avec une note de 300 caractères.
- * Sans effet sur le planning, le contrat ni les durées (règle du Ciné-club) ; l'élève l'écarte ou la marque terminée.
+ * Cours proposé hors planning (EVO-014) : le professeur référent, un professeur de l'école de l'élève (EVO-098) ou
+ * l'administration propose à l'élève une activité ou un module d'une version de cours publiée de sa langue, ou une de
+ * ses ressources, avec une note de 300 caractères. Sans effet sur le planning, le contrat ni les durées (règle du
+ * Ciné-club) : c'est un conseil, ouvert à tous les professeurs de l'élève ; l'élève l'écarte ou la marque terminée.
  */
 @Path("/v1/learning/course-recommendations")
 @Produces(MediaType.APPLICATION_JSON)
@@ -47,8 +48,8 @@ public class RecommendationResource {
         if (request == null || request.learnerId() == null) throw HttpError.badRequest("Indiquez l’élève.");
         UUID learnerId = LearnerAccess.parse(request.learnerId());
         LearnerAccess.Viewer viewer = access.viewer(callerId, learnerId);
-        if (!viewer.educator()) {
-            throw HttpError.forbidden("Le professeur référent ou l’administration propose des cours à l’élève.");
+        if (!viewer.staff()) {
+            throw HttpError.forbidden("Les professeurs de l’élève et l’administration lui proposent des cours.");
         }
         String note = request.note() == null ? "" : request.note().strip();
         if (note.length() > 300) throw HttpError.badRequest("La note tient en 300 caractères au plus.");
@@ -59,7 +60,7 @@ public class RecommendationResource {
         return Response.status(Response.Status.CREATED).entity(view(row, resourceViews(callerId, List.of(row)))).build();
     }
 
-    /** Propositions de l'élève (lui-même, son professeur référent ou l'administration avec learnerId). */
+    /** Propositions de l'élève (lui-même, ses professeurs ou l'administration avec learnerId). */
     @GET
     public RecommendationList list(@QueryParam("learnerId") String learnerId) {
         UUID callerId = actor.id();

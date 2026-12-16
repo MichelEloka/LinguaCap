@@ -392,6 +392,8 @@ class GoalStore {
                 update.setObject(4, enrollmentId);
                 update.executeUpdate();
             }
+            // Décision de l'équipe (EVO-098) : visible dans le journal « qui a fait quoi ».
+            events.startingPointConfirmed(connection, enrollmentId);
             return null;
         });
     }

@@ -14,21 +14,25 @@ import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.linguacap.common.Actor;
 import org.linguacap.common.HttpError;
+import org.linguacap.common.IdentityClient;
 import org.linguacap.common.ServiceClient;
 
 /**
  * Réglage par élève « Productions d'entraînement en auto-évaluation » (décision Q8, reprise de la Q17 de P2) : actif,
  * les productions de l'espace exercices et des examens blancs de l'élève n'entrent plus dans la file « Corrections » ;
  * l'élève remplit la grille (enregistrée pour un examen blanc : « estimation personnelle »). Les productions déjà dans
- * la file y restent. Lecture : l'élève, son professeur référent, son correcteur désigné, l'administration. Écriture : le
- * référent ; le correcteur désigné d'un élève autonome (sans référent) ; l'administration. Droits lus chez Identités
- * (comme ReviewQueueResource) ; un suiveur n'est jamais du personnel (403).
+ * la file y restent. Lecture : l'élève, son professeur référent, les professeurs de son école (EVO-098), son correcteur
+ * désigné, l'administration. Écriture : le référent ; le correcteur désigné d'un élève autonome (sans référent) ;
+ * l'administration. Un professeur de l'école qui n'est pas le référent ne pose pas ce réglage : il décide qui corrige
+ * l'élève (le régime de ses productions), pas une correction ; c'est une décision du référent (plan écoles, §2).
+ * Droits lus chez Identités (comme ReviewQueueResource) ; un suiveur n'est jamais du personnel (403).
  */
 @Path("/v1/assessments/grading-settings")
 @Produces(MediaType.APPLICATION_JSON)
 public class GradingSettingsResource {
     @Inject Actor actor;
     @Inject ServiceClient services;
+    @Inject IdentityClient identities;
     @Inject MockStore store;
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
@@ -42,7 +46,7 @@ public class GradingSettingsResource {
             boolean assigned = callerId.toString().equals(right.path("teacherId").asText())
                     || callerId.toString().equals(right.path("reviewerId").asText());
             if (!assigned && !right.path("canGrade").asBoolean()) {
-                throw HttpError.forbidden("Seuls l’élève, son professeur référent, son correcteur désigné et"
+                throw HttpError.forbidden("Seuls l’élève, ses professeurs, son correcteur désigné et"
                         + " l’administration voient ce réglage.");
             }
         }
@@ -59,7 +63,11 @@ public class GradingSettingsResource {
         }
         if (callerId.equals(learnerId)) throw HttpError.forbidden("Votre professeur ou votre correcteur règle l’auto-évaluation.");
         JsonNode right = right(callerId, learnerId);
-        String role = setterRole(callerId, right);
+        boolean admin = "admin".equals(identities.current(callerId).path("role").asText());
+        if (ReviewQueueResource.grader(callerId, admin, right) == ReviewQueueResource.Grader.SCHOOL_TEACHER) {
+            throw HttpError.forbidden("Seul le professeur référent de l’élève règle son auto-évaluation.");
+        }
+        String role = setterRole(callerId, admin, right);
         if (role == null) {
             throw HttpError.forbidden("Seuls le professeur référent, le correcteur désigné d’un élève autonome et"
                     + " l’administration règlent l’auto-évaluation.");
@@ -69,15 +77,18 @@ public class GradingSettingsResource {
 
     /**
      * Qui peut poser le réglage : le référent (teacher) ; le correcteur désigné habilité d'un élève sans référent
-     * (reviewer) ; l'administration (admin : seule autre personne habilitée à corriger chez Identités) ; null sinon.
+     * (reviewer) ; l'administration (admin) ; null sinon, et pour un professeur de l'école de l'élève qui n'est pas son
+     * référent (EVO-098 : Identités lui donne canGrade, ce qui ne suffit plus à désigner l'administration).
      */
-    static String setterRole(UUID callerId, JsonNode right) {
-        if (right == null || !right.path("canGrade").asBoolean()) return null;
-        if (callerId.toString().equals(right.path("teacherId").asText())) return "teacher";
-        if (callerId.toString().equals(right.path("reviewerId").asText())) {
-            return right.hasNonNull("teacherId") ? null : "reviewer";
-        }
-        return "admin";
+    static String setterRole(UUID callerId, boolean admin, JsonNode right) {
+        ReviewQueueResource.Grader grader = ReviewQueueResource.grader(callerId, admin, right);
+        if (grader == null) return null;
+        return switch (grader) {
+            case REFERENT -> "teacher";
+            case REVIEWER -> right.hasNonNull("teacherId") ? null : "reviewer";
+            case ADMIN -> "admin";
+            case SCHOOL_TEACHER -> null;
+        };
     }
 
     private JsonNode right(UUID callerId, UUID learnerId) {

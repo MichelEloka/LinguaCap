@@ -276,10 +276,20 @@ class MockStore {
         }
     }
 
-    /** Pose le réglage (référent, correcteur désigné d'un élève autonome, administration). */
+    /**
+     * Pose le réglage (référent, correcteur désigné d'un élève autonome, administration) et l'annonce à Suivi
+     * (EVO-098, journal « qui a fait quoi ») : assessment.grading_setting_changed, sujet « grading » (l'élève), données
+     * {learnerId, selfAssessPractice, setByRole}.
+     */
     Setting saveSetting(UUID learnerId, boolean selfAssess, UUID setBy, String setByRole) {
-        return transaction("save grading setting", connection -> saveSetting(connection, learnerId, selfAssess, setBy,
-                setByRole));
+        return transaction("save grading setting", connection -> {
+            Setting setting = saveSetting(connection, learnerId, selfAssess, setBy, setByRole);
+            ObjectNode data = json.createObjectNode().put("learnerId", learnerId.toString())
+                    .put("selfAssessPractice", selfAssess).put("setByRole", setByRole);
+            Outbox.emit(connection, "assessment.outbox_events", "assessment.grading_setting_changed", "grading",
+                    learnerId.toString(), learnerId, null, data);
+            return setting;
+        });
     }
 
     static Setting saveSetting(Connection connection, UUID learnerId, boolean selfAssess, UUID setBy, String setByRole)

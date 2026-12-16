@@ -103,7 +103,8 @@ public class MissionResource {
         MissionStore.Mission mission = store.find(missionId);
         if (callerId.equals(mission.learnerId())) return view(mission, callerId, false, true);
         if (!ReviewQueueResource.canGrade(services, identityUrl, callerId, mission.learnerId())) {
-            throw HttpError.forbidden("Seuls l’élève, son professeur référent et son correcteur désigné consultent cette mission.");
+            throw HttpError.forbidden("Seuls l’élève, ses professeurs, son correcteur désigné et l’administration"
+                    + " consultent cette mission.");
         }
         return view(mission, callerId, MissionRules.SUBMITTED.equals(mission.status()), true);
     }
@@ -180,7 +181,8 @@ public class MissionResource {
     }
 
     /**
-     * Retour du correcteur habilité (403 pour un professeur tiers) : « validée » ou « à reprendre ». Une mission à
+     * Retour du correcteur habilité (référent, professeur de l'école de l'élève, correcteur désigné, administration ;
+     * 403 pour un professeur tiers) : « validée » ou « à reprendre ». Une mission à
      * grille exige les points de chaque critère (400 sinon) ; une mission sans grille les refuse. La décision reste
      * celle du correcteur, quel que soit le score.
      */
@@ -191,7 +193,8 @@ public class MissionResource {
         UUID callerId = actor.id();
         MissionStore.Mission mission = store.find(missionId);
         if (!ReviewQueueResource.canGrade(services, identityUrl, callerId, mission.learnerId())) {
-            throw HttpError.forbidden("Seuls le professeur référent, le correcteur désigné et l’administration donnent un retour sur cette mission.");
+            throw HttpError.forbidden("Seuls les professeurs de l’élève, son correcteur désigné et l’administration"
+                    + " donnent un retour sur cette mission.");
         }
         if (request == null) throw HttpError.badRequest("Indiquez « validée » ou « à reprendre ».");
         String comment = MissionRules.checkReview(request.decision(), request.comment());
