@@ -433,6 +433,11 @@ class GoalStore {
         writeAvailability(connection, enrollmentId, days);
     }
 
+    /**
+     * Ajoute les séances d'une révision après toutes celles de l'inscription, écartées comprises : le numéro enregistré
+     * reste unique (unique (enrollment_id, position)) et sert à l'ordre et à l'historique. Le numéro montré à l'élève,
+     * au professeur et au suiveur est calculé à la lecture, sans trou (EVO-131, CourseRules.displayNumbers).
+     */
     private void insertSessions(Connection connection, UUID enrollmentId, int revision, JsonNode sessions) throws SQLException {
         int position;
         UUID learnerId;

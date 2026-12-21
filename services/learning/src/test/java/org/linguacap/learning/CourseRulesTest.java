@@ -242,4 +242,39 @@ class CourseRulesTest {
         if (node.isObject()) node.fieldNames().forEachRemaining(keys::add);
         node.forEach(child -> collect(child, keys));
     }
+
+    @Test
+    void lesSéancesSontNumérotéesSansTrouAprèsUneReplanification() {
+        // Cinq séances terminées (1 à 5), trente écartées par une replanification (6 à 35), puis la révision en cours
+        // (36 à 40) : l'élève voit 1 à 10, et non « séance 36 ».
+        List<CourseRules.NumberedSession> sessions = new ArrayList<>();
+        List<UUID> ids = new ArrayList<>();
+        for (int position = 1; position <= 40; position++) {
+            UUID id = UUID.nameUUIDFromBytes(("seance-" + position).getBytes());
+            ids.add(id);
+            sessions.add(new CourseRules.NumberedSession(id, position, position <= 5 || position >= 36));
+        }
+        java.util.Collections.reverse(sessions);
+        var numbers = CourseRules.displayNumbers(sessions);
+        for (int position = 1; position <= 5; position++) assertEquals(position, numbers.get(ids.get(position - 1)));
+        for (int position = 36; position <= 40; position++) assertEquals(position - 30, numbers.get(ids.get(position - 1)));
+        assertEquals(6, numbers.get(ids.get(5)), "Une séance écartée prend le numéro de la suivante");
+        assertEquals(6, numbers.get(ids.get(34)));
+    }
+
+    @Test
+    void uneSéanceTerminéeAprèsUneSéanceÉcartéeResteDansLOrdre() {
+        // Séance 3 écartée (non terminée), séance 4 terminée avant elle : 1, 2, 3 (ex-4), puis la révision 5 → 4.
+        UUID one = UUID.randomUUID();
+        UUID two = UUID.randomUUID();
+        UUID dropped = UUID.randomUUID();
+        UUID four = UUID.randomUUID();
+        UUID five = UUID.randomUUID();
+        var numbers = CourseRules.displayNumbers(List.of(new CourseRules.NumberedSession(five, 5, true),
+                new CourseRules.NumberedSession(four, 4, true), new CourseRules.NumberedSession(dropped, 3, false),
+                new CourseRules.NumberedSession(two, 2, true), new CourseRules.NumberedSession(one, 1, true)));
+        assertEquals(List.of(1, 2, 3, 3, 4), List.of(numbers.get(one), numbers.get(two), numbers.get(dropped),
+                numbers.get(four), numbers.get(five)));
+        assertTrue(CourseRules.displayNumbers(List.of()).isEmpty());
+    }
 }

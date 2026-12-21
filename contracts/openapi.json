@@ -18758,7 +18758,8 @@
           },
           "position": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "Numéro affiché de la séance (EVO-131) : 1, 2, 3… sans trou dans l’inscription, séances terminées puis séances du planning en vigueur. Les séances écartées par une replanification ne comptent pas ; lue seule, une séance écartée prend le numéro de la suivante."
           },
           "moduleId": {
             "$ref": "#/components/schemas/Slug"

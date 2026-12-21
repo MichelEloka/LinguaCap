@@ -662,6 +662,19 @@
       "condition": "Parcours terminé"
     },
     {
+      "id": "learner.planning.numeros-apres-replanification",
+      "area": "planning",
+      "title": "Numéros des séances après une replanification",
+      "where": "/espace/planning",
+      "steps": [
+        "Terminer deux ou trois séances.",
+        "Changer ses jours d’étude, puis valider la nouvelle proposition de planning.",
+        "Lire « Séance … sur … » sur « Aujourd’hui », puis les numéros dans « Mon planning » et dans une séance ouverte."
+      ],
+      "expected": "Les séances restent numérotées 1, 2, 3… sans trou : les séances terminées gardent leur numéro et la suivante porte le numéro d’après (par exemple « Séance 4 sur 30 », jamais « Séance 36 »).",
+      "condition": "Au moins une séance terminée"
+    },
+    {
       "id": "learner.bibliotheque.niveaux",
       "area": "bibliotheque",
       "title": "Choisir un niveau dans la bibliothèque",

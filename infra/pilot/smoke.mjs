@@ -1432,7 +1432,23 @@ const a1Replanned = await post(goalPath(a1Course.id, 'proposal/validate'), teach
 assert.ok(a1Replanned.supersededSessions >= 1 && !a1Replanned.sessions.some((session) => session.id === a1Late.id),
   'La séance en retard est replanifiée');
 assert.equal(a1Replanned.sessions.filter((session) => session.status === 'completed').length, 2, 'Les séances faites restent acquises');
-const a1Sheet = await api(`/tracking/learners/${a1Learner.id}`, teacher.token);
+// Numéros des séances après une replanification (EVO-131) : en base, la révision en cours reste numérotée après les
+// séances écartées ; l'élève et son référent voient pourtant 1, 2, 3… sans trou (planning, accueil, séance lue seule).
+{
+  const numbers = (sessions) => sessions.map((session) => session.position).sort((a, b) => a - b);
+  const expected = a1Replanned.sessions.map((_, index) => index + 1);
+  assert.deepEqual(numbers(a1Replanned.sessions), expected, 'Planning validé : séances numérotées sans trou');
+  assert.deepEqual(numbers((await api('/learning/enrollment', a1Learner.token)).sessions), expected, 'Accueil de l’élève : 1 à N');
+  assert.ok(Number(localQuery(local.container, `select max(position) from learning.sessions
+    where enrollment_id = '${a1Course.id}' and superseded_at is null;`)) > expected.length, 'En base, le numéro enregistré saute les séances écartées');
+  const next = [...a1Replanned.sessions].sort((a, b) => a.position - b.position).find((session) => session.status !== 'completed');
+  assert.equal(next.position, 3, 'Après deux séances faites, la suivante est la séance 3');
+  assert.equal((await api(`/learning/sessions/${next.id}`, a1Learner.token)).session.position, 3, 'Séance lue seule : même numéro');
+  assert.equal((await api(`/learning/sessions/${next.id}`, teacher.token)).session.position, 3, 'Le référent voit le même numéro');
+  console.log('Recette « numéros des séances » (EVO-131) réussie · 1 à N sans trou après une replanification, accueil, '
+    + 'séance lue seule, référent.');
+}
+const a1Sheet =await api(`/tracking/learners/${a1Learner.id}`, teacher.token);
 assert.ok(a1Sheet.results.filter((grade) => grade.kind !== 'diagnostic').length >= 1, 'Les résultats apparaissent dans la fiche');
 
 // A2 autonome : prérequis par le diagnostic, planning validé par l'élève, séance, bilan puis examen blanc corrigés.
