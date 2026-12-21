@@ -2,7 +2,7 @@
 // tribune sur les assemblées citoyennes tirées au sort (Bürgerräte), suivre une réunion publique sur un budget participatif
 // avec prise de notes, lire une dépêche sur une pétition. Grammaire : relatives avec wer, was et wo(r) + préposition,
 // complément du nom au génitif, relatif au génitif (dessen, deren).
-// Textes, dialogues et exercices originaux LinguaKarl (ville fictive de Wendelstedt, personnages fictifs).
+// Textes, dialogues et exercices originaux LinguaKlar (ville fictive de Wendelstedt, personnages fictifs).
 import { aide, C2, choice, fill, order, match } from '../../lib.mjs';
 
 /** « Richtig / falsch / steht nicht im Text » : r, f ou n pour la bonne réponse. */
@@ -17,7 +17,7 @@ export default {
   title: 'Gesellschaft: Demokratie gestalten, mitreden, mitentscheiden',
   objective: 'Comprendre une tribune argumentée sur les assemblées citoyennes et repérer la position de l’autrice, suivre une réunion publique en prenant des notes détaillées, lire une dépêche sur une pétition ; employer les relatives avec wer, was et wo(r) + préposition et le complément du nom au génitif (dessen, deren).',
   grammarFocus: ['relativsaetze-wer-was', 'genitivattribut'],
-  sources: ['Textes, dialogues et exercices originaux LinguaKarl (ville et personnages fictifs).'],
+  sources: ['Textes, dialogues et exercices originaux LinguaKlar (ville et personnages fictifs).'],
 
   vocabulary: [
     { word: 'Bürgerbeteiligung', article: 'die', plural: 'Bürgerbeteiligungen', partOfSpeech: 'noun', translation: 'la participation citoyenne',

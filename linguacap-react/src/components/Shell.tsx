@@ -39,7 +39,7 @@ export const workspaceLinks = {
 export const workspaceNames = { learner: 'Espace élève', teacher: 'Espace professeur', admin: 'Administration' };
 
 export function Logo({ footer = false }: { footer?: boolean }) {
-  return <Link className={`brand${footer ? ' brand-footer' : ''}`} to="/" aria-label="LinguaKarl, accueil"><BrandLogo size={footer ? 22 : 28} /></Link>;
+  return <Link className={`brand${footer ? ' brand-footer' : ''}`} to="/" aria-label="LinguaKlar, accueil"><BrandLogo size={footer ? 22 : 28} /></Link>;
 }
 
 export function Header() {

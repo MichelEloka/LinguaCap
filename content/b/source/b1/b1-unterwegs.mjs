@@ -15,8 +15,8 @@ export default {
   objective: 'Comprendre une annonce de perturbation et un échange au guichet, comparer deux trajets, exprimer une concession (obwohl, trotzdem) et employer wegen, trotz, statt et während avec le génitif.',
   grammarFocus: ['obwohl-trotzdem', 'genitiv-praepositionen'],
   sources: [
-    'Textes, dialogues, annonces et exercices originaux LinguaKarl.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : avis de perturbation, dialogue du train supprimé avant le concert.',
+    'Textes, dialogues, annonces et exercices originaux LinguaKlar.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKlar) : avis de perturbation, dialogue du train supprimé avant le concert.',
   ],
 
   vocabulary: [

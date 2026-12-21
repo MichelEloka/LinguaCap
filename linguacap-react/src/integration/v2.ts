@@ -605,7 +605,7 @@ export const contractStatusTones: Record<ContractStatus, 'amber' | 'blue' | 'gre
   pending_teacher: 'amber', pending_learner: 'blue', accepted: 'green', rejected: 'red', superseded: 'neutral', withdrawn: 'neutral',
 };
 export const contractProposerLabels: Record<ContractProposer, string> = {
-  learner: 'Élève', teacher: 'Professeur', admin: 'Administration', system: 'LinguaKarl',
+  learner: 'Élève', teacher: 'Professeur', admin: 'Administration', system: 'LinguaKlar',
 };
 
 export const pathStatusLabels: Record<PathStatus, string> = {

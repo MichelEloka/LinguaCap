@@ -7,8 +7,8 @@
   ],
   "audioProfile": "b1-suite",
   "sources": [
-    "Textes, dialogues et exercices originaux LinguaKarl.",
-    "Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : justifier le choix d’une formation, comparer deux offres avec un conseiller."
+    "Textes, dialogues et exercices originaux LinguaKlar.",
+    "Situations reprises et réécrites du brouillon B1 V1 (LinguaKlar) : justifier le choix d’une formation, comparer deux offres avec un conseiller."
   ],
   "layer": "content/b/source/b1/b1-lernen-atelier.mjs",
   "vocabulary": [
@@ -1099,7 +1099,7 @@
           "text": "Deshalb habe ich mich für Kurs A entschieden. Eine Frage habe ich aber noch: Kann man eine Stunde nachholen, wenn man krank ist?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1113,7 +1113,7 @@
           "text": "Sprachschule am Markt, Sie sprechen mit Frau Wendt. Was kann ich für Sie tun?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1127,7 +1127,7 @@
           "text": "Der Intensivkurs im Juli ist leider schon voll. Möchten Sie auf die Warteliste?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1141,7 +1141,7 @@
           "text": "Wir haben auch einen Onlinekurs am Abend. Wäre das eine Alternative für Sie?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1155,7 +1155,7 @@
           "text": "Gut, dann schicke ich Ihnen alle Informationen per E-Mail."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1234,7 +1234,7 @@
           "text": "Wie groß sind meine Chancen, noch einen Platz zu bekommen?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1247,7 +1247,7 @@
           "text": "Könnten Sie mir sagen, wie oft man sich online trifft?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1260,7 +1260,7 @@
           "text": "Das wäre sehr nett. Soll ich Ihnen meine Adresse buchstabieren?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1373,7 +1373,7 @@
           "text": "die Anzahlung, die Anzahlungen"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

@@ -4,7 +4,7 @@
  * Vague 3 : équivalences indicatives du niveau visé (EVO-019) et carte de l'examen de passage du niveau en cours
  * (EVO-017 : épreuve à passer, correction en cours, examen à repasser à partir du …).
  * Vague 4 (EVO-021) : objectif « certificat » dans l'en-tête et le contrat (« Objectif : telc Deutsch B1 · session le … ») ;
- * en fin de parcours, le niveau validé par LinguaKarl, l'objectif et le dernier examen blanc au format (jamais « certificat
+ * en fin de parcours, le niveau validé par LinguaKlar, l'objectif et le dernier examen blanc au format (jamais « certificat
  * obtenu »).
  */
 import { useEffect, useState } from 'react';
@@ -160,7 +160,7 @@ function useLastMockPercent(token: string, certificate: TargetCertificate | null
   return percent;
 }
 
-/** Fin de parcours : niveau validé par LinguaKarl ; avec un certificat visé, l'objectif et le dernier examen blanc. */
+/** Fin de parcours : niveau validé par LinguaKlar ; avec un certificat visé, l'objectif et le dernier examen blanc. */
 function CompletedCallout({ token, path }: { token: string; path: PathView }) {
   const certificate = path.targetCertificate ?? null;
   const percent = useLastMockPercent(token, certificate, path.status === 'completed');
@@ -170,7 +170,7 @@ function CompletedCallout({ token, path }: { token: string; path: PathView }) {
   return (
     <Callout tone="success" title="Parcours terminé">
       <p className="lpa-done-line">
-        Vous avez validé le niveau {path.targetLevel} de LinguaKarl. Votre objectif : {certificateName(certificate)}.
+        Vous avez validé le niveau {path.targetLevel} de LinguaKlar. Votre objectif : {certificateName(certificate)}.
         {percent !== null && certificate.format ? ` Dernier examen blanc au format ${familyLabel(certificate.format)} : ${percent} %.` : ''}
       </p>
       {path.examDate && <p className="lpa-done-line">Votre session est prévue le {examDateText(path.examDate)} : bonne préparation !</p>}

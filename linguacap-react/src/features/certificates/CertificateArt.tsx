@@ -1,5 +1,5 @@
 /**
- * Le certificat LinguaKarl affiché dans la page : le dessin vectoriel de certificate-art.ts inséré tel quel, qui prend
+ * Le certificat LinguaKlar affiché dans la page : le dessin vectoriel de certificate-art.ts inséré tel quel, qui prend
  * la largeur de son conteneur (proportions A4 paysage gardées) et emploie les polices de l'application. Une image pour
  * les lecteurs d'écran (description complète) ; jamais traduit (document en français).
  */

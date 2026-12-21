@@ -1,4 +1,4 @@
--- Vérifie l'isolation des rôles SQL d'exécution LinguaKarl (DEV-009).
+-- Vérifie l'isolation des rôles SQL d'exécution LinguaKlar (DEV-009).
 -- Chaque rôle lingua_<service> n'accède qu'à son schéma, sans droit de DDL ni privilège étendu.
 -- Exécuté en recette (Supabase local) et après les migrations de production. Lecture seule : échoue au premier écart.
 DO $isolation$
@@ -57,7 +57,7 @@ BEGIN
     END LOOP;
 
     IF cardinality(violations) > 0 THEN
-        RAISE EXCEPTION 'Isolation SQL LinguaKarl rompue :%', E'\n- ' || array_to_string(violations, E'\n- ');
+        RAISE EXCEPTION 'Isolation SQL LinguaKlar rompue :%', E'\n- ' || array_to_string(violations, E'\n- ');
     END IF;
     RAISE NOTICE 'Isolation SQL vérifiée pour % rôles de service.', cardinality(services);
 END

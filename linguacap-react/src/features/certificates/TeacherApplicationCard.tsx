@@ -1,6 +1,6 @@
 /**
  * « Devenir professeur » (EVO-108 à EVO-111), dans l'onglet « Certificats » du profil de l'élève : proposé à l'élève majeur
- * titulaire d'un certificat LinguaKarl de niveau B1 ou plus. Présentation du projet (40 à 1 500 caractères), langue
+ * titulaire d'un certificat LinguaKlar de niveau B1 ou plus. Présentation du projet (40 à 1 500 caractères), langue
  * enseignée (l'allemand), puis l'état de la demande (en attente, refusée avec le motif) ; la réponse arrive dans la cloche.
  * À l'acceptation, le compte devient un compte de professeur : parcours d'élève clos, certificats et historique gardés.
  */
@@ -61,7 +61,7 @@ export function TeacherApplicationCard({ token, bestLevel }: { token: string; be
       setMotivation('');
       setAdult(false);
       setWriting(false);
-      toast('Demande envoyée : l’équipe LinguaKarl vous répondra dans votre cloche.');
+      toast('Demande envoyée : l’équipe LinguaKlar vous répondra dans votre cloche.');
     } catch (failure) {
       setFormError(errorText(failure));
     } finally {
@@ -71,7 +71,7 @@ export function TeacherApplicationCard({ token, bestLevel }: { token: string; be
 
   const card = (children: ReactNode) => (
     <Card title="Devenir professeur" icon={<GraduationCap size={18} />}
-      description="Avec un certificat LinguaKarl B1 ou plus, vous pouvez enseigner les niveaux inférieurs au vôtre.">
+      description="Avec un certificat LinguaKlar B1 ou plus, vous pouvez enseigner les niveaux inférieurs au vôtre.">
       <div className="lcert-apply">{children}</div>
     </Card>
   );
@@ -94,7 +94,7 @@ export function TeacherApplicationCard({ token, bestLevel }: { token: string; be
         <span className="mn-state-icon" aria-hidden="true"><Hourglass size={18} /></span>
         <div className="mn-state-text">
           <strong>{application.submittedAt ? `Demande envoyée le ${certificateDate(application.submittedAt)}` : 'Demande envoyée'}</strong>
-          <p>L’équipe LinguaKarl l’examine ; vous recevez sa réponse dans votre cloche. Votre parcours d’élève continue en attendant.</p>
+          <p>L’équipe LinguaKlar l’examine ; vous recevez sa réponse dans votre cloche. Votre parcours d’élève continue en attendant.</p>
           {application.motivation && <p className="lcert-motivation">{application.motivation}</p>}
         </div>
       </div>,
@@ -119,11 +119,11 @@ export function TeacherApplicationCard({ token, bestLevel }: { token: string; be
         </div>
       )}
       {!eligible ? (
-        <p className="lcert-muted">{application.reason ?? 'Devenir professeur demande un certificat LinguaKarl de niveau B1 au moins.'}</p>
+        <p className="lcert-muted">{application.reason ?? 'Devenir professeur demande un certificat LinguaKlar de niveau B1 au moins.'}</p>
       ) : !writing ? (
         <>
           {!refused && bestLevel && levels.length > 0 && (
-            <p className="lcert-muted">{`Votre certificat ${bestLevel} vous permettrait d’enseigner les niveaux ${levelList(levels)} sur LinguaKarl.`}</p>
+            <p className="lcert-muted">{`Votre certificat ${bestLevel} vous permettrait d’enseigner les niveaux ${levelList(levels)} sur LinguaKlar.`}</p>
           )}
           <div>
             <button type="button" className="btn btn-primary" onClick={() => setWriting(true)}>

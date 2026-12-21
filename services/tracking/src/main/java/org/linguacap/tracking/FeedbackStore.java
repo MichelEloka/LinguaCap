@@ -608,7 +608,7 @@ class FeedbackStore {
     }
 
     /**
-     * Réponse à « Recommanderiez-vous LinguaKarl ? » sous le verrou du compte : un clientId déjà reçu rend la réponse
+     * Réponse à « Recommanderiez-vous LinguaKlar ? » sous le verrou du compte : un clientId déjà reçu rend la réponse
      * enregistrée ; 409 si une réponse date de moins de 80 jours ; un commentaire crée un avis (kind nps) ; l'invitation
      * montrée dans les 24 h est notée comme suivie.
      */
@@ -699,7 +699,7 @@ class FeedbackStore {
         return transaction("reply to feedback", connection -> reply(connection, id, actorId, text, clientId, now));
     }
 
-    /** Réponse visible de l'auteur (signée « L'équipe LinguaKarl » pour lui) ; avis feedback_answered à l'auteur. */
+    /** Réponse visible de l'auteur (signée « L'équipe LinguaKlar » pour lui) ; avis feedback_answered à l'auteur. */
     static Replied reply(Connection connection, UUID id, UUID actorId, String text, UUID clientId, OffsetDateTime now)
             throws SQLException {
         FeedbackRow row = locked(connection, id);

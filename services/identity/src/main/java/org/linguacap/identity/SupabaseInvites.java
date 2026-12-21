@@ -95,7 +95,7 @@ class SupabaseInvites {
 
     /**
      * Lien d'activation d'une inscription publique (EVO-016). Renvoie null, sans rien envoyer, si l'adresse a déjà un
-     * compte d'authentification inconnu de LinguaKarl : la demande est alors abandonnée en silence (aucune
+     * compte d'authentification inconnu de LinguaKlar : la demande est alors abandonnée en silence (aucune
      * énumération des comptes). 409 si la limite d'envoi est atteinte, 503 si Supabase est indisponible.
      */
     UUID sendSignup(String email, String displayName, UUID knownUserId, boolean immediate) {
@@ -126,7 +126,7 @@ class SupabaseInvites {
 
     /**
      * Lien d'activation d'un professeur invité par le principal d'une école (EVO-104) : le message nomme l'école ;
-     * mêmes réponses que {@link #send} (409 si l'adresse a déjà un compte d'authentification inconnu de LinguaKarl).
+     * mêmes réponses que {@link #send} (409 si l'adresse a déjà un compte d'authentification inconnu de LinguaKlar).
      */
     UUID sendSchoolTeacher(String email, String displayName, UUID knownUserId, String schoolName) {
         UUID userId = deliver(email, displayName, knownUserId, Purpose.SCHOOL_TEACHER, false,

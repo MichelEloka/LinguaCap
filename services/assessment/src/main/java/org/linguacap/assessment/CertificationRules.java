@@ -11,7 +11,7 @@ import java.util.Set;
 import org.linguacap.common.HttpError;
 
 /**
- * Certificats LinguaKarl et professeurs certifiés (EVO-108 à EVO-111), côté Évaluations, sans accès à la base : testées
+ * Certificats LinguaKlar et professeurs certifiés (EVO-108 à EVO-111), côté Évaluations, sans accès à la base : testées
  * unitairement. Les droits viennent d'Identités ({@code POST /v1/internal/identity/graders}, une ligne par élève) :
  * <ul>
  *   <li>{@code canGradeCertification} : l'appelant corrige l'examen de PASSAGE de l'élève comme correcteur indépendant
@@ -23,7 +23,7 @@ import org.linguacap.common.HttpError;
  *   corriger (null : aucune limite) ; {@code levelMessage} : refus à afficher (« Votre certificat B1 vous permet
  *   d’enseigner jusqu’au niveau A2. »).</li>
  * </ul>
- * À la réussite d'un examen de passage, Évaluations demande à Identités le certificat LinguaKarl du niveau
+ * À la réussite d'un examen de passage, Évaluations demande à Identités le certificat LinguaKlar du niveau
  * ({@code POST /v1/internal/identity/certificates}, rejouable par tentative).
  */
 final class CertificationRules {
@@ -31,7 +31,7 @@ final class CertificationRules {
             + "professeur référent de l’élève, ni un professeur de son école.";
     /** Refus par défaut quand Identités ne donne pas de message (niveau hors des niveaux enseignables). */
     static final String LEVEL_REFUSED = "Votre certificat de langue ne vous permet pas de corriger ce niveau.";
-    /** Niveaux certifiés par LinguaKarl (le certificat s'arrête au B2). */
+    /** Niveaux certifiés par LinguaKlar (le certificat s'arrête au B2). */
     static final Set<String> CERTIFIED_LEVELS = Set.of("A1", "A2", "B1", "B2");
     /** Épreuves de l'examen de passage → compétences du certificat, dans l'ordre du certificat. */
     static final Map<String, String> SKILLS = skills();

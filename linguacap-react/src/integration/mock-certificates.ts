@@ -1,5 +1,5 @@
 /*
- * Simulateur · certificats LinguaKarl et professeurs certifiés (EVO-108 à EVO-111, décisions du 16/12/2026), aux formes de
+ * Simulateur · certificats LinguaKlar et professeurs certifiés (EVO-108 à EVO-111, décisions du 16/12/2026), aux formes de
  * certificates.ts et language-certificates.ts. Branché par mock-api.ts tôt dans les modules d'extension (avant
  * mock-account, mock-exams et mock-directory, dont il complète ou garde des routes par `next()`). Données dans
  * `extensionState('certificates')` (`?reset` les efface) ; les scans déposés restent en mémoire (adresses `blob:`), jamais
@@ -18,11 +18,11 @@
  *   `…/verify`, `…/refuse` `{ reason }` ; `POST /admin/certificates/{code}/revoke` `{ reason }`. Contrôles automatiques
  *   (`checks`) : organisme non reconnu, numéro trop court, date dans le futur, même numéro sur un autre compte.
  * - Devenir professeur : `GET|POST /me/teacher-application` (élève majeur — ici : non marqué « moins de 15 ans » — titulaire
- *   d'un certificat LinguaKarl B1 ou plus) ; administration (`signups.decide`) : `GET /admin/teacher-applications?status=`
+ *   d'un certificat LinguaKlar B1 ou plus) ; administration (`signups.decide`) : `GET /admin/teacher-applications?status=`
  *   (route supposée, absente du plan), `POST …/{id}/approve|refuse`. À l'approbation : rôle professeur (accueil du
  *   professeur à faire), parcours d'élève clos, référent et suiveurs prévenus et détachés, adhésion d'élève à l'école
  *   terminée, certificats gardés.
- * - Qualification des professeurs (`teaching` de `GET /me`) : certificat LinguaKarl valide ou externe vérifié de niveau B1
+ * - Qualification des professeurs (`teaching` de `GET /me`) : certificat LinguaKlar valide ou externe vérifié de niveau B1
  *   au moins → `qualified`, niveaux enseignables strictement inférieurs ; sinon échéance de 30 jours (posée à la première
  *   lecture pour un professeur sans échéance) : `pending` (certificat en attente), `missing`, puis `expired`. Pendant les
  *   30 jours, le professeur garde l'annuaire et prend de nouveaux élèves ; ensuite, il garde ses élèves mais quitte
@@ -34,7 +34,7 @@
  *   B2 (Goethe-Institut, vérifié), les fiches d'exemple de l'annuaire aussi ; Hugo Petit a un Goethe B1 en attente.
  * - Examen de passage : la file et la correction reviennent aux correcteurs indépendants (droit `certificates.grade`),
  *   jamais au référent de l'élève ni à un professeur de son école (copie lisible, `canGrade` faux) ; la réussite délivre le
- *   certificat LinguaKarl du niveau (rejouable par tentative), l'élève et son référent sont prévenus.
+ *   certificat LinguaKlar du niveau (rejouable par tentative), l'élève et son référent sont prévenus.
  * - Cloche : « À traiter » `language_certificates`, `certification_grading`, `teacher_applications` ; avis
  *   `certificate_issued`, `certificate_revoked`, `teacher_certificate_required|verified|refused|expired`,
  *   `teacher_application_approved|refused`.
@@ -78,7 +78,7 @@ const rank = (level: string) => (LEVELS as readonly string[]).indexOf(level);
 // ---------------------------------------------------------------------------------------------------------------------
 
 interface SkillRec { skill: 'lecture' | 'ecoute' | 'ecrit' | 'oral'; score: number }
-interface LinguaKarlRec {
+interface LinguaKlarRec {
   id: string; userId: string; code: string; status: 'valid' | 'revoked'; holderName: string; levelCode: string; issuedAt: string;
   examTitle: string; skills: SkillRec[]; examAttemptId: string | null; revokedAt: string | null; revokedReason: string | null; revokedBy: string | null;
 }
@@ -97,7 +97,7 @@ interface ApplicationRec {
   submittedAt: string; decidedAt: string | null; decidedBy: string | null; refusalReason: string | null;
 }
 interface CertificatesData {
-  linguakarl: LinguaKarlRec[]; external: ExternalRec[]; documents: DocumentRec[]; applications: ApplicationRec[];
+  linguaklar: LinguaKlarRec[]; external: ExternalRec[]; documents: DocumentRec[]; applications: ApplicationRec[];
   /** Échéance des 30 jours d'un professeur sans certificat vérifié. */
   deadlines: Record<string, string>;
   seededNotices: boolean;
@@ -146,7 +146,7 @@ ensureAccounts();
 
 function seed(): CertificatesData {
   ensureAccounts();
-  const linguakarl: LinguaKarlRec[] = [
+  const linguaklar: LinguaKlarRec[] = [
     { id: CERT_IDS.noraB1, userId: IDS.parcours, code: MOCK_CERTIFICATE_CODES.b1Valid, status: 'valid', holderName: 'Nora Lefèvre', levelCode: 'B1',
       issuedAt: '2026-12-12T15:20:00Z', examTitle: 'Examen de passage B1', examAttemptId: null, revokedAt: null, revokedReason: null, revokedBy: null,
       skills: [{ skill: 'lecture', score: 86 }, { skill: 'ecoute', score: 78 }, { skill: 'ecrit', score: 74 }, { skill: 'oral', score: 81 }] },
@@ -169,7 +169,7 @@ function seed(): CertificatesData {
     documentId: null, fileErased: status !== 'pending',
   });
   return {
-    linguakarl,
+    linguaklar,
     external: [
       external(CERT_IDS.weberGoethe, IDS.weber, 'goethe', 'B2', 'GZB2-2019-118734', '2019-06-14', 'verified', 6, { days: 4 }),
       external(CERT_IDS.annaTelc, DIRECTORY_EXTRAS.anna, 'telc', 'B2', '4471-2208-0192', '2017-03-02', 'verified', 20, { days: 18 }),
@@ -203,16 +203,16 @@ const isTeacher = (user: UserRec | undefined) => user?.role === 'teacher';
 const hasRight = (actor: UserRec, right: AdminRight) => actor.role === 'admin' && activeRightsOf(actor.id).includes(right);
 
 interface Qualification {
-  level: string | null; source: 'linguakarl' | 'external' | null; teachableLevels: string[]; status: 'qualified' | 'pending' | 'missing' | 'expired';
+  level: string | null; source: 'linguaklar' | 'external' | null; teachableLevels: string[]; status: 'qualified' | 'pending' | 'missing' | 'expired';
   deadline: string | null;
 }
 
-/** Meilleur certificat (B1 ou plus) d'un compte : LinguaKarl valide ou externe vérifié. */
-function bestCertificate(userId: string): { level: string; source: 'linguakarl' | 'external'; organizationLabel: string | null } | null {
+/** Meilleur certificat (B1 ou plus) d'un compte : LinguaKlar valide ou externe vérifié. */
+function bestCertificate(userId: string): { level: string; source: 'linguaklar' | 'external'; organizationLabel: string | null } | null {
   const store = data();
   const options = [
-    ...store.linguakarl.filter((item) => item.userId === userId && item.status === 'valid')
-      .map((item) => ({ level: item.levelCode, source: 'linguakarl' as const, organizationLabel: null })),
+    ...store.linguaklar.filter((item) => item.userId === userId && item.status === 'valid')
+      .map((item) => ({ level: item.levelCode, source: 'linguaklar' as const, organizationLabel: null })),
     ...store.external.filter((item) => item.userId === userId && item.status === 'verified')
       .map((item) => ({ level: item.levelCode, source: 'external' as const, organizationLabel: ORGANIZATION_LABELS[item.organization] })),
   ].filter((item) => rank(item.level) >= rank('B1')).sort((a, b) => rank(b.level) - rank(a.level));
@@ -249,7 +249,7 @@ const certificationOf = (userId: string) => {
 // Vues
 // ---------------------------------------------------------------------------------------------------------------------
 
-const publicView = (item: LinguaKarlRec) => ({
+const publicView = (item: LinguaKlarRec) => ({
   code: item.code, status: item.status, holderName: item.holderName, levelCode: item.levelCode, issuedAt: item.issuedAt, examTitle: item.examTitle,
   skills: structuredClone(item.skills), revokedAt: item.revokedAt, revokedReason: item.revokedReason,
 });
@@ -286,10 +286,10 @@ const adminView = (item: ExternalRec) => ({
 
 function myCertificates({ actor }: Context) {
   const store = data();
-  const linguakarl = store.linguakarl.filter((item) => item.userId === actor.id)
-    .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt)).map((item) => ({ id: item.id, kind: 'linguakarl', ...publicView(item) }));
+  const linguaklar = store.linguaklar.filter((item) => item.userId === actor.id)
+    .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt)).map((item) => ({ id: item.id, kind: 'linguaklar', ...publicView(item) }));
   const external = store.external.filter((item) => item.userId === actor.id).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).map(externalView);
-  return { certificates: [...linguakarl, ...external], teaching: isTeacher(actor) ? qualificationOf(actor.id) : null };
+  return { certificates: [...linguaklar, ...external], teaching: isTeacher(actor) ? qualificationOf(actor.id) : null };
 }
 
 function userCertificates({ params }: Context) {
@@ -297,7 +297,7 @@ function userCertificates({ params }: Context) {
   if (!userById(id) && !EXTRA_NAMES[id]) throw notFound('Compte introuvable.');
   const store = data();
   return {
-    certificates: store.linguakarl.filter((item) => item.userId === id && item.status === 'valid')
+    certificates: store.linguaklar.filter((item) => item.userId === id && item.status === 'valid')
       .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt)).map(publicView),
     external: store.external.filter((item) => item.userId === id && item.status === 'verified')
       .sort((a, b) => rank(b.levelCode) - rank(a.levelCode))
@@ -307,7 +307,7 @@ function userCertificates({ params }: Context) {
 
 function publicCertificate({ params }: Context) {
   const code = decodeURIComponent(params[0] ?? '').toUpperCase().replace(/\s+/g, '');
-  const found = data().linguakarl.find((certificate) => certificate.code === code);
+  const found = data().linguaklar.find((certificate) => certificate.code === code);
   if (!found) throw notFound('Aucun certificat ne porte ce code.');
   return publicView(found);
 }
@@ -469,7 +469,7 @@ function specimen(record: ExternalRec): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="500" viewBox="0 0 720 500">`
     + `<rect width="720" height="500" rx="24" fill="#f6f3ea"/><rect x="22" y="22" width="676" height="456" rx="16" fill="#fff" stroke="#c7b98f" stroke-width="3"/>`
     + `<text x="360" y="92" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#4a3f22">${title}</text>`
-    + `<text x="360" y="130" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#7a6d48">SPÉCIMEN · Simulateur LinguaKarl · sans valeur</text>`
+    + `<text x="360" y="130" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#7a6d48">SPÉCIMEN · Simulateur LinguaKlar · sans valeur</text>`
     + `<text x="80" y="210" font-family="Arial, sans-serif" font-size="17" fill="#7a6d48">Name</text>`
     + `<text x="80" y="244" font-family="Georgia, serif" font-size="28" fill="#2c2614">${name}</text>`
     + `<text x="80" y="306" font-family="Arial, sans-serif" font-size="17" fill="#7a6d48">Nummer</text>`
@@ -508,8 +508,8 @@ async function decide({ actor, params, body }: Context, verified: boolean) {
   if (verified) {
     const levels = teachableOf(record.levelCode);
     notify(record.userId, 'teacher_certificate_verified', 'Votre certificat est vérifié',
-      isTeacher(userById(record.userId)) ? `Votre certificat ${label} est vérifié par LinguaKarl : vous enseignez les niveaux ${levels.join(', ')}.`
-        : `Votre certificat ${label} est vérifié par LinguaKarl ; le scan a été effacé.`, '/espace/profil?onglet=certificats', null);
+      isTeacher(userById(record.userId)) ? `Votre certificat ${label} est vérifié par LinguaKlar : vous enseignez les niveaux ${levels.join(', ')}.`
+        : `Votre certificat ${label} est vérifié par LinguaKlar ; le scan a été effacé.`, '/espace/profil?onglet=certificats', null);
   } else {
     notify(record.userId, 'teacher_certificate_refused', 'Votre certificat n’a pas été accepté',
       `Certificat ${label} : ${reason} Vous pouvez en déposer un autre.`, '/espace/profil?onglet=certificats', null);
@@ -523,7 +523,7 @@ function revoke({ actor, params, body }: Context) {
   const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
   if (!reason) throw invalid('Indiquez le motif du retrait : il est affiché sur la page publique du certificat.');
   if (reason.length > REASON_MAX) throw invalid('Le motif du retrait compte 500 caractères au plus.');
-  const record = data().linguakarl.find((item) => item.code === code);
+  const record = data().linguaklar.find((item) => item.code === code);
   if (!record) throw notFound('Aucun certificat ne porte ce code.');
   if (record.status === 'revoked') throw conflict('Ce certificat est déjà retiré.');
   Object.assign(record, { status: 'revoked', revokedAt: now(), revokedReason: reason, revokedBy: actor.id });
@@ -536,14 +536,14 @@ function revoke({ actor, params, body }: Context) {
 // Devenir professeur
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Certificat LinguaKarl valide de niveau B1 ou plus (le plus haut). */
-const qualifyingLinguaKarl = (userId: string) => data().linguakarl.filter((item) => item.userId === userId && item.status === 'valid'
+/** Certificat LinguaKlar valide de niveau B1 ou plus (le plus haut). */
+const qualifyingLinguaKlar = (userId: string) => data().linguaklar.filter((item) => item.userId === userId && item.status === 'valid'
   && rank(item.levelCode) >= rank('B1')).sort((a, b) => rank(b.levelCode) - rank(a.levelCode))[0] ?? null;
 function eligibility(actor: UserRec): string | null {
   if (actor.role === 'teacher') return 'Votre compte est déjà un compte de professeur.';
   if (actor.role !== 'learner') return 'Devenir professeur est proposé aux élèves.';
-  if (learnerUnder15(actor.id)) return 'Il faut être majeur pour devenir professeur sur LinguaKarl.';
-  if (!qualifyingLinguaKarl(actor.id)) return 'Il vous faut un certificat LinguaKarl de niveau B1 au moins pour devenir professeur.';
+  if (learnerUnder15(actor.id)) return 'Il faut être majeur pour devenir professeur sur LinguaKlar.';
+  if (!qualifyingLinguaKlar(actor.id)) return 'Il vous faut un certificat LinguaKlar de niveau B1 au moins pour devenir professeur.';
   return null;
 }
 const lastApplication = (userId: string) => data().applications.filter((item) => item.userId === userId)
@@ -558,7 +558,7 @@ function applicationView(actor: UserRec) {
 }
 function apply({ actor, body }: Context) {
   if (actor.role !== 'learner') throw forbidden('Devenir professeur est proposé aux élèves.');
-  if (lastApplication(actor.id)?.status === 'pending') throw conflict('Votre demande attend déjà la réponse de l’équipe LinguaKarl.');
+  if (lastApplication(actor.id)?.status === 'pending') throw conflict('Votre demande attend déjà la réponse de l’équipe LinguaKlar.');
   const refusal = eligibility(actor);
   if (refusal) throw learnerUnder15(actor.id) ? forbidden(refusal) : conflict(refusal);
   if (body.adult !== true) throw invalid('Confirmez que vous êtes majeur pour devenir professeur.');
@@ -567,7 +567,7 @@ function apply({ actor, body }: Context) {
   if ([...motivation].length > MOTIVATION.max) throw invalid(`Votre présentation compte ${MOTIVATION.max} caractères au plus.`);
   const languages = Array.isArray(body.languages) ? body.languages.filter((item): item is string => typeof item === 'string') : [];
   if (!languages.length || languages.some((item) => item !== 'de')) throw invalid('Choisissez la langue que vous souhaitez enseigner : l’allemand.');
-  const certificate = qualifyingLinguaKarl(actor.id);
+  const certificate = qualifyingLinguaKlar(actor.id);
   data().applications.push({ id: newId(), userId: actor.id, motivation, languages, certificateCode: certificate?.code ?? null, status: 'pending',
     submittedAt: now(), decidedAt: null, decidedBy: null, refusalReason: null });
   return { status: 201, body: applicationView(actor) };
@@ -576,7 +576,7 @@ function canDecideSignups(actor: UserRec) {
   return actor.role === 'admin' && hasRight(actor, 'signups.decide');
 }
 function adminApplicationView(item: ApplicationRec) {
-  const certificate = item.certificateCode ? data().linguakarl.find((lk) => lk.code === item.certificateCode) : null;
+  const certificate = item.certificateCode ? data().linguaklar.find((lk) => lk.code === item.certificateCode) : null;
   return {
     id: item.id, user: { id: item.userId, displayName: nameOf(item.userId), role: userById(item.userId)?.role ?? 'learner' },
     motivation: item.motivation, languages: item.languages,
@@ -634,10 +634,10 @@ function approve({ actor, params }: Context) {
   const item = findApplication(actor, params[0]);
   const user = userById(item.userId);
   if (!user || user.role !== 'learner') throw conflict('Ce compte n’est plus un compte d’élève.');
-  if (!qualifyingLinguaKarl(user.id)) throw conflict('Le certificat LinguaKarl de cette personne n’est plus valable.');
+  if (!qualifyingLinguaKlar(user.id)) throw conflict('Le certificat LinguaKlar de cette personne n’est plus valable.');
   Object.assign(item, { status: 'approved', decidedAt: now(), decidedBy: actor.id });
   becomeTeacher(user, item.languages);
-  notify(user.id, 'teacher_application_approved', 'Vous devenez professeur sur LinguaKarl',
+  notify(user.id, 'teacher_application_approved', 'Vous devenez professeur sur LinguaKlar',
     'Votre demande est acceptée : votre espace devient celui d’un professeur. Vos certificats et votre historique sont gardés.', '/espace', null);
   return adminApplicationView(item);
 }
@@ -677,24 +677,24 @@ function newCode(level: string) {
   const pick = () => CERTIFICATE_ALPHABET[Math.floor(Math.random() * CERTIFICATE_ALPHABET.length)];
   for (;;) {
     const code = `LK-${level}-${Array.from({ length: 4 }, pick).join('')}-${Array.from({ length: 4 }, pick).join('')}`;
-    if (!data().linguakarl.some((item) => item.code === code)) return code;
+    if (!data().linguaklar.some((item) => item.code === code)) return code;
   }
 }
 /** Délivrance (rejouable par tentative), puis avis à l'élève et à son référent. */
 function issue(attempt: AttemptShape) {
   const store = data();
-  if (store.linguakarl.some((item) => item.examAttemptId === attempt.id)) return;
+  if (store.linguaklar.some((item) => item.examAttemptId === attempt.id)) return;
   const learner = userById(attempt.learnerId);
   if (!learner || !(COURSE_LEVELS as readonly string[]).includes(attempt.levelCode)) return;
   const scores = new Map((attempt.result?.sectionScores ?? []).map((score) => [SKILLS[score.section], score.percent]));
-  const record: LinguaKarlRec = {
+  const record: LinguaKlarRec = {
     id: newId(), userId: learner.id, code: newCode(attempt.levelCode), status: 'valid', holderName: learner.displayName, levelCode: attempt.levelCode,
     issuedAt: attempt.result?.gradedAt ?? now(), examTitle: `Examen de passage ${attempt.levelCode}`, examAttemptId: attempt.id,
     skills: (['lecture', 'ecoute', 'ecrit', 'oral'] as const).filter((skill) => scores.has(skill)).map((skill) => ({ skill, score: scores.get(skill) ?? 0 })),
     revokedAt: null, revokedReason: null, revokedBy: null,
   };
-  store.linguakarl.push(record);
-  notify(learner.id, 'certificate_issued', `Votre certificat LinguaKarl ${record.levelCode} est délivré`,
+  store.linguaklar.push(record);
+  notify(learner.id, 'certificate_issued', `Votre certificat LinguaKlar ${record.levelCode} est délivré`,
     `Bravo : vous avez réussi l’examen de passage ${record.levelCode}. Votre certificat est vérifiable par tous avec le code ${record.code}.`,
     '/espace/profil?onglet=certificats', learner.id);
   if (learner.teacherId) {

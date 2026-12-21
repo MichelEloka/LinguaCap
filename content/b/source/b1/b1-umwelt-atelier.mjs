@@ -15,8 +15,8 @@ export default {
   title: 'Umwelt, atelier : défendre une proposition, présenter un thème',
   objective: 'Présenter un thème en cinq parties, répondre aux questions du public, expliquer un graphique à une voisine et défendre par écrit un projet devant le conseil de quartier.',
   sources: [
-    'Textes, dialogues et exercices originaux LinguaKarl.',
-    'Tâches reprises et réécrites du brouillon B1 V1 (LinguaKarl) : écrire au conseil du quartier, défendre un choix en réunion.',
+    'Textes, dialogues et exercices originaux LinguaKlar.',
+    'Tâches reprises et réécrites du brouillon B1 V1 (LinguaKlar) : écrire au conseil du quartier, défendre un choix en réunion.',
   ],
   vocabulary: [
     { word: 'Grafik', article: 'die', plural: 'Grafiken', partOfSpeech: 'noun', translation: 'le graphique',

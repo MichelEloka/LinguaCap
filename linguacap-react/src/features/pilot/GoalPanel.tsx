@@ -255,7 +255,7 @@ export function GoalPanel({ enrollment, token, viewer, onChanged }: {
           {goal.prerequisiteLevel && !goal.prerequisiteMet && (
             <div role="status">
               <Callout tone="warning" title={`Niveau ${goal.prerequisiteLevel} requis`}>
-                Il doit être validé dans LinguaKarl ou confirmé par le diagnostic.
+                Il doit être validé dans LinguaKlar ou confirmé par le diagnostic.
               </Callout>
             </div>
           )}

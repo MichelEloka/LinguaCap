@@ -532,7 +532,7 @@ class PathStore {
 
     /**
      * Clôture des parcours ouverts (brouillon ou actif) d'un élève qui quitte l'apprentissage (EVO-110 : élève devenu
-     * professeur LinguaKarl, {@code cause} became_teacher). Chaque parcours passe « withdrawn » (ended_at), ses niveaux
+     * professeur LinguaKlar, {@code cause} became_teacher). Chaque parcours passe « withdrawn » (ended_at), ses niveaux
      * prévus ou ouverts sont retirés, son contrat en attente est retiré (learning.contract_withdrawn, sans auteur : action
      * du système) et sa proposition de planning en attente écartée ; puis learning.path_withdrawn avec la cause. Toute
      * inscription encore en cours de l'élève est retirée (ended_at), avec sa proposition de planning en attente. Rien

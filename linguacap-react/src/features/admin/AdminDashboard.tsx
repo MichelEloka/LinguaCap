@@ -15,7 +15,7 @@ export default function AdminDashboard() {
     <>
       <PageHeading
         eyebrow="Administration"
-        title="Pilotage de LinguaKarl"
+        title="Pilotage de LinguaKlar"
         description="Retrouvez l’état des parcours, du catalogue et des accès."
       />
 

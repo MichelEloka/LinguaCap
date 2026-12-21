@@ -88,7 +88,7 @@ function ThreadRow({ thread, side, relation, current, onOpen }: { thread: Thread
 }
 
 const headings: Record<Side, { title: string; description: string; list: string; empty: string; placeholder: string }> = {
-  learner: { title: 'Mes messages', description: 'Vos échanges avec votre professeur et l’équipe LinguaKarl.', list: 'Conversations',
+  learner: { title: 'Mes messages', description: 'Vos échanges avec votre professeur et l’équipe LinguaKlar.', list: 'Conversations',
     empty: 'Vos conversations apparaîtront ici.', placeholder: 'Vos échanges s’affichent ici.' },
   staff: { title: 'Messages', description: 'Les fils de vos élèves, les non-lus d’abord.', list: 'Boîte de réception',
     empty: 'Les conversations avec vos élèves apparaîtront ici.', placeholder: 'Les messages de vos élèves s’affichent ici, avec leur réponse et l’accusé de lecture.' },
@@ -200,7 +200,7 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
   );
 
   const description = side === 'learner' && hasFollowerThreads
-    ? 'Vos échanges avec votre professeur, l’équipe LinguaKarl et vos suiveurs.' : text.description;
+    ? 'Vos échanges avec votre professeur, l’équipe LinguaKlar et vos suiveurs.' : text.description;
   return (
     <div className={`ex-page ex-messages-page${selected ? ' has-thread' : ''}`}>
       <PageHeading title={text.title} description={description}

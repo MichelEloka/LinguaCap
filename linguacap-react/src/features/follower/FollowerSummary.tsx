@@ -161,7 +161,7 @@ export function FollowerSummary({ token, profile, learnerId, link, backToList = 
           {view.freshness?.syncedAt ? `Données mises à jour ${sinceMoment(view.freshness.syncedAt).toLowerCase()}` : 'Données mises à jour régulièrement'}
         </p>
         {link && (link.imposed ? (
-          <p className="fl-note"><Lock size={15} aria-hidden="true" />Ce suivi a été mis en place par le professeur de {first} : pour l’arrêter, écrivez à l’équipe LinguaKarl.</p>
+          <p className="fl-note"><Lock size={15} aria-hidden="true" />Ce suivi a été mis en place par le professeur de {first} : pour l’arrêter, écrivez à l’équipe LinguaKlar.</p>
         ) : (
           <button type="button" className="btn btn-ghost btn-sm fl-danger" onClick={() => setLeaving(true)}>
             <LogOut size={15} aria-hidden="true" /> Ne plus suivre {first}

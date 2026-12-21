@@ -82,7 +82,7 @@ export default function UsersPage() {
       id: student.id, name: student.name, email: student.email, role: 'learner' as const, teacher: student.teacher, level: student.level,
     })),
     ...teacherNames.map(name => ({ id: `teacher-${name}`, name, email: '', role: 'teacher' as const, teacher: null, level: null })),
-    { id: 'admin', name: 'Administration LinguaKarl', email: '', role: 'admin' as const, teacher: null, level: null },
+    { id: 'admin', name: 'Administration LinguaKlar', email: '', role: 'admin' as const, teacher: null, level: null },
   ].filter(user => (filter === 'all' || user.role === filter) && `${user.name} ${user.email}`.toLocaleLowerCase('fr').includes(search));
   const invitations = state.invitations.filter(invitation => (
     (filter === 'all' || invitation.role === filter)

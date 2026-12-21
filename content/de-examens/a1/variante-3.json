@@ -3,9 +3,9 @@
   "key": "a1-3",
   "label": "Sujet C",
   "title": "Reisen und Urlaub",
-  "description": "Examen de fin du niveau A1 : quatre épreuves chronométrées (Lesen 25 min, Hören 20 min, Schreiben 20 min, Sprechen 15 min), 15 points chacune ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKarl n’est affilié à aucun organisme certificateur.",
+  "description": "Examen de fin du niveau A1 : quatre épreuves chronométrées (Lesen 25 min, Hören 20 min, Schreiben 20 min, Sprechen 15 min), 15 points chacune ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKlar n’est affilié à aucun organisme certificateur.",
   "sources": [
-    "Épreuves originales LinguaKarl, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+    "Épreuves originales LinguaKlar, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
   ],
   "audioProfile": "a1-suite",
   "layer": "content/examens/source/a1/variante-3.mjs",

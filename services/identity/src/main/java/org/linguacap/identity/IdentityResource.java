@@ -43,7 +43,7 @@ public class IdentityResource {
     String openLanguages;
 
     /** Version courante des conditions d'utilisation et de la politique de confidentialité (§7.6). */
-    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12-21")
+    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12-22")
     String termsVersion;
 
     /**
@@ -454,7 +454,7 @@ public class IdentityResource {
                                  TeachingQualification teaching) {}
 
     /**
-     * Qualification d'un professeur (EVO-109, EVO-110) : level et source (linguakarl ou external) de son meilleur
+     * Qualification d'un professeur (EVO-109, EVO-110) : level et source (linguaklar ou external) de son meilleur
      * certificat valide ou vérifié (B1 au moins), ou null ; teachableLevels : niveaux qu'il peut enseigner (strictement
      * inférieurs au certificat, jusqu'au B2 ; tous pendant le délai des professeurs déjà inscrits ; aucun sans certificat
      * après le délai) ; status qualified, pending (certificat externe à vérifier), missing ou expired (délai passé) ;

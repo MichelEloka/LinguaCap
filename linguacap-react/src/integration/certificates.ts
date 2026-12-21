@@ -1,5 +1,5 @@
 /*
- * Certificats LinguaKarl (décision du 16/12/2026) : délivrés automatiquement quand un élève réussit l'examen d'un
+ * Certificats LinguaKlar (décision du 16/12/2026) : délivrés automatiquement quand un élève réussit l'examen d'un
  * niveau (A1, A2, B1, B2), vérifiables par tout le monde, sans compte, sur `/certificat/<code>`.
  * - `GET /public/certificates/{code}` (sans jeton) → `PublicCertificate` ; 404 « Aucun certificat ne porte ce code. ».
  * - Code : `LK-<niveau>-XXXX-XXXX`, alphabet sans caractères ambigus (ni 0, 1, I, L, O) ; la saisie tolère minuscules,
@@ -34,7 +34,7 @@ export const certificateCodeShape = /^LK-(A1|A2|B1|B2)-[23456789ABCDEFGHJKMNPQRS
 /** Exemple montré dans le champ de saisie. */
 export const CERTIFICATE_CODE_EXAMPLE = 'LK-B1-7KQ4-M2XA';
 /** Adresse publique de vérification, imprimée sur le certificat (la même en développement : c'est celle du document). */
-export const CERTIFICATE_SITE = 'linguakarl.emichfer.org';
+export const CERTIFICATE_SITE = 'linguaklar.emichfer.org';
 export const certificatePath = (code: string) => `/certificat/${code}`;
 export const certificateUrl = (code: string) => `https://${CERTIFICATE_SITE}${certificatePath(code)}`;
 

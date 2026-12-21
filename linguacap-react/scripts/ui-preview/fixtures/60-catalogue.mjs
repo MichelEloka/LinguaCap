@@ -23,7 +23,7 @@ function fileOf(key) {
 const transcriptOf = (item) => item?.transcript ?? (item?.script ? item.script.filter((line) => line.text).map((line) => line.name ? `${line.name} : ${line.text}` : line.text).join('\n') : null);
 const creditOf = (item) => item.photo || item.native
   ? { source: 'Deutsch im Blick (COERLL, Université du Texas à Austin)', license: 'CC BY 4.0' }
-  : item.kind === 'audio' ? { source: 'Synthèse vocale Piper (voix Thorsten)', license: 'CC0 1.0' } : { source: 'LinguaKarl · pictogrammes Lucide', license: 'ISC' };
+  : item.kind === 'audio' ? { source: 'Synthèse vocale Piper (voix Thorsten)', license: 'CC0 1.0' } : { source: 'LinguaKlar · pictogrammes Lucide', license: 'ISC' };
 
 const placementOf = (placement) => ({
   assetId: placement.media, assetVersion: 1, usage: placement.usage,

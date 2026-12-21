@@ -15,8 +15,8 @@ export default {
   objective: 'Comprendre des conditions de retour et de garantie, décrire un défaut, comprendre qui fait quoi dans une réponse du service client (passif présent, prétérit, avec verbe de modalité) et dire ce que l’on fait faire (lassen).',
   grammarFocus: ['passiv', 'lassen'],
   sources: [
-    'Textes, dialogues, avis et exercices originaux LinguaKarl.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : procédure de retour, dialogue de la bouilloire au magasin.',
+    'Textes, dialogues, avis et exercices originaux LinguaKlar.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKlar) : procédure de retour, dialogue de la bouilloire au magasin.',
   ],
 
   vocabulary: [

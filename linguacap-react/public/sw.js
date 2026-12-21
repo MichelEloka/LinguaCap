@@ -1,5 +1,5 @@
 /*
- * Service worker de LinguaKarl (application installable sur Android et iPhone).
+ * Service worker de LinguaKlar (application installable sur Android et iPhone).
  *
  * - Pages : toujours demandées au réseau (jamais une version périmée de l'application). La dernière page de
  *   l'application reçue est gardée (APP_SHELL) : hors connexion (EVO-067), l'application se rouvre avec elle et affiche
@@ -10,7 +10,7 @@
  *   chaque écran s'ouvre hors connexion ; jamais en mode économie de données ni sur une connexion lente.
  * - API, médias signés, Supabase, YouTube et tout autre domaine : jamais interceptés ni gardés.
  * - Notifications push (EVO-063, EVO-078) : contenu chiffré par Suivi `{ title, body, link, tag }`, affiché par le système
- *   avec le son et la vibration du téléphone, sauf quand LinguaKarl est au premier plan (l'écran se tient déjà à jour) ;
+ *   avec le son et la vibration du téléphone, sauf quand LinguaKlar est au premier plan (l'écran se tient déjà à jour) ;
  *   un clic ouvre le lien (toujours sous /espace) dans la fenêtre de l'application, ou dans une nouvelle.
  */
 const VERSION = 'v5';
@@ -24,12 +24,12 @@ const APP_SHELL = '/__linguacap-app-shell';
 const ASSET_LIST = '/asset-list.json';
 
 /**
- * Ancien domaine du site, anciennement LinguaCap (jusqu'au 21/12/2026) : le site a déménagé sur linguakarl.emichfer.org et l'ancien domaine
+ * Ancien domaine du site, anciennement LinguaCap (jusqu'au 21/12/2026) : le site a déménagé sur linguaklar.emichfer.org et l'ancien domaine
  * redirige ses pages. Cette version du service worker, servie sur place à l'ancien domaine, s'y retire : onglets ouverts
  * renvoyés à la même adresse du nouveau domaine, abonnement aux notifications résilié (à réactiver sur le nouveau
  * domaine, sans doublon), caches vidés, enregistrement retiré.
  */
-const NEW_ORIGIN = 'https://linguakarl.emichfer.org';
+const NEW_ORIGIN = 'https://linguaklar.emichfer.org';
 const LEGACY_HOST = self.location.hostname === 'linguacap.emichfer.org';
 
 async function retireFromLegacyHost() {
@@ -166,10 +166,10 @@ self.addEventListener('push', (event) => {
   } catch {
     data = {};
   }
-  const title = typeof data.title === 'string' && data.title ? data.title : 'LinguaKarl';
+  const title = typeof data.title === 'string' && data.title ? data.title : 'LinguaKlar';
   const tag = typeof data.tag === 'string' && data.tag ? data.tag : undefined;
   event.waitUntil((async () => {
-    // LinguaKarl au premier plan (EVO-078) : l'écran se met déjà à jour en temps réel, pas de doublon du système.
+    // LinguaKlar au premier plan (EVO-078) : l'écran se met déjà à jour en temps réel, pas de doublon du système.
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (windows.some((client) => client.focused && client.visibilityState === 'visible')) return;
     await self.registration.showNotification(title, {

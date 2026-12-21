@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a2-suite",
   "sources": [
-    "LinguaKarl V4 — messages, scène du Repair-Café et exercices originaux.",
+    "LinguaKlar V4 — messages, scène du Repair-Café et exercices originaux.",
     "Inspiration : Der und mehr, « Das Ausland » (KSU) et Grimm Grammar (COERLL), connecteurs et ordre du verbe."
   ],
   "grammarFocus": [
@@ -1156,7 +1156,7 @@
           "text": "Es regnet stark. Trotzdem findet das Fest statt."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1205,7 +1205,7 @@
           "text": "Gut, dann schicke ich jetzt die Nachricht an alle."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1213,8 +1213,8 @@
       "kind": "image",
       "title": "Quatre connecteurs et la place du verbe",
       "alt": "Quatre cartes. weil (cause, verbe à la fin) : « Ich komme später, weil mein Bus Verspätung hat. » denn (cause, verbe en 2e position) : « …, denn mein Bus hat Verspätung. » deshalb (conséquence) : « Deshalb nehmen wir die Treppe. » trotzdem (opposition) : « Trotzdem findet das Fest statt. »",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "cards",
         "size": 30,
@@ -1259,8 +1259,8 @@
       "kind": "image",
       "title": "Trois messages du cours du soir",
       "alt": "Trois messages dans le groupe d’un cours du soir : « Wir treffen uns heute in Raum 12, weil Raum 7 geschlossen ist. » — « Der Drucker funktioniert nicht. Deshalb schickt die Lehrerin das Blatt per E-Mail. » — « Am Abend regnet es. Trotzdem findet der Fahrradkurs statt. »",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "messages",
         "icon": "messages-square",
@@ -1288,8 +1288,8 @@
       "kind": "image",
       "title": "Un atelier de réparation change de salle",
       "alt": "Deux bénévoles d’un atelier de réparation. Elle dit « Wir können hier nicht arbeiten. », il répond « Ich habe heute wenig Zeit. ». En haut : une clé à molette, une clé, une porte et une horloge.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "classroom",
@@ -1316,8 +1316,8 @@
       "kind": "image",
       "title": "Deux notes pour la cuisine collective",
       "alt": "Deux notes. Notiz 1 : « Die Lieferung kommt erst um zwölf. Deshalb können wir um elf noch nicht kochen. Wir öffnen trotzdem um halb eins, denn die Suppe ist schon fertig. » Notiz 2 : « Wir verschieben den Kochkurs, weil zwei Personen fehlen. Die Gäste können trotzdem zum Mittagessen kommen. »",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "cards",
         "setting": "kitchen",
@@ -1347,8 +1347,8 @@
       "kind": "image",
       "title": "L’affichette sur la porte",
       "alt": "Affichette « Heute: neuer Raum! » : « Wir sind im Raum neben der Bibliothek. Bitte den Seiteneingang benutzen. Beginn wie geplant um 15 Uhr. »",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "variant": "sign",
@@ -1381,7 +1381,7 @@
           "text": "Wir bleiben heute zu Hause, weil es stark regnet."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1394,7 +1394,7 @@
           "text": "Der Bus kommt nicht. Deshalb gehen wir zu Fuß."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1407,7 +1407,7 @@
           "text": "Ich komme später, weil mein Bus Verspätung hat."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1420,7 +1420,7 @@
           "text": "Wir nehmen den Bus, denn das Wetter ist schlecht."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1433,7 +1433,7 @@
           "text": "Der Aufzug ist kaputt. Deshalb nehmen wir die Treppe."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1446,7 +1446,7 @@
           "text": "Es regnet stark. Trotzdem findet das Fest statt."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1459,7 +1459,7 @@
           "text": "Wir beginnen wie geplant um fünfzehn Uhr."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1621,7 +1621,7 @@
           "text": "wie geplant"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

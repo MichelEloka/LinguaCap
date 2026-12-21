@@ -33,7 +33,7 @@ import org.linguacap.tracking.ExchangeStore.Person;
 class ExchangeDirectory {
     static final Set<String> ROLES = Set.of("learner", "teacher", "staff", "admin", "follower");
     /** Nom montré à la place de celui du supra administrateur (EVO-069), comme côté Identités et Apprentissage. */
-    static final String HIDDEN_NAME = "L’équipe LinguaKarl";
+    static final String HIDDEN_NAME = "L’équipe LinguaKlar";
     private static final int BATCH = 200;
 
     @Inject Actor actor;

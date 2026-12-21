@@ -83,7 +83,7 @@ export function LeaveTeacherButton({ token, teacherName, teacherId, onLeft, clas
             )}
             <ul className="dir-leave-list">
               <li>Vous continuez en autonomie : votre parcours, vos cartes, vos messages et votre historique restent à vous.</li>
-              <li>LinguaKarl prévient {teacherName ?? 'votre professeur'}, qui ne voit plus votre suivi.</li>
+              <li>LinguaKlar prévient {teacherName ?? 'votre professeur'}, qui ne voit plus votre suivi.</li>
               <li>Vous pourrez choisir un autre professeur dans l’annuaire, quand vous voulez.</li>
             </ul>
             {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}

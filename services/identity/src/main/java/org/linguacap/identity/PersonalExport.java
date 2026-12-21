@@ -61,7 +61,7 @@ class PersonalExport {
         document.put("version", 1);
         document.put("exportedAt", OffsetDateTime.now().toString());
         document.put("userId", account.id().toString());
-        document.put("notice", "Données personnelles de votre compte LinguaKarl. Les fichiers (enregistrements, photos, "
+        document.put("notice", "Données personnelles de votre compte LinguaKlar. Les fichiers (enregistrements, photos, "
                 + "documents) sont listés sans être joints.");
         // Part d'Identités sous « profile », puis celle de chaque service sous son nom (contrat PersonalDataExport).
         ObjectNode identity = document.putObject("profile");
@@ -86,14 +86,14 @@ class PersonalExport {
         if (bytes.length > MAX_BYTES) {
             LOG.warnf("Personal data export over %d bytes refused", MAX_BYTES);
             throw HttpError.conflict("Vos données dépassent la taille d’un export (5 Mo) : contactez l’administration "
-                    + "de LinguaKarl, qui vous les transmettra.");
+                    + "de LinguaKlar, qui vous les transmettra.");
         }
         db.transaction("record export", connection -> {
             db.record(connection, "identity.data_exported", "account", account.id(),
                     account.is("learner") ? account.id() : null, requestId, Map.of("bytes", bytes.length));
             return null;
         });
-        return new Document(document, "linguakarl-mes-donnees-" + LocalDate.now(ZoneId.of("Europe/Paris")) + ".json");
+        return new Document(document, "linguaklar-mes-donnees-" + LocalDate.now(ZoneId.of("Europe/Paris")) + ".json");
     }
 
     private JsonNode servicePart(String service, String base, UUID userId, String requestId) {
@@ -509,7 +509,7 @@ class PersonalExport {
     }
 
     /**
-     * Certificats du compte (LinguaKarl : code, niveau, résultats ; externes : organisme, numéro, dates et décision,
+     * Certificats du compte (LinguaKlar : code, niveau, résultats ; externes : organisme, numéro, dates et décision,
      * jamais le scan), délai et rappels d'un professeur, demandes « Devenir professeur » (EVO-108 à EVO-111).
      */
     private static void certificates(Connection connection, UUID userId, ObjectNode document) throws SQLException {
@@ -526,7 +526,7 @@ class PersonalExport {
                 while (rows.next()) {
                     ObjectNode item = certificates.addObject().put("kind", rows.getString("kind"))
                             .put("levelCode", rows.getString("level_code")).put("status", rows.getString("status"));
-                    if (CertificateRules.LINGUAKARL.equals(rows.getString("kind"))) {
+                    if (CertificateRules.LINGUAKLAR.equals(rows.getString("kind"))) {
                         item.put("code", rows.getString("code")).put("holderName", rows.getString("holder_name"))
                                 .put("examTitle", rows.getString("exam_title")).put("issuedAt", text(rows, "issued_at"))
                                 .put("revokedAt", text(rows, "revoked_at"))

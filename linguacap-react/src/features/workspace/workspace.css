@@ -8,7 +8,7 @@
 .ws-brand-row { display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 0 .45rem; }
 .ws-brand { display: flex; align-items: center; min-width: 0; }
 .ws-logo-mark { display: none; }
-/* Logo de l'école (EVO-098) : à côté de « LinguaKarl », sans le pousser ; jamais plus haut que le logo. */
+/* Logo de l'école (EVO-098) : à côté de « LinguaKlar », sans le pousser ; jamais plus haut que le logo. */
 .ws-school-logo, .ws-top-school { display: block; flex: 0 1 auto; width: auto; max-width: 96px; height: 28px; object-fit: contain;
   border-radius: var(--r-sm); }
 .ws-school-logo { margin: 0 auto 0 .65rem; padding-left: .65rem; border-left: 1px solid var(--line); box-sizing: content-box; }

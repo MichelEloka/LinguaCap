@@ -18,7 +18,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.linguacap.common.HttpError;
 
 /**
- * « Devenir professeur » (EVO-111) : l'élève majeur titulaire d'un certificat LinguaKarl B1 ou plus dépose sa demande
+ * « Devenir professeur » (EVO-111) : l'élève majeur titulaire d'un certificat LinguaKlar B1 ou plus dépose sa demande
  * (motivation, langues enseignées, majorité déclarée) ; l'administration (droit signups.decide) l'approuve ou la refuse
  * avec motif, avec les demandes d'inscription. Voir {@link TeacherApplicationStore} pour les effets de l'approbation.
  */
@@ -34,7 +34,7 @@ public class TeacherApplicationResource {
 
     /**
      * Demande de l'élève : { motivation, languages, adult: true } → { status: pending, submittedAt, … }. 403 pour un
-     * autre rôle ou un élève de moins de 15 ans, 409 sans certificat LinguaKarl B1 ou plus valide, ou avec une demande
+     * autre rôle ou un élève de moins de 15 ans, 409 sans certificat LinguaKlar B1 ou plus valide, ou avec une demande
      * déjà à l'étude, 400 sans majorité déclarée, sans motivation ou sans langue ouverte.
      */
     @POST
@@ -52,14 +52,14 @@ public class TeacherApplicationResource {
 
     /**
      * Dernière demande du compte : status none (aucune demande), pending, approved ou refused (refusalReason) ;
-     * eligible : élève titulaire d'un certificat LinguaKarl B1 ou plus valide, sans demande à l'étude.
+     * eligible : élève titulaire d'un certificat LinguaKlar B1 ou plus valide, sans demande à l'étude.
      */
     @GET
     @Path("/me/teacher-application")
     public MyApplication mine() {
         Account caller = accounts.current();
         TeacherApplicationStore.Application latest = applications.latest(caller.id());
-        TeacherApplicationStore.Best best = caller.is("learner") ? applications.bestLinguakarl(caller.id()) : null;
+        TeacherApplicationStore.Best best = caller.is("learner") ? applications.bestLinguaklar(caller.id()) : null;
         boolean eligible = caller.is("learner") && !caller.under15() && best != null
                 && CertificateRules.TEACHING_LEVELS.contains(best.levelCode())
                 && (latest == null || !"pending".equals(latest.status()));
@@ -121,7 +121,7 @@ public class TeacherApplicationResource {
 
     /**
      * Demande vue par son auteur : status none, pending, approved ou refused ; levelCode et certificateCode : certificat
-     * LinguaKarl qui la fonde ; eligible : une demande peut être déposée maintenant.
+     * LinguaKlar qui la fonde ; eligible : une demande peut être déposée maintenant.
      */
     public record MyApplication(UUID id, String status, String levelCode, String certificateCode, String motivation,
                                 List<String> languages, String submittedAt, String decidedAt, String refusalReason,
@@ -129,7 +129,7 @@ public class TeacherApplicationResource {
 
     public record ApplicantUser(UUID id, String displayName, String role, String email, String photoUrl) {}
 
-    /** Demande vue par l'administration ; decidedByName : jamais le supra administrateur (« L’équipe LinguaKarl »). */
+    /** Demande vue par l'administration ; decidedByName : jamais le supra administrateur (« L’équipe LinguaKlar »). */
     public record AdminApplication(UUID id, ApplicantUser user, String motivation, List<String> languages,
                                    String levelCode, String certificateCode, String status, String submittedAt,
                                    String decidedAt, String decidedByName, String refusalReason) {}

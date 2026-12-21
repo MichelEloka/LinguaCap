@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a1-suite",
   "sources": [
-    "LinguaKarl V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
+    "LinguaKlar V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
   ],
   "layer": "content/v4/pedagogy/a1/a1-freizeit-atelier.mjs",
   "vocabulary": [
@@ -874,7 +874,7 @@
           "text": "Bis Samstag!"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -882,8 +882,8 @@
       "kind": "image",
       "title": "Deux amis organisent leur dimanche",
       "alt": "Échange de messages avec Aylin : « Am Sonntag können wir Rad fahren. Hast du um zwei Uhr Zeit? » — « Um zwei kann ich nicht. Ich gehe auch lieber ins Schwimmbad. Hast du um vier Zeit? » — « Ja, das passt. Wir treffen uns vor dem Schwimmbad. »",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "messages",
         "icon": "smartphone",
@@ -910,8 +910,8 @@
       "kind": "image",
       "title": "Une proposition pour samedi",
       "alt": "Dans un parc, Aylin demande « Hast du am Samstag Zeit? » et Lukas répond « Ja, ich habe Zeit. ». En haut : un calendrier, une horloge et un téléphone portable.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "park",
@@ -937,8 +937,8 @@
       "kind": "image",
       "title": "Jouer au football",
       "alt": "Un ballon.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "volleyball"
@@ -949,8 +949,8 @@
       "kind": "image",
       "title": "Aller au cinéma",
       "alt": "Un clap de cinéma.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "clapperboard"
@@ -961,8 +961,8 @@
       "kind": "image",
       "title": "Faire du vélo",
       "alt": "Un vélo vu de profil.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "bike"
@@ -979,7 +979,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -993,7 +993,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1007,7 +1007,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1021,7 +1021,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1035,7 +1035,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1049,7 +1049,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1063,7 +1063,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1077,7 +1077,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1183,7 +1183,7 @@
           "text": "Das passt."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

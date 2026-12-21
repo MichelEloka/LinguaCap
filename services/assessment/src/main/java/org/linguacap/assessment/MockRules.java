@@ -425,12 +425,12 @@ final class MockRules {
             case "telc" -> "Format de type telc";
             case "osd" -> "Format de type ÖSD";
             case "testdaf" -> "Format de type TestDaF";
-            case "linguacap" -> "Modèles LinguaKarl";
+            case "linguacap" -> "Modèles LinguaKlar";
             default -> family;
         };
     }
 
-    /** Ordre des familles dans la liste : formats des organismes, modèles LinguaKarl en dernier. */
+    /** Ordre des familles dans la liste : formats des organismes, modèles LinguaKlar en dernier. */
     static int familyRank(String family) {
         int rank = List.of("goethe", "telc", "osd", "testdaf", "linguacap").indexOf(family);
         return rank < 0 ? 99 : rank;
@@ -442,7 +442,7 @@ final class MockRules {
             case "goethe" -> "Goethe";
             case "osd" -> "ÖSD";
             case "testdaf" -> "TestDaF";
-            case "linguacap" -> "LinguaKarl";
+            case "linguacap" -> "LinguaKlar";
             default -> family;
         };
     }

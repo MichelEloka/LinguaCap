@@ -43,7 +43,7 @@ function createAuthClient(): AuthClient | null {
  */
 /** EVO-069 (mock-admins.ts) : `supra-admin` (Hélène Vasseur, supra administratrice, invisible des autres comptes). */
 /**
- * EVO-097 (mock-account.ts) : `google-nouveau` (Zoé Bernard), session Google sans compte LinguaKarl : `GET /me` répond
+ * EVO-097 (mock-account.ts) : `google-nouveau` (Zoé Bernard), session Google sans compte LinguaKlar : `GET /me` répond
  * 403 SIGNUP_REQUIRED jusqu'à `POST /signup/completion`. Choisie par les boutons Google du simulateur.
  */
 /**
@@ -172,7 +172,7 @@ function createMockAuth(detached = false): AuthClient {
       emit('SIGNED_OUT');
       return { error: null };
     },
-    /** Connexion Google simulée (EVO-097) : session `google-nouveau`, sans compte LinguaKarl tant que l'inscription n'est pas terminée. */
+    /** Connexion Google simulée (EVO-097) : session `google-nouveau`, sans compte LinguaKlar tant que l'inscription n'est pas terminée. */
     async signInWithOAuth({ provider }: { provider: string }) {
       if (detached || provider !== 'google') return { data: { provider, url: null }, error: mockAuthError('provider_disabled', 'Unsupported provider') };
       window.sessionStorage.setItem(mockRoleKey, 'google-nouveau');
@@ -378,7 +378,7 @@ export function parseAnalyticsConsent(value: unknown): AnalyticsConsent | undefi
 }
 
 export type SchoolRole = 'principal' | 'teacher' | 'learner';
-/** École du compte ; `logoUrl` : logo choisi par le principal (montré à côté de « LinguaKarl » pour les membres actifs). */
+/** École du compte ; `logoUrl` : logo choisi par le principal (montré à côté de « LinguaKlar » pour les membres actifs). */
 export interface AccountSchool { id: string; name: string; role: SchoolRole; status: 'active' | 'pending'; color: SchoolColor; logoUrl: string | null }
 export function parseAccountSchool(value: unknown): AccountSchool | null {
   if (typeof value !== 'object' || value === null) return null;

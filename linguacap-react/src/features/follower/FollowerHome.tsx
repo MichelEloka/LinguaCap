@@ -191,7 +191,7 @@ function InvitationCard({ token, invitation, full, onChange }: {
         <div>
           <h2>{byStaff ? `Suivre les progrès de ${invitation.displayName}` : `${invitation.displayName} vous invite à suivre ses progrès`}</h2>
           <p>
-            {byStaff ? `${invitation.invitedByRole === 'admin' ? 'L’équipe LinguaKarl' : `Le professeur de ${first}`} vous propose comme ${relationLabels[invitation.relation].short}.`
+            {byStaff ? `${invitation.invitedByRole === 'admin' ? 'L’équipe LinguaKlar' : `Le professeur de ${first}`} vous propose comme ${relationLabels[invitation.relation].short}.`
               : `En tant que ${relationLabels[invitation.relation].short}.`}
             {invitation.expiresAt && <> Invitation valable jusqu’au {dayText(invitation.expiresAt)}.</>}
           </p>

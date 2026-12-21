@@ -83,7 +83,7 @@ class FeedbackRulesTest {
     // --- Avis -------------------------------------------------------------------------------------------------------
 
     @Test
-    void unAvisPorteSurLinguaKarlOuUneFonctionnalitéDeSonEspace() {
+    void unAvisPorteSurLinguaKlarOuUneFonctionnalitéDeSonEspace() {
         assertEquals("app", FeedbackRules.requestKind("app"));
         assertEquals("feature", FeedbackRules.requestKind("feature"));
         assertEquals(400, status(() -> FeedbackRules.requestKind("rating")), "Les notes passent par PUT /ratings");

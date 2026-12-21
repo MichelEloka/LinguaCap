@@ -79,7 +79,7 @@ interface ExchangeNotification {
 }
 interface ExchangeData { messages: ExchangeMessage[]; questions: ExchangeQuestion[]; notifications: ExchangeNotification[] }
 
-const TEAM = 'L’équipe LinguaKarl';
+const TEAM = 'L’équipe LinguaKlar';
 const DELETED_ACCOUNT = 'Compte supprimé';
 const FORMER_STAFF = 'Ancien membre de l’équipe';
 const MODERATED_TEXT = 'Le message signalé a été masqué par la modération.';
@@ -196,7 +196,7 @@ function findReport(actor: UserRec, id: string) {
   return report;
 }
 function requireHandler(actor: UserRec, report: ReportRecord) {
-  if (!canHandle(actor, report)) throw forbidden('Ce signalement est traité par l’équipe LinguaKarl.');
+  if (!canHandle(actor, report)) throw forbidden('Ce signalement est traité par l’équipe LinguaKlar.');
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -665,7 +665,7 @@ async function act(context: Context, action: string) {
       if (report.status === 'new') { report.status = 'in_progress'; report.assigneeId = actor.id; }
       event(report, actor, 'reply', { text, visibleToReporter: true, clientId: body.clientId });
       await notifyReporter(report, actor, 'report_answered', isFeature(report) ? 'Réponse de l’équipe à votre retour de test'
-        : `L’équipe LinguaKarl a répondu à votre signalement n° ${report.number}`, preview(text), request);
+        : `L’équipe LinguaKlar a répondu à votre signalement n° ${report.number}`, preview(text), request);
       break;
     }
     case 'note': {

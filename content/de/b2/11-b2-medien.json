@@ -7,7 +7,7 @@
   ],
   "audioProfile": "b2-suite",
   "sources": [
-    "Textes, dialogues et exercices originaux LinguaKarl. Personnes, émission, établissement scolaire et étude de la dépêche sont fictifs ; l’étude américaine sur la diffusion des fausses nouvelles et le règlement européen sur la protection des données sont évoqués de façon générale et simplifiée."
+    "Textes, dialogues et exercices originaux LinguaKlar. Personnes, émission, établissement scolaire et étude de la dépêche sont fictifs ; l’étude américaine sur la diffusion des fausses nouvelles et le règlement européen sur la protection des données sont évoqués de façon générale et simplifiée."
   ],
   "grammarFocus": [
     "konjunktiv1-redewiedergabe"
@@ -2085,7 +2085,7 @@
           "text": "Na, dann hat sich das ja gelohnt. Vielen Dank, Linus, und vielen Dank, Frau Asmussen."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2120,7 +2120,7 @@
           "text": "Videos, die in sozialen Netzwerken kursieren und angeblich Explosionen in der Halle zeigen, stammen nach Angaben der Polizei nicht von diesem Brand. Die Polizei bittet Zeugen, sich zu melden."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2308,7 +2308,7 @@
           "text": "angeblich"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

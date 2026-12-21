@@ -100,7 +100,7 @@ test('principal : invite des professeurs ; Lukas Braun accepte l’invitation, a
 
   // Professeur déjà inscrit : invitation dans l'application.
   await inviteTeacher(page, 'lukas.braun@exemple.fr', 'Lukas Braun');
-  await expect(page.getByText('Invitation envoyée à Lukas Braun : elle l’attend dans LinguaKarl.')).toBeVisible();
+  await expect(page.getByText('Invitation envoyée à Lukas Braun : elle l’attend dans LinguaKlar.')).toBeVisible();
   // Adresse inconnue : compte ouvert dans l'école ; invitation annulée ensuite.
   await inviteTeacher(page, 'claire.martin@exemple.fr', 'Claire Martin');
   await expect(page.getByText('Invitation envoyée à claire.martin@exemple.fr : son compte s’ouvrira dans l’école.')).toBeVisible();

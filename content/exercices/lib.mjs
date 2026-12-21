@@ -38,7 +38,7 @@ export const SECTION_ORDER = Object.freeze(['lesen', 'hoeren', 'schreiben', 'spr
 
 /** Mention imposée à toute présentation des modèles de certification (décision Q18 du responsable produit). */
 export const MENTION_CERTIFICATION = 'Préparer une certification (format de type Goethe-Zertifikat, telc, ÖSD). '
-  + 'LinguaKarl n’est affilié à aucun organisme certificateur.';
+  + 'LinguaKlar n’est affilié à aucun organisme certificateur.';
 
 // --- Consignes de chaque niveau ------------------------------------------------------------------------------------------
 

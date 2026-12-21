@@ -24,7 +24,7 @@ export function StepStart({ path, state, name }: { path: PathView; state: Onboar
           { icon: <Clock />, label: 'Temps prévu', value: `${formatMinutes(weeklyCapacity(path.availability))} / semaine` },
           { icon: <CalendarClock />, label: 'Rythme', value: <DifficultyBadge code={path.difficulty.code} label={path.difficulty.label} /> },
         ]}>
-        {/* Objectif « certificat » : nom exact de l'examen, sans logo, et rappel que LinguaKarl ne le délivre pas. */}
+        {/* Objectif « certificat » : nom exact de l'examen, sans logo, et rappel que LinguaKlar ne le délivre pas. */}
         {path.targetCertificate && (
           <CertificateGoalLine certificate={path.targetCertificate} examDate={path.examDate} disclaimer="goal" className="lo-start-certificate" />
         )}

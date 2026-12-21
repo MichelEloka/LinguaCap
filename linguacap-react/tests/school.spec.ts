@@ -31,7 +31,7 @@ async function pngLogo(page: Page) {
   return { name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64') };
 }
 
-test('principal : présentation, code d’invitation, couleur appliquée tout de suite, logo à côté de LinguaKarl', async ({ page }) => {
+test('principal : présentation, code d’invitation, couleur appliquée tout de suite, logo à côté de LinguaKlar', async ({ page }) => {
   await page.goto('/espace?as=professeur&reset=1');
   await sections(page).getByRole('link', { name: 'Mon école' }).click();
   await expect(page.getByRole('heading', { name: 'École des Tilleuls', level: 1 })).toBeVisible();
@@ -64,7 +64,7 @@ test('principal : présentation, code d’invitation, couleur appliquée tout de
   await expect(page.getByRole('heading', { name: 'École des Tilleuls', level: 1 })).toBeVisible();
   await expect.poll(() => palette(page)).toBe('violet');
 
-  // Logo : PNG déposé comme une photo de profil, affiché à côté de LinguaKarl, puis retiré.
+  // Logo : PNG déposé comme une photo de profil, affiché à côté de LinguaKlar, puis retiré.
   const sidebar = page.locator('.ws-sidebar');
   await expect(sidebar.getByRole('img', { name: 'École des Tilleuls' })).toHaveCount(0);
   await page.getByLabel('Ajouter un logo').setInputFiles(await pngLogo(page));

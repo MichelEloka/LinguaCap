@@ -147,7 +147,7 @@ export const updateSignupSettings = (token: string, change: SignupSettingsChange
 // Connexion et inscription avec Google (EVO-097, contrat 1.33.0)
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Code d'erreur de `GET /me` pour une session reconnue (Google) qui n'a pas encore de compte LinguaKarl. */
+/** Code d'erreur de `GET /me` pour une session reconnue (Google) qui n'a pas encore de compte LinguaKlar. */
 export const SIGNUP_REQUIRED = 'SIGNUP_REQUIRED';
 export const isSignupRequired = (error: unknown) => isObject(error) && error.code === SIGNUP_REQUIRED;
 
@@ -191,7 +191,7 @@ export function oauthFailure(location: Pick<Location, 'search' | 'hash'>): strin
   const code = params.get('error_code') ?? hash.get('error_code') ?? '';
   const description = params.get('error_description') ?? hash.get('error_description') ?? '';
   if (code === 'signup_disabled' || /signups? not allowed/i.test(description)) {
-    return 'Ce compte Google n’est pas encore inscrit à LinguaKarl : créez votre compte avec votre adresse e-mail.';
+    return 'Ce compte Google n’est pas encore inscrit à LinguaKlar : créez votre compte avec votre adresse e-mail.';
   }
   if (error === 'access_denied') return 'La connexion avec Google a été annulée.';
   return 'La connexion avec Google n’a pas abouti. Réessayez, ou connectez-vous avec votre adresse e-mail.';
@@ -441,8 +441,8 @@ export const cancellableDeletion = (deletion: AccountDeletion) => deletion.cance
 // Export des données (GET /me/export, Q3)
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** « linguakarl-mes-donnees-2026-12-09.json » (nom proposé par le service, sinon celui-ci). */
-export const exportFileName = (date = new Date()) => `linguakarl-mes-donnees-${date.toISOString().slice(0, 10)}.json`;
+/** « linguaklar-mes-donnees-2026-12-09.json » (nom proposé par le service, sinon celui-ci). */
+export const exportFileName = (date = new Date()) => `linguaklar-mes-donnees-${date.toISOString().slice(0, 10)}.json`;
 
 function fileNameOf(disposition: string | null): string | null {
   const match = disposition ? /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition) : null;

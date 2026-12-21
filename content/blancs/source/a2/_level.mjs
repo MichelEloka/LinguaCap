@@ -17,8 +17,8 @@ export default {
   banque: {
     title: 'Examens blancs A2',
     description: 'Examens blancs complets du niveau A2, chronométrés comme le jour de l’examen, au format d’un certificat '
-      + '(Start Deutsch 2 / telc Deutsch A2, ÖSD Zertifikat A2), avec corrigé détaillé à la fin. Sujets originaux LinguaKarl. '
-      + 'LinguaKarl n’est affilié à aucun organisme certificateur.',
+      + '(Start Deutsch 2 / telc Deutsch A2, ÖSD Zertifikat A2), avec corrigé détaillé à la fin. Sujets originaux LinguaKlar. '
+      + 'LinguaKlar n’est affilié à aucun organisme certificateur.',
   },
 
   sujets: [

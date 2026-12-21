@@ -2,7 +2,7 @@
 // un article critique sur les modèles culturels, suivre une médiation entre voisins (prise de notes, positions et
 // intérêts), lire une chronique humoristique sur des malentendus. Grammaire : locutions verbo-nominales (consolidation
 // de b2-wohnen : paires actif / passif, négation, place) ; diplomatie et atténuation au Konjunktiv II.
-// Textes, dialogues et exercices originaux LinguaKarl (personnages fictifs).
+// Textes, dialogues et exercices originaux LinguaKlar (personnages fictifs).
 import { aide, C2, choice, fill, order, match } from '../../lib.mjs';
 
 /** « Richtig / falsch / steht nicht im Text » : r, f ou n pour la bonne réponse. */
@@ -17,7 +17,7 @@ export default {
   title: 'Zusammenleben: Konflikte, Missverständnisse und Verständigung',
   objective: 'Comprendre un article critique sur les modèles de communication interculturelle, suivre une médiation entre voisins en distinguant positions et intérêts, saisir l’ironie d’une chronique ; employer les locutions verbo-nominales et formuler demandes, critiques et propositions avec diplomatie au Konjunktiv II.',
   grammarFocus: ['funktionsverbgefuege', 'diplomatie-konjunktiv2'],
-  sources: ['Textes, dialogues et exercices originaux LinguaKarl (personnages fictifs).'],
+  sources: ['Textes, dialogues et exercices originaux LinguaKlar (personnages fictifs).'],
 
   vocabulary: [
     { word: 'Konflikt', article: 'der', plural: 'Konflikte', partOfSpeech: 'noun', translation: 'le conflit',

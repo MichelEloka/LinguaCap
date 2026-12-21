@@ -32,7 +32,7 @@ test('accueil de l’espace : niveaux, recommandations, types et entrée certifi
   // Entrée distincte « Préparer une certification » : mention générique et absence d'affiliation.
   await expect(page.getByRole('heading', { name: /Préparer une certification/ })).toBeVisible();
   await expect(page.getByText('(format de type Goethe-Zertifikat, telc, ÖSD)')).toBeVisible();
-  await expect(page.getByText(/LinguaKarl n’est affilié à aucun organisme certificateur/).first()).toBeVisible();
+  await expect(page.getByText(/LinguaKlar n’est affilié à aucun organisme certificateur/).first()).toBeVisible();
   await expect(page.getByRole('link', { name: /Alltag und Freizeit/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Arbeit und Gesellschaft/ })).toBeVisible();
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
@@ -71,7 +71,7 @@ test('certification : modèle d’épreuves, chronomètre facultatif, avertissem
   await page.goto('/espace/exercices/b1/certification/1?as=eleve-suivi&reset=1');
   await expect(page.getByRole('heading', { level: 1, name: /Modell 1 · Alltag und Freizeit/ })).toBeVisible();
   for (const section of ['Lesen', 'Hören', 'Schreiben', 'Sprechen']) await expect(page.getByRole('heading', { name: new RegExp(`^${section}`) })).toBeVisible();
-  await expect(page.getByText(/LinguaKarl n’est affilié à aucun organisme certificateur/)).toBeVisible();
+  await expect(page.getByText(/LinguaKlar n’est affilié à aucun organisme certificateur/)).toBeVisible();
 
   await page.getByRole('link', { name: /Teil 3 · Anzeigen: Was passt zu wem\?/ }).click();
   await expect(page.getByText('Mode examen')).toBeVisible();

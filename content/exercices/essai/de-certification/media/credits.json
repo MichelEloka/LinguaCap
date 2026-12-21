@@ -1,12 +1,12 @@
 {
-  "description": "Origine et licence des ressources des modèles d’épreuves de type certification LinguaKarl (A1).",
+  "description": "Origine et licence des ressources des modèles d’épreuves de type certification LinguaKlar (A1).",
   "sources": [
     {
-      "name": "Exercices LinguaKarl",
-      "author": "LinguaKarl",
-      "license": "Contenus originaux LinguaKarl",
+      "name": "Exercices LinguaKlar",
+      "author": "LinguaKlar",
+      "license": "Contenus originaux LinguaKlar",
       "used": "Textes, dialogues, consignes, questions, explications et productions des modèles d’épreuves de type certification (A1).",
-      "changes": "formats publics des épreuves imités, aucun sujet officiel repris ; LinguaKarl n’est affilié à aucun organisme certificateur"
+      "changes": "formats publics des épreuves imités, aucun sujet officiel repris ; LinguaKlar n’est affilié à aucun organisme certificateur"
     },
     {
       "name": "Piper 1.8 · Thorsten et Kerstin",

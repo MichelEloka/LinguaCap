@@ -18,7 +18,7 @@ import org.linguacap.common.HttpError;
  *
  * <p>Tout compte donne son avis ; l'administration seule (tout compte de rôle {@code admin}, sans droit délégable) lit,
  * répond et marque « traité » ({@link #requireAdmin}). Un avis n'est jamais anonyme pour l'administration ; l'auteur lit
- * les réponses signées « L'équipe LinguaKarl ».
+ * les réponses signées « L'équipe LinguaKlar ».
  *
  * <p>Qui note quoi : élève : module, cours, exercice, examen et rubriques {@code learner.*} ou {@code common.*} ;
  * professeur : cours et rubriques {@code teacher.*} ou {@code common.*} ; suiveur : rubriques {@code follower.*} ou
@@ -29,7 +29,7 @@ final class FeedbackRules {
     static final String FEATURE = "feature";
     static final String RATING = "rating";
     static final String NPS = "nps";
-    /** Genres d'un avis : LinguaKarl en général, une fonctionnalité, commentaire d'une note ou de la recommandation. */
+    /** Genres d'un avis : LinguaKlar en général, une fonctionnalité, commentaire d'une note ou de la recommandation. */
     static final List<String> KINDS = List.of(APP, FEATURE, RATING, NPS);
     static final String NEW = "new";
     static final String HANDLED = "handled";
@@ -94,9 +94,9 @@ final class FeedbackRules {
 
     static final String ANSWERED = "feedback_answered";
     static final String HANDLED_NOTICE = "feedback_handled";
-    static final String ANSWERED_TITLE = "L’équipe LinguaKarl a répondu à votre avis";
+    static final String ANSWERED_TITLE = "L’équipe LinguaKlar a répondu à votre avis";
     static final String HANDLED_TITLE = "Vous avez dit, nous avons fait";
-    static final String HANDLED_BODY = "Votre avis a été pris en compte. Merci de nous aider à améliorer LinguaKarl.";
+    static final String HANDLED_BODY = "Votre avis a été pris en compte. Merci de nous aider à améliorer LinguaKlar.";
     /** Boîte de réception de l'administration (cloche). */
     static final String BOX_LINK = "/espace/avis?onglet=boite";
 
@@ -167,7 +167,7 @@ final class FeedbackRules {
     /** Genre d'un avis envoyé par POST /feedback : app ou feature (400 sinon). */
     static String requestKind(String value) {
         if (!APP.equals(value) && !FEATURE.equals(value)) {
-            throw HttpError.badRequest("Type d’avis inconnu : app (LinguaKarl en général) ou feature (une fonctionnalité).");
+            throw HttpError.badRequest("Type d’avis inconnu : app (LinguaKlar en général) ou feature (une fonctionnalité).");
         }
         return value;
     }
@@ -187,7 +187,7 @@ final class FeedbackRules {
     }
 
     /**
-     * Rubrique d'un avis : exigée pour feature, contrôlée selon le profil de l'auteur ; ignorée pour un avis sur LinguaKarl
+     * Rubrique d'un avis : exigée pour feature, contrôlée selon le profil de l'auteur ; ignorée pour un avis sur LinguaKlar
      * en général (app).
      */
     static String areaFor(String kind, String role, String value) {
@@ -449,7 +449,7 @@ final class FeedbackRules {
     }
 
     /**
-     * Poser maintenant « Recommanderiez-vous LinguaKarl ? » ? Élève, professeur et suiveur seulement, une fois la date
+     * Poser maintenant « Recommanderiez-vous LinguaKlar ? » ? Élève, professeur et suiveur seulement, une fois la date
      * prévue atteinte (première visite plus N jours, puis 90 jours après chaque invitation), jamais si une réponse date de
      * moins de 80 jours, jamais un jour de Paris où une autre invitation a été montrée.
      */

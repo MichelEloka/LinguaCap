@@ -77,7 +77,7 @@ public class Gateway {
     /** Demande « Devenir professeur » décidée par l'administration. */
     private static final String TEACHER_APPLICATION = "admin/teacher-applications/" + UUID_PATH;
     /**
-     * Code d'un certificat LinguaKarl lu sans session : lettres, chiffres, tirets et espaces (saisie tolérée) ; Identités le
+     * Code d'un certificat LinguaKlar lu sans session : lettres, chiffres, tirets et espaces (saisie tolérée) ; Identités le
      * normalise et en vérifie la forme. Dans l'adresse d'un retrait (administration) : sans espace.
      */
     private static final String CERTIFICATE_CODE = "[A-Za-z0-9 -]{1,40}";
@@ -109,7 +109,7 @@ public class Gateway {
     static final Set<String> RESTRICTED_ROUTES = Set.of("GET me", "GET me/deletion", "POST me/deletion", "POST me/deletion/cancel",
             "GET me/export", "POST me/signup/withdraw", "POST me/reactivation");
     /**
-     * Seule route relayée pour une session reconnue qui n'a pas encore de compte LinguaKarl (EVO-097, première connexion
+     * Seule route relayée pour une session reconnue qui n'a pas encore de compte LinguaKlar (EVO-097, première connexion
      * avec Google) : terminer son inscription. La session est revérifiée auprès de Supabase et son adresse vérifiée part
      * avec la demande. Le profil est lu comme pour toute route (la garde des comptes restreints s'applique) ; seule la
      * réponse 403 SIGNUP_REQUIRED d'Identités, « pas encore de compte », laisse passer cette route.
@@ -192,7 +192,7 @@ public class Gateway {
     private static final String SIGNUP_SETTINGS_CACHE = "public, max-age=60";
     /** Écoles lues sans session à l'inscription (EVO-098) : une minute, pour qu'une suspension se voie vite. */
     private static final String SCHOOLS_CACHE = "public, max-age=60";
-    /** Certificat LinguaKarl vérifié sans session (EVO-108) : une minute, pour qu'un retrait se voie vite. */
+    /** Certificat LinguaKlar vérifié sans session (EVO-108) : une minute, pour qu'un retrait se voie vite. */
     private static final String CERTIFICATE_CACHE = "public, max-age=60";
 
     @Inject ServiceClient services;
@@ -317,7 +317,7 @@ public class Gateway {
     }
 
     /**
-     * Certificat LinguaKarl d'un code, vérifié par tout le monde sans session (EVO-108, page {@code /certificat/<code>}) :
+     * Certificat LinguaKlar d'un code, vérifié par tout le monde sans session (EVO-108, page {@code /certificat/<code>}) :
      * lecture seule, aucun paramètre, code de lettres, de chiffres, de tirets et d'espaces seulement (404 sinon, sans
      * appel), relayé encodé ; acteur anonyme, mise en cache une minute. La réponse d'Identités ne porte que le nom figé à
      * la délivrance, jamais l'identifiant du compte.
@@ -392,7 +392,7 @@ public class Gateway {
                 method.equals("GET") && path.equals("me") || completion);
         if (!path.equals("me") && !openProfiles.recentlyOpen(user.id())) {
             var profile = call(identity, "/v1/me", "GET", user, null, requestId);
-            // Pas encore de compte LinguaKarl : seule l'inscription à terminer continue (EVO-097).
+            // Pas encore de compte LinguaKlar : seule l'inscription à terminer continue (EVO-097).
             boolean signupRequired = completion && profile.status() == 403 && profile.body() != null
                     && HttpError.SIGNUP_REQUIRED.equals(profile.body().path("code").asText());
             if (profile.status() != 200 && !signupRequired) return response(profile.status(), profile.body(), requestId);
@@ -449,7 +449,7 @@ public class Gateway {
             // Export des données (EVO-049) : téléchargé comme un fichier, nommé d'après le jour du pilote.
             return Response.status(200).type(MediaType.APPLICATION_JSON_TYPE)
                     .header("Cache-Control", "no-store").header("X-Request-Id", requestId)
-                    .header("Content-Disposition", "attachment; filename=\"linguakarl-mes-donnees-" + LocalDate.now(PILOT_ZONE) + ".json\"")
+                    .header("Content-Disposition", "attachment; filename=\"linguaklar-mes-donnees-" + LocalDate.now(PILOT_ZONE) + ".json\"")
                     .entity(result.body()).build();
         }
         return response(result.status(), result.body(), requestId);
@@ -470,7 +470,7 @@ public class Gateway {
 
     private static String restrictedMessage(String state) {
         return switch (state) {
-            case "pending_approval" -> "Votre demande d’inscription attend la validation de l’équipe LinguaKarl.";
+            case "pending_approval" -> "Votre demande d’inscription attend la validation de l’équipe LinguaKlar.";
             case "deletion_scheduled" -> "La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.";
             case "deactivated" -> "Vous avez désactivé ce compte : réactivez-le pour retrouver votre espace.";
             default -> "L’accès à ce compte est restreint pour le moment.";
@@ -699,7 +699,7 @@ public class Gateway {
             if (path.equals("me/identity-document") || path.matches("me/identity-document/" + UUID_PATH + "/finalize")
                     || path.matches(IDENTITY_CHECK + "/(verify|refuse)")) return identity;
             // EVO-108 à EVO-111 : dépôt d'un certificat externe (réservation, finalisation), décision et retrait d'un
-            // certificat LinguaKarl (administration), demande « Devenir professeur » et sa décision.
+            // certificat LinguaKlar (administration), demande « Devenir professeur » et sa décision.
             if (path.equals("me/language-certificates") || path.matches(MY_CERTIFICATE + "/finalize")
                     || path.matches(ADMIN_CERTIFICATE + "/(verify|refuse)")
                     || path.matches("admin/certificates/" + REVOKED_CODE + "/revoke")

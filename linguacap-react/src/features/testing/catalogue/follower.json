@@ -51,7 +51,7 @@
         "Cliquer « Enregistrer »."
       ],
       "expected": "L’espace s’ouvre sur « Suivi » avec la carte d’invitation de l’élève ; la barre latérale indique le rôle « Suiveur ».",
-      "condition": "Adresse sans compte LinguaKarl, invitée comme suiveur depuis moins de 7 jours"
+      "condition": "Adresse sans compte LinguaKlar, invitée comme suiveur depuis moins de 7 jours"
     },
     {
       "id": "follower.acces.connexion-espace-suiveur",
@@ -121,7 +121,7 @@
         "Ouvrir « Suivi ».",
         "Repérer la carte « Suivre les progrès de <Prénom Nom> »."
       ],
-      "expected": "La carte précise « Le professeur de <Prénom> vous propose comme … » ou « L’équipe LinguaKarl vous propose comme … », avec la date limite de l’invitation.",
+      "expected": "La carte précise « Le professeur de <Prénom> vous propose comme … » ou « L’équipe LinguaKlar vous propose comme … », avec la date limite de l’invitation.",
       "condition": "Le professeur référent de l’élève ou l’administration vous a proposé comme suiveur"
     },
     {
@@ -280,7 +280,7 @@
         "Ouvrir la synthèse d’un élève qui vise un certificat.",
         "Lire la ligne « Objectif : … » sous l’en-tête."
       ],
-      "expected": "Le certificat s’affiche (avec « session le … » si la date est connue) et la mention « LinguaKarl prépare à cet examen sans le délivrer… ».",
+      "expected": "Le certificat s’affiche (avec « session le … » si la date est connue) et la mention « LinguaKlar prépare à cet examen sans le délivrer… ».",
       "condition": "L’élève vise un certificat"
     },
     {
@@ -394,7 +394,7 @@
         "Ouvrir la synthèse de l’élève concerné.",
         "Regarder le bas de la page."
       ],
-      "expected": "À la place de « Ne plus suivre », la phrase « Ce suivi a été mis en place par le professeur de <Prénom> : pour l’arrêter, écrivez à l’équipe LinguaKarl. » s’affiche.",
+      "expected": "À la place de « Ne plus suivre », la phrase « Ce suivi a été mis en place par le professeur de <Prénom> : pour l’arrêter, écrivez à l’équipe LinguaKlar. » s’affiche.",
       "condition": "Lien imposé par le professeur d’un élève de moins de 15 ans"
     },
     {
@@ -684,7 +684,7 @@
         "Dans « Envoyer une pièce », choisir une photo JPEG ou PNG, ou un PDF, de 5 Mo au plus (ou la glisser dans le cadre).",
         "Cliquer « Envoyer la pièce »."
       ],
-      "expected": "« Pièce envoyée : l’équipe LinguaKarl la vérifiera. » s’affiche ; l’état « Pièce en attente de vérification » indique la date limite de la décision et le formulaire d’envoi disparaît."
+      "expected": "« Pièce envoyée : l’équipe LinguaKlar la vérifiera. » s’affiche ; l’état « Pièce en attente de vérification » indique la date limite de la décision et le formulaire d’envoi disparaît."
     },
     {
       "id": "follower.identite.fichier-refuse",
@@ -734,7 +734,7 @@
     {
       "id": "follower.recommandation.repondre",
       "area": "recommandation",
-      "title": "Répondre à « Recommanderiez-vous LinguaKarl à un proche ? »",
+      "title": "Répondre à « Recommanderiez-vous LinguaKlar à un proche ? »",
       "where": "/espace",
       "steps": [
         "Sur l’accueil du suivi, lire la carte de recommandation.",

@@ -25,7 +25,7 @@ $databaseModules = $modules | Where-Object { $_ -ne 'api-gateway' }
 $origins = @{}
 $roles = @{}
 $registry = "$Region-docker.pkg.dev"
-$appHost = 'https://linguakarl.emichfer.org'
+$appHost = 'https://linguaklar.emichfer.org'
 $caPath = (Resolve-Path -LiteralPath $env:SUPABASE_DB_CA_PATH).Path
 if (!([IO.File]::ReadAllText($caPath).StartsWith('-----BEGIN CERTIFICATE-----'))) {
     throw 'Utilisez le certificat racine fourni par Supabase.'
@@ -90,7 +90,7 @@ foreach ($module in $modules) {
         for ($attempt = 0; $attempt -lt 3; $attempt++) {
             $creation = & {
                 $ErrorActionPreference = 'Continue'
-                $output = & gcloud.cmd iam service-accounts create "linguacap-$module" "--display-name=LinguaKarl $module" "--project=$Project" --quiet 2>&1
+                $output = & gcloud.cmd iam service-accounts create "linguacap-$module" "--display-name=LinguaKlar $module" "--project=$Project" --quiet 2>&1
                 @{ ExitCode = $LASTEXITCODE; Text = $output -join ' ' }
             }
             if ($creation.ExitCode -eq 0) { break }
@@ -138,7 +138,7 @@ if (@($pushPairs | Where-Object { $_[1] -in $secretBaseNames }).Count -eq $pushP
 }
 # Inscription publique fermée tant que les textes juridiques ne sont pas validés (SIGNUP_OPEN=true pour l'ouvrir).
 $signupOpen = if ($env:SIGNUP_OPEN -eq 'true') { 'true' } else { 'false' }
-# Version des textes juridiques et expéditeur des courriels : valeurs par défaut d'Identités (2026-12-21, no-reply@…) sauf
+# Version des textes juridiques et expéditeur des courriels : valeurs par défaut d'Identités (2026-12-22, no-reply@…) sauf
 # si TERMS_VERSION ou MAIL_FROM sont fournis.
 $identitySettings = @()
 if (![string]::IsNullOrWhiteSpace($env:TERMS_VERSION)) {

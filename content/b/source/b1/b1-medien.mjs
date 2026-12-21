@@ -16,8 +16,8 @@ export default {
   objective: 'Distinguer fait, opinion et rumeur, rapporter ce que dit une source (dass, ob, laut), situer des événements dans le temps (bevor, während, seitdem, bis, sobald) et comprendre une émission de radio locale.',
   grammarFocus: ['dass-ob-redewiedergabe', 'temporale-nebensaetze', 'nominalisierung'],
   sources: [
-    'Textes, émission de radio, publications et exercices originaux LinguaKarl.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : communiqué de la bibliothèque, radio locale sur la piscine.',
+    'Textes, émission de radio, publications et exercices originaux LinguaKlar.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKlar) : communiqué de la bibliothèque, radio locale sur la piscine.',
   ],
 
   vocabulary: [

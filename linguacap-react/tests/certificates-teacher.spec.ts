@@ -59,7 +59,7 @@ test('sans certificat : bandeau de l’échéance, refus motivé, dépôt contr�
   await form.getByLabel(SCAN).setInputFiles(png());
   await expect(form.getByText('certificat-telc.png')).toBeVisible();
   await form.getByRole('button', { name: 'Envoyer le certificat' }).click();
-  await expect(page.getByRole('status').getByText('Certificat déposé : l’équipe LinguaKarl le vérifiera.')).toBeVisible();
+  await expect(page.getByRole('status').getByText('Certificat déposé : l’équipe LinguaKlar le vérifiera.')).toBeVisible();
   const pending = page.getByRole('article', { name: 'Certificat telc B2' });
   await expect(pending.getByText('En cours de vérification')).toBeVisible();
   await expect(qualification(page)).toContainText('Certificat en cours de vérification');
@@ -79,9 +79,9 @@ test('sans certificat : bandeau de l’échéance, refus motivé, dépôt contr�
 test('professeur certifié : niveau, niveaux enseignables, niveaux du profil limités au certificat', async ({ page }) => {
   await page.goto('/espace/profil?onglet=certificats&as=professeur&reset=1');
   await expect(qualification(page)).toContainText('Certifié B2', FIRST_LOAD);
-  await expect(qualification(page)).toContainText('Certificat Goethe-Institut vérifié par LinguaKarl. Votre certificat B2 vous permet d’enseigner jusqu’au niveau B1.');
+  await expect(qualification(page)).toContainText('Certificat Goethe-Institut vérifié par LinguaKlar. Votre certificat B2 vous permet d’enseigner jusqu’au niveau B1.');
   await expect(qualification(page).getByRole('list', { name: 'Niveaux que vous pouvez enseigner' }).getByRole('listitem')).toHaveText(['A1', 'A2', 'B1']);
-  await expect(page.getByRole('article', { name: 'Certificat Goethe-Institut B2' }).getByText('Vérifié par LinguaKarl', { exact: true })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Certificat Goethe-Institut B2' }).getByText('Vérifié par LinguaKlar', { exact: true })).toBeVisible();
   // Déjà certifié : le dépôt d'un autre certificat reste possible, replié.
   await expect(depositForm(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Déposer un autre certificat' }).click();

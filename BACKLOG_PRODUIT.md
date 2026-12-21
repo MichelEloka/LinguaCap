@@ -1,4 +1,4 @@
-# LinguaKarl — Backlog produit (après le MVP)
+# LinguaKlar — Backlog produit (après le MVP)
 
 Ce backlog prolonge le [backlog du MVP](PLAN_FONCTIONNALITES.md). Il rassemble les idées et observations notées depuis le 20 novembre 2026, précisées avec le responsable produit. Elles sont classées **par priorité** puis **par complexité**.
 
@@ -59,12 +59,12 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-078 | Notifications push immédiates à toute heure pour tout ce qui est notifiable, et demande des autorisations de l’appareil | P0 · ✅ livré | M | EVO-063 |
 | EVO-079 | Déverrouillage par empreinte digitale (ordinateur et mobile) après 30 minutes sans utilisation | P0 · ✅ livré | M | — |
 | EVO-080 | Temps réel partout : tout écran qui affiche une donnée se met à jour sans rechargement | P0 · ✅ livré | L | EVO-065 |
-| EVO-081 | Mention « En ligne » pour les contacts qui ont LinguaKarl ouvert | P0 · ✅ livré | M | EVO-065 |
+| EVO-081 | Mention « En ligne » pour les contacts qui ont LinguaKlar ouvert | P0 · ✅ livré | M | EVO-065 |
 | EVO-082 | Micro des exercices oraux : l’élève est compris du premier coup, prononciation approchée comprise | P0 · ✅ livré | L | EVO-056 |
-| EVO-083 | Ciné-club : la vidéo se pilote par la barre de LinguaKarl (lecture, pause, avancer, reculer, vitesse, sous-titres, son) | P0 · ✅ livré | M | EVO-055 |
+| EVO-083 | Ciné-club : la vidéo se pilote par la barre de LinguaKlar (lecture, pause, avancer, reculer, vitesse, sous-titres, son) | P0 · ✅ livré | M | EVO-055 |
 | EVO-084 | Page vitrine : absente de l’application installée seulement, toujours ouverte dans le navigateur, même sur téléphone | P0 · ✅ livré | S | EVO-077 |
 | EVO-085 | Publicités Google AdSense intégrées à la plateforme, réglables pour toute la plateforme, par emplacement et par compte (droit « Régler les publicités ») | P0 · ✅ livré | L | — |
-| EVO-086 | Textes juridiques acceptés par tout compte, invité compris, avant d’utiliser LinguaKarl | P0 · ✅ livré | S | EVO-016 |
+| EVO-086 | Textes juridiques acceptés par tout compte, invité compris, avant d’utiliser LinguaKlar | P0 · ✅ livré | S | EVO-016 |
 | EVO-087 | Ciné-club conforme aux règles de YouTube : barre collée sous l’image, discrète pendant la lecture, lien « Regarder sur YouTube » | P0 · ✅ livré | S | EVO-083 |
 | EVO-088 | Fiches gratuites « Apprendre l’allemand » ouvertes à tous, avec exercice d’essai ; robots.txt, plan du site et pages introuvables non indexées | P0 · ✅ livré | M | EVO-085 |
 | EVO-089 | Textes juridiques complétés et validés, inscription publique ouverte ; accord d’un parent confirmé pour un élève de moins de 15 ans | P0 · ✅ livré | M | EVO-086 |
@@ -84,21 +84,21 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-105 | Annuaire : nom et logo de l’école du professeur, retrait de la recherche par le professeur, élève prévenu qu’il rejoint l’école ; école visible ou non dans la recherche | P0 · ✅ livré | S | EVO-023 |
 | EVO-106 | Avis et rappels des écoles (rattachement, invitations de professeurs, départs, demandes en attente) | P0 · ✅ livré | S | EVO-103 |
 | EVO-107 | Référencement Google : pages publiques prérendues, titres, descriptions, données structurées, plan du site, pages de destination | P0 · ✅ livré | M | EVO-088 |
-| EVO-112 | Nouveau nom : LinguaCap devient LinguaKarl (textes, logo, courriels, application Android, contenus, textes juridiques) | P0 · ✅ livré | S | — |
-| EVO-108 | Certificat LinguaKarl délivré à la réussite de l’examen de passage (A1 à B2) : code vérifiable par tous, page publique, QR code, impression, PDF et image ; retrait par l’administration | P0 · ✅ fait, à déployer | L | EVO-020 |
+| EVO-112 | Nouveau nom : LinguaCap devient LinguaKlar (textes, logo, courriels, application Android, contenus, textes juridiques) | P0 · ✅ livré | S | — |
+| EVO-108 | Certificat LinguaKlar délivré à la réussite de l’examen de passage (A1 à B2) : code vérifiable par tous, page publique, QR code, impression, PDF et image ; retrait par l’administration | P0 · ✅ fait, à déployer | L | EVO-020 |
 | EVO-109 | Professeurs certifiés : certificat de niveau B1 au moins, niveaux enseignés strictement inférieurs, correction indépendante des examens de passage | P0 · ✅ fait, à déployer | L | EVO-108 |
 | EVO-110 | Certificats externes (Goethe, telc, ÖSD, TestDaF, DSH) déposés et vérifiés par l’administration ; 30 jours et rappels pour les professeurs déjà inscrits | P0 · ✅ fait, à déployer | M | EVO-109 |
-| EVO-111 | « Devenir professeur » : élève majeur certifié LinguaKarl B1 ou plus, demande validée par l’administration | P0 · ✅ fait, à déployer | S | EVO-108 |
-| EVO-113 | Nouveau domaine linguakarl.emichfer.org ; l’ancien redirige ses pages, garde l’API et retire son service worker | P0 · ✅ fait, à déployer | S | EVO-112 |
+| EVO-111 | « Devenir professeur » : élève majeur certifié LinguaKlar B1 ou plus, demande validée par l’administration | P0 · ✅ fait, à déployer | S | EVO-108 |
+| EVO-113 | Nouveau domaine linguaklar.emichfer.org ; l’ancien redirige ses pages, garde l’API et retire son service worker | P0 · ✅ fait, à déployer | S | EVO-112 |
 | EVO-114 | Micro : l’élève est entendu sans parler fort (capture du micro par l’application, voix faible amplifiée) dans tous les exercices oraux | P0 · ✅ fait, à déployer | M | EVO-082 |
 | EVO-115 | Installer l’appli sur ordinateur : proposée aussi sur PC et Mac (Chrome, Edge, Safari) | P0 · (en cours) | S | EVO-076 |
 | EVO-116 | Bande de gauche repliée (ordinateur) : miniature du logo de l’école ; défaut de style du logo corrigé | P0 · (en cours) | S | EVO-098 |
-| EVO-117 | Invitation d’une école à son image : logo de l’école « avec LinguaKarl », thème de l’école (LinguaKarl par défaut) | P0 · (en cours) | S | EVO-104 |
+| EVO-117 | Invitation d’une école à son image : logo de l’école « avec LinguaKlar », thème de l’école (LinguaKlar par défaut) | P0 · (en cours) | S | EVO-104 |
 | EVO-118 | Contrat terminé : un nouveau contrat est proposé à l’élève | P0 · (en cours) | S | EVO-054 |
 | EVO-119 | Aide contextuelle de temps en temps : où trouver une fonctionnalité ; « Revoir plus tard », « Je maîtrise déjà » | P0 · (en cours) | M | — |
 | EVO-120 | Classes du professeur et de l’école (par niveau visé ou par niveau atteint) : élèves qui se voient, discutent et suivent leurs progrès ; toute l’école se voit | P0 · (en cours) | L | EVO-098 |
 | EVO-121 | Jeux : scores, classements, meilleurs scores et défis en différé, en classe et dans toute l’école | P0 · (en cours) | L | EVO-120 |
-| EVO-122 | Quiz en direct façon Kahoot : créé par LinguaKarl depuis les cours ou par le professeur, code de partie | P0 · (en cours) | L | EVO-120 |
+| EVO-122 | Quiz en direct façon Kahoot : créé par LinguaKlar depuis les cours ou par le professeur, code de partie | P0 · (en cours) | L | EVO-120 |
 | EVO-123 | Nouveaux jeux de mémoire : Paires, Der/die/das chrono, Mot mystère du jour, Phrase en désordre | P0 · (en cours) | M | EVO-121 |
 | EVO-124 | Cartes : réglages personnels (durée…) et mémorisation plus intelligente | P0 · (en cours) | M | EVO-067 |
 | EVO-125 | Mise à jour de l’appli annoncée avec son numéro de version | P0 · (en cours) | S | — |
@@ -112,6 +112,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-133 | Tests : l’administration voit qui a marqué quoi | P0 · (en cours) | S | EVO-087 |
 | EVO-134 | Comptes invités (élèves invités par un professeur ou une école, professeurs d’école, suiveurs, testeurs) validés par l’administration | P0 · (en cours) | M | EVO-092 |
 | EVO-135 | Avis et rappels envoyés aussi en notification push quand l’utilisateur n’est pas connecté | P0 · (en cours) | M | EVO-078 |
+| EVO-136 | Nom définitif : LinguaKlar (« klar » : clair) au lieu de « LinguaKarl » ; domaine linguaklar.emichfer.org ; logo « Klar » ; textes juridiques du 22/12/2026 | P0 · ✅ fait, à déployer | S | EVO-112 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -166,10 +167,10 @@ EVO-025 à 032 et EVO-052 à 054.
 
 - ✅ **EVO-033 Accueil du professeur repensé.** Les questions suivantes dépendent des réponses précédentes. L’ordre :
   1. Langues enseignées.
-  2. **« Êtes-vous à l’écoute de nouveaux élèves sur LinguaKarl, ou avez-vous déjà les vôtres ? »** Cette question vient avant la carte de présentation et la demande de se présenter.
+  2. **« Êtes-vous à l’écoute de nouveaux élèves sur LinguaKlar, ou avez-vous déjà les vôtres ? »** Cette question vient avant la carte de présentation et la demande de se présenter.
      - S’il a déjà ses élèves, on ne lui parle pas de l’annuaire et on va droit aux invitations.
      - S’il est disponible, on prépare sa fiche d’annuaire (EVO-023).
-  3. **« Voulez-vous construire vos cours vous-même, ou laisser LinguaKarl les construire ? »** Dans les deux cas, il pourra toujours les modifier (EVO-052).
+  3. **« Voulez-vous construire vos cours vous-même, ou laisser LinguaKlar les construire ? »** Dans les deux cas, il pourra toujours les modifier (EVO-052).
   4. Niveaux, délai de correction, puis présentation et carte.
 
   Le style des questions est à rehausser : typographie, rythme, transitions, illustrations.
@@ -205,7 +206,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Typographies auto-hébergées sous licence OFL : Source Serif 4 pour les titres et les chiffres, Instrument Sans pour
     le texte. Google Fonts n’est plus appelé.
   - Logos : à la demande du responsable produit (14 décembre 2026), retour des deux logos d’origine recolorés à la charte :
-    le logo complet (le L, le livre ouvert et « LinguaKarl », encre et vert sapin) et la miniature (le L et ses deux
+    le logo complet (le L, le livre ouvert et « LinguaKlar », encre et vert sapin) et la miniature (le L et ses deux
     vagues dans un carré vert). Icônes de l’application, favicon, page hors connexion et en-tête des e-mails suivent.
   - Toutes les pages refaites : vitrine, connexion, accueil élève et professeur, Aujourd’hui, planning, contrat,
     résultats, séances et leçons, bibliothèque, Ciné-club, cartes, exercices, examens blancs, bilans, corrections,
@@ -253,8 +254,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 
 - ✅ **EVO-063 Notifications push sur l’appareil.** *Livré en production le 15 décembre 2026.* Demande du responsable
   produit du 15 décembre 2026 : voir les notifications sur le téléphone et l’ordinateur, pas seulement dans la cloche.
-  - Web Push standard, sans service tiers : ordinateur (Chrome, Edge, Firefox, Safari), Android (application LinguaKarl
-    et Chrome), iPhone et iPad une fois LinguaKarl ajouté à l’écran d’accueil. Activation par appareil dans « Mon
+  - Web Push standard, sans service tiers : ordinateur (Chrome, Edge, Firefox, Safari), Android (application LinguaKlar
+    et Chrome), iPhone et iPad une fois LinguaKlar ajouté à l’écran d’accueil. Activation par appareil dans « Mon
     profil », onglet « Notifications », encart « Sur cet appareil » (explication si le navigateur ne sait pas, si
     l’iPhone doit d’abord installer l’application, ou si les notifications sont bloquées).
   - Ce qui part : les avis non lus de la cloche (catégories masquées exclues, rappels d’EVO-062 et EVO-064 compris) et
@@ -379,7 +380,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     change les siens. Nommer un chef destitue le précédent. Transfert (confirmé par la saisie de sa propre adresse) : le
     nouveau supra prend le rang, l’ancien devient chef, l’ancien chef redevient administrateur.
   - Invisible : absent de la liste des utilisateurs et de sa fiche pour les autres ; ses actions et messages sont signés
-    « L’équipe LinguaKarl ». Un déclencheur de base refuse sa suppression, sa désactivation, le changement de son rôle et
+    « L’équipe LinguaKlar ». Un déclencheur de base refuse sa suppression, sa désactivation, le changement de son rôle et
     le retrait de son rang hors transfert ; sa demande de suppression de compte est refusée.
   - Contrat 1.21.0 : `PUT /admin/users/{id}/rights`, `PUT /admin/users/{id}/rank`, `POST /admin/users/{id}/super-admin` ;
     `adminRank` et `rights` sur le profil courant et la fiche.
@@ -457,7 +458,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - ✅ **EVO-075 Mode sombre.** *Livré en production le 15 décembre 2026.* Demande du responsable produit du 15 décembre 2026.
   - Thème « Cahier de nuit » : mêmes jetons redéfinis (papier anthracite, encre crème, vert sapin éclairci, der/die/das
     éclaircis), aucune couleur d’écran à reprendre ; logo complet éclairci, miniature et avatars inchangés.
-  - Par défaut, LinguaKarl suit le réglage de l’appareil et le suit encore s’il change. Choix « Comme l’appareil », « Clair »
+  - Par défaut, LinguaKlar suit le réglage de l’appareil et le suit encore s’il change. Choix « Comme l’appareil », « Clair »
     ou « Sombre » dans le menu du compte et dans le nouvel onglet « Mon profil › Préférences », gardé dans le navigateur,
     appliqué aux autres onglets ouverts ; posé avant le premier rendu (pas d’éclair blanc) ; barre du navigateur et page
     hors connexion au même thème.
@@ -486,10 +487,10 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     feuille « Préparer cet appareil » demande les autorisations utiles : notifications, micro (élève et professeur),
     empreinte, test du son ; photos et fichiers au moment de l’envoi. Carte « Cet appareil » dans « Mon profil ›
     Préférences ».
-  - Pas de notification système quand LinguaKarl est ouvert au premier plan ; vibration sur téléphone.
+  - Pas de notification système quand LinguaKlar est ouvert au premier plan ; vibration sur téléphone.
   - Contrat 1.27.0 ; migration `20261218000100_tracking_push_queue.sql` ; droits dans `infra/pilot/db-grants.sql`.
 - ✅ **EVO-079 Déverrouillage par empreinte.** *Livré le 15/12/2026.* Pour un utilisateur resté connecté, sur ordinateur et
-  mobile : après 30 minutes sans utilisation (application fermée comprise), LinguaKarl demande l’empreinte (ou le visage)
+  mobile : après 30 minutes sans utilisation (application fermée comprise), LinguaKlar demande l’empreinte (ou le visage)
   de l’appareil, avec « Utiliser mon mot de passe » en secours. Activation dans « Préparer cet appareil » ou « Mon profil
   › Préférences » ; la déconnexion volontaire efface l’empreinte de l’appareil et rien n’est demandé ; elle est
   reproposée à la connexion suivante. Clé WebAuthn propre à l’appareil, rien n’est envoyé au serveur.
@@ -510,7 +511,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     n’est jamais relu.
   - Migration `20261218000300_realtime_everywhere.sql` (fonctions et déclencheurs `lingua_realtime`, aucune table ni droit
     nouveau).
-- ✅ **EVO-081 « En ligne ».** *Livré le 15/12/2026.* Point vert « En ligne » à côté d’une personne qui a LinguaKarl ouvert :
+- ✅ **EVO-081 « En ligne ».** *Livré le 15/12/2026.* Point vert « En ligne » à côté d’une personne qui a LinguaKlar ouvert :
   élève ↔ professeur, correcteur et suiveurs ; l’administration voit tout le monde (elle-même n’est vue que par
   l’administration). Messagerie (liste, fil, accueil), carte « Votre professeur », suiveurs, listes et fiche d’élève,
   alertes, questions, comptes et fiche de compte.
@@ -536,13 +537,13 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     `contracts/speech-scoring.json`.
   - Repère des mots en trois couleurs : juste, approché (orange), manqué. Détection de voix de secours plus sensible
     (gain automatique du micro, seuil abaissé).
-- ✅ **EVO-083 Ciné-club piloté par LinguaKarl.** *Livré le 15/12/2026.* Demande du responsable produit : les
+- ✅ **EVO-083 Ciné-club piloté par LinguaKlar.** *Livré le 15/12/2026.* Demande du responsable produit : les
   manipulations sur la vidéo YouTube sont désactivées, l’élève la manipule par la plateforme (avancer, reculer, pause…).
   - Lecteur YouTube sans ses commandes, son clavier ni son plein écran (`controls=0`, `disablekb=1`, `fs=0`,
     `iv_load_policy=3`).
-  - Barre de LinguaKarl sous l’image : curseur de position borné à la séquence, « Reculer de 10 secondes »,
+  - Barre de LinguaKlar sous l’image : curseur de position borné à la séquence, « Reculer de 10 secondes »,
     « Lecture »/« Pause », « Avancer de 10 secondes », vitesse (0,5× à 1,25×), sous-titres allemands affichés ou
-    masqués, son coupé ou remis, plein écran de LinguaKarl (image et barre ensemble) ; clavier : Espace ou K, ← →
+    masqués, son coupé ou remis, plein écran de LinguaKlar (image et barre ensemble) ; clavier : Espace ou K, ← →
     (5 s), J et L (10 s). Reculer ne sort jamais du début de la séquence, avancer s’arrête à sa fin. Une seule
     rangée de boutons dès 360 px.
   - Limite imposée par YouTube (règles des services d’API) : rien ne doit recouvrir le lecteur et ses liens restent
@@ -566,11 +567,11 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   administrateur peuvent donner ce pouvoir aux autres administrateurs (le supra gère celui du chef).
   - Droit « Régler les publicités » (`ads.manage`) : supra et chef administrateur d’office ; un administrateur ne l’a que
     si l’un d’eux le lui donne (fiche › Droits › Publicités) ; seul le supra le retire au chef.
-  - Page « Publicités » de l’administration (menu, droit `ads.manage`) : « Publicités sur LinguaKarl » coupe ou rétablit
+  - Page « Publicités » de l’administration (menu, droit `ads.manage`) : « Publicités sur LinguaKlar » coupe ou rétablit
     toutes les annonces ; chaque emplacement se coupe à part (accueil, bibliothèque, après une séance ou un module,
     résultats d’examens, fin des cartes), son état gardé quand tout est coupé. `GET`/`PUT /admin/ads`,
     `identity.ad_settings` (migration `20261219000200`), `GET /me` → `ads.placements` ; chaque compte voit un changement
-    à sa prochaine ouverture de LinguaKarl.
+    à sa prochaine ouverture de LinguaKlar.
   - Réglage par compte (`identity.profiles.ads_enabled`, activé par défaut ; migration `20261219000100`),
     `PUT /admin/users/{id}/ads` et `GET /me` → `ads { shown, child }` (contrat 1.29.0). Section « Publicités » de la fiche
     de compte : interrupteur actif avec le droit « Régler les publicités » ; toujours coupé pour le supra et le chef.
@@ -578,23 +579,23 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Emplacements : accueil de chaque espace (élève, professeur, administration, suiveur), bibliothèque (cours et
     Ciné-club), après une séance ou un module (écran « Séance terminée »), résultats d’examens (examens et examen de
     passage, examen blanc corrigé, épreuve d’entraînement), fin d’une série de cartes. Pas de vidéo imposée après un
-    module : AdSense ne l’offre pas à un site comme LinguaKarl (vignettes au gré de Google, interstitiels réservés aux
+    module : AdSense ne l’offre pas à un site comme LinguaKlar (vignettes au gré de Google, interstitiels réservés aux
     jeux, écran sans contenu interdit) ; le bloc « après le module » montre ce que Google y sert.
     Jamais dans une séance, un exercice, un examen en cours, un exercice au micro, une vidéo du Ciné-club ni la vitrine.
-  - Mention « Publicité », cadre aux couleurs de LinguaKarl (mode sombre et téléphone compris), replié sans annonce ;
+  - Mention « Publicité », cadre aux couleurs de LinguaKlar (mode sombre et téléphone compris), replié sans annonce ;
     script de Google chargé seulement pour les comptes qui voient les annonces ; élève de moins de 15 ans : traitement
     des enfants de Google (aucune annonce ciblée) ; consentement européen par le message de Google.
   - Worker : cadres de Google permis par la politique de sécurité ; `ads.txt` servi en texte (404 tant qu’il n’existe
     pas) ; domaines `emichfer.org` et `www.emichfer.org` rattachés au Worker : `ads.txt` servi sur place, toute autre
-    adresse redirigée vers LinguaKarl (examen AdSense). Identifiant d’éditeur posé (`ads-config.ts`, `public/ads.txt`,
-    balise `google-adsense-account`) et numéros des 4 blocs ; Google n'est appelé que sur `linguakarl.emichfer.org`
+    adresse redirigée vers LinguaKlar (examen AdSense). Identifiant d’éditeur posé (`ads-config.ts`, `public/ads.txt`,
+    balise `google-adsense-account`) et numéros des 4 blocs ; Google n'est appelé que sur `linguaklar.emichfer.org`
     (jamais depuis une copie locale ou la recette). Politique de confidentialité : section « Publicités ».
   - Fait par le responsable produit : 4 blocs d’annonces, annonces automatiques coupées, message de consentement
     européen, catégories sensibles bloquées. Reste : validation du site `emichfer.org` et demande d’examen dans AdSense
     après la mise en production, déclaration « Contient des annonces » sur le Play Store.
   - Mise en production : publicités, identifiants et domaine racine le 15/12/2026 (147ef7e) ; interrupteurs, droit
     « Régler les publicités » et `ads.txt` publié par la version hébergée le même soir (b08c39b) : `ads.txt` répond sur
-    `emichfer.org`, `www.emichfer.org` et `linguakarl.emichfer.org`.
+    `emichfer.org`, `www.emichfer.org` et `linguaklar.emichfer.org`.
 - ✅ **EVO-086 Acceptation obligatoire des textes juridiques.** *Livré le 15/12/2026 (b08c39b) ; active dès que les
   textes sont validés (`LEGAL_TEXTS_VALIDATED`).* Le responsable produit valide les textes rédigés et décide : tous les
   utilisateurs les acceptent, même ceux qui sont invités.
@@ -607,15 +608,15 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Textes complétés et validés avec EVO-089 : la fenêtre s’active avec ce déploiement.
 - ✅ **EVO-087 Ciné-club conforme aux règles de YouTube.** *Livré le 15/12/2026 (289e36d).* Demande du responsable
   produit : boutons superposés à la vidéo, apparaissant au toucher, logo YouTube retiré puis remis aux couleurs de
-  LinguaKarl avec son lien. Les règles de YouTube interdisent tout élément posé sur le lecteur et toute retouche de son
+  LinguaKlar avec son lien. Les règles de YouTube interdisent tout élément posé sur le lecteur et toute retouche de son
   logo ; il a validé la version conforme proposée.
-  - L’image et la barre de LinguaKarl forment un seul bloc sombre, la barre collée sous l’image, jamais dessus.
+  - L’image et la barre de LinguaKlar forment un seul bloc sombre, la barre collée sous l’image, jamais dessus.
   - Pendant la lecture, la barre s’atténue après 3 s sans geste et se rallume au toucher de l’image, au passage de la
     souris ou au clavier ; en pause, elle reste pleine. En plein écran, l’image seule sur fond noir, la barre dessous
     s’efface (curseur compris) et revient au moindre geste.
-  - Lien « Regarder sur YouTube » dans la barre, aux couleurs de LinguaKarl avec une icône neutre (« YouTube » quand la
+  - Lien « Regarder sur YouTube » dans la barre, aux couleurs de LinguaKlar avec une icône neutre (« YouTube » quand la
     place manque, icône seule sur téléphone) : la vidéo s’ouvre dans un nouvel onglet au moment regardé et se met en
-    pause dans LinguaKarl. Le logo de YouTube reste celui du lecteur, intact.
+    pause dans LinguaKlar. Le logo de YouTube reste celui du lecteur, intact.
 - ✅ **EVO-088 Fiches gratuites « Apprendre l’allemand ».** *Fait le 15/12/2026, livré en production le 16/12/2026.* Pour l’examen
   AdSense, le site manquait de contenu public : la vitrine, l’application mobile et les textes juridiques seulement. Le
   responsable produit a demandé de faire sans lui le contenu public, la page « À propos et contact » attendant ses
@@ -662,7 +663,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   environ tous les 3 mois ; alerte sur un contenu mal noté ; motifs rapides pour une note basse ; avis des professeurs
   sur les outils de suivi et de correction ; note discrète en fin d’activité, une fois par contenu, et « Donner mon
   avis » toujours accessible.
-  - Menu du compte : « Donner mon avis » (LinguaKarl en général ou une fonctionnalité, note facultative, écran actuel
+  - Menu du compte : « Donner mon avis » (LinguaKlar en général ou une fonctionnalité, note facultative, écran actuel
     joint au choix, 5 avis par jour) et « Mes retours » (avis, réponses de l’équipe, « Vous avez dit, nous avons fait »,
     notes modifiables).
   - Notes de 1 à 5 avec motifs rapides pour 3 ou moins et commentaire facultatif : « Noter ce module » et « Noter ce
@@ -719,8 +720,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - ✅ **EVO-098 Écoles.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Décisions du responsable produit, 16/12/2026 : une école a un professeur principal
   (celui qui la crée), d’autres professeurs la rejoignent ou la quittent ; la licence est facultative. Les élèves la
   rejoignent par une demande acceptée par un professeur de l’école ou par un code. Chaque professeur de l’école suit,
-  conseille et corrige ses élèves. L’école choisit une couleur dans une palette ; elle remplace le vert de LinguaKarl dans
-  toute l’application de ses membres, et son logo s’affiche à côté de LinguaKarl. À l’inscription, le choix « élève »,
+  conseille et corrige ses élèves. L’école choisit une couleur dans une palette ; elle remplace le vert de LinguaKlar dans
+  toute l’application de ses membres, et son logo s’affiche à côté de LinguaKlar. À l’inscription, le choix « élève »,
   « professeur » ou « école » est expliqué. L’administration voit, renomme, retire le logo et supprime les écoles.
 - ✅ **EVO-099 Journal.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Toutes les actions des professeurs et de l’administration sont tracées (qui, quoi,
   quand, sur quel élève) ; le supra administrateur n’apparaît jamais dans un journal. L’administration voit tout le
@@ -756,16 +757,16 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   publiques prérendues à la construction (vitrine, fiches, 4 pages de destination, application, textes juridiques ;
   tête seule pour connexion et inscription), titres et descriptions par page, balises canoniques et de partage, image
   de partage 1200 × 630, données structurées (organisation, site, fil d'Ariane, fiches, cours A1 à B2, questions
-  fréquentes), plan du site généré ; nom LinguaKarl (LinguaKarl en autre nom pendant la transition). Détail et actions
+  fréquentes), plan du site généré ; nom LinguaKlar (LinguaKlar en autre nom pendant la transition). Détail et actions
   du responsable produit (Search Console, plan du site, Bing, liens entrants, domaine au nouveau nom) :
   `docs/referencement-google.md`.
-- ✅ **EVO-112 Nouveau nom : LinguaKarl.** *Fait et livré en production le 21/12/2026 (v2026.12.21.1).* Demande du 21/12/2026 : LinguaCap devient LinguaKarl, l’ancien nom étant déjà pris
+- ✅ **EVO-112 Nouveau nom : LinguaKlar.** *Fait et livré en production le 21/12/2026 (v2026.12.21.1).* Demande du 21/12/2026 : LinguaCap devient LinguaKlar, l’ancien nom étant déjà pris
   par une autre entreprise. Tous les textes affichés, courriels, notifications, contenus, documents, l’application
-  Android et le logo complet (« Karl » dans le vert et le dessin d’origine) prennent le nom LinguaKarl ; textes juridiques
-  en version du 21/12/2026 (« LinguaCap devient LinguaKarl : seul le nom change »). Les identifiants techniques (domaine,
-  services, paquets, clés de stockage) restent inchangés. Script rejouable : `.travail/renommer-linguakarl.py`.
+  Android et le logo complet (« Karl » dans le vert et le dessin d’origine) prennent le nom LinguaKlar ; textes juridiques
+  en version du 21/12/2026 (« LinguaCap devient LinguaKlar : seul le nom change »). Les identifiants techniques (domaine,
+  services, paquets, clés de stockage) restent inchangés. Script rejouable : `.travail/renommer-linguaklar.py`.
 - ✅ **EVO-108 à EVO-111 Certificats et professeurs certifiés.** *Fait, à déployer.* Décisions du 16/12/2026.
-  - **Certificat LinguaKarl (EVO-108)** : délivré automatiquement à la réussite de l’examen de passage d’un niveau (A1 à
+  - **Certificat LinguaKlar (EVO-108)** : délivré automatiquement à la réussite de l’examen de passage d’un niveau (A1 à
     B2), code unique `LK-<niveau>-XXXX-XXXX` vérifiable par tous sur `/certificat/<code>` (page jamais indexée, sans
     publicité), QR code, impression, PDF et image ; visible sur le profil ; retrait motivé par l’administration.
   - **Professeurs certifiés (EVO-109)** : certificat de niveau B1 au moins ; un professeur n’enseigne et ne corrige que
@@ -777,10 +778,10 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     l’administration (droit délégable `certificates.verify`), scan effacé après la décision. Professeurs déjà inscrits :
     30 jours à partir de la mise en production, rappels ; ensuite ils gardent leurs élèves mais quittent l’annuaire et
     n’en accueillent plus de nouveaux.
-  - **Devenir professeur (EVO-111)** : élève majeur titulaire du certificat LinguaKarl B1 ou plus ; demande validée par
+  - **Devenir professeur (EVO-111)** : élève majeur titulaire du certificat LinguaKlar B1 ou plus ; demande validée par
     l’administration (droit `signups.decide`) ; le compte devient professeur, certificats et historique gardés.
-- ✅ **EVO-113 Nouveau domaine : linguakarl.emichfer.org.** *Fait, à déployer.* Demande du 21/12/2026 : le site passe de
-  linguacap.emichfer.org à linguakarl.emichfer.org (domaine personnalisé du Worker). L’ancien domaine redirige
+- ✅ **EVO-113 Nouveau domaine : linguaklar.emichfer.org.** *Fait, à déployer.* Demande du 21/12/2026 : le site passe de
+  linguacap.emichfer.org à linguaklar.emichfer.org (domaine personnalisé du Worker). L’ancien domaine redirige
   définitivement (301) chaque page vers la même adresse du nouveau, liens des courriels déjà envoyés compris ; il continue
   de servir l’API (anciennes versions encore ouvertes, application Android déjà installée), le service worker,
   les fichiers techniques et la vérification Android. Le service worker servi à l’ancien domaine s’y retire : onglets
@@ -801,9 +802,15 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   entendu » se distingue de « entendu mais pas compris » ; plus aucun message ne demande de parler plus fort. Le mode
   de secours sans reconnaissance (l’élève répète, le micro vérifie qu’il parle) entend aussi la voix basse. Garde-fou :
   hors de Google Chrome, si la piste ne rend aucun texte alors que l’élève parle, la même écoute reprend par le micro
-  du navigateur. Le son reste dans le navigateur : rien de plus n’est envoyé à LinguaKarl.
+  du navigateur. Le son reste dans le navigateur : rien de plus n’est envoyé à LinguaKlar.
   **Limite :** sur Android, iPhone et iPad, la reconnaissance est celle du système, qui ouvre seule le micro ; rien n’y
   change. Pour ces appareils, la suite possible est une transcription par nos serveurs (décision et coût à valider).
+- ✅ **EVO-136 Nom définitif : LinguaKlar.** *Fait, à déployer.* Demande du 22/12/2026 : le nom voulu est LinguaKlar
+  (« klar » veut dire « clair » en allemand) ; le nom brièvement « LinguaKarl » du 21/12/2026 (EVO-112) était une faute
+  de frappe. Tous les textes, courriels, contenus, documents, l’application Android, les certificats et le logo complet
+  (« Klar » dans le vert d’origine, pied des lettres dessinées arrondi) prennent le nom LinguaKlar ; nouveau domaine
+  linguaklar.emichfer.org (EVO-113) ; textes juridiques en version du 22/12/2026 ; anciens noms de fichiers du logo
+  gardés pour les courriels déjà envoyés. Script rejouable après chaque fusion : `.travail/renommer-linguaklar.py`.
 - **EVO-115 à EVO-135 (en cours).** Demandes et retours d’utilisateurs du 21-22/12/2026 ; décisions du responsable
   produit du 22/12/2026 : tous les comptes invités (élèves invités par un professeur ou une école, professeurs d’école,
   suiveurs, testeurs) attendent la validation d’un administrateur ; les élèves de moins de 15 ans ont tout le social
@@ -843,7 +850,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   (Resend), mais qu’une demande pour une adresse déjà connue était ignorée en silence, par prudence (aucune énumération
   des comptes) : la seule demande du 16/12 venait d’une adresse qui avait déjà un compte. De même, remplir de nouveau le
   formulaire pendant qu’une demande attendait sa confirmation ne renvoyait rien pendant 7 jours.
-  - Adresse qui a déjà un compte : même réponse, et un e-mail « Vous avez déjà un compte LinguaKarl » (un par jour au plus).
+  - Adresse qui a déjà un compte : même réponse, et un e-mail « Vous avez déjà un compte LinguaKlar » (un par jour au plus).
   - Demande pas encore confirmée, ou invitation en cours : le lien repart (toutes les 5 minutes au plus, six envois au plus).
   - La page « Vérifiez votre boîte mail » dit quoi faire si rien n’arrive.
 - ✅ **EVO-093 Textes juridiques recouverts par l’accueil plein écran.** *Fait le 16/12/2026, livré en production le 16/12/2026.* Constat du
@@ -919,7 +926,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - ✅ **EVO-017 Examens de passage de niveau.** *Livré le 10 décembre 2026 : 3 variantes par niveau de A1 à B2.*
   - Au moins 3 variantes par niveau ; après un échec, l’élève passe une variante qu’il n’a pas encore eue.
   - Épreuves longues et exigeantes, au format des certificats (lecture, écoute, écrit, oral), avec durée réelle, barème et seuil par épreuve.
-  - Sujets originaux LinguaKarl au format de type certification : aucun sujet officiel, manuel ni enregistrement repris.
+  - Sujets originaux LinguaKlar au format de type certification : aucun sujet officiel, manuel ni enregistrement repris.
 
 ## P3 · Avant l’ouverture publique
 
@@ -950,10 +957,10 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - composer le parcours d’un élève à partir du catalogue : modules, activités, ordre, rythme ;
   - créer ses propres leçons et exercices (texte, images, sons) dans un éditeur, réservés à ses élèves.
 
-  S’il laisse LinguaKarl construire, il garde la main pour tout modifier.
+  S’il laisse LinguaKlar construire, il garde la main pour tout modifier.
 - **EVO-053 Ressources classées par niveau** dans la médiathèque, la bibliothèque et les ressources du professeur, avec filtres.
 - **EVO-054 Clés API.**
-  - **Automatiser l’administration** : l’administration crée des clés pour piloter LinguaKarl par scripts (import de contenus, comptes, invitations, exports) sans mot de passe. Clés à droits limités, révocables et journalisées.
+  - **Automatiser l’administration** : l’administration crée des clés pour piloter LinguaKlar par scripts (import de contenus, comptes, invitations, exports) sans mot de passe. Clés à droits limités, révocables et journalisées.
   - **Services tiers** : les clés des services externes (synthèse vocale, IA, paiement, e-mails) sont saisies dans l’administration et stockées chiffrées, plutôt que dans l’infrastructure.
 - ✅ **EVO-018 Examens blancs d’entraînement.** *Livré le 10 décembre 2026.* Séries dédiées, distinctes des
   examens de passage, en libre accès avec corrigé : examens blancs complets dans l’espace exercices, minutés comme
@@ -1033,7 +1040,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 9. **« Écoles et défis »** : EVO-029, 030, 028, 020 ✅, 021 ✅.
 10. **« Vague du 15 décembre »** ✅ : EVO-075, 068, 067, 069, 071, 072, 074, 073, 070 ; mise en production avec EVO-061 à 066 — livré le 15 décembre.
 11. ✅ **« Mobile natif »** : EVO-077, 078, 079, 076, puis EVO-080 (temps réel partout) et EVO-081 (« En ligne ») ; livrés en production le 15/12/2026.
-12. ✅ **« Micro et Ciné-club »** : EVO-082 (écoute et notation de la parole), EVO-083 (vidéo pilotée par LinguaKarl),
+12. ✅ **« Micro et Ciné-club »** : EVO-082 (écoute et notation de la parole), EVO-083 (vidéo pilotée par LinguaKlar),
     EVO-084 (vitrine dans le navigateur, pas dans l’application) ; livrés en production le 15/12/2026.
 13. ✅ **« Publicité »** : EVO-085 (annonces Google AdSense), EVO-086 (textes juridiques acceptés par tous) ; livrés en production le 15/12/2026.
 14. ✅ **« Ciné-club conforme »** : EVO-087 (barre sous l’image, lien « Regarder sur YouTube ») ; livré en production le 15/12/2026.
@@ -1046,7 +1053,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 17. ✅ **« Écoles et mineurs »** : EVO-098 (écoles), EVO-099 (journal), EVO-100 (camarades, fil, messages entre élèves),
     EVO-101 (classement, accord à l’analyse, textes juridiques 2026-12-16), EVO-102 (mineurs et suiveurs, pièces
     d’identité) ; livrés en production le 16/12/2026 (version v2026.12.16.4).
-18. ✅ **« LinguaKarl »** : EVO-112 (LinguaCap devient LinguaKarl : textes, logo, courriels, Android, contenus, textes
+18. ✅ **« LinguaKlar »** : EVO-112 (LinguaCap devient LinguaKlar : textes, logo, courriels, Android, contenus, textes
     juridiques 2026-12-21) ; livré en production le 21/12/2026 (version v2026.12.21.1).
 19. ✅ **« Écoles, vague 2, et Google »** : EVO-103 (élèves rattachés à l’école de leur professeur), EVO-104
     (invitations de professeurs), EVO-105 (annuaire et écoles), EVO-106 (avis et rappels), EVO-107 (référencement
@@ -1132,7 +1139,7 @@ entre services et de 10 s au Worker) et celle de la vue d'ensemble de l'administ
 **Ciné-club : s'entraîner avec un film** (EVO-055), sur `develop` le 24 novembre 2026 :
 - Les trois films *Nicos Weg* de la Deutsche Welle (A1, A2, B1), lus dans le **lecteur YouTube officiel** seulement (domaine
   youtube-nocookie, chargé après consentement de l'élève) ; rien n'est téléchargé ni recopié ; questions, contextes et
-  mots-clés originaux LinguaKarl ; crédit DW et lien vers son cours gratuit.
+  mots-clés originaux LinguaKlar ; crédit DW et lien vers son cours gratuit.
 - **Facultatif** (hors parcours, contrat et durées) : bibliothèque « Ciné-club » par niveau ; séquence en trois temps
   (avant : contexte et mots-clés ; regarder : lecteur et carnet à côté ; après : questions corrigées une à une).
 - **Carnet de mots** de l'élève (films, lexique des modules, saisie libre), visible par son professeur ; base des futures
@@ -1176,7 +1183,7 @@ entre services et de 10 s au Worker) et celle de la vue d'ensemble de l'administ
   compétence, recommandations sur l'accueil de l'élève, onglet « Entraînement » de la fiche élève, séries proposées par le
   professeur. Les banques sont des versions d'un genre propre (`practice`, `certification`) : elles n'apparaissent jamais
   comme des cours et ne s'attribuent pas comme un cours. Mention « format de type Goethe-Zertifikat, telc, ÖSD » sans
-  logo ; « LinguaKarl n'est affilié à aucun organisme certificateur » ; formats imités, aucun sujet officiel lu ni repris.
+  logo ; « LinguaKlar n'est affilié à aucun organisme certificateur » ; formats imités, aucun sujet officiel lu ni repris.
 - **Médias des banques** : 446 sons (voix Kerstin et Thorsten et leurs variantes, contrôlés par reconnaissance vocale),
   204 images dont 23 photos Wikimedia Commons ; 6 textes Wikinews adaptés (CC BY 2.5) ; chaque fichier libre est crédité
   dans un registre. Prononciation de « Kurs » corrigée dans toute la synthèse (54 sons de cours refaits).
@@ -1184,7 +1191,7 @@ entre services et de 10 s au Worker) et celle de la vue d'ensemble de l'administ
   répétition espacée (SM-2 simplifié, jour de Paris), cartes du jour dans la révision de chaque module (durée inchangée)
   et page « Mes cartes ».
 - **Messagerie** (EVO-012) : fils encadrés élève ↔ professeur référent, élève autonome ↔ correcteur désigné, tout élève ↔
-  « L'équipe LinguaKarl » ; texte seul (2 000 caractères), « Lu » sur le dernier message, non-lus, boîte de réception du
+  « L'équipe LinguaKlar » ; texte seul (2 000 caractères), « Lu » sur le dernier message, non-lus, boîte de réception du
   professeur ; les encouragements existants deviennent les premiers messages des fils.
 - **Questions sur le cours** (EVO-013) : question rattachée à un bloc, une question ou un média d'une activité, retrouvée
   dans toute version du cours ; réponse du référent, du correcteur ou de l'administration, affichée sous l'élément.
@@ -1253,20 +1260,20 @@ entre services et de 10 s au Worker) et celle de la vue d'ensemble de l'administ
   du professeur ; puis import des examens de passage par l’administration (`publier-production.ps1`).
 
 **Examens blancs, certificat, suiveurs et annuaire** (EVO-018, 020, 021, 022, 023), sur `develop` le 10 décembre 2026 :
-- **Examens blancs** (EVO-018, 020) : 8 sujets originaux LinguaKarl au format exact de huit certificats (telc Deutsch A1,
+- **Examens blancs** (EVO-018, 020) : 8 sujets originaux LinguaKlar au format exact de huit certificats (telc Deutsch A1,
   A2, B1 et B2 ; ÖSD Zertifikat A1, A2 et B2 ; Zertifikat B1 commun au Goethe-Institut et à l’ÖSD), 99 sons, 17 images.
   Passés librement dans l’espace exercices : épreuves dans l’ordre du format, chronomètre tenu par le serveur, pause,
   oral à la suite ou dans les 24 h avec préparation en plein écran, liste de mots des Sprachbausteine ; règle de
-  réussite du format (60 %, seuil retenu par LinguaKarl) ; corrigé détaillé après la remise ; productions corrigées par le
+  réussite du format (60 %, seuil retenu par LinguaKlar) ; corrigé détaillé après la remise ; productions corrigées par le
   référent ou le correcteur, ou auto-évaluées (« estimation personnelle ») selon le réglage « Productions d’entraînement
   en auto-évaluation » de la fiche élève. Les 8 modèles de l’espace exercices se passent aussi en conditions réelles. Le
-  professeur peut proposer un sujet à un élève. Nom exact du format, sans logo, « Sujet original LinguaKarl » et mention
+  professeur peut proposer un sujet à un élève. Nom exact du format, sans logo, « Sujet original LinguaKlar » et mention
   de non-affiliation. Le créneau qui valide un niveau s’appelle désormais « Examen de passage » ou « Examen de fin de
   niveau ».
 - **Objectif « certificat »** (EVO-021) : au choix de l’objectif, au contrat et à l’avenant, l’élève vise un certificat
   (le niveau en découle) et peut indiquer sa date de session ; le parcours planifie deux examens blancs au format dans le
   dernier niveau, avant l’examen de passage ; objectif affiché à l’accueil, au planning, au contrat et dans la fiche
-  élève. Sans sujet au format exact, les sujets qui préparent la même famille puis les modèles LinguaKarl prennent le
+  élève. Sans sujet au format exact, les sujets qui préparent la même famille puis les modèles LinguaKlar prennent le
   relais.
 - **Suiveur** (EVO-022) : rôle « Suiveur » (parent, tuteur), invité par l’élève, son professeur ou l’administration ;
   lien accepté des deux côtés, adulte déclaré ; espace en lecture (progression, séances, résultats, objectif, examens

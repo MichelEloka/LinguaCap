@@ -50,7 +50,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON identity.identity_checks TO lingua_ident
 -- Présence dans l'annuaire et rappel des demandes au principal : colonnes de identity.teacher_profiles et
 -- identity.schools, déjà modifiables.
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.school_teacher_invitations TO lingua_identity;
--- EVO-108 à EVO-111 (20261226000100) : certificats de langue (LinguaKarl et externes) et demandes « Devenir professeur »
+-- EVO-108 à EVO-111 (20261226000100) : certificats de langue (LinguaKlar et externes) et demandes « Devenir professeur »
 -- (effacés avec leur titulaire, sort E ; décideur, auteur du retrait et certificat d'une demande vidés à leur
 -- effacement, sort A) ; rappels du délai de 30 jours des professeurs (jamais modifiés, effacés avec le professeur,
 -- sort E). Échéance du professeur : colonne de identity.profiles, déjà modifiable ; droits « certificates.verify » et
@@ -122,7 +122,7 @@ GRANT SELECT, INSERT ON assessment.outbox_events TO lingua_assessment;
 -- d'auto-évaluation par élève (décision Q8, effacement : sort E).
 GRANT SELECT, INSERT, UPDATE ON assessment.mock_attempts TO lingua_assessment;
 GRANT SELECT, INSERT, UPDATE, DELETE ON assessment.practice_grading_settings TO lingua_assessment;
--- EVO-108 (20261226000300) : codes des certificats LinguaKarl délivrés à la réussite d'un examen de passage (effacés
+-- EVO-108 (20261226000300) : codes des certificats LinguaKlar délivrés à la réussite d'un examen de passage (effacés
 -- avec l'élève, sort E ; jamais modifiés).
 GRANT SELECT, INSERT, DELETE ON assessment.exam_certificates TO lingua_assessment;
 

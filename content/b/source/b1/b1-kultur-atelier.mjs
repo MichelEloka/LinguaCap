@@ -17,8 +17,8 @@ export default {
   title: 'Kultur, atelier : organiser une fête et faire le bilan',
   objective: 'Inviter à une fête en tirant le bilan de la précédente (Wir hätten … sollen), planifier un événement à deux, transmettre en allemand un programme rédigé en français et s’entraîner à l’examen en lecture et en écoute.',
   sources: [
-    'Textes, dialogues et exercices originaux LinguaKarl.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : organiser un événement, contraintes, objections et solution de secours.',
+    'Textes, dialogues et exercices originaux LinguaKlar.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKlar) : organiser un événement, contraintes, objections et solution de secours.',
   ],
   vocabulary: [
     { word: 'Einladung', article: 'die', plural: 'Einladungen', partOfSpeech: 'noun', translation: 'l’invitation',

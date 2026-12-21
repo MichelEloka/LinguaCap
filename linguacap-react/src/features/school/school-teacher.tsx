@@ -162,7 +162,7 @@ function ColorCard({ token, school, onChange }: { token: string; school: SchoolD
 
   return (
     <Card title="Couleur de l’école" icon={<Palette size={18} />}
-      description="Elle remplace le vert de LinguaKarl dans l’espace de tous les membres de l’école. Les pages publiques restent en vert.">
+      description="Elle remplace le vert de LinguaKlar dans l’espace de tous les membres de l’école. Les pages publiques restent en vert.">
       <fieldset className="sc-colors" disabled={busy}>
         <legend className="sr-only">Couleur de l’école</legend>
         {schoolColors.map((color) => (
@@ -222,7 +222,7 @@ function LogoCard({ token, school, onChange }: { token: string; school: SchoolDe
 
   return (
     <Card title="Logo" icon={<ImagePlus size={18} />}
-      description="Affiché à côté de LinguaKarl pour les membres de l’école. Image JPEG ou PNG, carrée de préférence, 512 Ko au plus.">
+      description="Affiché à côté de LinguaKlar pour les membres de l’école. Image JPEG ou PNG, carrée de préférence, 512 Ko au plus.">
       <div className="sc-logo-row">
         <SchoolMark school={school} size={64} />
         <span className="btn btn-outline btn-sm sc-file">
@@ -498,8 +498,8 @@ function InviteTeacherDialog({ token, school, onClose, onSent }: {
     <Dialog title="Inviter un professeur" onClose={onClose}>
       <form className="sc-form" onSubmit={(event) => void submit(event)} noValidate>
         <ul className="sc-points">
-          <li>{`Adresse nouvelle sur LinguaKarl : le compte du professeur s’ouvre directement dans ${school.name}, sans validation d’inscription. L’équipe LinguaKarl en est prévenue.`}</li>
-          <li>Professeur déjà inscrit : il reçoit l’invitation dans LinguaKarl et par e-mail, puis l’accepte ou la refuse. Ses élèves le suivent dans l’école.</li>
+          <li>{`Adresse nouvelle sur LinguaKlar : le compte du professeur s’ouvre directement dans ${school.name}, sans validation d’inscription. L’équipe LinguaKlar en est prévenue.`}</li>
+          <li>Professeur déjà inscrit : il reçoit l’invitation dans LinguaKlar et par e-mail, puis l’accepte ou la refuse. Ses élèves le suivent dans l’école.</li>
           <li>{`L’invitation expire au bout de ${teacherInvitationLimits.days} jours.`}</li>
         </ul>
         <label>Adresse e-mail
@@ -584,7 +584,7 @@ function TeacherInvitations({ token, school }: { token: string; school: SchoolDe
           onSent={(invitation) => {
             replace(invitation);
             toast(invitation.kind === 'existing_teacher'
-              ? `Invitation envoyée à ${invitation.displayName} : elle l’attend dans LinguaKarl.`
+              ? `Invitation envoyée à ${invitation.displayName} : elle l’attend dans LinguaKlar.`
               : `Invitation envoyée à ${invitation.email} : son compte s’ouvrira dans l’école.`);
           }} />
       )}
@@ -661,7 +661,7 @@ const toggles: { key: Toggle; title: string; hint: string }[] = [
   { key: 'peerMessages', title: 'Messages entre élèves', hint: 'Les élèves de 15 ans et plus s’écrivent en privé. Jamais pour les moins de 15 ans.' },
   { key: 'rankingEnabled', title: 'Classement', hint: 'Classement par niveau visé : progression du parcours et points de la semaine.' },
   { key: 'listed', title: 'École visible dans la recherche',
-    hint: 'Élèves et professeurs la trouvent par son nom, dans LinguaKarl et à l’inscription. Masquée, elle reste joignable par son code et par invitation.' },
+    hint: 'Élèves et professeurs la trouvent par son nom, dans LinguaKlar et à l’inscription. Masquée, elle reste joignable par son code et par invitation.' },
 ];
 
 export function TeacherSettings({ token, school, onChange }: { token: string; school: SchoolDetail; onChange: Change }) {

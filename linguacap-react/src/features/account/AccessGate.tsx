@@ -94,8 +94,8 @@ function LanguageQuestion({ token, onSignOut, signingOut, onProfileChange }: {
   return (
     <AccessLayout languageSwitch={false} pitch={(
       <div translate="no">
-        <h2>Bienvenue sur LinguaKarl.</h2>
-        <p className="acc-pitch-alt" lang="en">Welcome to LinguaKarl.</p>
+        <h2>Bienvenue sur LinguaKlar.</h2>
+        <p className="acc-pitch-alt" lang="en">Welcome to LinguaKlar.</p>
       </div>
     )}>
       <div className="acc-form acct-state lq-form" translate="no">
@@ -156,7 +156,7 @@ function PendingApproval({ profile, token, onSignOut, signingOut }: { profile: P
   return (
     <AccessLayout languageSwitch={false} pitch={(
       <>
-        <h2>Bienvenue chez LinguaKarl, {profile.displayName.split(' ')[0]}.</h2>
+        <h2>Bienvenue chez LinguaKlar, {profile.displayName.split(' ')[0]}.</h2>
         <ol className="acct-pitch-steps">
           <li className="is-done"><MailCheck size={18} aria-hidden="true" />Adresse confirmée, mot de passe choisi</li>
           <li className="is-current"><UserCheck size={18} aria-hidden="true" />Validation de votre demande par l’équipe</li>
@@ -338,7 +338,7 @@ function Deactivated({ profile, token, onSignOut, signingOut, onProfileChange }:
     setError('');
     try {
       const next = await reactivateMyAccount(token);
-      toast('Votre compte est réactivé. Bon retour sur LinguaKarl !');
+      toast('Votre compte est réactivé. Bon retour sur LinguaKlar !');
       onProfileChange?.(next);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'La réactivation a échoué. Réessayez.');

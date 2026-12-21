@@ -20,10 +20,10 @@ export function LearnInvite({ kicker = 'Ces fiches ne sont qu’un avant-goût' 
   const signedIn = useLocalSession();
   const signupAvailable = useSignupAvailable();
   return (
-    <aside className="ln-invite" aria-label="Aller plus loin avec LinguaKarl">
+    <aside className="ln-invite" aria-label="Aller plus loin avec LinguaKlar">
       <div className="ln-invite-text">
         <p className="ln-invite-kicker">{kicker}</p>
-        <h2>Le parcours complet vous attend dans LinguaKarl</h2>
+        <h2>Le parcours complet vous attend dans LinguaKlar</h2>
         <ul className="ln-invite-list">
           <li><CheckCircle2 size={16} aria-hidden="true" />Un planning sur mesure jusqu’à votre objectif, du niveau A1 au B2</li>
           <li><CheckCircle2 size={16} aria-hidden="true" />Des leçons avec voix natives et des exercices corrigés à chaque séance</li>

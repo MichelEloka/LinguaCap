@@ -39,7 +39,7 @@ export default {
   title: 'Arbeit : comprendre une offre et préparer un entretien',   // 120 caractères, sans marqueur
   objective: 'Comprendre une offre d’emploi, présenter ses compétences et poser des questions polies.',   // 500 caractères
   grammarFocus: ['konjunktiv2-hoeflichkeit', 'indirekte-fragen'],    // module thème : repères de 40 caractères au plus
-  sources: ['Textes, dialogues et exercices originaux LinguaKarl.'],
+  sources: ['Textes, dialogues et exercices originaux LinguaKlar.'],
   audioProfile: undefined,               // facultatif : b1-debut pour les modules 1 à 8, b1-suite ensuite
   vocabulary: [ /* 15 à 30 entrées (atelier : 10 à 20) */ ],
   media: [ /* sons de synthèse et images composées, clés préfixées par l’id d’activité */ ],

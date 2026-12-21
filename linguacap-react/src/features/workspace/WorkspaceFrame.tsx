@@ -79,11 +79,11 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   onReportProblem?: () => void;
   /** « Mes signalements » dans le menu du compte (quand la navigation n'a pas d'entrée « Signalements »). */
   reportsHref?: string;
-  /** « Donner mon avis » (EVO-091) : avis sur LinguaKarl ou une fonctionnalité, proposé dans le menu du compte. */
+  /** « Donner mon avis » (EVO-091) : avis sur LinguaKlar ou une fonctionnalité, proposé dans le menu du compte. */
   onGiveFeedback?: () => void;
   /** « Mes retours » (EVO-091) : avis et notes de l'appelant, réponses de l'équipe. */
   feedbackHref?: string;
-  /** Logo de l'école d'un membre actif (EVO-098), à côté de « LinguaKarl » (barre latérale, barre du haut sur téléphone). */
+  /** Logo de l'école d'un membre actif (EVO-098), à côté de « LinguaKlar » (barre latérale, barre du haut sur téléphone). */
   schoolLogo?: { url: string; name: string } | null;
 }) {
   const { pathname } = useLocation();
@@ -196,7 +196,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
       {moreOpen && <button className="ws-scrim" type="button" onClick={() => { setMoreAt(null); moreButton.current?.focus(); }} aria-label="Fermer le panneau de navigation" />}
       <aside ref={navigation} className={`ws-sidebar${moreOpen ? ' is-open' : ''}`} id="workspace-navigation">
         <div className="ws-brand-row">
-          <Link to={home} className="ws-brand" aria-label="LinguaKarl, page principale" onClick={() => setMoreAt(null)}>
+          <Link to={home} className="ws-brand" aria-label="LinguaKlar, page principale" onClick={() => setMoreAt(null)}>
             <Logo className="ws-logo" size={26} />
             <LogoMark className="ws-logo-mark" size={30} />
           </Link>
@@ -230,7 +230,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
           </button>
           <button className="ws-icon-button ws-back" type="button" onClick={goBack} aria-label="Revenir à l’écran précédent">
             <ChevronLeft size={24} strokeWidth={1.9} aria-hidden="true" /></button>
-          <Link to={home} className="ws-top-brand" aria-label="LinguaKarl, page principale"><LogoMark size={28} /></Link>
+          <Link to={home} className="ws-top-brand" aria-label="LinguaKlar, page principale"><LogoMark size={28} /></Link>
           {schoolLogo && <img className="ws-top-school" src={schoolLogo.url} alt={schoolLogo.name} />}
           <div className="ws-crumb"><span>{title}</span>{screen && <strong>{screen}</strong>}</div>
           {demo ? <span className="ws-demo-chip"><i /> Démonstration</span> : name && (

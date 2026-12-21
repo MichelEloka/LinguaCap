@@ -3,7 +3,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // Ciné-club (EVO-055) sur le simulateur (`npm run dev:mock`, port 5191) : accord avant tout chargement de YouTube, lecteur
 // aux bornes de la séquence, carnet de mots (séquence, lexique d'un module, page du carnet), questions corrigées,
 // proposition du professeur vue par l'élève, éditeur du catalogue (« Prendre le temps actuel »), barre de commandes de
-// LinguaKarl à la place de celles de YouTube (EVO-083) et affichage à 390 px.
+// LinguaKlar à la place de celles de YouTube (EVO-083) et affichage à 390 px.
 // Aucun accès réel à YouTube : toute requête vers ses domaines est interceptée et remplacée par un lecteur local, qui
 // répond à l'API postMessage du cadre comme le lecteur officiel et garde la liste des commandes reçues.
 test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
@@ -87,7 +87,7 @@ test('accord YouTube : rien ne part avant le clic, puis lecteur sans cookie aux 
   expect(await page.evaluate(() => localStorage.getItem('lc-youtube-consent'))).toBeNull();
 });
 
-test('barre de LinguaKarl : lecture, pause, ±10 s bornés à la séquence, curseur, vitesse, sous-titres, son et clavier', async ({ page }) => {
+test('barre de LinguaKlar : lecture, pause, ±10 s bornés à la séquence, curseur, vitesse, sous-titres, son et clavier', async ({ page }) => {
   await fakeYoutube(page, 431.6);
   await page.goto('/espace/cine/nicos-weg-a1/nicos-weg-a1-02?as=eleve-suivi&reset=1&etape=regarder');
   await page.getByRole('button', { name: 'Charger la vidéo YouTube' }).click();
@@ -143,7 +143,7 @@ test('barre de LinguaKarl : lecture, pause, ±10 s bornés à la séquence, curs
   await expect(seek).toHaveValue('10');
   await expect.poll(() => playerCommands(page)).toContainEqual(['pauseVideo']);
 
-  // Plein écran sur le lecteur de LinguaKarl (cadre et barre), jamais celui de YouTube.
+  // Plein écran sur le lecteur de LinguaKlar (cadre et barre), jamais celui de YouTube.
   const full = bar.getByRole('button', { name: 'Plein écran' });
   if (await full.count()) {
     await full.click();
@@ -174,9 +174,9 @@ test('règles de YouTube : barre collée sous l’image, rien posé sur le lecte
     return { gap: controls.top - image.bottom, hits };
   });
   expect(Math.abs(layout.gap), 'barre collée sous l’image').toBeLessThan(1.5);
-  expect(layout.hits, 'aucun élément de LinguaKarl sur le lecteur').toEqual(['IFRAME', 'IFRAME', 'IFRAME', 'IFRAME', 'IFRAME']);
+  expect(layout.hits, 'aucun élément de LinguaKlar sur le lecteur').toEqual(['IFRAME', 'IFRAME', 'IFRAME', 'IFRAME', 'IFRAME']);
 
-  // Lien vers YouTube, aux couleurs de LinguaKarl, au moment regardé, dans un nouvel onglet.
+  // Lien vers YouTube, aux couleurs de LinguaKlar, au moment regardé, dans un nouvel onglet.
   const watch = bar.getByRole('link', { name: 'Regarder sur YouTube (nouvel onglet)' });
   await expect(watch).toHaveAttribute('target', '_blank');
   await expect(watch).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\/watch\?v=4-eDoThe6qo.*[?&]t=431s/);

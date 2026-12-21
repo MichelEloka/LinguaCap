@@ -12,7 +12,7 @@
  *
  * La capture mesure aussi la voix (niveau pour le vumètre, secondes de voix, temps écoulé depuis la dernière voix) :
  * l'écoute s'en sert pour ne pas couper un élève qui parle encore et pour distinguer « rien entendu » de « entendu mais
- * pas compris ». Le son reste dans le navigateur : rien n'est enregistré ni envoyé à LinguaKarl.
+ * pas compris ». Le son reste dans le navigateur : rien n'est enregistré ni envoyé à LinguaKlar.
  *
  * Où la piste est donnée à la reconnaissance : navigateurs Chromium d'ordinateur à partir de la version 135 (Chrome,
  * Edge…). Jamais sur Android ni sur iPhone et iPad, où la reconnaissance est celle du système : elle ouvre elle-même le

@@ -29,17 +29,17 @@
 // ---------------------------------------------------------------------------------------------------------------------
 
 /**
- * Canal d'un fil : élève et professeur référent, élève autonome et correcteur désigné, élève et « L'équipe LinguaKarl »,
+ * Canal d'un fil : élève et professeur référent, élève autonome et correcteur désigné, élève et « L'équipe LinguaKlar »,
  * élève et l'un de ses suiveurs (`follower`, EVO-022 : un fil par suiveur, clé `<élève>/follower/<suiveur>`).
  */
 export type MessageChannel = 'teacher' | 'reviewer' | 'team' | 'follower';
 export const messageChannels: readonly MessageChannel[] = ['teacher', 'reviewer', 'team', 'follower'];
 /** Canaux du personnel (fils élève ↔ professeur, correcteur, équipe) : jamais lus par un suiveur. */
 export const staffChannels: readonly MessageChannel[] = ['teacher', 'reviewer', 'team'];
-/** Rôle de l'auteur d'un message ou d'une réponse (l'administration signe « L'équipe LinguaKarl » côté élève). */
+/** Rôle de l'auteur d'un message ou d'une réponse (l'administration signe « L'équipe LinguaKlar » côté élève). */
 export type ExchangeRole = 'learner' | 'teacher' | 'reviewer' | 'admin' | 'follower';
 
-/** `id` null : « L'équipe LinguaKarl » (aucun membre en particulier). */
+/** `id` null : « L'équipe LinguaKlar » (aucun membre en particulier). */
 export interface ThreadCounterpart { id: string | null; name: string; role: ExchangeRole; photoUrl: string | null }
 /** Dernier message d'un fil ; `preview` : 140 caractères au plus. */
 export interface ThreadLastMessage { id: string; authorRole: ExchangeRole; preview: string; sentAt: string }
@@ -101,12 +101,12 @@ export const channelLabels: Record<MessageChannel, { title: string; staffTitle: 
     empty: 'Écrivez à votre professeur : une question, une difficulté, une bonne nouvelle.' },
   reviewer: { title: 'Mon correcteur', staffTitle: 'Échange avec son correcteur', short: 'Correcteur',
     empty: 'Votre correcteur vous répond ici sur vos productions écrites et orales.' },
-  team: { title: 'L’équipe LinguaKarl', staffTitle: 'Échange avec l’équipe LinguaKarl', short: 'Équipe',
+  team: { title: 'L’équipe LinguaKlar', staffTitle: 'Échange avec l’équipe LinguaKlar', short: 'Équipe',
     empty: 'Une question sur votre compte, votre parcours ou l’application ? L’équipe vous répond ici.' },
 };
 
 export const roleNamesOf: Record<ExchangeRole, string> = {
-  learner: 'Élève', teacher: 'Professeur', reviewer: 'Correcteur', admin: 'Équipe LinguaKarl', follower: 'Suiveur',
+  learner: 'Élève', teacher: 'Professeur', reviewer: 'Correcteur', admin: 'Équipe LinguaKlar', follower: 'Suiveur',
 };
 /** Nom affiché d'un suiveur dont le compte a été effacé (messages gardés sans nom, comme « Ancien membre de l'équipe »). */
 export const FORMER_FOLLOWER = 'Ancien suiveur';
@@ -326,7 +326,7 @@ export const notificationCategories: { kind: string; label: string; hint: string
   // Rappels automatiques (EVO-062 et EVO-064, contrat 1.18.0) : créés par le traitement de Suivi, aux heures de Paris.
   { kind: 'reminder', label: 'Rappels', hint: 'Séance du jour, série en jeu, relances, bilans, cartes, élèves en alerte, point du jour' },
   // Avis et notes (EVO-091, contrat 1.31.0) : réponse de l'équipe à un avis, avis traité.
-  { kind: 'feedback', label: 'Réponses à vos avis', hint: 'Réponse de l’équipe LinguaKarl, avis traité' },
+  { kind: 'feedback', label: 'Réponses à vos avis', hint: 'Réponse de l’équipe LinguaKlar, avis traité' },
   // Écoles, vague 2 (EVO-106, contrat 1.36.0) : rattachement des élèves, professeur changé, invitations de professeurs.
   { kind: 'school', label: 'École', hint: 'Arrivées et départs d’élèves, nouveau professeur, invitations de professeurs' },
 ];

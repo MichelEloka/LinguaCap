@@ -11,7 +11,7 @@
  * POST …/{id}/abandon|grading|self-assessment ; GET et PUT /assessments/grading-settings/{learnerId} (décision Q8).
  *
  * Ce module ne contient que des types et de petites aides (libellés, phrases du format, adresses) : aucun appel réseau.
- * Décision Q6 : nom exact de l'examen (« Format de type telc Deutsch B1 »), « Sujet original LinguaKarl » et
+ * Décision Q6 : nom exact de l'examen (« Format de type telc Deutsch B1 »), « Sujet original LinguaKlar » et
  * non-affiliation sur chaque écran d'un sujet ; aucun logo, aucune couleur ni typographie d'un organisme.
  */
 import type { CertificationSection } from './practice';
@@ -27,14 +27,14 @@ import type { LevelCertificate } from './languages';
 export type MockFamily = string;
 /**
  * Règle de réussite : `sections` (chaque épreuve au seuil), `global` (total au seuil), `blocks` (écrit et oral, chacun au
- * seuil), `bands` (une bande par épreuve, sans réussite ni échec : estimation LinguaKarl).
+ * seuil), `bands` (une bande par épreuve, sans réussite ni échec : estimation LinguaKlar).
  */
 export type MockRule = 'sections' | 'global' | 'blocks' | 'bands';
 /** Oral : en groupe (partenaires simulés), en binôme simulé (répliques du partenaire en sons de synthèse) ou seul. */
 export type OralMode = 'group' | 'pair' | 'solo';
 /** Compétence notée d'une épreuve chronométrée (Leseverstehen, Sprachbausteine…) ; chaque partie porte `skill`. */
 export interface MockSkill { id: string; label: string; section: CertificationSection }
-/** Borne de la règle `bands` (TestDaF, estimation LinguaKarl) : à partir de `from` %. */
+/** Borne de la règle `bands` (TestDaF, estimation LinguaKlar) : à partir de `from` %. */
 export interface MockBand { from: number; label: string }
 /** Bloc de la règle `blocks` : épreuves réunies et seuil. */
 export interface MockBlock { id: string; label: string; sections: CertificationSection[]; passPercent: number }
@@ -55,7 +55,7 @@ export interface MockFormat {
    */
   scoring: { rule: MockRule; passPercent?: number; blocks?: MockBlock[]; bands?: MockBand[] };
   oral: { mode: OralMode; preparationMinutes: number };
-  /** « Sujet original LinguaKarl au format de type telc Deutsch B1. LinguaKarl n’est affilié à aucun organisme certificateur. » */
+  /** « Sujet original LinguaKlar au format de type telc Deutsch B1. LinguaKlar n’est affilié à aucun organisme certificateur. » */
   mention: string;
 }
 
@@ -93,7 +93,7 @@ export interface MockSubject {
 export interface MockFormatGroup { family: MockFamily; label: string; subjects: MockSubject[] }
 export interface MockExamList {
   levelCode: string;
-  /** Formats présents au niveau, modèles LinguaKarl en dernier (`family: "linguacap"`). */
+  /** Formats présents au niveau, modèles LinguaKlar en dernier (`family: "linguacap"`). */
   formats: MockFormatGroup[];
   /** Tentative ouverte de l'élève (une seule à la fois, tous niveaux confondus). */
   open: MockAttemptSummary | null;
@@ -148,7 +148,7 @@ export interface MockBlockResult {
   id: string; label: string; sections?: CertificationSection[]; points: number; max: number; percent: number;
   passPercent?: number; passed: boolean | null; pending?: boolean;
 }
-/** Bande TestDaF (estimation LinguaKarl, jamais présentée comme une note officielle). */
+/** Bande TestDaF (estimation LinguaKlar, jamais présentée comme une note officielle). */
 export interface MockBandResult { section: CertificationSection; label: string }
 export interface MockSkillResult { id: string; label: string; points: number; max: number }
 /**
@@ -233,25 +233,25 @@ export interface GradingSettings {
 export const MOCK_NAME = 'Examen blanc';
 /** Règles du passage d'un examen blanc (décision Q8). */
 export const mockLimits = { breakMinutes: 10, speakingWindowHours: 24, expiresHours: 48, retryHours: 12 } as const;
-export const familyLabels: Record<string, string> = { goethe: 'Goethe', telc: 'telc', osd: 'ÖSD', testdaf: 'TestDaF', linguacap: 'LinguaKarl' };
+export const familyLabels: Record<string, string> = { goethe: 'Goethe', telc: 'telc', osd: 'ÖSD', testdaf: 'TestDaF', linguacap: 'LinguaKlar' };
 export const familyLabel = (family: string) => familyLabels[family] ?? family;
 export const oralModeLabels: Record<OralMode, string> = { group: 'en groupe simulé', pair: 'en binôme simulé', solo: 'seul' };
 export const statusLabels: Record<MockStatus, string> = {
   in_progress: 'En cours', submitted: 'Productions en attente', graded: 'Terminé', abandoned: 'Abandonné',
 };
-const DISCLAIMER = 'LinguaKarl n’est affilié à aucun organisme certificateur.';
+const DISCLAIMER = 'LinguaKlar n’est affilié à aucun organisme certificateur.';
 
 /** Mention à chaque écran d'un sujet (décision Q6) : celle du format, sinon reconstruite d'après son nom. */
 export function formatMention(format: Pick<MockFormat, 'family' | 'label' | 'mention'>) {
   if (format.mention?.trim()) return format.mention.trim();
-  if (format.family === 'linguacap') return `Sujet original LinguaKarl (modèle d’entraînement, format de type Goethe-Zertifikat, telc, ÖSD). ${DISCLAIMER}`;
+  if (format.family === 'linguacap') return `Sujet original LinguaKlar (modèle d’entraînement, format de type Goethe-Zertifikat, telc, ÖSD). ${DISCLAIMER}`;
   const label = format.label.replace(/^Format de type/i, 'format de type');
-  return `Sujet original LinguaKarl au ${label}. ${DISCLAIMER}`;
+  return `Sujet original LinguaKlar au ${label}. ${DISCLAIMER}`;
 }
 
-/** Libellé court du format sur une puce : « telc B1 », « Goethe A1 », « Modèle LinguaKarl ». */
+/** Libellé court du format sur une puce : « telc B1 », « Goethe A1 », « Modèle LinguaKlar ». */
 export function formatChip(format: Pick<MockFormat, 'family' | 'label'>, levelCode: string) {
-  if (format.family === 'linguacap') return 'Modèle LinguaKarl';
+  if (format.family === 'linguacap') return 'Modèle LinguaKlar';
   return `${familyLabel(format.family)} ${levelCode.toUpperCase()}`;
 }
 
@@ -270,7 +270,7 @@ export function ruleSentence(format: Pick<MockFormat, 'scoring'>, sections: read
     return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} et ${parts[parts.length - 1]}` : parts[0];
   }
   if (rule === 'global') return `${passPercent ?? sections[0]?.passPercent ?? 60} % du total des points`;
-  if (rule === 'bands') return 'Une bande par épreuve (estimation LinguaKarl)';
+  if (rule === 'bands') return 'Une bande par épreuve (estimation LinguaKlar)';
   const values = [...new Set(sections.map((section) => section.passPercent))];
   return values.length === 1 ? `${values[0]} % dans chaque épreuve` : 'Le seuil de chaque épreuve';
 }

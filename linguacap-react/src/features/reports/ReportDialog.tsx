@@ -146,7 +146,7 @@ export function ReportDialog({ token, target, onClose, onSent }: {
   const Icon = categoryIcons[category];
   return (
     <Drawer title="Signaler un problème"
-      description={target.kind === 'activity' ? target.activity.title : target.kind === 'screen' ? 'Sur cet écran' : 'Pour l’équipe LinguaKarl'}
+      description={target.kind === 'activity' ? target.activity.title : target.kind === 'screen' ? 'Sur cet écran' : 'Pour l’équipe LinguaKlar'}
       onClose={onClose}
       footer={<>
         <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>

@@ -1,5 +1,5 @@
 /**
- * Déverrouillage par empreinte (EVO-079). Quand la session est encore ouverte sur l'appareil mais que LinguaKarl n'a pas
+ * Déverrouillage par empreinte (EVO-079). Quand la session est encore ouverte sur l'appareil mais que LinguaKlar n'a pas
  * servi depuis 30 minutes (application fermée, onglet caché ou laissée ouverte sans rien faire), l'espace se verrouille :
  * l'empreinte (ou le visage, Windows Hello…) le rouvre, sans mot de passe.
  *
@@ -8,7 +8,7 @@
  *   rien ne part au serveur : c'est un verrou de l'appareil sur une session déjà ouverte, comme celui d'une messagerie.
  * - Activé par appareil et par compte (identifiant de la clé gardé dans ce navigateur), proposé après chaque connexion
  *   par mot de passe ; une déconnexion volontaire l'oublie (rien n'est demandé ensuite, la connexion le repropose).
- * - L'identifiant de compte de la clé (`user.id`) est tiré au hasard : il ne révèle rien du compte LinguaKarl.
+ * - L'identifiant de compte de la clé (`user.id`) est tiré au hasard : il ne révèle rien du compte LinguaKlar.
  */
 
 export const LOCK_AFTER_MS = 30 * 60 * 1000;
@@ -82,11 +82,11 @@ export function unlockErrorText(error: unknown): string {
  * (voir unlockErrorText) si la personne annule ou si l'appareil refuse.
  */
 export async function enrollUnlock(userId: string, displayName: string): Promise<UnlockEnrollment> {
-  const name = displayName.trim() || 'LinguaKarl';
+  const name = displayName.trim() || 'LinguaKlar';
   const credential = await navigator.credentials.create({
     publicKey: {
       challenge: randomBytes(32),
-      rp: { name: 'LinguaKarl' },
+      rp: { name: 'LinguaKlar' },
       user: { id: randomBytes(16), name, displayName: name },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: {

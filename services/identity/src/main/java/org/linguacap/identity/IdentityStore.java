@@ -53,7 +53,7 @@ class IdentityStore {
 
     private static final String ADMIN_USERS = """
             select p.id, p.display_name, p.role, p.status, p.teacher_id, t.display_name as teacher_name, p.language_id,
-                   r.reviewer_id, case when rp.admin_rank = 'super' then 'L’équipe LinguaKarl' else rp.display_name end as reviewer_name, p.created_at, p.last_seen_at, p.disabled_at,
+                   r.reviewer_id, case when rp.admin_rank = 'super' then 'L’équipe LinguaKlar' else rp.display_name end as reviewer_name, p.created_at, p.last_seen_at, p.disabled_at,
                    coalesce(p.email, i.email) as email, p.bio, p.photo_url, p.tester, p.test_account, p.tester_since,
                    i.created_at as invited_at, i.accepted_at as activated_at, p.admin_rank, p.self_deactivated_at,
                    p.ads_enabled, p.phone, p.phone_verified_at,
@@ -1342,8 +1342,8 @@ class IdentityStore {
     private List<Assignment> history(Connection connection, String table, String personColumn, UUID learnerId)
             throws SQLException {
         String sql = """
-                select a.%1$s as person_id, case when person.admin_rank = 'super' then 'L’équipe LinguaKarl' else person.display_name end as person_name, a.assigned_by,
-                       case when author.admin_rank = 'super' then 'L’équipe LinguaKarl' else author.display_name end as assigned_by_name, a.started_at, a.ended_at
+                select a.%1$s as person_id, case when person.admin_rank = 'super' then 'L’équipe LinguaKlar' else person.display_name end as person_name, a.assigned_by,
+                       case when author.admin_rank = 'super' then 'L’équipe LinguaKlar' else author.display_name end as assigned_by_name, a.started_at, a.ended_at
                 from identity.%2$s a
                 join identity.profiles person on person.id = a.%1$s
                 left join identity.profiles author on author.id = a.assigned_by

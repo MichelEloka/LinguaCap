@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Textes français affichés par LinguaKarl (EVO-070), pour le dictionnaire anglais `src/i18n/en.json`.
+ * Textes français affichés par LinguaKlar (EVO-070), pour le dictionnaire anglais `src/i18n/en.json`.
  *
  * L'interface est écrite en français ; en anglais, le traducteur de la page (`src/i18n/translator.ts`) remplace à
  * l'affichage chaque texte connu par sa traduction. Ce script relève ces textes :
@@ -66,7 +66,7 @@ const SKIPPED_FILES = [
   // affichés dans la page), questions fréquentes de la vitrine et contenu des pages de destination, écrits pour les
   // francophones comme les fiches ; prérendu à la construction (messages de construction).
   /^seo[\\/]/, /^prerender[\\/]/, /^features[\\/](home|learn|legal)[\\/][\w-]+-seo\.ts$/, /^features[\\/]landing[\\/]landing-pages\.ts$/,
-  // Certificat LinguaKarl : le document lui-même (dessin, texte du PDF, nom des fichiers), en français pour tous, et ses
+  // Certificat LinguaKlar : le document lui-même (dessin, texte du PDF, nom des fichiers), en français pour tous, et ses
   // encodeurs (QR code, PDF), sans texte affiché.
   /^features[\\/]certificates[\\/](certificate-art|certificate-export|pdf|qr)\.ts$/,
 ];

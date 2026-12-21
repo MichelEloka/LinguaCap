@@ -1,6 +1,6 @@
 /**
  * Administration, onglet « Demandes d'inscription » de la page Utilisateurs : demandes pour devenir professeur
- * (EVO-108 à EVO-111), à côté des demandes d'inscription. Élève majeur titulaire d'un certificat LinguaKarl B1 ou plus :
+ * (EVO-108 à EVO-111), à côté des demandes d'inscription. Élève majeur titulaire d'un certificat LinguaKlar B1 ou plus :
  * certificat (lien de vérification), projet d'enseignement, langue ; accepter (le compte devient professeur, parcours
  * d'élève clos, référent, suiveurs et école prévenus) ou refuser avec un motif. Décider demande le droit « Valider les
  * inscriptions » (`signups.decide`) ; sans lui, la liste reste lisible.
@@ -143,7 +143,7 @@ export function TeacherApplicationsPanel({ token, canDecide, onLoaded }: {
         : items === null ? <div className="admin-panel-message"><SkeletonCard lines={2} label="Chargement des demandes pour devenir professeur…" /></div>
         : items.length === 0 ? (
           <p className="admin-panel-message lcert-muted">{filter === 'pending'
-            ? 'Aucune demande à décider. Un élève majeur titulaire d’un certificat LinguaKarl B1 ou plus peut demander à devenir professeur depuis son profil.'
+            ? 'Aucune demande à décider. Un élève majeur titulaire d’un certificat LinguaKlar B1 ou plus peut demander à devenir professeur depuis son profil.'
             : filter === 'approved' ? 'Aucune demande acceptée.' : 'Aucune demande refusée.'}</p>
         ) : (
           <ul className="acct-rows" aria-label="Demandes pour devenir professeur">
@@ -162,7 +162,7 @@ export function TeacherApplicationsPanel({ token, canDecide, onLoaded }: {
                         {application.certificate && (
                           <Link className="badge badge-green lcert-verified" to={certificatePath(application.certificate.code)}
                             aria-label={`Vérifier le certificat ${application.certificate.levelCode} de ${name}`}>
-                            Certificat LinguaKarl {application.certificate.levelCode} <ExternalLink size={12} aria-hidden="true" />
+                            Certificat LinguaKlar {application.certificate.levelCode} <ExternalLink size={12} aria-hidden="true" />
                           </Link>
                         )}
                       </span>

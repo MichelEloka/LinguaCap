@@ -1066,7 +1066,7 @@ class NotificationFeed {
             if (principal == null) return;
             String learnerName = name(lookup, member, 60);
             avis.add(new Avis(principal, "school_learner_left", (learnerName == null ? "Un élève" : learnerName)
-                    + " a quitté l’école", "Il est devenu professeur sur LinguaKarl : il ne fait plus partie des élèves de "
+                    + " a quitté l’école", "Il est devenu professeur sur LinguaKlar : il ne fait plus partie des élèves de "
                     + school + ".", SCHOOL_LINK, null));
             return;
         }
@@ -1167,7 +1167,7 @@ class NotificationFeed {
                 if (holder == null) break;
                 String code = code(data.path("code"));
                 String of = level == null ? "" : " " + level;
-                avis.add(new Avis(holder, "certificate_issued", "Votre certificat LinguaKarl" + of + " est délivré",
+                avis.add(new Avis(holder, "certificate_issued", "Votre certificat LinguaKlar" + of + " est délivré",
                         "Bravo, vous avez réussi l’examen de passage" + of + ". " + (code == null
                                 ? "Retrouvez votre certificat dans votre profil." : "Code de vérification : " + code
                                 + ", à partager pour prouver votre niveau."), CERTIFICATES_LINK, holder));
@@ -1175,7 +1175,7 @@ class NotificationFeed {
                 if (teacher != null && !teacher.equals(holder)) {
                     String learnerName = name(lookup, holder, 60);
                     avis.add(new Avis(teacher, "certificate_issued", (learnerName == null ? "Votre élève" : learnerName)
-                            + " a obtenu le certificat LinguaKarl" + of, "Il a réussi l’examen de passage" + of
+                            + " a obtenu le certificat LinguaKlar" + of, "Il a réussi l’examen de passage" + of
                             + (code == null ? "." : " ; son certificat se vérifie avec le code " + code + "."),
                             "/espace/eleves/" + holder, holder));
                 }
@@ -1185,9 +1185,9 @@ class NotificationFeed {
                 if (holder == null) holder = event.learnerId();
                 if (holder == null) break;
                 String code = code(data.path("code"));
-                avis.add(new Avis(holder, "certificate_revoked", "Votre certificat LinguaKarl" + (level == null ? ""
-                        : " " + level) + " a été retiré", (code == null ? "L’équipe LinguaKarl a retiré ce certificat."
-                        : "L’équipe LinguaKarl a retiré le certificat " + code + ".") + " Le motif figure dans votre "
+                avis.add(new Avis(holder, "certificate_revoked", "Votre certificat LinguaKlar" + (level == null ? ""
+                        : " " + level) + " a été retiré", (code == null ? "L’équipe LinguaKlar a retiré ce certificat."
+                        : "L’équipe LinguaKlar a retiré le certificat " + code + ".") + " Le motif figure dans votre "
                         + "profil ; écrivez à l’équipe depuis vos messages pour toute question.", CERTIFICATES_LINK,
                         event.learnerId()));
             }
@@ -1211,7 +1211,7 @@ class NotificationFeed {
                 UUID user = uuid(data.path("userId"));
                 if (user == null) user = event.learnerId();
                 if (user == null) break;
-                avis.add(new Avis(user, "teacher_application_approved", "Vous êtes désormais professeur sur LinguaKarl",
+                avis.add(new Avis(user, "teacher_application_approved", "Vous êtes désormais professeur sur LinguaKlar",
                         "Complétez votre profil enseignant (langues, niveaux, présentation) pour accueillir vos premiers "
                                 + "élèves. Vos certificats et votre historique sont conservés.", "/espace/profil", null));
             }
@@ -1231,7 +1231,7 @@ class NotificationFeed {
                 if (day == null) {
                     avis.add(new Avis(teacher, "teacher_certificate_required", "Ajoutez votre certificat de langue",
                             "Pour accueillir des élèves, ajoutez un certificat de niveau B1 au moins : certificat "
-                                    + "LinguaKarl, ou Goethe, telc, ÖSD, TestDaF ou DSH vérifié par l’équipe LinguaKarl.",
+                                    + "LinguaKlar, ou Goethe, telc, ÖSD, TestDaF ou DSH vérifié par l’équipe LinguaKlar.",
                             CERTIFICATES_LINK, null));
                     break;
                 }
@@ -1267,7 +1267,7 @@ class NotificationFeed {
         return LEVEL.matcher(value).matches() ? value : null;
     }
 
-    /** Code d'un certificat LinguaKarl de forme valide, ou null. */
+    /** Code d'un certificat LinguaKlar de forme valide, ou null. */
     private static String code(JsonNode node) {
         String value = node == null ? "" : node.asText("").strip();
         return CODE.matcher(value).matches() ? value : null;
@@ -1331,7 +1331,7 @@ class NotificationFeed {
         String link = "/espace/profil?onglet=identite";
         return switch (event.type()) {
             case "identity.identity_check_verified" -> List.of(new Avis(follower, "account_identity_verified",
-                    "Votre identité est vérifiée", "L’équipe LinguaKarl a vérifié votre pièce d’identité ; le fichier "
+                    "Votre identité est vérifiée", "L’équipe LinguaKlar a vérifié votre pièce d’identité ; le fichier "
                             + "a été effacé.", link, null));
             case "identity.identity_check_refused" -> List.of(new Avis(follower, "account_identity_refused",
                     "Votre pièce d’identité n’a pas été acceptée", "Lisez le motif dans votre espace ; le fichier a été "
@@ -1369,7 +1369,7 @@ class NotificationFeed {
         if (account == null) return List.of();
         UUID actor = event.data() == null ? null : actor(event.data());
         if (account.equals(actor)) return List.of();
-        return List.of(new Avis(account, "tester_granted", "Vous êtes testeur de LinguaKarl",
+        return List.of(new Avis(account, "tester_granted", "Vous êtes testeur de LinguaKlar",
                 "Un espace « Tests » s’ajoute à votre menu : vérifiez chaque fonctionnalité et donnez votre avis.",
                 "/espace/tests", null));
     }
@@ -1525,7 +1525,7 @@ class NotificationFeed {
             case "telc" -> "telc";
             case "osd" -> "ÖSD";
             case "testdaf" -> "TestDaF";
-            case "linguacap" -> "LinguaKarl";
+            case "linguacap" -> "LinguaKlar";
             default -> family;
         };
     }
@@ -1740,7 +1740,7 @@ class NotificationFeed {
             return;
         }
         boolean byTeacher = actor.equals(contacts.teacherId());
-        String by = byTeacher ? "par votre professeur" : "par l’équipe LinguaKarl";
+        String by = byTeacher ? "par votre professeur" : "par l’équipe LinguaKlar";
         switch (what) {
             case "updated" -> avis.add(new Avis(learner, kind, "Votre planning a été mis à jour " + by,
                     "Vos prochaines séances tiennent compte de ce changement.", "/espace/planning", learner));
@@ -1748,7 +1748,7 @@ class NotificationFeed {
                     "Vos séances reprendront avec votre parcours.", "/espace/planning", learner));
             default -> avis.add(new Avis(learner, kind, resume == null ? "Votre parcours reprend"
                     : "Reprise de votre parcours prévue le " + resume,
-                    byTeacher ? "Décidée par votre professeur." : "Décidée par l’équipe LinguaKarl.", "/espace/planning", learner));
+                    byTeacher ? "Décidée par votre professeur." : "Décidée par l’équipe LinguaKlar.", "/espace/planning", learner));
         }
     }
 
@@ -1770,7 +1770,7 @@ class NotificationFeed {
             boolean byTeacher = decidedBy.equals(contacts.teacherId());
             avis.add(new Avis(learner, "contract_" + decision, accepted ? "Votre proposition de contrat a été acceptée"
                     : "Votre proposition de contrat a été refusée",
-                    accepted ? (byTeacher ? "Votre professeur l’a acceptée" : "L’équipe LinguaKarl l’a acceptée")
+                    accepted ? (byTeacher ? "Votre professeur l’a acceptée" : "L’équipe LinguaKlar l’a acceptée")
                             + " : votre planning suit désormais ces conditions."
                             : "Consultez votre contrat : une autre proposition vous attend peut-être.",
                     "/espace/contrat", learner));

@@ -3,7 +3,7 @@
  * certificats déposés et leur état (en cours de vérification, vérifié, refusé avec le motif, retiré), retrait avant la
  * décision, et dépôt d'un nouveau certificat : organisme, niveau (B1 au moins), numéro, date de délivrance et scan (photo
  * JPEG ou PNG, ou PDF, 5 Mo au plus) déposé directement dans l'espace privé, comme les pièces d'identité des suiveurs.
- * Le scan n'est vu que par l'équipe LinguaKarl et il est effacé dès la décision.
+ * Le scan n'est vu que par l'équipe LinguaKlar et il est effacé dès la décision.
  */
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
 import { FileImage, FileText, Hourglass, ShieldCheck, ShieldX, Undo2, Upload, X } from 'lucide-react';
@@ -33,7 +33,7 @@ function ExternalState({ certificate, teacher, onWithdraw }: { certificate: Exte
         <div className="mn-state is-pending">
           <span className="mn-state-icon" aria-hidden="true"><Hourglass size={18} /></span>
           <div className="mn-state-text">
-            <p>{`Déposé le ${certificateDate(certificate.submittedAt)}. L’équipe LinguaKarl le vérifie sur le site officiel de l’organisme ; vous recevez la réponse dans votre cloche.`}</p>
+            <p>{`Déposé le ${certificateDate(certificate.submittedAt)}. L’équipe LinguaKlar le vérifie sur le site officiel de l’organisme ; vous recevez la réponse dans votre cloche.`}</p>
             <div className="mn-state-actions">
               <button type="button" className="btn btn-outline btn-sm" onClick={onWithdraw}>
                 <Undo2 size={15} aria-hidden="true" /> Retirer le certificat
@@ -49,7 +49,7 @@ function ExternalState({ certificate, teacher, onWithdraw }: { certificate: Exte
           <div className="mn-state-text">
             <p>{certificate.decidedAt ? `Vérifié le ${certificateDate(certificate.decidedAt)} : le scan a été effacé.` : 'Vérifié : le scan a été effacé.'}
               {teacher && <> {teachingSentence(certificate.levelCode)}</>}</p>
-            <small>{`Votre profil montre « ${certificate.organizationLabel} ${certificate.levelCode} · vérifié par LinguaKarl », jamais le numéro ni le scan.`}</small>
+            <small>{`Votre profil montre « ${certificate.organizationLabel} ${certificate.levelCode} · vérifié par LinguaKlar », jamais le numéro ni le scan.`}</small>
           </div>
         </div>
       );
@@ -191,7 +191,7 @@ export function ExternalCertificateForm({ token, teacher, onSent }: { token: str
       setNumber('');
       setIssuedOn('');
       setFile(null);
-      toast('Certificat déposé : l’équipe LinguaKarl le vérifiera.');
+      toast('Certificat déposé : l’équipe LinguaKlar le vérifiera.');
       onSent();
     } catch (failure) {
       if (failure instanceof DOMException && failure.name === 'AbortError') return;
@@ -236,7 +236,7 @@ export function ExternalCertificateForm({ token, teacher, onSent }: { token: str
         onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
         <Upload size={22} aria-hidden="true" />
         <strong>Choisir le scan du certificat</strong>
-        <small>Photo JPEG ou PNG, ou PDF, 5 Mo au plus. Seule l’équipe LinguaKarl le voit ; il est effacé dès la décision.</small>
+        <small>Photo JPEG ou PNG, ou PDF, 5 Mo au plus. Seule l’équipe LinguaKlar le voit ; il est effacé dès la décision.</small>
         <input ref={input} type="file" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" disabled={disabled}
           aria-label="Scan du certificat (JPEG, PNG ou PDF, 5 Mo au plus)" onChange={onInput} />
       </label>

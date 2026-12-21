@@ -21,7 +21,7 @@ import org.linguacap.learning.PathStore.StepRow;
 import org.linguacap.learning.TeachingRules.Teaching;
 
 /**
- * Niveaux enseignables des professeurs certifiés LinguaKarl (EVO-109) et routes internes du parcours de l'élève
+ * Niveaux enseignables des professeurs certifiés LinguaKlar (EVO-109) et routes internes du parcours de l'élève
  * (EVO-110) : règles pures, sans base ni Identités.
  */
 class TeachingRulesTest {
@@ -67,7 +67,7 @@ class TeachingRulesTest {
     @Test
     void laReponseDIdentitesDonneLaLimiteLesNiveauxEtLeMessage() {
         ObjectNode body = JSON.createObjectNode().put("teacherId", TEACHER.toString()).put("role", "teacher")
-                .put("level", "B1").put("source", "linguakarl").put("status", "qualified").put("restricted", true)
+                .put("level", "B1").put("source", "linguaklar").put("status", "qualified").put("restricted", true)
                 .put("acceptsNewLearners", true).put("levelMessage", "  " + B1_MESSAGE + " ");
         body.putArray("teachableLevels").add("A1").add("A2").add("A2").add("Z9").add(3);
         Teaching teaching = TeachingRules.parse(body);

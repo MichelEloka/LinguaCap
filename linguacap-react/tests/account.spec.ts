@@ -234,7 +234,7 @@ test('suppression programmée : page d’état, compte à rebours, export des do
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Télécharger mes données' }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^linguakarl-mes-donnees-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(file.suggestedFilename()).toMatch(/^linguaklar-mes-donnees-\d{4}-\d{2}-\d{2}\.json$/);
   const content = JSON.parse(await (await file.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks).toString('utf8')));
   expect(content.profile.email).toBe('theo.garnier@exemple.fr');
 

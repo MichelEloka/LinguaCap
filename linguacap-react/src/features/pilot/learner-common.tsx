@@ -147,7 +147,7 @@ export function byDate<T>(items: T[], date: (item: T) => string) {
 // Le « L » du logo et le chemin du parcours
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** La miniature LinguaKarl (même dessin que LogoMark : le L et ses deux vagues), couleurs prises dans les jetons. */
+/** La miniature LinguaKlar (même dessin que LogoMark : le L et ses deux vagues), couleurs prises dans les jetons. */
 export function LogoL({ className = '' }: { className?: string }) {
   return (
     <svg className={`lc-logo-l ${className}`.trim()} viewBox="0 0 64 64" aria-hidden="true" focusable="false">

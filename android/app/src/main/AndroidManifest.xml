@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Trusted Web Activity LinguaKarl : l'application ouvre le site dans Chrome en plein écran (même code que
+  Trusted Web Activity LinguaKlar : l'application ouvre le site dans Chrome en plein écran (même code que
   le Web, reconnaissance vocale du navigateur comprise). Chrome masque sa barre d'adresse uniquement si
-  https://linguakarl.emichfer.org/.well-known/assetlinks.json déclare le paquet org.linguacap.app avec
+  https://linguaklar.emichfer.org/.well-known/assetlinks.json déclare le paquet org.linguacap.app avec
   l'empreinte SHA-256 de la clé qui a signé l'APK installé. Équivalent du modèle Bubblewrap, écrit à la main.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -29,7 +29,7 @@
         android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.LinguaKarl">
+        android:theme="@style/Theme.LinguaKlar">
 
         <!-- Lien vérifié application ↔ site (Digital Asset Links). -->
         <meta-data
@@ -85,7 +85,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:host="linguakarl.emichfer.org"
+                    android:host="linguaklar.emichfer.org"
                     android:scheme="https" />
             </intent-filter>
         </activity>
@@ -109,7 +109,7 @@
                 android:resource="@xml/filepaths" />
         </provider>
 
-        <!-- Délégation des notifications : celles du site s'affichent au nom de LinguaKarl. -->
+        <!-- Délégation des notifications : celles du site s'affichent au nom de LinguaKlar. -->
         <service
             android:name="com.google.androidbrowserhelper.trusted.DelegationService"
             android:exported="true">

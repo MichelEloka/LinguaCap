@@ -14,8 +14,8 @@ export default {
   objective: 'Raconter dans l’ordre une étape de sa vie (déménagement, nouveau travail), situer les moments avec als, wenn, nachdem et seitdem, et réagir au récit de quelqu’un.',
   grammarFocus: ['praeteritum-perfekt', 'plusquamperfekt-nachdem', 'als-wenn'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaKarl.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : portrait de Selin, dialogue d’Aylin et Tobias.',
+    'Textes, dialogues et exercices originaux LinguaKlar.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKlar) : portrait de Selin, dialogue d’Aylin et Tobias.',
   ],
 
   vocabulary: [

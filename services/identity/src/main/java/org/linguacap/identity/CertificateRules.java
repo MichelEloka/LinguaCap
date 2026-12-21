@@ -19,33 +19,33 @@ import org.linguacap.common.HttpError;
  * Certificats de langue et professeurs certifiés (EVO-108 à EVO-111, décisions du 16/12/2026), sans accès à la base :
  * testés unitairement.
  * <ul>
- *   <li>Certificat LinguaKarl : délivré à la réussite de l'examen de passage d'un niveau (A1 à B2), code public
+ *   <li>Certificat LinguaKlar : délivré à la réussite de l'examen de passage d'un niveau (A1 à B2), code public
  *   {@code LK-<niveau>-XXXX-XXXX} (alphabet sans 0, O, 1, I ni L), vérifiable par tous ;</li>
  *   <li>certificat externe (Goethe, telc, ÖSD, TestDaF, DSH, autre), niveau B1 à C2 : contrôles automatiques au dépôt,
  *   puis vérification par l'administration (droit certificates.verify) ;</li>
- *   <li>qualification d'un professeur : son meilleur certificat valide (LinguaKarl) ou vérifié (externe), B1 au moins ;
+ *   <li>qualification d'un professeur : son meilleur certificat valide (LinguaKlar) ou vérifié (externe), B1 au moins ;
  *   il n'enseigne que les niveaux STRICTEMENT inférieurs (B1 → A1, A2 ; B2 → A1 à B1 ; C1 ou C2 → A1 à B2) ; un
  *   professeur déjà inscrit à la mise en production a 30 jours (certificate_deadline_at) pendant lesquels il enseigne
  *   comme avant ; ensuite, sans certificat vérifié, il garde ses élèves actuels mais ne prend plus de nouvel élève ;</li>
- *   <li>« Devenir professeur » : élève majeur titulaire d'un certificat LinguaKarl B1 ou plus.</li>
+ *   <li>« Devenir professeur » : élève majeur titulaire d'un certificat LinguaKlar B1 ou plus.</li>
  * </ul>
  */
 final class CertificateRules {
     /** Raison portée par les événements quand un élève devient professeur (« Devenir professeur »). */
     static final String BECAME_TEACHER = "became_teacher";
-    static final String LINGUAKARL = "linguakarl";
+    static final String LINGUAKLAR = "linguaklar";
     static final String EXTERNAL = "external";
     /** Alphabet des codes : chiffres et lettres sans 0, 1, I, L ni O. */
     static final String ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
     static final Pattern CODE = Pattern.compile("LK-(A1|A2|B1|B2)-[" + ALPHABET + "]{4}-[" + ALPHABET + "]{4}");
     static final String NOT_FOUND = "Aucun certificat ne porte ce code.";
-    /** Niveaux d'un certificat LinguaKarl : LinguaKarl s'arrête au B2. */
+    /** Niveaux d'un certificat LinguaKlar : LinguaKlar s'arrête au B2. */
     static final List<String> ISSUED_LEVELS = List.of("A1", "A2", "B1", "B2");
-    /** Compétences d'un certificat LinguaKarl, dans l'ordre du certificat. */
+    /** Compétences d'un certificat LinguaKlar, dans l'ordre du certificat. */
     static final List<String> SKILLS = List.of("lecture", "ecoute", "ecrit", "oral");
     /** Niveaux d'un certificat qui permet d'enseigner (B1 au moins). */
     static final List<String> TEACHING_LEVELS = List.of("B1", "B2", "C1", "C2");
-    /** Plus haut niveau enseignable : celui sous lequel LinguaKarl certifie (B2). */
+    /** Plus haut niveau enseignable : celui sous lequel LinguaKlar certifie (B2). */
     static final String HIGHEST_TEACHABLE = "B2";
     /** Délai des professeurs déjà inscrits à la mise en production (posé par la migration, stocké par professeur). */
     static final int GRACE_DAYS = 30;
@@ -92,7 +92,7 @@ final class CertificateRules {
 
     // ---- Codes ----
 
-    /** Nouveau code d'un certificat LinguaKarl du niveau donné (A1 à B2). */
+    /** Nouveau code d'un certificat LinguaKlar du niveau donné (A1 à B2). */
     static String newCode(String levelCode, RandomGenerator random) {
         StringBuilder code = new StringBuilder("LK-").append(levelCode).append('-');
         for (int index = 0; index < 8; index++) {
@@ -124,11 +124,11 @@ final class CertificateRules {
 
     // ---- Délivrance (Évaluations → Identités) ----
 
-    /** Niveau d'un certificat LinguaKarl : A1 à B2 (400 sinon). */
+    /** Niveau d'un certificat LinguaKlar : A1 à B2 (400 sinon). */
     static String issuedLevel(String levelCode) {
         String level = levelCode == null ? "" : levelCode.strip().toUpperCase(Locale.ROOT);
         if (!ISSUED_LEVELS.contains(level)) {
-            throw HttpError.badRequest("Un certificat LinguaKarl porte un niveau de A1 à B2.");
+            throw HttpError.badRequest("Un certificat LinguaKlar porte un niveau de A1 à B2.");
         }
         return level;
     }
@@ -291,12 +291,12 @@ final class CertificateRules {
     static final String EXPIRED_MESSAGE = "Le délai pour ajouter votre certificat de langue est passé : vous gardez vos "
             + "élèves actuels mais ne pouvez plus en accueillir de nouveaux. Ajoutez un certificat de niveau B1 au moins.";
     static final String MISSING_MESSAGE = "Pour accueillir des élèves, ajoutez un certificat de langue de niveau B1 au "
-            + "moins, vérifié par LinguaKarl.";
+            + "moins, vérifié par LinguaKlar.";
     static final String OTHERS_MESSAGE = "Ce professeur n’a pas encore de certificat de langue vérifié : il ne peut pas "
             + "accueillir de nouvel élève.";
 
     /**
-     * Qualification d'un compte. Pour un professeur : level et source (linguakarl ou external) de son meilleur
+     * Qualification d'un compte. Pour un professeur : level et source (linguaklar ou external) de son meilleur
      * certificat, status qualified (certificat B1 au moins valide ou vérifié), pending (certificat externe à vérifier),
      * expired (délai des professeurs déjà inscrits passé) ou missing ; deadline : fin du délai, ou null ;
      * teachableLevels : niveaux strictement inférieurs au certificat (qualified), tous pendant le délai (il enseigne
@@ -345,18 +345,18 @@ final class CertificateRules {
     }
 
     /**
-     * Qualification calculée : linguakarlLevel (meilleur certificat LinguaKarl valide) et externalLevel (meilleur
+     * Qualification calculée : linguaklarLevel (meilleur certificat LinguaKlar valide) et externalLevel (meilleur
      * certificat externe vérifié), pending (un certificat externe attend la vérification), deadline (délai des
      * professeurs déjà inscrits), à l'instant now.
      */
-    static Qualification qualification(String role, String linguakarlLevel, String externalLevel, boolean pending,
+    static Qualification qualification(String role, String linguaklarLevel, String externalLevel, boolean pending,
                                        OffsetDateTime deadline, OffsetDateTime now) {
         if (!"teacher".equals(role)) return new Qualification(role, null, null, Cefr.LEVELS, null, null, false, true);
         String level = null;
         String source = null;
-        if (teachingLevel(linguakarlLevel)) {
-            level = linguakarlLevel;
-            source = LINGUAKARL;
+        if (teachingLevel(linguaklarLevel)) {
+            level = linguaklarLevel;
+            source = LINGUAKLAR;
         }
         if (teachingLevel(externalLevel) && (level == null || Cefr.rank(externalLevel) > Cefr.rank(level))) {
             level = externalLevel;
@@ -413,17 +413,17 @@ final class CertificateRules {
 
     /**
      * Qui peut demander à devenir professeur : un élève actif (403 sinon), majeur déclaré (adult vrai, 400 sinon ; un
-     * élève marqué « moins de 15 ans » est refusé, 403), titulaire d'un certificat LinguaKarl valide B1 ou plus (409),
+     * élève marqué « moins de 15 ans » est refusé, 403), titulaire d'un certificat LinguaKlar valide B1 ou plus (409),
      * sans demande en attente (409). Motivation obligatoire (2000 caractères au plus), langues enseignées ouvertes.
      */
     static Application checkApplication(Account caller, String motivation, List<String> languages, Boolean adult,
-                                        String linguakarlLevel, boolean pendingApplication, Set<String> openLanguages) {
+                                        String linguaklarLevel, boolean pendingApplication, Set<String> openLanguages) {
         if (!caller.is("learner") || !caller.active()) {
             throw HttpError.forbidden("Seuls les élèves peuvent demander à devenir professeur.");
         }
         if (caller.under15()) throw HttpError.forbidden("Il faut être majeur pour devenir professeur.");
-        if (!teachingLevel(linguakarlLevel)) {
-            throw HttpError.conflict("Pour devenir professeur, obtenez d’abord le certificat LinguaKarl B1 en réussissant "
+        if (!teachingLevel(linguaklarLevel)) {
+            throw HttpError.conflict("Pour devenir professeur, obtenez d’abord le certificat LinguaKlar B1 en réussissant "
                     + "l’examen de passage du niveau B1.");
         }
         if (pendingApplication) throw HttpError.conflict("Votre demande pour devenir professeur est déjà à l’étude.");

@@ -3,7 +3,7 @@
   "key": "b2-m2",
   "label": "Sujet 2",
   "title": "Kultur und Freizeit im Wandel",
-  "description": "Un examen blanc complet sur la culture et les loisirs qui changent : bibliothèques devenues lieux de rencontre, prix des concerts, théâtre pour les jeunes, tourisme dans les Alpes, cafés traditionnels et associations à l’ère numérique.\n\nExamen blanc complet, chronométré : Lesen 90 min · Hören 30 min · Schreiben 90 min · Sprechen 20 min. Oral avec un examinateur simulé (questions enregistrées), sans préparation. Seuil retenu par LinguaKarl : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaKarl au format de type ÖSD Zertifikat B2 (ZB2). LinguaKarl n’est affilié à aucun organisme certificateur.",
+  "description": "Un examen blanc complet sur la culture et les loisirs qui changent : bibliothèques devenues lieux de rencontre, prix des concerts, théâtre pour les jeunes, tourisme dans les Alpes, cafés traditionnels et associations à l’ère numérique.\n\nExamen blanc complet, chronométré : Lesen 90 min · Hören 30 min · Schreiben 90 min · Sprechen 20 min. Oral avec un examinateur simulé (questions enregistrées), sans préparation. Seuil retenu par LinguaKlar : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaKlar au format de type ÖSD Zertifikat B2 (ZB2). LinguaKlar n’est affilié à aucun organisme certificateur.",
   "format": {
     "family": "osd",
     "id": "osd-b2",
@@ -66,12 +66,12 @@
       "mode": "solo",
       "preparationMinutes": 0
     },
-    "mention": "Sujet original LinguaKarl au format de type ÖSD Zertifikat B2 (ZB2). LinguaKarl n’est affilié à aucun organisme certificateur."
+    "mention": "Sujet original LinguaKlar au format de type ÖSD Zertifikat B2 (ZB2). LinguaKlar n’est affilié à aucun organisme certificateur."
   },
   "totalMinutes": 230,
   "writtenMinutes": 210,
   "sources": [
-    "Sujet original LinguaKarl, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+    "Sujet original LinguaKlar, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
   ],
   "audioProfile": "b2-suite",
   "layer": "content/blancs/source/b2/osd-2.mjs",

@@ -72,9 +72,9 @@ function Granted({ children }: { children: ReactNode }) {
 }
 
 const notificationNotes: Partial<Record<NotificationPermissionState, ReactNode>> = {
-  denied: 'Bloquées : autorisez les notifications de LinguaKarl dans les réglages du site (icône à gauche de l’adresse) ou du téléphone (Réglages › Applications › LinguaKarl › Notifications), puis revenez ici.',
-  unsupported: 'Ce navigateur ne sait pas afficher de notifications : sur Android, ouvrez LinguaKarl dans Chrome ou l’application installée.',
-  install: <>Sur iPhone et iPad, ajoutez d’abord LinguaKarl à l’écran d’accueil (<Link to="/application">comment faire</Link>), puis ouvrez-le depuis son icône.</>,
+  denied: 'Bloquées : autorisez les notifications de LinguaKlar dans les réglages du site (icône à gauche de l’adresse) ou du téléphone (Réglages › Applications › LinguaKlar › Notifications), puis revenez ici.',
+  unsupported: 'Ce navigateur ne sait pas afficher de notifications : sur Android, ouvrez LinguaKlar dans Chrome ou l’application installée.',
+  install: <>Sur iPhone et iPad, ajoutez d’abord LinguaKlar à l’écran d’accueil (<Link to="/application">comment faire</Link>), puis ouvrez-le depuis son icône.</>,
 };
 
 /**
@@ -136,7 +136,7 @@ export function DevicePermissionList({ token, profile, showUnavailable = false }
     try {
       await enrollUnlock(profile.id, profile.displayName);
       setEnrolled(true);
-      toast('Empreinte activée : elle rouvrira LinguaKarl après 30 minutes sans utilisation.');
+      toast('Empreinte activée : elle rouvrira LinguaKlar après 30 minutes sans utilisation.');
     } catch (error) {
       toast(unlockErrorText(error), 'warning');
     }
@@ -149,7 +149,7 @@ export function DevicePermissionList({ token, profile, showUnavailable = false }
   return (
     <ul className="dv-list">
       <Row icon={<Bell size={18} />} title="Notifications"
-        text="Messages, avis et rappels sur l’appareil, même quand LinguaKarl est fermé."
+        text="Messages, avis et rappels sur l’appareil, même quand LinguaKlar est fermé."
         note={notificationNotes[notifications]}
         action={notifications === 'granted' ? <Granted>Autorisées</Granted>
           : notifications === 'default'
@@ -166,7 +166,7 @@ export function DevicePermissionList({ token, profile, showUnavailable = false }
       )}
       {(biometric || (showUnavailable && biometric === false)) && (
         <Row icon={<Fingerprint size={18} />} title="Empreinte digitale"
-          text="Rouvrir LinguaKarl avec votre empreinte (ou votre visage) quand vous revenez après 30 minutes, sans mot de passe."
+          text="Rouvrir LinguaKlar avec votre empreinte (ou votre visage) quand vous revenez après 30 minutes, sans mot de passe."
           note={biometric === false ? 'Cet appareil ou ce navigateur ne propose pas de déverrouillage par empreinte.' : undefined}
           action={biometric === false ? <span className="dv-state is-off">Indisponible</span>
             : enrolled
@@ -222,7 +222,7 @@ export function DeviceSetupGate({ token, profile, paused }: { token: string; pro
   const close = () => { postpone(profile.id); setOpen(false); };
   return (
     <Drawer title="Préparer cet appareil" onClose={close}
-      description="Autorisez LinguaKarl à vous prévenir et à vous écouter. Tout se change ensuite dans « Mon profil › Préférences »."
+      description="Autorisez LinguaKlar à vous prévenir et à vous écouter. Tout se change ensuite dans « Mon profil › Préférences »."
       footer={<button type="button" className="btn btn-primary btn-block" onClick={close}>Terminé</button>}>
       <DevicePermissionList token={token} profile={profile} />
     </Drawer>
@@ -232,7 +232,7 @@ export function DeviceSetupGate({ token, profile, paused }: { token: string; pro
 // --- Verrou par empreinte (EVO-079) ------------------------------------------------------------------------------------
 
 /**
- * Verrou de l'espace : dû au premier affichage si LinguaKarl n'a pas servi depuis 30 minutes (application fermée), au
+ * Verrou de l'espace : dû au premier affichage si LinguaKlar n'a pas servi depuis 30 minutes (application fermée), au
  * retour sur l'onglet ou l'application, et pendant l'utilisation après 30 minutes sans geste (une vidéo ou un son en
  * cours compte comme une utilisation). Rien sans déverrouillage activé pour ce compte sur cet appareil.
  */
@@ -338,7 +338,7 @@ export function UnlockScreen({ profile, onUnlocked, onPassword, signingOut }: {
         <LogoMark size={40} />
         <Avatar name={profile.displayName} src={profile.photoUrl ?? undefined} size={72} />
         <h1 id="dv-lock-title">{firstName ? `Bonjour ${firstName}` : 'Bon retour'}</h1>
-        <p><LockKeyhole size={16} aria-hidden="true" /> LinguaKarl s’est verrouillé après 30 minutes sans utilisation.</p>
+        <p><LockKeyhole size={16} aria-hidden="true" /> LinguaKlar s’est verrouillé après 30 minutes sans utilisation.</p>
         <button type="button" className="btn btn-primary btn-lg btn-block" onClick={() => void unlock(false)} disabled={busy || signingOut}>
           <Fingerprint size={20} aria-hidden="true" /> {busy ? 'Vérification…' : 'Déverrouiller avec l’empreinte'}
         </button>

@@ -16,7 +16,7 @@ import java.util.UUID;
 import org.linguacap.common.HttpError;
 
 /**
- * « Devenir professeur » (EVO-111) : demande d'un élève majeur titulaire d'un certificat LinguaKarl B1 ou plus,
+ * « Devenir professeur » (EVO-111) : demande d'un élève majeur titulaire d'un certificat LinguaKlar B1 ou plus,
  * décidée par l'administration (droit signups.decide). À l'approbation, dans une seule transaction : adhésion d'élève à
  * une école terminée (le principal est prévenu), liens de suivi terminés (les suiveurs sont prévenus), demandes de
  * suivi retirées, correcteur désigné et professeur référent retirés (l'ancien référent est prévenu), rôle professeur
@@ -32,7 +32,7 @@ class TeacherApplicationStore {
             select a.id, a.user_id, a.motivation, a.languages, a.level_code, a.status, a.submitted_at, a.decided_at,
                    a.refusal_reason, a.paths_closed_at, c.code as certificate_code, p.display_name, p.role, p.email,
                    p.photo_url, p.status as user_status,
-                   case when d.admin_rank = 'super' then 'L’équipe LinguaKarl' else d.display_name end as decided_by_name
+                   case when d.admin_rank = 'super' then 'L’équipe LinguaKlar' else d.display_name end as decided_by_name
             from identity.teacher_applications a
             join identity.profiles p on p.id = a.user_id
             left join identity.language_certificates c on c.id = a.certificate_id
@@ -61,13 +61,13 @@ class TeacherApplicationStore {
         }
     }
 
-    /** Meilleur certificat LinguaKarl valide du compte : identifiant et niveau, ou null. */
+    /** Meilleur certificat LinguaKlar valide du compte : identifiant et niveau, ou null. */
     record Best(UUID certificateId, String levelCode) {}
 
-    static Best bestLinguakarl(Connection connection, UUID userId) throws SQLException {
+    static Best bestLinguaklar(Connection connection, UUID userId) throws SQLException {
         try (PreparedStatement query = connection.prepareStatement("""
                 select id, level_code from identity.language_certificates
-                where user_id = ? and kind = 'linguakarl' and status = 'valid'
+                where user_id = ? and kind = 'linguaklar' and status = 'valid'
                 order by array_position(array['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], level_code) desc, issued_at
                 limit 1
                 """)) {
@@ -78,8 +78,8 @@ class TeacherApplicationStore {
         }
     }
 
-    Best bestLinguakarl(UUID userId) {
-        return db.read("read best certificate", connection -> bestLinguakarl(connection, userId));
+    Best bestLinguaklar(UUID userId) {
+        return db.read("read best certificate", connection -> bestLinguaklar(connection, userId));
     }
 
     /** Dernière demande du compte, ou null. */
@@ -96,7 +96,7 @@ class TeacherApplicationStore {
                        Set<String> openLanguages, String requestId) {
         return db.transaction("submit teacher application", connection -> {
             Account learner = identities.lock(connection, caller.id());
-            Best best = bestLinguakarl(connection, caller.id());
+            Best best = bestLinguaklar(connection, caller.id());
             boolean pending = !list(connection, "where a.user_id = ? and a.status = 'pending'", caller.id()).isEmpty();
             CertificateRules.Application checked = CertificateRules.checkApplication(learner, motivation, languages,
                     adult, best == null ? null : best.levelCode(), pending, openLanguages);
@@ -149,7 +149,7 @@ class TeacherApplicationStore {
     /**
      * Approbation (droit signups.decide vérifié par l'appelant) : le compte devient professeur (voir la classe).
      * 409 si la demande est déjà décidée, si le compte n'est plus un élève actif, si sa suppression est programmée ou
-     * si son certificat LinguaKarl B1 ou plus a été retiré entre-temps.
+     * si son certificat LinguaKlar B1 ou plus a été retiré entre-temps.
      */
     Application approve(UUID id, UUID adminId, String requestId) {
         return db.transaction("approve teacher application", connection -> {
@@ -158,9 +158,9 @@ class TeacherApplicationStore {
             if (!learner.is("learner") || !learner.active() || learner.deletion() != null) {
                 throw HttpError.conflict("Ce compte n’est plus un élève actif : la demande ne peut plus être acceptée.");
             }
-            Best best = bestLinguakarl(connection, learner.id());
+            Best best = bestLinguaklar(connection, learner.id());
             if (best == null || !CertificateRules.TEACHING_LEVELS.contains(best.levelCode())) {
-                throw HttpError.conflict("Le certificat LinguaKarl de cet élève a été retiré : la demande ne peut plus "
+                throw HttpError.conflict("Le certificat LinguaKlar de cet élève a été retiré : la demande ne peut plus "
                         + "être acceptée.");
             }
             // Dans cet ordre : la sortie de l'école porte la raison became_teacher (pas la fin de l'accompagnement).

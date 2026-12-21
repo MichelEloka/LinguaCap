@@ -83,7 +83,7 @@
       "steps": [
         "Ouvrir la page d’accueil sans être connecté.",
         "Cliquer « Le parcours », puis « La méthode », puis « Pour qui ».",
-        "Cliquer le logo LinguaKarl."
+        "Cliquer le logo LinguaKlar."
       ],
       "expected": "La page descend à la section choisie à chaque clic ; le logo ramène en haut de l’accueil.",
       "condition": "Non connecté"
@@ -135,7 +135,7 @@
         "Faire défiler jusqu’à « L’allemand aujourd’hui, d’autres langues bientôt. ».",
         "Lire la carte de l’allemand et la liste des autres langues."
       ],
-      "expected": "La carte « Allemand » (« Deutsch ») porte « Disponible » et la liste des niveaux proposés ; les autres langues sont listées sous « Bientôt sur LinguaKarl ».",
+      "expected": "La carte « Allemand » (« Deutsch ») porte « Disponible » et la liste des niveaux proposés ; les autres langues sont listées sous « Bientôt sur LinguaKlar ».",
       "condition": "Non connecté"
     },
     {
@@ -147,7 +147,7 @@
         "Dans la carte de l’allemand, repérer « Correspondance avec les certificats » (fermé).",
         "Cliquer pour l’ouvrir, puis pour le refermer."
       ],
-      "expected": "Le bloc s’ouvre sur un tableau par niveau (Goethe-Zertifikat, telc, ÖSD, TestDaF « couvre plusieurs niveaux ») avec « Équivalence indicative. LinguaKarl n’est affilié à aucun organisme certificateur… ».",
+      "expected": "Le bloc s’ouvre sur un tableau par niveau (Goethe-Zertifikat, telc, ÖSD, TestDaF « couvre plusieurs niveaux ») avec « Équivalence indicative. LinguaKlar n’est affilié à aucun organisme certificateur… ».",
       "condition": "Non connecté"
     },
     {
@@ -168,10 +168,10 @@
       "title": "Section « Application mobile » de l’accueil",
       "where": "/#application",
       "steps": [
-        "Faire défiler jusqu’à « LinguaKarl dans votre poche, sur Android et iPhone. ».",
+        "Faire défiler jusqu’à « LinguaKlar dans votre poche, sur Android et iPhone. ».",
         "Cliquer « Comment l’installer »."
       ],
-      "expected": "La page /application « LinguaKarl sur votre téléphone » s’ouvre ; si le navigateur le permet, un bouton « Installer l’application » est aussi proposé dans la section.",
+      "expected": "La page /application « LinguaKlar sur votre téléphone » s’ouvre ; si le navigateur le permet, un bouton « Installer l’application » est aussi proposé dans la section.",
       "condition": "Non connecté"
     },
     {
@@ -215,7 +215,7 @@
       "title": "Lien d’évitement « Aller au contenu » au clavier",
       "where": "/",
       "steps": [
-        "Ouvrir une page de LinguaKarl.",
+        "Ouvrir une page de LinguaKlar.",
         "Appuyer une fois sur Tab.",
         "Appuyer sur Entrée."
       ],
@@ -236,13 +236,13 @@
     {
       "id": "common.vitrine.verifier-certificat",
       "area": "vitrine",
-      "title": "Vérifier un certificat LinguaKarl avec son code",
+      "title": "Vérifier un certificat LinguaKlar avec son code",
       "where": "/certificat",
       "steps": [
         "Ouvrir la page de vérification et saisir un code en minuscules avec des espaces (ou coller l’adresse imprimée sous le QR code).",
         "Saisir un code inconnu, puis le code d’un certificat retiré."
       ],
-      "expected": "Le code est remis en forme (« LK-B1-… ») ; un certificat valable s’affiche avec son titulaire, son niveau, sa date, ses résultats par compétence et l’adresse linguakarl.emichfer.org/certificat/… sous le QR code, sans publicité. Un code inconnu ne montre aucun certificat ; un certificat retiré affiche « RETIRÉ », la date et le motif."
+      "expected": "Le code est remis en forme (« LK-B1-… ») ; un certificat valable s’affiche avec son titulaire, son niveau, sa date, ses résultats par compétence et l’adresse linguaklar.emichfer.org/certificat/… sous le QR code, sans publicité. Un code inconnu ne montre aucun certificat ; un certificat retiré affiche « RETIRÉ », la date et le motif."
     },
     {
       "id": "common.apprendre.liste",
@@ -253,7 +253,7 @@
         "Cliquer « Apprendre l’allemand » dans l’en-tête.",
         "Cliquer « Prononciation », puis « Toutes »."
       ],
-      "expected": "Le titre de l’onglet est « Apprendre l’allemand : fiches gratuites · LinguaKarl » ; les fiches sont rangées par niveau (A1, A2, B1, B2, puis « Pour tous les niveaux »), chacune avec son thème et sa durée ; un thème n’affiche que ses fiches et l’adresse le garde (?theme=…) ; « Toutes » les rétablit."
+      "expected": "Le titre de l’onglet est « Apprendre l’allemand : fiches gratuites · LinguaKlar » ; les fiches sont rangées par niveau (A1, A2, B1, B2, puis « Pour tous les niveaux »), chacune avec son thème et sa durée ; un thème n’affiche que ses fiches et l’adresse le garde (?theme=…) ; « Toutes » les rétablit."
     },
     {
       "id": "common.apprendre.fiche",
@@ -307,7 +307,7 @@
       "area": "apprendre",
       "title": "Annonce discrète sur les fiches gratuites",
       "where": "/apprendre",
-      "condition": "Non connecté, sur linguakarl.emichfer.org",
+      "condition": "Non connecté, sur linguaklar.emichfer.org",
       "steps": [
         "Dans une fenêtre de navigation privée, ouvrir /apprendre et descendre en bas de la liste.",
         "Ouvrir une fiche et descendre après l’exercice d’essai."
@@ -333,19 +333,19 @@
         "Ouvrir /application sur ordinateur, puis sur un téléphone Android et sur un iPhone.",
         "Lire les deux guides et la liste des avantages."
       ],
-      "expected": "« LinguaKarl sur votre téléphone » décrit les gestes pour « Android » et « iPhone et iPad » ; le guide de l’appareil utilisé passe en premier avec « Votre appareil » ; sur ordinateur, une note cite Chrome et Edge. L’onglet s’intitule « Application mobile · LinguaKarl »."
+      "expected": "« LinguaKlar sur votre téléphone » décrit les gestes pour « Android » et « iPhone et iPad » ; le guide de l’appareil utilisé passe en premier avec « Votre appareil » ; sur ordinateur, une note cite Chrome et Edge. L’onglet s’intitule « Application mobile · LinguaKlar »."
     },
     {
       "id": "common.application.installer-direct",
       "area": "application",
-      "title": "Installation directe avec « Installer LinguaKarl »",
+      "title": "Installation directe avec « Installer LinguaKlar »",
       "where": "/application",
       "steps": [
         "Ouvrir /application dans Chrome sur Android (ou Chrome ou Edge sur ordinateur).",
-        "Cliquer « Installer LinguaKarl ».",
+        "Cliquer « Installer LinguaKlar ».",
         "Confirmer dans la fenêtre du système."
       ],
-      "expected": "La fenêtre d’installation du système s’ouvre ; après confirmation, « LinguaKarl est installée : retrouvez-la sur votre écran d’accueil. » s’affiche. En cas de refus, le bouton disparaît sans message.",
+      "expected": "La fenêtre d’installation du système s’ouvre ; après confirmation, « LinguaKlar est installée : retrouvez-la sur votre écran d’accueil. » s’affiche. En cas de refus, le bouton disparaît sans message.",
       "condition": "Navigateur qui propose l’installation (Chrome, Edge, Samsung Internet)"
     },
     {
@@ -354,8 +354,8 @@
       "title": "Application installée : plein écran depuis l’icône",
       "where": "Écran d’accueil du téléphone",
       "steps": [
-        "Installer LinguaKarl sur un téléphone (Android ou iPhone).",
-        "Toucher l’icône « LinguaKarl » de l’écran d’accueil."
+        "Installer LinguaKlar sur un téléphone (Android ou iPhone).",
+        "Toucher l’icône « LinguaKlar » de l’écran d’accueil."
       ],
       "expected": "L’application s’ouvre en plein écran, sans barre d’adresse, sur l’espace (ou la connexion) ; l’encoche et la barre d’accueil ne masquent aucun bouton."
     },
@@ -365,10 +365,10 @@
       "title": "Application déjà installée : rien n’est proposé",
       "where": "/application",
       "steps": [
-        "Ouvrir LinguaKarl depuis son icône sur l’écran d’accueil et se connecter.",
+        "Ouvrir LinguaKlar depuis son icône sur l’écran d’accueil et se connecter.",
         "Ouvrir le menu du compte, puis l’adresse /application."
       ],
-      "expected": "Ni bandeau ni « Installer l’application » dans le menu ; /application affiche « LinguaKarl est installée sur cet appareil ».",
+      "expected": "Ni bandeau ni « Installer l’application » dans le menu ; /application affiche « LinguaKlar est installée sur cet appareil ».",
       "condition": "Application installée"
     },
     {
@@ -380,7 +380,7 @@
         "Ouvrir le lien /application depuis une application comme Facebook, Instagram ou LinkedIn.",
         "Lire le haut du guide."
       ],
-      "expected": "L’avertissement « Ouvrez d’abord LinguaKarl dans votre navigateur » demande d’ouvrir le site dans Chrome (Android) ou Safari (iPhone)."
+      "expected": "L’avertissement « Ouvrez d’abord LinguaKlar dans votre navigateur » demande d’ouvrir le site dans Chrome (Android) ou Safari (iPhone)."
     },
     {
       "id": "common.application.bandeau-espace",
@@ -392,7 +392,7 @@
         "Ouvrir l’accueil de l’espace.",
         "Toucher « Installer » (Android) ou « Comment faire » (iPhone)."
       ],
-      "expected": "Le bandeau « Installez LinguaKarl sur cet appareil » s’affiche en haut de l’accueil ; « Installer » ouvre la fenêtre du système, « Comment faire » le guide « Installer l’application ». Il n’apparaît ni sur ordinateur, ni sur les autres pages, ni pendant une séance ou un exercice.",
+      "expected": "Le bandeau « Installez LinguaKlar sur cet appareil » s’affiche en haut de l’accueil ; « Installer » ouvre la fenêtre du système, « Comment faire » le guide « Installer l’application ». Il n’apparaît ni sur ordinateur, ni sur les autres pages, ni pendant une séance ou un exercice.",
       "condition": "Téléphone ou tablette, application non installée"
     },
     {
@@ -415,8 +415,8 @@
       "steps": [
         "Ouvrir l’application installée depuis son icône (Android ou écran d’accueil de l’iPhone).",
         "Se déconnecter depuis le menu du compte.",
-        "Sans être connecté, ouvrir l’adresse de LinguaKarl dans le navigateur d’un téléphone, puis d’une tablette.",
-        "Sur la page de connexion du navigateur, cliquer le logo LinguaKarl.",
+        "Sans être connecté, ouvrir l’adresse de LinguaKlar dans le navigateur d’un téléphone, puis d’une tablette.",
+        "Sur la page de connexion du navigateur, cliquer le logo LinguaKlar.",
         "Ouvrir la même adresse sur un ordinateur, fenêtre réduite à la taille d’un téléphone."
       ],
       "expected": "L’application arrive directement sur la connexion et y revient après une déconnexion ; son logo ne mène pas à l’accueil public. Dans un navigateur, sur téléphone, tablette ou ordinateur, même en petite taille, l’accueil public s’affiche comme avant et le logo de la connexion y ramène."
@@ -432,7 +432,7 @@
         "Terminer une séance, un examen ou une série de cartes.",
         "Ouvrir une séance en cours, un exercice, un examen en cours et une vidéo du Ciné-club."
       ],
-      "expected": "Une annonce s’affiche en bas de l’accueil, de la bibliothèque et des écrans de résultats, sous la mention « Publicité », dans un cadre aux couleurs de LinguaKarl ; sans annonce disponible, rien ne reste à sa place. Aucune annonce pendant une séance, un exercice, un examen ni une vidéo. En Europe, le message de consentement de Google s’affiche à la première visite."
+      "expected": "Une annonce s’affiche en bas de l’accueil, de la bibliothèque et des écrans de résultats, sous la mention « Publicité », dans un cadre aux couleurs de LinguaKlar ; sans annonce disponible, rien ne reste à sa place. Aucune annonce pendant une séance, un exercice, un examen ni une vidéo. En Europe, le message de consentement de Google s’affiche à la première visite."
     },
     {
       "id": "common.application.preparer-appareil",
@@ -440,7 +440,7 @@
       "title": "Préparer cet appareil après la connexion",
       "where": "/espace",
       "steps": [
-        "Se connecter avec son mot de passe sur un appareil où LinguaKarl n’a encore rien demandé.",
+        "Se connecter avec son mot de passe sur un appareil où LinguaKlar n’a encore rien demandé.",
         "Dans la feuille « Préparer cet appareil », toucher « Autoriser » pour les notifications, puis pour le micro (élève et professeur).",
         "Toucher « Tester » sur la ligne « Son », puis « Activer » sur la ligne « Empreinte digitale » si elle est proposée.",
         "Toucher « Terminé », puis recharger la page."
@@ -514,7 +514,7 @@
         "Cliquer « Installer l’application sur votre téléphone ».",
         "Revenir et cliquer le logo du panneau de présentation."
       ],
-      "expected": "L’écran, sans en-tête ni pied de page de l’accueil, présente LinguaKarl et ses niveaux à côté du formulaire (au-dessus sur téléphone) ; le lien ouvre /application. Sur ordinateur, le logo ramène à l’accueil ; sur téléphone et tablette, il ne mène nulle part (pas de page d’accueil publique)."
+      "expected": "L’écran, sans en-tête ni pied de page de l’accueil, présente LinguaKlar et ses niveaux à côté du formulaire (au-dessus sur téléphone) ; le lien ouvre /application. Sur ordinateur, le logo ramène à l’accueil ; sur téléphone et tablette, il ne mène nulle part (pas de page d’accueil publique)."
     },
     {
       "id": "common.connexion.mot-de-passe-oublie",
@@ -584,17 +584,17 @@
         "Sur un téléphone, une tablette ou un ordinateur avec lecteur d’empreinte (ou reconnaissance du visage), ouvrir « Mon profil › Préférences ».",
         "Sur la ligne « Empreinte digitale », toucher « Activer » et poser le doigt."
       ],
-      "expected": "« Empreinte activée : elle rouvrira LinguaKarl après 30 minutes sans utilisation. » s’affiche ; la ligne passe à « Activée » avec « Désactiver ».",
+      "expected": "« Empreinte activée : elle rouvrira LinguaKlar après 30 minutes sans utilisation. » s’affiche ; la ligne passe à « Activée » avec « Désactiver ».",
       "condition": "Appareil avec empreinte ou visage"
     },
     {
       "id": "common.connexion.empreinte-deverrouiller",
       "area": "connexion",
-      "title": "Rouvrir LinguaKarl avec l’empreinte après 30 minutes",
+      "title": "Rouvrir LinguaKlar avec l’empreinte après 30 minutes",
       "where": "/espace",
       "steps": [
-        "Empreinte activée, rester connecté et ne pas utiliser LinguaKarl pendant plus de 30 minutes (application fermée ou onglet laissé ouvert).",
-        "Revenir sur LinguaKarl et poser le doigt.",
+        "Empreinte activée, rester connecté et ne pas utiliser LinguaKlar pendant plus de 30 minutes (application fermée ou onglet laissé ouvert).",
+        "Revenir sur LinguaKlar et poser le doigt.",
         "Recommencer et toucher « Utiliser mon mot de passe »."
       ],
       "expected": "L’écran « Bonjour {prénom} » masque l’espace et demande l’empreinte ; une empreinte reconnue rouvre la page où l’on était, une empreinte refusée affiche « Empreinte non reconnue… ». « Utiliser mon mot de passe » déconnecte et mène à la connexion. Avant 30 minutes, rien n’est demandé.",
@@ -607,7 +607,7 @@
       "where": "/connexion",
       "steps": [
         "Empreinte activée, se déconnecter depuis le menu du compte.",
-        "Rouvrir LinguaKarl, puis se reconnecter avec son mot de passe."
+        "Rouvrir LinguaKlar, puis se reconnecter avec son mot de passe."
       ],
       "expected": "Rien n’est demandé à la réouverture : c’est la connexion habituelle. Après la connexion, « Préparer cet appareil » propose à nouveau d’activer l’empreinte.",
       "condition": "Empreinte activée sur l’appareil"
@@ -682,7 +682,7 @@
         "Sans être connecté, remplir l’inscription avec l’adresse d’un compte existant et envoyer.",
         "Ouvrir la boîte mail de cette adresse."
       ],
-      "expected": "La page affiche la même réponse que pour une nouvelle adresse. Un e-mail « Vous avez déjà un compte LinguaKarl » arrive (un par jour au plus), avec « Me connecter » ; rien ne change sur le compte.",
+      "expected": "La page affiche la même réponse que pour une nouvelle adresse. Un e-mail « Vous avez déjà un compte LinguaKlar » arrive (un par jour au plus), avec « Me connecter » ; rien ne change sur le compte.",
       "condition": "Envoi des e-mails par Resend configuré (production)"
     },
     {
@@ -694,7 +694,7 @@
         "S’inscrire avec une nouvelle adresse, sans ouvrir le lien reçu.",
         "Cinq minutes plus tard, refaire l’inscription avec la même adresse."
       ],
-      "expected": "Un second e-mail « Confirmez votre adresse pour LinguaKarl » arrive ; le lien le plus récent ouvre le compte. Aucune demande en double n’apparaît chez l’administration."
+      "expected": "Un second e-mail « Confirmez votre adresse pour LinguaKlar » arrive ; le lien le plus récent ouvre le compte. Aucune demande en double n’apparaît chez l’administration."
     },
     {
       "id": "common.securite.telephone",
@@ -778,7 +778,7 @@
     {
       "id": "common.inscription.parcours-explique",
       "area": "inscription",
-      "title": "Choisir comment utiliser LinguaKarl à l’inscription",
+      "title": "Choisir comment utiliser LinguaKlar à l’inscription",
       "where": "/inscription",
       "steps": [
         "Choisir « J’apprends une langue », lire les trois choix, puis choisir « Avec un professeur ».",
@@ -842,7 +842,7 @@
         "Sur « Terminez votre inscription », choisir un profil, puis une école (nom ou code) ou en créer une."
       ],
       "expected": "Les mêmes choix qu’à l’inscription par e-mail ; l’école est appliquée dès l’ouverture du compte.",
-      "condition": "Compte Google sans compte LinguaKarl"
+      "condition": "Compte Google sans compte LinguaKlar"
     },
     {
       "id": "common.inscription.accord-analyse",
@@ -850,7 +850,7 @@
       "title": "Accepter ou non l’analyse de son utilisation",
       "where": "/inscription",
       "steps": [
-        "Au récapitulatif (ou en terminant une inscription Google), lire la case « J’accepte que mon utilisation soit analysée pour améliorer LinguaKarl ».",
+        "Au récapitulatif (ou en terminant une inscription Google), lire la case « J’accepte que mon utilisation soit analysée pour améliorer LinguaKlar ».",
         "S’inscrire une fois sans la cocher, une fois en la cochant."
       ],
       "expected": "La case est facultative et décochée ; sans elle, l’inscription aboutit et le compte est exclu des statistiques ; le choix se change ensuite dans « Mon profil › Préférences »."
@@ -877,7 +877,7 @@
         "Cliquer « Lire les conditions d’utilisation » en bas du texte.",
         "Cliquer le lien de l’autre texte sous le sommaire."
       ],
-      "expected": "La politique s’affiche avec sa version et son sommaire (onglet « Politique de confidentialité · LinguaKarl ») ; les liens mènent d’un texte à l’autre."
+      "expected": "La politique s’affiche avec sa version et son sommaire (onglet « Politique de confidentialité · LinguaKlar ») ; les liens mènent d’un texte à l’autre."
     },
     {
       "id": "common.juridique.accepter-textes",
@@ -1027,7 +1027,7 @@
       "title": "Tout se met à jour sans recharger la page",
       "where": "/espace",
       "steps": [
-        "Ouvrir LinguaKarl sur deux appareils (ou deux navigateurs) : d’un côté un élève, de l’autre son professeur ou l’administration.",
+        "Ouvrir LinguaKlar sur deux appareils (ou deux navigateurs) : d’un côté un élève, de l’autre son professeur ou l’administration.",
         "D’un côté, faire une action qui change ce que l’autre voit : envoyer un message, remettre un exercice, réviser des cartes, changer son nom ou sa photo, proposer une séance, publier un cours.",
         "Regarder l’écran ouvert de l’autre côté, sans le recharger."
       ],
@@ -1040,11 +1040,11 @@
       "title": "Mention « En ligne » des contacts",
       "where": "/espace/messages",
       "steps": [
-        "Ouvrir LinguaKarl avec un élève sur un téléphone, et avec son professeur (ou un suiveur) sur un autre appareil.",
+        "Ouvrir LinguaKlar avec un élève sur un téléphone, et avec son professeur (ou un suiveur) sur un autre appareil.",
         "Côté professeur, regarder la liste des élèves, la fiche de l’élève et la conversation avec lui.",
-        "Côté élève, passer LinguaKarl en arrière-plan (écran d’accueil du téléphone), puis le rouvrir."
+        "Côté élève, passer LinguaKlar en arrière-plan (écran d’accueil du téléphone), puis le rouvrir."
       ],
-      "expected": "Un point vert « En ligne » apparaît à côté de l’élève tant qu’il a LinguaKarl ouvert ; il disparaît en direct quand l’application passe en arrière-plan ou se ferme, et revient à sa réouverture. L’élève voit de même son professeur « En ligne » (messages, carte « Votre professeur »). Un inconnu n’apparaît jamais en ligne.",
+      "expected": "Un point vert « En ligne » apparaît à côté de l’élève tant qu’il a LinguaKlar ouvert ; il disparaît en direct quand l’application passe en arrière-plan ou se ferme, et revient à sa réouverture. L’élève voit de même son professeur « En ligne » (messages, carte « Votre professeur »). Un inconnu n’apparaît jamais en ligne.",
       "condition": "Deux appareils"
     },
     {
@@ -1112,7 +1112,7 @@
         "Cliquer « Installer l’application ».",
         "Cliquer « Fermer »."
       ],
-      "expected": "Le panneau « Installer l’application » montre les guides Android et iPhone (avec « Installer LinguaKarl » si le navigateur le permet), puis se ferme.",
+      "expected": "Le panneau « Installer l’application » montre les guides Android et iPhone (avec « Installer LinguaKlar » si le navigateur le permet), puis se ferme.",
       "condition": "Application non installée"
     },
     {
@@ -1306,7 +1306,7 @@
       "title": "Donner ou retirer l’accord d’analyse",
       "where": "/espace/profil?onglet=preferences",
       "steps": [
-        "Dans « Préférences », carte « Amélioration de LinguaKarl », activer l’interrupteur.",
+        "Dans « Préférences », carte « Amélioration de LinguaKlar », activer l’interrupteur.",
         "Recharger la page, puis le désactiver."
       ],
       "expected": "Chaque changement est confirmé (« Merci : … » puis « Accord retiré : … ») ; la phrase sous l’interrupteur dit ce qui change et la date de la décision s’affiche."
@@ -1394,7 +1394,7 @@
         "Dans la carte « Vos données », cliquer « Télécharger mes données ».",
         "Ouvrir le fichier téléchargé."
       ],
-      "expected": "Le bouton affiche « Préparation du fichier… », puis un fichier « linguakarl-mes-donnees-AAAA-MM-JJ.json » est téléchargé et « Vos données sont téléchargées (…) » s’affiche."
+      "expected": "Le bouton affiche « Préparation du fichier… », puis un fichier « linguaklar-mes-donnees-AAAA-MM-JJ.json » est téléchargé et « Vos données sont téléchargées (…) » s’affiche."
     },
     {
       "id": "common.securite.demander-suppression",
@@ -1442,7 +1442,7 @@
         "Après avoir désactivé son compte, se déconnecter puis se reconnecter.",
         "Cliquer « Réactiver mon compte »."
       ],
-      "expected": "À la connexion, la page « Vous avez désactivé votre compte » demande confirmation ; après « Réactiver mon compte », « Votre compte est réactivé. Bon retour sur LinguaKarl ! » et l’espace s’ouvre avec toutes ses données.",
+      "expected": "À la connexion, la page « Vous avez désactivé votre compte » demande confirmation ; après « Réactiver mon compte », « Votre compte est réactivé. Bon retour sur LinguaKlar ! » et l’espace s’ouvre avec toutes ses données.",
       "condition": "Compte de test désactivé"
     },
     {
@@ -1528,7 +1528,7 @@
         "Après un envoi, cliquer « Mes signalements » dans le panneau (ou dans le menu du compte).",
         "Lire les cartes."
       ],
-      "expected": "Chaque carte montre l’élément signalé, la catégorie, la date, l’état (« Envoyé », « Pris en charge », « Traité », « Clos »), « Vous : … » et la réponse signée « L’équipe LinguaKarl » ou un message d’attente ; sans signalement, « Aucun signalement pour le moment »."
+      "expected": "Chaque carte montre l’élément signalé, la catégorie, la date, l’état (« Envoyé », « Pris en charge », « Traité », « Clos »), « Vous : … » et la réponse signée « L’équipe LinguaKlar » ou un message d’attente ; sans signalement, « Aucun signalement pour le moment »."
     },
     {
       "id": "common.signalements.filtrer",
@@ -1575,7 +1575,7 @@
         "Saisir une adresse publique qui n’existe pas, par exemple /adresse-inexistante.",
         "Cliquer « Revenir à l’accueil »."
       ],
-      "expected": "« Erreur 404 », « Page introuvable » et « Cette adresse ne correspond à aucune page LinguaKarl. » s’affichent dans le cadre de l’accueil ; le bouton ramène à l’accueil (ou à l’espace si connecté)."
+      "expected": "« Erreur 404 », « Page introuvable » et « Cette adresse ne correspond à aucune page LinguaKlar. » s’affichent dans le cadre de l’accueil ; le bouton ramène à l’accueil (ou à l’espace si connecté)."
     },
     {
       "id": "common.erreurs.hors-connexion",
@@ -1583,7 +1583,7 @@
       "title": "Page « Vous êtes hors connexion »",
       "where": "Site publié ou application installée",
       "steps": [
-        "Dans un navigateur où LinguaKarl n’a jamais été ouvert, ouvrir la page d’accueil une fois avec Internet, sans se connecter.",
+        "Dans un navigateur où LinguaKlar n’a jamais été ouvert, ouvrir la page d’accueil une fois avec Internet, sans se connecter.",
         "Couper Internet (mode avion).",
         "Recharger la page, puis rétablir Internet."
       ],
@@ -1631,7 +1631,7 @@
       "where": "Site publié ou application installée",
       "steps": [
         "Avec Internet, se connecter et ouvrir son espace (attendre quelques secondes que l’application se garde sur l’appareil).",
-        "Fermer l’application ou l’onglet, couper Internet, rouvrir LinguaKarl.",
+        "Fermer l’application ou l’onglet, couper Internet, rouvrir LinguaKlar.",
         "Rétablir Internet."
       ],
       "expected": "L’espace se rouvre sans Internet, connecté, avec les données déjà vues et le bandeau « Hors ligne » ; au retour d’Internet, la session reprend sans demander de se reconnecter et les écrans se mettent à jour."
@@ -1657,7 +1657,7 @@
         "Faire marquer le compte testeur par l’administration (ou activer un compte invité par un testeur).",
         "Ouvrir la cloche puis l’avis."
       ],
-      "expected": "L’avis « Vous êtes testeur de LinguaKarl » présente l’espace Tests et ouvre /espace/tests.",
+      "expected": "L’avis « Vous êtes testeur de LinguaKlar » présente l’espace Tests et ouvre /espace/tests.",
       "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
     },
     {
@@ -1823,10 +1823,10 @@
       "title": "Thème de l’appareil suivi par défaut",
       "where": "/espace",
       "steps": [
-        "Sans avoir rien choisi dans LinguaKarl, mettre le téléphone ou l’ordinateur en mode sombre, puis ouvrir LinguaKarl.",
-        "Repasser l’appareil en mode clair sans fermer LinguaKarl."
+        "Sans avoir rien choisi dans LinguaKlar, mettre le téléphone ou l’ordinateur en mode sombre, puis ouvrir LinguaKlar.",
+        "Repasser l’appareil en mode clair sans fermer LinguaKlar."
       ],
-      "expected": "LinguaKarl s’ouvre directement en sombre, sans éclair blanc au chargement, puis repasse en clair tout seul quand l’appareil change."
+      "expected": "LinguaKlar s’ouvre directement en sombre, sans éclair blanc au chargement, puis repasse en clair tout seul quand l’appareil change."
     },
     {
       "id": "common.apparence.choix",
@@ -1887,11 +1887,11 @@
     {
       "id": "common.avis-notes.donner-avis",
       "area": "avis-notes",
-      "title": "Donner son avis sur LinguaKarl depuis le menu du compte",
+      "title": "Donner son avis sur LinguaKlar depuis le menu du compte",
       "where": "/espace",
       "steps": [
         "Ouvrir le menu du compte (la photo ou les initiales en haut à droite) et choisir « Donner mon avis ».",
-        "Laisser « LinguaKarl en général », écrire un avis, garder « Joindre l’écran actuel » coché.",
+        "Laisser « LinguaKlar en général », écrire un avis, garder « Joindre l’écran actuel » coché.",
         "Cliquer « Envoyer mon avis », puis « Mes retours »."
       ],
       "expected": "Le panneau « Merci pour votre avis » affiche le numéro de l’avis ; « Mes retours » le montre dans « Mes avis » avec l’état « Envoyé ». Le texte est limité à 1 000 caractères.",
@@ -1930,10 +1930,10 @@
       "where": "/espace/mes-retours",
       "steps": [
         "Envoyer un avis, puis demander à un administrateur d’y répondre et de le marquer comme traité.",
-        "Ouvrir la cloche et cliquer l’avis « L’équipe LinguaKarl a répondu à votre avis ».",
+        "Ouvrir la cloche et cliquer l’avis « L’équipe LinguaKlar a répondu à votre avis ».",
         "Revenir dans « Mes retours »."
       ],
-      "expected": "La notification ouvre « Mes retours » sur l’avis, mis en évidence, avec la réponse signée « L’équipe LinguaKarl ». Une fois traité, l’avis passe à « Traité » et figure dans « Vous avez dit, nous avons fait ».",
+      "expected": "La notification ouvre « Mes retours » sur l’avis, mis en évidence, avec la réponse signée « L’équipe LinguaKlar ». Une fois traité, l’avis passe à « Traité » et figure dans « Vous avez dit, nous avons fait ».",
       "condition": "Après une réponse de l’administration"
     }
   ]

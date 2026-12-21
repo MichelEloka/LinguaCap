@@ -628,7 +628,7 @@ const sendFile = (upload, bytes, type, token) => fetch(upload.uploadUrl, {
   headers: { Authorization: `Bearer ${token}`, apikey: local.publishable, 'Content-Type': type, 'x-upsert': 'false' },
 });
 const pictureRequest = (extra = {}) => ({
-  title: 'Bretzel de recette', mimeType: 'image/png', size: firstPicture.length, source: 'Recette LinguaKarl', license: 'CC0 1.0',
+  title: 'Bretzel de recette', mimeType: 'image/png', size: firstPicture.length, source: 'Recette LinguaKlar', license: 'CC0 1.0',
   alt: 'Un bretzel doré sur une table en bois.', ...extra,
 });
 const objectCount = (upload) => Number(localQuery(local.container,
@@ -656,13 +656,13 @@ await post(`/media/uploads/${reserved.id}/finalize`, admin.token, {}, 404);
 const assetId = accepted.assetId;
 let library = await api('/media', staffToken);
 const pictureAsset = library.find((asset) => asset.id === assetId);
-assert.equal(pictureAsset.credit, 'Recette LinguaKarl · CC0 1.0');
+assert.equal(pictureAsset.credit, 'Recette LinguaKlar · CC0 1.0');
 assert.deepEqual(pictureAsset.versions.map((version) => [version.version, version.status]), [[1, 'draft']]);
 const draftFile = await api(`/media/${assetId}/versions/1`, staffToken);
 assert.equal(draftFile.status, 'draft');
 assert.deepEqual(Buffer.from(await (await fetch(draftFile.url)).arrayBuffer()), firstPicture);
 await api(`/media/${assetId}/versions/1`, learnerToken, { status: 403 });
-const renamed = await put(`/media/${assetId}`, staffToken, { title: 'Bretzel', source: 'Recette LinguaKarl', license: 'CC0 1.0', alt: 'Un bretzel doré.', transcript: null });
+const renamed = await put(`/media/${assetId}`, staffToken, { title: 'Bretzel', source: 'Recette LinguaKlar', license: 'CC0 1.0', alt: 'Un bretzel doré.', transcript: null });
 assert.equal(renamed.title, 'Bretzel');
 
 // Fichier refusé : le contenu ne correspond pas au type annoncé ; il est supprimé du stockage.
@@ -2671,7 +2671,7 @@ const todoCount = (summary, kind) => summary.todo.find((item) => item.kind === k
   const teamAnswer = await say(admin.token, p2Solo.id, 'team', 'Bonjour, depuis votre parcours : « Modifier mes jours ».');
   assert.equal(teamAnswer.authorRole, 'admin');
   assert.match((await api(thread(p2Solo.id, 'team'), p2Solo.token)).messages.find((item) => item.id === teamAnswer.id).authorName,
-    /quipe LinguaKarl/, 'L’élève lit « L’équipe LinguaKarl »');
+    /quipe LinguaKlar/, 'L’élève lit « L’équipe LinguaKlar »');
   await say(p2Auto.token, p2Auto.id, 'reviewer', 'Pouvez-vous relire ma production ?');
   assert.ok((await api('/messages/threads', p2Reviewer.token)).threads.some((item) => item.learnerId === p2Auto.id
     && item.channel === 'reviewer'), 'Le correcteur désigné reçoit le fil');
@@ -3489,7 +3489,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
 {
   const signup = (body, status = 202) => json(gateway + '/api/v1/public/signup', { method: 'POST', body, status });
   const request = (label, extra = {}) => ({ role: 'learner', displayName: `Inscription ${label}`, email: `v3-${label}-${suffix}@example.org`,
-    languageId: 'de', termsVersion: '2026-12-21', privacyVersion: '2026-12-21', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', ...extra });
+    languageId: 'de', termsVersion: '2026-12-22', privacyVersion: '2026-12-22', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', ...extra });
   const signupOf = async (email, status = 'awaiting_approval') => (await api(`/admin/signups?status=${status}`, admin.token)).signups
     .find((item) => item.email === email);
   const loginFails = v3LoginFails;
@@ -3506,12 +3506,12 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const pendingMe = await api('/me', pendingToken);
   assert.deepEqual([pendingMe.access.state, pendingMe.access.signup?.role], ['pending_approval', 'learner']);
   await assertRestricted(pendingToken, 'pending_approval');
-  const termsRefused = await post('/me/terms', pendingToken, { termsVersion: '2026-12-21', privacyVersion: '2026-12-21' }, 403);
+  const termsRefused = await post('/me/terms', pendingToken, { termsVersion: '2026-12-22', privacyVersion: '2026-12-22' }, 403);
   assert.equal(termsRefused.code, 'ACCOUNT_RESTRICTED', 'Textes juridiques : route non permise en état restreint');
   const awaiting = await signupOf(learnerRequest.email);
   assert.deepEqual([awaiting.status, awaiting.emailVerified], ['awaiting_approval', true]);
   const detail = await api(`/admin/signups/${awaiting.id}`, admin.token);
-  assert.deepEqual([detail.termsVersion, detail.privacyVersion, detail.userId], ['2026-12-21', '2026-12-21', pendingMe.id]);
+  assert.deepEqual([detail.termsVersion, detail.privacyVersion, detail.userId], ['2026-12-22', '2026-12-22', pendingMe.id]);
   await api('/admin/signups', teacher.token, { status: 403 });
   const userIds = async (status) => (await api(`/admin/users${status ? `?status=${status}` : ''}`, admin.token)).map((user) => user.id);
   assert.ok((await userIds('pending')).includes(pendingMe.id) && !(await userIds()).includes(pendingMe.id),
@@ -3615,9 +3615,9 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   assert.deepEqual([newTeacher.role, newTeacher.access.state, newTeacher.permissions], ['teacher', 'open', []],
     'Professeur validé : aucune permission par défaut');
   // §7.6 : textes juridiques acceptés par un compte existant (versions courantes seulement), compte resté ouvert.
-  await post('/me/terms', teacher.token, { termsVersion: '2020-01', privacyVersion: '2026-12-21' }, 400);
-  await post('/me/terms', teacher.token, { termsVersion: '2026-12-21', privacyVersion: '2026-12-21', accepted: true }, 400);
-  assert.equal((await post('/me/terms', teacher.token, { termsVersion: '2026-12-21', privacyVersion: '2026-12-21' })).termsPending, false);
+  await post('/me/terms', teacher.token, { termsVersion: '2020-01', privacyVersion: '2026-12-22' }, 400);
+  await post('/me/terms', teacher.token, { termsVersion: '2026-12-22', privacyVersion: '2026-12-22', accepted: true }, 400);
+  assert.equal((await post('/me/terms', teacher.token, { termsVersion: '2026-12-22', privacyVersion: '2026-12-22' })).termsPending, false);
   const accepted = await api('/me', teacher.token);
   assert.deepEqual([accepted.access.state, accepted.termsPending], ['open', false], 'Textes acceptés, compte ouvert');
 
@@ -3669,7 +3669,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
     join identity.invitations i on i.signup_request_id = r.id where r.email = '${unconfirmed.email}';`), '1/2',
     'Une seule demande, lien envoyé deux fois');
 
-  // EVO-097 : session reconnue sans compte LinguaKarl (comme une première connexion avec Google) : 403 SIGNUP_REQUIRED,
+  // EVO-097 : session reconnue sans compte LinguaKlar (comme une première connexion avec Google) : 403 SIGNUP_REQUIRED,
   // puis inscription terminée sans adresse ni anti-robot ; avec l'accès immédiat, le compte s'ouvre aussitôt.
   const sessionEmail = `v3-session-${suffix}@example.org`;
   await auth('/admin/users', { method: 'POST', headers: { apikey: local.secret,
@@ -3678,8 +3678,8 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const sessionToken = await login(sessionEmail);
   assert.equal((await api('/me', sessionToken, { status: 403 })).code, 'SIGNUP_REQUIRED', 'Session sans compte : inscription à terminer');
   assert.equal((await api('/learners', sessionToken, { status: 403 })).code, 'SIGNUP_REQUIRED', 'Aucune autre route sans compte');
-  const completion = { role: 'learner', displayName: 'Session Google', languageId: 'de', termsVersion: '2026-12-21',
-    privacyVersion: '2026-12-21', adult: true };
+  const completion = { role: 'learner', displayName: 'Session Google', languageId: 'de', termsVersion: '2026-12-22',
+    privacyVersion: '2026-12-22', adult: true };
   // Professeur avec un lien professionnel (échec en base corrigé le 16/12/2026) : une autre session sans compte.
   const teacherSessionEmail = `v3-session-prof-${suffix}@example.org`;
   await auth('/admin/users', { method: 'POST', headers: { apikey: local.secret,
@@ -3688,7 +3688,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const teacherSession = await login(teacherSessionEmail);
   await post('/signup/completion', teacherSession, { role: 'teacher', displayName: 'Session Google professeur', languages: ['de'],
     motivation: 'Professeur d’allemand depuis huit ans, en lycée et auprès d’adultes.', link: 'https://www.example.org/prof',
-    termsVersion: '2026-12-21', privacyVersion: '2026-12-21', adult: true }, 204);
+    termsVersion: '2026-12-22', privacyVersion: '2026-12-22', adult: true }, 204);
   assert.deepEqual([(await api('/me', teacherSession)).role, (await signupOf(teacherSessionEmail)).source], ['teacher', 'google'],
     'Professeur inscrit avec Google, lien compris');
   await post('/signup/completion', sessionToken, { ...completion, email: 'autre@example.org' }, 400);
@@ -4032,7 +4032,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const download = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${learner.token}` },
     signal: AbortSignal.timeout(20_000) });
   assert.equal(download.status, 200, 'Export permis en état restreint');
-  assert.match(download.headers.get('content-disposition') ?? '', /^attachment; filename="linguakarl-mes-donnees-\d{4}-\d{2}-\d{2}\.json"$/);
+  assert.match(download.headers.get('content-disposition') ?? '', /^attachment; filename="linguaklar-mes-donnees-\d{4}-\d{2}-\d{2}\.json"$/);
   const personalData = await download.json();
   const personalText = JSON.stringify(personalData);
   assert.equal(personalData.userId, learner.id);
@@ -4996,7 +4996,7 @@ const v4AssertResult = (attempt, format) => {
   const newFeedback = (token, body, status = 201) => post('/feedback', token, { clientId: randomUUID(), ...body }, status);
 
   // 1. Avis libres : 201 puis 200 au rejeu ; rubrique exigée (400) et de son profil (403) ; 5 par jour (409) ; lu par son auteur.
-  const appBody = { kind: 'app', text: 'LinguaKarl m’aide à réviser chaque jour.', clientId: randomUUID() };
+  const appBody = { kind: 'app', text: 'LinguaKlar m’aide à réviser chaque jour.', clientId: randomUUID() };
   const appItem = await post('/feedback', rater.token, appBody, 201);
   assert.deepEqual([appItem.kind, appItem.status, appItem.author, appItem.testAccount, appItem.replies],
     ['app', 'new', null, false, []], 'Avis servi à son auteur : sans auteur ni drapeau');
@@ -5050,7 +5050,7 @@ const v4AssertResult = (attempt, format) => {
   assert.equal(npsPrompt.ask, true, 'Recommandation posée dès la première visite (FEEDBACK_NPS_FIRST_DAYS=0)');
   assert.match(npsPrompt.promptKey, /^nps:\d{4}-\d{2}-\d{2}$/);
   assert.equal((await post('/feedback/prompts', other.token, { targetKind: 'nps' })).ask, false, 'Puis dans 90 jours');
-  const npsBody = { score: 9, comment: 'Je recommande LinguaKarl à mes amis.', clientId: randomUUID() };
+  const npsBody = { score: 9, comment: 'Je recommande LinguaKlar à mes amis.', clientId: randomUUID() };
   const nps = await post('/feedback/nps', other.token, npsBody, 201);
   assert.deepEqual([nps.score, nps.comment], [9, npsBody.comment]);
   assert.equal((await post('/feedback/nps', other.token, npsBody, 200)).id, nps.id, 'Réponse rejouée : la même');
@@ -5084,7 +5084,7 @@ const v4AssertResult = (attempt, format) => {
   await post(`/feedback/${randomUUID()}/handle`, admin.token, {}, 404);
   const seen = await api(`/feedback/${featureItem.id}`, rater.token);
   assert.deepEqual(seen.replies.map((item) => [item.kind, item.author]),
-    [['reply', 'L’équipe LinguaKarl'], ['handled', 'L’équipe LinguaKarl']], 'Réponses signées de l’équipe');
+    [['reply', 'L’équipe LinguaKlar'], ['handled', 'L’équipe LinguaKlar']], 'Réponses signées de l’équipe');
   assert.equal((await api(`/feedback/${featureItem.id}`, admin.token)).author?.id, rater.id);
 
   // 7. Avis à l'auteur vers « Mes retours » ; catégorie « feedback » masquable.
@@ -5671,8 +5671,8 @@ const v6School = async (principal, label) => {
   assert.ok(!(await api(`/schools/search${search}`, byCode.token)).some((item) => item.id === school.id), 'Absente de la recherche');
   assert.deepEqual(await api(`/public/schools/code/${school.inviteCode}`), { id: school.id, name: school.name }, 'Son code vaut');
   const refused = await json(gateway + '/api/v1/public/signup', { method: 'POST', status: 409, body: { role: 'learner',
-    displayName: 'Inscription v6', email: `v6-ecole-cachee-${suffix}@example.org`, languageId: 'de', termsVersion: '2026-12-21',
-    privacyVersion: '2026-12-21', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', school: { action: 'join', schoolId: school.id } } });
+    displayName: 'Inscription v6', email: `v6-ecole-cachee-${suffix}@example.org`, languageId: 'de', termsVersion: '2026-12-22',
+    privacyVersion: '2026-12-22', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', school: { action: 'join', schoolId: school.id } } });
   assert.equal(refused.message, 'Cette école ne figure pas dans la recherche : rejoignez-la avec son code d’invitation.');
   assert.equal((await post('/schools/join', byCode.token, { code: school.inviteCode })).me.role, 'learner', 'Entrée par le code');
   assert.equal((await put(`/schools/${school.id}/settings`, teacherOfSchool.token, { listed: true })).settings.listed, true);
@@ -5776,7 +5776,7 @@ const v7Path = async (account, targetLevel) => {
 const v7Stored = (path) => localQuery(local.container, `select count(*) from storage.objects
   where bucket_id = 'linguacap-identity-documents' and name = '${path}';`);
 
-// Certificat LinguaKarl (EVO-108, EVO-109) : examen de passage A1 réussi (banque d'essai), expression écrite et orale
+// Certificat LinguaKlar (EVO-108, EVO-109) : examen de passage A1 réussi (banque d'essai), expression écrite et orale
 // corrigées par un correcteur indépendant (ni le référent, ni l'administrateur sans le droit certificates.grade ; droit
 // délégué par le chef) ; certificat délivré avec son code, servi avec la tentative ; délivrance rejouée sans doublon ;
 // page publique sans compte (code saisi en minuscules avec des espaces, code inconnu) ; profil ; retrait avec motif ; avis.
@@ -5841,7 +5841,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.deepEqual([graded.status, graded.result.decision], ['graded', 'validated'], 'Examen de passage validé');
   // Le code est servi avec la correction ; à défaut (Identités lent), la lecture suivante le redemande.
   const code = graded.certificateCode ?? (await api(`/assessments/exams/${attempt.id}`, learner.token)).certificateCode;
-  assert.match(code ?? '', /^LK-A1-/, 'Certificat LinguaKarl A1 délivré à la réussite');
+  assert.match(code ?? '', /^LK-A1-/, 'Certificat LinguaKlar A1 délivré à la réussite');
   assert.match(code, v7Code);
   const summary = (await api(`/assessments/exams?enrollmentId=${enrollmentId}`, learner.token)).find((item) => item.id === attempt.id);
   assert.equal(summary?.certificateCode, code, 'Code servi avec la tentative');
@@ -5868,7 +5868,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   // 5. Mes certificats (pas de qualification pour un élève) ; profil vu par un autre compte.
   const mine = await api('/me/certificates', learner.token);
   assert.deepEqual([mine.teaching, mine.certificates.map((item) => [item.kind, item.code, item.status])],
-    [null, [['linguakarl', code, 'valid']]]);
+    [null, [['linguaklar', code, 'valid']]]);
   assert.equal((await api('/me', learner.token)).teaching, undefined, 'Qualification servie aux professeurs seulement');
   const profile = await api(`/users/${learner.id}/certificates`, otherTeacher.token);
   assert.deepEqual([profile.certificates.map((item) => item.code), profile.external], [[code], []], 'Certificat sur le profil');
@@ -5895,7 +5895,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.ok(notices.some((item) => item.kind === 'certificate_revoked'), 'Avis de retrait à l’élève');
   assert.ok((await v3Notices(teacher.token)).some((item) => item.kind === 'certificate_issued'
     && item.link === `/espace/eleves/${learner.id}`), 'Référent prévenu de la délivrance');
-  console.log('Recette des certificats LinguaKarl réussie · examen de passage A1 réussi, correcteur indépendant (référent et '
+  console.log('Recette des certificats LinguaKlar réussie · examen de passage A1 réussi, correcteur indépendant (référent et '
     + 'administrateur sans le droit refusés, droit délégué), certificat délivré avec son code, délivrance rejouée sans doublon, '
     + 'page publique sans compte (saisie tolérée, code inconnu), profil, retrait avec motif, avis.');
 }
@@ -6078,7 +6078,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'signée, refus avec motif, vérification, scans effacés, niveaux A1 et A2 (profil et demande de suivi), fiche et profil.');
 }
 
-// Devenir professeur (EVO-111) : sans certificat LinguaKarl B1, aucune demande ; avec, demande d'un élève majeur
+// Devenir professeur (EVO-111) : sans certificat LinguaKlar B1, aucune demande ; avec, demande d'un élève majeur
 // (contrôles 400, 403, 409), « À traiter » de l'administration (signups.decide), refus avec motif, nouvelle demande,
 // approbation : rôle professeur qualifié B1 (A1, A2), référent et suiveur invités retirés, parcours d'élève clos chez
 // Apprentissage, certificats gardés ; avis.
@@ -6088,7 +6088,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   await v7Path(future, 'A2');
   await post('/me/followers', future.token, { email: `v7-parent-${suffix}@example.org`, displayName: 'Parent du futur professeur',
     relation: 'parent' }, 202);
-  const body = { motivation: 'J’ai obtenu le B1 avec LinguaKarl et j’aimerais accompagner des débutants.', languages: ['de'], adult: true };
+  const body = { motivation: 'J’ai obtenu le B1 avec LinguaKlar et j’aimerais accompagner des débutants.', languages: ['de'], adult: true };
 
   // 1. Sans certificat qualifiant : pas de demande.
   assert.deepEqual(await api('/me/teacher-application', future.token).then((item) => [item.status, item.eligible]), ['none', false]);
@@ -6132,14 +6132,14 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   // 4. Professeur qualifié B1 ; référent, suiveur invité et parcours d'élève clos ; certificats gardés.
   const me = await api('/me', future.token);
   assert.deepEqual([me.role, me.teacherId, me.teaching?.status, me.teaching?.level, me.teaching?.source, me.teaching?.teachableLevels],
-    ['teacher', null, 'qualified', 'B1', 'linguakarl', ['A1', 'A2']], 'Professeur qualifié par son certificat LinguaKarl B1');
+    ['teacher', null, 'qualified', 'B1', 'linguaklar', ['A1', 'A2']], 'Professeur qualifié par son certificat LinguaKlar B1');
   assert.equal(localQuery(local.container, `select count(*) from learning.paths
     where learner_id = '${future.id}' and status in ('draft', 'active');`), '0', 'Parcours d’élève clos');
   assert.equal(localQuery(local.container, `select paths_closed_at is not null from identity.teacher_applications
     where id = '${again.id}';`), 't', 'Clôture notée');
   assert.equal(localQuery(local.container, `select count(*) from identity.follower_links
     where learner_id = '${future.id}' and status in ('invited', 'pending_learner', 'active');`), '0', 'Suiveur invité retiré');
-  assert.deepEqual((await api('/me/certificates', future.token)).certificates.filter((item) => item.kind === 'linguakarl')
+  assert.deepEqual((await api('/me/certificates', future.token)).certificates.filter((item) => item.kind === 'linguaklar')
     .map((item) => item.levelCode).sort(), ['A2', 'B1'], 'Certificats gardés');
   await post('/me/teacher-application', future.token, body, 403);
 
@@ -6149,7 +6149,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   const notices = await v3Notices(future.token);
   assert.ok(notices.some((item) => item.kind === 'teacher_application_refused'), 'Avis de refus');
   assert.ok(notices.some((item) => item.kind === 'teacher_application_approved'), 'Avis d’approbation');
-  console.log('Recette « Devenir professeur » réussie · certificat LinguaKarl B1 exigé, élève majeur, contrôles, une demande à la '
+  console.log('Recette « Devenir professeur » réussie · certificat LinguaKlar B1 exigé, élève majeur, contrôles, une demande à la '
     + 'fois, « À traiter », refus avec motif, nouvelle demande, approbation : professeur B1 (A1, A2), référent, suiveur et '
     + 'parcours d’élève clos, certificats gardés, avis.');
 }
@@ -6326,7 +6326,7 @@ if (process.argv.includes('--browser')) {
   localSql(local.container, `update identity.profiles set native_language = 'fr' where native_language is null;`);
   // Et ils ont accepté les textes juridiques en vigueur (sinon leur fenêtre d'acceptation recouvre l'espace).
   localSql(local.container, `insert into identity.terms_acceptances (user_id, document, version)
-    select p.id, d.document, '2026-12-21' from identity.profiles p cross join (values ('terms'), ('privacy')) as d (document)
+    select p.id, d.document, '2026-12-22' from identity.profiles p cross join (values ('terms'), ('privacy')) as d (document)
     where p.status = 'active' on conflict do nothing;`);
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -6609,7 +6609,7 @@ if (process.argv.includes('--browser')) {
     await questionnaire.getByRole('button', { name: 'Continuer', exact: true }).click();
     await questionnaire.getByRole('radio', { name: /Je souhaite accueillir de nouveaux élèves/ }).check();
     await questionnaire.getByRole('button', { name: 'Continuer', exact: true }).click();
-    await questionnaire.getByRole('radio', { name: /LinguaKarl construit mes cours/ }).check();
+    await questionnaire.getByRole('radio', { name: /LinguaKlar construit mes cours/ }).check();
     await questionnaire.getByRole('button', { name: 'Continuer', exact: true }).click();
     await questionnaire.getByRole('checkbox', { name: /^B1/ }).check();
     for (let question = 0; question < 4; question++) await questionnaire.getByRole('button', { name: 'Continuer', exact: true }).click();
@@ -6770,7 +6770,7 @@ if (process.argv.includes('--browser')) {
     await expect(visitor.getByText('Correspondance avec les certificats').first()).toBeVisible({ timeout: 15_000 });
     await noSideScroll(visitor, 'Vitrine, équivalences');
     await visitor.goto(app('/inscription'));
-    await expect(visitor.getByRole('heading', { name: 'Rejoignez LinguaKarl.' })).toBeVisible({ timeout: 15_000 });
+    await expect(visitor.getByRole('heading', { name: 'Rejoignez LinguaKlar.' })).toBeVisible({ timeout: 15_000 });
     await noSideScroll(visitor, 'Inscription');
     // La demande part par l'API (le widget Turnstile charge le script de Cloudflare) ; la page d'attente suit l'activation.
     await json(gateway + '/api/v1/public/signup', { method: 'POST', body: v3.pendingSignup, status: 202 });

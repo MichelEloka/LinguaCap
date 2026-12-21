@@ -1,4 +1,4 @@
-# LinguaKarl : pages publiques ouvertes aux moteurs de recherche ; espaces connectés et API exclus.
+# LinguaKlar : pages publiques ouvertes aux moteurs de recherche ; espaces connectés et API exclus.
 User-agent: *
 Allow: /
 Disallow: /espace
@@ -13,4 +13,4 @@ Disallow: /administration
 User-agent: Mediapartners-Google
 Allow: /
 
-Sitemap: https://linguakarl.emichfer.org/sitemap.xml
+Sitemap: https://linguaklar.emichfer.org/sitemap.xml

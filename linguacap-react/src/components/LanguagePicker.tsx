@@ -170,7 +170,7 @@ export function LanguagePicker(props: LanguagePickerProps) {
       {featured.length > 0 && <div className="lgp-featured lc-stagger">{featured.map((language) => option(language, true))}</div>}
       {upcoming.length > 0 && (
         <div className="lgp-upcoming">
-          <p className="lgp-group"><Clock3 size={14} aria-hidden="true" /> Bientôt sur LinguaKarl <span>{upcoming.length}</span></p>
+          <p className="lgp-group"><Clock3 size={14} aria-hidden="true" /> Bientôt sur LinguaKlar <span>{upcoming.length}</span></p>
           <div className="lgp-grid lc-stagger">{upcoming.map((language) => option(language, false))}</div>
         </div>
       )}

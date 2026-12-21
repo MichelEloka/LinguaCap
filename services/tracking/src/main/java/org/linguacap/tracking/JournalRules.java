@@ -111,7 +111,7 @@ final class JournalRules {
             Map.entry("identity.identity_check_verified", "a vérifié une pièce d’identité"),
             Map.entry("identity.identity_check_refused", "a refusé une pièce d’identité"),
             // EVO-108 à EVO-111 : certificats de langue et « Devenir professeur ».
-            Map.entry("identity.certificate_revoked", "a retiré un certificat LinguaKarl"),
+            Map.entry("identity.certificate_revoked", "a retiré un certificat LinguaKlar"),
             Map.entry("identity.language_certificate_submitted", "a envoyé un certificat de langue"),
             Map.entry("identity.language_certificate_withdrawn", "a retiré son certificat de langue"),
             Map.entry("identity.language_certificate_verified", "a vérifié un certificat de langue"),

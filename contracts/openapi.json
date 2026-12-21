@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "LinguaKarl API publique",
+    "title": "LinguaKlar API publique",
     "version": "1.37.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
@@ -41,7 +41,7 @@
     "/me": {
       "get": {
         "operationId": "getCurrentProfile",
-        "summary": "Profil LinguaKarl de la session",
+        "summary": "Profil LinguaKlar de la session",
         "responses": {
           "200": {
             "description": "Profil courant",
@@ -813,7 +813,7 @@
     "/admin/users": {
       "get": {
         "operationId": "listUsers",
-        "summary": "Comptes LinguaKarl (administration)",
+        "summary": "Comptes LinguaKlar (administration)",
         "responses": {
           "200": {
             "description": "Comptes",
@@ -2764,7 +2764,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles. Examens de passage (1.37.0, EVO-109) : expression écrite et orale corrigées par un correcteur indépendant seulement (administration avec certificates.grade, ou correcteur désigné qui n’est ni le référent ni un professeur de l’école de l’élève ; 403 sinon) ; validé, l’examen donne le certificat LinguaKarl du niveau (certificateCode). Toute correction d’un professeur est limitée aux niveaux que son certificat lui permet de corriger (403)."
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles. Examens de passage (1.37.0, EVO-109) : expression écrite et orale corrigées par un correcteur indépendant seulement (administration avec certificates.grade, ou correcteur désigné qui n’est ni le référent ni un professeur de l’école de l’élève ; 403 sinon) ; validé, l’examen donne le certificat LinguaKlar du niveau (certificateCode). Toute correction d’un professeur est limitée aux niveaux que son certificat lui permet de corriger (403)."
       }
     },
     "/assessments/grading": {
@@ -2789,7 +2789,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles. Examens de passage (1.37.0, EVO-109) : expression écrite et orale corrigées par un correcteur indépendant seulement (administration avec certificates.grade, ou correcteur désigné qui n’est ni le référent ni un professeur de l’école de l’élève ; 403 sinon) ; validé, l’examen donne le certificat LinguaKarl du niveau (certificateCode). Toute correction d’un professeur est limitée aux niveaux que son certificat lui permet de corriger (403)."
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles. Examens de passage (1.37.0, EVO-109) : expression écrite et orale corrigées par un correcteur indépendant seulement (administration avec certificates.grade, ou correcteur désigné qui n’est ni le référent ni un professeur de l’école de l’élève ; 403 sinon) ; validé, l’examen donne le certificat LinguaKlar du niveau (certificateCode). Toute correction d’un professeur est limitée aux niveaux que son certificat lui permet de corriger (403)."
       }
     },
     "/tracking/kpis": {
@@ -2842,10 +2842,10 @@
     "/languages": {
       "get": {
         "operationId": "listLanguages",
-        "summary": "Langues de LinguaKarl, leur statut et leurs niveaux publiés",
+        "summary": "Langues de LinguaKlar, leur statut et leurs niveaux publiés",
         "responses": {
           "200": {
-            "description": "Langues de LinguaKarl, leur statut et leurs niveaux publiés",
+            "description": "Langues de LinguaKlar, leur statut et leurs niveaux publiés",
             "content": {
               "application/json": {
                 "schema": {
@@ -6728,7 +6728,7 @@
       "get": {
         "operationId": "getOnlineContacts",
         "summary": "Contacts en ligne (depuis 1.28.0)",
-        "description": "Contacts de l’appelant dont LinguaKarl est ouvert : pour l’élève son professeur, son correcteur et ses suiveurs ; pour le professeur, le correcteur et le suiveur leurs élèves ; pour l’administration tout le monde. L’administration n’est vue en ligne que par l’administration. Hors ligne après 150 s sans battement. Relu sur le signal temps réel « presence ».",
+        "description": "Contacts de l’appelant dont LinguaKlar est ouvert : pour l’élève son professeur, son correcteur et ses suiveurs ; pour le professeur, le correcteur et le suiveur leurs élèves ; pour l’administration tout le monde. L’administration n’est vue en ligne que par l’administration. Hors ligne après 150 s sans battement. Relu sur le signal temps réel « presence ».",
         "responses": {
           "200": {
             "description": "Contacts en ligne",
@@ -6747,7 +6747,7 @@
       },
       "put": {
         "operationId": "beatPresence",
-        "summary": "Signaler que LinguaKarl est ouvert (depuis 1.28.0)",
+        "summary": "Signaler que LinguaKlar est ouvert (depuis 1.28.0)",
         "description": "Battement de l’interface toutes les 50 s tant que l’application est ouverte ; { online: false } quand elle passe en arrière-plan sur téléphone ou se ferme. Une bascule envoie le signal « presence » aux contacts.",
         "requestBody": {
           "required": true,
@@ -7803,7 +7803,7 @@
             "description": "Données personnelles",
             "headers": {
               "Content-Disposition": {
-                "description": "attachment; filename=\"linguakarl-mes-donnees-<AAAA-MM-JJ>.json\"",
+                "description": "attachment; filename=\"linguaklar-mes-donnees-<AAAA-MM-JJ>.json\"",
                 "schema": {
                   "type": "string"
                 }
@@ -11798,7 +11798,7 @@
     "/feedback": {
       "post": {
         "operationId": "sendFeedback",
-        "summary": "Donner son avis sur LinguaKarl ou une fonctionnalité (lu par l’administration seule)",
+        "summary": "Donner son avis sur LinguaKlar ou une fonctionnalité (lu par l’administration seule)",
         "requestBody": {
           "required": true,
           "content": {
@@ -11885,7 +11885,7 @@
     "/feedback/nps": {
       "post": {
         "operationId": "sendNps",
-        "summary": "Note de recommandation de LinguaKarl (0 à 10)",
+        "summary": "Note de recommandation de LinguaKlar (0 à 10)",
         "requestBody": {
           "required": true,
           "content": {
@@ -12379,7 +12379,7 @@
       "post": {
         "operationId": "completeSignup",
         "summary": "Terminer son inscription avec une session déjà reconnue (première connexion avec Google)",
-        "description": "1.33.0, EVO-097. Seule route relayée pour une session sans compte LinguaKarl : la passerelle revérifie la session, transmet son identifiant et son adresse vérifiée, et ne lit pas le profil (il n’existe pas encore ; GET /me répond 403 SIGNUP_REQUIRED jusque-là). Mêmes règles que la demande publique (rôle ouvert, langues ouvertes, 15 ans ou plus, textes en vigueur). Le compte est créé en attente de validation (access.state pending_approval) ou, avec l’accès immédiat (EVO-095), ouvert aussitôt ; l’interface relit ensuite GET /me. 400 champ invalide ou inconnu (dont email et captchaToken) ; 403 adresse de la session non vérifiée ; 409 inscriptions fermées, rôle fermé, compte ou adresse déjà inscrits, plafonds (trois demandes par adresse sur 30 jours, plafond global par heure), textes qui ont changé.",
+        "description": "1.33.0, EVO-097. Seule route relayée pour une session sans compte LinguaKlar : la passerelle revérifie la session, transmet son identifiant et son adresse vérifiée, et ne lit pas le profil (il n’existe pas encore ; GET /me répond 403 SIGNUP_REQUIRED jusque-là). Mêmes règles que la demande publique (rôle ouvert, langues ouvertes, 15 ans ou plus, textes en vigueur). Le compte est créé en attente de validation (access.state pending_approval) ou, avec l’accès immédiat (EVO-095), ouvert aussitôt ; l’interface relit ensuite GET /me. 400 champ invalide ou inconnu (dont email et captchaToken) ; 403 adresse de la session non vérifiée ; 409 inscriptions fermées, rôle fermé, compte ou adresse déjà inscrits, plafonds (trois demandes par adresse sur 30 jours, plafond global par heure), textes qui ont changé.",
         "requestBody": {
           "required": true,
           "content": {
@@ -14125,7 +14125,7 @@
       "put": {
         "operationId": "updateSchoolLogo",
         "summary": "Logo de l’école (principal)",
-        "description": "EVO-098. L’image passe à l’école chez Médias (JPEG ou PNG contrôlé et réencodé) ; montré aux membres à côté du logo de LinguaKarl. identity.school_updated { logo: set | removed }. 400 champ inconnu ; 403 hors principal ; 404 école ou image inconnue ; 409 école suspendue, image pas prête ou photo de profil ; 503 Médias indisponible.",
+        "description": "EVO-098. L’image passe à l’école chez Médias (JPEG ou PNG contrôlé et réencodé) ; montré aux membres à côté du logo de LinguaKlar. identity.school_updated { logo: set | removed }. 400 champ inconnu ; 403 hors principal ; 404 école ou image inconnue ; 409 école suspendue, image pas prête ou photo de profil ; 503 Médias indisponible.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SchoolIdPath"
@@ -15007,7 +15007,7 @@
     "/public/certificates/{code}": {
       "get": {
         "operationId": "getPublicCertificate",
-        "summary": "Vérifier un certificat LinguaKarl, sans compte",
+        "summary": "Vérifier un certificat LinguaKlar, sans compte",
         "description": "EVO-108. Certificat d’un code (normalisé : majuscules, espaces et tirets ignorés) → PublicCertificate, valide ou retiré (date et motif). 404 « Aucun certificat ne porte ce code. » pour un code inconnu, mal formé ou d’un compte effacé. Aucun paramètre ; Cache-Control: public, max-age=60.",
         "security": [],
         "parameters": [
@@ -15053,7 +15053,7 @@
       "get": {
         "operationId": "getMyCertificates",
         "summary": "Mes certificats et ma qualification de professeur",
-        "description": "EVO-108 à EVO-110. Certificats LinguaKarl (valides et retirés) et externes du compte (dépôt non finalisé exclu, scan jamais servi) ; teaching : qualification d’un professeur, null pour les autres rôles.",
+        "description": "EVO-108 à EVO-110. Certificats LinguaKlar (valides et retirés) et externes du compte (dépôt non finalisé exclu, scan jamais servi) ; teaching : qualification d’un professeur, null pour les autres rôles.",
         "responses": {
           "200": {
             "description": "Certificats",
@@ -15078,7 +15078,7 @@
       "get": {
         "operationId": "getUserCertificates",
         "summary": "Certificats montrés sur le profil d’un compte",
-        "description": "EVO-108 et EVO-110. Tout compte connecté : certificats LinguaKarl valides et résumé des certificats externes vérifiés (organisme, niveau, année, badge « vérifié par LinguaKarl »), jamais un certificat retiré, refusé ou à vérifier, jamais le numéro ni le scan. 404 pour un compte inconnu ou effacé.",
+        "description": "EVO-108 et EVO-110. Tout compte connecté : certificats LinguaKlar valides et résumé des certificats externes vérifiés (organisme, niveau, année, badge « vérifié par LinguaKlar »), jamais un certificat retiré, refusé ou à vérifier, jamais le numéro ni le scan. 404 pour un compte inconnu ou effacé.",
         "parameters": [
           {
             "$ref": "#/components/parameters/UserIdPath"
@@ -15414,7 +15414,7 @@
     "/admin/certificates/{code}/revoke": {
       "post": {
         "operationId": "revokeCertificate",
-        "summary": "Retirer un certificat LinguaKarl avec un motif (administration)",
+        "summary": "Retirer un certificat LinguaKlar avec un motif (administration)",
         "description": "EVO-108. Droit certificates.verify. Motif obligatoire (500 caractères au plus), montré sur la page publique du certificat. 404 pour un code inconnu, 409 si le certificat est déjà retiré. Événement identity.certificate_revoked ; avis certificate_revoked au titulaire.",
         "parameters": [
           {
@@ -15487,7 +15487,7 @@
       "post": {
         "operationId": "submitTeacherApplication",
         "summary": "Demander à devenir professeur",
-        "description": "EVO-111. Élève de 15 ans ou plus, qui se déclare majeur, titulaire d’un certificat LinguaKarl B1 ou B2 valide. 403 pour un autre rôle ou un élève de moins de 15 ans ; 409 sans certificat qualifiant, avec une demande déjà à l’étude ou une langue pas encore ouverte ; 400 sans majorité déclarée, sans motivation (2000 caractères au plus) ou sans langue. Événement identity.teacher_application_submitted.",
+        "description": "EVO-111. Élève de 15 ans ou plus, qui se déclare majeur, titulaire d’un certificat LinguaKlar B1 ou B2 valide. 403 pour un autre rôle ou un élève de moins de 15 ans ; 409 sans certificat qualifiant, avec une demande déjà à l’étude ou une langue pas encore ouverte ; 400 sans majorité déclarée, sans motivation (2000 caractères au plus) ou sans langue. Événement identity.teacher_application_submitted.",
         "requestBody": {
           "required": true,
           "content": {
@@ -15561,7 +15561,7 @@
       "post": {
         "operationId": "approveTeacherApplication",
         "summary": "Accepter une demande « Devenir professeur » (administration)",
-        "description": "EVO-111. Droit signups.decide. 409 si la demande n’attend plus de décision, si le compte n’est plus un élève actif, a une suppression ouverte ou n’a plus de certificat LinguaKarl B1+ valide. Le compte devient professeur (niveaux enseignables du certificat) et garde certificats et historique ; son adhésion d’élève à une école, ses liens de suiveurs, son référent et son correcteur prennent fin (prévenus, cause became_teacher), ses demandes de suivi sont retirées et ses parcours d’élève sont clos chez Apprentissage (rejoué par le traitement quotidien si Apprentissage ne répond pas). Événements identity.role_changed { cause: teacher_application } et identity.teacher_application_approved.",
+        "description": "EVO-111. Droit signups.decide. 409 si la demande n’attend plus de décision, si le compte n’est plus un élève actif, a une suppression ouverte ou n’a plus de certificat LinguaKlar B1+ valide. Le compte devient professeur (niveaux enseignables du certificat) et garde certificats et historique ; son adhésion d’élève à une école, ses liens de suiveurs, son référent et son correcteur prennent fin (prévenus, cause became_teacher), ses demandes de suivi sont retirées et ses parcours d’élève sont clos chez Apprentissage (rejoué par le traitement quotidien si Apprentissage ne répond pas). Événements identity.role_changed { cause: teacher_application } et identity.teacher_application_approved.",
         "parameters": [
           {
             "$ref": "#/components/parameters/TeacherApplicationIdPath"
@@ -16746,7 +16746,7 @@
           "pattern": "^[A-Za-z0-9 -]{1,40}$"
         },
         "example": "LK-B1-7KQ4-M2XA",
-        "description": "Code d’un certificat LinguaKarl : LK-<niveau>-XXXX-XXXX, alphabet 23456789ABCDEFGHJKMNPQRSTUVWXYZ (ni 0, 1, I, L, O). Saisie tolérée : minuscules, espaces et tirets oubliés (Identités le normalise). Autre caractère : 404 sans appel."
+        "description": "Code d’un certificat LinguaKlar : LK-<niveau>-XXXX-XXXX, alphabet 23456789ABCDEFGHJKMNPQRSTUVWXYZ (ni 0, 1, I, L, O). Saisie tolérée : minuscules, espaces et tirets oubliés (Identités le normalise). Autre caractère : 404 sans appel."
       },
       "RevokedCertificateCodePath": {
         "name": "code",
@@ -16757,7 +16757,7 @@
           "pattern": "^[A-Za-z0-9-]{1,40}$"
         },
         "example": "LK-B1-7KQ4-M2XA",
-        "description": "Code d’un certificat LinguaKarl (forme canonique de préférence ; minuscules et tirets oubliés tolérés)."
+        "description": "Code d’un certificat LinguaKlar (forme canonique de préférence ; minuscules et tirets oubliés tolérés)."
       },
       "LanguageCertificateIdPath": {
         "name": "certificateId",
@@ -16858,7 +16858,7 @@
           "code": {
             "type": "string",
             "pattern": "^[A-Z][A-Z_]*$",
-            "description": "Code exploitable, par exemple INVALID_INPUT, INVALID_FILE, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, UNAVAILABLE ou ACCOUNT_RESTRICTED (compte restreint, 1.15.0) ou SIGNUP_REQUIRED (1.33.0, EVO-097 : session reconnue sans compte LinguaKarl, inscription à terminer par POST /signup/completion)."
+            "description": "Code exploitable, par exemple INVALID_INPUT, INVALID_FILE, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, UNAVAILABLE ou ACCOUNT_RESTRICTED (compte restreint, 1.15.0) ou SIGNUP_REQUIRED (1.33.0, EVO-097 : session reconnue sans compte LinguaKlar, inscription à terminer par POST /signup/completion)."
           },
           "message": {
             "type": "string",
@@ -20891,7 +20891,7 @@
           "to_consolidate",
           "completed"
         ],
-        "description": "Examen blanc : validé dans LinguaKarl ou à consolider. Bilan : completed."
+        "description": "Examen blanc : validé dans LinguaKlar ou à consolider. Bilan : completed."
       },
       "ExamSummary": {
         "type": "object",
@@ -21001,7 +21001,7 @@
                 "type": "null"
               }
             ],
-            "description": "Code du certificat LinguaKarl délivré à la réussite d’un examen de passage A1 à B2 (1.37.0, EVO-108) ; null sinon, ou tant qu’Identités ne l’a pas délivré."
+            "description": "Code du certificat LinguaKlar délivré à la réussite d’un examen de passage A1 à B2 (1.37.0, EVO-108) ; null sinon, ou tant qu’Identités ne l’a pas délivré."
           }
         }
       },
@@ -21285,7 +21285,7 @@
                 "type": "null"
               }
             ],
-            "description": "Code du certificat LinguaKarl délivré à la réussite d’un examen de passage A1 à B2 (1.37.0, EVO-108) ; null sinon, ou tant qu’Identités ne l’a pas délivré."
+            "description": "Code du certificat LinguaKlar délivré à la réussite d’un examen de passage A1 à B2 (1.37.0, EVO-108) ; null sinon, ou tant qu’Identités ne l’a pas délivré."
           }
         }
       },
@@ -29143,7 +29143,7 @@
           "team",
           "follower"
         ],
-        "description": "Un fil par élève et par canal : teacher (élève accompagné et son professeur référent), reviewer (élève autonome et son correcteur désigné), team (tout élève et « L’équipe LinguaKarl », que tout administrateur lit et où il répond), follower (1.16.0 : un fil par couple élève–suiveur, désigné par followerId ; l’administration le lit sans écrire, le professeur jamais)."
+        "description": "Un fil par élève et par canal : teacher (élève accompagné et son professeur référent), reviewer (élève autonome et son correcteur désigné), team (tout élève et « L’équipe LinguaKlar », que tout administrateur lit et où il répond), follower (1.16.0 : un fil par couple élève–suiveur, désigné par followerId ; l’administration le lit sans écrire, le professeur jamais)."
       },
       "ExchangeRole": {
         "type": "string",
@@ -29174,7 +29174,7 @@
                 "type": "null"
               }
             ],
-            "description": "Null pour « L’équipe LinguaKarl »."
+            "description": "Null pour « L’équipe LinguaKlar »."
           },
           "name": {
             "type": "string"
@@ -30919,7 +30919,7 @@
             "type": "string",
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "maxLength": 80,
-            "description": "Identifiant d’une série d’une banque d’entraînement ou d’une partie d’un modèle de certification (a1-x-gram-01, a1-c1-lesen-1), ou, depuis 1.16.0, clé d’un sujet d’examen blanc (EVO-018) : <niveau>-m<numéro> pour un sujet de la banque d’examens blancs (b1-m3), <niveau>-c<modèle> pour un modèle LinguaKarl passé en conditions d’examen (b1-c1), celle que forme POST /assessments/mock-exams { levelCode, source, number }. Le niveau de la clé est celui de levelCode."
+            "description": "Identifiant d’une série d’une banque d’entraînement ou d’une partie d’un modèle de certification (a1-x-gram-01, a1-c1-lesen-1), ou, depuis 1.16.0, clé d’un sujet d’examen blanc (EVO-018) : <niveau>-m<numéro> pour un sujet de la banque d’examens blancs (b1-m3), <niveau>-c<modèle> pour un modèle LinguaKlar passé en conditions d’examen (b1-c1), celle que forme POST /assessments/mock-exams { levelCode, source, number }. Le niveau de la clé est celui de levelCode."
           },
           "note": {
             "type": [
@@ -31604,12 +31604,12 @@
           "termsVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-21 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
           },
           "privacyVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-21 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
           },
           "adult": {
             "type": "boolean",
@@ -33478,7 +33478,7 @@
           },
           "authorName": {
             "type": "string",
-            "description": "Pour le signaleur qui ne traite pas, une réponse est signée « L’équipe LinguaKarl »."
+            "description": "Pour le signaleur qui ne traite pas, une réponse est signée « L’équipe LinguaKlar »."
           },
           "authorRole": {
             "type": "string",
@@ -33832,7 +33832,7 @@
           "description": {
             "type": "string",
             "maxLength": 2000,
-            "description": "Présentation du sujet : doit contenir « LinguaKarl n’est affilié à aucun organisme certificateur » (contrôle de publication)."
+            "description": "Présentation du sujet : doit contenir « LinguaKlar n’est affilié à aucun organisme certificateur » (contrôle de publication)."
           },
           "sections": {
             "type": "array",
@@ -34122,7 +34122,7 @@
             "description": "Famille d’examens blancs qui prépare à ce certificat (goethe, telc, osd, testdaf) ; absent dans une réponse si aucune (1.16.0). Dans PUT /catalogue/levels/{levelId} : absente, elle se déduit de l’organisme (Goethe-Institut, telc, ÖSD, TestDaF-Institut) ; « » veut dire « aucune famille »."
           }
         },
-        "description": "Équivalence indicative avec un examen connu, sans lien ni logo. LinguaKarl n’est affilié à aucun organisme certificateur."
+        "description": "Équivalence indicative avec un examen connu, sans lien ni logo. LinguaKlar n’est affilié à aucun organisme certificateur."
       },
       "MockFamily": {
         "type": "string",
@@ -34143,7 +34143,7 @@
           "blocks",
           "bands"
         ],
-        "description": "sections : chaque épreuve atteint son seuil ; global : le total atteint le seuil ; blocks : chaque bloc (écrit, oral) atteint son seuil ; bands : une bande par épreuve, sans réussite ni échec (« estimation LinguaKarl »)."
+        "description": "sections : chaque épreuve atteint son seuil ; global : le total atteint le seuil ; blocks : chaque bloc (écrit, oral) atteint son seuil ; bands : une bande par épreuve, sans réussite ni échec (« estimation LinguaKlar »)."
       },
       "MockFormat": {
         "type": "object",
@@ -34329,7 +34329,7 @@
           "mention": {
             "type": "string",
             "maxLength": 300,
-            "description": "« Sujet original LinguaKarl au format de type … LinguaKarl n’est affilié à aucun organisme certificateur. »"
+            "description": "« Sujet original LinguaKlar au format de type … LinguaKlar n’est affilié à aucun organisme certificateur. »"
           }
         },
         "description": "Descripteur de format d’un sujet d’examen blanc (1.16.0) : ordre et durée des épreuves, compétences notées, règle de réussite, oral. Formats imités d’après les descriptions publiques, jamais copiés ; nom exact de l’examen sans logo."
@@ -34523,7 +34523,7 @@
           },
           "bands": {
             "type": "array",
-            "description": "Règle bands seulement : « estimation LinguaKarl » par épreuve, jamais une note officielle.",
+            "description": "Règle bands seulement : « estimation LinguaKlar » par épreuve, jamais une note officielle.",
             "items": {
               "type": "object",
               "required": [
@@ -34809,7 +34809,7 @@
           },
           "formats": {
             "type": "array",
-            "description": "Formats présents au niveau ; les modèles P2 en dernier, sous la famille linguacap (« Modèles LinguaKarl »).",
+            "description": "Formats présents au niveau ; les modèles P2 en dernier, sous la famille linguacap (« Modèles LinguaKlar »).",
             "items": {
               "type": "object",
               "required": [
@@ -36232,7 +36232,7 @@
           "since": {
             "type": "string",
             "format": "date-time",
-            "description": "Sur LinguaKarl depuis (activation du compte)."
+            "description": "Sur LinguaKlar depuis (activation du compte)."
           },
           "testAccount": {
             "type": "boolean",
@@ -37386,7 +37386,7 @@
           "certificates.verify",
           "certificates.grade"
         ],
-        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles. identities.verify (EVO-102) : vérifier les pièces d’identité des suiveurs (adresse signée, validation, refus avec motif) ; supra et chef administrateur par défaut, délégable. certificates.verify (1.37.0, EVO-110) : vérifier les certificats de langue externes (scan, validation, refus avec motif) et retirer un certificat LinguaKarl ; certificates.grade (1.37.0, EVO-109) : corriger l’expression écrite et orale des examens de passage comme correcteur indépendant ; supra et chef administrateur par défaut, délégables."
+        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles. identities.verify (EVO-102) : vérifier les pièces d’identité des suiveurs (adresse signée, validation, refus avec motif) ; supra et chef administrateur par défaut, délégable. certificates.verify (1.37.0, EVO-110) : vérifier les certificats de langue externes (scan, validation, refus avec motif) et retirer un certificat LinguaKlar ; certificates.grade (1.37.0, EVO-109) : corriger l’expression écrite et orale des examens de passage comme correcteur indépendant ; supra et chef administrateur par défaut, délégables."
       },
       "RightsChange": {
         "type": "object",
@@ -37826,7 +37826,7 @@
           "rating",
           "nps"
         ],
-        "description": "Avis : sur LinguaKarl en général (app), sur une fonctionnalité (feature), commentaire d’une note (rating) ou de la note de recommandation (nps)."
+        "description": "Avis : sur LinguaKlar en général (app), sur une fonctionnalité (feature), commentaire d’une note (rating) ou de la note de recommandation (nps)."
       },
       "FeedbackStatus": {
         "type": "string",
@@ -38046,7 +38046,7 @@
           },
           "author": {
             "type": "string",
-            "description": "« L’équipe LinguaKarl » pour l’auteur de l’avis ; nom de l’administrateur pour l’administration (« Ancien membre de l’équipe » après effacement)."
+            "description": "« L’équipe LinguaKlar » pour l’auteur de l’avis ; nom de l’administrateur pour l’administration (« Ancien membre de l’équipe » après effacement)."
           },
           "createdAt": {
             "type": "string",
@@ -38373,7 +38373,7 @@
             "$ref": "#/components/schemas/Uuid"
           }
         },
-        "description": "« Recommanderiez-vous LinguaKarl ? » : élève, professeur, suiveur (403 sinon) ; 409 si déjà répondu dans les 80 derniers jours ; un commentaire crée un avis de kind nps."
+        "description": "« Recommanderiez-vous LinguaKlar ? » : élève, professeur, suiveur (403 sinon) ; 409 si déjà répondu dans les 80 derniers jours ; un commentaire crée un avis de kind nps."
       },
       "NpsResponse": {
         "type": "object",
@@ -39109,12 +39109,12 @@
           "termsVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-21 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
           },
           "privacyVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-21 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
           },
           "adult": {
             "type": "boolean",
@@ -39285,7 +39285,7 @@
               "null"
             ],
             "maxLength": 2048,
-            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKarl ; null sans logo."
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKlar ; null sans logo."
           },
           "teacherCount": {
             "type": "integer",
@@ -39345,7 +39345,7 @@
               "null"
             ],
             "maxLength": 2048,
-            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKarl ; null sans logo."
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKlar ; null sans logo."
           },
           "status": {
             "type": "string",
@@ -39531,7 +39531,7 @@
               "null"
             ],
             "maxLength": 2048,
-            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKarl ; null sans logo."
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKlar ; null sans logo."
           },
           "status": {
             "type": "string",
@@ -39845,7 +39845,7 @@
               "null"
             ],
             "maxLength": 2048,
-            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKarl ; null sans logo."
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKlar ; null sans logo."
           },
           "status": {
             "type": "string",
@@ -39933,7 +39933,7 @@
               "null"
             ],
             "maxLength": 2048,
-            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKarl ; null sans logo."
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKlar ; null sans logo."
           },
           "status": {
             "type": "string",
@@ -41040,7 +41040,7 @@
               "string",
               "null"
             ],
-            "description": "Auteur de la décision (« L’équipe LinguaKarl » pour le supra administrateur) ; null sans décision ou si l’auteur a été supprimé."
+            "description": "Auteur de la décision (« L’équipe LinguaKlar » pour le supra administrateur) ; null sans décision ou si l’auteur a été supprimé."
           },
           "refusalReason": {
             "type": [
@@ -41478,7 +41478,7 @@
           "B1",
           "B2"
         ],
-        "description": "Niveau d’un certificat LinguaKarl (examens de passage A1 à B2)."
+        "description": "Niveau d’un certificat LinguaKlar (examens de passage A1 à B2)."
       },
       "TeachingLevel": {
         "type": "string",
@@ -41493,7 +41493,7 @@
       "CertificateCode": {
         "type": "string",
         "pattern": "^LK-(A1|A2|B1|B2)-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$",
-        "description": "Code unique d’un certificat LinguaKarl, vérifiable sur /certificat/<code>."
+        "description": "Code unique d’un certificat LinguaKlar, vérifiable sur /certificat/<code>."
       },
       "CertificateSkillScore": {
         "type": "object",
@@ -41579,7 +41579,7 @@
             "maxLength": 500
           }
         },
-        "description": "EVO-108 : certificat LinguaKarl vu par tout le monde (page /certificat/<code>, profil). Jamais l’identifiant du compte ni son adresse."
+        "description": "EVO-108 : certificat LinguaKlar vu par tout le monde (page /certificat/<code>, profil). Jamais l’identifiant du compte ni son adresse."
       },
       "LanguageCertificateOrganization": {
         "type": "string",
@@ -41593,7 +41593,7 @@
         ],
         "description": "Organisme d’un certificat externe : Goethe-Institut, telc, ÖSD, TestDaF, DSH, autre organisme."
       },
-      "MyLinguakarlCertificate": {
+      "MyLinguaklarCertificate": {
         "type": "object",
         "required": [
           "id",
@@ -41614,7 +41614,7 @@
           },
           "kind": {
             "type": "string",
-            "const": "linguakarl"
+            "const": "linguaklar"
           },
           "levelCode": {
             "$ref": "#/components/schemas/CertificateLevel"
@@ -41741,7 +41741,7 @@
       "MyCertificate": {
         "oneOf": [
           {
-            "$ref": "#/components/schemas/MyLinguakarlCertificate"
+            "$ref": "#/components/schemas/MyLinguaklarCertificate"
           },
           {
             "$ref": "#/components/schemas/MyExternalCertificate"
@@ -41750,11 +41750,11 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "linguakarl": "#/components/schemas/MyLinguakarlCertificate",
+            "linguaklar": "#/components/schemas/MyLinguaklarCertificate",
             "external": "#/components/schemas/MyExternalCertificate"
           }
         },
-        "description": "Certificat du compte : LinguaKarl (champs de PublicCertificate) ou externe (dépôt en cours de finalisation exclu)."
+        "description": "Certificat du compte : LinguaKlar (champs de PublicCertificate) ou externe (dépôt en cours de finalisation exclu)."
       },
       "TeachingQualification": {
         "type": "object",
@@ -41775,7 +41775,7 @@
                 "type": "null"
               }
             ],
-            "description": "Meilleur certificat valide : LinguaKarl B1 ou B2, ou externe vérifié B1 à C2 ; null sans certificat qualifiant."
+            "description": "Meilleur certificat valide : LinguaKlar B1 ou B2, ou externe vérifié B1 à C2 ; null sans certificat qualifiant."
           },
           "source": {
             "type": [
@@ -41783,7 +41783,7 @@
               "null"
             ],
             "enum": [
-              "linguakarl",
+              "linguaklar",
               "external",
               null
             ]
@@ -41803,7 +41803,7 @@
               "missing",
               "expired"
             ],
-            "description": "qualified : certificat LinguaKarl B1+ valide ou externe vérifié ; pending : un certificat externe attend la vérification ; missing : aucun certificat ; expired : échéance passée sans certificat (hors de l’annuaire, pas de nouvel élève)."
+            "description": "qualified : certificat LinguaKlar B1+ valide ou externe vérifié ; pending : un certificat externe attend la vérification ; missing : aucun certificat ; expired : échéance passée sans certificat (hors de l’annuaire, pas de nouvel élève)."
           },
           "deadline": {
             "type": [
@@ -41866,7 +41866,7 @@
           "verified": {
             "type": "boolean",
             "const": true,
-            "description": "Badge « vérifié par LinguaKarl »."
+            "description": "Badge « vérifié par LinguaKlar »."
           }
         },
         "description": "Certificat externe vérifié montré sur un profil : jamais le numéro ni le scan."
@@ -41883,7 +41883,7 @@
             "items": {
               "$ref": "#/components/schemas/PublicCertificate"
             },
-            "description": "Certificats LinguaKarl valides (retirés exclus)."
+            "description": "Certificats LinguaKlar valides (retirés exclus)."
           },
           "external": {
             "type": "array",
@@ -42189,7 +42189,7 @@
                 "type": "null"
               }
             ],
-            "description": "Certificat LinguaKarl qui fonde la demande (ou meilleur certificat, sans demande)."
+            "description": "Certificat LinguaKlar qui fonde la demande (ou meilleur certificat, sans demande)."
           },
           "certificateCode": {
             "oneOf": [
@@ -42235,7 +42235,7 @@
           },
           "eligible": {
             "type": "boolean",
-            "description": "Une demande peut être déposée maintenant : élève de 15 ans ou plus titulaire d’un certificat LinguaKarl B1 ou B2 valide, sans demande à l’étude."
+            "description": "Une demande peut être déposée maintenant : élève de 15 ans ou plus titulaire d’un certificat LinguaKlar B1 ou B2 valide, sans demande à l’étude."
           }
         }
       },
@@ -42341,7 +42341,7 @@
               "string",
               "null"
             ],
-            "description": "Jamais le nom du supra administrateur (« L’équipe LinguaKarl »)."
+            "description": "Jamais le nom du supra administrateur (« L’équipe LinguaKlar »)."
           },
           "refusalReason": {
             "type": [
@@ -42390,7 +42390,7 @@
           "source": {
             "type": "string",
             "enum": [
-              "linguakarl",
+              "linguaklar",
               "external"
             ]
           }

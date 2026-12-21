@@ -690,7 +690,7 @@
         "Lire la carte « Examen de passage ».",
         "Cliquer sur « Voir la copie »."
       ],
-      "expected": "La carte affiche « Tentative … · sujet », l’état de chaque épreuve (Pas encore ouverte, À passer, En cours, Terminée, Non passée) et « Sujets déjà passés ». Une fois la copie remise, « En attente d’un correcteur indépendant : le certificat LinguaKarl est délivré à la réussite. » s’affiche et « Voir la copie » l’ouvre en lecture dans « Corrections ».",
+      "expected": "La carte affiche « Tentative … · sujet », l’état de chaque épreuve (Pas encore ouverte, À passer, En cours, Terminée, Non passée) et « Sujets déjà passés ». Une fois la copie remise, « En attente d’un correcteur indépendant : le certificat LinguaKlar est délivré à la réussite. » s’affiche et « Voir la copie » l’ouvre en lecture dans « Corrections ».",
       "condition": "Examen de passage ouvert ; copie remise pour le dernier bouton"
     },
     {
@@ -1256,7 +1256,7 @@
         "Ouvrir « Corrections » et repérer l’examen de passage de l’élève.",
         "Cliquer « Voir la copie »."
       ],
-      "expected": "La carte indique « En attente d’un correcteur indépendant : le certificat LinguaKarl est délivré à la réussite. » ; la copie s’ouvre en lecture avec l’encadré « Correction par un correcteur indépendant », sans bouton pour noter. La note et le certificat éventuel arrivent ensuite dans la cloche.",
+      "expected": "La carte indique « En attente d’un correcteur indépendant : le certificat LinguaKlar est délivré à la réussite. » ; la copie s’ouvre en lecture avec l’encadré « Correction par un correcteur indépendant », sans bouton pour noter. La note et le certificat éventuel arrivent ensuite dans la cloche.",
       "condition": "Examen de passage remis par un élève suivi"
     },
     {
@@ -1397,7 +1397,7 @@
         "Dans la carte « Logo », choisir une image JPEG ou PNG de 512 Ko au plus.",
         "Cliquer ensuite sur « Retirer le logo » et confirmer."
       ],
-      "expected": "« Logo enregistré. » s’affiche ; le logo apparaît à côté de « LinguaKarl » (barre latérale, barre du haut sur téléphone). Un autre format est refusé avec un message clair. Une fois retiré, l’initiale de l’école le remplace.",
+      "expected": "« Logo enregistré. » s’affiche ; le logo apparaît à côté de « LinguaKlar » (barre latérale, barre du haut sur téléphone). Un autre format est refusé avec un message clair. Une fois retiré, l’initiale de l’école le remplace.",
       "condition": "Principal de l’école"
     },
     {
@@ -1515,9 +1515,9 @@
       "steps": [
         "Dans « Invitations de professeurs », cliquer « Inviter un professeur ».",
         "Saisir l’adresse d’un professeur déjà inscrit et son nom affiché, puis « Envoyer l’invitation ».",
-        "Recommencer avec une adresse inconnue de LinguaKarl, puis avec l’adresse d’un élève."
+        "Recommencer avec une adresse inconnue de LinguaKlar, puis avec l’adresse d’un élève."
       ],
-      "expected": "Professeur inscrit : « Invitation envoyée à … : elle l’attend dans LinguaKarl. », ligne « Professeur déjà inscrit · à accepter avant le … » en attente. Adresse inconnue : ligne « Nouveau compte », son compte s’ouvrira dans l’école. Adresse d’élève : « Cette adresse n’est pas celle d’un professeur. »",
+      "expected": "Professeur inscrit : « Invitation envoyée à … : elle l’attend dans LinguaKlar. », ligne « Professeur déjà inscrit · à accepter avant le … » en attente. Adresse inconnue : ligne « Nouveau compte », son compte s’ouvrira dans l’école. Adresse d’élève : « Cette adresse n’est pas celle d’un professeur. »",
       "condition": "Principal d’une école"
     },
     {
@@ -1820,7 +1820,7 @@
         "Dans « Déposer un certificat », cliquer « Envoyer le certificat » sans rien remplir.",
         "Choisir l’organisme et le niveau (B1, B2, C1 ou C2), recopier le numéro, indiquer la date de délivrance, choisir le scan (JPEG, PNG ou PDF, 5 Mo au plus), puis « Envoyer le certificat »."
       ],
-      "expected": "Sans fichier, « Choisissez le scan de votre certificat. » s’affiche, puis un message par champ manquant ; une date future ou un fichier de plus de 5 Mo est refusé avec un message clair. Ensuite « Certificat déposé : l’équipe LinguaKarl le vérifiera. » s’affiche ; le certificat apparaît « En cours de vérification » et la carte « Qualification pour enseigner » passe à « Certificat en cours de vérification ».",
+      "expected": "Sans fichier, « Choisissez le scan de votre certificat. » s’affiche, puis un message par champ manquant ; une date future ou un fichier de plus de 5 Mo est refusé avec un message clair. Ensuite « Certificat déposé : l’équipe LinguaKlar le vérifiera. » s’affiche ; le certificat apparaît « En cours de vérification » et la carte « Qualification pour enseigner » passe à « Certificat en cours de vérification ».",
       "condition": "Professeur sans certificat en attente de vérification"
     },
     {
@@ -1844,7 +1844,7 @@
         "Ouvrir la cloche et lire l’avis sur le certificat.",
         "Ouvrir l’onglet « Certificats » du profil."
       ],
-      "expected": "Vérifié : « Vérifié le … : le scan a été effacé. » suivi des niveaux que le certificat permet d’enseigner, et « Votre profil montre « organisme niveau · vérifié par LinguaKarl », jamais le numéro ni le scan. ». Refusé : « Refusé le … ; le scan a été effacé. », le motif de l’équipe et « Vous pouvez déposer un autre certificat ci-dessous. ».",
+      "expected": "Vérifié : « Vérifié le … : le scan a été effacé. » suivi des niveaux que le certificat permet d’enseigner, et « Votre profil montre « organisme niveau · vérifié par LinguaKlar », jamais le numéro ni le scan. ». Refusé : « Refusé le … ; le scan a été effacé. », le motif de l’équipe et « Vous pouvez déposer un autre certificat ci-dessous. ».",
       "condition": "Un certificat vérifié ou refusé par l’administration"
     },
     {
@@ -1991,7 +1991,7 @@
         "Se connecter : la feuille « Préparer cet appareil » propose « Autoriser » pour les notifications (ou ouvrir « Mon profil › Préférences », carte « Cet appareil »).",
         "Toucher « Autoriser », puis accepter la demande du navigateur (ou de l’application Android)."
       ],
-      "expected": "La ligne « Notifications » passe à « Autorisées » et l’appareil est abonné sans autre réglage : l’interrupteur « Notifications sur cet appareil » de l’onglet « Notifications » est activé, et le reste après rechargement. Sur iPhone ou iPad, la feuille demande d’abord d’ajouter LinguaKarl à l’écran d’accueil ; si les notifications sont bloquées, elle explique comment les autoriser."
+      "expected": "La ligne « Notifications » passe à « Autorisées » et l’appareil est abonné sans autre réglage : l’interrupteur « Notifications sur cet appareil » de l’onglet « Notifications » est activé, et le reste après rechargement. Sur iPhone ou iPad, la feuille demande d’abord d’ajouter LinguaKlar à l’écran d’accueil ; si les notifications sont bloquées, elle explique comment les autoriser."
     },
     {
       "id": "teacher.notifications.push-recevoir",
@@ -1999,11 +1999,11 @@
       "title": "Recevoir une notification sur l’appareil",
       "where": "/espace/notifications",
       "steps": [
-        "Autoriser les notifications sur l’appareil (feuille « Préparer cet appareil » ou « Mon profil › Préférences »), puis fermer LinguaKarl.",
+        "Autoriser les notifications sur l’appareil (feuille « Préparer cet appareil » ou « Mon profil › Préférences »), puis fermer LinguaKlar.",
         "Depuis un autre appareil ou un autre compte, envoyer un message à ce compte, ou attendre un nouvel avis de la cloche.",
         "Toucher ou cliquer la notification reçue."
       ],
-      "expected": "En quelques secondes, à toute heure, une notification LinguaKarl s’affiche sur l’appareil, avec vibration sur téléphone (« Nouveau message de … » sans le texte du message, ou le titre de l’avis ; « N nouvelles notifications » s’il y en a plusieurs) ; elle ouvre la bonne page. Les rappels gardent leurs heures. Rien quand LinguaKarl est ouvert au premier plan, rien pour une catégorie masquée ni pour ce qui a déjà été lu.",
+      "expected": "En quelques secondes, à toute heure, une notification LinguaKlar s’affiche sur l’appareil, avec vibration sur téléphone (« Nouveau message de … » sans le texte du message, ou le titre de l’avis ; « N nouvelles notifications » s’il y en a plusieurs) ; elle ouvre la bonne page. Les rappels gardent leurs heures. Rien quand LinguaKlar est ouvert au premier plan, rien pour une catégorie masquée ni pour ce qui a déjà été lu.",
       "condition": "Notifications activées sur l’appareil"
     },
     {
@@ -2100,7 +2100,7 @@
     {
       "id": "teacher.notes.recommandation",
       "area": "notes",
-      "title": "Répondre à « Recommanderiez-vous LinguaKarl à un collègue ? »",
+      "title": "Répondre à « Recommanderiez-vous LinguaKlar à un collègue ? »",
       "where": "/espace",
       "steps": [
         "Sur la vue d’ensemble, lire la carte de recommandation.",

@@ -15,8 +15,8 @@ export default {
   objective: 'Comprendre un règlement intérieur et un avis aux habitants, décrire un problème de logement et préciser de qui ou de quoi l’on parle avec des relatives (der Raum, in dem …).',
   grammarFocus: ['relativsaetze', 'wechselpraepositionen'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaKarl.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : avis dans le couloir, message à une voisine, accord pour le local à vélos.',
+    'Textes, dialogues et exercices originaux LinguaKlar.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKlar) : avis dans le couloir, message à une voisine, accord pour le local à vélos.',
   ],
 
   vocabulary: [

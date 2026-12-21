@@ -505,7 +505,7 @@ public class ExamResource {
      * Correction par compétence (DEV-069, DEV-070) : chaque critère de la grille est noté, avec un commentaire par
      * partie et une appréciation générale. Le résultat et la décision sont calculés une fois toutes les parties notées.
      * Examen de passage (EVO-109) : correcteur indépendant seulement (403 sinon) ; validé, il donne le certificat
-     * LinguaKarl du niveau (Identités), sans que l'indisponibilité d'Identités n'annule la correction. Autres copies :
+     * LinguaKlar du niveau (Identités), sans que l'indisponibilité d'Identités n'annule la correction. Autres copies :
      * dans les niveaux que le certificat du professeur lui permet de corriger (EVO-111, 403 avec le message d'Identités).
      */
     @POST
@@ -563,7 +563,7 @@ public class ExamResource {
         String code = null;
         if (CertificationRules.issues(graded)) {
             if (CertificationRules.certifiedLevel(graded.definition()) == null) {
-                LOG.warn("Validated passage exam outside A1 to B2: no LinguaKarl certificate");
+                LOG.warn("Validated passage exam outside A1 to B2: no LinguaKlar certificate");
             } else {
                 code = issue(graded, graderId);
             }
@@ -572,7 +572,7 @@ public class ExamResource {
     }
 
     /**
-     * Certificats LinguaKarl des tentatives (EVO-108) : codes déjà délivrés ; un examen de passage validé sans
+     * Certificats LinguaKlar des tentatives (EVO-108) : codes déjà délivrés ; un examen de passage validé sans
      * certificat (Identités indisponible à la correction) le redemande, Identités délivrant une seule fois par tentative.
      * Une indisponibilité laisse la tentative sans code, redemandé à la lecture suivante.
      */
@@ -699,7 +699,7 @@ public class ExamResource {
         return attempt;
     }
 
-    /** Vue d'une tentative avec le code de son certificat LinguaKarl déjà délivré (examen de passage validé), ou null. */
+    /** Vue d'une tentative avec le code de son certificat LinguaKlar déjà délivré (examen de passage validé), ou null. */
     private ExamView view(ExamStore.Attempt attempt, UUID callerId, boolean withFiles, boolean grader) {
         String code = CertificationRules.issues(attempt)
                 ? store.certificateCodes(List.of(attempt.id())).get(attempt.id()) : null;
@@ -838,7 +838,7 @@ public class ExamResource {
      * passage [{section, label, minutes, maxPoints, passPercent, status, startBy, startedAt, deadline, submittedAt,
      * extraMinutes, reopenedAt}] ([] sinon) ; retakeAfter : nouvel essai permis à partir de cette date (passage à
      * consolider). Examen de passage (EVO-109) : canGrade n'est vrai que pour le correcteur indépendant ;
-     * certificateCode : code du certificat LinguaKarl délivré à la réussite (LK-B1-XXXX-XXXX), null tant qu'il ne l'est
+     * certificateCode : code du certificat LinguaKlar délivré à la réussite (LK-B1-XXXX-XXXX), null tant qu'il ne l'est
      * pas et hors examen de passage validé.
      */
     public record ExamView(UUID id, UUID enrollmentId, UUID learnerId, String kind, int number, String status,
@@ -847,7 +847,7 @@ public class ExamResource {
                            String submittedAt, boolean onTime, Result result, boolean canGrade, String rule,
                            String variantLabel, JsonNode sections, String retakeAfter, String certificateCode) {}
 
-    /** certificateCode : code du certificat LinguaKarl d'un examen de passage validé, ou null (EVO-108). */
+    /** certificateCode : code du certificat LinguaKlar d'un examen de passage validé, ou null (EVO-108). */
     public record ExamSummary(UUID id, String kind, int number, String status, String title, String startedAt,
                               String submittedAt, String dueAt, String gradedAt, boolean onTime, Integer percent,
                               String decision, String rule, String variantLabel, String retakeAfter,

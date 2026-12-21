@@ -22,7 +22,7 @@ import org.jboss.logging.Logger;
 
 /**
  * Codes de vérification par SMS de Twilio Verify (EVO-096), appelés par Identités seulement, pour un compte connecté :
- * Twilio crée le code, l'envoie, le garde dix minutes et le contrôle ; LinguaKarl ne le connaît jamais. Authentification
+ * Twilio crée le code, l'envoie, le garde dix minutes et le contrôle ; LinguaKlar ne le connaît jamais. Authentification
  * par le compte Twilio (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN) sur le service Verify TWILIO_VERIFY_SERVICE_SID.
  * <p>
  * En sommeil tant que l'une des trois valeurs manque : {@link #configured()} est faux et rien n'est appelé. Ni le

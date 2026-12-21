@@ -20,7 +20,7 @@ import java.util.UUID;
 import org.linguacap.common.HttpError;
 
 /**
- * Certificats de langue (EVO-108 à EVO-110) : certificats LinguaKarl délivrés à la réussite d'un examen de passage,
+ * Certificats de langue (EVO-108 à EVO-110) : certificats LinguaKlar délivrés à la réussite d'un examen de passage,
  * certificats externes déposés avec leur scan (espace privé de Médias) et vérifiés par l'administration, qualification
  * des professeurs, rappels du délai des professeurs déjà inscrits. Événements dans la même transaction que l'action
  * (sujet certificate, ou account pour les rappels) : identity.certificate_issued, identity.certificate_revoked,
@@ -61,13 +61,13 @@ class CertificateStore {
                        OffsetDateTime fileErasedAt, String userName, String userRole, String userStatus,
                        boolean duplicate) {
 
-        boolean linguakarl() {
-            return CertificateRules.LINGUAKARL.equals(kind);
+        boolean linguaklar() {
+            return CertificateRules.LINGUAKLAR.equals(kind);
         }
 
         /** Le scan se lit encore : certificat externe à vérifier dont le fichier n'est pas effacé. */
         boolean fileAvailable() {
-            return !linguakarl() && "pending".equals(status) && fileErasedAt == null;
+            return !linguaklar() && "pending".equals(status) && fileErasedAt == null;
         }
 
         CertificateResource.PublicCertificate publicView() {
@@ -78,9 +78,9 @@ class CertificateStore {
         }
 
         CertificateResource.MyCertificate mine() {
-            if (linguakarl()) {
+            if (linguaklar()) {
                 CertificateResource.PublicCertificate view = publicView();
-                return new CertificateResource.MyLinguakarlCertificate(id, kind, levelCode, status, view.code(),
+                return new CertificateResource.MyLinguaklarCertificate(id, kind, levelCode, status, view.code(),
                         view.holderName(), view.issuedAt(), view.examTitle(), view.skills(), view.revokedAt(),
                         view.revokedReason());
             }
@@ -94,13 +94,13 @@ class CertificateStore {
     // ---- Qualification d'un professeur ----
 
     /**
-     * Colonnes SQL de la qualification du compte (expression id, alias du profil) : meilleurs certificats LinguaKarl
+     * Colonnes SQL de la qualification du compte (expression id, alias du profil) : meilleurs certificats LinguaKlar
      * valide et externe vérifié (rang 1 à 6), certificat externe à vérifier, délai et instant de la lecture.
      */
     static String qualificationColumns(String id, String profile) {
         return """
                 (select max(array_position(%1$s, c.level_code)) from identity.language_certificates c
-                 where c.user_id = %2$s and c.kind = 'linguakarl' and c.status = 'valid') as cq_linguakarl,
+                 where c.user_id = %2$s and c.kind = 'linguaklar' and c.status = 'valid') as cq_linguaklar,
                 (select max(array_position(%1$s, c.level_code)) from identity.language_certificates c
                  where c.user_id = %2$s and c.kind = 'external' and c.status = 'verified') as cq_external,
                 exists (select 1 from identity.language_certificates c
@@ -110,7 +110,7 @@ class CertificateStore {
 
     /** Qualification lue dans une ligne qui porte les colonnes {@link #qualificationColumns}. */
     static CertificateRules.Qualification qualification(ResultSet rows, String role) throws SQLException {
-        return CertificateRules.qualification(role, levelOfRank(rows.getObject("cq_linguakarl", Integer.class)),
+        return CertificateRules.qualification(role, levelOfRank(rows.getObject("cq_linguaklar", Integer.class)),
                 levelOfRank(rows.getObject("cq_external", Integer.class)), rows.getBoolean("cq_pending"),
                 rows.getObject("cq_deadline", OffsetDateTime.class), rows.getObject("cq_now", OffsetDateTime.class));
     }
@@ -146,10 +146,10 @@ class CertificateStore {
         throw HttpError.conflict(self ? qualification.newLearnerMessage() : CertificateRules.OTHERS_MESSAGE);
     }
 
-    // ---- Certificats LinguaKarl ----
+    // ---- Certificats LinguaKlar ----
 
     /**
-     * Délivre le certificat LinguaKarl d'une tentative réussie (Évaluations), rejouable : la même tentative renvoie le
+     * Délivre le certificat LinguaKlar d'une tentative réussie (Évaluations), rejouable : la même tentative renvoie le
      * même certificat (409 si elle est déjà liée à un autre élève). 404 pour un élève inconnu ou effacé. issued vrai
      * pour une nouvelle délivrance (courriel à envoyer).
      */
@@ -194,7 +194,7 @@ class CertificateStore {
                 try (PreparedStatement insert = connection.prepareStatement("""
                         insert into identity.language_certificates (id, user_id, kind, level_code, status, code,
                             holder_name, exam_attempt_id, exam_title, skills, issued_at)
-                        values (?, ?, 'linguakarl', ?, 'valid', ?, ?, ?, ?, ?::jsonb, now())
+                        values (?, ?, 'linguaklar', ?, 'valid', ?, ?, ?, ?, ?::jsonb, now())
                         on conflict (code) do nothing
                         """)) {
                     FollowerStore.bind(insert, id, learnerId, levelCode, candidate, holderName, attemptId, examTitle,
@@ -215,7 +215,7 @@ class CertificateStore {
         });
     }
 
-    /** Certificat LinguaKarl d'un code canonique, ou null (titulaire effacé : le certificat l'est avec lui). */
+    /** Certificat LinguaKlar d'un code canonique, ou null (titulaire effacé : le certificat l'est avec lui). */
     Certificate byCode(String code) {
         return db.read("read certificate", connection -> {
             List<Certificate> found = list(connection, "where c.code = ? and p.status <> 'erased'", code);
@@ -223,7 +223,7 @@ class CertificateStore {
         });
     }
 
-    /** Retrait d'un certificat LinguaKarl par l'administration (droit certificates.verify), avec motif. */
+    /** Retrait d'un certificat LinguaKlar par l'administration (droit certificates.verify), avec motif. */
     Certificate revoke(String code, UUID adminId, String reason, String requestId) {
         return db.transaction("revoke certificate", connection -> {
             UUID id = null;
@@ -264,11 +264,11 @@ class CertificateStore {
                 userId));
     }
 
-    /** Certificats montrés sur le profil : LinguaKarl valides et externes vérifiés (jamais retirés ni le scan). */
+    /** Certificats montrés sur le profil : LinguaKlar valides et externes vérifiés (jamais retirés ni le scan). */
     List<Certificate> shown(UUID userId) {
         return db.read("list profile certificates", connection -> list(connection, """
                 where c.user_id = ? and p.status <> 'erased'
-                  and (c.kind = 'linguakarl' and c.status = 'valid' or c.kind = 'external' and c.status = 'verified')
+                  and (c.kind = 'linguaklar' and c.status = 'valid' or c.kind = 'external' and c.status = 'verified')
                 order by c.level_code desc, coalesce(c.issued_at, c.decided_at) desc, c.id
                 """, userId));
     }

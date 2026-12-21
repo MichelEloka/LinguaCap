@@ -31,8 +31,8 @@ import org.linguacap.common.HttpError;
  */
 final class ModelExams {
     static final String FAMILY = "linguacap";
-    static final String MENTION = "Sujet original LinguaKarl : modèle d’entraînement de l’espace exercices, passé en"
-            + " conditions d’examen. LinguaKarl n’est affilié à aucun organisme certificateur.";
+    static final String MENTION = "Sujet original LinguaKlar : modèle d’entraînement de l’espace exercices, passé en"
+            + " conditions d’examen. LinguaKlar n’est affilié à aucun organisme certificateur.";
 
     private ModelExams() {}
 
@@ -50,14 +50,14 @@ final class ModelExams {
         return levelId + "-c" + model;
     }
 
-    /** Descripteur du format des modèles LinguaKarl d'un niveau (règle « sections », seuils du modèle). */
+    /** Descripteur du format des modèles LinguaKlar d'un niveau (règle « sections », seuils du modèle). */
     static MockFormat format(String levelId, String levelCode, List<PracticeSection> sections, int passPercent) {
         List<String> order = sections.stream().map(PracticeSection::section).toList();
         List<FormatSkill> skills = order.stream()
                 .map(section -> new FormatSkill(section, VersionDocument.sectionName(section), section)).toList();
         FormatOral oral = new FormatOral(!order.contains(VersionDocument.SPEAKING) ? "solo"
                 : "a1".equals(levelId) ? "group" : "pair", 0);
-        return new MockFormat(FAMILY, FAMILY + "-" + levelId, "Modèle LinguaKarl " + levelCode
+        return new MockFormat(FAMILY, FAMILY + "-" + levelId, "Modèle LinguaKlar " + levelCode
                 + " · format de type Goethe-Zertifikat, telc, ÖSD", null, List.of("goethe", "telc", "osd"), order,
                 skills, new FormatScoring("sections", passPercent, null, null), oral, MENTION);
     }

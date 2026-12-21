@@ -1,7 +1,7 @@
--- EVO-108 à EVO-111 · certificats LinguaKarl délivrés à la réussite d'un examen de passage (décisions du 16/12/2026).
+-- EVO-108 à EVO-111 · certificats LinguaKlar délivrés à la réussite d'un examen de passage (décisions du 16/12/2026).
 --
 -- À la correction d'un examen de passage validé (règle « passage », niveaux A1 à B2), Évaluations demande le certificat
--- LinguaKarl du niveau à Identités (POST /v1/internal/identity/certificates, rejouable : une tentative donne un seul
+-- LinguaKlar du niveau à Identités (POST /v1/internal/identity/certificates, rejouable : une tentative donne un seul
 -- certificat). Le certificat lui-même vit chez Identités (identity.language_certificates) ; exam_certificates garde
 -- seulement le code reçu, accusé de réception de la délivrance : une tentative validée sans ligne (Identités indisponible
 -- à la correction) redemande son certificat à la lecture suivante, sans jamais annuler la correction.

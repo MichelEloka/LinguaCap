@@ -1,5 +1,5 @@
 /**
- * Exports du certificat LinguaKarl, sans dépendance :
+ * Exports du certificat LinguaKlar, sans dépendance :
  * - PNG : le SVG du certificat, polices et logo intégrés en data URI (une image SVG ne charge aucune ressource
  *   externe : sans cela, le texte tomberait sur les polices du système), rendu dans un canevas A4 à 300 ppp
  *   (3508 × 2480 px), avec la résolution inscrite dans le fichier (bloc pHYs) pour s'imprimer au format A4 ;
@@ -25,7 +25,7 @@ import { buildPdf, pngPredicted, type PdfImage, type PdfLink, type PdfText } fro
 export const EXPORT_WIDTH = 3508;
 export const EXPORT_HEIGHT = 2480;
 const DPI = 300;
-const LOGO_URL = '/linguakarl-logo.png';
+const LOGO_URL = '/linguaklar-logo.png';
 
 const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
 const LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF';
@@ -179,7 +179,7 @@ function pdfTexts(certificate: PublicCertificate): PdfText[] {
   const cx = ART_WIDTH / 2;
   at(cx, LAYOUT.title, 60, 'Certificat de langue allemande');
   at(cx, LAYOUT.german, 23, `Zertifikat Deutsch · Niveau ${certificate.levelCode}`);
-  at(cx, LAYOUT.attests, 24, 'LinguaKarl atteste que');
+  at(cx, LAYOUT.attests, 24, 'LinguaKlar atteste que');
   at(cx, LAYOUT.name, 50, certificate.holderName);
   at(cx, LAYOUT.sentence, 23, `a réussi l’examen de niveau ${certificate.levelCode} du Cadre européen commun de référence pour les langues`);
   levelDescriptors[certificate.levelCode].forEach((line, index) => at(cx, LAYOUT.descriptor[index], 18.5, line));
@@ -223,18 +223,18 @@ export async function certificatePdf(certificate: PublicCertificate): Promise<Bl
     lang: 'fr-FR',
     info: {
       title: `Certificat de langue allemande ${certificate.levelCode} · ${certificate.holderName}`,
-      author: 'LinguaKarl',
+      author: 'LinguaKlar',
       subject: certificateSummary(certificate),
       keywords: `${certificate.code}, ${certificateUrl(certificate.code)}`,
-      creator: 'LinguaKarl',
+      creator: 'LinguaKlar',
     },
   });
   return new Blob([bytes], { type: 'application/pdf' });
 }
 
-/** Nom des fichiers téléchargés : `certificat-linguakarl-LK-B1-7KQ4-M2XA.pdf`. */
+/** Nom des fichiers téléchargés : `certificat-linguaklar-LK-B1-7KQ4-M2XA.pdf`. */
 export const certificateFileName = (certificate: PublicCertificate, extension: 'pdf' | 'png') =>
-  `certificat-linguakarl-${certificate.code}.${extension}`;
+  `certificat-linguaklar-${certificate.code}.${extension}`;
 
 export function downloadBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -268,7 +268,7 @@ export async function saveCertificateImage(certificate: PublicCertificate): Prom
   const file = new File([blob], certificateFileName(certificate, 'png'), { type: 'image/png' });
   if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: `Certificat ${certificate.levelCode} · LinguaKarl` });
+      await navigator.share({ files: [file], title: `Certificat ${certificate.levelCode} · LinguaKlar` });
       return 'shared';
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';
@@ -283,7 +283,7 @@ export async function shareCertificateLink(certificate: PublicCertificate): Prom
   const url = certificateUrl(certificate.code);
   if (typeof navigator.share === 'function') {
     try {
-      await navigator.share({ title: `Certificat ${certificate.levelCode} · LinguaKarl`, text: `Certificat de langue allemande ${certificate.levelCode} de ${certificate.holderName}, vérifiable sur LinguaKarl :`, url });
+      await navigator.share({ title: `Certificat ${certificate.levelCode} · LinguaKlar`, text: `Certificat de langue allemande ${certificate.levelCode} de ${certificate.holderName}, vérifiable sur LinguaKlar :`, url });
       return 'shared';
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';

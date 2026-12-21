@@ -1,7 +1,7 @@
 /**
  * Bloc « Examens blancs » de l'accueil d'un niveau (EVO-018, EVO-020), au-dessus de « Préparer une certification » : sujets
  * complets regroupés par format (filtre Tous · Goethe · telc · ÖSD quand plusieurs formats existent), chacun avec la puce de
- * son format, la durée, les épreuves, le dernier résultat ; puis les modèles LinguaKarl passés d'une traite. `?format=telc`
+ * son format, la durée, les épreuves, le dernier résultat ; puis les modèles LinguaKlar passés d'une traite. `?format=telc`
  * (recommandation « objectif certificat ») présélectionne une famille ; sans sujet au format exact, ceux qui y préparent.
  */
 import { useEffect, useMemo, useState } from 'react';
@@ -158,7 +158,7 @@ export function MockExamsBlock({ token, level, certificates, affiliation = true 
       {models.length > 0 && (
         <div className="mk-models">
           <div className="xs-group-title">
-            <h3><Layers size={14} aria-hidden="true" /> Modèles LinguaKarl</h3>
+            <h3><Layers size={14} aria-hidden="true" /> Modèles LinguaKlar</h3>
             <small>Les modèles de l’entrée certification, passés d’une traite au chronomètre.</small>
           </div>
           <div className="mk-grid lc-stagger">
@@ -166,7 +166,7 @@ export function MockExamsBlock({ token, level, certificates, affiliation = true 
           </div>
         </div>
       )}
-      <p className="xs-notice mk-block-notice"><span>Sujets originaux LinguaKarl au format de type Goethe-Zertifikat, telc, ÖSD : aucun sujet officiel n’est repris.{affiliation ? ' LinguaKarl n’est affilié à aucun organisme certificateur.' : ''}</span></p>
+      <p className="xs-notice mk-block-notice"><span>Sujets originaux LinguaKlar au format de type Goethe-Zertifikat, telc, ÖSD : aucun sujet officiel n’est repris.{affiliation ? ' LinguaKlar n’est affilié à aucun organisme certificateur.' : ''}</span></p>
     </section>
   );
 }

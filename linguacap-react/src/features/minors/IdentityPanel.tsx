@@ -45,7 +45,7 @@ function CheckState({ state, busy, onWithdraw }: { state: IdentityCheckState; bu
         <span className="mn-state-icon" aria-hidden="true"><Hourglass size={20} /></span>
         <div className="mn-state-text">
           <strong>Pièce en attente de vérification</strong>
-          <p>{identityMimeLabels[check.mimeType]} envoyée le {identityDate(check.submittedAt)}. L’équipe LinguaKarl la vérifie avant
+          <p>{identityMimeLabels[check.mimeType]} envoyée le {identityDate(check.submittedAt)}. L’équipe LinguaKlar la vérifie avant
             le {identityDate(check.expiresAt)} ; sans décision à cette date, le fichier est effacé et vous pourrez en envoyer une autre.</p>
           <div className="mn-state-actions">
             <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={onWithdraw}>
@@ -144,7 +144,7 @@ export function IdentityPanel({ token }: { token: string }) {
       const next = await sendIdentityDocument(token, file, (step, progress) => setSending({ step, progress }), controller.current.signal);
       setState(next);
       setFile(null);
-      toast('Pièce envoyée : l’équipe LinguaKarl la vérifiera.');
+      toast('Pièce envoyée : l’équipe LinguaKlar la vérifiera.');
     } catch (failure) {
       if (failure instanceof DOMException && failure.name === 'AbortError') return;
       setFileError(failure instanceof Error ? failure.message : 'L’envoi de la pièce est momentanément impossible. Réessayez.');
@@ -190,7 +190,7 @@ export function IdentityPanel({ token }: { token: string }) {
           description="Facultatif : votre accès aux élèves que vous suivez n’en dépend pas.">
           <div className="mn-identity">
             <Callout tone="info" title="Facultatif, jamais bloquant">
-              Rien ne change dans votre espace si vous n’envoyez pas de pièce. Une fois vérifiée par l’équipe LinguaKarl, le badge
+              Rien ne change dans votre espace si vous n’envoyez pas de pièce. Une fois vérifiée par l’équipe LinguaKlar, le badge
               « Identité vérifiée » apparaît à côté de votre nom pour les élèves que vous suivez et leurs professeurs. Le fichier est
               effacé dès la décision, si vous le retirez, ou au bout de 30 jours sans décision.
             </Callout>
@@ -243,11 +243,11 @@ export function IdentityPanel({ token }: { token: string }) {
           <h2>Comment ça se passe</h2>
           <ol className="mn-steps">
             <li>Vous envoyez une photo ou un PDF de votre passeport ou de votre carte d’identité.</li>
-            <li>L’équipe LinguaKarl vérifie que la pièce est lisible et correspond au nom de votre compte.</li>
+            <li>L’équipe LinguaKlar vérifie que la pièce est lisible et correspond au nom de votre compte.</li>
             <li>Le fichier est effacé dès la décision : seule la date de la vérification est gardée.</li>
           </ol>
           <h3>Qui voit le badge</h3>
-          <p className="muted">Les élèves que vous suivez, leurs professeurs et l’équipe LinguaKarl. Jamais la pièce elle-même.</p>
+          <p className="muted">Les élèves que vous suivez, leurs professeurs et l’équipe LinguaKlar. Jamais la pièce elle-même.</p>
         </section>
       </aside>
 

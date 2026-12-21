@@ -1,7 +1,7 @@
 /**
  * Petit générateur PDF (PDF 1.7), sans dépendance : une page qui porte une image pleine page, un texte invisible posé
  * aux mêmes endroits (le PDF se cherche, se copie et se lit à voix haute) et des liens cliquables. Sert au certificat
- * LinguaKarl : image du document à 300 ppp, compressée sans perte (FlateDecode avec prédicteur PNG) ou en JPEG
+ * LinguaKlar : image du document à 300 ppp, compressée sans perte (FlateDecode avec prédicteur PNG) ou en JPEG
  * (DCTDecode) si le navigateur ne sait pas compresser.
  *
  * Module pur (ni DOM ni Vite).

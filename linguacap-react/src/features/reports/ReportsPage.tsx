@@ -1,6 +1,6 @@
 /**
  * Page « Signalements » (/espace/signalements, EVO-048).
- * - `side="reporter"` : « Mes signalements » : état, réponse de l'équipe (signée « L'équipe LinguaKarl »), historique ;
+ * - `side="reporter"` : « Mes signalements » : état, réponse de l'équipe (signée « L'équipe LinguaKlar »), historique ;
  *   les réponses non vues sont marquées lues à l'affichage (le badge « Nouvelle réponse » reste jusqu'au départ). La liste
  *   ne porte pas l'historique : celui des signalements pris en charge ou clos est lu à part (dernière réponse).
  * - `side="staff"` : file de l'équipe (administration pour tout ; permission Catalogue pour les activités hors examen, Q7)
@@ -52,7 +52,7 @@ function MyReportCard({ report, events, seenNow, onOpen }: { report: Report; eve
       <p className="rp-card-text"><span>Vous :</span> {report.text}</p>
       {answer ? (
         <div className="rp-answer">
-          <span className="rp-signature"><TeamMark size={22} /> L’équipe LinguaKarl <time dateTime={answer.createdAt}>· {shortMoment(answer.createdAt)}</time></span>
+          <span className="rp-signature"><TeamMark size={22} /> L’équipe LinguaKlar <time dateTime={answer.createdAt}>· {shortMoment(answer.createdAt)}</time></span>
           <p>{answer.text}</p>
         </div>
       ) : !isClosedReport(report.status) && (

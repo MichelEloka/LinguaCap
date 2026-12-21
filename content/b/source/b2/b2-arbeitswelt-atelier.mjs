@@ -16,7 +16,7 @@ export default {
   title: 'Arbeitswelt – Werkstatt: an die Geschäftsleitung schreiben und mitdiskutieren',
   objective: 'Écrire un courriel formel à la direction au nom d’une équipe, réagir à des arguments dans une discussion sur le télétravail, expliquer à un collègue les résultats d’une enquête présentés en graphique et s’entraîner à l’épreuve d’écoute « interview ».',
   grammarFocus: [],
-  sources: ['Textes, dialogues, interview et exercices originaux LinguaKarl. Enquête interne fictive.'],
+  sources: ['Textes, dialogues, interview et exercices originaux LinguaKlar. Enquête interne fictive.'],
 
   vocabulary: [
     { word: 'Sehr geehrte Damen und Herren', partOfSpeech: 'expression', translation: 'Madame, Monsieur (formule d’appel)',

@@ -7,10 +7,10 @@
   "triggers": {
     "crons": ["*/5 * * * *"]
   },
-  // Domaine de LinguaKarl (21/12/2026) ; l'ancien, linguacap.emichfer.org, redirige vers lui (src/index.ts).
+  // Domaine de LinguaKlar (21/12/2026) ; l'ancien, linguacap.emichfer.org, redirige vers lui (src/index.ts).
   "routes": [
     {
-      "pattern": "linguakarl.emichfer.org",
+      "pattern": "linguaklar.emichfer.org",
       "custom_domain": true
     },
     {

@@ -1,4 +1,4 @@
-// Application Android LinguaKarl : Trusted Web Activity qui ouvre https://linguakarl.emichfer.org dans Chrome.
+// Application Android LinguaKlar : Trusted Web Activity qui ouvre https://linguaklar.emichfer.org dans Chrome.
 // Construite par le workflow .github/workflows/android.yml (Gradle installé par la CI, sans wrapper) ;
 // marche à suivre dans infra/android/README.md.
 pluginManagement {

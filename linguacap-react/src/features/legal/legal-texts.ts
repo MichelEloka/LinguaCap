@@ -5,18 +5,19 @@
  * (EVO-089) : éditeur, contact, droit applicable, accord d'un parent pour un élève de moins de 15 ans, hébergement,
  * transferts, durées, publicités des fiches gratuites, avis et notes. Si `LEGAL_TEXTS_VALIDATED` repassait à `false`,
  * les pages l'annonceraient en tête et les inscriptions publiques resteraient fermées.
- * Chaque version acceptée est présentée à tous les comptes, invités compris, avant d'utiliser LinguaKarl.
+ * Chaque version acceptée est présentée à tous les comptes, invités compris, avant d'utiliser LinguaKlar.
  *
  * Versions : envoyées avec chaque demande d'inscription (`termsVersion`, `privacyVersion`, format « AAAA-MM » ou
  * « AAAA-MM-JJ ») et enregistrées par Identités ; elles doivent rester égales au réglage `lingua.terms.version` du
  * service. Version du 16/12/2026 : écoles, journal des actions, camarades et classement, messages entre élèves, suiveur
  * obligatoire avant 15 ans, pièces d'identité des suiveurs, accord facultatif à l'analyse d'utilisation. Version du
- * 21/12/2026 : LinguaCap devient LinguaKarl (seul le nom change).
+ * 22/12/2026 : LinguaCap devient LinguaKlar, seul le nom change (la version du 21/12/2026 annonçait, par erreur, le nom
+ * brièvement « LinguaKarl »).
  */
-export const TERMS_VERSION = '2026-12-21';
-export const PRIVACY_VERSION = '2026-12-21';
+export const TERMS_VERSION = '2026-12-22';
+export const PRIVACY_VERSION = '2026-12-22';
 /** Ce qui change dans la version en vigueur, montré dans la fenêtre d'acceptation (vide : rien à signaler). */
-export const TERMS_CHANGES = 'LinguaCap devient LinguaKarl : seul le nom change. Le service, son éditeur, votre compte, vos données et vos droits restent les mêmes.';
+export const TERMS_CHANGES = 'LinguaCap devient LinguaKlar (« klar » veut dire « clair » en allemand) : seul le nom change. Le service, son éditeur, votre compte, vos données et vos droits restent les mêmes.';
 /** Passe à `true` quand le responsable produit a validé les deux textes (et seulement alors). */
 export const LEGAL_TEXTS_VALIDATED = true;
 
@@ -36,29 +37,29 @@ export const termsDocument: LegalDocument = {
   path: '/conditions',
   title: 'Conditions d’utilisation',
   version: TERMS_VERSION,
-  summary: 'Les règles d’usage de LinguaKarl : qui peut s’inscrire, ce que chacun s’engage à faire et ce que LinguaKarl garantit.',
+  summary: 'Les règles d’usage de LinguaKlar : qui peut s’inscrire, ce que chacun s’engage à faire et ce que LinguaKlar garantit.',
   sections: [
     { id: 'objet', title: 'Objet', blocks: [
-      'Ces conditions encadrent l’utilisation de LinguaKarl (anciennement LinguaCap), application d’apprentissage des langues (aujourd’hui l’allemand, pour des francophones), éditée par Michel Eloka, à titre individuel, domicilié à Paris (75008), France. Contact : contact@emichfer.org.',
+      'Ces conditions encadrent l’utilisation de LinguaKlar (anciennement LinguaCap), application d’apprentissage des langues (aujourd’hui l’allemand, pour des francophones), éditée par Michel Eloka, à titre individuel, domicilié à Paris (75008), France. Contact : contact@emichfer.org.',
       'En créant un compte ou en l’utilisant, vous acceptez ces conditions et la politique de confidentialité.',
     ] },
     { id: 'acces', title: 'Accès au service', blocks: [
-      'On rejoint LinguaKarl de deux façons :',
+      'On rejoint LinguaKlar de deux façons :',
       { list: [
-        'par une inscription publique, comme élève autonome ou comme professeur, avec une adresse e-mail ou, lorsque c’est proposé, un compte Google : selon le réglage de l’équipe LinguaKarl, le compte s’ouvre aussitôt ou après l’examen de la demande ;',
+        'par une inscription publique, comme élève autonome ou comme professeur, avec une adresse e-mail ou, lorsque c’est proposé, un compte Google : selon le réglage de l’équipe LinguaKlar, le compte s’ouvre aussitôt ou après l’examen de la demande ;',
         'par l’invitation d’un professeur ou de l’administration, sans examen supplémentaire ;',
-        'par une école : un professeur peut créer son école sur LinguaKarl, d’autres professeurs la rejoignent avec l’accord de son professeur principal, et un élève la rejoint par une demande acceptée par un professeur de l’école ou avec le code que l’école lui a donné.',
+        'par une école : un professeur peut créer son école sur LinguaKlar, d’autres professeurs la rejoignent avec l’accord de son professeur principal, et un élève la rejoint par une demande acceptée par un professeur de l’école ou avec le code que l’école lui a donné.',
       ] },
-      'Il faut avoir au moins 15 ans pour s’inscrire seul. Un élève de moins de 15 ans ne rejoint LinguaKarl que sur l’invitation d’un professeur ou de l’équipe LinguaKarl, qui confirme avoir l’accord écrit d’un parent ou du représentant légal de l’élève. Ce parent peut à tout moment demander l’accès aux données de l’enfant, leur correction ou la suppression du compte en écrivant à contact@emichfer.org.',
-      'Un élève de moins de 15 ans doit être suivi par un parent ou un tuteur (son « suiveur ») qui a accepté ce lien dans les 30 jours suivant l’ouverture de son compte. L’élève utilise LinguaKarl pendant ce délai ; sans suiveur au bout de 30 jours, son compte est supprimé, avec ses données. Des rappels préviennent l’élève, son professeur et le parent invité avant cette échéance.',
+      'Il faut avoir au moins 15 ans pour s’inscrire seul. Un élève de moins de 15 ans ne rejoint LinguaKlar que sur l’invitation d’un professeur ou de l’équipe LinguaKlar, qui confirme avoir l’accord écrit d’un parent ou du représentant légal de l’élève. Ce parent peut à tout moment demander l’accès aux données de l’enfant, leur correction ou la suppression du compte en écrivant à contact@emichfer.org.',
+      'Un élève de moins de 15 ans doit être suivi par un parent ou un tuteur (son « suiveur ») qui a accepté ce lien dans les 30 jours suivant l’ouverture de son compte. L’élève utilise LinguaKlar pendant ce délai ; sans suiveur au bout de 30 jours, son compte est supprimé, avec ses données. Des rappels préviennent l’élève, son professeur et le parent invité avant cette échéance.',
       'Un suiveur confirme être majeur. Il peut aussi envoyer une pièce d’identité (passeport ou carte d’identité), que l’administration vérifie ; cet envoi est facultatif et ne conditionne pas son accès.',
       'L’équipe peut refuser une demande d’inscription sans avoir à la motiver ; la demande refusée est effacée aussitôt. Un compte ouvert aussitôt peut aussi être supprimé après vérification.',
     ] },
     { id: 'compte', title: 'Votre compte', blocks: [
       { list: [
-        'Les informations que vous donnez (nom affiché, adresse e-mail, numéro de téléphone, présentation) doivent être exactes. Votre adresse e-mail est vérifiée par un lien envoyé par e-mail et, lorsque LinguaKarl vous le demande, votre numéro de téléphone par un code envoyé par SMS.',
-        'Votre adresse e-mail et votre numéro de téléphone ne sont visibles que de l’administration de LinguaKarl, qui s’en sert pour gérer les comptes et vous contacter si besoin. Seule exception : le professeur qui vous a invité voit l’adresse à laquelle il a envoyé son invitation.',
-        'Votre mot de passe est personnel : ne le communiquez à personne. LinguaKarl ne vous le demandera jamais. Si vous vous connectez avec votre compte Google, c’est Google qui vérifie votre identité.',
+        'Les informations que vous donnez (nom affiché, adresse e-mail, numéro de téléphone, présentation) doivent être exactes. Votre adresse e-mail est vérifiée par un lien envoyé par e-mail et, lorsque LinguaKlar vous le demande, votre numéro de téléphone par un code envoyé par SMS.',
+        'Votre adresse e-mail et votre numéro de téléphone ne sont visibles que de l’administration de LinguaKlar, qui s’en sert pour gérer les comptes et vous contacter si besoin. Seule exception : le professeur qui vous a invité voit l’adresse à laquelle il a envoyé son invitation.',
+        'Votre mot de passe est personnel : ne le communiquez à personne. LinguaKlar ne vous le demandera jamais. Si vous vous connectez avec votre compte Google, c’est Google qui vérifie votre identité.',
         'Signalez-nous sans attendre tout usage de votre compte que vous n’avez pas autorisé.',
       ] },
     ] },
@@ -68,11 +69,11 @@ export const termsDocument: LegalDocument = {
         'Dans une école, tous les professeurs suivent, conseillent et corrigent les élèves de l’école. Seul le professeur référent d’un élève valide son parcours et son contrat. Un professeur garde, en dehors de l’école, les élèves qu’il suit à titre personnel ; les autres professeurs ne les voient pas.',
         'Chaque action d’un professeur auprès d’un élève de l’école (message, correction, conseil, décision) est enregistrée avec son auteur et sa date, et visible des autres professeurs de l’école. Ses messages indiquent son nom et celui de l’école. L’administration voit aussi ce journal, ainsi que ses propres actions.',
         'Les élèves d’une école voient leurs camarades (prénom, initiale du nom, photo, niveau visé et progression) et un classement par niveau visé ; chacun peut s’en retirer dans « Mon profil ». Ils échangent dans le fil de l’école et par messages privés, sauf les élèves de moins de 15 ans, qui n’envoient ni ne reçoivent de messages privés.',
-        'L’administration de LinguaKarl peut suspendre ou supprimer une école ; les comptes de ses membres sont conservés.',
+        'L’administration de LinguaKlar peut suspendre ou supprimer une école ; les comptes de ses membres sont conservés.',
       ] },
     ] },
     { id: 'usage', title: 'Utilisation acceptable', blocks: [
-      'En utilisant LinguaKarl, vous vous engagez à :',
+      'En utilisant LinguaKlar, vous vous engagez à :',
       { list: [
         'respecter les autres utilisateurs, élèves comme professeurs, dans vos messages, questions et productions, comme dans le fil de votre école et vos messages à d’autres élèves ;',
         'ne publier aucun contenu illicite, haineux, violent, discriminatoire ou portant atteinte à la vie privée d’autrui ;',
@@ -81,25 +82,25 @@ export const termsDocument: LegalDocument = {
       ] },
       'Chacun peut signaler un contenu ou un message qui pose problème ; l’équipe l’examine et peut masquer un message. Dans une école, les professeurs peuvent aussi masquer un message du fil de l’école.',
     ] },
-    { id: 'contenus', title: 'Contenus de LinguaKarl', blocks: [
-      'Les leçons, exercices, sons, images et examens sont réservés à votre apprentissage personnel dans LinguaKarl. Les médias tiers sont publiés sous licence libre et crédités.',
-      'Les correspondances avec les certificats connus sont indicatives : LinguaKarl n’est affilié à aucun organisme certificateur et ne délivre pas leurs certificats. Un niveau validé dans LinguaKarl n’est pas un diplôme.',
+    { id: 'contenus', title: 'Contenus de LinguaKlar', blocks: [
+      'Les leçons, exercices, sons, images et examens sont réservés à votre apprentissage personnel dans LinguaKlar. Les médias tiers sont publiés sous licence libre et crédités.',
+      'Les correspondances avec les certificats connus sont indicatives : LinguaKlar n’est affilié à aucun organisme certificateur et ne délivre pas leurs certificats. Un niveau validé dans LinguaKlar n’est pas un diplôme.',
     ] },
     { id: 'vos-contenus', title: 'Vos contenus', blocks: [
-      'Vous restez titulaire de ce que vous produisez (messages, textes, enregistrements, ressources d’un professeur). Vous autorisez LinguaKarl à les conserver et à les montrer aux seules personnes qui en ont besoin pour votre apprentissage : votre professeur, votre correcteur, les professeurs de votre école et l’équipe. Vos messages dans le fil de l’école sont lus par ses membres ; vos messages privés à un autre élève, par lui seul, et par l’administration seulement s’ils lui sont signalés.',
+      'Vous restez titulaire de ce que vous produisez (messages, textes, enregistrements, ressources d’un professeur). Vous autorisez LinguaKlar à les conserver et à les montrer aux seules personnes qui en ont besoin pour votre apprentissage : votre professeur, votre correcteur, les professeurs de votre école et l’équipe. Vos messages dans le fil de l’école sont lus par ses membres ; vos messages privés à un autre élève, par lui seul, et par l’administration seulement s’ils lui sont signalés.',
       'Un professeur ne dépose que des ressources dont il détient les droits ou dont la licence permet l’usage avec ses élèves.',
-      'Vos avis et vos notes sur LinguaKarl (application, fonctionnalités, cours, modules, exercices, examens) ne sont lus que par l’administration, pour améliorer le service ; ni votre professeur ni les autres utilisateurs ne les voient. L’administration peut vous répondre. Ils doivent rester honnêtes et respectueux.',
+      'Vos avis et vos notes sur LinguaKlar (application, fonctionnalités, cours, modules, exercices, examens) ne sont lus que par l’administration, pour améliorer le service ; ni votre professeur ni les autres utilisateurs ne les voient. L’administration peut vous répondre. Ils doivent rester honnêtes et respectueux.',
     ] },
     { id: 'disponibilite', title: 'Disponibilité du service', blocks: [
-      'LinguaKarl est en phase pilote : ses fonctions évoluent et le service peut être interrompu pour maintenance. L’équipe s’efforce de prévenir à l’avance des interruptions prévues.',
+      'LinguaKlar est en phase pilote : ses fonctions évoluent et le service peut être interrompu pour maintenance. L’équipe s’efforce de prévenir à l’avance des interruptions prévues.',
     ] },
     { id: 'fin', title: 'Suspension et suppression du compte', blocks: [
       'L’équipe peut désactiver un compte qui ne respecte pas ces conditions, après vous en avoir informé sauf urgence.',
       'Vous pouvez supprimer votre compte à tout moment depuis « Mon profil › Sécurité ». La suppression a lieu 14 jours plus tard et vous pouvez l’annuler d’ici là. Avant, vous pouvez télécharger vos données. Sur votre demande écrite, l’administration peut aussi supprimer votre compte sans attendre ce délai.',
     ] },
     { id: 'responsabilite', title: 'Responsabilité', blocks: [
-      'LinguaKarl est conçu et entretenu avec soin, mais sans garantie de résultat : vos progrès dépendent de votre travail, et un niveau validé dans LinguaKarl ne garantit pas la réussite à un examen officiel.',
-      'L’éditeur n’est pas responsable d’un dommage dû à une cause qui ne lui est pas imputable : panne de votre appareil, de votre connexion ou d’un prestataire technique, usage du service contraire à ces conditions, cas de force majeure. Il ne répond pas non plus des contenus publiés par les utilisateurs ni des sites tiers vers lesquels LinguaKarl renvoie (annonces, vidéos YouTube).',
+      'LinguaKlar est conçu et entretenu avec soin, mais sans garantie de résultat : vos progrès dépendent de votre travail, et un niveau validé dans LinguaKlar ne garantit pas la réussite à un examen officiel.',
+      'L’éditeur n’est pas responsable d’un dommage dû à une cause qui ne lui est pas imputable : panne de votre appareil, de votre connexion ou d’un prestataire technique, usage du service contraire à ces conditions, cas de force majeure. Il ne répond pas non plus des contenus publiés par les utilisateurs ni des sites tiers vers lesquels LinguaKlar renvoie (annonces, vidéos YouTube).',
       'Rien dans ces conditions n’écarte ni ne limite la responsabilité de l’éditeur lorsque la loi l’interdit, ni les droits que vous tenez de la loi en tant que consommateur.',
     ] },
     { id: 'donnees', title: 'Données personnelles', blocks: [
@@ -111,7 +112,7 @@ export const termsDocument: LegalDocument = {
     { id: 'contact', title: 'Droit applicable et contact', blocks: [
       'Ces conditions sont soumises au droit camerounais. Si vous résidez dans un autre pays, vous gardez la protection que vous assurent les dispositions impératives de la loi de votre pays de résidence.',
       'En cas de difficulté, écrivez d’abord à contact@emichfer.org : nous cherchons avec vous une solution amiable. À défaut, le litige est porté devant les juridictions camerounaises compétentes, sauf si la loi de votre pays de résidence vous permet de saisir les juridictions de votre domicile.',
-      'Pour toute question sur LinguaKarl : contact@emichfer.org.',
+      'Pour toute question sur LinguaKlar : contact@emichfer.org.',
     ] },
   ],
 };
@@ -121,14 +122,14 @@ export const privacyDocument: LegalDocument = {
   path: '/confidentialite',
   title: 'Politique de confidentialité',
   version: PRIVACY_VERSION,
-  summary: 'Les données que LinguaKarl traite, pourquoi, qui les voit, combien de temps elles sont gardées et comment exercer vos droits.',
+  summary: 'Les données que LinguaKlar traite, pourquoi, qui les voit, combien de temps elles sont gardées et comment exercer vos droits.',
   sections: [
     { id: 'responsable', title: 'Responsable du traitement', blocks: [
-      'Le responsable du traitement est Michel Eloka, éditeur de LinguaKarl (anciennement LinguaCap) à titre individuel, domicilié à Paris (75008), France. Pour toute question sur vos données ou pour exercer vos droits : contact@emichfer.org. Aucun délégué à la protection des données n’est désigné.',
+      'Le responsable du traitement est Michel Eloka, éditeur de LinguaKlar (anciennement LinguaCap) à titre individuel, domicilié à Paris (75008), France. Pour toute question sur vos données ou pour exercer vos droits : contact@emichfer.org. Aucun délégué à la protection des données n’est désigné.',
     ] },
     { id: 'donnees', title: 'Données traitées', blocks: [
       { list: [
-        'Compte : nom affiché, adresse e-mail vérifiée, numéro de téléphone mobile vérifié par SMS lorsque LinguaKarl vous le demande, rôle, langue apprise ou langues enseignées, photo et présentation facultatives. Le mot de passe est confié au service d’authentification : LinguaKarl ne le lit jamais. Si vous vous connectez avec Google, Google nous transmet votre nom, votre adresse e-mail et, le cas échéant, votre photo de profil.',
+        'Compte : nom affiché, adresse e-mail vérifiée, numéro de téléphone mobile vérifié par SMS lorsque LinguaKlar vous le demande, rôle, langue apprise ou langues enseignées, photo et présentation facultatives. Le mot de passe est confié au service d’authentification : LinguaKlar ne le lit jamais. Si vous vous connectez avec Google, Google nous transmet votre nom, votre adresse e-mail et, le cas échéant, votre photo de profil.',
         'Inscription : rôle demandé, langues, présentation et lien professionnel d’un professeur, versions des textes acceptées et date d’acceptation, confirmation d’avoir au moins 15 ans. Élève de moins de 15 ans : la mention « moins de 15 ans » et la confirmation de l’accord d’un parent par la personne qui l’a invité, avec son auteur et sa date.',
         'Apprentissage : objectif, planning, séances, progression, réponses aux exercices, productions écrites et orales, résultats et corrections, carnet de mots et cartes de révision.',
         'Échanges : messages, questions sur le cours, signalements et notifications ; dans une école, messages du fil de l’école et messages privés entre élèves.',
@@ -136,8 +137,8 @@ export const privacyDocument: LegalDocument = {
         'Journal des actions : l’auteur d’une action (professeur ou administrateur), sa date, son type et le compte concerné, sans le contenu des messages.',
         'Suiveur : confirmation d’être majeur et, si vous choisissez de l’envoyer, une pièce d’identité (passeport ou carte d’identité), le temps de sa vérification, puis seulement la mention « identité vérifiée » avec sa date et la personne qui l’a vérifiée.',
         'Analyse de l’utilisation : votre accord ou votre refus, avec sa date.',
-        'Avis : vos avis sur LinguaKarl et ses fonctionnalités, vos notes des cours, modules, exercices et examens, les motifs choisis, votre réponse à la question « Recommanderiez-vous LinguaKarl ? », les réponses de l’équipe, l’adresse de l’écran d’où vous écrivez si vous choisissez de la joindre, et les invitations à noter déjà montrées (pour ne pas vous les reproposer).',
-        'Données techniques : journaux des services (méthode, adresse de la page sans donnée personnelle, statut, durée), sans adresse IP enregistrée par LinguaKarl ; contexte joint à un signalement (version de l’application, taille d’écran, navigateur, système).',
+        'Avis : vos avis sur LinguaKlar et ses fonctionnalités, vos notes des cours, modules, exercices et examens, les motifs choisis, votre réponse à la question « Recommanderiez-vous LinguaKlar ? », les réponses de l’équipe, l’adresse de l’écran d’où vous écrivez si vous choisissez de la joindre, et les invitations à noter déjà montrées (pour ne pas vous les reproposer).',
+        'Données techniques : journaux des services (méthode, adresse de la page sans donnée personnelle, statut, durée), sans adresse IP enregistrée par LinguaKlar ; contexte joint à un signalement (version de l’application, taille d’écran, navigateur, système).',
       ] },
     ] },
     { id: 'finalites', title: 'Pourquoi nous les traitons', blocks: [
@@ -153,7 +154,7 @@ export const privacyDocument: LegalDocument = {
         'financer le service par des annonces Google affichées dans votre espace et sur les fiches gratuites ouvertes sans compte (voir « Publicités ») ;',
         'vous écrire quand c’est nécessaire : inscription validée ou refusée, suppression programmée ou effectuée.',
       ] },
-      'Bases légales : l’exécution du contrat qui vous lie à LinguaKarl (compte, parcours, suivi, écoles, échanges, courriels de service) ; l’intérêt légitime de l’éditeur (sécurité du service, vérifications, journal des actions, protection des mineurs, amélioration du service à partir de vos avis) ; votre consentement pour l’analyse de votre utilisation, la vérification de votre pièce d’identité de suiveur, les annonces personnalisées et le lecteur YouTube, que vous pouvez retirer à tout moment.',
+      'Bases légales : l’exécution du contrat qui vous lie à LinguaKlar (compte, parcours, suivi, écoles, échanges, courriels de service) ; l’intérêt légitime de l’éditeur (sécurité du service, vérifications, journal des actions, protection des mineurs, amélioration du service à partir de vos avis) ; votre consentement pour l’analyse de votre utilisation, la vérification de votre pièce d’identité de suiveur, les annonces personnalisées et le lecteur YouTube, que vous pouvez retirer à tout moment.',
     ] },
     { id: 'destinataires', title: 'Qui y accède', blocks: [
       { list: [
@@ -161,11 +162,11 @@ export const privacyDocument: LegalDocument = {
         'votre professeur référent ou votre correcteur désigné, pour votre parcours, vos productions et vos messages ;',
         'dans une école : ses professeurs, pour votre suivi, vos productions et vos messages au professeur ; les autres membres de l’école, pour vos prénom, initiale du nom, photo, niveau visé, progression et points (sauf si vous vous retirez du classement) et pour vos messages dans le fil de l’école ;',
         'vos suiveurs (un parent, par exemple), pour une synthèse de votre progression, quand vous les avez acceptés ou, pour un élève de moins de 15 ans, quand son professeur ou l’équipe les a rattachés ;',
-        'l’administration de LinguaKarl : elle seule voit votre adresse e-mail, votre numéro de téléphone, vos avis et la pièce d’identité d’un suiveur (le professeur qui vous a invité voit seulement l’adresse à laquelle il a envoyé son invitation) ; elle voit aussi le journal des actions et ne lit un message privé entre élèves que s’il lui est signalé ;',
+        'l’administration de LinguaKlar : elle seule voit votre adresse e-mail, votre numéro de téléphone, vos avis et la pièce d’identité d’un suiveur (le professeur qui vous a invité voit seulement l’adresse à laquelle il a envoyé son invitation) ; elle voit aussi le journal des actions et ne lit un message privé entre élèves que s’il lui est signalé ;',
         'nos prestataires techniques, pour notre compte seulement : Supabase (base de données, authentification, fichiers ; hébergement en Irlande), Google Cloud Run (services ; hébergement en Belgique), Cloudflare (relais du site et vérification anti-robot), Resend (courriels) et Twilio (codes de vérification envoyés par SMS) ; Google aussi, si vous choisissez de vous connecter avec votre compte Google.',
       ] },
       'Certains de ces prestataires peuvent traiter des données hors de l’Union européenne, notamment aux États-Unis. Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne ou par le cadre de protection des données entre l’Union européenne et les États-Unis.',
-      'Vos données ne sont pas vendues. LinguaKarl ne transmet à Google ni votre nom, ni votre adresse, ni votre travail : les annonces sont choisies par Google à partir de la page affichée et de votre navigateur (voir « Publicités »).',
+      'Vos données ne sont pas vendues. LinguaKlar ne transmet à Google ni votre nom, ni votre adresse, ni votre travail : les annonces sont choisies par Google à partir de la page affichée et de votre navigateur (voir « Publicités »).',
     ] },
     { id: 'durees', title: 'Durées de conservation', blocks: [
       { list: [
@@ -195,7 +196,7 @@ export const privacyDocument: LegalDocument = {
       ] },
     ] },
     { id: 'mineurs', title: 'Mineurs', blocks: [
-      'L’inscription publique est réservée aux personnes d’au moins 15 ans. Un élève plus jeune ne rejoint LinguaKarl que sur l’invitation d’un professeur ou de l’équipe, qui confirme avoir l’accord écrit d’un parent ou du représentant légal ; cette confirmation est gardée avec son auteur et sa date.',
+      'L’inscription publique est réservée aux personnes d’au moins 15 ans. Un élève plus jeune ne rejoint LinguaKlar que sur l’invitation d’un professeur ou de l’équipe, qui confirme avoir l’accord écrit d’un parent ou du représentant légal ; cette confirmation est gardée avec son auteur et sa date.',
       'Le parent ou le représentant légal exerce les droits de l’enfant (accès, correction, suppression du compte) en écrivant à contact@emichfer.org. Aucune annonce personnalisée n’est montrée à un élève de moins de 15 ans.',
       'Un élève de moins de 15 ans doit être suivi par un parent ou un tuteur qui a accepté ce lien dans les 30 jours suivant l’ouverture de son compte ; sans suiveur au bout de ce délai, son compte est supprimé avec ses données, après des rappels à l’élève, à son professeur et au parent invité. Dans une école, il voit ses camarades et le fil de l’école, mais n’envoie ni ne reçoit de messages privés.',
     ] },
@@ -205,10 +206,10 @@ export const privacyDocument: LegalDocument = {
       'Pour un élève de moins de 15 ans, les annonces sont demandées avec le traitement des enfants : jamais d’annonce personnalisée.',
     ] },
     { id: 'stockage', title: 'Cookies et stockage dans le navigateur', blocks: [
-      'LinguaKarl lui-même n’utilise aucun traceur publicitaire ; les annonces de Google en déposent (voir « Publicités »). Le navigateur garde votre session de connexion et quelques préférences d’affichage. La vérification anti-robot de l’inscription est fournie par Cloudflare Turnstile : elle examine des informations techniques sur votre navigateur et votre appareil, dont l’adresse IP, pour distinguer une personne d’un robot, et Cloudflare s’engage à ne pas s’en servir pour de la publicité. Les vidéos du Ciné-club passent par le lecteur YouTube sans cookie, chargé seulement après votre accord.',
+      'LinguaKlar lui-même n’utilise aucun traceur publicitaire ; les annonces de Google en déposent (voir « Publicités »). Le navigateur garde votre session de connexion et quelques préférences d’affichage. La vérification anti-robot de l’inscription est fournie par Cloudflare Turnstile : elle examine des informations techniques sur votre navigateur et votre appareil, dont l’adresse IP, pour distinguer une personne d’un robot, et Cloudflare s’engage à ne pas s’en servir pour de la publicité. Les vidéos du Ciné-club passent par le lecteur YouTube sans cookie, chargé seulement après votre accord.',
     ] },
     { id: 'securite', title: 'Sécurité', blocks: [
-      'Les échanges sont chiffrés (HTTPS), chaque rôle n’accède qu’à ce dont il a besoin, les fichiers privés ne sont servis que par des adresses temporaires et les mots de passe ne sont jamais lus par LinguaKarl.',
+      'Les échanges sont chiffrés (HTTPS), chaque rôle n’accède qu’à ce dont il a besoin, les fichiers privés ne sont servis que par des adresses temporaires et les mots de passe ne sont jamais lus par LinguaKlar.',
     ] },
     { id: 'modification', title: 'Modification de cette politique', blocks: [
       'Chaque version est datée. Une nouvelle version vous est présentée à votre connexion suivante.',

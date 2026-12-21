@@ -4,7 +4,7 @@
  * - certificats de langue déposés par les professeurs et les élèves, par état : contrôles automatiques (niveau, organisme,
  *   numéro, date, doublon entre comptes), scan affiché par son adresse signée de 60 secondes (image, ou PDF ouvert dans un
  *   nouvel onglet), lien du site officiel de vérification de l'organisme, puis vérification ou refus avec un motif ;
- * - retrait d'un certificat LinguaKarl par son code, avec un motif affiché sur la page publique de vérification.
+ * - retrait d'un certificat LinguaKlar par son code, avec un motif affiché sur la page publique de vérification.
  * Le scan est effacé dès la décision. Aucune publicité dans ces écrans.
  */
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
@@ -202,7 +202,7 @@ function ExamineDialog({ token, item, onClose, onDecided }: {
   );
 }
 
-/** Retrait d'un certificat LinguaKarl : code saisi, certificat retrouvé par sa page publique, puis le motif. */
+/** Retrait d'un certificat LinguaKlar : code saisi, certificat retrouvé par sa page publique, puis le motif. */
 function RevokeByCode({ token }: { token: string }) {
   const [code, setCode] = useState('');
   const [found, setFound] = useState<PublicCertificate | null>(null);
@@ -228,7 +228,7 @@ function RevokeByCode({ token }: { token: string }) {
 
   return (
     <section className="lcert-revoke" aria-labelledby="lcert-revoke-title">
-      <h3 id="lcert-revoke-title">Retirer un certificat LinguaKarl</h3>
+      <h3 id="lcert-revoke-title">Retirer un certificat LinguaKlar</h3>
       <p className="lcert-muted">Fraude constatée ou erreur de délivrance : le certificat n’est plus valable et sa page de vérification affiche le
         retrait avec votre motif. Son titulaire est prévenu.</p>
       <form className="lcert-revoke-row" onSubmit={(event) => void search(event)}>

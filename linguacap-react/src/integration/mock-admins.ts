@@ -85,7 +85,7 @@ function requireAdmin(actor: UserRec) {
 
 function requireRight(actor: UserRec, right: AdminRight, message?: string) {
   if (!holder(actor).rights.includes(right)) {
-    throw forbidden(message ?? (right === 'invite' ? 'Votre droit d’inviter a été retiré. Contactez l’administration de LinguaKarl.'
+    throw forbidden(message ?? (right === 'invite' ? 'Votre droit d’inviter a été retiré. Contactez l’administration de LinguaKlar.'
       : `Il vous faut le droit « ${rightDetails[right].title} ».`));
   }
 }

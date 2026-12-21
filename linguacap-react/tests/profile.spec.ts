@@ -293,7 +293,7 @@ test('notifications sur cet appareil : activées, reprises par le compte connect
   await page.goto('/espace/profil?onglet=notifications&as=eleve-parcours&reset=1');
   const device = page.getByRole('switch', { name: /Notifications sur cet appareil/ });
   await expect(device).not.toBeChecked();
-  await expect(page.getByText('Désactivées : vos avis restent dans la cloche de LinguaKarl.')).toBeVisible();
+  await expect(page.getByText('Désactivées : vos avis restent dans la cloche de LinguaKlar.')).toBeVisible();
   await device.click();
   await expect(page.getByRole('status').getByText('Notifications activées sur cet appareil.')).toBeVisible();
   await expect(device).toBeChecked();

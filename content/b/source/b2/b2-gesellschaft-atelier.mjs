@@ -3,7 +3,7 @@
 // des notes en réunion et rédiger un procès-verbal de résultats pour un membre absent), erreurs typiques, entraînement au
 // format Lesen « commentaires d'opinion » (qui défend quelle opinion ?), deux missions sur grille B2 : contribution à un
 // forum (wählen ab 16 ?) et discussion simulée (gagner des habitants à la politique locale).
-// Textes, dialogues et exercices originaux LinguaKarl (ville et personnages fictifs).
+// Textes, dialogues et exercices originaux LinguaKlar (ville et personnages fictifs).
 import { aide, C2, choice, fill, order, match, speakB2, GRIDS } from '../../lib.mjs';
 
 /** Commentaire d'opinion : qui défend cette opinion ? Libellés de même longueur, dans l'ordre des commentaires. */
@@ -16,7 +16,7 @@ export default {
   title: 'Gesellschaft – Werkstatt: Stellung beziehen, protokollieren, mitdiskutieren',
   objective: 'Rédiger une contribution argumentée à un forum, réagir à des arguments dans une discussion, prendre des notes en réunion et en tirer un procès-verbal de résultats, repérer les opinions de plusieurs commentaires et défendre un point de vue dans une discussion simulée.',
   grammarFocus: [],
-  sources: ['Textes, dialogues et exercices originaux LinguaKarl (ville et personnages fictifs).'],
+  sources: ['Textes, dialogues et exercices originaux LinguaKlar (ville et personnages fictifs).'],
 
   vocabulary: [
     { word: 'Meiner Ansicht nach …', partOfSpeech: 'expression', translation: 'À mon avis…',

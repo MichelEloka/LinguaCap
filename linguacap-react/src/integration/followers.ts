@@ -190,7 +190,7 @@ export const followStatusLabels: Record<FollowStatus, { label: string; tone: 'gr
 };
 
 export const mockSectionLabels: Record<string, string> = { lesen: 'Lesen', hoeren: 'Hören', schreiben: 'Schreiben', sprechen: 'Sprechen' };
-export const mockFamilyLabels: Record<string, string> = { goethe: 'Goethe', telc: 'telc', osd: 'ÖSD', testdaf: 'TestDaF', linguacap: 'LinguaKarl' };
+export const mockFamilyLabels: Record<string, string> = { goethe: 'Goethe', telc: 'telc', osd: 'ÖSD', testdaf: 'TestDaF', linguacap: 'LinguaKlar' };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Lectures sûres (un champ absent ou inattendu ne casse jamais l'écran)
@@ -305,7 +305,7 @@ export const followerSees = [
 export const followerNeverSees = [
   'Ses réponses, ses copies, ses textes et ses enregistrements',
   'Les notes et commentaires de ses professeurs',
-  'Ses échanges avec son professeur, son correcteur ou l’équipe LinguaKarl',
+  'Ses échanges avec son professeur, son correcteur ou l’équipe LinguaKlar',
   'Ses autres suiveurs et leurs messages',
   'Son contrat, son carnet de mots, son adresse',
 ] as const;
@@ -320,7 +320,7 @@ export const learnerFollowerSees = [
 export const learnerFollowerNeverSees = [
   'Vos réponses, vos copies, vos textes et vos enregistrements',
   'Les notes et commentaires de vos professeurs',
-  'Vos échanges avec votre professeur, votre correcteur ou l’équipe LinguaKarl',
+  'Vos échanges avec votre professeur, votre correcteur ou l’équipe LinguaKlar',
   'Vos autres suiveurs et leurs messages',
   'Votre contrat, votre carnet de mots, votre adresse',
 ] as const;

@@ -532,7 +532,7 @@ public class MessageResource {
             Person person = names.people().get(row.authorId());
             authorName = person != null ? person.name() : ExchangeRules.FORMER_STAFF;
         }
-        // L'équipe vue par l'élève reste « L'équipe LinguaKarl » : seul un professeur porte le nom de son école.
+        // L'équipe vue par l'élève reste « L'équipe LinguaKlar » : seul un professeur porte le nom de son école.
         String school = ExchangeRules.TEACHER.equals(row.authorRole()) ? row.authorSchoolName() : null;
         return new ThreadMessage(row.id(), row.authorId(), row.authorRole(), authorName, visibleText(caller, row),
                 instant(row.sentAt()), row.alertId(), row.authorId().equals(caller.id()), readByOther(learner, row, reads),

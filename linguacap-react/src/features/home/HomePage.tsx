@@ -53,7 +53,7 @@ function SectionHead({ eyebrow, title, id, children }: { eyebrow: string; title:
 }
 
 /**
- * Langues de LinguaKarl : les langues ouvertes en avant avec leurs niveaux publiés (catalogue, GET /public/languages) et la
+ * Langues de LinguaKlar : les langues ouvertes en avant avec leurs niveaux publiés (catalogue, GET /public/languages) et la
  * correspondance de ces niveaux avec les certificats connus (EVO-019, bloc repliable, fermé), les suivantes annoncées. Sans
  * la liste publique, les langues ouvertes s'affichent sans niveau.
  */
@@ -91,7 +91,7 @@ function LanguagesSection() {
             </article>
           ))}
           <div className="home-lang-soon">
-            <p className="home-lang-soon-title"><Clock3 size={15} aria-hidden="true" /> {languageStatusLabels.coming_soon} sur LinguaKarl</p>
+            <p className="home-lang-soon-title"><Clock3 size={15} aria-hidden="true" /> {languageStatusLabels.coming_soon} sur LinguaKlar</p>
             <ul className="home-lang-grid lc-stagger" aria-label="Langues bientôt disponibles">
               {soonLanguages.map((language) => (
                 <li key={language.id} className="home-lang">
@@ -191,12 +191,12 @@ function MobileAppSection() {
   const toast = useToast();
   const direct = install.canPrompt && !install.installed;
   async function installNow() {
-    if (await promptInstall() === 'accepted') toast('LinguaKarl est installée : retrouvez-la sur votre écran d’accueil.');
+    if (await promptInstall() === 'accepted') toast('LinguaKlar est installée : retrouvez-la sur votre écran d’accueil.');
   }
   return (
     <section className="home-section home-app" id="application" aria-labelledby="home-app-title">
       <div className="container home-split">
-        <SectionHead eyebrow="Application mobile" title="LinguaKarl dans votre poche, sur Android et iPhone." id="home-app-title" />
+        <SectionHead eyebrow="Application mobile" title="LinguaKlar dans votre poche, sur Android et iPhone." id="home-app-title" />
         <div className="home-app-body">
           <div className="home-app-copy">
             <p className="home-app-intro">Installez l’application depuis votre navigateur, en quelques secondes : une icône sur l’écran d’accueil,
@@ -212,7 +212,7 @@ function MobileAppSection() {
           </div>
           <div className="home-app-icon" aria-hidden="true">
             <LogoMark size={64} />
-            <small>LinguaKarl</small>
+            <small>LinguaKlar</small>
           </div>
         </div>
       </div>
@@ -335,7 +335,7 @@ export default function HomePage() {
       <section className="home-section" id="en-ligne" aria-labelledby="home-paths-title">
         <div className="container home-split">
           <SectionHead eyebrow="Cours d’allemand en ligne" title="Du premier mot à l’examen, à votre rythme." id="home-paths-title">
-            Que vous débutiez, repreniez l’allemand ou prépariez un examen, LinguaKarl construit votre parcours à partir de votre niveau
+            Que vous débutiez, repreniez l’allemand ou prépariez un examen, LinguaKlar construit votre parcours à partir de votre niveau
             et de votre objectif, avec des explications pensées pour les francophones.
           </SectionHead>
           <div className="home-roles lc-stagger">
@@ -374,7 +374,7 @@ export default function HomePage() {
 
       <section className="home-section" id="espaces">
         <div className="container home-split">
-          <SectionHead eyebrow={isApiMode ? 'Pour qui' : 'Démonstration'} title={isApiMode ? 'Les espaces LinguaKarl' : 'Explorez les trois espaces'}>
+          <SectionHead eyebrow={isApiMode ? 'Pour qui' : 'Démonstration'} title={isApiMode ? 'Les espaces LinguaKlar' : 'Explorez les trois espaces'}>
             {!isApiMode && 'Les comptes et les contenus présentés ici sont des exemples.'}
           </SectionHead>
           <div className="home-roles lc-stagger">

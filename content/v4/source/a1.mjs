@@ -15,7 +15,7 @@ export default [
       "Entschuldigung, wo ist die nächste Apotheke?",
     ],
     sources: [
-      "Textes, dialogue et exercices originaux LinguaKarl V4.",
+      "Textes, dialogue et exercices originaux LinguaKlar V4.",
       "Repères de progression : Deutsch im Blick, chapitre 7 « Gesundheit und Fitness » et descripteurs A1 du CECRL.",
     ],
     guide: [
@@ -80,7 +80,7 @@ export default [
       "Ich steige am Rathaus aus.",
     ],
     sources: [
-      "Textes, dialogue et exercices originaux LinguaKarl V4.",
+      "Textes, dialogue et exercices originaux LinguaKlar V4.",
       "Repères de progression : Deutsch im Blick, chapitre 1 « Mit dem Bus zur Uni », et Der und mehr, chapitre « Die Stadt ».",
     ],
     guide: [

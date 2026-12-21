@@ -3,15 +3,15 @@
  * `frame-src`), chargé uniquement après un clic explicite. Avant ce clic, rien ne part vers YouTube : ni cadre, ni
  * vignette, ni préconnexion. L'accord peut être mémorisé sur l'appareil (`lc-youtube-consent`) puis retiré.
  *
- * L'élève manipule la vidéo par LinguaKarl (EVO-083) : les commandes, le clavier et le plein écran de YouTube sont
+ * L'élève manipule la vidéo par LinguaKlar (EVO-083) : les commandes, le clavier et le plein écran de YouTube sont
  * coupés (paramètres officiels `controls=0`, `disablekb=1`, `fs=0`) et la barre « Commandes du lecteur YouTube » pilote
  * le cadre par son API `postMessage` (`enablejsapi=1`), sans script externe : lecture et pause, reculer et avancer de
- * 10 s, position dans la séquence (jamais en dehors), vitesse, sous-titres allemands, son, plein écran de LinguaKarl.
+ * 10 s, position dans la séquence (jamais en dehors), vitesse, sous-titres allemands, son, plein écran de LinguaKlar.
  * Les règles de YouTube interdisent tout calque posé sur le lecteur, et toute retouche de son logo : l'image et la barre
  * forment un seul bloc sombre, la barre collée sous l'image, jamais dessus. Pendant la lecture, la barre s'atténue après
  * 3 s sans geste et se rallume au toucher de l'image (le lecteur relance ou met en pause : la barre suit son état), au
  * passage de la souris ou au clavier ; en plein écran, elle s'efface et laisse l'image seule sur fond noir. Le lien
- * « Regarder sur YouTube » de la barre, aux couleurs de LinguaKarl avec une icône neutre, ouvre la vidéo au moment
+ * « Regarder sur YouTube » de la barre, aux couleurs de LinguaKlar avec une icône neutre, ouvre la vidéo au moment
  * regardé. La séquence s'arrête d'elle-même à sa fin.
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MutableRefObject, type ReactNode } from 'react';
@@ -105,7 +105,7 @@ function ConsentGate({ title, watchUrl, onGrant }: { title: string; watchUrl: st
 
 /**
  * Lecteur d'une séquence : écran d'accord, puis cadre YouTube borné à [start, end] avec sous-titres allemands, piloté
- * par la barre de LinguaKarl. `controlsRef` donne les commandes au parent (éditeur : « Prendre le temps actuel ») ;
+ * par la barre de LinguaKlar. `controlsRef` donne les commandes au parent (éditeur : « Prendre le temps actuel ») ;
  * `onTime` suit le temps courant.
  */
 export function YoutubePlayer({ videoId, title, start, end, watchUrl, controlsRef, onTime, onEnded, actions, showReplay = true }: {

@@ -12,7 +12,7 @@ import org.linguacap.catalogue.VersionDocument.PracticeSection;
  * transcription servie, mention de non-affiliation. Publiable telle quelle (3 sujets).
  */
 final class ExamBanks {
-    static final String NOTICE = "Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKarl n’est affilié à aucun organisme"
+    static final String NOTICE = "Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKlar n’est affilié à aucun organisme"
             + " certificateur.";
 
     private ExamBanks() {}

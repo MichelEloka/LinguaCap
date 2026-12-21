@@ -1,5 +1,5 @@
 /**
- * « Donner mon avis » (EVO-091), ouvert depuis le menu du compte : avis sur LinguaKarl en général ou sur une fonctionnalité
+ * « Donner mon avis » (EVO-091), ouvert depuis le menu du compte : avis sur LinguaKlar en général ou sur une fonctionnalité
  * (rubrique de l'espace de l'appelant ou commune), note facultative de la fonctionnalité, écran actuel joint si l'on veut.
  * Lu par l'administration seule, qui répond dans « Mes retours ». Un problème se signale à part (« Signaler un problème »).
  */
@@ -75,7 +75,7 @@ export function FeedbackDialog({ token, role, screen, onClose, onReportProblem }
         </>}>
         <div className="fb-thanks" role="status">
           <span className="fb-thanks-icon" aria-hidden="true"><CheckCircle2 size={30} /></span>
-          <strong>L’équipe LinguaKarl le lira avec attention.</strong>
+          <strong>L’équipe LinguaKlar le lira avec attention.</strong>
           <p>Vous serez prévenu dans la cloche quand elle vous répond. Retrouvez vos avis et vos notes à tout moment dans
             « Mes retours ».</p>
         </div>
@@ -84,14 +84,14 @@ export function FeedbackDialog({ token, role, screen, onClose, onReportProblem }
   }
 
   return (
-    <Drawer title="Votre avis sur LinguaKarl" description="Ce qui vous plaît, ce qui vous manque, ce qui pourrait être plus simple." onClose={onClose}
+    <Drawer title="Votre avis sur LinguaKlar" description="Ce qui vous plaît, ce qui vous manque, ce qui pourrait être plus simple." onClose={onClose}
       footer={<>
         <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>Annuler</button>
         <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>{busy ? 'Envoi…' : 'Envoyer mon avis'}</button>
       </>}>
       <form id={formId} className="fb-dialog" onSubmit={(event) => { event.preventDefault(); void submit(); }} noValidate>
         <Segmented<Scope> label="Sujet de l’avis" value={scope} onChange={(value) => { setScope(value); setError(''); }}
-          options={[{ value: 'app', label: 'LinguaKarl en général' }, { value: 'feature', label: 'Une fonctionnalité' }]} />
+          options={[{ value: 'app', label: 'LinguaKlar en général' }, { value: 'feature', label: 'Une fonctionnalité' }]} />
 
         {scope === 'feature' && (
           <>
@@ -128,7 +128,7 @@ export function FeedbackDialog({ token, role, screen, onClose, onReportProblem }
 
         {error && <p className="inline-message warning" role="alert">{error}</p>}
 
-        <p className="fb-dialog-note">Votre avis n’est lu que par l’équipe LinguaKarl : ni votre professeur ni les autres utilisateurs ne le voient.</p>
+        <p className="fb-dialog-note">Votre avis n’est lu que par l’équipe LinguaKlar : ni votre professeur ni les autres utilisateurs ne le voient.</p>
         {onReportProblem && (
           <p className="fb-dialog-note">
             Quelque chose ne marche pas ?{' '}

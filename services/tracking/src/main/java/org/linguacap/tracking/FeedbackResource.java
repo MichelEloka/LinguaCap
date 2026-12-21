@@ -32,10 +32,10 @@ import org.linguacap.tracking.FeedbackStore.ReplyRow;
 import org.linguacap.tracking.ReportResource.PersonView;
 
 /**
- * Avis et notes (EVO-091). Tout compte donne son avis sur LinguaKarl ou une fonctionnalité, note les contenus qu'il suit
- * et répond, de loin en loin, à « Recommanderiez-vous LinguaKarl ? » ; le serveur décide des invitations à noter, sur tous
+ * Avis et notes (EVO-091). Tout compte donne son avis sur LinguaKlar ou une fonctionnalité, note les contenus qu'il suit
+ * et répond, de loin en loin, à « Recommanderiez-vous LinguaKlar ? » ; le serveur décide des invitations à noter, sur tous
  * les appareils. L'administration seule (tout administrateur, sans droit délégable) lit la boîte de réception, répond,
- * marque « traité » et suit les indicateurs ; l'auteur lit les réponses signées « L'équipe LinguaKarl » dans « Mes
+ * marque « traité » et suit les indicateurs ; l'auteur lit les réponses signées « L'équipe LinguaKlar » dans « Mes
  * retours ». Indépendant des avis des testeurs (EVO-058) et des signalements (EVO-048).
  */
 @Path("/v1/feedback")
@@ -66,7 +66,7 @@ public class FeedbackResource {
     }
 
     /**
-     * Avis sur LinguaKarl (app) ou une fonctionnalité (feature, rubrique de son profil ou commune) : 201, ou 200 et le même
+     * Avis sur LinguaKlar (app) ou une fonctionnalité (feature, rubrique de son profil ou commune) : 201, ou 200 et le même
      * avis si clientId est rejoué ; 409 au-delà de 5 avis par jour.
      */
     @POST
@@ -120,7 +120,7 @@ public class FeedbackResource {
     }
 
     /**
-     * « Recommanderiez-vous LinguaKarl ? » de 0 à 10 : élève, professeur, suiveur (403 sinon) ; 201, ou 200 et la même
+     * « Recommanderiez-vous LinguaKlar ? » de 0 à 10 : élève, professeur, suiveur (403 sinon) ; 201, ou 200 et la même
      * réponse si clientId est rejoué ; 409 si une réponse date de moins de 80 jours.
      */
     @POST
@@ -279,7 +279,7 @@ public class FeedbackResource {
     }
 
     /**
-     * Avis servi. Pour l'auteur : sans auteur ni drapeau de compte de test, réponses signées « L'équipe LinguaKarl ». Pour
+     * Avis servi. Pour l'auteur : sans auteur ni drapeau de compte de test, réponses signées « L'équipe LinguaKlar ». Pour
      * l'administration : auteur nommé (« Compte supprimé » après effacement), signataire nommé (« Ancien membre de
      * l'équipe » après son effacement).
      */

@@ -1,6 +1,6 @@
 /**
- * Encodeur de QR code (ISO/CEI 18004), sans dépendance, réduit à ce qu'imprime le certificat LinguaKarl : l'adresse de
- * vérification (`https://linguakarl.emichfer.org/certificat/LK-B1-7KQ4-M2XA`, 58 octets). Mode octet (UTF-8), niveau de
+ * Encodeur de QR code (ISO/CEI 18004), sans dépendance, réduit à ce qu'imprime le certificat LinguaKlar : l'adresse de
+ * vérification (`https://linguaklar.emichfer.org/certificat/LK-B1-7KQ4-M2XA`, 58 octets). Mode octet (UTF-8), niveau de
  * correction M (15 % de modules abîmés tolérés), versions 1 à 6 (21 à 41 modules de côté, 106 octets au plus) ; la
  * plus petite version qui suffit est choisie, puis le masque de moindre pénalité (règles N1 à N4 de la norme).
  *

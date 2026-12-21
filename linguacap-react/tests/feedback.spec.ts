@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 
 // Avis et notes, côté utilisateur (EVO-091) sur le simulateur (`npm run dev:mock`, port 5191) : « Donner mon avis » depuis
-// le menu du compte (LinguaKarl en général, une fonctionnalité avec une note), « Mes retours », boutons « Noter ce cours »
+// le menu du compte (LinguaKlar en général, une fonctionnalité avec une note), « Mes retours », boutons « Noter ce cours »
 // et « Noter ce module » de la bibliothèque, invitation à noter en fin de révision des cartes, note de recommandation
 // (proposée dans le simulateur seulement avec `?note-recommandation`), et affichage à 390 px. Les rubriques des avis sur
 // une fonctionnalité doivent exister dans le catalogue des testeurs (même identifiant `profil.rubrique`).
@@ -12,7 +12,7 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 test.describe.configure({ timeout: 90_000 });
 
 const horizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-const feedbackDialog = (page: Page) => page.getByRole('dialog', { name: 'Votre avis sur LinguaKarl' });
+const feedbackDialog = (page: Page) => page.getByRole('dialog', { name: 'Votre avis sur LinguaKlar' });
 
 async function openFeedback(page: Page, name: string) {
   await page.getByRole('button', { name: `Compte de ${name}` }).click();
@@ -66,7 +66,7 @@ test('« Donner mon avis » : avis général puis avis noté sur une fonctionnal
   await expect(page).toHaveURL(/\/espace\/mes-retours$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Mes retours' })).toBeVisible();
   const items = page.locator('.fb-item');
-  await expect(items.filter({ hasText: 'Les séances courtes me conviennent très bien' })).toContainText('LinguaKarl en général');
+  await expect(items.filter({ hasText: 'Les séances courtes me conviennent très bien' })).toContainText('LinguaKlar en général');
   await expect(items.filter({ hasText: 'Les séances courtes me conviennent très bien' })).toContainText('Envoyé');
   await expect(items.filter({ hasText: 'J’aimerais trier le carnet par module.' })).toContainText('Fonctionnalité · Carnet de mots');
   // L'avis déjà traité de Nora (thème sombre) figure dans « Vous avez dit, nous avons fait ».
@@ -147,7 +147,7 @@ test('cartes : invitation à noter en fin de révision, une seule fois', async (
 test('note de recommandation : de 0 à 10 au clavier, commentaire, plus proposée ensuite', async ({ page }) => {
   await page.goto('/espace?as=eleve-parcours&reset=1&note-recommandation');
   const card = page.locator('.fb-nps');
-  await expect(card.getByRole('heading', { name: 'Recommanderiez-vous LinguaKarl à un proche ?' })).toBeVisible();
+  await expect(card.getByRole('heading', { name: 'Recommanderiez-vous LinguaKlar à un proche ?' })).toBeVisible();
   await card.getByRole('button', { name: 'Envoyer ma réponse' }).click();
   await expect(card.getByText('Choisissez une note de 0 à 10.')).toBeVisible();
   await card.getByRole('radio', { name: '8', exact: true }).click();

@@ -19,7 +19,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 /**
- * Certificats LinguaKarl et professeurs certifiés (EVO-108 à EVO-111) côté Évaluations : correcteur indépendant de
+ * Certificats LinguaKlar et professeurs certifiés (EVO-108 à EVO-111) côté Évaluations : correcteur indépendant de
  * l'examen de passage, comptes de la cloche, limite de niveau des professeurs et demande de certificat à Identités.
  */
 class CertificationRulesTest {
@@ -206,7 +206,7 @@ class CertificationRulesTest {
                 JSON.createArrayNode())), "examen blanc du cours : aucun certificat");
         ExamStore.Attempt c1 = attempt(LEARNER, true, "graded", "validated", definition("C1"), sections(90, 90, 90, 90));
         assertTrue(CertificationRules.issues(c1));
-        assertNull(CertificationRules.certifiedLevel(c1.definition()), "LinguaKarl certifie de A1 à B2");
+        assertNull(CertificationRules.certifiedLevel(c1.definition()), "LinguaKlar certifie de A1 à B2");
         assertNull(CertificationRules.request(JSON, c1));
         assertEquals("A2", CertificationRules.certifiedLevel(JSON.createObjectNode().put("levelId", "a2")));
     }

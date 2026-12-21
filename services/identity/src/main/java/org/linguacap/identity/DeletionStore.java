@@ -34,7 +34,7 @@ class DeletionStore {
     static final String STALE_PROCESSING = "30 minutes";
     private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() {};
     private static final String ADMIN_VIEW = """
-            select d.id, d.user_id, p.display_name, p.role, d.status, d.requested_by_role, case when rb.admin_rank = 'super' then 'L’équipe LinguaKarl' else rb.display_name end as requested_by_name,
+            select d.id, d.user_id, p.display_name, p.role, d.status, d.requested_by_role, case when rb.admin_rank = 'super' then 'L’équipe LinguaKlar' else rb.display_name end as requested_by_name,
                    d.requested_at, d.scheduled_for, d.reason, d.steps::text as steps, d.last_error, d.cancelled_at,
                    d.completed_at,
                    case when p.role = 'teacher' then (select count(*) from identity.profiles l
@@ -536,7 +536,7 @@ class DeletionStore {
                     "delete from identity.identity_checks where follower_id = ?", userId));
             counts.put("identityDecisions", update(connection,
                     "update identity.identity_checks set decided_by = null where decided_by = ?", userId));
-            // EVO-108 à EVO-111 : certificats (un certificat LinguaKarl n'est plus vérifiable), rappels et demandes
+            // EVO-108 à EVO-111 : certificats (un certificat LinguaKlar n'est plus vérifiable), rappels et demandes
             // « Devenir professeur » de la personne effacés (scans effacés par l'étape Médias) ; une décision prise par
             // un administrateur supprimé reste, sans son auteur.
             counts.putAll(CertificateStore.erase(connection, userId));

@@ -3,7 +3,7 @@
   "key": "a1-m1",
   "label": "Sujet 1",
   "title": "Essai · Ein Tag im Zoo",
-  "description": "Sujet d’essai de la recette : une visite au zoo, une partie par compétence.\n\nExamen blanc complet, chronométré : Hören 20 min · Lesen und Schreiben 45 min · Sprechen 15 min. Oral en groupe simulé (partenaires enregistrés), sans préparation. Seuil retenu par LinguaKarl : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaKarl au format de type Start Deutsch 1 / telc Deutsch A1. LinguaKarl n’est affilié à aucun organisme certificateur.",
+  "description": "Sujet d’essai de la recette : une visite au zoo, une partie par compétence.\n\nExamen blanc complet, chronométré : Hören 20 min · Lesen und Schreiben 45 min · Sprechen 15 min. Oral en groupe simulé (partenaires enregistrés), sans préparation. Seuil retenu par LinguaKlar : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaKlar au format de type Start Deutsch 1 / telc Deutsch A1. LinguaKlar n’est affilié à aucun organisme certificateur.",
   "format": {
     "family": "telc",
     "id": "telc-a1",
@@ -64,12 +64,12 @@
       "mode": "group",
       "preparationMinutes": 0
     },
-    "mention": "Sujet original LinguaKarl au format de type Start Deutsch 1 / telc Deutsch A1. LinguaKarl n’est affilié à aucun organisme certificateur."
+    "mention": "Sujet original LinguaKlar au format de type Start Deutsch 1 / telc Deutsch A1. LinguaKlar n’est affilié à aucun organisme certificateur."
   },
   "totalMinutes": 80,
   "writtenMinutes": 65,
   "sources": [
-    "Sujet original LinguaKarl, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+    "Sujet original LinguaKlar, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
   ],
   "audioProfile": "a1-suite",
   "layer": "content/blancs/source/_essai/a1/telc-1.mjs",

@@ -286,7 +286,7 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
 
   const composerNode = thread && (thread.canWrite ? (
     <MessageComposer label={`Écrire à ${name}`} onSend={send} autoFocus={autoFocus} suggestions={suggestions}
-      placeholder={side !== 'learner' ? `Écrire à ${first}…` : channel === 'team' ? 'Écrire à l’équipe LinguaKarl…' : `Écrire à ${first}…`}
+      placeholder={side !== 'learner' ? `Écrire à ${first}…` : channel === 'team' ? 'Écrire à l’équipe LinguaKlar…' : `Écrire à ${first}…`}
       note={alertId ? 'Message rattaché à l’alerte en cours' : channel === 'follower' ? 'Fil privé : ni le professeur ni le correcteur ne le lisent' : undefined} />
   ) : closedFollower ? (
     <div className="ex-readonly is-closed" role="status"><Lock size={15} aria-hidden="true" />
@@ -362,7 +362,7 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
                           <time dateTime={message.sentAt} title={fullMoment(message.sentAt)}>{formatClock(message.sentAt)}</time>
                         </div>
                         {reportable && <MessageMenu token={token} messageId={message.id} excerpt={message.text}
-                          authorName={side === 'learner' && message.authorRole === 'admin' ? 'L’équipe LinguaKarl' : message.authorName} />}
+                          authorName={side === 'learner' && message.authorRole === 'admin' ? 'L’équipe LinguaKlar' : message.authorName} />}
                       </article>
                       {message === lastOwn && message.readByOther && !pending.length && (
                         <p className="ex-seen"><CheckCheck size={14} aria-hidden="true" /> Lu</p>

@@ -1,4 +1,4 @@
-# LinguaKarl — Backlog de développement du MVP
+# LinguaKlar — Backlog de développement du MVP
 
 Travailler sur `develop` dans l’ordre des incréments. Le [cahier des charges](CAHIER_DES_CHARGES.md) définit les règles métier, l’[architecture](ARCHITECTURE.md) les échanges entre les services et le [plan de déploiement](PLAN_DEPLOIEMENT.md) les contrôles CI et la mise en ligne. Le premier parcours part d’une invitation et va jusqu’au résultat d’une séance A1 avec un visuel et un audio.
 
@@ -13,7 +13,7 @@ Travailler sur `develop` dans l’ordre des incréments. Le [cahier des charges]
 - [x] DEV-007 Initialiser Supabase CLI et les migrations du PostgreSQL commun. Démarrer la base, Auth, Storage et la boîte e-mail locale. Ajouter des données fictives reproductibles pour les tests.
 - [x] DEV-008 Créer un schéma privé et un rôle SQL d’exécution par service. Configurer JDBC avec des pools bornés et préparer le pooler Supabase en mode session sur TLS pour les services hébergés.
 - [x] DEV-009 Tester le démarrage d’une première image Quarkus et l’appel d’un service depuis la passerelle locale. Vérifier qu’un rôle SQL ne peut pas consulter ni modifier les tables d’un autre service. Valider ensuite les identités IAM et la connexion JDBC à la première recette Cloud Run.
-- [x] DEV-010 Connecter l’interface à l’API LinguaKarl et configurer le client public Supabase pour Auth et les transferts Storage autorisés. Remonter les erreurs de configuration dans le bon environnement.
+- [x] DEV-010 Connecter l’interface à l’API LinguaKlar et configurer le client public Supabase pour Auth et les transferts Storage autorisés. Remonter les erreurs de configuration dans le bon environnement.
 - [x] DEV-011 Ajouter la CI GitHub Actions dès l’incrément 1 dans `.github/workflows/ci.yml`. Sur les push et pull requests vers `develop` et `production`, vérifier les types, les tests et le build npm, exécuter `./mvnw --batch-mode verify` et tester le démarrage d’une première image. Utiliser des données de test et rendre les résultats CI requis pour fusionner vers `production`.
 
 ## Incrément 2 · Ouvrir les comptes et protéger les données
@@ -100,7 +100,7 @@ La préparation des contenus A1 et A2 peut commencer en parallèle dès que la s
 - [x] DEV-067 Réutiliser l’autocorrection des questions fermées dans les évaluations. Garder les productions écrites et orales ouvertes à la correction humaine.
 - [x] DEV-068 Créer la file des corrections du professeur et du correcteur désigné. Lier les productions à la grille de leur examen.
 - [x] DEV-069 Développer le formulaire de correction par compétence avec note et commentaire. Enregistrer la date de correction séparément de la date de remise.
-- [x] DEV-070 Calculer la décision lorsque toutes les corrections obligatoires sont terminées. Afficher les états en attente de correction, validé dans LinguaKarl et à consolider avec les retours par compétence.
+- [x] DEV-070 Calculer la décision lorsque toutes les corrections obligatoires sont terminées. Afficher les états en attente de correction, validé dans LinguaKlar et à consolider avec les retours par compétence.
 - [x] DEV-071 Ajouter la nouvelle tentative et l’historique des tentatives précédentes.
 - [x] DEV-072 Tester l’examen accompagné et l’examen autonome, le refus de lecture d’un audio par un tiers, la remise à temps corrigée après l’échéance et la nouvelle tentative après un résultat à consolider.
 
@@ -132,7 +132,7 @@ La préparation des contenus A1 et A2 peut commencer en parallèle dès que la s
 
 ## Incrément 9 · Intégrer les parcours complets A1 et A2
 
-La rédaction et la validation pédagogique fournissent les leçons, audios, exercices et grilles. Les tâches ci-dessous couvrent leur intégration dans LinguaKarl.
+La rédaction et la validation pédagogique fournissent les leçons, audios, exercices et grilles. Les tâches ci-dessous couvrent leur intégration dans LinguaKlar.
 
 - [x] DEV-093 Intégrer dans le catalogue les modules, médias, diagnostics, bilans et examens blancs A1 et A2. Renseigner les compétences, les prérequis et les durées.
 - [x] DEV-094 Vérifier les images, l’audio, les textes alternatifs et les transcriptions selon l’usage. Contrôler les corrigés et la couverture des quatre compétences. Corriger les écarts de lecture, d’ordre ou de configuration.
@@ -147,8 +147,8 @@ La rédaction et la validation pédagogique fournissent les leçons, audios, exe
 - [x] DEV-100 Déployer et tester séparément les services Quarkus privés et la passerelle sur Cloud Run. Configurer les autorisations d’invocation IAM, tester les digests qualifiés et activer Cloud Scheduler avec son identité dédiée.
 - [x] DEV-101 Vérifier la compatibilité entre versions de la passerelle, des services et des contrats d’événements avant l’ouverture. Tester l’effet d’une indisponibilité temporaire sur un appel et sur le rattrapage d’une projection.
 - [x] DEV-102 Configurer et contrôler les journaux corrélés, le suivi des erreurs et les limites de requêtes, connexions, stockage et trafic du pilote.
-- [x] DEV-103 Configurer le SMTP Resend sur le domaine d’envoi vérifié `notifications.emichfer.org`. Préparer les redirections Auth vers `linguakarl.emichfer.org`.
-- [x] DEV-104 Publier la branche `production` depuis la version validée de `develop`. Livrer le site et le proxy sur Cloudflare, pointer `/api/*` vers la passerelle Cloud Run et rattacher le Worker à `linguakarl.emichfer.org`. Vérifier les routes directes du site.
+- [x] DEV-103 Configurer le SMTP Resend sur le domaine d’envoi vérifié `notifications.emichfer.org`. Préparer les redirections Auth vers `linguaklar.emichfer.org`.
+- [x] DEV-104 Publier la branche `production` depuis la version validée de `develop`. Livrer le site et le proxy sur Cloudflare, pointer `/api/*` vers la passerelle Cloud Run et rattacher le Worker à `linguaklar.emichfer.org`. Vérifier les routes directes du site.
 - [ ] DEV-105 Tester en ligne le HTTPS, la connexion, l’invitation vers une adresse externe et la récupération de compte. Vérifier la réception et l’ouverture des liens.
 - [ ] DEV-106 Vérifier en ligne l’isolation de deux comptes professeurs, l’accès aux remises de l’élève autonome par son correcteur désigné et le refus d’invocation d’un service Cloud Run privé sans identité autorisée. Vérifier le dépôt et la lecture d’une image et d’un audio.
 - [ ] DEV-107 Charger et publier les versions validées d’A1 et d’A2 et leurs médias en production. Vérifier leur disponibilité, les alertes et les KPI avec des comptes de recette. Rejouer la publication du niveau de démonstration dans l’environnement de recette (C1 depuis l’arrivée du vrai B1, EVO-051). *Contenus A1 à B2 chargés et publiés en production le 10 décembre 2026 ; restent les vérifications avec des comptes de recette.*

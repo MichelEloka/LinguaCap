@@ -3,7 +3,7 @@
  * Java sérialisés tels quels, `null` explicite, aucun champ omis ; dates ISO 8601 ; erreurs `{ code, message }`
  * (INVALID_INPUT 400, FORBIDDEN 403, NOT_FOUND 404, CONFLICT 409).
  *
- * Tout compte donne son avis (LinguaKarl en général ou une fonctionnalité) et note les contenus : l'élève les modules, les
+ * Tout compte donne son avis (LinguaKlar en général ou une fonctionnalité) et note les contenus : l'élève les modules, les
  * cours, les exercices, les examens et les fonctionnalités ; le professeur les cours et les fonctionnalités ; le suiveur,
  * l'équipe et l'administration les fonctionnalités. Avis et notes ne remontent qu'à l'administration (jamais aux autres
  * utilisateurs ni au professeur), qui répond et marque « traité » (« Vous avez dit, nous avons fait »).
@@ -137,7 +137,7 @@ export const targetKindLabels: Record<RatingTargetKind, { one: string; many: str
 };
 
 export const feedbackKindLabels: Record<FeedbackKind, string> = {
-  app: 'LinguaKarl en général', feature: 'Fonctionnalité', rating: 'Commentaire d’une note', nps: 'Note de recommandation',
+  app: 'LinguaKlar en général', feature: 'Fonctionnalité', rating: 'Commentaire d’une note', nps: 'Note de recommandation',
 };
 
 export const feedbackStatusLabels: Record<FeedbackStatus, { author: string; staff: string; tone: 'blue' | 'green' }> = {
@@ -146,7 +146,7 @@ export const feedbackStatusLabels: Record<FeedbackStatus, { author: string; staf
 };
 
 /**
- * Rubriques proposées dans « Votre avis sur LinguaKarl » : celles du catalogue des fonctionnalités des testeurs
+ * Rubriques proposées dans « Votre avis sur LinguaKlar » : celles du catalogue des fonctionnalités des testeurs
  * (`src/features/testing/catalogue/*.json`, champ `areas`), réduites à ce qu'un utilisateur reconnaît. Le test
  * feedback.spec.ts vérifie que chacune existe dans le catalogue.
  */

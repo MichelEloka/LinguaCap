@@ -21,8 +21,8 @@ export default {
   objective: 'Décrire des symptômes et leur évolution, comprendre des conseils de santé et un message du cabinet médical, poser une condition (wenn, falls) et conseiller avec sollte.',
   grammarFocus: ['wenn-falls', 'sollte-ratschlag', 'brauchen-zu'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaKarl. Situations fictives : les conseils de santé restent généraux et ne remplacent pas un avis médical.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : message du cabinet, déplacement d’un rendez-vous, appel au secrétariat.',
+    'Textes, dialogues et exercices originaux LinguaKlar. Situations fictives : les conseils de santé restent généraux et ne remplacent pas un avis médical.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKlar) : message du cabinet, déplacement d’un rendez-vous, appel au secrétariat.',
   ],
 
   vocabulary: [

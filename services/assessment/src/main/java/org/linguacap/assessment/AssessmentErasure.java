@@ -33,7 +33,7 @@ import org.linguacap.common.HttpError;
  * <li>POST /v1/internal/assessments/erasure { userId, role } → { counts } : anonymise les tentatives de l'élève (chiffres
  * gardés, contenus produits effacés). Idempotent : rejoué, le même état est obtenu. Lignes de tentatives jamais
  * supprimées (lingua_assessment n'a pas DELETE sur ces tables) ; seuls le réglage d'auto-évaluation de l'élève (décision
- * Q8) et les codes de ses certificats LinguaKarl (EVO-108, assessment.exam_certificates) sont supprimés (sort E). Le
+ * Q8) et les codes de ses certificats LinguaKlar (EVO-108, assessment.exam_certificates) sont supprimés (sort E). Le
  * compte d'un membre du personnel ou d'un suiveur n'a rien à effacer ici (identifiants de correcteur, auteur d'un réglage
  * et commentaires adressés aux élèves gardés).</li>
  * <li>GET /v1/internal/assessments/personal-data?userId= : tentatives avec réponses et textes, pour l'export (Q3), sans
@@ -148,7 +148,7 @@ public class AssessmentErasure {
         counts.put("assessment.practice_grading_settings", update(connection, """
                 delete from assessment.practice_grading_settings where learner_id = ?
                 """, userId));
-        // Codes des certificats LinguaKarl de l'élève (EVO-108) : sort E, comme le certificat chez Identités.
+        // Codes des certificats LinguaKlar de l'élève (EVO-108) : sort E, comme le certificat chez Identités.
         counts.put("assessment.exam_certificates", update(connection, """
                 delete from assessment.exam_certificates where learner_id = ?
                 """, userId));

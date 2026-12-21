@@ -16,8 +16,8 @@ export default {
   objective: 'Écrire une demande d’information formelle à une école de langues, comparer deux offres et justifier son choix à l’oral, transmettre en allemand une brochure lue en français et préparer une contribution d’opinion à un forum.',
   grammarFocus: [],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaKarl.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : justifier le choix d’une formation, comparer deux offres avec un conseiller.',
+    'Textes, dialogues et exercices originaux LinguaKlar.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKlar) : justifier le choix d’une formation, comparer deux offres avec un conseiller.',
   ],
 
   vocabulary: [

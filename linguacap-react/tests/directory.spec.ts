@@ -44,7 +44,7 @@ test('annuaire : fiches factuelles, filtre de niveau, fiche complète et demande
   await expect(card(page, 'Sophie Lambert').getByText('Peu de places')).toBeVisible();
   await expect(card(page, 'Marie Weber').getByText('Disponible')).toBeVisible();
   await expect(card(page, 'Marie Weber').getByText('Corrige sous 48 heures')).toBeVisible();
-  await expect(card(page, 'Marie Weber').getByText('S’appuie sur les cours LinguaKarl')).toBeVisible();
+  await expect(card(page, 'Marie Weber').getByText('S’appuie sur les cours LinguaKlar')).toBeVisible();
   // Sans tarif ; élèves suivis et moyenne des avis de leurs élèves (EVO-073).
   await expect(page.locator('main')).not.toContainText(/€/);
   await expect(card(page, 'Marie Weber')).toContainText('4 élèves suivis');

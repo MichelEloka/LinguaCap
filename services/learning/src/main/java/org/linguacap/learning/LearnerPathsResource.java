@@ -18,12 +18,12 @@ import org.linguacap.learning.PathStore.StepRow;
 
 /**
  * Routes internes du parcours d'un élève pour Identités (EVO-109 et EVO-110, certificats et professeurs certifiés
- * LinguaKarl) : secret interne, non exposées par la passerelle, sans autre vérification d'accès (Identités a déjà
+ * LinguaKlar) : secret interne, non exposées par la passerelle, sans autre vérification d'accès (Identités a déjà
  * décidé ; l'appelant est l'administrateur qui approuve, jamais l'élève).
  * <ul>
  *   <li>{@code GET /levels} : niveau en cours et niveau visé du parcours ouvert, pour comparer aux niveaux qu'un
  *   professeur certifié peut enseigner ;</li>
- *   <li>{@code POST /close} : l'élève devenu professeur LinguaKarl quitte l'apprentissage, ses parcours ouverts sont
+ *   <li>{@code POST /close} : l'élève devenu professeur LinguaKlar quitte l'apprentissage, ses parcours ouverts sont
  *   clos (historique gardé).</li>
  * </ul>
  */
