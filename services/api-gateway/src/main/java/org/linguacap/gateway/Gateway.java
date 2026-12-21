@@ -70,6 +70,18 @@ public class Gateway {
     private static final String IDENTITY_CHECK = "admin/identity-checks/" + UUID_PATH;
     /** École vue par l'administration (EVO-098). */
     private static final String ADMIN_SCHOOL = "admin/schools/" + UUID_PATH;
+    /** EVO-108 à EVO-111 : certificat de langue externe déposé par son titulaire. */
+    private static final String MY_CERTIFICATE = "me/language-certificates/" + UUID_PATH;
+    /** Certificat de langue externe vu et décidé par l'administration. */
+    private static final String ADMIN_CERTIFICATE = "admin/language-certificates/" + UUID_PATH;
+    /** Demande « Devenir professeur » décidée par l'administration. */
+    private static final String TEACHER_APPLICATION = "admin/teacher-applications/" + UUID_PATH;
+    /**
+     * Code d'un certificat LinguaKarl lu sans session : lettres, chiffres, tirets et espaces (saisie tolérée) ; Identités le
+     * normalise et en vérifie la forme. Dans l'adresse d'un retrait (administration) : sans espace.
+     */
+    private static final String CERTIFICATE_CODE = "[A-Za-z0-9 -]{1,40}";
+    private static final String REVOKED_CODE = "[A-Za-z0-9-]{1,40}";
     /**
      * Texte cherché (écoles, EVO-098) : 80 caractères au plus, sans caractère de contrôle ; Identités en vérifie le sens
      * (2 caractères au moins). Seul paramètre relayé encodé, ses valeurs étant libres.
@@ -167,7 +179,10 @@ public class Gateway {
             Map.entry("admin/journal", Map.of("actorId", UUID_PATH, "learnerId", UUID_PATH, "schoolId", UUID_PATH,
                     "type", "[a-z]+(\\.[a-z0-9_]{1,70})?", "from", DAY, "to", DAY, "cursor", SCHOOL_CURSOR)),
             // EVO-102 : pièces d'identité des suiveurs (administration).
-            Map.entry("admin/identity-checks", Map.of("status", "pending|verified|refused|withdrawn|expired|all")));
+            Map.entry("admin/identity-checks", Map.of("status", "pending|verified|refused|withdrawn|expired|all")),
+            // EVO-108 à EVO-111 : certificats externes à vérifier et demandes « Devenir professeur » (administration).
+            Map.entry("admin/language-certificates", Map.of("status", "pending|verified|refused|withdrawn|all")),
+            Map.entry("admin/teacher-applications", Map.of("status", "pending|approved|refused|all")));
     private static final UUID HEALTH_ACTOR = new UUID(0, 0);
     /** Acteur anonyme des lectures publiques (aucune session) : le service appelé ne lit jamais d'identité. */
     private static final UUID PUBLIC_ACTOR = new UUID(0, 0);
@@ -177,6 +192,8 @@ public class Gateway {
     private static final String SIGNUP_SETTINGS_CACHE = "public, max-age=60";
     /** Écoles lues sans session à l'inscription (EVO-098) : une minute, pour qu'une suspension se voie vite. */
     private static final String SCHOOLS_CACHE = "public, max-age=60";
+    /** Certificat LinguaKarl vérifié sans session (EVO-108) : une minute, pour qu'un retrait se voie vite. */
+    private static final String CERTIFICATE_CACHE = "public, max-age=60";
 
     @Inject ServiceClient services;
     @Inject SupabaseAuth auth;
@@ -296,6 +313,26 @@ public class Gateway {
                 false, requestId);
         return Response.status(result.status()).type(MediaType.APPLICATION_JSON_TYPE)
                 .header("Cache-Control", result.status() == 200 ? SCHOOLS_CACHE : "no-store")
+                .header("X-Request-Id", requestId).entity(result.body()).build();
+    }
+
+    /**
+     * Certificat LinguaKarl d'un code, vérifié par tout le monde sans session (EVO-108, page {@code /certificat/<code>}) :
+     * lecture seule, aucun paramètre, code de lettres, de chiffres, de tirets et d'espaces seulement (404 sinon, sans
+     * appel), relayé encodé ; acteur anonyme, mise en cache une minute. La réponse d'Identités ne porte que le nom figé à
+     * la délivrance, jamais l'identifiant du compte.
+     */
+    @GET
+    @Path("public/certificates/{code}")
+    public Response publicCertificate(@PathParam("code") String code) {
+        verifyOrigin();
+        if (!uri.getQueryParameters().isEmpty()) throw HttpError.badRequest("Paramètre de recherche invalide.");
+        if (code == null || !code.matches(CERTIFICATE_CODE)) throw HttpError.notFound("Aucun certificat ne porte ce code.");
+        String requestId = RequestLog.current();
+        var result = services.exchange(identity, "/v1/public/certificates/" + encode(code), "GET", PUBLIC_ACTOR, null, "", "",
+                false, requestId);
+        return Response.status(result.status()).type(MediaType.APPLICATION_JSON_TYPE)
+                .header("Cache-Control", result.status() == 200 ? CERTIFICATE_CACHE : "no-store")
                 .header("X-Request-Id", requestId).entity(result.body()).build();
     }
 
@@ -542,6 +579,11 @@ public class Gateway {
             // de 15 ans sans suiveur (administration).
             if (path.equals("me/identity-check") || path.equals("admin/identity-checks")
                     || path.matches(IDENTITY_CHECK + "/file") || path.equals("admin/minors")) return identity;
+            // EVO-108 à EVO-111 : mes certificats et ma qualification, certificats d'un profil, ma demande « Devenir
+            // professeur » ; certificats externes à vérifier, adresse signée d'un scan et demandes (administration).
+            if (path.equals("me/certificates") || path.matches("users/" + UUID_PATH + "/certificates")
+                    || path.equals("me/teacher-application") || path.equals("admin/language-certificates")
+                    || path.matches(ADMIN_CERTIFICATE + "/file") || path.equals("admin/teacher-applications")) return identity;
         }
         if (method.equals("POST")) {
             if (path.equals("invitations") || path.matches("invitations/" + UUID_PATH + "/(resend|cancel)")) return identity;
@@ -656,6 +698,14 @@ public class Gateway {
             // EVO-102 : dépôt de la pièce d'identité d'un suiveur (réservation, finalisation) ; décision de l'administration.
             if (path.equals("me/identity-document") || path.matches("me/identity-document/" + UUID_PATH + "/finalize")
                     || path.matches(IDENTITY_CHECK + "/(verify|refuse)")) return identity;
+            // EVO-108 à EVO-111 : dépôt d'un certificat externe (réservation, finalisation), décision et retrait d'un
+            // certificat LinguaKarl (administration), demande « Devenir professeur » et sa décision.
+            if (path.equals("me/language-certificates") || path.matches(MY_CERTIFICATE + "/finalize")
+                    || path.matches(ADMIN_CERTIFICATE + "/(verify|refuse)")
+                    || path.matches("admin/certificates/" + REVOKED_CODE + "/revoke")
+                    || path.equals("me/teacher-application") || path.matches(TEACHER_APPLICATION + "/(approve|refuse)")) {
+                return identity;
+            }
         }
         if (method.equals("PUT")) {
             if (path.equals("learning/goal")) return learning;
@@ -711,6 +761,8 @@ public class Gateway {
         if (method.equals("DELETE") && path.matches(ADMIN_PHOTO)) return identity;
         // EVO-102 : retrait par le suiveur de sa pièce d'identité en attente.
         if (method.equals("DELETE") && path.equals("me/identity-check")) return identity;
+        // EVO-108 : retrait par son titulaire d'un certificat externe pas encore décidé.
+        if (method.equals("DELETE") && path.matches(MY_CERTIFICATE)) return identity;
         throw HttpError.notFound("Cette route API est inconnue.");
     }
 
@@ -731,6 +783,8 @@ public class Gateway {
         // les suiveurs, la synthèse du suiveur, l'annuaire ni les demandes de suivi.
         // EVO-102 : finalisation de la pièce d'identité d'un suiveur (Médias la lit avec son jeton) et adresse signée de la
         // pièce pour l'administration (signée avec son jeton) ; jamais pour la réservation, la décision ni les mineurs.
+        // EVO-108 : de même pour le scan d'un certificat externe (finalisation par son titulaire, adresse signée pour
+        // l'administration) ; jamais pour la réservation, la décision, le retrait ni la demande « Devenir professeur ».
         String token = target.equals(media) || method.equals("GET") && path.matches("/v1/learning/sessions/" + UUID_PATH)
                 || method.equals("GET") && path.matches("/v1/" + RESOURCE)
                 || method.equals("GET") && path.matches("/v1/learning/course-recommendations([?]learnerId=" + UUID_PATH + ")?")
@@ -746,6 +800,8 @@ public class Gateway {
                 || method.equals("DELETE") && path.matches("/v1/" + ADMIN_PHOTO)
                 || method.equals("POST") && path.matches("/v1/me/identity-document/" + UUID_PATH + "/finalize")
                 || method.equals("GET") && path.matches("/v1/" + IDENTITY_CHECK + "/file")
+                || method.equals("POST") && path.matches("/v1/" + MY_CERTIFICATE + "/finalize")
+                || method.equals("GET") && path.matches("/v1/" + ADMIN_CERTIFICATE + "/file")
                 ? user.token() : "";
         // L'adresse vérifiée ne part qu'avec le profil et avec l'inscription à terminer (EVO-097), qui en a besoin.
         String email = path.equals("/v1/me") || method.equals("POST") && path.equals("/v1/" + SIGNUP_COMPLETION)

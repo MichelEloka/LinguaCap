@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaKarl API publique",
-    "version": "1.36.0",
+    "version": "1.37.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -219,7 +219,8 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Certificats (1.37.0, EVO-109) : un professeur sans certificat qualifiant après son délai (expired, ou professeur créé sans délai) ne prend pas de nouvel élève (409) ; un professeur qualifié n’accepte que des élèves dont le niveau actuel et visé est dans ses niveaux enseignables (409 « Votre certificat B1 vous permet d’enseigner jusqu’au niveau A2. »)."
       },
       "get": {
         "operationId": "listInvitations",
@@ -1065,7 +1066,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Certificats (1.37.0, EVO-109) : un professeur sans certificat qualifiant après son délai (expired, ou professeur créé sans délai) ne prend pas de nouvel élève (409) ; un professeur qualifié n’accepte que des élèves dont le niveau actuel et visé est dans ses niveaux enseignables (409 « Votre certificat B1 vous permet d’enseigner jusqu’au niveau A2. »)."
       }
     },
     "/admin/users/{userId}/reviewer": {
@@ -2762,7 +2764,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles."
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles. Examens de passage (1.37.0, EVO-109) : expression écrite et orale corrigées par un correcteur indépendant seulement (administration avec certificates.grade, ou correcteur désigné qui n’est ni le référent ni un professeur de l’école de l’élève ; 403 sinon) ; validé, l’examen donne le certificat LinguaKarl du niveau (certificateCode). Toute correction d’un professeur est limitée aux niveaux que son certificat lui permet de corriger (403)."
       }
     },
     "/assessments/grading": {
@@ -2787,7 +2789,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles."
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles. Examens de passage (1.37.0, EVO-109) : expression écrite et orale corrigées par un correcteur indépendant seulement (administration avec certificates.grade, ou correcteur désigné qui n’est ni le référent ni un professeur de l’école de l’élève ; 403 sinon) ; validé, l’examen donne le certificat LinguaKarl du niveau (certificateCode). Toute correction d’un professeur est limitée aux niveaux que son certificat lui permet de corriger (403)."
       }
     },
     "/tracking/kpis": {
@@ -3268,7 +3270,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Certificats (1.37.0, EVO-109) : levels limité aux niveaux que le certificat permet d’enseigner (400 avec le message « Votre certificat B1 vous permet d’enseigner jusqu’au niveau A2. »)."
       }
     },
     "/me/teacher": {
@@ -10730,7 +10733,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Certificats (1.37.0, EVO-109) : un professeur sans certificat qualifiant après son délai (expired, ou professeur créé sans délai) ne prend pas de nouvel élève (409) ; un professeur qualifié n’accepte que des élèves dont le niveau actuel et visé est dans ses niveaux enseignables (409 « Votre certificat B1 vous permet d’enseigner jusqu’au niveau A2. »)."
       }
     },
     "/teacher-requests/{requestId}/decline": {
@@ -13051,7 +13055,7 @@
       "put": {
         "operationId": "changeSchoolReferent",
         "summary": "Changer le référent d’un élève de l’école (principal)",
-        "description": "EVO-098. Parmi les professeurs actifs de l’école (identity.teacher_assigned, source school). 403 hors principal ; 404 école inconnue ou élève hors de l’école ; 409 école suspendue, ou professeur hors de l’école.",
+        "description": "EVO-098. Parmi les professeurs actifs de l’école (identity.teacher_assigned, source school). 403 hors principal ; 404 école inconnue ou élève hors de l’école ; 409 école suspendue, ou professeur hors de l’école. Certificats (1.37.0, EVO-109) : un professeur sans certificat qualifiant après son délai (expired, ou professeur créé sans délai) ne prend pas de nouvel élève (409) ; un professeur qualifié n’accepte que des élèves dont le niveau actuel et visé est dans ses niveaux enseignables (409 « Votre certificat B1 vous permet d’enseigner jusqu’au niveau A2. »).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SchoolIdPath"
@@ -14999,6 +15003,658 @@
           }
         }
       }
+    },
+    "/public/certificates/{code}": {
+      "get": {
+        "operationId": "getPublicCertificate",
+        "summary": "Vérifier un certificat LinguaKarl, sans compte",
+        "description": "EVO-108. Certificat d’un code (normalisé : majuscules, espaces et tirets ignorés) → PublicCertificate, valide ou retiré (date et motif). 404 « Aucun certificat ne porte ce code. » pour un code inconnu, mal formé ou d’un compte effacé. Aucun paramètre ; Cache-Control: public, max-age=60.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CertificateCodePath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certificat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCertificate"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "public, max-age=60",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/certificates": {
+      "get": {
+        "operationId": "getMyCertificates",
+        "summary": "Mes certificats et ma qualification de professeur",
+        "description": "EVO-108 à EVO-110. Certificats LinguaKarl (valides et retirés) et externes du compte (dépôt non finalisé exclu, scan jamais servi) ; teaching : qualification d’un professeur, null pour les autres rôles.",
+        "responses": {
+          "200": {
+            "description": "Certificats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyCertificates"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/users/{userId}/certificates": {
+      "get": {
+        "operationId": "getUserCertificates",
+        "summary": "Certificats montrés sur le profil d’un compte",
+        "description": "EVO-108 et EVO-110. Tout compte connecté : certificats LinguaKarl valides et résumé des certificats externes vérifiés (organisme, niveau, année, badge « vérifié par LinguaKarl »), jamais un certificat retiré, refusé ou à vérifier, jamais le numéro ni le scan. 404 pour un compte inconnu ou effacé.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certificats du profil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileCertificates"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/language-certificates": {
+      "post": {
+        "operationId": "reserveLanguageCertificate",
+        "summary": "Réserver le dépôt d’un certificat de langue externe",
+        "description": "EVO-110. Professeur, ou élève qui veut le devenir (403 pour un autre rôle). Contrôles automatiques bloquants (400) : organisme connu, niveau B1 à C2, forme du numéro, date passée, JPEG, PNG ou PDF de 5 Mo au plus ; 409 si un certificat attend déjà la vérification, ou au-delà de 10 réservations en 24 heures. Le navigateur dépose le scan à uploadUrl (espace privé de Médias), puis appelle …/finalize.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LanguageCertificateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dépôt réservé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanguageCertificateReservation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/language-certificates/{certificateId}/finalize": {
+      "post": {
+        "operationId": "finalizeLanguageCertificate",
+        "summary": "Confier le certificat déposé à l’administration",
+        "description": "EVO-110. Médias lit le scan avec le jeton du titulaire (relayé par la passerelle) et contrôle son type réel, sa taille et la fin d’un PDF : 422 avec la raison du refus (fichier effacé), 409 si la réservation a expiré, si le fichier n’a pas été reçu en entier, si un autre certificat attend déjà la vérification ou si celui-ci a déjà été examiné ; 404 pour le certificat d’un autre compte. Rejouée, la finalisation renvoie le même certificat. Événement identity.language_certificate_submitted { certificateId, userId, organization, levelCode }.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LanguageCertificateIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Certificat à vérifier",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyCertificate"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/language-certificates/{certificateId}": {
+      "delete": {
+        "operationId": "withdrawLanguageCertificate",
+        "summary": "Retirer son certificat externe avant la décision",
+        "description": "EVO-110. Certificat en dépôt ou à vérifier seulement (409 après la décision ; 404 pour un autre compte) ; le scan est effacé aussitôt. Événement identity.language_certificate_withdrawn.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LanguageCertificateIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certificat retiré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateWithdrawal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/language-certificates": {
+      "get": {
+        "operationId": "listLanguageCertificates",
+        "summary": "Certificats de langue externes (administration)",
+        "description": "EVO-110. Droit certificates.verify (403 sans lui). Alertes des contrôles automatiques (checks) et adresse du site officiel de vérification (verifyUrl).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LanguageCertificateStatusQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certificats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLanguageCertificateList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/language-certificates/{certificateId}/file": {
+      "get": {
+        "operationId": "getLanguageCertificateFile",
+        "summary": "Adresse signée du scan d’un certificat (administration)",
+        "description": "EVO-110. Droit certificates.verify. Adresse de 60 secondes signée avec le jeton de l’administrateur (relayé par la passerelle), valable pour lui seul ; 404 si le certificat n’est plus à vérifier ou si son scan est effacé.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LanguageCertificateIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Adresse signée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityDocumentUrl"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/language-certificates/{certificateId}/verify": {
+      "post": {
+        "operationId": "verifyLanguageCertificate",
+        "summary": "Valider un certificat de langue externe (administration)",
+        "description": "EVO-110. Droit certificates.verify. 409 si le certificat n’attend plus de décision. Le scan est effacé aussitôt ; le professeur est qualifié (annuaire, niveaux enseignables). Événement identity.language_certificate_verified ; avis teacher_certificate_verified au titulaire.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LanguageCertificateIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Certificat vérifié",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLanguageCertificate"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/language-certificates/{certificateId}/refuse": {
+      "post": {
+        "operationId": "refuseLanguageCertificate",
+        "summary": "Refuser un certificat de langue externe avec un motif (administration)",
+        "description": "EVO-110. Droit certificates.verify. Motif obligatoire (500 caractères au plus), montré au titulaire. 409 si le certificat n’attend plus de décision. Le scan est effacé aussitôt. Événement identity.language_certificate_refused ; avis teacher_certificate_refused au titulaire.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LanguageCertificateIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Certificat refusé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLanguageCertificate"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/certificates/{code}/revoke": {
+      "post": {
+        "operationId": "revokeCertificate",
+        "summary": "Retirer un certificat LinguaKarl avec un motif (administration)",
+        "description": "EVO-108. Droit certificates.verify. Motif obligatoire (500 caractères au plus), montré sur la page publique du certificat. 404 pour un code inconnu, 409 si le certificat est déjà retiré. Événement identity.certificate_revoked ; avis certificate_revoked au titulaire.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RevokedCertificateCodePath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Certificat retiré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCertificate"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/teacher-application": {
+      "get": {
+        "operationId": "getMyTeacherApplication",
+        "summary": "Ma demande « Devenir professeur »",
+        "description": "EVO-111. Dernière demande du compte (status none sans demande) et eligible.",
+        "responses": {
+          "200": {
+            "description": "Demande",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyTeacherApplication"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "submitTeacherApplication",
+        "summary": "Demander à devenir professeur",
+        "description": "EVO-111. Élève de 15 ans ou plus, qui se déclare majeur, titulaire d’un certificat LinguaKarl B1 ou B2 valide. 403 pour un autre rôle ou un élève de moins de 15 ans ; 409 sans certificat qualifiant, avec une demande déjà à l’étude ou une langue pas encore ouverte ; 400 sans majorité déclarée, sans motivation (2000 caractères au plus) ou sans langue. Événement identity.teacher_application_submitted.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherApplicationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Demande à l’étude",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyTeacherApplication"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/teacher-applications": {
+      "get": {
+        "operationId": "listTeacherApplications",
+        "summary": "Demandes « Devenir professeur » (administration)",
+        "description": "EVO-111. Droit signups.decide (403 sans lui), avec les demandes d’inscription.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherApplicationStatusQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Demandes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTeacherApplicationList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/teacher-applications/{applicationId}/approve": {
+      "post": {
+        "operationId": "approveTeacherApplication",
+        "summary": "Accepter une demande « Devenir professeur » (administration)",
+        "description": "EVO-111. Droit signups.decide. 409 si la demande n’attend plus de décision, si le compte n’est plus un élève actif, a une suppression ouverte ou n’a plus de certificat LinguaKarl B1+ valide. Le compte devient professeur (niveaux enseignables du certificat) et garde certificats et historique ; son adhésion d’élève à une école, ses liens de suiveurs, son référent et son correcteur prennent fin (prévenus, cause became_teacher), ses demandes de suivi sont retirées et ses parcours d’élève sont clos chez Apprentissage (rejoué par le traitement quotidien si Apprentissage ne répond pas). Événements identity.role_changed { cause: teacher_application } et identity.teacher_application_approved.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherApplicationIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Demande acceptée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTeacherApplication"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/teacher-applications/{applicationId}/refuse": {
+      "post": {
+        "operationId": "refuseTeacherApplication",
+        "summary": "Refuser une demande « Devenir professeur » avec un motif (administration)",
+        "description": "EVO-111. Droit signups.decide. Motif obligatoire (500 caractères au plus), montré à l’élève. 409 si la demande n’attend plus de décision. Événement identity.teacher_application_refused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherApplicationIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Demande refusée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTeacherApplication"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -16080,6 +16736,79 @@
         },
         "example": "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
         "description": "Invitation d’un professeur par une école (EVO-104)."
+      },
+      "CertificateCodePath": {
+        "name": "code",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9 -]{1,40}$"
+        },
+        "example": "LK-B1-7KQ4-M2XA",
+        "description": "Code d’un certificat LinguaKarl : LK-<niveau>-XXXX-XXXX, alphabet 23456789ABCDEFGHJKMNPQRSTUVWXYZ (ni 0, 1, I, L, O). Saisie tolérée : minuscules, espaces et tirets oubliés (Identités le normalise). Autre caractère : 404 sans appel."
+      },
+      "RevokedCertificateCodePath": {
+        "name": "code",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{1,40}$"
+        },
+        "example": "LK-B1-7KQ4-M2XA",
+        "description": "Code d’un certificat LinguaKarl (forme canonique de préférence ; minuscules et tirets oubliés tolérés)."
+      },
+      "LanguageCertificateIdPath": {
+        "name": "certificateId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "4c2b1a09-8d7e-4f6a-b5c4-d3e2f1a0b9c8",
+        "description": "Certificat de langue externe (EVO-110) : identifiant rendu par la réservation du dépôt."
+      },
+      "TeacherApplicationIdPath": {
+        "name": "applicationId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "6e5d4c3b-2a19-4807-96f5-e4d3c2b1a0f9",
+        "description": "Demande « Devenir professeur » (EVO-111)."
+      },
+      "LanguageCertificateStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "verified",
+            "refused",
+            "withdrawn",
+            "all"
+          ]
+        },
+        "description": "pending par défaut (les plus anciens d’abord) ; un autre état ou all : les plus récents d’abord. 200 certificats au plus."
+      },
+      "TeacherApplicationStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "refused",
+            "all"
+          ]
+        },
+        "description": "pending par défaut (les plus anciennes d’abord) ; un autre état ou all : les plus récentes d’abord. 200 demandes au plus."
       }
     },
     "responses": {
@@ -16340,6 +17069,14 @@
               }
             ],
             "description": "EVO-102 : présent pour un élève de moins de 15 ans seulement (échéance du suiveur)."
+          },
+          "teaching": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeachingQualification"
+              }
+            ],
+            "description": "Qualification du professeur (1.37.0, EVO-109) ; absent pour les autres rôles."
           }
         }
       },
@@ -20254,6 +20991,17 @@
             "items": {
               "$ref": "#/components/schemas/ExamSectionScore"
             }
+          },
+          "certificateCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CertificateCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Code du certificat LinguaKarl délivré à la réussite d’un examen de passage A1 à B2 (1.37.0, EVO-108) ; null sinon, ou tant qu’Identités ne l’a pas délivré."
           }
         }
       },
@@ -20500,7 +21248,7 @@
           },
           "canGrade": {
             "type": "boolean",
-            "description": "L’appelant peut corriger cette remise maintenant."
+            "description": "L’appelant peut corriger cette remise maintenant. Examen de passage (1.37.0, EVO-109) : correcteur indépendant seulement (administration avec certificates.grade, ou correcteur désigné qui n’est ni le référent ni un professeur de l’école de l’élève), dans les niveaux que son certificat lui permet de corriger."
           },
           "rule": {
             "$ref": "#/components/schemas/ExamRule",
@@ -20527,6 +21275,17 @@
             ],
             "format": "date-time",
             "description": "passage à consolider : nouvel essai possible à partir de cette date."
+          },
+          "certificateCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CertificateCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Code du certificat LinguaKarl délivré à la réussite d’un examen de passage A1 à B2 (1.37.0, EVO-108) ; null sinon, ou tant qu’Identités ne l’a pas délivré."
           }
         }
       },
@@ -20654,6 +21413,10 @@
               "null"
             ],
             "description": "Examen de passage : « Sujet B » (1.15.0)."
+          },
+          "certification": {
+            "type": "boolean",
+            "description": "Copie d’examen de passage, servie au correcteur indépendant seulement (1.37.0, EVO-109)."
           }
         }
       },
@@ -29029,7 +29792,10 @@
           "peers",
           "minors",
           "identity_checks",
-          "school_invitations"
+          "school_invitations",
+          "language_certificates",
+          "certification_grading",
+          "teacher_applications"
         ]
       },
       "AttentionItem": {
@@ -29063,7 +29829,7 @@
             "description": "corrections : { copies, missions, oral } ; signups : { overdue } (demandes vérifiées sans décision depuis plus de 14 jours, facultatif) ; teacher_requests : { overdue } (demandes de suivi de plus de 5 jours, facultatif, 1.16.0) ; null ailleurs. ; tests : { feedback, reviews } (retours des testeurs et avis sur les modules à lire, administration, 1.17.0)."
           }
         },
-        "description": "EVO-102 (administration) : minors, élèves de moins de 15 ans sans suiveur accepté à moins de 7 jours de l’échéance (/espace/utilisateurs?onglet=mineurs) ; identity_checks, pièces d’identité des suiveurs à vérifier, pour l’administrateur qui a le droit identities.verify (/espace/utilisateurs?onglet=identites). EVO-106 (professeur) : school_invitations, invitations d’école reçues en attente (/espace/ecole)."
+        "description": "EVO-102 (administration) : minors, élèves de moins de 15 ans sans suiveur accepté à moins de 7 jours de l’échéance (/espace/utilisateurs?onglet=mineurs) ; identity_checks, pièces d’identité des suiveurs à vérifier, pour l’administrateur qui a le droit identities.verify (/espace/utilisateurs?onglet=identites). EVO-106 (professeur) : school_invitations, invitations d’école reçues en attente (/espace/ecole). 1.37.0 (EVO-109 à EVO-111) : language_certificates, certificats de langue externes à vérifier, pour qui a le droit certificates.verify (/espace/utilisateurs?onglet=certificats) ; certification_grading, copies d’examen de passage qui attendent le correcteur indépendant (/espace/corrections?onglet=certification) ; teacher_applications, demandes « Devenir professeur », pour qui a le droit signups.decide (/espace/utilisateurs?onglet=demandes)."
       },
       "NotificationSummary": {
         "type": "object",
@@ -29122,7 +29888,7 @@
           "feedback",
           "school"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif)."
       },
       "Notification": {
         "type": "object",
@@ -35508,9 +36274,20 @@
               }
             ],
             "description": "École active du professeur avec son logo (1.36.0, EVO-105), ou null ; schoolName reste servi pour la compatibilité."
+          },
+          "certification": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DirectoryCertification"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Certificat vérifié du professeur (1.37.0) : niveau et source ; null pendant le délai de 30 jours."
           }
         },
-        "description": "Fiche d’un professeur dans l’annuaire (1.16.0) : faits, sans tarif, sans adresse ni contact ; depuis 1.25.0 (EVO-073), élèves suivis et moyenne des avis de ses élèves."
+        "description": "Fiche d’un professeur dans l’annuaire (1.16.0) : faits, sans tarif, sans adresse ni contact ; depuis 1.25.0 (EVO-073), élèves suivis et moyenne des avis de ses élèves. Depuis 1.37.0 (EVO-109), levels est limité aux niveaux que son certificat lui permet d’enseigner."
       },
       "TeacherList": {
         "type": "object",
@@ -35538,9 +36315,10 @@
           "inactive",
           "deletion_pending",
           "no_language",
-          "not_listed"
+          "not_listed",
+          "not_certified"
         ],
-        "description": "Raison d’absence de l’annuaire : accueil non terminé, indisponible, présentation de moins de 80 caractères, capacité atteinte, 20 demandes en attente, masquée par l’administration, compte inactif, suppression ouverte, aucune langue. not_listed (1.36.0, EVO-105) : le professeur s’est retiré de la recherche (directoryListed faux)."
+        "description": "Raison d’absence de l’annuaire : accueil non terminé, indisponible, présentation de moins de 80 caractères, capacité atteinte, 20 demandes en attente, masquée par l’administration, compte inactif, suppression ouverte, aucune langue. not_listed (1.36.0, EVO-105) : le professeur s’est retiré de la recherche (directoryListed faux). not_certified (1.37.0, EVO-109) : professeur sans certificat qualifiant, délai de 30 jours passé (ou professeur créé après la mise en production sans certificat)."
       },
       "DirectoryCard": {
         "type": "object",
@@ -36604,9 +37382,11 @@
           "signups.open",
           "signups.immediate",
           "schools.manage",
-          "identities.verify"
+          "identities.verify",
+          "certificates.verify",
+          "certificates.grade"
         ],
-        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles. identities.verify (EVO-102) : vérifier les pièces d’identité des suiveurs (adresse signée, validation, refus avec motif) ; supra et chef administrateur par défaut, délégable."
+        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles. identities.verify (EVO-102) : vérifier les pièces d’identité des suiveurs (adresse signée, validation, refus avec motif) ; supra et chef administrateur par défaut, délégable. certificates.verify (1.37.0, EVO-110) : vérifier les certificats de langue externes (scan, validation, refus avec motif) et retirer un certificat LinguaKarl ; certificates.grade (1.37.0, EVO-109) : corriger l’expression écrite et orale des examens de passage comme correcteur indépendant ; supra et chef administrateur par défaut, délégables."
       },
       "RightsChange": {
         "type": "object",
@@ -40689,6 +41469,933 @@
           }
         },
         "description": "École active d’un professeur de l’annuaire (EVO-105)."
+      },
+      "CertificateLevel": {
+        "type": "string",
+        "enum": [
+          "A1",
+          "A2",
+          "B1",
+          "B2"
+        ],
+        "description": "Niveau d’un certificat LinguaKarl (examens de passage A1 à B2)."
+      },
+      "TeachingLevel": {
+        "type": "string",
+        "enum": [
+          "B1",
+          "B2",
+          "C1",
+          "C2"
+        ],
+        "description": "Niveau d’un certificat de langue qui permet d’enseigner (B1 au minimum)."
+      },
+      "CertificateCode": {
+        "type": "string",
+        "pattern": "^LK-(A1|A2|B1|B2)-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$",
+        "description": "Code unique d’un certificat LinguaKarl, vérifiable sur /certificat/<code>."
+      },
+      "CertificateSkillScore": {
+        "type": "object",
+        "required": [
+          "skill",
+          "score"
+        ],
+        "properties": {
+          "skill": {
+            "type": "string",
+            "enum": [
+              "lecture",
+              "ecoute",
+              "ecrit",
+              "oral"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "PublicCertificate": {
+        "type": "object",
+        "required": [
+          "code",
+          "status",
+          "holderName",
+          "levelCode",
+          "issuedAt",
+          "examTitle",
+          "skills",
+          "revokedAt",
+          "revokedReason"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CertificateCode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "revoked"
+            ]
+          },
+          "holderName": {
+            "type": "string",
+            "description": "Nom du titulaire figé à la délivrance."
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/CertificateLevel"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "examTitle": {
+            "type": "string",
+            "description": "« Examen de passage B1 » par défaut."
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CertificateSkillScore"
+            },
+            "description": "Lecture, écoute, écrit, oral, toujours dans cet ordre (compétences notées seulement)."
+          },
+          "revokedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "revokedReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        },
+        "description": "EVO-108 : certificat LinguaKarl vu par tout le monde (page /certificat/<code>, profil). Jamais l’identifiant du compte ni son adresse."
+      },
+      "LanguageCertificateOrganization": {
+        "type": "string",
+        "enum": [
+          "goethe",
+          "telc",
+          "osd",
+          "testdaf",
+          "dsh",
+          "other"
+        ],
+        "description": "Organisme d’un certificat externe : Goethe-Institut, telc, ÖSD, TestDaF, DSH, autre organisme."
+      },
+      "MyLinguakarlCertificate": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "levelCode",
+          "status",
+          "code",
+          "holderName",
+          "issuedAt",
+          "examTitle",
+          "skills",
+          "revokedAt",
+          "revokedReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "const": "linguakarl"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/CertificateLevel"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "revoked"
+            ]
+          },
+          "code": {
+            "$ref": "#/components/schemas/CertificateCode"
+          },
+          "holderName": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "examTitle": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CertificateSkillScore"
+            }
+          },
+          "revokedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "revokedReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "MyExternalCertificate": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "levelCode",
+          "status",
+          "organization",
+          "organizationLabel",
+          "certificateNumber",
+          "issuedOn",
+          "submittedAt",
+          "decidedAt",
+          "refusalReason",
+          "fileAvailable"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "const": "external"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/TeachingLevel"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "refused",
+              "withdrawn"
+            ]
+          },
+          "organization": {
+            "$ref": "#/components/schemas/LanguageCertificateOrganization"
+          },
+          "organizationLabel": {
+            "type": "string",
+            "description": "« Goethe-Institut », « ÖSD », « Autre organisme »…"
+          },
+          "certificateNumber": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "issuedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "submittedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "refusalReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Motif du refus (refused), montré au titulaire."
+          },
+          "fileAvailable": {
+            "type": "boolean",
+            "description": "Scan encore gardé (à vérifier) ; jamais servi à son auteur, effacé après la décision ou le retrait."
+          }
+        }
+      },
+      "MyCertificate": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MyLinguakarlCertificate"
+          },
+          {
+            "$ref": "#/components/schemas/MyExternalCertificate"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "linguakarl": "#/components/schemas/MyLinguakarlCertificate",
+            "external": "#/components/schemas/MyExternalCertificate"
+          }
+        },
+        "description": "Certificat du compte : LinguaKarl (champs de PublicCertificate) ou externe (dépôt en cours de finalisation exclu)."
+      },
+      "TeachingQualification": {
+        "type": "object",
+        "required": [
+          "level",
+          "source",
+          "teachableLevels",
+          "status",
+          "deadline"
+        ],
+        "properties": {
+          "level": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TeachingLevel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Meilleur certificat valide : LinguaKarl B1 ou B2, ou externe vérifié B1 à C2 ; null sans certificat qualifiant."
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "linguakarl",
+              "external",
+              null
+            ]
+          },
+          "teachableLevels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LevelCode"
+            },
+            "description": "Niveaux strictement inférieurs au certificat : B1 → A1, A2 ; B2 → A1 à B1 ; C1 ou C2 → A1 à B2. Pendant le délai de 30 jours (pending ou missing avant l’échéance) : tous les niveaux ; après l’échéance : aucun nouvel élève, liste vide (les élèves actuels restent suivis)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "qualified",
+              "pending",
+              "missing",
+              "expired"
+            ],
+            "description": "qualified : certificat LinguaKarl B1+ valide ou externe vérifié ; pending : un certificat externe attend la vérification ; missing : aucun certificat ; expired : échéance passée sans certificat (hors de l’annuaire, pas de nouvel élève)."
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Fin du délai de 30 jours des professeurs inscrits avant la mise en production ; null pour un professeur créé ensuite (aucun délai : pas de nouvel élève avant un certificat) ou qualifié."
+          }
+        },
+        "description": "EVO-109 et EVO-110 : qualification d’un professeur ; servie aux professeurs seulement."
+      },
+      "MyCertificates": {
+        "type": "object",
+        "required": [
+          "certificates",
+          "teaching"
+        ],
+        "properties": {
+          "certificates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyCertificate"
+            }
+          },
+          "teaching": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TeachingQualification"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Professeur seulement ; null pour les autres rôles."
+          }
+        }
+      },
+      "ExternalCertificateSummary": {
+        "type": "object",
+        "required": [
+          "organizationLabel",
+          "levelCode",
+          "year",
+          "verified"
+        ],
+        "properties": {
+          "organizationLabel": {
+            "type": "string"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/TeachingLevel"
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "verified": {
+            "type": "boolean",
+            "const": true,
+            "description": "Badge « vérifié par LinguaKarl »."
+          }
+        },
+        "description": "Certificat externe vérifié montré sur un profil : jamais le numéro ni le scan."
+      },
+      "ProfileCertificates": {
+        "type": "object",
+        "required": [
+          "certificates",
+          "external"
+        ],
+        "properties": {
+          "certificates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicCertificate"
+            },
+            "description": "Certificats LinguaKarl valides (retirés exclus)."
+          },
+          "external": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalCertificateSummary"
+            }
+          }
+        }
+      },
+      "LanguageCertificateRequest": {
+        "type": "object",
+        "required": [
+          "organization",
+          "levelCode",
+          "certificateNumber",
+          "issuedOn",
+          "mimeType",
+          "size"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "organization": {
+            "$ref": "#/components/schemas/LanguageCertificateOrganization"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/TeachingLevel"
+          },
+          "certificateNumber": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 40,
+            "description": "Lettres, chiffres, espaces, points, barres et tirets ; un chiffre au moins."
+          },
+          "issuedOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Date de délivrance passée, après 1950."
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "application/pdf"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5242880
+          }
+        },
+        "description": "EVO-110 : certificat externe d’un professeur, ou d’un élève qui veut le devenir."
+      },
+      "LanguageCertificateReservation": {
+        "type": "object",
+        "required": [
+          "id",
+          "uploadUrl",
+          "maxBytes",
+          "expiresAt"
+        ],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "Identifiant du certificat (finalisation, retrait)."
+          },
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Dépôt direct du navigateur (jeton de la session, en-tête apikey) dans l’espace Storage privé linguacap-identity-documents, au nom aléatoire réservé."
+          },
+          "maxBytes": {
+            "type": "integer",
+            "description": "5 242 880."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fin de la réservation (30 minutes)."
+          }
+        }
+      },
+      "LanguageCertificateCheck": {
+        "type": "string",
+        "enum": [
+          "duplicate",
+          "organization_other",
+          "issued_long_ago"
+        ],
+        "description": "Alerte des contrôles automatiques : duplicate (même organisme et même numéro sur un autre compte, à vérifier ou vérifié), organization_other (organisme hors liste), issued_long_ago (délivré il y a plus de 15 ans). Les contrôles bloquants (niveau B1 au moins, organisme connu, forme du numéro, date passée) refusent le dépôt (400)."
+      },
+      "CertificateAccount": {
+        "type": "object",
+        "required": [
+          "id",
+          "displayName",
+          "role"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "AdminLanguageCertificate": {
+        "type": "object",
+        "required": [
+          "id",
+          "user",
+          "organization",
+          "organizationLabel",
+          "levelCode",
+          "certificateNumber",
+          "issuedOn",
+          "submittedAt",
+          "status",
+          "verifyUrl",
+          "checks",
+          "fileAvailable",
+          "decidedAt",
+          "refusalReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "user": {
+            "$ref": "#/components/schemas/CertificateAccount"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/LanguageCertificateOrganization"
+          },
+          "organizationLabel": {
+            "type": "string"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/TeachingLevel"
+          },
+          "certificateNumber": {
+            "type": "string"
+          },
+          "issuedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "submittedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "verified",
+              "refused",
+              "withdrawn"
+            ]
+          },
+          "verifyUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Site officiel de vérification : https://goethe.de/verify (Goethe), https://www.telc.net/ (telc, QR code) ; null ailleurs (ÖSD : application « ÖSD Cert Checker »)."
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LanguageCertificateCheck"
+            }
+          },
+          "fileAvailable": {
+            "type": "boolean",
+            "description": "Scan lisible (GET …/file) : à vérifier seulement."
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "refusalReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AdminLanguageCertificateList": {
+        "type": "object",
+        "required": [
+          "certificates"
+        ],
+        "properties": {
+          "certificates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminLanguageCertificate"
+            }
+          }
+        }
+      },
+      "CertificateReason": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Motif (400 s’il est vide ou dépasse 500 caractères)."
+          }
+        }
+      },
+      "TeacherApplicationRequest": {
+        "type": "object",
+        "required": [
+          "motivation",
+          "languages",
+          "adult"
+        ],
+        "properties": {
+          "motivation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "languages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/LanguageId"
+            },
+            "description": "Langues à enseigner, parmi les langues ouvertes (doublons ignorés)."
+          },
+          "adult": {
+            "type": "boolean",
+            "const": true,
+            "description": "L’élève déclare être majeur (400 sinon)."
+          }
+        }
+      },
+      "MyTeacherApplication": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "levelCode",
+          "certificateCode",
+          "motivation",
+          "languages",
+          "submittedAt",
+          "decidedAt",
+          "refusalReason",
+          "eligible"
+        ],
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "none",
+              "pending",
+              "approved",
+              "refused"
+            ],
+            "description": "none : aucune demande."
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CertificateLevel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Certificat LinguaKarl qui fonde la demande (ou meilleur certificat, sans demande)."
+          },
+          "certificateCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CertificateCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "motivation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LanguageId"
+            }
+          },
+          "submittedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "refusalReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eligible": {
+            "type": "boolean",
+            "description": "Une demande peut être déposée maintenant : élève de 15 ans ou plus titulaire d’un certificat LinguaKarl B1 ou B2 valide, sans demande à l’étude."
+          }
+        }
+      },
+      "TeacherApplicant": {
+        "type": "object",
+        "required": [
+          "id",
+          "displayName",
+          "role",
+          "email",
+          "photoUrl"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AdminTeacherApplication": {
+        "type": "object",
+        "required": [
+          "id",
+          "user",
+          "motivation",
+          "languages",
+          "levelCode",
+          "certificateCode",
+          "status",
+          "submittedAt",
+          "decidedAt",
+          "decidedByName",
+          "refusalReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "user": {
+            "$ref": "#/components/schemas/TeacherApplicant"
+          },
+          "motivation": {
+            "type": "string"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LanguageId"
+            }
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/CertificateLevel"
+          },
+          "certificateCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CertificateCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null si le certificat a été effacé depuis."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "refused"
+            ]
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decidedByName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Jamais le nom du supra administrateur (« L’équipe LinguaKarl »)."
+          },
+          "refusalReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AdminTeacherApplicationList": {
+        "type": "object",
+        "required": [
+          "applications"
+        ],
+        "properties": {
+          "applications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTeacherApplication"
+            }
+          }
+        }
+      },
+      "CertificateWithdrawal": {
+        "type": "object",
+        "required": [
+          "withdrawn"
+        ],
+        "properties": {
+          "withdrawn": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "DirectoryCertification": {
+        "type": "object",
+        "required": [
+          "level",
+          "source"
+        ],
+        "properties": {
+          "level": {
+            "$ref": "#/components/schemas/TeachingLevel"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "linguakarl",
+              "external"
+            ]
+          }
+        },
+        "description": "Certificat vérifié d’un professeur de l’annuaire (EVO-109)."
       }
     }
   }

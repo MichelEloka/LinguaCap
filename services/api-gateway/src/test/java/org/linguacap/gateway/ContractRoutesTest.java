@@ -129,7 +129,8 @@ class ContractRoutesTest {
      * Routes sans session : santé, langues publiées (vitrine), emplacements publicitaires des fiches gratuites (EVO-090)
      * et demande d’inscription publique (vague 3, EVO-016), seule écriture sans session, protégée par l’anti-robot et les
      * débits d’Identités ; rôles ouverts à l’inscription (EVO-092) ; écoles cherchées et école d’un code d’invitation,
-     * lues à l’inscription (EVO-098), sans nom de personne.
+     * lues à l’inscription (EVO-098), sans nom de personne ; certificat LinguaKarl d’un code, vérifié par tout le monde
+     * (EVO-108), avec le seul nom figé du titulaire.
      */
     @Test
     void leContratNeDeclareQueQuatreRoutesSansSession() throws IOException {
@@ -144,7 +145,8 @@ class ContractRoutesTest {
             }
         }
         org.junit.jupiter.api.Assertions.assertEquals(List.of("GET /health", "GET /public/languages", "GET /public/ads", "POST /public/signup",
-                "GET /public/signup-settings", "GET /public/schools", "GET /public/schools/code/{code}"), open,
+                "GET /public/signup-settings", "GET /public/schools", "GET /public/schools/code/{code}",
+                "GET /public/certificates/{code}"), open,
                 "Toute route sans session doit être examinée : données publiques en lecture seule, ou demande d’inscription.");
     }
 
