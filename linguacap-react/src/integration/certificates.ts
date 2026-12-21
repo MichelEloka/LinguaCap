@@ -34,7 +34,7 @@ export const certificateCodeShape = /^LK-(A1|A2|B1|B2)-[23456789ABCDEFGHJKMNPQRS
 /** Exemple montré dans le champ de saisie. */
 export const CERTIFICATE_CODE_EXAMPLE = 'LK-B1-7KQ4-M2XA';
 /** Adresse publique de vérification, imprimée sur le certificat (la même en développement : c'est celle du document). */
-export const CERTIFICATE_SITE = 'linguacap.emichfer.org';
+export const CERTIFICATE_SITE = 'linguakarl.emichfer.org';
 export const certificatePath = (code: string) => `/certificat/${code}`;
 export const certificateUrl = (code: string) => `https://${CERTIFICATE_SITE}${certificatePath(code)}`;
 
