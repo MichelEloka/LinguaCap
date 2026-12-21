@@ -1,10 +1,11 @@
+import { execFile } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { expect, test, type Page } from '@playwright/test';
-import { build } from 'vite';
 import worker from '../../workers/web-proxy/src/index';
 import { landingPages } from '../src/features/landing/landing-pages';
 import { guideBySlug, guides } from '../src/features/learn/guides';
@@ -49,7 +50,13 @@ async function assets(request: Request): Promise<Response> {
 test.beforeAll(async () => {
   test.setTimeout(240_000); // construction complète du site, prérendu compris
   dist = mkdtempSync(join(tmpdir(), 'linguacap-prerendu-'));
-  await build({ root: app, logLevel: 'error', build: { outDir: dist, emptyOutDir: true } });
+  // Dans un processus à part, comme `npm run build` : React y est chargé une seule fois, en version de production (le
+  // processus des tests a pu charger d'autres modules React avant).
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  delete env.NODE_ENV;
+  delete env.VITE_LINGUACAP_MODE;
+  await promisify(execFile)(process.execPath, [join(app, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--outDir', dist, '--emptyOutDir',
+    '--logLevel', 'error'], { cwd: app, env, maxBuffer: 64 * 1024 * 1024 });
   server = createServer((incoming, outgoing) => {
     const request = new Request(`https://linguacap.test${incoming.url}`, { headers: { 'user-agent': incoming.headers['user-agent'] ?? '' } });
     void worker.fetch(request, { ASSETS: { fetch: assets } }).then(async (response) => {

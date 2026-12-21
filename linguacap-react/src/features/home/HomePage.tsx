@@ -226,9 +226,9 @@ function MobileAppSection() {
  */
 const paths = [
   { to: '/allemand-debutant', icon: Sprout, title: 'Débuter en allemand', text: 'Alphabet, sons et premiers mots : le niveau A1 pas à pas, expliqué en français.' },
-  { to: '/allemand-a1-a2-b1-b2', icon: Layers, title: 'Les niveaux A1, A2, B1 et B2', text: 'Ce que vous apprenez à chaque niveau, du test de départ à l’examen de passage.' },
+  { to: '/allemand-a1-a2-b1-b2', icon: Layers, title: 'Les niveaux d’allemand', text: 'Ce que vous apprenez à chaque niveau, du test de départ à l’examen de passage.' },
   { to: '/cours-allemand-en-ligne', icon: GraduationCap, title: 'Un professeur d’allemand en ligne', text: 'Il suit vos séances, corrige vos évaluations et adapte votre planning.' },
-  { to: '/preparer-examen-allemand', icon: Award, title: 'Préparer un examen d’allemand', text: 'Des examens blancs au format des certifications connues, du A1 au B2.' },
+  { to: '/preparer-examen-allemand', icon: Award, title: 'Préparer un examen d’allemand', text: 'Des examens blancs au format des certifications connues, niveau par niveau.' },
 ];
 
 /** Questions fréquentes de la vitrine, reprises dans les données structurées de la page (home-seo.ts). */
@@ -268,7 +268,7 @@ export default function HomePage() {
             <HeroPill />
             <h1><span className="home-h1-topic">Apprendre l’allemand en ligne<span className="sr-only"> : </span></span>
               Un objectif clair.<br /><span>Un parcours qui s’adapte.</span></h1>
-            <p className="home-intro">Apprenez l’allemand à votre rythme, du niveau A1 au B2 : votre planning organise leçons, exercices et évaluations, et votre professeur vous accompagne séance après séance.</p>
+            <p className="home-intro">Apprenez l’allemand à votre rythme, du premier mot au niveau visé : votre planning organise leçons, exercices et évaluations, et votre professeur vous accompagne séance après séance.</p>
             <div className="home-actions">
               {primary}
               {secondary}
@@ -334,7 +334,7 @@ export default function HomePage() {
 
       <section className="home-section" id="en-ligne" aria-labelledby="home-paths-title">
         <div className="container home-split">
-          <SectionHead eyebrow="Cours d’allemand en ligne" title="Du premier mot au niveau B2, à votre rythme." id="home-paths-title">
+          <SectionHead eyebrow="Cours d’allemand en ligne" title="Du premier mot à l’examen, à votre rythme." id="home-paths-title">
             Que vous débutiez, repreniez l’allemand ou prépariez un examen, LinguaKarl construit votre parcours à partir de votre niveau
             et de votre objectif, avec des explications pensées pour les francophones.
           </SectionHead>

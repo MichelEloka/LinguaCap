@@ -90,7 +90,8 @@ Seules leur tête (titre, description, balises) est prérendue pour `/inscriptio
 
 - **Vitrine :**
   - titre principal « Apprendre l'allemand en ligne » ;
-  - nouvelle section « Du premier mot au niveau B2, à votre rythme » qui mène aux 4 pages de destination ;
+  - nouvelle section « Du premier mot à l’examen, à votre rythme » qui mène aux 4 pages de destination ;
+  - le corps de la vitrine ne cite aucun niveau en dur : il affiche les niveaux publiés du catalogue (règle vérifiée par `tests/levels.spec.ts`) ;
   - 5 questions fréquentes.
 - **`/apprendre` :**
   - encart « Par où commencer ? » vers les pages de destination ;
@@ -146,6 +147,7 @@ Rien n'a changé : aucun nouvel emplacement et aucun réglage AdSense modifié. 
   - `isPublicPath` dans `src/seo/site.ts` ;
   - la route dans `src/app/App.tsx`.
 - **Ajouter un réseau social :** ajoutez son adresse dans `sameAs` de `organizationData()` (`src/seo/site.ts`).
+- **Niveaux cités :** les titres, les descriptions, l'image de partage, la rubrique « Apprendre » et les pages de destination citent les niveaux A1 à B2, publiés en production depuis la version v2026.12.10.1. Si un niveau est retiré ou ajouté (C1…), revoyez ces textes (`*-seo.ts`, `landing-pages.ts`, `scripts/share-image.mjs`).
 - **Prix décidés :** ajoutez `offers` aux quatre `Course` (`landing-pages.ts`). Sans prix, Google ne montre pas la fiche « cours » enrichie.
 - **Changement de domaine :**
   - `siteOrigin` dans `src/seo/site.ts` et dans le Worker ;

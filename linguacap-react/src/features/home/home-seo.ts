@@ -14,7 +14,7 @@ export const homeFaq: Faq[] = [
   {
     question: 'Faut-il déjà connaître l’allemand pour commencer ?',
     answer: 'Non. Si vous n’avez jamais appris l’allemand, déclarez-vous débutant : votre parcours commence au début du niveau A1, '
-      + 'avec l’alphabet et les sons. Sinon, un test de niveau vous place au bon endroit, jusqu’au niveau B2.',
+      + 'avec l’alphabet et les sons. Sinon, un test de niveau vous place au bon endroit.',
   },
   {
     question: 'Combien de temps faut-il y consacrer ?',
@@ -29,7 +29,7 @@ export const homeFaq: Faq[] = [
   {
     question: 'LinguaKarl prépare-t-il aux examens d’allemand ?',
     answer: 'Oui : des examens blancs originaux, au format des certifications connues (Goethe-Zertifikat, telc, ÖSD), vous entraînent '
-      + 'du A1 au B2. LinguaKarl n’est affilié à aucun organisme certificateur et ne délivre pas ces certificats.',
+      + 'niveau par niveau. LinguaKarl n’est affilié à aucun organisme certificateur et ne délivre pas ces certificats.',
   },
 ];
 
