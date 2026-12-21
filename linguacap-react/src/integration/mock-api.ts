@@ -3795,6 +3795,8 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * EVO-102 : mineurs et suiveurs, pièces d'identité (`mock-minors`, juste après `mock-consent` : il complète `GET /me`, la
  * fiche d'un compte, les suppressions et la cloche par `next()`, avant `mock-account` et `mock-followers`, dont il
  * fournit le badge « Identité vérifiée » et l'échéance du suiveur).
+ * Certificats LinguaCap (décision du 16/12/2026) : vérification publique d'un code (`mock-certificates`, routes propres,
+ * lues sans session).
  * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
@@ -3809,7 +3811,7 @@ function loadExtensions(): Promise<Route[]> {
     // d'école et l'accord d'analyse), accord d'analyse sur le profil, journal « qui a fait quoi ».
     load('mock-school-admin', import('./mock-school-admin')), load('mock-consent', import('./mock-consent')),
     load('mock-minors', import('./mock-minors')),
-    load('mock-journal', import('./mock-journal')),
+    load('mock-journal', import('./mock-journal')), load('mock-certificates', import('./mock-certificates')),
     load('mock-phone', import('./mock-phone')),
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')),
     load('mock-feedback', import('./mock-feedback')), load('mock-goals', import('./mock-goals')),
@@ -3838,6 +3840,8 @@ const PUBLIC_ROUTES: readonly string[] = ['GET /health', 'GET /public/languages'
   'POST /public/signup'];
 /** Écoles de l'inscription (EVO-098), lues sans session : recherche par nom et école d'un code d'invitation. */
 const PUBLIC_SCHOOLS = /^\/public\/schools(\/code\/[^/]+)?$/;
+/** Vérification d'un certificat LinguaCap par son code, sans session (page publique `/certificat/<code>`). */
+const PUBLIC_CERTIFICATES = /^\/public\/certificates\/[^/]+$/;
 const restrictedMessages: Record<string, string> = {
   pending_approval: 'Votre demande d’inscription attend la validation de l’équipe LinguaCap.',
   deletion_scheduled: 'La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.',
@@ -3873,7 +3877,7 @@ async function dispatch(method: Method, path: string, token: string | undefined,
   const matching = [...await loadExtensions(), ...routes].filter(([verb, pattern]) => verb === method && pattern.test(url.pathname));
   if (!matching.length) throw notFound(`Route non simulée : ${method} ${url.pathname}.`);
   // /health, /public/languages, /public/ads et /public/signup se lisent sans session (comme la passerelle).
-  const isPublic = PUBLIC_ROUTES.includes(`${method} ${url.pathname}`) || (method === 'GET' && PUBLIC_SCHOOLS.test(url.pathname));
+  const isPublic = PUBLIC_ROUTES.includes(`${method} ${url.pathname}`) || (method === 'GET' && (PUBLIC_SCHOOLS.test(url.pathname) || PUBLIC_CERTIFICATES.test(url.pathname)));
   // Inscription à terminer (EVO-097) : seule route d'une session sans compte ; la passerelle ne lit pas de compte.
   const completion = method === 'POST' && url.pathname === '/signup/completion';
   const sessionRole = token?.startsWith('mock-') ? token.slice(5) : undefined;
