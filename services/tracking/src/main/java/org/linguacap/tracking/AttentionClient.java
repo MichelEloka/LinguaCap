@@ -43,6 +43,10 @@ class AttentionClient {
         return call(learningUrl, "/v1/internal/learning/attention", callerId, requestId);
     }
 
+    /**
+     * Évaluations : { copies, missions, oral } et, depuis EVO-109, {@code certification} (copies d'examen de passage
+     * qui attendent l'appelant comme correcteur indépendant ; absent avant le déploiement d'Évaluations).
+     */
     CompletableFuture<JsonNode> corrections(UUID callerId, String requestId) {
         return call(assessmentUrl, "/v1/internal/assessments/attention", callerId, requestId, false);
     }
@@ -53,7 +57,9 @@ class AttentionClient {
      * {@code teacherRequestsOverdue}, EVO-023 ; absentes avant le déploiement d'Identités) ; EVO-102, administration :
      * {@code minorsDue} (élèves de moins de 15 ans sans suiveur à moins de 7 jours de l'échéance) et
      * {@code identityChecks} (pièces d'identité à vérifier, seulement avec le droit « identities.verify ») ; EVO-106,
-     * professeur : {@code schoolInvitations} (invitations d'école en attente).
+     * professeur : {@code schoolInvitations} (invitations d'école en attente) ; EVO-110 et EVO-111, administration :
+     * {@code languageCertificates} (certificats de langue externes à vérifier, droit « certificates.verify ») et
+     * {@code teacherApplications} (demandes « Devenir professeur », droit « signups.decide »), absents sans le droit.
      */
     CompletableFuture<JsonNode> accounts(UUID callerId, String requestId) {
         return call(identityUrl, "/v1/internal/identity/attention", callerId, requestId, true);
