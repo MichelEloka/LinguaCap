@@ -145,8 +145,9 @@ test('correction par épreuve, échec, niveau suivant fermé puis nouvel essai a
   await passAllSections(page);
   await expect(page.getByText('Lesen et Hören sont déjà notés', { exact: false })).toBeVisible();
 
-  // Professeur : file « Examen de passage · A1 · sujet X », une épreuve par onglet, oral absent à 0 point.
-  await page.goto('/espace/corrections?as=professeur');
+  // Correcteur indépendant (EVO-108 à EVO-111, ici la supra-administration ; jamais le professeur de l'élève) : file
+  // « Examen de passage · A1 · sujet X », une épreuve par onglet, oral absent à 0 point.
+  await page.goto('/espace/corrections?as=supra-admin');
   await page.getByRole('link', { name: /Corriger Examen de passage A1 de Nora/ }).click();
   await expect(page.getByRole('heading', { name: new RegExp(`Examen de passage · A1 · ${firstSubject?.replace('Sujet', 'sujet')} · tentative`) })).toBeVisible();
   for (const tab of ['Lesen', 'Hören', 'Schreiben', 'Sprechen', 'Synthèse']) await expect(page.getByRole('tab', { name: tab })).toBeVisible();
