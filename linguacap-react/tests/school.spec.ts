@@ -162,6 +162,8 @@ test('professeur : fil modéré et classement en lecture ; transmission du rôle
   await page.getByLabel('Nom de l’école').first().fill('École du Rhin');
   await page.getByLabel('Présentation (facultatif)').fill('Cours du soir à Strasbourg.');
   await page.getByRole('button', { name: 'Créer l’école' }).click();
+  // Avertissement (EVO-103) : ses élèves la suivent ; création confirmée explicitement.
+  await page.getByRole('dialog', { name: 'Créer l’école' }).getByRole('button', { name: 'Confirmer la création' }).click();
   await expect(page.getByRole('heading', { name: 'École du Rhin', level: 1 })).toBeVisible();
   await expect(tabs(page).getByRole('tab', { name: 'Réglages' })).toBeVisible();
 });

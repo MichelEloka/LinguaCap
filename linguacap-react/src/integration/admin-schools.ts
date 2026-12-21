@@ -4,9 +4,12 @@
  * (supra et chef administrateur d'office) permet de modifier le nom, la description et la couleur, de suspendre, de
  * réactiver, de supprimer une école (motif interne) et d'en changer le principal. Chaque action renvoie la fiche à jour.
  * Les messages d'erreur d'Identités sont remontés tels quels.
+ * Vague 2 (EVO-104, contrat 1.36.0) : la fiche montre les 50 dernières invitations de professeurs (`teacherInvitations`) ;
+ * `POST /admin/schools/{id}/members/{memberId}/remove` `{ reason }` retire un professeur ou un élève (jamais le principal).
  */
 import { requestApi } from './api';
 import { isSchoolColor, type SchoolColor } from '../design/palette';
+import { parseTeacherInvitation, type SchoolTeacherInvitation } from './schools';
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -39,6 +42,8 @@ export interface AdminSchoolDetail extends AdminSchool {
   description: string; settings: SchoolSettings; inviteCode: string | null; teachers: SchoolMember[]; learners: SchoolMember[];
   requests: SchoolRequest[]; createdBy: string | null; updatedAt: string; suspendedAt: string | null; suspensionReason: string;
   deletedAt: string | null; deletionReason: string;
+  /** Invitations de professeurs envoyées par le principal, les plus récentes d'abord (absentes d'un service antérieur : []). */
+  teacherInvitations: SchoolTeacherInvitation[];
 }
 
 export interface SchoolChange { name?: string; description?: string; color?: SchoolColor }
@@ -96,6 +101,7 @@ export function parseAdminSchoolDetail(raw: unknown): AdminSchoolDetail {
     requests: list(raw.requests).map(request).filter((item): item is SchoolRequest => item !== null),
     createdBy: textOrNull(raw.createdBy), updatedAt: text(raw.updatedAt), suspendedAt: textOrNull(raw.suspendedAt),
     suspensionReason: text(raw.suspensionReason), deletedAt: textOrNull(raw.deletedAt), deletionReason: text(raw.deletionReason),
+    teacherInvitations: list(raw.teacherInvitations).map(parseTeacherInvitation).filter((item) => item.id),
   };
 }
 
@@ -139,4 +145,10 @@ export async function deleteSchool(token: string, id: string, reason: string): P
 /** Nouveau principal : un professeur actif de l'école. */
 export async function changeSchoolPrincipal(token: string, id: string, memberId: string): Promise<AdminSchoolDetail> {
   return parseAdminSchoolDetail(await requestApi<unknown>(path(id, '/principal'), token, { method: 'POST', body: { memberId } }));
+}
+
+/** Retrait d'un professeur ou d'un élève, motif interne requis ; les élèves d'un professeur retiré restent, confiés au principal. */
+export async function removeAdminSchoolMember(token: string, id: string, memberId: string, reason: string): Promise<AdminSchoolDetail> {
+  return parseAdminSchoolDetail(await requestApi<unknown>(`/admin/schools/${encodeURIComponent(id)}/members/${encodeURIComponent(memberId)}/remove`,
+    token, { method: 'POST', body: { reason } }));
 }

@@ -7,6 +7,10 @@
  *   journal) ; élève (camarades, classement, fil, messages entre élèves, présentation de l'école).
  * La page relit l'école à chaque signal `school` (adhésion, réglages, fil, classement) et relance la lecture du profil
  * quand l'école, le rôle, la couleur ou le logo du profil ne sont plus à jour.
+ * Vague 2 (EVO-103 à EVO-106) : le professeur est averti, avant de rejoindre ou de créer une école, que ses élèves l'y
+ * suivent (`GET /schools/join-impact`) ; les invitations reçues d'un principal s'affichent en tête (accepter ou refuser) ;
+ * le principal invite des professeurs (onglet « Membres ») ; le professeur qui part apprend que ses élèves restent ;
+ * l'élève dont le professeur enseigne dans l'école la quitte par « Mon contrat ».
  */
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -19,7 +23,7 @@ import { fetchMySchool, type SchoolDetail } from '../../integration/schools';
 import { fetchSchoolJournal } from '../../integration/journal';
 import { JournalList } from '../journal/JournalList';
 import { errorText } from '../exchanges/common';
-import { NoSchool, PendingSchool } from './school-join';
+import { NoSchool, PendingSchool, ReceivedInvitations } from './school-join';
 import { memberCounts, refreshProfile, RoleBadge, SchoolMark } from './school-parts';
 import { ClassmatesPanel, RankingPanel } from './school-ranking';
 import { PeersPanel } from './school-peers';
@@ -56,7 +60,9 @@ function SchoolHeader({ school }: { school: SchoolDetail }) {
   );
 }
 
-function SchoolInfo({ token, school, onChange }: { token: string; school: SchoolDetail; onChange: (school: SchoolDetail | null) => void }) {
+function SchoolInfo({ token, school, viewer, onChange }: {
+  token: string; school: SchoolDetail; viewer: Pick<Profile, 'id' | 'teacherId'>; onChange: (school: SchoolDetail | null) => void;
+}) {
   return (
     <div className="sc-grid">
       <Card title="Présentation" icon={<BookOpenText size={18} />}>
@@ -82,7 +88,7 @@ function SchoolInfo({ token, school, onChange }: { token: string; school: School
           ))}
         </ul>
       </Card>
-      <LeaveCard token={token} school={school} onChange={onChange} />
+      <LeaveCard token={token} school={school} viewer={viewer} onChange={onChange} />
     </div>
   );
 }
@@ -114,7 +120,7 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
         {heading(teacher
           ? 'Rejoignez l’école où vous enseignez, ou créez la vôtre : professeurs et élèves y partagent un fil, un classement et une couleur.'
           : 'Rejoignez votre école : vous y retrouvez vos camarades, le fil de l’école et le classement de votre niveau.')}
-        <NoSchool token={token} teacher={teacher} onDone={change} />
+        <NoSchool token={token} teacher={teacher} viewerId={profile.id} onDone={change} />
       </div>
     );
   }
@@ -122,6 +128,7 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
     return (
       <div className="sc-page">
         {heading('Votre demande d’adhésion attend la réponse de l’école.')}
+        {teacher && <ReceivedInvitations token={token} viewerId={profile.id} onDone={change} />}
         <PendingSchool token={token} school={school} onDone={change} />
       </div>
     );
@@ -176,7 +183,7 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
       <TabPanel id={tab} idPrefix="sc">
         {teacher ? (
           <>
-            {tab === 'presentation' && <TeacherPresentation token={token} school={school} onChange={change} />}
+            {tab === 'presentation' && <TeacherPresentation token={token} school={school} viewer={profile} onChange={change} />}
             {tab === 'membres' && <TeacherMembers token={token} school={school} onChange={change} />}
             {tab === 'demandes' && <TeacherRequests token={token} school={school} onChange={change} />}
             {tab === 'reglages' && <TeacherSettings token={token} school={school} onChange={change} />}
@@ -193,7 +200,7 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
               <PeersPanel token={token} school={school} selected={peer}
                 onSelect={(learnerId) => choose('messages', learnerId ? { eleve: learnerId } : undefined)} />
             )}
-            {tab === 'presentation' && <SchoolInfo token={token} school={school} onChange={change} />}
+            {tab === 'presentation' && <SchoolInfo token={token} school={school} viewer={profile} onChange={change} />}
           </>
         )}
       </TabPanel>

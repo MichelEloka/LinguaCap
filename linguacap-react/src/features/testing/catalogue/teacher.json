@@ -420,7 +420,7 @@
         "Ouvrir la fiche d’un élève de test.",
         "Cliquer « Ne plus suivre… », lire ce qui change, puis « Ne plus suivre cet élève »."
       ],
-      "expected": "« Vous ne suivez plus … » ; retour à la liste, d’où l’élève a disparu ; l’élève reçoit l’avis « … ne vous accompagne plus » qui l’invite à choisir un autre professeur.",
+      "expected": "« Vous ne suivez plus … » ; retour à la liste, d’où l’élève a disparu ; l’élève reçoit l’avis « … ne vous accompagne plus » qui l’invite à choisir un autre professeur. Si l’élève est dans votre école, la fenêtre précise « … sort aussi de … ; le principal de l’école en est prévenu. »",
       "condition": "Élève de test"
     },
     {
@@ -1331,9 +1331,10 @@
       "where": "/espace/ecole",
       "steps": [
         "Ouvrir « Mon école ».",
-        "Dans « Créer une école », saisir le nom et éventuellement une présentation, puis « Créer l’école »."
+        "Dans « Créer une école », saisir le nom et éventuellement une présentation, puis « Créer l’école ».",
+        "Lire l’avertissement « Vos élèves vous suivent dans l’école », puis cliquer « Confirmer la création »."
       ],
-      "expected": "« École créée : vous en êtes le principal. » s’affiche ; la page montre l’école avec les onglets « Présentation », « Membres », « Demandes », « Journal » et « Réglages ».",
+      "expected": "« École créée : vous en êtes le principal. » s’affiche ; la page montre l’école avec les onglets « Présentation », « Membres », « Demandes », « Journal » et « Réglages ». Vos élèves sans école figurent dans « Membres ».",
       "condition": "Compte professeur sans école"
     },
     {
@@ -1476,8 +1477,69 @@
       "steps": [
         "Dans « Quitter l’école », cliquer sur le bouton, puis confirmer."
       ],
-      "expected": "Un professeur quitte l’école et ses élèves sont confiés au principal. Le principal doit d’abord transmettre son rôle ; seul professeur, il supprime l’école en partant (« Quitter et supprimer l’école »).",
+      "expected": "La carte annonce « Vos … élèves restent dans l’école ; le principal devient leur professeur. » ; un professeur quitte l’école et ses élèves sont confiés au principal, qui reçoit un avis. Le principal doit d’abord transmettre son rôle ; seul professeur, il supprime l’école en partant (« Quitter et supprimer l’école »).",
       "condition": "Membre d’une école"
+    },
+    {
+      "id": "teacher.ecole.avertissement-rejoindre",
+      "area": "ecole",
+      "title": "Avertissement avant de rejoindre une école",
+      "where": "/espace/ecole",
+      "steps": [
+        "Dans « Rejoindre une école », chercher une école puis cliquer « Demander à rejoindre ».",
+        "Lire l’avertissement « Vos élèves vous suivent dans l’école », puis « Confirmer et envoyer la demande »."
+      ],
+      "expected": "L’avertissement compte vos élèves sans école (« Vos … élèves rejoindront l’école avec vous… ») et vos demandes de suivi en attente ; il rappelle qu’en quittant l’école vos élèves y resteront. Rien n’est envoyé sans la confirmation.",
+      "condition": "Compte professeur sans école, avec des élèves"
+    },
+    {
+      "id": "teacher.ecole.invitation-recue",
+      "area": "ecole",
+      "title": "Accepter ou refuser l’invitation d’une école",
+      "where": "/espace/ecole",
+      "steps": [
+        "Ouvrir la cloche : « Invitations d’école » figure sous « À traiter » ; cliquer dessus.",
+        "Dans « Invitation à rejoindre une école », cliquer « Refuser », ou « Accepter » puis « Confirmer et rejoindre l’école »."
+      ],
+      "expected": "Accepter : vous entrez dans l’école comme professeur, vos élèves sans école vous y suivent et le principal reçoit « Invitation acceptée ». Refuser : l’invitation disparaît et le principal reçoit « Invitation refusée ».",
+      "condition": "Professeur sans école invité par un principal"
+    },
+    {
+      "id": "teacher.ecole.inviter-professeur",
+      "area": "ecole",
+      "title": "Inviter un professeur dans son école",
+      "where": "/espace/ecole?onglet=membres",
+      "steps": [
+        "Dans « Invitations de professeurs », cliquer « Inviter un professeur ».",
+        "Saisir l’adresse d’un professeur déjà inscrit et son nom affiché, puis « Envoyer l’invitation ».",
+        "Recommencer avec une adresse inconnue de LinguaKarl, puis avec l’adresse d’un élève."
+      ],
+      "expected": "Professeur inscrit : « Invitation envoyée à … : elle l’attend dans LinguaKarl. », ligne « Professeur déjà inscrit · à accepter avant le … » en attente. Adresse inconnue : ligne « Nouveau compte », son compte s’ouvrira dans l’école. Adresse d’élève : « Cette adresse n’est pas celle d’un professeur. »",
+      "condition": "Principal d’une école"
+    },
+    {
+      "id": "teacher.ecole.invitations-suivre",
+      "area": "ecole",
+      "title": "Renvoyer ou annuler une invitation de professeur",
+      "where": "/espace/ecole?onglet=membres",
+      "steps": [
+        "Dans « Invitations envoyées », cliquer « Renvoyer » sur une invitation en attente.",
+        "Cliquer « Annuler » sur une autre, puis confirmer « Annuler l’invitation »."
+      ],
+      "expected": "« Invitation renvoyée à … » et un nouveau délai de 14 jours ; l’invitation annulée passe à « Annulée » et ne peut plus être acceptée. Une invitation acceptée, refusée ou expirée affiche son état.",
+      "condition": "Principal ayant envoyé des invitations"
+    },
+    {
+      "id": "teacher.ecole.eleve-accepte",
+      "area": "ecole",
+      "title": "Un élève accepté rejoint son école",
+      "where": "/espace/eleves/demandes",
+      "steps": [
+        "Accepter la demande de suivi d’un élève autonome.",
+        "Ouvrir la cloche, puis « Mon école », onglet « Membres »."
+      ],
+      "expected": "L’élève figure parmi les élèves de l’école avec vous pour professeur ; la cloche montre « … , élève de …, a rejoint « … ». » (avis « Élèves arrivés dans l’école », aussi reçu par le principal).",
+      "condition": "Professeur membre d’une école, demande de suivi en attente"
     },
     {
       "id": "teacher.ecole.inviter",
@@ -1720,6 +1782,18 @@
       ],
       "expected": "La fiche passe à « Non proposée » avec la raison « Vous avez indiqué avoir déjà vos élèves », puis redevient « Proposée aux élèves ».",
       "condition": "Présentation renseignée"
+    },
+    {
+      "id": "teacher.profil-enseignant.recherche-eleves",
+      "area": "profil-enseignant",
+      "title": "Se retirer de la recherche des élèves",
+      "where": "/espace/profil",
+      "steps": [
+        "Dans « Ma fiche dans l’annuaire », décocher « Apparaître dans la recherche des élèves ».",
+        "Le recocher."
+      ],
+      "expected": "« Votre fiche est retirée de la recherche des élèves. » ; la fiche passe à « Non proposée » avec la raison « Retirée de la recherche des élèves », et les élèves suivis ne changent pas. Recochée : « Votre fiche peut de nouveau être proposée aux élèves. »",
+      "condition": "Préférences d’enseignement enregistrées"
     },
     {
       "id": "teacher.avis.lire",

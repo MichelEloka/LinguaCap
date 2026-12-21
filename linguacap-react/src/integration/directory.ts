@@ -9,10 +9,16 @@
  *   listé, élève suivi) ; `GET /teacher-requests?status=` → `{ requests }` ; `GET /teacher-requests/{id}` ;
  *   `POST …/{id}/accept|decline|cancel|withdraw` → `TeacherRequest`.
  * Les lectures tolèrent un champ absent (service antérieur) : les parseurs remplacent ce qui manque par null ou [].
+ * Vague 2 des écoles (EVO-105, contrat 1.36.0) : `DirectoryTeacher.school` (nom, logo et couleur de l'école du professeur ;
+ * `schoolName` gardé pour la compatibilité) ; raison `not_listed` quand le professeur s'est retiré de la recherche
+ * (`directoryListed` de son profil). Choisir un professeur d'une école fait rejoindre cette école.
  */
+import { isSchoolColor, type SchoolColor } from '../design/palette';
 import type { CourseCreationMode, GradingDelayHours, LevelCode, StartLevel } from './v2';
 
 export type DirectoryAvailability = 'open' | 'few';
+/** École d'un professeur de l'annuaire : l'élève qui le choisit la rejoint, avec lui pour professeur principal. */
+export interface DirectorySchool { id: string; name: string; logoUrl: string | null; color: SchoolColor }
 
 /** Fiche d'annuaire d'un professeur : aucune adresse, aucun contact, aucun avis, aucun tarif. */
 export interface DirectoryTeacher {
@@ -36,12 +42,14 @@ export interface DirectoryTeacher {
   average?: number | null;
   /** Nombre d'avis visibles (1.25.0). */
   reviewCount?: number;
+  /** École du professeur (EVO-105, 1.36.0), null s'il n'en a pas. */
+  school: DirectorySchool | null;
 }
 
 /** Raisons pour lesquelles une fiche n'est pas proposée aux élèves. */
 export type DirectoryReason =
   | 'not_onboarded' | 'not_accepting' | 'short_bio' | 'full' | 'too_many_requests' | 'hidden' | 'inactive'
-  | 'deletion_pending' | 'no_language';
+  | 'deletion_pending' | 'no_language' | 'not_listed';
 
 /** `GET /me/directory-card` (professeur) et `GET|PUT /admin/teachers/{id}/directory` (administration). */
 export interface DirectoryCardView {
@@ -120,6 +128,7 @@ export const directoryReasonLabels: Record<DirectoryReason, { title: string; hin
   inactive: { title: 'Compte désactivé', hint: 'Votre compte n’est pas actif pour le moment.' },
   deletion_pending: { title: 'Suppression du compte programmée', hint: 'Annulez la suppression pour réapparaître.' },
   no_language: { title: 'Aucune langue enseignée', hint: 'Choisissez au moins une langue ouverte ci-dessus.' },
+  not_listed: { title: 'Retirée de la recherche des élèves', hint: 'Activez « Apparaître dans la recherche des élèves » ci-dessus pour réapparaître.' },
 };
 
 const isString = (value: unknown): value is string => typeof value === 'string';
@@ -127,6 +136,20 @@ const stringOrNull = (value: unknown) => (isString(value) && value ? value : nul
 const levelSet = new Set(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
 const startSet = new Set(['A0', ...levelSet]);
 const record = (value: unknown): Record<string, unknown> => (typeof value === 'object' && value !== null ? value as Record<string, unknown> : {});
+
+/** École de la fiche : `school`, sinon le seul nom (`schoolName`, service antérieur à 1.36.0). */
+function parseDirectorySchool(data: Record<string, unknown>): DirectorySchool | null {
+  const school = typeof data.school === 'object' && data.school !== null ? record(data.school) : null;
+  if (school && isString(school.name) && school.name) {
+    const logo = school.logoUrl;
+    return {
+      id: isString(school.id) ? school.id : '', name: school.name,
+      logoUrl: isString(logo) && /^(https:|data:image\/|blob:)/.test(logo) ? logo : null,
+      color: isSchoolColor(school.color) ? school.color : 'sapin',
+    };
+  }
+  return isString(data.schoolName) && data.schoolName ? { id: '', name: data.schoolName, logoUrl: null, color: 'sapin' } : null;
+}
 
 export function parseDirectoryTeacher(value: unknown): DirectoryTeacher {
   const data = record(value);
@@ -149,6 +172,7 @@ export function parseDirectoryTeacher(value: unknown): DirectoryTeacher {
       average: typeof data.average === 'number' ? data.average : null,
       reviewCount: typeof data.reviewCount === 'number' ? data.reviewCount : 0,
     } : {}),
+    school: parseDirectorySchool(data),
   };
 }
 

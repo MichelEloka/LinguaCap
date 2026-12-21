@@ -785,6 +785,8 @@ function parseTeacherProfile(value: unknown): TeacherProfile | null {
     courseCreationMode: data.courseCreationMode === 'self' || data.courseCreationMode === 'linguacap' ? data.courseCreationMode : null,
     bio: typeof data.bio === 'string' ? data.bio : '',
     onboardedAt: nullableString(data.onboardedAt),
+    // Vrai par défaut (EVO-105) : un service antérieur ne connaît pas le réglage.
+    directoryListed: data.directoryListed !== false,
   };
 }
 

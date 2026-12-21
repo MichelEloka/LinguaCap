@@ -2926,6 +2926,43 @@
       "condition": "Droit « Gérer les écoles »"
     },
     {
+      "id": "admin.ecoles.invitations-professeurs",
+      "area": "ecoles",
+      "title": "Suivre les invitations de professeurs d’une école",
+      "where": "/espace/ecoles",
+      "steps": [
+        "Ouvrir la fiche de l’École des Tilleuls.",
+        "Lire la section « Invitations de professeurs »."
+      ],
+      "expected": "Chaque invitation envoyée par le principal montre l’adresse, le nom affiché, « Nouveau compte » ou « Professeur déjà inscrit », la date limite ou d’envoi, et son état (En attente, Acceptée, Refusée, Annulée, Expirée). Sans invitation : « Aucune invitation de professeur. »",
+      "condition": "Administration ; école dont le principal a invité un professeur"
+    },
+    {
+      "id": "admin.ecoles.avis-professeur-invite",
+      "area": "ecoles",
+      "title": "Être prévenu qu’un principal ouvre le compte d’un professeur",
+      "where": "/espace",
+      "steps": [
+        "Avec le compte d’un principal, inviter une adresse inconnue de LinguaKarl (onglet « Membres » de « Mon école »).",
+        "Avec l’administrateur, ouvrir la cloche et cliquer l’avis « Professeur invité par un principal »."
+      ],
+      "expected": "L’avis nomme l’école et l’adresse invitée ; il ouvre la fiche de l’école, où l’invitation figure comme « Nouveau compte ». L’avis se coupe dans « Notifications » (catégorie « École »).",
+      "condition": "Droit « Gérer les écoles »"
+    },
+    {
+      "id": "admin.ecoles.retirer-membre",
+      "area": "ecoles",
+      "title": "Retirer un membre d’une école",
+      "where": "/espace/ecoles",
+      "steps": [
+        "Dans la fiche d’une école, cliquer « Retirer » sur un professeur qui n’est pas principal.",
+        "Lire ce qui change, valider sans motif, puis saisir un motif et cliquer « Retirer de l’école ».",
+        "Recommencer avec un élève."
+      ],
+      "expected": "Sans motif, « Indiquez le motif. » ; la fenêtre annonce que les élèves du professeur restent dans l’école avec le principal pour professeur. Retiré : « … ne fait plus partie de l’école. », ses élèves montrent le principal pour référent et l’action figure au journal avec son motif. Le principal ne peut pas être retiré.",
+      "condition": "Droit « Gérer les écoles »"
+    },
+    {
       "id": "admin.journal.consulter",
       "area": "journal",
       "title": "Lire le journal des actions",

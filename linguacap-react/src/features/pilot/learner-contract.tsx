@@ -525,7 +525,7 @@ export function LearnerContractPage({ token, profile, onProfileChange }: {
               </div>
               {teacher.bio && <p className="lct-text" translate="no">{teacher.bio}</p>}
               <MyTeacherReview token={token} teacherId={teacher.id} teacherName={teacher.displayName} />
-              <LeaveTeacherButton token={token} teacherName={teacher.displayName} className="btn btn-ghost btn-sm lct-leave"
+              <LeaveTeacherButton token={token} teacherName={teacher.displayName} teacherId={teacher.id} className="btn btn-ghost btn-sm lct-leave"
                 onLeft={(next) => { setTeacher(null); onProfileChange?.(next); refresh(); }} />
             </Card>
           )}

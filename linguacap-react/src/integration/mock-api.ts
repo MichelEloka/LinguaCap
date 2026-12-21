@@ -624,11 +624,14 @@ function saveTeacherProfile(actor: UserRec, body: Json) {
     data.teacherResponses = answers.filter((item) => item.teacherId !== actor.id || item.date !== date);
     data.teacherResponses.push({ teacherId: actor.id, date, accepting: acceptingNewStudents, mode: courseCreationMode });
   }
+  // Présence dans la recherche des élèves (EVO-105) : vrai par défaut, gardée quand le champ est absent.
+  if (body.directoryListed !== undefined && typeof body.directoryListed !== 'boolean') throw invalid('Champ invalide : directoryListed (vrai ou faux).');
+  const directoryListed = typeof body.directoryListed === 'boolean' ? body.directoryListed : actor.teacherProfile?.directoryListed !== false;
   actor.teacherProfile = {
     languages: [...new Set(languages.map(String))], levels: levelCodes.filter((code) => levels.includes(code)),
     maxLearners: maxLearners as number | null, gradingDelayHours: delay as TeacherProfile['gradingDelayHours'], bio,
     onboardedAt: actor.teacherProfile?.onboardedAt ?? now(),
-    acceptingNewStudents, courseCreationMode,
+    acceptingNewStudents, courseCreationMode, directoryListed,
   };
   return profileOf(actor);
 }
@@ -3920,6 +3923,12 @@ const signalKinds: [RegExp, string[]][] = [
   // EVO-098 à EVO-101 : écoles (adhésions, réglages, fil, classement), messages entre élèves.
   [/^\/(schools|me\/ranking)/, ['school']], [/^\/schools(\/[^/]+)?\/(requests|join|members|leave|principal|learners)/, ['accounts', 'notifications']],
   [/^\/peers\//, ['peers', 'notifications']],
+  // EVO-103 à EVO-106 : invitations de professeurs, rattachement des élèves, fin d'accompagnement, retrait par l'administration.
+  [/^\/schools(\/[^/]+)?\/teacher-invitations/, ['school', 'notifications']],
+  [/^\/me\/school-invitations/, ['school', 'accounts', 'notifications']],
+  [/^\/(me\/teacher\/leave|learners\/[^/]+\/release|teacher-requests\/[^/]+\/accept)/, ['school', 'notifications']],
+  [/^\/admin\/schools\/[^/]+\/members/, ['school', 'accounts', 'notifications']],
+  [/^\/me\/teacher-profile/, ['directory']],
 ];
 function signalChange(pathname: string) {
   if (typeof window === 'undefined') return;

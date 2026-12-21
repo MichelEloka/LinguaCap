@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { BookOpenCheck, GraduationCap, PencilLine, UserPlus, Users } from 'lucide-react';
 import { LanguagePicker } from '../../components/LanguagePicker';
 import { Card, Segmented, useToast } from '../../design/kit';
@@ -34,7 +34,8 @@ const learnerPresets = [5, 10, 20, 30];
  * Carte « Enseignement » du professeur : langues et niveaux enseignés, disponibilité pour de nouveaux élèves, construction
  * des cours, nombre d'élèves envisagé et délai de correction. PUT /me/teacher-profile sans `bio` : la présentation, unique,
  * s'enregistre avec l'identité. Suivie de « Ma fiche dans l'annuaire » (EVO-023) : la fiche proposée aux élèves sans
- * professeur, relue après chaque enregistrement du profil.
+ * professeur, relue après chaque enregistrement du profil, avec l'interrupteur « Apparaître dans la recherche des
+ * élèves » (EVO-105).
  */
 export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
   token: string; profile: ProfileV2; draft: TeachingDraft; onDraft: (draft: TeachingDraft) => void; onSaved: (profile: ProfileV2) => void;
@@ -81,7 +82,7 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
     }
   }
 
-  // Fiche d'annuaire relue quand le profil enregistré change (préférences, présentation, nom, photo).
+  // Fiche d'annuaire relue quand le profil enregistré change (préférences, présentation, nom, photo, présence).
   const revision = JSON.stringify([profile.teacherProfile, profile.bio, profile.displayName, profile.photoUrl]);
 
   return (
@@ -148,7 +149,59 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
         </div>
       </form>
     </Card>
-    <DirectoryPreview token={token} revision={revision} />
+    <DirectoryPreview token={token} revision={revision} control={<DirectoryListedSwitch token={token} profile={profile} onSaved={onSaved} />} />
     </>
+  );
+}
+
+/**
+ * « Apparaître dans la recherche des élèves » (EVO-105) : enregistré aussitôt (PUT /me/teacher-profile avec les
+ * préférences déjà enregistrées) ; retirée, la fiche n'est plus proposée (raison `not_listed`), les élèves suivis restent.
+ */
+function DirectoryListedSwitch({ token, profile, onSaved }: { token: string; profile: ProfileV2; onSaved: (profile: ProfileV2) => void }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const saved = profile.teacherProfile ?? null;
+  const savedListed = saved?.directoryListed !== false;
+  // Affiché aussitôt, remis en place si l'enregistrement échoue.
+  const [listed, setListed] = useState(savedListed);
+  useEffect(() => { setListed(savedListed); }, [savedListed]);
+  const ready = Boolean(saved && saved.languages.length && saved.levels.length && saved.acceptingNewStudents !== null && saved.courseCreationMode);
+
+  async function change(next: boolean) {
+    if (!saved || !ready || busy) return;
+    setListed(next);
+    setBusy(true);
+    setError('');
+    try {
+      const body: TeacherProfileRequest = {
+        languages: saved.languages, levels: saved.levels, maxLearners: saved.maxLearners, gradingDelayHours: saved.gradingDelayHours,
+        acceptingNewStudents: saved.acceptingNewStudents as boolean, courseCreationMode: saved.courseCreationMode as CourseCreationMode, directoryListed: next,
+      };
+      const result = parseProfile(await requestApi('/me/teacher-profile', token, { method: 'PUT', body }));
+      onSaved({ ...profile, teacherProfile: result.teacherProfile });
+      toast(next ? 'Votre fiche peut de nouveau être proposée aux élèves.' : 'Votre fiche est retirée de la recherche des élèves.');
+    } catch (failure) {
+      setListed(!next);
+      setError(profileErrorText(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="dir-listed">
+      <label className="dir-switch-row">
+        <span className="dir-switch-text">
+          <strong>Apparaître dans la recherche des élèves</strong>
+          <small>{listed ? 'Les élèves sans professeur peuvent trouver votre fiche et vous demander un suivi.'
+            : 'Votre fiche n’est plus proposée aux élèves ; ceux que vous suivez ne changent pas.'}</small>
+        </span>
+        <input type="checkbox" className="dir-switch" checked={listed} disabled={!ready || busy} onChange={(event) => void change(event.target.checked)} />
+      </label>
+      {!ready && <small className="dir-listed-hint">Enregistrez d’abord vos préférences d’enseignement.</small>}
+      {error && <p className="inline-message warning" role="alert">{error}</p>}
+    </div>
   );
 }

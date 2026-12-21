@@ -113,6 +113,8 @@ export interface TeacherProfile {
   languages: string[]; levels: LevelCode[]; maxLearners: number | null;
   gradingDelayHours: GradingDelayHours | null; bio: string; onboardedAt: string | null;
   acceptingNewStudents: boolean | null; courseCreationMode: CourseCreationMode | null;
+  /** Apparaître dans la recherche des élèves (annuaire, EVO-105, contrat 1.36.0) : vrai par défaut. */
+  directoryListed?: boolean;
 }
 /** GET /me, PUT /me/language, PUT /me/teacher-profile. */
 export interface CurrentProfileV2 {
@@ -127,6 +129,8 @@ export interface TeacherProfileRequest {
   languages: string[]; levels: LevelCode[]; maxLearners?: number | null;
   gradingDelayHours?: GradingDelayHours | null; bio?: string;
   acceptingNewStudents: boolean; courseCreationMode: CourseCreationMode;
+  /** Absent : réglage inchangé (EVO-105). */
+  directoryListed?: boolean;
 }
 export interface TeacherOnboardingStats {
   teachers: number;

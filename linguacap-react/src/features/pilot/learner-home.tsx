@@ -3,12 +3,13 @@
  * semaine, séances à faire, résultats et derniers messages de chaque fil. Vague 3 (EVO-014) : séance « Modifiée par votre
  * professeur » et carte « Proposé par votre professeur ». Vague 4 : objectif « certificat » (EVO-021 : ligne « Objectif :
  * telc Deutsch B1 · session le … », prochain examen blanc au format) et carte « Être accompagné par un professeur » (EVO-023,
- * composant du lot F12, masquée pour un élève suivi).
+ * composant du lot F12, masquée pour un élève suivi). Écoles (EVO-103) : ligne « Rejoindre une école » pour l'élève sans
+ * école ni professeur.
  */
 import { useState } from 'react';
 import {
   ArrowRight, Award, BookOpen, CalendarClock, CalendarDays, CalendarRange, ChartNoAxesCombined, Check, ClipboardCheck, Clock, Handshake, LibraryBig,
-  ListChecks, MessageCircle, PencilLine, Play, Reply, Target,
+  ListChecks, MessageCircle, PencilLine, Play, Reply, School, Target,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/ui';
@@ -374,6 +375,21 @@ function ContractBanner({ path }: { path: PathView }) {
   );
 }
 
+/**
+ * Élève sans école ni professeur (EVO-103) : une ligne discrète vers « Mon école », où il saisit le code donné par son
+ * école ou envoie une demande. Rien pour un élève suivi ou déjà dans une école (ou qui attend une réponse).
+ */
+function JoinSchoolHint({ profile }: { profile?: Profile }) {
+  if (!profile || profile.role !== 'learner' || profile.teacherId || profile.school) return null;
+  return (
+    <Link className="ld-school-hint lc-enter" to="/espace/ecole">
+      <School size={18} aria-hidden="true" />
+      <span><strong>Rejoindre une école</strong> avec le code donné par votre école, ou par une demande.</span>
+      <ArrowRight size={16} aria-hidden="true" />
+    </Link>
+  );
+}
+
 export function HomeView({ token, enrollment, results, threads, path = null, profile }: {
   token: string; enrollment: PlannedEnrollment | null; results: Grade[]; threads: Thread[] | null; path?: PathView | null;
   /** Profil transmis par l'espace ; sans lui, la carte « Être accompagné » lit `/me`. */
@@ -389,6 +405,7 @@ export function HomeView({ token, enrollment, results, threads, path = null, pro
       {path && <ContractBanner path={path} />}
       {/* Élève autonome : un professeur de sa langue peut l'accompagner (EVO-023, rien pour un élève suivi). */}
       <FindTeacherCard token={token} profile={profile} />
+      <JoinSchoolHint profile={profile} />
       {diagnosticPending && (
         <div className="ld-notice lc-enter">
           <Callout tone="tip" title="Diagnostic initial à passer">

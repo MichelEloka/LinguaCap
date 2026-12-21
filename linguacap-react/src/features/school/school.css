@@ -157,6 +157,14 @@
 .sc-conversation-empty { display: grid; place-items: center; padding: 2rem; color: var(--muted); text-align: center; }
 .sc-readonly { padding: .75rem 1rem; border-top: 1px solid var(--line); }
 
+/* ---------- Vague 2 : avertissement du professeur, invitations ---------- */
+.sc-impact { min-width: 0; }
+.sc-impact p { margin: .25rem 0 0; line-height: 1.5; }
+.sc-points { display: grid; gap: .4rem; margin: 0; padding-left: 1.1rem; color: var(--ink-2); font-size: var(--text-sm); }
+.sc-invitation .sc-identity { flex: 1 1 16rem; }
+.sc-due { display: inline-flex; align-items: center; gap: .3rem; }
+.sc-person-main small[translate="no"] { overflow-wrap: anywhere; }
+
 /* ---------- Journal (rempli par l'intégration) ---------- */
 .sc-journal { min-height: 6rem; }
 

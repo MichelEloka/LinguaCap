@@ -16,6 +16,13 @@
 .sc-person small { color: var(--muted); font-size: var(--text-sm); }
 .sc-person .sc-quote { color: var(--ink-2); font-size: var(--text-sm); font-style: italic; }
 .sc-people .badge { display: inline-flex; align-items: center; gap: .25rem; }
+.sc-people .sc-person small[translate="no"] { overflow-wrap: anywhere; }
+/* Nommer principal, retirer (EVO-104) : passent à la ligne sur téléphone plutôt que de déborder. */
+.sc-member-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem; }
+@media (max-width: 520px) {
+  .sc-people > li:has(.sc-member-actions) { flex-wrap: wrap; }
+  .sc-member-actions { flex-basis: 100%; }
+}
 
 .sc-colors { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; border: 0; }
 .sc-colors legend { margin-bottom: .45rem; }

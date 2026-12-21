@@ -1749,6 +1749,20 @@
       "only": "autonome"
     },
     {
+      "id": "learner.professeurs.ecole",
+      "area": "professeurs",
+      "title": "Choisir un professeur qui enseigne dans une école",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Repérer une carte qui montre le logo et le nom d’une école, puis l’ouvrir.",
+        "Cliquer « Demander un suivi » et lire « Vous rejoignez aussi son école ».",
+        "Envoyer la demande ; une fois acceptée, ouvrir « Mon école »."
+      ],
+      "expected": "La fiche affiche l’école du professeur ; le formulaire prévient « En choisissant …, vous rejoignez son école, … : … sera votre professeur principal dans cette école. » Acceptée, vous êtes membre de l’école et la cloche affiche « Arrivée dans l’école ».",
+      "condition": "Élève autonome ; professeur membre d’une école",
+      "only": "autonome"
+    },
+    {
       "id": "learner.professeurs.annuler",
       "area": "professeurs",
       "title": "Annuler ma demande de suivi en cours",
@@ -1980,7 +1994,33 @@
         "Cliquer sur « Quitter l’école », puis confirmer."
       ],
       "expected": "« Vous avez quitté l’école. » s’affiche ; la page propose de nouveau de rejoindre une école et l’espace reprend le vert de LinguaKarl.",
-      "condition": "Élève membre d’une école"
+      "condition": "Élève membre d’une école où son professeur n’enseigne pas"
+    },
+    {
+      "id": "learner.ecole.quitter-avec-professeur",
+      "area": "ecole",
+      "title": "Quitter l’école de son professeur",
+      "where": "/espace/ecole?onglet=presentation",
+      "steps": [
+        "Ouvrir l’onglet « L’école » et lire « Quitter l’école ».",
+        "Cliquer « Ouvrir Mon contrat », puis « Quitter mon professeur… »."
+      ],
+      "expected": "Pas de bouton pour quitter : la carte explique « Votre professeur, …, enseigne dans l’école » et qu’il faut d’abord mettre fin à son accompagnement. La fenêtre de « Mon contrat » prévient « Vous sortirez aussi de l’école » ; après confirmation, « Vous ne suivez plus … et avez quitté … » et l’école n’apparaît plus.",
+      "condition": "Élève accompagné par un professeur de son école, compte de test",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.ecole.rejoindre-accueil",
+      "area": "ecole",
+      "title": "Rejoindre une école depuis l’accueil",
+      "where": "/espace",
+      "steps": [
+        "Sur l’accueil, cliquer « Rejoindre une école ».",
+        "Saisir le code donné par l’école dans « J’ai un code d’invitation »."
+      ],
+      "expected": "Le lien mène à « Mon école » ; une fois dans l’école, il disparaît de l’accueil.",
+      "condition": "Élève sans professeur ni école",
+      "only": "autonome"
     },
     {
       "id": "learner.resultats.synthese",

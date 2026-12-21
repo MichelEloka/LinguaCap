@@ -11,6 +11,7 @@ import {
 } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import { invalidateLive, useLive, useLiveTick } from '../../integration/live';
+import { fetchMySchool } from '../../integration/schools';
 import { StreakChip, useStreak } from '../streak/streak-ui';
 import { channelLabels, type MessageChannel, type ThreadList } from '../../integration/exchanges';
 import type { LearnerLearningState, OnboardingStep, PathView } from '../../integration/v2';
@@ -552,6 +553,16 @@ function ReleaseLearner({ token, learnerId, name }: { token: string; learnerId: 
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // Élève de votre école (EVO-103) : la fin de l'accompagnement l'en fait sortir.
+  const [school, setSchool] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    let active = true;
+    fetchMySchool(token).then((detail) => {
+      if (active) setSchool(detail?.learners?.some((learner) => learner.id === learnerId) ? detail.name : null);
+    }, () => undefined);
+    return () => { active = false; };
+  }, [open, token, learnerId]);
 
   async function release() {
     if (busy) return;
@@ -559,7 +570,7 @@ function ReleaseLearner({ token, learnerId, name }: { token: string; learnerId: 
     setError('');
     try {
       await requestApi(`/learners/${encodeURIComponent(learnerId)}/release`, token, { method: 'POST', body: {} });
-      invalidateLive(['learner', 'alerts', 'contracts', 'messages']);
+      invalidateLive(['learner', 'alerts', 'contracts', 'messages', 'school']);
       toast(`Vous ne suivez plus ${name}.`);
       navigate('/espace/eleves');
     } catch (problem) {
@@ -580,6 +591,7 @@ function ReleaseLearner({ token, learnerId, name }: { token: string; learnerId: 
               <li>{name} continue en autonomie : son parcours, ses cartes et son historique restent les siens.</li>
               <li>Vous ne voyez plus son suivi ; vos échanges passés restent dans vos messages.</li>
               <li>LinguaKarl prévient {name}, qui pourra choisir un autre professeur dans l’annuaire.</li>
+              {school && <li>{`${name} sort aussi de ${school} ; le principal de l’école en est prévenu.`}</li>}
             </ul>
             {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
             <div className="admin-confirm-actions">

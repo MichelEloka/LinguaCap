@@ -12,8 +12,10 @@
  *   attente, ou entrée par le code avec le principal pour référent) et l'accord d'analyse est enregistré.
  * - Administration (toute l'administration lit ; « schools.manage » agit) : `GET /admin/schools?q=&status=`,
  *   `GET /admin/schools/{id}`, `PUT /admin/schools/{id}` `{ name?, description?, color? }`, `POST …/suspend` `{ reason }`,
- *   `POST …/reactivate` `{ reason? }`, `POST …/deletion` `{ reason }`, `POST …/principal` `{ memberId }`. Chaque action
- *   est écrite au journal (mock-journal.ts), sauf celles du supra administrateur.
+ *   `POST …/reactivate` `{ reason? }`, `POST …/deletion` `{ reason }`, `POST …/principal` `{ memberId }`,
+ *   `POST …/members/{memberId}/remove` `{ reason }` (EVO-104 : jamais le principal ; recopié dans mock-schools). La fiche
+ *   porte `teacherInvitations` (invitations de professeurs du principal, tenues par mock-schools). Chaque action est
+ *   écrite au journal (mock-journal.ts), sauf celles du supra administrateur.
  */
 import {
   conflict, forbidden, invalid, mockAccounts, newId, notFound, now, UUID, userById, type Context, type Json, type Route, type UserRec,
@@ -21,6 +23,7 @@ import {
 import { activeRightsOf } from './mock-admins';
 import { recordJournal } from './mock-journal';
 import { recordAnalyticsConsent } from './mock-consent';
+import { removeMemberByAdmin, teacherInvitationsOf } from './mock-schools';
 import { schoolColors, type SchoolColor } from '../design/palette';
 import {
   activeMembers, defaultSettings, folded, memberName, membershipOf, personView, principalOf, schoolById, schoolData, type MemberRec,
@@ -127,6 +130,8 @@ function adminDetail(school: SchoolRec) {
     teachers: teachersOf(school).map(memberView), learners: learnersOf(school).map(memberView), requests: requestsOf(school).map(requestView),
     createdBy: school.createdBy, updatedAt: school.updatedAt, suspendedAt: school.suspendedAt, suspensionReason: school.suspensionReason,
     deletedAt: school.deletedAt, deletionReason: school.deletionReason,
+    // Invitations de professeurs envoyées par le principal (EVO-104), les 50 dernières : tenues par mock-schools.
+    teacherInvitations: teacherInvitationsOf(school.id),
   };
 }
 
@@ -367,6 +372,31 @@ function changePrincipal({ actor, params, body }: Context) {
   return adminDetail(school);
 }
 
+/**
+ * POST /admin/schools/{id}/members/{memberId}/remove `{ reason }` (EVO-104) : retire un professeur ou un élève, jamais le
+ * principal ; les élèves d'un professeur retiré restent dans l'école, le principal devient leur référent.
+ */
+function removeMember({ actor, params, body }: Context) {
+  requireManager(actor);
+  const school = found(params[0]);
+  const text = reason(body, true);
+  if (school.status === 'deleted') throw conflict(DELETED);
+  const memberId = params[1].toLowerCase();
+  const target = school.members.find((member) => member.profileId === memberId && member.status === 'active');
+  if (!target) throw notFound('Membre introuvable.');
+  if (target.role === 'principal') throw conflict('Le principal ne peut pas être retiré : transmettez d’abord son rôle à un autre professeur.');
+  school.members = school.members.filter((member) => member !== target);
+  if (target.role === 'teacher') {
+    const principal = principalOf(school);
+    for (const member of school.members) if (member.referentId === target.profileId) member.referentId = principal?.profileId ?? null;
+  }
+  school.updatedAt = now();
+  removeMemberByAdmin(school.id, target.profileId);
+  recordJournal(actor.id, 'identity.school_member_left', `a retiré ${memberName(target)} de l’école (motif : ${text})`,
+    { school: school.id, target: target.profileId });
+  return adminDetail(school);
+}
+
 export const routes: Route[] = [
   ['GET', /^\/public\/schools$/, publicSearch],
   ['GET', /^\/public\/schools\/code\/([^/]+)$/, publicCode],
@@ -379,4 +409,5 @@ export const routes: Route[] = [
   ['POST', new RegExp(`^/admin/schools/${UUID}/reactivate$`), reactivate],
   ['POST', new RegExp(`^/admin/schools/${UUID}/deletion$`), remove],
   ['POST', new RegExp(`^/admin/schools/${UUID}/principal$`), changePrincipal],
+  ['POST', new RegExp(`^/admin/schools/${UUID}/members/${UUID}/remove$`), removeMember],
 ];

@@ -12,6 +12,10 @@
  * - Professeurs de l'annuaire : Marie Weber (compte du simulateur, A1 et A2) et trois fiches d'exemple sans compte de
  *   connexion (Anna Keller, Sophie Lambert « peu de places », Karim Haddad) ; Lukas Braun (accueil non terminé) n'y figure pas.
  * - `GET /me/directory-card` (professeur) ; `GET|PUT /admin/teachers/{id}/directory` `{ hidden, reason? }` (administration).
+ * - Écoles (EVO-105) : chaque fiche porte `school` `{ id, name, logoUrl, color } | null` (mock-schools : Marie Weber →
+ *   École des Tilleuls) et `schoolName` ; un professeur qui décoche « Apparaître dans la recherche des élèves »
+ *   (`directoryListed` faux) n'y figure plus, raison `not_listed`. Le rattachement à l'école à l'acceptation d'une
+ *   demande est fait par mock-schools (`next()`).
  * - Demandes : `POST /teacher-requests` `{ teacherId, message }` (élève autonome, langue choisie ; une demande en attente ;
  *   3 demandes par 30 jours ; professeur listé) → 201 ; `GET /teacher-requests?status=` (élève : les siennes ; professeur :
  *   reçues ; administration : toutes) ; `GET /teacher-requests/{id}` ; `POST …/accept` (professeur ; places restantes,
@@ -28,6 +32,7 @@ import {
   type Context, type Json, type Route, type UserRec,
 } from './mock-api';
 import { todoLabels } from './exchanges';
+import { directorySchoolOf } from './mock-schools';
 import type { CourseCreationMode, GradingDelayHours, LevelCode, StartLevel } from './v2';
 import type { DirectoryReason, TeacherRequestStatus } from './directory';
 
@@ -158,17 +163,23 @@ function entryOf(id: string): Entry | null {
   if (places === 0) reasons.push('full');
   if (pendingFor(id) >= MAX_PENDING_PER_TEACHER) reasons.push('too_many_requests');
   if (data().hidden[id]) reasons.push('hidden');
+  // Retiré de la recherche des élèves par le professeur lui-même (EVO-105).
+  if (profile?.directoryListed === false) reasons.push('not_listed');
   return {
     id, displayName: user.displayName, bio: (profile?.bio ?? '').trim(), languages: profile?.languages ?? [], levels: profile?.levels ?? [],
     gradingDelayHours: profile?.gradingDelayHours ?? null, courseCreationMode: profile?.courseCreationMode ?? null, places, since: user.createdAt, reasons,
   };
 }
 
-const cardOf = (entry: Entry) => ({
-  id: entry.id, displayName: entry.displayName, photoUrl: photoOf(entry.id), bio: entry.bio, languages: entry.languages, levels: entry.levels,
-  gradingDelayHours: entry.gradingDelayHours, courseCreationMode: entry.courseCreationMode,
-  availability: entry.places !== null && entry.places <= 2 ? 'few' : 'open', since: entry.since,
-});
+/** Fiche : avec l'école du professeur (nom, logo, couleur ; `schoolName` gardé pour la compatibilité), EVO-105. */
+const cardOf = (entry: Entry) => {
+  const school = directorySchoolOf(entry.id);
+  return {
+    id: entry.id, displayName: entry.displayName, photoUrl: photoOf(entry.id), bio: entry.bio, languages: entry.languages, levels: entry.levels,
+    gradingDelayHours: entry.gradingDelayHours, courseCreationMode: entry.courseCreationMode,
+    availability: entry.places !== null && entry.places <= 2 ? 'few' : 'open', since: entry.since, school, schoolName: school?.name ?? null,
+  };
+};
 function cardView(id: string) {
   const entry = entryOf(id);
   if (!entry) throw notFound('Professeur introuvable.');

@@ -265,8 +265,9 @@ export function sameAnchor(stored: QuestionAnchor, element: QuestionAnchor): 'ex
 /** `tests` (EVO-058, administration) : retours des testeurs nouveaux et avis sur les modules à lire (`detail` : feedback, reviews). */
 /** `feedback` (EVO-091, administration) : avis des utilisateurs à traiter et contenus mal notés (`detail` : new, lowRated). */
 /** `peers` (EVO-100, élève) : messages non lus de ses camarades d'école (lien vers l'onglet « Messages » de l'école). */
+/** `school_invitations` (EVO-106, professeur) : invitations d'école en attente de sa réponse (lien vers « Mon école »). */
 export type TodoKind = 'contracts' | 'corrections' | 'questions' | 'answers' | 'messages' | 'reports' | 'teacher_requests' | 'tests' | 'feedback'
-  | 'peers';
+  | 'peers' | 'school_invitations';
 export interface TodoItem { kind: TodoKind; count: number; link: string; detail?: Record<string, number> | null }
 /** `unavailable` : sources injoignables (jamais comptées 0) ; `unreadUpdates` : avis non lus. */
 export interface NotificationSummary {
@@ -303,10 +304,12 @@ export const todoLabels: Record<TodoKind, { one: string; many: string; staff?: s
   tests: { one: 'retour de testeur', many: 'retours de testeurs' },
   feedback: { one: 'avis à traiter', many: 'avis à traiter' },
   peers: { one: 'message d’un camarade', many: 'messages de camarades' },
+  school_invitations: { one: 'invitation d’école', many: 'invitations d’école' },
 };
 export const unavailableLabels: Record<TodoKind, string> = {
   contracts: 'Contrats', corrections: 'Corrections', questions: 'Questions', answers: 'Réponses', messages: 'Messages', reports: 'Signalements',
   teacher_requests: 'Demandes de suivi', tests: 'Retours des testeurs', feedback: 'Avis des utilisateurs', peers: 'Messages entre élèves',
+  school_invitations: 'Invitations d’école',
 };
 
 /** Catégories d'avis que l'élève ou le personnel peut masquer (les « À traiter » ne se masquent pas). */
@@ -324,7 +327,28 @@ export const notificationCategories: { kind: string; label: string; hint: string
   { kind: 'reminder', label: 'Rappels', hint: 'Séance du jour, série en jeu, relances, bilans, cartes, élèves en alerte, point du jour' },
   // Avis et notes (EVO-091, contrat 1.31.0) : réponse de l'équipe à un avis, avis traité.
   { kind: 'feedback', label: 'Réponses à vos avis', hint: 'Réponse de l’équipe LinguaKarl, avis traité' },
+  // Écoles, vague 2 (EVO-106, contrat 1.36.0) : rattachement des élèves, professeur changé, invitations de professeurs.
+  { kind: 'school', label: 'École', hint: 'Arrivées et départs d’élèves, nouveau professeur, invitations de professeurs' },
 ];
+
+/**
+ * Avis de l'école (EVO-106, catégorie `school`) : genre → libellé court, affiché au-dessus du titre dans la cloche (omis
+ * s'il le répète). Le titre et le texte de l'avis viennent de Suivi ; un genre inconnu de cette version n'a pas de
+ * libellé, seulement l'icône de sa catégorie.
+ */
+export const schoolNoticeLabels: Record<string, string> = {
+  school_joined_with_teacher: 'Arrivée dans l’école',
+  school_learners_attached: 'Élèves arrivés dans l’école',
+  school_referent_changed: 'Changement de professeur dans l’école',
+  school_learner_left: 'Élève sorti de l’école',
+  school_teacher_invitation: 'Invitation à rejoindre une école',
+  school_teacher_invitation_reminder: 'Rappel d’invitation',
+  school_teacher_invitation_expired: 'Invitation expirée',
+  school_teacher_invitation_accepted: 'Invitation acceptée',
+  school_teacher_invitation_declined: 'Invitation refusée',
+  school_teacher_invited: 'Professeur invité par un principal',
+  school_requests_reminder: 'Demandes d’adhésion en attente',
+};
 /** Catégorie d'un avis d'après son genre (`planning_updated` → `planning`). */
 export const notificationCategory = (kind: string) => kind.split('_')[0];
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlarmClock, Bell, BellOff, BellRing, CalendarClock, ClipboardCheck, Flag, GraduationCap, Handshake, Inbox, Route, Smartphone, UserRoundCheck, UsersRound, type LucideIcon } from 'lucide-react';
+import { AlarmClock, Bell, BellOff, BellRing, CalendarClock, ClipboardCheck, Flag, GraduationCap, Handshake, Inbox, Route, School, Smartphone, UserRoundCheck, UsersRound, type LucideIcon } from 'lucide-react';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi, type AccountRole } from '../../integration/api';
 import { notificationCategories, type NotificationSettings } from '../../integration/exchanges';
@@ -9,7 +9,7 @@ import { useLiveTick } from '../../integration/live';
 
 const icons: Record<string, LucideIcon> = {
   planning: CalendarClock, path: Route, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck,
-  report: Flag, follow: UsersRound, directory: GraduationCap, reminder: AlarmClock,
+  report: Flag, follow: UsersRound, directory: GraduationCap, reminder: AlarmClock, school: School,
 };
 
 /** Catégories d'avis utiles à chaque rôle, avec une explication à la place du lecteur (le reste vient des échanges). */
@@ -25,6 +25,7 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
     directory: 'Un professeur de l’annuaire accepte ou refuse votre demande de suivi, ou elle expire.',
     reminder: 'Votre séance du jour, vos bilans à venir, une relance si vous décrochez, les messages non lus et le bilan du lundi ; le soir, vos cartes et votre contrat.',
     feedback: 'L’équipe LinguaKarl répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
+    school: 'Vous rejoignez l’école de votre professeur, ou un autre professeur de l’école vous accompagne désormais.',
   },
   teacher: {
     planning: 'Un élève modifie son planning, se met en pause ou reprend.',
@@ -33,6 +34,7 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
     report: 'L’équipe LinguaKarl répond à l’un de vos signalements ou le clôt.',
     reminder: 'Un élève qui passe en alerte ; en semaine, votre point du jour (corrections, contrats, demandes, élèves à relancer, questions, messages) ; le lundi, votre fiche d’annuaire.',
     feedback: 'L’équipe LinguaKarl répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
+    school: 'Une école vous invite ; des élèves rejoignent ou quittent l’école ; un professeur répond à votre invitation.',
   },
   staff: {
     assignment: 'Un élève autonome vous est confié pour la correction.',
@@ -45,6 +47,7 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
     report: 'L’équipe LinguaKarl répond à l’un de vos signalements ou le clôt.',
     reminder: 'En semaine, votre point du jour : inscriptions, suppressions, signalements, retours des testeurs, élèves sans professeur à relancer, contrats, corrections et messages de l’équipe.',
     feedback: 'L’équipe LinguaKarl répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
+    school: 'Un principal ouvre le compte d’un nouveau professeur dans son école (droit « Gérer les écoles »).',
   },
   follower: {
     follow: 'Un élève vous invite ou arrête son suivi, franchit une étape, et la synthèse de la semaine chaque lundi.',
