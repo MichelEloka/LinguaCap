@@ -24,7 +24,7 @@ import {
 import { levelCodes, levelLabel, type LevelCode, type PathView, type TeacherCard } from '../../integration/v2';
 import { notifyAttentionChanged } from '../exchanges/attention';
 import { seesDirectory } from './directory-navigation';
-import { AvailabilityPill, DirectoryTeacherCard, dayLabel, delayText, teacherTitle, weeklyLabel } from './directory-parts';
+import { AvailabilityPill, DirectorySchoolTag, DirectoryTeacherCard, dayLabel, delayText, teacherTitle, weeklyLabel } from './directory-parts';
 import { LeaveTeacherButton } from './LeaveTeacher';
 import { DirectoryTeacherReviews } from './teacher-reviews';
 import './directory.css';
@@ -77,8 +77,24 @@ function Recap({ name, path, message }: { name: string; path: PathView | null | 
 }
 
 /** Fiche complète d'un professeur puis formulaire de demande, dans le même panneau (feuille du bas sur mobile). */
+/**
+ * Professeur d'une école (EVO-105) : l'élève qui le choisit rejoint cette école, avec ce professeur pour référent ; il
+ * quitte l'école où il était.
+ */
+function SchoolNotice({ teacher, me }: { teacher: DirectoryTeacher; me: Pick<Profile, 'school'> }) {
+  if (!teacher.school) return null;
+  const current = me.school?.status === 'active' && me.school.id !== teacher.school.id ? me.school.name : null;
+  const name = teacher.displayName;
+  return (
+    <Callout tone="info" title="Vous rejoignez aussi son école">
+      <p>{`En choisissant ${name}, vous rejoignez son école, ${teacher.school.name} : ${name} sera votre professeur principal dans cette école.`}</p>
+      {current && <p>{`Vous quitterez alors ${current}.`}</p>}
+    </Callout>
+  );
+}
+
 function TeacherSheet({ token, teacher, me, path, pending, onClose, onSent }: {
-  token: string; teacher: DirectoryTeacher; me: Pick<Profile, 'displayName'>; path: PathView | null | undefined; pending: TeacherRequest | null;
+  token: string; teacher: DirectoryTeacher; me: Pick<Profile, 'displayName' | 'school'>; path: PathView | null | undefined; pending: TeacherRequest | null;
   onClose: () => void; onSent: (request: TeacherRequest) => void;
 }) {
   const messageId = useId();
@@ -136,6 +152,7 @@ function TeacherSheet({ token, teacher, me, path, pending, onClose, onSent }: {
             <Recap name={me.displayName} path={path} message={message} />
             <p className="dir-note"><Info size={15} aria-hidden="true" />Jamais vos réponses, vos corrections ni vos messages : seulement ce résumé, jusqu’à son accord.</p>
           </section>
+          <SchoolNotice teacher={teacher} me={me} />
           <Callout tone="info" title="Si la demande est acceptée">
             {teacher.displayName} devient votre professeur référent et votre contrat en vigueur lui est soumis pour validation ; d’ici là, il continue de s’appliquer.
           </Callout>
@@ -165,6 +182,7 @@ function TeacherSheet({ token, teacher, me, path, pending, onClose, onSent }: {
             {teacher.levels.length > 0 && (
               <ul className="dir-levels" aria-label="Niveaux enseignés">{teacher.levels.map((level) => <li key={level} className="dir-level">{level}</li>)}</ul>
             )}
+            {teacher.school && <DirectorySchoolTag school={teacher.school} large />}
           </div>
         </div>
         <dl className="dir-sheet-facts">
@@ -361,7 +379,7 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
             <Link className="btn btn-primary" to="/espace/contrat">Voir mon contrat</Link>
             <Link className="btn btn-outline" to="/espace/messages">{name ? `Écrire à ${name}` : 'Mes messages'}</Link>
             {me?.teacherId && (
-              <LeaveTeacherButton token={token} teacherName={name} onLeft={(next) => {
+              <LeaveTeacherButton token={token} teacherName={name} teacherId={me.teacherId} onLeft={(next) => {
                 setRereadId(acceptedLatest?.id ?? null);
                 setTeacherCard(null);
                 setMe(next);

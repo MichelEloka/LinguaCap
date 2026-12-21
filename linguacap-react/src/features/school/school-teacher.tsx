@@ -3,20 +3,25 @@
  * professeurs et élèves (référents), demandes d'adhésion, réglages du principal, départ de l'école. Le principal seul
  * modifie l'école, ses réglages, son code, ses membres et les référents ; tout professeur répond aux demandes d'élèves
  * si l'école le permet (`learnerApproval`).
+ * Vague 2 (EVO-103, EVO-104) : le principal invite des professeurs par e-mail (onglet « Membres ») ; un professeur qui
+ * part, ou que le principal retire, laisse ses élèves dans l'école, confiés au principal (il en est averti).
  */
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Check, Copy, Crown, Eye, ImagePlus, Inbox, KeyRound, LogOut, Palette, PencilLine, RefreshCw, Settings2, Trash2, UserMinus, UsersRound, X,
+  Check, Copy, Crown, Eye, Handshake, ImagePlus, Inbox, KeyRound, LogOut, MailPlus, Palette, PencilLine, RefreshCw, RotateCw, Send, Settings2, Trash2,
+  UserMinus, UsersRound, X,
 } from 'lucide-react';
-import { Badge, EmptyState } from '../../components/ui';
+import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { Avatar, Callout, Card, Segmented, useToast } from '../../design/kit';
 import { applyPalette, schoolColorNames, schoolColors, schoolColorSwatches, type SchoolColor } from '../../design/palette';
-import { requestApi } from '../../integration/api';
+import { requestApi, type Profile } from '../../integration/api';
+import { useLive } from '../../integration/live';
 import {
-  answerSchoolRequest, changeReferent, changeSchoolSettings, formatInviteCode, learnerApprovalLabels, leaveSchool, passPrincipalRole,
-  regenerateInviteCode, removeSchoolMember, setSchoolLogo, updateSchool, type LearnerApproval, type SchoolDetail, type SchoolMember,
-  type SchoolRequest, type SchoolSettings,
+  answerSchoolRequest, cancelTeacherInvitation, changeReferent, changeSchoolSettings, fetchTeacherInvitations, formatInviteCode, inviteTeacher,
+  learnerApprovalLabels, leaveSchool, passPrincipalRole, regenerateInviteCode, removeSchoolMember, resendTeacherInvitation, setSchoolLogo,
+  teacherInvitationKindLabels, teacherInvitationLimits, teacherInvitationStatusLabels, teacherLeaveText, updateSchool, type LearnerApproval,
+  type SchoolDetail, type SchoolMember, type SchoolRequest, type SchoolSettings, type SchoolTeacherInvitation, type TeacherInvitationStatus,
 } from '../../integration/schools';
 import { depositPhoto } from '../profile/profile-model';
 import { errorText, sinceMoment } from '../exchanges/common';
@@ -241,20 +246,42 @@ function LogoCard({ token, school, onChange }: { token: string; school: SchoolDe
   );
 }
 
-/** Départ d'un membre : professeur (règles du principal) ou élève (autonome ensuite si son référent enseigne dans l'école). */
-export function LeaveCard({ token, school, onChange }: { token: string; school: SchoolDetail; onChange: Change }) {
+/** Élèves de l'école dont ce professeur est le référent (ils restent dans l'école s'il part). */
+const learnersOf = (school: SchoolDetail, teacherId: string) => (school.learners ?? []).filter((learner) => learner.referentId === teacherId).length;
+
+/**
+ * Départ d'un membre : professeur (règles du principal ; ses élèves restent, confiés au principal) ou élève. Un élève dont
+ * le professeur enseigne dans l'école ne la quitte qu'en mettant fin à cet accompagnement, depuis « Mon contrat » (EVO-103).
+ */
+export function LeaveCard({ token, school, viewer, onChange }: {
+  token: string; school: SchoolDetail; viewer: Pick<Profile, 'id' | 'teacherId'>; onChange: Change;
+}) {
   const [leaving, setLeaving] = useState(false);
   const toast = useToast();
   const principal = isPrincipal(school);
   const learner = school.me?.role === 'learner';
   const alone = (school.teachers ?? []).length <= 1;
+  const ownTeacher = learner && viewer.teacherId ? (school.teachers ?? []).find((teacher) => teacher.id === viewer.teacherId) ?? null : null;
+  const kept = learner ? 0 : learnersOf(school, viewer.id);
+
+  if (ownTeacher) {
+    return (
+      <Card title="Quitter l’école" icon={<LogOut size={18} />}
+        description={`Votre professeur, ${ownTeacher.displayName}, enseigne dans l’école : vous en faites partie tant qu’il vous accompagne.`}>
+        <p className="sc-hint">Pour quitter l’école, mettez d’abord fin à l’accompagnement de votre professeur, dans « Mon contrat ». Vous sortirez alors de l’école et poursuivrez en autonomie.</p>
+        <div className="sc-row">
+          <Link className="btn btn-outline" to="/espace/contrat"><Handshake size={16} aria-hidden="true" /> Ouvrir Mon contrat</Link>
+        </div>
+      </Card>
+    );
+  }
   return (
     <Card title="Quitter l’école" icon={<LogOut size={18} />}
       description={learner
-        ? 'Vous ne verrez plus vos camarades, le classement ni le fil. Si votre professeur référent enseigne dans l’école, vous poursuivez ensuite en autonomie.'
+        ? 'Vous ne verrez plus vos camarades, le classement ni le fil.'
         : principal
           ? alone ? 'Vous êtes le seul professeur : en partant, vous supprimez l’école.' : 'Transmettez d’abord votre rôle de principal à un autre professeur de l’école (onglet « Membres »).'
-          : 'Vos élèves de l’école seront confiés au principal.'}>
+          : teacherLeaveText(kept)}>
       <div className="sc-row">
         <button type="button" className="btn btn-outline" disabled={principal && !alone} onClick={() => setLeaving(true)}>
           <LogOut size={16} aria-hidden="true" /> {principal && alone ? 'Quitter et supprimer l’école' : 'Quitter l’école'}
@@ -269,13 +296,16 @@ export function LeaveCard({ token, school, onChange }: { token: string; school: 
             onChange(null);
           }}>
           <p>{principal && alone ? `${school.name} sera supprimée, avec son fil.` : `Vous ne ferez plus partie de ${school.name}.`}</p>
+          {!learner && !(principal && alone) && kept > 0 && <Callout tone="info">{teacherLeaveText(kept)}</Callout>}
         </ConfirmDialog>
       )}
     </Card>
   );
 }
 
-export function TeacherPresentation({ token, school, onChange }: { token: string; school: SchoolDetail; onChange: Change }) {
+export function TeacherPresentation({ token, school, viewer, onChange }: {
+  token: string; school: SchoolDetail; viewer: Pick<Profile, 'id' | 'teacherId'>; onChange: Change;
+}) {
   const principal = isPrincipal(school);
   return (
     <div className="sc-grid">
@@ -286,7 +316,7 @@ export function TeacherPresentation({ token, school, onChange }: { token: string
       <div className="sc-col">
         <InviteCodeCard token={token} school={school} onChange={onChange} />
         {principal && <LogoCard token={token} school={school} onChange={onChange} />}
-        <LeaveCard token={token} school={school} onChange={onChange} />
+        <LeaveCard token={token} school={school} viewer={viewer} onChange={onChange} />
       </div>
     </div>
   );
@@ -329,6 +359,7 @@ export function TeacherMembers({ token, school, onChange }: { token: string; sch
 
   return (
     <div className="sc-grid">
+      <div className="sc-col">
       <Card title="Professeurs" icon={<UsersRound size={18} />} description={teachers.length > 1 ? `${teachers.length} professeurs` : '1 professeur'}>
         <ul className="sc-people" aria-label="Professeurs de l’école">
           {teachers.map((teacher) => (
@@ -353,6 +384,8 @@ export function TeacherMembers({ token, school, onChange }: { token: string; sch
           ))}
         </ul>
       </Card>
+      {principal && <TeacherInvitations token={token} school={school} />}
+      </div>
       <Card title="Élèves" icon={<UsersRound size={18} />}
         description={principal ? 'Chaque élève a un professeur référent dans l’école ; vous pouvez le changer.' : 'Chaque élève a un professeur référent dans l’école.'}>
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
@@ -406,10 +439,165 @@ export function TeacherMembers({ token, school, onChange }: { token: string; sch
           }}>
           <p>{action.member.role === 'learner'
             ? `${action.member.displayName} quittera l’école, son fil et son classement.`
-            : `${action.member.displayName} quittera l’école ; ses élèves de l’école seront confiés au principal.`}</p>
+            : `${action.member.displayName} quittera l’école.`}</p>
+          {action.member.role !== 'learner' && <Callout tone="info">{teacherLeaveText(learnersOf(school, action.member.id), 'other', action.member.displayName)}</Callout>}
         </ConfirmDialog>
       )}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Invitations de professeurs (principal, EVO-104)
+// ---------------------------------------------------------------------------------------------------------------------
+
+const invitationTones: Record<TeacherInvitationStatus, 'green' | 'amber' | 'neutral' | 'red'> = {
+  pending: 'amber', accepted: 'green', declined: 'neutral', cancelled: 'neutral', expired: 'neutral',
+};
+const invitationDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
+const dayOf = (iso: string | null) => (iso && !Number.isNaN(Date.parse(iso)) ? invitationDate.format(new Date(iso)) : '');
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** État d'une invitation en une ligne : envoyée, échéance ou décision. */
+function invitationLine(invitation: SchoolTeacherInvitation) {
+  const kind = teacherInvitationKindLabels[invitation.kind];
+  if (invitation.status === 'pending') return `${kind} · à accepter avant le ${dayOf(invitation.expiresAt)}`;
+  if (invitation.status === 'expired') return `${kind} · expirée le ${dayOf(invitation.expiresAt)}`;
+  return invitation.decidedAt ? `${kind} · ${teacherInvitationStatusLabels[invitation.status].toLowerCase()} le ${dayOf(invitation.decidedAt)}` : kind;
+}
+
+/** Fenêtre « Inviter un professeur » : adresse et nom affiché, avec ce qui se passe selon l'adresse. */
+function InviteTeacherDialog({ token, school, onClose, onSent }: {
+  token: string; school: SchoolDetail; onClose: () => void; onSent: (invitation: SchoolTeacherInvitation) => void;
+}) {
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const cleanName = name.replace(/\s+/g, ' ').trim();
+    if (!EMAIL.test(email.trim()) || email.trim().length > teacherInvitationLimits.emailMax) { setError('Indiquez une adresse e-mail valide.'); return; }
+    if ([...cleanName].length < teacherInvitationLimits.nameMin || [...cleanName].length > teacherInvitationLimits.nameMax) {
+      setError('Le nom affiché doit contenir entre 2 et 80 caractères.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      onSent(await inviteTeacher(token, school.id, email, cleanName));
+      onClose();
+    } catch (failure) {
+      setError(errorText(failure));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog title="Inviter un professeur" onClose={onClose}>
+      <form className="sc-form" onSubmit={(event) => void submit(event)} noValidate>
+        <ul className="sc-points">
+          <li>{`Adresse nouvelle sur LinguaKarl : le compte du professeur s’ouvre directement dans ${school.name}, sans validation d’inscription. L’équipe LinguaKarl en est prévenue.`}</li>
+          <li>Professeur déjà inscrit : il reçoit l’invitation dans LinguaKarl et par e-mail, puis l’accepte ou la refuse. Ses élèves le suivent dans l’école.</li>
+          <li>{`L’invitation expire au bout de ${teacherInvitationLimits.days} jours.`}</li>
+        </ul>
+        <label>Adresse e-mail
+          <input type="email" value={email} maxLength={teacherInvitationLimits.emailMax} autoComplete="off" spellCheck={false}
+            placeholder="prenom.nom@exemple.fr" onChange={(event) => setEmail(event.target.value)} />
+        </label>
+        <label>Nom affiché
+          <input value={name} maxLength={teacherInvitationLimits.nameMax} autoComplete="off" placeholder="Prénom Nom"
+            onChange={(event) => setName(event.target.value)} />
+        </label>
+        {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
+        <div className="sc-row is-end">
+          <button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button>
+          <button type="submit" className="btn btn-primary" disabled={busy}><Send size={16} aria-hidden="true" /> {busy ? 'Envoi…' : 'Envoyer l’invitation'}</button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+/** Invitations de professeurs envoyées par le principal : état, renvoi et annulation. */
+function TeacherInvitations({ token, school }: { token: string; school: SchoolDetail }) {
+  const live = useLive<SchoolTeacherInvitation[]>(`school:teacher-invitations:${school.id}`, () => fetchTeacherInvitations(token, school.id),
+    { kinds: ['school'] });
+  const [inviting, setInviting] = useState(false);
+  const [cancelling, setCancelling] = useState<SchoolTeacherInvitation | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const toast = useToast();
+  const invitations = live.data ?? [];
+  const replace = (next: SchoolTeacherInvitation) => live.mutate((current) => {
+    const list = current ?? [];
+    return list.some((item) => item.id === next.id) ? list.map((item) => (item.id === next.id ? next : item)) : [next, ...list];
+  });
+
+  async function resend(invitation: SchoolTeacherInvitation) {
+    setBusy(invitation.id);
+    setError('');
+    try {
+      replace(await resendTeacherInvitation(token, school.id, invitation.id));
+      toast(`Invitation renvoyée à ${invitation.email}.`);
+    } catch (failure) {
+      setError(errorText(failure));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <Card title="Invitations de professeurs" icon={<MailPlus size={18} />}
+      description="Invitez un professeur par son adresse e-mail. Nouvelle adresse : son compte s’ouvre directement dans l’école. Professeur déjà inscrit : il accepte l’invitation."
+      action={<button type="button" className="btn btn-primary btn-sm" onClick={() => setInviting(true)}><MailPlus size={15} aria-hidden="true" /> Inviter un professeur</button>}>
+      {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
+      {live.error && !live.data ? <p className="sc-hint" role="status">{errorText(live.error)}</p>
+        : invitations.length ? (
+          <ul className="sc-people" aria-label="Invitations envoyées">
+            {invitations.map((invitation) => (
+              <li key={invitation.id} className="sc-person">
+                <Avatar name={invitation.teacher?.displayName ?? invitation.displayName} src={invitation.teacher?.photoUrl ?? null} id={invitation.teacher?.id ?? invitation.id} size={36} />
+                <span className="sc-person-main">
+                  <strong translate="no">{invitation.teacher?.displayName ?? invitation.displayName}</strong>
+                  <small translate="no">{invitation.email}</small>
+                  <small>{invitationLine(invitation)}</small>
+                </span>
+                <span className="sc-person-actions">
+                  <Badge tone={invitationTones[invitation.status]}>{teacherInvitationStatusLabels[invitation.status]}</Badge>
+                  {(invitation.status === 'pending' || invitation.status === 'expired') && (
+                    <button type="button" className="btn btn-ghost btn-sm" disabled={busy === invitation.id} onClick={() => void resend(invitation)}
+                      aria-label={`Renvoyer l’invitation à ${invitation.email}`}><RotateCw size={15} aria-hidden="true" /> Renvoyer</button>
+                  )}
+                  {invitation.status === 'pending' && (
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCancelling(invitation)}
+                      aria-label={`Annuler l’invitation à ${invitation.email}`}><X size={15} aria-hidden="true" /> Annuler</button>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : live.data ? <p className="sc-hint">Aucune invitation pour le moment.</p> : null}
+      {inviting && (
+        <InviteTeacherDialog token={token} school={school} onClose={() => setInviting(false)}
+          onSent={(invitation) => {
+            replace(invitation);
+            toast(invitation.kind === 'existing_teacher'
+              ? `Invitation envoyée à ${invitation.displayName} : elle l’attend dans LinguaKarl.`
+              : `Invitation envoyée à ${invitation.email} : son compte s’ouvrira dans l’école.`);
+          }} />
+      )}
+      {cancelling && (
+        <ConfirmDialog title="Annuler l’invitation" confirm="Annuler l’invitation" danger onClose={() => setCancelling(null)}
+          onConfirm={async () => {
+            replace(await cancelTeacherInvitation(token, school.id, cancelling.id));
+            toast('Invitation annulée.');
+          }}>
+          <p>{`L’invitation de ${cancelling.displayName} (${cancelling.email}) ne pourra plus être acceptée. Vous pourrez l’inviter de nouveau.`}</p>
+        </ConfirmDialog>
+      )}
+    </Card>
   );
 }
 
@@ -472,7 +660,8 @@ const toggles: { key: Toggle; title: string; hint: string }[] = [
   { key: 'wallEnabled', title: 'Fil de l’école', hint: 'Les membres y publient des nouvelles ; les professeurs le modèrent.' },
   { key: 'peerMessages', title: 'Messages entre élèves', hint: 'Les élèves de 15 ans et plus s’écrivent en privé. Jamais pour les moins de 15 ans.' },
   { key: 'rankingEnabled', title: 'Classement', hint: 'Classement par niveau visé : progression du parcours et points de la semaine.' },
-  { key: 'listed', title: 'École visible dans la recherche', hint: 'Les élèves et les professeurs la trouvent et demandent à la rejoindre.' },
+  { key: 'listed', title: 'École visible dans la recherche',
+    hint: 'Élèves et professeurs la trouvent par son nom, dans LinguaKarl et à l’inscription. Masquée, elle reste joignable par son code et par invitation.' },
 ];
 
 export function TeacherSettings({ token, school, onChange }: { token: string; school: SchoolDetail; onChange: Change }) {

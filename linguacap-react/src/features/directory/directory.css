@@ -44,6 +44,16 @@
 .dir-flags .lgp-flag { width: 18px; height: 18px; padding: 0; background: none; border: 0; box-shadow: none; }
 .dir-flags .lgp-flag + .lgp-flag { margin-left: -5px; }
 .dir-flags .lgp-flag img { width: 18px; height: 18px; }
+/* École du professeur (EVO-105) : logo ou initiale, puis le nom, coupé s'il est long. */
+.dir-school { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; max-width: 100%; color: var(--ink-2); font-size: var(--text-sm);
+  font-weight: 600; }
+.dir-school-mark { display: grid; flex-shrink: 0; place-items: center; width: 20px; height: 20px; overflow: hidden; color: var(--on-ink); font-size: .7rem;
+  font-weight: 700; background: var(--brand); border-radius: 6px; }
+.dir-school-mark.has-logo { background: var(--surface); border: 1px solid var(--line); }
+.dir-school-mark img { width: 100%; height: 100%; object-fit: contain; }
+.dir-school-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dir-school.is-large { font-size: var(--text-md); }
+.dir-school.is-large .dir-school-mark { width: 28px; height: 28px; font-size: .85rem; border-radius: 8px; }
 .dir-card-body { display: grid; align-content: start; gap: .8rem; padding: 0 1.2rem 1.15rem; }
 .dir-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; }
 .dir-test-account { font-size: var(--text-xs); }
@@ -229,6 +239,23 @@
 .dir-check small { color: var(--ink-2); font-size: var(--text-sm); line-height: 1.45; }
 .dir-check.is-hidden { box-shadow: inset 3px 0 0 var(--danger); }
 .dir-check.is-hidden > span:first-child { color: var(--danger); }
+
+/* « Apparaître dans la recherche des élèves » (EVO-105) : même interrupteur que les réglages de l'école. */
+.dir-listed { display: grid; gap: .4rem; min-width: 0; }
+.dir-switch-row { display: flex; align-items: center; gap: .85rem; padding: .8rem .95rem; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); cursor: pointer; }
+.dir-switch-row:hover { border-color: var(--ink-2); }
+.dir-switch-text { display: grid; flex: 1; gap: .15rem; min-width: 0; }
+.dir-switch-text strong { color: var(--ink); font-size: var(--text-md); font-weight: 600; }
+.dir-switch-text small, .dir-listed-hint { color: var(--muted); font-size: var(--text-sm); line-height: 1.45; }
+.dir-switch { position: relative; flex-shrink: 0; width: 40px; height: 24px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: var(--r-full);
+  background: var(--line-strong); appearance: none; cursor: pointer; transition: background var(--t-base) var(--ease); }
+.dir-switch::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface);
+  transition: transform var(--t-base) var(--ease); }
+.dir-switch:checked { background: var(--brand); }
+.dir-switch:checked::before { transform: translateX(16px); }
+.dir-switch:focus-visible { outline: none; box-shadow: var(--ring); }
+.dir-switch:disabled { opacity: .55; cursor: progress; }
 
 /* ---------- Panneau de l'administration ---------- */
 .dir-admin { display: grid; gap: .75rem; min-width: 0; }

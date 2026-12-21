@@ -21,15 +21,36 @@
  * Compléments par `next()` : `GET /me` (champ `school`), `GET /learners` (`schoolId`), `POST|GET /invitations`
  * (`schoolId`), `GET /notifications/summary` (élément `peers`), `POST /reports` (cibles `peer_message`, `wall_post`).
  *
+ * Vague 2 (EVO-103 à EVO-106, plan .travail/plan-ecoles-vague2.md) :
+ * - Rattachement : un professeur qui entre dans une école (création, demande acceptée, invitation acceptée) y amène ses
+ *   élèves sans école active (leurs demandes en attente ailleurs sont retirées) ; un élève dont le professeur devient
+ *   celui d'une école (demande de l'annuaire acceptée, attribution par l'administration) la rejoint. Aperçu :
+ *   `GET /schools/join-impact` → `{ learners, pendingRequests }`. Ainsi Marie Weber amène Léa, Yanis et Awa dans une
+ *   école qu'elle crée après avoir quitté les Tilleuls.
+ * - Départ : un élève dont le professeur enseigne dans l'école ne la quitte pas (409, « Mon contrat ») ; la fin de
+ *   l'accompagnement (`POST /me/teacher/leave`, `POST /learners/{id}/release`) l'en fait sortir. Un professeur qui part ou
+ *   est retiré laisse ses élèves au principal (avis `school_referent_changed`).
+ * - Invitations de professeurs par le principal : `GET|POST /schools/{id}/teacher-invitations`, `POST …/{invitationId}/
+ *   cancel|resend`, `GET /me/school-invitations`, `POST /me/school-invitations/{id}/accept|decline` ; 14 jours ; 20 par
+ *   jour et par école. Adresse d'un professeur sans école (lukas.braun@exemple.fr) → `existing_teacher` ; adresse
+ *   inconnue → `new_account` (avis `school_teacher_invited` à l'administration, activation non simulée).
+ * - Cloche : « À traiter » `school_invitations` (professeur sans école) ; avis de la catégorie `school` (mock-exchanges).
+ * - Recopie dans les écoles de l'inscription et de l'administration (mock-school-data) : présentation, réglages (dont
+ *   `listed`), code, et écoles créées ici. Retrait d'un membre par l'administration : `removeMemberByAdmin`.
+ *
  * Écarts assumés : les membres fictifs n'existent que dans les écoles (ni comptes, ni `/learners`) ; Nora a moins de
  * 15 ans pour mock-followers mais pas ici (les messages entre élèves se montrent avec elle) ; le référent choisi dans
- * l'école et le départ d'un élève ne changent pas le professeur du compte (`teacherId`) ; une invitation avec `schoolId`
- * est gardée sans activation simulée.
+ * l'école et le départ d'un professeur ne changent pas le professeur du compte (`teacherId`) ; une invitation avec
+ * `schoolId` est gardée sans activation simulée ; les rappels d'invitation (J+3, J+7) et des demandes en attente ne sont
+ * pas simulés ; les élèves de Marie Weber hors des Tilleuls (Léa, Yanis, Awa) n'y sont pas rattachés d'office.
  */
 import type { Context, Json, Route, UserRec } from './mock-api';
-import { conflict, extensionState, fixedId, forbidden, HttpError, IDS, invalid, newId, notFound, now, userById, UUID } from './mock-api';
+import { conflict, extensionState, fixedId, forbidden, HttpError, IDS, invalid, newId, notFound, now, state, userById, UUID } from './mock-api';
+import { activeRightsOf } from './mock-admins';
+import { notify } from './mock-exchanges';
 import { mockAvailablePhoto, mockPhotoOf } from './mock-profile';
 import { createSchoolReport } from './mock-reports';
+import { schoolById as adminSchoolById, schoolData as adminSchoolData } from './mock-school-data';
 import { isSchoolColor, type SchoolColor } from '../design/palette';
 import { levelCodes, type LevelCode } from './v2';
 
@@ -69,9 +90,17 @@ interface SchoolRec {
 interface PersonRec { name?: string; targetLevel: LevelCode | null; progress: number | null; week: number; under15?: boolean }
 interface WallRec { id: string; schoolId: string; authorId: string; text: string; createdAt: string; hidden: boolean; clientId: string | null }
 interface PeerRec { id: string; schoolId: string; fromId: string; toId: string; text: string; sentAt: string; readAt: string | null; clientId: string | null; hidden: boolean }
+/** Invitation d'un professeur par le principal (EVO-104). */
+interface TeacherInvitationRec {
+  id: string; schoolId: string; email: string; displayName: string; kind: 'new_account' | 'existing_teacher';
+  status: 'pending' | 'accepted' | 'declined' | 'cancelled' | 'expired'; invitedAt: string; expiresAt: string; decidedAt: string | null;
+  teacherId: string | null; invitedBy: string;
+}
 interface SchoolData {
   schools: SchoolRec[]; people: Record<string, PersonRec>; rankingHidden: string[]; wall: WallRec[]; peers: PeerRec[];
   invitations: Record<string, string>;
+  /** Absent d'un état enregistré avant la vague 2 : créé à la première lecture. */
+  teacherInvitations?: TeacherInvitationRec[];
 }
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
@@ -165,6 +194,94 @@ function requireSchoolRole(actor: UserRec) {
 function requireNoMembership(actor: UserRec) {
   const current = membershipOf(actor.id);
   if (current) throw conflict(current.member.status === 'active' ? ALREADY_MEMBER : ALREADY_PENDING);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Rattachement des élèves au professeur (EVO-103) et avis de la catégorie `school` (EVO-106)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** École où un professeur enseigne (membre actif), ou null. */
+function schoolOfTeacher(teacherId: string | null) {
+  if (!teacherId) return null;
+  const current = membershipOf(teacherId);
+  return current && current.member.status === 'active' && current.member.role === 'teacher' ? current.school : null;
+}
+const quoted = (school: SchoolRec) => `« ${school.name} »`;
+const plural = (count: number, one: string, many: string) => (count > 1 ? many : one);
+
+/** Avis à un compte du simulateur (les membres fictifs n'en reçoivent pas). */
+function tell(recipientId: string, kind: string, title: string, body: string, link: string | null = '/espace/ecole') {
+  if (userById(recipientId)) notify(recipientId, kind, title, body, link, null);
+}
+
+/** Avis groupé au professeur et au principal : élèves arrivés avec le professeur (`school_learners_attached`). */
+function tellAttached(school: SchoolRec, teacherId: string, learnerIds: string[]) {
+  if (!learnerIds.length) return;
+  const teacher = nameOf(teacherId);
+  const text = learnerIds.length === 1 ? `${nameOf(learnerIds[0])}, élève de ${teacher}, a rejoint ${quoted(school)}.`
+    : `${learnerIds.length} élèves de ${teacher} ont rejoint ${quoted(school)}.`;
+  for (const id of new Set([teacherId, school.principalId])) {
+    tell(id, 'school_learners_attached', plural(learnerIds.length, 'Élève arrivé dans l’école', 'Élèves arrivés dans l’école'), text,
+      '/espace/ecole?onglet=membres');
+  }
+}
+
+/** Entrée d'un élève avec son professeur : retire son adhésion précédente (active ou en attente), avis à l'élève. */
+function enterWithTeacher(school: SchoolRec, learnerId: string, teacherId: string) {
+  const current = membershipOf(learnerId);
+  if (current) current.school.members = current.school.members.filter((member) => member !== current.member);
+  school.members.push({ id: learnerId, role: 'learner', status: 'active', requestedAt: null, joinedAt: now(), message: null, referentId: teacherId });
+  tell(learnerId, 'school_joined_with_teacher', 'Arrivée dans l’école',
+    `Vous faites partie de ${quoted(school)} avec votre professeur ${nameOf(teacherId)}.`);
+}
+
+/** Élèves d'un compte professeur (référent), actifs. */
+const learnersOfTeacher = (teacherId: string) => state().users
+  .filter((user) => user.role === 'learner' && user.status === 'active' && user.teacherId === teacherId);
+
+/** Arrivée d'un professeur dans une école : ses élèves sans école active y entrent (un seul point d'entrée). */
+function attachLearners(school: SchoolRec, teacherId: string) {
+  const attached: string[] = [];
+  for (const learner of learnersOfTeacher(teacherId)) {
+    if (membershipOf(learner.id)?.member.status === 'active') continue;
+    enterWithTeacher(school, learner.id, teacherId);
+    attached.push(learner.id);
+  }
+  tellAttached(school, teacherId, attached);
+}
+
+/** Sortie d'un élève à la fin de l'accompagnement de son professeur d'école ; avis au principal et au professeur. */
+function leaveWithTeacher(school: SchoolRec, learnerId: string, teacherId: string) {
+  school.members = school.members.filter((member) => member.id !== learnerId);
+  for (const id of new Set([school.principalId, teacherId])) {
+    tell(id, 'school_learner_left', 'Élève sorti de l’école',
+      `${nameOf(learnerId)} a quitté ${quoted(school)} à la fin de l’accompagnement de ${nameOf(teacherId)}.`, '/espace/ecole?onglet=membres');
+  }
+}
+
+/**
+ * Professeur d'un élève changé (demande de l'annuaire acceptée, attribution par l'administration, fin d'accompagnement) :
+ * l'élève rejoint l'école de son nouveau professeur, ou sort de celle de l'ancien. Renvoie ce qui s'est passé.
+ */
+function afterTeacherChange(learnerId: string, previousTeacherId: string | null): 'joined' | 'left' | null {
+  const learner = userById(learnerId);
+  if (!learner || learner.role !== 'learner' || learner.teacherId === previousTeacherId) return null;
+  const current = membershipOf(learnerId);
+  const home = schoolOfTeacher(learner.teacherId);
+  if (home && learner.teacherId) {
+    if (current?.school === home && current.member.status === 'active') {
+      current.member.referentId = learner.teacherId;
+      return null;
+    }
+    enterWithTeacher(home, learnerId, learner.teacherId);
+    tellAttached(home, learner.teacherId, [learnerId]);
+    return 'joined';
+  }
+  if (previousTeacherId && current?.member.status === 'active' && current.member.role === 'learner' && teaches(current.school, previousTeacherId)) {
+    leaveWithTeacher(current.school, learnerId, previousTeacherId);
+    return 'left';
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -263,6 +380,35 @@ function referentOnEntry(actor: UserRec, school: SchoolRec, enteringBy: string |
   throw conflict(REFERENT_OUTSIDE);
 }
 
+/**
+ * Recopie dans les écoles de l'inscription et de l'administration (mock-school-data) : présentation, réglages (dont
+ * `listed`, appliqué par `GET /public/schools`), code ; une école créée ici y est ajoutée avec son principal.
+ */
+function mirror(school: SchoolRec) {
+  const copy = adminSchoolById(school.id);
+  const fieldsOf = { name: school.name, description: school.description, color: school.color, logoUrl: school.logoUrl,
+    settings: { ...school.settings }, inviteCode: school.inviteCode, updatedAt: now() };
+  if (copy) {
+    Object.assign(copy, fieldsOf);
+    return;
+  }
+  adminSchoolData().schools.push({
+    id: school.id, ...fieldsOf, status: 'active', createdBy: school.principalId, createdAt: school.createdAt, suspendedAt: null,
+    suspensionReason: '', deletedAt: null, deletionReason: '',
+    members: [{ profileId: school.principalId, name: nameOf(school.principalId), role: 'principal', status: 'active', requestedAt: school.createdAt,
+      joinedAt: school.createdAt, message: '', referentId: null }],
+  });
+}
+
+/** École supprimée au départ de son dernier professeur : recopiée comme supprimée. */
+function mirrorDeleted(school: SchoolRec) {
+  const copy = adminSchoolById(school.id);
+  if (copy) {
+    Object.assign(copy, { status: 'deleted', deletedAt: now(), deletionReason: 'Le principal, dernier professeur de l’école, l’a quittée.', members: [],
+      updatedAt: now() });
+  }
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Routes d'Identités
 // ---------------------------------------------------------------------------------------------------------------------
@@ -294,7 +440,19 @@ function create({ actor, body }: Context) {
     inviteCode: newCode(), members: [{ id: actor.id, role: 'teacher', status: 'active', requestedAt: null, joinedAt: now(), message: null, referentId: null }],
   };
   data().schools.push(school);
+  mirror(school);
+  attachLearners(school, actor.id);
   return { status: 201, body: detail(school, actor.id) };
+}
+
+/** GET /schools/join-impact : élèves qui suivront le professeur dans une école, demandes de l'annuaire en attente. */
+function joinImpact({ actor }: Context) {
+  if (actor.role !== 'teacher') throw forbidden('Réservé aux professeurs.');
+  const learners = learnersOfTeacher(actor.id).filter((learner) => membershipOf(learner.id)?.member.status !== 'active').length;
+  const directory = (state().extensions?.directory as { requests?: { teacherId: string; status: string; expiresAt: string }[] } | undefined)?.requests ?? [];
+  const pendingRequests = directory.filter((request) => request.teacherId === actor.id && request.status === 'pending'
+    && Date.parse(request.expiresAt) > Date.now()).length;
+  return { learners, pendingRequests };
 }
 
 function requestJoin({ actor, body, params }: Context) {
@@ -350,6 +508,8 @@ function decide(decision: 'accept' | 'refuse') {
       }
       request.status = 'active';
       request.joinedAt = now();
+      // Professeur accepté : ses élèves le suivent dans l'école (EVO-103).
+      if (request.role === 'teacher') attachLearners(school, request.id);
     }
     return detail(school, actor.id);
   };
@@ -359,9 +519,25 @@ function requirePrincipal(school: SchoolRec, actor: UserRec) {
   if (school.principalId !== actor.id || !activeMember(school, actor.id)) throw forbidden(PRINCIPAL_ONLY);
 }
 
-/** Élèves d'un professeur qui part : repris par le principal. */
+/** Élèves d'un professeur qui part : repris par le principal, prévenus, ainsi que le principal (EVO-103, EVO-106). */
 function handOver(school: SchoolRec, teacherId: string) {
-  for (const member of school.members) if (member.referentId === teacherId) member.referentId = school.principalId;
+  const moved = school.members.filter((member) => member.referentId === teacherId);
+  for (const member of moved) {
+    member.referentId = school.principalId;
+    tell(member.id, 'school_referent_changed', 'Nouveau professeur dans l’école',
+      `${nameOf(school.principalId)} est maintenant votre professeur dans ${quoted(school)}.`);
+  }
+  if (moved.length) {
+    tell(school.principalId, 'school_referent_changed', plural(moved.length, 'Un élève vous est confié', 'Des élèves vous sont confiés'),
+      `${plural(moved.length, 'L’élève', `Les ${moved.length} élèves`)} de ${nameOf(teacherId)} ${plural(moved.length, 'reste', 'restent')} dans ${quoted(school)} : `
+      + `vous ${plural(moved.length, 'devenez son', 'devenez leur')} professeur.`, '/espace/ecole?onglet=membres');
+  }
+}
+
+/** Retrait d'un membre (principal ou administration) : jamais le principal ; les élèves d'un professeur restent. */
+function dropMember(school: SchoolRec, target: MemberRec) {
+  school.members = school.members.filter((member) => member !== target);
+  if (target.role === 'teacher') handOver(school, target.id);
 }
 
 function removeMember({ actor, params }: Context) {
@@ -370,9 +546,20 @@ function removeMember({ actor, params }: Context) {
   const target = activeMember(school, params[1]);
   if (!target) throw notFound('Membre introuvable.');
   if (target.id === actor.id) throw conflict('Vous ne pouvez pas vous retirer vous-même : quittez l’école.');
-  school.members = school.members.filter((member) => member !== target);
-  if (target.role === 'teacher') handOver(school, target.id);
+  dropMember(school, target);
   return detail(school, actor.id);
+}
+
+/**
+ * Retrait par l'administration (`POST /admin/schools/{id}/members/{memberId}/remove`, mock-school-admin) : même règle
+ * que le principal, ici dans les écoles des membres. Renvoie faux si le compte n'y est pas membre actif.
+ */
+export function removeMemberByAdmin(schoolId: string, memberId: string) {
+  const school = data().schools.find((item) => item.id === schoolId);
+  const target = school ? activeMember(school, memberId) : null;
+  if (!school || !target || target.id === school.principalId) return false;
+  dropMember(school, target);
+  return true;
 }
 
 function leave({ actor, params }: Context) {
@@ -385,7 +572,12 @@ function leave({ actor, params }: Context) {
     }
     data().schools = data().schools.filter((item) => item !== school);
     data().wall = data().wall.filter((post) => post.schoolId !== school.id);
+    mirrorDeleted(school);
     return { left: true, schoolDeleted: true };
+  }
+  // Élève dont le professeur enseigne dans l'école : il en sort par la fin de l'accompagnement (EVO-103).
+  if (me.role === 'learner' && teaches(school, actor.teacherId)) {
+    throw conflict('Pour quitter l’école, mettez d’abord fin à l’accompagnement de votre professeur (Mon contrat).');
   }
   school.members = school.members.filter((member) => member !== me);
   if (me.role === 'teacher') handOver(school, me.id);
@@ -404,6 +596,7 @@ function update({ actor, body, params }: Context) {
   school.name = name;
   school.description = description;
   if (isSchoolColor(body.color)) school.color = body.color;
+  mirror(school);
   return detail(school, actor.id);
 }
 
@@ -431,6 +624,7 @@ function changeSettings({ actor, body, params }: Context) {
   for (const key of ['wallEnabled', 'peerMessages', 'rankingEnabled', 'listed'] as const) {
     if (typeof body[key] === 'boolean') settings[key] = body[key] as boolean;
   }
+  mirror(school);
   return detail(school, actor.id);
 }
 
@@ -439,6 +633,7 @@ function regenerateCode({ actor, params }: Context) {
   requirePrincipal(school, actor);
   if (!school.settings.codeEnabled) throw conflict('Activez d’abord le code d’invitation dans les réglages de l’école.');
   school.inviteCode = newCode();
+  mirror(school);
   return detail(school, actor.id);
 }
 
@@ -471,13 +666,189 @@ function setLogo({ actor, body, params }: Context) {
   requirePrincipal(school, actor);
   if (body.photoId === null) {
     school.logoUrl = null;
+    mirror(school);
     return detail(school, actor.id);
   }
   if (typeof body.photoId !== 'string' || !/^[0-9a-fA-F-]{36}$/.test(body.photoId)) throw invalid('Indiquez la photo du logo (photoId) ou null.');
   const url = mockAvailablePhoto(body.photoId, actor.id);
   if (!url) throw conflict('Cette photo n’est plus disponible : recommencez l’envoi.');
   school.logoUrl = url;
+  mirror(school);
   return detail(school, actor.id);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Invitations de professeurs par le principal (EVO-104)
+// ---------------------------------------------------------------------------------------------------------------------
+
+const INVITATION_DAYS = 14;
+const INVITATIONS_PER_DAY = 20;
+const DAY_MS = 86_400_000;
+const NO_LONGER_PENDING = 'Cette invitation n’attend plus de réponse.';
+const dueDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+
+/** Invitations lues : celles dont l'échéance est passée expirent (traitement quotidien d'Identités), avis au principal. */
+function teacherInvitations(): TeacherInvitationRec[] {
+  const list = (data().teacherInvitations ??= []);
+  for (const invitation of list) {
+    if (invitation.status !== 'pending' || Date.parse(invitation.expiresAt) > Date.now()) continue;
+    Object.assign(invitation, { status: 'expired', decidedAt: invitation.expiresAt });
+    const school = data().schools.find((item) => item.id === invitation.schoolId);
+    if (school) {
+      tell(school.principalId, 'school_teacher_invitation_expired', 'Invitation expirée',
+        `${invitation.displayName} n’a pas répondu à votre invitation à rejoindre ${quoted(school)} : vous pouvez la renvoyer.`, '/espace/ecole?onglet=membres');
+    }
+  }
+  return list;
+}
+
+function invitationView(invitation: TeacherInvitationRec) {
+  const teacherId = invitation.teacherId;
+  return {
+    id: invitation.id, email: invitation.email, displayName: invitation.displayName, kind: invitation.kind, status: invitation.status,
+    invitedAt: invitation.invitedAt, expiresAt: invitation.expiresAt, decidedAt: invitation.decidedAt,
+    teacher: teacherId && userById(teacherId) ? { id: teacherId, displayName: nameOf(teacherId), photoUrl: photoOf(teacherId) } : null,
+  };
+}
+
+/** Invitations de professeurs d'une école, les plus récentes d'abord (fiche de l'administration : les 50 dernières). */
+export function teacherInvitationsOf(schoolId: string, limit = 50) {
+  return teacherInvitations().filter((invitation) => invitation.schoolId === schoolId)
+    .sort((a, b) => b.invitedAt.localeCompare(a.invitedAt)).slice(0, limit).map(invitationView);
+}
+
+function invitationOf(school: SchoolRec, id: string) {
+  const invitation = teacherInvitations().find((item) => item.id === id && item.schoolId === school.id);
+  if (!invitation) throw notFound('Invitation introuvable.');
+  return invitation;
+}
+
+/** Avis et « courriel » au professeur déjà inscrit (le simulateur n'envoie pas de courriel). */
+function tellInvited(school: SchoolRec, invitation: TeacherInvitationRec) {
+  if (!invitation.teacherId) return;
+  tell(invitation.teacherId, 'school_teacher_invitation', 'Invitation à rejoindre une école',
+    `${nameOf(school.principalId)} vous invite à rejoindre ${quoted(school)}. Répondez avant le ${dueDate(invitation.expiresAt)}.`);
+}
+
+/** Administration avec le droit « Gérer les écoles » : nouveau professeur au compte ouvert par un principal. */
+function tellAdministration(school: SchoolRec, invitation: TeacherInvitationRec) {
+  for (const admin of state().users) {
+    if (admin.role !== 'admin' || admin.status !== 'active' || !activeRightsOf(admin.id).includes('schools.manage')) continue;
+    tell(admin.id, 'school_teacher_invited', 'Professeur invité par un principal',
+      `${nameOf(school.principalId)} a invité ${invitation.displayName} (${invitation.email}) à ouvrir un compte de professeur dans ${quoted(school)}.`,
+      `/espace/ecoles?ecole=${school.id}`);
+  }
+}
+
+/** Professeur déjà inscrit : il ne doit faire partie d'aucune école (une demande en attente ailleurs est permise). */
+function checkInvitedTeacher(account: UserRec) {
+  if (account.role !== 'teacher') throw conflict('Cette adresse n’est pas celle d’un professeur.');
+  if (membershipOf(account.id)?.member.status === 'active') throw conflict('Ce professeur fait déjà partie d’une école.');
+}
+
+function listTeacherInvitations({ actor, params }: Context) {
+  const school = schoolById(params[0]);
+  requirePrincipal(school, actor);
+  return { invitations: teacherInvitationsOf(school.id, 200) };
+}
+
+function inviteTeacher({ actor, body, params }: Context) {
+  fields(body, ['email', 'displayName']);
+  const school = schoolById(params[0]);
+  requirePrincipal(school, actor);
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) throw invalid('Indiquez une adresse e-mail valide.');
+  const displayName = typeof body.displayName === 'string' ? body.displayName.replace(/\s+/g, ' ').trim() : '';
+  if ([...displayName].length < 2 || [...displayName].length > 80) throw invalid('Le nom affiché doit contenir entre 2 et 80 caractères.');
+  const list = teacherInvitations();
+  if (list.some((item) => item.schoolId === school.id && item.email === email && item.status === 'pending')) {
+    throw conflict('Une invitation attend déjà la réponse de cette adresse.');
+  }
+  if (list.filter((item) => item.schoolId === school.id && Date.now() - Date.parse(item.invitedAt) < DAY_MS).length >= INVITATIONS_PER_DAY) {
+    throw conflict(`Vous avez envoyé ${INVITATIONS_PER_DAY} invitations aujourd’hui : réessayez demain.`);
+  }
+  const account = state().users.find((user) => user.email.toLowerCase() === email);
+  if (account) checkInvitedTeacher(account);
+  const at = now();
+  const invitation: TeacherInvitationRec = {
+    id: newId(), schoolId: school.id, email, displayName: account?.displayName ?? displayName, kind: account ? 'existing_teacher' : 'new_account',
+    status: 'pending', invitedAt: at, expiresAt: new Date(Date.now() + INVITATION_DAYS * DAY_MS).toISOString(), decidedAt: null,
+    teacherId: account?.id ?? null, invitedBy: actor.id,
+  };
+  list.push(invitation);
+  if (account) tellInvited(school, invitation); else tellAdministration(school, invitation);
+  return { status: 201, body: invitationView(invitation) };
+}
+
+function cancelTeacherInvitation({ actor, params }: Context) {
+  const school = schoolById(params[0]);
+  requirePrincipal(school, actor);
+  const invitation = invitationOf(school, params[1]);
+  if (invitation.status !== 'pending') throw conflict(NO_LONGER_PENDING);
+  Object.assign(invitation, { status: 'cancelled', decidedAt: now() });
+  return invitationView(invitation);
+}
+
+function resendTeacherInvitation({ actor, params }: Context) {
+  const school = schoolById(params[0]);
+  requirePrincipal(school, actor);
+  const invitation = invitationOf(school, params[1]);
+  if (invitation.status !== 'pending' && invitation.status !== 'expired') throw conflict('Cette invitation ne peut plus être renvoyée.');
+  const account = invitation.teacherId ? userById(invitation.teacherId) : undefined;
+  if (account) checkInvitedTeacher(account);
+  Object.assign(invitation, { status: 'pending', decidedAt: null, expiresAt: new Date(Date.now() + INVITATION_DAYS * DAY_MS).toISOString() });
+  tellInvited(school, invitation);
+  return invitationView(invitation);
+}
+
+/** Invitations en attente adressées au professeur connecté (par son compte ou son adresse). */
+function receivedInvitations(actor: UserRec) {
+  const email = actor.email.toLowerCase();
+  return teacherInvitations().filter((item) => item.status === 'pending' && (item.teacherId === actor.id || item.email === email)
+    && data().schools.some((school) => school.id === item.schoolId));
+}
+
+function myInvitations({ actor }: Context) {
+  if (actor.role !== 'teacher') throw forbidden('Les invitations d’école sont réservées aux professeurs.');
+  const invitations = receivedInvitations(actor).sort((a, b) => b.invitedAt.localeCompare(a.invitedAt)).map((invitation) => {
+    const school = schoolById(invitation.schoolId);
+    return {
+      id: invitation.id,
+      school: { id: school.id, name: school.name, color: school.color, logoUrl: school.logoUrl,
+        principal: { id: school.principalId, displayName: nameOf(school.principalId) } },
+      invitedBy: { id: invitation.invitedBy, displayName: nameOf(invitation.invitedBy) }, invitedAt: invitation.invitedAt, expiresAt: invitation.expiresAt,
+    };
+  });
+  return { invitations };
+}
+
+function receivedInvitation(actor: UserRec, id: string) {
+  if (actor.role !== 'teacher') throw forbidden('Les invitations d’école sont réservées aux professeurs.');
+  const invitation = receivedInvitations(actor).find((item) => item.id === id);
+  if (!invitation) throw notFound('Invitation introuvable, ou elle n’attend plus de réponse.');
+  return { invitation, school: schoolById(invitation.schoolId) };
+}
+
+function acceptInvitation({ actor, params }: Context) {
+  const { invitation, school } = receivedInvitation(actor, params[0]);
+  const current = membershipOf(actor.id);
+  if (current?.member.status === 'active') throw conflict(ALREADY_MEMBER);
+  // Sa demande en attente auprès d'une autre école est retirée.
+  if (current) current.school.members = current.school.members.filter((member) => member !== current.member);
+  school.members.push({ id: actor.id, role: 'teacher', status: 'active', requestedAt: null, joinedAt: now(), message: null, referentId: null });
+  Object.assign(invitation, { status: 'accepted', decidedAt: now(), teacherId: actor.id });
+  tell(school.principalId, 'school_teacher_invitation_accepted', 'Invitation acceptée',
+    `${actor.displayName} a accepté votre invitation et rejoint ${quoted(school)}.`, '/espace/ecole?onglet=membres');
+  attachLearners(school, actor.id);
+  return detail(school, actor.id);
+}
+
+function declineInvitation({ actor, params }: Context) {
+  const { invitation, school } = receivedInvitation(actor, params[0]);
+  Object.assign(invitation, { status: 'declined', decidedAt: now(), teacherId: actor.id });
+  tell(school.principalId, 'school_teacher_invitation_declined', 'Invitation refusée',
+    `${actor.displayName} a refusé votre invitation à rejoindre ${quoted(school)}.`, '/espace/ecole?onglet=membres');
+  return { declined: true };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -783,6 +1154,50 @@ const withPeers = (context: Context) => mapNext<Json>(context, (summary) => {
   return { ...summary, total: Number(summary.total ?? 0) + count, todo: [...todo, { kind: 'peers', count, link: '/espace/ecole?onglet=messages', detail: null }] };
 });
 
+/** Cloche du professeur sans école : invitations d'école en attente (`school_invitations`, lien vers « Mon école »). */
+const withSchoolInvitations = (context: Context) => mapNext<Json>(context, (summary) => {
+  if (context.actor.role !== 'teacher' || membershipOf(context.actor.id)?.member.status === 'active') return;
+  const count = receivedInvitations(context.actor).length;
+  if (!count) return;
+  const todo = Array.isArray(summary.todo) ? summary.todo : [];
+  return { ...summary, total: Number(summary.total ?? 0) + count, todo: [...todo, { kind: 'school_invitations', count, link: '/espace/ecole', detail: null }] };
+});
+
+/** POST /me/teacher/leave (mock-directory) : l'élève sort de l'école de son professeur ; le profil renvoyé n'a plus d'école. */
+async function learnerLeavesTeacher(context: Context) {
+  const { actor } = context;
+  const previous = actor.teacherId;
+  const result = await context.next();
+  const left = afterTeacherChange(actor.id, previous) === 'left';
+  return left && result && typeof result === 'object' && 'school' in result ? { ...(result as Json), school: null } : result;
+}
+
+/** POST /learners/{id}/release et PUT /admin/users/{id}/teacher : l'élève suit le changement de professeur. */
+async function teacherChanged(context: Context) {
+  const learnerId = context.params[0];
+  const previous = userById(learnerId)?.teacherId ?? null;
+  const result = await context.next();
+  afterTeacherChange(learnerId, previous);
+  return result;
+}
+
+/** POST /teacher-requests/{id}/accept (mock-directory) : l'élève rejoint l'école de son nouveau professeur. */
+async function directoryRequestAccepted(context: Context) {
+  const result = await context.next();
+  const learner = result && typeof result === 'object' ? (result as Json).learner : null;
+  const learnerId = learner && typeof learner === 'object' ? (learner as Json).id : null;
+  if (typeof learnerId === 'string') afterTeacherChange(learnerId, null);
+  return result;
+}
+
+/**
+ * Carte d'annuaire (mock-directory) : école du professeur, avec son nom, son logo et sa couleur (EVO-105), ou null.
+ */
+export function directorySchoolOf(teacherId: string) {
+  const school = schoolOfTeacher(teacherId);
+  return school ? { id: school.id, name: school.name, logoUrl: school.logoUrl, color: school.color } : null;
+}
+
 /** POST /reports : message entre élèves ou publication du fil, lus avec les droits de l'appelant (pas les siens). */
 function reportSchoolContent(context: Context) {
   const { actor, body } = context;
@@ -824,6 +1239,15 @@ export const routes: Route[] = [
   ['POST', new RegExp(`${SCHOOL}/principal$`), changePrincipal],
   ['PUT', new RegExp(`${SCHOOL}/learners/${UUID}/referent$`), changeReferent],
   ['PUT', new RegExp(`${SCHOOL}/logo$`), setLogo],
+  // Vague 2 : rattachement des élèves, invitations de professeurs (EVO-103, EVO-104)
+  ['GET', /^\/schools\/join-impact$/, joinImpact],
+  ['GET', new RegExp(`${SCHOOL}/teacher-invitations$`), listTeacherInvitations],
+  ['POST', new RegExp(`${SCHOOL}/teacher-invitations$`), inviteTeacher],
+  ['POST', new RegExp(`${SCHOOL}/teacher-invitations/${UUID}/cancel$`), cancelTeacherInvitation],
+  ['POST', new RegExp(`${SCHOOL}/teacher-invitations/${UUID}/resend$`), resendTeacherInvitation],
+  ['GET', /^\/me\/school-invitations$/, myInvitations],
+  ['POST', new RegExp(`^/me/school-invitations/${UUID}/accept$`), acceptInvitation],
+  ['POST', new RegExp(`^/me/school-invitations/${UUID}/decline$`), declineInvitation],
   // Suivi
   ['GET', new RegExp(`${SCHOOL}/classmates$`), classmates],
   ['GET', new RegExp(`${SCHOOL}/ranking$`), ranking],
@@ -843,5 +1267,10 @@ export const routes: Route[] = [
   ['POST', /^\/invitations$/, inviteToSchool],
   ['GET', /^\/invitations$/, withInvitationSchools],
   ['GET', /^\/notifications\/summary$/, withPeers],
+  ['GET', /^\/notifications\/summary$/, withSchoolInvitations],
   ['POST', /^\/reports$/, reportSchoolContent],
+  ['POST', /^\/me\/teacher\/leave$/, learnerLeavesTeacher],
+  ['POST', new RegExp(`^/learners/${UUID}/release$`), teacherChanged],
+  ['PUT', new RegExp(`^/admin/users/${UUID}/teacher$`), teacherChanged],
+  ['POST', new RegExp(`^/teacher-requests/${UUID}/accept$`), directoryRequestAccepted],
 ];

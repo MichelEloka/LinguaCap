@@ -4,11 +4,13 @@
  * « Gérer les écoles » (`schools.manage`, supra et chef administrateur d'office) permet de modifier le nom, la
  * description et la couleur, de suspendre, de réactiver, de supprimer une école (motif obligatoire, confirmation) et de
  * changer son principal. `?ecole=<id>` ouvre une fiche. Les messages d'Identités sont affichés tels quels.
+ * Vague 2 (EVO-104) : la fiche liste les invitations de professeurs du principal (l'avis `school_teacher_invited` y mène)
+ * et, avec le même droit, retire un professeur ou un élève avec un motif (jamais le principal).
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  Ban, Building2, Crown, GraduationCap, Hourglass, KeyRound, PenLine, RefreshCw, RotateCcw, School, Settings2, Trash2, UsersRound,
+  Ban, Building2, Crown, GraduationCap, Hourglass, KeyRound, MailPlus, PenLine, RefreshCw, RotateCcw, School, Settings2, Trash2, UserMinus, UsersRound,
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState, PageHeading } from '../../components/ui';
 import { Avatar, Callout, Drawer, Facts, SearchField, Segmented, SkeletonCard, Toolbar, useToast } from '../../design/kit';
@@ -16,10 +18,13 @@ import { schoolColorNames, schoolColors, schoolColorSwatches, type SchoolColor }
 import { hasRight, rightDetails } from '../../integration/admin-rights';
 import type { Profile } from '../../integration/api';
 import {
-  changeSchoolPrincipal, deleteSchool, fetchAdminSchool, fetchAdminSchools, reactivateSchool, suspendSchool, updateAdminSchool,
-  type AdminSchool, type AdminSchoolDetail, type SchoolMember, type SchoolStatus,
+  changeSchoolPrincipal, deleteSchool, fetchAdminSchool, fetchAdminSchools, reactivateSchool, removeAdminSchoolMember, suspendSchool,
+  updateAdminSchool, type AdminSchool, type AdminSchoolDetail, type SchoolMember, type SchoolStatus,
 } from '../../integration/admin-schools';
 import { SCHOOL_LIMITS } from '../../integration/public-schools';
+import {
+  teacherInvitationKindLabels, teacherInvitationStatusLabels, type SchoolTeacherInvitation, type TeacherInvitationStatus,
+} from '../../integration/schools';
 import { formatDate, formatRelative, getError } from '../pilot/admin-common';
 import '../account/account.css';
 import './admin-schools.css';
@@ -136,7 +141,34 @@ export function AdminSchoolsPage({ profile, token }: { profile: Profile; token: 
   );
 }
 
-type Pending = { kind: 'suspend' | 'reactivate' | 'delete' } | { kind: 'principal'; member: SchoolMember } | null;
+type Pending = { kind: 'suspend' | 'reactivate' | 'delete' } | { kind: 'principal' | 'remove'; member: SchoolMember } | null;
+
+const invitationTones: Record<TeacherInvitationStatus, 'amber' | 'green' | 'neutral'> = {
+  pending: 'amber', accepted: 'green', declined: 'neutral', cancelled: 'neutral', expired: 'neutral',
+};
+
+/** Invitations de professeurs envoyées par le principal (EVO-104), les 50 dernières. */
+function TeacherInvitationList({ invitations }: { invitations: SchoolTeacherInvitation[] }) {
+  if (!invitations.length) return <p className="admin-hint">Aucune invitation de professeur.</p>;
+  return (
+    <ul className="sc-people" aria-label="Invitations de professeurs">
+      {invitations.map((invitation) => (
+        <li key={invitation.id}>
+          <Avatar name={invitation.displayName} src={invitation.teacher?.photoUrl ?? null} size={36} />
+          <span className="sc-person">
+            <strong translate="no">{invitation.displayName}</strong>
+            <small translate="no">{invitation.email}</small>
+            <small>{invitation.status === 'pending' && invitation.expiresAt
+              ? `${teacherInvitationKindLabels[invitation.kind]} · à accepter avant le ${formatDate(invitation.expiresAt)}`
+              : invitation.invitedAt ? `${teacherInvitationKindLabels[invitation.kind]} · envoyée ${formatRelative(invitation.invitedAt)}`
+                : teacherInvitationKindLabels[invitation.kind]}</small>
+          </span>
+          <Badge tone={invitationTones[invitation.status]}>{teacherInvitationStatusLabels[invitation.status]}</Badge>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** Fiche d'une école dans un panneau latéral ; les actions demandent le droit « Gérer les écoles ». */
 function SchoolSheet({ id, token, canManage, onClose, onChanged }: {
@@ -224,8 +256,12 @@ function SchoolSheet({ id, token, canManage, onClose, onChanged }: {
                       </span>
                       {member.role === 'principal' ? <Badge tone="violet"><Crown size={12} aria-hidden="true" />Principal</Badge>
                         : canManage && !deleted && (
-                          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPending({ kind: 'principal', member })}
-                            aria-label={`Nommer ${member.displayName} principal`}>Nommer principal</button>
+                          <span className="sc-member-actions">
+                            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPending({ kind: 'principal', member })}
+                              aria-label={`Nommer ${member.displayName} principal`}>Nommer principal</button>
+                            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPending({ kind: 'remove', member })}
+                              aria-label={`Retirer ${member.displayName} de l’école`}><UserMinus size={15} aria-hidden="true" /> Retirer</button>
+                          </span>
                         )}
                     </li>
                   ))}
@@ -247,10 +283,23 @@ function SchoolSheet({ id, token, canManage, onClose, onChanged }: {
                         <strong translate="no">{member.displayName}</strong>
                         <small>{member.referentId ? `Référent : ${names.get(member.referentId) ?? 'professeur hors de l’école'}` : 'Sans référent'}</small>
                       </span>
+                      {canManage && !deleted && (
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPending({ kind: 'remove', member })}
+                          aria-label={`Retirer ${member.displayName} de l’école`}><UserMinus size={15} aria-hidden="true" /> Retirer</button>
+                      )}
                     </li>
                   ))}
                 </ul>
               )}
+            </section>
+
+            <section className="admin-sheet-section" aria-labelledby="sc-teacher-invitations">
+              <header>
+                <span className="admin-sheet-icon" aria-hidden="true"><MailPlus /></span>
+                <div><h3 id="sc-teacher-invitations">Invitations de professeurs</h3>
+                  <p>Envoyées par le principal. Une adresse inconnue ouvre un compte de professeur directement dans l’école ; un professeur déjà inscrit accepte ou refuse l’invitation.</p></div>
+              </header>
+              <TeacherInvitationList invitations={school.teacherInvitations} />
             </section>
 
             <section className="admin-sheet-section" aria-labelledby="sc-requests">
@@ -312,7 +361,11 @@ function SchoolSheet({ id, token, canManage, onClose, onChanged }: {
         <PrincipalDialog school={school} member={pending.member} token={token} onClose={() => setPending(null)}
           onDone={(detail) => done(detail, `${pending.member.displayName} est maintenant principal de l’école.`)} />
       )}
-      {school && pending && pending.kind !== 'principal' && (
+      {school && pending?.kind === 'remove' && (
+        <RemoveMemberDialog school={school} member={pending.member} token={token} onClose={() => setPending(null)}
+          onDone={(detail) => done(detail, `${pending.member.displayName} ne fait plus partie de l’école.`)} />
+      )}
+      {school && pending && pending.kind !== 'principal' && pending.kind !== 'remove' && (
         <StatusDialog school={school} kind={pending.kind} token={token} onClose={() => setPending(null)}
           onDone={(detail, message) => done(detail, message)} />
       )}
@@ -452,6 +505,63 @@ function StatusDialog({ school, kind, token, onClose, onDone }: {
           <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Annuler</button>
           <button type="submit" className={`btn ${kind === 'delete' ? 'btn-danger' : 'btn-primary'}`} disabled={busy || (kind === 'delete' && !confirmed)}>
             {busy ? 'Un instant…' : texts.action}
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+/**
+ * Retrait d'un professeur ou d'un élève par l'administration (EVO-104) : motif obligatoire, jamais le principal. Les élèves
+ * d'un professeur retiré restent dans l'école et le principal devient leur référent.
+ */
+function RemoveMemberDialog({ school, member, token, onClose, onDone }: {
+  school: AdminSchoolDetail; member: SchoolMember; token: string; onClose: () => void; onDone: (detail: AdminSchoolDetail) => void;
+}) {
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const teacher = member.role !== 'learner';
+  const kept = school.learners.filter((learner) => learner.referentId === member.id).length;
+  const principal = school.principal?.displayName ?? 'le principal';
+  const points = teacher ? [
+    kept > 1 ? `Ses ${kept} élèves restent dans l’école ; ${principal} devient leur professeur.`
+      : kept === 1 ? `Son élève reste dans l’école ; ${principal} devient son professeur.` : 'Aucun élève de l’école ne l’a pour référent.',
+    `${member.displayName} garde son compte et ses élèves personnels ; le principal et les élèves concernés sont prévenus.`,
+  ] : [
+    `${member.displayName} quitte l’école : camarades, fil et classement ne lui sont plus ouverts.`,
+    'Son compte, son parcours et son historique restent intacts.',
+  ];
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    if (!reason.trim()) { setError('Indiquez le motif.'); return; }
+    setBusy(true);
+    setError('');
+    try {
+      onDone(await removeAdminSchoolMember(token, school.id, member.id, reason.trim()));
+    } catch (problem) {
+      setError(getError(problem));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog title={`Retirer ${member.displayName} de l’école ?`} onClose={onClose}>
+      <form className="admin-confirm" onSubmit={submit} noValidate>
+        <p className="sc-dialog-school"><Building2 size={16} aria-hidden="true" /><strong translate="no">{school.name}</strong></p>
+        <ul className="sc-points">{points.map((point) => <li key={point}>{point}</li>)}</ul>
+        <label>Motif (interne, obligatoire)
+          <textarea rows={3} value={reason} maxLength={SCHOOL_LIMITS.reasonMax} onChange={(event) => setReason(event.target.value)}
+            placeholder="Visible de l’administration seulement" />
+        </label>
+        {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
+        <div className="admin-confirm-actions">
+          <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Annuler</button>
+          <button type="submit" className="btn btn-danger" disabled={busy}>
+            <UserMinus size={16} aria-hidden="true" /> {busy ? 'Un instant…' : 'Retirer de l’école'}
           </button>
         </div>
       </form>

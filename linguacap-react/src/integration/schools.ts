@@ -20,6 +20,15 @@
  *   POST /schools/{id}/wall/{postId}/hide `{}` (professeurs de l'école, administration).
  * - Élèves : GET /peers/threads ; GET /peers/{learnerId}/messages?before= ; POST /peers/{learnerId}/messages
  *   `{ text, clientId }` ; POST /peers/{learnerId}/read `{ upTo }`.
+ *
+ * Vague 2 (EVO-103 à EVO-106, contrat 1.36.0), chez Identités :
+ * - Rattachement : GET /schools/join-impact (professeur) → `{ learners, pendingRequests }`, ses élèves sans école et ses
+ *   demandes de suivi en attente, qui rejoindront l'école avec lui (avertissement avant de créer, demander ou accepter).
+ * - Invitations de professeurs (principal) : POST /schools/{id}/teacher-invitations `{ email, displayName }` → 201
+ *   `SchoolTeacherInvitation` ; GET /schools/{id}/teacher-invitations → `{ invitations }` ;
+ *   POST /schools/{id}/teacher-invitations/{invitationId}/(cancel|resend) `{}`.
+ * - Invitations reçues (professeur) : GET /me/school-invitations → `{ invitations }` ;
+ *   POST /me/school-invitations/{id}/accept `{}` → `SchoolDetail` ; POST /me/school-invitations/{id}/decline `{}`.
  */
 import { isSchoolColor, type SchoolColor } from '../design/palette';
 import { requestApi, safePhotoUrl, type SchoolRole } from './api';
@@ -174,6 +183,38 @@ export interface PeerMessage {
 /** Conversation : messages du plus ancien au plus récent ; `nextBefore`, borne de la page plus ancienne. */
 export interface PeerPage { thread: PeerThread; messages: PeerMessage[]; nextBefore: string | null }
 
+/**
+ * Ce qu'entraîne l'arrivée d'un professeur dans une école (EVO-103) : ses élèves sans école la rejoignent avec lui,
+ * ainsi que ceux dont il acceptera la demande de suivi (`pendingRequests` en attente aujourd'hui).
+ */
+export interface SchoolJoinImpact { learners: number; pendingRequests: number }
+
+/** `new_account` : adresse inconnue, compte professeur ouvert dans l'école ; `existing_teacher` : professeur déjà inscrit. */
+export type TeacherInvitationKind = 'new_account' | 'existing_teacher';
+export type TeacherInvitationStatus = 'pending' | 'accepted' | 'declined' | 'cancelled' | 'expired';
+
+/** Invitation d'un professeur par le principal (EVO-104) ; `teacher` : compte concerné, une fois connu. */
+export interface SchoolTeacherInvitation {
+  id: string;
+  email: string;
+  displayName: string;
+  kind: TeacherInvitationKind;
+  status: TeacherInvitationStatus;
+  invitedAt: string | null;
+  expiresAt: string | null;
+  decidedAt: string | null;
+  teacher: SchoolPerson | null;
+}
+
+/** Invitation reçue par un professeur sans école : l'école (logo, nom, principal), qui l'invite et l'échéance. */
+export interface ReceivedSchoolInvitation {
+  id: string;
+  school: { id: string; name: string; color: SchoolColor; logoUrl: string | null; principal: { id: string; displayName: string } | null };
+  invitedBy: { id: string; displayName: string } | null;
+  invitedAt: string | null;
+  expiresAt: string | null;
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Libellés
 // ---------------------------------------------------------------------------------------------------------------------
@@ -183,6 +224,38 @@ export const learnerApprovalLabels: Record<LearnerApproval, string> = {
   any_teacher: 'Tout professeur de l’école',
   principal: 'Le principal seulement',
 };
+export const teacherInvitationStatusLabels: Record<TeacherInvitationStatus, string> = {
+  pending: 'En attente', accepted: 'Acceptée', declined: 'Refusée', cancelled: 'Annulée', expired: 'Expirée',
+};
+export const teacherInvitationKindLabels: Record<TeacherInvitationKind, string> = {
+  new_account: 'Nouveau compte', existing_teacher: 'Professeur déjà inscrit',
+};
+/** Durée de validité d'une invitation de professeur (jours) et longueurs acceptées. */
+export const teacherInvitationLimits = { days: 14, perDay: 20, nameMin: 2, nameMax: 80, emailMax: 254 } as const;
+
+/** « Vos 3 élèves rejoindront l'école avec vous, ainsi que… » : l'avertissement donné avant de rejoindre une école. */
+export function joinImpactText(impact: SchoolJoinImpact | null) {
+  const later = 'les élèves dont vous accepterez la demande';
+  const pending = impact && impact.pendingRequests > 0 ? ` (${impact.pendingRequests} en attente)` : '';
+  const first = !impact
+    ? `Vos élèves rejoindront l’école avec vous, ainsi que ${later}.`
+    : impact.learners > 1 ? `Vos ${impact.learners} élèves rejoindront l’école avec vous, ainsi que ${later}${pending}.`
+    : impact.learners === 1 ? `Votre élève rejoindra l’école avec vous, ainsi que ${later}${pending}.`
+    : `Les élèves dont vous accepterez la demande rejoindront l’école avec vous${pending}.`;
+  return `${first} Si vous quittez un jour l’école, vos élèves y resteront et le principal deviendra leur professeur.`;
+}
+
+/** « Vos 2 élèves restent dans l'école ; le principal devient leur professeur. » (départ ou retrait d'un professeur). */
+export function teacherLeaveText(learners: number, who: 'self' | 'other' = 'self', name = '') {
+  if (who === 'other') {
+    return learners > 1 ? `Ses ${learners} élèves restent dans l’école ; vous devenez leur professeur.`
+      : learners === 1 ? 'Son élève reste dans l’école ; vous devenez son professeur.'
+      : `${name} n’a pas d’élève dans l’école.`;
+  }
+  return learners > 1 ? `Vos ${learners} élèves restent dans l’école ; le principal devient leur professeur.`
+    : learners === 1 ? 'Votre élève reste dans l’école ; le principal devient son professeur.'
+    : 'Vous n’avez pas d’élève dans l’école.';
+}
 
 /** Code d'invitation lisible : deux groupes de quatre caractères (« TILL-2345 »). */
 export function formatInviteCode(code: string) {
@@ -342,6 +415,44 @@ export function parsePeerPage(value: unknown): PeerPage {
   return { thread: parsePeerThread(data.thread), messages: list(data.messages).map(parsePeerMessage), nextBefore: textOrNull(data.nextBefore) };
 }
 
+/** Nombre d'élèves : un compte, ou la liste elle-même (le contrat dit le nombre ; la liste est tolérée). */
+const amount = (value: unknown) => (Array.isArray(value) ? value.length : count(value));
+
+export function parseJoinImpact(value: unknown): SchoolJoinImpact {
+  const data = record(value);
+  return { learners: amount(data.learners), pendingRequests: amount(data.pendingRequests) };
+}
+
+const invitationStatuses = new Set<string>(['pending', 'accepted', 'declined', 'cancelled', 'expired']);
+export function parseTeacherInvitation(value: unknown): SchoolTeacherInvitation {
+  const data = record(value);
+  return {
+    id: text(data.id), email: text(data.email), displayName: text(data.displayName),
+    kind: data.kind === 'existing_teacher' ? 'existing_teacher' : 'new_account',
+    status: typeof data.status === 'string' && invitationStatuses.has(data.status) ? data.status as TeacherInvitationStatus : 'pending',
+    invitedAt: textOrNull(data.invitedAt), expiresAt: textOrNull(data.expiresAt), decidedAt: textOrNull(data.decidedAt),
+    teacher: parsePerson(data.teacher),
+  };
+}
+
+function namedPerson(value: unknown) {
+  const data = record(value);
+  return typeof data.id === 'string' ? { id: data.id, displayName: text(data.displayName) } : null;
+}
+
+export function parseReceivedInvitation(value: unknown): ReceivedSchoolInvitation {
+  const data = record(value);
+  const school = record(data.school);
+  return {
+    id: text(data.id),
+    school: {
+      id: text(school.id), name: text(school.name), color: isSchoolColor(school.color) ? school.color : 'sapin', logoUrl: safePhotoUrl(school.logoUrl),
+      principal: namedPerson(school.principal),
+    },
+    invitedBy: namedPerson(data.invitedBy), invitedAt: textOrNull(data.invitedAt), expiresAt: textOrNull(data.expiresAt),
+  };
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Appels (Identités)
 // ---------------------------------------------------------------------------------------------------------------------
@@ -424,6 +535,47 @@ export async function changeReferent(token: string, schoolId: string, learnerId:
 /** Logo de l'école : photo déjà déposée et finalisée (`photoId`), ou null pour le retirer. */
 export async function setSchoolLogo(token: string, schoolId: string, photoId: string | null): Promise<SchoolDetail> {
   return parseSchoolDetail(await requestApi(`/schools/${id(schoolId)}/logo`, token, { method: 'PUT', body: { photoId } }));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Appels de la vague 2 (Identités) : rattachement des élèves, invitations de professeurs
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Élèves et demandes de suivi en attente qui rejoindraient l'école avec le professeur (avant de créer, demander, accepter). */
+export async function fetchJoinImpact(token: string): Promise<SchoolJoinImpact> {
+  return parseJoinImpact(await requestApi('/schools/join-impact', token));
+}
+
+/** Invitations de professeurs envoyées par l'école (principal), de la plus récente à la plus ancienne. */
+export async function fetchTeacherInvitations(token: string, schoolId: string): Promise<SchoolTeacherInvitation[]> {
+  return list(record(await requestApi(`/schools/${id(schoolId)}/teacher-invitations`, token)).invitations).map(parseTeacherInvitation);
+}
+
+export async function inviteTeacher(token: string, schoolId: string, email: string, displayName: string): Promise<SchoolTeacherInvitation> {
+  const body = { email: email.trim(), displayName: displayName.replace(/\s+/g, ' ').trim() };
+  return parseTeacherInvitation(await requestApi(`/schools/${id(schoolId)}/teacher-invitations`, token, { method: 'POST', body }));
+}
+
+export async function cancelTeacherInvitation(token: string, schoolId: string, invitationId: string): Promise<SchoolTeacherInvitation> {
+  return parseTeacherInvitation(await requestApi(`/schools/${id(schoolId)}/teacher-invitations/${id(invitationId)}/cancel`, token, { method: 'POST', body: {} }));
+}
+
+export async function resendTeacherInvitation(token: string, schoolId: string, invitationId: string): Promise<SchoolTeacherInvitation> {
+  return parseTeacherInvitation(await requestApi(`/schools/${id(schoolId)}/teacher-invitations/${id(invitationId)}/resend`, token, { method: 'POST', body: {} }));
+}
+
+/** Invitations d'école reçues par le professeur, en attente de sa réponse. */
+export async function fetchMySchoolInvitations(token: string): Promise<ReceivedSchoolInvitation[]> {
+  return list(record(await requestApi('/me/school-invitations', token)).invitations).map(parseReceivedInvitation).filter((item) => item.id);
+}
+
+/** Accepter : le professeur entre dans l'école avec ses élèves (EVO-103). */
+export async function acceptSchoolInvitation(token: string, invitationId: string): Promise<SchoolDetail> {
+  return parseSchoolDetail(await requestApi(`/me/school-invitations/${id(invitationId)}/accept`, token, { method: 'POST', body: {} }));
+}
+
+export async function declineSchoolInvitation(token: string, invitationId: string): Promise<void> {
+  await requestApi(`/me/school-invitations/${id(invitationId)}/decline`, token, { method: 'POST', body: {} });
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

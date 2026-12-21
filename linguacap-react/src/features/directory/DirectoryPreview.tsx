@@ -2,9 +2,10 @@
  * « Ma fiche dans l'annuaire » (EVO-023, plan vague 4 §8.2, §8.7) : aperçu de la fiche telle que la voient les élèves sans
  * professeur, sous la carte « Enseignement » du profil du professeur (`TeachingCard.tsx`). Tient la promesse « Votre carte
  * peut être proposée aux élèves » : état (proposée ou non), raisons d'absence avec la marche à suivre, demandes en attente.
- * Relue après chaque enregistrement du profil (`revision`). Route : `GET /me/directory-card`.
+ * Relue après chaque enregistrement du profil (`revision`). Route : `GET /me/directory-card`. La fiche porte l'école du
+ * professeur ; l'interrupteur « Apparaître dans la recherche des élèves » (EVO-105) vient de TeachingCard (`control`).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CircleCheck, Eye, EyeOff, Inbox, TriangleAlert } from 'lucide-react';
 import { Badge } from '../../components/ui';
@@ -15,7 +16,8 @@ import { REQUESTS_PATH } from './directory-navigation';
 import { DirectoryTeacherCard } from './directory-parts';
 import './directory.css';
 
-export function DirectoryPreview({ token, revision }: { token: string; revision: string }) {
+/** `control` : interrupteur « Apparaître dans la recherche des élèves » (EVO-105), en tête de la colonne d'état. */
+export function DirectoryPreview({ token, revision, control }: { token: string; revision: string; control?: ReactNode }) {
   const [view, setView] = useState<DirectoryCardView | null | undefined>(undefined);
   const [pending, setPending] = useState(0);
 
@@ -41,6 +43,7 @@ export function DirectoryPreview({ token, revision }: { token: string; revision:
         <div className="dir-preview">
           <DirectoryTeacherCard teacher={view.card} as="section" heading="h3" />
           <div className="dir-preview-side">
+            {control}
             <span className="dir-preview-state">{view.listed
               ? <Badge tone="green"><CircleCheck size={12} aria-hidden="true" /> Proposée aux élèves</Badge>
               : <Badge tone={view.hidden ? 'red' : 'amber'}><EyeOff size={12} aria-hidden="true" /> Non proposée</Badge>}</span>

@@ -1,12 +1,14 @@
 /**
  * Éléments partagés de l'annuaire (EVO-023) : fiche d'un professeur telle que la voient les élèves (carte de la grille,
- * aperçu du professeur dans son profil), pastille de disponibilité, libellés et dates.
+ * aperçu du professeur dans son profil), pastille de disponibilité, libellés et dates. École du professeur, avec son
+ * logo et son nom (EVO-105).
  */
 import { BookOpenCheck, CalendarHeart, Hourglass, Send } from 'lucide-react';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar } from '../../design/kit';
 import { languageName } from '../../domain/languages';
-import { availabilityLabels, courseModeLabels, sinceLabel, type DirectoryTeacher } from '../../integration/directory';
+import { schoolColorSwatches } from '../../design/palette';
+import { availabilityLabels, courseModeLabels, sinceLabel, type DirectorySchool, type DirectoryTeacher } from '../../integration/directory';
 import { gradingDelayLabels } from '../../integration/v2';
 import { ReviewSummary } from './teacher-reviews';
 import './directory.css';
@@ -47,6 +49,19 @@ export function AvailabilityPill({ availability }: { availability: DirectoryTeac
   return <span className={`dir-availability${availability === 'few' ? ' is-few' : ''}`}><i aria-hidden="true" />{availabilityLabels[availability]}</span>;
 }
 
+/** École du professeur (EVO-105) : logo, ou initiale sur la couleur de l'école, puis le nom. */
+export function DirectorySchoolTag({ school, large = false }: { school: DirectorySchool; large?: boolean }) {
+  return (
+    <span className={`dir-school${large ? ' is-large' : ''}`}>
+      {school.logoUrl
+        ? <span className="dir-school-mark has-logo" aria-hidden="true"><img src={school.logoUrl} alt="" /></span>
+        : <span className="dir-school-mark" style={{ background: schoolColorSwatches[school.color] }} aria-hidden="true">{school.name.trim().charAt(0).toUpperCase()}</span>}
+      <span className="sr-only">École : </span>
+      <span className="dir-school-name" translate="no">{school.name}</span>
+    </span>
+  );
+}
+
 /**
  * Fiche d'annuaire en carte : photo ronde, nom, langues, disponibilité, niveaux (le niveau filtré en avant), délai de correction,
  * construction des cours, ancienneté et début de la présentation. Avec `onOpen`, toute la carte ouvre la fiche complète.
@@ -66,6 +81,7 @@ export function DirectoryTeacherCard({ teacher, onOpen, highlight, requested, as
             {teacher.languages.length > 0 && <span className="dir-flags">{teacher.languages.slice(0, 3).map((id) => <LanguageFlag key={id} languageId={id} />)}</span>}
             {teacherTitle(teacher.languages)}
           </span>
+          {teacher.school && <DirectorySchoolTag school={teacher.school} />}
         </div>
       </header>
       <div className="dir-card-body">

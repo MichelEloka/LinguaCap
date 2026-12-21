@@ -9,14 +9,14 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   AlarmClock, ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
-  FlaskConical, History, Hourglass, IdCard, MessageCircle, MessageSquareHeart, MessageSquareReply, Route as RouteIcon, Settings2, ShieldCheck, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
+  FlaskConical, History, Hourglass, IdCard, LogOut, MailPlus, MessageCircle, MessageSquareHeart, MessageSquareReply, Route as RouteIcon, School, Settings2, ShieldCheck, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi, type AccountRole } from '../../integration/api';
 import { peekLive, useLive } from '../../integration/live';
 import {
-  notificationCategory, unavailableLabels, type NotificationItem, type NotificationPage, type NotificationReadResult,
+  notificationCategory, schoolNoticeLabels, unavailableLabels, type NotificationItem, type NotificationPage, type NotificationReadResult,
   type NotificationSummary, type TodoItem, type TodoKind,
 } from '../../integration/exchanges';
 import { notifyAttentionChanged, useAttention, useAttentionPolling } from './attention';
@@ -48,7 +48,7 @@ export function bellViewerOf(role?: AccountRole, learner?: boolean): BellViewer 
 const todoIcons: Record<BellKind, LucideIcon> = {
   contracts: FileSignature, corrections: ClipboardCheck, questions: HelpCircle, answers: MessageSquareReply, messages: MessageCircle, reports: Flag,
   signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus, tests: FlaskConical, feedback: MessageSquareHeart, peers: UsersRound,
-  minors: Hourglass, identity_checks: IdCard,
+  minors: Hourglass, identity_checks: IdCard, school_invitations: MailPlus,
 };
 /**
  * Traitement neutre pour chaque genre (charte « Cahier ») ; seule une demande d'inscription en attente depuis plus de
@@ -71,7 +71,17 @@ const noticeIcons: Record<string, LucideIcon> = {
   follow: UsersRound, directory: UserRoundCheck, tester: FlaskConical, reminder: AlarmClock, feedback: MessageSquareHeart,
   // EVO-102 : échéance du suiveur d'un élève de moins de 15 ans, décision sur la pièce d'identité d'un suiveur.
   account: ShieldCheck,
+  // EVO-106 : avis de l'école (rattachement des élèves, professeur changé, départs, invitations de professeurs).
+  school: School,
 };
+/** Avis de l'école dont l'icône précise le genre (invitations, départs, arrivées). */
+const schoolNoticeIcons: Record<string, LucideIcon> = {
+  school_teacher_invitation: MailPlus, school_teacher_invitation_reminder: MailPlus, school_teacher_invitation_expired: Hourglass,
+  school_teacher_invitation_accepted: UserRoundCheck, school_teacher_invitation_declined: UserRoundX, school_teacher_invited: UserPlus,
+  school_learners_attached: UsersRound, school_joined_with_teacher: School, school_referent_changed: UserRoundCheck, school_learner_left: LogOut,
+  school_requests_reminder: Hourglass,
+};
+const noticeIconOf = (kind: string) => schoolNoticeIcons[kind] ?? noticeIcons[notificationCategory(kind)] ?? Bell;
 
 const detailNames: Record<string, [string, string]> = {
   copies: ['copie', 'copies'], missions: ['mission', 'missions'], oral: ['répétition', 'répétitions'],
@@ -102,6 +112,7 @@ const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: 
   tests: { title: 'Retours des testeurs', hint: 'Retours et avis sur les modules à lire' },
   feedback: { title: 'Avis des utilisateurs', hint: 'Avis à traiter et contenus mal notés' },
   peers: { title: 'Messages de vos camarades', hint: 'Des élèves de votre école vous ont écrit' },
+  school_invitations: { title: 'Invitations d’école', hint: 'Un principal vous invite à rejoindre son école' },
   minors: { title: 'Élèves sans suiveur', hint: 'Moins de 15 ans, compte supprimé dans moins de 7 jours sans suiveur accepté' },
   identity_checks: { title: 'Pièces d’identité à vérifier', hint: 'Envoyées par des suiveurs, effacées après la décision' },
 };
@@ -151,11 +162,14 @@ export function TodoList({ summary, learner = false, role, onNavigate }: {
 }
 
 function NoticeRow({ item, onOpen }: { item: NotificationItem; onOpen: (item: NotificationItem) => void }) {
-  const Icon = noticeIcons[notificationCategory(item.kind)] ?? Bell;
+  const Icon = noticeIconOf(item.kind);
+  // Genre d'un avis d'école (EVO-106), au-dessus du titre ; omis s'il le répète.
+  const label = schoolNoticeLabels[item.kind] !== item.title ? schoolNoticeLabels[item.kind] : undefined;
   const content = (
     <>
       <span className="ex-notice-icon" aria-hidden="true"><Icon size={17} /></span>
       <span className="ex-notice-text">
+        {label && <span className="ex-notice-kind">{label}</span>}
         <strong>{item.title}</strong>
         {item.body && <small>{item.body}</small>}
         <time dateTime={item.createdAt}>{sinceMoment(item.createdAt)}</time>
