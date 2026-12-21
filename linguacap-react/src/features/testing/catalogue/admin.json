@@ -2476,7 +2476,7 @@
         "Dans une fenêtre de navigation privée (sans être connecté), ouvrir /apprendre puis une fiche.",
         "Couper « Fiches gratuites », puis rouvrir /apprendre dans la fenêtre privée."
       ],
-      "expected": "Le visiteur voit une seule annonce discrète sous la mention « Publicité » : en bas de la liste, ou après l’exercice d’une fiche ; un compte connecté n’en voit aucune sur les fiches. Coupé, plus aucune annonce sur les fiches. (Les annonces ne s’affichent que sur linguacap.emichfer.org.)"
+      "expected": "Le visiteur voit une seule annonce discrète sous la mention « Publicité » : en bas de la liste, ou après l’exercice d’une fiche ; un compte connecté n’en voit aucune sur les fiches. Coupé, plus aucune annonce sur les fiches. (Les annonces ne s’affichent que sur linguakarl.emichfer.org.)"
     },
     {
       "id": "admin.telephone.barre-du-bas",

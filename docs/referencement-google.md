@@ -4,7 +4,7 @@ Ce document explique ce qui a été fait dans le code pour que Google, Bing et l
 
 L'application s'appelle désormais **LinguaKarl**. L'ancien nom, LinguaKarl, appartient déjà à une autre entreprise. Les titres, les descriptions, les balises de partage, les données structurées et les pages de destination disent LinguaKarl. Les données structurées gardent « LinguaKarl » comme autre nom (`alternateName`) pendant la transition.
 
-Le domaine reste `https://linguacap.emichfer.org` pour l'instant. Le passage à un domaine propre est une action à venir (§ 4, étape 11). Les identifiants techniques (`linguacap-…`, `LINGUACAP_…`, dossiers, clés de stockage) ne changent pas.
+Le site est servi sur `https://linguakarl.emichfer.org` depuis le 21/12/2026 ; l'ancien domaine `linguacap.emichfer.org` redirige chaque page (301) vers la même adresse du nouveau (EVO-113). Le passage à un domaine propre est une action à venir (§ 4, étape 11). Les identifiants techniques (`linguacap-…`, `LINGUACAP_…`, dossiers, clés de stockage) ne changent pas.
 
 ## 1. En bref
 
@@ -69,7 +69,7 @@ Seules leur tête (titre, description, balises) est prérendue pour `/inscriptio
   - Les têtes elles-mêmes : `features/home/home-seo.ts`, `features/learn/learn-seo.ts`, `features/legal/legal-seo.ts`, `features/landing/landing-pages.ts` et `seo/app-heads.ts`.
 - **Contenu de la tête :**
   - titre et description uniques ;
-  - `<link rel="canonical">` absolu sur `https://linguacap.emichfer.org` ;
+  - `<link rel="canonical">` absolu sur `https://linguakarl.emichfer.org` ;
   - Open Graph (`og:title`, `og:description`, `og:url`, `og:image` 1200 × 630, `og:locale fr_FR`) ;
   - Twitter (`summary_large_image`) ;
   - `lang="fr"`.
@@ -108,7 +108,7 @@ Seules leur tête (titre, description, balises) est prérendue pour `/inscriptio
 - `robots.txt` est inchangé et cohérent :
   - pages publiques ouvertes ;
   - espaces et API exclus ;
-  - ligne `Sitemap: https://linguacap.emichfer.org/sitemap.xml`.
+  - ligne `Sitemap: https://linguakarl.emichfer.org/sitemap.xml`.
 
 ### 2.5 Performance (Core Web Vitals)
 
@@ -158,15 +158,15 @@ Rien n'a changé : aucun nouvel emplacement et aucun réglage AdSense modifié. 
 ## 4. Actions du responsable produit, dans l'ordre
 
 1. **Déployer, puis vérifier.**
-   - Ouvrez `view-source:https://linguacap.emichfer.org/` : le texte de la vitrine, `<link rel="canonical"` et `application/ld+json` doivent apparaître.
-   - Ouvrez `https://linguacap.emichfer.org/sitemap.xml` : 25 adresses.
-   - Ouvrez `https://linguacap.emichfer.org/espace` : `noindex` dans la source.
-2. **Créer la propriété de domaine dans Google Search Console.** Elle couvre `linguacap.emichfer.org`, et plus tard tout sous-domaine.
+   - Ouvrez `view-source:https://linguakarl.emichfer.org/` : le texte de la vitrine, `<link rel="canonical"` et `application/ld+json` doivent apparaître.
+   - Ouvrez `https://linguakarl.emichfer.org/sitemap.xml` : 25 adresses.
+   - Ouvrez `https://linguakarl.emichfer.org/espace` : `noindex` dans la source.
+2. **Créer la propriété de domaine dans Google Search Console.** Elle couvre `linguakarl.emichfer.org`, et plus tard tout sous-domaine.
    1. Sur <https://search.google.com/search-console>, choisissez « Ajouter une propriété », puis « Domaine », et saisissez `emichfer.org`.
    2. Copiez la valeur `google-site-verification=…` proposée.
    3. Dans Cloudflare, ouvrez `emichfer.org`, puis DNS, puis « Records » et « Add record ». Remplissez Type `TXT`, Name `@`, Content = la valeur copiée, TTL Auto, puis enregistrez.
    4. Revenez dans Search Console et cliquez sur « Valider ». Selon le délai du DNS, cela peut prendre de quelques minutes à quelques heures ; réessayez plus tard si besoin.
-3. **Soumettre le plan du site.** Dans Search Console, ouvrez Sitemaps et saisissez `https://linguacap.emichfer.org/sitemap.xml`, puis Envoyer.
+3. **Soumettre le plan du site.** Dans Search Console, ouvrez Sitemaps et saisissez `https://linguakarl.emichfer.org/sitemap.xml`, puis Envoyer.
 4. **Demander l'indexation des pages clés.** Le quota est d'une dizaine de demandes par jour.
    1. Ouvrez « Inspection de l'URL » et collez l'adresse.
    2. Lancez « Tester l'URL en direct » et vérifiez que la capture montre la page.
@@ -199,7 +199,7 @@ Rien n'a changé : aucun nouvel emplacement et aucun réglage AdSense modifié. 
 11. **Domaine propre au nouveau nom (à venir).**
     - Réservez par exemple `linguakarl.com` ou `linguakarl.fr`, et ajoutez-le au Worker comme domaine personnalisé.
     - Passez `siteOrigin` au nouveau domaine (§ 3).
-    - Redirigez chaque adresse de `linguacap.emichfer.org` en 301 vers la même adresse du nouveau domaine, et gardez ces redirections au moins un an.
+    - Redirigez chaque adresse de `linguakarl.emichfer.org` en 301 vers la même adresse du nouveau domaine, et gardez ces redirections au moins un an.
     - Déclarez la nouvelle propriété dans Search Console, puis utilisez l'outil « Changement d'adresse ».
     - Soumettez le nouveau plan du site.
 12. **Suivre chaque semaine.**

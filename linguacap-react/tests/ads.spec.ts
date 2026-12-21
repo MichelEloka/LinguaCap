@@ -243,8 +243,8 @@ test('sans identifiants AdSense, aucune annonce ni aucun script de Google', asyn
 test('identifiants de LinguaKarl complets ; Google appelé sur le domaine de production seulement', () => {
   baseExpect(adsense.client).toMatch(/^ca-pub-\d{10,20}$/);
   for (const slot of Object.values(adsense.slots)) baseExpect(slot).toMatch(/^\d{10}$/);
-  baseExpect(servesAds('linguacap.emichfer.org')).toBe(true);
-  for (const host of ['127.0.0.1', 'localhost', 'emichfer.org', 'www.emichfer.org', 'linguacap.emichfer.org.example.com']) {
+  baseExpect(servesAds('linguakarl.emichfer.org')).toBe(true);
+  for (const host of ['127.0.0.1', 'localhost', 'emichfer.org', 'www.emichfer.org', 'linguakarl.emichfer.org.example.com']) {
     baseExpect(servesAds(host), host).toBe(false);
   }
 });

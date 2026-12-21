@@ -85,6 +85,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-106 | Avis et rappels des écoles (rattachement, invitations de professeurs, départs, demandes en attente) | P0 · ✅ livré | S | EVO-103 |
 | EVO-107 | Référencement Google : pages publiques prérendues, titres, descriptions, données structurées, plan du site, pages de destination | P0 · ✅ livré | M | EVO-088 |
 | EVO-112 | Nouveau nom : LinguaCap devient LinguaKarl (textes, logo, courriels, application Android, contenus, textes juridiques) | P0 · ✅ livré | S | — |
+| EVO-113 | Nouveau domaine linguakarl.emichfer.org ; l’ancien redirige ses pages, garde l’API et retire son service worker | P0 · ✅ fait, à déployer | S | EVO-112 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -560,14 +561,14 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Worker : cadres de Google permis par la politique de sécurité ; `ads.txt` servi en texte (404 tant qu’il n’existe
     pas) ; domaines `emichfer.org` et `www.emichfer.org` rattachés au Worker : `ads.txt` servi sur place, toute autre
     adresse redirigée vers LinguaKarl (examen AdSense). Identifiant d’éditeur posé (`ads-config.ts`, `public/ads.txt`,
-    balise `google-adsense-account`) et numéros des 4 blocs ; Google n'est appelé que sur `linguacap.emichfer.org`
+    balise `google-adsense-account`) et numéros des 4 blocs ; Google n'est appelé que sur `linguakarl.emichfer.org`
     (jamais depuis une copie locale ou la recette). Politique de confidentialité : section « Publicités ».
   - Fait par le responsable produit : 4 blocs d’annonces, annonces automatiques coupées, message de consentement
     européen, catégories sensibles bloquées. Reste : validation du site `emichfer.org` et demande d’examen dans AdSense
     après la mise en production, déclaration « Contient des annonces » sur le Play Store.
   - Mise en production : publicités, identifiants et domaine racine le 15/12/2026 (147ef7e) ; interrupteurs, droit
     « Régler les publicités » et `ads.txt` publié par la version hébergée le même soir (b08c39b) : `ads.txt` répond sur
-    `emichfer.org`, `www.emichfer.org` et `linguacap.emichfer.org`.
+    `emichfer.org`, `www.emichfer.org` et `linguakarl.emichfer.org`.
 - ✅ **EVO-086 Acceptation obligatoire des textes juridiques.** *Livré le 15/12/2026 (b08c39b) ; active dès que les
   textes sont validés (`LEGAL_TEXTS_VALIDATED`).* Le responsable produit valide les textes rédigés et décide : tous les
   utilisateurs les acceptent, même ceux qui sont invités.
@@ -737,6 +738,16 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   Android et le logo complet (« Karl » dans le vert et le dessin d’origine) prennent le nom LinguaKarl ; textes juridiques
   en version du 21/12/2026 (« LinguaCap devient LinguaKarl : seul le nom change »). Les identifiants techniques (domaine,
   services, paquets, clés de stockage) restent inchangés. Script rejouable : `.travail/renommer-linguakarl.py`.
+- ✅ **EVO-113 Nouveau domaine : linguakarl.emichfer.org.** *Fait, à déployer.* Demande du 21/12/2026 : le site passe de
+  linguacap.emichfer.org à linguakarl.emichfer.org (domaine personnalisé du Worker). L’ancien domaine redirige
+  définitivement (301) chaque page vers la même adresse du nouveau, liens des courriels déjà envoyés compris ; il continue
+  de servir l’API (anciennes versions encore ouvertes, application Android déjà installée), le service worker,
+  les fichiers techniques et la vérification Android. Le service worker servi à l’ancien domaine s’y retire : onglets
+  renvoyés au nouveau domaine, abonnement aux notifications résilié, caches vidés. Courriels, notifications, plan du
+  site, image de partage, publicité, application Android et vérifications du déploiement passent au nouveau domaine.
+  À faire par le responsable produit : adresses autorisées de Supabase, nom d’hôte du widget Turnstile, nouvelle
+  version Android, plan du site dans la Search Console. Une reconnexion est demandée une fois (session propre à chaque
+  domaine).
 ## P1 · Correctifs
 
 - ✅ **EVO-038 Débutant déclaré.** Un élève qui se déclare totalement débutant a un parcours déjà adapté : aucun diagnostic ni question supplémentaire. Le bandeau « Diagnostic initial à passer » ne doit plus apparaître pour lui.

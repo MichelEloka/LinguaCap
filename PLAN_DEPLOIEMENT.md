@@ -2,7 +2,7 @@
 
 Le backend sera développé en **Java 21 avec Quarkus et Maven**. Les six services métier et la passerelle API Java seront livrés sous forme d’images conteneur sur **Google Cloud Run**. Quarkus est retenu pour les API REST et l’exécution en conteneur, avec une même base technique pour tous les services. [Guide Quarkus](https://quarkus.io/guides/getting-started/)
 
-Le frontend React sera servi sur **`https://linguacap.emichfer.org`** par Cloudflare. Un Worker TypeScript relaie les requêtes `/api/*` à la passerelle Cloud Run. Le choix de Cloud Run permet d’héberger les conteneurs Java avec une franchise de calcul. Les conteneurs Cloudflare relèvent de l’offre Workers Paid. [Tarifs des conteneurs Cloudflare](https://developers.cloudflare.com/workers/platform/pricing/#containers) · [Tarifs Cloud Run](https://cloud.google.com/run/pricing)
+Le frontend React sera servi sur **`https://linguakarl.emichfer.org`** par Cloudflare. Un Worker TypeScript relaie les requêtes `/api/*` à la passerelle Cloud Run. Le choix de Cloud Run permet d’héberger les conteneurs Java avec une franchise de calcul. Les conteneurs Cloudflare relèvent de l’offre Workers Paid. [Tarifs des conteneurs Cloudflare](https://developers.cloudflare.com/workers/platform/pricing/#containers) · [Tarifs Cloud Run](https://cloud.google.com/run/pricing)
 
 Supabase fournit PostgreSQL, Auth et le stockage privé. Resend transporte les e-mails Auth via SMTP. L’[architecture](ARCHITECTURE.md) décrit les responsabilités et les échanges entre services. Le [backlog](PLAN_FONCTIONNALITES.md) donne l’ordre de développement.
 
@@ -11,7 +11,7 @@ Supabase fournit PostgreSQL, Auth et le stockage privé. Resend transporte les e
 | Composant à développer | Langage et outils | Cible |
 | --- | --- | --- |
 | Application web | **TypeScript**, React, Vite, HTML et CSS | Fichiers statiques servis par Cloudflare Workers Static Assets. |
-| Proxy de bordure | **TypeScript**, Cloudflare Workers, Wrangler | Worker public de `linguacap.emichfer.org`. Sert l’interface et relaie `/api/*`. |
+| Proxy de bordure | **TypeScript**, Cloudflare Workers, Wrangler | Worker public de `linguakarl.emichfer.org`. Sert l’interface et relaie `/api/*`. |
 | Passerelle API | **Java 21**, Quarkus REST, Maven | Service Cloud Run qui valide la session Supabase et transmet les opérations aux services métier. |
 | Identités | **Java 21**, Quarkus, **SQL** | Service Cloud Run privé. Comptes, rôles, rattachements et invitations. |
 | Catalogue | **Java 21**, Quarkus, **SQL** | Service Cloud Run privé. Niveaux, contenus et versions publiées. |
@@ -40,7 +40,7 @@ La publication des images et le déploiement forment un workflow distinct qui n�
 | --- | --- |
 | Local, branche `develop` | Vite et Quarkus en mode développement, Supabase local avec des données fictives, une boîte e-mail de test et des identifiants d’exécution distincts par service. Le proxy local conserve le chemin `/api`. |
 | CI et recette | Tests éphémères et données synthétiques. Une recette distante éventuelle utilise un projet, des secrets et des accès distincts de ceux du pilote. |
-| Production, branche `production` | Cloudflare sur `linguacap.emichfer.org`, services Cloud Run en région européenne et projet Supabase hébergé. Retenir la région Cloud Run en tenant compte de la région réelle de PostgreSQL et de la latence mesurée. |
+| Production, branche `production` | Cloudflare sur `linguakarl.emichfer.org`, services Cloud Run en région européenne et projet Supabase hébergé. Retenir la région Cloud Run en tenant compte de la région réelle de PostgreSQL et de la latence mesurée. |
 
 - **Cloudflare vers la passerelle Java.** Le Worker relaie uniquement les routes prévues vers l’URL Cloud Run de la passerelle. Il préserve le jeton utilisateur, ignore les en-têtes internes fournis par le client et ajoute un secret de liaison propre à cette origine. La passerelle contrôle ce secret puis la session et les droits applicatifs. L’API renvoie des erreurs HTTP, y compris pour les chemins inconnus. Les réponses privées restent hors du cache partagé.
 - **Passerelle et services internes.** La passerelle est le point d’entrée Cloud Run joignable depuis Cloudflare. Les six services métier exigent l’autorisation IAM `roles/run.invoker`, accordée aux seuls comptes de service appelants nécessaires. Pour un appel utilisateur, le jeton Google destiné au service cible voyage dans `X-Serverless-Authorization`. `Authorization` conserve le jeton Supabase utilisé pour vérifier l’utilisateur et son droit sur la ressource. [Authentification entre services](https://docs.cloud.google.com/run/docs/authenticating/service-to-service)
@@ -52,7 +52,7 @@ La publication des images et le déploiement forment un workflow distinct qui n�
 1. Créer le projet Google Cloud du pilote, activer la facturation après validation du propriétaire et choisir la région. Activer Cloud Run, Artifact Registry, Secret Manager, Cloud Scheduler et les API nécessaires à l’identité de déploiement.
 2. Créer le dépôt d’images dans Artifact Registry dans la région des conteneurs. Prévoir les comptes d’exécution et leurs rôles IAM. Accorder à chaque compte l’accès à ses secrets et aux services qu’il doit appeler.
 3. Configurer la fédération d’identité Google Cloud pour le workflow de livraison GitHub. Restreindre la confiance au dépôt LinguaKarl et à la branche de production autorisée. Utiliser des jetons temporaires OIDC pour publier et déployer. Configurer séparément l’autorisation de déploiement Cloudflare. [Fédération d’identité pour les pipelines](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)
-4. Préparer dans Supabase les schémas privés, les rôles, les compartiments de stockage et leurs règles. Vérifier le domaine d’envoi dans Resend et configurer le SMTP dans Supabase Auth. Définir `https://linguacap.emichfer.org` comme URL du site et autoriser `https://linguacap.emichfer.org/activer-compte` et `https://linguacap.emichfer.org/reinitialiser` comme URL de redirection.
+4. Préparer dans Supabase les schémas privés, les rôles, les compartiments de stockage et leurs règles. Vérifier le domaine d’envoi dans Resend et configurer le SMTP dans Supabase Auth. Définir `https://linguakarl.emichfer.org` comme URL du site et autoriser `https://linguakarl.emichfer.org/activer-compte` et `https://linguakarl.emichfer.org/reinitialiser` comme URL de redirection.
 
 ## Déployer une version du MVP
 

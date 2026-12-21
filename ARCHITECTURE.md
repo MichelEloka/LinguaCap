@@ -2,7 +2,7 @@
 
 LinguaKarl propose des parcours d’allemand **A1 et A2 complets**. L’élève suit des cours qui mêlent texte, images, sons et exercices. Le professeur fixe l’objectif, suit l’avancement et corrige les productions. L’administration gère les comptes, le catalogue et les indicateurs. Le [cahier des charges](CAHIER_DES_CHARGES.md) définit les usages, le [backlog](PLAN_FONCTIONNALITES.md) en donne l’ordre de développement et le [plan de déploiement](PLAN_DEPLOIEMENT.md) décrit la CI et la mise en ligne.
 
-Le backend cible comporte **six microservices Java 21 avec Quarkus, déployables séparément sur Google Cloud Run**. Une passerelle API Java est déployée sur Cloud Run. Un Worker Cloudflare TypeScript sert l’interface React sur `linguacap.emichfer.org` et relaie les routes API à la passerelle. Les services métier partagent une instance Supabase PostgreSQL pour le pilote avec un schéma privé et un rôle par service. La capacité et la sauvegarde de PostgreSQL restent communes.
+Le backend cible comporte **six microservices Java 21 avec Quarkus, déployables séparément sur Google Cloud Run**. Une passerelle API Java est déployée sur Cloud Run. Un Worker Cloudflare TypeScript sert l’interface React sur `linguakarl.emichfer.org` et relaie les routes API à la passerelle. Les services métier partagent une instance Supabase PostgreSQL pour le pilote avec un schéma privé et un rôle par service. La capacité et la sauvegarde de PostgreSQL restent communes.
 
 ## Vue d’ensemble
 
@@ -42,7 +42,7 @@ flowchart LR
 | Identité | Supabase Auth | Comptes, sessions, liens d’invitation et de récupération. LinguaKarl décide des rôles pédagogiques et des rattachements. |
 | Fichiers | Supabase Storage | Compartiments privés pour la médiathèque pédagogique et les productions des élèves. [Accès aux fichiers](https://supabase.com/docs/guides/storage/buckets/fundamentals) |
 | E-mails | Resend via SMTP de Supabase Auth | Invitations et récupération de compte depuis `no-reply@notifications.emichfer.org`, après validation du domaine d’envoi. [SMTP personnalisé](https://supabase.com/docs/guides/auth/auth-smtp) |
-| DNS et automatisation | Cloudflare et GitHub Actions, workflows YAML | Domaine HTTPS `linguacap.emichfer.org`, CI dès l’incrément 1 et livraisons depuis `production`. |
+| DNS et automatisation | Cloudflare et GitHub Actions, workflows YAML | Domaine HTTPS `linguakarl.emichfer.org`, CI dès l’incrément 1 et livraisons depuis `production`. |
 | Images et tâches planifiées | Artifact Registry et Cloud Scheduler | Conserver les images de conteneur par version et déclencher le traitement de Suivi via HTTP OIDC. [Authentification du Scheduler](https://docs.cloud.google.com/scheduler/docs/http-target-auth) |
 
 ## Microservices à développer

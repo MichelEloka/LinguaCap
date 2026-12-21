@@ -60,13 +60,13 @@ test('robots.txt et plan du site : publiés, espaces exclus, toutes les fiches l
   const rules = await robots.text();
   for (const path of ['/espace', '/api/']) expect(rules).toContain(`Disallow: ${path}\n`);
   expect(rules).not.toMatch(/Disallow: \/apprendre/);
-  expect(rules).toContain('Sitemap: https://linguacap.emichfer.org/sitemap.xml');
+  expect(rules).toContain('Sitemap: https://linguakarl.emichfer.org/sitemap.xml');
 
   const response = await request.get('/sitemap.xml');
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('xml');
   const sitemap = await response.text();
-  const listed = [...sitemap.matchAll(/<loc>https:\/\/linguacap\.emichfer\.org(\/[^<]*)<\/loc>/g)].map((match) => match[1]);
+  const listed = [...sitemap.matchAll(/<loc>https:\/\/linguakarl\.emichfer\.org(\/[^<]*)<\/loc>/g)].map((match) => match[1]);
   expect(listed.length, 'chaque adresse du plan est sur le site').toBe([...sitemap.matchAll(/<loc>/g)].length);
   const expected = ['/', '/apprendre', ...guides.map((guide) => `/apprendre/${guide.slug}`), ...landingPaths, '/application', '/conditions',
     '/confidentialite', '/inscription', '/connexion'];

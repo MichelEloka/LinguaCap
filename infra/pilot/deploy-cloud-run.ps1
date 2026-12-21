@@ -25,7 +25,7 @@ $databaseModules = $modules | Where-Object { $_ -ne 'api-gateway' }
 $origins = @{}
 $roles = @{}
 $registry = "$Region-docker.pkg.dev"
-$appHost = 'https://linguacap.emichfer.org'
+$appHost = 'https://linguakarl.emichfer.org'
 $caPath = (Resolve-Path -LiteralPath $env:SUPABASE_DB_CA_PATH).Path
 if (!([IO.File]::ReadAllText($caPath).StartsWith('-----BEGIN CERTIFICATE-----'))) {
     throw 'Utilisez le certificat racine fourni par Supabase.'

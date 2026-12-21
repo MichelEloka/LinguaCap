@@ -13,4 +13,4 @@ Disallow: /administration
 User-agent: Mediapartners-Google
 Allow: /
 
-Sitemap: https://linguacap.emichfer.org/sitemap.xml
+Sitemap: https://linguakarl.emichfer.org/sitemap.xml

@@ -79,12 +79,27 @@ export async function keepWarm(env: Environment): Promise<number> {
  * de LinguaKarl.
  */
 export const rootHosts: ReadonlySet<string> = new Set(['emichfer.org', 'www.emichfer.org']);
-export const siteOrigin = 'https://linguacap.emichfer.org';
+export const siteOrigin = 'https://linguakarl.emichfer.org';
+
+/**
+ * Ancien domaine (LinguaCap, jusqu'au 21/12/2026) : ses pages redirigent définitivement (301) vers la même adresse de
+ * LinguaKarl, ce qui transmet aussi le référencement. Restent servis sur place, sans redirection : l'API (onglets encore
+ * ouverts), le service worker et ses fichiers (sa nouvelle version se retire de l'ancien domaine, public/sw.js), les
+ * fichiers du build et `/.well-known/` (vérification de l'application Android déjà installée).
+ */
+export const legacyHosts: ReadonlySet<string> = new Set(['linguacap.emichfer.org']);
+export function servedOnLegacyHost(pathname: string): boolean {
+  return pathname === '/api' || pathname.startsWith('/api/') || pathname.startsWith('/.well-known/')
+    || pathname.startsWith('/assets/') || ['/sw.js', '/asset-list.json', '/offline.html', '/manifest.webmanifest'].includes(pathname);
+}
 
 export default {
   async fetch(request: Request, env: Environment): Promise<Response> {
     const incoming = new URL(request.url);
     if (rootHosts.has(incoming.hostname) && incoming.pathname !== '/ads.txt') {
+      return Response.redirect(`${siteOrigin}${incoming.pathname}${incoming.search}`, 301);
+    }
+    if (legacyHosts.has(incoming.hostname) && !servedOnLegacyHost(incoming.pathname)) {
       return Response.redirect(`${siteOrigin}${incoming.pathname}${incoming.search}`, 301);
     }
     // Le site n'est servi qu'en HTTPS : une adresse http est redirigée définitivement.

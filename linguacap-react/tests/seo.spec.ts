@@ -130,7 +130,7 @@ test('données structurées : éditeur, site, page et fil d’Ariane sur chaque 
     // Toute adresse citée est absolue, sur le site ; aucun texte vide.
     for (const value of strings(graph)) {
       expect(value.trim().length, head.path).toBeGreaterThan(0);
-      if (/^(https?:)?\/\//.test(value)) expect(value, head.path).toMatch(/^https:\/\/linguacap\.emichfer\.org\//);
+      if (/^(https?:)?\/\//.test(value)) expect(value, head.path).toMatch(/^https:\/\/linguakarl\.emichfer\.org\//);
     }
   }
 });

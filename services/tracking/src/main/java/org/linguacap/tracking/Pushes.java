@@ -56,7 +56,7 @@ class Pushes {
     @Inject AgroalDataSource dataSource;
     @ConfigProperty(name = "lingua.push.public-key") Optional<String> publicKeyText;
     @ConfigProperty(name = "lingua.push.private-key") Optional<String> privateKeyText;
-    @ConfigProperty(name = "lingua.push.subject", defaultValue = "https://linguacap.emichfer.org") String subject;
+    @ConfigProperty(name = "lingua.push.subject", defaultValue = "https://linguakarl.emichfer.org") String subject;
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5))
             .followRedirects(HttpClient.Redirect.NEVER).build();

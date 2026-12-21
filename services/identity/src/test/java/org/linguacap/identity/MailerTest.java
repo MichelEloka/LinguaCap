@@ -121,9 +121,9 @@ class MailerTest {
     void lesDatesEtLOrigineSontFormatees() {
         assertEquals("1er décembre 2026", Mailer.frenchDate(OffsetDateTime.parse("2026-11-30T23:30:00Z")));
         assertEquals("23 décembre 2026", Mailer.frenchDate(OffsetDateTime.parse("2026-12-23T08:00:00+01:00")));
-        assertEquals("https://linguacap.emichfer.org", Mailer.appUrl("https://linguacap.emichfer.org/activer-compte"));
+        assertEquals("https://linguakarl.emichfer.org", Mailer.appUrl("https://linguakarl.emichfer.org/activer-compte"));
         assertEquals("http://localhost:5173", Mailer.appUrl(""));
-        assertEquals("https://linguacap.emichfer.org", Mailer.appUrl("activer-compte"));
+        assertEquals("https://linguakarl.emichfer.org", Mailer.appUrl("activer-compte"));
         assertEquals("&lt;a href=&quot;x&quot;&gt;l&#39;a&amp;b", Mailer.escape("<a href=\"x\">l'a&b"));
     }
 }

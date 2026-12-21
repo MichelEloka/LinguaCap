@@ -5,7 +5,7 @@
 //   node infra/pilot/bootstrap-admin.mjs --local --email admin@exemple.fr --name "Prénom Nom"
 // Hébergé (variables dans le processus, jamais dans le dépôt) :
 //   SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_DATABASE_URL (rôle propriétaire, pooler en mode session)
-//   et facultativement LINGUACAP_SITE_URL (https://linguacap.emichfer.org par défaut).
+//   et facultativement LINGUACAP_SITE_URL (https://linguakarl.emichfer.org par défaut).
 //   node infra/pilot/bootstrap-admin.mjs --email admin@exemple.fr --name "Prénom Nom"
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -40,7 +40,7 @@ function target() {
   process.env.LINGUACAP_BOOTSTRAP_DB = `${process.env.SUPABASE_DATABASE_URL}${separator}sslmode=verify-full&sslrootcert=/ca.pem`;
   return {
     api: api.origin, key: process.env.SUPABASE_SECRET_KEY,
-    site: (process.env.LINGUACAP_SITE_URL ?? 'https://linguacap.emichfer.org').replace(/\/+$/, ''),
+    site: (process.env.LINGUACAP_SITE_URL ?? 'https://linguakarl.emichfer.org').replace(/\/+$/, ''),
     psql: (args) => ['docker', ['run', '--rm', '-i', '-e', 'LINGUACAP_BOOTSTRAP_DB', '-v', `${ca}:/ca.pem:ro`,
       'postgres:17-alpine', 'sh', '-c', 'exec psql "$LINGUACAP_BOOTSTRAP_DB" "$@"', 'psql', ...args]],
   };

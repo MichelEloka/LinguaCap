@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">LinguaKarl</string>
-    <string name="launch_url" translatable="false">https://linguacap.emichfer.org/espace</string>
-    <string name="web_manifest_url" translatable="false">https://linguacap.emichfer.org/manifest.webmanifest</string>
+    <string name="launch_url" translatable="false">https://linguakarl.emichfer.org/espace</string>
+    <string name="web_manifest_url" translatable="false">https://linguakarl.emichfer.org/manifest.webmanifest</string>
 
     <!--
       Déclaration lue par Android et Chrome : l'application fait confiance au site. Le site déclare l'inverse
@@ -13,7 +13,7 @@
             \"relation\": [\"delegate_permission/common.handle_all_urls\"],
             \"target\": {
                 \"namespace\": \"web\",
-                \"site\": \"https://linguacap.emichfer.org\"
+                \"site\": \"https://linguakarl.emichfer.org\"
             }
         }]
     </string>

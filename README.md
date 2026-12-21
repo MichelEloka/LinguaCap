@@ -2,7 +2,7 @@
 
 LinguaKarl aide un élève à atteindre un objectif de langue à une date donnée. L’élève indique le temps qu’il peut consacrer à l’apprentissage, la plateforme en tire un calendrier de leçons, d’exercices et d’évaluations, et le professeur suit la progression pour intervenir quand l’objectif est menacé. La première version couvre l’allemand **A1 et A2**, avec un catalogue administrable pour publier d’autres niveaux.
 
-**En ligne :** [linguacap.emichfer.org](https://linguacap.emichfer.org) (pilote).
+**En ligne :** [linguakarl.emichfer.org](https://linguakarl.emichfer.org) (pilote).
 
 | Document | Contenu |
 | --- | --- |
@@ -18,7 +18,7 @@ LinguaKarl aide un élève à atteindre un objectif de langue à une date donné
 ## Architecture
 
 ```text
-Navigateur ──► Cloudflare Worker (linguacap.emichfer.org)
+Navigateur ──► Cloudflare Worker (linguakarl.emichfer.org)
                  ├─ site React (fichiers statiques)
                  └─ /api/v1/* ──► passerelle Quarkus (Cloud Run)
                                     └─► Identités · Catalogue · Médias · Apprentissage · Évaluations · Suivi

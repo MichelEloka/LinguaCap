@@ -11,7 +11,7 @@
  * Adresse publique du site (comme `siteOrigin` du Worker, workers/web-proxy). Le domaine garde l'ancien nom pour
  * l'instant : un changement de domaine est prévu (docs/referencement-google.md).
  */
-export const siteOrigin = 'https://linguacap.emichfer.org';
+export const siteOrigin = 'https://linguakarl.emichfer.org';
 /** Nom de l'application (LinguaKarl), et son ancien nom, gardé dans les données structurées pendant la transition. */
 export const siteName = 'LinguaKarl';
 export const formerSiteName = 'LinguaCap';

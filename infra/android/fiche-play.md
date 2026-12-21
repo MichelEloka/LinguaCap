@@ -6,7 +6,7 @@ Ce document contient tout ce qu’il faut saisir dans la Play Console pour l’a
 
 | Point | Pourquoi | Qui |
 |---|---|---|
-| Politique de confidentialité définitive | Google exige une URL publique. `https://linguacap.emichfer.org/confidentialite` existe, mais le texte est marqué « provisoire » et contient des passages `[à compléter]` (pays d’hébergement, durées des journaux, accord du représentant légal). Il faut aussi y ajouter la reconnaissance vocale du navigateur (voir § 6). | Responsable produit |
+| Politique de confidentialité définitive | Google exige une URL publique. `https://linguakarl.emichfer.org/confidentialite` existe, mais le texte est marqué « provisoire » et contient des passages `[à compléter]` (pays d’hébergement, durées des journaux, accord du représentant légal). Il faut aussi y ajouter la reconnaissance vocale du navigateur (voir § 6). | Responsable produit |
 | Inscription publique ouverte | Tant qu’elle est fermée, seuls les comptes invités peuvent entrer. Les tests fermés sont possibles, mais la mise en production doit attendre l’ouverture. | Responsable produit |
 | Compte développeur Google Play | 25 $ une fois. Un compte personnel doit faire tourner un test fermé avec au moins 12 testeurs pendant 14 jours avant la production. Un compte organisation demande un numéro D-U-N-S, mais pas ce test. | Responsable produit |
 | Empreintes de signature | À reporter dans le Worker (lien du site, `/.well-known/assetlinks.json`) pour que l’application s’ouvre sans barre d’adresse. Voir `infra/android/README.md`. | Responsable produit, puis déploiement |
@@ -72,9 +72,9 @@ Captures pour tablette : facultatives. Sans elles, l’application reste install
 
 - Type : application. Catégorie : **Éducation**. Tags conseillés : apprentissage des langues, éducation.
 - Gratuite. Une application publiée gratuite ne peut plus devenir payante. Les abonnements éventuels passeront plus tard par Google Play Billing.
-- Site web : `https://linguacap.emichfer.org`.
+- Site web : `https://linguakarl.emichfer.org`.
 - Adresse e-mail de contact : à saisir par le responsable produit. Elle est publique sur la fiche ; une adresse dédiée au support est préférable.
-- Politique de confidentialité : `https://linguacap.emichfer.org/confidentialite` (après validation, § 1).
+- Politique de confidentialité : `https://linguakarl.emichfer.org/confidentialite` (après validation, § 1).
 
 ## 5. Contenu de l’application (questionnaires)
 
@@ -102,7 +102,7 @@ Réponses générales :
 - L’application collecte-t-elle des données ? **Oui**.
 - Les partage-t-elle avec des tiers ? **Non**. Supabase, Google Cloud Run, Cloudflare et Resend agissent pour le compte de LinguaKarl ; Google ne compte pas ces prestataires comme un partage.
 - Données chiffrées pendant le transfert : **oui** (HTTPS partout).
-- Possibilité de demander la suppression : **oui**. Elle se demande dans « Mon profil › Sécurité », prend effet 14 jours plus tard et peut être annulée d’ici là. URL à indiquer : `https://linguacap.emichfer.org/espace/profil?onglet=securite`. Google demande aussi une page publique qui explique la démarche ; la section « Ce que devient votre compte supprimé » de la politique de confidentialité peut servir.
+- Possibilité de demander la suppression : **oui**. Elle se demande dans « Mon profil › Sécurité », prend effet 14 jours plus tard et peut être annulée d’ici là. URL à indiquer : `https://linguakarl.emichfer.org/espace/profil?onglet=securite`. Google demande aussi une page publique qui explique la démarche ; la section « Ce que devient votre compte supprimé » de la politique de confidentialité peut servir.
 
 Types de données collectées (aucune n’est utilisée pour la publicité ni l’analyse marketing) :
 

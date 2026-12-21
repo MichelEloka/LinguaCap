@@ -24,6 +24,27 @@ const APP_SHELL = '/__linguacap-app-shell';
 const ASSET_LIST = '/asset-list.json';
 
 /**
+ * Ancien domaine (LinguaCap, jusqu'au 21/12/2026) : le site a déménagé sur linguakarl.emichfer.org et l'ancien domaine
+ * redirige ses pages. Cette version du service worker, servie sur place à l'ancien domaine, s'y retire : onglets ouverts
+ * renvoyés à la même adresse du nouveau domaine, abonnement aux notifications résilié (à réactiver sur le nouveau
+ * domaine, sans doublon), caches vidés, enregistrement retiré.
+ */
+const NEW_ORIGIN = 'https://linguakarl.emichfer.org';
+const LEGACY_HOST = self.location.hostname === 'linguacap.emichfer.org';
+
+async function retireFromLegacyHost() {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  await Promise.all(windows.map((client) => {
+    const url = new URL(client.url);
+    return client.navigate(`${NEW_ORIGIN}${url.pathname}${url.search}`).catch(() => undefined);
+  }));
+  const subscription = await self.registration.pushManager.getSubscription().catch(() => null);
+  if (subscription) await subscription.unsubscribe().catch(() => false);
+  await Promise.all((await caches.keys()).map((key) => caches.delete(key)));
+  await self.registration.unregister();
+}
+
+/**
  * Page hors connexion gardée sous forme de copie : l'hébergeur redirige /offline.html vers /offline, et une réponse
  * redirigée ne peut pas répondre à une navigation (Chrome afficherait une erreur au lieu de la page).
  */
@@ -35,12 +56,14 @@ async function keepOfflinePage(cache) {
 }
 
 self.addEventListener('install', (event) => {
+  if (LEGACY_HOST) { event.waitUntil(self.skipWaiting()); return; }
   event.waitUntil(caches.open(SHELL)
     .then((cache) => Promise.all([keepOfflinePage(cache), cache.addAll(['/icons/icon-192.png', '/favicon.svg'])]))
     .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
+  if (LEGACY_HOST) { event.waitUntil(retireFromLegacyHost()); return; }
   event.waitUntil(caches.keys()
     .then((keys) => Promise.all(keys.filter((key) => key.startsWith('linguacap-') && key !== SHELL && key !== ASSETS)
       .map((key) => caches.delete(key))))
@@ -183,6 +206,7 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (LEGACY_HOST) return;
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);

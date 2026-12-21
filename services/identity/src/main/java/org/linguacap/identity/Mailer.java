@@ -221,10 +221,10 @@ class Mailer {
     static String appUrl(String siteUrl) {
         try {
             URI uri = URI.create(siteUrl == null || siteUrl.isBlank() ? "http://localhost:5173" : siteUrl.strip());
-            if (uri.getScheme() == null || uri.getRawAuthority() == null) return "https://linguacap.emichfer.org";
+            if (uri.getScheme() == null || uri.getRawAuthority() == null) return "https://linguakarl.emichfer.org";
             return uri.getScheme() + "://" + uri.getRawAuthority();
         } catch (IllegalArgumentException error) {
-            return "https://linguacap.emichfer.org";
+            return "https://linguakarl.emichfer.org";
         }
     }
 

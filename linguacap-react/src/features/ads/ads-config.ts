@@ -38,5 +38,5 @@ export const adsense: AdsenseConfig = {
  * Une copie locale, de recette ou de démonstration ne demande jamais d'annonce (trafic que Google tiendrait pour non
  * valable) ; le domaine racine `emichfer.org` redirige ici.
  */
-export const adsHosts: ReadonlySet<string> = new Set(['linguacap.emichfer.org']);
+export const adsHosts: ReadonlySet<string> = new Set(['linguakarl.emichfer.org']);
 export const servesAds = (hostname: string) => adsHosts.has(hostname);

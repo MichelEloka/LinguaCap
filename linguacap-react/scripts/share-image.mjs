@@ -57,7 +57,7 @@ const html = `<!doctype html>
       <div class="brand">${mark}<span>LinguaKarl</span></div>
       <h1>Apprendre l’allemand <em>en ligne</em></h1>
       <p>Un parcours sur mesure, des voix natives, des exercices corrigés et un professeur à vos côtés.</p>
-      <div class="site">linguacap.emichfer.org</div>
+      <div class="site">linguakarl.emichfer.org</div>
     </div>
     <div class="ladder">
       <div class="ladder-title">Pour les francophones</div>
