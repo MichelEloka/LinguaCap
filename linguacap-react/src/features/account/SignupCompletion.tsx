@@ -1,6 +1,6 @@
 /*
  * Inscription terminée après une première connexion avec Google (EVO-097) : la session est reconnue (adresse vérifiée
- * par Google) mais n'a pas encore de compte LinguaCap (`GET /me` : 403 SIGNUP_REQUIRED). La personne choisit son profil
+ * par Google) mais n'a pas encore de compte LinguaKarl (`GET /me` : 403 SIGNUP_REQUIRED). La personne choisit son profil
  * et sa langue, indique son nom, confirme avoir 15 ans ou plus et accepte les textes ; `POST /signup/completion` crée le
  * compte, ouvert aussitôt avec l'accès immédiat (EVO-095), ou en attente de validation sinon.
  * EVO-098 : même choix de chemin que l'inscription par e-mail (seul, avec son école, avec un professeur ; professeur
@@ -163,7 +163,7 @@ export function SignupCompletionPage({ token, email, suggestedName, onDone, onSi
             <>
               <label>Présentation
                 <textarea name="motivation" rows={5} value={motivation} maxLength={SIGNUP_LIMITS.motivationMax}
-                  placeholder="Votre parcours, les publics avec qui vous travaillez, ce que vous attendez de LinguaCap…"
+                  placeholder="Votre parcours, les publics avec qui vous travaillez, ce que vous attendez de LinguaKarl…"
                   onChange={(event) => setMotivation(event.target.value)} aria-invalid={Boolean(visible.motivation)}
                   aria-describedby={visible.motivation ? 'signup-motivation-error' : undefined} />
                 <FieldError id="signup-motivation-error" message={visible.motivation} />
@@ -190,7 +190,7 @@ export function SignupCompletionPage({ token, email, suggestedName, onDone, onSi
             J’ai au moins {SIGNUP_LIMITS.minimumAge} ans
           </Consent>
           <Consent checked={analytics} onChange={setAnalytics} id="analytics" hint={ANALYTICS_HINT}>
-            J’accepte que mon utilisation soit analysée pour améliorer LinguaCap
+            J’accepte que mon utilisation soit analysée pour améliorer LinguaKarl
           </Consent>
         </fieldset>
 

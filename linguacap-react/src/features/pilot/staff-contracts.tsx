@@ -234,7 +234,7 @@ export function LevelSpans({ spans }: { spans: readonly LevelSpan[] }) {
 
 /** « par l’élève », « par le professeur »… */
 export const proposerPhrases: Record<Contract['proposedBy'], string> = {
-  learner: 'par l’élève', teacher: 'par le professeur', admin: 'par l’administration', system: 'par LinguaCap',
+  learner: 'par l’élève', teacher: 'par le professeur', admin: 'par l’administration', system: 'par LinguaKarl',
 };
 
 /**

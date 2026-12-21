@@ -7,7 +7,7 @@
   ],
   "audioProfile": "b2-suite",
   "sources": [
-    "Textes, dialogues et exercices originaux LinguaCap. Le quartier, la commune, les personnes et l’émission sont fictifs ; les mécanismes décrits (gentrification, encadrement des loyers, zones de protection) sont présentés de façon simplifiée."
+    "Textes, dialogues et exercices originaux LinguaKarl. Le quartier, la commune, les personnes et l’émission sont fictifs ; les mécanismes décrits (gentrification, encadrement des loyers, zones de protection) sont présentés de façon simplifiée."
   ],
   "grammarFocus": [
     "genitivpraepositionen",
@@ -2123,7 +2123,7 @@
           "text": "Ein schönes Schlusswort. Vielen Dank Ihnen beiden."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2428,7 +2428,7 @@
           "text": "in Kraft treten"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

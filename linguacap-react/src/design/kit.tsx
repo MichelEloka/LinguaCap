@@ -1,5 +1,5 @@
 /**
- * Composants d'application LinguaCap. À utiliser dans toutes les pages pour garder une interface homogène :
+ * Composants d'application LinguaKarl. À utiliser dans toutes les pages pour garder une interface homogène :
  * Card, Tabs, Segmented, Drawer (panneau latéral), useToast, Avatar, ProgressRing, Callout, Skeleton, Toolbar,
  * SearchField, Chip, SplitView, ListItem, Steps, Timeline, Bars, Sparkline, Facts et AudioPlayer.
  */

@@ -334,13 +334,13 @@ function handleReview({ actor, params }: Context) {
   return reviewView(review, true);
 }
 
-/** Avis « Vous êtes testeur de LinguaCap », rangé avec ceux de mock-exchanges (créés par sa première lecture). */
+/** Avis « Vous êtes testeur de LinguaKarl », rangé avec ceux de mock-exchanges (créés par sa première lecture). */
 async function notifyTester(userId: string, request: Context['request']) {
   try {
     await request('/notifications/settings');
     const store = extensionState<{ notifications: Json[] }>('exchanges', () => { throw new Error('Échanges non initialisés.'); });
     store.notifications.push({
-      id: newId(), recipientId: userId, kind: 'tester_granted', title: 'Vous êtes testeur de LinguaCap',
+      id: newId(), recipientId: userId, kind: 'tester_granted', title: 'Vous êtes testeur de LinguaKarl',
       body: 'Un espace « Tests » s’ajoute à votre menu : vérifiez chaque fonctionnalité et donnez votre avis.', link: '/espace/tests',
       learnerId: null, createdAt: now(), readAt: null,
     });

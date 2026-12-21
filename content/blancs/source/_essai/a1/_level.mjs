@@ -22,7 +22,7 @@ export default {
   banque: {
     title: 'Examens blancs A1 (essai)',
     description: 'Examens blancs d’essai de la recette : deux mini-sujets au format d’un certificat, une partie par compétence. '
-      + 'Sujets originaux LinguaCap. LinguaCap n’est affilié à aucun organisme certificateur.',
+      + 'Sujets originaux LinguaKarl. LinguaKarl n’est affilié à aucun organisme certificateur.',
   },
 
   sujets: [

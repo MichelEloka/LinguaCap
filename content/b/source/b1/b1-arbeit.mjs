@@ -18,8 +18,8 @@ export default {
   objective: 'Comprendre une offre d’emploi et des conseils de préparation, présenter ses compétences avec un exemple et poser des questions polies au Konjunktiv II (Könnten Sie mir sagen, ob … ?).',
   grammarFocus: ['konjunktiv2-hoeflichkeit', 'indirekte-fragen'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaCap) : annonce d’un centre de formation, passation de poste, entretien pour un poste d’accueil.',
+    'Textes, dialogues et exercices originaux LinguaKarl.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : annonce d’un centre de formation, passation de poste, entretien pour un poste d’accueil.',
   ],
 
   vocabulary: [

@@ -122,7 +122,7 @@ class NotificationFeedTest {
         assertEquals(List.of(), NotificationFeed.avis(event("learning.plan_validated", plan(2, new UUID(0, 1))), ACCOMPANIED,
                 LOOKUP), "Acteur technique");
         List<Avis> byAdmin = NotificationFeed.avis(event("learning.plan_validated", plan(2, ADMIN)), ACCOMPANIED, LOOKUP);
-        assertEquals("Votre planning a été mis à jour par l’équipe LinguaCap", byAdmin.get(0).title());
+        assertEquals("Votre planning a été mis à jour par l’équipe LinguaKarl", byAdmin.get(0).title());
     }
 
     @Test
@@ -302,7 +302,7 @@ class NotificationFeedTest {
         assertEquals("/espace/planning", note.get(0).link());
         ObjectNode move = adjusted("move_session", ADMIN).put("toDate", "2026-12-16");
         List<Avis> moved = NotificationFeed.avis(event("learning.path_adjusted", move), ACCOMPANIED, LOOKUP);
-        assertEquals("L’équipe LinguaCap a déplacé votre séance du 14 décembre 2026 au 16 décembre 2026",
+        assertEquals("L’équipe LinguaKarl a déplacé votre séance du 14 décembre 2026 au 16 décembre 2026",
                 moved.get(0).title());
         assertEquals("Votre professeur a retiré une activité de votre séance du 14 décembre 2026",
                 NotificationFeed.avis(event("learning.path_adjusted", adjusted("skip", WEBER)), ACCOMPANIED, LOOKUP)
@@ -327,7 +327,7 @@ class NotificationFeedTest {
         ObjectNode course = JSON.createObjectNode().put("actorId", ADMIN.toString()).put("resource", false)
                 .put("sourceVersionId", VERSION.toString()).put("activityId", "se-presenter").put("placement", "before")
                 .put("minutes", 25);
-        assertEquals("L’équipe LinguaCap a ajouté « Se présenter » à une de vos séances",
+        assertEquals("L’équipe LinguaKarl a ajouté « Se présenter » à une de vos séances",
                 NotificationFeed.avis(event("learning.path_addition_created", course), ACCOMPANIED, LOOKUP).get(0).title());
         wellFormed(avis);
     }
@@ -661,7 +661,7 @@ class NotificationFeedTest {
         Avis granted = avis.get(0);
         assertEquals(teacher, granted.recipientId());
         assertEquals("tester_granted", granted.kind());
-        assertEquals("Vous êtes testeur de LinguaCap", granted.title());
+        assertEquals("Vous êtes testeur de LinguaKarl", granted.title());
         assertEquals("Un espace « Tests » s’ajoute à votre menu : vérifiez chaque fonctionnalité et donnez votre avis.",
                 granted.body());
         assertEquals("/espace/tests", granted.link());

@@ -2,7 +2,7 @@
  * Équivalences avec les certificats connus (EVO-019) : examens de même niveau, cités comme intitulés, sans logo ni lien.
  * La phrase d'avertissement suit toujours (décision Q18 de P2) et rien n'est rendu pour une liste vide. Une seule mention de
  * non-affiliation par écran : là où l'écran porte déjà la sienne (espace exercices, examen de passage), `disclaimer="indicative"`
- * garde seulement « Équivalence indicative : LinguaCap ne délivre pas ces certificats. ».
+ * garde seulement « Équivalence indicative : LinguaKarl ne délivre pas ces certificats. ».
  * - `inline` : une ligne « Niveau visé par les examens … (indicatif) », repliée au-delà de deux ou trois intitulés
  *   (« et 2 autres » ouvre la liste) : choix de l'objectif, carte d'un niveau du parcours, fiche élève ;
  * - `list` : les intitulés en lignes (organisme, portée, note) : espace exercices, examen de passage ;
@@ -23,9 +23,9 @@ import './certificate-goal.css';
 export type CertificateVariant = 'inline' | 'list' | 'details';
 
 /** Avertissement qui suit chaque affichage : jamais de promesse de certificat. */
-export const certificateDisclaimer = 'Équivalence indicative. LinguaCap n’est affilié à aucun organisme certificateur et ne délivre pas ces certificats.';
+export const certificateDisclaimer = 'Équivalence indicative. LinguaKarl n’est affilié à aucun organisme certificateur et ne délivre pas ces certificats.';
 /** Avertissement court, sur un écran qui porte déjà la mention de non-affiliation. */
-export const certificateNote = 'Équivalence indicative : LinguaCap ne délivre pas ces certificats.';
+export const certificateNote = 'Équivalence indicative : LinguaKarl ne délivre pas ces certificats.';
 export type CertificateDisclaimer = 'full' | 'indicative';
 /** Mention d'une entrée `range` (TestDaF au B2). */
 export const rangeLabel = 'couvre plusieurs niveaux';
@@ -219,11 +219,11 @@ export function CertificateCorrespondence({ levels, defaultOpen = false, dark = 
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** Phrase sous un objectif TestDaF (B2 du catalogue, portée `range`) : le parcours s'arrête au B2. */
-export const testDafNotice = 'Le TestDaF est souvent exigé au niveau TDN 4, proche du C1, que LinguaCap ne propose pas encore : votre parcours vous mène au B2.';
+export const testDafNotice = 'Le TestDaF est souvent exigé au niveau TDN 4, proche du C1, que LinguaKarl ne propose pas encore : votre parcours vous mène au B2.';
 /** Mention d'un certificat retenu que le catalogue ne propose plus. */
 export const retiredText = '(n’est plus proposé)';
-/** Avertissement d'un objectif certificat : LinguaCap prépare, l'organisme délivre. */
-export const certificateGoalNote = 'LinguaCap prépare à cet examen sans le délivrer : l’inscription et la session se font auprès de l’organisme.';
+/** Avertissement d'un objectif certificat : LinguaKarl prépare, l'organisme délivre. */
+export const certificateGoalNote = 'LinguaKarl prépare à cet examen sans le délivrer : l’inscription et la session se font auprès de l’organisme.';
 
 type CertificateLike = Pick<TargetCertificate, 'name' | 'issuer'> & { format?: string | null; coverage?: string; levelCode?: string };
 

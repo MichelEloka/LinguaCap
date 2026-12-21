@@ -97,7 +97,7 @@ final class MinorRules {
 
     /** Nom de l'auteur d'une décision : jamais le supra administrateur, remplacé par l'équipe. */
     static String deciderName(String name, String rank) {
-        if (AdminRights.SUPER.equals(rank)) return "L’équipe LinguaCap";
+        if (AdminRights.SUPER.equals(rank)) return "L’équipe LinguaKarl";
         return name;
     }
 }

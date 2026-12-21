@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a1-suite",
   "sources": [
-    "LinguaCap V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
+    "LinguaKarl V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
   ],
   "layer": "content/v4/pedagogy/a1/a1-alltag-atelier.mjs",
   "vocabulary": [
@@ -868,7 +868,7 @@
           "text": "Ja, um acht Uhr rufe ich dich an."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -876,8 +876,8 @@
       "kind": "image",
       "title": "Le carnet de Mina en quatre horloges",
       "alt": "Quatre horloges : 7 h 30 « um halb acht », se lever ; 8 h 15 « um Viertel nach acht », prendre le petit-déjeuner ; 9 h « um neun Uhr », le cours commence ; 17 h 45 « um Viertel vor sechs », faire les courses.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "clocks",
         "items": [
@@ -913,8 +913,8 @@
       "kind": "image",
       "title": "Une question sur la journée de lundi",
       "alt": "Dans la cuisine, Ella demande à Noah « Wann stehst du am Montag auf? ». En haut : un réveil, une tasse et un calendrier.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "kitchen",
@@ -939,8 +939,8 @@
       "kind": "image",
       "title": "Téléphoner",
       "alt": "Un combiné de téléphone.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "phone"
@@ -951,8 +951,8 @@
       "kind": "image",
       "title": "Faire les courses",
       "alt": "Un chariot de courses.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "shopping-cart"
@@ -963,8 +963,8 @@
       "kind": "image",
       "title": "Prendre le bus",
       "alt": "Un autobus.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "bus"
@@ -981,7 +981,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -995,7 +995,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1009,7 +1009,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1023,7 +1023,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1037,7 +1037,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1051,7 +1051,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1065,7 +1065,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1079,7 +1079,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1185,7 +1185,7 @@
           "text": "abends"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

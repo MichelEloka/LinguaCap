@@ -1,4 +1,4 @@
-# LinguaCap — Backlog de développement du MVP
+# LinguaKarl — Backlog de développement du MVP
 
 Travailler sur `develop` dans l’ordre des incréments. Le [cahier des charges](CAHIER_DES_CHARGES.md) définit les règles métier, l’[architecture](ARCHITECTURE.md) les échanges entre les services et le [plan de déploiement](PLAN_DEPLOIEMENT.md) les contrôles CI et la mise en ligne. Le premier parcours part d’une invitation et va jusqu’au résultat d’une séance A1 avec un visuel et un audio.
 
@@ -13,7 +13,7 @@ Travailler sur `develop` dans l’ordre des incréments. Le [cahier des charges]
 - [x] DEV-007 Initialiser Supabase CLI et les migrations du PostgreSQL commun. Démarrer la base, Auth, Storage et la boîte e-mail locale. Ajouter des données fictives reproductibles pour les tests.
 - [x] DEV-008 Créer un schéma privé et un rôle SQL d’exécution par service. Configurer JDBC avec des pools bornés et préparer le pooler Supabase en mode session sur TLS pour les services hébergés.
 - [x] DEV-009 Tester le démarrage d’une première image Quarkus et l’appel d’un service depuis la passerelle locale. Vérifier qu’un rôle SQL ne peut pas consulter ni modifier les tables d’un autre service. Valider ensuite les identités IAM et la connexion JDBC à la première recette Cloud Run.
-- [x] DEV-010 Connecter l’interface à l’API LinguaCap et configurer le client public Supabase pour Auth et les transferts Storage autorisés. Remonter les erreurs de configuration dans le bon environnement.
+- [x] DEV-010 Connecter l’interface à l’API LinguaKarl et configurer le client public Supabase pour Auth et les transferts Storage autorisés. Remonter les erreurs de configuration dans le bon environnement.
 - [x] DEV-011 Ajouter la CI GitHub Actions dès l’incrément 1 dans `.github/workflows/ci.yml`. Sur les push et pull requests vers `develop` et `production`, vérifier les types, les tests et le build npm, exécuter `./mvnw --batch-mode verify` et tester le démarrage d’une première image. Utiliser des données de test et rendre les résultats CI requis pour fusionner vers `production`.
 
 ## Incrément 2 · Ouvrir les comptes et protéger les données
@@ -100,7 +100,7 @@ La préparation des contenus A1 et A2 peut commencer en parallèle dès que la s
 - [x] DEV-067 Réutiliser l’autocorrection des questions fermées dans les évaluations. Garder les productions écrites et orales ouvertes à la correction humaine.
 - [x] DEV-068 Créer la file des corrections du professeur et du correcteur désigné. Lier les productions à la grille de leur examen.
 - [x] DEV-069 Développer le formulaire de correction par compétence avec note et commentaire. Enregistrer la date de correction séparément de la date de remise.
-- [x] DEV-070 Calculer la décision lorsque toutes les corrections obligatoires sont terminées. Afficher les états en attente de correction, validé dans LinguaCap et à consolider avec les retours par compétence.
+- [x] DEV-070 Calculer la décision lorsque toutes les corrections obligatoires sont terminées. Afficher les états en attente de correction, validé dans LinguaKarl et à consolider avec les retours par compétence.
 - [x] DEV-071 Ajouter la nouvelle tentative et l’historique des tentatives précédentes.
 - [x] DEV-072 Tester l’examen accompagné et l’examen autonome, le refus de lecture d’un audio par un tiers, la remise à temps corrigée après l’échéance et la nouvelle tentative après un résultat à consolider.
 
@@ -132,7 +132,7 @@ La préparation des contenus A1 et A2 peut commencer en parallèle dès que la s
 
 ## Incrément 9 · Intégrer les parcours complets A1 et A2
 
-La rédaction et la validation pédagogique fournissent les leçons, audios, exercices et grilles. Les tâches ci-dessous couvrent leur intégration dans LinguaCap.
+La rédaction et la validation pédagogique fournissent les leçons, audios, exercices et grilles. Les tâches ci-dessous couvrent leur intégration dans LinguaKarl.
 
 - [x] DEV-093 Intégrer dans le catalogue les modules, médias, diagnostics, bilans et examens blancs A1 et A2. Renseigner les compétences, les prérequis et les durées.
 - [x] DEV-094 Vérifier les images, l’audio, les textes alternatifs et les transcriptions selon l’usage. Contrôler les corrigés et la couverture des quatre compétences. Corriger les écarts de lecture, d’ordre ou de configuration.

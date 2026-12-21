@@ -3,7 +3,7 @@
   "key": "b2-m1",
   "label": "Sujet 1",
   "title": "Mobilität und Stadtentwicklung",
-  "description": "Examen blanc complet, chronométré : Lesen und Sprachbausteine 90 min · Hören 20 min · Schreiben 30 min · Sprechen 35 min. Oral en binôme simulé (partenaire enregistré), après 20 minutes de préparation (comprises dans la durée de Sprechen). Seuil retenu par LinguaCap : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type telc Deutsch B2. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "description": "Examen blanc complet, chronométré : Lesen und Sprachbausteine 90 min · Hören 20 min · Schreiben 30 min · Sprechen 35 min. Oral en binôme simulé (partenaire enregistré), après 20 minutes de préparation (comprises dans la durée de Sprechen). Seuil retenu par LinguaKarl : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaKarl au format de type telc Deutsch B2. LinguaKarl n’est affilié à aucun organisme certificateur.",
   "format": {
     "family": "telc",
     "id": "telc-b2",
@@ -71,12 +71,12 @@
       "mode": "pair",
       "preparationMinutes": 20
     },
-    "mention": "Sujet original LinguaCap au format de type telc Deutsch B2. LinguaCap n’est affilié à aucun organisme certificateur."
+    "mention": "Sujet original LinguaKarl au format de type telc Deutsch B2. LinguaKarl n’est affilié à aucun organisme certificateur."
   },
   "totalMinutes": 175,
   "writtenMinutes": 140,
   "sources": [
-    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+    "Sujet original LinguaKarl, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
   ],
   "audioProfile": "b2-suite",
   "layer": "content/blancs/source/b2/telc-1.mjs",

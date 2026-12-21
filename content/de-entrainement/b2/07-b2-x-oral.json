@@ -5,7 +5,7 @@
   "prerequisites": [],
   "audioProfile": "b2-suite",
   "sources": [
-    "Exercices originaux LinguaCap."
+    "Exercices originaux LinguaKarl."
   ],
   "layer": "content/exercices/source/b2/oral.mjs",
   "practice": {
@@ -616,7 +616,7 @@
           "name": "Frau Wendt"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -646,7 +646,7 @@
           "name": "Frau Brandl"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -676,7 +676,7 @@
           "name": "Herr Kowalski"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -690,7 +690,7 @@
           "name": "Herr Brückner"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -756,7 +756,7 @@
           "name": "Herr Aksoy"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -817,7 +817,7 @@
           "name": "Frau Lehmann"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -847,7 +847,7 @@
           "name": "Herr Engel"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -861,7 +861,7 @@
           "name": "Herr Krämer"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

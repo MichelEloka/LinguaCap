@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a2-debut",
   "sources": [
-    "LinguaCap V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
+    "LinguaKarl V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
   ],
   "grammarFocus": [
     "seit-wehtun",
@@ -827,7 +827,7 @@
           "text": "Alles klar. Vielen Dank für Ihre Hilfe. Auf Wiederhören!"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -835,8 +835,8 @@
       "kind": "image",
       "title": "La confirmation du cabinet",
       "alt": "Confirmation de rendez-vous d’un cabinet médical : « Ihr Termin ist am Dienstag um 8.30 Uhr. Bitte kommen Sie eine Viertelstunde früher. Bringen Sie Ihre Versichertenkarte mit. Am Empfang bekommen Sie ein Formular. »",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "setting": "doctor",
@@ -869,8 +869,8 @@
       "kind": "image",
       "title": "Trois heures à confirmer",
       "alt": "Trois horloges : 8 h 30, « halb neun » ; 10 h 15, « Viertel nach zehn » ; 10 h 45, « Viertel vor elf ».",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "clocks",
         "items": [
@@ -897,8 +897,8 @@
       "kind": "image",
       "title": "Demander un rendez-vous par téléphone",
       "alt": "Au téléphone, l’accueil du cabinet demande « Wie kann ich Ihnen helfen? » et le patient demande « Haben Sie einen Termin frei? ». En haut : un téléphone, un calendrier et une horloge.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "doctor",
@@ -924,8 +924,8 @@
       "kind": "image",
       "title": "Déplacer le rendez-vous par écrit",
       "alt": "Courriel au cabinet, objet « Termin am Freitag » : « Sehr geehrte Damen und Herren, leider kann ich am Freitag um halb zwei nicht kommen. Haben Sie am Montagvormittag noch einen Termin frei? Mit freundlichen Grüßen »",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "icon": "mail",
@@ -958,7 +958,7 @@
           "text": "Seit Montag tun mir die Ohren weh."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -971,7 +971,7 @@
           "text": "Ich soll meine Versichertenkarte mitbringen."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -984,7 +984,7 @@
           "text": "Seit gestern tut mir der Hals weh."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -997,7 +997,7 @@
           "text": "Haben Sie diese Woche einen Termin frei?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1010,7 +1010,7 @@
           "text": "Geht es am selben Tag etwas später?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1023,7 +1023,7 @@
           "text": "Also am Mittwoch um halb elf."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1036,7 +1036,7 @@
           "text": "Muss ich vorher etwas ausfüllen?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1156,7 +1156,7 @@
           "text": "Auf Wiederhören"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

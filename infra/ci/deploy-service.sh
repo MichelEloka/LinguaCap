@@ -14,7 +14,7 @@ fail() {
 
 case "$SERVICE" in
   api-gateway|identity|catalogue|media|learning|assessment|tracking) ;;
-  *) fail "Service LinguaCap inconnu : $SERVICE" ;;
+  *) fail "Service LinguaKarl inconnu : $SERVICE" ;;
 esac
 
 repository="${ARTIFACT_REPOSITORY:-linguacap}"

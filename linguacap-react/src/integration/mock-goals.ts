@@ -42,7 +42,7 @@ const EXAM_DATE_MARGIN_DAYS = 14;
 const MAX_EXAM_DAYS = 1095;
 const MAX_TEXT = 80;
 const FAMILY = /^[a-z]{2,20}$/;
-const FAMILY_LABELS: Record<string, string> = { goethe: 'Goethe', telc: 'telc', osd: 'ÖSD', testdaf: 'TestDaF', linguacap: 'LinguaCap' };
+const FAMILY_LABELS: Record<string, string> = { goethe: 'Goethe', telc: 'telc', osd: 'ÖSD', testdaf: 'TestDaF', linguacap: 'LinguaKarl' };
 const ISSUER_FORMATS: Record<string, string> = { 'Goethe-Institut': 'goethe', telc: 'telc', 'ÖSD': 'osd', 'TestDaF-Institut': 'testdaf' };
 /** Repli sans le module des examens blancs : familles publiées et minutes écrites du sujet le plus long, par niveau. */
 const FALLBACK_FAMILIES = ['goethe', 'telc', 'osd'];

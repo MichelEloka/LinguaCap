@@ -19,7 +19,7 @@ export default {
   objective: 'Comprendre un article d’analyse sur la publicité « verte » et une émission sur les pièges de l’achat en ligne, confronter des avis sur la seconde main, décrire une apparence trompeuse (als ob, als wenn, als + Konjunktiv II) et employer les adjectifs à préposition (stolz auf, abhängig von, zufrieden mit, verantwortlich für).',
   grammarFocus: ['als-ob', 'adjektive-mit-praepositionen'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap. Personnes, émission, forum et produits sont fictifs ; aucune marque réelle.',
+    'Textes, dialogues et exercices originaux LinguaKarl. Personnes, émission, forum et produits sont fictifs ; aucune marque réelle.',
     'Repères juridiques publics résumés : règles européennes contre les allégations environnementales vagues ou fondées sur la seule compensation, interdiction des cases précochées payantes, bouton de résiliation obligatoire en Allemagne depuis 2022, droit de rétractation de 14 jours.',
   ],
 

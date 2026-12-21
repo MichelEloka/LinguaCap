@@ -410,7 +410,7 @@ final class ReportRules {
     }
 
     static String answeredTitle(long number) {
-        return "L’équipe LinguaCap a répondu à votre signalement n° " + number;
+        return "L’équipe LinguaKarl a répondu à votre signalement n° " + number;
     }
 
     static String answeredTitle(long number, String targetKind) {

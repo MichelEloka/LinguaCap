@@ -55,7 +55,7 @@ import { C, bi, choice, fill, order, match } from '../../lib.mjs';
 export default {
   type: 'gram',                                  // = nom du fichier
   objective: 'Consolider la grammaire du B1 : subordonnées, relatives, passif, Konjunktiv II…',   // 10 à 500 caractères
-  // title (facultatif) : par défaut « Grammatik · Grammaire » ; sources (facultatif) : par défaut « Exercices originaux LinguaCap. »
+  // title (facultatif) : par défaut « Grammatik · Grammaire » ; sources (facultatif) : par défaut « Exercices originaux LinguaKarl. »
   series: [
     { id: 'b1-x-gram-01', title: 'weil, dass, obwohl : le verbe à la fin', tags: ['thema:arbeit', 'gram:obwohl-trotzdem'],
       difficulty: 1, estimatedMinutes: 8,
@@ -104,7 +104,7 @@ Grille de 3 à 5 critères pour 20 points (`GRILLES.<niveau>.ecrit` ou `.oral`, 
 
 ## Modèle de certification (`certification-<n>.mjs`)
 
-Formats publics des épreuves de type Goethe-Zertifikat, telc, ÖSD **imités, jamais copiés** : nombre de parties, durées, types de tâches et barème sont vérifiés sur les pages de présentation des épreuves (lecture seule) ; aucun Modellsatz ni sujet n’est téléchargé, lu ni repris (les sujets rangés dans `resource-langue/` ne sont jamais utilisés). Libellé générique et mention imposée : `MENTION_CERTIFICATION` (« LinguaCap n’est affilié à aucun organisme certificateur »).
+Formats publics des épreuves de type Goethe-Zertifikat, telc, ÖSD **imités, jamais copiés** : nombre de parties, durées, types de tâches et barème sont vérifiés sur les pages de présentation des épreuves (lecture seule) ; aucun Modellsatz ni sujet n’est téléchargé, lu ni repris (les sujets rangés dans `resource-langue/` ne sont jamais utilisés). Libellé générique et mention imposée : `MENTION_CERTIFICATION` (« LinguaKarl n’est affilié à aucun organisme certificateur »).
 
 ```js
 import { C, bi, choice, epreuve, GRILLES, richtigFalsch, son, support } from '../../lib.mjs';

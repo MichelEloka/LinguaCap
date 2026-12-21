@@ -76,7 +76,7 @@ export async function keepWarm(env: Environment): Promise<number> {
 /**
  * Domaine racine (EVO-085) : Google AdSense examine `emichfer.org` et y lit `ads.txt`, servi tel quel sur place (sans
  * redirection, que tout robot lit sans détour). Toute autre adresse du domaine racine est redirigée vers la même adresse
- * de LinguaCap.
+ * de LinguaKarl.
  */
 export const rootHosts: ReadonlySet<string> = new Set(['emichfer.org', 'www.emichfer.org']);
 export const siteOrigin = 'https://linguacap.emichfer.org';

@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a2-suite",
   "sources": [
-    "LinguaCap V4 — annonces, échanges, modèles et exercices originaux.",
+    "LinguaKarl V4 — annonces, échanges, modèles et exercices originaux.",
     "Inspiration : Deutsch im Blick, chapitres 4 et 8, pour les situations, et Grimm Grammar (COERLL) pour les verbes avec préposition."
   ],
   "grammarFocus": [
@@ -1156,7 +1156,7 @@
           "text": "Mit wem sprichst du? Ich spreche mit der Kursleiterin."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1205,7 +1205,7 @@
           "text": "Gute Idee. Ich möchte am Samstag mitmachen, aber am Sonntag habe ich keine Zeit."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1213,8 +1213,8 @@
       "kind": "image",
       "title": "L’annonce de la maison de quartier",
       "alt": "Affiche « Fotokurs am Samstag » : « Wir bieten am Samstag einen Fotokurs an. Interessieren Sie sich für den Kurs? Schreiben Sie uns bis Mittwoch. Warten Sie dann auf unsere Bestätigung. Fragen zum Programm? Sprechen Sie mit dem Kursleiter, Herrn Stein. »",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "variant": "sign",
@@ -1236,8 +1236,8 @@
       "kind": "image",
       "title": "Trois verbes et leur préposition",
       "alt": "Tableau de trois verbes : warten auf + accusatif (auf den Bus, auf die Bestätigung) ; sprechen mit + datif (mit dem Kursleiter, mit der Kursleiterin) ; sich interessieren für + accusatif (für den Fotokurs, für die Ausstellung).",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "table",
         "icon": "link",
@@ -1278,8 +1278,8 @@
       "kind": "image",
       "title": "Attendre devant la maison de quartier",
       "alt": "Devant l’entrée d’une maison de quartier, Mia demande à Leon « Worauf wartest du genau? » et Leon répond « Auf die Bestätigung. ». En haut : un appareil photo, une toque de cuisinier, un téléphone portable et une horloge.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "city",
@@ -1306,8 +1306,8 @@
       "kind": "image",
       "title": "Une chose ou une personne : quelle question ?",
       "alt": "Tableau à deux colonnes. Chose : « Worauf wartest du? – Auf den Bescheid. », « Womit fährst du? – Mit der Straßenbahn. », « Wofür interessierst du dich? – Für den Zeichenkurs. ». Personne : « Auf wen wartest du? – Auf den Trainer. », « Mit wem sprichst du? – Mit der Lehrerin. ».",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "table",
         "icon": "circle-help",
@@ -1344,7 +1344,7 @@
           "text": "Ich warte seit zwanzig Minuten auf den Bus."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1357,7 +1357,7 @@
           "text": "Interessierst du dich auch für den Zeichenkurs?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1370,7 +1370,7 @@
           "text": "Ich warte auf den Bus vor dem Bürgerhaus."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1383,7 +1383,7 @@
           "text": "Ich spreche mit dem Kursleiter über die Anmeldung."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1396,7 +1396,7 @@
           "text": "Ich interessiere mich für den Fotokurs am Samstag."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1409,7 +1409,7 @@
           "text": "Mit wem sprichst du?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1422,7 +1422,7 @@
           "text": "Worauf wartest du genau?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1570,7 +1570,7 @@
           "text": "womit"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

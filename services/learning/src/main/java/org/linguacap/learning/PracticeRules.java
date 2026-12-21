@@ -60,7 +60,7 @@ final class PracticeRules {
     /**
      * Sujet d'examen blanc proposé par l'équipe pédagogique (EVO-018, plan vague 4 §3.2) : son activityId est la clé du
      * sujet, celle que forme l'ouverture d'une tentative (POST /assessments/mock-exams { levelCode, source, number }) :
-     * « b1-m3 » (sujet 3 de la banque d'examens blancs B1) ou « b1-c1 » (modèle LinguaCap 1 passé en conditions d'examen).
+     * « b1-m3 » (sujet 3 de la banque d'examens blancs B1) ou « b1-c1 » (modèle LinguaKarl 1 passé en conditions d'examen).
      * Stable d'une version de la banque à la suivante, comme l'identifiant d'une série ; distinct de « mock:<famille> »
      * (recommandation « certificate ») et des séries des banques (<niveau>-x-…, <niveau>-c<n>-<épreuve>-<n>).
      */
@@ -182,7 +182,7 @@ final class PracticeRules {
     /**
      * Sujet d'examen blanc publié pour cette langue et ce niveau, lu dans la réponse du catalogue (GET
      * /v1/internal/mock-exams?languageId=&level= : { mock: { subjects }, models: { subjects } }) : « b1-m3 » dans la banque
-     * d'examens blancs, « b1-c1 » parmi les modèles LinguaCap ; null si la clé porte sur un autre niveau ou n'est pas publiée.
+     * d'examens blancs, « b1-c1 » parmi les modèles LinguaKarl ; null si la clé porte sur un autre niveau ou n'est pas publiée.
      */
     static JsonNode listedMockSubject(JsonNode listing, String levelCode, String key) {
         Matcher matcher = key == null ? null : MOCK_SUBJECT.matcher(key);
@@ -651,7 +651,7 @@ final class PracticeRules {
     private static String proposer(PracticeRecommendation proposal) {
         return switch (proposal.recommendedByRole()) {
             case "reviewer" -> "votre correcteur";
-            case "admin" -> "l’équipe LinguaCap";
+            case "admin" -> "l’équipe LinguaKarl";
             default -> "votre professeur";
         };
     }

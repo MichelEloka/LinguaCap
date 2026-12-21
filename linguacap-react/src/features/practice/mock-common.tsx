@@ -112,7 +112,7 @@ export function FormatBrief({ format, sections, open = false }: { format: MockFo
   );
 }
 
-/** Mention de chaque écran d'un sujet : « Sujet original LinguaCap au format de type … » et non-affiliation. */
+/** Mention de chaque écran d'un sujet : « Sujet original LinguaKarl au format de type … » et non-affiliation. */
 export function MockMention({ format, children }: { format: Pick<MockFormat, 'family' | 'label' | 'mention'>; children?: ReactNode }) {
   return (
     <p className="mk-mention"><Info size={14} aria-hidden="true" /><span>{formatMention(format)}{children ? <> {children}</> : null}</span></p>

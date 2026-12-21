@@ -7,7 +7,7 @@
   ],
   "audioProfile": "b2-suite",
   "sources": [
-    "Textes, dialogues et exercices originaux LinguaCap (personnages fictifs)."
+    "Textes, dialogues et exercices originaux LinguaKarl (personnages fictifs)."
   ],
   "grammarFocus": [
     "funktionsverbgefuege",
@@ -2233,7 +2233,7 @@
           "text": "Ja, so machen wir es."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2269,7 +2269,7 @@
           "text": "Nur eine Sache wollte ich noch zur Sprache bringen. Wäre es möglich, dass Ihr Radio morgens etwas leiser läuft? Mein Mann schläft nach der Nachtschicht bis mittags. Vielleicht können wir das beim Treffen am Zwölften kurz besprechen. Einen schönen Tag noch!"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2450,7 +2450,7 @@
           "text": "sich entschuldigen bei … für"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

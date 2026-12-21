@@ -2516,8 +2516,8 @@ function checkMockSubject(file, subject, level, context) {
   }
   if (!sameJson(subject.format, structure.format)) fail(where, 'descripteur de format différent de level.json (mock.formats)');
   const mention = text(subject.format?.mention);
-  if (!mention.startsWith('Sujet original LinguaCap') || !mention.replace(/'/g, '’').includes(NON_AFFILIATION)) {
-    fail(where, 'format.mention : « Sujet original LinguaCap au format de type … LinguaCap n’est affilié à aucun organisme certificateur. »');
+  if (!mention.startsWith('Sujet original LinguaKarl') || !mention.replace(/'/g, '’').includes(NON_AFFILIATION)) {
+    fail(where, 'format.mention : « Sujet original LinguaKarl au format de type … LinguaKarl n’est affilié à aucun organisme certificateur. »');
   }
   if (!text(subject.format?.label).startsWith('Format de type ')) fail(where, 'format.label : « Format de type … » (nom exact de l’examen, sans logo)');
   if (!mention || !text(subject.description).includes(mention)) fail(where, 'présentation : mention du format attendue (ajoutée par la construction)');

@@ -57,7 +57,7 @@ class ModelExamsTest {
         assertEquals(List.of("lesen", "hoeren", "schreiben", "sprechen"), model.format().order());
         assertEquals("sections", model.format().scoring().rule());
         assertEquals("pair", model.format().oral().mode());
-        assertTrue(model.format().mention().contains("Sujet original LinguaCap"));
+        assertTrue(model.format().mention().contains("Sujet original LinguaKarl"));
         assertEquals(80, model.totalMinutes());
         assertEquals(65, model.writtenMinutes(), "épreuves écrites sans Sprechen");
         assertTrue(model.sections().stream().allMatch(section -> section.passPercent() == 60 && section.strategies() == null),

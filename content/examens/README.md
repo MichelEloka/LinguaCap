@@ -114,7 +114,7 @@ export default {
 - Consigne servie (`instructions`) = consigne imposée + document + consigne de mission + bornes de la production (« Länge: mindestens 70 Wörter, höchstens 1000 Zeichen. », marquée selon le niveau) + attributions.
 - Grille de 20 points ramenée aux points de la partie : critères entiers d’au moins un point, de somme `maxPoints` (Évaluations additionne les critères).
 - Supports : transcription toujours masquée (`hidden`).
-- Présentation de la variante : sa `description` éventuelle, puis celle de l’examen, avec la mention « Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur. » (2 000 caractères au plus).
+- Présentation de la variante : sa `description` éventuelle, puis celle de l’examen, avec la mention « Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKarl n’est affilié à aucun organisme certificateur. » (2 000 caractères au plus).
 
 ## Documents produits (contrat avec le catalogue, lot X1)
 

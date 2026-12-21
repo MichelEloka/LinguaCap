@@ -77,11 +77,11 @@ test('supra administrateur : présentation, principal, suspension, réactivation
   // Présentation : nom, description, couleur.
   await sheet.getByRole('button', { name: 'Modifier' }).click();
   await sheet.getByLabel('Description').fill('École primaire et collège : allemand dès le CE2, échanges avec Fribourg.');
-  await sheet.getByRole('radio', { name: 'Vert sapin (LinguaCap)' }).check();
+  await sheet.getByRole('radio', { name: 'Vert sapin (LinguaKarl)' }).check();
   await sheet.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByText('École modifiée.')).toBeVisible();
   await expect(sheet.getByText('École primaire et collège : allemand dès le CE2, échanges avec Fribourg.')).toBeVisible();
-  await expect(sheet.getByText('Couleur : Vert sapin (LinguaCap)')).toBeVisible();
+  await expect(sheet.getByText('Couleur : Vert sapin (LinguaKarl)')).toBeVisible();
 
   // Nouveau principal : un professeur de l'école ; l'ancien reste professeur.
   await sheet.getByRole('button', { name: 'Nommer Sophie Lambert principal' }).click();

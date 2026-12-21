@@ -10,7 +10,7 @@ public final class HttpError {
     /** Code d'erreur d'un compte dont l'accès est restreint (vague 3 : inscription en attente, suppression programmée). */
     public static final String ACCOUNT_RESTRICTED = "ACCOUNT_RESTRICTED";
     /**
-     * Code d'erreur d'une session reconnue (adresse vérifiée) qui n'a pas encore de compte LinguaCap (EVO-097, première
+     * Code d'erreur d'une session reconnue (adresse vérifiée) qui n'a pas encore de compte LinguaKarl (EVO-097, première
      * connexion avec Google) : l'interface propose de terminer l'inscription.
      */
     public static final String SIGNUP_REQUIRED = "SIGNUP_REQUIRED";

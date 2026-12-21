@@ -27,7 +27,7 @@ export function AccessLayout({ children, pitch, wide = false, languageSwitch = t
         {/* Dans l'application installée, pas de vitrine (EVO-077, EVO-084) : le logo n'y mène pas. */}
         {isInstalledApp()
           ? <span className="acc-logo"><Logo size={28} /></span>
-          : <Link to="/" className="acc-logo" aria-label="LinguaCap, page d’accueil"><Logo size={28} /></Link>}
+          : <Link to="/" className="acc-logo" aria-label="LinguaKarl, page d’accueil"><Logo size={28} /></Link>}
         <div className="acc-pitch">
           {offer.pending
             ? <p className="acc-kicker" aria-hidden="true" style={{ visibility: 'hidden' }}>{kicker}</p>

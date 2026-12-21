@@ -56,7 +56,7 @@ final class PushRules {
     static Item message(UUID id, String channel, boolean toLearner, String authorName) {
         String who;
         if (toLearner && ExchangeRules.TEAM.equals(channel)) {
-            who = "l’équipe LinguaCap";
+            who = "l’équipe LinguaKarl";
         } else if (authorName != null && !authorName.isBlank()) {
             who = authorName;
         } else if (!toLearner) {

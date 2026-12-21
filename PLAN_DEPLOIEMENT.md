@@ -1,4 +1,4 @@
-# LinguaCap — CI et plan de déploiement
+# LinguaKarl — CI et plan de déploiement
 
 Le backend sera développé en **Java 21 avec Quarkus et Maven**. Les six services métier et la passerelle API Java seront livrés sous forme d’images conteneur sur **Google Cloud Run**. Quarkus est retenu pour les API REST et l’exécution en conteneur, avec une même base technique pour tous les services. [Guide Quarkus](https://quarkus.io/guides/getting-started/)
 
@@ -51,7 +51,7 @@ La publication des images et le déploiement forment un workflow distinct qui n�
 
 1. Créer le projet Google Cloud du pilote, activer la facturation après validation du propriétaire et choisir la région. Activer Cloud Run, Artifact Registry, Secret Manager, Cloud Scheduler et les API nécessaires à l’identité de déploiement.
 2. Créer le dépôt d’images dans Artifact Registry dans la région des conteneurs. Prévoir les comptes d’exécution et leurs rôles IAM. Accorder à chaque compte l’accès à ses secrets et aux services qu’il doit appeler.
-3. Configurer la fédération d’identité Google Cloud pour le workflow de livraison GitHub. Restreindre la confiance au dépôt LinguaCap et à la branche de production autorisée. Utiliser des jetons temporaires OIDC pour publier et déployer. Configurer séparément l’autorisation de déploiement Cloudflare. [Fédération d’identité pour les pipelines](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)
+3. Configurer la fédération d’identité Google Cloud pour le workflow de livraison GitHub. Restreindre la confiance au dépôt LinguaKarl et à la branche de production autorisée. Utiliser des jetons temporaires OIDC pour publier et déployer. Configurer séparément l’autorisation de déploiement Cloudflare. [Fédération d’identité pour les pipelines](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)
 4. Préparer dans Supabase les schémas privés, les rôles, les compartiments de stockage et leurs règles. Vérifier le domaine d’envoi dans Resend et configurer le SMTP dans Supabase Auth. Définir `https://linguacap.emichfer.org` comme URL du site et autoriser `https://linguacap.emichfer.org/activer-compte` et `https://linguacap.emichfer.org/reinitialiser` comme URL de redirection.
 
 ## Déployer une version du MVP

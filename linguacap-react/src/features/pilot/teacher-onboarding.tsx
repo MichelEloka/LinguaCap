@@ -64,13 +64,13 @@ const stepIcons: Record<StepId, ReactNode> = {
   learners: <Users />, delay: <Hourglass />, bio: <PencilLine />, summary: <CircleCheck />,
 };
 const availabilityLabels = { yes: 'Je souhaite accueillir de nouveaux élèves', no: 'J’ai déjà mes élèves' };
-const availabilityQuestion = 'Êtes-vous à l’écoute de nouveaux élèves sur LinguaCap, ou avez-vous déjà les vôtres ?';
-const courseModeQuestion = 'Voulez-vous construire vos cours vous-même, ou laisser LinguaCap les construire ?';
+const availabilityQuestion = 'Êtes-vous à l’écoute de nouveaux élèves sur LinguaKarl, ou avez-vous déjà les vôtres ?';
+const courseModeQuestion = 'Voulez-vous construire vos cours vous-même, ou laisser LinguaKarl les construire ?';
 const courseModeLabels: Record<CourseCreationMode, string> = {
-  self: 'Je construis mes cours', linguacap: 'LinguaCap construit mes cours',
+  self: 'Je construis mes cours', linguacap: 'LinguaKarl construit mes cours',
 };
 const courseModeCard: Record<CourseCreationMode, string> = {
-  self: 'Cours construits par vos soins', linguacap: 'Cours préparés par LinguaCap',
+  self: 'Cours construits par vos soins', linguacap: 'Cours préparés par LinguaKarl',
 };
 const learnerPresets = [5, 10, 15, 20, 30];
 const delayHints: Record<GradingDelayHours, string> = {
@@ -380,7 +380,7 @@ export function TeacherOnboarding({ name, token, initial, onDone }: {
     },
     languages: {
       eyebrow: '', title: 'Quelles langues enseignez-vous ?',
-      lead: 'Choisissez une ou plusieurs langues. Les autres langues arrivent bientôt sur LinguaCap.',
+      lead: 'Choisissez une ou plusieurs langues. Les autres langues arrivent bientôt sur LinguaKarl.',
       body: <LanguagePicker multiple label="Langues enseignées" hideLabel languages={catalogue ?? undefined} value={answers.languages}
         onChange={(languages) => set({ languages })} />,
     },
@@ -405,7 +405,7 @@ export function TeacherOnboarding({ name, token, initial, onDone }: {
           value={answers.courseCreationMode} onChange={(courseCreationMode) => set({ courseCreationMode })}
           options={[
             { value: 'self', title: courseModeLabels.self, description: 'Vous préparez le contenu et la progression de vos élèves.', icon: <PencilLine /> },
-            { value: 'linguacap', title: courseModeLabels.linguacap, description: 'Vous partez des cours préparés par LinguaCap.', icon: <BookOpenCheck /> },
+            { value: 'linguacap', title: courseModeLabels.linguacap, description: 'Vous partez des cours préparés par LinguaKarl.', icon: <BookOpenCheck /> },
           ]} />
       ),
     },

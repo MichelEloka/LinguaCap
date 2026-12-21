@@ -30,7 +30,7 @@ export default {
   title: 'Bildung – Werkstatt: Stellung nehmen und Bildungswege vorstellen',
   objective: 'Écrire une contribution argumentée à un forum, réagir à des arguments dans une discussion sur l’école, résumer deux articles de points de vue différents pour un collègue, s’entraîner au texte à trous avec phrases à replacer et présenter le système éducatif de son pays.',
   grammarFocus: [],
-  sources: ['Textes, discussions, articles et exercices originaux LinguaCap.'],
+  sources: ['Textes, discussions, articles et exercices originaux LinguaKarl.'],
 
   vocabulary: [
     { word: 'Stellung nehmen zu', partOfSpeech: 'expression', translation: 'prendre position sur',

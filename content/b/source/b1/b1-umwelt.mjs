@@ -16,8 +16,8 @@ export default {
   objective: 'Comprendre et comparer des propositions écologiques pour le quartier, faire des hypothèses et dire ce que l’on ferait (Wenn wir mehr Zeit hätten, würden wir …).',
   grammarFocus: ['konjunktiv2-irreal', 'komparativ-attributiv', 'je-desto'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaCap) : deux idées pour le quartier, objection et compromis.',
+    'Textes, dialogues et exercices originaux LinguaKarl.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : deux idées pour le quartier, objection et compromis.',
   ],
   vocabulary: [
     { word: 'Müll vermeiden', partOfSpeech: 'expression', translation: 'éviter les déchets',

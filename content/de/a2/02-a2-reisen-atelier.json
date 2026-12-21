@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a2-debut",
   "sources": [
-    "LinguaCap V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
+    "LinguaKarl V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
   ],
   "grammarFocus": [
     "question-indirecte",
@@ -815,7 +815,7 @@
           "text": "Um vierzehn Uhr zwölf. Wenn Sie möchten, drucke ich Ihnen die Verbindung aus."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -823,8 +823,8 @@
       "kind": "image",
       "title": "Avis en gare : un train supprimé",
       "alt": "Avis en gare « Hinweis – Zugausfall » : « Der Zug nach Erfurt um 8.42 Uhr fällt aus. Bitte nehmen Sie den Zug um 9.13 Uhr von Gleis 4. Steigen Sie in Gotha um. Ihre Fahrkarte gilt auch für den nächsten Zug. »",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "variant": "sign",
@@ -858,8 +858,8 @@
       "kind": "image",
       "title": "Au guichet : le train est supprimé",
       "alt": "Au guichet de la gare, la voyageuse explique à l’employé « Mein Zug fällt aus. ». En haut : un train, une horloge avec une alerte, un billet et un hôtel.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "station",
@@ -885,8 +885,8 @@
       "kind": "image",
       "title": "Le nouvel itinéraire, étape par étape",
       "alt": "Nouvel itinéraire : départ à 10:19 de la voie 7 ; changement à Kassel, avec 20 minutes de correspondance, voie 3 ; arrivée à Leipzig à 14:12. Note : le billet reste valable pour cette liaison.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "route",
         "setting": "station",
@@ -928,8 +928,8 @@
       "kind": "image",
       "title": "Prévenir l’hôtel d’une arrivée tardive",
       "alt": "Courriel à l’hôtel, objet « Späte Ankunft » : « Guten Tag, mein Zug ist ausgefallen. Ich komme erst um 14.35 Uhr an. Kann ich dann noch einchecken? Viele Grüße, Malik Haddad »",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "icon": "mail",
@@ -963,7 +963,7 @@
           "text": "Könnten Sie mir sagen, wo ich umsteigen muss?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -976,7 +976,7 @@
           "text": "Mein Zug ist ausgefallen. Ich komme später an."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -989,7 +989,7 @@
           "text": "Mein Zug fällt aus."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1002,7 +1002,7 @@
           "text": "Muss ich eine neue Fahrkarte kaufen?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1015,7 +1015,7 @@
           "text": "Habe ich in Kassel genug Zeit?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1028,7 +1028,7 @@
           "text": "Könnten Sie mir sagen, wo ich umsteigen muss?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1041,7 +1041,7 @@
           "text": "Ich möchte meinem Hotel Bescheid sagen."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1147,7 +1147,7 @@
           "text": "erst"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

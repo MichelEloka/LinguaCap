@@ -34,7 +34,7 @@ class DeletionStore {
     static final String STALE_PROCESSING = "30 minutes";
     private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() {};
     private static final String ADMIN_VIEW = """
-            select d.id, d.user_id, p.display_name, p.role, d.status, d.requested_by_role, case when rb.admin_rank = 'super' then 'L’équipe LinguaCap' else rb.display_name end as requested_by_name,
+            select d.id, d.user_id, p.display_name, p.role, d.status, d.requested_by_role, case when rb.admin_rank = 'super' then 'L’équipe LinguaKarl' else rb.display_name end as requested_by_name,
                    d.requested_at, d.scheduled_for, d.reason, d.steps::text as steps, d.last_error, d.cancelled_at,
                    d.completed_at,
                    case when p.role = 'teacher' then (select count(*) from identity.profiles l

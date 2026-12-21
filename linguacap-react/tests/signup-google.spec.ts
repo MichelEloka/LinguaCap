@@ -136,7 +136,7 @@ test('connexion : bouton Google et refus expliqué au retour de Google', async (
   await asVisitor(page);
   await page.goto('/connexion?reset=1&retour=google&error=access_denied&error_code=signup_disabled&error_description=Signups+not+allowed+for+this+instance');
   await expect(page.getByRole('button', { name: 'Se connecter avec Google' })).toBeVisible(FIRST_LOAD);
-  await expect(page.getByText('Ce compte Google n’est pas encore inscrit à LinguaCap : créez votre compte avec votre adresse e-mail.')).toBeVisible();
+  await expect(page.getByText('Ce compte Google n’est pas encore inscrit à LinguaKarl : créez votre compte avec votre adresse e-mail.')).toBeVisible();
   await page.goto('/connexion?error=access_denied');
   await expect(page.getByText('La connexion avec Google a été annulée.')).toBeVisible(FIRST_LOAD);
 });

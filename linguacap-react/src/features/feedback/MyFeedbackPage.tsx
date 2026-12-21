@@ -1,6 +1,6 @@
 /**
  * « Mes retours » (EVO-091, `/espace/mes-retours`) : les avis de l'appelant avec les réponses signées « L'équipe
- * LinguaCap », ce que l'équipe en a fait (« Vous avez dit, nous avons fait ») et ses notes, modifiables. `?retour=<id>`
+ * LinguaKarl », ce que l'équipe en a fait (« Vous avez dit, nous avons fait ») et ses notes, modifiables. `?retour=<id>`
  * (lien des avis de la cloche) met l'avis en avant. Rien de tout cela n'est montré aux autres utilisateurs.
  */
 import { useEffect, useState } from 'react';
@@ -75,7 +75,7 @@ export function MyFeedbackPage({ token, role }: { token: string; role: AccountRo
   return (
     <div className="fb-page">
       <PageHeading title="Mes retours"
-        description="Vos avis et vos notes, avec les réponses de l’équipe LinguaCap. Ni votre professeur ni les autres utilisateurs ne les voient."
+        description="Vos avis et vos notes, avec les réponses de l’équipe LinguaKarl. Ni votre professeur ni les autres utilisateurs ne les voient."
         action={<button type="button" className="btn btn-primary" onClick={() => setGiving(true)}><MessageSquareHeart size={17} aria-hidden="true" /> Donner mon avis</button>} />
 
       {error && !value && (
@@ -136,7 +136,7 @@ export function MyFeedbackPage({ token, role }: { token: string; role: AccountRo
                 ))}
               </ul>
             ) : (
-              <p className="fb-empty">Vous n’avez encore rien noté. En fin de module, de série d’exercices ou d’examen, LinguaCap vous le propose de
+              <p className="fb-empty">Vous n’avez encore rien noté. En fin de module, de série d’exercices ou d’examen, LinguaKarl vous le propose de
                 temps en temps ; vous pouvez aussi noter un module ou un cours depuis la bibliothèque.</p>
             )}
           </section>

@@ -11,7 +11,7 @@ const folders = ['brand', 'icons', 'screenshots'];
 
 export function hostedPublicFiles(publicDir = new URL('./public/', import.meta.url)): string[] {
   return [
-    'favicon.svg', 'linguacap-logo.png', 'manifest.webmanifest', 'sw.js', 'offline.html', 'ads.txt', 'robots.txt', 'sitemap.xml',
+    'favicon.svg', 'linguakarl-logo.png', 'linguacap-logo.png', 'manifest.webmanifest', 'sw.js', 'offline.html', 'ads.txt', 'robots.txt', 'sitemap.xml',
     ...folders.flatMap((folder) => readdirSync(new URL(`${folder}/`, publicDir)).map((name) => `${folder}/${name}`)),
   ];
 }

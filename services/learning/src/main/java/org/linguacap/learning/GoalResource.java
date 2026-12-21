@@ -112,7 +112,7 @@ public class GoalResource {
         GoalRules.checkDates(start, target, today);
         String startLevel = GoalRules.checkStartLevel(request.startLevel());
 
-        // Un parcours à prérequis (A2 après A1) exige le niveau validé dans LinguaCap ou confirmé par le diagnostic.
+        // Un parcours à prérequis (A2 après A1) exige le niveau validé dans LinguaKarl ou confirmé par le diagnostic.
         String prerequisite = text(track.path("planning").path("prerequisiteLevelCode"));
         boolean prerequisiteMet = prerequisite == null || goals.hasValidated(learnerId, prerequisite);
 
@@ -296,7 +296,7 @@ public class GoalResource {
         boolean prerequisiteMet = row.prerequisiteMet();
         if (Boolean.TRUE.equals(request.prerequisiteMet()) && !prerequisiteMet) {
             if (!Boolean.TRUE.equals(row.diagnosticPrerequisite())) {
-                throw HttpError.conflict("Le prérequis se confirme par un niveau validé dans LinguaCap ou par le diagnostic.");
+                throw HttpError.conflict("Le prérequis se confirme par un niveau validé dans LinguaKarl ou par le diagnostic.");
             }
             prerequisiteMet = true;
         }

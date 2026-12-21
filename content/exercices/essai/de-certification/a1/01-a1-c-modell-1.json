@@ -5,7 +5,7 @@
   "prerequisites": [],
   "audioProfile": "a1-suite",
   "sources": [
-    "Épreuves originales LinguaCap, au format public des certifications (aucun sujet officiel repris)."
+    "Épreuves originales LinguaKarl, au format public des certifications (aucun sujet officiel repris)."
   ],
   "layer": "content/exercices/source/_essai/a1/certification-1.mjs",
   "practice": {
@@ -463,7 +463,7 @@
           "name": "Verkäuferin"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -497,7 +497,7 @@
           "text": "Und was machen Sie gern in Ihrer Freizeit?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

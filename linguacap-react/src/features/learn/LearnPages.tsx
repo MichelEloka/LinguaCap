@@ -22,7 +22,7 @@ import './learn.css';
 function usePageMeta(title: string, description: string) {
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = `${title} · LinguaCap`;
+    document.title = `${title} · LinguaKarl`;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     const previousDescription = meta?.content;
     if (meta) meta.content = description;
@@ -119,10 +119,10 @@ function LearnInvite() {
   const [signedIn] = useState(hasLocalSession);
   const signupAvailable = useSignupAvailable();
   return (
-    <aside className="ln-invite" aria-label="Aller plus loin avec LinguaCap">
+    <aside className="ln-invite" aria-label="Aller plus loin avec LinguaKarl">
       <div className="ln-invite-text">
         <p className="ln-invite-kicker">Ces fiches ne sont qu’un avant-goût</p>
-        <h2>Le parcours complet vous attend dans LinguaCap</h2>
+        <h2>Le parcours complet vous attend dans LinguaKarl</h2>
         <ul className="ln-invite-list">
           <li><CheckCircle2 size={16} aria-hidden="true" />Un planning sur mesure jusqu’à votre objectif, du niveau A1 au B2</li>
           <li><CheckCircle2 size={16} aria-hidden="true" />Des leçons avec voix natives et des exercices corrigés à chaque séance</li>

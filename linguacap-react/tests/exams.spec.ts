@@ -94,7 +94,7 @@ test('présentation puis épreuves au chronomètre : avertissements, sauvegarde,
   for (const section of ['Lesen', 'Hören', 'Schreiben', 'Sprechen']) await expect(page.locator('.ev-section-name').filter({ hasText: section })).toBeVisible();
   await expect(page.getByText(/^Sujet [ABC]$/)).toBeVisible();
   await expect(page.getByText('60 % par épreuve')).toBeVisible();
-  await expect(page.getByText('Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.')).toBeVisible();
+  await expect(page.getByText('Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKarl n’est affilié à aucun organisme certificateur.')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Équivalences indicatives du niveau A1' })).toContainText('telc Deutsch A1');
   await expect(page.getByText(/n’est affilié à aucun organisme certificateur/)).toHaveCount(1);
   await expect(page.getByRole('timer')).toHaveCount(0);

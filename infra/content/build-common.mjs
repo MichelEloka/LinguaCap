@@ -14,7 +14,7 @@ export const clip = (text, max) => (text.length <= max ? text : `${text.slice(0,
 
 /** Crédit des voix de base (Thorsten et Kerstin), porté par chaque son de synthèse. */
 export const voiceAttribution = {
-  credit: 'LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)',
+  credit: 'LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)',
   license: 'Jeux de données des voix : CC0 et CC BY 4.0',
 };
 /** Révision épinglée des modèles Piper (content/README.md). */
@@ -34,7 +34,7 @@ export function voiceCreditOf(script, voices = voicesOf()) {
   if ([...models].every((model) => BASE_MODELS.has(model))) return { ...voiceAttribution };
   const extra = [...models].includes(MLS) ? ' et voix du corpus Multilingual LibriSpeech (MLS, CC BY 4.0)' : '';
   return {
-    credit: `LinguaCap, synthèse Piper : Thorsten Müller (CC0), Kerstin (CC0, base Hi-Fi TTS CC BY 4.0)${extra}`,
+    credit: `LinguaKarl, synthèse Piper : Thorsten Müller (CC0), Kerstin (CC0, base Hi-Fi TTS CC BY 4.0)${extra}`,
     license: 'Jeux de données des voix : CC0 et CC BY 4.0',
   };
 }
@@ -276,7 +276,7 @@ export function composeCredits(output, { edition = 'v4', voices = loadVoices().v
   }).filter(Boolean);
   if (!levels.length) return credits;
   const codes = levels.map((level) => level.levelId.toUpperCase());
-  credits.description = `Origine et licence des ressources des parcours LinguaCap A1/A2 et ${codes.join(', ')}.`;
+  credits.description = `Origine et licence des ressources des parcours LinguaKarl A1/A2 et ${codes.join(', ')}.`;
   const piper = credits.sources.find(({ name }) => name.startsWith('Piper'));
   piper.used = `Toutes les synthèses vocales des parcours A1, A2 et ${codes.join(', ')}, avec débits progressifs par niveau.`;
 

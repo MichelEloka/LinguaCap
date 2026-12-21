@@ -69,7 +69,7 @@ public class MockExamResource {
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
 
     /**
-     * Examens blancs d'un niveau : sujets publiés regroupés par format (modèles LinguaCap en dernier), avec les tentatives
+     * Examens blancs d'un niveau : sujets publiés regroupés par format (modèles LinguaKarl en dernier), avec les tentatives
      * de l'élève sur chacun, et sa tentative ouverte. learnerId : fiche d'un élève (référent, correcteur désigné,
      * administration ; 403 sinon, suiveur compris).
      */

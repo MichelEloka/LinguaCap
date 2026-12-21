@@ -17,7 +17,7 @@ export default {
   objective: 'Écrire une contribution argumentée à un forum (150 à 250 mots) en rapportant l’avis d’un autre participant, défendre un point de vue dans une discussion sur l’identité en ligne, rapporter une interview au discours indirect, s’entraîner au format Hören (débat : qui dit quoi ?) et préparer la Zwischenbilanz des modules 1 à 12.',
   grammarFocus: [],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap. Personnes, forum, interview, émission et entreprise fictives ; les effets de la disparition des journaux locaux sont évoqués de façon générale.',
+    'Textes, dialogues et exercices originaux LinguaKarl. Personnes, forum, interview, émission et entreprise fictives ; les effets de la disparition des journaux locaux sont évoqués de façon générale.',
   ],
 
   vocabulary: [

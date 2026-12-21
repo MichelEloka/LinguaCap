@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a2-suite",
   "sources": [
-    "LinguaCap V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
+    "LinguaKarl V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
   ],
   "grammarFocus": [
     "dieser-adjectif-accusatif",
@@ -859,7 +859,7 @@
           "text": "Natürlich. Den neuen Kassenbon bekommen Sie gleich."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -867,8 +867,8 @@
       "kind": "image",
       "title": "Les conditions d’échange du magasin",
       "alt": "Affichette « Umtausch » : « Ein Umtausch ist bis zum 28. Mai möglich. Bitte bringen Sie den Kassenbon mit. Die Ware darf nicht getragen sein. Ist ein anderes Modell teurer, zahlen Sie den Unterschied. »",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "variant": "sign",
@@ -901,8 +901,8 @@
       "kind": "image",
       "title": "Article, couleur, taille",
       "alt": "Trois vignettes : une veste bleue, « die Jacke · blau · M » ; un manteau gris, « der Mantel · grau · L » ; une chemise blanche dessinée en gris clair, « das Hemd · weiß · S ».",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "grid",
         "items": [
@@ -929,8 +929,8 @@
       "kind": "image",
       "title": "Échanger une veste en caisse",
       "alt": "À la caisse d’un magasin de vêtements, la cliente dit « Ich möchte die Jacke umtauschen. » et le vendeur demande « Haben Sie den Kassenbon dabei? ». En haut : une veste, un ticket de caisse et une étiquette.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "shop",
@@ -956,8 +956,8 @@
       "kind": "image",
       "title": "Par carte",
       "alt": "Une carte bancaire.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "credit-card"
@@ -968,8 +968,8 @@
       "kind": "image",
       "title": "En espèces",
       "alt": "Un billet de banque.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "banknote"
@@ -980,8 +980,8 @@
       "kind": "image",
       "title": "Par virement",
       "alt": "Une façade de banque à colonnes, pour un virement.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "landmark"
@@ -992,8 +992,8 @@
       "kind": "image",
       "title": "Le ticket du pull acheté lundi",
       "alt": "Ticket de caisse du magasin « Mode am Markt », bon numéro 2318, lundi : Pullover, rot, Gr. M, 35,00 € ; somme 35,00 € ; payé en espèces ; échange possible pendant 14 jours avec le ticket. À droite, un haut.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "receipt",
         "setting": "shop",
@@ -1026,7 +1026,7 @@
           "text": "Haben Sie diesen Pullover auch in Größe L?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1039,7 +1039,7 @@
           "text": "Bitte bringen Sie den Kassenbon mit."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1052,7 +1052,7 @@
           "text": "Ich möchte diese Jacke umtauschen."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1065,7 +1065,7 @@
           "text": "Die Ärmel sind mir zu kurz."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1078,7 +1078,7 @@
           "text": "Haben Sie das Modell in Größe M?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1091,7 +1091,7 @@
           "text": "Kostet sie genauso viel wie die blaue?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1104,7 +1104,7 @@
           "text": "Kann ich mit Karte zahlen?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1224,7 +1224,7 @@
           "text": "gleich"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

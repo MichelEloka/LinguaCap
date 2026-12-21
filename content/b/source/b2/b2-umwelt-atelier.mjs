@@ -16,7 +16,7 @@ export default {
   objective: 'Rédiger une proposition argumentée pour le budget participatif d’une ville, réagir à des objections dans une réunion publique, expliquer un graphique et une annonce officielle à une personne âgée, s’entraîner à la lecture d’un article de fond (format B2) et présenter un exposé de trois à quatre minutes.',
   grammarFocus: [],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap. Personnes, ville de Brackenfurt et données du graphique sont fictives.',
+    'Textes, dialogues et exercices originaux LinguaKarl. Personnes, ville de Brackenfurt et données du graphique sont fictives.',
     'Article d’entraînement sur les tourbières : repères publics arrondis (part des émissions dues aux tourbières drainées en Allemagne, stockage du carbone comparé aux forêts).',
   ],
 

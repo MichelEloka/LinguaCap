@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a2-debut",
   "sources": [
-    "LinguaCap V4 — signalements, avis de passage, scène téléphonique et exercices originaux.",
+    "LinguaKarl V4 — signalements, avis de passage, scène téléphonique et exercices originaux.",
     "Inspiration : Deutsch im Blick, chapitre 8 (COERLL), logement et relations de voisinage ; Der und mehr, « Die Heimat » (Kennesaw State University)."
   ],
   "grammarFocus": [
@@ -971,11 +971,11 @@
           "text": "Bitte klingeln Sie bei Berger im zweiten Stock."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0",
       "key": "a2-reparations-dialogue",
       "kind": "audio",
@@ -1028,8 +1028,8 @@
       "kind": "image",
       "title": "Quatre pannes dans un logement",
       "alt": "Quatre vignettes : un robinet, « Der Wasserhahn tropft. » ; un radiateur, « Die Heizung bleibt kalt. » ; une porte, « Die Tür schließt nicht richtig. » ; une ampoule, « Das Licht flackert. »",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "grid",
         "items": [
@@ -1057,8 +1057,8 @@
       "kind": "image",
       "title": "Appeler la gestion de l’immeuble",
       "alt": "Chez elle, Nora Berger téléphone à la gestion de l’immeuble : « Guten Tag, hier ist Nora Berger. ». En haut : un téléphone, une clé à molette et un calendrier.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "home",
@@ -1083,8 +1083,8 @@
       "kind": "image",
       "title": "Le signalement et la réponse de la régie",
       "alt": "N. Weber écrit : « Birkenstraße 6, 2. Stock links. Seit Samstag schließt die Tür zum Balkon nicht mehr richtig. Könnte jemand am Mittwoch nach zwei Uhr kommen? » La régie répond : « Der Techniker kommt am Mittwoch zwischen 15 und 17 Uhr. Bitte bestätigen Sie bis Dienstag, 18 Uhr. »",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "messages",
         "icon": "mail",
@@ -1109,8 +1109,8 @@
       "kind": "image",
       "title": "Le robinet",
       "alt": "Un robinet.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "faucet"
@@ -1121,8 +1121,8 @@
       "kind": "image",
       "title": "Le radiateur",
       "alt": "Un radiateur.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "heater"
@@ -1133,8 +1133,8 @@
       "kind": "image",
       "title": "La porte du balcon",
       "alt": "Une porte entrouverte.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "door-open"
@@ -1145,8 +1145,8 @@
       "kind": "image",
       "title": "Le tableau des sonnettes",
       "alt": "Tableau des sonnettes de l’immeuble Birkenstraße 6 : Seidel au 3e étage, Weber au 2e étage à gauche, Schuster au 2e étage à droite, Berger au 1er étage. En dessous : « Bitte klingeln Sie bei Seidel. »",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "table",
         "icon": "bell-ring",
@@ -1195,7 +1195,7 @@
           "text": "Die Tür zum Balkon schließt nicht mehr richtig."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1208,7 +1208,7 @@
           "text": "Am Mittwoch bin ich ab vierzehn Uhr zu Hause."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1221,7 +1221,7 @@
           "text": "Der Wasserhahn im Bad tropft seit gestern Abend."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1234,7 +1234,7 @@
           "text": "Seit Montag bleibt der Heizkörper kalt."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1247,7 +1247,7 @@
           "text": "Heute funktioniert das Licht im Flur gar nicht mehr."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1260,7 +1260,7 @@
           "text": "Könnte jemand am Freitag zwischen vierzehn und sechzehn Uhr vorbeikommen?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1273,7 +1273,7 @@
           "text": "Bitte klingeln Sie bei Berger im zweiten Stock."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1407,7 +1407,7 @@
           "text": "zwischen"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

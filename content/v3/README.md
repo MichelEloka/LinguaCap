@@ -1,4 +1,4 @@
-# LinguaCap · Cours d’allemand V3
+# LinguaKarl · Cours d’allemand V3
 
 Ce dossier accompagne les parcours A1 et A2 destinés aux francophones. Chaque séquence associe un objectif concret, un modèle en allemand, de l’entraînement, un contrôle avec correction commentée et une production à réutiliser dans la vie courante. Chaque niveau comprend un diagnostic, un bilan intermédiaire et un examen blanc couvrant les quatre compétences.
 
@@ -36,7 +36,7 @@ Les fichiers MP3 permettent de réécouter les modèles de sons et les dialogues
 - *Deutsch im Blick*, 2e édition, COERLL, Université du Texas à Austin, CC BY 4.0. La progression de l’alphabet et des contrastes de sons a guidé les premières activités. Les extraits natifs, parfois recadrés ou ralentis, et les illustrations reprises portent une attribution. [Deutsch im Blick](https://www.coerll.utexas.edu/dib/)
 - *Der und mehr*, Kennesaw State University, Affordable Learning Georgia, séries 1001 à 2002, CC BY 4.0. Les thèmes du quotidien et la progression des situations ont nourri les nouvelles scènes et consignes. [Der und mehr](https://www.kennesaw.de/learn/introductory-courses)
 - Piper Thorsten s’appuie sur des données de Thorsten Müller et une base rdh sous CC0. Piper Kerstin utilise des données de l’Open Home Foundation sous CC0 et a été préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, locutrice 92, CC BY 4.0). [Fiche Thorsten](https://huggingface.co/rhasspy/piper-voices/blob/cf910fb59f1d79ab3b625a63993a108751c6c25d/de/de_DE/thorsten/medium/MODEL_CARD) · [Fiche Kerstin](https://huggingface.co/rhasspy/piper-voices/blob/cf910fb59f1d79ab3b625a63993a108751c6c25d/de/de_DE/kerstin/medium/MODEL_CARD) · [Licence CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Les textes, dialogues et activités ajoutés en V3 ont été rédigés pour LinguaCap. Les crédits détaillés des médias repris se trouvent dans `content/de/media/credits.json`.
+- Les textes, dialogues et activités ajoutés en V3 ont été rédigés pour LinguaKarl. Les crédits détaillés des médias repris se trouvent dans `content/de/media/credits.json`.
 
 ## Utiliser le kit
 
@@ -49,7 +49,7 @@ node infra/content/check-content.mjs
 node infra/content/import-content.mjs --dry-run
 ```
 
-L’import réel utilise l’API LinguaCap et un compte disposant des droits d’édition du catalogue. La commande suivante crée ou met à jour le **brouillon** A1 de l’environnement indiqué. Elle demande le mot de passe de l’éditeur sans l’afficher au terminal.
+L’import réel utilise l’API LinguaKarl et un compte disposant des droits d’édition du catalogue. La commande suivante crée ou met à jour le **brouillon** A1 de l’environnement indiqué. Elle demande le mot de passe de l’éditeur sans l’afficher au terminal.
 
 ```powershell
 node infra/content/import-content.mjs --level a1 --api "https://<site>/api/v1" --supabase "https://<projet>.supabase.co" --publishable-key "<cle-publique>" --email "<editeur>"

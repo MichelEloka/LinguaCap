@@ -136,7 +136,7 @@ class Mailer {
     /** Appel à l'API de Resend ; null si le message n'est pas parti. */
     private Sent post(Kind kind, String email, Message message, String idempotencyKey) {
         try {
-            Map<String, Object> body = Map.of("from", from.orElse("LinguaCap <no-reply@notifications.emichfer.org>"),
+            Map<String, Object> body = Map.of("from", from.orElse("LinguaKarl <no-reply@notifications.emichfer.org>"),
                     "to", List.of(AccountRules.normalizeEmail(email)), "subject", message.subject(),
                     "text", message.text(), "html", message.html());
             HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(ENDPOINT))
@@ -238,8 +238,8 @@ class Mailer {
         String linkNote = "Ce lien est personnel et ne sert qu’une fois.";
         switch (kind) {
             case INVITATION -> {
-                subject = "Votre invitation à LinguaCap";
-                paragraphs.add("Un compte LinguaCap vous attend. Pour l’activer, confirmez votre adresse et choisissez "
+                subject = "Votre invitation à LinguaKarl";
+                paragraphs.add("Un compte LinguaKarl vous attend. Pour l’activer, confirmez votre adresse et choisissez "
                         + "votre mot de passe.");
                 action = params.get("link");
                 actionLabel = "Activer mon compte";
@@ -247,16 +247,16 @@ class Mailer {
                         + "renvoyer l’invitation.");
             }
             case FOLLOWER_INVITATION -> {
-                subject = "Suivez les progrès d’un élève sur LinguaCap";
-                paragraphs.add("Un élève de LinguaCap vous invite à suivre ses progrès en allemand. Pour accepter, "
+                subject = "Suivez les progrès d’un élève sur LinguaKarl";
+                paragraphs.add("Un élève de LinguaKarl vous invite à suivre ses progrès en allemand. Pour accepter, "
                         + "activez votre compte en choisissant votre mot de passe.");
                 action = params.get("link");
                 actionLabel = "Activer mon compte";
                 notes.add(linkNote + " S’il ne fonctionne plus, demandez à l’élève de vous renvoyer l’invitation.");
             }
             case FOLLOWER_REMINDER -> {
-                subject = "Rappel : un élève attend votre accord sur LinguaCap";
-                paragraphs.add("Un élève de moins de 15 ans vous a invité à suivre ses progrès en allemand sur LinguaCap. "
+                subject = "Rappel : un élève attend votre accord sur LinguaKarl";
+                paragraphs.add("Un élève de moins de 15 ans vous a invité à suivre ses progrès en allemand sur LinguaKarl. "
                         + "Pour garder son compte, il a besoin qu’un parent ou un tuteur accepte de le suivre.");
                 String deadline = params.getOrDefault("deadline", "");
                 paragraphs.add(deadline.isBlank()
@@ -268,10 +268,10 @@ class Mailer {
                 notes.add(linkNote + " Vous ne connaissez pas cet élève ? Ignorez ce message.");
             }
             case MINOR_REMINDER -> {
-                subject = "Votre compte LinguaCap a besoin d’un suiveur";
+                subject = "Votre compte LinguaKarl a besoin d’un suiveur";
                 String deadline = params.getOrDefault("deadline", "");
                 paragraphs.add("Comme vous avez moins de 15 ans, un parent ou un tuteur doit accepter de suivre vos "
-                        + "progrès sur LinguaCap.");
+                        + "progrès sur LinguaKarl.");
                 paragraphs.add(deadline.isBlank()
                         ? "Sans suiveur à l’échéance, votre compte sera supprimé."
                         : "Sans suiveur d’ici le " + deadline + ", votre compte sera supprimé.");
@@ -284,7 +284,7 @@ class Mailer {
                 subject = "Un de vos élèves n’a pas encore de suiveur";
                 String deadline = params.getOrDefault("deadline", "");
                 paragraphs.add("Un élève de moins de 15 ans que vous accompagnez n’a pas encore de parent ou de tuteur "
-                        + "qui suit ses progrès sur LinguaCap.");
+                        + "qui suit ses progrès sur LinguaKarl.");
                 paragraphs.add(deadline.isBlank()
                         ? "Sans suiveur à l’échéance, son compte sera supprimé."
                         : "Sans suiveur d’ici le " + deadline + ", son compte sera supprimé.");
@@ -293,12 +293,12 @@ class Mailer {
                 actionLabel = "Ouvrir mon espace";
             }
             case SIGNUP_CONFIRMATION -> {
-                subject = "Confirmez votre adresse pour LinguaCap";
+                subject = "Confirmez votre adresse pour LinguaKarl";
                 // Accès immédiat (EVO-095) : l'espace s'ouvre dès l'adresse confirmée, sans attendre l'équipe.
                 paragraphs.add("true".equals(params.get("immediate"))
-                        ? "Merci pour votre inscription à LinguaCap. Confirmez votre adresse et choisissez votre mot "
+                        ? "Merci pour votre inscription à LinguaKarl. Confirmez votre adresse et choisissez votre mot "
                           + "de passe : votre espace s’ouvre aussitôt."
-                        : "Merci pour votre demande d’inscription à LinguaCap. Confirmez votre adresse et "
+                        : "Merci pour votre demande d’inscription à LinguaKarl. Confirmez votre adresse et "
                           + "choisissez votre mot de passe : l’équipe examinera ensuite votre demande.");
                 action = params.get("link");
                 actionLabel = "Confirmer mon adresse";
@@ -306,16 +306,16 @@ class Mailer {
                         + "confirmation, elle sera effacée.");
             }
             case PASSWORD_SETUP -> {
-                subject = "Votre accès à LinguaCap";
-                paragraphs.add("Votre adresse a déjà un compte LinguaCap. Pour y accéder, choisissez votre mot de passe "
+                subject = "Votre accès à LinguaKarl";
+                paragraphs.add("Votre adresse a déjà un compte LinguaKarl. Pour y accéder, choisissez votre mot de passe "
                         + "avec le bouton ci-dessous.");
                 action = params.get("link");
                 actionLabel = "Choisir mon mot de passe";
                 notes.add(linkNote);
             }
             case SIGNUP_KNOWN_ACCOUNT -> {
-                subject = "Vous avez déjà un compte LinguaCap";
-                paragraphs.add("Une inscription à LinguaCap vient d’être demandée avec votre adresse. Vous avez déjà "
+                subject = "Vous avez déjà un compte LinguaKarl";
+                paragraphs.add("Une inscription à LinguaKarl vient d’être demandée avec votre adresse. Vous avez déjà "
                         + "un compte : il suffit de vous connecter.");
                 paragraphs.add("Mot de passe oublié ? Sur la page de connexion, choisissez « Mot de passe oublié » "
                         + "pour en créer un nouveau.");
@@ -325,8 +325,8 @@ class Mailer {
                         + "votre compte.");
             }
             case SIGNUP_APPROVED -> {
-                subject = "Votre compte LinguaCap est ouvert";
-                paragraphs.add("Bonne nouvelle : l’équipe LinguaCap a validé votre demande d’inscription. Votre compte est ouvert.");
+                subject = "Votre compte LinguaKarl est ouvert";
+                paragraphs.add("Bonne nouvelle : l’équipe LinguaKarl a validé votre demande d’inscription. Votre compte est ouvert.");
                 paragraphs.add("teacher".equals(params.get("role"))
                         ? "Connectez-vous avec l’adresse et le mot de passe choisis lors de l’inscription : un court "
                           + "questionnaire d’accueil prépare votre espace professeur."
@@ -336,8 +336,8 @@ class Mailer {
                 actionLabel = "Me connecter";
             }
             case SIGNUP_REJECTED -> {
-                subject = "Votre demande d’inscription à LinguaCap";
-                paragraphs.add("Nous avons étudié votre demande d’inscription à LinguaCap et ne pouvons pas y donner suite.");
+                subject = "Votre demande d’inscription à LinguaKarl";
+                paragraphs.add("Nous avons étudié votre demande d’inscription à LinguaKarl et ne pouvons pas y donner suite.");
                 String message = params.get("message");
                 if (message != null && !message.isBlank()) {
                     paragraphs.add("Message de l’équipe : « " + message.strip() + " »");
@@ -346,12 +346,12 @@ class Mailer {
                         + "votre adresse.");
             }
             case DELETION_SCHEDULED -> {
-                subject = "Suppression de votre compte LinguaCap programmée";
+                subject = "Suppression de votre compte LinguaKarl programmée";
                 String date = params.getOrDefault("scheduledFor", "");
                 boolean self = !"admin".equals(params.get("requestedBy"));
                 paragraphs.add(self
-                        ? "La suppression de votre compte LinguaCap est programmée pour le " + date + "."
-                        : "L’administration de LinguaCap a programmé la suppression de votre compte pour le " + date + ".");
+                        ? "La suppression de votre compte LinguaKarl est programmée pour le " + date + "."
+                        : "L’administration de LinguaKarl a programmé la suppression de votre compte pour le " + date + ".");
                 paragraphs.add("À cette date, votre profil, vos messages, vos réponses, vos enregistrements et vos fichiers "
                         + "seront effacés. Seules des statistiques anonymes seront conservées.");
                 if (self) {
@@ -360,19 +360,19 @@ class Mailer {
                     action = appUrl + "/espace";
                     actionLabel = "Annuler la suppression";
                 } else {
-                    paragraphs.add("Pour toute question, contactez l’administration de LinguaCap avant cette date.");
+                    paragraphs.add("Pour toute question, contactez l’administration de LinguaKarl avant cette date.");
                 }
             }
             case DELETION_DONE -> {
-                subject = "Votre compte LinguaCap a été supprimé";
-                paragraphs.add("Votre compte LinguaCap a été supprimé : votre profil, vos messages, vos réponses, vos "
+                subject = "Votre compte LinguaKarl a été supprimé";
+                paragraphs.add("Votre compte LinguaKarl a été supprimé : votre profil, vos messages, vos réponses, vos "
                         + "enregistrements et vos fichiers ont été effacés. Seules des statistiques anonymes, qui ne "
                         + "permettent plus de vous identifier, sont conservées.");
-                paragraphs.add("Ce message est le dernier que vous recevrez de LinguaCap : votre adresse n’est pas conservée.");
+                paragraphs.add("Ce message est le dernier que vous recevrez de LinguaKarl : votre adresse n’est pas conservée.");
             }
             default -> throw new IllegalArgumentException(kind.code);
         }
-        String footer = "Ce message vous est envoyé par LinguaCap à la suite d’une action sur votre compte. "
+        String footer = "Ce message vous est envoyé par LinguaKarl à la suite d’une action sur votre compte. "
                 + "Merci de ne pas y répondre.";
         String name = params.get("name") == null ? "" : params.get("name").strip();
         String greeting = name.isEmpty() || name.length() > 80 ? "Bonjour," : "Bonjour " + name + ",";
@@ -380,9 +380,9 @@ class Mailer {
         for (String paragraph : paragraphs) text.append(paragraph).append("\n\n");
         if (action != null) text.append(actionLabel).append(" : ").append(action).append("\n\n");
         for (String note : notes) text.append(note).append("\n\n");
-        text.append("L’équipe LinguaCap\n\n—\n").append(footer).append('\n');
+        text.append("L’équipe LinguaKarl\n\n—\n").append(footer).append('\n');
 
-        // Charte « Cahier » : papier, encre, accent vert sapin ; le logo complet en tête (texte de secours « LinguaCap »).
+        // Charte « Cahier » : papier, encre, accent vert sapin ; le logo complet en tête (texte de secours « LinguaKarl »).
         StringBuilder html = new StringBuilder("""
                 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>""")
                 .append(escape(subject)).append("""
@@ -390,7 +390,7 @@ class Mailer {
                 color:#1d1c1a"><div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2ded4;\
                 border-radius:8px;padding:28px"><p style="margin:0 0 22px"><img src=\"""")
                 .append(escape(appUrl)).append("""
-                /brand/linguacap-wordmark.png" alt="LinguaCap" width="140" height="36" style="display:block;border:0;\
+                /brand/linguakarl-wordmark.png" alt="LinguaKarl" width="140" height="35" style="display:block;border:0;\
                 font-size:18px;font-weight:bold;color:#1d1c1a"></p><p style="margin:0 0 14px">""")
                 .append(escape(greeting)).append("</p>");
         for (String paragraph : paragraphs) {
@@ -407,7 +407,7 @@ class Mailer {
             html.append("<p style=\"margin:0 0 14px;line-height:1.5;font-size:14px;color:#6b675e\">")
                     .append(escape(note)).append("</p>");
         }
-        html.append("<p style=\"margin:0 0 14px\">L’équipe LinguaCap</p><p style=\"margin:24px 0 0;font-size:12px;"
+        html.append("<p style=\"margin:0 0 14px\">L’équipe LinguaKarl</p><p style=\"margin:24px 0 0;font-size:12px;"
                 + "color:#6b675e\">").append(escape(footer)).append("</p></div></body></html>");
         return new Message(subject, text.toString(), html.toString());
     }

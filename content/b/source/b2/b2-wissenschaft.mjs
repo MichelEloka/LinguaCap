@@ -22,7 +22,7 @@ export default {
   objective: 'Comprendre un article de vulgarisation sur la fiabilité des études scientifiques et une émission sur la science participative, distinguer le passif d’action du passif d’état (wird geprüft / ist geprüft), passer du style verbal au style nominal et inversement, et relier les idées d’un texte scientifique.',
   grammarFocus: ['zustandspassiv', 'nominalstil'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap. Personnes, émission, projet de comptage et études citées sont fictifs ; les principes de méthode (corrélation et causalité, échantillon, évaluation par les pairs, prépublications, reproduction) sont des connaissances générales.',
+    'Textes, dialogues et exercices originaux LinguaKarl. Personnes, émission, projet de comptage et études citées sont fictifs ; les principes de méthode (corrélation et causalité, échantillon, évaluation par les pairs, prépublications, reproduction) sont des connaissances générales.',
   ],
 
   vocabulary: [

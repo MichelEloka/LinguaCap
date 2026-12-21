@@ -96,7 +96,7 @@ public class DirectoryResource {
     }
 
     /**
-     * Fiche de l'annuaire : availability open ou few (2 places ou moins) ; since : arrivée sur LinguaCap ;
+     * Fiche de l'annuaire : availability open ou few (2 places ou moins) ; since : arrivée sur LinguaKarl ;
      * gradingDelayHours et courseCreationMode : réponses du questionnaire, ou null ; testAccount : compte de test
      * (EVO-058), jamais servi à un vrai compte ; learners : élèves suivis aujourd'hui ; average et reviewCount : moyenne
      * au dixième (null sans avis) et nombre des avis visibles de ses élèves (EVO-073) ; schoolName : nom de l'école

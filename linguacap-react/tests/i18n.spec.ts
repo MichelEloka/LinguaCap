@@ -78,11 +78,11 @@ test('les pages d’accès basculent en anglais avant toute connexion', async ({
   await page.goto((process.env.LINGUACAP_DEMO_URL ?? 'http://127.0.0.1:5183') + '/connexion');
   await page.getByRole('group', { name: 'Langue · Language' }).getByRole('button', { name: 'EN' }).click();
   await english(page);
-  await expect(page.getByRole('heading', { name: en('Se connecter à LinguaCap'), level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: en('Se connecter à LinguaKarl'), level: 1 })).toBeVisible();
   await expect(page.getByRole('navigation', { name: en('Espaces de démonstration') })).toBeVisible();
   await page.getByRole('group', { name: 'Langue · Language' }).getByRole('button', { name: 'FR' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr', { timeout: 10_000 });
-  await expect(page.getByRole('heading', { name: 'Se connecter à LinguaCap', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Se connecter à LinguaKarl', level: 1 })).toBeVisible();
 });
 
 test('les accords écrits à part et les libellés composés se traduisent en entier', async ({ page }) => {

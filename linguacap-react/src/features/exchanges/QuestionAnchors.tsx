@@ -301,7 +301,7 @@ function AskDrawer({ anchor, activity, token, context, sessionId, onClose, onAsk
         <HelpCircle size={15} aria-hidden="true" />
         <span>
           {teacher ? `${teacher.displayName} vous répond ici, sous l’élément cité.` : teacher === null
-            ? 'Votre correcteur ou l’équipe LinguaCap vous répond ici, sous l’élément cité.' : 'La réponse s’affichera ici, sous l’élément cité.'}
+            ? 'Votre correcteur ou l’équipe LinguaKarl vous répond ici, sous l’élément cité.' : 'La réponse s’affichera ici, sous l’élément cité.'}
           {delay && <strong> Délai de réponse habituel : {delay}.</strong>}
           <small>Votre question reste privée : seuls vous et la personne qui vous accompagne la voient.</small>
         </span>

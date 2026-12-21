@@ -13,8 +13,8 @@ export default {
   title: 'Medien, atelier : relayer une information fiable',
   objective: 'Corriger une information erronée à partir de la source officielle, réagir à une rumeur, s’entraîner à lire un article de presse, puis écrire une contribution d’opinion à un forum et présenter une information et sa source.',
   sources: [
-    'Textes, publications, article et exercices originaux LinguaCap.',
-    'Tâches reprises et réécrites du brouillon B1 V1 (LinguaCap) : corriger une annonce, vérifier avant de transmettre.',
+    'Textes, publications, article et exercices originaux LinguaKarl.',
+    'Tâches reprises et réécrites du brouillon B1 V1 (LinguaKarl) : corriger une annonce, vérifier avant de transmettre.',
   ],
 
   vocabulary: [

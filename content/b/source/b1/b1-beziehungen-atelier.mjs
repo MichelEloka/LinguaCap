@@ -15,7 +15,7 @@ export default {
   objective: 'Donner des conseils par écrit à une amie, s’excuser et proposer une solution à l’oral, réagir avec naturel (doch, mal, ja) et transmettre en allemand un message reçu en français.',
   grammarFocus: ['verben-mit-praepositionen', 'da-wo-pronominaladverb'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap.',
+    'Textes, dialogues et exercices originaux LinguaKarl.',
     'Thème nouveau du parcours B1 (sans reprise du brouillon B1 V1).',
   ],
 

@@ -7,8 +7,8 @@
   ],
   "audioProfile": "b2-suite",
   "sources": [
-    "Textes, dialogues et exercices originaux LinguaCap. Personnes, conférence et notes sont fictives.",
-    "Texte de médiation sur le sens magnétique des oiseaux migrateurs rédigé pour LinguaCap d’après l’état général des connaissances (mécanisme encore à l’étude). Repères historiques arrondis : voitures électriques vers 1900, visiophonie présentée dans les années 1960."
+    "Textes, dialogues et exercices originaux LinguaKarl. Personnes, conférence et notes sont fictives.",
+    "Texte de médiation sur le sens magnétique des oiseaux migrateurs rédigé pour LinguaKarl d’après l’état général des connaissances (mécanisme encore à l’étude). Repères historiques arrondis : voitures électriques vers 1900, visiophonie présentée dans les années 1960."
   ],
   "layer": "content/b/source/b2/b2-wissenschaft-atelier.mjs",
   "vocabulary": [
@@ -1286,7 +1286,7 @@
           "text": "Zusammenfassend lässt sich sagen: Der Reißverschluss ist ein gutes Beispiel dafür, dass nicht nur große Erfindungen unseren Alltag prägen. Ich persönlich finde, wir sollten solche kleinen Dinge öfter reparieren, statt sie wegzuwerfen. Vielen Dank fürs Zuhören!"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1300,7 +1300,7 @@
           "text": "Wir sollten das Geld lieber für Probleme hier auf der Erde ausgeben, zum Beispiel für Krankenhäuser."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1314,7 +1314,7 @@
           "text": "Die Raumfahrt bringt doch nur reichen Leuten teure Abenteuerreisen ins All."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1328,7 +1328,7 @@
           "text": "Bis Menschen auf dem Mars leben, werden wir alle längst tot sein. Was bringt uns das heute?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1342,7 +1342,7 @@
           "text": "Und wie sollen wir entscheiden, welche Projekte sich wirklich lohnen?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1419,7 +1419,7 @@
           "text": "Vielen Dank, Herr Hollstein. Wir haben jetzt noch etwa zehn Minuten Zeit für Ihre Fragen."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1472,7 +1472,7 @@
           "text": "Das ist ein wichtiger Punkt. Allerdings nützen Satelliten auch uns hier, etwa bei der Wettervorhersage."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1485,7 +1485,7 @@
           "text": "Den Weltraumtourismus sehe ich auch kritisch, aber die öffentliche Forschung hat ganz andere Ziele."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1498,7 +1498,7 @@
           "text": "Mag sein. Aber manche Technik aus der Raumfahrt ist heute schon in unserem Alltag angekommen."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1511,7 +1511,7 @@
           "text": "Ich fände es sinnvoll, wenn unabhängige Fachleute die Projekte regelmäßig bewerten würden."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1638,7 +1638,7 @@
           "text": "etwas auf den Punkt bringen"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

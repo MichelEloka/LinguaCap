@@ -190,7 +190,7 @@ function linkView(link: LinkRec): FollowerLink {
   return {
     id: link.id, learnerId: link.learnerId, followerId: link.followerId, displayName: follower?.displayName ?? link.displayName,
     photoUrl: photoOf(link.followerId), relation: link.relation, status: statusOf(link), invitedByRole: link.invitedByRole,
-    invitedByName: link.invitedByRole === 'admin' ? 'L’équipe LinguaCap' : userById(link.invitedBy)?.displayName ?? null, imposed: link.imposed,
+    invitedByName: link.invitedByRole === 'admin' ? 'L’équipe LinguaKarl' : userById(link.invitedBy)?.displayName ?? null, imposed: link.imposed,
     createdAt: link.createdAt, acceptedAt: link.acceptedAt, endedAt: link.endedAt, endedReason: link.endedReason,
     expiresAt: link.status === 'invited' ? new Date(Date.parse(link.createdAt) + 7 * 86_400_000).toISOString() : null,
     // Badge « Identité vérifiée » : après l'accord du suiveur seulement (EVO-102).
@@ -273,7 +273,7 @@ async function learnerAction({ actor, params, request }: Context) {
   const link = ownLink(actor, linkId);
   if (action === 'revoke') {
     if (!isOpenLink(link)) throw conflict('Ce suivi est déjà terminé.');
-    if (link.imposed) throw forbidden('Ce suivi a été mis en place par votre professeur : lui seul ou l’équipe LinguaCap peut l’arrêter.');
+    if (link.imposed) throw forbidden('Ce suivi a été mis en place par votre professeur : lui seul ou l’équipe LinguaKarl peut l’arrêter.');
     const wasActive = link.status === 'active';
     end(link, 'learner');
     if (wasActive) await notify(request, link.followerId, 'follow_unlinked', `${actor.displayName} a mis fin au suivi`,
@@ -317,7 +317,7 @@ async function followerAction({ actor, params, body, request }: Context) {
       'Elle ou il lit la synthèse de votre progression et vous écrit dans « Messages ».', '/espace/profil?onglet=suiveurs', link.learnerId);
   } else {
     if (link.status !== 'active') throw notFound('Suivi introuvable.');
-    if (link.imposed) throw forbidden('Ce suivi a été mis en place par le professeur de l’élève : demandez son arrêt à l’équipe LinguaCap.');
+    if (link.imposed) throw forbidden('Ce suivi a été mis en place par le professeur de l’élève : demandez son arrêt à l’équipe LinguaKarl.');
     end(link, 'follower');
     await notify(request, link.learnerId, 'follow_unlinked', `${actor.displayName} ne suit plus vos progrès`,
       'Votre échange reste consultable dans « Messages ».', '/espace/profil?onglet=suiveurs', link.learnerId);

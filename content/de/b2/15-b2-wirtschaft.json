@@ -7,7 +7,7 @@
   ],
   "audioProfile": "b2-suite",
   "sources": [
-    "Textes, dialogues et exercices originaux LinguaCap. Personnes, émission, forum et produits sont fictifs ; aucune marque réelle.",
+    "Textes, dialogues et exercices originaux LinguaKarl. Personnes, émission, forum et produits sont fictifs ; aucune marque réelle.",
     "Repères juridiques publics résumés : règles européennes contre les allégations environnementales vagues ou fondées sur la seule compensation, interdiction des cases précochées payantes, bouton de résiliation obligatoire en Allemagne depuis 2022, droit de rétractation de 14 jours."
   ],
   "grammarFocus": [
@@ -2146,7 +2146,7 @@
           "text": "Ein guter Rat zum Schluss. Frau Hellwig, Herr Ruppert, vielen Dank für das Gespräch."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2202,7 +2202,7 @@
           "text": "Klimaneutral durch Ausgleichszahlungen für ein Waldprojekt. Der Aktionspreis gilt nur bis Samstag und nur, solange der Vorrat reicht."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2396,7 +2396,7 @@
           "text": "das Widerrufsrecht"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

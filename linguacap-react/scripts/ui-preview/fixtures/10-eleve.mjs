@@ -61,7 +61,7 @@ const pausedSheet = { ...sheet, enrollment: { ...sheet.enrollment, goal: { ...go
 // Messagerie sans aucun échange : les deux fils de l'élève (professeur, équipe) existent, vides.
 const quietThreads = { threads: ['teacher', 'team'].map((channel) => ({
   learnerId: profiles.learner.id, learnerName: profiles.learner.displayName, learnerPhotoUrl: null, channel,
-  title: channel === 'team' ? 'L’équipe LinguaCap' : profiles.teacher.displayName,
+  title: channel === 'team' ? 'L’équipe LinguaKarl' : profiles.teacher.displayName,
   counterpart: channel === 'team' ? null : { id: profiles.teacher.id, name: profiles.teacher.displayName, role: 'teacher', photoUrl: null },
   lastMessage: null, unread: 0, canWrite: true, readOnlyReason: null,
 })) };

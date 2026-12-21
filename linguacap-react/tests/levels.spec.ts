@@ -111,7 +111,7 @@ test('le questionnaire du professeur marque B1 « Parcours prêt » et B2 « Bie
   await page.getByRole('button', { name: 'Continuer', exact: true }).click();
   await page.getByRole('radio', { name: /Je souhaite accueillir/ }).check();
   await page.getByRole('button', { name: 'Continuer', exact: true }).click();
-  await page.getByRole('radio', { name: /LinguaCap construit mes cours/ }).check();
+  await page.getByRole('radio', { name: /LinguaKarl construit mes cours/ }).check();
   await page.getByRole('button', { name: 'Continuer', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Quels niveaux accompagnez-vous ?' })).toBeVisible();
   await expect(page.getByText('Les parcours A1, A2 et B1 sont disponibles aujourd’hui.', { exact: false })).toBeVisible();

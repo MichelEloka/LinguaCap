@@ -268,7 +268,7 @@ export const speechLimits = { transcripts: 5, transcriptChars: 300, attemptsPerR
 
 /** Mention affichée avec le bouton « Parler ». */
 export const speechRecognitionNotice = 'La reconnaissance vocale est assurée par votre navigateur (Chrome ou Edge) : votre voix est '
-  + 'transmise au service de reconnaissance de son éditeur ; LinguaCap ne reçoit que le texte reconnu et le score.';
+  + 'transmise au service de reconnaissance de son éditeur ; LinguaKarl ne reçoit que le texte reconnu et le score.';
 /** Repli quand la reconnaissance manque ou que le micro est refusé. */
 export const speechFallbackLabel = 'Enregistrer pour mon professeur';
 

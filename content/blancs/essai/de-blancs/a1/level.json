@@ -7,7 +7,7 @@
   "essai": true,
   "bank": {
     "title": "Examens blancs A1 (essai)",
-    "description": "Examens blancs d’essai de la recette : deux mini-sujets au format d’un certificat, une partie par compétence. Sujets originaux LinguaCap. LinguaCap n’est affilié à aucun organisme certificateur."
+    "description": "Examens blancs d’essai de la recette : deux mini-sujets au format d’un certificat, une partie par compétence. Sujets originaux LinguaKarl. LinguaKarl n’est affilié à aucun organisme certificateur."
   },
   "settings": {
     "expectedCompetences": [
@@ -16,7 +16,7 @@
       "expression-ecrite",
       "expression-orale"
     ],
-    "successCriteria": "Examen blanc d’entraînement : résultat calculé selon la règle du format de chaque sujet (seuils retenus par LinguaCap), corrigé détaillé servi après la remise.",
+    "successCriteria": "Examen blanc d’entraînement : résultat calculé selon la règle du format de chaque sujet (seuils retenus par LinguaKarl), corrigé détaillé servi après la remise.",
     "passPercent": 60,
     "reviewMinutes": 0,
     "midtermMinutes": 0,
@@ -95,7 +95,7 @@
             "mode": "group",
             "preparationMinutes": 0
           },
-          "mention": "Sujet original LinguaCap au format de type Start Deutsch 1 / telc Deutsch A1. LinguaCap n’est affilié à aucun organisme certificateur."
+          "mention": "Sujet original LinguaKarl au format de type Start Deutsch 1 / telc Deutsch A1. LinguaKarl n’est affilié à aucun organisme certificateur."
         },
         "minutes": 80,
         "writtenMinutes": 65,
@@ -316,7 +316,7 @@
             "mode": "solo",
             "preparationMinutes": 0
           },
-          "mention": "Sujet original LinguaCap au format de type ÖSD Zertifikat A1 (ZA1). LinguaCap n’est affilié à aucun organisme certificateur."
+          "mention": "Sujet original LinguaKarl au format de type ÖSD Zertifikat A1 (ZA1). LinguaKarl n’est affilié à aucun organisme certificateur."
         },
         "minutes": 65,
         "writtenMinutes": 55,
@@ -514,7 +514,7 @@
           "name": "Durchsage"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -544,7 +544,7 @@
           "name": "Teilnehmerin"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -605,7 +605,7 @@
           "name": "Paul"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -643,7 +643,7 @@
           "name": "Prüferin"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ],

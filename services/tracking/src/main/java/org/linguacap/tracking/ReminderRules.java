@@ -187,7 +187,7 @@ final class ReminderRules {
 
     /** Message de l'équipe non lu depuis plus de 24 h ({@code author} : nom affiché, ou null). */
     static Avis message(UUID learner, String channel, String author) {
-        String who = "team".equals(channel) ? "l’équipe LinguaCap"
+        String who = "team".equals(channel) ? "l’équipe LinguaKarl"
                 : author == null || author.isBlank() ? ("reviewer".equals(channel) ? "votre correcteur" : "votre professeur")
                 : author;
         return new Avis(learner, "reminder_message", ExchangeRules.truncate("Message non lu " + ExchangeRules.of(who), 120),

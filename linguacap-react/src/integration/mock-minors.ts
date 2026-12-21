@@ -163,7 +163,7 @@ function stateOf(followerId: string) {
 function deciderName(id: string | null) {
   if (!id) return null;
   const rank = (state().extensions?.admins as { ranks?: Record<string, string> } | undefined)?.ranks?.[id];
-  return rank === 'super' ? 'L’équipe LinguaCap' : userById(id)?.displayName ?? null;
+  return rank === 'super' ? 'L’équipe LinguaKarl' : userById(id)?.displayName ?? null;
 }
 function adminView(check: CheckRec) {
   const status = liveStatus(check);
@@ -311,7 +311,7 @@ function specimen(name: string): string {
     + `<text x="56" y="70" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#24477a">CARTE D’IDENTITÉ · SPÉCIMEN</text>`
     + `<text x="236" y="130" font-family="Arial, sans-serif" font-size="18" fill="#5a6b85">Nom</text>`
     + `<text x="236" y="160" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#1d2b40">${safe}</text>`
-    + `<text x="236" y="210" font-family="Arial, sans-serif" font-size="18" fill="#5a6b85">Simulateur LinguaCap</text>`
+    + `<text x="236" y="210" font-family="Arial, sans-serif" font-size="18" fill="#5a6b85">Simulateur LinguaKarl</text>`
     + `<text x="236" y="240" font-family="Arial, sans-serif" font-size="18" fill="#5a6b85">Document fictif, sans valeur</text>`
     + `<rect x="56" y="310" width="528" height="34" rx="8" fill="#f4f7fc"/>`
     + `<text x="72" y="333" font-family="Courier New, monospace" font-size="18" fill="#5a6b85">IDFRA&lt;&lt;SPECIMEN&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</text></svg>`;
@@ -369,7 +369,7 @@ async function decide({ actor, params, body, request }: Context, verified: boole
   files.delete(check.documentId);
   if (verified) {
     await notify(request, check.followerId, 'account_identity_verified', 'Votre identité est vérifiée',
-      'L’équipe LinguaCap a vérifié votre pièce d’identité ; le fichier a été effacé.', '/espace/profil?onglet=identite');
+      'L’équipe LinguaKarl a vérifié votre pièce d’identité ; le fichier a été effacé.', '/espace/profil?onglet=identite');
   } else {
     await notify(request, check.followerId, 'account_identity_refused', 'Votre pièce d’identité n’a pas été acceptée',
       'Lisez le motif dans votre espace ; le fichier a été effacé et vous pouvez en envoyer une autre.', '/espace/profil?onglet=identite');

@@ -19,7 +19,7 @@ export default {
   title: 'Lebenswege: Biografien, Migration und Mehrsprachigkeit',
   objective: 'Comprendre des récits de vie et le point de vue d’une journaliste, suivre une émission de radio sur le plurilinguisme en prenant des notes, parler de choix passés, de regrets et de suppositions (Konjunktiv II passé, infinitif passé).',
   grammarFocus: ['konjunktiv2-vergangenheit', 'infinitiv-perfekt'],
-  sources: ['Textes, dialogues et émission de radio originaux LinguaCap.'],
+  sources: ['Textes, dialogues et émission de radio originaux LinguaKarl.'],
 
   vocabulary: [
     { word: 'Lebensweg', article: 'der', plural: 'Lebenswege', partOfSpeech: 'noun', translation: 'le parcours de vie',

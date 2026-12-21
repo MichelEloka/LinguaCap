@@ -16,7 +16,7 @@ export default {
   objective: 'Écrire une prise de position formelle adressée à la ville (150 à 250 mots), présenter un exposé structuré de trois à quatre minutes sur la ville et la campagne, transmettre en allemand deux annonces et un règlement rédigés en français, et s’entraîner au format Lesen (commentaires de lecteurs : qui pense quoi ?).',
   grammarFocus: [],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap. Personnes, adresses, annonces et chiffres fictifs ; les valeurs du graphique sont des exemples, non des statistiques.',
+    'Textes, dialogues et exercices originaux LinguaKarl. Personnes, adresses, annonces et chiffres fictifs ; les valeurs du graphique sont des exemples, non des statistiques.',
   ],
 
   vocabulary: [

@@ -226,7 +226,7 @@ public class IdentityCheckResource {
     public record LinkedLearner(UUID learnerId, String displayName, String linkStatus, boolean under15) {}
 
     /**
-     * Pièce vue par l'administration : decidedByName (« L’équipe LinguaCap » pour le supra administrateur, null si
+     * Pièce vue par l'administration : decidedByName (« L’équipe LinguaKarl » pour le supra administrateur, null si
      * l'auteur a été supprimé) ; fileAvailable : la pièce se lit encore (en attente, fichier présent).
      */
     public record AdminIdentityCheck(UUID id, UUID followerId, String followerName, String status, String mimeType,

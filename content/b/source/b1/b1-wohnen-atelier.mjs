@@ -15,8 +15,8 @@ export default {
   objective: 'Écrire à la régie pour signaler un problème et proposer une solution, négocier un arrangement avec un voisin, réagir poliment et expliquer simplement un règlement à quelqu’un qui débute.',
   grammarFocus: ['relativsaetze', 'wechselpraepositionen'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap.',
-    'Tâches de production reprises et réécrites du brouillon B1 V1 (LinguaCap) : écrire au sujet d’un espace commun, négocier un arrangement avec un voisin.',
+    'Textes, dialogues et exercices originaux LinguaKarl.',
+    'Tâches de production reprises et réécrites du brouillon B1 V1 (LinguaKarl) : écrire au sujet d’un espace commun, négocier un arrangement avec un voisin.',
   ],
 
   vocabulary: [

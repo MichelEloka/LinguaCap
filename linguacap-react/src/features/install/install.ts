@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Installation de LinguaCap comme application (site installable) :
+ * Installation de LinguaKarl comme application (site installable) :
  * - Android, et Chrome ou Edge sur ordinateur : le navigateur envoie `beforeinstallprompt`. L'événement est gardé dès le
  *   démarrage (`captureInstallPrompt`, appelé par main.tsx avant le rendu) pour proposer un bouton « Installer » qui ouvre
  *   la fenêtre d'installation du système. Chrome crée alors une vraie application Android (icône, plein écran).
@@ -31,7 +31,7 @@ export function captureInstallPrompt() {
   if (captured || typeof window === 'undefined') return;
   captured = true;
   window.addEventListener('beforeinstallprompt', (event) => {
-    // Pas de mini-bandeau du navigateur : LinguaCap propose l'installation au bon endroit, une seule fois.
+    // Pas de mini-bandeau du navigateur : LinguaKarl propose l'installation au bon endroit, une seule fois.
     event.preventDefault();
     promptEvent = event as InstallPromptEvent;
     notify();

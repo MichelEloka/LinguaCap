@@ -14,8 +14,8 @@ export default {
   objective: 'Comprendre un programme culturel et une critique, nuancer un avis, recommander une sortie et parler de traditions, en décrivant avec précision (adjectifs déclinés, participes) et en parlant de l’avenir (Futur I).',
   grammarFocus: ['adjektivdeklination', 'partizip-als-adjektiv', 'futur-1'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaCap) : exposition de photos du quartier, visite guidée ou textes, nuancer une préférence.',
+    'Textes, dialogues et exercices originaux LinguaKarl.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : exposition de photos du quartier, visite guidée ou textes, nuancer une préférence.',
   ],
   vocabulary: [
     { word: 'Ausstellung', article: 'die', plural: 'Ausstellungen', partOfSpeech: 'noun', translation: 'l’exposition',

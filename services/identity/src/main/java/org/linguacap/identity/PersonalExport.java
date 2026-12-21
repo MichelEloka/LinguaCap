@@ -61,7 +61,7 @@ class PersonalExport {
         document.put("version", 1);
         document.put("exportedAt", OffsetDateTime.now().toString());
         document.put("userId", account.id().toString());
-        document.put("notice", "Données personnelles de votre compte LinguaCap. Les fichiers (enregistrements, photos, "
+        document.put("notice", "Données personnelles de votre compte LinguaKarl. Les fichiers (enregistrements, photos, "
                 + "documents) sont listés sans être joints.");
         // Part d'Identités sous « profile », puis celle de chaque service sous son nom (contrat PersonalDataExport).
         ObjectNode identity = document.putObject("profile");
@@ -86,14 +86,14 @@ class PersonalExport {
         if (bytes.length > MAX_BYTES) {
             LOG.warnf("Personal data export over %d bytes refused", MAX_BYTES);
             throw HttpError.conflict("Vos données dépassent la taille d’un export (5 Mo) : contactez l’administration "
-                    + "de LinguaCap, qui vous les transmettra.");
+                    + "de LinguaKarl, qui vous les transmettra.");
         }
         db.transaction("record export", connection -> {
             db.record(connection, "identity.data_exported", "account", account.id(),
                     account.is("learner") ? account.id() : null, requestId, Map.of("bytes", bytes.length));
             return null;
         });
-        return new Document(document, "linguacap-mes-donnees-" + LocalDate.now(ZoneId.of("Europe/Paris")) + ".json");
+        return new Document(document, "linguakarl-mes-donnees-" + LocalDate.now(ZoneId.of("Europe/Paris")) + ".json");
     }
 
     private JsonNode servicePart(String service, String base, UUID userId, String requestId) {

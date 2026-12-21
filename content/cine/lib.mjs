@@ -44,6 +44,6 @@ export const DW = Object.freeze({
   credit: 'Film : Nicos Weg, Deutsche Welle (Deutsch lernen mit der DW), lecteur YouTube',
   licenseNote: 'Vidéo diffusée par la Deutsche Welle sur sa chaîne YouTube officielle et lue dans le lecteur YouTube '
     + '(youtube-nocookie.com), sans téléchargement ni copie. Le cours complet et gratuit Nicos Weg (exercices, manuscrits, '
-    + 'grammaire) est sur le site de la DW. Les titres, contextes, mots-clés, questions et explications de LinguaCap sont '
+    + 'grammaire) est sur le site de la DW. Les titres, contextes, mots-clés, questions et explications de LinguaKarl sont '
     + 'originaux ; ils ne reprennent ni sous-titres, ni manuscrits, ni exercices de la DW.',
 });

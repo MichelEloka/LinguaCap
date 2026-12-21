@@ -145,7 +145,7 @@ test('page « Publicités » : le supra coupe un emplacement puis toute la plate
   await page.goto('/espace?as=supra-admin');
   await page.getByRole('link', { name: 'Publicités' }).first().click();
   await expect(page.getByRole('heading', { name: 'Publicités', level: 1 })).toBeVisible();
-  const platform = page.getByRole('switch', { name: /^Publicités sur LinguaCap/ });
+  const platform = page.getByRole('switch', { name: /^Publicités sur LinguaKarl/ });
   await expect(platform).toBeChecked();
   await expect(page.getByText('Actives à 6 emplacements sur 6')).toBeVisible();
   await page.getByRole('switch', { name: /^Accueil/ }).click();
@@ -162,7 +162,7 @@ test('page « Publicités » : le supra coupe un emplacement puis toute la plate
 
   // Toute la plateforme coupée : plus aucune annonce ; l'état de l'accueil est gardé pour la remise en route.
   await page.goto('/espace/publicites?as=supra-admin');
-  await page.getByRole('switch', { name: /^Publicités sur LinguaCap/ }).click();
+  await page.getByRole('switch', { name: /^Publicités sur LinguaKarl/ }).click();
   await expect(page.getByText('Publicités coupées sur toute la plateforme.')).toBeVisible();
   await expect(page.getByText('Coupées : personne ne voit d’annonce')).toBeVisible();
   await expect(page.getByRole('switch', { name: /^Accueil/ })).not.toBeChecked();
@@ -182,8 +182,8 @@ test('page « Publicités » : le supra coupe un emplacement puis toute la plate
   await page.goto('/espace?as=admin');
   await page.getByRole('link', { name: 'Publicités' }).first().click();
   await expect(page.getByRole('heading', { name: 'Publicités', level: 1 })).toBeVisible();
-  await page.getByRole('switch', { name: /^Publicités sur LinguaCap/ }).click();
-  await expect(page.getByText('Publicités rétablies sur LinguaCap.')).toBeVisible();
+  await page.getByRole('switch', { name: /^Publicités sur LinguaKarl/ }).click();
+  await expect(page.getByText('Publicités rétablies sur LinguaKarl.')).toBeVisible();
   await page.getByRole('switch', { name: /^Accueil/ }).click();
   await expect(page.getByText('Emplacement « Accueil » rétabli.')).toBeVisible();
   await expect(page.getByText('Actives à 6 emplacements sur 6')).toBeVisible();
@@ -240,7 +240,7 @@ test('sans identifiants AdSense, aucune annonce ni aucun script de Google', asyn
   expect(scripts).toEqual([]);
 });
 
-test('identifiants de LinguaCap complets ; Google appelé sur le domaine de production seulement', () => {
+test('identifiants de LinguaKarl complets ; Google appelé sur le domaine de production seulement', () => {
   baseExpect(adsense.client).toMatch(/^ca-pub-\d{10,20}$/);
   for (const slot of Object.values(adsense.slots)) baseExpect(slot).toMatch(/^\d{10}$/);
   baseExpect(servesAds('linguacap.emichfer.org')).toBe(true);

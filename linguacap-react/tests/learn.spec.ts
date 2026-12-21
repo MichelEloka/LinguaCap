@@ -70,7 +70,7 @@ test('liste des fiches : titre, description, lien du menu, filtre par thème dan
   await asVisitor(page);
   await page.goto('/apprendre');
   await expect(page.getByRole('heading', { name: 'Fiches gratuites pour apprendre l’allemand', level: 1 })).toBeVisible();
-  await expect(page).toHaveTitle('Apprendre l’allemand : fiches gratuites · LinguaCap');
+  await expect(page).toHaveTitle('Apprendre l’allemand : fiches gratuites · LinguaKarl');
   await expect(description(page)).toHaveAttribute('content', /du A1 au B2/);
   await expect(noindex(page)).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Apprendre l’allemand' }))
@@ -132,7 +132,7 @@ test('fiche : sommaire, tableau, exercice corrigé puis recommencé, fil d’Ari
   await page.locator('.ln-card').filter({ hasText: guide.title }).click();
   await expect(page).toHaveURL(/\/apprendre\/accusatif-et-datif$/);
   await expect(page.getByRole('heading', { name: guide.title, level: 1 })).toBeVisible();
-  await expect(page).toHaveTitle(`${guide.title} · LinguaCap`);
+  await expect(page).toHaveTitle(`${guide.title} · LinguaKarl`);
   await expect(description(page)).toHaveAttribute('content', guide.summary);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 
@@ -178,7 +178,7 @@ test('fiche : sommaire, tableau, exercice corrigé puis recommencé, fil d’Ari
   const pager = page.getByRole('navigation', { name: 'Autres fiches' });
   await pager.getByRole('link', { name: new RegExp(`Fiche suivante`) }).click();
   await expect(page.getByRole('heading', { name: guides[index + 1].title, level: 1 })).toBeVisible();
-  await expect(page).toHaveTitle(`${guides[index + 1].title} · LinguaCap`);
+  await expect(page).toHaveTitle(`${guides[index + 1].title} · LinguaKarl`);
   await page.getByRole('navigation', { name: 'Autres fiches' }).getByRole('link', { name: /Fiche précédente/ }).click();
   await expect(page.getByRole('heading', { name: guide.title, level: 1 })).toBeVisible();
   await page.getByRole('navigation', { name: 'Fil d’Ariane' }).getByRole('link', { name: 'Grammaire' }).click();
@@ -189,14 +189,14 @@ test('fiche : sommaire, tableau, exercice corrigé puis recommencé, fil d’Ari
   await page.goto('/apprendre/accusatif-et-datif');
   await expect(page.getByRole('heading', { name: guide.title, level: 1 })).toBeVisible();
   await page.getByRole('contentinfo').getByRole('link', { name: 'Application mobile' }).click();
-  await expect(page).toHaveTitle('Application mobile · LinguaCap');
+  await expect(page).toHaveTitle('Application mobile · LinguaKarl');
   await expect(description(page)).not.toHaveAttribute('content', guide.summary);
 });
 
 test('avant-goût : le visiteur est invité à créer un compte ou à se connecter ; un compte connecté retrouve son espace', async ({ page }) => {
   await asVisitor(page);
   await page.goto('/apprendre/genre-des-noms');
-  const invite = page.getByRole('complementary', { name: 'Aller plus loin avec LinguaCap' });
+  const invite = page.getByRole('complementary', { name: 'Aller plus loin avec LinguaKarl' });
   await expect(invite.getByText('Ces fiches ne sont qu’un avant-goût')).toBeVisible();
   await expect(invite.getByRole('listitem')).toHaveCount(4);
   await expect(invite.getByRole('link', { name: 'Se connecter' })).toHaveAttribute('href', '/connexion');

@@ -1,6 +1,6 @@
 /*
  * Textes juridiques (§7.6, décision du responsable produit du 15/12/2026) : tout compte, invité compris, accepte les
- * conditions d'utilisation et la politique de confidentialité en vigueur avant d'utiliser LinguaCap. La fenêtre ne se
+ * conditions d'utilisation et la politique de confidentialité en vigueur avant d'utiliser LinguaKarl. La fenêtre ne se
  * ferme pas (ni croix, ni Échap) : « J'accepte », ou « Se déconnecter ». Elle revient à chaque nouvelle version des
  * textes. Rien ne s'affiche tant que les textes ne sont pas validés (`LEGAL_TEXTS_VALIDATED`) ni pour un compte qui a
  * déjà accepté les versions courantes (`termsPending`).
@@ -42,7 +42,7 @@ export function TermsPrompt({ profile, token, onAccepted, onSignOut, signingOut 
   return (
     <Dialog title="Conditions d’utilisation et confidentialité" onClose={() => undefined} dismissible={false}>
       <div className="acct-terms">
-        <p>Pour utiliser LinguaCap, lisez puis acceptez les conditions d’utilisation et la politique de confidentialité en
+        <p>Pour utiliser LinguaKarl, lisez puis acceptez les conditions d’utilisation et la politique de confidentialité en
           vigueur. Chaque compte les accepte, une fois par version des textes.</p>
         {TERMS_CHANGES && <p className="acct-terms-changes">{TERMS_CHANGES}</p>}
         <ul className="acct-terms-links">

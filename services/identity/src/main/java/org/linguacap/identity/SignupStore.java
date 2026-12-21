@@ -31,7 +31,7 @@ class SignupStore {
     private static final String VIEW = """
             select r.id, r.email, r.display_name, r.role, r.language_id, r.languages, r.motivation, r.link,
                    r.terms_version, r.privacy_version, r.accepted_at, r.status, r.user_id, r.email_verified_at,
-                   r.decided_by, case when d.admin_rank = 'super' then 'L’équipe LinguaCap' else d.display_name end as decided_by_name, r.decided_at, r.decision_note, r.created_at,
+                   r.decided_by, case when d.admin_rank = 'super' then 'L’équipe LinguaKarl' else d.display_name end as decided_by_name, r.decided_at, r.decision_note, r.created_at,
                    r.status = 'awaiting_approval' and r.email_verified_at < now() - make_interval(days => %d) as overdue,
                    r.access_opened_at, r.source
             from identity.signup_requests r
@@ -272,7 +272,7 @@ class SignupStore {
                 query.setString(3, form.email());
                 try (ResultSet rows = query.executeQuery()) {
                     rows.next();
-                    if (rows.getBoolean(1)) throw HttpError.conflict("Cette adresse a déjà un compte LinguaCap.");
+                    if (rows.getBoolean(1)) throw HttpError.conflict("Cette adresse a déjà un compte LinguaKarl.");
                     recent = rows.getInt(2);
                 }
             }

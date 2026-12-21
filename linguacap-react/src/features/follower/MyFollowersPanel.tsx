@@ -110,7 +110,7 @@ export function MyFollowersPanel({ token, canInvite = true }: { token: string; c
           <article key={link.id} className="fl-proposal">
             <span className="fl-proposal-icon" aria-hidden="true"><UsersRound size={18} /></span>
             <div className="fl-proposal-text">
-              <strong>{link.invitedByRole === 'admin' ? 'L’équipe LinguaCap' : link.invitedByName ?? 'Votre professeur'} vous propose {link.displayName} comme suiveur</strong>
+              <strong>{link.invitedByRole === 'admin' ? 'L’équipe LinguaKarl' : link.invitedByName ?? 'Votre professeur'} vous propose {link.displayName} comme suiveur</strong>
               <p>{relationLabels[link.relation].label}. Si vous acceptez, la personne reçoit une invitation ; elle verra vos progrès et pourra vous écrire.</p>
             </div>
             <div className="fl-proposal-actions">
@@ -156,7 +156,7 @@ export function MyFollowersPanel({ token, canInvite = true }: { token: string; c
                       )}
                     </>
                   )}>
-                  {link.imposed && <p className="fl-imposed-note"><Lock size={14} aria-hidden="true" />Ce suivi a été mis en place par votre professeur : lui seul ou l’équipe LinguaCap peut l’arrêter.</p>}
+                  {link.imposed && <p className="fl-imposed-note"><Lock size={14} aria-hidden="true" />Ce suivi a été mis en place par votre professeur : lui seul ou l’équipe LinguaKarl peut l’arrêter.</p>}
                 </FollowerLinkRow>
               ))}
             </ul>

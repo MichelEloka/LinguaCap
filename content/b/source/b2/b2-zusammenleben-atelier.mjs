@@ -3,7 +3,7 @@
 // dans une réunion de colocation, médiation (reformuler deux positions opposées pour une réunion d'équipe), erreurs
 // typiques, révision mixte Lesen et Hören dans les conditions de l'examen, deux missions sur grille B2 : courriel formel
 // de médiation entre voisins et discussion finale sur la langue de travail d'une équipe internationale.
-// Textes, dialogues et exercices originaux LinguaCap (personnages fictifs).
+// Textes, dialogues et exercices originaux LinguaKarl (personnages fictifs).
 import { aide, C2, choice, fill, order, match, speakB2, GRIDS } from '../../lib.mjs';
 
 /** « Richtig / falsch / steht nicht im Text » : r, f ou n pour la bonne réponse. */
@@ -15,7 +15,7 @@ export default {
   title: 'Zusammenleben – Werkstatt: vermitteln, schlichten, gemeinsam entscheiden',
   objective: 'Rédiger un courriel formel de médiation, reformuler avec neutralité des positions opposées, réagir avec diplomatie dans une réunion tendue, réviser lecture et écoute dans les conditions de l’examen et défendre un point de vue dans une discussion finale avant la Probeprüfung.',
   grammarFocus: [],
-  sources: ['Textes, dialogues et exercices originaux LinguaCap (personnages fictifs).'],
+  sources: ['Textes, dialogues et exercices originaux LinguaKarl (personnages fictifs).'],
 
   vocabulary: [
     { word: 'Wenn ich Sie richtig verstehe, …', partOfSpeech: 'expression', translation: 'Si je vous comprends bien…',

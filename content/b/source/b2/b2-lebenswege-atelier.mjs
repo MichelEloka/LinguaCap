@@ -18,7 +18,7 @@ export default {
   title: 'Lebenswege – Werkstatt: Erfahrungen erzählen und über Mehrsprachigkeit sprechen',
   objective: 'Rédiger un récit d’expérience commenté avec le recul, présenter un exposé structuré sur le plurilinguisme, réagir à des arguments dans une discussion, faire le portrait d’une personne à partir de deux sources (allemande et française) et s’entraîner à la lecture d’un article d’opinion.',
   grammarFocus: [],
-  sources: ['Textes, dialogues et exercices originaux LinguaCap.'],
+  sources: ['Textes, dialogues et exercices originaux LinguaKarl.'],
 
   vocabulary: [
     { word: 'Erfahrungsbericht', article: 'der', plural: 'Erfahrungsberichte', partOfSpeech: 'noun', translation: 'le récit d’expérience',

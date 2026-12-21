@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a2-debut",
   "sources": [
-    "LinguaCap V4 — formulaires, messages, scènes et exercices originaux.",
+    "LinguaKarl V4 — formulaires, messages, scènes et exercices originaux.",
     "Inspiration : Deutsch im Blick, chapitre 1 (COERLL), identification et coordonnées ; Conseil de l’Europe, CECR, volume complémentaire (2020), transactions en ligne A2."
   ],
   "grammarFocus": [
@@ -1068,7 +1068,7 @@
           "text": "Können Sie die Hausnummer im Formular ändern?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1117,7 +1117,7 @@
           "text": "Ja. In der E-Mail finden Sie den neuen Termin und den Link zum Hochladen."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1125,8 +1125,8 @@
       "kind": "image",
       "title": "Le formulaire de carte de médiathèque",
       "alt": "Formulaire « Bibliotheksausweis – Antrag » de la Stadtbibliothek West, rempli : Berger, Lina, Bergweg 8, 34117 Kassel, lina.berger@example.com ; le champ Telefonnummer (freiwillig) reste vide. En bas : apporter Ausweis et Adressnachweis.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "form",
         "icon": "library",
@@ -1173,8 +1173,8 @@
       "kind": "image",
       "title": "Le rappel : date limite et rendez-vous",
       "alt": "Courriel de rappel : « Ihre Unterlagen müssen bis Freitag, 12 Uhr, vorliegen. Ihr Termin ist am Montag um 10 Uhr. Bitte bestätigen Sie den Termin über den Link in dieser E-Mail. » En bas, un bouton « Termin bestätigen ».",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "icon": "mail",
@@ -1203,8 +1203,8 @@
       "kind": "image",
       "title": "Déplacer un rendez-vous par téléphone",
       "alt": "Au téléphone avec la médiathèque, une femme demande « Kann ich den Termin verschieben? » et l’employé demande « Haben Sie die Nummer? ». En haut : une bibliothèque, un téléphone, un calendrier et un document.",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "office",
@@ -1231,8 +1231,8 @@
       "kind": "image",
       "title": "Trois avis sur le dossier en ligne",
       "alt": "Trois avis du dossier W-314. 08.40 : « Antrag gespeichert. Bitte laden Sie den Adressnachweis noch hoch. » 09.10 : « Unterlagen erhalten. Ihr Termin am Freitag um 16.45 Uhr ist bestätigt. » 11.20 : « Ihre Bitte um einen anderen Termin ist eingegangen. »",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "messages",
         "icon": "inbox",
@@ -1260,8 +1260,8 @@
       "kind": "image",
       "title": "Un fichier refusé : lequel déposer ?",
       "alt": "Page de dépôt en ligne avec un message d’erreur : « Datei zu groß. Erlaubt: PDF oder JPG, maximal 2 MB. » En dessous, trois fichiers : Adressnachweis.pdf (3 MB), Adressnachweis.jpg (1 MB) et Ausweis.pdf (1 MB).",
-      "credit": "Illustration LinguaCap",
-      "license": "Illustration originale LinguaCap, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKarl",
+      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "icon": "upload",
@@ -1300,7 +1300,7 @@
           "text": "Ich kann am Donnerstag leider nicht kommen."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1313,7 +1313,7 @@
           "text": "Bitte bringen Sie Ihren Ausweis mit."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1326,7 +1326,7 @@
           "text": "Kann ich meinen Termin verschieben?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1339,7 +1339,7 @@
           "text": "Könnte ich am Freitag nach siebzehn Uhr kommen?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1352,7 +1352,7 @@
           "text": "Muss ich das Formular noch einmal ausfüllen?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1365,7 +1365,7 @@
           "text": "Ich kann den Adressnachweis nicht hochladen."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1378,7 +1378,7 @@
           "text": "Habe ich das richtig verstanden?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1512,7 +1512,7 @@
           "text": "die Unterschrift, die Unterschriften"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

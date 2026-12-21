@@ -53,7 +53,7 @@ const DAY = 24 * HOUR;
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 const daysAgo = (days: number) => ago(days * DAY);
 const isUuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-fA-F-]{36}$/.test(value);
-const TEAM = 'L’équipe LinguaCap';
+const TEAM = 'L’équipe LinguaKarl';
 const NPS_FLAG = 'linguacap-mock-note-recommandation';
 
 /** `?note-recommandation` : la note de recommandation est proposée (gardé pour l'onglet). */
@@ -441,7 +441,7 @@ async function reply({ actor, body, params, request }: Context) {
   const at = now();
   record.replies.push({ id: newId(), kind: 'reply', text, authorId: actor.id, createdAt: at, clientId: body.clientId });
   record.updatedAt = at;
-  await notify(record, 'feedback_answered', 'L’équipe LinguaCap a répondu à votre avis', excerpt(text), request);
+  await notify(record, 'feedback_answered', 'L’équipe LinguaKarl a répondu à votre avis', excerpt(text), request);
   return itemView(record, true);
 }
 
@@ -454,7 +454,7 @@ async function handle({ actor, body, params, request }: Context) {
   const at = now();
   record.replies.push({ id: newId(), kind: 'handled', text, authorId: actor.id, createdAt: at, clientId: null });
   Object.assign(record, { status: 'handled', handledAt: at, updatedAt: at });
-  await notify(record, 'feedback_handled', 'Vous avez dit, nous avons fait', text ? excerpt(text) : 'Votre avis a été pris en compte. Merci de nous aider à améliorer LinguaCap.', request);
+  await notify(record, 'feedback_handled', 'Vous avez dit, nous avons fait', text ? excerpt(text) : 'Votre avis a été pris en compte. Merci de nous aider à améliorer LinguaKarl.', request);
   return itemView(record, true);
 }
 

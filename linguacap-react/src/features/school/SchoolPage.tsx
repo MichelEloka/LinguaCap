@@ -99,11 +99,11 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
 
   const heading = (description: string) => <PageHeading eyebrow="Mon école" title={school?.me?.status === 'active' ? school.name : 'Mon école'} description={description} />;
 
-  if (live.loading) return <div className="sc-page">{heading('Votre école sur LinguaCap.')}<SkeletonCard lines={4} label="Chargement de votre école…" /></div>;
+  if (live.loading) return <div className="sc-page">{heading('Votre école sur LinguaKarl.')}<SkeletonCard lines={4} label="Chargement de votre école…" /></div>;
   if (school === undefined) {
     return (
       <div className="sc-page">
-        {heading('Votre école sur LinguaCap.')}
+        {heading('Votre école sur LinguaKarl.')}
         <Callout tone="warning">{live.error ? errorText(live.error) : 'Votre école est momentanément indisponible.'}</Callout>
       </div>
     );

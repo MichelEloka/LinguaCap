@@ -7,7 +7,7 @@ export default {
   // Aucune marque réelle : la messagerie devient le chat du groupe.
   media: [
     {
-      key: "a1-kurs-netz-audio-v3", kind: "audio", title: "Campus-Radio Hamburg : comment utilisez-vous Internet ?", credit: "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
+      key: "a1-kurs-netz-audio-v3", kind: "audio", title: "Campus-Radio Hamburg : comment utilisez-vous Internet ?", credit: "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
       script: [
         { voice: "sprecherin", name: "Reporterin", text: "Hallo und herzlich willkommen bei Campus-Radio Hamburg! Unser Thema heute: das Netz. Wie benutzt ihr das Internet und das Handy? Wir fragen Leute an der Uni." },
         { pause: 0.8 },

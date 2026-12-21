@@ -4,7 +4,7 @@
  * (composants du passage : bandeau de temps, une partie à la fois, écoutes comptées, remise automatique), pause plein écran
  * entre deux épreuves, préparation de l'oral avec la feuille de tâches, puis résultat selon la règle du format, corrigé
  * question par question et productions (correction attendue ou auto-évaluation, décision Q8).
- * Décision Q6 : nom exact du format, « Sujet original LinguaCap » et non-affiliation sur chaque écran, aucun logo.
+ * Décision Q6 : nom exact du format, « Sujet original LinguaKarl » et non-affiliation sur chaque écran, aucun logo.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -68,7 +68,7 @@ function Hero({ level, title, format, chip, children }: { level: string; title: 
       <div className="xs-model-hero-text">
         <p className="xs-cert-kicker">{MOCK_NAME} · {chip}</p>
         <h1>{title}</h1>
-        <p className="xs-cert-format">{format.label} · sujet original LinguaCap</p>
+        <p className="xs-cert-format">{format.label} · sujet original LinguaKarl</p>
       </div>
       {children}
     </header>
@@ -351,8 +351,8 @@ function Verdict({ mock, result }: { mock: MockExam; result: MockResult }) {
         <p>{mock.status === 'abandoned' ? 'Le corrigé des épreuves remises reste disponible ci-dessous.' : resultSentence(result, mock.format)}</p>
         <span className="mk-verdict-badges">
           {mock.selfAssessed && <Badge tone="violet">Estimation personnelle</Badge>}
-          {mock.grading && mock.grading.graderRole !== 'self' && <Badge tone="blue"><UserRound size={12} aria-hidden="true" /> Corrigé par {mock.grading.graderRole === 'teacher' ? 'votre professeur' : mock.grading.graderRole === 'reviewer' ? 'votre correcteur' : 'l’équipe LinguaCap'}</Badge>}
-          {mock.source === 'model' && <Badge tone="neutral">Modèle LinguaCap</Badge>}
+          {mock.grading && mock.grading.graderRole !== 'self' && <Badge tone="blue"><UserRound size={12} aria-hidden="true" /> Corrigé par {mock.grading.graderRole === 'teacher' ? 'votre professeur' : mock.grading.graderRole === 'reviewer' ? 'votre correcteur' : 'l’équipe LinguaKarl'}</Badge>}
+          {mock.source === 'model' && <Badge tone="neutral">Modèle LinguaKarl</Badge>}
         </span>
       </div>
     </section>

@@ -10,7 +10,7 @@ import { allMedia, baseDir, imageFile, loadLevel, root } from './content-lib.mjs
 import { renderWorkbook } from './render-v3-workbook.mjs';
 import sounds from '../../content/v3/source/a1-sons.mjs';
 
-const sourceNote = 'LinguaCap V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU).';
+const sourceNote = 'LinguaKarl V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU).';
 const levels = ['a1', 'a2'];
 // Crédit des voix et crédits du kit : définis dans build-common.mjs (partagés avec build-v4 et build-b).
 export { voiceAttribution };

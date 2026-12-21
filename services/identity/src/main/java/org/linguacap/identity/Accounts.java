@@ -69,12 +69,12 @@ class Accounts {
             }
         }
         if (account == null) {
-            // Adresse vérifiée (connexion avec Google, ou mot de passe choisi) sans compte LinguaCap : l'inscription
+            // Adresse vérifiée (connexion avec Google, ou mot de passe choisi) sans compte LinguaKarl : l'inscription
             // reste à terminer (EVO-097) ; l'interface présente le formulaire au lieu d'un refus sec.
             if (actor.emailVerified() && AccountRules.validEmail(email)) {
-                throw HttpError.signupRequired("Terminez votre inscription pour ouvrir votre espace LinguaCap.");
+                throw HttpError.signupRequired("Terminez votre inscription pour ouvrir votre espace LinguaKarl.");
             }
-            throw HttpError.forbidden("Ce compte ne dispose pas encore d’un accès à LinguaCap.");
+            throw HttpError.forbidden("Ce compte ne dispose pas encore d’un accès à LinguaKarl.");
         }
         if (account.erased()) {
             throw HttpError.forbidden("Ce compte a été supprimé.");
@@ -86,7 +86,7 @@ class Accounts {
         }
         // Désactivé par la personne elle-même (EVO-071) : admis dans l'état « deactivated », pour se réactiver.
         if ("disabled".equals(account.status()) && !account.selfDeactivated()) {
-            throw HttpError.forbidden("Ce compte est désactivé. Contactez l’administration de LinguaCap.");
+            throw HttpError.forbidden("Ce compte est désactivé. Contactez l’administration de LinguaKarl.");
         }
         account = claimSuperAdmin(account, email);
         if (AccountRules.lastSeenIsStale(account.lastSeenAt(), OffsetDateTime.now())) {
@@ -130,7 +130,7 @@ class Accounts {
     /** 403 d'un compte restreint, de même forme que celle de la passerelle : { code: "ACCOUNT_RESTRICTED", state, message }. */
     static WebApplicationException restricted(String state) {
         String message = switch (state) {
-            case AccountRules.ACCESS_PENDING -> "Votre demande d’inscription attend la validation de l’équipe LinguaCap.";
+            case AccountRules.ACCESS_PENDING -> "Votre demande d’inscription attend la validation de l’équipe LinguaKarl.";
             case AccountRules.ACCESS_DEACTIVATED -> "Vous avez désactivé ce compte : réactivez-le pour retrouver votre espace.";
             default -> "La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.";
         };

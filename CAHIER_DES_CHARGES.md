@@ -1,6 +1,6 @@
-# LinguaCap — Cahier des charges fonctionnel
+# LinguaKarl — Cahier des charges fonctionnel
 
-LinguaCap aide un élève à atteindre un objectif de langue à une date donnée. L’élève indique le temps qu’il peut consacrer à l’apprentissage. La plateforme propose un calendrier de cours, d’exercices et d’évaluations. Le professeur suit la progression de ses élèves et intervient quand un retard ou une difficulté menace l’objectif.
+LinguaKarl aide un élève à atteindre un objectif de langue à une date donnée. L’élève indique le temps qu’il peut consacrer à l’apprentissage. La plateforme propose un calendrier de cours, d’exercices et d’évaluations. Le professeur suit la progression de ses élèves et intervient quand un retard ou une difficulté menace l’objectif.
 
 La première version propose deux parcours complets d’allemand, **A1 et A2**, avec des objectifs intensifs d’un mois pour A1 et de deux mois pour A2. Elle comprend un catalogue administrable qui permet de composer des leçons et des évaluations avec du texte, des images et des enregistrements audio, puis de publier d’autres niveaux, comme B1, B2 ou C1, depuis l’interface.
 
@@ -21,10 +21,10 @@ Le [document d’architecture](ARCHITECTURE.md) décrit les services et leurs re
 
 ### Hypothèses de départ
 
-- Le parcours « A2 en deux mois » suppose un niveau A1 déjà acquis. L’élève peut enchaîner après avoir validé A1 dans LinguaCap ou confirmer ses acquis par un diagnostic.
+- Le parcours « A2 en deux mois » suppose un niveau A1 déjà acquis. L’élève peut enchaîner après avoir validé A1 dans LinguaKarl ou confirmer ses acquis par un diagnostic.
 - Un élève accompagné a un professeur référent à la fois. Chaque professeur peut suivre autant d’élèves que nécessaire, avec une liste filtrable.
-- Le rythme intensif est un réglage de départ que l’élève peut personnaliser. Les durées d’un et de deux mois sont des dates cibles. LinguaCap estime la charge et vérifie les acquis à l’évaluation.
-- Un parcours est dit complet quand il couvre les compétences retenues pour le niveau dans le catalogue et débouche sur un examen blanc. La validation délivrée dans LinguaCap est un résultat interne.
+- Le rythme intensif est un réglage de départ que l’élève peut personnaliser. Les durées d’un et de deux mois sont des dates cibles. LinguaKarl estime la charge et vérifie les acquis à l’évaluation.
+- Un parcours est dit complet quand il couvre les compétences retenues pour le niveau dans le catalogue et débouche sur un examen blanc. La validation délivrée dans LinguaKarl est un résultat interne.
 
 ## 2. Comptes, invitations et accès
 
@@ -54,7 +54,7 @@ L’élève choisit ses jours de travail et le nombre de séances qu’il souhai
 ### Proposition et validation du planning
 
 1. Le diagnostic situe l’élève. Le professeur confirme le point de départ pour un élève accompagné. Le résultat sert à déterminer quels modules et prérequis il lui reste à couvrir.
-2. LinguaCap calcule le temps disponible entre les deux dates et le compare à la durée estimée des activités obligatoires, révisions et évaluations comprises.
+2. LinguaKarl calcule le temps disponible entre les deux dates et le compare à la durée estimée des activités obligatoires, révisions et évaluations comprises.
 3. La plateforme propose les séances dans l’ordre des prérequis et réserve des dates pour le bilan et l’examen blanc. Elle affiche la charge hebdomadaire et indique les activités qui débordent de la date cible si tout ne tient pas.
 4. En cas d’écart, elle propose d’augmenter la durée ou le nombre de séances, d’ajouter des jours disponibles ou de choisir une échéance plus tardive.
 5. Le professeur valide le calendrier de l’élève accompagné. L’élève autonome confirme son calendrier dans le parcours attribué par l’administrateur.
@@ -65,7 +65,7 @@ Par exemple, deux séances de 45 minutes chaque jour donnent **10 h 30 par semai
 
 L’accueil élève affiche la prochaine séance, les autres séances du jour, le calendrier, les travaux à rattraper et le prochain bilan. Une séance peut regrouper une leçon, un exercice et une courte révision. Chaque séance a sa propre échéance et son état, même lorsque la journée en compte plusieurs.
 
-L’élève peut commencer, reprendre et terminer une activité. Le calendrier distingue les séances à venir, en cours, terminées et en retard. Après une demande de changement de rythme, LinguaCap propose de replacer les activités restantes en respectant les prérequis. Les résultats et les dates de fin déjà enregistrés sont conservés. L’historique des échéances permet de distinguer le plan initial des révisions et de conserver les retards déjà constatés.
+L’élève peut commencer, reprendre et terminer une activité. Le calendrier distingue les séances à venir, en cours, terminées et en retard. Après une demande de changement de rythme, LinguaKarl propose de replacer les activités restantes en respectant les prérequis. Les résultats et les dates de fin déjà enregistrés sont conservés. L’historique des échéances permet de distinguer le plan initial des révisions et de conserver les retards déjà constatés.
 
 Un objectif peut être en préparation, en cours, en attente d’évaluation, en attente de correction, validé ou à consolider. Une mise en pause suspend les alertes et permet de préparer une reprise à une nouvelle date.
 
@@ -93,9 +93,9 @@ Chaque image informative dispose d’un texte alternatif adapté à son usage. U
 
 Les exercices à réponse fermée donnent un résultat immédiat. Les productions écrites et orales de l’examen sont évaluées avec la grille de la version du parcours. L’élève remet un texte ou un enregistrement audio. Le professeur référent, ou le correcteur désigné pour un élève autonome, enregistre son appréciation et les points à travailler.
 
-Pour une production orale, l’élève peut enregistrer sa réponse ou joindre un fichier dans un format accepté, l’écouter avant la remise et relancer un envoi interrompu. LinguaCap confirme la remise lorsque les réponses et les fichiers nécessaires sont enregistrés. Les productions écrites et orales relèvent de l’espace d’évaluation privé. Seuls l’élève et les personnes habilitées à corriger sa tentative y accèdent.
+Pour une production orale, l’élève peut enregistrer sa réponse ou joindre un fichier dans un format accepté, l’écouter avant la remise et relancer un envoi interrompu. LinguaKarl confirme la remise lorsque les réponses et les fichiers nécessaires sont enregistrés. Les productions écrites et orales relèvent de l’espace d’évaluation privé. Seuls l’élève et les personnes habilitées à corriger sa tentative y accèdent.
 
-Le niveau est validé dans LinguaCap lorsque les résultats satisfont les critères de réussite configurés et que toutes les corrections requises sont terminées. L’application distingue les états **en attente de correction**, **validé** et **à consolider**. Après un échec, l’élève voit les compétences à retravailler et peut effectuer une nouvelle tentative. Les tentatives et leurs résultats restent consultables.
+Le niveau est validé dans LinguaKarl lorsque les résultats satisfont les critères de réussite configurés et que toutes les corrections requises sont terminées. L’application distingue les états **en attente de correction**, **validé** et **à consolider**. Après un échec, l’élève voit les compétences à retravailler et peut effectuer une nouvelle tentative. Les tentatives et leurs résultats restent consultables.
 
 La date de remise et la date de correction sont enregistrées séparément. Si une tentative réussie a été rendue dans les délais et corrigée après l’échéance, elle compte comme une réussite à l’échéance. Le résultat reste provisoire pendant la correction.
 
@@ -145,7 +145,7 @@ L’indicateur principal du pilote est le **taux d’objectifs validés à l’�
 ## 8. Critères de recette du MVP
 
 1. **Inviter et rattacher.** L’administrateur invite un professeur et un élève autonome. Le professeur invite un élève dans sa liste. Chaque invitation mène au bon compte et la réémission ne crée pas de doublon. Un second professeur est bloqué s’il tente d’accéder à l’élève qui ne lui est pas rattaché.
-2. **Planifier un A1 intensif.** Un élève vise A1 en un mois, choisit sept jours de pratique et deux séances quotidiennes. LinguaCap répartit les activités, affiche la charge et laisse le professeur valider. Avec une disponibilité insuffisante, l’élève voit l’écart et les ajustements possibles.
+2. **Planifier un A1 intensif.** Un élève vise A1 en un mois, choisit sept jours de pratique et deux séances quotidiennes. LinguaKarl répartit les activités, affiche la charge et laisse le professeur valider. Avec une disponibilité insuffisante, l’élève voit l’écart et les ajustements possibles.
 3. **Replanifier un parcours.** Après une séance terminée et une séance en retard, le rythme change. Les activités restantes sont réordonnées selon les prérequis, les résultats sont conservés et les anciennes échéances restent consultables.
 4. **Évaluer un A2.** Un élève dont le diagnostic confirme un A1 acquis vise A2 en deux mois. Il réalise le bilan et l’examen blanc. Les réponses fermées sont corrigées automatiquement et l’oral et l’écrit sont évalués avec la grille. Une tentative rendue à temps peut être corrigée après la date cible. Un élève autonome peut suivre la même évaluation avec un correcteur désigné.
 5. **Réagir à un retard.** Plusieurs séances manquées entraînent une alerte de risque unique. Le professeur trouve les activités concernées, envoie un encouragement, puis voit la reprise lorsque l’élève travaille de nouveau.

@@ -47,7 +47,7 @@ test('administration : un compte devient testeur, gagne l’espace « Tests » e
   // Léa n'a pas fini son accueil : la page des notifications reste ouverte, avec la navigation.
   await page.goto('/espace/notifications?as=eleve-suivi');
   await expect(navigation(page).getByRole('link', { name: /^Tests/ })).toBeVisible(FIRST_LOAD);
-  await expect(page.getByText('Vous êtes testeur de LinguaCap').first()).toBeVisible();
+  await expect(page.getByText('Vous êtes testeur de LinguaKarl').first()).toBeVisible();
   await navigation(page).getByRole('link', { name: /^Tests/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Espace testeur' })).toBeVisible();
 });

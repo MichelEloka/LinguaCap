@@ -17,8 +17,8 @@ export default {
   objective: 'Rédiger le compte rendu d’une conférence à partir de notes, vulgariser un texte scientifique pour un collégien, défendre un point de vue nuancé sur la recherche spatiale, s’entraîner à l’écoute d’un exposé (format B2) et présenter une invention en trois à quatre minutes.',
   grammarFocus: [],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap. Personnes, conférence et notes sont fictives.',
-    'Texte de médiation sur le sens magnétique des oiseaux migrateurs rédigé pour LinguaCap d’après l’état général des connaissances (mécanisme encore à l’étude). Repères historiques arrondis : voitures électriques vers 1900, visiophonie présentée dans les années 1960.',
+    'Textes, dialogues et exercices originaux LinguaKarl. Personnes, conférence et notes sont fictives.',
+    'Texte de médiation sur le sens magnétique des oiseaux migrateurs rédigé pour LinguaKarl d’après l’état général des connaissances (mécanisme encore à l’étude). Repères historiques arrondis : voitures électriques vers 1900, visiophonie présentée dans les années 1960.',
   ],
 
   vocabulary: [

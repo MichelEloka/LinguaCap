@@ -7,7 +7,7 @@
   ],
   "audioProfile": "b2-suite",
   "sources": [
-    "Textes, dialogues et exercices originaux LinguaCap. Personnes, émission, projet de comptage et études citées sont fictifs ; les principes de méthode (corrélation et causalité, échantillon, évaluation par les pairs, prépublications, reproduction) sont des connaissances générales."
+    "Textes, dialogues et exercices originaux LinguaKarl. Personnes, émission, projet de comptage et études citées sont fictifs ; les principes de méthode (corrélation et causalité, échantillon, évaluation par les pairs, prépublications, reproduction) sont des connaissances générales."
   ],
   "grammarFocus": [
     "zustandspassiv",
@@ -2178,7 +2178,7 @@
           "text": "Frau Riedl, Herr Danielsen, vielen Dank. Und Sie, liebe Hörerinnen und Hörer: Vielleicht zählen Sie im nächsten Sommer ja selbst mit."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2197,7 +2197,7 @@
           "text": "Am Abend erinnerte sich die Gruppe mit Mittagsschlaf an etwas mehr Wörter. Die Studie ist als Preprint im Internet veröffentlicht und noch nicht von anderen Fachleuten begutachtet. Die Forschenden betonen selbst, dass ihre Ergebnisse durch größere Studien bestätigt werden müssen."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2529,7 +2529,7 @@
           "text": "erfolgen"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

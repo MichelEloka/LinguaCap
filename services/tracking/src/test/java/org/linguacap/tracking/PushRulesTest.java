@@ -70,7 +70,7 @@ class PushRulesTest {
         assertEquals("Ouvrez vos messages pour le lire et répondre.", fromTeacher.body());
         assertEquals("/espace/messages", fromTeacher.link());
         assertTrue(fromTeacher.message());
-        assertEquals("Nouveau message de l’équipe LinguaCap", PushRules.message(A, "team", true, "Admin Martin").title());
+        assertEquals("Nouveau message de l’équipe LinguaKarl", PushRules.message(A, "team", true, "Admin Martin").title());
         assertEquals("Nouveau message de votre correcteur", PushRules.message(A, "reviewer", true, null).title());
         assertEquals("Nouveau message d’un proche", PushRules.message(A, "follower", true, " ").title());
         assertEquals("Nouveau message d’un élève", PushRules.message(A, "teacher", false, null).title());

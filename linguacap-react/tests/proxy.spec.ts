@@ -29,7 +29,7 @@ test('la vitrine est servie à tout navigateur, téléphone et tablette compris 
   // L'application installée se reconnaît dans la page elle-même et y mène à la connexion.
 });
 
-test('domaine racine redirigé vers LinguaCap sauf ads.txt, servi sur place en texte, jamais remplacé par la page (EVO-085)', async () => {
+test('domaine racine redirigé vers LinguaKarl sauf ads.txt, servi sur place en texte, jamais remplacé par la page (EVO-085)', async () => {
   for (const url of ['https://emichfer.org/', 'https://emichfer.org/espace?x=1', 'https://www.emichfer.org/conditions']) {
     const response = await worker.fetch(new Request(url), { ASSETS: assets });
     const target = new URL(url);
@@ -89,7 +89,7 @@ test('le proxy contrôle les en-têtes internes et désactive le cache de l’AP
   globalThis.fetch = async (url, init) => {
     requests.push({ url: String(url), headers: new Headers(init?.headers), redirect: init?.redirect });
     return Response.json({ status: 'ok' }, { headers: { 'set-cookie': 'upstream=private', 'cache-control': 'public',
-      'content-disposition': 'attachment; filename="linguacap-mes-donnees-2026-12-09.json"', 'x-internal': 'secret' } });
+      'content-disposition': 'attachment; filename="linguakarl-mes-donnees-2026-12-09.json"', 'x-internal': 'secret' } });
   };
   try {
     const response = await worker.fetch(new Request(`${site}/api/v1/health?detail=1`, {
@@ -104,7 +104,7 @@ test('le proxy contrôle les en-têtes internes et désactive le cache de l’AP
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(response.headers.get('set-cookie')).toBeNull();
     // L'export des données se télécharge sous son nom ; aucun autre en-tête du service n'est renvoyé.
-    expect(response.headers.get('content-disposition')).toBe('attachment; filename="linguacap-mes-donnees-2026-12-09.json"');
+    expect(response.headers.get('content-disposition')).toBe('attachment; filename="linguakarl-mes-donnees-2026-12-09.json"');
     expect(response.headers.get('x-internal')).toBeNull();
   } finally {
     globalThis.fetch = originalFetch;

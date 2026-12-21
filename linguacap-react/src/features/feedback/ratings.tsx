@@ -149,7 +149,7 @@ export function RatingPrompt({ token, target, question, enabled = true }: {
         <span className="fb-prompt-icon is-done" aria-hidden="true"><CheckCircle2 size={20} /></span>
         <div role="status">
           <h2 id={titleId}>Merci pour votre note !</h2>
-          <p>Elle aide l’équipe à améliorer LinguaCap. Vous la retrouvez dans <Link to="/espace/mes-retours">Mes retours</Link>.</p>
+          <p>Elle aide l’équipe à améliorer LinguaKarl. Vous la retrouvez dans <Link to="/espace/mes-retours">Mes retours</Link>.</p>
         </div>
       </section>
     );
@@ -175,7 +175,7 @@ export function RatingPrompt({ token, target, question, enabled = true }: {
         <span className="fb-prompt-icon" aria-hidden="true"><MessageSquareHeart size={20} /></span>
         <div>
           <h2 id={titleId}>{question ?? questions[target.kind]}</h2>
-          <p><span className="fb-prompt-title">{target.title}</span> · Votre avis n’est lu que par l’équipe LinguaCap.</p>
+          <p><span className="fb-prompt-title">{target.title}</span> · Votre avis n’est lu que par l’équipe LinguaKarl.</p>
         </div>
       </div>
       <RatingFields draft={draft} onChange={(next) => { setDraft(next); setError(''); }} kind={target.kind} invalid={Boolean(error) && draft.rating === null}
@@ -220,7 +220,7 @@ export function RatingDrawer({ token, target, rating, onClose, onSaved }: {
         <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer ma note'}</button>
       </>}>
       <form id={formId} className="fb-drawer-form" onSubmit={(event) => { event.preventDefault(); void send(); }} noValidate>
-        <p className="fb-drawer-lead">{questions[target.kind]} Votre note et votre commentaire ne sont lus que par l’équipe LinguaCap.</p>
+        <p className="fb-drawer-lead">{questions[target.kind]} Votre note et votre commentaire ne sont lus que par l’équipe LinguaKarl.</p>
         <RatingFields draft={draft} onChange={(next) => { setDraft(next); setError(''); }} kind={target.kind} invalid={Boolean(error) && draft.rating === null} />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
       </form>

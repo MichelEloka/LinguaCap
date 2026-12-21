@@ -19,8 +19,8 @@ export default {
   objective: 'Écrire une candidature formelle par courriel, répondre aux questions d’un entretien avec des exemples, relayer des consignes à un collègue et s’entraîner à associer des annonces à des personnes.',
   grammarFocus: [],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaCap) : passation pour l’équipe du matin, entretien pour un poste d’accueil.',
+    'Textes, dialogues et exercices originaux LinguaKarl.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : passation pour l’équipe du matin, entretien pour un poste d’accueil.',
   ],
 
   vocabulary: [

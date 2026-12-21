@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://linguacap.emichfer.org/contracts/events/event-envelope.schema.json",
-  "title": "Enveloppe d'un événement métier LinguaCap",
+  "title": "Enveloppe d'un événement métier LinguaKarl",
   "description": "Format commun des événements écrits dans la table de sortie d'un service, dans la même transaction que l'action métier, puis lus par Suivi. Les copies, enregistrements, corrigés et mots de passe restent hors des événements.",
   "type": "object",
   "required": ["eventId", "type", "version", "producer", "occurredAt", "subject", "data"],

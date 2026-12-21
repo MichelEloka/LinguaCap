@@ -7,7 +7,7 @@ export default {
   // Scripts alignés sur le dialogue affiché (adresse, salle) ; domaine d’exemple beispiel.de à la place d’un fournisseur réel.
   media: [
     {
-      key: "a1-zahlen-hoeren-audio-v3", kind: "audio", title: "Quatre petites scènes avec des nombres", credit: "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
+      key: "a1-zahlen-hoeren-audio-v3", kind: "audio", title: "Quatre petites scènes avec des nombres", credit: "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
       script: [
         { voice: "sprecher", text: "Szene eins." },
         { pause: 0.8 },
@@ -55,7 +55,7 @@ export default {
       ],
     },
     {
-      key: "a1-zahlen-sprechen-audio-v3", kind: "audio", title: "Julien donne ses coordonnées", credit: "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
+      key: "a1-zahlen-sprechen-audio-v3", kind: "audio", title: "Julien donne ses coordonnées", credit: "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
       script: [
         { voice: "mann", name: "Julien", text: "Guten Tag! Mein Name ist Julien Morel. Morel: M, O, R, E, L. Ich bin vierunddreißig Jahre alt. Ich komme aus Belgien und wohne jetzt in Köln." },
         { pause: 0.6 },
@@ -65,7 +65,7 @@ export default {
       ],
     },
     {
-      key: "a1-zahlen-dialog-audio-v3", kind: "audio", title: "Dialogue : l’inscription au cours", credit: "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
+      key: "a1-zahlen-dialog-audio-v3", kind: "audio", title: "Dialogue : l’inscription au cours", credit: "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
       script: [
         { voice: "mann", name: "Herr Krüger", text: "Guten Tag! Bitte schön?" },
         { pause: 0.6 },

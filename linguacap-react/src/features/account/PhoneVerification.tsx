@@ -1,5 +1,5 @@
 /*
- * Téléphone vérifié par SMS (EVO-096). Le numéro reçoit un code envoyé par LinguaCap (Twilio Verify) ; le code saisi
+ * Téléphone vérifié par SMS (EVO-096). Le numéro reçoit un code envoyé par LinguaKarl (Twilio Verify) ; le code saisi
  * fait du numéro celui du compte. Seuls ce compte et l'administration le voient. Trois usages :
  * - écran « Vérifiez votre numéro de téléphone » avant l'espace, quand l'administration rend la vérification
  *   obligatoire (`phone.required`) ;
@@ -116,7 +116,7 @@ export function PhoneGate({ profile, token, onProfileChange, onSignOut, signingO
     <AccessLayout>
       <div className="acc-form acct-state">
         <AccessHead icon={<Smartphone size={24} aria-hidden="true" />} title="Vérifiez votre numéro de téléphone">
-          LinguaCap demande à chaque compte un numéro de téléphone mobile vérifié. Seule l’administration le voit.
+          LinguaKarl demande à chaque compte un numéro de téléphone mobile vérifié. Seule l’administration le voit.
         </AccessHead>
         <PhoneForm token={token} phone={profile.phone ?? { number: null, pending: null, verified: false, required: true, available: true }}
           onVerified={(next) => { toast('Votre numéro de téléphone est vérifié.'); onProfileChange(next); }} />
@@ -138,7 +138,7 @@ export function PhoneCard({ me, token, onChanged }: { me: ProfileV2; token: stri
   if (!phone?.available || !token) return null;
   return (
     <Card title="Téléphone" icon={<Smartphone size={18} />}
-      description="Un numéro mobile vérifié par SMS. Seule l’administration de LinguaCap le voit.">
+      description="Un numéro mobile vérifié par SMS. Seule l’administration de LinguaKarl le voit.">
       {phone.number && !editing && (
         <div className="pf-email-row">
           <span className="pf-email-icon" aria-hidden="true"><Smartphone size={20} /></span>

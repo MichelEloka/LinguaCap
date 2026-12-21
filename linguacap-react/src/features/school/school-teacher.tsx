@@ -157,7 +157,7 @@ function ColorCard({ token, school, onChange }: { token: string; school: SchoolD
 
   return (
     <Card title="Couleur de l’école" icon={<Palette size={18} />}
-      description="Elle remplace le vert de LinguaCap dans l’espace de tous les membres de l’école. Les pages publiques restent en vert.">
+      description="Elle remplace le vert de LinguaKarl dans l’espace de tous les membres de l’école. Les pages publiques restent en vert.">
       <fieldset className="sc-colors" disabled={busy}>
         <legend className="sr-only">Couleur de l’école</legend>
         {schoolColors.map((color) => (
@@ -217,7 +217,7 @@ function LogoCard({ token, school, onChange }: { token: string; school: SchoolDe
 
   return (
     <Card title="Logo" icon={<ImagePlus size={18} />}
-      description="Affiché à côté de LinguaCap pour les membres de l’école. Image JPEG ou PNG, carrée de préférence, 512 Ko au plus.">
+      description="Affiché à côté de LinguaKarl pour les membres de l’école. Image JPEG ou PNG, carrée de préférence, 512 Ko au plus.">
       <div className="sc-logo-row">
         <SchoolMark school={school} size={64} />
         <span className="btn btn-outline btn-sm sc-file">

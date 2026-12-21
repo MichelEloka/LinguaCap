@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-Crée la clé d'envoi (upload key) de l'application Android LinguaCap et l'enregistre dans les secrets GitHub.
+Crée la clé d'envoi (upload key) de l'application Android LinguaKarl et l'enregistre dans les secrets GitHub.
 
 .DESCRIPTION
 À lancer une seule fois, depuis la racine du dépôt :
@@ -21,7 +21,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$repository = 'MichelEloka/LinguaCap'
+$repository = 'MichelEloka/LinguaKarl'
 $keyAlias = 'linguacap-upload'
 $passwordVariable = 'LINGUACAP_CLE_ANDROID_MDP'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
@@ -90,7 +90,7 @@ if (-not $SecretsSeulement -and $keyExists) {
 }
 
 Write-Host ''
-Write-Host "Clé d'envoi Android LinguaCap : $keyFile"
+Write-Host "Clé d'envoi Android LinguaKarl : $keyFile"
 Write-Host "Outil de clé : $keytool"
 Write-Host ''
 
@@ -120,7 +120,7 @@ try {
         Set-Item -Path "Env:$passwordVariable" -Value $password
         # PKCS12 : la clé privée est protégée par le mot de passe du fichier (ANDROID_KEY_PASSWORD = ANDROID_KEYSTORE_PASSWORD).
         & $keytool -genkeypair -v -storetype PKCS12 -keystore $keyFile -alias $keyAlias `
-            -keyalg RSA -keysize 4096 -validity 10000 -dname 'CN=LinguaCap, O=LinguaCap' '-storepass:env' $passwordVariable
+            -keyalg RSA -keysize 4096 -validity 10000 -dname 'CN=LinguaKarl, O=LinguaKarl' '-storepass:env' $passwordVariable
         if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $keyFile -PathType Leaf)) {
             throw 'keytool n''a pas pu créer la clé.'
         }

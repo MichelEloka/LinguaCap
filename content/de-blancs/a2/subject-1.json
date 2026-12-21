@@ -3,7 +3,7 @@
   "key": "a2-m1",
   "label": "Sujet 1",
   "title": "Lernen und Weiterbildung",
-  "description": "Sujet 1 : cours à l’université populaire, médiathèque et cours en ligne, formation au travail, groupe d’étude, parcours scolaire et projets.\n\nExamen blanc complet, chronométré : Hören 20 min · Lesen und Schreiben 50 min · Sprechen 15 min. Oral en binôme simulé (partenaire enregistré), sans préparation. Seuil retenu par LinguaCap : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type Start Deutsch 2 / telc Deutsch A2. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "description": "Sujet 1 : cours à l’université populaire, médiathèque et cours en ligne, formation au travail, groupe d’étude, parcours scolaire et projets.\n\nExamen blanc complet, chronométré : Hören 20 min · Lesen und Schreiben 50 min · Sprechen 15 min. Oral en binôme simulé (partenaire enregistré), sans préparation. Seuil retenu par LinguaKarl : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaKarl au format de type Start Deutsch 2 / telc Deutsch A2. LinguaKarl n’est affilié à aucun organisme certificateur.",
   "format": {
     "family": "telc",
     "id": "telc-a2",
@@ -64,12 +64,12 @@
       "mode": "pair",
       "preparationMinutes": 0
     },
-    "mention": "Sujet original LinguaCap au format de type Start Deutsch 2 / telc Deutsch A2. LinguaCap n’est affilié à aucun organisme certificateur."
+    "mention": "Sujet original LinguaKarl au format de type Start Deutsch 2 / telc Deutsch A2. LinguaKarl n’est affilié à aucun organisme certificateur."
   },
   "totalMinutes": 85,
   "writtenMinutes": 70,
   "sources": [
-    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+    "Sujet original LinguaKarl, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
   ],
   "audioProfile": "a2-suite",
   "layer": "content/blancs/source/a2/telc-1.mjs",

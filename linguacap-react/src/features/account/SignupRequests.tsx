@@ -257,7 +257,7 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
           </div>
           {signup.status === 'awaiting_approval' && signup.accessOpened && (
             <Callout tone="info" title="Compte déjà ouvert par l’accès immédiat">
-              La personne utilise déjà LinguaCap. Validez pour clore l’examen (elle n’est pas prévenue), ou refusez : son compte
+              La personne utilise déjà LinguaKarl. Validez pour clore l’examen (elle n’est pas prévenue), ou refusez : son compte
               est alors supprimé, avec ce qu’elle y a fait.
             </Callout>
           )}

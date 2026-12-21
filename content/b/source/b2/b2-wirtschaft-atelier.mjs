@@ -20,7 +20,7 @@ export default {
   objective: 'Rédiger une réclamation formelle détaillée (faits, demande, délai, conséquence), négocier une solution au téléphone, résumer pour un client les conditions générales d’un abonnement, s’entraîner à l’écoute d’un reportage (format B2) et éviter les erreurs typiques des lettres formelles.',
   grammarFocus: [],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap. Personnes, entreprises, conditions générales et grand magasin d’occasion sont fictifs.',
+    'Textes, dialogues et exercices originaux LinguaKarl. Personnes, entreprises, conditions générales et grand magasin d’occasion sont fictifs.',
   ],
 
   vocabulary: [

@@ -120,7 +120,7 @@ export interface QueueItem {
 export const examNames: Record<ExamKind, string> = { midterm: 'Bilan intermédiaire', final: 'Examen de fin de niveau' };
 export const PASSAGE_NAME = 'Examen de passage';
 /** Mention des formats imités (décision Q18 de P2), sur la présentation de l'examen de passage. */
-export const passageMention = 'Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.';
+export const passageMention = 'Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKarl n’est affilié à aucun organisme certificateur.';
 /** Délai entre deux essais et fenêtre de Sprechen (Q10, Q13). */
 export const RETAKE_DAYS = 7;
 /** Écoutes permises par document sonore pendant une épreuve (Q13). */
@@ -176,7 +176,7 @@ export const competenceNames: Record<string, string> = {
 const competenceIcons: Record<string, LucideIcon> = { lecture: BookOpen, ecoute: Headphones, 'expression-ecrite': PenLine, 'expression-orale': Mic };
 const competenceTones: Record<string, string> = { lecture: 'brand', ecoute: 'violet', 'expression-ecrite': 'accent', 'expression-orale': 'success' };
 export const decisions = {
-  validated: { label: 'Validé dans LinguaCap', tone: 'green' as BadgeTone, color: 'var(--brand)', icon: Trophy, kind: 'success' },
+  validated: { label: 'Validé dans LinguaKarl', tone: 'green' as BadgeTone, color: 'var(--brand)', icon: Trophy, kind: 'success' },
   to_consolidate: { label: 'À consolider', tone: 'amber' as BadgeTone, color: 'var(--warning)', icon: RotateCcw, kind: 'warning' },
   completed: { label: 'Bilan corrigé', tone: 'neutral' as BadgeTone, color: 'var(--ink-2)', icon: CheckCircle2, kind: 'brand' },
 };
@@ -514,8 +514,8 @@ export function ResultSummary({ exam, action, reviewHref, extra, certificates, a
   const staff = audience === 'staff';
   const sentence = passage
     ? result.decision === 'validated'
-      ? staff ? `Chaque épreuve atteint son seuil : le niveau ${level} de LinguaCap est validé.`
-        : `Vous avez validé le niveau ${level} de LinguaCap : chaque épreuve atteint son seuil de réussite. Bravo !`
+      ? staff ? `Chaque épreuve atteint son seuil : le niveau ${level} de LinguaKarl est validé.`
+        : `Vous avez validé le niveau ${level} de LinguaKarl : chaque épreuve atteint son seuil de réussite. Bravo !`
       : `${failed.length > 1 ? 'Épreuves sous le seuil' : 'Épreuve sous le seuil'} : ${failedText || 'au moins une épreuve'}.${retake
         ? ` ${staff ? 'Nouvel essai possible' : 'Vous pourrez repasser l’examen, avec un autre sujet,'} à partir du ${retake}.` : ''}`
     : result.decision === 'validated'

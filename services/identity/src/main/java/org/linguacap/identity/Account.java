@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.linguacap.identity.IdentityResource.Profile;
 
 /**
- * Compte LinguaCap complet, utilisé par le service. Le profil public n'en expose qu'une partie.
+ * Compte LinguaKarl complet, utilisé par le service. Le profil public n'en expose qu'une partie.
  * status : active, disabled, pending (inscription publique en attente de validation) ou erased (pierre tombale).
  * languageId : langue apprise par un élève (null tant qu'un élève autonome ne l'a pas choisie, et pour l'équipe).
  * email : copie de l'adresse vérifiée dans Supabase Auth (null avant la première connexion qui la recopie).

@@ -1,5 +1,5 @@
 {
-  "description": "Origine et licence des ressources des parcours LinguaCap A1/A2.",
+  "description": "Origine et licence des ressources des parcours LinguaKarl A1/A2.",
   "sources": [
     {
       "name": "Deutsch im Blick, 2e édition (2017)",
@@ -29,10 +29,10 @@
       "used": "pictogrammes des illustrations composées"
     },
     {
-      "name": "Illustrations LinguaCap (V4)",
-      "author": "LinguaCap",
-      "license": "Illustrations originales LinguaCap ; pictogrammes Lucide sous licence ISC",
-      "credit": "Illustration LinguaCap",
+      "name": "Illustrations LinguaKarl (V4)",
+      "author": "LinguaKarl",
+      "license": "Illustrations originales LinguaKarl ; pictogrammes Lucide sous licence ISC",
+      "credit": "Illustration LinguaKarl",
       "used": "Illustrations des 27 modules ajoutés en V4 : scènes, documents fictifs (affiches, formulaires, horaires, messages, billets, tickets de caisse), horloges, plans et images de choix. Correspondance avec les modules et activités : content/v4/source/images-v4.json.",
       "files": [
         "v4-a1-abc-alphabet.png",

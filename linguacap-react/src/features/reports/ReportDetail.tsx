@@ -1,7 +1,7 @@
 /**
  * Détail d'un signalement pour l'équipe (EVO-048) : élément signalé (« Voir dans l'activité » en mode surlignage, fil du
  * message), auteur et rôle, contexte technique, historique ; actions « Prendre en charge », « Répondre » (visible du
- * signaleur, signée « L'équipe LinguaCap »), « Note interne », « Résoudre », « Rejeter », « Rouvrir » et, pour un message,
+ * signaleur, signée « L'équipe LinguaKarl »), « Note interne », « Résoudre », « Rejeter », « Rouvrir » et, pour un message,
  * « Masquer le message » (administration). À 390 px : plein écran avec retour, actions dans une barre fixée en bas.
  * `ReportHistory` sert aussi à « Mes signalements » (réponses visibles seulement).
  * Retour d'un testeur (cible `feature`, EVO-058) : mêmes actions, libellés de la recette (« Prendre en compte »,
@@ -77,7 +77,7 @@ export function ReportHistory({ report, side }: { report: Report; side: 'reporte
                 <time dateTime={event.createdAt} title={fullMoment(event.createdAt)}>{shortMoment(event.createdAt)}</time></p>
               {event.text && (
                 <div className="rp-history-text">
-                  {side === 'reporter' && event.kind !== 'note' && <span className="rp-signature"><TeamMark size={20} /> L’équipe LinguaCap</span>}
+                  {side === 'reporter' && event.kind !== 'note' && <span className="rp-signature"><TeamMark size={20} /> L’équipe LinguaKarl</span>}
                   <p>{event.text}</p>
                   {side === 'staff' && event.kind !== 'note' && event.visibleToReporter && <small>{feature ? 'Visible du testeur' : 'Visible du signaleur'}</small>}
                 </div>
@@ -180,7 +180,7 @@ function ActionDrawer({ report, action, token, others, onClose, onDone }: {
         {error && <p className="inline-message warning" role="alert">{error}</p>}
         <p className="rp-form-note">
           {action === 'note' ? <><EyeOff size={15} aria-hidden="true" /> Visible de l’équipe seulement.</>
-            : <><TeamMark size={18} /> Le {who} lit ce message signé « L’équipe LinguaCap »{action === 'reply' ? ' et reçoit un avis' : ' avec l’avis de clôture'}.</>}
+            : <><TeamMark size={18} /> Le {who} lit ce message signé « L’équipe LinguaKarl »{action === 'reply' ? ' et reçoit un avis' : ' avec l’avis de clôture'}.</>}
         </p>
       </div>
     </Drawer>

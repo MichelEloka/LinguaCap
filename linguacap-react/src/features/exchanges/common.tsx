@@ -8,7 +8,7 @@ export function PersonAvatar({ name, photoUrl, id, size = 36 }: { name: string; 
   return <Avatar name={name} size={size} src={photoUrl ?? undefined} id={id} />;
 }
 
-/** « L'équipe LinguaCap » : la marque à la place d'un visage. */
+/** « L'équipe LinguaKarl » : la marque à la place d'un visage. */
 export function TeamMark({ size = 36 }: { size?: number }) {
   return (
     <span className="ex-team-mark" aria-hidden="true" style={{ width: size, height: size }}>

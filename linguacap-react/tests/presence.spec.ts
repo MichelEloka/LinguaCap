@@ -22,7 +22,7 @@ type Window = typeof window & {
 const live = (page: Page) => page.waitForFunction(() => (window as Window).linguacapRealtime?.status() === 'live');
 const presence = (page: Page) => page.evaluate(() => (window as Window).linguacapMock?.state().extensions?.presence ?? null);
 
-/** Un contact ferme LinguaCap (état simulé), puis le signal `presence` arrive comme depuis la base. */
+/** Un contact ferme LinguaKarl (état simulé), puis le signal `presence` arrive comme depuis la base. */
 async function goesOffline(page: Page, person: string) {
   await page.evaluate((who) => {
     const store = (window as Window).linguacapMock?.state().extensions?.presence;

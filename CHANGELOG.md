@@ -1,4 +1,6 @@
-# Journal des versions de LinguaCap
+# Journal des versions de LinguaKarl
+
+LinguaKarl s’appelait LinguaCap jusqu’au 21 décembre 2026 : les versions antérieures gardent l’ancien nom.
 
 Chaque mise en production importante porte une **étiquette Git annotée** `vAAAA.MM.JJ.N` (date de la mise en production,
 puis son numéro dans la journée) posée sur le commit publié, et une **version GitHub** du même nom. Le message de

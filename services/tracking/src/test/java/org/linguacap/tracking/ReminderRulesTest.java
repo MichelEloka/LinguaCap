@@ -195,7 +195,7 @@ class ReminderRulesTest {
 
         assertEquals("Message non lu de Mme Weber", ReminderRules.message(LEA, "teacher", "Mme Weber").title());
         assertEquals("Message non lu de votre correcteur", ReminderRules.message(LEA, "reviewer", null).title());
-        assertEquals("Message non lu de l’équipe LinguaCap", ReminderRules.message(LEA, "team", "Admin").title());
+        assertEquals("Message non lu de l’équipe LinguaKarl", ReminderRules.message(LEA, "team", "Admin").title());
         assertEquals("/espace/messages", ReminderRules.message(LEA, "teacher", null).link());
 
         Avis week = ReminderRules.weekly(LEA, 95, 3, 4);

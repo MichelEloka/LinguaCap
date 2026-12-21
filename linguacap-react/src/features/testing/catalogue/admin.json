@@ -206,7 +206,7 @@
         "Se connecter : la feuille « Préparer cet appareil » propose « Autoriser » pour les notifications (ou ouvrir « Mon profil › Préférences », carte « Cet appareil »).",
         "Toucher « Autoriser », puis accepter la demande du navigateur (ou de l’application Android)."
       ],
-      "expected": "La ligne « Notifications » passe à « Autorisées » et l’appareil est abonné sans autre réglage : l’interrupteur « Notifications sur cet appareil » de l’onglet « Notifications » est activé, et le reste après rechargement. Sur iPhone ou iPad, la feuille demande d’abord d’ajouter LinguaCap à l’écran d’accueil ; si les notifications sont bloquées, elle explique comment les autoriser."
+      "expected": "La ligne « Notifications » passe à « Autorisées » et l’appareil est abonné sans autre réglage : l’interrupteur « Notifications sur cet appareil » de l’onglet « Notifications » est activé, et le reste après rechargement. Sur iPhone ou iPad, la feuille demande d’abord d’ajouter LinguaKarl à l’écran d’accueil ; si les notifications sont bloquées, elle explique comment les autoriser."
     },
     {
       "id": "admin.accueil.push-recevoir",
@@ -214,11 +214,11 @@
       "title": "Recevoir une notification sur l’appareil",
       "where": "/espace/notifications",
       "steps": [
-        "Autoriser les notifications sur l’appareil (feuille « Préparer cet appareil » ou « Mon profil › Préférences »), puis fermer LinguaCap.",
+        "Autoriser les notifications sur l’appareil (feuille « Préparer cet appareil » ou « Mon profil › Préférences »), puis fermer LinguaKarl.",
         "Depuis un autre appareil ou un autre compte, envoyer un message à ce compte, ou attendre un nouvel avis de la cloche.",
         "Toucher ou cliquer la notification reçue."
       ],
-      "expected": "En quelques secondes, à toute heure, une notification LinguaCap s’affiche sur l’appareil, avec vibration sur téléphone (« Nouveau message de … » sans le texte du message, ou le titre de l’avis ; « N nouvelles notifications » s’il y en a plusieurs) ; elle ouvre la bonne page. Les rappels gardent leurs heures. Rien quand LinguaCap est ouvert au premier plan, rien pour une catégorie masquée ni pour ce qui a déjà été lu.",
+      "expected": "En quelques secondes, à toute heure, une notification LinguaKarl s’affiche sur l’appareil, avec vibration sur téléphone (« Nouveau message de … » sans le texte du message, ou le titre de l’avis ; « N nouvelles notifications » s’il y en a plusieurs) ; elle ouvre la bonne page. Les rappels gardent leurs heures. Rien quand LinguaKarl est ouvert au premier plan, rien pour une catégorie masquée ni pour ce qui a déjà été lu.",
       "condition": "Notifications activées sur l’appareil"
     },
     {
@@ -459,14 +459,14 @@
     {
       "id": "admin.fiche-eleve.message-equipe",
       "area": "fiche-eleve",
-      "title": "Écrire à un élève au nom de l’équipe LinguaCap",
+      "title": "Écrire à un élève au nom de l’équipe LinguaKarl",
       "where": "/espace/eleves/:learnerId?onglet=messages",
       "steps": [
         "Ouvrir l’onglet « Messages » de la fiche.",
         "Choisir « Équipe » dans « Fil affiché » s’il est proposé.",
         "Écrire un message et cliquer « Envoyer »."
       ],
-      "expected": "Le message apparaît dans le fil ; l’élève le reçoit dans ses messages sous « L’équipe LinguaCap »."
+      "expected": "Le message apparaît dans le fil ; l’élève le reçoit dans ses messages sous « L’équipe LinguaKarl »."
     },
     {
       "id": "admin.fiche-eleve.serie",
@@ -886,7 +886,7 @@
         "Cliquer « Afficher les messages précédents » si le fil est long.",
         "Écrire dans « Écrire à {prénom}… » et cliquer « Envoyer » (ou Ctrl + Entrée)."
       ],
-      "expected": "Le message apparaît aussitôt dans le fil, puis « Lu » quand l’élève l’a lu. L’administration écrit au nom de « L’équipe LinguaCap ».",
+      "expected": "Le message apparaît aussitôt dans le fil, puis « Lu » quand l’élève l’a lu. L’administration écrit au nom de « L’équipe LinguaKarl ».",
       "condition": "Administration ou permission « Correction » ; une conversation existante",
       "only": "correction"
     },
@@ -2152,7 +2152,7 @@
         "Ouvrir la demande marquée « Compte déjà ouvert ».",
         "Lire le cadre en tête de la fiche, puis « Valider l’inscription »."
       ],
-      "expected": "La fiche explique que la personne utilise déjà LinguaCap ; valider clôt l’examen sans prévenir la personne (la demande passe « Validée »). Refuser supprimerait le compte avec ce qu’elle y a fait."
+      "expected": "La fiche explique que la personne utilise déjà LinguaKarl ; valider clôt l’examen sans prévenir la personne (la demande passe « Validée »). Refuser supprimerait le compte avec ce qu’elle y a fait."
     },
     {
       "id": "admin.inscriptions.telephone-obligatoire",
@@ -2374,7 +2374,7 @@
       "steps": [
         "Avec un compte d’administrateur qui n’est pas supra, parcourir la liste des utilisateurs, les invitations et les messages."
       ],
-      "expected": "Le supra administrateur n’apparaît dans aucune liste ; ses actions sont signées « L’équipe LinguaCap »."
+      "expected": "Le supra administrateur n’apparaît dans aucune liste ; ses actions sont signées « L’équipe LinguaKarl »."
     },
     {
       "id": "admin.droits.transfert",
@@ -2459,7 +2459,7 @@
       "where": "/espace/publicites",
       "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Régler les publicités »",
       "steps": [
-        "Couper « Publicités sur LinguaCap ».",
+        "Couper « Publicités sur LinguaKarl ».",
         "Ouvrir l’espace d’un élève (accueil, bibliothèque, fin d’une séance).",
         "Revenir sur « Publicités » et les rétablir."
       ],
@@ -2484,7 +2484,7 @@
       "title": "Naviguer avec la barre du bas",
       "where": "/espace",
       "steps": [
-        "Ouvrir LinguaCap sur un téléphone.",
+        "Ouvrir LinguaKarl sur un téléphone.",
         "Repérer la barre du bas : « Accueil », « Élèves », « Messages », « Questions ».",
         "Toucher « Plus » et ouvrir « Ressources », « Signalements » puis « Utilisateurs »."
       ],
@@ -2598,7 +2598,7 @@
         "Ouvrir la fiche d’un compte (tout rôle, administrateur compris).",
         "Dans la section « Recette », activer « Testeur »."
       ],
-      "expected": "Le compte porte le badge « Testeur », reçoit l’avis « Vous êtes testeur de LinguaCap » et voit le lien « Tests » ; désactiver retire l’espace (ses verdicts restent dans la synthèse).",
+      "expected": "Le compte porte le badge « Testeur », reçoit l’avis « Vous êtes testeur de LinguaKarl » et voit le lien « Tests » ; désactiver retire l’espace (ses verdicts restent dans la synthèse).",
       "condition": "Administrateur"
     },
     {
@@ -2801,7 +2801,7 @@
         "Ouvrir l’onglet « Boîte de réception » et cliquer un avis « À traiter ».",
         "Écrire une réponse dans « Répondre à {prénom} » et cliquer « Envoyer la réponse »."
       ],
-      "expected": "La réponse s’ajoute sous l’avis, signée « L’équipe LinguaCap » ; l’auteur reçoit « L’équipe a répondu à votre avis » dans sa cloche.",
+      "expected": "La réponse s’ajoute sous l’avis, signée « L’équipe LinguaKarl » ; l’auteur reçoit « L’équipe a répondu à votre avis » dans sa cloche.",
       "condition": "Administration"
     },
     {
@@ -2824,7 +2824,7 @@
       "where": "/espace/avis?onglet=boite",
       "steps": [
         "Dans « Boîte de réception », passer de « À traiter » à « Traités » puis « Tous ».",
-        "Filtrer par genre (« LinguaCap en général », « Fonctionnalité », « Commentaire d’une note », « Note de recommandation ») puis par rôle."
+        "Filtrer par genre (« LinguaKarl en général », « Fonctionnalité », « Commentaire d’une note », « Note de recommandation ») puis par rôle."
       ],
       "expected": "La liste suit les filtres et les compteurs des onglets restent justes ; sans résultat, un message l’indique.",
       "condition": "Administration"

@@ -20,7 +20,7 @@ import org.linguacap.common.HttpError;
  * qui répond à une question, textes, débits, ancres d'une question et liens.
  *
  * <p>Messagerie encadrée (Q4) : élève ↔ professeur référent (canal {@code teacher}) ; élève autonome ↔ correcteur
- * désigné ({@code reviewer}) ; tout élève ↔ « L'équipe LinguaCap » ({@code team}, tout administrateur lit et répond) ;
+ * désigné ({@code reviewer}) ; tout élève ↔ « L'équipe LinguaKarl » ({@code team}, tout administrateur lit et répond) ;
  * jamais élève ↔ élève ni professeur ↔ professeur. L'administration lit les autres fils sans y écrire. Un fil dont le
  * canal est fermé (élève devenu autonome, correcteur retiré) reste lisible par l'élève, sans écriture.
  *
@@ -62,7 +62,7 @@ final class ExchangeRules {
     static final int QUESTIONS_PER_DAY = 30;
     static final int OPEN_PER_ELEMENT = 5;
 
-    static final String TEAM_NAME = "L’équipe LinguaCap";
+    static final String TEAM_NAME = "L’équipe LinguaKarl";
     /** Auteur du personnel dont le compte a été effacé (EVO-049) : son nom n'est plus connu de Suivi. */
     static final String FORMER_STAFF = "Ancien membre de l’équipe";
     /** Suiveur dont le compte a été effacé (EVO-049) : ses messages restent, sans son nom. */
@@ -206,7 +206,7 @@ final class ExchangeRules {
         throw HttpError.forbidden(switch (channel) {
             case TEACHER -> "Ce fil est réservé à l’élève et à son professeur référent.";
             case REVIEWER -> "Ce fil est réservé à l’élève et à son correcteur désigné.";
-            default -> "Ce fil est réservé à l’élève et à l’équipe LinguaCap.";
+            default -> "Ce fil est réservé à l’élève et à l’équipe LinguaKarl.";
         });
     }
 
@@ -257,7 +257,7 @@ final class ExchangeRules {
             case TEACHER -> learnerView ? "Votre professeur" : "Professeur référent";
             case REVIEWER -> learnerView ? "Votre correcteur" : "Correcteur";
             case FOLLOWER -> learnerView ? "Votre suiveur" : "Suiveur";
-            default -> learnerView ? TEAM_NAME : "Équipe LinguaCap";
+            default -> learnerView ? TEAM_NAME : "Équipe LinguaKarl";
         };
     }
 

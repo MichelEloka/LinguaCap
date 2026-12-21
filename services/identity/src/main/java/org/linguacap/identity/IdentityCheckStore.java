@@ -32,7 +32,7 @@ class IdentityCheckStore {
     private static final String SELECT = """
             select c.id, c.follower_id, c.document_id, c.mime_type, c.status, c.submitted_at, c.expires_at, c.decided_at,
                    c.refusal_reason, c.file_erased_at, f.display_name as follower_name, f.status as follower_status,
-                   case when d.admin_rank = 'super' then 'L’équipe LinguaCap' else d.display_name end as decided_by_name,
+                   case when d.admin_rank = 'super' then 'L’équipe LinguaKarl' else d.display_name end as decided_by_name,
                    now() as checked_at
             from identity.identity_checks c
             join identity.profiles f on f.id = c.follower_id

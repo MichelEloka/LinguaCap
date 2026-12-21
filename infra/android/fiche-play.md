@@ -1,4 +1,4 @@
-# Fiche Google Play de LinguaCap
+# Fiche Google Play de LinguaKarl
 
 Ce document contient tout ce qu’il faut saisir dans la Play Console pour l’application `org.linguacap.app` : textes de la fiche, visuels, questionnaires (classification, public cible, sécurité des données) et la liste de ce qui bloque encore la publication. Les champs sont donnés dans l’ordre de la Play Console. Les limites de longueur indiquées ont été vérifiées.
 
@@ -14,8 +14,8 @@ Ce document contient tout ce qu’il faut saisir dans la Play Console pour l’a
 
 ## 2. Fiche principale
 
-**Nom de l’application** (30 caractères maximum) : `LinguaCap – Allemand A1 à B2` (28).
-Variante sobre : `LinguaCap`.
+**Nom de l’application** (30 caractères maximum) : `LinguaKarl – Allemand A1 à B2` (28).
+Variante sobre : `LinguaKarl`.
 
 **Description courte** (80 caractères maximum) :
 
@@ -25,10 +25,10 @@ Variante sobre : `LinguaCap`.
 
 **Description complète** (4 000 caractères maximum, environ 1 550 ici) :
 
-> LinguaCap vous fait apprendre l’allemand en français, à votre rythme et avec un objectif clair.
+> LinguaKarl vous fait apprendre l’allemand en français, à votre rythme et avec un objectif clair.
 >
 > UN PARCOURS QUI SUIT VOTRE OBJECTIF
-> Un court test situe votre niveau. Vous indiquez votre objectif, une date et les jours où vous pouvez étudier : LinguaCap en tire un planning de séances, leçon après leçon, avec des bilans réguliers.
+> Un court test situe votre niveau. Vous indiquez votre objectif, une date et les jours où vous pouvez étudier : LinguaKarl en tire un planning de séances, leçon après leçon, avec des bilans réguliers.
 >
 > DES COURS DE A1 À B2
 > Quatre niveaux complets : A1 (23 modules), A2 (20), B1 (24) et B2 (24). Chaque module mêle leçons, exercices et missions tirées de situations de la vie courante.
@@ -52,7 +52,7 @@ Variante sobre : `LinguaCap`.
 
 **Notes de version de la première publication** (500 caractères maximum) :
 
-> Première version Android de LinguaCap : cours, exercices, révisions et messages.
+> Première version Android de LinguaKarl : cours, exercices, révisions et messages.
 
 ## 3. Visuels
 
@@ -100,13 +100,13 @@ Captures pour tablette : facultatives. Sans elles, l’application reste install
 
 Réponses générales :
 - L’application collecte-t-elle des données ? **Oui**.
-- Les partage-t-elle avec des tiers ? **Non**. Supabase, Google Cloud Run, Cloudflare et Resend agissent pour le compte de LinguaCap ; Google ne compte pas ces prestataires comme un partage.
+- Les partage-t-elle avec des tiers ? **Non**. Supabase, Google Cloud Run, Cloudflare et Resend agissent pour le compte de LinguaKarl ; Google ne compte pas ces prestataires comme un partage.
 - Données chiffrées pendant le transfert : **oui** (HTTPS partout).
 - Possibilité de demander la suppression : **oui**. Elle se demande dans « Mon profil › Sécurité », prend effet 14 jours plus tard et peut être annulée d’ici là. URL à indiquer : `https://linguacap.emichfer.org/espace/profil?onglet=securite`. Google demande aussi une page publique qui explique la démarche ; la section « Ce que devient votre compte supprimé » de la politique de confidentialité peut servir.
 
 Types de données collectées (aucune n’est utilisée pour la publicité ni l’analyse marketing) :
 
-| Catégorie Google | Donnée LinguaCap | Obligatoire ? | Finalités à cocher |
+| Catégorie Google | Donnée LinguaKarl | Obligatoire ? | Finalités à cocher |
 |---|---|---|---|
 | Informations personnelles › Nom | Nom affiché | Oui | Fonctionnement de l’application, gestion du compte |
 | Informations personnelles › Adresse e-mail | Adresse de connexion | Oui | Gestion du compte, communications du développeur |
@@ -120,15 +120,15 @@ Types de données collectées (aucune n’est utilisée pour la publicité ni l�
 
 Non collectées : position, contacts, données financières, santé, historique de navigation, identifiants de l’appareil ou publicitaires, fichiers et documents hors de l’application.
 
-**Reconnaissance vocale de l’exercice « À vous »**. Elle est assurée par le moteur vocal du navigateur (Chrome, donc Google). Sur Android, la voix est transmise à Google pour la transcription, et LinguaCap ne reçoit ni le son ni le texte reconnu. Il n’y a donc rien à déclarer dans ce formulaire, mais la politique de confidentialité doit le dire. Phrase proposée pour la section « Qui y accède » :
+**Reconnaissance vocale de l’exercice « À vous »**. Elle est assurée par le moteur vocal du navigateur (Chrome, donc Google). Sur Android, la voix est transmise à Google pour la transcription, et LinguaKarl ne reçoit ni le son ni le texte reconnu. Il n’y a donc rien à déclarer dans ce formulaire, mais la politique de confidentialité doit le dire. Phrase proposée pour la section « Qui y accède » :
 
-> Pendant l’exercice « À vous », la reconnaissance vocale est assurée par votre navigateur (sur Android, le service vocal de Google). LinguaCap ne reçoit ni l’enregistrement ni le texte reconnu ; seul le résultat « réussi » ou « à reprendre » reste sur votre appareil.
+> Pendant l’exercice « À vous », la reconnaissance vocale est assurée par votre navigateur (sur Android, le service vocal de Google). LinguaKarl ne reçoit ni l’enregistrement ni le texte reconnu ; seul le résultat « réussi » ou « à reprendre » reste sur votre appareil.
 
 Le lecteur YouTube du Ciné-club (sans cookie, chargé seulement après accord) est un contenu de Google affiché dans la page, comme sur le site. La politique de confidentialité le mentionne déjà ; rien à ajouter au formulaire.
 
 ## 7. Pays et tests
 
-- Pays conseillés au départ : France, Belgique, Suisse, Luxembourg, Canada, et les pays francophones d’Afrique où LinguaCap a des élèves (par exemple Cameroun, Côte d’Ivoire, Sénégal). À décider par le responsable produit.
+- Pays conseillés au départ : France, Belgique, Suisse, Luxembourg, Canada, et les pays francophones d’Afrique où LinguaKarl a des élèves (par exemple Cameroun, Côte d’Ivoire, Sénégal). À décider par le responsable produit.
 - Parcours conseillé : test interne (jusqu’à 100 testeurs, disponible en quelques minutes), puis test fermé (12 testeurs pendant 14 jours avec un compte personnel), puis production.
 
 ## 8. Compte de démonstration pour les testeurs de Google

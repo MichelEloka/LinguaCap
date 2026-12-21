@@ -19,7 +19,7 @@ export default {
   objective: 'Comprendre un article argumentatif sur le manque de sommeil et une émission sur le stress au travail, s’orienter dans le système de santé, dire comment on atteint un but (indem) et quelle en est la conséquence (sodass, so … dass), exprimer une supposition avec les verbes de modalité au sens subjectif (muss, dürfte, kann, soll).',
   grammarFocus: ['indem-sodass', 'modalverben-subjektiv'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap. Personnes, émission et enquête sont fictives ; les chiffres sont arrondis. Les conseils de santé restent généraux et ne remplacent pas un avis médical.',
+    'Textes, dialogues et exercices originaux LinguaKarl. Personnes, émission et enquête sont fictives ; les chiffres sont arrondis. Les conseils de santé restent généraux et ne remplacent pas un avis médical.',
   ],
 
   vocabulary: [

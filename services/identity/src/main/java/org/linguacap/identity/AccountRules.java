@@ -202,7 +202,7 @@ final class AccountRules {
             throw HttpError.conflict("Vous ne pouvez pas désactiver votre propre compte.");
         }
         if ("disabled".equals(status) && target.is("admin") && target.active() && otherActiveAdmins == 0) {
-            throw HttpError.conflict("LinguaCap doit garder au moins un administrateur actif.");
+            throw HttpError.conflict("LinguaKarl doit garder au moins un administrateur actif.");
         }
     }
 
@@ -222,7 +222,7 @@ final class AccountRules {
             throw HttpError.conflict("Vous ne pouvez pas modifier votre propre rôle.");
         }
         if (target.is("admin") && !"admin".equals(role) && target.active() && otherActiveAdmins == 0) {
-            throw HttpError.conflict("LinguaCap doit garder au moins un administrateur actif.");
+            throw HttpError.conflict("LinguaKarl doit garder au moins un administrateur actif.");
         }
         if (target.is("teacher") && !"teacher".equals(role) && activeLearners > 0) {
             throw HttpError.conflict("Réaffectez d’abord les " + activeLearners + " élève(s) de ce professeur.");
@@ -440,7 +440,7 @@ final class AccountRules {
             throw HttpError.conflict("Ce compte n’est pas actif.");
         }
         if (caller.is("admin") && otherActiveAdmins == 0) {
-            throw HttpError.conflict("Vous êtes le seul administrateur actif : LinguaCap doit en garder au moins un.");
+            throw HttpError.conflict("Vous êtes le seul administrateur actif : LinguaKarl doit en garder au moins un.");
         }
     }
 
@@ -476,10 +476,10 @@ final class AccountRules {
         return checkReason(reason);
     }
 
-    /** LinguaCap garde toujours un administrateur actif qui n'a pas lui-même demandé sa suppression (409). */
+    /** LinguaKarl garde toujours un administrateur actif qui n'a pas lui-même demandé sa suppression (409). */
     static void checkLastAdmin(Account target, long otherAdminsStaying) {
         if (target.is("admin") && target.active() && otherAdminsStaying == 0) {
-            throw HttpError.conflict("LinguaCap doit garder au moins un administrateur actif.");
+            throw HttpError.conflict("LinguaKarl doit garder au moins un administrateur actif.");
         }
     }
 
@@ -514,7 +514,7 @@ final class AccountRules {
             throw HttpError.badRequest("Choisissez une langue.");
         }
         if (!KNOWN_LANGUAGES.contains(code)) {
-            throw HttpError.badRequest("Cette langue n’est pas proposée par LinguaCap.");
+            throw HttpError.badRequest("Cette langue n’est pas proposée par LinguaKarl.");
         }
         if (!openLanguages.contains(code)) {
             throw HttpError.conflict("Cette langue ouvrira bientôt : choisissez une langue déjà disponible.");

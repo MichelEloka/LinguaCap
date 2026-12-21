@@ -19,7 +19,7 @@ export const LISTE = Object.freeze({ min: 4, max: 15 });
 
 /**
  * Mention d'un sujet d'après son format (décision Q6) : MENTION_BLANC('telc-b1') →
- * « Sujet original LinguaCap au format de type Zertifikat Deutsch / telc Deutsch B1. LinguaCap n’est affilié à aucun
+ * « Sujet original LinguaKarl au format de type Zertifikat Deutsch / telc Deutsch B1. LinguaKarl n’est affilié à aucun
  * organisme certificateur. » Ajoutée par la construction à la présentation de chaque sujet (ne l'écrivez pas).
  */
 export function MENTION_BLANC(id) {

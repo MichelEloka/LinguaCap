@@ -3,7 +3,7 @@
   "title": "Test de niveau d’allemand",
   "description": "Ce test situe votre niveau de compréhension de l’allemand, du niveau A1 au niveau B2 du Cadre européen commun de référence pour les langues. Il avance par paliers : chaque palier compte 12 questions, 8 de lecture et 4 d’écoute. Vous passez au palier suivant si vous réussissez au moins deux tiers des questions, sans compétence très en retrait. Les consignes sont en français, les textes et les enregistrements en allemand. Si vous ne connaissez pas la réponse, choisissez « Je ne sais pas » plutôt que de répondre au hasard : votre résultat sera plus juste. Comptez de 10 à 25 minutes.",
   "sources": [
-    "Contenu original LinguaCap, rédigé d’après les descripteurs du CECRL (A1, A2, B1, B2) et les formats de tâches des examens Goethe-Zertifikat A1, A2, B1 et B2 (lecture et écoute) ; aucun texte ni enregistrement n’est repris."
+    "Contenu original LinguaKarl, rédigé d’après les descripteurs du CECRL (A1, A2, B1, B2) et les formats de tâches des examens Goethe-Zertifikat A1, A2, B1 et B2 (lecture et écoute) ; aucun texte ni enregistrement n’est repris."
   ],
   "tiers": [
     {

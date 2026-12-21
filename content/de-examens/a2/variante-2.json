@@ -3,9 +3,9 @@
   "key": "a2-2",
   "label": "Sujet B",
   "title": "Gesundheit, Sport und Ernährung",
-  "description": "Examen de fin du niveau A2 : quatre épreuves chronométrées (Lesen 30 min, Hören 30 min, Schreiben 30 min, Sprechen 15 min), 20 points chacune ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "description": "Examen de fin du niveau A2 : quatre épreuves chronométrées (Lesen 30 min, Hören 30 min, Schreiben 30 min, Sprechen 15 min), 20 points chacune ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKarl n’est affilié à aucun organisme certificateur.",
   "sources": [
-    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+    "Épreuves originales LinguaKarl, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
   ],
   "audioProfile": "a2-suite",
   "layer": "content/examens/source/a2/variante-2.mjs",

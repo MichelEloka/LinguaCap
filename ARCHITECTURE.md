@@ -1,6 +1,6 @@
-# LinguaCap — Architecture des microservices
+# LinguaKarl — Architecture des microservices
 
-LinguaCap propose des parcours d’allemand **A1 et A2 complets**. L’élève suit des cours qui mêlent texte, images, sons et exercices. Le professeur fixe l’objectif, suit l’avancement et corrige les productions. L’administration gère les comptes, le catalogue et les indicateurs. Le [cahier des charges](CAHIER_DES_CHARGES.md) définit les usages, le [backlog](PLAN_FONCTIONNALITES.md) en donne l’ordre de développement et le [plan de déploiement](PLAN_DEPLOIEMENT.md) décrit la CI et la mise en ligne.
+LinguaKarl propose des parcours d’allemand **A1 et A2 complets**. L’élève suit des cours qui mêlent texte, images, sons et exercices. Le professeur fixe l’objectif, suit l’avancement et corrige les productions. L’administration gère les comptes, le catalogue et les indicateurs. Le [cahier des charges](CAHIER_DES_CHARGES.md) définit les usages, le [backlog](PLAN_FONCTIONNALITES.md) en donne l’ordre de développement et le [plan de déploiement](PLAN_DEPLOIEMENT.md) décrit la CI et la mise en ligne.
 
 Le backend cible comporte **six microservices Java 21 avec Quarkus, déployables séparément sur Google Cloud Run**. Une passerelle API Java est déployée sur Cloud Run. Un Worker Cloudflare TypeScript sert l’interface React sur `linguacap.emichfer.org` et relaie les routes API à la passerelle. Les services métier partagent une instance Supabase PostgreSQL pour le pilote avec un schéma privé et un rôle par service. La capacité et la sauvegarde de PostgreSQL restent communes.
 
@@ -39,7 +39,7 @@ flowchart LR
 | Site et proxy | TypeScript, Cloudflare Workers et Wrangler | Fichiers statiques de Vite et relais de `/api/v1` vers Cloud Run. [Routage Cloudflare](https://developers.cloudflare.com/workers/static-assets/binding/) |
 | Passerelle et microservices | Java 21, Quarkus REST, Maven, conteneurs JVM | API JSON et appels entre services avec authentification IAM. [Quarkus](https://quarkus.io/guides/getting-started/) · [Cloud Run](https://docs.cloud.google.com/run/docs/authenticating/service-to-service) |
 | Données | SQL, PostgreSQL Supabase, JDBC | Un rôle SQL par service. Connexion TLS via le pooler Supabase en mode session au pilote. [Connexion Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres) |
-| Identité | Supabase Auth | Comptes, sessions, liens d’invitation et de récupération. LinguaCap décide des rôles pédagogiques et des rattachements. |
+| Identité | Supabase Auth | Comptes, sessions, liens d’invitation et de récupération. LinguaKarl décide des rôles pédagogiques et des rattachements. |
 | Fichiers | Supabase Storage | Compartiments privés pour la médiathèque pédagogique et les productions des élèves. [Accès aux fichiers](https://supabase.com/docs/guides/storage/buckets/fundamentals) |
 | E-mails | Resend via SMTP de Supabase Auth | Invitations et récupération de compte depuis `no-reply@notifications.emichfer.org`, après validation du domaine d’envoi. [SMTP personnalisé](https://supabase.com/docs/guides/auth/auth-smtp) |
 | DNS et automatisation | Cloudflare et GitHub Actions, workflows YAML | Domaine HTTPS `linguacap.emichfer.org`, CI dès l’incrément 1 et livraisons depuis `production`. |

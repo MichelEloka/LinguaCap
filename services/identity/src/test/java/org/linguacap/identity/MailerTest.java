@@ -30,7 +30,7 @@ class MailerTest {
     @Test
     void lesQuatreMessagesSontComposes() {
         Mailer.Message learner = Mailer.compose(Mailer.Kind.SIGNUP_APPROVED, Map.of("role", "learner"), APP);
-        assertEquals("Votre compte LinguaCap est ouvert", learner.subject());
+        assertEquals("Votre compte LinguaKarl est ouvert", learner.subject());
         assertTrue(learner.text().contains("choix de votre objectif"));
         assertTrue(learner.text().contains(APP + "/connexion"));
         Mailer.Message teacher = Mailer.compose(Mailer.Kind.SIGNUP_APPROVED, Map.of("role", "teacher"), APP);
@@ -48,7 +48,7 @@ class MailerTest {
         assertTrue(self.text().contains("Annuler la suppression : " + APP + "/espace"));
         Mailer.Message admin = Mailer.compose(Mailer.Kind.DELETION_SCHEDULED,
                 Map.of("scheduledFor", "23 décembre 2026", "requestedBy", "admin"), APP);
-        assertTrue(admin.text().contains("L’administration de LinguaCap a programmé"));
+        assertTrue(admin.text().contains("L’administration de LinguaKarl a programmé"));
         assertFalse(admin.text().contains("/espace"));
 
         Mailer.Message done = Mailer.compose(Mailer.Kind.DELETION_DONE, Map.of(), APP);
@@ -64,13 +64,13 @@ class MailerTest {
     void lesLiensDAuthentificationSontComposes() {
         String link = "https://projet.supabase.co/auth/v1/verify?token=abc&type=invite&redirect_to=x";
         Mailer.Message invitation = Mailer.compose(Mailer.Kind.INVITATION, Map.of("link", link, "name", "Léa <Durand>"), APP);
-        assertEquals("Votre invitation à LinguaCap", invitation.subject());
+        assertEquals("Votre invitation à LinguaKarl", invitation.subject());
         assertTrue(invitation.text().startsWith("Bonjour Léa <Durand>,\n\n"));
         assertTrue(invitation.text().contains("Activer mon compte : " + link));
         assertTrue(invitation.html().contains("href=\"" + link.replace("&", "&amp;") + "\""));
         assertTrue(invitation.html().contains("Bonjour Léa &lt;Durand&gt;,"));
         assertFalse(invitation.html().contains("<Durand>"));
-        assertTrue(invitation.html().contains("src=\"" + APP + "/brand/linguacap-wordmark.png\""), "logo complet en tête");
+        assertTrue(invitation.html().contains("src=\"" + APP + "/brand/linguakarl-wordmark.png\""), "logo complet en tête");
         assertTrue(invitation.html().contains("#1f5b47"), "bouton à l’accent de la charte");
 
         Mailer.Message signup = Mailer.compose(Mailer.Kind.SIGNUP_CONFIRMATION, Map.of("link", link), APP);

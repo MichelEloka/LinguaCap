@@ -163,7 +163,7 @@ export function renderWorkbook(level, edition = 'V3') {
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LinguaCap · Allemand ${code} · ${escape(edition)}</title>
+<title>LinguaKarl · Allemand ${code} · ${escape(edition)}</title>
 <style>
   :root{font-family:system-ui,sans-serif;color:#182536;background:#f2f6f4;line-height:1.6}
   body{width:min(calc(100% - 2rem),52rem);margin:2rem auto 4rem}
@@ -181,7 +181,7 @@ export function renderWorkbook(level, edition = 'V3') {
   .lexicon th,.lexicon td{text-align:left;vertical-align:top;padding:.35rem;border-bottom:1px solid #d8e3de}
   @media print{body{width:100%;margin:0}header,section,nav{border:0;padding:.5rem}}
 </style>
-<header><h1>Allemand ${code} · LinguaCap ${escape(edition)}</h1>
+<header><h1>Allemand ${code} · LinguaKarl ${escape(edition)}</h1>
   <p>${level.modules.length} modules · ${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} d’activités</p>
   <p>Ouvrez une activité pour lire la consigne et écouter les enregistrements. Répondez avant de consulter la transcription ou la correction.</p>
 </header>

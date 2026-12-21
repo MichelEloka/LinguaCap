@@ -1,5 +1,5 @@
 /**
- * Note de recommandation (EVO-091) : « Recommanderiez-vous LinguaCap ? » de 0 à 10, environ tous les trois mois, sur
+ * Note de recommandation (EVO-091) : « Recommanderiez-vous LinguaKarl ? » de 0 à 10, environ tous les trois mois, sur
  * l'accueil de l'élève, du professeur et du suiveur. Carte dans la page (jamais une fenêtre) : « Pas cette fois » la
  * retire ; le service décide quand elle se montre (14 jours après l'arrivée, puis tous les 90 jours, jamais le jour d'une
  * autre invitation à noter). Un commentaire facultatif devient un avis lu par l'administration.
@@ -13,8 +13,8 @@ import { settlePrompt, usePromptDecision } from './store';
 import './feedback.css';
 
 const questionOf = (role: AccountRole) => (role === 'teacher'
-  ? 'Recommanderiez-vous LinguaCap à un collègue ?'
-  : 'Recommanderiez-vous LinguaCap à un proche ?');
+  ? 'Recommanderiez-vous LinguaKarl à un collègue ?'
+  : 'Recommanderiez-vous LinguaKarl à un proche ?');
 
 export function NpsCard({ token, role }: { token: string; role: AccountRole }) {
   const eligible = role === 'learner' || role === 'teacher' || role === 'follower';
@@ -34,7 +34,7 @@ export function NpsCard({ token, role }: { token: string; role: AccountRole }) {
         <span className="fb-prompt-icon is-done" aria-hidden="true"><CheckCircle2 size={20} /></span>
         <div role="status">
           <h2 id={titleId}>Merci pour votre réponse !</h2>
-          <p>Elle aide l’équipe à faire de LinguaCap un outil que l’on a envie de recommander.</p>
+          <p>Elle aide l’équipe à faire de LinguaKarl un outil que l’on a envie de recommander.</p>
         </div>
       </section>
     );
@@ -71,7 +71,7 @@ export function NpsCard({ token, role }: { token: string; role: AccountRole }) {
         <span className="fb-prompt-icon" aria-hidden="true"><HeartHandshake size={20} /></span>
         <div>
           <h2 id={titleId}>{questionOf(role)}</h2>
-          <p>Une question, une fois par trimestre. Votre réponse n’est lue que par l’équipe LinguaCap.</p>
+          <p>Une question, une fois par trimestre. Votre réponse n’est lue que par l’équipe LinguaKarl.</p>
         </div>
       </div>
       <div className="fb-nps-scale">

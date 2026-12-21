@@ -10,7 +10,7 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
-const INSTALLED = 'LinguaCap est installée : retrouvez-la sur votre écran d’accueil.';
+const INSTALLED = 'LinguaKarl est installée : retrouvez-la sur votre écran d’accueil.';
 
 const banner = (page: Page) => page.getByRole('complementary', { name: 'Installer l’application' });
 const guide = (page: Page) => page.getByRole('dialog', { name: 'Installer l’application' });
@@ -85,7 +85,7 @@ test.describe('Android', () => {
     await expect(page.getByRole('menuitem', { name: 'Mon profil' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Installer l’application' })).toHaveCount(0);
     await page.goto('/application');
-    await expect(page.getByText('LinguaCap est installée sur cet appareil')).toBeVisible();
+    await expect(page.getByText('LinguaKarl est installée sur cet appareil')).toBeVisible();
   });
 });
 
@@ -101,17 +101,17 @@ test.describe('iPhone', () => {
     await expect(first).toContainText('Partager');
     await expect(first).toContainText('Sur l’écran d’accueil');
     // Safari ne propose aucune invite programmable : pas de bouton d'installation direct.
-    await expect(guide(page).getByRole('button', { name: 'Installer LinguaCap' })).toHaveCount(0);
+    await expect(guide(page).getByRole('button', { name: 'Installer LinguaKarl' })).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 
   test('balises de l’écran d’accueil : plein écran, titre, icône et bords de l’écran', async ({ page }) => {
     await asVisitor(page);
     await page.goto('/application');
-    await expect(page.getByRole('heading', { name: 'LinguaCap sur votre téléphone', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'LinguaKarl sur votre téléphone', level: 1 })).toBeVisible();
     const meta = (name: string) => page.locator(`meta[name="${name}"]`);
     await expect(meta('apple-mobile-web-app-capable')).toHaveAttribute('content', 'yes');
-    await expect(meta('apple-mobile-web-app-title')).toHaveAttribute('content', 'LinguaCap');
+    await expect(meta('apple-mobile-web-app-title')).toHaveAttribute('content', 'LinguaKarl');
     await expect(meta('viewport')).toHaveAttribute('content', /viewport-fit=cover/);
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/icons/apple-touch-icon.png');
     const first = page.locator('.ins-platform').first();
@@ -123,29 +123,29 @@ test('vitrine et connexion mènent au guide ; sur ordinateur, l’invite du navi
   await asVisitor(page);
   await page.goto('/?reset=1');
   const section = page.locator('#application');
-  await expect(section.getByRole('heading', { name: 'LinguaCap dans votre poche, sur Android et iPhone.' })).toBeVisible();
+  await expect(section.getByRole('heading', { name: 'LinguaKarl dans votre poche, sur Android et iPhone.' })).toBeVisible();
   await section.getByRole('link', { name: 'Comment l’installer' }).click();
   await expect(page).toHaveURL(/\/application$/);
-  await expect(page.getByRole('heading', { name: 'LinguaCap sur votre téléphone', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'LinguaKarl sur votre téléphone', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Android', level: 3 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'iPhone et iPad', level: 3 })).toBeVisible();
   await expect(page.getByText('Votre appareil')).toHaveCount(0);
   await expect(page.getByText(/Sur ordinateur, Chrome et Edge proposent aussi/)).toBeVisible();
-  await expect(page).toHaveTitle('Application mobile · LinguaCap');
+  await expect(page).toHaveTitle('Application mobile · LinguaKarl');
 
   // Invite refusée : le bouton disparaît (une invite ne sert qu'une fois), rien n'est annoncé.
   await offerInstall(page);
   await page.evaluate(() => { (window as unknown as { __installChoice?: string }).__installChoice = 'dismissed'; });
-  await page.getByRole('button', { name: 'Installer LinguaCap' }).click();
+  await page.getByRole('button', { name: 'Installer LinguaKarl' }).click();
   await expect.poll(() => prompted(page)).toBe(1);
-  await expect(page.getByRole('button', { name: 'Installer LinguaCap' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Installer LinguaKarl' })).toHaveCount(0);
   await expect(page.getByText(INSTALLED)).toHaveCount(0);
 
   await page.getByRole('contentinfo').getByRole('link', { name: 'Application mobile' }).click();
   await expect(page).toHaveURL(/\/application$/);
   await page.goto('/connexion');
   await page.getByRole('link', { name: 'Installer l’application sur votre téléphone' }).click();
-  await expect(page.getByRole('heading', { name: 'LinguaCap sur votre téléphone', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'LinguaKarl sur votre téléphone', level: 1 })).toBeVisible();
 });
 
 test('ordinateur : pas de bandeau dans l’espace, le menu du compte propose le guide', async ({ page }) => {

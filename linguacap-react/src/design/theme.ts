@@ -1,6 +1,6 @@
 /**
  * Thème clair ou sombre (EVO-075). Le choix (« Comme l'appareil », « Clair », « Sombre ») est gardé dans ce navigateur
- * (`localStorage` « linguacap.theme ») ; par défaut, LinguaCap suit le réglage de l'appareil et le suit encore s'il change.
+ * (`localStorage` « linguacap.theme ») ; par défaut, LinguaKarl suit le réglage de l'appareil et le suit encore s'il change.
  *
  * Le thème effectif est posé sur <html data-theme="light|dark"> : avant le premier rendu par le script d'index.html (pas
  * d'éclair blanc au chargement), puis ici à chaque changement. La couleur de la barre du navigateur (`theme-color`) suit.

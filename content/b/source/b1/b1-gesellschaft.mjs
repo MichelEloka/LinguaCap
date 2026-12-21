@@ -14,8 +14,8 @@ export default {
   objective: 'Comprendre une annonce d’association et ses conditions, s’informer sur le bénévolat et faire une démarche simple, en reliant les idées avec des connecteurs doubles (sowohl … als auch, weder … noch) et des relatives (alles, was …).',
   grammarFocus: ['zweiteilige-konnektoren', 'relativsaetze-was-wo'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaCap) : le Sprachcafé d’une association, un changement d’organisation.',
+    'Textes, dialogues et exercices originaux LinguaKarl.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : le Sprachcafé d’une association, un changement d’organisation.',
   ],
   vocabulary: [
     { word: 'Ehrenamt', article: 'das', plural: 'Ehrenämter', partOfSpeech: 'noun', translation: 'le bénévolat, la fonction bénévole',

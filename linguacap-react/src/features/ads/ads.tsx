@@ -1,5 +1,5 @@
 /**
- * Publicités Google AdSense (EVO-085), proprement intégrées à LinguaCap :
+ * Publicités Google AdSense (EVO-085), proprement intégrées à LinguaKarl :
  * - montrées seulement aux comptes dont `GET /me` renvoie `ads.shown` (jamais au supra ni au chef administrateur ;
  *   réglage par compte et réglage général tenus par qui a le droit « Régler les publicités ») ; le script de Google
  *   n'est chargé que pour eux, au premier emplacement affiché ;
@@ -29,7 +29,7 @@ interface AdsState { shown: boolean; child: boolean; placements: readonly AdPlac
 
 const AdsContext = createContext<AdsState>({ shown: false, child: false, placements: [], config: adsense });
 
-/** Identifiants en vigueur : ceux de LinguaCap sur son domaine ; dans le simulateur, ceux d'un test ; sinon aucun. */
+/** Identifiants en vigueur : ceux de LinguaKarl sur son domaine ; dans le simulateur, ceux d'un test ; sinon aucun. */
 function activeConfig(): AdsenseConfig {
   if (!isMockMode) return servesAds(window.location.hostname) ? adsense : { client: '', slots: adsense.slots };
   try {

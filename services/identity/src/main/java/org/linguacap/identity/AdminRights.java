@@ -117,7 +117,7 @@ final class AdminRights {
 
     private static String denied(String right) {
         return switch (right) {
-            case INVITE -> "Votre droit d’inviter a été retiré. Contactez l’administration de LinguaCap.";
+            case INVITE -> "Votre droit d’inviter a été retiré. Contactez l’administration de LinguaKarl.";
             case SIGNUPS_DECIDE -> "Vous n’avez pas le droit de décider des inscriptions.";
             case ADMINS_APPOINT -> "Vous n’avez pas le droit de nommer ou de destituer des administrateurs.";
             case ADMINS_DISABLE -> "Vous n’avez pas le droit de désactiver des administrateurs.";

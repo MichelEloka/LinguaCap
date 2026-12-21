@@ -4,7 +4,7 @@
  * toujours la même, qu'un compte existe ou non. La suite passe par l'e-mail reçu (`/activer-compte`) : avec l'accès
  * immédiat (EVO-095), l'espace s'ouvre aussitôt ; sinon la page « Votre demande est entre les mains de l'équipe » attend
  * la validation. « Continuer avec Google » (EVO-097) remplace le formulaire : l'inscription se termine après Google.
- * EVO-098 : l'étape « profil » demande aussi comment la personne utilise LinguaCap (seule, avec son école, avec un
+ * EVO-098 : l'étape « profil » demande aussi comment la personne utilise LinguaKarl (seule, avec son école, avec un
  * professeur ; professeur indépendant, qui crée ou rejoint son école) : l'intention d'école part avec la demande. Accord
  * facultatif à l'analyse de l'utilisation (décision du 16/12/2026), non coché, à l'envoi.
  */
@@ -117,10 +117,10 @@ function signupPitch(role: SignupRole | null, immediate = true): ReactNode {
   if (role === 'teacher') {
     return (
       <>
-        <h2>Enseignez avec LinguaCap.</h2>
+        <h2>Enseignez avec LinguaKarl.</h2>
         <ul>
           <li><UsersRound size={18} aria-hidden="true" />Suivez vos élèves et leurs progrès séance après séance</li>
-          <li><BookOpenCheck size={18} aria-hidden="true" />Construisez leurs parcours avec le catalogue LinguaCap</li>
+          <li><BookOpenCheck size={18} aria-hidden="true" />Construisez leurs parcours avec le catalogue LinguaKarl</li>
           <li><MessageSquare size={18} aria-hidden="true" />Corrigez et encouragez au même endroit</li>
         </ul>
       </>
@@ -128,7 +128,7 @@ function signupPitch(role: SignupRole | null, immediate = true): ReactNode {
   }
   return (
     <>
-      <h2>Rejoignez LinguaCap.</h2>
+      <h2>Rejoignez LinguaKarl.</h2>
       <ul>
         <li><CalendarCheck2 size={18} aria-hidden="true" />Un planning adapté à votre rythme</li>
         <li><Headphones size={18} aria-hidden="true" />Des leçons avec des voix natives et des exercices corrigés</li>
@@ -332,7 +332,7 @@ function SignupWizard() {
                 <>
                   <label>Présentation
                     <textarea name="motivation" rows={5} value={draft.motivation} maxLength={SIGNUP_LIMITS.motivationMax}
-                      placeholder="Votre parcours, les publics avec qui vous travaillez, ce que vous attendez de LinguaCap…"
+                      placeholder="Votre parcours, les publics avec qui vous travaillez, ce que vous attendez de LinguaKarl…"
                       onChange={(event) => update('motivation', event.target.value)} aria-invalid={Boolean(visibleErrors.motivation)}
                       aria-describedby={`signup-motivation-count${visibleErrors.motivation ? ' signup-motivation-error' : ''}`} />
                     <span className="acct-counter" id="signup-motivation-count">
@@ -379,7 +379,7 @@ function SignupWizard() {
                   J’ai au moins {SIGNUP_LIMITS.minimumAge} ans
                 </Consent>
                 <Consent checked={draft.analytics} onChange={(value) => update('analytics', value)} id="analytics" hint={ANALYTICS_HINT}>
-                  J’accepte que mon utilisation soit analysée pour améliorer LinguaCap
+                  J’accepte que mon utilisation soit analysée pour améliorer LinguaKarl
                 </Consent>
               </fieldset>
               <TurnstileWidget onToken={setCaptcha} resetKey={captchaReset} />
@@ -417,7 +417,7 @@ function RecapRow({ label, value, spoken, onEdit }: { label: string; value: Reac
 }
 
 /** Accord d'analyse (décision du 16/12/2026) : ce que change le choix, et où le revoir. */
-export const ANALYTICS_HINT = 'Facultatif. Sans votre accord, votre compte est exclu des statistiques de LinguaCap. Vous pouvez changer d’avis à tout moment dans Mon profil, onglet Préférences.';
+export const ANALYTICS_HINT = 'Facultatif. Sans votre accord, votre compte est exclu des statistiques de LinguaKarl. Vous pouvez changer d’avis à tout moment dans Mon profil, onglet Préférences.';
 
 /** Case d'accord ; `hint` : précision lue avec la case (accord facultatif). */
 export function Consent({ id, checked, onChange, error, hint, children }: {
@@ -470,7 +470,7 @@ function SignupClosed() {
     <AccessLayout>
       <div className="acc-form acct-state">
         <AccessHead icon={<Clock3 size={24} aria-hidden="true" />} title="Les inscriptions ouvriront bientôt">
-          Pour le moment, on rejoint LinguaCap sur invitation d’un professeur ou de l’équipe.
+          Pour le moment, on rejoint LinguaKarl sur invitation d’un professeur ou de l’équipe.
         </AccessHead>
         <Callout tone="info" title="Vous avez reçu une invitation ?">Ouvrez le lien de l’e-mail reçu pour activer votre compte et choisir votre mot de passe.</Callout>
         <div className="acct-actions">

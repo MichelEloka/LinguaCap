@@ -15,7 +15,7 @@ export default [
       "Das Klavier kostet eintausend Euro.",
     ],
     sources: [
-      "Textes, dialogue et exercices originaux LinguaCap V4.",
+      "Textes, dialogue et exercices originaux LinguaKarl V4.",
       "Repères : Deutsch im Blick, chapitre 1 « Zahlen » ; CECRL A1, échange simple de nombres et de prix ; Goethe-Zertifikat A1, liste de vocabulaire Start Deutsch 1.",
     ],
     guide: [
@@ -81,7 +81,7 @@ export default [
       "Am Freitag arbeite ich von zwei bis sechs Uhr.",
     ],
     sources: [
-      "Textes, dialogue et exercices originaux LinguaCap V4.",
+      "Textes, dialogue et exercices originaux LinguaKarl V4.",
       "Repères : Deutsch im Blick, chapitre 2 « An der Uni » et chapitre 8 sur les métiers, ainsi que la liste de vocabulaire Goethe-Zertifikat A1 Start Deutsch 1.",
     ],
     guide: [

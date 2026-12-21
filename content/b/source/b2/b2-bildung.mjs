@@ -23,7 +23,7 @@ export default {
   title: 'Bildung: Studium, Ausbildung und lebenslanges Lernen',
   objective: 'Comprendre un article argumentatif sur le choix entre études et formation professionnelle, suivre une réunion d’information sur les études en parallèle d’un emploi en prenant des notes, lire et reformuler le style nominal des textes informatifs (participe épithète étendu, nominalisation).',
   grammarFocus: ['partizipialattribut', 'nominalisierung'],
-  sources: ['Textes, réunion d’information, message et exercices originaux LinguaCap.'],
+  sources: ['Textes, réunion d’information, message et exercices originaux LinguaKarl.'],
 
   vocabulary: [
     { word: 'Studium', article: 'das', plural: 'Studien', partOfSpeech: 'noun', translation: 'les études (supérieures)',

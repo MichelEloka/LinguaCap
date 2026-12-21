@@ -7,7 +7,7 @@
   ],
   "audioProfile": "b2-suite",
   "sources": [
-    "Textes, dialogues et exercices originaux LinguaCap. Personnes, lieux de l’émission et copropriété sont fictifs.",
+    "Textes, dialogues et exercices originaux LinguaKarl. Personnes, lieux de l’émission et copropriété sont fictifs.",
     "Repères publics arrondis : objectif de neutralité climatique de l’Allemagne en 2045, prix national du CO₂ croissant depuis 2021, part du chauffage dans la consommation d’énergie (environ un tiers)."
   ],
   "grammarFocus": [
@@ -2184,7 +2184,7 @@
           "text": "Ein versöhnliches Schlusswort. Frau Rautenberg, Herr Hagemeister, vielen Dank für das Gespräch. Und Sie, liebe Hörerinnen und Hörer: Was meinen Sie? Schreiben Sie uns auf unserer Internetseite."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2203,7 +2203,7 @@
           "text": "Die Bürgerinitiative „Gegenwind Krähenbrück“ kündigte an, das Ergebnis zu akzeptieren, auch wenn sie weiterhin einen größeren Abstand zu den Häusern fordert. Bürgermeisterin Rautenberg rechnet damit, dass die ersten Anteile der Genossenschaft im Herbst verkauft werden. Bis zum Baubeginn will die Gemeinde jeden Monat über den Stand der Planung informieren."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2491,7 +2491,7 @@
           "text": "der Einwand, die Einwände"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

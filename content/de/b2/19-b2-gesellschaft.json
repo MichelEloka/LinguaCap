@@ -7,7 +7,7 @@
   ],
   "audioProfile": "b2-suite",
   "sources": [
-    "Textes, dialogues et exercices originaux LinguaCap (ville et personnages fictifs)."
+    "Textes, dialogues et exercices originaux LinguaKarl (ville et personnages fictifs)."
   ],
   "grammarFocus": [
     "relativsaetze-wer-was",
@@ -2268,7 +2268,7 @@
           "text": "Vielen Dank Ihnen dreien. Ich fasse kurz zusammen: Der Bürgerhaushalt ist grundsätzlich willkommen, es gibt aber die Sorge, dass nicht alle erreicht werden, und den Wunsch nach Transparenz. Dann öffnen wir jetzt die Runde für Ihre Fragen. Wer möchte beginnen?"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2292,7 +2292,7 @@
           "text": "Aber im Herbst kam der Bericht der Stadt, in dem genau erklärt wurde, warum. Zwei andere Projekte hatten einfach mehr Stimmen. Und was mich am Ende überzeugt hat: Ein Teil der Bänke wird trotzdem aufgestellt, und zwar aus einem anderen Topf. Dieses Jahr mache ich also wieder mit."
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2493,7 +2493,7 @@
           "text": "ehrenamtlich"
         }
       ],
-      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

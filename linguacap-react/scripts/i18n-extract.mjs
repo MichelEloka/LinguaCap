@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Textes français affichés par LinguaCap (EVO-070), pour le dictionnaire anglais `src/i18n/en.json`.
+ * Textes français affichés par LinguaKarl (EVO-070), pour le dictionnaire anglais `src/i18n/en.json`.
  *
  * L'interface est écrite en français ; en anglais, le traducteur de la page (`src/i18n/translator.ts`) remplace à
  * l'affichage chaque texte connu par sa traduction. Ce script relève ces textes :

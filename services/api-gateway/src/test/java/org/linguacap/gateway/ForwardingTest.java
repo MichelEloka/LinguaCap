@@ -78,7 +78,7 @@ class ForwardingTest {
         static volatile int catalogueStatus = 200;
         /** Profil renvoyé par Identités à `/v1/me` (état d'accès de la vague 3 compris). */
         static volatile String me = OPEN_PROFILE;
-        /** Statut de la réponse de /v1/me (403 : session sans compte LinguaCap, ou compte refusé). */
+        /** Statut de la réponse de /v1/me (403 : session sans compte LinguaKarl, ou compte refusé). */
         static volatile int meStatus = 200;
         static final HttpServer SERVER = start();
 
@@ -579,7 +579,7 @@ class ForwardingTest {
 
     /**
      * Inscription à terminer (EVO-097, première connexion avec Google) : seule route relayée pour une session qui n'a
-     * pas encore de compte LinguaCap (403 SIGNUP_REQUIRED au profil). La session est revérifiée et son adresse vérifiée
+     * pas encore de compte LinguaKarl (403 SIGNUP_REQUIRED au profil). La session est revérifiée et son adresse vérifiée
      * part avec la demande. Tout autre refus du profil arrête la route, comme les autres.
      */
     @Test
@@ -897,7 +897,7 @@ class ForwardingTest {
     void lExportSeTelechargeCommeUnFichier() {
         authorized().when().get("/api/v1/me/export")
                 .then().statusCode(200).contentType(ContentType.JSON).header("Cache-Control", "no-store")
-                .header("Content-Disposition", matchesPattern("^attachment; filename=\"linguacap-mes-donnees-\\d{4}-\\d{2}-\\d{2}\\.json\"$"));
+                .header("Content-Disposition", matchesPattern("^attachment; filename=\"linguakarl-mes-donnees-\\d{4}-\\d{2}-\\d{2}\\.json\"$"));
         authorized().when().get("/api/v1/me/deletion").then().statusCode(200).header("Content-Disposition", nullValue());
     }
 

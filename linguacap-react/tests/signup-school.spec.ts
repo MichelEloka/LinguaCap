@@ -84,9 +84,9 @@ test('élève par e-mail : chemins expliqués, école trouvée par son nom, acco
   await expect(page.locator('.acct-recap')).toContainText('Demande pour rejoindre École des Tilleuls');
 
   // L'accord d'analyse est facultatif et décoché ; la demande part sans lui, puis avec lui.
-  const analytics = page.getByRole('checkbox', { name: /J’accepte que mon utilisation soit analysée pour améliorer LinguaCap/ });
+  const analytics = page.getByRole('checkbox', { name: /J’accepte que mon utilisation soit analysée pour améliorer LinguaKarl/ });
   await expect(analytics).not.toBeChecked();
-  await expect(page.getByText('Facultatif. Sans votre accord, votre compte est exclu des statistiques de LinguaCap.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Facultatif. Sans votre accord, votre compte est exclu des statistiques de LinguaKarl.', { exact: false })).toBeVisible();
   await acceptTerms(page);
   await analytics.check();
   await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
@@ -223,14 +223,14 @@ test('Google, professeur qui rejoint son école : la demande attend le principal
 
 test('Mon profil › Préférences : l’accord d’analyse se donne et se retire à tout moment', async ({ page }) => {
   await page.goto('/espace/profil?as=eleve-parcours&onglet=preferences&reset=1');
-  const consent = page.getByRole('switch', { name: /^J’accepte que mon utilisation soit analysée pour améliorer LinguaCap/ });
+  const consent = page.getByRole('switch', { name: /^J’accepte que mon utilisation soit analysée pour améliorer LinguaKarl/ });
   await expect(consent).toBeEnabled(FIRST_LOAD);
   await expect(consent).not.toBeChecked();
-  await expect(page.getByText('Sans votre accord, votre compte est exclu des statistiques de LinguaCap.')).toBeVisible();
+  await expect(page.getByText('Sans votre accord, votre compte est exclu des statistiques de LinguaKarl.')).toBeVisible();
   await consent.click();
-  await expect(page.getByText('Merci : votre utilisation aidera à améliorer LinguaCap.')).toBeVisible();
+  await expect(page.getByText('Merci : votre utilisation aidera à améliorer LinguaKarl.')).toBeVisible();
   await expect(consent).toBeChecked();
-  await expect(page.getByText('Votre utilisation compte dans les statistiques de LinguaCap.')).toBeVisible();
+  await expect(page.getByText('Votre utilisation compte dans les statistiques de LinguaKarl.')).toBeVisible();
   await expect(page.getByText(/^Accord donné le /)).toBeVisible();
 
   // Gardé par le service : relu à la page suivante.

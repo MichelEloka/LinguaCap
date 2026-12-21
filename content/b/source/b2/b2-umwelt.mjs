@@ -21,7 +21,7 @@ export default {
   objective: 'Comprendre un article de fond et un débat radio sur la transition énergétique, reconnaître le point de vue d’une autrice et les positions d’un débat, formuler prévisions et suppositions au Futur II et concéder une objection sans renoncer à son avis (auch wenn, selbst wenn, wenngleich, zwar … aber).',
   grammarFocus: ['futur2-vermutung', 'konzessiv-auch-wenn'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap. Personnes, lieux de l’émission et copropriété sont fictifs.',
+    'Textes, dialogues et exercices originaux LinguaKarl. Personnes, lieux de l’émission et copropriété sont fictifs.',
     'Repères publics arrondis : objectif de neutralité climatique de l’Allemagne en 2045, prix national du CO₂ croissant depuis 2021, part du chauffage dans la consommation d’énergie (environ un tiers).',
   ],
 

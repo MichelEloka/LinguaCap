@@ -47,10 +47,10 @@ export function bioProblem(value: string, role: AccountRole): string {
 export function visibilityText(role: AccountRole, subject: 'photo' | 'identity' = 'identity'): string {
   const lead = subject === 'photo' ? 'Facultative, visible' : 'Visibles';
   switch (role) {
-    case 'learner': return `${lead} par votre professeur, votre correcteur et l’équipe LinguaCap.`;
-    case 'teacher': return `${lead} par vos élèves et par l’équipe LinguaCap.`;
-    case 'follower': return `${lead} par les élèves que vous suivez et par l’équipe LinguaCap.`;
-    default: return `${lead} par les élèves que vous accompagnez et par l’équipe LinguaCap.`;
+    case 'learner': return `${lead} par votre professeur, votre correcteur et l’équipe LinguaKarl.`;
+    case 'teacher': return `${lead} par vos élèves et par l’équipe LinguaKarl.`;
+    case 'follower': return `${lead} par les élèves que vous suivez et par l’équipe LinguaKarl.`;
+    default: return `${lead} par les élèves que vous accompagnez et par l’équipe LinguaKarl.`;
   }
 }
 

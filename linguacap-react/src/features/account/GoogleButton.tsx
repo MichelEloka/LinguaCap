@@ -1,7 +1,7 @@
 /*
  * Connexion et inscription avec Google (EVO-097) : bouton blanc au « G » de Google, comme le demandent ses règles de
  * présentation. La connexion passe par Supabase Auth ; le retour se fait sur /connexion, qui ouvre l'espace. Une
- * session Google sans compte LinguaCap y termine son inscription (profil, langue, 15 ans ou plus, textes).
+ * session Google sans compte LinguaKarl y termine son inscription (profil, langue, 15 ans ou plus, textes).
  */
 import { useState } from 'react';
 import { isApiMode } from '../../app/config';

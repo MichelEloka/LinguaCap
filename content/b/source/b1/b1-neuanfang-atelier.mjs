@@ -17,8 +17,8 @@ export default {
   objective: 'Se présenter par écrit à un nouveau groupe, raconter à l’oral un tournant de sa vie, réagir au récit des autres et relayer les informations d’un courriel d’accueil.',
   grammarFocus: ['praeteritum-perfekt', 'als-wenn'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap.',
-    'Tâches de production reprises et réécrites du brouillon B1 V1 (LinguaCap) : message après le premier cours, récit d’un nouveau départ.',
+    'Textes, dialogues et exercices originaux LinguaKarl.',
+    'Tâches de production reprises et réécrites du brouillon B1 V1 (LinguaKarl) : message après le premier cours, récit d’un nouveau départ.',
   ],
 
   vocabulary: [

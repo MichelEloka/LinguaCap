@@ -16,7 +16,7 @@ import org.linguacap.common.HttpError;
  * Objectif « obtenir un certificat » (EVO-021, décision Q7 = B), sans accès à la base : choix d'un certificat parmi les
  * équivalences du catalogue (copie de l'entrée : les équivalences n'ont pas d'identifiant stable), date de la session
  * d'examen, deux examens blancs au format dans le dernier niveau et familles d'examens blancs qui valent pour l'objectif.
- * L'examen de passage du dernier niveau reste celui de LinguaCap : le certificat ne décide jamais du parcours.
+ * L'examen de passage du dernier niveau reste celui de LinguaKarl : le certificat ne décide jamais du parcours.
  */
 final class CertificateRules {
     /** Genre d'une activité de séance qui demande un examen blanc complet (EVO-018) au format du certificat visé. */
@@ -38,7 +38,7 @@ final class CertificateRules {
     static final String FAMILY = "[a-z]{2,20}";
     /** Familles d'examens et nom court affiché dans le planning (« Examen blanc au format telc B1 »). */
     static final Map<String, String> FAMILY_LABELS = Map.of("goethe", "Goethe", "telc", "telc", "osd", "ÖSD",
-            "testdaf", "TestDaF", "linguacap", "LinguaCap");
+            "testdaf", "TestDaF", "linguacap", "LinguaKarl");
     private static final DateTimeFormatter FRENCH_DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH);
 
     private CertificateRules() {}
@@ -156,7 +156,7 @@ final class CertificateRules {
 
     /**
      * Examens blancs publiés qui valent pour un certificat : sujets de sa famille et sujets qui la préparent
-     * (format.prepares), banque d'examens blancs et modèles LinguaCap (famille « linguacap »). minutes : épreuves écrites
+     * (format.prepares), banque d'examens blancs et modèles LinguaKarl (famille « linguacap »). minutes : épreuves écrites
      * du sujet le plus long de ces sujets (durée de chaque élément du planning) ; families : familles dont une tentative
      * remise termine l'élément (la famille visée et celles qui la préparent) ; exact : un sujet de la famille visée est
      * publié.

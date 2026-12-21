@@ -200,7 +200,7 @@ class SchoolDatabaseTest {
             UUID admin = UUID.randomUUID();
             UUID outsider = UUID.randomUUID();
             UUID personal = UUID.randomUUID();
-            person(connection, supra, "L’équipe LinguaCap", "admin");
+            person(connection, supra, "L’équipe LinguaKarl", "admin");
             person(connection, admin, "Alice Admin", "admin");
             person(connection, outsider, "Otto Extern", "teacher");
             person(connection, personal, "Paul Perso", "learner");

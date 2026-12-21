@@ -1,6 +1,6 @@
 /*
  * Inscription · profil (EVO-098) : après « J'apprends une langue » ou « J'enseigne », la personne dit comment elle va
- * utiliser LinguaCap, chaque choix expliqué par une phrase :
+ * utiliser LinguaKarl, chaque choix expliqué par une phrase :
  * - élève : seul, à son rythme ; avec son école (recherche par nom ou code d'invitation) ; avec un professeur (lien
  *   d'invitation reçu, sinon l'annuaire « Professeurs » une fois le compte ouvert) ;
  * - professeur : en indépendant ; en créant son école (nom, description) ; en rejoignant son école (recherche par nom).
@@ -46,7 +46,7 @@ const learnerOptions: { value: LearnerPath; icon: ReactNode; title: string; text
   { value: 'solo', icon: <UserRound size={20} aria-hidden="true" />, title: 'Seul, à mon rythme',
     text: 'Un parcours personnalisé, en autonomie. Vous pourrez rejoindre une école ou choisir un professeur plus tard.' },
   { value: 'school', icon: <School size={20} aria-hidden="true" />, title: 'Avec mon école',
-    text: 'Votre établissement utilise LinguaCap : trouvez-le par son nom, ou saisissez le code donné par votre professeur.' },
+    text: 'Votre établissement utilise LinguaKarl : trouvez-le par son nom, ou saisissez le code donné par votre professeur.' },
   { value: 'teacher', icon: <GraduationCap size={20} aria-hidden="true" />, title: 'Avec un professeur',
     text: 'Un professeur vous suit, corrige vos travaux et ajuste votre parcours.' },
 ];
@@ -56,7 +56,7 @@ const teacherOptions: { value: TeacherPath; icon: ReactNode; title: string; text
   { value: 'create', icon: <Building2 size={20} aria-hidden="true" />, title: 'Je crée mon école',
     text: 'Vous en devenez le professeur principal : vous accueillez vos collègues et vos élèves, sur demande ou par un code.' },
   { value: 'join', icon: <UsersRound size={20} aria-hidden="true" />, title: 'Je rejoins mon école',
-    text: 'Votre établissement est déjà sur LinguaCap : son professeur principal accepte votre demande.' },
+    text: 'Votre établissement est déjà sur LinguaKarl : son professeur principal accepte votre demande.' },
 ];
 
 const codeOf = (draft: SchoolDraft) => normalizeSchoolCode(draft.code);

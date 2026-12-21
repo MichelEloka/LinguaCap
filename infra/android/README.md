@@ -1,4 +1,4 @@
-# LinguaCap sur Google Play
+# LinguaKarl sur Google Play
 
 L’application Android est une **Trusted Web Activity** : elle ouvre https://linguacap.emichfer.org/espace dans Chrome, en plein écran et sans barre d’adresse. Le contenu reste celui du site. Une mise à jour du site ne demande donc aucune nouvelle version sur Google Play. Une nouvelle version n’est nécessaire que si l’enveloppe Android change : icône, couleurs, adresse, ou niveau d’API exigé chaque année par Google.
 
@@ -48,7 +48,7 @@ Le workflow se lance aussi à chaque push sur `develop` qui modifie `android/`. 
 ## 4. Créer l’application et activer la signature Google Play
 
 1. Dans la Play Console, cliquer sur **Créer une application** :
-   - Nom : LinguaCap.
+   - Nom : LinguaKarl.
    - Langue par défaut : Français (France).
    - Type : Application, Gratuite.
    - Accepter les déclarations.

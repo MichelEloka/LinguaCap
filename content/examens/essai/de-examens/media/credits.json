@@ -1,12 +1,12 @@
 {
-  "description": "Origine et licence des ressources des examens de passage LinguaCap (A1).",
+  "description": "Origine et licence des ressources des examens de passage LinguaKarl (A1).",
   "sources": [
     {
-      "name": "Exercices LinguaCap",
-      "author": "LinguaCap",
-      "license": "Contenus originaux LinguaCap",
+      "name": "Exercices LinguaKarl",
+      "author": "LinguaKarl",
+      "license": "Contenus originaux LinguaKarl",
       "used": "Textes, dialogues, consignes, questions, explications et productions des examens de passage (A1).",
-      "changes": "formats publics des épreuves imités, aucun sujet officiel repris ; LinguaCap n’est affilié à aucun organisme certificateur"
+      "changes": "formats publics des épreuves imités, aucun sujet officiel repris ; LinguaKarl n’est affilié à aucun organisme certificateur"
     },
     {
       "name": "Piper 1.8 · Thorsten et Kerstin",

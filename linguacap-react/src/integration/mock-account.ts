@@ -325,8 +325,8 @@ async function publicSignup({ body, request }: Context) {
  * immédiat (EVO-095), en attente de validation sinon ; demande « google » déjà vérifiée, textes acceptés. 204.
  */
 async function completeSignup({ body, request, sessionRole }: Context) {
-  if (sessionRole !== 'google-nouveau') throw conflict('Cette adresse a déjà un compte LinguaCap.');
-  if (mockAccounts['google-nouveau']) throw conflict('Cette adresse a déjà un compte LinguaCap.');
+  if (sessionRole !== 'google-nouveau') throw conflict('Cette adresse a déjà un compte LinguaKarl.');
+  if (mockAccounts['google-nouveau']) throw conflict('Cette adresse a déjà un compte LinguaKarl.');
   const fields = await signupFields(body, request, true);
   const settings = await request<{ learner: boolean; teacher: boolean; immediateAccess: boolean }>('/public/signup-settings');
   if (!settings[fields.role]) {
@@ -565,7 +565,7 @@ export function routes(): Route[] {
     ['POST', /^\/me\/deactivation$/, async ({ actor, request }) => {
       if (actor.status !== 'active') throw conflict('Ce compte n’est pas actif.');
       if (actor.role === 'admin' && !state().users.some((user) => user.id !== actor.id && user.role === 'admin' && user.status === 'active')) {
-        throw conflict('Vous êtes le seul administrateur actif : LinguaCap doit en garder au moins un.');
+        throw conflict('Vous êtes le seul administrateur actif : LinguaKarl doit en garder au moins un.');
       }
       Object.assign(actor, { status: 'disabled', selfDeactivatedAt: now() });
       return request('/me');

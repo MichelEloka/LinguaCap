@@ -77,12 +77,12 @@ export const reasonLabels: Record<PracticeReason, string> = {
 };
 /** Famille visée par une recommandation `certificate` (`mock:telc` → `telc`) ; null pour une autre recommandation. */
 export const mockRecommendationFamily = (activityId: string) => /^mock:([a-z]{2,20})$/.exec(activityId)?.[1] ?? null;
-export const recommenderRoleLabels: Record<PracticeRecommenderRole, string> = { teacher: 'votre professeur', reviewer: 'votre correcteur', admin: 'l’équipe LinguaCap' };
+export const recommenderRoleLabels: Record<PracticeRecommenderRole, string> = { teacher: 'votre professeur', reviewer: 'votre correcteur', admin: 'l’équipe LinguaKarl' };
 export const difficultyLabels: Record<number, string> = { 1: 'Découverte', 2: 'Consolidation', 3: 'Défi' };
 
 /** Mention générique des certifications (décision Q18) : jamais de logo ni de nom en titre. */
 export const certificationMention = 'Préparer une certification (format de type Goethe-Zertifikat, telc, ÖSD)';
-export const certificationDisclaimer = 'LinguaCap n’est affilié à aucun organisme certificateur.';
+export const certificationDisclaimer = 'LinguaKarl n’est affilié à aucun organisme certificateur.';
 /** Seuil indicatif par épreuve (Q19). */
 export const DEFAULT_PASS_PERCENT = 60;
 /** Une série passe « à revoir » sous ce score (plan §7.3). */

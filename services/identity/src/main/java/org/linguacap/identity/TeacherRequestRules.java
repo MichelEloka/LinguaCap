@@ -202,7 +202,7 @@ final class TeacherRequestRules {
         }
         if (caller.accompanied()) {
             throw HttpError.forbidden("Vous êtes déjà accompagné par un professeur : pour en changer, contactez "
-                    + "l’administration de LinguaCap.");
+                    + "l’administration de LinguaKarl.");
         }
     }
 

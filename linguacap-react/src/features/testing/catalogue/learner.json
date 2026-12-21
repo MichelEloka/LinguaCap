@@ -860,11 +860,11 @@
     {
       "id": "learner.messages.ecrire-equipe",
       "area": "messages",
-      "title": "Écrire à l’équipe LinguaCap",
+      "title": "Écrire à l’équipe LinguaKarl",
       "where": "/espace/messages",
       "steps": [
         "Ouvrir la conversation de l’équipe (« Compte, parcours, application »).",
-        "Écrire dans « Écrire à l’équipe LinguaCap… » et envoyer."
+        "Écrire dans « Écrire à l’équipe LinguaKarl… » et envoyer."
       ],
       "expected": "Le message part vers l’équipe ; la réponse arrive dans le même fil."
     },
@@ -1110,7 +1110,7 @@
         "Ouvrir le bloc « Examens blancs ».",
         "Filtrer par famille de certificat."
       ],
-      "expected": "Les sujets du niveau s’affichent, dont les « Modèles LinguaCap » ; un examen commencé apparaît comme « Examen blanc en cours »."
+      "expected": "Les sujets du niveau s’affichent, dont les « Modèles LinguaKarl » ; un examen commencé apparaît comme « Examen blanc en cours »."
     },
     {
       "id": "learner.exercices.blanc-presentation",
@@ -1967,7 +1967,7 @@
       "steps": [
         "Parcourir l’espace sur ordinateur, puis sur téléphone."
       ],
-      "expected": "Le logo de l’école apparaît à côté de « LinguaCap » (barre latérale sur ordinateur, barre du haut sur téléphone) sans rien décaler ; l’espace prend la couleur de l’école. Les pages publiques restent en vert.",
+      "expected": "Le logo de l’école apparaît à côté de « LinguaKarl » (barre latérale sur ordinateur, barre du haut sur téléphone) sans rien décaler ; l’espace prend la couleur de l’école. Les pages publiques restent en vert.",
       "condition": "Élève membre d’une école qui a un logo"
     },
     {
@@ -1979,7 +1979,7 @@
         "Ouvrir l’onglet « L’école ».",
         "Cliquer sur « Quitter l’école », puis confirmer."
       ],
-      "expected": "« Vous avez quitté l’école. » s’affiche ; la page propose de nouveau de rejoindre une école et l’espace reprend le vert de LinguaCap.",
+      "expected": "« Vous avez quitté l’école. » s’affiche ; la page propose de nouveau de rejoindre une école et l’espace reprend le vert de LinguaKarl.",
       "condition": "Élève membre d’une école"
     },
     {
@@ -3354,7 +3354,7 @@
         "Ouvrir une séquence et cliquer « Regarder la séquence ».",
         "Sur l’écran d’accord, cliquer « Ou regarder directement sur YouTube »."
       ],
-      "expected": "YouTube s’ouvre dans un nouvel onglet ; la page LinguaCap reste en place."
+      "expected": "YouTube s’ouvre dans un nouvel onglet ; la page LinguaKarl reste en place."
     },
     {
       "id": "learner.cine.lecteur",
@@ -3370,7 +3370,7 @@
     {
       "id": "learner.cine.barre-lecteur",
       "area": "cine",
-      "title": "Piloter la vidéo avec la barre de LinguaCap",
+      "title": "Piloter la vidéo avec la barre de LinguaKarl",
       "where": "/espace/cine/…",
       "steps": [
         "Charger la vidéo d’une séquence.",
@@ -3412,7 +3412,7 @@
       "steps": [
         "Pendant la lecture, cliquer « Regarder sur YouTube » dans la barre (icône seule sur téléphone)."
       ],
-      "expected": "YouTube s’ouvre dans un nouvel onglet au moment regardé ; la vidéo se met en pause dans LinguaCap. Le lien est aux couleurs de LinguaCap, sans logo YouTube redessiné."
+      "expected": "YouTube s’ouvre dans un nouvel onglet au moment regardé ; la vidéo se met en pause dans LinguaKarl. Le lien est aux couleurs de LinguaKarl, sans logo YouTube redessiné."
     },
     {
       "id": "learner.cine.carnet",
@@ -3780,11 +3780,11 @@
       "title": "Être rappelé d’un message non lu",
       "where": "/espace/notifications",
       "steps": [
-        "Recevoir un message de votre professeur, de votre correcteur ou de l’équipe LinguaCap et ne pas l’ouvrir.",
+        "Recevoir un message de votre professeur, de votre correcteur ou de l’équipe LinguaKarl et ne pas l’ouvrir.",
         "Le lendemain (plus de 24 h après), entre 8 h et 20 h, ouvrir la cloche.",
         "Cliquer le rappel."
       ],
-      "expected": "« Message non lu de … » (nom de l’auteur, ou « l’équipe LinguaCap ») ouvre « Mes messages » ; une seule fois par message, et rien si le message a été lu."
+      "expected": "« Message non lu de … » (nom de l’auteur, ou « l’équipe LinguaKarl ») ouvre « Mes messages » ; une seule fois par message, et rien si le message a été lu."
     },
     {
       "id": "learner.notifications.bilan-semaine",
@@ -3831,7 +3831,7 @@
         "Se connecter : la feuille « Préparer cet appareil » propose « Autoriser » pour les notifications (ou ouvrir « Mon profil › Préférences », carte « Cet appareil »).",
         "Toucher « Autoriser », puis accepter la demande du navigateur (ou de l’application Android)."
       ],
-      "expected": "La ligne « Notifications » passe à « Autorisées » et l’appareil est abonné sans autre réglage : l’interrupteur « Notifications sur cet appareil » de l’onglet « Notifications » est activé, et le reste après rechargement. Sur iPhone ou iPad, la feuille demande d’abord d’ajouter LinguaCap à l’écran d’accueil ; si les notifications sont bloquées, elle explique comment les autoriser."
+      "expected": "La ligne « Notifications » passe à « Autorisées » et l’appareil est abonné sans autre réglage : l’interrupteur « Notifications sur cet appareil » de l’onglet « Notifications » est activé, et le reste après rechargement. Sur iPhone ou iPad, la feuille demande d’abord d’ajouter LinguaKarl à l’écran d’accueil ; si les notifications sont bloquées, elle explique comment les autoriser."
     },
     {
       "id": "learner.notifications.push-recevoir",
@@ -3839,11 +3839,11 @@
       "title": "Recevoir une notification sur l’appareil",
       "where": "/espace/notifications",
       "steps": [
-        "Autoriser les notifications sur l’appareil (feuille « Préparer cet appareil » ou « Mon profil › Préférences »), puis fermer LinguaCap.",
+        "Autoriser les notifications sur l’appareil (feuille « Préparer cet appareil » ou « Mon profil › Préférences »), puis fermer LinguaKarl.",
         "Depuis un autre appareil ou un autre compte, envoyer un message à ce compte, ou attendre un nouvel avis de la cloche.",
         "Toucher ou cliquer la notification reçue."
       ],
-      "expected": "En quelques secondes, à toute heure, une notification LinguaCap s’affiche sur l’appareil, avec vibration sur téléphone (« Nouveau message de … » sans le texte du message, ou le titre de l’avis ; « N nouvelles notifications » s’il y en a plusieurs) ; elle ouvre la bonne page. Les rappels gardent leurs heures. Rien quand LinguaCap est ouvert au premier plan, rien pour une catégorie masquée ni pour ce qui a déjà été lu.",
+      "expected": "En quelques secondes, à toute heure, une notification LinguaKarl s’affiche sur l’appareil, avec vibration sur téléphone (« Nouveau message de … » sans le texte du message, ou le titre de l’avis ; « N nouvelles notifications » s’il y en a plusieurs) ; elle ouvre la bonne page. Les rappels gardent leurs heures. Rien quand LinguaKarl est ouvert au premier plan, rien pour une catégorie masquée ni pour ce qui a déjà été lu.",
       "condition": "Notifications activées sur l’appareil"
     },
     {
@@ -4048,7 +4048,7 @@
         "Ouvrir « Mes suiveurs ».",
         "Regarder la ligne de chaque suiveur actif."
       ],
-      "expected": "Le suiveur dont l’équipe LinguaCap a vérifié la pièce d’identité porte le badge « Identité vérifiée » ; les autres n’en ont pas et gardent exactement le même accès.",
+      "expected": "Le suiveur dont l’équipe LinguaKarl a vérifié la pièce d’identité porte le badge « Identité vérifiée » ; les autres n’en ont pas et gardent exactement le même accès.",
       "condition": "Suiveur actif dont la pièce d’identité a été vérifiée"
     },
     {
@@ -4345,7 +4345,7 @@
     {
       "id": "learner.notes.recommandation",
       "area": "notes",
-      "title": "Répondre à « Recommanderiez-vous LinguaCap à un proche ? »",
+      "title": "Répondre à « Recommanderiez-vous LinguaKarl à un proche ? »",
       "where": "/espace",
       "steps": [
         "Sur « Aujourd’hui », lire la carte de recommandation.",

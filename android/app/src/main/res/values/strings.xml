@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">LinguaCap</string>
+    <string name="app_name" translatable="false">LinguaKarl</string>
     <string name="launch_url" translatable="false">https://linguacap.emichfer.org/espace</string>
     <string name="web_manifest_url" translatable="false">https://linguacap.emichfer.org/manifest.webmanifest</string>
 

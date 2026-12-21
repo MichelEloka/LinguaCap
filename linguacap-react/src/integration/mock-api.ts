@@ -1,5 +1,5 @@
 /*
- * Simulateur en mémoire de l'API LinguaCap, pour développer les écrans sans services (`npm run dev:mock`).
+ * Simulateur en mémoire de l'API LinguaKarl, pour développer les écrans sans services (`npm run dev:mock`).
  *
  * - Chargé seulement en développement quand VITE_LINGUACAP_MOCK=1 (voir api.ts) : jamais dans un build.
  * - Rôle choisi par `?as=eleve-autonome | eleve-suivi | eleve-parcours | professeur | professeur-nouveau | admin | equipe`,
@@ -3746,9 +3746,9 @@ const routes: Route[] = [
 function actorOf(token: string | undefined): UserRec {
   const role = token?.startsWith('mock-') ? token.slice(5) : '';
   const user = mockAccounts[role] ? userById(mockAccounts[role]) : undefined;
-  // Session Google sans compte LinguaCap (EVO-097) : comme Identités, l'inscription reste à terminer.
+  // Session Google sans compte LinguaKarl (EVO-097) : comme Identités, l'inscription reste à terminer.
   if (!user && role === 'google-nouveau') {
-    throw new HttpError(403, 'SIGNUP_REQUIRED', 'Terminez votre inscription pour ouvrir votre espace LinguaCap.');
+    throw new HttpError(403, 'SIGNUP_REQUIRED', 'Terminez votre inscription pour ouvrir votre espace LinguaKarl.');
   }
   if (!user) throw new HttpError(401, 'UNAUTHENTICATED', 'Session requise.');
   if (user.status === 'disabled' && !user.selfDeactivatedAt) throw forbidden('Ce compte est désactivé.');
@@ -3839,7 +3839,7 @@ const PUBLIC_ROUTES: readonly string[] = ['GET /health', 'GET /public/languages'
 /** Écoles de l'inscription (EVO-098), lues sans session : recherche par nom et école d'un code d'invitation. */
 const PUBLIC_SCHOOLS = /^\/public\/schools(\/code\/[^/]+)?$/;
 const restrictedMessages: Record<string, string> = {
-  pending_approval: 'Votre demande d’inscription attend la validation de l’équipe LinguaCap.',
+  pending_approval: 'Votre demande d’inscription attend la validation de l’équipe LinguaKarl.',
   deletion_scheduled: 'La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.',
   deactivated: 'Vous avez désactivé ce compte : réactivez-le pour retrouver votre espace.',
 };
@@ -4336,7 +4336,7 @@ const V4_DETAILS: Record<string, MockV4Detail> = {
     ],
   },
   'a1-hallo-nachsprechen': {
-    lesson: { title: 'Nachsprechen — Répéter', description: 'Écoutez chaque phrase, puis répétez-la à voix haute avec le bouton « Parler ». Votre navigateur reconnaît ce que vous dites et LinguaCap le compare à la phrase modèle.\n\nAprès trois essais, vous pouvez passer à la suite : la phrase sera notée « à revoir ». Sans reconnaissance vocale, enregistrez-vous pour votre professeur.' },
+    lesson: { title: 'Nachsprechen — Répéter', description: 'Écoutez chaque phrase, puis répétez-la à voix haute avec le bouton « Parler ». Votre navigateur reconnaît ce que vous dites et LinguaKarl le compare à la phrase modèle.\n\nAprès trois essais, vous pouvez passer à la suite : la phrase sera notée « à revoir ». Sans reconnaissance vocale, enregistrez-vous pour votre professeur.' },
     transcript: null,
     questions: [
       speak('s1', 'Guten Morgen!', 'Le « g » de « Guten » est toujours dur, comme dans « gâteau » ; le « r » de « Morgen » se prononce au fond de la gorge.'),
@@ -4890,7 +4890,7 @@ Object.assign(VOCABULARY, B1_VOCABULARY);
 const keyword = (word: string, translation: string, article: FilmKeyword['article'] = null, plural: string | null = null, note: string | null = null): FilmKeyword =>
   ({ word, article, plural, translation, note });
 const DW_CREDIT = 'Film : Nicos Weg, Deutsche Welle (Deutsch lernen mit der DW), lecteur YouTube';
-const DW_LICENSE = 'Vidéo de la Deutsche Welle lue dans le lecteur officiel de YouTube, jamais copiée. Questions, résumés et explications : contenus LinguaCap originaux.';
+const DW_LICENSE = 'Vidéo de la Deutsche Welle lue dans le lecteur officiel de YouTube, jamais copiée. Questions, résumés et explications : contenus LinguaKarl originaux.';
 const DW_COURSE = 'https://learngerman.dw.com/de/nicos-weg/c-36519687';
 
 function cineFilm(level: LevelCode, videoId: string, minutes: number, description: string, sequences: Omit<FilmSequenceFields, 'position'>[]): FilmRec {

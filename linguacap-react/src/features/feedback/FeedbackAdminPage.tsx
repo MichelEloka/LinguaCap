@@ -229,7 +229,7 @@ function FeedbackDetail({ token, item, onChanged, onBack }: {
           <label htmlFor="fb-reply-text">Répondre à {first}</label>
           <textarea id="fb-reply-text" rows={3} maxLength={feedbackLimits.reply} value={reply} onChange={(event) => { setReply(event.target.value); setError(''); }}
             placeholder="Merci pour votre avis…" />
-          <small className="ex-field-hint">Signée « L’équipe LinguaCap » ; {first} est prévenu dans la cloche.</small>
+          <small className="ex-field-hint">Signée « L’équipe LinguaKarl » ; {first} est prévenu dans la cloche.</small>
           <div className="fb-detail-actions">
             <button type="submit" className="btn btn-primary btn-sm" disabled={busy || !reply.trim()}><Send size={15} aria-hidden="true" /> Envoyer la réponse</button>
           </div>
@@ -384,7 +384,7 @@ export function FeedbackAdminPage({ token }: { token: string }) {
   return (
     <div className="fb-page fb-admin">
       <PageHeading title="Avis et notes"
-        description="Ce que les utilisateurs pensent de LinguaCap : notes des contenus, note de recommandation et avis, pour décider quoi améliorer." />
+        description="Ce que les utilisateurs pensent de LinguaKarl : notes des contenus, note de recommandation et avis, pour décider quoi améliorer." />
       <Tabs label="Avis et notes" idPrefix="fb" value={tab} onChange={change} tabs={[
         { id: 'tableau', label: 'Tableau de bord', icon: <LayoutDashboard size={16} aria-hidden="true" /> },
         { id: 'contenus', label: 'Contenus à revoir', icon: <TriangleAlert size={16} aria-hidden="true" />, ...(counts ? { count: counts.low } : {}) },

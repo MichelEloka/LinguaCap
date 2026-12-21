@@ -1,5 +1,5 @@
 /*
- * Publicités (EVO-085) : un cadre discret, aux couleurs de LinguaCap, sous la mention « Publicité ». Replié tant que
+ * Publicités (EVO-085) : un cadre discret, aux couleurs de LinguaKarl, sous la mention « Publicité ». Replié tant que
  * Google n'a pas servi d'annonce, retiré s'il n'en a pas (`data-ad-status="unfilled"`).
  */
 .ad-slot { display: grid; gap: .4rem; min-width: 0; }

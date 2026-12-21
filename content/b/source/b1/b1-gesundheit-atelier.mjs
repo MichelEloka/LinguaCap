@@ -19,8 +19,8 @@ export default {
   objective: 'Écrire un message formel court pour déplacer un rendez-vous et demander une attestation, conseiller un ami à l’oral, relayer les consignes d’un cabinet pour une proche et s’entraîner à comprendre une longue conversation.',
   grammarFocus: [],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap. Situations fictives : les conseils de santé restent généraux et ne remplacent pas un avis médical.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaCap) : déplacer un rendez-vous, demander une confirmation au secrétariat.',
+    'Textes, dialogues et exercices originaux LinguaKarl. Situations fictives : les conseils de santé restent généraux et ne remplacent pas un avis médical.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : déplacer un rendez-vous, demander une confirmation au secrétariat.',
   ],
 
   vocabulary: [

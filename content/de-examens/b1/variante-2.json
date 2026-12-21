@@ -3,9 +3,9 @@
   "key": "b1-2",
   "label": "Sujet B",
   "title": "Gesundheit und Ernährung",
-  "description": "Examen de fin du niveau B1 : quatre épreuves chronométrées (Lesen 65 min, Hören 40 min, Schreiben 60 min, Sprechen 15 min) ; Lesen et Hören sur 30 points, Schreiben et Sprechen sur 100 ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "description": "Examen de fin du niveau B1 : quatre épreuves chronométrées (Lesen 65 min, Hören 40 min, Schreiben 60 min, Sprechen 15 min) ; Lesen et Hören sur 30 points, Schreiben et Sprechen sur 100 ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKarl n’est affilié à aucun organisme certificateur.",
   "sources": [
-    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+    "Épreuves originales LinguaKarl, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
   ],
   "audioProfile": "b1-suite",
   "layer": "content/examens/source/b1/variante-2.mjs",

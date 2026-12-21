@@ -7,7 +7,7 @@ export function ParentalConsentCheck({ checked, onChange }: { checked: boolean; 
   return (
     <label className="parental-consent">
       <input type="checkbox" name="parentalConsent" required checked={checked} onChange={(event) => onChange(event.target.checked)} />
-      <span>J’ai l’accord écrit d’un parent ou du représentant légal de cet élève pour son inscription à LinguaCap.</span>
+      <span>J’ai l’accord écrit d’un parent ou du représentant légal de cet élève pour son inscription à LinguaKarl.</span>
     </label>
   );
 }

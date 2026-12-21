@@ -3,7 +3,7 @@
   "key": "b1-m1",
   "label": "Sujet 1",
   "title": "Umwelt und Alltag",
-  "description": "Un examen blanc complet sur l’environnement au quotidien : réparer plutôt que jeter, acheter local, économiser l’énergie, réduire les déchets et se déplacer autrement.\n\nExamen blanc complet, chronométré : Lesen 65 min · Hören 40 min · Schreiben 60 min · Sprechen 15 min. Oral en binôme simulé (partenaire enregistré), sans préparation. Seuil retenu par LinguaCap : 60 % dans chaque épreuve. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type Zertifikat B1 (Goethe-Institut et ÖSD). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "description": "Un examen blanc complet sur l’environnement au quotidien : réparer plutôt que jeter, acheter local, économiser l’énergie, réduire les déchets et se déplacer autrement.\n\nExamen blanc complet, chronométré : Lesen 65 min · Hören 40 min · Schreiben 60 min · Sprechen 15 min. Oral en binôme simulé (partenaire enregistré), sans préparation. Seuil retenu par LinguaKarl : 60 % dans chaque épreuve. Corrigé détaillé après la remise.\n\nSujet original LinguaKarl au format de type Zertifikat B1 (Goethe-Institut et ÖSD). LinguaKarl n’est affilié à aucun organisme certificateur.",
   "format": {
     "family": "goethe",
     "id": "goethe-b1",
@@ -48,12 +48,12 @@
       "mode": "pair",
       "preparationMinutes": 0
     },
-    "mention": "Sujet original LinguaCap au format de type Zertifikat B1 (Goethe-Institut et ÖSD). LinguaCap n’est affilié à aucun organisme certificateur."
+    "mention": "Sujet original LinguaKarl au format de type Zertifikat B1 (Goethe-Institut et ÖSD). LinguaKarl n’est affilié à aucun organisme certificateur."
   },
   "totalMinutes": 180,
   "writtenMinutes": 165,
   "sources": [
-    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+    "Sujet original LinguaKarl, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
   ],
   "audioProfile": "b1-suite",
   "layer": "content/blancs/source/b1/goethe-1.mjs",

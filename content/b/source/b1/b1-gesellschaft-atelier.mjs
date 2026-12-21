@@ -18,8 +18,8 @@ export default {
   title: 'Gesellschaft, atelier : transmettre une information, réagir à un exposé',
   objective: 'Postuler par écrit pour une activité bénévole, reformuler une information compliquée pour un nouveau venu, suivre une discussion à la radio et réagir à un exposé par un retour et une question.',
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaCap) : reformuler pour un nouveau venu, informer les bénévoles.',
+    'Textes, dialogues et exercices originaux LinguaKarl.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : reformuler pour un nouveau venu, informer les bénévoles.',
   ],
   vocabulary: [
     { word: 'Bewerbung', article: 'die', plural: 'Bewerbungen', partOfSpeech: 'noun', translation: 'la candidature',

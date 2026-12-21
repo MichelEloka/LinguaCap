@@ -28,7 +28,7 @@ export type LinkViewer = 'learner' | 'staff';
 function inviterText(link: FollowerLink, viewer: LinkViewer) {
   if (link.invitedByRole === 'learner') return viewer === 'learner' ? 'par vous' : 'par l’élève';
   if (link.invitedByName) return `par ${link.invitedByName}`;
-  return link.invitedByRole === 'admin' ? 'par l’équipe LinguaCap' : 'par le professeur';
+  return link.invitedByRole === 'admin' ? 'par l’équipe LinguaKarl' : 'par le professeur';
 }
 const endedBy: Record<string, Record<LinkViewer, string>> = {
   learner: { learner: 'par vous', staff: 'par l’élève' },

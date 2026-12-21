@@ -176,7 +176,7 @@ public class FollowerResource {
 
     /**
      * Envoie le lien d'activation d'un suiveur. Une adresse qui a déjà un compte d'authentification inconnu de
-     * LinguaCap ne reçoit rien et la réponse ne change pas ; Supabase indisponible : 503, le prochain essai renverra
+     * LinguaKarl ne reçoit rien et la réponse ne change pas ; Supabase indisponible : 503, le prochain essai renverra
      * l'invitation (jamais envoyée) sans créer de second lien.
      */
     private void deliver(Account caller, FollowerStore.Delivery delivery) {

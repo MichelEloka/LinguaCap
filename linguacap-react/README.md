@@ -1,6 +1,6 @@
-# LinguaCap — Frontend
+# LinguaKarl — Frontend
 
-Application React et TypeScript issue de la maquette de LinguaCap. Les visuels de référence sont dans [maquettes](../maquettes/). Les espaces élève, professeur et administration partagent un même scénario de démonstration.
+Application React et TypeScript issue de la maquette de LinguaKarl. Les visuels de référence sont dans [maquettes](../maquettes/). Les espaces élève, professeur et administration partagent un même scénario de démonstration.
 
 ## Démarrer en local
 

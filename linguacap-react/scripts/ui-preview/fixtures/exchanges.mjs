@@ -77,7 +77,7 @@ export const screens = [
 
 const learner = profiles.learner;
 const teacher = profiles.teacher;
-const TEAM = 'L’équipe LinguaCap';
+const TEAM = 'L’équipe LinguaKarl';
 const staffMessages = messages.map((message) => ({
   id: message.id, authorId: teacher.id, authorRole: 'teacher', authorName: teacher.displayName, text: message.text,
   sentAt: message.sentAt, alertId: null,

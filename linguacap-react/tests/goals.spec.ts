@@ -46,7 +46,7 @@ test('accueil : certificat visé, examens blancs au format, date de session refu
   await page.getByRole('group', { name: 'Certificats de niveau A1' }).getByRole('radio', { name: /telc Deutsch A1/ }).check();
   const choice = page.locator('.cg-choice');
   await expect(choice).toContainText('Objectif : telc Deutsch A1');
-  await expect(choice).toContainText('validé par l’examen de passage LinguaCap');
+  await expect(choice).toContainText('validé par l’examen de passage LinguaKarl');
   await expect(choice).toContainText(affiliation);
   await expect(page.locator('.cg-mocks')).toContainText('2 examens blancs au format telc A1');
   await expect(page.locator('.cg-mocks')).toContainText('après le bilan intermédiaire, puis juste avant l’examen de passage');
@@ -72,10 +72,10 @@ test('accueil : certificat visé, examens blancs au format, date de session refu
   await page.getByRole('button', { name: /Voir mon planning/ }).click();
   await expect(page.getByRole('heading', { name: 'Voici votre planning' })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: /Valider mon planning/ }).click();
-  // « C'est parti » : nom exact de l'examen sous le récapitulatif, sans logo, avec le rappel que LinguaCap ne le délivre pas.
+  // « C'est parti » : nom exact de l'examen sous le récapitulatif, sans logo, avec le rappel que LinguaKarl ne le délivre pas.
   const start = page.locator('.lo-start-certificate');
   await expect(start).toContainText('Objectif : telc Deutsch A1', { timeout: 30_000 });
-  await expect(start).toContainText('LinguaCap prépare à cet examen sans le délivrer');
+  await expect(start).toContainText('LinguaKarl prépare à cet examen sans le délivrer');
   await expect(start.locator('img')).toHaveCount(0);
   await expect(page.getByRole('complementary', { name: 'Votre carnet de route' })).toContainText('telc Deutsch A1');
   await page.getByRole('link', { name: 'Aller à mon accueil' }).click();

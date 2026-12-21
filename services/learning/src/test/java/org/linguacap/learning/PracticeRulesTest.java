@@ -304,7 +304,7 @@ class PracticeRulesTest {
         PracticeRecommendation older = proposal("a1-x-oral-01", "admin", "Avec la grille", "2026-11-25T08:00:00Z", null);
         List<Recommendation> withNote = PracticeRules.overview("de", levels, levels.get(0), new Inputs(PRACTICE_TRACK, null,
                 freshGrades, MISSIONS, List.of(older), Context.NONE)).recommendations();
-        assertEquals("Proposée par l’équipe LinguaCap : « Avec la grille »", withNote.stream()
+        assertEquals("Proposée par l’équipe LinguaKarl : « Avec la grille »", withNote.stream()
                 .filter(item -> "teacher".equals(item.reason())).findFirst().orElseThrow().text());
         assertTrue(PracticeRules.doneSince(null, "2026-11-25T09:00:00+01:00", "2026-11-25T07:00:00Z"));
         assertFalse(PracticeRules.doneSince(new PracticeRules.LastResult(1, 2, "2026-11-25T07:59:00+01:00"), null,
@@ -382,9 +382,9 @@ class PracticeRulesTest {
                  'format':{'family':'telc','label':'Format de type telc Deutsch A1'},
                  'attempts':[{'status':'abandoned','submittedAt':null,'startedAt':'2026-11-26T08:00:00Z'},
                              {'status':'graded','submittedAt':'2026-11-20T10:00:00Z','startedAt':'2026-11-20T08:00:00Z'}]}]},
-              {'family':'linguacap','label':'Modèles LinguaCap','subjects':[
+              {'family':'linguacap','label':'Modèles LinguaKarl','subjects':[
                 {'source':'model','number':null,'model':1,'key':'a1-c1','title':'Modèle 1 · Premiers pas',
-                 'format':{'family':'linguacap','label':'Modèle LinguaCap A1 · format de type Goethe-Zertifikat, telc, ÖSD'},
+                 'format':{'family':'linguacap','label':'Modèle LinguaKarl A1 · format de type Goethe-Zertifikat, telc, ÖSD'},
                  'attempts':[]}]}]}
             """);
 
@@ -413,7 +413,7 @@ class PracticeRulesTest {
     void leSujetProposeDoitEtrePublieAuNiveauIndique() {
         assertEquals("Arbeit und Freizeit", PracticeRules.listedMockSubject(MOCK_LISTING, "B1", "b1-m3").path("title").asText());
         assertEquals("Modell 1 · Alltag und Freizeit",
-                PracticeRules.listedMockSubject(MOCK_LISTING, "B1", "b1-c1").path("title").asText(), "modèle LinguaCap");
+                PracticeRules.listedMockSubject(MOCK_LISTING, "B1", "b1-c1").path("title").asText(), "modèle LinguaKarl");
         assertNull(PracticeRules.listedMockSubject(MOCK_LISTING, "B1", "b1-m2"), "sujet non publié");
         assertNull(PracticeRules.listedMockSubject(MOCK_LISTING, "B1", "b1-c2"), "modèle absent");
         assertNull(PracticeRules.listedMockSubject(MOCK_LISTING, "A1", "b1-m3"), "clé d'un autre niveau que celui indiqué");
@@ -439,7 +439,7 @@ class PracticeRulesTest {
 
         PracticeRecommendation model = new PracticeRecommendation(UUID.randomUUID(), LEARNER, "A1", "a1-c1", TEACHER, "reviewer", "",
                 "2026-11-25T08:00:00Z", null);
-        assertEquals("Sujet complet, modèle LinguaCap A1 · format de type Goethe-Zertifikat, telc, ÖSD, proposé par votre correcteur.",
+        assertEquals("Sujet complet, modèle LinguaKarl A1 · format de type Goethe-Zertifikat, telc, ÖSD, proposé par votre correcteur.",
                 withMocks(List.of(model), MOCK_LIST).get(0).text());
         JsonNode unnamed = json(MOCK_LIST.toString().replace("\"label\":\"Format de type telc Deutsch A1\"", "\"label\":\"\""));
         assertEquals("Sujet complet proposé par votre professeur : « Avant la session de mars »",

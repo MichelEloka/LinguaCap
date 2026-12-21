@@ -258,7 +258,7 @@ public class TrackingErasure {
      * Données de la personne tenues par Suivi : messages de ses fils (élève) et messages qu'elle a écrits ailleurs
      * (personnel), ses questions et ses réponses, ses signalements avec les réponses visibles (retours de testeur
      * compris), ses avis et ses réglages, ses verdicts et ses avis sur les modules de testeur (EVO-058), ses avis sur
-     * LinguaCap avec les réponses de l'équipe, ses notes, ses réponses à la note de recommandation et les invitations à
+     * LinguaKarl avec les réponses de l'équipe, ses notes, ses réponses à la note de recommandation et les invitations à
      * noter qui lui ont été montrées (EVO-091). Les auteurs du personnel sont désignés par leur rôle, jamais par leur nom.
      */
     static ObjectNode export(Connection connection, ObjectMapper json, UUID userId) throws SQLException {

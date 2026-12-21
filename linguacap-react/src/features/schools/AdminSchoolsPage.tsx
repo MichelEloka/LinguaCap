@@ -76,7 +76,7 @@ export function AdminSchoolsPage({ profile, token }: { profile: Profile; token: 
 
   return (
     <div className="staff-page sc-page">
-      <PageHeading title="Écoles" description="Les écoles de LinguaCap, leurs membres, leurs demandes et leurs réglages. Une école suspendue n’apparaît plus ; une école supprimée garde sa fiche, sans membre." />
+      <PageHeading title="Écoles" description="Les écoles de LinguaKarl, leurs membres, leurs demandes et leurs réglages. Une école suspendue n’apparaît plus ; une école supprimée garde sa fiche, sans membre." />
       {!canManage && <p className="inline-message" role="status">{`Vous consultez les écoles sans pouvoir les modifier. ${manageHint}`}</p>}
       <section className="kit-card is-flush admin-panel lc-enter" aria-labelledby="sc-list-title">
         <h2 id="sc-list-title" className="sr-only">Liste des écoles</h2>

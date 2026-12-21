@@ -132,7 +132,7 @@ export function ExamVariantsView({ variants, mock = false }: { variants: ExamVar
     <div className="ed-exam">
       <div className="ed-exam-summary">
         {mock
-          ? <Callout tone="info" title={`${variants.length} sujet${variants.length > 1 ? 's' : ''} original${variants.length > 1 ? 'aux' : ''} LinguaCap`}>
+          ? <Callout tone="info" title={`${variants.length} sujet${variants.length > 1 ? 's' : ''} original${variants.length > 1 ? 'aux' : ''} LinguaKarl`}>
               {formats.length > 0 ? `${formats.join(' · ')}. ` : ''}Chaque sujet suit les épreuves, durées et barèmes de son format ; aucun sujet officiel, aucune affiliation.</Callout>
           : variants.length < 3
           ? <Callout tone="warning" title={`${variants.length} sujet${variants.length > 1 ? 's' : ''} sur 3 au moins`}>Trois sujets au moins sont nécessaires pour publier la banque.</Callout>

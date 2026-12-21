@@ -8,7 +8,7 @@ import './teacher-onboarding-stats.css';
 
 const format = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
 const availabilityLabels: Readonly<Record<string, string>> = { yes: 'Disponibles', no: 'Ont déjà leurs élèves', unknown: 'Non renseigné' };
-const originLabels: Readonly<Record<string, string>> = { self: 'Par le professeur', linguacap: 'Avec LinguaCap', unknown: 'Non renseignée' };
+const originLabels: Readonly<Record<string, string>> = { self: 'Par le professeur', linguacap: 'Avec LinguaKarl', unknown: 'Non renseignée' };
 
 function Breakdown({ title, values, label }: {
   title: string;
@@ -35,7 +35,7 @@ const trendOptions: { label: string; value: TrendKey }[] = [
   { value: 'accepting', label: 'Disponibles' },
   { value: 'notAccepting', label: 'Ont déjà leurs élèves' },
   { value: 'self', label: 'Créent leurs cours' },
-  { value: 'linguacap', label: 'Avec LinguaCap' },
+  { value: 'linguacap', label: 'Avec LinguaKarl' },
 ];
 
 export function TeacherOnboardingStats({ stats }: { stats: Stats }) {

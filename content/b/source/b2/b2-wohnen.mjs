@@ -20,7 +20,7 @@ export default {
   objective: 'Comprendre un reportage argumentatif sur la gentrification d’un quartier et un débat radiophonique « ville ou campagne ? », distinguer les points de vue, employer les prépositions au génitif (aufgrund, infolge, angesichts, innerhalb, außerhalb) et les locutions verbo-nominales (eine Entscheidung treffen, in Anspruch nehmen, zur Verfügung stellen) d’un registre soutenu.',
   grammarFocus: ['genitivpraepositionen', 'nomen-verb-verbindungen'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaCap. Le quartier, la commune, les personnes et l’émission sont fictifs ; les mécanismes décrits (gentrification, encadrement des loyers, zones de protection) sont présentés de façon simplifiée.',
+    'Textes, dialogues et exercices originaux LinguaKarl. Le quartier, la commune, les personnes et l’émission sont fictifs ; les mécanismes décrits (gentrification, encadrement des loyers, zones de protection) sont présentés de façon simplifiée.',
   ],
 
   vocabulary: [

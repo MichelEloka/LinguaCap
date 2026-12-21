@@ -3,7 +3,7 @@
 // l'allemand (présenter un film à un ami d'après une critique française), erreurs typiques, entraînement au format Lesen
 // et Hören (critique d'exposition, puis interview de la photographe), deux missions sur grille B2 : critique pour un blog
 // culturel et exposé « une œuvre qui m'a marqué(e) ».
-// Textes, dialogues et exercices originaux LinguaCap (œuvres, artistes et personnages fictifs).
+// Textes, dialogues et exercices originaux LinguaKarl (œuvres, artistes et personnages fictifs).
 import { aide, C2, choice, fill, order, match, speakB2, GRIDS } from '../../lib.mjs';
 
 /** « Richtig / falsch / steht nicht im Text » : r, f ou n pour la bonne réponse. */
@@ -15,7 +15,7 @@ export default {
   title: 'Kultur – Werkstatt: Werke vorstellen und bewerten',
   objective: 'Écrire une critique structurée et nuancée, présenter oralement une œuvre, réagir aux avis d’un cercle de lecture, présenter en allemand un film d’après une critique française et s’entraîner à comprendre une critique et une interview d’artiste.',
   grammarFocus: [],
-  sources: ['Textes, dialogues et exercices originaux LinguaCap (œuvres, artistes et personnages fictifs).'],
+  sources: ['Textes, dialogues et exercices originaux LinguaKarl (œuvres, artistes et personnages fictifs).'],
 
   vocabulary: [
     { word: 'Im Mittelpunkt steht …', partOfSpeech: 'expression', translation: 'Au centre (de l’histoire), il y a…',

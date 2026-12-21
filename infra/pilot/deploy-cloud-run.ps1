@@ -90,7 +90,7 @@ foreach ($module in $modules) {
         for ($attempt = 0; $attempt -lt 3; $attempt++) {
             $creation = & {
                 $ErrorActionPreference = 'Continue'
-                $output = & gcloud.cmd iam service-accounts create "linguacap-$module" "--display-name=LinguaCap $module" "--project=$Project" --quiet 2>&1
+                $output = & gcloud.cmd iam service-accounts create "linguacap-$module" "--display-name=LinguaKarl $module" "--project=$Project" --quiet 2>&1
                 @{ ExitCode = $LASTEXITCODE; Text = $output -join ' ' }
             }
             if ($creation.ExitCode -eq 0) { break }

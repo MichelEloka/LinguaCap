@@ -236,7 +236,7 @@ export function StepObjective({ token, attempt, language, path, onBack, onSaved 
                     {chosen && certificate && chosen.levelCode === code && (
                       <div className="cg-choice">
                         <CertificateGoalLine certificate={certificate} examDate={sentExamDate} disclaimer="full">
-                          <p className="cg-line-extra">Votre parcours vous mène au niveau <strong>{levelName(chosen.levelCode)}</strong>, validé par l’examen de passage LinguaCap.</p>
+                          <p className="cg-line-extra">Votre parcours vous mène au niveau <strong>{levelName(chosen.levelCode)}</strong>, validé par l’examen de passage LinguaKarl.</p>
                         </CertificateGoalLine>
                         <CertificateNotice certificate={chosen.certificate} />
                         <ExamDateField value={examDate} onChange={setExamDate} min={nextDay(today)}
@@ -337,7 +337,7 @@ export function StepObjective({ token, attempt, language, path, onBack, onSaved 
               ) : aimed.format ? (
                 <p className="cg-mocks is-soon">
                   <span className="cg-mocks-icon" aria-hidden="true"><Award size={17} /></span>
-                  <span><strong>Examens blancs au format {familyLabel(aimed.format)} bientôt</strong> : votre parcours garde son examen de passage LinguaCap.</span>
+                  <span><strong>Examens blancs au format {familyLabel(aimed.format)} bientôt</strong> : votre parcours garde son examen de passage LinguaKarl.</span>
                 </p>
               ) : null)}
               {aimed && estimate.examDateWarning && (

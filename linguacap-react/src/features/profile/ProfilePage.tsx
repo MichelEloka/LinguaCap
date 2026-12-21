@@ -114,10 +114,10 @@ export function ProfilePage({ profile, token, onProfileChange }: {
   return (
     <div className="pf-page">
       <PageHeading title="Mon profil" description={me.role === 'learner'
-        ? 'Votre identité sur LinguaCap, vos suiveurs, la sécurité de votre compte et vos notifications.'
-        : me.role === 'teacher' ? 'Votre identité sur LinguaCap, les avis de vos élèves, la sécurité de votre compte et vos notifications.'
-        : me.role === 'follower' ? 'Votre identité sur LinguaCap, votre pièce d’identité, la sécurité de votre compte et vos notifications.'
-        : 'Votre identité sur LinguaCap, la sécurité de votre compte et vos notifications.'} />
+        ? 'Votre identité sur LinguaKarl, vos suiveurs, la sécurité de votre compte et vos notifications.'
+        : me.role === 'teacher' ? 'Votre identité sur LinguaKarl, les avis de vos élèves, la sécurité de votre compte et vos notifications.'
+        : me.role === 'follower' ? 'Votre identité sur LinguaKarl, votre pièce d’identité, la sécurité de votre compte et vos notifications.'
+        : 'Votre identité sur LinguaKarl, la sécurité de votre compte et vos notifications.'} />
       <ProfileHero me={me} onPhoto={() => setEditingPhoto(true)} />
       <Tabs tabs={tabs} value={tab} onChange={choose} label="Sections du profil" idPrefix="profil" />
       <TabPanel id={tab} idPrefix="profil">
@@ -355,7 +355,7 @@ function PreferencesPanel({ me, token, onChange }: { me: ProfileV2; token: strin
         <ThemePicker />
       </Card>
       <Card title="Cet appareil" icon={<Smartphone size={18} />}
-        description="Autorisations de LinguaCap sur ce téléphone ou cet ordinateur, et déverrouillage par empreinte. Elles valent pour cet appareil seulement.">
+        description="Autorisations de LinguaKarl sur ce téléphone ou cet ordinateur, et déverrouillage par empreinte. Elles valent pour cet appareil seulement.">
         <DevicePermissionList token={token} profile={me} showUnavailable />
       </Card>
       <AnalyticsConsentCard me={me} token={token} onChange={(analyticsConsent) => onChange({ ...me, analyticsConsent })} />
@@ -390,7 +390,7 @@ function AnalyticsConsentCard({ me, token, onChange }: { me: ProfileV2; token: s
       const saved = await updateAnalyticsConsent(token, granted);
       setConsent(saved);
       onChange(saved);
-      toast(saved.granted ? 'Merci : votre utilisation aidera à améliorer LinguaCap.' : 'Accord retiré : votre compte est exclu des statistiques.');
+      toast(saved.granted ? 'Merci : votre utilisation aidera à améliorer LinguaKarl.' : 'Accord retiré : votre compte est exclu des statistiques.');
     } catch (failure) {
       setError(failure instanceof Error && failure.message ? failure.message : 'Votre choix n’a pas pu être enregistré. Réessayez.');
     } finally {
@@ -400,15 +400,15 @@ function AnalyticsConsentCard({ me, token, onChange }: { me: ProfileV2; token: s
 
   const granted = consent?.granted === true;
   return (
-    <Card title="Amélioration de LinguaCap" icon={<ChartColumn size={18} />}
+    <Card title="Amélioration de LinguaKarl" icon={<ChartColumn size={18} />}
       description="Facultatif et retirable à tout moment. Nous mesurons l’usage des écrans pour corriger ce qui gêne et améliorer les parcours ; jamais le contenu de vos messages ni de vos travaux.">
       <label className={`pf-toggle${granted ? ' is-on' : ''}`}>
         <span className="pf-toggle-icon" aria-hidden="true">{granted ? <ChartColumn size={18} /> : <ChartNoAxesColumn size={18} />}</span>
         <span className="pf-toggle-text">
-          <strong>J’accepte que mon utilisation soit analysée pour améliorer LinguaCap</strong>
+          <strong>J’accepte que mon utilisation soit analysée pour améliorer LinguaKarl</strong>
           <small>{granted
-            ? 'Votre utilisation compte dans les statistiques de LinguaCap.'
-            : 'Sans votre accord, votre compte est exclu des statistiques de LinguaCap.'}</small>
+            ? 'Votre utilisation compte dans les statistiques de LinguaKarl.'
+            : 'Sans votre accord, votre compte est exclu des statistiques de LinguaKarl.'}</small>
         </span>
         <input type="checkbox" role="switch" className="pf-switch" checked={granted} disabled={busy || consent === null}
           onChange={(event) => void toggle(event.target.checked)} />

@@ -19,7 +19,7 @@ import org.linguacap.catalogue.VersionDocument.SharedOption;
  * de préparation), publiables tels quels.
  */
 final class MockBanks {
-    static final String MENTION = "Sujet original LinguaCap au format de type telc Deutsch B1. LinguaCap n’est affilié à"
+    static final String MENTION = "Sujet original LinguaKarl au format de type telc Deutsch B1. LinguaKarl n’est affilié à"
             + " aucun organisme certificateur.";
     static final List<SharedOption> WORDS = List.of(new SharedOption("a", "weil"), new SharedOption("b", "denn"),
             new SharedOption("c", "obwohl"));
@@ -51,7 +51,7 @@ final class MockBanks {
     static ExamVariant variant(int number) {
         String tag = "m" + number;
         Placement audio = new Placement("mock-" + tag + "-hoeren", 1, "audio", null, null, "hidden", false, null, null);
-        return new ExamVariant(number, "Examen blanc B1 · sujet " + number, "Sujet original LinguaCap. "
+        return new ExamVariant(number, "Examen blanc B1 · sujet " + number, "Sujet original LinguaKarl. "
                 + ExamBanks.NOTICE, ExamBanks.sections(), List.of(
                         new ExamPart(tag + "-lesen-1", "lesen", 1, 3, "lecture", "closed", "Leseverstehen Teil 1",
                                 "Lisez le texte.", PracticeBanks.questions(3), List.of(), List.of(), "lesen", null),

@@ -1,4 +1,4 @@
-# LinguaCap : pages publiques ouvertes aux moteurs de recherche ; espaces connectés et API exclus.
+# LinguaKarl : pages publiques ouvertes aux moteurs de recherche ; espaces connectés et API exclus.
 User-agent: *
 Allow: /
 Disallow: /espace

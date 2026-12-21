@@ -1,7 +1,7 @@
 // Évaluations du niveau B2 (lot M2, plan B §2.5 et annexe modules « Évaluations B2 ») : Eingangstest (diagnostic),
 // Zwischenbilanz (bilan intermédiaire, après le module 12) et Probeprüfung (examen blanc, après le module 24), avec leurs
 // sons. Mêmes formes que level.json ; consignes et énoncés en allemand avec l'aide française repliée (« allemand [fr?]
-// français »). Textes, dialogues et tâches originaux LinguaCap : les formats d'examen B2 sont imités (types de documents
+// français »). Textes, dialogues et tâches originaux LinguaKarl : les formats d'examen B2 sont imités (types de documents
 // et de tâches : article, forum, interview, exposé, contribution d'opinion, courriel formel, exposé et discussion), jamais
 // copiés d'un modèle officiel.
 //

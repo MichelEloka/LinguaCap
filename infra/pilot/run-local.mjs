@@ -33,7 +33,7 @@ const env = {
   SIGNUP_OPEN: 'true',
   TURNSTILE_SECRET_KEY: '',
   RESEND_API_KEY: '',
-  // Avis et notes (EVO-091) : « Recommanderiez-vous LinguaCap ? » dès la première visite (14 jours en production).
+  // Avis et notes (EVO-091) : « Recommanderiez-vous LinguaKarl ? » dès la première visite (14 jours en production).
   FEEDBACK_NPS_FIRST_DAYS: '0',
 };
 // La recette lance le traitement périodique de Suivi avec ce secret, à la place de Cloud Scheduler.

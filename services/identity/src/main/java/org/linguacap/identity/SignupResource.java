@@ -45,7 +45,7 @@ public class SignupResource {
     @Inject SchoolStore schools;
 
     @ConfigProperty(name = "lingua.signup.open", defaultValue = "false") boolean open;
-    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12-16") String termsVersion;
+    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12-21") String termsVersion;
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de") String openLanguages;
 
     /**
@@ -110,7 +110,7 @@ public class SignupResource {
 
     /**
      * Inscription terminée par une session reconnue (EVO-097, première connexion avec Google) : la passerelle relaie
-     * l'identifiant et l'adresse vérifiée de la session, sans exiger de compte LinguaCap. Mêmes règles que la demande
+     * l'identifiant et l'adresse vérifiée de la session, sans exiger de compte LinguaKarl. Mêmes règles que la demande
      * publique (rôle ouvert, langues, 15 ans ou plus, textes en vigueur), sans adresse ni anti-robot. Le compte est
      * créé en attente de validation, ou ouvert aussitôt avec l'accès immédiat (EVO-095). 204 : l'interface relit
      * ensuite le profil (GET /me). 400 champ invalide ; 403 adresse non vérifiée ; 409 inscriptions fermées, compte

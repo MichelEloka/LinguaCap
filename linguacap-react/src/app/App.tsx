@@ -59,7 +59,7 @@ function NavigationEffects() {
               : pathname === '/confidentialite' ? 'Politique de confidentialité'
                 : pathname === '/application' ? 'Application mobile'
                   : pathname === '/integration' ? 'Intégration' : 'Apprendre l’allemand';
-    document.title = `${title} · LinguaCap`;
+    document.title = `${title} · LinguaKarl`;
     return stop;
   }, [pathname, hash, navigate]);
   return null;

@@ -187,7 +187,7 @@ jobs:
           echo "nom=$name" >> "$GITHUB_OUTPUT"
 
           {
-            echo "## Application Android LinguaCap"
+            echo "## Application Android LinguaKarl"
             echo
             echo "| Paquet | versionCode | versionName | Signature |"
             echo "| --- | --- | --- | --- |"

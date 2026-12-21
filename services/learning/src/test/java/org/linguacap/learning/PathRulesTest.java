@@ -474,7 +474,7 @@ class PathRulesTest {
         CertificateRules.MockOffer goethe = CertificateRules.offer(MOCKS, "goethe");
         assertEquals(165, goethe.minutes());
         assertEquals(Set.of("goethe"), goethe.families());
-        // Modèle LinguaCap qui prépare le TestDaF : durée totale à défaut de durée écrite.
+        // Modèle LinguaKarl qui prépare le TestDaF : durée totale à défaut de durée écrite.
         CertificateRules.MockOffer testdaf = CertificateRules.offer(MOCKS, "testdaf");
         assertEquals(120, testdaf.minutes());
         assertEquals(Set.of("testdaf", "linguacap"), testdaf.families());

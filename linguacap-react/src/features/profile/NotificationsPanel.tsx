@@ -20,36 +20,36 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
     contract: 'Votre professeur accepte, refuse ou retire une proposition de contrat.',
     grading: 'Une mission ou une copie vient d’être corrigée.',
     assignment: 'Un nouveau professeur ou correcteur vous accompagne.',
-    report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
+    report: 'L’équipe LinguaKarl répond à l’un de vos signalements ou le clôt.',
     follow: 'Un proche commence ou arrête de suivre vos progrès, ou votre professeur vous propose un suiveur.',
     directory: 'Un professeur de l’annuaire accepte ou refuse votre demande de suivi, ou elle expire.',
     reminder: 'Votre séance du jour, vos bilans à venir, une relance si vous décrochez, les messages non lus et le bilan du lundi ; le soir, vos cartes et votre contrat.',
-    feedback: 'L’équipe LinguaCap répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
+    feedback: 'L’équipe LinguaKarl répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
   },
   teacher: {
     planning: 'Un élève modifie son planning, se met en pause ou reprend.',
     contract: 'Un élève accepte, refuse ou retire une proposition de contrat.',
     assignment: 'Un élève vous est confié.',
-    report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
+    report: 'L’équipe LinguaKarl répond à l’un de vos signalements ou le clôt.',
     reminder: 'Un élève qui passe en alerte ; en semaine, votre point du jour (corrections, contrats, demandes, élèves à relancer, questions, messages) ; le lundi, votre fiche d’annuaire.',
-    feedback: 'L’équipe LinguaCap répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
+    feedback: 'L’équipe LinguaKarl répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
   },
   staff: {
     assignment: 'Un élève autonome vous est confié pour la correction.',
-    report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
+    report: 'L’équipe LinguaKarl répond à l’un de vos signalements ou le clôt.',
     reminder: 'En semaine, votre point du jour : corrections, questions et messages des élèves que vous corrigez.',
-    feedback: 'L’équipe LinguaCap répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
+    feedback: 'L’équipe LinguaKarl répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
   },
   admin: {
     assignment: 'Un élève change de professeur ou de correcteur.',
-    report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
+    report: 'L’équipe LinguaKarl répond à l’un de vos signalements ou le clôt.',
     reminder: 'En semaine, votre point du jour : inscriptions, suppressions, signalements, retours des testeurs, élèves sans professeur à relancer, contrats, corrections et messages de l’équipe.',
-    feedback: 'L’équipe LinguaCap répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
+    feedback: 'L’équipe LinguaKarl répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
   },
   follower: {
     follow: 'Un élève vous invite ou arrête son suivi, franchit une étape, et la synthèse de la semaine chaque lundi.',
-    report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
-    feedback: 'L’équipe LinguaCap répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
+    report: 'L’équipe LinguaKarl répond à l’un de vos signalements ou le clôt.',
+    feedback: 'L’équipe LinguaKarl répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
   },
 };
 
@@ -57,11 +57,11 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
 const deviceNotes: Partial<Record<DevicePushState, { tone: 'info' | 'warning'; title: string; text: string }>> = {
   unsupported: {
     tone: 'info', title: 'Pas de notifications sur ce navigateur',
-    text: 'Sur ordinateur, ouvrez LinguaCap dans Chrome, Edge, Firefox ou Safari ; sur Android, dans l’application LinguaCap ou Chrome.',
+    text: 'Sur ordinateur, ouvrez LinguaKarl dans Chrome, Edge, Firefox ou Safari ; sur Android, dans l’application LinguaKarl ou Chrome.',
   },
   install: {
     tone: 'info', title: 'D’abord sur l’écran d’accueil',
-    text: 'Sur iPhone ou iPad, touchez « Partager » puis « Sur l’écran d’accueil », ouvrez LinguaCap depuis son icône et revenez ici.',
+    text: 'Sur iPhone ou iPad, touchez « Partager » puis « Sur l’écran d’accueil », ouvrez LinguaKarl depuis son icône et revenez ici.',
   },
   unavailable: {
     tone: 'info', title: 'Bientôt disponibles',
@@ -69,7 +69,7 @@ const deviceNotes: Partial<Record<DevicePushState, { tone: 'info' | 'warning'; t
   },
   denied: {
     tone: 'warning', title: 'Notifications bloquées dans ce navigateur',
-    text: 'Autorisez les notifications pour LinguaCap dans les réglages du site (icône à gauche de l’adresse) ou de l’application, puis rechargez la page.',
+    text: 'Autorisez les notifications pour LinguaKarl dans les réglages du site (icône à gauche de l’adresse) ou de l’application, puis rechargez la page.',
   },
 };
 
@@ -111,7 +111,7 @@ function DevicePushCard({ token, userId }: { token: string; userId: string }) {
   const note = state ? deviceNotes[state] : undefined;
   return (
     <Card title="Sur cet appareil" icon={<Smartphone size={18} />}
-      description="Recevez vos rappels, vos avis et vos nouveaux messages même quand LinguaCap est fermé.">
+      description="Recevez vos rappels, vos avis et vos nouveaux messages même quand LinguaKarl est fermé.">
       {!state ? <SkeletonCard lines={2} label="Lecture de cet appareil…" /> : note ? (
         <Callout tone={note.tone} title={note.title}>{note.text}</Callout>
       ) : (
@@ -121,7 +121,7 @@ function DevicePushCard({ token, userId }: { token: string; userId: string }) {
             <strong>Notifications sur cet appareil</strong>
             <small>{state === 'on'
               ? 'Activées : les catégories affichées dans « Avis de la cloche » et vos messages arrivent ici aussitôt.'
-              : 'Désactivées : vos avis restent dans la cloche de LinguaCap.'}</small>
+              : 'Désactivées : vos avis restent dans la cloche de LinguaKarl.'}</small>
           </span>
           <input type="checkbox" role="switch" className="pf-switch" checked={state === 'on'} disabled={busy}
             onChange={(event) => void toggle(event.target.checked)} />

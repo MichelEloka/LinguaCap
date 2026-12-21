@@ -7,7 +7,7 @@ export default {
   // Script aligné sur le texte affiché (« Und hier in Deutschland? »).
   media: [
     {
-      key: "a1-freizeit-sport-audio-v3", kind: "audio", title: "Katrin pose des questions à Hugo sur le sport", credit: "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
+      key: "a1-freizeit-sport-audio-v3", kind: "audio", title: "Katrin pose des questions à Hugo sur le sport", credit: "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
       script: [
         { voice: "frau", name: "Katrin", text: "Hugo, machst du gern Sport?" },
         { pause: 0.6 },

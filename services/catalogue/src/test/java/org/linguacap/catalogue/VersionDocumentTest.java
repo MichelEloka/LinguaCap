@@ -861,9 +861,9 @@ class VersionDocumentTest {
     void leFormatDUnSujetBlancSeControleALaPublication() {
         VersionDocument.ExamVariant one = MOCKS.get(0);
         VersionDocument.MockFormat base = MockBanks.format();
-        String noMention = issues(mockChecks(List.of(withFormat(one, format("Sujet LinguaCap.", base.order(), base.scoring(),
+        String noMention = issues(mockChecks(List.of(withFormat(one, format("Sujet LinguaKarl.", base.order(), base.scoring(),
                 base.oral())))));
-        assertTrue(noMention.contains("Sujet original LinguaCap"), noMention);
+        assertTrue(noMention.contains("Sujet original LinguaKarl"), noMention);
         String order = issues(mockChecks(List.of(withFormat(one, format(base.mention(), List.of("lesen", "hoeren", "sprechen",
                 "schreiben"), base.scoring(), base.oral())))));
         assertTrue(order.contains("Sprechen est la dernière épreuve"), order);
@@ -973,7 +973,7 @@ class VersionDocumentTest {
         String tag = "a1-m" + number;
         VersionDocument.Placement audio = new VersionDocument.Placement(tag + "-hoeren", 1, "audio", null, null, "hidden",
                 false, null, null);
-        String mention = "Sujet original LinguaCap au format de type telc Deutsch A1. LinguaCap n’est affilié à aucun"
+        String mention = "Sujet original LinguaKarl au format de type telc Deutsch A1. LinguaKarl n’est affilié à aucun"
                 + " organisme certificateur.";
         VersionDocument.MockFormat format = new VersionDocument.MockFormat("telc", "telc-a1",
                 "Format de type Start Deutsch 1 / telc Deutsch A1", null, List.of("telc"), List.of("hoeren", "lesen", "sprechen"),
@@ -985,7 +985,7 @@ class VersionDocumentTest {
                         new VersionDocument.FormatBlock("written", "Épreuve écrite", List.of("hoeren", "lesen"), 60),
                         new VersionDocument.FormatBlock("oral", "Épreuve orale", List.of("sprechen"), 60)), null),
                 new VersionDocument.FormatOral("group", 0), mention);
-        return new VersionDocument.ExamVariant(number, "Examen blanc A1 · sujet " + number, "Sujet original LinguaCap. "
+        return new VersionDocument.ExamVariant(number, "Examen blanc A1 · sujet " + number, "Sujet original LinguaKarl. "
                 + ExamBanks.NOTICE, List.of(
                         new VersionDocument.PracticeSection("hoeren", "Hören", 20, 3, 60, null),
                         new VersionDocument.PracticeSection("lesen", "Lesen und Schreiben", 45, 23, 60, null),

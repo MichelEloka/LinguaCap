@@ -3,7 +3,7 @@
   "key": "b1-m2",
   "label": "Sujet 2",
   "title": "Vereine, Ehrenamt und Freizeit",
-  "description": "Examen blanc complet, chronométré : Lesen und Sprachbausteine 90 min · Hören 30 min · Schreiben 30 min · Sprechen 35 min. Oral en binôme simulé (partenaire enregistré), après 20 minutes de préparation (comprises dans la durée de Sprechen). Seuil retenu par LinguaCap : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type Zertifikat Deutsch / telc Deutsch B1. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "description": "Examen blanc complet, chronométré : Lesen und Sprachbausteine 90 min · Hören 30 min · Schreiben 30 min · Sprechen 35 min. Oral en binôme simulé (partenaire enregistré), après 20 minutes de préparation (comprises dans la durée de Sprechen). Seuil retenu par LinguaKarl : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaKarl au format de type Zertifikat Deutsch / telc Deutsch B1. LinguaKarl n’est affilié à aucun organisme certificateur.",
   "format": {
     "family": "telc",
     "id": "telc-b1",
@@ -71,12 +71,12 @@
       "mode": "pair",
       "preparationMinutes": 20
     },
-    "mention": "Sujet original LinguaCap au format de type Zertifikat Deutsch / telc Deutsch B1. LinguaCap n’est affilié à aucun organisme certificateur."
+    "mention": "Sujet original LinguaKarl au format de type Zertifikat Deutsch / telc Deutsch B1. LinguaKarl n’est affilié à aucun organisme certificateur."
   },
   "totalMinutes": 185,
   "writtenMinutes": 150,
   "sources": [
-    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+    "Sujet original LinguaKarl, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
   ],
   "audioProfile": "b1-suite",
   "layer": "content/blancs/source/b1/telc-2.mjs",

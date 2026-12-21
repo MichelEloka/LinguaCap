@@ -26,7 +26,7 @@ export interface DirectoryTeacher {
   courseCreationMode: CourseCreationMode | null;
   /** `few` : deux places ou moins. */
   availability: DirectoryAvailability;
-  /** Arrivée sur LinguaCap (date ISO). */
+  /** Arrivée sur LinguaKarl (date ISO). */
   since: string | null;
   /** Compte de test (EVO-058, contrat 1.17.0) : servi aux comptes de test et à l'administration seulement. */
   testAccount: boolean;
@@ -116,7 +116,7 @@ export const directoryReasonLabels: Record<DirectoryReason, { title: string; hin
   short_bio: { title: 'Ajoutez une présentation', hint: `Au moins ${directoryLimits.minBio} caractères, dans « Identité » : votre parcours, votre façon d’enseigner.` },
   full: { title: 'Capacité atteinte', hint: 'Augmentez le nombre d’élèves envisagé ci-dessus pour réapparaître.' },
   too_many_requests: { title: 'Trop de demandes en attente', hint: 'Répondez aux demandes de suivi reçues : la fiche revient ensuite.' },
-  hidden: { title: 'Masquée par l’administration', hint: 'Écrivez à l’équipe LinguaCap pour en savoir plus.' },
+  hidden: { title: 'Masquée par l’administration', hint: 'Écrivez à l’équipe LinguaKarl pour en savoir plus.' },
   inactive: { title: 'Compte désactivé', hint: 'Votre compte n’est pas actif pour le moment.' },
   deletion_pending: { title: 'Suppression du compte programmée', hint: 'Annulez la suppression pour réapparaître.' },
   no_language: { title: 'Aucune langue enseignée', hint: 'Choisissez au moins une langue ouverte ci-dessus.' },
@@ -219,13 +219,13 @@ export function isOverdue(request: Pick<TeacherRequest, 'status' | 'createdAt'>,
 }
 
 const monthYear = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
-/** « Sur LinguaCap depuis novembre 2026 ». */
+/** « Sur LinguaKarl depuis novembre 2026 ». */
 export function sinceLabel(since: string | null) {
   if (!since || Number.isNaN(Date.parse(since))) return null;
-  return `Sur LinguaCap depuis ${monthYear.format(new Date(since))}`;
+  return `Sur LinguaKarl depuis ${monthYear.format(new Date(since))}`;
 }
 export const courseModeLabels: Record<CourseCreationMode, string> = {
   self: 'Prépare vos cours sur mesure',
-  linguacap: 'S’appuie sur les cours LinguaCap',
+  linguacap: 'S’appuie sur les cours LinguaKarl',
 };
 export const availabilityLabels: Record<DirectoryAvailability, string> = { open: 'Disponible', few: 'Peu de places' };

@@ -579,7 +579,7 @@ function ReleaseLearner({ token, learnerId, name }: { token: string; learnerId: 
             <ul className="staff-release-list">
               <li>{name} continue en autonomie : son parcours, ses cartes et son historique restent les siens.</li>
               <li>Vous ne voyez plus son suivi ; vos échanges passés restent dans vos messages.</li>
-              <li>LinguaCap prévient {name}, qui pourra choisir un autre professeur dans l’annuaire.</li>
+              <li>LinguaKarl prévient {name}, qui pourra choisir un autre professeur dans l’annuaire.</li>
             </ul>
             {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
             <div className="admin-confirm-actions">

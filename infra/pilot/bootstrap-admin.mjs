@@ -1,4 +1,4 @@
-// Crée et envoie l'invitation du premier administrateur LinguaCap (DEV-012).
+// Crée et envoie l'invitation du premier administrateur LinguaKarl (DEV-012).
 // Refuse si un administrateur actif existe déjà : les comptes suivants s'invitent depuis l'application.
 //
 // Local (Supabase local démarré) :

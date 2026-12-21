@@ -1,4 +1,4 @@
-"""Synthèse des sons des contenus LinguaCap (voix Piper hors ligne).
+"""Synthèse des sons des contenus LinguaKarl (voix Piper hors ligne).
 
 Chaque média audio décrit par un « script » (répliques et pauses) devient un MP3 dans content/de/media/audio :
 sons des niveaux A1 et A2 et sons d'écoute du test de niveau (content/de/placement/placement.json).

@@ -56,7 +56,7 @@ interface ExchangeData {
   muted: Record<string, string[]>;
 }
 
-const TEAM = 'L’équipe LinguaCap';
+const TEAM = 'L’équipe LinguaKarl';
 const channels: MessageChannel[] = ['teacher', 'reviewer', 'team'];
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
 const isUuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-fA-F-]{36}$/.test(value);
@@ -91,7 +91,7 @@ function canWrite(actor: UserRec, learner: UserRec, channel: MessageChannel): { 
     return channelOpen(learner, channel) ? { ok: true, reason: null }
       : { ok: false, reason: channel === 'teacher' ? 'Vous n’êtes plus accompagné par ce professeur : le fil reste lisible.' : 'Ce correcteur ne vous suit plus : le fil reste lisible.' };
   }
-  if (channel === 'team') return isAdmin(actor) ? { ok: true, reason: null } : { ok: false, reason: 'Fil réservé à l’équipe LinguaCap.' };
+  if (channel === 'team') return isAdmin(actor) ? { ok: true, reason: null } : { ok: false, reason: 'Fil réservé à l’équipe LinguaKarl.' };
   if (isAdmin(actor)) return { ok: false, reason: 'L’administration lit ce fil sans y écrire : l’élève échange avec son professeur ou son correcteur.' };
   if (channel === 'teacher') return actor.role === 'teacher' && learner.teacherId === actor.id ? { ok: true, reason: null } : { ok: false, reason: 'Fil réservé au professeur référent.' };
   return isReviewerOf(actor, learner) ? { ok: true, reason: null } : { ok: false, reason: 'Fil réservé au correcteur désigné.' };

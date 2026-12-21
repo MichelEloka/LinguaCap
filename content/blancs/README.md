@@ -1,6 +1,6 @@
 # Examens blancs : guide de rédaction (EVO-018, EVO-020)
 
-L’examen blanc reproduit, chronomètre compris, le déroulement d’un certificat d’allemand : épreuves dans l’ordre du format, blocs communs (Lesen und Schreiben, Lesen und Sprachbausteine), oral en groupe, en binôme ou face à un examinateur simulés, préparation de l’oral. Le corrigé détaillé est servi **après la remise** ; aucun tirage imposé, aucune suite de parcours. Chaque sujet est un **sujet original LinguaCap** au format d’un examen nommé exactement (« Format de type telc Deutsch B1 »), sans logo (décision Q6) ; LinguaCap n’est affilié à aucun organisme certificateur.
+L’examen blanc reproduit, chronomètre compris, le déroulement d’un certificat d’allemand : épreuves dans l’ordre du format, blocs communs (Lesen und Schreiben, Lesen und Sprachbausteine), oral en groupe, en binôme ou face à un examinateur simulés, préparation de l’oral. Le corrigé détaillé est servi **après la remise** ; aucun tirage imposé, aucune suite de parcours. Chaque sujet est un **sujet original LinguaKarl** au format d’un examen nommé exactement (« Format de type telc Deutsch B1 »), sans logo (décision Q6) ; LinguaKarl n’est affilié à aucun organisme certificateur.
 
 ```
 content/blancs/README.md                         ce guide
@@ -29,9 +29,9 @@ Plan de référence : `plan-vague4.md` §2.2 (descripteur), §4 (formats), §5.4
 
 ## Formats confirmés (pages publiques consultées le 10 décembre 2026)
 
-Seuls les éléments de structure ont été relevés (épreuves, parties, durées, oral, préparation), sur les pages HTML publiques des organismes, sans PDF, Modellsatz ni sujet d’exemple. Questions, points et règle de réussite ne figurent sur aucune page HTML : ce sont des **choix LinguaCap** (« seuil retenu par LinguaCap », 60 %). Détail (éléments confirmés et non confirmés) : `formats.mjs`.
+Seuls les éléments de structure ont été relevés (épreuves, parties, durées, oral, préparation), sur les pages HTML publiques des organismes, sans PDF, Modellsatz ni sujet d’exemple. Questions, points et règle de réussite ne figurent sur aucune page HTML : ce sont des **choix LinguaKarl** (« seuil retenu par LinguaKarl », 60 %). Détail (éléments confirmés et non confirmés) : `formats.mjs`.
 
-| Format | Nom servi (« Format de type … ») | Épreuves dans l’ordre (minutes) | Oral | Règle LinguaCap | Source |
+| Format | Nom servi (« Format de type … ») | Épreuves dans l’ordre (minutes) | Oral | Règle LinguaKarl | Source |
 |---|---|---|---|---|---|
 | `telc-a1` | Start Deutsch 1 / telc Deutsch A1 | Hören 20 · Lesen und Schreiben 45 · Sprechen 15 | groupe, sans préparation | écrit 60 %, oral 60 % | telc.net/sprachpruefungen/zertifikatspruefung/deutsch/start-deutsch-1-/-telc-deutsch-a1/ (et la page anglaise) |
 | `osd-a1` | ÖSD Zertifikat A1 (ZA1) | Lesen 25 · Hören 10 · Schreiben 20 · Sprechen 10 | individuel | écrit 60 %, oral 60 % | osd.at/portfolio-item/osd-zertifikat-a1-za1/ |
@@ -141,7 +141,7 @@ export default {
 - `id` de chaque partie : `<niveau>-m<numéro>-<compétence>-<teil>` (`b1-m2-sprachbausteine-2`) ; clé du sujet `<niveau>-m<numéro>` (`b1-m2`), libellé « Sujet 2 » ; fichier `subject-<numéro>.json`.
 - Titre de partie : « Teil n · titre », préfixé par la compétence quand l’épreuve en regroupe plusieurs (« Sprachbausteine, Teil 2 · … »).
 - Consigne servie = consigne imposée + document + consigne de mission + bornes + attributions ; grille de 20 points ramenée aux points de la partie ; transcriptions masquées.
-- Présentation = votre `description` éventuelle, la présentation du format (épreuves et minutes, oral, préparation, « Seuil retenu par LinguaCap : … », corrigé après la remise) et la mention « Sujet original LinguaCap au format de type … LinguaCap n’est affilié à aucun organisme certificateur. » (2 000 caractères au plus).
+- Présentation = votre `description` éventuelle, la présentation du format (épreuves et minutes, oral, préparation, « Seuil retenu par LinguaKarl : … », corrigé après la remise) et la mention « Sujet original LinguaKarl au format de type … LinguaKarl n’est affilié à aucun organisme certificateur. » (2 000 caractères au plus).
 
 ## Documents produits (contrat avec le catalogue, lots X1 et F9)
 

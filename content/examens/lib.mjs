@@ -11,7 +11,7 @@ import { SECTION_ORDER } from '../exercices/lib.mjs';
 export * from '../exercices/lib.mjs';
 
 /** Mention imposée à la présentation d'un examen de passage (décision Q18 de P2, plan vague 3 §8.2). */
-export const MENTION_EXAMEN = 'Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.';
+export const MENTION_EXAMEN = 'Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKarl n’est affilié à aucun organisme certificateur.';
 
 /**
  * Épreuve d'une variante : epreuve('lesen', { parts: [partie…] }). Durée, points, seuil et stratégies viennent de la

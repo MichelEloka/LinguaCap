@@ -1,5 +1,5 @@
 /**
- * Mention « En ligne » (EVO-081) : point vert à côté d'une personne qui a LinguaCap ouvert (contacts seulement : voir
+ * Mention « En ligne » (EVO-081) : point vert à côté d'une personne qui a LinguaKarl ouvert (contacts seulement : voir
  * integration/presence.ts). Rien n'est affiché sinon ; la mention apparaît et disparaît en direct.
  */
 import { useOnline } from '../../integration/presence';

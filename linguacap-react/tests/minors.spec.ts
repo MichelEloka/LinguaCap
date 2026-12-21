@@ -24,7 +24,7 @@ const identityInput = (page: Page) => page.getByLabel('Pièce d’identité (JPE
 async function sendPng(page: Page) {
   await identityInput(page).setInputFiles({ name: 'carte-identite.png', mimeType: 'image/png', buffer: PNG });
   await page.getByRole('button', { name: 'Envoyer la pièce' }).click();
-  await expect(page.getByText('Pièce envoyée : l’équipe LinguaCap la vérifiera.')).toBeVisible();
+  await expect(page.getByText('Pièce envoyée : l’équipe LinguaKarl la vérifiera.')).toBeVisible();
   await expect(page.getByText('Pièce en attente de vérification')).toBeVisible();
 }
 
@@ -134,7 +134,7 @@ test('administration : mineurs sans suiveur, pièce vérifiée (badge chez l’�
   await expect(page.getByText('Identité de Anne Rousseau vérifiée : le fichier est effacé.')).toBeVisible();
   await expect(page.getByText('Aucune pièce à vérifier')).toBeVisible();
   await page.getByRole('combobox', { name: 'État' }).selectOption('verified');
-  await expect(checks.getByRole('listitem').filter({ hasText: 'Anne Rousseau' }).getByText(/^Vérifiée le .+ par L’équipe LinguaCap$/)).toBeVisible();
+  await expect(checks.getByRole('listitem').filter({ hasText: 'Anne Rousseau' }).getByText(/^Vérifiée le .+ par L’équipe LinguaKarl$/)).toBeVisible();
 
   // Suppression automatique d'un élève sans suiveur, dans les suppressions terminées.
   await page.getByRole('tab', { name: /Suppressions/ }).click();

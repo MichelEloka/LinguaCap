@@ -20,8 +20,8 @@ export default {
   banque: {
     title: 'Examens blancs A1',
     description: 'Examens blancs complets du niveau A1, chronométrés comme le jour de l’examen, au format d’un certificat '
-      + '(Start Deutsch 1 / telc Deutsch A1, ÖSD Zertifikat A1), avec corrigé détaillé à la fin. Sujets originaux LinguaCap. '
-      + 'LinguaCap n’est affilié à aucun organisme certificateur.',
+      + '(Start Deutsch 1 / telc Deutsch A1, ÖSD Zertifikat A1), avec corrigé détaillé à la fin. Sujets originaux LinguaKarl. '
+      + 'LinguaKarl n’est affilié à aucun organisme certificateur.',
   },
 
   sujets: [

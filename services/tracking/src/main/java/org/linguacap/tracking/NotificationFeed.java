@@ -938,7 +938,7 @@ class NotificationFeed {
         String link = "/espace/profil?onglet=identite";
         return switch (event.type()) {
             case "identity.identity_check_verified" -> List.of(new Avis(follower, "account_identity_verified",
-                    "Votre identité est vérifiée", "L’équipe LinguaCap a vérifié votre pièce d’identité ; le fichier "
+                    "Votre identité est vérifiée", "L’équipe LinguaKarl a vérifié votre pièce d’identité ; le fichier "
                             + "a été effacé.", link, null));
             case "identity.identity_check_refused" -> List.of(new Avis(follower, "account_identity_refused",
                     "Votre pièce d’identité n’a pas été acceptée", "Lisez le motif dans votre espace ; le fichier a été "
@@ -976,7 +976,7 @@ class NotificationFeed {
         if (account == null) return List.of();
         UUID actor = event.data() == null ? null : actor(event.data());
         if (account.equals(actor)) return List.of();
-        return List.of(new Avis(account, "tester_granted", "Vous êtes testeur de LinguaCap",
+        return List.of(new Avis(account, "tester_granted", "Vous êtes testeur de LinguaKarl",
                 "Un espace « Tests » s’ajoute à votre menu : vérifiez chaque fonctionnalité et donnez votre avis.",
                 "/espace/tests", null));
     }
@@ -1122,7 +1122,7 @@ class NotificationFeed {
             case "telc" -> "telc";
             case "osd" -> "ÖSD";
             case "testdaf" -> "TestDaF";
-            case "linguacap" -> "LinguaCap";
+            case "linguacap" -> "LinguaKarl";
             default -> family;
         };
     }
@@ -1329,7 +1329,7 @@ class NotificationFeed {
             return;
         }
         boolean byTeacher = actor.equals(contacts.teacherId());
-        String by = byTeacher ? "par votre professeur" : "par l’équipe LinguaCap";
+        String by = byTeacher ? "par votre professeur" : "par l’équipe LinguaKarl";
         switch (what) {
             case "updated" -> avis.add(new Avis(learner, kind, "Votre planning a été mis à jour " + by,
                     "Vos prochaines séances tiennent compte de ce changement.", "/espace/planning", learner));
@@ -1337,7 +1337,7 @@ class NotificationFeed {
                     "Vos séances reprendront avec votre parcours.", "/espace/planning", learner));
             default -> avis.add(new Avis(learner, kind, resume == null ? "Votre parcours reprend"
                     : "Reprise de votre parcours prévue le " + resume,
-                    byTeacher ? "Décidée par votre professeur." : "Décidée par l’équipe LinguaCap.", "/espace/planning", learner));
+                    byTeacher ? "Décidée par votre professeur." : "Décidée par l’équipe LinguaKarl.", "/espace/planning", learner));
         }
     }
 
@@ -1359,7 +1359,7 @@ class NotificationFeed {
             boolean byTeacher = decidedBy.equals(contacts.teacherId());
             avis.add(new Avis(learner, "contract_" + decision, accepted ? "Votre proposition de contrat a été acceptée"
                     : "Votre proposition de contrat a été refusée",
-                    accepted ? (byTeacher ? "Votre professeur l’a acceptée" : "L’équipe LinguaCap l’a acceptée")
+                    accepted ? (byTeacher ? "Votre professeur l’a acceptée" : "L’équipe LinguaKarl l’a acceptée")
                             + " : votre planning suit désormais ces conditions."
                             : "Consultez votre contrat : une autre proposition vous attend peut-être.",
                     "/espace/contrat", learner));

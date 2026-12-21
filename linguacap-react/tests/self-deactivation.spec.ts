@@ -30,7 +30,7 @@ test('un élève met son compte en pause, disparaît chez son professeur, puis l
   await page.goto('/espace?as=eleve-parcours');
   await expect(page.getByRole('heading', { name: 'Vous avez désactivé votre compte' })).toBeVisible(FIRST_LOAD);
   await page.getByRole('button', { name: 'Réactiver mon compte' }).click();
-  await expect(page.getByText('Votre compte est réactivé. Bon retour sur LinguaCap !')).toBeVisible();
+  await expect(page.getByText('Votre compte est réactivé. Bon retour sur LinguaKarl !')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Vous avez désactivé votre compte' })).toHaveCount(0);
   await page.goto('/espace/eleves?as=professeur');
   await expect(page.getByRole('link', { name: 'Voir le suivi de Nora Lefèvre' })).toBeVisible(FIRST_LOAD);

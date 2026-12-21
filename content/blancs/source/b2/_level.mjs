@@ -11,7 +11,7 @@ export default {
   banque: {
     title: 'Examens blancs B2',
     description: 'Examens blancs complets du niveau B2, chronométrés comme le jour de l’examen, au format d’un certificat '
-      + '(telc Deutsch B2, ÖSD Zertifikat B2), avec corrigé détaillé à la fin. Sujets originaux LinguaCap. LinguaCap n’est '
+      + '(telc Deutsch B2, ÖSD Zertifikat B2), avec corrigé détaillé à la fin. Sujets originaux LinguaKarl. LinguaKarl n’est '
       + 'affilié à aucun organisme certificateur.',
   },
 

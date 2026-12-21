@@ -1,7 +1,7 @@
 /**
  * « En ligne » (EVO-081, contrat 1.28.0).
  *
- * - Le compte connecté bat toutes les 50 s (`PUT /presence`) tant que LinguaCap est ouvert : sur téléphone, tablette ou
+ * - Le compte connecté bat toutes les 50 s (`PUT /presence`) tant que LinguaKarl est ouvert : sur téléphone, tablette ou
  *   application installée, tant qu'elle est au premier plan (`{ online: false }` dès qu'elle passe en arrière-plan) ; sur
  *   ordinateur, tant que l'onglet est ouvert. Fermeture de la page ou déconnexion : `{ online: false }` aussitôt.
  * - Contacts en ligne (`GET /presence`) : une seule lecture partagée par tout l'espace, relue au signal temps réel
@@ -147,7 +147,7 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
-/** Ce contact a-t-il LinguaCap ouvert ? (faux pour soi-même, un inconnu ou hors session) */
+/** Ce contact a-t-il LinguaKarl ouvert ? (faux pour soi-même, un inconnu ou hors session) */
 export function useOnline(id: string | null | undefined): boolean {
   return useSyncExternalStore(subscribe, () => Boolean(id && online.has(id)), () => false);
 }
