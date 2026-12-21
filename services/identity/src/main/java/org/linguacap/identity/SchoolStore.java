@@ -187,6 +187,8 @@ class SchoolStore {
                     School school = school(connection, "s.id = ?", intent.schoolId());
                     if (school == null || school.deleted()) throw HttpError.conflict("Cette école n’existe plus.");
                     if (school.suspended()) throw HttpError.conflict(SchoolRules.SUSPENDED);
+                    // EVO-105 : une école retirée de la recherche se rejoint par son code ou par invitation.
+                    if (!school.settings().listed()) throw HttpError.conflict(SchoolRules.NOT_LISTED);
                     return intent;
                 }
                 default -> {

@@ -66,6 +66,9 @@ final class SchoolRules {
     /** EVO-103 : l'élève dont le référent enseigne dans l'école la quitte en mettant fin à cet accompagnement. */
     static final String LEAVE_WITH_TEACHER = "Pour quitter l’école, mettez d’abord fin à l’accompagnement de votre "
             + "professeur (Mon contrat).";
+    /** EVO-105 : école retirée de la recherche, rejointe à l'inscription seulement par son code ou par invitation. */
+    static final String NOT_LISTED = "Cette école ne figure pas dans la recherche : rejoignez-la avec son code "
+            + "d’invitation.";
 
     private static final Pattern CODE = Pattern.compile("[" + CODE_ALPHABET + "]{" + CODE_LENGTH + "}");
     private static final SecureRandom RANDOM = new SecureRandom();

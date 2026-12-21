@@ -263,10 +263,10 @@ class Mailer {
             }
             case SCHOOL_TEACHER_ACCOUNT -> {
                 String school = params.getOrDefault("school", "");
-                subject = school.isBlank() ? "Une école vous invite sur LinguaCap"
-                        : "« " + school + " » vous invite sur LinguaCap";
+                subject = school.isBlank() ? "Une école vous invite sur LinguaKarl"
+                        : "« " + school + " » vous invite sur LinguaKarl";
                 paragraphs.add((school.isBlank() ? "Le principal d’une école" : "Le principal de « " + school + " »")
-                        + " vous invite à y enseigner l’allemand sur LinguaCap. Votre compte de professeur vous attend : "
+                        + " vous invite à y enseigner l’allemand sur LinguaKarl. Votre compte de professeur vous attend : "
                         + "confirmez votre adresse et choisissez votre mot de passe, vous ferez aussitôt partie de l’école.");
                 action = params.get("link");
                 actionLabel = "Activer mon compte";
@@ -280,7 +280,7 @@ class Mailer {
                         : "« " + school + " » vous invite à la rejoindre";
                 paragraphs.add((principal.isBlank() ? "Le principal" : principal + ", principal")
                         + (school.isBlank() ? " d’une école" : " de « " + school + " »")
-                        + ", vous invite à rejoindre son école sur LinguaCap.");
+                        + ", vous invite à rejoindre son école sur LinguaKarl.");
                 paragraphs.add("Si vous acceptez, les élèves que vous accompagnez rejoindront l’école avec vous. "
                         + "L’invitation vaut 14 jours : répondez depuis votre espace, rubrique « Mon école ».");
                 action = appUrl + "/espace/ecole";
@@ -292,7 +292,7 @@ class Mailer {
                 subject = school.isBlank() ? "Rappel : une école attend votre réponse"
                         : "Rappel : « " + school + " » attend votre réponse";
                 paragraphs.add((school.isBlank() ? "Une école" : "« " + school + " »")
-                        + " vous a invité à la rejoindre sur LinguaCap et attend votre réponse.");
+                        + " vous a invité à la rejoindre sur LinguaKarl et attend votre réponse.");
                 paragraphs.add(expires.isBlank() ? "Acceptez ou refusez l’invitation depuis votre espace."
                         : "L’invitation vaut jusqu’au " + expires + " : acceptez-la ou refusez-la depuis votre espace.");
                 action = appUrl + "/espace/ecole";

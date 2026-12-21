@@ -332,6 +332,26 @@ class PersonalExport {
                 }
             }
         }
+        // Invitations d'école reçues par le professeur (EVO-104) : adresse et nom donnés par le principal.
+        if (account.is("teacher")) {
+            ArrayNode received = document.putArray("schoolInvitations");
+            try (PreparedStatement query = connection.prepareStatement("""
+                    select s.name, i.email, i.display_name, i.kind, i.status, i.invited_at, i.expires_at, i.decided_at
+                    from identity.school_teacher_invitations i join identity.schools s on s.id = i.school_id
+                    where i.teacher_id = ? order by i.invited_at
+                    """)) {
+                query.setObject(1, id);
+                try (ResultSet rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        received.addObject().put("schoolName", rows.getString("name"))
+                                .put("email", rows.getString("email")).put("displayName", rows.getString("display_name"))
+                                .put("kind", rows.getString("kind")).put("status", rows.getString("status"))
+                                .put("invitedAt", text(rows, "invited_at")).put("expiresAt", text(rows, "expires_at"))
+                                .put("decidedAt", text(rows, "decided_at"));
+                    }
+                }
+            }
+        }
         ArrayNode deletions = document.putArray("deletions");
         try (PreparedStatement query = connection.prepareStatement("""
                 select requested_by_role, requested_at, scheduled_for, status, cancelled_at

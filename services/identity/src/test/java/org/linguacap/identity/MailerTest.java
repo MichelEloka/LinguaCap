@@ -89,7 +89,7 @@ class MailerTest {
         String link = "https://projet.supabase.co/auth/v1/verify?token=abc&type=invite";
         Mailer.Message account = Mailer.compose(Mailer.Kind.SCHOOL_TEACHER_ACCOUNT,
                 Map.of("link", link, "school", "École Goethe"), APP);
-        assertEquals("« École Goethe » vous invite sur LinguaCap", account.subject());
+        assertEquals("« École Goethe » vous invite sur LinguaKarl", account.subject());
         assertTrue(account.text().contains("Activer mon compte : " + link));
         Mailer.Message invitation = Mailer.compose(Mailer.Kind.SCHOOL_TEACHER_INVITATION,
                 Map.of("school", "École <Goethe>", "principal", "Anna"), APP);
