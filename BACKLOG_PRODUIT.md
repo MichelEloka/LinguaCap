@@ -84,7 +84,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-105 | Annuaire : nom et logo de l’école du professeur, retrait de la recherche par le professeur, élève prévenu qu’il rejoint l’école ; école visible ou non dans la recherche | P0 · ✅ fait, à déployer | S | EVO-023 |
 | EVO-106 | Avis et rappels des écoles (rattachement, invitations de professeurs, départs, demandes en attente) | P0 · ✅ fait, à déployer | S | EVO-103 |
 | EVO-107 | Référencement Google : pages publiques prérendues, titres, descriptions, données structurées, plan du site, pages de destination | P0 · ✅ fait, à déployer | M | EVO-088 |
-| EVO-112 | Nouveau nom : LinguaCap devient LinguaKarl (textes, logo, courriels, application Android, contenus, textes juridiques) | P0 · ✅ fait, à déployer | S | — |
+| EVO-112 | Nouveau nom : LinguaCap devient LinguaKarl (textes, logo, courriels, application Android, contenus, textes juridiques) | P0 · ✅ livré | S | — |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -732,7 +732,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   fréquentes), plan du site généré ; nom LinguaKarl (LinguaKarl en autre nom pendant la transition). Détail et actions
   du responsable produit (Search Console, plan du site, Bing, liens entrants, domaine au nouveau nom) :
   `docs/referencement-google.md`.
-- **EVO-112 Nouveau nom : LinguaKarl.** *(fait, à déployer)* Demande du 21/12/2026 : LinguaCap devient LinguaKarl, l’ancien nom étant déjà pris
+- ✅ **EVO-112 Nouveau nom : LinguaKarl.** *Fait et livré en production le 21/12/2026 (v2026.12.21.1).* Demande du 21/12/2026 : LinguaCap devient LinguaKarl, l’ancien nom étant déjà pris
   par une autre entreprise. Tous les textes affichés, courriels, notifications, contenus, documents, l’application
   Android et le logo complet (« Karl » dans le vert et le dessin d’origine) prennent le nom LinguaKarl ; textes juridiques
   en version du 21/12/2026 (« LinguaCap devient LinguaKarl : seul le nom change »). Les identifiants techniques (domaine,
@@ -970,6 +970,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 17. ✅ **« Écoles et mineurs »** : EVO-098 (écoles), EVO-099 (journal), EVO-100 (camarades, fil, messages entre élèves),
     EVO-101 (classement, accord à l’analyse, textes juridiques 2026-12-16), EVO-102 (mineurs et suiveurs, pièces
     d’identité) ; livrés en production le 16/12/2026 (version v2026.12.16.4).
+18. ✅ **« LinguaKarl »** : EVO-112 (LinguaCap devient LinguaKarl : textes, logo, courriels, Android, contenus, textes
+    juridiques 2026-12-21) ; livré en production le 21/12/2026 (version v2026.12.21.1).
 
 ## Questions encore ouvertes
 

@@ -33,6 +33,16 @@ c’est en écrire une nouvelle.
 
 ## Versions
 
+## v2026.12.21.1 — LinguaCap devient LinguaKarl
+
+Mise en production du 21/12/2026 · commit `84c1ab8` · contrat 1.35.1
+
+- **EVO-112** · Nouveau nom : LinguaCap devient LinguaKarl. Textes affichés, notifications, courriels (expéditeur « LinguaKarl »), documents, contenus, application Android et logo complet (« Karl » dans le vert et le dessin d’origine) ; fichier d’export « linguakarl-mes-donnees-… »
+- Textes juridiques en version du 21/12/2026 : « LinguaCap devient LinguaKarl : seul le nom change » (acceptation demandée à chaque compte)
+- Identifiants techniques inchangés : domaine `linguacap.emichfer.org`, services, paquets, clés de stockage, anciennes migrations
+
+Migrations ajoutées : `20261224000300_identity_name_linguakarl.sql`
+
 ## v2026.12.16.5 — Correctif du logo des écoles
 
 Mise en production du 16/12/2026 · commit `965e9dd` · contrat 1.35.0
