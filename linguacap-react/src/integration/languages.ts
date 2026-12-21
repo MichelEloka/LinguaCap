@@ -177,7 +177,8 @@ function load<T>(path: string, token: string | undefined, parse: (raw: unknown) 
 }
 
 function useCatalogue<T>(path: string, token: string | undefined, parse: (raw: unknown) => T, enabled: boolean) {
-  const slot = useSyncExternalStore(subscribe, () => slotOf<T>(path));
+  // Page prérendue (EVO-107) : liste inconnue au prérendu comme pendant la reprise ; la liste gardée est lue juste après.
+  const slot = useSyncExternalStore(subscribe, () => slotOf<T>(path), () => EMPTY as Slot<T>);
   useEffect(() => { if (enabled) load(path, token, parse); }, [path, token, parse, enabled]);
   const retry = useCallback(() => { if (enabled) load(path, token, parse, true); }, [path, token, parse, enabled]);
   // EVO-080 : cours, langue ou niveau publiés : la liste gardée pour la session est relue en direct (compte connecté).

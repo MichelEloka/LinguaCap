@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import { Download, EllipsisVertical, House, Maximize2, MonitorDown, RefreshCw, Share, Smartphone, SquarePlus, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useClientValue } from '../../app/hydration';
 import { Callout, Drawer, useToast } from '../../design/kit';
 import { LogoMark } from '../../components/Logo';
+import { installHead } from '../../seo/app-heads';
+import { usePageHead } from '../../seo/head';
+import { siteHost } from '../../seo/site';
 import { installPostponed, postponeInstall, promptInstall, useInstall, type InstallState } from './install';
 import './install.css';
 
@@ -56,7 +60,8 @@ function IosSteps({ state, host }: { state: InstallState; host: string }) {
 export function InstallGuide({ onInstalled }: { onInstalled?: () => void }) {
   const state = useInstall();
   const toast = useToast();
-  const host = window.location.host;
+  // Adresse du site : celle de la page prérendue (EVO-107), puis celle de l'onglet.
+  const host = useClientValue(() => window.location.host, siteHost);
   async function install() {
     const outcome = await promptInstall();
     if (outcome === 'accepted') {
@@ -96,6 +101,7 @@ export function InstallGuide({ onInstalled }: { onInstalled?: () => void }) {
 
 /** Page publique /application, citée par la vitrine et l'écran de connexion. */
 export default function InstallPage() {
+  usePageHead(installHead);
   return (
     <div className="ins-page">
       <div className="container ins-page-inner">

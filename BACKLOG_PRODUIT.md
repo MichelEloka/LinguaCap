@@ -79,11 +79,11 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-100 | Camarades d’école : les élèves se voient, voient leur progression et s’écrivent ; fil de l’école | P0 · ✅ livré | M | EVO-098 |
 | EVO-101 | Classement par niveau visé (B1, B2…) ; accord facultatif à l’analyse d’utilisation ; textes juridiques 2026-12-16 | P0 · ✅ livré | M | EVO-098 |
 | EVO-102 | Élèves de moins de 15 ans : suiveur accepté sous 30 jours, sinon suppression complète ; pièce d’identité du suiveur vérifiée par l’administration ; rappels | P0 · ✅ livré | L | EVO-089 |
-| EVO-103 | Élèves rattachés à l’école de leur professeur (demandes reçues et futures comprises), avertissement avant de rejoindre ; départ du professeur : élèves gardés par l’école ; départ de l’élève par la fin d’accompagnement | P0 · (en cours) | M | EVO-098 |
-| EVO-104 | Le principal invite des professeurs par e-mail : compte ouvert directement dans l’école, ou invitation acceptée par un professeur déjà inscrit ; retrait d’un membre par l’administration | P0 · (en cours) | M | EVO-098 |
-| EVO-105 | Annuaire : nom et logo de l’école du professeur, retrait de la recherche par le professeur, élève prévenu qu’il rejoint l’école ; école visible ou non dans la recherche | P0 · (en cours) | S | EVO-023 |
-| EVO-106 | Avis et rappels des écoles (rattachement, invitations de professeurs, départs, demandes en attente) | P0 · (en cours) | S | EVO-103 |
-| EVO-107 | Référencement Google : pages publiques prérendues, titres, descriptions, données structurées, plan du site, pages de destination | P0 · (en cours) | M | EVO-088 |
+| EVO-103 | Élèves rattachés à l’école de leur professeur (demandes reçues et futures comprises), avertissement avant de rejoindre ; départ du professeur : élèves gardés par l’école ; départ de l’élève par la fin d’accompagnement | P0 · ✅ fait, à déployer | M | EVO-098 |
+| EVO-104 | Le principal invite des professeurs par e-mail : compte ouvert directement dans l’école, ou invitation acceptée par un professeur déjà inscrit ; retrait d’un membre par l’administration | P0 · ✅ fait, à déployer | M | EVO-098 |
+| EVO-105 | Annuaire : nom et logo de l’école du professeur, retrait de la recherche par le professeur, élève prévenu qu’il rejoint l’école ; école visible ou non dans la recherche | P0 · ✅ fait, à déployer | S | EVO-023 |
+| EVO-106 | Avis et rappels des écoles (rattachement, invitations de professeurs, départs, demandes en attente) | P0 · ✅ fait, à déployer | S | EVO-103 |
+| EVO-107 | Référencement Google : pages publiques prérendues, titres, descriptions, données structurées, plan du site, pages de destination | P0 · ✅ fait, à déployer | M | EVO-088 |
 | EVO-112 | Nouveau nom : LinguaCap devient LinguaKarl (textes, logo, courriels, application Android, contenus, textes juridiques) | P0 · ✅ fait, à déployer | S | — |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
@@ -713,21 +713,25 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   effacée après la décision. Rappels à l’élève, au suiveur et à l’administration (vérifications en attente).
 
 
-- **EVO-103 Élèves rattachés à l’école de leur professeur.** *(en cours)* Décisions du responsable produit, 16/12/2026 :
+- ✅ **EVO-103 Élèves rattachés à l’école de leur professeur.** *(fait, à déployer)* Décisions du responsable produit, 16/12/2026 :
   tous les élèves d’un professeur membre d’une école sont dans l’école, y compris ceux dont il acceptera la demande ;
   le professeur est averti avant de rejoindre ou de créer une école. S’il part, ses élèves restent et le principal
   devient leur professeur. Un élève ne quitte l’école qu’en mettant fin à l’accompagnement de son professeur.
-- **EVO-104 Invitations de professeurs par le principal.** *(en cours)* Par e-mail : une adresse inconnue ouvre un
+- ✅ **EVO-104 Invitations de professeurs par le principal.** *(fait, à déployer)* Par e-mail : une adresse inconnue ouvre un
   compte professeur directement dans l’école (l’administration est prévenue et peut le retirer) ; un professeur déjà
   inscrit accepte ou refuse l’invitation.
-- **EVO-105 Annuaire et écoles.** *(en cours)* La carte d’un professeur montre le nom et le logo de son école ; il peut
+- ✅ **EVO-105 Annuaire et écoles.** *(fait, à déployer)* La carte d’un professeur montre le nom et le logo de son école ; il peut
   se retirer de la recherche ; l’élève qui le choisit est prévenu qu’il rejoint l’école et que ce professeur sera son
   professeur principal. L’école choisit d’être visible ou non dans la recherche.
-- **EVO-106 Avis et rappels des écoles.** *(en cours)* Rattachement des élèves, invitations (rappels à J+3 et J+7,
+- ✅ **EVO-106 Avis et rappels des écoles.** *(fait, à déployer)* Rattachement des élèves, invitations (rappels à J+3 et J+7,
   expiration), départs, demandes d’adhésion en attente.
-- **EVO-107 Référencement Google.** *(en cours)* Demande du 16/12/2026 : être le mieux classé possible. Pages publiques
-  prérendues, titres et descriptions par page, balises canoniques et de partage, données structurées, plan du site
-  généré, pages de destination ; actions du responsable produit listées (Search Console, sitemap, liens entrants).
+- ✅ **EVO-107 Référencement Google.** *Fait le 21/12/2026.* Demande du 16/12/2026 : être le mieux classé possible. Pages
+  publiques prérendues à la construction (vitrine, fiches, 4 pages de destination, application, textes juridiques ;
+  tête seule pour connexion et inscription), titres et descriptions par page, balises canoniques et de partage, image
+  de partage 1200 × 630, données structurées (organisation, site, fil d'Ariane, fiches, cours A1 à B2, questions
+  fréquentes), plan du site généré ; nom LinguaKarl (LinguaKarl en autre nom pendant la transition). Détail et actions
+  du responsable produit (Search Console, plan du site, Bing, liens entrants, domaine au nouveau nom) :
+  `docs/referencement-google.md`.
 - **EVO-112 Nouveau nom : LinguaKarl.** *(fait, à déployer)* Demande du 21/12/2026 : LinguaCap devient LinguaKarl, l’ancien nom étant déjà pris
   par une autre entreprise. Tous les textes affichés, courriels, notifications, contenus, documents, l’application
   Android et le logo complet (« Karl » dans le vert et le dessin d’origine) prennent le nom LinguaKarl ; textes juridiques

@@ -103,12 +103,20 @@ export default {
 export const hashedAssetCache = 'public, max-age=31536000, immutable';
 
 /**
+ * Vitrine prérendue (EVO-107) : la construction l'écrit dans `accueil.html` (linguacap-react/prerender.ts), servi ici à
+ * l'adresse `/`. `index.html` reste la coquille de l'application (espaces connectés, adresses inconnues), sans contenu
+ * de vitrine et non indexée. Les autres pages publiques sont servies par Cloudflare depuis leur fichier
+ * (`/apprendre` → `apprendre.html`, sans redirection).
+ */
+export const vitrinePath = '/accueil';
+
+/**
  * Fichiers du site. Ceux de /assets/ portent l'empreinte de leur contenu dans leur nom : le navigateur les garde un an
  * sans revalider (une nouvelle version du site change leur nom). La page elle-même reste revalidée à chaque visite, et
  * une adresse /assets/ inconnue (servie par la page de l'application) n'est jamais gardée.
  */
 async function siteFile(request: Request, incoming: URL, env: Environment): Promise<Response> {
-  const response = await env.ASSETS.fetch(request);
+  const response = await env.ASSETS.fetch(incoming.pathname === '/' ? new Request(new URL(`${vitrinePath}${incoming.search}`, incoming), request) : request);
   const html = (response.headers.get('content-type') ?? '').includes('text/html');
   // Vendeurs autorisés (AdSense, EVO-085) : le fichier publié, jamais la page de l'application à sa place.
   if (incoming.pathname === '/ads.txt' && response.status !== 304) {
@@ -156,6 +164,10 @@ function assetLinks(env: Environment): Response {
 
 async function handle(request: Request, incoming: URL, env: Environment): Promise<Response> {
   if (incoming.pathname === '/.well-known/assetlinks.json') return assetLinks(env);
+  // Une seule adresse pour l'accueil : le fichier de la vitrine, demandé directement, renvoie à `/`.
+  if (incoming.pathname === vitrinePath || incoming.pathname === `${vitrinePath}.html`) {
+    return Response.redirect(`${incoming.origin}/${incoming.search}`, 301);
+  }
   // La vitrine reste servie à tout navigateur, téléphone compris (EVO-084) : seule l'application installée, qui ne se
   // reconnaît que dans la page (mode d'affichage, provenance de l'appli Android), mène de « / » à la connexion.
   const isApi = incoming.pathname === '/api' || incoming.pathname.startsWith('/api/');

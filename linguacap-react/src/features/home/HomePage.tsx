@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BookOpen, BookOpenText, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, Download, FileText, Flame, Headphones, LayoutDashboard,
-  LogIn, MessageSquare, Play, ShieldCheck, Smartphone, Target, UserPlus, Users,
+  ArrowRight, Award, BookOpen, BookOpenText, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, Download, FileText, Flame, GraduationCap,
+  Headphones, LayoutDashboard, Layers, LogIn, MessageSquare, Play, ShieldCheck, Smartphone, Sprout, Target, UserPlus, Users,
 } from 'lucide-react';
 import '@fontsource-variable/source-serif-4/opsz-italic.css';
 import { isApiMode } from '../../app/config';
@@ -13,9 +13,11 @@ import { useSignupAvailable } from '../../integration/account';
 import { countWord, levelRange, levelSeries, usePublicLanguages, usePublicOffer } from '../../integration/languages';
 import { levelLabel, type PublicLanguageLevel } from '../../integration/v2';
 import { useToast } from '../../design/kit';
+import { usePageHead } from '../../seo/head';
 import { promptInstall, useInstall } from '../install/install';
 import { weekdayInitials } from '../../i18n/locale';
 import { featuredGuides } from './featured-guides';
+import { homeFaq, homeHead } from './home-seo';
 import './home.css';
 import '../legal/legal.css';
 
@@ -218,7 +220,35 @@ function MobileAppSection() {
   );
 }
 
+/**
+ * Apprendre l'allemand en ligne (EVO-107) : pages de destination selon le besoin, pour les visiteurs comme pour les
+ * moteurs de recherche (liens internes vers les pages publiques).
+ */
+const paths = [
+  { to: '/allemand-debutant', icon: Sprout, title: 'Débuter en allemand', text: 'Alphabet, sons et premiers mots : le niveau A1 pas à pas, expliqué en français.' },
+  { to: '/allemand-a1-a2-b1-b2', icon: Layers, title: 'Les niveaux d’allemand', text: 'Ce que vous apprenez à chaque niveau, du test de départ à l’examen de passage.' },
+  { to: '/cours-allemand-en-ligne', icon: GraduationCap, title: 'Un professeur d’allemand en ligne', text: 'Il suit vos séances, corrige vos évaluations et adapte votre planning.' },
+  { to: '/preparer-examen-allemand', icon: Award, title: 'Préparer un examen d’allemand', text: 'Des examens blancs au format des certifications connues, niveau par niveau.' },
+];
+
+/** Questions fréquentes de la vitrine, reprises dans les données structurées de la page (home-seo.ts). */
+function HomeFaq() {
+  return (
+    <section className="home-section" id="questions" aria-labelledby="home-faq-title">
+      <div className="container home-split">
+        <SectionHead eyebrow="Questions fréquentes" title="Apprendre l’allemand en ligne : vos questions." id="home-faq-title" />
+        <div className="home-faq" translate="no" lang="fr">
+          {homeFaq.map(({ question, answer }) => (
+            <div key={question} className="home-faq-item"><h3>{question}</h3><p>{answer}</p></div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function HomePage() {
+  usePageHead(homeHead);
   // EVO-092 : « Créer un compte » tant que l'administration laisse un rôle au moins ouvert.
   const signupAvailable = useSignupAvailable();
   const signup = isApiMode && signupAvailable;
@@ -236,8 +266,9 @@ export default function HomePage() {
         <div className="container home-hero-grid">
           <div className="home-hero-copy">
             <HeroPill />
-            <h1>Un objectif clair.<br /><span>Un parcours qui s’adapte.</span></h1>
-            <p className="home-intro">Apprenez l’allemand à votre rythme : votre planning organise leçons, exercices et évaluations, et votre professeur vous accompagne séance après séance.</p>
+            <h1><span className="home-h1-topic">Apprendre l’allemand en ligne<span className="sr-only"> : </span></span>
+              Un objectif clair.<br /><span>Un parcours qui s’adapte.</span></h1>
+            <p className="home-intro">Apprenez l’allemand à votre rythme, du premier mot au niveau visé : votre planning organise leçons, exercices et évaluations, et votre professeur vous accompagne séance après séance.</p>
             <div className="home-actions">
               {primary}
               {secondary}
@@ -301,6 +332,25 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="home-section" id="en-ligne" aria-labelledby="home-paths-title">
+        <div className="container home-split">
+          <SectionHead eyebrow="Cours d’allemand en ligne" title="Du premier mot à l’examen, à votre rythme." id="home-paths-title">
+            Que vous débutiez, repreniez l’allemand ou prépariez un examen, LinguaKarl construit votre parcours à partir de votre niveau
+            et de votre objectif, avec des explications pensées pour les francophones.
+          </SectionHead>
+          <div className="home-roles lc-stagger">
+            {paths.map(({ to, icon: Icon, title, text }) => (
+              <Link className="home-role is-link" to={to} key={to}>
+                <span className="icon-tile"><Icon size={18} strokeWidth={1.75} /></span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <span className="home-role-link">En savoir plus <ArrowRight size={16} /></span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="home-section" id="fiches" aria-labelledby="home-guides-title">
         <div className="container home-split">
           <SectionHead eyebrow="Fiches gratuites" title="Commencez tout de suite, sans compte." id="home-guides-title">
@@ -348,6 +398,8 @@ export default function HomePage() {
       <LanguagesSection />
 
       <MobileAppSection />
+
+      <HomeFaq />
 
       <section className="home-cta">
         <div className="container">

@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { expect as baseExpect, test, type Page } from '@playwright/test';
-import { hostedPublicFiles } from '../hosted-public';
+import { generatedPublicFiles, hostedPublicFiles } from '../hosted-public';
 import { featuredGuides } from '../src/features/home/featured-guides';
 import { guideBySlug, guides } from '../src/features/learn/guides';
+import { guideHeadOf, learnHubHead } from '../src/features/learn/learn-seo';
+import { installHead } from '../src/seo/app-heads';
+import { landingPaths } from '../src/seo/site';
 
 // Rubrique publique « Apprendre l'allemand » (EVO-088) sur le simulateur (port 5191) : liste des fiches et filtre par
 // thème, fiche (sommaire, tableau, exercice d'essai corrigé, fil d'Ariane, fiches voisines), titre et description pour
@@ -49,7 +51,8 @@ test('fiches : contenu complet et cohérent (adresses, sommaire, tableaux, exerc
 test('robots.txt et plan du site : publiés, espaces exclus, toutes les fiches listées', async ({ request }) => {
   const published = new Set(hostedPublicFiles());
   expect(published.has('robots.txt'), 'robots.txt doit être publié par la version hébergée').toBe(true);
-  expect(published.has('sitemap.xml'), 'sitemap.xml doit être publié par la version hébergée').toBe(true);
+  // Plan du site écrit par la construction (prerender.ts, EVO-107), calculé à la demande pendant le développement.
+  expect(generatedPublicFiles, 'sitemap.xml doit être produit par la construction').toContain('sitemap.xml');
 
   const robots = await request.get('/robots.txt');
   expect(robots.status()).toBe(200);
@@ -59,10 +62,14 @@ test('robots.txt et plan du site : publiés, espaces exclus, toutes les fiches l
   expect(rules).not.toMatch(/Disallow: \/apprendre/);
   expect(rules).toContain('Sitemap: https://linguacap.emichfer.org/sitemap.xml');
 
-  const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+  const response = await request.get('/sitemap.xml');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('xml');
+  const sitemap = await response.text();
   const listed = [...sitemap.matchAll(/<loc>https:\/\/linguacap\.emichfer\.org(\/[^<]*)<\/loc>/g)].map((match) => match[1]);
   expect(listed.length, 'chaque adresse du plan est sur le site').toBe([...sitemap.matchAll(/<loc>/g)].length);
-  const expected = ['/', '/apprendre', ...guides.map((guide) => `/apprendre/${guide.slug}`), '/application', '/conditions', '/confidentialite'];
+  const expected = ['/', '/apprendre', ...guides.map((guide) => `/apprendre/${guide.slug}`), ...landingPaths, '/application', '/conditions',
+    '/confidentialite', '/inscription', '/connexion'];
   expect([...listed].sort()).toEqual([...expected].sort());
 });
 
@@ -70,7 +77,7 @@ test('liste des fiches : titre, description, lien du menu, filtre par thème dan
   await asVisitor(page);
   await page.goto('/apprendre');
   await expect(page.getByRole('heading', { name: 'Fiches gratuites pour apprendre l’allemand', level: 1 })).toBeVisible();
-  await expect(page).toHaveTitle('Apprendre l’allemand : fiches gratuites · LinguaKarl');
+  await expect(page).toHaveTitle(learnHubHead.title);
   await expect(description(page)).toHaveAttribute('content', /du A1 au B2/);
   await expect(noindex(page)).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Apprendre l’allemand' }))
@@ -132,7 +139,7 @@ test('fiche : sommaire, tableau, exercice corrigé puis recommencé, fil d’Ari
   await page.locator('.ln-card').filter({ hasText: guide.title }).click();
   await expect(page).toHaveURL(/\/apprendre\/accusatif-et-datif$/);
   await expect(page.getByRole('heading', { name: guide.title, level: 1 })).toBeVisible();
-  await expect(page).toHaveTitle(`${guide.title} · LinguaKarl`);
+  await expect(page).toHaveTitle(guideHeadOf(guide).title);
   await expect(description(page)).toHaveAttribute('content', guide.summary);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 
@@ -178,7 +185,7 @@ test('fiche : sommaire, tableau, exercice corrigé puis recommencé, fil d’Ari
   const pager = page.getByRole('navigation', { name: 'Autres fiches' });
   await pager.getByRole('link', { name: new RegExp(`Fiche suivante`) }).click();
   await expect(page.getByRole('heading', { name: guides[index + 1].title, level: 1 })).toBeVisible();
-  await expect(page).toHaveTitle(`${guides[index + 1].title} · LinguaKarl`);
+  await expect(page).toHaveTitle(guideHeadOf(guides[index + 1]).title);
   await page.getByRole('navigation', { name: 'Autres fiches' }).getByRole('link', { name: /Fiche précédente/ }).click();
   await expect(page.getByRole('heading', { name: guide.title, level: 1 })).toBeVisible();
   await page.getByRole('navigation', { name: 'Fil d’Ariane' }).getByRole('link', { name: 'Grammaire' }).click();
@@ -189,7 +196,7 @@ test('fiche : sommaire, tableau, exercice corrigé puis recommencé, fil d’Ari
   await page.goto('/apprendre/accusatif-et-datif');
   await expect(page.getByRole('heading', { name: guide.title, level: 1 })).toBeVisible();
   await page.getByRole('contentinfo').getByRole('link', { name: 'Application mobile' }).click();
-  await expect(page).toHaveTitle('Application mobile · LinguaKarl');
+  await expect(page).toHaveTitle(installHead.title);
   await expect(description(page)).not.toHaveAttribute('content', guide.summary);
 });
 

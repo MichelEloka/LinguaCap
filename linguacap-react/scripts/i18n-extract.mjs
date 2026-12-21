@@ -62,6 +62,10 @@ const SKIPPED_FILES = [
   // Fiches « Apprendre l'allemand » (EVO-088) et leurs résumés sur la vitrine : contenu pédagogique écrit pour les
   // francophones, affiché sans traduction.
   /^features[\\/]learn[\\/]guides\.ts$/, /^features[\\/]home[\\/]featured-guides\.ts$/,
+  // Référencement (EVO-107) : titres, descriptions et données structurées lus par les moteurs de recherche (jamais
+  // affichés dans la page), questions fréquentes de la vitrine et contenu des pages de destination, écrits pour les
+  // francophones comme les fiches ; prérendu à la construction (messages de construction).
+  /^seo[\\/]/, /^prerender[\\/]/, /^features[\\/](home|learn|legal)[\\/][\w-]+-seo\.ts$/, /^features[\\/]landing[\\/]landing-pages\.ts$/,
 ];
 /** Serveur : courriels (envoyés, jamais affichés) et fichiers sans message pour l'interface. */
 const SKIPPED_JAVA = /(Mailer|SupabaseInvites|Mail\w*)\.java$/;
