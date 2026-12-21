@@ -90,7 +90,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-110 | Certificats externes (Goethe, telc, ÖSD, TestDaF, DSH) déposés et vérifiés par l’administration ; 30 jours et rappels pour les professeurs déjà inscrits | P0 · ✅ fait, à déployer | M | EVO-109 |
 | EVO-111 | « Devenir professeur » : élève majeur certifié LinguaKlar B1 ou plus, demande validée par l’administration | P0 · ✅ fait, à déployer | S | EVO-108 |
 | EVO-113 | Nouveau domaine linguaklar.emichfer.org ; l’ancien redirige ses pages, garde l’API et retire son service worker | P0 · ✅ fait, à déployer | S | EVO-112 |
-| EVO-114 | Micro : l’élève est entendu sans parler fort (capture du micro par l’application, voix faible amplifiée) dans tous les exercices oraux | P0 · ✅ fait, à déployer | M | EVO-082 |
+| EVO-114 | Micro : l’élève est entendu sans parler fort (capture du micro par l’application, voix faible amplifiée) dans tous les exercices oraux | P0 · ✅ livré | M | EVO-082 |
 | EVO-115 | Installer l’appli sur ordinateur : proposée aussi sur PC et Mac (Chrome, Edge, Safari) | P0 · (en cours) | S | EVO-076 |
 | EVO-116 | Bande de gauche repliée (ordinateur) : miniature du logo de l’école ; défaut de style du logo corrigé | P0 · (en cours) | S | EVO-098 |
 | EVO-117 | Invitation d’une école à son image : logo de l’école « avec LinguaKlar », thème de l’école (LinguaKlar par défaut) | P0 · (en cours) | S | EVO-104 |
@@ -790,7 +790,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   À faire par le responsable produit : adresses autorisées de Supabase, nom d’hôte du widget Turnstile, nouvelle
   version Android, plan du site dans la Search Console. Une reconnexion est demandée une fois (session propre à chaque
   domaine).
-- ✅ **EVO-114 Micro : entendu sans parler fort.** *Fait, à déployer.* Retours d’utilisateurs du 21/12/2026 : il fallait
+- ✅ **EVO-114 Micro : entendu sans parler fort.** *Fait et livré en production le 22/12/2026 (v2026.12.22.1).* Retours d’utilisateurs du 21/12/2026 : il fallait
   encore parler fort et répéter pour être compris. Cause : laissée à elle-même, la reconnaissance vocale du navigateur
   ouvre le micro sans gain automatique ni réduction du bruit. Sur ordinateur (Chrome, Edge et les navigateurs Chromium
   à partir de la version 135), l’application ouvre désormais elle-même le micro avec le gain automatique, la réduction
@@ -1058,6 +1058,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 19. ✅ **« Écoles, vague 2, et Google »** : EVO-103 (élèves rattachés à l’école de leur professeur), EVO-104
     (invitations de professeurs), EVO-105 (annuaire et écoles), EVO-106 (avis et rappels), EVO-107 (référencement
     Google) ; livrés en production le 21/12/2026 (version v2026.12.21.2).
+20. ✅ **« Micro sans parler fort »** : EVO-114 (capture du micro par l’application, voix faible amplifiée, élève jamais
+    coupé, messages sans « parlez plus fort ») ; livré en production le 22/12/2026 (version v2026.12.22.1).
 
 ## Questions encore ouvertes
 

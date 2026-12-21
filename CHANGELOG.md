@@ -34,6 +34,19 @@ c’est en écrire une nouvelle.
 
 ## Versions
 
+## v2026.12.22.1 — Micro : entendu sans parler fort
+
+Mise en production du 22/12/2026 · commit `3efd0d3` · contrat 1.36.0 (inchangé)
+
+- **EVO-114** · Micro : l’élève est entendu sans parler fort. Sur ordinateur (Chrome, Edge et les navigateurs Chromium à partir de la version 135), l’application ouvre elle-même le micro avec le gain automatique, la réduction du bruit et l’annulation d’écho, amplifie encore la voix faible (jusqu’à seize fois) et donne ce son à la reconnaissance vocale. Mesuré sur Chrome 158 avec une voix rejouée par un micro simulé : phrase reconnue en entier avec une voix mille fois plus faible que la normale
+- Dans tous les exercices oraux (répétition des modules, lettres et répliques de l’écoute suivie, cartes) : anneau du micro au niveau de la voix, « Je vous écoute… » dès la voix captée, élève qui parle encore jamais coupé, « entendu mais pas compris » distinct de « rien entendu » ; plus aucun message ne demande de parler plus fort
+- Mode de secours sans reconnaissance vocale : la voix basse est entendue aussi
+- Garde-fou hors de Google Chrome : si la piste ne rend aucun texte alors que l’élève parle, la même écoute reprend par le micro du navigateur
+- Android, iPhone et iPad : reconnaissance du système, inchangée
+- Interface seule : aucun service republié, aucune migration ; contrat inchangé (1.36.0)
+
+Migrations ajoutées : aucune
+
 ## v2026.12.21.2 — Écoles, vague 2, et référencement Google
 
 Mise en production du 21/12/2026 · commit `a4e7005` · contrat 1.36.0
