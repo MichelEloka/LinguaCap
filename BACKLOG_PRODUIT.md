@@ -83,7 +83,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-104 | Le principal invite des professeurs par e-mail : compte ouvert directement dans l’école, ou invitation acceptée par un professeur déjà inscrit ; retrait d’un membre par l’administration | P0 · (en cours) | M | EVO-098 |
 | EVO-105 | Annuaire : nom et logo de l’école du professeur, retrait de la recherche par le professeur, élève prévenu qu’il rejoint l’école ; école visible ou non dans la recherche | P0 · (en cours) | S | EVO-023 |
 | EVO-106 | Avis et rappels des écoles (rattachement, invitations de professeurs, départs, demandes en attente) | P0 · (en cours) | S | EVO-103 |
-| EVO-107 | Référencement Google : pages publiques prérendues, titres, descriptions, données structurées, plan du site, pages de destination | P0 · (en cours) | M | EVO-088 |
+| EVO-107 | Référencement Google : pages publiques prérendues, titres, descriptions, données structurées, plan du site, pages de destination | P0 · ✅ fait, à déployer | M | EVO-088 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -724,9 +724,13 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   professeur principal. L’école choisit d’être visible ou non dans la recherche.
 - **EVO-106 Avis et rappels des écoles.** *(en cours)* Rattachement des élèves, invitations (rappels à J+3 et J+7,
   expiration), départs, demandes d’adhésion en attente.
-- **EVO-107 Référencement Google.** *(en cours)* Demande du 16/12/2026 : être le mieux classé possible. Pages publiques
-  prérendues, titres et descriptions par page, balises canoniques et de partage, données structurées, plan du site
-  généré, pages de destination ; actions du responsable produit listées (Search Console, sitemap, liens entrants).
+- ✅ **EVO-107 Référencement Google.** *Fait le 21/12/2026.* Demande du 16/12/2026 : être le mieux classé possible. Pages
+  publiques prérendues à la construction (vitrine, fiches, 4 pages de destination, application, textes juridiques ;
+  tête seule pour connexion et inscription), titres et descriptions par page, balises canoniques et de partage, image
+  de partage 1200 × 630, données structurées (organisation, site, fil d'Ariane, fiches, cours A1 à B2, questions
+  fréquentes), plan du site généré ; nom LinguaKarl (LinguaCap en autre nom pendant la transition). Détail et actions
+  du responsable produit (Search Console, plan du site, Bing, liens entrants, domaine au nouveau nom) :
+  `docs/referencement-google.md`.
 ## P1 · Correctifs
 
 - ✅ **EVO-038 Débutant déclaré.** Un élève qui se déclare totalement débutant a un parcours déjà adapté : aucun diagnostic ni question supplémentaire. Le bandeau « Diagnostic initial à passer » ne doit plus apparaître pour lui.

@@ -99,8 +99,12 @@ export interface InstallState {
   inApp: boolean;
 }
 
+/** État des pages prérendues (EVO-107) : ordinateur, rien d'installé ; l'appareil réel est lu juste après la reprise. */
+const serverState: InstallState = { device: 'desktop', browser: null, installed: false, canPrompt: false, inApp: false };
+
 export function useInstall(): InstallState {
-  useSyncExternalStore(subscribe, snapshot, snapshot);
+  // -1 : prérendu ou reprise de la page prérendue, où le premier rendu doit reproduire le HTML écrit à la construction.
+  if (useSyncExternalStore(subscribe, snapshot, () => -1) < 0) return serverState;
   const device = installDevice();
   return {
     device,

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import worker, { androidPackage, hashedAssetCache, siteOrigin, keepWarm, upstreamTimeoutMs } from '../../workers/web-proxy/src/index';
+import worker, { androidPackage, hashedAssetCache, siteOrigin, keepWarm, upstreamTimeoutMs, vitrinePath } from '../../workers/web-proxy/src/index';
+import { pageFile } from '../prerender';
 
 const site = 'https://app.example.test';
 const assets = { fetch: async () => new Response('asset') };
@@ -27,6 +28,33 @@ test('la vitrine est servie à tout navigateur, téléphone et tablette compris 
     expect(await response.text()).toBe('asset');
   }
   // L'application installée se reconnaît dans la page elle-même et y mène à la connexion.
+});
+
+test('vitrine prérendue servie à l’adresse « / », une seule adresse pour l’accueil (EVO-107)', async () => {
+  // Le fichier écrit par la construction est celui que le Worker demande (Cloudflare sert /accueil depuis accueil.html).
+  expect(`${vitrinePath}.html`).toBe(`/${pageFile('/')}`);
+  const asked: string[] = [];
+  const files = {
+    fetch: async (request: Request) => {
+      const url = new URL(request.url);
+      asked.push(`${url.pathname}${url.search}`);
+      return new Response('vitrine', { headers: { 'content-type': 'text/html' } });
+    },
+  };
+  const home = await worker.fetch(new Request(`${site}/?utm_source=x`), { ASSETS: files });
+  expect(home.status).toBe(200);
+  expect(await home.text()).toBe('vitrine');
+  expect(asked).toEqual(['/accueil?utm_source=x']);
+  // Les autres adresses sont demandées telles quelles : pages prérendues (apprendre.html…) ou coquille de l'application.
+  asked.length = 0;
+  for (const path of ['/apprendre', '/apprendre/genre-des-noms', '/espace', '/allemand-debutant']) await worker.fetch(new Request(`${site}${path}`), { ASSETS: files });
+  expect(asked).toEqual(['/apprendre', '/apprendre/genre-des-noms', '/espace', '/allemand-debutant']);
+  // Le fichier de la vitrine demandé directement renvoie à « / » (aucun contenu en double pour les moteurs).
+  for (const path of ['/accueil', '/accueil.html', '/accueil?x=1']) {
+    const response = await worker.fetch(new Request(`${site}${path}`), { ASSETS: files });
+    expect(response.status, path).toBe(301);
+    expect(response.headers.get('location'), path).toBe(`${site}/${path.includes('?') ? '?x=1' : ''}`);
+  }
 });
 
 test('domaine racine redirigé vers LinguaCap sauf ads.txt, servi sur place en texte, jamais remplacé par la page (EVO-085)', async () => {

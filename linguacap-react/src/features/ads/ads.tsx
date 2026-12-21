@@ -31,6 +31,8 @@ const AdsContext = createContext<AdsState>({ shown: false, child: false, placeme
 
 /** Identifiants en vigueur : ceux de LinguaCap sur son domaine ; dans le simulateur, ceux d'un test ; sinon aucun. */
 function activeConfig(): AdsenseConfig {
+  // Prérendu des pages publiques (EVO-107) : aucune annonce dans la page construite, l'application les ajoute ensuite.
+  if (typeof window === 'undefined') return { client: '', slots: adsense.slots };
   if (!isMockMode) return servesAds(window.location.hostname) ? adsense : { client: '', slots: adsense.slots };
   try {
     const raw = window.localStorage.getItem(testConfigKey);

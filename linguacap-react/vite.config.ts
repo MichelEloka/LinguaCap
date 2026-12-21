@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { hostedPublicFiles } from './hosted-public';
+import { prerenderPublicPages } from './prerender';
 
 const envDir = fileURLToPath(new URL('..', import.meta.url));
 // Comme le Worker (workers/web-proxy) : seuls le lecteur YouTube sans cookie du Ciné-club et la vérification anti-robot
@@ -38,6 +39,8 @@ export default defineConfig(({ mode }) => {
           this.emitFile({ type: 'asset', fileName: 'asset-list.json', source: JSON.stringify(files.map((name) => `/${name}`)) });
         },
       },
+      // Référencement (EVO-107) : pages publiques prérendues, coquille de l'application non indexée, plan du site.
+      prerenderPublicPages(),
     ],
     envDir,
     build: { copyPublicDir: !hosted },

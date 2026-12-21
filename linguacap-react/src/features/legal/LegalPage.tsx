@@ -1,6 +1,8 @@
 import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, FileText, ListOrdered, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { usePageHead } from '../../seo/head';
+import { legalHeads } from './legal-seo';
 import { LEGAL_TEXTS_VALIDATED, legalDocuments, versionLabel, type LegalBlock, type LegalDocument } from './legal-texts';
 import './legal.css';
 
@@ -34,6 +36,7 @@ export function ProvisionalNotice() {
  * sections numérotées, lien vers l'autre texte.
  */
 export function LegalPage({ kind }: { kind: LegalDocument['kind'] }) {
+  usePageHead(legalHeads[kind]);
   const document = legalDocuments[kind];
   const other = kind === 'terms' ? legalDocuments.privacy : legalDocuments.terms;
   const Icon = kind === 'terms' ? FileText : ShieldCheck;

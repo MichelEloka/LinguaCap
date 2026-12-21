@@ -1,56 +1,36 @@
 /**
  * Rubrique publique « Apprendre l'allemand » (EVO-088) : liste des fiches (`/apprendre`, filtre par thème dans
  * l'adresse) et page d'une fiche (`/apprendre/:slug`) avec sommaire, exemples traduits, tableaux, astuces et exercice
- * d'essai corrigé tout de suite. Ouverte à tous sans compte, dans le cadre de la vitrine ; chaque page pose son titre et
- * sa description pour les moteurs de recherche. Les fiches sont un avant-goût : chaque page invite à créer un compte ou
- * à se connecter pour le parcours complet, et porte un emplacement publicitaire discret pour les visiteurs (EVO-090).
+ * d'essai corrigé tout de suite. Ouverte à tous sans compte, dans le cadre de la vitrine ; chaque page est prérendue à la
+ * construction et pose sa tête pour les moteurs de recherche (EVO-107, `learn-seo.ts`). Les fiches sont un avant-goût :
+ * chaque page invite à créer un compte ou à se connecter pour le parcours complet, et porte un emplacement publicitaire
+ * discret pour les visiteurs (EVO-090).
  */
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookOpenText, CheckCircle2, ChevronRight, Clock3, Lightbulb, ListOrdered, LogIn, PenLine, RotateCcw, UserPlus, XCircle,
+  ArrowLeft, ArrowRight, BookOpenText, CheckCircle2, ChevronRight, Clock3, Compass, Lightbulb, ListOrdered, PenLine, RotateCcw, XCircle,
 } from 'lucide-react';
+import { useHydrated } from '../../app/hydration';
 import { NotFound } from '../../components/NotFound';
-import { hasLocalSession } from '../../integration/api';
-import { useSignupAvailable } from '../../integration/account';
+import { usePageHead } from '../../seo/head';
 import { AdSlot, PublicAdsProvider } from '../ads/ads';
+import { GuideCard } from './GuideCard';
 import { guideBySlug, guidePath, guides, type Guide, type GuideBlock, type GuideQuestion, type GuideTheme } from './guides';
 import { guideLevels, guideThemes, levelLabel } from './learn-labels';
+import { guideHeadOf, learnHubHead } from './learn-seo';
+import { LearnInvite } from './LearnInvite';
 import './learn.css';
-
-/** Titre de l'onglet et description de la page, rendus à la page précédente en la quittant. */
-function usePageMeta(title: string, description: string) {
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = `${title} · LinguaCap`;
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const previousDescription = meta?.content;
-    if (meta) meta.content = description;
-    return () => {
-      document.title = previousTitle;
-      if (meta && previousDescription !== undefined) meta.content = previousDescription;
-    };
-  }, [title, description]);
-}
 
 const themes = Object.keys(guideThemes) as GuideTheme[];
 
-function GuideCard({ guide }: { guide: Guide }) {
-  return (
-    <li>
-      <Link className="ln-card" to={guidePath(guide)}>
-        <span className="ln-card-meta">
-          <span className={`ln-theme is-${guide.theme}`}>{guideThemes[guide.theme]}</span>
-          <span><Clock3 size={13} aria-hidden="true" /> {guide.minutes} min</span>
-          {guide.exercise && <span><PenLine size={13} aria-hidden="true" /> Exercice</span>}
-        </span>
-        <strong className="ln-card-title" translate="no" lang="fr">{guide.title}</strong>
-        <span className="ln-card-text" translate="no" lang="fr">{guide.summary}</span>
-        <span className="ln-card-more" aria-hidden="true">Lire la fiche <ArrowRight size={15} /></span>
-      </Link>
-    </li>
-  );
-}
+/** Pages de destination proposées en tête de la liste des fiches : par où commencer selon son besoin. */
+const startingPoints = [
+  { to: '/allemand-debutant', title: 'Je débute en allemand', text: 'Alphabet, sons, premiers mots : le niveau A1 pas à pas.' },
+  { to: '/allemand-a1-a2-b1-b2', title: 'Les niveaux A1 à B2', text: 'Ce que l’on apprend à chaque niveau, du test au passage.' },
+  { to: '/preparer-examen-allemand', title: 'Je prépare un examen', text: 'Examens blancs au format des certifications connues.' },
+  { to: '/cours-allemand-en-ligne', title: 'Avec un professeur', text: 'Un professeur qui suit vos séances et corrige vos évaluations.' },
+];
 
 /** Liste des fiches, rangées par niveau, filtrables par thème. */
 export function LearnHub() {
@@ -59,10 +39,11 @@ export function LearnHub() {
 
 function LearnHubPage() {
   const [params, setParams] = useSearchParams();
-  const requested = params.get('theme');
+  // Le prérendu montre toutes les fiches ; le thème demandé dans l'adresse s'applique juste après la reprise de la page.
+  const hydrated = useHydrated();
+  const requested = hydrated ? params.get('theme') : null;
   const theme = themes.find((value) => value === requested) ?? null;
-  usePageMeta('Apprendre l’allemand : fiches gratuites',
-    'Fiches gratuites pour apprendre l’allemand du A1 au B2 : grammaire, vocabulaire, prononciation et conseils, avec des exercices corrigés.');
+  usePageHead(learnHubHead);
   const shown = guides.filter((guide) => !theme || guide.theme === theme);
   const exercises = guides.filter((guide) => guide.exercise).length;
   return (
@@ -82,6 +63,14 @@ function LearnHubPage() {
         </div>
       </header>
       <div className="container ln-hub">
+        <nav className="ln-start" aria-labelledby="ln-start-title">
+          <h2 id="ln-start-title"><Compass size={18} strokeWidth={1.75} aria-hidden="true" />Par où commencer ?</h2>
+          <ul>
+            {startingPoints.map(({ to, title, text }) => (
+              <li key={to}><Link to={to}><strong>{title}</strong><span>{text}</span><ArrowRight size={15} aria-hidden="true" /></Link></li>
+            ))}
+          </ul>
+        </nav>
         <nav className="ln-filters" aria-label="Thèmes des fiches">
           <button type="button" className={`ln-filter${theme ? '' : ' is-active'}`} aria-pressed={!theme} onClick={() => setParams({}, { replace: true })}>
             Toutes
@@ -108,40 +97,6 @@ function LearnHubPage() {
         <AdSlot placement="fiches" className="ln-ad" />
       </div>
     </div>
-  );
-}
-
-/**
- * Appel vers le parcours complet, en bas des pages de la rubrique : les fiches ne sont qu'un avant-goût. Visiteur :
- * « Créer un compte » (inscriptions ouvertes) et « Se connecter » ; compte déjà connecté sur l'appareil : son espace.
- */
-function LearnInvite() {
-  const [signedIn] = useState(hasLocalSession);
-  const signupAvailable = useSignupAvailable();
-  return (
-    <aside className="ln-invite" aria-label="Aller plus loin avec LinguaCap">
-      <div className="ln-invite-text">
-        <p className="ln-invite-kicker">Ces fiches ne sont qu’un avant-goût</p>
-        <h2>Le parcours complet vous attend dans LinguaCap</h2>
-        <ul className="ln-invite-list">
-          <li><CheckCircle2 size={16} aria-hidden="true" />Un planning sur mesure jusqu’à votre objectif, du niveau A1 au B2</li>
-          <li><CheckCircle2 size={16} aria-hidden="true" />Des leçons avec voix natives et des exercices corrigés à chaque séance</li>
-          <li><CheckCircle2 size={16} aria-hidden="true" />L’oral au micro, les cartes de révision et le Ciné-club</li>
-          <li><CheckCircle2 size={16} aria-hidden="true" />Des examens blancs et, si vous le souhaitez, un professeur qui suit vos progrès</li>
-        </ul>
-        <p><Link className="text-link" to="/#parcours">Découvrir le parcours</Link></p>
-      </div>
-      <div className="ln-invite-actions">
-        {signedIn ? (
-          <Link className="btn btn-primary" to="/espace">Retrouver mon espace <ArrowRight size={16} aria-hidden="true" /></Link>
-        ) : (
-          <>
-            {signupAvailable && <Link className="btn btn-primary" to="/inscription"><UserPlus size={16} aria-hidden="true" />Créer un compte</Link>}
-            <Link className={`btn ${signupAvailable ? 'btn-outline' : 'btn-primary'}`} to="/connexion"><LogIn size={16} aria-hidden="true" />Se connecter</Link>
-          </>
-        )}
-      </div>
-    </aside>
   );
 }
 
@@ -256,11 +211,24 @@ export function GuidePage() {
   return <PublicAdsProvider><GuideArticle key={guide.slug} guide={guide} /></PublicAdsProvider>;
 }
 
+/**
+ * Fiches à lire ensuite : même niveau d'abord, puis même thème, sans la fiche ni ses voisines (déjà proposées en bas
+ * de la fiche). Liens internes utiles aux lecteurs comme aux moteurs de recherche.
+ */
+function relatedGuides(guide: Guide, neighbours: (Guide | null)[]): Guide[] {
+  const excluded = new Set([guide, ...neighbours]);
+  const candidates = guides.filter((item) => !excluded.has(item));
+  const sameLevel = candidates.filter((item) => item.level === guide.level);
+  const sameTheme = candidates.filter((item) => item.level !== guide.level && item.theme === guide.theme);
+  return [...sameLevel, ...sameTheme].slice(0, 3);
+}
+
 function GuideArticle({ guide }: { guide: Guide }) {
-  usePageMeta(guide.title, guide.summary);
+  usePageHead(guideHeadOf(guide));
   const index = guides.indexOf(guide);
   const previous = index > 0 ? guides[index - 1] : null;
   const next = index < guides.length - 1 ? guides[index + 1] : null;
+  const related = relatedGuides(guide, [previous, next]);
   const toc = (
     <ol>
       {guide.sections.map((section, position) => (
@@ -316,7 +284,17 @@ function GuideArticle({ guide }: { guide: Guide }) {
           </nav>
         </article>
       </div>
-      <div className="container"><LearnInvite /></div>
+      <div className="container">
+        {related.length > 0 && (
+          <section className="ln-related" aria-labelledby="ln-related-title">
+            <h2 id="ln-related-title">À lire aussi</h2>
+            <ul className="ln-cards">{related.map((item) => <GuideCard key={item.slug} guide={item} />)}</ul>
+            <p><Link className="text-link" to={guide.level === 'A1' ? '/allemand-debutant' : '/allemand-a1-a2-b1-b2'}>
+              {guide.level === 'A1' ? 'Bien débuter en allemand' : 'Les niveaux d’allemand, du A1 au B2'}</Link></p>
+          </section>
+        )}
+        <LearnInvite />
+      </div>
     </div>
   );
 }

@@ -47,6 +47,24 @@
 .ln-card-more svg { transition: transform var(--t-fast) var(--ease); }
 .ln-card:hover .ln-card-more svg { transform: translateX(3px); }
 
+/* Par où commencer : pages de destination selon le besoin (EVO-107) */
+.ln-start { display: grid; gap: .8rem; }
+.ln-start h2 { display: flex; align-items: center; gap: .5rem; font-size: 1.15rem; font-weight: 500; }
+.ln-start h2 svg { color: var(--brand); }
+.ln-start ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.ln-start a { position: relative; display: grid; align-content: start; gap: .2rem; height: 100%; padding: .85rem 2.3rem .9rem 1rem; border: 1px solid var(--line);
+  border-radius: var(--r-md); background: var(--surface); color: var(--ink); transition: border-color var(--t-fast) ease; }
+.ln-start a:hover { border-color: var(--ink-2); }
+.ln-start a:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--brand); }
+.ln-start strong { font-size: var(--text-sm); font-weight: 600; }
+.ln-start span { color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
+.ln-start a > svg { position: absolute; top: .95rem; right: .9rem; color: var(--muted); }
+
+/* Fiches à lire ensuite (EVO-107) */
+.ln-related { display: grid; gap: 1rem; margin-top: 2.5rem; }
+.ln-related h2 { font-size: 1.35rem; font-weight: 500; letter-spacing: -.01em; }
+.ln-related p { color: var(--ink-2); font-size: var(--text-sm); }
+
 /* Appel vers le parcours complet */
 .ln-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; margin-top: 2.5rem;
   padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 3.5vw, 2.25rem); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }

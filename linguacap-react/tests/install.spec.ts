@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import { generatedPublicFiles, hostedPublicFiles } from '../hosted-public';
+import { installHead } from '../src/seo/app-heads';
+import { shareImage } from '../src/seo/site';
 
 // Application installable sur le simulateur : bandeau des téléphones dans l'espace, guide (menu du compte, page publique
 // /application, vitrine, connexion), invite d'installation du navigateur simulée (`beforeinstallprompt`), appli déjà
@@ -131,7 +133,7 @@ test('vitrine et connexion mènent au guide ; sur ordinateur, l’invite du navi
   await expect(page.getByRole('heading', { name: 'iPhone et iPad', level: 3 })).toBeVisible();
   await expect(page.getByText('Votre appareil')).toHaveCount(0);
   await expect(page.getByText(/Sur ordinateur, Chrome et Edge proposent aussi/)).toBeVisible();
-  await expect(page).toHaveTitle('Application mobile · LinguaCap');
+  await expect(page).toHaveTitle(installHead.title);
 
   // Invite refusée : le bouton disparaît (une invite ne sert qu'une fois), rien n'est annoncé.
   await offerInstall(page);
@@ -170,5 +172,7 @@ test('version hébergée : le manifeste, le service worker et tout ce qu’ils c
   expect(fromPage).toContain('/icons/apple-touch-icon.png');
   // Vendeurs autorisés d'AdSense (EVO-085), lus par Google à la racine du domaine.
   expect(published.has('ads.txt'), 'ads.txt doit être publié par la version hébergée').toBe(true);
+  // Image des liens partagés (EVO-107), citée par les balises og:image de chaque page publique.
+  expect(published.has(shareImage.path.slice(1)), `${shareImage.path} doit être publié par la version hébergée`).toBe(true);
   for (const path of cited) expect(published.has(path.slice(1)), `${path} doit être publié par la version hébergée`).toBe(true);
 });

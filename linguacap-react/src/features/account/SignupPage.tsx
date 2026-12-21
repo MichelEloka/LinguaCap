@@ -18,6 +18,8 @@ import { LanguageFlag, LanguagePicker, type PickerLanguage } from '../../compone
 import { Callout, Steps } from '../../design/kit';
 import { languageName, languages as staticLanguages } from '../../domain/languages';
 import { useSignedIn } from '../../integration/api';
+import { signupHead } from '../../seo/app-heads';
+import { usePageHead } from '../../seo/head';
 import { usePublicLanguages } from '../../integration/languages';
 import {
   ACTIVATION_LINK_DAYS, emailPattern, failureStatus, linkPattern, readPublicSignupSettings, SIGNUP_LIMITS, SIGNUP_SENT_TEXT, signupOpen,
@@ -107,6 +109,7 @@ export function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 export function SignupPage() {
+  usePageHead(signupHead);
   const { loading, signedIn } = useSignedIn();
   if (!loading && signedIn) return <Navigate to="/espace" replace />;
   if (!signupOpen) return <SignupClosed />;

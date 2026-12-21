@@ -12,6 +12,9 @@
 .home-pill::before { content: ''; width: 22px; height: 2px; flex-shrink: 0; background: var(--brand); }
 .home-hero h1 { font-size: clamp(2.5rem, 5.2vw, 4.25rem); font-weight: 500; line-height: 1.04; letter-spacing: -.022em; font-variation-settings: 'opsz' 60; }
 .home-hero h1 span { color: var(--brand); font-style: italic; font-weight: 400; }
+/* Sujet de la page en tête du titre (EVO-107) : discret, dans la police du texte. */
+.home-hero h1 .home-h1-topic { display: block; margin-bottom: .85rem; color: var(--ink-2); font-family: var(--font-body); font-size: clamp(1rem, 1.3vw, 1.125rem);
+  font-style: normal; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
 .home-intro { max-width: 34rem; margin-top: 1.4rem; color: var(--ink-2); font-size: clamp(1.02rem, 1.3vw, 1.125rem); line-height: 1.65; }
 .home-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 .home-proof { display: flex; flex-wrap: wrap; margin: 2.75rem 0 0; padding: 1.25rem 0 0; list-style: none; border-top: 1px solid var(--line); }
@@ -159,6 +162,14 @@
 .home-app-platforms svg { color: var(--brand); }
 .home-app-icon { display: grid; justify-items: center; gap: .5rem; padding: 1.4rem 1.6rem 1.1rem; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
 .home-app-icon small { color: var(--ink-2); font-size: var(--text-xs); font-weight: 500; }
+
+/* Questions fréquentes (EVO-107) : rangées séparées par des filets, comme les espaces */
+.home-faq { display: grid; min-width: 0; }
+.home-faq-item { display: grid; gap: .35rem; padding: 1.1rem 0; }
+.home-faq-item:first-child { padding-top: 0; }
+.home-faq-item + .home-faq-item { border-top: 1px solid var(--line); }
+.home-faq-item h3 { font-size: 1.0625rem; }
+.home-faq-item p { max-width: 68ch; color: var(--muted); line-height: 1.65; }
 
 /* Bandeau d'appel : clair, filet et trait d'accent à gauche */
 .home-cta { padding: 0 0 clamp(2.5rem, 5vw, 3.5rem); }

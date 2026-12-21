@@ -5,6 +5,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, Smartphone, UserPlus, UserRound, Users } from 'lucide-react';
 import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
+import { signInHead } from '../../seo/app-heads';
+import { usePageHead } from '../../seo/head';
 import { Badge, PageHeading } from '../../components/ui';
 import { apiBase, authLinkParams, isApiMode } from '../../app/config';
 import { accessRestrictedEvent, checkHealth, fetchProfile, isRestricted, onApiWrite, profileChangedEvent, roleNames, sessionExpiredEvent, storedSession, supabase } from '../../integration/api';
@@ -119,6 +121,7 @@ function useSession() {
 }
 
 export function SignInPage() {
+  usePageHead(signInHead);
   const navigate = useNavigate();
   const install = useInstall();
   const signupAvailable = useSignupAvailable();

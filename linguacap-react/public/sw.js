@@ -67,12 +67,16 @@ async function asset(request) {
   return response;
 }
 
-/** Page de l'application (et non une page statique, une redirection ou une erreur) : gardée pour l'ouverture hors connexion. */
+/**
+ * Page de l'application (et non une page statique, une page publique prérendue, une redirection ou une erreur) : gardée
+ * pour l'ouverture hors connexion. Une page prérendue (EVO-107) porte le contenu de la vitrine ou d'une fiche : ce n'est
+ * pas la coquille de l'espace.
+ */
 async function keepAppShell(response) {
   const type = response.headers.get('content-type') ?? '';
   if (!response.ok || response.redirected || response.type !== 'basic' || !type.includes('text/html')) return;
   const body = await response.clone().text();
-  if (!body.includes('id="root"')) return;
+  if (!body.includes('id="root"') || body.includes('data-prerendered=')) return;
   const cache = await caches.open(SHELL);
   await cache.put(APP_SHELL, new Response(body, { headers: { 'content-type': type } }));
 }

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#f4f2ec" />
-    <meta name="description" content="LinguaCap organise vos cours d’allemand, votre planning et vos évaluations dans un espace de travail commun." />
+    <meta name="description" content="LinguaKarl organise vos cours d’allemand, votre planning et vos évaluations dans un espace de travail commun." />
     <!-- Compte Google AdSense de LinguaCap (EVO-085) : validation du site ; même identifiant que public/ads.txt. -->
     <meta name="google-adsense-account" content="ca-pub-1150668704722562" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -15,7 +15,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="LinguaCap" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>LinguaCap · Apprendre l’allemand</title>
+    <title>LinguaKarl · Apprendre l’allemand</title>
     <!-- Thème clair ou sombre (EVO-075) posé avant le premier rendu : pas d'éclair blanc au chargement en thème sombre. -->
     <script>
       (function () {
@@ -31,8 +31,26 @@
           var palette = localStorage.getItem('linguacap.palette');
           if (palette && /^[a-z]{3,12}$/.test(palette) && /^\/espace(\/|$)/.test(location.pathname)) document.documentElement.setAttribute('data-palette', palette);
         } catch (error) { /* navigation privée */ }
+        // Page publique prérendue (EVO-107) : masquée jusqu'au premier rendu quand l'application va la dessiner autrement
+        // (interface en anglais ; sur l'accueil, compte connecté sur cet appareil ou application installée).
+        var html = document.documentElement;
+        if (html.hasAttribute('data-prerendered')) {
+          var hide = html.getAttribute('lang') === 'en';
+          if (!hide && location.pathname === '/') {
+            try { hide = Object.keys(localStorage).some(function (key) { return /^sb-.+-auth-token$/.test(key); }); } catch (error) { /* navigation privée */ }
+            try { hide = hide || sessionStorage.getItem('linguacap.installed-app') === '1'; } catch (error) { /* navigation privée */ }
+            hide = hide || navigator.standalone === true || document.referrer.indexOf('android-app://') === 0
+              || Boolean(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+          }
+          if (hide) html.setAttribute('data-boot', 'masque');
+        }
       })();
     </script>
+    <!-- Page masquée par le script ci-dessus : rendue visible par l'application, ou au bout de 4 secondes si elle ne démarre pas. -->
+    <style>
+      html[data-boot] #root { visibility: hidden; animation: lc-boot-reveal 0s 4s forwards; }
+      @keyframes lc-boot-reveal { to { visibility: visible; } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
