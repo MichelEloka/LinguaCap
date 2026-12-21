@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { BookOpenCheck, GraduationCap, PencilLine, UserPlus, Users } from 'lucide-react';
 import { LanguagePicker } from '../../components/LanguagePicker';
 import { Card, Segmented, useToast } from '../../design/kit';
@@ -12,6 +13,7 @@ import {
 import { ChoiceGrid } from '../journey';
 import { DirectoryPreview } from '../directory/DirectoryPreview';
 import { profileErrorText } from './profile-model';
+import { teachingSentence } from '../../integration/language-certificates';
 
 /** Préférences d'enseignement modifiables à tout moment (mêmes champs que le questionnaire d'accueil du professeur). */
 export interface TeachingDraft {
@@ -51,8 +53,12 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
   // Langues proposées : celles qui sont ouvertes, plus celles déjà choisies (les autres arrivent bientôt).
   const offered = (catalogue ?? staticLanguages).filter((language) => language.status === 'available' || draft.languages.includes(language.id));
   const readyLevels = catalogue ? publishedCodes(catalogue.filter((language) => draft.languages.includes(language.id))) : [];
+  // Niveaux que le certificat permet d'enseigner (null tant que le professeur n'est pas certifié).
+  const teachable = profile.teaching?.status === 'qualified' ? profile.teaching.teachableLevels : null;
+  const beyond = teachable ? draft.levels.filter((level) => !teachable.includes(level)) : [];
   const problem = !draft.languages.length ? 'Choisissez au moins une langue.'
     : !draft.levels.length ? 'Choisissez au moins un niveau.'
+    : beyond.length ? `${teachingSentence(profile.teaching?.level)} Retirez ${beyond.join(', ')} de vos niveaux.`
     : draft.acceptingNewStudents === null ? 'Indiquez si vous accueillez de nouveaux élèves.'
     : draft.courseCreationMode === null ? 'Indiquez qui construit vos cours.' : '';
 
@@ -95,11 +101,21 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
 
         <ChoiceGrid<LevelCode> multiple legend="Niveaux enseignés" layout="tile" columns={3} shortcuts={false} className="pf-levels"
           value={draft.levels} onChange={(levels) => set({ levels })}
-          options={levelCodes.map((level) => ({
-            value: level, title: <span className="pf-level-code">{level}</span>, description: levelLabel(level).split(' · ')[1],
-            tag: catalogue ? readyLevels.includes(level) ? 'Parcours prêt' : 'Bientôt' : undefined,
-            tagTone: readyLevels.includes(level) ? 'success' : 'neutral',
-          }))} />
+          options={levelCodes.map((level) => {
+            // EVO-108 à EVO-111 : une fois certifié, seuls les niveaux inférieurs au certificat (un niveau déjà choisi au-delà
+            // reste décochable).
+            const beyond = Boolean(teachable && !teachable.includes(level));
+            return {
+              value: level, title: <span className="pf-level-code">{level}</span>, description: levelLabel(level).split(' · ')[1],
+              tag: beyond ? 'Hors certificat' : catalogue ? readyLevels.includes(level) ? 'Parcours prêt' : 'Bientôt' : undefined,
+              tagTone: beyond ? 'neutral' : readyLevels.includes(level) ? 'success' : 'neutral',
+              disabled: beyond && !draft.levels.includes(level),
+            };
+          })} />
+        <p className="pf-levels-hint">
+          {teachable ? `${teachingSentence(profile.teaching?.level)} ` : 'Une fois votre certificat vérifié, vos niveaux se limitent à ceux qu’il permet d’enseigner. '}
+          <Link to="/espace/profil?onglet=certificats">{teachable ? 'Voir mes certificats' : 'Déposer un certificat'}</Link>
+        </p>
 
         <ChoiceGrid<'yes' | 'no'> legend="Nouveaux élèves" columns={2} shortcuts={false}
           value={draft.acceptingNewStudents === null ? null : draft.acceptingNewStudents ? 'yes' : 'no'}

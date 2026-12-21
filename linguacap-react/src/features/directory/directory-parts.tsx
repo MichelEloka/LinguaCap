@@ -3,15 +3,27 @@
  * aperçu du professeur dans son profil), pastille de disponibilité, libellés et dates. École du professeur, avec son
  * logo et son nom (EVO-105).
  */
-import { BookOpenCheck, CalendarHeart, Hourglass, Send } from 'lucide-react';
+import { BadgeCheck, BookOpenCheck, CalendarHeart, Hourglass, Send } from 'lucide-react';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar } from '../../design/kit';
 import { languageName } from '../../domain/languages';
 import { schoolColorSwatches } from '../../design/palette';
-import { availabilityLabels, courseModeLabels, sinceLabel, type DirectorySchool, type DirectoryTeacher } from '../../integration/directory';
+import {
+  availabilityLabels, certificationLabel, courseModeLabels, sinceLabel, type DirectoryCertification, type DirectorySchool, type DirectoryTeacher,
+} from '../../integration/directory';
 import { gradingDelayLabels } from '../../integration/v2';
 import { ReviewSummary } from './teacher-reviews';
 import './directory.css';
+import '../certificates/language-certificates.css';
+
+/** Niveau certifié et sa source (EVO-108 à EVO-111) : « Certifié B2 · Goethe-Institut ». */
+export function CertificationTag({ certification }: { certification: DirectoryCertification }) {
+  return (
+    <span className="dir-certified" title="Certificat de langue vérifié par LinguaKarl">
+      <BadgeCheck size={13} aria-hidden="true" />{certificationLabel(certification)}
+    </span>
+  );
+}
 
 /** « Professeur d’allemand », « Professeur d’allemand et d’anglais » (élision devant une voyelle). */
 export function teacherTitle(languageIds: readonly string[]) {
@@ -95,6 +107,7 @@ export function DirectoryTeacherCard({ teacher, onOpen, highlight, requested, as
             ? <span className="dir-availability is-requested"><Send size={12} aria-hidden="true" />Demande envoyée</span>
             : <AvailabilityPill availability={teacher.availability} />}
           {teacher.testAccount && <span className="badge badge-neutral dir-test-account">Compte de test</span>}
+          {teacher.certification && <CertificationTag certification={teacher.certification} />}
           {teacher.levels.length > 0 && (
             <ul className="dir-levels" aria-label="Niveaux enseignés">
               {teacher.levels.map((level) => <li key={level} className={`dir-level${highlight === level ? ' is-match' : ''}`}>{level}</li>)}

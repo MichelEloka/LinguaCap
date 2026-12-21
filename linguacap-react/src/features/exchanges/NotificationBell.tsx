@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  AlarmClock, ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
+  AlarmClock, ArrowRight, Award, Bell, BellOff, FileBadge, GraduationCap, ShieldOff, ShieldX, TimerOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
   FlaskConical, History, Hourglass, IdCard, LogOut, MailPlus, MessageCircle, MessageSquareHeart, MessageSquareReply, Route as RouteIcon, School, Settings2, ShieldCheck, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
@@ -28,11 +28,15 @@ import './exchanges.css';
  * suppressions en attente (élèves à confier ou échec). Ajoutés ici sans élargir `TodoKind` (integration/exchanges.ts).
  * EVO-102 (contrat 1.35.0) : `minors`, élèves de moins de 15 ans sans suiveur à moins de 7 jours de l'échéance ;
  * `identity_checks`, pièces d'identité des suiveurs à vérifier (droit « identities.verify » seulement).
+ * EVO-108 à EVO-111 : `language_certificates`, certificats de langue à vérifier (droit « certificates.verify ») ;
+ * `certification_grading`, examens de passage à corriger par un correcteur indépendant (droit « certificates.grade ») ;
+ * `teacher_applications`, demandes pour devenir professeur.
  */
-type AccountTodoKind = 'signups' | 'deletions' | 'minors' | 'identity_checks';
+type AccountTodoKind = 'signups' | 'deletions' | 'minors' | 'identity_checks' | 'language_certificates' | 'certification_grading' | 'teacher_applications';
 type BellKind = TodoKind | AccountTodoKind;
 const accountUnavailable: Record<AccountTodoKind, string> = {
   signups: 'Demandes d’inscription', deletions: 'Suppressions', minors: 'Élèves sans suiveur', identity_checks: 'Pièces d’identité',
+  language_certificates: 'Certificats de langue', certification_grading: 'Examens de passage', teacher_applications: 'Demandes pour devenir professeur',
 };
 const unavailableText = (kind: string) => (unavailableLabels as Record<string, string | undefined>)[kind] ?? accountUnavailable[kind as AccountTodoKind] ?? 'Une source';
 
@@ -49,6 +53,7 @@ const todoIcons: Record<BellKind, LucideIcon> = {
   contracts: FileSignature, corrections: ClipboardCheck, questions: HelpCircle, answers: MessageSquareReply, messages: MessageCircle, reports: Flag,
   signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus, tests: FlaskConical, feedback: MessageSquareHeart, peers: UsersRound,
   minors: Hourglass, identity_checks: IdCard, school_invitations: MailPlus,
+  language_certificates: FileBadge, certification_grading: Award, teacher_applications: GraduationCap,
 };
 /**
  * Traitement neutre pour chaque genre (charte « Cahier ») ; seule une demande d'inscription en attente depuis plus de
@@ -73,6 +78,13 @@ const noticeIcons: Record<string, LucideIcon> = {
   account: ShieldCheck,
   // EVO-106 : avis de l'école (rattachement des élèves, professeur changé, départs, invitations de professeurs).
   school: School,
+  // EVO-108 à EVO-111 : certificat LinguaKarl délivré ou retiré ; certificat du professeur, demande pour devenir professeur.
+  certificate: Award, teacher: GraduationCap,
+};
+/** Avis des certificats dont l'icône précise le genre (refus, échéance, retrait). */
+const certificateNoticeIcons: Record<string, LucideIcon> = {
+  certificate_revoked: ShieldOff, teacher_certificate_required: AlarmClock, teacher_certificate_verified: ShieldCheck,
+  teacher_certificate_refused: ShieldX, teacher_certificate_expired: TimerOff, teacher_application_refused: ShieldX,
 };
 /** Avis de l'école dont l'icône précise le genre (invitations, départs, arrivées). */
 const schoolNoticeIcons: Record<string, LucideIcon> = {
@@ -81,7 +93,7 @@ const schoolNoticeIcons: Record<string, LucideIcon> = {
   school_learners_attached: UsersRound, school_joined_with_teacher: School, school_referent_changed: UserRoundCheck, school_learner_left: LogOut,
   school_requests_reminder: Hourglass,
 };
-const noticeIconOf = (kind: string) => schoolNoticeIcons[kind] ?? noticeIcons[notificationCategory(kind)] ?? Bell;
+const noticeIconOf = (kind: string) => schoolNoticeIcons[kind] ?? certificateNoticeIcons[kind] ?? noticeIcons[notificationCategory(kind)] ?? Bell;
 
 const detailNames: Record<string, [string, string]> = {
   copies: ['copie', 'copies'], missions: ['mission', 'missions'], oral: ['répétition', 'répétitions'],
@@ -115,6 +127,9 @@ const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: 
   school_invitations: { title: 'Invitations d’école', hint: 'Un principal vous invite à rejoindre son école' },
   minors: { title: 'Élèves sans suiveur', hint: 'Moins de 15 ans, compte supprimé dans moins de 7 jours sans suiveur accepté' },
   identity_checks: { title: 'Pièces d’identité à vérifier', hint: 'Envoyées par des suiveurs, effacées après la décision' },
+  language_certificates: { title: 'Certificats de langue à vérifier', hint: 'Déposés par des professeurs, à contrôler sur le site de l’organisme' },
+  certification_grading: { title: 'Examens de passage à corriger', hint: 'Écrit et oral, en correcteur indépendant' },
+  teacher_applications: { title: 'Demandes pour devenir professeur', hint: 'Élèves titulaires d’un certificat LinguaKarl B1 ou plus' },
 };
 // Un genre inconnu de cette version de l'interface (ajout du service) reste affiché, sous un libellé neutre.
 const textsOf = (item: TodoItem) => todoTexts[item.kind] ?? { title: 'À consulter', hint: '' };

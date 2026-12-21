@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react';
 import { hasRight, type AdminRank, type AdminRight } from '../../integration/admin-rights';
 import { useSearchParams } from 'react-router-dom';
-import { Ban, ChevronRight, Clock3, FlaskConical, Hourglass, IdCard, Languages, MailCheck, RefreshCw, Send, TimerOff, UserPlus, UserRound, UserRoundX, UsersRound, X } from 'lucide-react';
+import { Ban, ChevronRight, Clock3, FileBadge, FlaskConical, Hourglass, IdCard, Languages, MailCheck, RefreshCw, Send, TimerOff, UserPlus, UserRound, UserRoundX, UsersRound, X } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { Avatar, Callout, Chip, Drawer, SearchField, Segmented, SkeletonCard, TabPanel, Tabs, Toolbar, useToast } from '../../design/kit';
 import { fetchDeletions, fetchSignups, openDeletion, type AccountDeletion, type SignupRequest } from '../../integration/account';
@@ -10,6 +10,9 @@ import { SignupSettingsCard } from '../account/SignupSettings';
 import { DeletionsPanel } from '../account/DeletionsPanel';
 import { IdentityChecksPanel, MinorsPanel } from '../minors/AdminMinorsPanels';
 import { fetchAdminIdentityChecks, fetchAdminMinors } from '../../integration/identity-checks';
+import { fetchAdminCertificates, fetchAdminTeacherApplications } from '../../integration/language-certificates';
+import { AdminCertificatesPanel } from '../certificates/AdminCertificatesPanel';
+import { TeacherApplicationsPanel } from '../certificates/TeacherApplicationsPanel';
 import { requestApi, type AccountRole, type Permission, type Profile } from '../../integration/api';
 import { useLiveSignal } from '../../integration/live';
 import { LanguagePicker } from '../../components/LanguagePicker';
@@ -574,14 +577,16 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
   );
 }
 
-type UsersTab = 'comptes' | 'demandes' | 'suppressions' | 'mineurs' | 'identites';
-const usersTabs: readonly UsersTab[] = ['comptes', 'demandes', 'suppressions', 'mineurs', 'identites'];
+type UsersTab = 'comptes' | 'demandes' | 'suppressions' | 'mineurs' | 'identites' | 'certificats';
+const usersTabs: readonly UsersTab[] = ['comptes', 'demandes', 'suppressions', 'mineurs', 'identites', 'certificats'];
 
 /**
  * Page Utilisateurs de l'administration : comptes, demandes d'inscription (EVO-016) et suppressions (EVO-049) ; élèves de
  * moins de 15 ans sans suiveur (EVO-102, toute l'administration) et pièces d'identité des suiveurs (EVO-102, droit
  * « identities.verify »). L'onglet est dans l'adresse (`?onglet=demandes`, `?onglet=suppressions`, `?onglet=mineurs`,
- * `?onglet=identites`) : la cloche y mène directement ; l'onglet Comptes garde l'adresse `/espace/utilisateurs`.
+ * `?onglet=identites`, `?onglet=certificats`) : la cloche y mène directement ; l'onglet Comptes garde l'adresse
+ * `/espace/utilisateurs`. EVO-108 à EVO-111 : « Certificats » (droit « certificates.verify ») et, dans les demandes
+ * d'inscription, les demandes pour devenir professeur.
  * `?fiche=<id>` ouvre la fiche d'un compte (lien de l'onglet « Testeurs » des Tests).
  */
 export function UsersWorkspace({ profile, token }: { profile: Profile; token: string }) {
@@ -589,8 +594,9 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
   const requested = params.get('onglet');
   const admin = profile.role === 'admin';
   const verifier = admin && hasRight(profile, 'identities.verify');
+  const certifier = admin && hasRight(profile, 'certificates.verify');
   // Un onglet absent pour ce compte (droit manquant) ramène aux comptes.
-  const allowed = (value: UsersTab) => (value !== 'mineurs' || admin) && (value !== 'identites' || verifier);
+  const allowed = (value: UsersTab) => (value !== 'mineurs' || admin) && (value !== 'identites' || verifier) && (value !== 'certificats' || certifier);
   const tab: UsersTab = usersTabs.includes(requested as UsersTab) && allowed(requested as UsersTab) ? requested as UsersTab : 'comptes';
   const [signups, setSignups] = useState<SignupRequest[] | null>(null);
   const [signupsError, setSignupsError] = useState('');
@@ -599,6 +605,8 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
   const [reload, setReload] = useState({ signups: 0, deletions: 0, minors: 0, checks: 0 });
   const [minorCount, setMinorCount] = useState<number | null>(null);
   const [checkCount, setCheckCount] = useState<number | null>(null);
+  const [certificateCount, setCertificateCount] = useState<number | null>(null);
+  const [applicationCount, setApplicationCount] = useState<number | null>(null);
   // Nouvelle inscription, suppression programmée ou effacée (EVO-065).
   useLiveSignal(['signups'], () => setReload((current) => ({ ...current, signups: current.signups + 1 })));
   useLiveSignal(['deletions'], () => setReload((current) => ({ ...current, deletions: current.deletions + 1 })));
@@ -646,6 +654,19 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
     fetchAdminIdentityChecks(token, 'pending').then((list) => { if (active) setCheckCount(list.length); }, () => { if (active) setCheckCount(null); });
     return () => { active = false; };
   }, [token, verifier, reload.checks]);
+  // EVO-108 à EVO-111 : certificats à vérifier (droit « certificates.verify »), demandes pour devenir professeur.
+  useEffect(() => {
+    if (!certifier) return;
+    let active = true;
+    fetchAdminCertificates(token, 'pending').then((list) => { if (active) setCertificateCount(list.length); }, () => { if (active) setCertificateCount(null); });
+    return () => { active = false; };
+  }, [token, certifier, reload.checks]);
+  useEffect(() => {
+    if (!admin) return;
+    let active = true;
+    fetchAdminTeacherApplications(token, 'pending').then((list) => { if (active) setApplicationCount(list.length); }, () => { if (active) setApplicationCount(null); });
+    return () => { active = false; };
+  }, [token, admin, reload.signups]);
 
   const select = useCallback((next: UsersTab) => {
     setParams((current) => {
@@ -667,16 +688,17 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
     const shown = list.getBoundingClientRect();
     const target = button.getBoundingClientRect();
     list.scrollLeft += target.left - shown.left - (shown.width - target.width) / 2;
-  }, [tab, awaiting, pendingDeletions, minorCount, checkCount]);
+  }, [tab, awaiting, pendingDeletions, minorCount, checkCount, certificateCount, applicationCount]);
 
   return (
     <div className="acct-users">
       <Tabs label="Utilisateurs" idPrefix="utilisateurs" value={tab} onChange={(id) => { setFocusUser(null); select(id as UsersTab); }} tabs={[
         { id: 'comptes', label: 'Comptes', icon: <UsersRound size={16} aria-hidden="true" /> },
-        { id: 'demandes', label: 'Demandes d’inscription', icon: <UserPlus size={16} aria-hidden="true" />, count: awaiting || undefined },
+        { id: 'demandes', label: 'Demandes d’inscription', icon: <UserPlus size={16} aria-hidden="true" />, count: ((awaiting ?? 0) + (applicationCount ?? 0)) || undefined },
         { id: 'suppressions', label: 'Suppressions', icon: <UserRoundX size={16} aria-hidden="true" />, count: pendingDeletions || undefined },
         ...(admin ? [{ id: 'mineurs', label: 'Mineurs sans suiveur', icon: <Hourglass size={16} aria-hidden="true" />, count: minorCount || undefined }] : []),
         ...(verifier ? [{ id: 'identites', label: 'Pièces d’identité', icon: <IdCard size={16} aria-hidden="true" />, count: checkCount || undefined }] : []),
+        ...(certifier ? [{ id: 'certificats', label: 'Certificats', icon: <FileBadge size={16} aria-hidden="true" />, count: certificateCount || undefined }] : []),
       ]} />
       <TabPanel id={tab} idPrefix="utilisateurs">
         {tab === 'comptes' && (
@@ -687,6 +709,9 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
           <>
             {/* Ouverture des inscriptions par rôle (EVO-092) : visible de toute l'administration. */}
             {profile.role === 'admin' && <SignupSettingsCard token={token} caller={profile} />}
+            {admin && (
+              <TeacherApplicationsPanel token={token} canDecide={hasRight(profile, 'signups.decide')} onLoaded={setApplicationCount} />
+            )}
             <SignupRequestsPanel token={token} signups={signups} error={signupsError}
               onReload={() => setReload((count) => ({ ...count, signups: count.signups + 1 }))} />
           </>
@@ -702,6 +727,9 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
         )}
         {tab === 'identites' && verifier && (
           <IdentityChecksPanel token={token} onChanged={() => setReload((count) => ({ ...count, checks: count.checks + 1 }))} />
+        )}
+        {tab === 'certificats' && certifier && (
+          <AdminCertificatesPanel token={token} onChanged={() => setReload((count) => ({ ...count, checks: count.checks + 1 }))} />
         )}
       </TabPanel>
     </div>

@@ -337,7 +337,13 @@ function GradingCopy({ token, attemptId, item, next, onGraded, mock = false }: {
           { label: 'Échéance', value: exam.dueAt ? shortDate.format(new Date(exam.dueAt)) : 'Aucune' },
           { label: 'Évaluation', value: examNames[exam.kind] },
         ]} />
-        {!exam.canGrade && grading && <Callout tone="info">Vous pouvez consulter cette copie ; sa correction revient à son correcteur désigné.</Callout>}
+        {!exam.canGrade && grading && (exam.rule === 'passage' ? (
+          // EVO-108 à EVO-111 : l'examen de passage délivre le certificat LinguaKarl ; ni le référent ni l'école ne le notent.
+          <Callout tone="info" title="Correction par un correcteur indépendant">
+            Vous pouvez consulter cette copie ; l’écrit et l’oral de l’examen de passage sont corrigés par un correcteur indépendant désigné par
+            LinguaKarl, jamais par le professeur de l’élève ni par son école. À la réussite, le certificat LinguaKarl est délivré.
+          </Callout>
+        ) : <Callout tone="info">Vous pouvez consulter cette copie ; sa correction revient à son correcteur désigné.</Callout>)}
         {blank && <MockMention format={blank.format} />}
       </Card>
 

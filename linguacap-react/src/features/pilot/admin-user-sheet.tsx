@@ -7,7 +7,7 @@
  * EVO-102 : échéance du suiveur d'un élève de moins de 15 ans (`minor`) et pièce d'identité d'un suiveur (`identityCheck`).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRightLeft, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, Hourglass, IdCard, KeyRound, Megaphone, PenLine, Power, Quote, School, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
+import { ArrowRightLeft, Award, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, Hourglass, IdCard, KeyRound, Megaphone, PenLine, Power, Quote, School, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge, Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
@@ -26,6 +26,7 @@ import type { TeacherProfile } from '../../integration/v2';
 import { formatPhone, parseDeletion, type AccountDeletion } from '../../integration/account';
 import { DeletionSection } from '../account/DeletionsPanel';
 import { DirectoryAdminPanel } from '../directory/DirectoryAdminPanel';
+import { UserCertificates } from '../certificates/UserCertificates';
 import { AdminTeacherReviews } from '../directory/teacher-reviews';
 import { FollowersManager } from '../follower/FollowersManager';
 import { FollowedLinks } from '../follower/FollowedLinks';
@@ -169,6 +170,7 @@ const rightGroups: { group: RightGroup; label: string; icon: typeof UserPlus }[]
   { group: 'ads', label: 'Publicités', icon: Megaphone },
   { group: 'schools', label: 'Écoles', icon: School },
   { group: 'identities', label: 'Pièces d’identité', icon: IdCard },
+  { group: 'certificates', label: 'Certificats', icon: Award },
 ];
 
 /**
@@ -359,6 +361,15 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
             ]} />
             {user.role === 'teacher' && <TeacherResponses response={detail.teacherProfile} />}
             {user.role === 'teacher' && <DirectoryAdminPanel token={token} teacherId={user.id} />}
+            {(user.role === 'teacher' || user.role === 'learner') && (
+              <SheetSection icon={<Award size={18} />} title="Certificats"
+                description={user.role === 'teacher'
+                  ? 'Ce que tout le monde voit sur son profil. Les certificats à vérifier sont dans l’onglet « Certificats » de la page Utilisateurs.'
+                  : 'Ce que tout le monde voit sur son profil : certificats LinguaKarl et certificats d’autres organismes vérifiés.'}>
+                <UserCertificates token={token} userId={user.id} name={user.displayName} canRevoke={hasRight(caller, 'certificates.verify')}
+                  empty="Aucun certificat pour le moment." />
+              </SheetSection>
+            )}
             {user.role === 'teacher' && (
               <SheetSection icon={<Star size={18} />} title="Avis des élèves"
                 description="Notes et commentaires de ses élèves, actuels ou anciens, publiés dans l’annuaire. Un avis masqué n’est plus affiché ni compté.">
