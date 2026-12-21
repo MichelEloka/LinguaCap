@@ -201,6 +201,15 @@ class IdentityStore {
             if (schoolId != null && "learner".equals(role)) {
                 SchoolStore.applyInvitation(connection, db, this, schoolId, id, teacherId, requestId);
             }
+            // EVO-103 : l'élève invité par un professeur d'une école entre dans cette école avec lui.
+            if ("learner".equals(role) && teacherId != null) {
+                SchoolStore.followReferent(connection, db, this, id, null, teacherId, invitedBy == null ? id : invitedBy,
+                        requestId);
+            }
+            // EVO-104 : professeur invité par le principal d'une école, compte ouvert directement membre de l'école.
+            if (schoolId != null && "teacher".equals(role)) {
+                SchoolInvitationStore.activated(connection, db, this, invitationId, id, requestId);
+            }
             // Invité d'un testeur (EVO-058) : compte de test et testeur dès l'activation, avec l'avis « Vous êtes testeur ».
             if (testAccount) {
                 db.record(connection, "identity.tester_granted", "account", id, null, requestId, Map.of("by", "invitation"));
@@ -744,6 +753,16 @@ class IdentityStore {
      */
     boolean assignTeacher(Connection connection, UUID callerId, UUID learnerId, UUID teacherId, String requestId,
                           String source) throws SQLException {
+        return assignTeacher(connection, callerId, learnerId, teacherId, requestId, source, Map.of());
+    }
+
+    /**
+     * extra : données ajoutées à l'événement (départ d'un professeur de l'école : schoolId, schoolName, cause
+     * teacher_left, EVO-106). L'élève suit ensuite son référent dans son école, ou quitte la sienne (EVO-103,
+     * SchoolStore.followReferent).
+     */
+    boolean assignTeacher(Connection connection, UUID callerId, UUID learnerId, UUID teacherId, String requestId,
+                          String source, Map<String, Object> extra) throws SQLException {
         Account learner = lockOrNull(connection, learnerId);
         Account teacher = teacherId == null ? null : findAccount(connection, teacherId);
         if (teacherId != null && teacher == null) {
@@ -772,7 +791,11 @@ class IdentityStore {
         data.put("languageId", languageId);
         data.put("by", callerId.toString());
         data.put("source", source);
+        data.putAll(extra);
         db.record(connection, "identity.teacher_assigned", "account", learnerId, learnerId, requestId, data);
+        if (learner.is("learner")) {
+            SchoolStore.followReferent(connection, db, this, learnerId, learner.teacherId(), teacherId, callerId, requestId);
+        }
         return true;
     }
 
@@ -1053,7 +1076,7 @@ class IdentityStore {
     private TeacherProfile teacherProfile(Connection connection, UUID teacherId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement("""
                 select languages, levels, max_learners, grading_delay_hours, bio, onboarded_at,
-                       accepting_new_students, course_creation_mode
+                       accepting_new_students, course_creation_mode, directory_listed
                 from identity.teacher_profiles where profile_id = ?
                 """)) {
             statement.setObject(1, teacherId);
@@ -1064,7 +1087,7 @@ class IdentityStore {
                         rows.getObject("grading_delay_hours", Integer.class), rows.getString("bio"),
                         text(rows.getObject("onboarded_at", OffsetDateTime.class)),
                         rows.getObject("accepting_new_students", Boolean.class),
-                        rows.getString("course_creation_mode"));
+                        rows.getString("course_creation_mode"), rows.getBoolean("directory_listed"));
             }
         }
     }
@@ -1123,14 +1146,16 @@ class IdentityStore {
             try (PreparedStatement upsert = connection.prepareStatement("""
                     insert into identity.teacher_profiles
                         (profile_id, languages, levels, max_learners, grading_delay_hours, bio,
-                         accepting_new_students, course_creation_mode, onboarded_at, updated_at)
-                    values (?, ?, ?, ?, ?, ?, ?, ?, now(), now())
+                         accepting_new_students, course_creation_mode, directory_listed, onboarded_at, updated_at)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, coalesce(?::boolean, true), now(), now())
                     on conflict (profile_id) do update set
                         languages = excluded.languages, levels = excluded.levels,
                         max_learners = excluded.max_learners, grading_delay_hours = excluded.grading_delay_hours,
                         bio = excluded.bio,
                         accepting_new_students = coalesce(excluded.accepting_new_students, identity.teacher_profiles.accepting_new_students),
                         course_creation_mode = coalesce(excluded.course_creation_mode, identity.teacher_profiles.course_creation_mode),
+                        directory_listed = case when ?::boolean is null then identity.teacher_profiles.directory_listed
+                                                else excluded.directory_listed end,
                         onboarded_at = coalesce(identity.teacher_profiles.onboarded_at, now()),
                         updated_at = now()
                     """)) {
@@ -1142,6 +1167,9 @@ class IdentityStore {
                 upsert.setString(6, profile.bio());
                 upsert.setObject(7, profile.acceptingNewStudents(), Types.BOOLEAN);
                 upsert.setString(8, profile.courseCreationMode());
+                // EVO-105 : sans réponse, la présence dans l'annuaire reste celle enregistrée (vraie à la création).
+                upsert.setObject(9, profile.directoryListed(), Types.BOOLEAN);
+                upsert.setObject(10, profile.directoryListed(), Types.BOOLEAN);
                 upsert.executeUpdate();
             } finally {
                 languages.free();
@@ -1166,6 +1194,7 @@ class IdentityStore {
             data.put("maxLearners", profile.maxLearners());
             data.put("gradingDelayHours", profile.gradingDelayHours());
             data.put("onboarding", onboarding);
+            if (profile.directoryListed() != null) data.put("directoryListed", profile.directoryListed());
             db.record(connection, "identity.teacher_profile_updated", "account", teacherId, null, requestId, data);
             return null;
         });

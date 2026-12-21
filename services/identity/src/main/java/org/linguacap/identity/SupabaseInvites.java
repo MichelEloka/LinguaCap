@@ -44,7 +44,9 @@ class SupabaseInvites {
         INVITATION(Mailer.Kind.INVITATION, true), SIGNUP(Mailer.Kind.SIGNUP_CONFIRMATION, false),
         FOLLOWER(Mailer.Kind.FOLLOWER_INVITATION, true),
         /** Relance d'un parent invité par un élève de moins de 15 ans qui n'a pas encore de suiveur (EVO-102). */
-        FOLLOWER_REMINDER(Mailer.Kind.FOLLOWER_REMINDER, true);
+        FOLLOWER_REMINDER(Mailer.Kind.FOLLOWER_REMINDER, true),
+        /** Professeur invité par le principal d'une école, à une adresse inconnue (EVO-104). */
+        SCHOOL_TEACHER(Mailer.Kind.SCHOOL_TEACHER_ACCOUNT, true);
 
         final Mailer.Kind kind;
         /** Le nom saisi par l'inviteur salue la personne ; jamais celui d'une inscription publique (adresse non vérifiée). */
@@ -120,6 +122,20 @@ class SupabaseInvites {
     UUID sendFollowerReminder(String email, String displayName, UUID knownUserId, OffsetDateTime deadline) {
         return deliver(email, displayName, knownUserId, Purpose.FOLLOWER_REMINDER, false,
                 Map.of("deadline", Mailer.frenchDate(deadline)));
+    }
+
+    /**
+     * Lien d'activation d'un professeur invité par le principal d'une école (EVO-104) : le message nomme l'école ;
+     * mêmes réponses que {@link #send} (409 si l'adresse a déjà un compte d'authentification inconnu de LinguaCap).
+     */
+    UUID sendSchoolTeacher(String email, String displayName, UUID knownUserId, String schoolName) {
+        UUID userId = deliver(email, displayName, knownUserId, Purpose.SCHOOL_TEACHER, false,
+                Map.of("school", schoolName == null ? "" : schoolName));
+        if (userId == null) {
+            throw HttpError.conflict("Cette adresse a déjà un compte d’authentification : la personne peut se "
+                    + "connecter, ou choisir un mot de passe avec « Mot de passe oublié ».");
+        }
+        return userId;
     }
 
     /** immediate : inscription à accès immédiat (EVO-095), le message de confirmation l'annonce. */

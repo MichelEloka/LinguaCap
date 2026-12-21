@@ -63,6 +63,9 @@ final class SchoolRules {
     static final String ALREADY_PENDING = "Vous avez déjà une demande en attente auprès d’une école : retirez-la d’abord.";
     static final String PRINCIPAL_ONLY = "Seul le principal de l’école peut faire cela.";
     static final String TRANSMIT_FIRST = "Transmettez d’abord votre rôle de principal à un professeur de l’école.";
+    /** EVO-103 : l'élève dont le référent enseigne dans l'école la quitte en mettant fin à cet accompagnement. */
+    static final String LEAVE_WITH_TEACHER = "Pour quitter l’école, mettez d’abord fin à l’accompagnement de votre "
+            + "professeur (Mon contrat).";
 
     private static final Pattern CODE = Pattern.compile("[" + CODE_ALPHABET + "]{" + CODE_LENGTH + "}");
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -563,16 +566,68 @@ final class SchoolRules {
 
     /**
      * Départ d'un membre actif (même d'une école suspendue) : renvoie vrai si l'école doit être supprimée (le principal
-     * en est le seul professeur) ; 409 pour le principal tant qu'un autre professeur peut reprendre son rôle.
+     * en est le seul professeur) ; 409 pour le principal tant qu'un autre professeur peut reprendre son rôle, et pour
+     * l'élève dont le référent enseigne dans l'école (EVO-103 : il part en mettant fin à cet accompagnement).
      */
     static boolean checkLeave(Account caller, Roster roster) {
         if (roster == null || roster.school().deleted()) throw HttpError.notFound(NOT_FOUND);
         Member me = roster.member(caller.id());
         if (me == null || !me.active()) throw HttpError.notFound("Vous ne faites pas partie de cette école.");
+        if (me.learner() && me.teacherId() != null && roster.teaches(me.teacherId())) {
+            throw HttpError.conflict(LEAVE_WITH_TEACHER);
+        }
         if (!me.principal()) return false;
         boolean otherTeachers = roster.teachers().stream().anyMatch(member -> !member.profileId().equals(caller.id()));
         if (otherTeachers) throw HttpError.conflict(TRANSMIT_FIRST);
         return true;
+    }
+
+    /**
+     * Retrait d'un membre actif par l'administration (EVO-104, droit « schools.manage ») : mêmes règles que le
+     * principal, école non supprimée (même suspendue) ; jamais le principal (409 : son rôle passe d'abord à un autre
+     * professeur).
+     */
+    static Member checkAdminRemove(Roster roster, UUID memberId) {
+        if (roster == null) throw HttpError.notFound(NOT_FOUND);
+        if (roster.school().deleted()) throw HttpError.conflict(DELETED);
+        Member target = roster.member(memberId);
+        if (target == null || !target.active()) throw HttpError.notFound("Membre introuvable.");
+        if (target.principal()) {
+            throw HttpError.conflict("Le principal ne peut pas être retiré : transmettez d’abord son rôle à un professeur "
+                    + "de l’école.");
+        }
+        return target;
+    }
+
+    // ---- Élèves et référent (EVO-103) ----
+
+    /**
+     * Suite d'un changement de référent : NONE (rien), JOIN (l'élève entre dans l'école du référent ; une demande en
+     * attente auprès d'elle est convertie, une demande vers une autre école annulée), MOVE (il quitte son école pour
+     * celle du référent), LEAVE (il quitte son école : fin de l'accompagnement, ou référent hors de toute école).
+     */
+    enum Follow { NONE, JOIN, MOVE, LEAVE }
+
+    /**
+     * Règle : un élève dont le référent est membre actif d'une école non supprimée est membre actif de cette école.
+     * current : adhésion de l'élève (null sans école) ; teacherSchool : école du nouveau référent (null : aucune, ou
+     * plus de référent) ; referentWasMember : l'ancien référent enseigne dans l'école de l'élève. Sans référent d'école,
+     * l'élève ne quitte son école que s'il y était avec son ancien référent : celui qui l'a rejointe seul (code,
+     * demande) y reste ; une demande en attente reste en place.
+     */
+    static Follow follow(Membership current, UUID teacherSchool, boolean referentWasMember) {
+        boolean active = current != null && current.active();
+        if (teacherSchool == null) return active && referentWasMember ? Follow.LEAVE : Follow.NONE;
+        if (active) return current.schoolId().equals(teacherSchool) ? Follow.NONE : Follow.MOVE;
+        return Follow.JOIN;
+    }
+
+    /**
+     * Raison du départ d'un élève qui suit son référent : accompaniment_ended (plus de référent : fin de
+     * l'accompagnement), referent_changed (nouveau référent dans une autre école, ou hors de toute école).
+     */
+    static String leaveReason(UUID teacherId) {
+        return teacherId == null ? "accompaniment_ended" : "referent_changed";
     }
 
     /**

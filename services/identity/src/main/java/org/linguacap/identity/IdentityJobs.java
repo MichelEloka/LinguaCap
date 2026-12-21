@@ -35,8 +35,10 @@ import org.linguacap.common.Secrets;
  * courriels purgé à 90 jours ; vague 4 : liens de suivi et demandes de suivi échus expirés, relais des demandes
  * acceptées vers Apprentissage rejoués ; EVO-096 : journal des codes SMS purgé à 30 jours ; EVO-102 : rappels des
  * élèves de moins de 15 ans sans suiveur accepté (élève, référent, parent invité), suppression de ceux dont l'échéance
- * est passée, pièces d'identité des suiveurs expirées à 30 jours et fichiers des pièces closes effacés. Idempotent ; un
- * seul passage à la fois (verrou consultatif).
+ * est passée, pièces d'identité des suiveurs expirées à 30 jours et fichiers des pièces closes effacés ; EVO-104 et
+ * EVO-106 : invitations de professeurs par les écoles échues à 14 jours, rappels aux professeurs invités à J+3 et J+7
+ * (avis et courriel), rappel aux principaux des demandes d'adhésion en attente depuis 3 jours, invitations closes
+ * purgées à 90 jours. Idempotent ; un seul passage à la fois (verrou consultatif).
  */
 @Path("/v1/internal/identity/jobs")
 @Produces(MediaType.APPLICATION_JSON)
@@ -63,6 +65,7 @@ public class IdentityJobs {
     @Inject IdentityCheckStore checks;
     @Inject IdentityDocuments documents;
     @Inject InvitationStore invitations;
+    @Inject SchoolInvitationStore schoolInvitations;
 
     @ConfigProperty(name = "lingua.internal-secret") Optional<String> secret;
     @ConfigProperty(name = "lingua.cloud-run") boolean cloudRun;
@@ -72,12 +75,16 @@ public class IdentityJobs {
      * Résumé d'un passage ; ran faux si un autre passage était en cours. EVO-102 : minorReminders (rappels du jour aux
      * élèves et à leur référent), parentReminders (invitations de suivi relancées), minorsDeleted (élèves supprimés
      * faute de suiveur accepté), identityChecksExpired, identityDocumentsErased (fichiers effacés de Storage).
+     * EVO-104/106 : schoolInvitationsExpired, schoolInvitationReminders (rappels aux professeurs invités),
+     * schoolRequestReminders (principaux relancés), schoolInvitationsPurged.
      */
     public record Summary(boolean ran, int deletionsDone, int deletionsWaiting, int deletionsFailed,
                           int signupsExpired, int signupsPurged, int authUsersDeleted, int mailsPurged,
                           int followerLinksExpired, int teacherRequestsExpired, int handoversReplayed,
                           int handoversPending, int phoneChecksPurged, int minorReminders, int parentReminders,
-                          int minorsDeleted, int identityChecksExpired, int identityDocumentsErased) {}
+                          int minorsDeleted, int identityChecksExpired, int identityDocumentsErased,
+                          int schoolInvitationsExpired, int schoolInvitationReminders, int schoolRequestReminders,
+                          int schoolInvitationsPurged) {}
 
     @POST
     @Path("/daily")
@@ -87,7 +94,7 @@ public class IdentityJobs {
         try (Connection lock = dataSource.getConnection()) {
             if (!tryLock(lock)) {
                 LOG.info("Identity daily job already running: skipped");
-                return new Summary(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                return new Summary(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             }
             try {
                 return run();
@@ -140,9 +147,11 @@ public class IdentityJobs {
         }
         // Journal des envois et des essais de code SMS (EVO-096) : gardé 30 jours.
         int phoneChecks = phones.purge();
+        SchoolPass schoolPass = schools();
         Summary summary = new Summary(true, done, waiting, failed, expired, purged, authDeleted, mails, linksExpired,
                 requestsExpired, replayed, stillPending, phoneChecks, minorPass.reminders(), minorPass.relaunches(),
-                minorPass.deleted(), minorPass.checksExpired(), minorPass.documentsErased());
+                minorPass.deleted(), minorPass.checksExpired(), minorPass.documentsErased(), schoolPass.expired(),
+                schoolPass.reminders(), schoolPass.principals(), schoolPass.purged());
         LOG.infof("Identity daily job: %d deletions done, %d waiting, %d failed; %d signups expired, %d purged; "
                 + "%d mails purged; %d follower links and %d teacher requests expired; %d handovers replayed, %d pending; "
                 + "%d phone checks purged",
@@ -151,7 +160,33 @@ public class IdentityJobs {
         LOG.infof("Identity daily job (minors): %d reminders, %d parent reminders, %d minors deleted; %d identity "
                 + "checks expired, %d identity documents erased", minorPass.reminders(), minorPass.relaunches(),
                 minorPass.deleted(), minorPass.checksExpired(), minorPass.documentsErased());
+        LOG.infof("Identity daily job (schools): %d teacher invitations expired, %d reminders, %d principals reminded, "
+                + "%d invitations purged", schoolPass.expired(), schoolPass.reminders(), schoolPass.principals(),
+                schoolPass.purged());
         return summary;
+    }
+
+    /** Résultat du passage des invitations d'école (EVO-104, EVO-106). */
+    record SchoolPass(int expired, int reminders, int principals, int purged) {}
+
+    /**
+     * Invitations de professeurs par les écoles : échues, rappels (avis par l'événement, courriel au professeur
+     * invité), rappel aux principaux, purge. Une erreur est notée et le traitement continue.
+     */
+    private SchoolPass schools() {
+        try {
+            SchoolInvitationStore.Pass pass = schoolInvitations.daily("");
+            for (SchoolInvitationStore.Reminder reminder : pass.reminders()) {
+                if (reminder.teacherId() == null || reminder.email() == null) continue;
+                Map<String, String> params = Map.of("school", reminder.schoolName() == null ? "" : reminder.schoolName(),
+                        "expiresAt", Mailer.frenchDate(reminder.expiresAt()));
+                mailer.send(Mailer.Kind.SCHOOL_TEACHER_REMINDER, reminder.teacherId(), reminder.email(), params, true);
+            }
+            return new SchoolPass(pass.expired(), pass.reminders().size(), pass.principals(), pass.purged());
+        } catch (WebApplicationException error) {
+            LOG.warnf("School invitations pass postponed (HTTP %d)", error.getResponse().getStatus());
+            return new SchoolPass(0, 0, 0, 0);
+        }
     }
 
     /** Résultat du passage des mineurs et des pièces d'identité (EVO-102). */

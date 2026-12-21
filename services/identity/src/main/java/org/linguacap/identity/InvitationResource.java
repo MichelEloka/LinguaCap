@@ -102,8 +102,9 @@ public class InvitationResource {
         InvitationStore.Row invitation = invitations.find(id);
         // Le lien d'une inscription publique se gère depuis les demandes d'inscription, jamais par ces routes.
         // Une invitation de suiveur se gère depuis les liens de suivi de l'élève.
+        // Le lien d'un professeur invité par le principal d'une école (EVO-104) se gère depuis l'école.
         boolean visible = invitation != null && !invitation.signup() && !"follower".equals(invitation.role())
-                && (caller.is("admin") || caller.is("teacher")
+                && (caller.is("admin") || caller.is("teacher") && !"teacher".equals(invitation.role())
                 && (caller.id().equals(invitation.teacherId()) || caller.id().equals(invitation.invitedBy())));
         if (!visible) throw HttpError.notFound("Invitation introuvable.");
     }

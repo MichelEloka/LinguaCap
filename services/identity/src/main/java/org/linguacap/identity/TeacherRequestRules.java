@@ -40,23 +40,24 @@ final class TeacherRequestRules {
     static final Set<String> DECLINE_REASONS = Set.of("full", "levels", "availability", "other");
     /** Raisons d'absence de l'annuaire, dans l'ordre du contrat (DirectoryReason). */
     static final List<String> REASONS = List.of("not_onboarded", "not_accepting", "short_bio", "full",
-            "too_many_requests", "hidden", "inactive", "deletion_pending", "no_language");
+            "too_many_requests", "hidden", "inactive", "deletion_pending", "no_language", "not_listed");
 
     private TeacherRequestRules() {}
 
     /**
      * Ce qu'Identités sait d'un professeur pour l'annuaire ; testAccount : compte de test (EVO-058), listé seulement pour
      * un testeur, un compte de test ou l'administration ; reviewCount et reviewTotal : nombre et somme des notes des avis
-     * visibles de ses élèves (EVO-073).
+     * visibles de ses élèves (EVO-073) ; school : son école active, ou null (EVO-098, EVO-105) ; directoryListed : faux,
+     * il s'est retiré de la recherche (EVO-105).
      */
     record TeacherFacts(UUID id, String displayName, String photoUrl, String bio, String status, boolean deletionOpen,
                         OffsetDateTime onboardedAt, Boolean acceptingNewStudents, String courseCreationMode,
                         List<String> languages, List<String> levels, Integer maxLearners, Integer gradingDelayHours,
                         int activeLearners, int pendingRequests, OffsetDateTime hiddenAt, String hiddenReason,
                         OffsetDateTime createdAt, boolean testAccount, int reviewCount, long reviewTotal,
-                        String schoolName) {
+                        DirectoryResource.DirectorySchool school, boolean directoryListed) {
 
-        /** Professeur hors école (EVO-098). */
+        /** Professeur hors école (EVO-098), présent dans la recherche. */
         TeacherFacts(UUID id, String displayName, String photoUrl, String bio, String status, boolean deletionOpen,
                      OffsetDateTime onboardedAt, Boolean acceptingNewStudents, String courseCreationMode,
                      List<String> languages, List<String> levels, Integer maxLearners, Integer gradingDelayHours,
@@ -64,7 +65,11 @@ final class TeacherRequestRules {
                      OffsetDateTime createdAt, boolean testAccount, int reviewCount, long reviewTotal) {
             this(id, displayName, photoUrl, bio, status, deletionOpen, onboardedAt, acceptingNewStudents,
                     courseCreationMode, languages, levels, maxLearners, gradingDelayHours, activeLearners, pendingRequests,
-                    hiddenAt, hiddenReason, createdAt, testAccount, reviewCount, reviewTotal, null);
+                    hiddenAt, hiddenReason, createdAt, testAccount, reviewCount, reviewTotal, null, true);
+        }
+
+        String schoolName() {
+            return school == null ? null : school.name();
         }
 
         /** Professeur sans avis. */
@@ -112,6 +117,7 @@ final class TeacherRequestRules {
         if (!"active".equals(teacher.status())) reasons.add("inactive");
         if (teacher.deletionOpen()) reasons.add("deletion_pending");
         if (teacher.languages() == null || teacher.languages().isEmpty()) reasons.add("no_language");
+        if (!teacher.directoryListed()) reasons.add("not_listed");
         return List.copyOf(reasons);
     }
 
@@ -129,7 +135,7 @@ final class TeacherRequestRules {
     /**
      * Fiche servie : présentation, langues, niveaux, délai, mode de construction, disponibilité, ancienneté, compte de
      * test (EVO-058) ; élèves suivis, moyenne au dixième (null sans avis) et nombre des avis visibles (EVO-073) ; école
-     * active du professeur (EVO-098), ou null.
+     * active du professeur (EVO-098), ou null : son nom (schoolName) et l'école avec logo et couleur (EVO-105).
      */
     static DirectoryResource.DirectoryTeacher card(TeacherFacts teacher) {
         return new DirectoryResource.DirectoryTeacher(teacher.id(), teacher.displayName(), teacher.photoUrl(),
@@ -137,7 +143,7 @@ final class TeacherRequestRules {
                 teacher.gradingDelayHours(), teacher.courseCreationMode(), availability(teacher),
                 IdentityStore.text(teacher.createdAt()), teacher.testAccount(), teacher.activeLearners(),
                 ReviewRules.average(teacher.reviewTotal(), teacher.reviewCount()), teacher.reviewCount(),
-                teacher.schoolName());
+                teacher.schoolName(), teacher.school());
     }
 
     /**

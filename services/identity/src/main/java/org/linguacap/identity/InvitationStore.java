@@ -62,10 +62,14 @@ class InvitationStore {
     /** Statut de l'invitation d'une adresse et son origine (inscription publique ou invitation). */
     record Status(String status, boolean signup) {}
 
-    /** Invitations gérées ici : ni les inscriptions publiques, ni les suiveurs (gérés depuis les liens de suivi). */
+    /**
+     * Invitations gérées ici : ni les inscriptions publiques, ni les suiveurs (gérés depuis les liens de suivi) ; pour
+     * un professeur, ni les liens des professeurs qu'il invite comme principal d'une école (gérés depuis l'école,
+     * EVO-104).
+     */
     List<Invitation> list(UUID teacherScope) {
         String sql = SELECT + " where i.signup_request_id is null and i.role <> 'follower'"
-                + (teacherScope == null ? "" : " and (i.teacher_id = ? or i.invited_by = ?)")
+                + (teacherScope == null ? "" : " and i.role <> 'teacher' and (i.teacher_id = ? or i.invited_by = ?)")
                 + " order by i.created_at desc, i.id limit 500";
         return db.read("list invitations", connection -> {
             try (PreparedStatement statement = connection.prepareStatement(sql)) {

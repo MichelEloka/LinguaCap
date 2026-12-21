@@ -501,7 +501,8 @@ class DeletionStore {
      * invitations de suiveur de l'élève effacés (FollowerStore.erase), demandes de suivi effacées et motif de masquage
      * de l'annuaire vidé (TeacherRequestStore.erase), indicateurs « moins de 15 ans » et majorité déclarée remis à zéro ;
      * EVO-096 : numéro de téléphone (vérifié ou en attente) remis à null, journal des codes SMS effacé ;
-     * EVO-098 : adhésion à une école effacée (SchoolStore.erase).
+     * EVO-098 : adhésion à une école effacée (SchoolStore.erase) ; EVO-104 : invitations d'école reçues effacées,
+     * auteur et décideur des autres vidés (SchoolInvitationStore.erase).
      * L'événement identity.account_erased { role } n'est émis qu'au premier passage.
      */
     Map<String, Object> anonymize(UUID userId, UUID actorId, String requestId) {
@@ -540,6 +541,8 @@ class DeletionStore {
             // Adhésion à une école (EVO-098) : effacée ; élèves de l'école repris, rôle de principal transmis ou école
             // supprimée.
             counts.putAll(SchoolStore.erase(connection, db, identities, userId, actorId, requestId));
+            // Invitations de professeurs (EVO-104) : celles reçues par la personne effacées, son nom d'auteur retiré.
+            counts.putAll(SchoolInvitationStore.erase(connection, userId, email));
             update(connection, """
                     update identity.signup_requests set invitation_id = null
                     where id = any(?) or invitation_id = any(?)

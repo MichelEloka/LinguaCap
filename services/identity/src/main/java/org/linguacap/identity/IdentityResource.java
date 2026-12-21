@@ -168,7 +168,8 @@ public class IdentityResource {
         // Sans clé « bio », la présentation (commune avec « Mon profil ») reste celle enregistrée.
         if (!body.has("bio")) {
             request = new TeacherProfileRequest(request.languages(), request.levels(), request.maxLearners(),
-                    request.gradingDelayHours(), caller.bio(), request.acceptingNewStudents(), request.courseCreationMode());
+                    request.gradingDelayHours(), caller.bio(), request.acceptingNewStudents(), request.courseCreationMode(),
+                    request.directoryListed());
         }
         TeacherProfileRequest checked = AccountRules.checkTeacherProfile(request, open());
         AccountRules.checkProfileRate(store.profileChanges(caller.id()));
@@ -235,6 +236,9 @@ public class IdentityResource {
         if ((body.has("acceptingNewStudents") || body.has("courseCreationMode"))
                 && (!body.path("acceptingNewStudents").isBoolean() || !body.path("courseCreationMode").isTextual())) {
             throw HttpError.badRequest("Indiquez votre disponibilité et comment vous souhaitez construire vos cours.");
+        }
+        if (body.has("directoryListed") && !body.get("directoryListed").isBoolean()) {
+            throw HttpError.badRequest("Indiquez si vous souhaitez figurer dans la recherche de l’annuaire.");
         }
         try {
             return json.treeToValue(body, TeacherProfileRequest.class);
@@ -482,16 +486,23 @@ public class IdentityResource {
 
     public record LanguageChoice(String languageId) {}
 
-    /** Les deux choix sont fournis ensemble ; leur absence laisse les réponses précédentes inchangées. */
+    /**
+     * Les deux choix sont fournis ensemble ; leur absence laisse les réponses précédentes inchangées.
+     * directoryListed (EVO-105) : présence dans l'annuaire ; absent (null), le réglage enregistré est gardé.
+     */
     public record TeacherProfileRequest(List<String> languages, List<String> levels, Integer maxLearners,
                                         Integer gradingDelayHours, String bio, Boolean acceptingNewStudents,
-                                        String courseCreationMode) {}
+                                        String courseCreationMode, Boolean directoryListed) {}
 
-    /** onboardedAt : première validation du questionnaire (null tant qu'il reste à remplir). */
+    /**
+     * onboardedAt : première validation du questionnaire (null tant qu'il reste à remplir). directoryListed
+     * (EVO-105) : faux, le professeur s'est retiré de la recherche de l'annuaire.
+     */
     public record TeacherProfile(List<String> languages, List<String> levels, Integer maxLearners,
                                  Integer gradingDelayHours, String bio, String onboardedAt,
-                                 Boolean acceptingNewStudents, String courseCreationMode) {
-        static final TeacherProfile EMPTY = new TeacherProfile(List.of(), List.of(), null, null, "", null, null, null);
+                                 Boolean acceptingNewStudents, String courseCreationMode, boolean directoryListed) {
+        static final TeacherProfile EMPTY = new TeacherProfile(List.of(), List.of(), null, null, "", null, null, null,
+                true);
     }
 
     public record TeacherCard(UUID id, String displayName, String bio, Integer gradingDelayHours,
