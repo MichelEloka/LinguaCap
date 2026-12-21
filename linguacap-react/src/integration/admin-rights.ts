@@ -10,19 +10,19 @@
 export type AdminRank = 'super' | 'chief';
 export type AdminRight = 'invite' | 'invite.revoke' | 'accounts.edit' | 'accounts.role' | 'accounts.disable' | 'accounts.delete'
   | 'signups.decide' | 'admins.appoint' | 'admins.disable' | 'admins.delete' | 'rights.manage' | 'ads.manage' | 'signups.open'
-  | 'signups.immediate' | 'schools.manage' | 'identities.verify';
+  | 'signups.immediate' | 'schools.manage' | 'identities.verify' | 'certificates.verify' | 'certificates.grade';
 
 /** Tous les droits, dans l'ordre de présentation. */
 export const adminRights: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage', 'ads.manage', 'signups.open',
-  'signups.immediate', 'schools.manage', 'identities.verify'];
+  'signups.immediate', 'schools.manage', 'identities.verify', 'certificates.verify', 'certificates.grade'];
 const ADMIN_DEFAULTS: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide'];
 const INVITING_ROLES = new Set(['admin', 'teacher', 'learner']);
 
 export const rankNames: Record<AdminRank, string> = { super: 'Supra administrateur', chief: 'Chef administrateur' };
 
-export type RightGroup = 'invite' | 'accounts' | 'admins' | 'ads' | 'schools' | 'identities';
+export type RightGroup = 'invite' | 'accounts' | 'admins' | 'ads' | 'schools' | 'identities' | 'certificates';
 
 /** Libellé et explication de chaque droit, regroupés pour la fiche d'un compte. */
 export const rightDetails: Record<AdminRight, { title: string; description: string; group: RightGroup }> = {
@@ -47,6 +47,10 @@ export const rightDetails: Record<AdminRight, { title: string; description: stri
   'schools.manage': { title: 'Gérer les écoles', description: 'Modifier une école, la suspendre, la réactiver, la supprimer ou en changer le principal', group: 'schools' },
   // EVO-102 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne.
   'identities.verify': { title: 'Vérifier les pièces d’identité', description: 'Voir la pièce d’identité envoyée par un suiveur, la vérifier ou la refuser avec un motif', group: 'identities' },
+  // Certificats (décision du 16/12/2026) : supra et chef administrateur par défaut ; un administrateur ne les a que si
+  // l'un d'eux les lui donne.
+  'certificates.verify': { title: 'Vérifier les certificats de langue', description: 'Examiner les certificats déposés, les vérifier ou les refuser avec un motif, retirer un certificat LinguaKarl', group: 'certificates' },
+  'certificates.grade': { title: 'Corriger les examens de passage', description: 'Corriger en correcteur indépendant l’écrit et l’oral des examens qui délivrent le certificat LinguaKarl', group: 'certificates' },
 };
 
 export interface RightsHolder {

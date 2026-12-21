@@ -11,6 +11,7 @@ import { levelCodes, type CurrentProfileV2, type LevelCode, type TeacherProfile 
 import { adminRights, type AdminRank, type AdminRight } from './admin-rights';
 import { accountAdPlacements, type AdPlacement } from '../features/ads/ads-config';
 import { isSchoolColor, type SchoolColor } from '../design/palette';
+import { parseTeachingQualification, type TeachingQualification } from './language-certificates';
 
 /**
  * Simulateur (`npm run dev:mock`) : en développement seulement, l'API et Supabase Auth sont remplacés par un simulateur
@@ -46,12 +47,17 @@ function createAuthClient(): AuthClient | null {
  * 403 SIGNUP_REQUIRED jusqu'à `POST /signup/completion`. Choisie par les boutons Google du simulateur.
  */
 /**
+ * EVO-108 à EVO-111 (mock-certificates.ts) : `professeur-a-verifier` (Olivier Marchand, certificat telc B1 en attente),
+ * `professeur-sans-certificat` (Élodie Faure, certificat ÖSD refusé, échéance dans 6 jours) et `professeur-expire`
+ * (Bruno Lefort, échéance passée : hors de l'annuaire, plus de nouvel élève).
+ */
+/**
  * EVO-102 (mock-minors.ts) : `eleve-mineur` (Yanis Benali, élève de Marie Weber, moins de 15 ans, sans suiveur accepté :
  * échéance dans quatre jours, invitation d'Anne Rousseau encore ouverte).
  */
 export const mockRoles = ['eleve-autonome', 'eleve-suivi', 'eleve-parcours', 'professeur', 'professeur-nouveau', 'admin', 'equipe',
   'inscription-attente', 'suppression-programmee', 'suiveur', 'suiveur-tutrice', 'eleve-testeur', 'admin-testeur', 'supra-admin',
-  'google-nouveau', 'eleve-mineur'] as const;
+  'google-nouveau', 'eleve-mineur', 'professeur-a-verifier', 'professeur-sans-certificat', 'professeur-expire'] as const;
 const mockRoleKey = 'linguacap-mock-role';
 const mockSignedOutKey = 'linguacap-mock-sortie';
 
@@ -68,6 +74,10 @@ function mockRoleFromEmail(email: string): (typeof mockRoles)[number] {
   if (value.includes('supra') || value.includes('helene') || value.includes('hélène')) return 'supra-admin';
   // Mineur (EVO-102) : Yanis Benali, moins de 15 ans, sans suiveur accepté.
   if (value.includes('mineur') || value.includes('yanis')) return 'eleve-mineur';
+  // Certificats (EVO-108 à EVO-111) : Olivier Marchand (certificat en attente), Élodie Faure (refusé), Bruno Lefort (échéance passée).
+  if (value.includes('a-verifier') || value.includes('olivier')) return 'professeur-a-verifier';
+  if (value.includes('sans-certificat') || value.includes('elodie') || value.includes('élodie')) return 'professeur-sans-certificat';
+  if (value.includes('professeur-expire') || value.includes('bruno')) return 'professeur-expire';
   if (value.includes('nouveau')) return 'professeur-nouveau';
   if (value.includes('prof')) return 'professeur';
   if (value.includes('admin')) return 'admin';
@@ -338,6 +348,11 @@ export interface Profile {
    * d'une passerelle antérieure.
    */
   minor?: MinorStatus;
+  /**
+   * Professeur (EVO-108 à EVO-111) : qualification pour enseigner (niveau certifié, niveaux enseignables, état et échéance
+   * des 30 jours). Absente pour tout autre compte et d'une passerelle antérieure.
+   */
+  teaching?: TeachingQualification | null;
 }
 
 /**
@@ -716,6 +731,13 @@ export async function mockProfilePhotoUpload(id: string, file: Blob): Promise<vo
   await mockUploadProfilePhoto(id, file);
 }
 
+/** Simulateur seulement : dépôt du scan d'un certificat de langue réservé sans adresse de stockage, même règle. */
+export async function mockCertificateFileUpload(id: string, file: Blob): Promise<void> {
+  if (!isMockMode) return;
+  const { mockUploadCertificateFile } = await import('./mock-certificates');
+  await mockUploadCertificateFile(id, file);
+}
+
 /** Simulateur seulement : dépôt d'une pièce d'identité réservée sans adresse de stockage (EVO-102), même règle. */
 export async function mockIdentityDocumentUpload(id: string, file: Blob): Promise<void> {
   if (!isMockMode) return;
@@ -851,6 +873,7 @@ export function parseProfile(result: unknown): ProfileV2 {
       nativeLanguage: data.nativeLanguage === 'fr' || data.nativeLanguage === 'en' ? data.nativeLanguage : 'nativeLanguage' in data ? null : 'fr',
       ads: parseAds(data.ads), phone: parsePhone(data.phone), school: parseAccountSchool(data.school),
       analyticsConsent: parseAnalyticsConsent(data.analyticsConsent), minor: parseMinorStatus(data.minor),
+      ...(result.role === 'teacher' && 'teaching' in data ? { teaching: parseTeachingQualification(data.teaching) } : {}),
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

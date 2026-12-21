@@ -293,9 +293,43 @@ function examState(): ExamState {
       attempts: [],
     };
     seedAwa(data);
+    seedYanis(data);
     return data;
   });
 }
+
+/**
+ * Yanis (A1, suivi par Marie Weber) : sujet B remis il y a deux jours, compréhensions justes, écrit et oral déposés ; la
+ * copie attend un correcteur indépendant (droit `certificates.grade`), jamais son professeur référent. Réussie, elle
+ * délivre le certificat LinguaKarl A1 (mock-certificates).
+ */
+function seedYanis(data: ExamState) {
+  const path = state().paths.find((item) => item.learnerId === IDS.yanis);
+  const step = path?.steps.find((item) => item.status === 'active' && item.levelCode === 'A1');
+  if (!path || !step?.enrollmentId) return;
+  const day = (offset: number, hour: number) => `${addDays(today(), offset)}T${String(hour).padStart(2, '0')}:00:00.000Z`;
+  const variant = BANKS.A1[1];
+  const attempt: AttemptRec = {
+    id: EXAM_IDS.yanis, enrollmentId: step.enrollmentId, learnerId: IDS.yanis, levelCode: 'A1', number: 1, status: 'submitted', versionId: VERSION_IDS.A1, variant: 2,
+    sections: SECTIONS.map((section, index) => {
+      const startedAt = section === 'sprechen' ? day(-2, 16) : day(-3, 9 + index);
+      const minutes = MINUTES.A1[section];
+      return { ...freshSection(section, minutes, 'done', null), startedAt, deadline: iso(ms(startedAt) + minutes * 60_000), submittedAt: iso(ms(startedAt) + (minutes - 3) * 60_000) };
+    }),
+    answers: {}, texts: {}, recordings: [], reservations: [], startedAt: day(-3, 9), submittedAt: day(-2, 16), dueAt: day(2, 16), result: null, retakeAfter: null, reopenings: [],
+  };
+  for (const part of variant.parts.filter((item) => item.mode === 'closed')) {
+    attempt.answers[part.id] = Object.fromEntries(part.questions.map((question) => [question.id, question.answer]));
+  }
+  for (const part of variant.parts.filter((item) => item.mode === 'written')) {
+    attempt.texts[part.id] = 'Hallo Tim,\nam Samstag habe ich Geburtstag. Ich mache eine Party bei mir zu Hause, um 19 Uhr. Kannst du kommen? Bitte bring Musik mit!\nViele Grüße\nYanis';
+  }
+  for (const part of variant.parts.filter((item) => item.mode === 'oral')) attempt.recordings.push({ partId: part.id, productionId: newId(), mimeType: 'audio/webm' });
+  data.attempts.push(attempt);
+  step.goalStatus = 'awaiting_grading';
+}
+/** Copies d'exemple à identifiant fixe (recettes). */
+export const EXAM_IDS = { yanis: 'e5a00000-0000-4000-8000-000000000a01' } as const;
 
 /** Awa (A2) : sujet A passé, Hören sous le seuil ; corrigé il y a trois jours, nouvel essai dans quatre jours. */
 function seedAwa(data: ExamState) {
