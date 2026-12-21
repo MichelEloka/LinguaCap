@@ -37,6 +37,7 @@ public class IdentityResource {
     @Inject PhoneSettings phoneSettings;
     @Inject SchoolStore schools;
     @Inject MinorStore minors;
+    @Inject CertificateStore certificates;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
     String openLanguages;
@@ -172,6 +173,8 @@ public class IdentityResource {
                     request.directoryListed());
         }
         TeacherProfileRequest checked = AccountRules.checkTeacherProfile(request, open());
+        // EVO-109 : niveaux enseignés limités par le certificat du professeur (strictement inférieurs, 400 sinon).
+        if (certificates != null) CertificateRules.checkProfileLevels(certificates.qualification(caller.id()), checked.levels());
         AccountRules.checkProfileRate(store.profileChanges(caller.id()));
         store.saveTeacherProfile(caller.id(), checked, accounts.requestId());
         return current(store.findAccount(caller.id()));
@@ -334,7 +337,15 @@ public class IdentityResource {
                 AccountRules.termsPending(account, termsVersion), account.tester(), account.testAccount(),
                 AdminRights.superAdmin(account) || AdminRights.chief(account) ? account.adminRank() : null,
                 List.copyOf(AdminRights.effective(account)), account.nativeLanguage(),
-                ads(account), phone(account), school(account), analyticsConsent(account), minor(account));
+                ads(account), phone(account), school(account), analyticsConsent(account), minor(account),
+                teaching(account));
+    }
+
+    /** Qualification d'un professeur (EVO-109, EVO-110) : certificat, niveaux enseignables, délai ; null sinon. */
+    private TeachingQualification teaching(Account account) {
+        if (certificates == null || !account.is("teacher")) return null;
+        CertificateRules.Qualification qualification = certificates.qualification(account.id());
+        return qualification == null ? null : qualification.view();
     }
 
     /** Accord à l'analyse d'utilisation (plan des écoles §9). */
@@ -436,7 +447,21 @@ public class IdentityResource {
                                  // EVO-102 : élève de moins de 15 ans seulement.
                                  @com.fasterxml.jackson.annotation.JsonInclude(
                                          com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-                                 IdentityCheckResource.MinorStatus minor) {}
+                                 IdentityCheckResource.MinorStatus minor,
+                                 // EVO-109 et EVO-110 : professeurs seulement.
+                                 @com.fasterxml.jackson.annotation.JsonInclude(
+                                         com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                                 TeachingQualification teaching) {}
+
+    /**
+     * Qualification d'un professeur (EVO-109, EVO-110) : level et source (linguakarl ou external) de son meilleur
+     * certificat valide ou vérifié (B1 au moins), ou null ; teachableLevels : niveaux qu'il peut enseigner (strictement
+     * inférieurs au certificat, jusqu'au B2 ; tous pendant le délai des professeurs déjà inscrits ; aucun sans certificat
+     * après le délai) ; status qualified, pending (certificat externe à vérifier), missing ou expired (délai passé) ;
+     * deadline : fin du délai de 30 jours des professeurs déjà inscrits à la mise en production, ou null.
+     */
+    public record TeachingQualification(String level, String source, List<String> teachableLevels, String status,
+                                        String deadline) {}
 
     /**
      * Téléphone du compte (EVO-096). number : numéro vérifié (E.164), ou null ; pending : numéro auquel un code a été

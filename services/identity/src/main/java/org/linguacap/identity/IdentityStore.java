@@ -210,6 +210,8 @@ class IdentityStore {
             if (schoolId != null && "teacher".equals(role)) {
                 SchoolInvitationStore.activated(connection, db, this, invitationId, id, requestId);
             }
+            // EVO-110 : un professeur arrivé sans certificat reçoit aussitôt le rappel « Ajoutez votre certificat ».
+            if ("teacher".equals(role)) CertificateStore.welcomeTeacher(connection, db, id, requestId);
             // Invité d'un testeur (EVO-058) : compte de test et testeur dès l'activation, avec l'avis « Vous êtes testeur ».
             if (testAccount) {
                 db.record(connection, "identity.tester_granted", "account", id, null, requestId, Map.of("by", "invitation"));
@@ -388,6 +390,7 @@ class IdentityStore {
             }
             db.record(connection, "identity.role_changed", "account", targetId, null, requestId,
                     Map.of("from", target.role(), "to", role, "by", callerId.toString()));
+            if ("teacher".equals(role)) CertificateStore.welcomeTeacher(connection, db, targetId, requestId);
             if (target.is("teacher")) {
                 TeacherRequestStore.withdrawPending(connection, db, targetId, callerId, "role_changed", requestId);
             }
@@ -739,6 +742,10 @@ class IdentityStore {
      */
     void assignTeacher(UUID callerId, UUID learnerId, UUID teacherId, String requestId) {
         db.transaction("assign teacher", connection -> {
+            // EVO-110 : pas de nouvel élève pour un professeur sans certificat vérifié, une fois son délai passé.
+            Account current = lockOrNull(connection, learnerId);
+            CertificateStore.requireAcceptsNewLearners(connection, teacherId, current == null ? null : current.teacherId(),
+                    false);
             if (assignTeacher(connection, callerId, learnerId, teacherId, requestId, "admin") && teacherId != null) {
                 TeacherRequestStore.withdrawPending(connection, db, learnerId, callerId, "assigned", requestId);
             }
@@ -1305,6 +1312,22 @@ class IdentityStore {
                 return rows.next() ? rows.getObject(1, UUID.class) : null;
             }
         }
+    }
+
+    /**
+     * Fin du correcteur désigné d'un élève qui devient professeur (EVO-111) : identity.reviewer_assigned sans
+     * correcteur, comme un retrait par l'administration ; rien sans correcteur désigné.
+     */
+    void endReviewerOf(Connection connection, UUID learnerId, UUID by, String requestId) throws SQLException {
+        UUID current = activeReviewer(connection, learnerId);
+        if (current == null) return;
+        endReviewer(connection, learnerId);
+        Map<String, Object> data = new HashMap<>();
+        data.put("reviewerId", null);
+        data.put("previousReviewerId", current.toString());
+        data.put("by", by.toString());
+        data.put("cause", CertificateRules.BECAME_TEACHER);
+        db.record(connection, "identity.reviewer_assigned", "account", learnerId, learnerId, requestId, data);
     }
 
     private void endReviewer(Connection connection, UUID learnerId) throws SQLException {

@@ -548,6 +548,9 @@ class SchoolStore {
             Tx tx = new Tx(connection, db, identities, requestId);
             Roster roster = roster(connection, schoolId, true);
             SchoolRules.checkReferentChange(caller, roster, learnerId, teacherId);
+            Account learner = identities.lockOrNull(connection, learnerId);
+            CertificateStore.requireAcceptsNewLearners(connection, teacherId, learner == null ? null : learner.teacherId(),
+                    caller.id().equals(teacherId));
             tx.assignReferent(learnerId, teacherId, caller.id());
             return null;
         });
@@ -792,6 +795,34 @@ class SchoolStore {
         }
         if (member.pending()) tx.deleteMember(roster.school().id(), targetId);
         else tx.memberLeft(roster, member, "removed", callerId);
+    }
+
+    /**
+     * Élève devenu professeur (EVO-111, « Devenir professeur ») : son adhésion d'élève prend fin (school_member_left,
+     * raison became_teacher, le principal est prévenu) ; une demande d'adhésion en attente est annulée
+     * (school_request_cancelled, became_teacher). Rien sans adhésion. À appeler avant la fin de l'accompagnement, pour
+     * que la sortie de l'école porte cette raison.
+     */
+    static void leaveAsNewTeacher(Connection connection, Database db, IdentityStore identities, UUID learnerId, UUID by,
+                                  String requestId) throws SQLException {
+        Membership current = membership(connection, learnerId);
+        if (current == null || !"learner".equals(current.role())) return;
+        Tx tx = new Tx(connection, db, identities, requestId);
+        Roster roster = roster(connection, current.schoolId(), true);
+        Member member = roster == null ? null : roster.member(learnerId);
+        if (member == null) return;
+        tx.deleteMember(current.schoolId(), learnerId);
+        if (member.pending()) {
+            Map<String, Object> data = data(current.schoolId(), by);
+            data.put("memberId", learnerId.toString());
+            data.put("reason", CertificateRules.BECAME_TEACHER);
+            tx.event("identity.school_request_cancelled", current.schoolId(), learnerId, data);
+            return;
+        }
+        Map<String, Object> extra = new LinkedHashMap<>();
+        extra.put("principalId", roster.principal() == null ? null : roster.principal().profileId().toString());
+        extra.put("schoolName", roster.school().name());
+        tx.leftEvent(current.schoolId(), member, CertificateRules.BECAME_TEACHER, by, extra);
     }
 
     // ---- Lecture en base ----

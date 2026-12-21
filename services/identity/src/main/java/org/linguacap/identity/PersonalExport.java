@@ -308,6 +308,8 @@ class PersonalExport {
         // Mineurs et pièces d'identité (EVO-102) : échéance et rappels de l'élève, vérifications du suiveur.
         if (account.is("learner")) minor(connection, id, document);
         if (account.is("follower")) identityChecks(connection, id, document.putArray("identityChecks"));
+        // Certificats de langue, rappels du délai et demandes « Devenir professeur » (EVO-108 à EVO-111), sans le scan.
+        certificates(connection, id, document);
         if (account.is("learner") || account.is("teacher")) {
             teacherRequests(connection, id, account.is("learner"), document.putArray("teacherRequests"));
         }
@@ -501,6 +503,83 @@ class PersonalExport {
                             .put("submittedAt", text(rows, "submitted_at")).put("expiresAt", text(rows, "expires_at"))
                             .put("decidedAt", text(rows, "decided_at")).put("refusalReason", rows.getString("refusal_reason"))
                             .put("fileErasedAt", text(rows, "file_erased_at"));
+                }
+            }
+        }
+    }
+
+    /**
+     * Certificats du compte (LinguaKarl : code, niveau, résultats ; externes : organisme, numéro, dates et décision,
+     * jamais le scan), délai et rappels d'un professeur, demandes « Devenir professeur » (EVO-108 à EVO-111).
+     */
+    private static void certificates(Connection connection, UUID userId, ObjectNode document) throws SQLException {
+        ArrayNode certificates = document.putArray("languageCertificates");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select kind, level_code, status, code, holder_name, exam_title, skills::text as skills, issued_at,
+                       revoked_at, revoked_reason, organization, certificate_number, issued_on, submitted_at, decided_at,
+                       refusal_reason, file_erased_at
+                from identity.language_certificates where user_id = ? and status <> 'uploading'
+                order by created_at
+                """)) {
+            query.setObject(1, userId);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    ObjectNode item = certificates.addObject().put("kind", rows.getString("kind"))
+                            .put("levelCode", rows.getString("level_code")).put("status", rows.getString("status"));
+                    if (CertificateRules.LINGUAKARL.equals(rows.getString("kind"))) {
+                        item.put("code", rows.getString("code")).put("holderName", rows.getString("holder_name"))
+                                .put("examTitle", rows.getString("exam_title")).put("issuedAt", text(rows, "issued_at"))
+                                .put("revokedAt", text(rows, "revoked_at"))
+                                .put("revokedReason", rows.getString("revoked_reason"));
+                        ArrayNode skills = item.putArray("skills");
+                        for (CertificateRules.Skill skill : CertificateStore.skills(rows.getString("skills"))) {
+                            skills.addObject().put("skill", skill.skill()).put("score", skill.score());
+                        }
+                    } else {
+                        java.time.LocalDate issuedOn = rows.getObject("issued_on", java.time.LocalDate.class);
+                        item.put("organization", rows.getString("organization"))
+                                .put("certificateNumber", rows.getString("certificate_number"))
+                                .put("issuedOn", issuedOn == null ? null : issuedOn.toString())
+                                .put("submittedAt", text(rows, "submitted_at")).put("decidedAt", text(rows, "decided_at"))
+                                .put("refusalReason", rows.getString("refusal_reason"))
+                                .put("fileErasedAt", text(rows, "file_erased_at"));
+                    }
+                }
+            }
+        }
+        try (PreparedStatement query = connection.prepareStatement(
+                "select certificate_deadline_at from identity.profiles where id = ?")) {
+            query.setObject(1, userId);
+            try (ResultSet rows = query.executeQuery()) {
+                document.put("certificateDeadline", rows.next() ? text(rows, "certificate_deadline_at") : null);
+            }
+        }
+        ArrayNode reminders = document.putArray("certificateReminders");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select deadline_at, day, sent_at from identity.certificate_reminders where teacher_id = ? order by sent_at
+                """)) {
+            query.setObject(1, userId);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    reminders.addObject().put("deadline", text(rows, "deadline_at")).put("day", rows.getInt("day"))
+                            .put("sentAt", text(rows, "sent_at"));
+                }
+            }
+        }
+        ArrayNode applications = document.putArray("teacherApplications");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select motivation, languages, level_code, status, submitted_at, decided_at, refusal_reason
+                from identity.teacher_applications where user_id = ? order by submitted_at
+                """)) {
+            query.setObject(1, userId);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    ObjectNode item = applications.addObject().put("motivation", rows.getString("motivation"))
+                            .put("levelCode", rows.getString("level_code")).put("status", rows.getString("status"))
+                            .put("submittedAt", text(rows, "submitted_at")).put("decidedAt", text(rows, "decided_at"))
+                            .put("refusalReason", rows.getString("refusal_reason"));
+                    ArrayNode languages = item.putArray("languages");
+                    for (String language : IdentityStore.texts(rows.getArray("languages"))) languages.add(language);
                 }
             }
         }

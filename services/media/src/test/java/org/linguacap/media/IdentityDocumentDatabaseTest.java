@@ -151,4 +151,20 @@ class IdentityDocumentDatabaseTest {
         assertEquals(IdentityDocumentStore.DAILY_RESERVATIONS - 1,
                 count("select count(*) from media.identity_documents where owner_id = ? and status = 'pending'", OTHER));
     }
+
+    @Test
+    void unScanDeCertificatNestJamaisRetireCommeOrphelin() throws SQLException {
+        IdentityDocumentStore.Document identity = IdentityDocumentStore.reserve(connection, FOLLOWER, "image/png", 50_000);
+        IdentityDocumentStore.Document certificate = IdentityDocumentStore.reserve(connection, FOLLOWER, "image/png",
+                50_000, IdentityDocumentStore.CERTIFICATE);
+        execute("""
+                update media.identity_documents set status = 'received', received_at = now() - interval '40 days',
+                       mime_type = 'image/png', size_bytes = 50000
+                where owner_id = ?
+                """, FOLLOWER);
+        IdentityDocumentStore.discard(connection, List.of(), true);
+        assertEquals("removed", IdentityDocumentStore.find(connection, identity.id()).status());
+        assertEquals("received", IdentityDocumentStore.find(connection, certificate.id()).status());
+        assertEquals(1, count("select count(*) from media.identity_documents where purpose = 'certificate'"));
+    }
 }

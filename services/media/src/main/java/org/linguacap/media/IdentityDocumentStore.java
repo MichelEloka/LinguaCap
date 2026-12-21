@@ -30,6 +30,11 @@ class IdentityDocumentStore {
     static final int READ_SECONDS = 60;
     /** Pièces reçues jamais rattachées à une vérification d'Identités, effacées après ce délai (jours). */
     static final int ORPHAN_DAYS = 31;
+    /** Pièce d'identité d'un suiveur (EVO-102). */
+    static final String IDENTITY = "identity";
+    /** Scan d'un certificat de langue externe (EVO-109) : jamais retiré comme orphelin, il attend la décision. */
+    static final String CERTIFICATE = "certificate";
+    static final java.util.Set<String> PURPOSES = java.util.Set.of(IDENTITY, CERTIFICATE);
     /** Fichiers rendus par appel de nettoyage. */
     static final int DISCARD_BATCH = 200;
 
@@ -54,12 +59,19 @@ class IdentityDocumentStore {
     /** Fichier à effacer de Storage par Identités. */
     record Discarded(UUID id, String path) {}
 
-    Document reserve(UUID ownerId, String mimeType, long size) {
-        return transaction("reserve identity document", connection -> reserve(connection, ownerId, mimeType, size));
+    Document reserve(UUID ownerId, String mimeType, long size, String purpose) {
+        return transaction("reserve identity document", connection -> reserve(connection, ownerId, mimeType, size,
+                purpose));
     }
 
     /** Réserve le nom du dépôt (409 au-delà de 10 réservations en 24 heures). */
     static Document reserve(Connection connection, UUID ownerId, String mimeType, long size) throws SQLException {
+        return reserve(connection, ownerId, mimeType, size, IDENTITY);
+    }
+
+    /** Réserve le nom du dépôt pour un usage (identity ou certificate). */
+    static Document reserve(Connection connection, UUID ownerId, String mimeType, long size, String purpose)
+            throws SQLException {
         String extension = MediaRules.identityExtension(mimeType);
         if (extension == null) throw HttpError.badRequest("Ce type de fichier n’est pas accepté.");
         lock(connection, ownerId);
@@ -77,8 +89,9 @@ class IdentityDocumentStore {
         }
         UUID id = UUID.randomUUID();
         try (var insert = connection.prepareStatement("""
-                insert into media.identity_documents (id, owner_id, declared_mime, declared_size, upload_path, expires_at)
-                values (?, ?, ?, ?, ?, now() + make_interval(mins => ?))
+                insert into media.identity_documents (id, owner_id, declared_mime, declared_size, upload_path, expires_at,
+                                                      purpose)
+                values (?, ?, ?, ?, ?, now() + make_interval(mins => ?), ?)
                 """)) {
             insert.setObject(1, id);
             insert.setObject(2, ownerId);
@@ -86,6 +99,7 @@ class IdentityDocumentStore {
             insert.setLong(4, size);
             insert.setString(5, ResourceFileStore.randomName(extension));
             insert.setInt(6, UPLOAD_MINUTES);
+            insert.setString(7, purpose);
             insert.executeUpdate();
         }
         return find(connection, id);
@@ -185,7 +199,8 @@ class IdentityDocumentStore {
 
     /**
      * Retire les pièces demandées par Identités (décision prise, retrait, expiration) et, si stale, les dépôts
-     * abandonnés depuis plus de 30 minutes et les pièces reçues jamais rattachées depuis 31 jours ; renvoie tous les
+     * abandonnés depuis plus de 30 minutes et les pièces d'identité reçues jamais rattachées depuis 31 jours (un scan de
+     * certificat attend la décision, sans délai) ; renvoie tous les
      * fichiers retirés pas encore effacés de Storage (rejoué, l'appel les rend de nouveau). Les autorisations de lecture
      * des pièces retirées sont supprimées.
      */
@@ -199,7 +214,8 @@ class IdentityDocumentStore {
                 where status <> 'removed'
                       and (id = any(?)
                            or ? and (status = 'pending' and expires_at < now()
-                                     or status = 'received' and received_at < now() - make_interval(days => ?)))
+                                     or status = 'received' and purpose = 'identity'
+                                        and received_at < now() - make_interval(days => ?)))
                 """)) {
             update.setArray(1, connection.createArrayOf("uuid", wanted));
             update.setArray(2, connection.createArrayOf("uuid", wanted));

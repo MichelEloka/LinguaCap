@@ -467,6 +467,8 @@ class SignupStore {
     static void open(Connection connection, Database db, UUID userId, String role, String languageId,
                      List<String> taught, UUID invitationId, String requestId) throws SQLException {
         if ("teacher".equals(role)) teacherProfile(connection, userId, taught);
+        // EVO-110 : un professeur arrivé sans certificat reçoit aussitôt le rappel « Ajoutez votre certificat ».
+        if ("teacher".equals(role)) CertificateStore.welcomeTeacher(connection, db, userId, requestId);
         Map<String, Object> data = new HashMap<>();
         data.put("invitationId", invitationId == null ? null : invitationId.toString());
         data.put("role", role);
@@ -530,6 +532,7 @@ class SignupStore {
                     throw HttpError.conflict("Le professeur référent n’enseigne pas cette langue.");
                 }
             }
+            CertificateStore.requireAcceptsNewLearners(connection, teacherId, null, false);
             db.setActor(connection, adminId);
             try (PreparedStatement update = connection.prepareStatement("""
                     update identity.profiles set status = 'active', teacher_id = ?, updated_at = now() where id = ?
@@ -539,6 +542,7 @@ class SignupStore {
                 update.executeUpdate();
             }
             if (profile.is("teacher")) teacherProfile(connection, profile.id(), request.languages());
+            if (profile.is("teacher")) CertificateStore.welcomeTeacher(connection, db, profile.id(), requestId);
             decide(connection, id, "approved", adminId, decisionNote);
             Map<String, Object> data = new HashMap<>();
             data.put("invitationId", request.invitationId() == null ? null : request.invitationId().toString());
@@ -573,6 +577,7 @@ class SignupStore {
             if (!profile.is("learner")) {
                 throw HttpError.badRequest("Le rattachement à un professeur concerne les élèves.");
             }
+            CertificateStore.requireAcceptsNewLearners(connection, teacherId, profile.teacherId(), false);
             if (identities.assignTeacher(connection, adminId, profile.id(), teacherId, requestId, "admin")) {
                 TeacherRequestStore.withdrawPending(connection, db, profile.id(), adminId, "assigned", requestId);
             }

@@ -502,7 +502,8 @@ class DeletionStore {
      * de l'annuaire vidé (TeacherRequestStore.erase), indicateurs « moins de 15 ans » et majorité déclarée remis à zéro ;
      * EVO-096 : numéro de téléphone (vérifié ou en attente) remis à null, journal des codes SMS effacé ;
      * EVO-098 : adhésion à une école effacée (SchoolStore.erase) ; EVO-104 : invitations d'école reçues effacées,
-     * auteur et décideur des autres vidés (SchoolInvitationStore.erase).
+     * auteur et décideur des autres vidés (SchoolInvitationStore.erase) ; EVO-108 à EVO-111 : certificats de langue,
+     * rappels du délai et demandes « Devenir professeur » effacés, auteurs des décisions vidés, délai vidé.
      * L'événement identity.account_erased { role } n'est émis qu'au premier passage.
      */
     Map<String, Object> anonymize(UUID userId, UUID actorId, String requestId) {
@@ -535,6 +536,11 @@ class DeletionStore {
                     "delete from identity.identity_checks where follower_id = ?", userId));
             counts.put("identityDecisions", update(connection,
                     "update identity.identity_checks set decided_by = null where decided_by = ?", userId));
+            // EVO-108 à EVO-111 : certificats (un certificat LinguaKarl n'est plus vérifiable), rappels et demandes
+            // « Devenir professeur » de la personne effacés (scans effacés par l'étape Médias) ; une décision prise par
+            // un administrateur supprimé reste, sans son auteur.
+            counts.putAll(CertificateStore.erase(connection, userId));
+            counts.putAll(TeacherApplicationStore.erase(connection, userId));
             // Avant l'effacement des invitations : un lien de suivi peut viser l'invitation de la personne.
             counts.putAll(FollowerStore.erase(connection, db, userId, uuidArray(connection, invitations), requestId));
             counts.putAll(TeacherRequestStore.erase(connection, db, userId, requestId));
@@ -583,7 +589,7 @@ class DeletionStore {
                         adult_declared_at = null, tester = false, tester_since = null, admin_rank = null,
                         self_deactivated_at = null, native_language = null,
                         phone = null, phone_pending = null, phone_verified_at = null,
-                        analytics_consent = false, analytics_consent_at = null,
+                        analytics_consent = false, analytics_consent_at = null, certificate_deadline_at = null,
                         erased_at = coalesce(erased_at, now()), updated_at = now()
                     where id = ?
                     """)) {

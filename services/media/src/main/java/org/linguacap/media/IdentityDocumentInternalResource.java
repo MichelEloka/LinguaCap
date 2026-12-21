@@ -37,7 +37,10 @@ public class IdentityDocumentInternalResource {
         if (request == null || request.ownerId() == null) throw HttpError.badRequest("Décrivez la pièce à déposer.");
         String refusal = MediaRules.identityReservationRefusal(request.mimeType(), request.size());
         if (refusal != null) throw HttpError.badRequest(refusal);
-        IdentityDocumentStore.Document document = store.reserve(request.ownerId(), request.mimeType(), request.size());
+        String purpose = request.purpose() == null ? IdentityDocumentStore.IDENTITY : request.purpose();
+        if (!IdentityDocumentStore.PURPOSES.contains(purpose)) throw HttpError.badRequest("Usage de la pièce inconnu.");
+        IdentityDocumentStore.Document document = store.reserve(request.ownerId(), request.mimeType(), request.size(),
+                purpose);
         return Response.status(Response.Status.CREATED).entity(new Reservation(document.id(),
                 storage.uploadUrl(IdentityDocumentStore.BUCKET, document.uploadPath()), MediaRules.IDENTITY_MAX_BYTES,
                 document.expiresAt().toString())).build();
@@ -145,8 +148,9 @@ public class IdentityDocumentInternalResource {
                 document.mimeType() == null ? document.declaredMime() : document.mimeType(), document.size());
     }
 
+    /** purpose : identity (pièce d'identité d'un suiveur, par défaut) ou certificate (scan d'un certificat, EVO-109). */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record DocumentRequest(UUID ownerId, String mimeType, long size) {}
+    public record DocumentRequest(UUID ownerId, String mimeType, long size, String purpose) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record OwnerRequest(UUID ownerId) {}
