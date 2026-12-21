@@ -33,6 +33,18 @@ c’est en écrire une nouvelle.
 
 ## Versions
 
+## v2026.12.21.2 — Écoles, vague 2, et référencement Google
+
+Mise en production du 21/12/2026 · commit `a4e7005` · contrat 1.36.0
+
+- **EVO-103** · Élèves rattachés à l’école de leur professeur (demandes reçues et futures comprises), avertissement avant de rejoindre ou de créer une école ; au départ d’un professeur, ses élèves restent dans l’école avec le principal ; un élève quitte l’école en mettant fin à l’accompagnement
+- **EVO-104** · Le principal invite des professeurs par e-mail (compte ouvert directement dans l’école, ou invitation acceptée par un professeur déjà inscrit), renvoi et annulation ; retrait motivé d’un membre par l’administration
+- **EVO-105** · Annuaire : nom et logo de l’école du professeur, « Apparaître dans la recherche des élèves », élève prévenu qu’il rejoint l’école ; école visible ou non dans la recherche
+- **EVO-106** · Avis et rappels des écoles (rattachement, invitations à J+3 et J+7, échéance, départs, demandes en attente)
+- **EVO-107** · Référencement Google : pages publiques prérendues, titres et descriptions par page, canoniques, balises de partage, données structurées, plan du site généré (25 adresses), 4 pages de destination, image de partage
+
+Migrations ajoutées : `20261225000100_identity_schools_teachers.sql` (rattrapage des élèves des professeurs déjà membres d’une école)
+
 ## v2026.12.21.1 — LinguaCap devient LinguaKarl
 
 Mise en production du 21/12/2026 · commit `84c1ab8` · contrat 1.35.1
