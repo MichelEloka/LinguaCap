@@ -30,6 +30,10 @@
       "title": "Pièces d’identité des suiveurs"
     },
     {
+      "id": "certificats",
+      "title": "Utilisateurs : certificats de langue"
+    },
+    {
       "id": "messages",
       "title": "Messages"
     },
@@ -863,6 +867,58 @@
       "condition": "Un compte suiveur"
     },
     {
+      "id": "admin.certificats.liste",
+      "area": "certificats",
+      "title": "Voir les certificats de langue à vérifier",
+      "where": "/espace/utilisateurs?onglet=certificats",
+      "steps": [
+        "Ouvrir « Utilisateurs », onglet « Certificats ».",
+        "Changer le filtre « État » (« À vérifier », « Vérifiés », « Refusés », « Tous »)."
+      ],
+      "expected": "Chaque certificat indique le compte, l’organisme, le niveau, le numéro, la date de dépôt et le résultat des contrôles automatiques (« Contrôles sans alerte » ou « N points à contrôler ») ; les certificats traités gardent la date et l’auteur de la décision. La cloche compte les certificats à vérifier dans « À traiter ».",
+      "condition": "Supra administrateur, chef administrateur ou droit « Vérifier les certificats de langue »"
+    },
+    {
+      "id": "admin.certificats.verifier",
+      "area": "certificats",
+      "title": "Examiner et vérifier un certificat de langue",
+      "where": "/espace/utilisateurs?onglet=certificats",
+      "steps": [
+        "Cliquer « Examiner le certificat de … ».",
+        "Lire les informations, les contrôles automatiques et la consigne de l’organisme ; cliquer « Vérifier sur le site officiel ».",
+        "Regarder le scan (ou « Ouvrir le scan » pour un PDF) ; l’adresse est valable 60 secondes, puis « Recharger le scan ».",
+        "Cliquer « Vérifier le certificat »."
+      ],
+      "expected": "« Certificat de … vérifié : le scan est effacé. » s’affiche ; le certificat passe dans « Vérifiés ». Le titulaire reçoit un avis ; un professeur devient « Certifié » et retrouve l’annuaire.",
+      "condition": "Droit « Vérifier les certificats de langue », un certificat à vérifier"
+    },
+    {
+      "id": "admin.certificats.refuser",
+      "area": "certificats",
+      "title": "Refuser un certificat de langue avec un motif",
+      "where": "/espace/utilisateurs?onglet=certificats",
+      "steps": [
+        "Examiner un certificat, puis cliquer « Refuser… ».",
+        "Cliquer « Refuser le certificat » sans motif, puis saisir un motif (500 caractères au plus) et cliquer de nouveau."
+      ],
+      "expected": "Sans motif, « Indiquez le motif du refus. » s’affiche. Ensuite « Certificat de … refusé : le motif lui est envoyé et le scan est effacé. » ; le titulaire lit le motif dans son onglet « Certificats » et peut en déposer un autre.",
+      "condition": "Droit « Vérifier les certificats de langue », un certificat à vérifier"
+    },
+    {
+      "id": "admin.certificats.retirer-linguakarl",
+      "area": "certificats",
+      "title": "Retirer un certificat LinguaKarl (fraude ou erreur)",
+      "where": "/espace/utilisateurs?onglet=certificats",
+      "steps": [
+        "Dans « Retirer un certificat LinguaKarl », saisir un code inconnu puis « Rechercher ».",
+        "Saisir un code valable, « Rechercher », puis « Retirer ce certificat… ».",
+        "Valider sans motif, puis saisir un motif et valider.",
+        "Ouvrir la page publique du certificat."
+      ],
+      "expected": "Un code inconnu donne « Aucun certificat ne porte ce code. ». Le certificat trouvé montre titulaire, niveau, date et état. Sans motif, « Indiquez le motif du retrait : il est affiché sur la page publique du certificat. ». Ensuite « Certificat … retiré : sa page de vérification l’indique désormais. » ; la page publique affiche le retrait, sa date et le motif, et le titulaire reçoit un avis.",
+      "condition": "Droit « Vérifier les certificats de langue »"
+    },
+    {
       "id": "admin.messages.boite",
       "area": "messages",
       "title": "Consulter la boîte de réception",
@@ -1151,16 +1207,16 @@
     {
       "id": "admin.corrections.examen-passage",
       "area": "corrections",
-      "title": "Corriger une copie d’examen de passage, épreuve par épreuve",
+      "title": "Corriger un examen de passage en correcteur indépendant",
       "where": "/espace/corrections/:attemptId",
       "steps": [
-        "Onglet « Copies », ouvrir une copie d’examen de passage.",
-        "Corriger chaque épreuve dans son onglet, puis lire « Synthèse ».",
-        "Cliquer « Enregistrer la correction »."
+        "Onglet « Copies », ouvrir une copie d’examen de passage (« Corriger la copie »).",
+        "Corriger chaque épreuve dans son onglet, puis lire « Synthèse ».",
+        "Cliquer « Enregistrer la correction ».",
+        "Sans le droit, ouvrir la même copie."
       ],
-      "expected": "La note de chaque épreuve et le résultat s’affichent ; en cas d’échec, le niveau suivant reste fermé et l’élève peut repasser un autre sujet.",
-      "condition": "Administration ou permission « Correction » ; un examen de passage remis",
-      "only": "correction"
+      "expected": "La note de chaque épreuve et le résultat s’affichent ; à la réussite, l’élève reçoit son certificat LinguaKarl (onglet « Certificats » de son profil) et un avis, et son professeur est prévenu ; en cas d’échec, le niveau suivant reste fermé et l’élève peut repasser un autre sujet. Sans le droit, la copie est en lecture avec l’encadré « Correction par un correcteur indépendant ». La cloche compte « Examens de passage à corriger » dans « À traiter ».",
+      "condition": "Droit « Corriger les examens de passage » (correcteur indépendant) ; un examen de passage remis"
     },
     {
       "id": "admin.corrections.examen-blanc",
@@ -2041,6 +2097,18 @@
       "expected": "« Vous ne pouvez pas changer votre propre rôle. », « Vous ne pouvez pas désactiver votre propre compte. » et un renvoi vers Mon profil pour la suppression s’affichent, sans bouton d’action."
     },
     {
+      "id": "admin.fiche-compte.certificats",
+      "area": "fiche-compte",
+      "title": "Certificats d’un compte dans sa fiche",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un élève ou d’un professeur, section « Certificats ».",
+        "Avec le droit « Vérifier les certificats de langue », cliquer « Retirer » sur un certificat LinguaKarl."
+      ],
+      "expected": "La section montre les certificats LinguaKarl (code, date, lien « Vérifier ») et le résumé des certificats d’autres organismes vérifiés, jamais le scan ni le numéro. « Retirer » ouvre la même fenêtre de retrait avec motif ; sans le droit, le bouton n’apparaît pas.",
+      "condition": "Compte d’élève ou de professeur"
+    },
+    {
       "id": "admin.inscriptions.liste",
       "area": "inscriptions",
       "title": "Consulter les demandes d’inscription",
@@ -2190,6 +2258,19 @@
         "Onglet « Demandes d’inscription », carte « Ouverture des inscriptions »."
       ],
       "expected": "L’état des deux profils se lit, mais les interrupteurs sont grisés avec « Il vous faut le droit « Ouvrir ou fermer les inscriptions », que le supra ou le chef administrateur peut vous donner. »"
+    },
+    {
+      "id": "admin.inscriptions.devenir-professeur",
+      "area": "inscriptions",
+      "title": "Accepter ou refuser une demande pour devenir professeur",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "steps": [
+        "Ouvrir l’onglet « Demandes », section « Demandes pour devenir professeur » ; changer le filtre (« À décider », « Acceptées », « Refusées »).",
+        "Refuser une demande : « Refuser la demande de … », valider sans motif, puis avec un motif.",
+        "Accepter une autre demande : « Accepter la demande de … », lire les conséquences, puis « Accepter la demande »."
+      ],
+      "expected": "Chaque demande montre l’élève, son certificat LinguaKarl (lien vers sa page publique) et son projet. Sans motif, « Indiquez le motif du refus. » ; ensuite « Demande de … refusée : le motif lui est envoyé. ». L’acceptation affiche « … devient professeur : son espace change à sa prochaine visite. ». Le nombre affiché sur l’onglet « Demandes » compte aussi ces demandes ; sans le droit, la liste est en lecture seule.",
+      "condition": "Droit « Valider les inscriptions », une demande d’élève en attente"
     },
     {
       "id": "admin.suppressions.programmer",
@@ -2399,6 +2480,18 @@
       ],
       "expected": "« Droit « Gérer les écoles » donné. » s’affiche ; l’administrateur peut ensuite modifier, suspendre, réactiver et supprimer les écoles.",
       "condition": "Supra ou chef administrateur"
+    },
+    {
+      "id": "admin.droits.certificats",
+      "area": "droits",
+      "title": "Déléguer les droits « Certificats »",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un administrateur, « Droits · Certificats ».",
+        "Accorder « Vérifier les certificats de langue » et « Corriger les examens de passage », puis se connecter avec ce compte."
+      ],
+      "expected": "Sans ces droits, l’onglet « Certificats » n’apparaît pas et les copies d’examen de passage sont en lecture seule. Une fois accordés, l’onglet apparaît, la correction des examens de passage est ouverte et « À traiter » les compte.",
+      "condition": "Supra administrateur ou chef administrateur"
     },
     {
       "id": "admin.indicateurs.consulter",

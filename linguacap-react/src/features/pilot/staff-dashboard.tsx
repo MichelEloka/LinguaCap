@@ -21,6 +21,7 @@ import { StaffQuestionsCard } from '../exchanges/QuestionsPage';
 import { OnlineBadge } from '../presence/OnlineBadge';
 import { AdSlot } from '../ads/ads';
 import { NpsCard } from '../feedback/NpsCard';
+import { TeachingBanner } from '../certificates/TeachingQualification';
 
 const todayLabel = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -354,6 +355,8 @@ export function StaffHome({ profile, educator, token }: { profile: Profile; educ
         action={educator && (
           <Link className="btn btn-primary" to="/espace/invitations"><UserPlus size={17} aria-hidden="true" /> {admin ? 'Inviter un utilisateur' : 'Inviter un élève'}</Link>
         )} />
+      {/* EVO-108 à EVO-111 : certificat de langue attendu (échéance des 30 jours), tant que le professeur n'est pas certifié. */}
+      {profile.role === 'teacher' && <TeachingBanner teaching={profile.teaching} />}
       {educator ? <EducatorDashboard admin={admin} token={token} /> : <TeamHome profile={profile} />}
       {profile.role === 'teacher' && <NpsCard token={token} role="teacher" />}
       <AdSlot placement="accueil" />

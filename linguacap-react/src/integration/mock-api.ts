@@ -3798,8 +3798,10 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * EVO-102 : mineurs et suiveurs, pièces d'identité (`mock-minors`, juste après `mock-consent` : il complète `GET /me`, la
  * fiche d'un compte, les suppressions et la cloche par `next()`, avant `mock-account` et `mock-followers`, dont il
  * fournit le badge « Identité vérifiée » et l'échéance du suiveur).
- * Certificats LinguaKarl (décision du 16/12/2026) : vérification publique d'un code (`mock-certificates`, routes propres,
- * lues sans session).
+ * Certificats LinguaKarl et professeurs certifiés (EVO-108 à EVO-111) : vérification publique d'un code, certificats du
+ * compte, dépôt et vérification des certificats externes, « Devenir professeur » (`mock-certificates`, avant mock-account,
+ * mock-exams et mock-directory : il complète `GET /me`, garde la correction des examens de passage, l'annuaire, les
+ * demandes de suivi et les invitations, et ajoute ses « À traiter » à la cloche par `next()`).
  * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
@@ -3933,6 +3935,9 @@ const signalKinds: [RegExp, string[]][] = [
   [/^\/(me\/teacher\/leave|learners\/[^/]+\/release|teacher-requests\/[^/]+\/accept)/, ['school', 'notifications']],
   [/^\/admin\/schools\/[^/]+\/members/, ['school', 'accounts', 'notifications']],
   [/^\/me\/teacher-profile/, ['directory']],
+  // EVO-108 à EVO-111 : certificats déposés, vérifiés, refusés ou retirés ; demandes pour devenir professeur.
+  [/^\/(me\/language-certificates|admin\/language-certificates|admin\/certificates\/)/, ['accounts', 'directory', 'notifications']],
+  [/^\/(me\/teacher-application|admin\/teacher-applications)/, ['signups', 'accounts', 'notifications']],
 ];
 function signalChange(pathname: string) {
   if (typeof window === 'undefined') return;

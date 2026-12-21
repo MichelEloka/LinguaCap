@@ -80,6 +80,9 @@
 .pf-teaching .jc-title { font-size: var(--text-md); }
 .pf-teaching .jc-description { font-size: var(--text-sm); }
 .pf-level-code { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; letter-spacing: -.01em; }
+/* Niveaux limités par le certificat (EVO-108 à EVO-111). */
+.pf-levels-hint { margin: -.5rem 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+.pf-levels-hint a { color: var(--brand-700); font-weight: 600; }
 .pf-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
 .pf-learners { display: grid; gap: .5rem; }
 .pf-learners input { max-width: 9rem; font-variant-numeric: tabular-nums; }

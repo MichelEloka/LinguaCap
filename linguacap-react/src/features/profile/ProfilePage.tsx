@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { hasRight } from '../../integration/admin-rights';
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Camera, ChartColumn, ChartNoAxesColumn, Eye, Hourglass, IdCard, ImagePlus, Languages, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Smartphone, Star, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
+import { Award, Bell, Camera, ChartColumn, ChartNoAxesColumn, Eye, Hourglass, IdCard, ImagePlus, Languages, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Smartphone, Star, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
 import { Dialog, PageHeading } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Card, TabPanel, Tabs, useToast } from '../../design/kit';
@@ -21,14 +21,15 @@ import {
 import { isEmailLinkReturn, SecurityPanel } from './SecurityPanel';
 import { MyFollowersPanel } from '../follower/MyFollowersPanel';
 import { IdentityPanel } from '../minors/IdentityPanel';
+import { MyCertificatesPanel } from '../certificates/MyCertificatesPanel';
 import { TeacherReviewsPanel } from '../directory/teacher-reviews';
 import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCard';
 import './profile.css';
 import { useLiveSignal } from '../../integration/live';
 import { RankingPreference } from '../school/RankingPreference';
 
-type TabId = 'profil' | 'suiveurs' | 'identite' | 'avis' | 'preferences' | 'securite' | 'notifications';
-const tabIds: readonly TabId[] = ['profil', 'suiveurs', 'identite', 'avis', 'preferences', 'securite', 'notifications'];
+type TabId = 'profil' | 'certificats' | 'suiveurs' | 'identite' | 'avis' | 'preferences' | 'securite' | 'notifications';
+const tabIds: readonly TabId[] = ['profil', 'certificats', 'suiveurs', 'identite', 'avis', 'preferences', 'securite', 'notifications'];
 
 /** Profil complet : les champs absents d'une passerelle antérieure prennent leur valeur par défaut. */
 function complete(profile: Profile): ProfileV2 {
@@ -47,6 +48,8 @@ function requestedTab(search: URLSearchParams, hash: string, role: Profile['role
   if (asked === 'suiveurs' && role !== 'learner') return 'profil';
   // « Identité » (pièce d'identité facultative) n'existe que pour le suiveur (EVO-102).
   if (asked === 'identite' && role !== 'follower') return 'profil';
+  // « Certificats » : élève et professeur (EVO-108 à EVO-111).
+  if (asked === 'certificats' && role !== 'learner' && role !== 'teacher') return 'profil';
   // « Mes avis » n'existe que pour le professeur (EVO-074).
   if (asked === 'avis' && role !== 'teacher') return 'profil';
   return (tabIds as readonly string[]).includes(asked) ? asked as TabId : 'profil';
@@ -57,7 +60,9 @@ function requestedTab(search: URLSearchParams, hash: string, role: Profile['role
  * professeur ses préférences d'enseignement), connexion et sécurité (adresse et mot de passe par Supabase Auth seulement)
  * et notifications (catégories d'avis affichées ou masquées) ; pour l'élève, « Mes suiveurs » (EVO-022, `?onglet=suiveurs`) ;
  * pour le professeur, « Mes avis » (EVO-074, `?onglet=avis` ou `#avis`) ; pour le suiveur, « Identité » (EVO-102,
- * `?onglet=identite` : pièce d'identité facultative vérifiée par l'administration).
+ * `?onglet=identite` : pièce d'identité facultative vérifiée par l'administration) ; pour l'élève et le professeur,
+ * « Certificats » (EVO-108 à EVO-111, `?onglet=certificats` : certificats LinguaKarl, certificats d'autres organismes,
+ * qualification du professeur, « Devenir professeur »).
  * Le profil est relu à l'ouverture ; chaque changement
  * enregistré remonte par `onProfileChange` (cadre de l'espace : nom et photo).
  */
@@ -103,6 +108,7 @@ export function ProfilePage({ profile, token, onProfileChange }: {
 
   const tabs = [
     { id: 'profil', label: 'Profil', icon: <UserRound size={17} aria-hidden="true" /> },
+    ...(me.role === 'learner' || me.role === 'teacher' ? [{ id: 'certificats', label: 'Certificats', icon: <Award size={17} aria-hidden="true" /> }] : []),
     ...(me.role === 'learner' ? [{ id: 'suiveurs', label: 'Mes suiveurs', icon: <UsersRound size={17} aria-hidden="true" /> }] : []),
     ...(me.role === 'teacher' ? [{ id: 'avis', label: 'Mes avis', icon: <Star size={17} aria-hidden="true" /> }] : []),
     ...(me.role === 'follower' ? [{ id: 'identite', label: 'Identité', icon: <IdCard size={17} aria-hidden="true" /> }] : []),
@@ -122,6 +128,7 @@ export function ProfilePage({ profile, token, onProfileChange }: {
       <Tabs tabs={tabs} value={tab} onChange={choose} label="Sections du profil" idPrefix="profil" />
       <TabPanel id={tab} idPrefix="profil">
         {tab === 'profil' && <ProfileTab me={me} token={token} onChange={update} onPhoto={() => setEditingPhoto(true)} />}
+        {tab === 'certificats' && (me.role === 'learner' || me.role === 'teacher') && <MyCertificatesPanel token={token} role={me.role} />}
         {tab === 'suiveurs' && me.role === 'learner' && <MyFollowersPanel token={token} canInvite={hasRight(me, 'invite')} />}
         {tab === 'avis' && me.role === 'teacher' && <TeacherReviewsPanel token={token} teacherId={me.id} />}
         {tab === 'identite' && me.role === 'follower' && <IdentityPanel token={token} />}

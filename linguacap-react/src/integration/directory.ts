@@ -44,12 +44,18 @@ export interface DirectoryTeacher {
   reviewCount?: number;
   /** École du professeur (EVO-105, 1.36.0), null s'il n'en a pas. */
   school: DirectorySchool | null;
+  /**
+   * Certificat qui le qualifie (EVO-108 à EVO-111) : niveau certifié, source (certificat LinguaKarl ou externe vérifié) et
+   * organisme ; null d'une passerelle antérieure (un professeur non certifié n'est plus dans l'annuaire).
+   */
+  certification: DirectoryCertification | null;
 }
+export interface DirectoryCertification { level: string; source: 'linguakarl' | 'external'; organizationLabel: string | null }
 
 /** Raisons pour lesquelles une fiche n'est pas proposée aux élèves. */
 export type DirectoryReason =
   | 'not_onboarded' | 'not_accepting' | 'short_bio' | 'full' | 'too_many_requests' | 'hidden' | 'inactive'
-  | 'deletion_pending' | 'no_language' | 'not_listed';
+  | 'deletion_pending' | 'no_language' | 'not_listed' | 'not_certified';
 
 /** `GET /me/directory-card` (professeur) et `GET|PUT /admin/teachers/{id}/directory` (administration). */
 export interface DirectoryCardView {
@@ -129,6 +135,7 @@ export const directoryReasonLabels: Record<DirectoryReason, { title: string; hin
   deletion_pending: { title: 'Suppression du compte programmée', hint: 'Annulez la suppression pour réapparaître.' },
   no_language: { title: 'Aucune langue enseignée', hint: 'Choisissez au moins une langue ouverte ci-dessus.' },
   not_listed: { title: 'Retirée de la recherche des élèves', hint: 'Activez « Apparaître dans la recherche des élèves » ci-dessus pour réapparaître.' },
+  not_certified: { title: 'Certificat de langue à faire vérifier', hint: 'Déposez un certificat de niveau B1 au moins dans « Certificats » : la fiche revient dès qu’il est vérifié.' },
 };
 
 const isString = (value: unknown): value is string => typeof value === 'string';
@@ -173,7 +180,24 @@ export function parseDirectoryTeacher(value: unknown): DirectoryTeacher {
       reviewCount: typeof data.reviewCount === 'number' ? data.reviewCount : 0,
     } : {}),
     school: parseDirectorySchool(data),
+    certification: parseCertification(data),
   };
+}
+
+/** Certificat de la fiche : `certification` `{ level, source, organizationLabel }`, ou à défaut `teaching` du profil. */
+function parseCertification(data: Record<string, unknown>): DirectoryCertification | null {
+  const raw = typeof data.certification === 'object' && data.certification !== null ? record(data.certification)
+    : typeof data.teaching === 'object' && data.teaching !== null ? record(data.teaching) : null;
+  if (!raw || !isString(raw.level) || !['B1', 'B2', 'C1', 'C2'].includes(raw.level)) return null;
+  return {
+    level: raw.level, source: raw.source === 'linguakarl' ? 'linguakarl' : 'external',
+    organizationLabel: stringOrNull(raw.organizationLabel),
+  };
+}
+/** « Certifié B2 · Goethe-Institut », « Certifié B1 · LinguaKarl ». */
+export function certificationLabel(certification: DirectoryCertification) {
+  const source = certification.source === 'linguakarl' ? 'LinguaKarl' : certification.organizationLabel;
+  return `Certifié ${certification.level}${source ? ` · ${source}` : ''}`;
 }
 
 const personOf = (value: unknown): RequestPerson => {

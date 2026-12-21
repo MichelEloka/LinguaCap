@@ -45,9 +45,9 @@ test('code valide : attestation, certificat dessiné avec l’adresse de vérifi
   await expect(drawing).toContainText('LinguaKarl atteste que');
   await expect(drawing).toContainText('Nora Lefèvre');
   await expect(drawing).toContainText('Cadre européen commun de référence pour les langues');
-  await expect(drawing).toContainText(`linguacap.emichfer.org/certificat/${B1}`);
+  await expect(drawing).toContainText(`linguakarl.emichfer.org/certificat/${B1}`);
   await expect(drawing).not.toContainText('RETIRÉ');
-  await expect(drawing.locator('[data-qr]')).toHaveAttribute('data-qr', `https://linguacap.emichfer.org/certificat/${B1}`);
+  await expect(drawing.locator('[data-qr]')).toHaveAttribute('data-qr', `https://linguakarl.emichfer.org/certificat/${B1}`);
 
   await expect(page).toHaveTitle(`Certificat B1 de Nora Lefèvre · LinguaKarl`);
   await expect(page.locator('meta[name="robots"][content="noindex"]')).toHaveCount(1);
@@ -74,7 +74,7 @@ test('minuscules et espaces : adresse ramenée à la forme canonique, saisie mis
   await expect(page.getByText('Hugo Petit a réussi l’examen de niveau A2 de LinguaKarl le 28 octobre 2026.')).toBeVisible();
 
   // Une adresse de vérification collée en entier donne son code.
-  await field.fill(`https://linguacap.emichfer.org/certificat/${B1.toLowerCase()}`);
+  await field.fill(`https://linguakarl.emichfer.org/certificat/${B1.toLowerCase()}`);
   await expect(field).toHaveValue(B1);
 
   await field.fill('');
@@ -129,7 +129,7 @@ test('exports : PDF A4 paysage d’une page et image PNG 300 dpi, téléchargés
   expect(pdfText).toContain('/Type /Pages /Kids [3 0 R] /Count 1');
   expect(pdfText).toContain('/MediaBox [0 0 841.89 595.28]');
   expect(pdfText).toContain('/Subtype /Image /Width 3508 /Height 2480');
-  expect(pdfText).toContain(`/URI (https://linguacap.emichfer.org/certificat/${B1})`);
+  expect(pdfText).toContain(`/URI (https://linguakarl.emichfer.org/certificat/${B1})`);
   await expect(page.getByText('PDF du certificat téléchargé.')).toBeVisible();
 
   const pngDownload = page.waitForEvent('download');

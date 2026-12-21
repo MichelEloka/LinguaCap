@@ -24,7 +24,8 @@ import {
 import { levelCodes, levelLabel, type LevelCode, type PathView, type TeacherCard } from '../../integration/v2';
 import { notifyAttentionChanged } from '../exchanges/attention';
 import { seesDirectory } from './directory-navigation';
-import { AvailabilityPill, DirectorySchoolTag, DirectoryTeacherCard, dayLabel, delayText, teacherTitle, weeklyLabel } from './directory-parts';
+import { AvailabilityPill, CertificationTag, DirectorySchoolTag, DirectoryTeacherCard, dayLabel, delayText, teacherTitle, weeklyLabel } from './directory-parts';
+import { UserCertificates } from '../certificates/UserCertificates';
 import { LeaveTeacherButton } from './LeaveTeacher';
 import { DirectoryTeacherReviews } from './teacher-reviews';
 import './directory.css';
@@ -182,6 +183,7 @@ function TeacherSheet({ token, teacher, me, path, pending, onClose, onSent }: {
             {teacher.levels.length > 0 && (
               <ul className="dir-levels" aria-label="Niveaux enseignés">{teacher.levels.map((level) => <li key={level} className="dir-level">{level}</li>)}</ul>
             )}
+            {teacher.certification && <CertificationTag certification={teacher.certification} />}
             {teacher.school && <DirectorySchoolTag school={teacher.school} large />}
           </div>
         </div>
@@ -194,6 +196,11 @@ function TeacherSheet({ token, teacher, me, path, pending, onClose, onSent }: {
         <section className="dir-sheet-section" aria-label="Présentation">
           <h3>Présentation</h3>
           <p className="dir-sheet-bio" translate="no">{teacher.bio}</p>
+        </section>
+        <section className="dir-sheet-section" aria-label="Certificats">
+          <h3>Certificats</h3>
+          <UserCertificates token={token} userId={teacher.id} name={teacher.displayName}
+            empty="Certificat de langue vérifié par LinguaKarl avant toute inscription dans l’annuaire." />
         </section>
         <DirectoryTeacherReviews token={token} teacherId={teacher.id} teacherName={teacher.displayName} />
         <p className="dir-note"><Info size={15} aria-hidden="true" />LinguaKarl présente chaque professeur de la même façon, sans tarif ni classement. Les avis viennent de ses élèves, actuels ou anciens.</p>

@@ -198,9 +198,15 @@ export function StaffExamCard({ token, path, onChanged }: { token: string; path:
 
           <Timeline items={items} />
 
-          {exam.status === 'submitted' && (
+          {exam.status === 'submitted' && (exam.canGrade ? (
             <Link className="btn btn-outline ev-staff-action" to={`/espace/corrections/${exam.id}`}>Corriger la copie <ArrowRight size={16} aria-hidden="true" /></Link>
-          )}
+          ) : (
+            // EVO-108 à EVO-111 : un correcteur indépendant note l'écrit et l'oral ; le professeur lit la copie.
+            <>
+              <p className="ev-retake-note"><Hourglass size={16} aria-hidden="true" /> En attente d’un correcteur indépendant : le certificat LinguaKarl est délivré à la réussite.</p>
+              <Link className="btn btn-outline ev-staff-action" to={`/espace/corrections/${exam.id}`}>Voir la copie <ArrowRight size={16} aria-hidden="true" /></Link>
+            </>
+          ))}
 
           {used.length > 0 && (
             <div className="ev-staff-used">
