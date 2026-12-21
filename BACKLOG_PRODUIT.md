@@ -91,6 +91,27 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-111 | « Devenir professeur » : élève majeur certifié LinguaKarl B1 ou plus, demande validée par l’administration | P0 · ✅ fait, à déployer | S | EVO-108 |
 | EVO-113 | Nouveau domaine linguakarl.emichfer.org ; l’ancien redirige ses pages, garde l’API et retire son service worker | P0 · ✅ fait, à déployer | S | EVO-112 |
 | EVO-114 | Micro : l’élève est entendu sans parler fort (capture du micro par l’application, voix faible amplifiée) dans tous les exercices oraux | P0 · ✅ fait, à déployer | M | EVO-082 |
+| EVO-115 | Installer l’appli sur ordinateur : proposée aussi sur PC et Mac (Chrome, Edge, Safari) | P0 · (en cours) | S | EVO-076 |
+| EVO-116 | Bande de gauche repliée (ordinateur) : miniature du logo de l’école ; défaut de style du logo corrigé | P0 · (en cours) | S | EVO-098 |
+| EVO-117 | Invitation d’une école à son image : logo de l’école « avec LinguaKarl », thème de l’école (LinguaKarl par défaut) | P0 · (en cours) | S | EVO-104 |
+| EVO-118 | Contrat terminé : un nouveau contrat est proposé à l’élève | P0 · (en cours) | S | EVO-054 |
+| EVO-119 | Aide contextuelle de temps en temps : où trouver une fonctionnalité ; « Revoir plus tard », « Je maîtrise déjà » | P0 · (en cours) | M | — |
+| EVO-120 | Classes du professeur et de l’école (par niveau visé ou par niveau atteint) : élèves qui se voient, discutent et suivent leurs progrès ; toute l’école se voit | P0 · (en cours) | L | EVO-098 |
+| EVO-121 | Jeux : scores, classements, meilleurs scores et défis en différé, en classe et dans toute l’école | P0 · (en cours) | L | EVO-120 |
+| EVO-122 | Quiz en direct façon Kahoot : créé par LinguaKarl depuis les cours ou par le professeur, code de partie | P0 · (en cours) | L | EVO-120 |
+| EVO-123 | Nouveaux jeux de mémoire : Paires, Der/die/das chrono, Mot mystère du jour, Phrase en désordre | P0 · (en cours) | M | EVO-121 |
+| EVO-124 | Cartes : réglages personnels (durée…) et mémorisation plus intelligente | P0 · (en cours) | M | EVO-067 |
+| EVO-125 | Mise à jour de l’appli annoncée avec son numéro de version | P0 · (en cours) | S | — |
+| EVO-126 | Ressources et modifications de cours partagées entre les professeurs d’une école | P0 · (en cours) | M | EVO-098 |
+| EVO-127 | Avis facultatifs : fin de module, fin de séance ou de jeu (une fois par jour au plus), première utilisation d’une fonctionnalité | P0 · (en cours) | S | EVO-091 |
+| EVO-128 | Consignes des exercices en allemand avec « Traduire » ; langue choisie au début de chaque cours (A1 en français, A2 et plus en allemand par défaut) | P0 · (en cours) | L | — |
+| EVO-129 | Messagerie : « en train d’écrire », émojis, réponse à un message, groupes, fichiers | P0 · (en cours) | L | EVO-022 |
+| EVO-130 | Statistiques et performances de l’élève (temps de travail, réussite, progression) | P0 · (en cours) | M | — |
+| EVO-131 | Correctif : numéros des séances qui repartent de 36 après une replanification | P0 · (en cours) | S | — |
+| EVO-132 | « Tirer pour actualiser » dans le navigateur ; bloqué seulement dans l’appli installée | P0 · (en cours) | S | EVO-076 |
+| EVO-133 | Tests : l’administration voit qui a marqué quoi | P0 · (en cours) | S | EVO-087 |
+| EVO-134 | Comptes invités (élèves invités par un professeur ou une école, professeurs d’école, suiveurs, testeurs) validés par l’administration | P0 · (en cours) | M | EVO-092 |
+| EVO-135 | Avis et rappels envoyés aussi en notification push quand l’utilisateur n’est pas connecté | P0 · (en cours) | M | EVO-078 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -783,6 +804,15 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   du navigateur. Le son reste dans le navigateur : rien de plus n’est envoyé à LinguaKarl.
   **Limite :** sur Android, iPhone et iPad, la reconnaissance est celle du système, qui ouvre seule le micro ; rien n’y
   change. Pour ces appareils, la suite possible est une transcription par nos serveurs (décision et coût à valider).
+- **EVO-115 à EVO-135 (en cours).** Demandes et retours d’utilisateurs du 21-22/12/2026 ; décisions du responsable
+  produit du 22/12/2026 : tous les comptes invités (élèves invités par un professeur ou une école, professeurs d’école,
+  suiveurs, testeurs) attendent la validation d’un administrateur ; les élèves de moins de 15 ans ont tout le social
+  (classes, classements, défis, discussions) ; jeux de mémoire ajoutés : Paires, Der/die/das chrono, Mot mystère du
+  jour, Phrase en désordre, avec score, classement et meilleur score ; défis en différé et quiz en direct dans la même
+  vague ; dans une école tous les élèves se voient, avec un professeur seul seulement dans ses classes ; consignes en
+  allemand par défaut dès A2 (A1 en français), traduisibles ; avis demandés en fin de module, en fin de séance ou de
+  jeu (une fois par jour au plus) et à la première utilisation d’une fonctionnalité ; « tirer pour actualiser » dans
+  le navigateur, bloqué seulement dans l’appli installée.
 ## P1 · Correctifs
 
 - ✅ **EVO-038 Débutant déclaré.** Un élève qui se déclare totalement débutant a un parcours déjà adapté : aucun diagnostic ni question supplémentaire. Le bandeau « Diagnostic initial à passer » ne doit plus apparaître pour lui.
