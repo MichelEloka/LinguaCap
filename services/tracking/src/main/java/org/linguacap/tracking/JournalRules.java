@@ -57,7 +57,10 @@ final class JournalRules {
             "identity.super_admin_claimed", "identity.super_admin_transferred",
             // EVO-102 : traitements quotidiens (rappels, expiration, suppression d'un élève sans suiveur).
             "identity.minor_follower_reminder", "identity.minor_deleted_without_follower",
-            "identity.identity_check_expired");
+            "identity.identity_check_expired",
+            // EVO-103/106 : synthèse des élèves rattachés (chaque entrée a sa ligne), traitements quotidiens des écoles.
+            "identity.school_learners_attached", "identity.school_teacher_invitation_expired",
+            "identity.school_teacher_invitation_reminder", "identity.school_requests_reminder");
 
     /** Phrase par type, quand elle ne dépend ni de l'auteur ni des données. */
     static final Map<String, String> SUMMARIES = Map.ofEntries(
@@ -72,6 +75,10 @@ final class JournalRules {
             Map.entry("identity.school_suspended", "a suspendu l’école"),
             Map.entry("identity.school_reactivated", "a réactivé l’école"),
             Map.entry("identity.school_deleted", "a supprimé l’école"),
+            // EVO-104 : invitations de professeurs par le principal.
+            Map.entry("identity.school_teacher_invitation_created", "a invité un professeur dans l’école"),
+            Map.entry("identity.school_teacher_invitation_resent", "a renvoyé l’invitation d’un professeur"),
+            Map.entry("identity.school_teacher_invitation_cancelled", "a annulé l’invitation d’un professeur"),
             // Comptes et équipe.
             Map.entry("identity.teacher_assigned", "a changé le professeur référent"),
             Map.entry("identity.reviewer_assigned", "a désigné le correcteur"),
@@ -190,16 +197,43 @@ final class JournalRules {
         boolean self = actor != null && actor.equals(subject);
         switch (type) {
             case "identity.school_member_joined" -> {
+                String via = data.path("via").asText();
+                // EVO-103 : élève entré avec son professeur ; EVO-104 : professeur entré sur invitation du principal.
+                if ("teacher".equals(via)) {
+                    return self ? "a rejoint l’école avec son professeur"
+                            : "a fait entrer un élève dans l’école avec son professeur";
+                }
+                if ("invitation".equals(via)) {
+                    return self ? "a rejoint l’école sur invitation du principal"
+                            : "a fait entrer un professeur invité dans l’école";
+                }
                 if (self) {
-                    return "code".equals(data.path("via").asText()) ? "a rejoint l’école avec le code d’invitation"
-                            : "a rejoint l’école";
+                    return "code".equals(via) ? "a rejoint l’école avec le code d’invitation" : "a rejoint l’école";
                 }
                 return "learner".equals(data.path("role").asText()) ? "a accepté un élève dans l’école"
                         : "a accepté un professeur dans l’école";
             }
             case "identity.school_member_left" -> {
-                if ("school_deleted".equals(data.path("reason").asText())) return "a clos l’adhésion à l’école supprimée";
+                String reason = data.path("reason").asText();
+                if ("school_deleted".equals(reason)) return "a clos l’adhésion à l’école supprimée";
+                if ("accompaniment_ended".equals(reason)) {
+                    return self ? "a quitté l’école en mettant fin à l’accompagnement de son professeur"
+                            : "a mis fin à l’accompagnement d’un élève, qui a quitté l’école";
+                }
+                if ("referent_changed".equals(reason)) return "a changé le professeur d’un élève, qui a quitté l’école";
                 return self ? "a quitté l’école" : "a retiré un membre de l’école";
+            }
+            case "identity.school_request_cancelled" -> {
+                return "joined_with_teacher".equals(data.path("reason").asText())
+                        ? "a fait entrer un élève dans l’école de son professeur (demande annulée)"
+                        : "a retiré sa demande d’adhésion";
+            }
+            case "identity.school_teacher_invitation_accepted" -> {
+                return self ? "a accepté l’invitation de l’école" : "a ouvert un compte professeur invité par l’école";
+            }
+            case "identity.school_teacher_invitation_declined" -> {
+                return "joined_other_school".equals(data.path("reason").asText())
+                        ? "a rejoint une autre école (invitation close)" : "a refusé l’invitation de l’école";
             }
             case "identity.account_activated" -> {
                 return self ? "a activé son compte" : "a validé une inscription";
@@ -230,6 +264,10 @@ final class JournalRules {
             case "identity.school_member_joined", "identity.school_member_left", "identity.school_request_created",
                  "identity.school_request_refused", "identity.school_request_cancelled" -> uuid(data, "memberId");
             case "identity.school_principal_changed" -> uuid(data, "to");
+            // EVO-104 : le compte concerné est le professeur invité (null tant que son compte n'est pas ouvert).
+            case "identity.school_teacher_invitation_created", "identity.school_teacher_invitation_resent",
+                 "identity.school_teacher_invitation_cancelled", "identity.school_teacher_invitation_accepted",
+                 "identity.school_teacher_invitation_declined" -> uuid(data, "teacherId");
             // EVO-102 : le sujet est la vérification ; le compte concerné est le suiveur.
             case "identity.identity_document_submitted", "identity.identity_check_withdrawn",
                  "identity.identity_check_verified", "identity.identity_check_refused" -> uuid(data, "followerId");

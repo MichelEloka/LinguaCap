@@ -52,7 +52,8 @@ class AttentionClient {
      * EVO-049) ; pour le professeur, demandes de suivi reçues de l'annuaire ({@code teacherRequests},
      * {@code teacherRequestsOverdue}, EVO-023 ; absentes avant le déploiement d'Identités) ; EVO-102, administration :
      * {@code minorsDue} (élèves de moins de 15 ans sans suiveur à moins de 7 jours de l'échéance) et
-     * {@code identityChecks} (pièces d'identité à vérifier, seulement avec le droit « identities.verify »).
+     * {@code identityChecks} (pièces d'identité à vérifier, seulement avec le droit « identities.verify ») ; EVO-106,
+     * professeur : {@code schoolInvitations} (invitations d'école en attente).
      */
     CompletableFuture<JsonNode> accounts(UUID callerId, String requestId) {
         return call(identityUrl, "/v1/internal/identity/attention", callerId, requestId, true);

@@ -16,6 +16,7 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -778,12 +779,15 @@ class NotificationFeed {
      *   ({@code minor_deleted_without_follower}) : son ancien référent, sans nom ni lien vers l'élève ; pièce d'identité
      *   vérifiée, refusée ou expirée ({@code identity_check_verified|refused|expired}, sans élève) : le suiveur, sans le
      *   motif d'un refus (lu dans son espace).</li>
+     *   <li>school (EVO-106) : voir {@link #school} ; élève confié au principal au départ de son professeur
+     *   ({@code teacher_assigned}, {@code cause} « teacher_left ») : l'élève seul ({@code school_referent_changed}).</li>
      * </ul>
      * Un avis n'est jamais adressé à l'auteur de l'action ({@code actorId}).
      */
     static List<Avis> avis(Event event, Contacts contacts, Lookup lookup) {
         if (TESTER_GRANTED.equals(event.type())) return testerGranted(event);
         if (event.type().startsWith(IDENTITY_CHECK)) return identityCheck(event);
+        if (event.type().startsWith(SCHOOL_EVENT)) return school(event, lookup);
         UUID learner = event.learnerId();
         JsonNode data = event.data();
         if (learner == null || data == null) return List.of();
@@ -851,6 +855,12 @@ class NotificationFeed {
             }
             case "identity.teacher_assigned" -> {
                 UUID teacher = uuid(data.path("teacherId"));
+                // EVO-106 : professeur parti de l'école, élève confié au principal : l'élève est prévenu ; le nouveau
+                // professeur reçoit un avis groupé (school_member_left), pas un avis par élève.
+                if (TEACHER_LEFT_SCHOOL.equals(data.path("cause").asText(""))) {
+                    referentChanged(avis, learner, teacher, data, lookup);
+                    break;
+                }
                 teacherAssigned(avis, learner, teacher, lookup);
                 // Fin de l'accompagnement (EVO-072) : l'autre personne est prévenue (l'auteur est retiré plus bas).
                 if (teacher == null) accompanimentEnded(avis, learner, uuid(data.path("previousTeacherId")),
@@ -903,6 +913,197 @@ class NotificationFeed {
         UUID actor = actor(data);
         if (actor != null) avis.removeIf(item -> actor.equals(item.recipientId()));
         return avis;
+    }
+
+    // --- Écoles (EVO-106) ---------------------------------------------------------------------------------------------
+
+    static final String SCHOOL_EVENT = "identity.school_";
+    static final String TEACHER_LEFT_SCHOOL = "teacher_left";
+    private static final String SCHOOL_LINK = "/espace/ecole";
+
+    /**
+     * Avis des écoles (catégorie school), jamais à l'auteur ({@code by} ou {@code actorId}), sans nommer l'auteur :
+     * <ul>
+     *   <li>{@code school_member_joined} via « teacher » : l'élève ({@code school_joined_with_teacher}) ;</li>
+     *   <li>{@code school_learners_attached} : le professeur et le principal ({@code school_learners_attached}) ;</li>
+     *   <li>{@code school_member_left} d'un élève parti par la fin de l'accompagnement : le principal et l'ancien
+     *   professeur ({@code school_learner_left}) ; d'un professeur dont les élèves sont confiés : le nouveau professeur et
+     *   le principal ({@code school_referent_changed}, avis groupé) ;</li>
+     *   <li>invitation d'un professeur inscrit ({@code school_teacher_invitation_created|resent}, kind
+     *   existing_teacher) : le professeur ({@code school_teacher_invitation}) ; rappels
+     *   ({@code school_teacher_invitation_reminder}) ; invitation échue, acceptée, déclinée : le principal
+     *   ({@code school_teacher_invitation_expired|accepted|declined}) ; compte ouvert par l'invitation (kind
+     *   new_account, {@code adminIds}) : l'administration qui gère les écoles ({@code school_teacher_invited}) ;</li>
+     *   <li>{@code school_requests_reminder} : le principal ({@code school_requests_reminder}).</li>
+     * </ul>
+     */
+    static List<Avis> school(Event event, Lookup lookup) {
+        JsonNode data = event.data();
+        if (data == null) return List.of();
+        String school = schoolLabel(data);
+        UUID principal = uuid(data.path("principalId"));
+        UUID teacher = uuid(data.path("teacherId"));
+        List<Avis> avis = new ArrayList<>();
+        switch (event.type()) {
+            case "identity.school_member_joined" -> {
+                UUID learner = uuid(data.path("memberId"));
+                if (learner == null || !"teacher".equals(data.path("via").asText(""))) break;
+                String teacherName = name(lookup, teacher, 40);
+                avis.add(new Avis(learner, "school_joined_with_teacher", "Vous faites partie de " + school,
+                        teacherName == null ? "Votre professeur en est membre : vous suivez désormais vos cours dans l’école."
+                                : "Votre professeur " + teacherName + " en est membre : vous suivez désormais vos cours "
+                                        + "dans l’école.", SCHOOL_LINK, learner));
+            }
+            case "identity.school_learners_attached" -> {
+                int count = data.path("count").asInt(0);
+                if (count <= 0) break;
+                if (teacher != null) {
+                    avis.add(new Avis(teacher, "school_learners_attached", count == 1 ? "Votre élève a rejoint " + school
+                            : "Vos " + count + " élèves ont rejoint " + school,
+                            (count == 1 ? "Il fait" : "Ils font") + " désormais partie de l’école avec vous.", SCHOOL_LINK,
+                            null));
+                }
+                if (principal != null) {
+                    String teacherName = name(lookup, teacher, 40);
+                    String who = count == 1 ? "Un élève" : count + " élèves";
+                    avis.add(new Avis(principal, "school_learners_attached", who + (teacherName == null ? "" : " de "
+                            + teacherName) + (count == 1 ? " a rejoint l’école" : " ont rejoint l’école"),
+                            (count == 1 ? "Il suit son professeur" : "Ils suivent leur professeur") + " dans " + school + ".",
+                            SCHOOL_LINK, null));
+                }
+            }
+            case "identity.school_member_left" -> memberLeft(avis, data, school, principal, teacher, lookup);
+            case "identity.school_teacher_invitation_created", "identity.school_teacher_invitation_resent" -> {
+                if (teacher == null || !"existing_teacher".equals(data.path("kind").asText(""))) break;
+                String principalName = name(lookup, principal, 40);
+                avis.add(new Avis(teacher, "school_teacher_invitation", school + " vous invite à rejoindre l’école",
+                        (principalName == null ? "Le principal" : principalName + ", principal,") + " vous invite à "
+                                + "enseigner dans l’école. Si vous acceptez, vos élèves vous y suivront ; répondez sous "
+                                + "14 jours.", SCHOOL_LINK, null));
+            }
+            case "identity.school_teacher_invitation_reminder" -> {
+                if (teacher == null) break;
+                String day = deadlineDay(data.path("expiresAt"));
+                avis.add(new Avis(teacher, "school_teacher_invitation_reminder", "Rappel : " + school
+                        + " attend votre réponse", day == null ? "Acceptez ou refusez l’invitation à rejoindre l’école."
+                        : "L’invitation à rejoindre l’école vaut jusqu’au " + day + " : acceptez-la ou refusez-la.",
+                        SCHOOL_LINK, null));
+            }
+            case "identity.school_teacher_invitation_expired" -> {
+                if (principal == null) break;
+                String teacherName = name(lookup, teacher, 60);
+                avis.add(new Avis(principal, "school_teacher_invitation_expired", teacherName == null
+                        ? "Une invitation de professeur a expiré" : "L’invitation de " + teacherName + " a expiré",
+                        "Sans réponse sous 14 jours, elle est close. Vous pouvez la renvoyer depuis « Mon école ».",
+                        SCHOOL_LINK, null));
+            }
+            case "identity.school_teacher_invitation_accepted" -> {
+                boolean opened = "new_account".equals(data.path("kind").asText(""));
+                String teacherName = name(lookup, teacher, 60);
+                if (principal != null) {
+                    avis.add(new Avis(principal, "school_teacher_invitation_accepted", (teacherName == null
+                            ? "Le professeur invité" : teacherName) + " a rejoint l’école",
+                            opened ? "Son compte vient d’être ouvert par votre invitation : il fait partie de " + school + "."
+                                    : "Il fait désormais partie de " + school + ", avec ses élèves.", SCHOOL_LINK, null));
+                }
+                UUID schoolId = uuid(data.path("schoolId"));
+                if (opened && schoolId != null && data.path("adminIds").isArray()) {
+                    for (JsonNode id : data.path("adminIds")) {
+                        UUID admin = uuid(id);
+                        if (admin == null) continue;
+                        avis.add(new Avis(admin, "school_teacher_invited", "Nouveau professeur dans " + school,
+                                "Un compte professeur a été ouvert par l’invitation du principal, sans validation "
+                                        + "d’inscription. Vous pouvez le retirer de l’école.",
+                                "/espace/ecoles?ecole=" + schoolId, null));
+                    }
+                }
+            }
+            case "identity.school_teacher_invitation_declined" -> {
+                if (principal == null) break;
+                String who = name(lookup, teacher, 60);
+                who = who == null ? "Le professeur invité" : who;
+                boolean elsewhere = "joined_other_school".equals(data.path("reason").asText(""));
+                avis.add(new Avis(principal, "school_teacher_invitation_declined",
+                        who + (elsewhere ? " a rejoint une autre école" : " a décliné votre invitation"),
+                        "Son invitation à " + school + " est close.", SCHOOL_LINK, null));
+            }
+            case "identity.school_requests_reminder" -> {
+                int pending = data.path("pending").asInt(0);
+                int late = data.path("late").asInt(0);
+                if (principal == null || late <= 0) break;
+                avis.add(new Avis(principal, "school_requests_reminder", "Des demandes d’adhésion attendent votre réponse",
+                        pending <= 1 ? "Une demande attend depuis plus de 3 jours dans " + school + "."
+                                : pending + " demandes attendent dans " + school + ", dont " + late
+                                        + " depuis plus de 3 jours.", SCHOOL_LINK, null));
+            }
+            default -> { }
+        }
+        UUID by = uuid(data.path("by"));
+        UUID actor = actor(data);
+        avis.removeIf(item -> item.recipientId().equals(by) || item.recipientId().equals(actor));
+        // Un seul avis par destinataire (le principal peut être aussi le professeur concerné).
+        Set<UUID> seen = new HashSet<>();
+        avis.removeIf(item -> !seen.add(item.recipientId()));
+        return avis;
+    }
+
+    /**
+     * Départ d'un membre : élève sorti par la fin de l'accompagnement (principal et ancien professeur) ; professeur dont
+     * les élèves sont confiés au principal ou au plus ancien professeur (nouveau professeur et principal, avis groupé).
+     */
+    private static void memberLeft(List<Avis> avis, JsonNode data, String school, UUID principal, UUID teacher,
+                                   Lookup lookup) {
+        UUID member = uuid(data.path("memberId"));
+        if (member == null) return;
+        String role = data.path("role").asText("");
+        String reason = data.path("reason").asText("");
+        if ("learner".equals(role) && "accompaniment_ended".equals(reason)) {
+            String learnerName = name(lookup, member, 60);
+            String title = (learnerName == null ? "Un élève" : learnerName) + " a quitté l’école";
+            String body = "L’accompagnement de son professeur a pris fin : il ne fait plus partie de " + school + ".";
+            if (principal != null) avis.add(new Avis(principal, "school_learner_left", title, body, SCHOOL_LINK, null));
+            if (teacher != null) avis.add(new Avis(teacher, "school_learner_left", title, body, SCHOOL_LINK, null));
+            return;
+        }
+        int learners = data.path("learners").asInt(0);
+        UUID heir = uuid(data.path("heirId"));
+        if ("learner".equals(role) || learners <= 0 || heir == null) return;
+        // Un compte effacé n'est jamais nommé.
+        String leaver = "account_deleted".equals(reason) ? null : name(lookup, member, 40);
+        String of = leaver == null ? "" : " de " + leaver;
+        avis.add(new Avis(heir, "school_referent_changed", learners == 1 ? "Un élève" + of + " vous est confié"
+                : learners + " élèves" + of + " vous sont confiés",
+                "Leur professeur a quitté " + school + " : vous êtes désormais leur professeur dans l’école.",
+                "/espace/eleves", null));
+        if (principal != null && !principal.equals(heir)) {
+            String heirName = name(lookup, heir, 40);
+            avis.add(new Avis(principal, "school_referent_changed", (learners == 1 ? "Un élève" + of + " confié à "
+                    : learners + " élèves" + of + " confiés à ") + (heirName == null ? "un professeur de l’école" : heirName),
+                    "Leur professeur a quitté " + school + " : ils restent dans l’école.", SCHOOL_LINK, null));
+        }
+    }
+
+    /** Élève confié au principal (ou au plus ancien professeur) au départ de son professeur de l'école. */
+    private static void referentChanged(List<Avis> avis, UUID learner, UUID teacher, JsonNode data, Lookup lookup) {
+        if (teacher == null) return;
+        String teacherName = name(lookup, teacher, 40);
+        avis.add(new Avis(learner, "school_referent_changed", (teacherName == null ? "Un nouveau professeur"
+                : teacherName) + " est maintenant votre professeur dans " + schoolLabel(data),
+                "Votre professeur a quitté l’école ; vous y restez, avec un nouveau professeur référent.", SCHOOL_LINK,
+                learner));
+    }
+
+    /** « Nom de l'école » entre guillemets (60 caractères au plus), ou « l’école ». */
+    static String schoolLabel(JsonNode data) {
+        String name = data == null ? "" : data.path("schoolName").asText("").strip();
+        return name.isEmpty() ? "l’école" : "« " + ExchangeRules.truncate(name, 60) + " »";
+    }
+
+    /** Nom affiché tronqué, ou null s'il est inconnu. */
+    private static String name(Lookup lookup, UUID id, int max) {
+        if (id == null) return null;
+        String name = lookup.name(id);
+        return name == null || name.isBlank() ? null : ExchangeRules.truncate(name.strip(), max);
     }
 
     // --- Mineurs et suiveurs (EVO-102) --------------------------------------------------------------------------------

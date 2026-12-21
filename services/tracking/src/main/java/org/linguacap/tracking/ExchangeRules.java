@@ -75,10 +75,11 @@ final class ExchangeRules {
      * Catégories d'avis, masquables dans les réglages (les « À traiter » ne se masquent pas). Le genre d'un avis est
      * {@code <catégorie>_<précision>} : planning_updated, path_course_added, contract_accepted, grading_mission,
      * report_answered… Rappels automatiques (EVO-062) : reminder_session, reminder_milestone, reminder_cards,
-     * reminder_daily. Avis et notes (EVO-091) : feedback_answered, feedback_handled.
+     * reminder_daily. Avis et notes (EVO-091) : feedback_answered, feedback_handled. Écoles (EVO-106) :
+     * school_joined_with_teacher, school_learners_attached, school_teacher_invitation…
      */
     static final List<String> AVIS_KINDS = List.of("planning", "path", "contract", "grading", "assignment", "report",
-            "follow", "directory", "reminder", "feedback");
+            "follow", "directory", "reminder", "feedback", "school");
 
     static final Set<String> CONTEXTS = Set.of("session", "library", "practice");
     /** Contexte d'examen : les questions sur le cours y sont fermées (409), le signalement reste permis (EVO-048). */
@@ -495,7 +496,7 @@ final class ExchangeRules {
         if (values.size() > AVIS_KINDS.size() || values.stream().anyMatch(kind -> !AVIS_KINDS.contains(kind))
                 || values.stream().distinct().count() != values.size()) {
             throw HttpError.badRequest("Catégories d’avis inconnues : planning, path, contract, grading, assignment, report,"
-                    + " follow, directory, reminder ou feedback.");
+                    + " follow, directory, reminder, feedback ou school.");
         }
         return AVIS_KINDS.stream().filter(values::contains).toList();
     }
