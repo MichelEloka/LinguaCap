@@ -70,6 +70,10 @@
       "title": "Profil d’enseignant et fiche d’annuaire"
     },
     {
+      "id": "certificat",
+      "title": "Certificat de langue et qualification pour enseigner"
+    },
+    {
       "id": "avis",
       "title": "Mes avis"
     },
@@ -682,11 +686,11 @@
       "title": "Suivre l’examen de passage de l’élève",
       "where": "/espace/eleves/:learnerId?onglet=parcours",
       "steps": [
-        "Ouvrir l’onglet « Parcours » d’un élève arrivé à l’examen de passage.",
-        "Lire la carte « Examen de passage ».",
-        "Cliquer sur « Corriger la copie »."
+        "Ouvrir l’onglet « Parcours » d’un élève arrivé à l’examen de passage.",
+        "Lire la carte « Examen de passage ».",
+        "Cliquer sur « Voir la copie »."
       ],
-      "expected": "La carte affiche « Tentative … · sujet », l’état de chaque épreuve (Pas encore ouverte, À passer, En cours, Terminée, Non passée) et « Sujets déjà passés ». « Corriger la copie » ouvre la copie dans « Corrections ».",
+      "expected": "La carte affiche « Tentative … · sujet », l’état de chaque épreuve (Pas encore ouverte, À passer, En cours, Terminée, Non passée) et « Sujets déjà passés ». Une fois la copie remise, « En attente d’un correcteur indépendant : le certificat LinguaKarl est délivré à la réussite. » s’affiche et « Voir la copie » l’ouvre en lecture dans « Corrections ».",
       "condition": "Examen de passage ouvert ; copie remise pour le dernier bouton"
     },
     {
@@ -1246,15 +1250,14 @@
     {
       "id": "teacher.corrections.examen-passage",
       "area": "corrections",
-      "title": "Corriger une copie d’examen de passage par épreuve",
+      "title": "Copie d’examen de passage : consultation seulement",
       "where": "/espace/corrections",
       "steps": [
-        "Ouvrir une copie d’examen de passage dans « Copies ».",
-        "Lire Sujet, Épreuves passées et Réussite.",
-        "Noter chaque épreuve puis enregistrer la correction."
+        "Ouvrir « Corrections » et repérer l’examen de passage de l’élève.",
+        "Cliquer « Voir la copie »."
       ],
-      "expected": "Les onglets suivent les épreuves de l’examen ; une partie sans production affiche « Aucune production remise » (0 point). Après enregistrement, la carte « Examen de passage » du parcours montre le résultat.",
-      "condition": "Examen de passage remis"
+      "expected": "La carte indique « En attente d’un correcteur indépendant : le certificat LinguaKarl est délivré à la réussite. » ; la copie s’ouvre en lecture avec l’encadré « Correction par un correcteur indépendant », sans bouton pour noter. La note et le certificat éventuel arrivent ensuite dans la cloche.",
+      "condition": "Examen de passage remis par un élève suivi"
     },
     {
       "id": "teacher.corrections.examen-blanc",
@@ -1794,6 +1797,93 @@
       ],
       "expected": "« Votre fiche est retirée de la recherche des élèves. » ; la fiche passe à « Non proposée » avec la raison « Retirée de la recherche des élèves », et les élèves suivis ne changent pas. Recochée : « Votre fiche peut de nouveau être proposée aux élèves. »",
       "condition": "Préférences d’enseignement enregistrées"
+    },
+    {
+      "id": "teacher.certificat.bandeau-accueil",
+      "area": "certificat",
+      "title": "Bandeau « Certificat de langue » de la vue d’ensemble",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir la vue d’ensemble.",
+        "Lire le bandeau « Certificat de langue », puis cliquer « Déposer un certificat » (ou « Voir mon certificat » quand un certificat est en cours de vérification)."
+      ],
+      "expected": "Le bandeau dit l’état (« Déposez un certificat de langue », « Certificat en cours de vérification » ou « Échéance passée : certificat à faire vérifier ») et, avant l’échéance, « Échéance le … · dans N jours », en rouge à 7 jours ou moins. Le bouton ouvre l’onglet « Certificats » du profil. Un professeur certifié ne voit pas ce bandeau.",
+      "condition": "Professeur sans certificat de langue vérifié"
+    },
+    {
+      "id": "teacher.certificat.deposer",
+      "area": "certificat",
+      "title": "Déposer un certificat de langue (Goethe-Institut, telc, ÖSD, TestDaF, DSH)",
+      "where": "/espace/profil?onglet=certificats",
+      "steps": [
+        "Ouvrir « Mon profil », onglet « Certificats ».",
+        "Dans « Déposer un certificat », cliquer « Envoyer le certificat » sans rien remplir.",
+        "Choisir l’organisme et le niveau (B1, B2, C1 ou C2), recopier le numéro, indiquer la date de délivrance, choisir le scan (JPEG, PNG ou PDF, 5 Mo au plus), puis « Envoyer le certificat »."
+      ],
+      "expected": "Sans fichier, « Choisissez le scan de votre certificat. » s’affiche, puis un message par champ manquant ; une date future ou un fichier de plus de 5 Mo est refusé avec un message clair. Ensuite « Certificat déposé : l’équipe LinguaKarl le vérifiera. » s’affiche ; le certificat apparaît « En cours de vérification » et la carte « Qualification pour enseigner » passe à « Certificat en cours de vérification ».",
+      "condition": "Professeur sans certificat en attente de vérification"
+    },
+    {
+      "id": "teacher.certificat.retirer",
+      "area": "certificat",
+      "title": "Retirer un certificat avant sa vérification",
+      "where": "/espace/profil?onglet=certificats",
+      "steps": [
+        "Sur le certificat « En cours de vérification », cliquer « Retirer le certificat ».",
+        "Dans « Retirer ce certificat ? », cliquer d’abord « Garder le certificat », puis recommencer et confirmer."
+      ],
+      "expected": "« Garder le certificat » ne change rien. Après confirmation, « Certificat retiré : son scan est effacé. » s’affiche ; le certificat passe à « Retiré » et le formulaire de dépôt revient.",
+      "condition": "Un certificat en cours de vérification"
+    },
+    {
+      "id": "teacher.certificat.reponse",
+      "area": "certificat",
+      "title": "Lire la réponse de l’équipe : certificat vérifié ou refusé",
+      "where": "/espace/profil?onglet=certificats",
+      "steps": [
+        "Ouvrir la cloche et lire l’avis sur le certificat.",
+        "Ouvrir l’onglet « Certificats » du profil."
+      ],
+      "expected": "Vérifié : « Vérifié le … : le scan a été effacé. » suivi des niveaux que le certificat permet d’enseigner, et « Votre profil montre « organisme niveau · vérifié par LinguaKarl », jamais le numéro ni le scan. ». Refusé : « Refusé le … ; le scan a été effacé. », le motif de l’équipe et « Vous pouvez déposer un autre certificat ci-dessous. ».",
+      "condition": "Un certificat vérifié ou refusé par l’administration"
+    },
+    {
+      "id": "teacher.certificat.qualification",
+      "area": "certificat",
+      "title": "Carte « Qualification pour enseigner » d’un professeur certifié",
+      "where": "/espace/profil?onglet=certificats",
+      "steps": [
+        "Ouvrir « Mon profil », onglet « Certificats ».",
+        "Lire la carte « Qualification pour enseigner »."
+      ],
+      "expected": "La carte affiche « Certifié » et le niveau, l’organisme, la phrase « Votre certificat … vous permet d’enseigner jusqu’au niveau … » et la liste « Niveaux que vous pouvez enseigner » : seulement les niveaux strictement inférieurs (B1 → A1 et A2 ; B2 → A1 à B1 ; C1 ou C2 → A1 à B2).",
+      "condition": "Professeur au certificat vérifié"
+    },
+    {
+      "id": "teacher.certificat.niveaux-enseignes",
+      "area": "certificat",
+      "title": "Niveaux enseignés limités par le certificat",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir « Mon profil », carte des niveaux enseignés.",
+        "Essayer de cocher un niveau égal ou supérieur à celui du certificat.",
+        "Cliquer « Voir mes certificats »."
+      ],
+      "expected": "Les niveaux au-delà du certificat portent « Hors certificat » et ne se cochent pas ; la phrase « Votre certificat … vous permet d’enseigner jusqu’au niveau … » est affichée sous la liste. Le lien ouvre l’onglet « Certificats ».",
+      "condition": "Professeur au certificat vérifié"
+    },
+    {
+      "id": "teacher.certificat.echeance-passee",
+      "area": "certificat",
+      "title": "Échéance passée sans certificat vérifié",
+      "where": "/espace/profil?onglet=certificats",
+      "steps": [
+        "Lire la carte « Qualification pour enseigner ».",
+        "Ouvrir « Mon profil » et regarder l’état de la fiche d’annuaire.",
+        "Dans « Invitations », inviter un nouvel élève."
+      ],
+      "expected": "La carte affiche « Échéance passée : certificat à faire vérifier » et explique que les élèves actuels restent. La fiche d’annuaire indique « Certificat de langue à faire vérifier » : le professeur n’apparaît plus dans l’annuaire. L’invitation est refusée avec un message sur l’échéance passée ; les élèves actuels gardent leur suivi. Dès qu’un certificat est vérifié, tout revient.",
+      "condition": "Professeur dont l’échéance de 30 jours est passée sans certificat vérifié"
     },
     {
       "id": "teacher.avis.lire",

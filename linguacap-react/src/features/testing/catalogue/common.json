@@ -234,6 +234,17 @@
       "expected": "« Vérifier l’intégration » affiche « Mode API » ; le test annonce « La passerelle API répond au contrat de santé. » avec « Disponible » ; le dernier bouton mène à la connexion ou à l’espace."
     },
     {
+      "id": "common.vitrine.verifier-certificat",
+      "area": "vitrine",
+      "title": "Vérifier un certificat LinguaKarl avec son code",
+      "where": "/certificat",
+      "steps": [
+        "Ouvrir la page de vérification et saisir un code en minuscules avec des espaces (ou coller l’adresse imprimée sous le QR code).",
+        "Saisir un code inconnu, puis le code d’un certificat retiré."
+      ],
+      "expected": "Le code est remis en forme (« LK-B1-… ») ; un certificat valable s’affiche avec son titulaire, son niveau, sa date, ses résultats par compétence et l’adresse linguakarl.emichfer.org/certificat/… sous le QR code, sans publicité. Un code inconnu ne montre aucun certificat ; un certificat retiré affiche « RETIRÉ », la date et le motif."
+    },
+    {
       "id": "common.apprendre.liste",
       "area": "apprendre",
       "title": "Liste des fiches, rangées par niveau, filtre par thème",

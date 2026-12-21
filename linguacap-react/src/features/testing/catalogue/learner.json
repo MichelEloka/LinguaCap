@@ -82,6 +82,10 @@
       "title": "Profil de l’élève et suiveurs"
     },
     {
+      "id": "certificats",
+      "title": "Mes certificats et devenir professeur"
+    },
+    {
       "id": "telephone",
       "title": "Sur téléphone"
     },
@@ -1826,6 +1830,18 @@
       ],
       "expected": "La page demande « Choisissez d’abord la langue que vous apprenez ».",
       "condition": "Élève autonome, langue pas encore choisie",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.niveau-certifie",
+      "area": "professeurs",
+      "title": "Niveau certifié des professeurs de l’annuaire",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Ouvrir « Professeurs » et lire les fiches.",
+        "Ouvrir la fiche complète d’un professeur, section « Certificats »."
+      ],
+      "expected": "Chaque fiche porte « Certifié niveau · organisme » ; aucun professeur sans certificat vérifié n’apparaît. La section « Certificats » montre l’organisme, le niveau, « Obtenu en … » et « Vérifié par LinguaKarl », jamais le numéro ni le scan.",
       "only": "autonome"
     },
     {
@@ -4090,6 +4106,65 @@
       ],
       "expected": "Le suiveur dont l’équipe LinguaKarl a vérifié la pièce d’identité porte le badge « Identité vérifiée » ; les autres n’en ont pas et gardent exactement le même accès.",
       "condition": "Suiveur actif dont la pièce d’identité a été vérifiée"
+    },
+    {
+      "id": "learner.certificats.linguakarl",
+      "area": "certificats",
+      "title": "Voir et télécharger mes certificats LinguaKarl",
+      "where": "/espace/profil?onglet=certificats",
+      "steps": [
+        "Ouvrir « Mon profil », onglet « Certificats ».",
+        "Sur un certificat, cliquer « Télécharger le PDF », puis « Image PNG », puis ouvrir sa page de vérification."
+      ],
+      "expected": "Chaque certificat LinguaKarl s’affiche avec son niveau, sa date et son code ; le PDF et l’image se téléchargent, la page publique « /certificat/code » confirme le certificat. Sans examen réussi, la carte explique comment en obtenir un.",
+      "condition": "Élève qui a réussi au moins un examen de passage"
+    },
+    {
+      "id": "learner.certificats.autre-organisme",
+      "area": "certificats",
+      "title": "Déposer un certificat d’un autre organisme (facultatif)",
+      "where": "/espace/profil?onglet=certificats",
+      "steps": [
+        "Dans « Certificats d’autres organismes », cliquer « Déposer un certificat ».",
+        "Remplir l’organisme, le niveau, le numéro, la date, choisir le scan, puis « Envoyer le certificat »."
+      ],
+      "expected": "« Certificat déposé : l’équipe LinguaKarl le vérifiera. » s’affiche ; une fois vérifié, le profil montre « organisme niveau · Obtenu en année · Vérifié par LinguaKarl », jamais le numéro ni le scan."
+    },
+    {
+      "id": "learner.certificats.devenir-professeur",
+      "area": "certificats",
+      "title": "Demander à devenir professeur",
+      "where": "/espace/profil?onglet=certificats",
+      "steps": [
+        "Dans la carte « Devenir professeur », cliquer « Demander à devenir professeur ».",
+        "Lire « Ce qui change si la demande est acceptée », écrire moins de 40 caractères dans « Votre projet d’enseignement » et cliquer « Envoyer ma demande ».",
+        "Compléter le texte, puis envoyer."
+      ],
+      "expected": "La carte annonce les niveaux que le certificat permettrait d’enseigner. Trop court, « Présentez votre projet en 40 caractères au moins. » s’affiche. Ensuite « Demande envoyée : l’équipe LinguaKarl vous répondra dans votre cloche. » ; la carte affiche « Demande envoyée le … » et le parcours d’élève continue.",
+      "condition": "Élève de 15 ans ou plus titulaire d’un certificat LinguaKarl B1 ou plus"
+    },
+    {
+      "id": "learner.certificats.reponse-demande",
+      "area": "certificats",
+      "title": "Réponse à la demande pour devenir professeur",
+      "where": "/espace/profil?onglet=certificats",
+      "steps": [
+        "Lire l’avis de la cloche.",
+        "Refusée : ouvrir l’onglet « Certificats ». Acceptée : recharger l’espace."
+      ],
+      "expected": "Refusée : « Demande refusée le … », le motif et « Envoyer une nouvelle demande ». Acceptée : l’espace devient celui d’un professeur certifié au niveau du certificat (accueil du professeur), le professeur et les suiveurs de l’élève sont prévenus ; certificats et historique sont gardés.",
+      "condition": "Une demande pour devenir professeur acceptée ou refusée"
+    },
+    {
+      "id": "learner.certificats.non-eligible",
+      "area": "certificats",
+      "title": "Devenir professeur sans certificat B1 ou avant 15 ans",
+      "where": "/espace/profil?onglet=certificats",
+      "steps": [
+        "Lire la carte « Devenir professeur »."
+      ],
+      "expected": "Aucun bouton pour demander : la carte explique la raison (certificat LinguaKarl de niveau B1 au moins, ou âge).",
+      "condition": "Élève de moins de 15 ans, ou sans certificat LinguaKarl B1 ou plus"
     },
     {
       "id": "learner.telephone.barre",
