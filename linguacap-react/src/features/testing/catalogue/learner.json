@@ -2806,6 +2806,18 @@
       "expected": "La phrase est comprise dès le premier essai : la pause ne coupe pas l’écoute, l’hésitation et la reprise ne comptent pas, une prononciation approchée réussit ; une voix faible ou un départ tardif ne demandent pas de recommencer."
     },
     {
+      "id": "learner.activites.micro-voix-basse",
+      "area": "activites",
+      "title": "Être entendu au micro sans parler fort",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Sur un ordinateur, avec Chrome ou Edge, ouvrir une question orale et cliquer « Parler ».",
+        "À « Parlez ! », dire la phrase à voix basse, sans se pencher vers l’écran, à une cinquantaine de centimètres.",
+        "Recommencer sur une lettre de l’alphabet (« À vous ») et sur une carte de vocabulaire « Répéter au micro »."
+      ],
+      "expected": "L’anneau autour du micro s’élargit dès que vous parlez et « Je vous écoute… » s’affiche ; la phrase dite à voix basse est reconnue (« Reconnu : … ») sans avoir à hausser la voix. Si rien n’est compris, le message dit « Nous vous avons entendu, mais sans reconnaître les mots » et ne demande jamais de parler plus fort."
+    },
+    {
       "id": "learner.activites.micro-modele-coupe",
       "area": "activites",
       "title": "Le micro n’écoute pas le modèle",
