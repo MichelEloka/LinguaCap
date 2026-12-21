@@ -327,13 +327,13 @@
     {
       "id": "common.application.page-guide",
       "area": "application",
-      "title": "Page /application : guide Android et iPhone",
+      "title": "Page /application : guide pour téléphone, tablette et ordinateur",
       "where": "/application",
       "steps": [
-        "Ouvrir /application sur ordinateur, puis sur un téléphone Android et sur un iPhone.",
-        "Lire les deux guides et la liste des avantages."
+        "Ouvrir /application sur un ordinateur, puis sur un téléphone Android et sur un iPhone.",
+        "Lire les guides et la liste des avantages."
       ],
-      "expected": "« LinguaKarl sur votre téléphone » décrit les gestes pour « Android » et « iPhone et iPad » ; le guide de l’appareil utilisé passe en premier avec « Votre appareil » ; sur ordinateur, une note cite Chrome et Edge. L’onglet s’intitule « Application mobile · LinguaKarl »."
+      "expected": "« LinguaKlar sur votre téléphone et votre ordinateur » décrit les gestes pour « Ordinateur (PC et Mac) », « Android » et « iPhone et iPad » ; le guide de l’appareil utilisé passe en premier avec « Votre appareil ». L’onglet s’intitule « Appli d’allemand pour Android, iPhone, PC et Mac · LinguaKlar »."
     },
     {
       "id": "common.application.installer-direct",
@@ -347,6 +347,43 @@
       ],
       "expected": "La fenêtre d’installation du système s’ouvre ; après confirmation, « LinguaKarl est installée : retrouvez-la sur votre écran d’accueil. » s’affiche. En cas de refus, le bouton disparaît sans message.",
       "condition": "Navigateur qui propose l’installation (Chrome, Edge, Samsung Internet)"
+    },
+    {
+      "id": "common.application.installer-ordinateur",
+      "area": "application",
+      "title": "Installer LinguaKlar sur un ordinateur avec Chrome ou Edge",
+      "where": "/espace",
+      "steps": [
+        "Sur un PC ou un Mac, ouvrir l’espace dans Chrome ou Edge.",
+        "Cliquer « Installer » sur le bandeau de l’accueil (ou l’icône d’installation à droite de la barre d’adresse).",
+        "Confirmer dans la fenêtre du navigateur."
+      ],
+      "expected": "LinguaKlar s’ouvre dans sa propre fenêtre, sans barre d’adresse ; « LinguaKlar est installée : elle s’ouvre dans sa propre fenêtre et se retrouve parmi vos applications. » s’affiche. L’application apparaît dans le menu Démarrer (Windows) ou le Launchpad (Mac) ; le bandeau et « Installer l’application » du menu du compte disparaissent dans l’application.",
+      "condition": "Ordinateur avec Chrome ou Edge"
+    },
+    {
+      "id": "common.application.safari-mac",
+      "area": "application",
+      "title": "Ajouter LinguaKlar au Dock avec Safari sur Mac",
+      "where": "/application",
+      "steps": [
+        "Sur un Mac sous macOS Sonoma ou plus récent, ouvrir /application dans Safari.",
+        "Lire le bloc « Safari sur Mac », puis choisir Fichier › Ajouter au Dock et cliquer « Ajouter »."
+      ],
+      "expected": "Le bloc « Safari sur Mac » porte « Votre navigateur » ; l’icône LinguaKlar arrive dans le Dock et s’ouvre dans sa propre fenêtre.",
+      "condition": "Mac avec Safari 17 ou plus"
+    },
+    {
+      "id": "common.application.firefox-ordinateur",
+      "area": "application",
+      "title": "Firefox sur ordinateur : l’installation est expliquée comme impossible",
+      "where": "/application",
+      "steps": [
+        "Sur un ordinateur, ouvrir /application dans Firefox.",
+        "Ouvrir aussi l’accueil de l’espace, puis « Installer l’application » dans le menu du compte."
+      ],
+      "expected": "« Firefox ne sait pas installer LinguaKlar sur ordinateur » invite à ouvrir le site dans Chrome, Edge ou Safari ; aucun bandeau d’installation sur l’accueil.",
+      "condition": "Ordinateur avec Firefox"
     },
     {
       "id": "common.application.ouverture-installee",
@@ -385,15 +422,15 @@
     {
       "id": "common.application.bandeau-espace",
       "area": "application",
-      "title": "Bandeau d’installation sur l’accueil, sur téléphone et tablette",
+      "title": "Bandeau d’installation sur l’accueil de l’espace",
       "where": "/espace",
       "steps": [
-        "Se connecter sur un téléphone ou une tablette, dans le navigateur.",
+        "Se connecter dans le navigateur d’un téléphone, d’une tablette, puis d’un ordinateur (Chrome ou Edge).",
         "Ouvrir l’accueil de l’espace.",
-        "Toucher « Installer » (Android) ou « Comment faire » (iPhone)."
+        "Toucher « Installer » (Android, Chrome ou Edge sur ordinateur) ou « Comment faire » (iPhone, Safari sur Mac)."
       ],
-      "expected": "Le bandeau « Installez LinguaKarl sur cet appareil » s’affiche en haut de l’accueil ; « Installer » ouvre la fenêtre du système, « Comment faire » le guide « Installer l’application ». Il n’apparaît ni sur ordinateur, ni sur les autres pages, ni pendant une séance ou un exercice.",
-      "condition": "Téléphone ou tablette, application non installée"
+      "expected": "Le bandeau « Installez LinguaKarl sur cet appareil » s’affiche en haut de l’accueil ; « Installer » ouvre la fenêtre du système, « Comment faire » le guide « Installer l’application ». Sur ordinateur, il n’apparaît que si le navigateur sait installer (Chrome, Edge, Safari 17 ou plus), jamais dans Firefox ni si LinguaKlar est déjà installée. Jamais sur les autres pages, ni pendant une séance ou un exercice.",
+      "condition": "Application non installée"
     },
     {
       "id": "common.application.bandeau-plus-tard",

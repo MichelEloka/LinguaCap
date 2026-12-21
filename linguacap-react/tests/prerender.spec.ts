@@ -96,7 +96,7 @@ function headingOf(head: PageHead): string {
   if (guide && head === guideHeadOf(guide)) return guide.title;
   const landing = landingPages.find((page) => page.head.path === head.path);
   if (landing) return landing.title;
-  return { '/application': 'LinguaKarl sur votre téléphone', '/conditions': 'Conditions d’utilisation', '/confidentialite': 'Politique de confidentialité' }[head.path] ?? '';
+  return { '/application': 'LinguaKlar sur votre téléphone et votre ordinateur', '/conditions': 'Conditions d’utilisation', '/confidentialite': 'Politique de confidentialité' }[head.path] ?? '';
 }
 
 test('HTML servi aux robots : titre, description, canonique, H1 et données structurées de chaque page publique', async () => {

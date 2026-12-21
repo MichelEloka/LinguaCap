@@ -3,14 +3,15 @@
  * La connexion et l'inscription sont des formulaires : seule leur tête est prérendue, l'écran se dessine dans le
  * navigateur comme avant.
  */
-import type { PageHead } from './site';
+import { siteName, type PageHead } from './site';
 
+/** Guide d'installation : téléphone, tablette et ordinateur (EVO-115). Le nom suit siteName (renommage du produit). */
 export const installHead: PageHead = {
   path: '/application',
-  title: 'Appli pour apprendre l’allemand : Android et iPhone · LinguaKarl',
-  description: 'Installez LinguaKarl sur Android ou iPhone depuis le navigateur : vos cours d’allemand, vos exercices et votre progression partout, même hors connexion.',
-  updated: '2026-12-16',
-  breadcrumbs: [{ name: 'Accueil', path: '/' }, { name: 'Application mobile', path: '/application' }],
+  title: `Appli d’allemand pour Android, iPhone, PC et Mac · ${siteName}`,
+  description: `Installez ${siteName} sur Android, iPhone, PC ou Mac depuis le navigateur : vos cours d’allemand, vos exercices et votre progression partout.`,
+  updated: '2026-12-22',
+  breadcrumbs: [{ name: 'Accueil', path: '/' }, { name: 'Application', path: '/application' }],
 };
 
 export const signInHead: PageHead = {

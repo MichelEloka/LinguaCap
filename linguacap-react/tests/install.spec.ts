@@ -110,7 +110,7 @@ test.describe('iPhone', () => {
   test('balises de l’écran d’accueil : plein écran, titre, icône et bords de l’écran', async ({ page }) => {
     await asVisitor(page);
     await page.goto('/application');
-    await expect(page.getByRole('heading', { name: 'LinguaKarl sur votre téléphone', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'LinguaKlar sur votre téléphone et votre ordinateur', level: 1 })).toBeVisible();
     const meta = (name: string) => page.locator(`meta[name="${name}"]`);
     await expect(meta('apple-mobile-web-app-capable')).toHaveAttribute('content', 'yes');
     await expect(meta('apple-mobile-web-app-title')).toHaveAttribute('content', 'LinguaKarl');
@@ -125,15 +125,23 @@ test('vitrine et connexion mènent au guide ; sur ordinateur, l’invite du navi
   await asVisitor(page);
   await page.goto('/?reset=1');
   const section = page.locator('#application');
-  await expect(section.getByRole('heading', { name: 'LinguaKarl dans votre poche, sur Android et iPhone.' })).toBeVisible();
+  await expect(section.getByRole('heading', { name: 'LinguaKlar dans votre poche et sur votre ordinateur.' })).toBeVisible();
   await section.getByRole('link', { name: 'Comment l’installer' }).click();
   await expect(page).toHaveURL(/\/application$/);
-  await expect(page.getByRole('heading', { name: 'LinguaKarl sur votre téléphone', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'LinguaKlar sur votre téléphone et votre ordinateur', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Android', level: 3 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'iPhone et iPad', level: 3 })).toBeVisible();
-  await expect(page.getByText('Votre appareil')).toHaveCount(0);
-  await expect(page.getByText(/Sur ordinateur, Chrome et Edge proposent aussi/)).toBeVisible();
+  // Ordinateur (EVO-115) : son guide en premier, Chrome et Edge reconnus, Safari sur Mac, Firefox expliqué.
+  const first = page.locator('.ins-platform').first();
+  await expect(first.getByRole('heading', { level: 3 })).toHaveText('Ordinateur (PC et Mac)');
+  await expect(first.getByText('Votre appareil')).toBeVisible();
+  await expect(first.getByRole('heading', { name: /^Chrome et Edge/, level: 4 })).toContainText('Votre navigateur');
+  await expect(first.getByRole('heading', { name: /^Safari sur Mac/, level: 4 })).not.toContainText('Votre navigateur');
+  await expect(first).toContainText('Fichier › Ajouter au Dock');
+  await expect(first).toContainText('Firefox ne permet pas d’installer une application web sur ordinateur');
+  await expect(page.getByText('Votre appareil')).toHaveCount(1);
   await expect(page).toHaveTitle(installHead.title);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 
   // Invite refusée : le bouton disparaît (une invite ne sert qu'une fois), rien n'est annoncé.
   await offerInstall(page);
@@ -143,21 +151,91 @@ test('vitrine et connexion mènent au guide ; sur ordinateur, l’invite du navi
   await expect(page.getByRole('button', { name: 'Installer LinguaKarl' })).toHaveCount(0);
   await expect(page.getByText(INSTALLED)).toHaveCount(0);
 
-  await page.getByRole('contentinfo').getByRole('link', { name: 'Application mobile' }).click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Application', exact: true }).click();
   await expect(page).toHaveURL(/\/application$/);
   await page.goto('/connexion');
-  await page.getByRole('link', { name: 'Installer l’application sur votre téléphone' }).click();
-  await expect(page.getByRole('heading', { name: 'LinguaKarl sur votre téléphone', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'Installer l’application sur cet appareil' }).click();
+  await expect(page.getByRole('heading', { name: 'LinguaKlar sur votre téléphone et votre ordinateur', level: 1 })).toBeVisible();
 });
 
-test('ordinateur : pas de bandeau dans l’espace, le menu du compte propose le guide', async ({ page }) => {
+const DESKTOP_INSTALLED = 'LinguaKlar est installée : elle s’ouvre dans sa propre fenêtre et se retrouve parmi vos applications.';
+
+test('ordinateur : bandeau seulement quand Chrome ou Edge proposent l’installation ; le menu du compte propose le guide (EVO-115)', async ({ page }) => {
   await page.goto('/espace?as=eleve-parcours&reset=1');
   await expect(page.getByRole('button', { name: /^Compte de / })).toBeVisible();
+  // Sans invite du navigateur (déjà installée, navigateur qui n'installe pas) : pas de bandeau.
   await expect(banner(page)).toHaveCount(0);
   await page.getByRole('button', { name: /^Compte de / }).click();
   await page.getByRole('menuitem', { name: 'Installer l’application' }).click();
+  await expect(guide(page).locator('.ins-platform').first().getByRole('heading', { level: 3 })).toHaveText('Ordinateur (PC et Mac)');
   await expect(guide(page).getByRole('heading', { name: 'Android', level: 3 })).toBeVisible();
   await expect(guide(page).getByRole('heading', { name: 'iPhone et iPad', level: 3 })).toBeVisible();
+  await guide(page).getByRole('button', { name: 'Fermer' }).click();
+
+  // Invite de Chrome : le bandeau propose « Installer », qui ouvre la fenêtre du système.
+  await offerInstall(page);
+  await expect(banner(page)).toBeVisible();
+  await expect(banner(page)).toContainText('Dans sa propre fenêtre, avec son icône dans le Dock ou la barre des tâches.');
+  await banner(page).getByRole('button', { name: 'Installer', exact: true }).click();
+  await expect.poll(() => prompted(page)).toBe(1);
+  await expect(page.getByText(DESKTOP_INSTALLED)).toBeVisible();
+  await expect(banner(page)).toBeHidden();
+});
+
+test.describe('Firefox sur ordinateur', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0' });
+
+  test('pas de bandeau ; le guide dit que Firefox n’installe pas et renvoie vers Chrome, Edge ou Safari', async ({ page }) => {
+    await page.goto('/espace?as=eleve-parcours&reset=1');
+    await expect(page.getByRole('button', { name: /^Compte de / })).toBeVisible();
+    await expect(banner(page)).toHaveCount(0);
+    await page.getByRole('button', { name: /^Compte de / }).click();
+    await page.getByRole('menuitem', { name: 'Installer l’application' }).click();
+    await expect(guide(page).getByText('Firefox ne sait pas installer LinguaKlar sur ordinateur')).toBeVisible();
+    await expect(guide(page).getByRole('heading', { name: /^Chrome et Edge/, level: 4 })).not.toContainText('Votre navigateur');
+  });
+});
+
+test.describe('Safari sur Mac', () => {
+  const safari = (version: string) => `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${version} Safari/605.1.15`;
+
+  test.describe('Safari 17', () => {
+    test.use({ userAgent: safari('17.2') });
+    test('bandeau « Comment faire » vers « Fichier › Ajouter au Dock »', async ({ page }) => {
+      await page.goto('/espace?as=eleve-parcours&reset=1');
+      await banner(page).getByRole('button', { name: 'Comment faire' }).click();
+      const first = guide(page).locator('.ins-platform').first();
+      await expect(first.getByRole('heading', { name: /^Safari sur Mac/, level: 4 })).toContainText('Votre navigateur');
+      await expect(first).toContainText('Fichier › Ajouter au Dock');
+      await expect(guide(page).getByRole('button', { name: 'Installer LinguaKarl' })).toHaveCount(0);
+    });
+  });
+
+  test.describe('Safari 16', () => {
+    test.use({ userAgent: safari('16.6') });
+    test('pas de bandeau (pas d’« Ajouter au Dock »), le guide reste dans le menu', async ({ page }) => {
+      await page.goto('/espace?as=eleve-parcours&reset=1');
+      await expect(page.getByRole('button', { name: /^Compte de / })).toBeVisible();
+      await expect(banner(page)).toHaveCount(0);
+      await page.getByRole('button', { name: /^Compte de / }).click();
+      await expect(page.getByRole('menuitem', { name: 'Installer l’application' })).toBeVisible();
+    });
+  });
+});
+
+test('appli installée sur ordinateur : ni bandeau ni entrée de menu, même avec une invite', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) => query.includes('display-mode: standalone')
+      ? { ...original(query), matches: true, media: query } as MediaQueryList : original(query);
+  });
+  await page.goto('/espace?as=eleve-parcours&reset=1');
+  await expect(page.getByRole('button', { name: /^Compte de / })).toBeVisible();
+  await offerInstall(page);
+  await expect(banner(page)).toHaveCount(0);
+  await page.getByRole('button', { name: /^Compte de / }).click();
+  await expect(page.getByRole('menuitem', { name: 'Mon profil' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Installer l’application' })).toHaveCount(0);
 });
 
 test('version hébergée : le manifeste, le service worker et tout ce qu’ils citent sont publiés', () => {

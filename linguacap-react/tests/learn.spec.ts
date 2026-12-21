@@ -195,7 +195,7 @@ test('fiche : sommaire, tableau, exercice corrigé puis recommencé, fil d’Ari
   // En quittant la rubrique, la vitrine retrouve son titre et sa description.
   await page.goto('/apprendre/accusatif-et-datif');
   await expect(page.getByRole('heading', { name: guide.title, level: 1 })).toBeVisible();
-  await page.getByRole('contentinfo').getByRole('link', { name: 'Application mobile' }).click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Application', exact: true }).click();
   await expect(page).toHaveTitle(installHead.title);
   await expect(description(page)).not.toHaveAttribute('content', guide.summary);
 });

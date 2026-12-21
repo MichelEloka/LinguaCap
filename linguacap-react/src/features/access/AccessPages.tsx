@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, Smartphone, UserPlus, UserRound, Users } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, MonitorSmartphone, UserPlus, UserRound, Users } from 'lucide-react';
 import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
 import { signInHead } from '../../seo/app-heads';
@@ -208,7 +208,7 @@ export function SignInPage() {
                 <Link className="text-link" to="/inscription"><UserPlus size={16} aria-hidden="true" />Créer un compte</Link></p>
             )}
             {!install.installed && (
-              <p className="acc-switch"><Link className="text-link" to="/application"><Smartphone size={16} aria-hidden="true" />Installer l’application sur votre téléphone</Link></p>
+              <p className="acc-switch"><Link className="text-link" to="/application"><MonitorSmartphone size={16} aria-hidden="true" />Installer l’application sur cet appareil</Link></p>
             )}
           </>
         )}
