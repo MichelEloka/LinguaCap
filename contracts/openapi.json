@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.35.0",
+    "version": "1.36.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -12446,7 +12446,7 @@
       "post": {
         "operationId": "createSchool",
         "summary": "Créer son école (professeur sans école, qui en devient le principal)",
-        "description": "EVO-098. Code d’invitation créé, réglages par défaut. Événements identity.school_created et identity.school_member_joined (via creation). 400 nom (3 à 80 caractères, une lettre) ou description (1 000) invalides ; 403 hors professeur ; 409 adhésion existante ou « Ce nom d’école est déjà pris. » (casse ignorée).",
+        "description": "EVO-098. Code d’invitation créé, réglages par défaut. Événements identity.school_created et identity.school_member_joined (via creation). 400 nom (3 à 80 caractères, une lettre) ou description (1 000) invalides ; 403 hors professeur ; 409 adhésion existante ou « Ce nom d’école est déjà pris. » (casse ignorée). 1.36.0 (EVO-103) : les élèves dont le professeur est le référent entrent dans l’école avec lui (GET /schools/join-impact pour l’avertissement).",
         "requestBody": {
           "required": true,
           "content": {
@@ -12856,7 +12856,7 @@
       "post": {
         "operationId": "leaveSchool",
         "summary": "Quitter son école",
-        "description": "EVO-098. Permis même pour une école suspendue. identity.school_member_left (reason left) ; mêmes effets que le retrait. Le principal : 409 « Transmettez d’abord votre rôle de principal à un professeur de l’école. » tant qu’un autre professeur existe ; seul professeur, son départ supprime l’école (identity.school_deleted, élèves détachés gardant leur référent). 404 sans adhésion active à cette école.",
+        "description": "EVO-098. Permis même pour une école suspendue. identity.school_member_left (reason left) ; mêmes effets que le retrait. Le principal : 409 « Transmettez d’abord votre rôle de principal à un professeur de l’école. » tant qu’un autre professeur existe ; seul professeur, son départ supprime l’école (identity.school_deleted, élèves détachés gardant leur référent). 404 sans adhésion active à cette école. 1.36.0 (EVO-103) : un élève dont le référent est membre de l’école reçoit 409 « Pour quitter l’école, mettez d’abord fin à l’accompagnement de votre professeur (Mon contrat). » ; mettre fin à cet accompagnement le fait sortir de l’école (identity.school_member_left, reason accompaniment_ended).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SchoolIdPath"
@@ -14602,6 +14602,403 @@
           }
         }
       }
+    },
+    "/schools/join-impact": {
+      "get": {
+        "operationId": "getSchoolJoinImpact",
+        "summary": "Élèves qui entreront dans l’école avec le professeur",
+        "description": "EVO-103. Avertissement avant de créer ou de rejoindre une école (demande, invitation) : learners, élèves dont l’appelant est le référent (non effacés) ; pendingRequests, demandes de suivi de l’annuaire en attente. 403 hors professeur.",
+        "responses": {
+          "200": {
+            "description": "Aperçu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolJoinImpact"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/teacher-invitations": {
+      "get": {
+        "operationId": "listSchoolTeacherInvitations",
+        "summary": "Invitations de professeurs de l’école (principal)",
+        "description": "EVO-104. Les 200 dernières, les plus récentes d’abord. 403 hors principal ; 404 école inconnue ; 409 école suspendue.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invitations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolTeacherInvitationList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "inviteSchoolTeacher",
+        "summary": "Inviter un professeur dans l’école (principal)",
+        "description": "EVO-104. Adresse inconnue : kind new_account, lien d’activation Supabase (comme l’invitation d’un professeur par l’administration) ; à l’activation, compte professeur ouvert sans validation d’inscription, directement membre actif de l’école avec ses élèves, et l’administration qui gère les écoles est prévenue. Adresse d’un professeur inscrit sans école : kind existing_teacher, avis et courriel au professeur, qui accepte ou refuse dans l’application. Valable 14 jours ; rappels au professeur à J+3 et J+7. identity.school_teacher_invitation_created. 400 adresse ou nom invalides ; 403 hors principal ; 404 école inconnue ; 409 « Ce professeur fait déjà partie d’une école. », « Cette adresse n’est pas celle d’un professeur. », compte professeur non ouvert, invitation déjà en attente pour cette adresse, « Votre école a déjà envoyé 20 invitations en 24 heures : réessayez demain. », école suspendue ; 503 envoi des liens d’activation non configuré.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolTeacherInvitationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Invitation envoyée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolTeacherInvitation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/teacher-invitations/{invitationId}/cancel": {
+      "post": {
+        "operationId": "cancelSchoolTeacherInvitation",
+        "summary": "Annuler une invitation de professeur (principal)",
+        "description": "EVO-104. Invitation en attente : cancelled, le lien d’activation d’une adresse inconnue cesse de valoir. identity.school_teacher_invitation_cancelled. 403 hors principal ; 404 invitation inconnue ; 409 invitation close ou école suspendue.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/SchoolTeacherInvitationIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Invitation annulée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolTeacherInvitation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/teacher-invitations/{invitationId}/resend": {
+      "post": {
+        "operationId": "resendSchoolTeacherInvitation",
+        "summary": "Renvoyer une invitation de professeur (principal)",
+        "description": "EVO-104. Invitation en attente ou expirée : de nouveau valable 14 jours, rappels remis à zéro, lien d’activation ou courriel renvoyé. identity.school_teacher_invitation_resent. 403 hors principal ; 404 invitation inconnue ; 409 invitation acceptée, déclinée ou annulée, autre invitation en attente pour l’adresse, école suspendue ; 503 envoi des liens d’activation non configuré.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/SchoolTeacherInvitationIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Invitation renvoyée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolTeacherInvitation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/school-invitations": {
+      "get": {
+        "operationId": "listMySchoolInvitations",
+        "summary": "Invitations d’école reçues (professeur)",
+        "description": "EVO-104. Invitations en attente et valables d’écoles actives. 403 hors professeur.",
+        "responses": {
+          "200": {
+            "description": "Invitations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedSchoolInvitationList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/school-invitations/{invitationId}/accept": {
+      "post": {
+        "operationId": "acceptSchoolInvitation",
+        "summary": "Accepter une invitation d’école (professeur)",
+        "description": "EVO-104. Le professeur devient membre actif de l’école (identity.school_member_joined, via invitation), ses élèves avec lui (EVO-103 : identity.school_member_joined via teacher, identity.school_learners_attached) ; ses autres invitations en attente sont déclinées. identity.school_teacher_invitation_accepted. 403 hors professeur ; 404 invitation inconnue ou adressée à un autre ; 409 invitation expirée ou close, école suspendue, déjà membre d’une école ou demande d’adhésion en attente.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolTeacherInvitationIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/school-invitations/{invitationId}/decline": {
+      "post": {
+        "operationId": "declineSchoolInvitation",
+        "summary": "Refuser une invitation d’école (professeur)",
+        "description": "EVO-104. identity.school_teacher_invitation_declined (le principal est prévenu). 403 hors professeur ; 404 invitation inconnue ; 409 invitation expirée ou close.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolTeacherInvitationIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Invitation refusée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolInvitationDeclined"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/schools/{schoolId}/members/{memberId}/remove": {
+      "post": {
+        "operationId": "adminRemoveSchoolMember",
+        "summary": "Retirer un membre d’une école (droit schools.manage)",
+        "description": "EVO-104. Professeur ou élève, aussi d’une école suspendue ; mêmes suites que le retrait par le principal (élèves du professeur confiés au principal ; élève retiré autonome si son référent était de l’école). Motif interne requis (400), porté par identity.school_member_left (reason removed, admin, note). 403 sans le droit ; 404 école ou membre inconnus ; 409 le principal (« Le principal ne peut pas être retiré : transmettez d’abord son rôle à un professeur de l’école. ») ou école supprimée.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/SchoolMemberIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSchoolReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "École",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSchoolDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -15673,6 +16070,16 @@
           ]
         },
         "description": "pending par défaut (les plus anciennes d’abord) ; un autre état ou all : les plus récentes d’abord. 200 pièces au plus."
+      },
+      "SchoolTeacherInvitationIdPath": {
+        "name": "invitationId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+        "description": "Invitation d’un professeur par une école (EVO-104)."
       }
     },
     "responses": {
@@ -21274,7 +21681,8 @@
           "bio",
           "onboardedAt",
           "acceptingNewStudents",
-          "courseCreationMode"
+          "courseCreationMode",
+          "directoryListed"
         ],
         "properties": {
           "languages": {
@@ -21341,6 +21749,10 @@
               }
             ],
             "description": "Choix du professeur, ou null s’il n’a pas répondu."
+          },
+          "directoryListed": {
+            "type": "boolean",
+            "description": "Présence dans la recherche de l’annuaire (1.36.0, EVO-105) ; vrai par défaut."
           }
         }
       },
@@ -21419,6 +21831,10 @@
           },
           "courseCreationMode": {
             "$ref": "#/components/schemas/TeacherCourseCreationMode"
+          },
+          "directoryListed": {
+            "type": "boolean",
+            "description": "Faux : le professeur se retire de la recherche de l’annuaire (raison not_listed) ; absent : réglage enregistré gardé (1.36.0, EVO-105)."
           }
         }
       },
@@ -28612,7 +29028,8 @@
           "feedback",
           "peers",
           "minors",
-          "identity_checks"
+          "identity_checks",
+          "school_invitations"
         ]
       },
       "AttentionItem": {
@@ -28646,7 +29063,7 @@
             "description": "corrections : { copies, missions, oral } ; signups : { overdue } (demandes vérifiées sans décision depuis plus de 14 jours, facultatif) ; teacher_requests : { overdue } (demandes de suivi de plus de 5 jours, facultatif, 1.16.0) ; null ailleurs. ; tests : { feedback, reviews } (retours des testeurs et avis sur les modules à lire, administration, 1.17.0)."
           }
         },
-        "description": " EVO-102 (administration) : minors, élèves de moins de 15 ans sans suiveur accepté à moins de 7 jours de l’échéance (/espace/utilisateurs?onglet=mineurs) ; identity_checks, pièces d’identité des suiveurs à vérifier, pour l’administrateur qui a le droit identities.verify (/espace/utilisateurs?onglet=identites)."
+        "description": "EVO-102 (administration) : minors, élèves de moins de 15 ans sans suiveur accepté à moins de 7 jours de l’échéance (/espace/utilisateurs?onglet=mineurs) ; identity_checks, pièces d’identité des suiveurs à vérifier, pour l’administrateur qui a le droit identities.verify (/espace/utilisateurs?onglet=identites). EVO-106 (professeur) : school_invitations, invitations d’école reçues en attente (/espace/ecole)."
       },
       "NotificationSummary": {
         "type": "object",
@@ -28702,9 +29119,10 @@
           "follow",
           "directory",
           "reminder",
-          "feedback"
+          "feedback",
+          "school"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours)."
       },
       "Notification": {
         "type": "object",
@@ -28830,7 +29248,7 @@
           "muted": {
             "type": "array",
             "uniqueItems": true,
-            "maxItems": 10,
+            "maxItems": 11,
             "items": {
               "$ref": "#/components/schemas/NotificationCategory"
             },
@@ -34978,7 +35396,8 @@
           "learners",
           "average",
           "reviewCount",
-          "schoolName"
+          "schoolName",
+          "school"
         ],
         "properties": {
           "id": {
@@ -35078,6 +35497,17 @@
               "null"
             ],
             "description": "École active dont le professeur est membre (EVO-098), ou null."
+          },
+          "school": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DirectorySchool"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "École active du professeur avec son logo (1.36.0, EVO-105), ou null ; schoolName reste servi pour la compatibilité."
           }
         },
         "description": "Fiche d’un professeur dans l’annuaire (1.16.0) : faits, sans tarif, sans adresse ni contact ; depuis 1.25.0 (EVO-073), élèves suivis et moyenne des avis de ses élèves."
@@ -35107,9 +35537,10 @@
           "hidden",
           "inactive",
           "deletion_pending",
-          "no_language"
+          "no_language",
+          "not_listed"
         ],
-        "description": "Raison d’absence de l’annuaire : accueil non terminé, indisponible, présentation de moins de 80 caractères, capacité atteinte, 20 demandes en attente, masquée par l’administration, compte inactif, suppression ouverte, aucune langue."
+        "description": "Raison d’absence de l’annuaire : accueil non terminé, indisponible, présentation de moins de 80 caractères, capacité atteinte, 20 demandes en attente, masquée par l’administration, compte inactif, suppression ouverte, aucune langue. not_listed (1.36.0, EVO-105) : le professeur s’est retiré de la recherche (directoryListed faux)."
       },
       "DirectoryCard": {
         "type": "object",
@@ -38700,7 +39131,8 @@
           "suspendedAt",
           "suspensionReason",
           "deletedAt",
-          "deletionReason"
+          "deletionReason",
+          "teacherInvitations"
         ],
         "properties": {
           "id": {
@@ -38819,6 +39251,14 @@
           "deletionReason": {
             "type": "string",
             "description": "Motif interne (vide sans suppression)."
+          },
+          "teacherInvitations": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/SchoolTeacherInvitation"
+            },
+            "description": "Les 50 dernières invitations de professeurs de l’école (1.36.0, EVO-104)."
           }
         },
         "description": "Fiche d’une école pour l’administration (EVO-098) : tous les membres actifs et toutes les demandes, réglages, code, motifs internes. Une école supprimée garde sa fiche, sans membre."
@@ -39962,6 +40402,293 @@
             "description": "Échéance la plus proche d’abord, 500 au plus."
           }
         }
+      },
+      "SchoolJoinImpact": {
+        "type": "object",
+        "required": [
+          "learners",
+          "pendingRequests"
+        ],
+        "additionalProperties": false,
+        "description": "Aperçu avant de créer ou de rejoindre une école (EVO-103) : élèves dont le professeur est le référent, qui entreront dans l’école avec lui, et demandes de suivi de l’annuaire en attente, dont les élèves y entreront s’il les accepte.",
+        "properties": {
+          "learners": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pendingRequests": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "SchoolTeacherInvitationKind": {
+        "type": "string",
+        "enum": [
+          "new_account",
+          "existing_teacher"
+        ],
+        "description": "new_account : adresse inconnue, un compte professeur est ouvert par le lien d’activation, directement membre actif de l’école (sans validation d’inscription) ; existing_teacher : professeur inscrit sans école, qui accepte ou refuse dans l’application."
+      },
+      "SchoolTeacherInvitationStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "accepted",
+          "declined",
+          "cancelled",
+          "expired"
+        ],
+        "description": "expired : sans réponse sous 14 jours (une invitation en attente échue est servie expired)."
+      },
+      "SchoolTeacherInvitation": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "kind",
+          "status",
+          "invitedAt",
+          "expiresAt",
+          "decidedAt",
+          "teacher"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SchoolTeacherInvitationKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SchoolTeacherInvitationStatus"
+          },
+          "invitedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Réponse, annulation ou échéance ; null en attente."
+          },
+          "teacher": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SchoolPerson"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Professeur invité (compte inscrit, ou ouvert par l’invitation) ; null tant que l’adresse n’a pas de compte."
+          }
+        },
+        "description": "Invitation d’un professeur par le principal (EVO-104)."
+      },
+      "SchoolTeacherInvitationList": {
+        "type": "object",
+        "required": [
+          "invitations"
+        ],
+        "properties": {
+          "invitations": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/SchoolTeacherInvitation"
+            }
+          }
+        },
+        "description": "Les 200 dernières invitations de l’école, les plus récentes d’abord."
+      },
+      "SchoolTeacherInvitationRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "displayName"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140,
+            "description": "Nom du professeur invité (nom du compte ouvert pour une adresse inconnue)."
+          }
+        }
+      },
+      "SchoolPersonName": {
+        "type": "object",
+        "required": [
+          "id",
+          "displayName"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        }
+      },
+      "InvitingSchool": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "color",
+          "logoUrl",
+          "principal"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "principal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SchoolPersonName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ReceivedSchoolInvitation": {
+        "type": "object",
+        "required": [
+          "id",
+          "school",
+          "invitedBy",
+          "invitedAt",
+          "expiresAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "school": {
+            "$ref": "#/components/schemas/InvitingSchool"
+          },
+          "invitedBy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SchoolPersonName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Auteur de l’invitation ; null si son compte a été effacé."
+          },
+          "invitedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReceivedSchoolInvitationList": {
+        "type": "object",
+        "required": [
+          "invitations"
+        ],
+        "properties": {
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivedSchoolInvitation"
+            }
+          }
+        },
+        "description": "Invitations en attente et valables, d’écoles actives, les plus récentes d’abord."
+      },
+      "SchoolInvitationDeclined": {
+        "type": "object",
+        "required": [
+          "declined"
+        ],
+        "properties": {
+          "declined": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "DirectorySchool": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "logoUrl",
+          "color"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "École active d’un professeur de l’annuaire (EVO-105)."
       }
     }
   }

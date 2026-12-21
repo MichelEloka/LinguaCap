@@ -169,7 +169,9 @@ class ForwardingTest {
                     + "|admin/journal|learners/[0-9a-f-]{36}/history"
                     + "|peers|me/ranking"
                     // EVO-102 : pièce d'identité d'un suiveur, pièces à vérifier, mineurs sans suiveur.
-                    + "|me/identity-(document|check)|admin/(identity-checks|minors)).*")) {
+                    + "|me/identity-(document|check)|admin/(identity-checks|minors)"
+                    // EVO-104 : invitations d'école reçues par le professeur.
+                    + "|me/school-invitations).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -1161,12 +1163,23 @@ class ForwardingTest {
         for (String action : List.of("suspend", "reactivate", "deletion", "principal")) {
             writes.put("POST /admin/schools/" + SCHOOL_ID + "/" + action, "{\"reason\":\"Recette.\"}");
         }
+        // EVO-103 et EVO-104 : aperçu, invitations de professeurs, réponses du professeur, retrait par l'administration.
+        writes.put("GET /schools/join-impact", "");
+        writes.put("GET " + school + "/teacher-invitations", "");
+        writes.put("POST " + school + "/teacher-invitations", "{\"email\":\"anna@example.org\",\"displayName\":\"Anna\"}");
+        writes.put("POST " + school + "/teacher-invitations" + member + "/cancel", "{}");
+        writes.put("POST " + school + "/teacher-invitations" + member + "/resend", "{}");
+        writes.put("GET /me/school-invitations", "");
+        writes.put("POST /me/school-invitations" + member + "/accept", "{}");
+        writes.put("POST /me/school-invitations" + member + "/decline", "{}");
+        writes.put("POST /admin/schools/" + SCHOOL_ID + "/members" + member + "/remove", "{\"reason\":\"Recette.\"}");
         writes.forEach((route, body) -> {
             Stub.HEADERS.clear();
             String method = route.substring(0, route.indexOf(' '));
             String path = route.substring(route.indexOf(' ') + 1);
-            authorized().contentType(ContentType.JSON).body(body).when().request(method, "/api/v1" + path)
-                    .then().statusCode(200).body("method", equalTo(method));
+            var request = authorized();
+            if (!body.isEmpty()) request = request.contentType(ContentType.JSON).body(body);
+            request.when().request(method, "/api/v1" + path).then().statusCode(200).body("method", equalTo(method));
             Map<String, String> sent = Stub.HEADERS.get("/v1" + path);
             assertEquals(USER_ID, sent.get("x-linguacap-actor"), route);
             assertNull(sent.get("authorization"), "aucun jeton vers " + route);
@@ -1174,7 +1187,9 @@ class ForwardingTest {
         });
         for (String unknown : new String[] {"GET " + school, "DELETE " + school, "POST " + school + "/requests" + member,
                 "POST " + school + "/members" + member + "/promote", "POST /admin/schools/" + SCHOOL_ID + "/restore",
-                "GET /schools/" + SCHOOL_ID + "/members", "POST /schools/mine"}) {
+                "GET /schools/" + SCHOOL_ID + "/members", "POST /schools/mine",
+                "GET " + school + "/teacher-invitations" + member, "POST /me/school-invitations" + member + "/cancel",
+                "POST /admin/schools/" + SCHOOL_ID + "/teacher-invitations"}) {
             Stub.HEADERS.clear();
             String method = unknown.substring(0, unknown.indexOf(' '));
             var request = authorized();
