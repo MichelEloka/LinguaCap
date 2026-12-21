@@ -18139,8 +18139,10 @@
               "pending",
               "accepted",
               "expired",
-              "cancelled"
-            ]
+              "cancelled",
+              "awaiting_approval"
+            ],
+            "description": "awaiting_approval (EVO-134) : lien ouvert, le compte attend la validation de l’administration (le référent et l’école prévus restent en attente)."
           },
           "sendCount": {
             "type": "integer",
@@ -31408,7 +31410,7 @@
           "deletion_scheduled",
           "deactivated"
         ],
-        "description": "État d’accès calculé par Identités à chaque /me : open (accès normal), pending_approval (inscription publique vérifiée, en attente de l’administration), deletion_scheduled (suppression programmée), deactivated (compte désactivé par la personne elle-même, 1.22.0 : seule sa réactivation lui est ouverte). Liste appelée à s’étendre : tout état autre que open est restreint par la passerelle."
+        "description": "État d’accès calculé par Identités à chaque /me : open (accès normal), pending_approval (inscription publique vérifiée, en attente de l’administration), deletion_scheduled (suppression programmée), deactivated (compte désactivé par la personne elle-même, 1.22.0 : seule sa réactivation lui est ouverte). Liste appelée à s’étendre : tout état autre que open est restreint par la passerelle. EVO-134 : pending_approval vaut aussi pour un compte invité par un professeur, une école, un élève ou un testeur, en attente de la validation de l’administration."
       },
       "AccountAccess": {
         "type": "object",
@@ -31429,14 +31431,30 @@
                 ],
                 "properties": {
                   "role": {
-                    "$ref": "#/components/schemas/SignupRole"
+                    "type": "string",
+                    "enum": [
+                      "learner",
+                      "teacher",
+                      "follower"
+                    ]
                   },
                   "submittedAt": {
                     "type": "string",
                     "format": "date-time"
+                  },
+                  "invitedBy": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/InvitedBy"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "EVO-134 : compte invité en attente de validation, auteur de son invitation ; null pour une inscription publique."
                   }
                 },
-                "description": "pending_approval : rôle demandé et date de la demande."
+                "description": "pending_approval : rôle demandé et date de la demande ; invitedBy pour un compte invité (EVO-134)."
               },
               {
                 "type": "null"
@@ -31677,7 +31695,8 @@
           "emailVerifiedAt",
           "decidedAt",
           "accessOpened",
-          "source"
+          "source",
+          "invitedBy"
         ],
         "properties": {
           "id": {
@@ -31690,7 +31709,13 @@
             "type": "string"
           },
           "role": {
-            "$ref": "#/components/schemas/SignupRole"
+            "type": "string",
+            "enum": [
+              "learner",
+              "teacher",
+              "follower"
+            ],
+            "description": "Rôle demandé ; follower : suiveur invité (EVO-134)."
           },
           "languageId": {
             "oneOf": [
@@ -31744,9 +31769,21 @@
             "type": "string",
             "enum": [
               "email",
-              "google"
+              "google",
+              "invitation"
             ],
-            "description": "1.33.0, EVO-097 : email (formulaire et lien d’activation) ou google (première connexion avec Google, adresse vérifiée par Google)."
+            "description": "1.33.0, EVO-097 : email (formulaire et lien d’activation) ou google (première connexion avec Google, adresse vérifiée par Google) ; invitation (EVO-134) : compte ouvert par l’invitation d’un professeur, d’une école, d’un élève ou d’un testeur, qui attend la validation de l’administration (adresse vérifiée par le lien, textes acceptés à la première connexion validée)."
+          },
+          "invitedBy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InvitedBy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EVO-134 : qui a invité (source invitation) ; null pour une inscription."
           }
         }
       },
@@ -31778,13 +31815,23 @@
                 ]
               },
               "termsVersion": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "null pour un compte invité (EVO-134) : les textes sont acceptés à la première connexion validée."
               },
               "privacyVersion": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "acceptedAt": {
-                "type": "string",
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "format": "date-time"
               },
               "userId": {
@@ -31865,7 +31912,7 @@
                 "type": "null"
               }
             ],
-            "description": "Élève : professeur référent ; absent ou null : élève autonome."
+            "description": "Élève : professeur référent ; absent ou null : élève autonome. Compte invité (EVO-134) : 400 si renseigné, son professeur est celui de son invitation."
           },
           "note": {
             "type": "string",
@@ -35375,7 +35422,8 @@
           "acceptedAt",
           "endedAt",
           "endedReason",
-          "identityVerified"
+          "identityVerified",
+          "awaitingApproval"
         ],
         "properties": {
           "id": {
@@ -35481,6 +35529,10 @@
           "identityVerified": {
             "type": "boolean",
             "description": "EVO-102 : badge « Identité vérifiée » du suiveur (pièce validée par l’administration), montré une fois son accord donné ; faux sinon."
+          },
+          "awaitingApproval": {
+            "type": "boolean",
+            "description": "EVO-134 : le compte du suiveur, ouvert par l’invitation, attend la validation de l’administration ; l’invitation n’expire pas en attendant."
           }
         },
         "description": "Lien de suivi vu par l’élève, son référent ou l’administration (1.16.0), sans adresse."
@@ -42396,6 +42448,72 @@
           }
         },
         "description": "Certificat vérifié d’un professeur de l’annuaire (EVO-109)."
+      },
+      "InvitedBy": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "kind",
+          "schoolName",
+          "learnerName",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Compte de l’invitant (null s’il a été effacé)."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Rôle de l’invitant : teacher, learner…"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "school",
+              "follower",
+              "tester"
+            ],
+            "description": "teacher : élève invité par un professeur ; school : élève ou professeur invité dans une école ; follower : suiveur invité par un élève ou son professeur ; tester : compte de test invité par un testeur."
+          },
+          "schoolName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "learnerName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Suiveur : élève suivi."
+          },
+          "text": {
+            "type": "string",
+            "description": "Phrase prête à afficher (« Invité par le professeur … »)."
+          }
+        },
+        "description": "EVO-134 : auteur de l’invitation d’un compte invité qui attend la validation de l’administration."
       }
     }
   }

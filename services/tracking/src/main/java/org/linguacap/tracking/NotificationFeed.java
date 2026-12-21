@@ -789,6 +789,7 @@ class NotificationFeed {
      */
     static List<Avis> avis(Event event, Contacts contacts, Lookup lookup) {
         if (TESTER_GRANTED.equals(event.type())) return testerGranted(event);
+        if (event.type().startsWith(INVITED_ACCOUNT)) return invitedAccount(event);
         if (event.type().startsWith(IDENTITY_CHECK)) return identityCheck(event);
         if (event.type().startsWith(SCHOOL_EVENT)) return school(event, lookup);
         if (CERTIFICATION_EVENTS.contains(event.type())) return certification(event, lookup);
@@ -1353,6 +1354,71 @@ class NotificationFeed {
         } catch (java.time.format.DateTimeParseException error) {
             return null;
         }
+    }
+
+    // --- Comptes invités validés par l'administration (EVO-134) ------------------------------------------------------
+
+    static final String INVITED_ACCOUNT = "identity.invited_account_";
+
+    /**
+     * Décision sur un compte invité (catégorie account, jamais masquable) :
+     * <ul>
+     *   <li>{@code invited_account_approved} : l'invité ({@code account_approved}) ; l'invitant et, pour un suiveur
+     *   invité par le professeur, l'élève suivi ({@code account_invitation_approved}) ;</li>
+     *   <li>{@code invited_account_rejected} (refus de l'administration, ou {@code reason} « withdrawn » : retrait par la
+     *   personne) : l'invitant et l'élève suivi ({@code account_invitation_rejected|withdrawn}).</li>
+     * </ul>
+     * Le nom de l'invité vient de l'événement (un compte refusé est effacé aussitôt) ; jamais l'administrateur auteur.
+     */
+    static List<Avis> invitedAccount(Event event) {
+        JsonNode data = event.data();
+        if (data == null) return List.of();
+        boolean approved = event.type().endsWith("approved");
+        boolean withdrawn = "withdrawn".equals(data.path("reason").asText(""));
+        String kind = data.path("kind").asText("");
+        String role = data.path("role").asText("");
+        String name = data.path("name").asText("").strip();
+        String who = name.isEmpty() ? "la personne invitée" : name;
+        UUID invitee = uuid(data.path("userId"));
+        UUID inviter = uuid(data.path("inviterId"));
+        UUID learner = uuid(data.path("learnerId"));
+        String link = switch (kind) {
+            case "school" -> SCHOOL_LINK;
+            case "follower" -> "/espace/profil?onglet=suiveurs";
+            case "tester" -> "/espace/tests";
+            default -> "/espace/eleves";
+        };
+        List<Avis> avis = new ArrayList<>();
+        if (approved && invitee != null) {
+            avis.add(new Avis(invitee, "account_approved", "Votre compte est validé",
+                    "follower".equals(role) ? "Bienvenue sur LinguaKlar : acceptez de suivre l’élève qui vous a invité."
+                            : "Bienvenue sur LinguaKlar : votre espace est ouvert.", "/espace", null));
+        }
+        String title = approved ? "Le compte de " + who + " est validé"
+                : withdrawn ? who + " a retiré son compte" : "Le compte de " + who + " n’a pas été validé";
+        String body;
+        if (approved) {
+            body = switch (kind) {
+                case "school" -> "teacher".equals(role) ? "Ce professeur fait désormais partie de l’école."
+                        : "Cet élève fait désormais partie de l’école.";
+                case "follower" -> "Il pourra suivre les progrès de l’élève dès qu’il aura accepté.";
+                case "tester" -> "Ce compte de test est ouvert.";
+                default -> "Votre élève peut commencer son parcours.";
+            };
+        } else {
+            body = withdrawn ? "La personne a retiré sa demande : son compte a été effacé."
+                    : "L’équipe LinguaKlar n’a pas ouvert ce compte : ses informations ont été effacées.";
+        }
+        String precision = approved ? "account_invitation_approved"
+                : withdrawn ? "account_invitation_withdrawn" : "account_invitation_rejected";
+        if (inviter != null && !inviter.equals(invitee)) avis.add(new Avis(inviter, precision, title, body, link, null));
+        if (learner != null && !learner.equals(inviter) && !learner.equals(invitee)) {
+            avis.add(new Avis(learner, precision, title, body, "/espace/profil?onglet=suiveurs", learner));
+        }
+        UUID by = uuid(data.path("by"));
+        UUID actor = actor(data);
+        avis.removeIf(item -> item.recipientId().equals(by) || item.recipientId().equals(actor));
+        return avis;
     }
 
     // --- Testeurs (EVO-058) -------------------------------------------------------------------------------------------

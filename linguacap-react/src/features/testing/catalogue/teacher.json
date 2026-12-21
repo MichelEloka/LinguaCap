@@ -1207,6 +1207,18 @@
       "condition": "Une invitation en attente"
     },
     {
+      "id": "teacher.invitations.validation",
+      "area": "invitations",
+      "title": "Invitation acceptée, en attente de la validation de l’équipe",
+      "where": "/espace/invitations",
+      "steps": [
+        "Inviter un élève, puis ouvrir le lien reçu et choisir son mot de passe avec cette adresse.",
+        "Revenir à la liste des invitations."
+      ],
+      "expected": "L’invitation est « À valider par l’équipe » : l’élève n’apparaît pas encore dans la liste des élèves. À la décision de l’administration, un avis annonce « Le compte de … est validé » (l’élève arrive dans la liste) ou « … n’a pas été validé ».",
+      "condition": "Un élève invité qui a ouvert son lien"
+    },
+    {
       "id": "teacher.corrections.files",
       "area": "corrections",
       "title": "Parcourir les files de correction",

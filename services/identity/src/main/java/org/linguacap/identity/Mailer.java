@@ -67,7 +67,9 @@ class Mailer {
         SCHOOL_TEACHER_ACCOUNT("school_teacher_account"), SCHOOL_TEACHER_INVITATION("school_teacher_invitation"),
         SCHOOL_TEACHER_REMINDER("school_teacher_reminder"),
         /** EVO-108 : certificat LinguaKarl délivré à la réussite de l'examen de passage (params level, code). */
-        CERTIFICATE_ISSUED("certificate_issued");
+        CERTIFICATE_ISSUED("certificate_issued"),
+        /** EVO-134 : compte invité validé (params role) ou refusé (params message) par l'administration. */
+        INVITED_ACCOUNT_APPROVED("invited_account_approved"), INVITED_ACCOUNT_REJECTED("invited_account_rejected");
 
         final String code;
 
@@ -393,6 +395,32 @@ class Mailer {
                           + "commence par le choix de votre objectif.");
                 action = appUrl + "/connexion";
                 actionLabel = "Me connecter";
+            }
+            case INVITED_ACCOUNT_APPROVED -> {
+                subject = "Votre compte LinguaKlar est ouvert";
+                paragraphs.add("Bonne nouvelle : l’équipe LinguaKlar a validé le compte créé par votre invitation. "
+                        + "Votre espace est ouvert.");
+                paragraphs.add(switch (params.getOrDefault("role", "")) {
+                    case "teacher" -> "Connectez-vous avec l’adresse et le mot de passe choisis : un court questionnaire "
+                            + "d’accueil prépare votre espace professeur.";
+                    case "follower" -> "Connectez-vous avec l’adresse et le mot de passe choisis, puis acceptez de suivre "
+                            + "l’élève qui vous a invité.";
+                    default -> "Connectez-vous avec l’adresse et le mot de passe choisis : votre parcours commence par "
+                            + "le choix de votre objectif.";
+                });
+                action = appUrl + "/connexion";
+                actionLabel = "Me connecter";
+            }
+            case INVITED_ACCOUNT_REJECTED -> {
+                subject = "Votre compte LinguaKlar n’a pas été validé";
+                paragraphs.add("Vous aviez été invité sur LinguaKlar. L’équipe a étudié le compte créé par cette "
+                        + "invitation et ne peut pas l’ouvrir.");
+                String message = params.get("message");
+                if (message != null && !message.isBlank()) {
+                    paragraphs.add("Message de l’équipe : « " + message.strip() + " »");
+                }
+                paragraphs.add("Les informations de ce compte ont été effacées. La personne qui vous a invité en est "
+                        + "informée.");
             }
             case SIGNUP_REJECTED -> {
                 subject = "Votre demande d’inscription à LinguaKarl";

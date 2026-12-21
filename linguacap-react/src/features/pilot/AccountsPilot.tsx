@@ -25,7 +25,7 @@ import './admin.css';
 import '../follower/follower.css';
 import { OnlineBadge } from '../presence/OnlineBadge';
 
-type InvitationStatus = 'pending' | 'accepted' | 'expired' | 'cancelled';
+type InvitationStatus = 'pending' | 'accepted' | 'awaiting_approval' | 'expired' | 'cancelled';
 
 export interface Invitation {
   id: string;
@@ -86,6 +86,8 @@ const permissionNames: Record<Permission, string> = { catalogue: 'Catalogue', co
 const invitationStatus: Record<InvitationStatus, { label: string; filter: string; tone: 'neutral' | 'violet' | 'amber'; icon: typeof Clock3 }> = {
   pending: { label: 'En attente', filter: 'En attente', tone: 'neutral', icon: Clock3 },
   accepted: { label: 'Acceptée', filter: 'Acceptées', tone: 'violet', icon: MailCheck },
+  // EVO-134 : lien ouvert, le compte attend la validation de l'administration (référent et école en attente).
+  awaiting_approval: { label: 'À valider par l’équipe', filter: 'À valider', tone: 'neutral', icon: Hourglass },
   expired: { label: 'Expirée', filter: 'Expirées', tone: 'amber', icon: TimerOff },
   cancelled: { label: 'Annulée', filter: 'Annulées', tone: 'violet', icon: Ban },
 };
@@ -305,7 +307,7 @@ export function InvitationsPanel({ token, refresh, learnersOnly = false }: { tok
   }
 
   const counts = useMemo(() => {
-    const result: Record<InvitationStatus, number> = { pending: 0, accepted: 0, expired: 0, cancelled: 0 };
+    const result: Record<InvitationStatus, number> = { pending: 0, accepted: 0, awaiting_approval: 0, expired: 0, cancelled: 0 };
     for (const invitation of invitations ?? []) result[invitation.status] += 1;
     return result;
   }, [invitations]);

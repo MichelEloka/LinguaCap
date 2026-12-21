@@ -57,6 +57,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON identity.school_teacher_invitations TO l
 -- « certificates.grade » : valeurs de identity.account_rights.
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.language_certificates, identity.teacher_applications TO lingua_identity;
 GRANT SELECT, INSERT, DELETE ON identity.certificate_reminders TO lingua_identity;
+-- EVO-134 (20261228000100) : comptes invités validés par l'administration (effacés avec le compte invité, sort E ;
+-- invitant et décideur vidés à leur effacement, sort A ; demandes closes purgées à 30 jours).
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.invitation_reviews TO lingua_identity;
 
 GRANT USAGE ON SCHEMA catalogue TO lingua_catalogue;
 GRANT SELECT, INSERT, UPDATE ON catalogue.levels TO lingua_catalogue;

@@ -152,6 +152,9 @@ button.acct-row:focus-visible { outline: none; box-shadow: inset var(--ring); }
 .acct-row-main { display: grid; gap: .2rem; flex: 1; min-width: 0; }
 .acct-row-main > strong { color: var(--ink); font-size: var(--text-md); font-weight: 600; }
 .acct-row-main > small { overflow: hidden; color: var(--muted); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+/* EVO-134 : qui a invité un compte en attente de validation (page d'attente : sur sa ligne). */
+.acct-invited-line { display: block; margin-bottom: .35rem; color: var(--ink); font-weight: 600; }
+.acct-row-main > small.acct-invited-by { color: var(--brand-700); font-weight: 500; white-space: normal; }
 .acct-row-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-top: .2rem; }
 .acct-row-tags small { color: var(--muted); font-size: var(--text-sm); }
 .acct-row-side { display: grid; justify-items: end; gap: .35rem; flex-shrink: 0; text-align: right; }

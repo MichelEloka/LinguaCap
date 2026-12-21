@@ -27,7 +27,9 @@ class InvitationStore {
             select i.id, i.email, i.display_name, i.role, i.teacher_id, t.display_name as teacher_name, i.language_id,
                    i.invited_by, case when ib.admin_rank = 'super' then 'L’équipe LinguaKarl' else ib.display_name end as invited_by_name, i.invited_user_id, i.created_at, i.sent_at,
                    i.last_sent_at, i.send_count, i.expires_at, i.cancelled_at, i.accepted_at, i.signup_request_id,
-                   i.test_account, i.under_15, i.school_id, s.status as signup_status, now() as checked_at
+                   i.test_account, i.under_15, i.school_id, s.status as signup_status, now() as checked_at,
+                   exists (select 1 from identity.invitation_reviews r where r.invitation_id = i.id
+                           and r.status = 'awaiting_approval') as awaiting_approval
             from identity.invitations i
             left join identity.signup_requests s on s.id = i.signup_request_id
             left join identity.profiles t on t.id = i.teacher_id
@@ -44,16 +46,30 @@ class InvitationStore {
                String languageId, UUID invitedBy, String invitedByName, UUID invitedUserId, OffsetDateTime createdAt,
                OffsetDateTime sentAt, OffsetDateTime lastSentAt, int sendCount, OffsetDateTime expiresAt,
                OffsetDateTime cancelledAt, OffsetDateTime acceptedAt, String status, UUID signupRequestId,
-               String signupStatus, boolean testAccount, boolean under15, UUID schoolId) {
+               String signupStatus, boolean testAccount, boolean under15, UUID schoolId, boolean awaitingApproval) {
+
+        Row(UUID id, String email, String displayName, String role, UUID teacherId, String teacherName,
+            String languageId, UUID invitedBy, String invitedByName, UUID invitedUserId, OffsetDateTime createdAt,
+            OffsetDateTime sentAt, OffsetDateTime lastSentAt, int sendCount, OffsetDateTime expiresAt,
+            OffsetDateTime cancelledAt, OffsetDateTime acceptedAt, String status, UUID signupRequestId,
+            String signupStatus, boolean testAccount, boolean under15, UUID schoolId) {
+            this(id, email, displayName, role, teacherId, teacherName, languageId, invitedBy, invitedByName, invitedUserId,
+                    createdAt, sentAt, lastSentAt, sendCount, expiresAt, cancelledAt, acceptedAt, status, signupRequestId,
+                    signupStatus, testAccount, under15, schoolId, false);
+        }
 
         /** Invitation née d'une inscription publique. */
         boolean signup() {
             return signupRequestId != null;
         }
 
+        /**
+         * Vue des listes : une invitation acceptée dont le compte attend la validation de l'administration (EVO-134) est
+         * « awaiting_approval » ; le statut de la ligne reste « accepted » pour les règles (renvoi, annulation).
+         */
         Invitation view() {
             return new Invitation(id, email, displayName, role, teacherId, teacherName, languageId, invitedBy, invitedByName,
-                    status, sendCount, IdentityStore.text(createdAt), IdentityStore.text(sentAt),
+                    awaitingApproval && "accepted".equals(status) ? "awaiting_approval" : status, sendCount, IdentityStore.text(createdAt), IdentityStore.text(sentAt),
                     IdentityStore.text(lastSentAt), IdentityStore.text(expiresAt),
                     IdentityStore.text(cancelledAt), IdentityStore.text(acceptedAt), testAccount, schoolId);
         }
@@ -328,6 +344,7 @@ class InvitationStore {
                 rows.getInt("send_count"), expiresAt, cancelledAt, acceptedAt,
                 AccountRules.invitationStatus(acceptedAt, cancelledAt, expiresAt, now),
                 rows.getObject("signup_request_id", UUID.class), rows.getString("signup_status"),
-                rows.getBoolean("test_account"), rows.getBoolean("under_15"), rows.getObject("school_id", UUID.class));
+                rows.getBoolean("test_account"), rows.getBoolean("under_15"), rows.getObject("school_id", UUID.class),
+                rows.getBoolean("awaiting_approval"));
     }
 }

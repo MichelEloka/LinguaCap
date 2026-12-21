@@ -10,7 +10,7 @@ import { languageName } from '../../domain/languages';
 import { fetchProfile, isRestricted, type Profile, type ProfileV2 } from '../../integration/api';
 import {
   cancelMyDeletion, chooseNativeLanguage, daysUntil, downloadMyData, fetchMyDeletion, formatLongDate, formatShortDate, reactivateMyAccount,
-  withdrawSignup, type AccountDeletion,
+  invitedByLabel, withdrawSignup, type AccountDeletion,
 } from '../../integration/account';
 import { activeLocale, locales, localeNames, type Locale } from '../../i18n/locale';
 import { AccessHead, AccessLayout } from '../access/access-layout';
@@ -132,10 +132,20 @@ function PendingApproval({ profile, token, onSignOut, signingOut }: { profile: P
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const signup = profile.access?.signup ?? null;
-  const role = signup?.role ?? (profile.role === 'teacher' ? 'teacher' : 'learner');
+  const role = signup?.role ?? (profile.role === 'teacher' ? 'teacher' : profile.role === 'follower' ? 'follower' : 'learner');
+  // Compte ouvert par une invitation (EVO-134) : la page dit qui a invité et ce qui s'ouvrira.
+  const invitedBy = signup?.invitedBy ?? null;
   const languages = role === 'learner'
     ? (profile.languageId ? [profile.languageId] : [])
-    : profile.teacherProfile?.languages ?? [];
+    : role === 'teacher' ? profile.teacherProfile?.languages ?? [] : [];
+  const roleName = role === 'teacher' ? 'Professeur' : role === 'follower' ? 'Suiveur' : 'Élève';
+  const nextStep = role === 'teacher' ? 'Accueil et premiers élèves' : role === 'follower' ? 'Suivi des progrès de l’élève' : 'Accueil et premier parcours';
+  const opened = !invitedBy ? null : invitedBy.kind === 'school'
+    ? `Dès la validation, vous ferez partie de ${invitedBy.schoolName ? `l’école « ${invitedBy.schoolName} »` : 'l’école qui vous a invité'}.`
+    : invitedBy.kind === 'follower'
+      ? `Dès la validation, vous pourrez accepter de suivre ${invitedBy.learnerName ?? 'l’élève qui vous a invité'}.`
+      : invitedBy.kind === 'tester' ? 'Dès la validation, votre compte de test et l’espace « Tests » s’ouvriront.'
+        : `Dès la validation, votre parcours commencera avec ${invitedBy.name ? `votre professeur ${invitedBy.name}` : 'votre professeur'}.`;
 
   async function withdraw() {
     setBusy(true);
@@ -159,23 +169,32 @@ function PendingApproval({ profile, token, onSignOut, signingOut }: { profile: P
         <h2>Bienvenue chez LinguaKarl, {profile.displayName.split(' ')[0]}.</h2>
         <ol className="acct-pitch-steps">
           <li className="is-done"><MailCheck size={18} aria-hidden="true" />Adresse confirmée, mot de passe choisi</li>
-          <li className="is-current"><UserCheck size={18} aria-hidden="true" />Validation de votre demande par l’équipe</li>
-          <li><GraduationCap size={18} aria-hidden="true" />{role === 'teacher' ? 'Accueil et premiers élèves' : 'Accueil et premier parcours'}</li>
+          <li className="is-current"><UserCheck size={18} aria-hidden="true" />{invitedBy ? 'Validation de votre compte par l’équipe' : 'Validation de votre demande par l’équipe'}</li>
+          <li><GraduationCap size={18} aria-hidden="true" />{nextStep}</li>
         </ol>
       </>
     )}>
       <div className="acc-form acct-state">
-        <AccessHead icon={<Hourglass size={24} aria-hidden="true" />} title="Votre demande est entre les mains de l’équipe">
-          Nous vérifions chaque inscription avant d’ouvrir le compte. Vous recevrez un e-mail dès que le vôtre sera ouvert.
-        </AccessHead>
+        {invitedBy ? (
+          <AccessHead icon={<Hourglass size={24} aria-hidden="true" />} title="Votre compte attend la validation de l’équipe">
+            <span className="acct-invited-line">{invitedByLabel(invitedBy)}</span>
+            {' '}Pour la sécurité de chacun, l’équipe LinguaKlar vérifie chaque compte invité avant de l’ouvrir. Vous recevrez un
+            e-mail dès que le vôtre sera ouvert.
+          </AccessHead>
+        ) : (
+          <AccessHead icon={<Hourglass size={24} aria-hidden="true" />} title="Votre demande est entre les mains de l’équipe">
+            Nous vérifions chaque inscription avant d’ouvrir le compte. Vous recevrez un e-mail dès que le vôtre sera ouvert.
+          </AccessHead>
+        )}
+        {opened && <p className="acct-hint">{opened}</p>}
         <dl className="acct-summary">
-          <div><dt>Profil</dt><dd>{role === 'teacher' ? 'Professeur' : 'Élève'}</dd></div>
+          <div><dt>Profil</dt><dd>{roleName}</dd></div>
           {languages.length > 0 && (
             <div><dt>{role === 'teacher' ? (languages.length > 1 ? 'Langues enseignées' : 'Langue enseignée') : 'Langue apprise'}</dt>
               <dd className="acct-flags">{languages.map((id) => <span key={id}><LanguageFlag languageId={id} />{languageName(id)}</span>)}</dd></div>
           )}
           {profile.email && <div><dt>Adresse</dt><dd className="acct-wrap">{profile.email}</dd></div>}
-          {signup && <div><dt>Demande envoyée</dt><dd>{formatShortDate(signup.submittedAt)}</dd></div>}
+          {signup && <div><dt>{invitedBy ? 'Compte créé' : 'Demande envoyée'}</dt><dd>{formatShortDate(signup.submittedAt)}</dd></div>}
         </dl>
         <p className="acct-delay"><Clock3 size={16} aria-hidden="true" />Délai indicatif : quelques jours ouvrés.</p>
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}

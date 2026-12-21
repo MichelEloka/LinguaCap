@@ -65,6 +65,8 @@ export function FollowerLinkRow({ link, viewer, actions, children }: { link: Fol
           <Badge tone={status.tone}>{status[viewer]}</Badge>
           {/* Pièce d'identité vérifiée par l'administration (EVO-102), après l'accord du suiveur. */}
           {link.identityVerified && link.status === 'active' && <IdentityVerifiedBadge />}
+          {/* EVO-134 : compte du suiveur ouvert par l'invitation, en attente de la validation de l'équipe. */}
+          {link.awaitingApproval && link.status === 'invited' && <Badge tone="neutral">Compte à valider par l’équipe</Badge>}
         </div>
         <span className="fl-link-relation">
           {relationLabels[link.relation].label}

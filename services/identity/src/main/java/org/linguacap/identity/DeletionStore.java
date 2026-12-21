@@ -549,6 +549,8 @@ class DeletionStore {
             counts.putAll(SchoolStore.erase(connection, db, identities, userId, actorId, requestId));
             // Invitations de professeurs (EVO-104) : celles reçues par la personne effacées, son nom d'auteur retiré.
             counts.putAll(SchoolInvitationStore.erase(connection, userId, email));
+            // EVO-134 : demandes de validation du compte invité effacées ; invitant, élève suivi et décideur vidés.
+            counts.putAll(InvitationReviewStore.erase(connection, userId));
             update(connection, """
                     update identity.signup_requests set invitation_id = null
                     where id = any(?) or invitation_id = any(?)

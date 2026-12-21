@@ -38,6 +38,7 @@ public class IdentityResource {
     @Inject SchoolStore schools;
     @Inject MinorStore minors;
     @Inject CertificateStore certificates;
+    @Inject InvitationReviewStore reviews;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
     String openLanguages;
@@ -414,8 +415,14 @@ public class IdentityResource {
                     deletion.requestedBy(), deletion.cancellableBySelf()), null);
         }
         if (AccountRules.ACCESS_PENDING.equals(state)) {
+            // EVO-134 : compte ouvert par une invitation, en attente de validation : la page dit qui a invité.
+            InvitationReviewStore.Review review = reviews == null ? null : reviews.pendingOf(account.id());
+            if (review != null) {
+                return new Access(state, new SignupAccess(account.role(), IdentityStore.text(review.createdAt()),
+                        review.invitedByView()), null, null);
+            }
             OffsetDateTime submittedAt = store.signupSubmittedAt(account.id());
-            return new Access(state, new SignupAccess(account.role(), IdentityStore.text(submittedAt)), null, null);
+            return new Access(state, new SignupAccess(account.role(), IdentityStore.text(submittedAt), null), null, null);
         }
         if (AccountRules.ACCESS_DEACTIVATED.equals(state)) {
             return new Access(state, null, null, new DeactivationAccess(IdentityStore.text(account.selfDeactivatedAt())));
@@ -496,8 +503,11 @@ public class IdentityResource {
     /** since : date de la désactivation. */
     public record DeactivationAccess(String since) {}
 
-    /** role : rôle demandé (learner ou teacher) ; submittedAt : date de la demande. */
-    public record SignupAccess(String role, String submittedAt) {}
+    /**
+     * role : rôle demandé (learner ou teacher ; follower pour un suiveur invité) ; submittedAt : date de la demande ;
+     * invitedBy (EVO-134) : auteur de l'invitation d'un compte invité en attente de validation, null pour une inscription.
+     */
+    public record SignupAccess(String role, String submittedAt, SignupResource.InvitedBy invitedBy) {}
 
     /** requestedBy : self ou admin ; cancellable : le titulaire peut encore l'annuler. */
     public record DeletionAccess(String scheduledFor, String requestedBy, boolean cancellable) {}

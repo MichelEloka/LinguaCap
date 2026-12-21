@@ -1496,6 +1496,18 @@
       "condition": "Avec l’aide d’un administrateur"
     },
     {
+      "id": "common.etat-compte.invitation-attente",
+      "area": "etat-compte",
+      "title": "Compte invité en attente de validation",
+      "where": "/espace?as=invitation-attente",
+      "steps": [
+        "Ouvrir le lien d’une invitation reçue d’un professeur, d’une école ou d’un élève, puis choisir son mot de passe.",
+        "Regarder la page affichée, puis se déconnecter et se reconnecter."
+      ],
+      "expected": "La page « Votre compte attend la validation de l’équipe » dit qui a invité et ce qui s’ouvrira après la validation ; rien de l’espace n’est visible. « Retirer ma demande » efface le compte et prévient l’invitant.",
+      "condition": "Un compte invité qui attend la validation (simulateur : Inès Bernard)"
+    },
+    {
       "id": "common.signalements.signaler-ecran",
       "area": "signalements",
       "title": "Signaler un problème sur l’écran affiché",

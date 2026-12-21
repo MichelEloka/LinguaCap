@@ -150,6 +150,10 @@ class IdentityStore {
                 List<String> teacherLanguages = teacherLanguages(connection, teacherId);
                 languageId = teacherLanguages.isEmpty() ? null : teacherLanguages.get(0);
             }
+            // EVO-134 : compte invité par un professeur, une école, un élève ou un testeur : il attend la validation de
+            // l'administration, sans professeur référent ni école tant qu'elle n'est pas donnée.
+            String review = InvitationReviewRules.kind(signup, role, inviterRole(connection, invitedBy), testAccount,
+                    schoolId);
             db.setActor(connection, invitedBy);
             try (PreparedStatement insert = connection.prepareStatement("""
                     insert into identity.profiles (id, display_name, role, teacher_id, language_id, email, status, under_15,
@@ -160,10 +164,10 @@ class IdentityStore {
                 insert.setObject(1, id);
                 insert.setString(2, displayName);
                 insert.setString(3, role);
-                insert.setObject(4, teacherId);
+                insert.setObject(4, review == null ? teacherId : null);
                 insert.setString(5, languageId);
                 insert.setString(6, verifiedEmail);
-                insert.setString(7, signup && !immediate ? "pending" : "active");
+                insert.setString(7, signup && !immediate || review != null ? "pending" : "active");
                 insert.setBoolean(8, under15 && "learner".equals(role));
                 insert.setBoolean(9, testAccount);
                 insert.setBoolean(10, testAccount);
@@ -190,34 +194,75 @@ class IdentityStore {
                 }
                 return findAccount(connection, id);
             }
-            Map<String, Object> data = new HashMap<>();
-            data.put("invitationId", invitationId.toString());
-            data.put("role", role);
-            data.put("teacherId", teacherId == null ? null : teacherId.toString());
-            data.put("languageId", languageId);
-            db.record(connection, "identity.account_activated", "account", id,
-                    "learner".equals(role) ? id : null, requestId, data);
-            // Élève invité par un professeur de son école (EVO-098) : il y entre, son référent restant l'inviteur.
-            if (schoolId != null && "learner".equals(role)) {
-                SchoolStore.applyInvitation(connection, db, this, schoolId, id, teacherId, requestId);
+            if (review != null) {
+                InvitationReviewStore.open(connection, db, invitationId, id, verifiedEmail, displayName, role, languageId,
+                        review, invitedBy, schoolId, requestId);
+                return findAccount(connection, id);
             }
-            // EVO-103 : l'élève invité par un professeur d'une école entre dans cette école avec lui.
-            if ("learner".equals(role) && teacherId != null) {
-                SchoolStore.followReferent(connection, db, this, id, null, teacherId, invitedBy == null ? id : invitedBy,
-                        requestId);
-            }
-            // EVO-104 : professeur invité par le principal d'une école, compte ouvert directement membre de l'école.
-            if (schoolId != null && "teacher".equals(role)) {
-                SchoolInvitationStore.activated(connection, db, this, invitationId, id, requestId);
-            }
-            // EVO-110 : un professeur arrivé sans certificat reçoit aussitôt le rappel « Ajoutez votre certificat ».
-            if ("teacher".equals(role)) CertificateStore.welcomeTeacher(connection, db, id, requestId);
-            // Invité d'un testeur (EVO-058) : compte de test et testeur dès l'activation, avec l'avis « Vous êtes testeur ».
-            if (testAccount) {
-                db.record(connection, "identity.tester_granted", "account", id, null, requestId, Map.of("by", "invitation"));
-            }
+            opened(connection, id, new Invited(invitationId, role, teacherId, invitedBy, languageId, schoolId, testAccount),
+                    null, null, requestId);
             return findAccount(connection, id);
         });
+    }
+
+    /** Ce qu'une invitation prévoit pour le compte qu'elle ouvre (rôle, référent, auteur, langue, école, test). */
+    record Invited(UUID invitationId, String role, UUID teacherId, UUID invitedBy, String languageId, UUID schoolId,
+                   boolean testAccount) {}
+
+    /**
+     * Compte ouvert par une invitation : à l'activation du lien, ou à la validation par l'administration d'un compte
+     * invité qui l'attendait (EVO-134 : source « invitation », by l'administrateur). identity.account_activated part,
+     * l'élève entre dans l'école de son invitation ou de son référent, le professeur invité par une école en devient
+     * membre, le professeur reçoit le rappel de son certificat, le compte de test devient testeur.
+     */
+    void opened(Connection connection, UUID id, Invited invited, String source, UUID by, String requestId)
+            throws SQLException {
+        String role = invited.role();
+        UUID teacherId = invited.teacherId();
+        UUID schoolId = invited.schoolId();
+        UUID invitationId = invited.invitationId();
+        Map<String, Object> data = new HashMap<>();
+        data.put("invitationId", invitationId == null ? null : invitationId.toString());
+        data.put("role", role);
+        data.put("teacherId", teacherId == null ? null : teacherId.toString());
+        data.put("languageId", invited.languageId());
+        if (source != null) {
+            data.put("source", source);
+            data.put("by", by == null ? null : by.toString());
+        }
+        db.record(connection, "identity.account_activated", "account", id,
+                "learner".equals(role) ? id : null, requestId, data);
+        // Élève invité par un professeur de son école (EVO-098) : il y entre, son référent restant l'inviteur.
+        if (schoolId != null && "learner".equals(role)) {
+            SchoolStore.applyInvitation(connection, db, this, schoolId, id, teacherId, requestId);
+        }
+        // EVO-103 : l'élève invité par un professeur d'une école entre dans cette école avec lui.
+        if ("learner".equals(role) && teacherId != null) {
+            SchoolStore.followReferent(connection, db, this, id, null, teacherId,
+                    invited.invitedBy() == null ? id : invited.invitedBy(), requestId);
+        }
+        // EVO-104 : professeur invité par le principal d'une école, compte ouvert directement membre de l'école.
+        if (schoolId != null && "teacher".equals(role) && invitationId != null) {
+            SchoolInvitationStore.activated(connection, db, this, invitationId, id, requestId);
+        }
+        // EVO-110 : un professeur arrivé sans certificat reçoit aussitôt le rappel « Ajoutez votre certificat ».
+        if ("teacher".equals(role)) CertificateStore.welcomeTeacher(connection, db, id, requestId);
+        // Invité d'un testeur (EVO-058) : compte de test et testeur dès l'activation, avec l'avis « Vous êtes testeur ».
+        if (invited.testAccount()) {
+            db.record(connection, "identity.tester_granted", "account", id, null, requestId, Map.of("by", "invitation"));
+        }
+    }
+
+    /** Rôle actuel de l'auteur d'une invitation (null : sans auteur, ou compte effacé). */
+    private static String inviterRole(Connection connection, UUID invitedBy) throws SQLException {
+        if (invitedBy == null) return null;
+        try (PreparedStatement query = connection.prepareStatement(
+                "select role from identity.profiles where id = ? and status <> 'erased'")) {
+            query.setObject(1, invitedBy);
+            try (ResultSet rows = query.executeQuery()) {
+                return rows.next() ? rows.getString(1) : null;
+            }
+        }
     }
 
     /**

@@ -401,7 +401,10 @@ class SchoolInvitationStore {
     Pass daily(String requestId) {
         int expired = 0;
         for (UUID id : ids("""
-                select id from identity.school_teacher_invitations where status = 'pending' and expires_at <= now()
+                select id from identity.school_teacher_invitations i where status = 'pending' and expires_at <= now()
+                  -- EVO-134 : professeur dont le compte, ouvert par le lien, attend la validation de l'administration.
+                  and not exists (select 1 from identity.invitation_reviews r where r.invitation_id = i.invitation_id
+                                  and r.status = 'awaiting_approval')
                 order by expires_at limit 500
                 """)) {
             Boolean done = db.transaction("expire school teacher invitation", connection -> {
