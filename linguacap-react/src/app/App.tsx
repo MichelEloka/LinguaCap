@@ -25,6 +25,7 @@ const PrivacyPage = lazy(() => import('../features/legal/LegalPage').then((pages
 const InstallPage = lazy(() => import('../features/install/InstallGuide'));
 const LearnHub = lazy(() => import('../features/learn/LearnPages').then((pages) => ({ default: pages.LearnHub })));
 const GuidePage = lazy(() => import('../features/learn/LearnPages').then((pages) => ({ default: pages.GuidePage })));
+const CertificatePage = lazy(() => import('../features/certificates/CertificatePage'));
 
 function NavigationEffects() {
   const { pathname, hash } = useLocation();
@@ -51,6 +52,8 @@ function NavigationEffects() {
     const stop = () => window.cancelAnimationFrame(frame);
     // Les fiches « Apprendre l'allemand » posent elles-mêmes leur titre et leur description (EVO-088).
     if (pathname.startsWith('/apprendre')) return stop;
+    // La vérification d'un certificat pose son titre (nom du titulaire et niveau une fois le code vérifié).
+    if (pathname === '/certificat' || pathname.startsWith('/certificat/')) return stop;
     const title = pathname.startsWith('/eleve') ? 'Espace élève'
       : pathname.startsWith('/professeur') ? 'Espace professeur'
         : pathname.startsWith('/administration') ? 'Administration'
@@ -111,6 +114,8 @@ function AppLayout() {
           <Route path="/application" element={<InstallPage />} />
           <Route path="/apprendre" element={<LearnHub />} />
           <Route path="/apprendre/:slug" element={<GuidePage />} />
+          <Route path="/certificat" element={<CertificatePage />} />
+          <Route path="/certificat/:code" element={<CertificatePage />} />
           <Route path="/activer-compte" element={<SetPasswordPage invitation />} />
           <Route path="/reinitialiser" element={<SetPasswordPage />} />
           <Route path="/integration" element={<IntegrationPage />} />

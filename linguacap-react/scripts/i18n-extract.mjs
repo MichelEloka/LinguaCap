@@ -62,6 +62,9 @@ const SKIPPED_FILES = [
   // Fiches « Apprendre l'allemand » (EVO-088) et leurs résumés sur la vitrine : contenu pédagogique écrit pour les
   // francophones, affiché sans traduction.
   /^features[\\/]learn[\\/]guides\.ts$/, /^features[\\/]home[\\/]featured-guides\.ts$/,
+  // Certificat LinguaKarl : le document lui-même (dessin, texte du PDF, nom des fichiers), en français pour tous, et ses
+  // encodeurs (QR code, PDF), sans texte affiché.
+  /^features[\\/]certificates[\\/](certificate-art|certificate-export|pdf|qr)\.ts$/,
 ];
 /** Serveur : courriels (envoyés, jamais affichés) et fichiers sans message pour l'interface. */
 const SKIPPED_JAVA = /(Mailer|SupabaseInvites|Mail\w*)\.java$/;
