@@ -99,9 +99,11 @@ public class ReviewQueueResource {
             JsonNode key = quietKey(speech.lessonId(), callerId);
             JsonNode question = key == null ? null : AnswerRules.questions(key).get(speech.questionId());
             String sentence = question == null ? "" : AnswerRules.speakText(question);
+            String levelCode = key == null ? null : keys.levelCode(key.path("versionId").asText(null), callerId);
+            // Niveau connu hors des niveaux enseignables du professeur (EVO-111) : la répétition n'est pas pour lui.
+            if (!CertificationRules.levelAllowed(right, levelCode)) continue;
             items.add(new ReviewItem("speech", speech.id(), speech.learnerId(), right.path("displayName").asText(""),
-                    sentence.isBlank() ? "Prononciation" : "Prononciation : « " + sentence + " »",
-                    key == null ? null : keys.levelCode(key.path("versionId").asText(null), callerId),
+                    sentence.isBlank() ? "Prononciation" : "Prononciation : « " + sentence + " »", levelCode,
                     practiceLesson(speech.lessonId()) ? "practice" : speech.sessionId() == null ? "library" : "session",
                     text(speech.createdAt())));
         }
@@ -124,10 +126,14 @@ public class ReviewQueueResource {
         return setting != null && setting.selfAssess() && submittedAt != null && !submittedAt.isBefore(setting.setAt());
     }
 
-    /** Examens blancs dont les productions attendent l'appelant (même règle que les copies d'examen). */
+    /**
+     * Examens blancs dont les productions attendent l'appelant (même règle que les copies d'examen), dans les niveaux
+     * que son certificat lui permet de corriger (EVO-111).
+     */
     static List<MockStore.Attempt> mockExams(List<MockStore.Attempt> waiting, Map<UUID, JsonNode> rights,
                                              boolean bellOfAdmin) {
-        return waiting.stream().filter(attempt -> handles(rights.get(attempt.learnerId()), bellOfAdmin)).toList();
+        return waiting.stream().filter(attempt -> handles(rights.get(attempt.learnerId()), bellOfAdmin)
+                && CertificationRules.levelAllowed(rights.get(attempt.learnerId()), attempt.levelCode())).toList();
     }
 
     /**
@@ -141,11 +147,17 @@ public class ReviewQueueResource {
         return !bellOfAdmin || !right.hasNonNull("teacherId") && !right.hasNonNull("reviewerId");
     }
 
+    /** Missions qui attendent l'appelant, dans les niveaux que son certificat lui permet de corriger (EVO-111). */
     static List<MissionStore.Mission> missions(List<MissionStore.Mission> waiting, Map<UUID, JsonNode> rights,
                                                 boolean bellOfAdmin) {
-        return waiting.stream().filter(mission -> handles(rights.get(mission.learnerId()), bellOfAdmin)).toList();
+        return waiting.stream().filter(mission -> handles(rights.get(mission.learnerId()), bellOfAdmin)
+                && CertificationRules.levelAllowed(rights.get(mission.learnerId()), mission.levelCode())).toList();
     }
 
+    /**
+     * Répétitions orales qui attendent l'appelant ; leur niveau, lu au catalogue, n'est connu que dans la file
+     * (/assessments/reviews), qui écarte celles hors des niveaux enseignables (EVO-111).
+     */
     static List<SpeechStore.Speech> speeches(List<SpeechStore.Speech> waiting, Map<UUID, JsonNode> rights,
                                              boolean bellOfAdmin) {
         return waiting.stream().filter(speech -> handles(rights.get(speech.learnerId()), bellOfAdmin)).toList();
@@ -219,8 +231,25 @@ public class ReviewQueueResource {
      * Correction, ou administration : canGrade d'Identités, seule source du droit de corriger.
      */
     static boolean canGrade(ServiceClient services, String identityUrl, UUID callerId, UUID learnerId) {
-        JsonNode right = rights(services, identityUrl, callerId, List.of(learnerId)).get(learnerId);
+        JsonNode right = right(services, identityUrl, callerId, learnerId);
         return right != null && right.path("canGrade").asBoolean();
+    }
+
+    /** Droit de l'appelant sur un élève (ligne d'Identités), ou null : élève inconnu, en attente ou supprimé. */
+    static JsonNode right(ServiceClient services, String identityUrl, UUID callerId, UUID learnerId) {
+        return rights(services, identityUrl, callerId, List.of(learnerId)).get(learnerId);
+    }
+
+    /**
+     * Correction d'une production par l'appelant (mission, répétition, examen blanc) : canGrade d'Identités (403 avec
+     * {@code refusal} sinon), puis niveau enseignable (EVO-111 : 403 avec le message d'Identités). Renvoie le droit.
+     */
+    static JsonNode checkReview(ServiceClient services, String identityUrl, UUID callerId, UUID learnerId,
+                                String levelCode, String refusal) {
+        JsonNode right = right(services, identityUrl, callerId, learnerId);
+        if (right == null || !right.path("canGrade").asBoolean()) throw HttpError.forbidden(refusal);
+        CertificationRules.checkLevel(right, levelCode);
+        return right;
     }
 
     private static String text(OffsetDateTime value) {

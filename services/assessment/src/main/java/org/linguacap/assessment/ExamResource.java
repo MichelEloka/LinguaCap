@@ -71,9 +71,10 @@ public class ExamResource {
         UUID callerId = actor.id();
         if (enrollmentId == null) throw HttpError.badRequest("Indiquez le parcours.");
         context(callerId, enrollmentId);
-        List<ExamStore.Attempt> attempts = store.forEnrollment(enrollmentId);
-        return attempts.stream().map(attempt -> reconcile(refreshed(attempt, callerId), callerId))
-                .map(attempt -> summary(mapper, attempt)).toList();
+        List<ExamStore.Attempt> attempts = store.forEnrollment(enrollmentId).stream()
+                .map(attempt -> reconcile(refreshed(attempt, callerId), callerId)).toList();
+        Map<UUID, String> codes = certificates(attempts, callerId);
+        return attempts.stream().map(attempt -> summary(mapper, attempt, codes.get(attempt.id()))).toList();
     }
 
     /** Ouvre la tentative de l'élève, ou reprend la tentative en cours. */
@@ -334,17 +335,26 @@ public class ExamResource {
         return OffsetDateTime.now(ZoneOffset.UTC);
     }
 
+    /**
+     * Tentative lue par son élève, par ceux qui la corrigent ou la lisent (référent, professeur de l'école, correcteur
+     * désigné, administration, correcteur indépendant d'un examen de passage) ou par l'équipe du parcours. Un examen de
+     * passage se lit par le référent et les professeurs de l'école sans pouvoir le corriger (EVO-109).
+     */
     @GET
     @Path("/exams/{id}")
     public ExamView exam(@PathParam("id") UUID id) {
         UUID callerId = actor.id();
         ExamStore.Attempt attempt = store.find(id);
         if (callerId.equals(attempt.learnerId())) {
-            return view(reconcile(refreshed(attempt, callerId), callerId), callerId, true, false);
+            ExamStore.Attempt current = reconcile(refreshed(attempt, callerId), callerId);
+            return view(current, callerId, true, false, certificates(List.of(current), callerId).get(current.id()));
         }
-        boolean grader = canGrade(callerId, attempt.learnerId());
-        if (!grader) context(callerId, attempt.enrollmentId());
-        return view(reconcile(refreshed(attempt, callerId), callerId), callerId, grader, grader);
+        JsonNode right = rights(callerId, List.of(attempt.learnerId())).get(attempt.learnerId());
+        boolean reader = CertificationRules.canRead(right);
+        if (!reader) context(callerId, attempt.enrollmentId());
+        ExamStore.Attempt current = reconcile(refreshed(attempt, callerId), callerId);
+        boolean grader = CertificationRules.mayGrade(current.passage(), right, level(current));
+        return view(current, callerId, reader, grader, certificates(List.of(current), callerId).get(current.id()));
     }
 
     /** Enregistre les réponses en cours : la tentative reprend là où l'élève l'a laissée. */
@@ -445,29 +455,58 @@ public class ExamResource {
         Map<UUID, JsonNode> rights = ReviewQueueResource.rights(services, identityUrl, callerId,
                 waiting.stream().map(ExamStore.Attempt::learnerId).toList());
         List<QueueItem> queue = new ArrayList<>();
-        for (ExamStore.Attempt attempt : gradable(waiting, rights, false)) {
+        for (ExamStore.Attempt attempt : waiting) {
             JsonNode right = rights.get(attempt.learnerId());
+            if (!queued(attempt, right, false)) continue;
             queue.add(new QueueItem(attempt.id(), attempt.learnerId(), right.path("displayName").asText(), attempt.kind(),
                     attempt.number(), attempt.definition().path("levelCode").asText(null),
                     attempt.definition().path("title").asText(), text(attempt.submittedAt()), text(attempt.dueAt()),
-                    attempt.onTime(), variantLabel(attempt)));
+                    attempt.onTime(), variantLabel(attempt), attempt.passage()));
         }
         return queue;
     }
 
     /**
-     * Copies que l'appelant corrige, d'après ses droits chez Identités (référent, correcteur désigné, administration).
-     * {@code bellOfAdmin} : compte de la cloche de l'administration, réduit aux élèves sans référent ni correcteur (Q3).
-     * Règle partagée par la file /assessments/grading et la route interne d'attention.
+     * Copie qui attend l'appelant, d'après ses droits chez Identités. Examen de passage (EVO-109) : le correcteur
+     * indépendant seulement (canGradeCertification) ; la cloche de l'administration ne compte que les élèves sans
+     * correcteur désigné indépendant. Autres copies : référent, professeur de l'école, correcteur désigné,
+     * administration (cloche : élèves sans référent ni correcteur, Q3), dans les niveaux que le certificat du
+     * professeur lui permet de corriger (EVO-111).
+     */
+    static boolean queued(ExamStore.Attempt attempt, JsonNode right, boolean bellOfAdmin) {
+        if (attempt.passage()) return CertificationRules.handlesCertification(right, bellOfAdmin);
+        return ReviewQueueResource.handles(right, bellOfAdmin) && CertificationRules.levelAllowed(right, level(attempt));
+    }
+
+    /**
+     * Copies hors examen de passage que l'appelant corrige ; {@code bellOfAdmin} : compte de la cloche de
+     * l'administration (Q3). Règle partagée par la file /assessments/grading et la route interne d'attention.
      */
     static List<ExamStore.Attempt> gradable(List<ExamStore.Attempt> waiting, Map<UUID, JsonNode> rights, boolean bellOfAdmin) {
-        return waiting.stream().filter(attempt -> ReviewQueueResource.handles(rights.get(attempt.learnerId()), bellOfAdmin))
-                .toList();
+        return waiting.stream().filter(attempt -> !attempt.passage()
+                && queued(attempt, rights.get(attempt.learnerId()), bellOfAdmin)).toList();
+    }
+
+    /** Copies d'examen de passage qui attendent l'appelant comme correcteur indépendant (EVO-109). */
+    static List<ExamStore.Attempt> certificationCopies(List<ExamStore.Attempt> waiting, Map<UUID, JsonNode> rights,
+                                                       boolean bellOfAdmin) {
+        return waiting.stream().filter(attempt -> attempt.passage()
+                && queued(attempt, rights.get(attempt.learnerId()), bellOfAdmin)).toList();
+    }
+
+    /** Niveau d'une copie (A1 à C2) lu dans la définition figée, ou null. */
+    static String level(ExamStore.Attempt attempt) {
+        if (attempt == null || attempt.definition() == null) return null;
+        String code = CertificationRules.normalize(attempt.definition().path("levelCode").asText(null));
+        return code != null ? code : CertificationRules.normalize(attempt.definition().path("levelId").asText(null));
     }
 
     /**
      * Correction par compétence (DEV-069, DEV-070) : chaque critère de la grille est noté, avec un commentaire par
      * partie et une appréciation générale. Le résultat et la décision sont calculés une fois toutes les parties notées.
+     * Examen de passage (EVO-109) : correcteur indépendant seulement (403 sinon) ; validé, il donne le certificat
+     * LinguaKarl du niveau (Identités), sans que l'indisponibilité d'Identités n'annule la correction. Autres copies :
+     * dans les niveaux que le certificat du professeur lui permet de corriger (EVO-111, 403 avec le message d'Identités).
      */
     @POST
     @Path("/exams/{id}/grading")
@@ -475,10 +514,8 @@ public class ExamResource {
     public ExamView grade(@PathParam("id") UUID id, GradingRequest request) {
         UUID graderId = actor.id();
         ExamStore.Attempt attempt = store.find(id);
-        if (!canGrade(graderId, attempt.learnerId())) {
-            throw HttpError.forbidden("Seuls les professeurs de l’élève, son correcteur désigné et l’administration"
-                    + " corrigent cette tentative.");
-        }
+        JsonNode right = rights(graderId, List.of(attempt.learnerId())).get(attempt.learnerId());
+        CertificationRules.checkGrade(attempt.passage(), right, level(attempt));
         if (!"submitted".equals(attempt.status())) {
             throw HttpError.conflict("graded".equals(attempt.status()) ? "Cette tentative est déjà corrigée."
                     : "Cette tentative n’est pas encore remise.");
@@ -523,7 +560,54 @@ public class ExamResource {
         ArrayNode review = ExamRules.review(mapper, track, result.weakCompetences());
         ExamStore.Attempt graded = store.grade(id, graderId, grading, result, review, feedback, sections);
         notifyLearning(graded, "graded", graderId);
-        return view(graded, graderId, true, true);
+        String code = null;
+        if (CertificationRules.issues(graded)) {
+            if (CertificationRules.certifiedLevel(graded.definition()) == null) {
+                LOG.warn("Validated passage exam outside A1 to B2: no LinguaKarl certificate");
+            } else {
+                code = issue(graded, graderId);
+            }
+        }
+        return view(graded, graderId, true, true, code);
+    }
+
+    /**
+     * Certificats LinguaKarl des tentatives (EVO-108) : codes déjà délivrés ; un examen de passage validé sans
+     * certificat (Identités indisponible à la correction) le redemande, Identités délivrant une seule fois par tentative.
+     * Une indisponibilité laisse la tentative sans code, redemandé à la lecture suivante.
+     */
+    private Map<UUID, String> certificates(List<ExamStore.Attempt> attempts, UUID callerId) {
+        List<ExamStore.Attempt> issuing = attempts.stream().filter(CertificationRules::issues).toList();
+        if (issuing.isEmpty()) return Map.of();
+        Map<UUID, String> codes = new HashMap<>(store.certificateCodes(issuing.stream().map(ExamStore.Attempt::id).toList()));
+        for (ExamStore.Attempt attempt : issuing) {
+            if (codes.containsKey(attempt.id()) || CertificationRules.certifiedLevel(attempt.definition()) == null) continue;
+            String code = issue(attempt, callerId);
+            if (code != null) codes.put(attempt.id(), code);
+        }
+        return codes;
+    }
+
+    /**
+     * Demande le certificat à Identités (POST /v1/internal/identity/certificates, rejouable) et garde son code ; null si
+     * Identités ne l'a pas délivré (indisponible, refus) : la correction reste acquise.
+     */
+    private String issue(ExamStore.Attempt attempt, UUID callerId) {
+        ObjectNode body = CertificationRules.request(mapper, attempt);
+        if (body == null) return null;
+        try {
+            var result = services.exchange(identityUrl, "/v1/internal/identity/certificates", "POST", callerId, body, "",
+                    "", false, actor.requestId());
+            String code = result.status() == 200 ? CertificationRules.code(result.body()) : null;
+            if (code == null) {
+                LOG.warnf("Identity certificate issuance returned HTTP %d", result.status());
+                return null;
+            }
+            return store.saveCertificate(attempt.id(), attempt.learnerId(), code);
+        } catch (WebApplicationException error) {
+            LOG.warn("Identity certificate issuance unavailable");
+            return null;
+        }
     }
 
     /**
@@ -564,11 +648,6 @@ public class ExamResource {
         Map<UUID, JsonNode> rights = new HashMap<>();
         for (JsonNode right : list) rights.put(UUID.fromString(right.path("learnerId").asText()), right);
         return rights;
-    }
-
-    private boolean canGrade(UUID callerId, UUID learnerId) {
-        JsonNode right = rights(callerId, List.of(learnerId)).get(learnerId);
-        return right != null && right.path("canGrade").asBoolean();
     }
 
     /** Appel interne avec le jeton de l'utilisateur (politiques Storage) ; les refus métier sont relayés tels quels. */
@@ -620,7 +699,15 @@ public class ExamResource {
         return attempt;
     }
 
+    /** Vue d'une tentative avec le code de son certificat LinguaKarl déjà délivré (examen de passage validé), ou null. */
     private ExamView view(ExamStore.Attempt attempt, UUID callerId, boolean withFiles, boolean grader) {
+        String code = CertificationRules.issues(attempt)
+                ? store.certificateCodes(List.of(attempt.id())).get(attempt.id()) : null;
+        return view(attempt, callerId, withFiles, grader, code);
+    }
+
+    private ExamView view(ExamStore.Attempt attempt, UUID callerId, boolean withFiles, boolean grader,
+                          String certificateCode) {
         boolean owner = callerId.equals(attempt.learnerId());
         boolean graded = "graded".equals(attempt.status());
         // Examen de passage : l'élève ne reçoit que les parties de l'épreuve en cours (aucune après la remise).
@@ -643,7 +730,7 @@ public class ExamResource {
                 text(attempt.startedAt()), text(attempt.submittedAt()), attempt.onTime(), result,
                 grader && "submitted".equals(attempt.status()), rule(attempt), variantLabel(attempt),
                 attempt.passage() ? ExamRules.sectionStates(attempt.sections(), owner, graded) : mapper.createArrayNode(),
-                text(attempt.retakeAfter()));
+                text(attempt.retakeAfter()), CertificationRules.issues(attempt) ? certificateCode : null);
     }
 
     private static String rule(ExamStore.Attempt attempt) {
@@ -712,13 +799,13 @@ public class ExamResource {
         return comments;
     }
 
-    private static ExamSummary summary(ObjectMapper mapper, ExamStore.Attempt attempt) {
+    private static ExamSummary summary(ObjectMapper mapper, ExamStore.Attempt attempt, String certificateCode) {
         return new ExamSummary(attempt.id(), attempt.kind(), attempt.number(), attempt.status(),
                 attempt.definition().path("title").asText(), text(attempt.startedAt()), text(attempt.submittedAt()),
                 text(attempt.dueAt()), text(attempt.gradedAt()), attempt.onTime(), attempt.percent(), attempt.decision(),
                 rule(attempt), variantLabel(attempt), text(attempt.retakeAfter()),
                 attempt.passage() && "graded".equals(attempt.status()) ? ExamRules.sectionScores(mapper, attempt.sections())
-                        : null);
+                        : null, CertificationRules.issues(attempt) ? certificateCode : null);
     }
 
     private static String text(OffsetDateTime value) {
@@ -750,20 +837,27 @@ public class ExamResource {
      * rule : course ou passage ; variantLabel : « Sujet B » (passage) ; sections : état des épreuves d'un examen de
      * passage [{section, label, minutes, maxPoints, passPercent, status, startBy, startedAt, deadline, submittedAt,
      * extraMinutes, reopenedAt}] ([] sinon) ; retakeAfter : nouvel essai permis à partir de cette date (passage à
-     * consolider).
+     * consolider). Examen de passage (EVO-109) : canGrade n'est vrai que pour le correcteur indépendant ;
+     * certificateCode : code du certificat LinguaKarl délivré à la réussite (LK-B1-XXXX-XXXX), null tant qu'il ne l'est
+     * pas et hors examen de passage validé.
      */
     public record ExamView(UUID id, UUID enrollmentId, UUID learnerId, String kind, int number, String status,
                            JsonNode definition, JsonNode answers, JsonNode texts, List<Recording> recordings,
                            Map<String, String> media, JsonNode closedScores, String dueAt, String startedAt,
                            String submittedAt, boolean onTime, Result result, boolean canGrade, String rule,
-                           String variantLabel, JsonNode sections, String retakeAfter) {}
+                           String variantLabel, JsonNode sections, String retakeAfter, String certificateCode) {}
 
+    /** certificateCode : code du certificat LinguaKarl d'un examen de passage validé, ou null (EVO-108). */
     public record ExamSummary(UUID id, String kind, int number, String status, String title, String startedAt,
                               String submittedAt, String dueAt, String gradedAt, boolean onTime, Integer percent,
                               String decision, String rule, String variantLabel, String retakeAfter,
-                              JsonNode sectionScores) {}
+                              JsonNode sectionScores, String certificateCode) {}
 
-    /** variantLabel : « Sujet B » pour un examen de passage, null sinon. */
+    /**
+     * variantLabel : « Sujet B » pour un examen de passage, null sinon ; certification : copie d'un examen de passage,
+     * corrigée par un correcteur indépendant (EVO-109).
+     */
     public record QueueItem(UUID id, UUID learnerId, String learnerName, String kind, int number, String levelCode,
-                            String title, String submittedAt, String dueAt, boolean onTime, String variantLabel) {}
+                            String title, String submittedAt, String dueAt, boolean onTime, String variantLabel,
+                            boolean certification) {}
 }

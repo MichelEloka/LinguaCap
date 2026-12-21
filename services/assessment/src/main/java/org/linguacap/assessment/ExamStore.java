@@ -13,7 +13,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.jboss.logging.Logger;
 import org.linguacap.common.HttpError;
@@ -91,6 +94,50 @@ class ExamStore {
                 query.setString(1, state);
                 query.setObject(2, id);
                 return query.executeUpdate();
+            }
+        });
+    }
+
+    /**
+     * Codes des certificats LinguaKarl délivrés pour ces tentatives (EVO-108, assessment.exam_certificates) ; une
+     * tentative sans certificat est absente.
+     */
+    Map<UUID, String> certificateCodes(Collection<UUID> attemptIds) {
+        Map<UUID, String> codes = new HashMap<>();
+        if (attemptIds == null || attemptIds.isEmpty()) return codes;
+        return read("read exam certificates", connection -> {
+            try (var query = connection.prepareStatement(
+                    "select attempt_id, code from assessment.exam_certificates where attempt_id = any(?)")) {
+                query.setArray(1, connection.createArrayOf("uuid", attemptIds.toArray(UUID[]::new)));
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) codes.put(rows.getObject("attempt_id", UUID.class), rows.getString("code"));
+                }
+            }
+            return codes;
+        });
+    }
+
+    /**
+     * Certificat délivré par Identités pour la tentative : gardé une fois (un rejeu garde le premier code). Renvoie le
+     * code enregistré.
+     */
+    String saveCertificate(UUID attemptId, UUID learnerId, String code) {
+        return transaction("save exam certificate", connection -> {
+            try (var insert = connection.prepareStatement("""
+                    insert into assessment.exam_certificates (attempt_id, learner_id, code) values (?, ?, ?)
+                    on conflict (attempt_id) do nothing
+                    """)) {
+                insert.setObject(1, attemptId);
+                insert.setObject(2, learnerId);
+                insert.setString(3, code);
+                insert.executeUpdate();
+            }
+            try (var query = connection.prepareStatement(
+                    "select code from assessment.exam_certificates where attempt_id = ?")) {
+                query.setObject(1, attemptId);
+                try (var rows = query.executeQuery()) {
+                    return rows.next() ? rows.getString(1) : code;
+                }
             }
         });
     }

@@ -102,11 +102,14 @@ public class MissionResource {
         UUID callerId = actor.id();
         MissionStore.Mission mission = store.find(missionId);
         if (callerId.equals(mission.learnerId())) return view(mission, callerId, false, true);
-        if (!ReviewQueueResource.canGrade(services, identityUrl, callerId, mission.learnerId())) {
+        JsonNode right = ReviewQueueResource.right(services, identityUrl, callerId, mission.learnerId());
+        if (right == null || !right.path("canGrade").asBoolean()) {
             throw HttpError.forbidden("Seuls l’élève, ses professeurs, son correcteur désigné et l’administration"
                     + " consultent cette mission.");
         }
-        return view(mission, callerId, MissionRules.SUBMITTED.equals(mission.status()), true);
+        // Lecture permise ; le retour seulement dans les niveaux enseignables du professeur (EVO-111).
+        return view(mission, callerId, MissionRules.SUBMITTED.equals(mission.status())
+                && CertificationRules.levelAllowed(right, mission.levelCode()), true);
     }
 
     /** Brouillon : texte (3 000 caractères au plus, et la limite de la mission) et points cochés de la liste. */
@@ -192,10 +195,10 @@ public class MissionResource {
     public MissionView review(@PathParam("missionId") UUID missionId, ReviewRequest request) {
         UUID callerId = actor.id();
         MissionStore.Mission mission = store.find(missionId);
-        if (!ReviewQueueResource.canGrade(services, identityUrl, callerId, mission.learnerId())) {
-            throw HttpError.forbidden("Seuls les professeurs de l’élève, son correcteur désigné et l’administration"
-                    + " donnent un retour sur cette mission.");
-        }
+        // EVO-111 : un professeur ne corrige que les niveaux que son certificat lui permet d'enseigner.
+        ReviewQueueResource.checkReview(services, identityUrl, callerId, mission.learnerId(), mission.levelCode(),
+                "Seuls les professeurs de l’élève, son correcteur désigné et l’administration"
+                        + " donnent un retour sur cette mission.");
         if (request == null) throw HttpError.badRequest("Indiquez « validée » ou « à reprendre ».");
         String comment = MissionRules.checkReview(request.decision(), request.comment());
         MissionRules.Grade grade = MissionRules.checkPoints(mission.definition(), request.points());

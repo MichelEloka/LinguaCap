@@ -381,6 +381,7 @@ public class MockExamResource {
             throw HttpError.forbidden("Votre professeur ou votre correcteur corrige cet examen blanc.");
         }
         JsonNode right = graderRight(graderId, attempt);
+        CertificationRules.checkLevel(right, attempt.levelCode());
         attempt = refreshed(attempt, graderId);
         checkGradable(attempt, false);
         if (request == null) throw HttpError.badRequest("Notez chaque partie de la grille.");
@@ -551,7 +552,9 @@ public class MockExamResource {
             grading.put("graderRole", attempt.graderRole());
         }
         boolean submitted = MockRules.SUBMITTED.equals(attempt.status());
-        boolean canGrade = !owner && right != null && right.path("canGrade").asBoolean() && submitted && !attempt.selfAssessed();
+        // EVO-111 : un professeur ne corrige que les niveaux que son certificat lui permet d'enseigner.
+        boolean canGrade = !owner && right != null && right.path("canGrade").asBoolean() && submitted && !attempt.selfAssessed()
+                && CertificationRules.levelAllowed(right, attempt.levelCode());
         boolean canSelfAssess = owner && submitted && attempt.selfAssessed();
         return new MockExam(attempt.id(), attempt.learnerId(), attempt.levelCode(), attempt.source(), attempt.subjectKey(),
                 attempt.definition().path("title").asText(""), attempt.definition().path("format"), attempt.status(),
