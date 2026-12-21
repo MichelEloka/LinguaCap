@@ -26,10 +26,10 @@ test('file à vérifier : contrôles, scan, site officiel, refus motivé puis v�
   await expect(rows(page).getByRole('listitem').filter({ hasText: 'Olivier Marchand' })).toContainText('Contrôles sans alerte');
   await expect(rows(page).getByRole('listitem').filter({ hasText: 'Hugo Petit' })).toContainText('1 point à contrôler');
 
-  // Hugo : numéro trop court ; scan affiché, site officiel ; refus sans motif impossible, puis motivé.
+  // Hugo : certificat ancien (contrôle `issued_long_ago` d'Identités) ; scan affiché, site officiel ; refus sans motif impossible, puis motivé.
   await page.getByRole('button', { name: 'Examiner le certificat de Hugo Petit' }).click();
   const hugo = page.getByRole('dialog', { name: 'Certificat de Hugo Petit' });
-  await expect(hugo).toContainText('Numéro plus court que ceux de cet organisme : comparez-le au certificat.');
+  await expect(hugo).toContainText('Certificat délivré il y a plus de 15 ans : vérifiez qu’il est toujours reconnu.');
   await expect(hugo.getByRole('link', { name: 'Vérifier sur le site officiel' })).toHaveAttribute('href', 'https://www.goethe.de/verify');
   await expect(hugo.getByText('Saisissez le numéro et la date sur le service de vérification du Goethe-Institut.')).toBeVisible();
   await expect(hugo.getByRole('img', { name: 'Scan du certificat Goethe-Institut B1 de Hugo Petit' })).toBeVisible();
@@ -37,7 +37,7 @@ test('file à vérifier : contrôles, scan, site officiel, refus motivé puis v�
   await hugo.getByRole('button', { name: 'Refuser…' }).click();
   await hugo.getByRole('button', { name: 'Refuser le certificat' }).click();
   await expect(hugo.getByRole('alert')).toHaveText('Indiquez le motif du refus.');
-  await hugo.getByLabel('Motif du refus').fill('Le numéro B1-77 ne figure pas sur le service du Goethe-Institut.');
+  await hugo.getByLabel('Motif du refus').fill('Le numéro GZB1-2009-004512 ne figure pas sur le service du Goethe-Institut.');
   await hugo.getByRole('button', { name: 'Refuser le certificat' }).click();
   await expect(page.getByRole('status').getByText('Certificat de Hugo Petit refusé : le motif lui est envoyé et le scan est effacé.')).toBeVisible();
 
@@ -64,7 +64,7 @@ test('file à vérifier : contrôles, scan, site officiel, refus motivé puis v�
   await page.goto('/espace/profil?onglet=certificats&as=eleve-autonome');
   const refused = page.getByRole('article', { name: 'Certificat Goethe-Institut B1' });
   await expect(refused.getByText('Refusé', { exact: true })).toBeVisible(FIRST_LOAD);
-  await expect(refused).toContainText('Motif : Le numéro B1-77 ne figure pas sur le service du Goethe-Institut.');
+  await expect(refused).toContainText('Motif : Le numéro GZB1-2009-004512 ne figure pas sur le service du Goethe-Institut.');
 });
 
 test('retrait d’un certificat LinguaKarl : motif obligatoire, page publique, titulaire prévenu', async ({ page }) => {

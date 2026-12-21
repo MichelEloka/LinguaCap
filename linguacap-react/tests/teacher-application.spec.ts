@@ -18,6 +18,9 @@ async function apply(page: Page, button: string) {
   await card.getByRole('button', { name: button }).click();
   await card.getByLabel('Votre projet d’enseignement').fill(MOTIVATION);
   await card.getByRole('button', { name: 'Envoyer ma demande' }).click();
+  await expect(card.getByRole('alert')).toHaveText('Confirmez que vous êtes majeur pour devenir professeur.');
+  await card.getByLabel('J’ai 18 ans ou plus').check();
+  await card.getByRole('button', { name: 'Envoyer ma demande' }).click();
   await expect(page.getByRole('status').getByText('Demande envoyée : l’équipe LinguaKarl vous répondra dans votre cloche.')).toBeVisible();
   await expect(card).toContainText(/Demande envoyée le /);
 }

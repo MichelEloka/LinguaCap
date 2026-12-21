@@ -178,7 +178,7 @@ function seed(): CertificatesData {
       external(CERT_IDS.olivierTelc, CERT_IDS.olivier, 'telc', 'B1', '4721-0938-1150', '2021-05-28', 'pending', 2, null),
       external(CERT_IDS.elodieOsd, CERT_IDS.elodie, 'osd', 'B1', 'ZB1-55120', '2020-02-11', 'refused', 12,
         { days: 9, reason: 'Le numéro ne figure pas dans le registre de l’ÖSD : déposez une copie lisible du certificat complet.' }),
-      external(CERT_IDS.hugoGoethe, IDS.autonome, 'goethe', 'B1', 'B1-77', '2025-09-30', 'pending', 1, null),
+      external(CERT_IDS.hugoGoethe, IDS.autonome, 'goethe', 'B1', 'GZB1-2009-004512', '2009-04-03', 'pending', 1, null),
     ],
     documents: [],
     applications: [],
@@ -259,16 +259,20 @@ const externalView = (item: ExternalRec) => ({
   submittedAt: item.submittedAt, decidedAt: item.decidedAt, refusalReason: item.refusalReason, fileAvailable: item.status === 'pending' && !item.fileErased,
 });
 const normalizedNumber = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-/** Contrôles automatiques : ce qui mérite l'attention de l'administrateur (liste vide : rien à signaler). */
+/**
+ * Contrôles automatiques, codes d'Identités (`LanguageCertificateCheck`, liste vide : rien à signaler) : même numéro sur un
+ * autre compte, organisme hors liste, certificat délivré il y a plus de 15 ans. Le reste (niveau, forme du numéro, date
+ * future) est refusé dès le dépôt.
+ */
 function checksOf(item: ExternalRec): string[] {
   const checks: string[] = [];
-  if (rank(item.levelCode) < rank('B1')) checks.push('Niveau inférieur à B1 : ce certificat ne permet pas d’enseigner.');
-  if (item.organization === 'other') checks.push('Organisme non reconnu automatiquement : vérifiez qu’il délivre des certificats d’allemand.');
-  if (normalizedNumber(item.certificateNumber).length < 6) checks.push('Numéro plus court que ceux de cet organisme : comparez-le au certificat.');
-  if (item.issuedOn > new Date().toISOString().slice(0, 10)) checks.push('Date de délivrance dans le futur.');
   const twin = data().external.find((other) => other.id !== item.id && other.userId !== item.userId && other.organization === item.organization
     && other.status !== 'withdrawn' && normalizedNumber(other.certificateNumber) === normalizedNumber(item.certificateNumber));
-  if (twin) checks.push(`Le même numéro figure sur le certificat d’un autre compte (${nameOf(twin.userId)}).`);
+  if (twin) checks.push('duplicate');
+  if (item.organization === 'other') checks.push('organization_other');
+  const limit = new Date();
+  limit.setUTCFullYear(limit.getUTCFullYear() - 15);
+  if (item.issuedOn < limit.toISOString().slice(0, 10)) checks.push('issued_long_ago');
   return checks;
 }
 const nameOf = (userId: string) => userById(userId)?.displayName ?? EXTRA_NAMES[userId] ?? 'Compte supprimé';
@@ -557,6 +561,7 @@ function apply({ actor, body }: Context) {
   if (lastApplication(actor.id)?.status === 'pending') throw conflict('Votre demande attend déjà la réponse de l’équipe LinguaKarl.');
   const refusal = eligibility(actor);
   if (refusal) throw learnerUnder15(actor.id) ? forbidden(refusal) : conflict(refusal);
+  if (body.adult !== true) throw invalid('Confirmez que vous êtes majeur pour devenir professeur.');
   const motivation = typeof body.motivation === 'string' ? body.motivation.trim() : '';
   if ([...motivation].length < MOTIVATION.min) throw invalid(`Présentez votre projet en ${MOTIVATION.min} caractères au moins.`);
   if ([...motivation].length > MOTIVATION.max) throw invalid(`Votre présentation compte ${MOTIVATION.max} caractères au plus.`);

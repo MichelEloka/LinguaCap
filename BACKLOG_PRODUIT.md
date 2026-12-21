@@ -85,6 +85,10 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-106 | Avis et rappels des écoles (rattachement, invitations de professeurs, départs, demandes en attente) | P0 · ✅ livré | S | EVO-103 |
 | EVO-107 | Référencement Google : pages publiques prérendues, titres, descriptions, données structurées, plan du site, pages de destination | P0 · ✅ livré | M | EVO-088 |
 | EVO-112 | Nouveau nom : LinguaCap devient LinguaKarl (textes, logo, courriels, application Android, contenus, textes juridiques) | P0 · ✅ livré | S | — |
+| EVO-108 | Certificat LinguaKarl délivré à la réussite de l’examen de passage (A1 à B2) : code vérifiable par tous, page publique, QR code, impression, PDF et image ; retrait par l’administration | P0 · ✅ fait, à déployer | L | EVO-020 |
+| EVO-109 | Professeurs certifiés : certificat de niveau B1 au moins, niveaux enseignés strictement inférieurs, correction indépendante des examens de passage | P0 · ✅ fait, à déployer | L | EVO-108 |
+| EVO-110 | Certificats externes (Goethe, telc, ÖSD, TestDaF, DSH) déposés et vérifiés par l’administration ; 30 jours et rappels pour les professeurs déjà inscrits | P0 · ✅ fait, à déployer | M | EVO-109 |
+| EVO-111 | « Devenir professeur » : élève majeur certifié LinguaKarl B1 ou plus, demande validée par l’administration | P0 · ✅ fait, à déployer | S | EVO-108 |
 | EVO-113 | Nouveau domaine linguakarl.emichfer.org ; l’ancien redirige ses pages, garde l’API et retire son service worker | P0 · ✅ fait, à déployer | S | EVO-112 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
@@ -738,6 +742,21 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   Android et le logo complet (« Karl » dans le vert et le dessin d’origine) prennent le nom LinguaKarl ; textes juridiques
   en version du 21/12/2026 (« LinguaCap devient LinguaKarl : seul le nom change »). Les identifiants techniques (domaine,
   services, paquets, clés de stockage) restent inchangés. Script rejouable : `.travail/renommer-linguakarl.py`.
+- ✅ **EVO-108 à EVO-111 Certificats et professeurs certifiés.** *Fait, à déployer.* Décisions du 16/12/2026.
+  - **Certificat LinguaKarl (EVO-108)** : délivré automatiquement à la réussite de l’examen de passage d’un niveau (A1 à
+    B2), code unique `LK-<niveau>-XXXX-XXXX` vérifiable par tous sur `/certificat/<code>` (page jamais indexée, sans
+    publicité), QR code, impression, PDF et image ; visible sur le profil ; retrait motivé par l’administration.
+  - **Professeurs certifiés (EVO-109)** : certificat de niveau B1 au moins ; un professeur n’enseigne et ne corrige que
+    des niveaux strictement inférieurs au sien (B1 → A1 et A2 ; B2 → A1 à B1 ; C1 ou C2 → A1 à B2). L’écrit et l’oral de
+    l’examen de passage sont corrigés par un correcteur indépendant (droit délégable `certificates.grade`), jamais par
+    le référent de l’élève ni par son école. Annuaire : « Certifié B2 · Goethe-Institut ».
+  - **Certificats externes (EVO-110)** : dépôt du scan (Goethe, telc, ÖSD, TestDaF, DSH, autre), contrôles automatiques
+    (doublon entre comptes, organisme hors liste, certificat ancien), vérification sur le site officiel par
+    l’administration (droit délégable `certificates.verify`), scan effacé après la décision. Professeurs déjà inscrits :
+    30 jours à partir de la mise en production, rappels ; ensuite ils gardent leurs élèves mais quittent l’annuaire et
+    n’en accueillent plus de nouveaux.
+  - **Devenir professeur (EVO-111)** : élève majeur titulaire du certificat LinguaKarl B1 ou plus ; demande validée par
+    l’administration (droit `signups.decide`) ; le compte devient professeur, certificats et historique gardés.
 - ✅ **EVO-113 Nouveau domaine : linguakarl.emichfer.org.** *Fait, à déployer.* Demande du 21/12/2026 : le site passe de
   linguacap.emichfer.org à linguakarl.emichfer.org (domaine personnalisé du Worker). L’ancien domaine redirige
   définitivement (301) chaque page vers la même adresse du nouveau, liens des courriels déjà envoyés compris ; il continue

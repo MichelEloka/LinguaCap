@@ -23,6 +23,7 @@ export function TeacherApplicationCard({ token, bestLevel }: { token: string; be
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
   const [motivation, setMotivation] = useState('');
+  const [adult, setAdult] = useState(false);
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
   const [writing, setWriting] = useState(false);
@@ -49,11 +50,16 @@ export function TeacherApplicationCard({ token, bestLevel }: { token: string; be
       setFormError(`Votre présentation compte ${CERTIFICATE_LIMITS.motivation} caractères au plus.`);
       return;
     }
+    if (!adult) {
+      setFormError('Confirmez que vous êtes majeur pour devenir professeur.');
+      return;
+    }
     setBusy(true);
     setFormError('');
     try {
-      setApplication(await sendTeacherApplication(token, text, ['de']));
+      setApplication(await sendTeacherApplication(token, text, ['de'], adult));
       setMotivation('');
+      setAdult(false);
       setWriting(false);
       toast('Demande envoyée : l’équipe LinguaKarl vous répondra dans votre cloche.');
     } catch (failure) {
@@ -147,6 +153,10 @@ export function TeacherApplicationCard({ token, bestLevel }: { token: string; be
               {count} / {CERTIFICATE_LIMITS.motivation} · {CERTIFICATE_LIMITS.minMotivation} caractères au moins
             </small>
           </div>
+          <label className="lcert-check" htmlFor={`${id}-adult`}>
+            <input id={`${id}-adult`} type="checkbox" checked={adult} disabled={busy} onChange={(event) => setAdult(event.target.checked)} />
+            <span>J’ai 18 ans ou plus</span>
+          </label>
           {formError && <p className="inline-message warning" role="alert">{formError}</p>}
           <div className="mn-confirm-actions">
             <button type="button" className="btn btn-outline" disabled={busy} onClick={() => { setWriting(false); setFormError(''); }}>Annuler</button>

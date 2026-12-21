@@ -24,7 +24,7 @@ const APP_SHELL = '/__linguacap-app-shell';
 const ASSET_LIST = '/asset-list.json';
 
 /**
- * Ancien domaine (LinguaCap, jusqu'au 21/12/2026) : le site a déménagé sur linguakarl.emichfer.org et l'ancien domaine
+ * Ancien domaine du site, anciennement LinguaCap (jusqu'au 21/12/2026) : le site a déménagé sur linguakarl.emichfer.org et l'ancien domaine
  * redirige ses pages. Cette version du service worker, servie sur place à l'ancien domaine, s'y retire : onglets ouverts
  * renvoyés à la même adresse du nouveau domaine, abonnement aux notifications résilié (à réactiver sur le nouveau
  * domaine, sans doublon), caches vidés, enregistrement retiré.

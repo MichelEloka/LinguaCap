@@ -317,9 +317,23 @@ export function parseAdminCertificate(raw: unknown): AdminLanguageCertificate | 
     id: raw.id, user: personOf(raw.user), organization, organizationLabel: textOrNull(raw.organizationLabel) ?? organizationLabels[organization],
     levelCode: level, certificateNumber: text(raw.certificateNumber), issuedOn: text(raw.issuedOn), submittedAt: text(raw.submittedAt),
     status: externalStatusOf(raw.status), verifyUrl: verifyUrl && /^https:\/\//.test(verifyUrl) ? verifyUrl : null,
-    checks: strings(raw.checks).map((item) => item.trim()).filter(Boolean), fileAvailable: raw.fileAvailable === true,
+    checks: strings(raw.checks).map(checkText).filter((item): item is string => item !== null), fileAvailable: raw.fileAvailable === true,
     decidedAt: textOrNull(raw.decidedAt), decidedByName: textOrNull(raw.decidedByName), refusalReason: textOrNull(raw.refusalReason),
   };
+}
+
+/** Contrôles automatiques d'un dépôt, codes d'Identités (`LanguageCertificateCheck`), en clair pour l'administrateur. */
+export const certificateCheckLabels: Record<string, string> = {
+  duplicate: 'Ce numéro de certificat est aussi déposé sur un autre compte.',
+  organization_other: 'Organisme hors liste : vérifiez qu’il existe et qu’il délivre bien ce niveau.',
+  issued_long_ago: 'Certificat délivré il y a plus de 15 ans : vérifiez qu’il est toujours reconnu.',
+};
+/** Libellé d'un contrôle : code connu traduit, phrase gardée telle quelle, code inconnu écarté. */
+function checkText(item: string): string | null {
+  const value = item.trim();
+  if (!value) return null;
+  if (certificateCheckLabels[value]) return certificateCheckLabels[value];
+  return /^[a-z_]+$/.test(value) ? null : value;
 }
 
 const applicationStatuses = new Set(['none', 'pending', 'approved', 'refused']);
@@ -334,8 +348,11 @@ export function parseTeacherApplication(raw: unknown): TeacherApplication {
 }
 export function parseAdminTeacherApplication(raw: unknown): AdminTeacherApplication | null {
   if (!isObject(raw) || typeof raw.id !== 'string') return null;
+  // Identités : `certificateCode` et `levelCode` à plat (contrat 1.37.0) ; forme imbriquée `certificate` acceptée aussi.
   const certificate = isObject(raw.certificate) && typeof raw.certificate.code === 'string'
-    ? { code: raw.certificate.code, levelCode: text(raw.certificate.levelCode), issuedAt: textOrNull(raw.certificate.issuedAt) } : null;
+    ? { code: raw.certificate.code, levelCode: text(raw.certificate.levelCode), issuedAt: textOrNull(raw.certificate.issuedAt) }
+    : typeof raw.certificateCode === 'string' && raw.certificateCode
+      ? { code: raw.certificateCode, levelCode: text(raw.levelCode), issuedAt: null } : null;
   const status = raw.status === 'approved' || raw.status === 'refused' ? raw.status : 'pending';
   return {
     id: raw.id, user: personOf(raw.user), motivation: text(raw.motivation), languages: strings(raw.languages), certificate, status,
@@ -513,8 +530,9 @@ export async function fetchTeacherApplication(token: string): Promise<TeacherApp
     throw error;
   }
 }
-export async function sendTeacherApplication(token: string, motivation: string, languages: string[]): Promise<TeacherApplication> {
-  return parseTeacherApplication(await requestApi('/me/teacher-application', token, { method: 'POST', body: { motivation, languages } }));
+/** Demande de l'élève, avec sa déclaration d'être majeur (`adult`, exigée par Identités : 400 sinon). */
+export async function sendTeacherApplication(token: string, motivation: string, languages: string[], adult: boolean): Promise<TeacherApplication> {
+  return parseTeacherApplication(await requestApi('/me/teacher-application', token, { method: 'POST', body: { motivation, languages, adult } }));
 }
 export async function fetchAdminTeacherApplications(token: string, status: TeacherApplicationFilter = 'pending'): Promise<AdminTeacherApplication[]> {
   const raw = await requestApi(`/admin/teacher-applications?status=${encodeURIComponent(status)}`, token);

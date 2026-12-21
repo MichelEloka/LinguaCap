@@ -138,11 +138,11 @@ if (@($pushPairs | Where-Object { $_[1] -in $secretBaseNames }).Count -eq $pushP
 }
 # Inscription publique fermée tant que les textes juridiques ne sont pas validés (SIGNUP_OPEN=true pour l'ouvrir).
 $signupOpen = if ($env:SIGNUP_OPEN -eq 'true') { 'true' } else { 'false' }
-# Version des textes juridiques et expéditeur des courriels : valeurs par défaut d'Identités (2026-12, no-reply@…) sauf
+# Version des textes juridiques et expéditeur des courriels : valeurs par défaut d'Identités (2026-12-21, no-reply@…) sauf
 # si TERMS_VERSION ou MAIL_FROM sont fournis.
 $identitySettings = @()
 if (![string]::IsNullOrWhiteSpace($env:TERMS_VERSION)) {
-    if ($env:TERMS_VERSION -notmatch '^\d{4}-\d{2}$') { throw 'TERMS_VERSION attendu sous la forme AAAA-MM.' }
+    if ($env:TERMS_VERSION -notmatch '^\d{4}-\d{2}(-\d{2})?$') { throw 'TERMS_VERSION attendu sous la forme AAAA-MM-JJ (ou AAAA-MM).' }
     $identitySettings += "TERMS_VERSION=$env:TERMS_VERSION"
 }
 if (![string]::IsNullOrWhiteSpace($env:MAIL_FROM)) { $identitySettings += "MAIL_FROM=$($env:MAIL_FROM.Trim())" }

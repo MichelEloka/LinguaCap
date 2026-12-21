@@ -82,7 +82,7 @@ export const rootHosts: ReadonlySet<string> = new Set(['emichfer.org', 'www.emic
 export const siteOrigin = 'https://linguakarl.emichfer.org';
 
 /**
- * Ancien domaine (LinguaCap, jusqu'au 21/12/2026) : ses pages redirigent définitivement (301) vers la même adresse de
+ * Ancien domaine du site, anciennement LinguaCap (jusqu'au 21/12/2026) : ses pages redirigent définitivement (301) vers la même adresse de
  * LinguaKarl, ce qui transmet aussi le référencement. Restent servis sur place, sans redirection : l'API (onglets encore
  * ouverts), le service worker et ses fichiers (sa nouvelle version se retire de l'ancien domaine, public/sw.js), les
  * fichiers du build et `/.well-known/` (vérification de l'application Android déjà installée).
