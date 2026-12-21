@@ -91,6 +91,8 @@ public class Gateway {
     private static final String SCHOOL_CODE = "[A-Za-z0-9]{1,16}";
     /** Conversation entre deux élèves d'une école (EVO-100), désignée par l'autre élève. */
     private static final String PEER = "peers/" + UUID_PATH;
+    /** Message d'un fil ou d'un groupe désigné par son identifiant (EVO-129) : réaction, suppression. */
+    private static final String MESSAGE = "messages/" + UUID_PATH;
     /** Curseur d'une page du journal ou du fil d'une école : « <microsecondes>_<uuid> », relayé tel quel. */
     private static final String SCHOOL_CURSOR = "\\d{1,19}_[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}";
     private static final String DAY = "\\d{4}-\\d{2}-\\d{2}";
@@ -630,6 +632,8 @@ public class Gateway {
                 return tracking;
             }
             if (path.equals(PROFILE_PHOTO) || path.matches(PROFILE_PHOTO + "/" + UUID_PATH + "/finalize")) return media;
+            // EVO-129 : « en train d'écrire », suppression d'un message par son auteur (fils et groupes).
+            if (path.equals("messages/typing") || path.matches(MESSAGE + "/delete")) return tracking;
             // EVO-066 : félicitation d'un palier de la série montrée à l'élève.
             if (path.equals("learning/streak/celebrations")) return learning;
             if (path.equals("learning/practice-recommendations")
@@ -755,6 +759,8 @@ public class Gateway {
             }
             // EVO-101 (Suivi) : se retirer du classement de son école, ou y revenir.
             if (path.equals("me/ranking")) return tracking;
+            // EVO-129 : réaction par émoji sur un message (fils et groupes).
+            if (path.matches(MESSAGE + "/reaction")) return tracking;
         }
         if ((method.equals("PATCH") || method.equals("DELETE")) && path.matches("learning/words/" + UUID_PATH)) return learning;
         // P2 : retrait d'une photo de profil par l'administration (modération).

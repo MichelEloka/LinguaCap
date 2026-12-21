@@ -33,6 +33,8 @@ import type {
 } from './followers';
 import { followerLimits, isOpenLink } from './followers';
 import { levelLabels, type StartLevel } from './v2';
+import { reactionsOf } from './mock-messaging';
+import { replyPreview } from './mock-exchanges';
 
 type Json = Record<string, unknown>;
 
@@ -53,6 +55,8 @@ interface FollowData {
 interface MessageRec {
   id: string; learnerId: string; channel: string; followerId?: string | null; authorId: string; authorRole: ExchangeRole; text: string; sentAt: string;
   clientId: string | null; alertId: string | null;
+  /** EVO-129 : message cité et suppression par son auteur. */
+  replyToId?: string | null; deletedAt?: string | null;
 }
 interface NoticeRec {
   id: string; recipientId: string; kind: string; title: string; body: string; link: string | null; learnerId: string | null; createdAt: string; readAt: string | null;
@@ -477,7 +481,7 @@ function read(learnerId: string, followerId: string, readerId: string, until: st
 function unreadFor(readerId: string, learnerId: string, followerId: string, messages: MessageRec[]) {
   if (readerId !== learnerId && readerId !== followerId) return 0;
   const until = readUntil(learnerId, followerId, readerId);
-  return messages.filter((message) => message.authorId !== readerId && message.sentAt > until).length;
+  return messages.filter((message) => message.authorId !== readerId && message.sentAt > until && !message.deletedAt).length;
 }
 
 type Viewer = 'learner' | 'follower' | 'admin';
@@ -521,18 +525,21 @@ function threadView(actor: UserRec, learner: UserRec, followerId: string, viewer
     // L'élève voit le nom du suiveur ; l'administration « Suiveur · Nom » (comme Suivi) ; le suiveur, le nom de l'élève.
     title: viewer === 'learner' ? followerName : viewer === 'admin' ? `Suiveur · ${followerName}` : learner.displayName,
     counterpart: viewer === 'follower' ? learnerCounterpart : followerCounterpart,
-    lastMessage: last ? { id: last.id, authorRole: last.authorRole, preview: last.text.replace(/\s+/g, ' ').slice(0, messageLimits.preview), sentAt: last.sentAt } : null,
+    lastMessage: last ? { id: last.id, authorRole: last.authorRole, sentAt: last.sentAt,
+      preview: last.deletedAt ? 'Message supprimé' : last.text.replace(/\s+/g, ' ').slice(0, messageLimits.preview) } : null,
     unread: unreadFor(actor.id, learner.id, followerId, messages), canWrite: writable, readOnlyReason: reason,
   };
 }
-function messageView(message: MessageRec, actor: UserRec, learnerId: string, followerId: string): ThreadMessage & { hidden: boolean } {
+function messageView(message: MessageRec, actor: UserRec, learnerId: string, followerId: string, thread: MessageRec[] = []): ThreadMessage & { hidden: boolean } {
   const other = message.authorId === learnerId ? followerId : learnerId;
   const hidden = Boolean((state().extensions?.reports as { hidden?: Record<string, unknown> } | undefined)?.hidden?.[message.id]);
+  const name = (item: MessageRec) => item.authorRole === 'follower' ? nameOf(item.authorId) : nameOf(item.authorId, 'Élève');
+  const deleted = Boolean(message.deletedAt);
   return {
-    id: message.id, authorId: message.authorId, authorRole: message.authorRole,
-    authorName: message.authorRole === 'follower' ? nameOf(message.authorId) : nameOf(message.authorId, 'Élève'),
-    text: hidden && !isAdmin(actor) ? 'Message masqué par la modération.' : message.text, sentAt: message.sentAt, alertId: null,
+    id: message.id, authorId: message.authorId, authorRole: message.authorRole, authorName: name(message),
+    text: deleted ? '' : hidden && !isAdmin(actor) ? 'Message masqué par la modération.' : message.text, sentAt: message.sentAt, alertId: null,
     mine: message.authorId === actor.id, readByOther: readUntil(learnerId, followerId, other) >= message.sentAt, hidden,
+    replyTo: replyPreview(message.replyToId, thread as never, name as never, actor), reactions: deleted ? [] : reactionsOf(message.id, actor), deleted,
   };
 }
 
@@ -585,7 +592,7 @@ async function threadPage({ actor, params, query, request }: Context) {
   const page = older.slice(-limit);
   return {
     thread: threadView(actor, target.learner, target.followerId, target.viewer, all),
-    messages: page.map((message) => messageView(message, actor, target.learner.id, target.followerId)),
+    messages: page.map((message) => messageView(message, actor, target.learner.id, target.followerId, all)),
     nextBefore: older.length > page.length ? page[0]?.sentAt ?? null : null,
   };
 }
@@ -608,13 +615,21 @@ async function sendMessage({ actor, params, query, body, request }: Context) {
   if (store.messages.filter((message) => message.authorId === actor.id && message.sentAt > since).length >= 20) {
     throw conflict('Trop de messages envoyés en peu de temps : réessayez dans quelques minutes.');
   }
+  // EVO-129 : réponse à un message du même fil, encore présent.
+  let replyToId: string | null = null;
+  if (body.replyTo !== undefined && body.replyTo !== null) {
+    if (!isUuid(body.replyTo)) throw invalid('Message cité invalide.');
+    const cited = all.find((item) => item.id === body.replyTo);
+    if (!cited || cited.deletedAt) throw notFound('Le message auquel vous répondez n’existe plus.');
+    replyToId = body.replyTo;
+  }
   const message: MessageRec = {
     id: newId(), learnerId: target.learner.id, channel: 'follower', followerId: target.followerId, authorId: actor.id,
-    authorRole: target.viewer === 'learner' ? 'learner' : 'follower', text, sentAt: now(), clientId: body.clientId, alertId: null,
+    authorRole: target.viewer === 'learner' ? 'learner' : 'follower', text, sentAt: now(), clientId: body.clientId, alertId: null, replyToId,
   };
   store.messages.push(message);
   read(target.learner.id, target.followerId, actor.id, message.sentAt);
-  return { status: 201, body: messageView(message, actor, target.learner.id, target.followerId) };
+  return { status: 201, body: messageView(message, actor, target.learner.id, target.followerId, [...all, message]) };
 }
 
 async function readThread({ actor, params, query, body, request }: Context) {

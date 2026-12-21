@@ -170,4 +170,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.feedback, tracking.feedback_rep
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.schools, tracking.school_members, tracking.account_flags,
     tracking.activity_log, tracking.ranking_settings, tracking.wall_posts, tracking.peer_messages, tracking.peer_reads
     TO lingua_tracking;
+-- EVO-129 (20261229000100, 20261229000200) : « en train d'écrire » (signal éphémère, aucune table), réactions par émoji
+-- (effacement : sort E) ; encouragements.reply_to_id et deleted_at : droits existants.
+GRANT EXECUTE ON FUNCTION lingua_realtime.typing(uuid[], boolean, text, uuid) TO lingua_tracking;
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.message_reactions TO lingua_tracking;
 COMMIT;

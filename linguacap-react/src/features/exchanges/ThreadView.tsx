@@ -8,8 +8,11 @@
  * Canal `follower` (EVO-022) : fil d'un élève et de l'un de ses suiveurs, désigné par `followerId` ; côtés `learner` (l'élève,
  * son côté à droite), `follower` (le suiveur, son côté à droite) et `staff` (l'administration, en lecture seule : le suiveur
  * à droite) ; fil fermé (lien retiré, suiveur effacé) : bandeau « Ce fil est fermé » et lecture seule.
+ * EVO-129 : « … est en train d'écrire » (signal temps réel), émojis au curseur, réactions par émoji (menu « ⋯ » ou appui
+ * long sur la bulle), réponse à un message précis (citation cliquable, qui ramène au message même ancien), suppression de
+ * son propre message (« Message supprimé »).
  */
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { AlertCircle, ArrowLeft, CheckCheck, Clock3, CloudOff, Loader2, Lock, MessageCircle, RotateCcw, Send } from 'lucide-react';
 import { Callout, Chip, Skeleton, useToast } from '../../design/kit';
 import { requestApi, tokenOwner } from '../../integration/api';
@@ -17,21 +20,27 @@ import { useLiveSignal } from '../../integration/live';
 import { isOfflineQueued, useQueuedWrites } from '../../integration/offline';
 import { realtimeStatus } from '../../integration/realtime';
 import {
-  channelLabels, messageLimits, messageProblem, roleNamesOf, threadKey, threadQuery, type MessageChannel, type ReadMessagesResult,
-  type SendMessageRequest, type Thread, type ThreadMessage, type ThreadPage,
+  channelLabels, messageLimits, messageProblem, roleNamesOf, threadKey, threadQuery, type MessageChannel, type MessageReaction,
+  type ReactionList, type ReadMessagesResult, type ReplyPreview, type SendMessageRequest, type Thread, type ThreadMessage, type ThreadPage,
+  type TypingRequest,
 } from '../../integration/exchanges';
 import type { Moderated } from '../../integration/reports';
 import { dayHeading, dayKey, formatClock } from '../pilot/learner-calendar';
-import { MessageMenu, ModeratedText } from '../reports/ReportActions';
+import { ModeratedText } from '../reports/ReportActions';
 import { notifyAttentionChanged } from './attention';
 import { errorText, firstNameOf, fullMoment, newClientId, PersonAvatar, TeamMark } from './common';
+import {
+  DeletedText, EmojiButton, excerptOf, jumpToMessage, MessageActions, ReactionBar, ReplyBanner, ReplyQuote, TypingIndicator,
+  useLongPress, useTypingPeople, useTypingSender,
+} from './MessageParts';
+import { insertAt } from './emoji';
 import { OnlineBadge } from '../presence/OnlineBadge';
 import './exchanges.css';
 
 /** Point de vue : l'élève, le personnel (professeur, correcteur, administration) ou le suiveur (canal `follower`). */
 export type ThreadSide = 'learner' | 'staff' | 'follower';
 type Side = ThreadSide;
-interface PendingMessage { clientId: string; text: string; sentAt: string; failed: boolean; alertId?: string }
+interface PendingMessage { clientId: string; text: string; sentAt: string; failed: boolean; alertId?: string; replyTo?: ReplyPreview | null }
 
 const POLL = 20_000;
 
@@ -66,15 +75,41 @@ export function threadRole(thread: Pick<Thread, 'channel' | 'counterpart'>, side
   return thread.channel === 'teacher' ? 'Votre professeur référent' : 'Votre correcteur';
 }
 
-/** Compositeur d'un message (fil, fiche élève, encouragement). */
-export function MessageComposer({ onSend, placeholder, suggestions, autoFocus = false, note, disabled = false, label }: {
+/** Message auquel on répond (bandeau du compositeur). */
+export interface ComposerReply { authorName: string; preview: string }
+
+/**
+ * Compositeur d'un message (fil, groupe, fiche élève, encouragement). EVO-129 : bouton « Émojis » (insertion au curseur),
+ * bandeau « Réponse à … » (`replying`, Échap ou la croix l'annule), `onTyping` à chaque frappe (« en train d'écrire »),
+ * `extra` : outils en plus (pièces jointes) et `canSendEmpty` : envoi possible sans texte (pièce jointe seule).
+ */
+export function MessageComposer({ onSend, placeholder, suggestions, autoFocus = false, note, disabled = false, label, replying = null,
+  onCancelReply, onTyping, extra, canSendEmpty = false, focusKey }: {
   onSend: (text: string) => Promise<boolean>; placeholder: string; suggestions?: { label: string; text: string }[];
-  autoFocus?: boolean; note?: ReactNode; disabled?: boolean; label: string;
+  autoFocus?: boolean; note?: ReactNode; disabled?: boolean; label: string; replying?: ComposerReply | null; onCancelReply?: () => void;
+  onTyping?: () => void; extra?: ReactNode; canSendEmpty?: boolean; focusKey?: unknown;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const length = text.trim().length;
+
+  // Réponse choisie (ou autre demande de l'écran) : le champ reprend le focus.
+  useEffect(() => {
+    if (focusKey === undefined || focusKey === null) return;
+    field.current?.focus({ preventScroll: true });
+  }, [focusKey]);
+
+  function insertEmoji(emoji: string) {
+    const element = field.current;
+    const next = insertAt(text, emoji, element?.selectionStart ?? null, element?.selectionEnd ?? null);
+    if (next.text.length > messageLimits.max) return;
+    setText(next.text);
+    requestAnimationFrame(() => {
+      element?.focus({ preventScroll: true });
+      element?.setSelectionRange(next.caret, next.caret);
+    });
+  }
 
   useLayoutEffect(() => {
     const element = field.current;
@@ -99,7 +134,7 @@ export function MessageComposer({ onSend, placeholder, suggestions, autoFocus = 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     if (disabled) return;
-    const problem = messageProblem(text);
+    const problem = canSendEmpty && !text.trim() ? null : messageProblem(text);
     if (problem) { setError(problem); field.current?.focus(); return; }
     setError('');
     const value = text.trim();
@@ -111,10 +146,12 @@ export function MessageComposer({ onSend, placeholder, suggestions, autoFocus = 
 
   function keyboard(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void submit(); }
+    if (event.key === 'Escape' && replying && onCancelReply) { event.preventDefault(); onCancelReply(); }
   }
 
   return (
     <form className="ex-composer" onSubmit={submit} aria-label={label}>
+      {replying && onCancelReply && <ReplyBanner authorName={replying.authorName} preview={replying.preview} onCancel={onCancelReply} />}
       {suggestions && suggestions.length > 0 && (
         <div className="ex-composer-suggestions" role="group" aria-label="Messages suggérés">
           {suggestions.map((suggestion) => (
@@ -123,14 +160,17 @@ export function MessageComposer({ onSend, placeholder, suggestions, autoFocus = 
         </div>
       )}
       <div className="ex-composer-box">
+        <EmojiButton onPick={insertEmoji} disabled={disabled} />
+        {extra}
         <label className="ex-composer-field">
           <span className="sr-only">Message</span>
           <textarea ref={field} rows={1} value={text} maxLength={messageLimits.max} placeholder={placeholder} disabled={disabled}
             aria-describedby={error ? 'ex-composer-error' : undefined}
-            onChange={(event) => { setText(event.target.value); if (error) setError(''); }} onKeyDown={keyboard} />
+            onChange={(event) => { setText(event.target.value); if (error) setError(''); if (event.target.value.trim()) onTyping?.(); }}
+            onKeyDown={keyboard} />
         </label>
         {/* Nom accessible fixe : à 390 px le libellé visible est masqué et le titre (raccourci) ne doit pas le remplacer. */}
-        <button type="submit" className="btn btn-primary ex-send" disabled={disabled || !length} aria-keyshortcuts="Control+Enter"
+        <button type="submit" className="btn btn-primary ex-send" disabled={disabled || (!length && !canSendEmpty)} aria-keyshortcuts="Control+Enter"
           aria-label="Envoyer" title="Envoyer (Ctrl + Entrée)">
           <Send size={17} aria-hidden="true" /><span>Envoyer</span>
         </button>
@@ -152,6 +192,75 @@ function sortMessages(list: ThreadMessage[]) {
   return [...list].sort((a, b) => a.sentAt.localeCompare(b.sentAt) || a.id.localeCompare(b.id));
 }
 
+/** Message vu par une bulle (fil à deux ou groupe). */
+export interface BubbleMessage {
+  id: string; authorName: string; text: string; sentAt: string; mine: boolean; hidden?: boolean; deleted?: boolean;
+  replyTo?: ReplyPreview | null; reactions?: MessageReaction[];
+}
+
+/**
+ * Bulle d'un message (fils et groupes) : citation, texte (masqué, supprimé), pièces jointes (`children`), heure,
+ * réactions dessous, menu « ⋯ » (réagir, répondre, supprimer le sien, signaler celui d'un autre) ; appui long sur la
+ * bulle : le menu.
+ */
+export function MessageBubble({ token, message, own, grouped = false, avatar, author, canWrite, onReact, onReply, onDelete, onJump,
+  report = true, saving = false, children }: {
+  token: string; message: BubbleMessage; own: boolean; grouped?: boolean; avatar?: ReactNode; author?: ReactNode; canWrite: boolean;
+  /** Réaction en cours d'enregistrement (réactions `aria-busy`). */
+  saving?: boolean;
+  onReact: (message: BubbleMessage, emoji: string) => void; onReply: (message: BubbleMessage) => void;
+  onDelete: (message: BubbleMessage) => Promise<void>; onJump: (id: string) => void;
+  /** Faux : pas de « Signaler » (administration en lecture). */
+  report?: boolean; children?: ReactNode;
+}) {
+  const { openRef, handlers } = useLongPress();
+  const hidden = message.hidden === true;
+  const deleted = message.deleted === true;
+  const active = !hidden && !deleted;
+  const reactions = message.reactions ?? [];
+  const mineEmoji = reactions.find((reaction) => reaction.mine)?.emoji ?? null;
+  const reportable = report && !own && !message.mine && active;
+  const actions = active && (canWrite || reportable || (message.mine && !deleted));
+  return (
+    <article data-message-id={message.id}
+      className={`ex-msg ${own ? 'is-own' : 'is-other'}${grouped ? ' is-grouped' : ''}${actions ? ' rp-has-menu' : ''}${hidden ? ' rp-is-hidden' : ''}${deleted ? ' is-deleted' : ''}`}>
+      {!own && (grouped ? <span className="ex-msg-gap" aria-hidden="true" /> : avatar)}
+      <div className="ex-msg-main">
+        <div className="ex-bubble" tabIndex={-1} {...(actions ? handlers : {})}>
+          {!grouped && author}
+          {message.replyTo && active && <ReplyQuote reply={message.replyTo} onJump={onJump} />}
+          {deleted ? <DeletedText /> : (message.text || hidden) ? <ModeratedText text={message.text} hidden={hidden} /> : null}
+          {active && children}
+          <time dateTime={message.sentAt} title={fullMoment(message.sentAt)}>{formatClock(message.sentAt)}</time>
+        </div>
+        {active && <ReactionBar reactions={reactions} disabled={!canWrite} busy={saving}
+          onToggle={canWrite ? (emoji) => onReact(message, emoji) : undefined} />}
+      </div>
+      {actions && (
+        <MessageActions token={token} authorName={message.authorName} openRef={openRef} mineEmoji={mineEmoji}
+          onReact={canWrite ? (emoji) => onReact(message, emoji) : undefined}
+          onReply={canWrite ? () => onReply(message) : undefined}
+          onDelete={message.mine ? () => onDelete(message) : undefined}
+          report={reportable ? { kind: 'message', messageId: message.id, excerpt: message.text, authorName: message.authorName } : null} />
+      )}
+    </article>
+  );
+}
+
+/** Réactions après le geste de l'appelant (même émoji : retirée ; autre : remplacée), en attendant la réponse. */
+export function toggledReactions(list: MessageReaction[], emoji: string): { reactions: MessageReaction[]; chosen: string | null } {
+  const previous = list.find((reaction) => reaction.mine)?.emoji ?? null;
+  const chosen = previous === emoji ? null : emoji;
+  let next = list.map((reaction) => reaction.mine ? { ...reaction, mine: false, count: reaction.count - 1 } : reaction)
+    .filter((reaction) => reaction.count > 0);
+  if (chosen) {
+    const found = next.find((reaction) => reaction.emoji === chosen);
+    next = found ? next.map((reaction) => reaction === found ? { ...reaction, mine: true, count: reaction.count + 1 } : reaction)
+      : [...next, { emoji: chosen, count: 1, mine: true, people: [] }];
+  }
+  return { reactions: next, chosen };
+}
+
 /**
  * Fil complet. `side` : élève, personnel ou suiveur (son côté s'affiche à droite). `composer` : `top` place le compositeur
  * au-dessus des messages sur bureau (fiche élève), toujours en bas sur mobile. `onBack` : retour à la liste (mobile).
@@ -170,9 +279,12 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
   const [error, setError] = useState('');
   const [olderBusy, setOlderBusy] = useState(false);
   const [reload, setReload] = useState(0);
+  const [replyTo, setReplyTo] = useState<BubbleMessage | null>(null);
+  const [saving, setSaving] = useState<ReadonlySet<string>>(() => new Set());
   const body = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const loaded = useRef(false);
+  const cursor = useRef<string | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const ref = { learnerId, channel, followerId };
@@ -180,8 +292,15 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
   // Messages écrits hors ligne (EVO-067), encore sur l'appareil.
   const queued = useQueuedWrites(tokenOwner(token), sendPath);
   const key = threadKey(learnerId, channel, followerId);
+  cursor.current = nextBefore;
 
   const publish = useCallback((next: Thread) => { setThread(next); onChangeRef.current?.(next); }, []);
+
+  // « En train d'écrire » (EVO-129) : les autres participants, d'après le temps réel ; l'appelant le signale en écrivant.
+  const { typing, clear: clearTyping } = useTypingPeople(key, null);
+  const typingTarget: TypingRequest | null = thread?.canWrite
+    ? { learnerId, channel, ...(channel === 'follower' && followerId ? { followerId } : {}) } : null;
+  const sendTyping = useTypingSender(token, typingTarget);
 
   // Lecture du fil (page la plus récente) ; puis à chaque signal de la messagerie pour cet élève (EVO-065), ou toutes les
   // 20 s quand l'onglet est visible si le temps réel n'est pas ouvert.
@@ -219,33 +338,49 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
     return () => { active = false; };
   }, [thread, lastId, key, token, publish]);
 
+  // Un message reçu d'une personne efface sa mention « en train d'écrire ».
+  const last = messages.at(-1);
+  useEffect(() => { if (last && !last.mine) clearTyping(last.authorId); }, [last, clearTyping]);
+
   // Défilement en bas à l'ouverture et à chaque nouveau message (sauf si l'on relit plus haut).
   useLayoutEffect(() => {
     const element = body.current;
     if (element && stick.current) element.scrollTop = element.scrollHeight;
   }, [messages.length, pending.length]);
 
-  async function older() {
-    if (!nextBefore || olderBusy) return;
+  /** Page plus ancienne ; faux s'il n'y en a plus (début du fil) ou en cas d'échec. */
+  async function older(): Promise<boolean> {
+    const before = cursor.current;
+    if (!before) return false;
     setOlderBusy(true);
     const element = body.current;
     const fromBottom = element ? element.scrollHeight - element.scrollTop : 0;
     try {
-      const page = await requestApi<ThreadPage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}${threadQuery(ref, { before: nextBefore, limit: messageLimits.page })}`, token);
+      const page = await requestApi<ThreadPage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}${threadQuery(ref, { before, limit: messageLimits.page })}`, token);
       stick.current = false;
       setMessages((current) => sortMessages([...page.messages, ...current.filter((message) => !page.messages.some((item) => item.id === message.id))]));
       setNextBefore(page.nextBefore);
+      cursor.current = page.nextBefore;
       requestAnimationFrame(() => { if (element) element.scrollTop = element.scrollHeight - fromBottom; });
+      return true;
     } catch (failure) {
       toast(errorText(failure), 'warning');
+      return false;
     } finally {
       setOlderBusy(false);
     }
   }
 
+  async function jump(id: string) {
+    stick.current = false;
+    const found = await jumpToMessage(body.current, id, older);
+    if (!found) toast('Ce message n’est plus disponible.', 'warning');
+  }
+
   async function deliver(item: PendingMessage) {
     stick.current = true;
-    const request: SendMessageRequest = { text: item.text, clientId: item.clientId, ...(item.alertId ? { alertId: item.alertId } : {}) };
+    const request: SendMessageRequest = { text: item.text, clientId: item.clientId, ...(item.alertId ? { alertId: item.alertId } : {}),
+      ...(item.replyTo ? { replyTo: item.replyTo.id } : {}) };
     try {
       const message = await requestApi<ThreadMessage>(sendPath, token, { method: 'POST', body: request, offline: { label: 'Message' } });
       setPending((list) => list.filter((entry) => entry.clientId !== item.clientId));
@@ -264,9 +399,42 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
   }
 
   function send(text: string) {
-    const item: PendingMessage = { clientId: newClientId(), text, sentAt: new Date().toISOString(), failed: false, ...(alertId ? { alertId } : {}) };
+    const quoted = replyTo ? { id: replyTo.id, authorName: replyTo.authorName, preview: excerptOf(replyTo.text), deleted: false } : null;
+    const item: PendingMessage = { clientId: newClientId(), text, sentAt: new Date().toISOString(), failed: false, ...(alertId ? { alertId } : {}),
+      replyTo: quoted };
+    setReplyTo(null);
     setPending((list) => [...list, item]);
     return deliver(item);
+  }
+
+  const patch = (id: string, change: (message: ThreadMessage) => ThreadMessage) =>
+    setMessages((current) => current.map((message) => message.id === id ? change(message) : message));
+
+  async function react(message: BubbleMessage, emoji: string) {
+    const before = message.reactions ?? [];
+    const { reactions, chosen } = toggledReactions(before, emoji);
+    patch(message.id, (current) => ({ ...current, reactions }));
+    setSaving((current) => new Set(current).add(message.id));
+    try {
+      const saved = await requestApi<ReactionList>(`/messages/${encodeURIComponent(message.id)}/reaction`, token, { method: 'PUT', body: { emoji: chosen } });
+      patch(message.id, (current) => ({ ...current, reactions: saved.reactions }));
+    } catch (failure) {
+      patch(message.id, (current) => ({ ...current, reactions: before }));
+      toast(errorText(failure), 'warning');
+    } finally {
+      setSaving((current) => { const next = new Set(current); next.delete(message.id); return next; });
+    }
+  }
+
+  async function remove(message: BubbleMessage) {
+    try {
+      await requestApi(`/messages/${encodeURIComponent(message.id)}/delete`, token, { method: 'POST', body: {} });
+      patch(message.id, (current) => ({ ...current, deleted: true, text: '', reactions: [] }));
+      if (replyTo?.id === message.id) setReplyTo(null);
+      toast('Message supprimé.', 'success');
+    } catch (failure) {
+      toast(errorText(failure), 'warning');
+    }
   }
 
   // Son côté à droite : l'élève ; le suiveur (côté suiveur, et pour l'administration dans un fil suiveur) ; le personnel.
@@ -275,6 +443,15 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
   const name = thread ? side === 'learner' ? thread.title : thread.learnerName : '';
   const first = firstNameOf(name);
   const closedFollower = channel === 'follower' && thread && !thread.canWrite && side === 'learner';
+
+  // Noms des personnes qui écrivent : auteurs du fil, interlocuteur, élève ; l'équipe pour l'administration.
+  const typingNames = useMemo(() => typing.map((id) => {
+    const known = [...messages].reverse().find((message) => message.authorId === id);
+    if (known) return known.authorName;
+    if (thread?.counterpart?.id === id) return thread.counterpart.name;
+    if (thread?.learnerId === id) return thread.learnerName;
+    return side === 'learner' && channel === 'team' ? (thread?.counterpart?.name ?? name) : name;
+  }), [typing, messages, thread, side, channel, name]);
 
   const days: { key: string; date: Date; items: ThreadMessage[] }[] = [];
   for (const message of messages) {
@@ -285,9 +462,14 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
   }
 
   const composerNode = thread && (thread.canWrite ? (
-    <MessageComposer label={`Écrire à ${name}`} onSend={send} autoFocus={autoFocus} suggestions={suggestions}
-      placeholder={side !== 'learner' ? `Écrire à ${first}…` : channel === 'team' ? 'Écrire à l’équipe LinguaKarl…' : `Écrire à ${first}…`}
-      note={alertId ? 'Message rattaché à l’alerte en cours' : channel === 'follower' ? 'Fil privé : ni le professeur ni le correcteur ne le lisent' : undefined} />
+    <>
+      <TypingIndicator names={typingNames} />
+      <MessageComposer label={`Écrire à ${name}`} onSend={send} autoFocus={autoFocus} suggestions={suggestions} onTyping={sendTyping}
+        replying={replyTo ? { authorName: replyTo.mine ? 'vous-même' : replyTo.authorName, preview: excerptOf(replyTo.text) } : null}
+        onCancelReply={() => setReplyTo(null)} focusKey={replyTo?.id ?? null}
+        placeholder={side !== 'learner' ? `Écrire à ${first}…` : channel === 'team' ? 'Écrire à l’équipe LinguaKarl…' : `Écrire à ${first}…`}
+        note={alertId ? 'Message rattaché à l’alerte en cours' : channel === 'follower' ? 'Fil privé : ni le professeur ni le correcteur ne le lisent' : undefined} />
+    </>
   ) : closedFollower ? (
     <div className="ex-readonly is-closed" role="status"><Lock size={15} aria-hidden="true" />
       <p><strong>Ce fil est fermé</strong>{thread.readOnlyReason ?? 'Cet échange reste consultable.'}</p></div>
@@ -342,28 +524,22 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
                 {day.items.map((message, index) => {
                   const own = ownSide(message);
                   const previous = day.items[index - 1];
-                  const grouped = previous && ownSide(previous) === own && previous.authorId === message.authorId;
+                  const grouped = Boolean(previous && ownSide(previous) === own && previous.authorId === message.authorId);
                   const hidden = (message as ThreadMessage & Moderated).hidden === true;
-                  // Signaler : messages de l'autre partie, encore visibles (pas les siens ni ceux de son propre côté).
-                  const reportable = !own && !message.mine && !hidden;
+                  const shownName = side === 'learner' && message.authorRole === 'admin' ? 'L’équipe LinguaKarl' : message.authorName;
                   return (
                     <Fragment key={message.id}>
-                      <article className={`ex-msg ${own ? 'is-own' : 'is-other'}${grouped ? ' is-grouped' : ''}${reportable ? ' rp-has-menu' : ''}${hidden ? ' rp-is-hidden' : ''}`}>
-                        {!own && (grouped ? <span className="ex-msg-gap" aria-hidden="true" />
-                          : side === 'learner' && message.authorRole === 'admin' ? <TeamMark size={32} />
-                          : <PersonAvatar name={message.authorName} size={32} photoUrl={side === 'staff' ? thread.learnerPhotoUrl : thread.counterpart?.photoUrl} />)}
-                        <div className="ex-bubble">
-                          {!grouped && (!own || side === 'staff') && (
-                            <span className="ex-msg-author">{own && message.mine ? 'Vous' : message.authorName}
-                              {message.authorSchoolName && !(own && message.mine) ? <span className="ex-msg-school" translate="no"> · {message.authorSchoolName}</span> : null}
-                              {side === 'staff' && message.authorRole !== 'learner' && !message.mine ? <small> · {roleNamesOf[message.authorRole]}</small> : null}</span>
-                          )}
-                          <ModeratedText text={message.text} hidden={hidden} />
-                          <time dateTime={message.sentAt} title={fullMoment(message.sentAt)}>{formatClock(message.sentAt)}</time>
-                        </div>
-                        {reportable && <MessageMenu token={token} messageId={message.id} excerpt={message.text}
-                          authorName={side === 'learner' && message.authorRole === 'admin' ? 'L’équipe LinguaKarl' : message.authorName} />}
-                      </article>
+                      <MessageBubble token={token} own={own} grouped={grouped} canWrite={thread.canWrite} saving={saving.has(message.id)}
+                        message={{ ...message, authorName: shownName, hidden }}
+                        avatar={side === 'learner' && message.authorRole === 'admin' ? <TeamMark size={32} />
+                          : <PersonAvatar name={message.authorName} size={32} photoUrl={side === 'staff' ? thread.learnerPhotoUrl : thread.counterpart?.photoUrl} />}
+                        author={(!own || side === 'staff') ? (
+                          <span className="ex-msg-author">{own && message.mine ? 'Vous' : message.authorName}
+                            {message.authorSchoolName && !(own && message.mine) ? <span className="ex-msg-school" translate="no"> · {message.authorSchoolName}</span> : null}
+                            {side === 'staff' && message.authorRole !== 'learner' && !message.mine ? <small> · {roleNamesOf[message.authorRole]}</small> : null}</span>
+                        ) : null}
+                        onReact={(item, emoji) => void react(item, emoji)} onReply={(item) => setReplyTo(item)} onDelete={remove}
+                        onJump={(id) => void jump(id)} />
                       {message === lastOwn && message.readByOther && !pending.length && (
                         <p className="ex-seen"><CheckCheck size={14} aria-hidden="true" /> Lu</p>
                       )}
@@ -375,8 +551,12 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
             {pending.map((item) => (
               <div key={item.clientId}>
                 <article className={`ex-msg is-own is-pending${item.failed ? ' is-failed' : ''}`}>
-                  <div className="ex-bubble"><p translate="no">{item.text}</p>
-                    <span className="ex-msg-state">{item.failed ? <><AlertCircle size={13} aria-hidden="true" /> Non envoyé</> : <><Clock3 size={13} aria-hidden="true" /> Envoi…</>}</span>
+                  <div className="ex-msg-main">
+                    <div className="ex-bubble">
+                      {item.replyTo && <ReplyQuote reply={item.replyTo} />}
+                      <p translate="no">{item.text}</p>
+                      <span className="ex-msg-state">{item.failed ? <><AlertCircle size={13} aria-hidden="true" /> Non envoyé</> : <><Clock3 size={13} aria-hidden="true" /> Envoi…</>}</span>
+                    </div>
                   </div>
                 </article>
                 {item.failed && (
@@ -390,8 +570,10 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
             ))}
             {queued.map((item) => (
               <article key={item.id} className="ex-msg is-own is-pending is-offline">
-                <div className="ex-bubble"><p>{(item.body as { text?: string } | null)?.text ?? ''}</p>
-                  <span className="ex-msg-state"><CloudOff size={13} aria-hidden="true" /> Hors ligne : partira au retour d’Internet</span>
+                <div className="ex-msg-main">
+                  <div className="ex-bubble"><p>{(item.body as { text?: string } | null)?.text ?? ''}</p>
+                    <span className="ex-msg-state"><CloudOff size={13} aria-hidden="true" /> Hors ligne : partira au retour d’Internet</span>
+                  </div>
                 </div>
               </article>
             ))}

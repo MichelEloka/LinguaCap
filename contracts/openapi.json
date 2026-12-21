@@ -15655,6 +15655,141 @@
           }
         }
       }
+    },
+    "/messages/typing": {
+      "post": {
+        "operationId": "sendTyping",
+        "summary": "Signaler « en train d’écrire » dans une conversation ouverte (EVO-129)",
+        "description": "Signal éphémère (Supabase Realtime, genre typing) aux autres participants, au plus un toutes les 2,5 s par auteur et par conversation ; rien n’est enregistré. 403 si l’appelant ne peut pas écrire dans la conversation.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TypingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Signal envoyé ou retenu (trop rapproché)"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/{messageId}/reaction": {
+      "put": {
+        "operationId": "reactToMessage",
+        "summary": "Réagir à un message par un émoji, ou retirer sa réaction (EVO-129)",
+        "description": "Une réaction par personne et par message : un autre émoji la remplace, null la retire. Il faut pouvoir écrire dans la conversation ; un message supprimé ou masqué n’en reçoit pas (404).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Réactions du message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReactionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/{messageId}/delete": {
+      "post": {
+        "operationId": "deleteMessage",
+        "summary": "Supprimer son message (EVO-129)",
+        "description": "Par son auteur seulement (404 sinon) : « Message supprimé » pour tous, citations comprises ; texte vidé, réactions et pièces jointes effacées. Rejouée, sans effet.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Message supprimé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageDeleted"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -16809,6 +16944,16 @@
           ]
         },
         "description": "pending par défaut (les plus anciennes d’abord) ; un autre état ou all : les plus récentes d’abord. 200 demandes au plus."
+      },
+      "MessageIdPath": {
+        "name": "messageId",
+        "in": "path",
+        "required": true,
+        "description": "Message d’un fil ou d’un groupe (EVO-129).",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "3c9e2a41-7b5d-4e8f-9a01-2b3c4d5e6f70"
       }
     },
     "responses": {
@@ -29359,6 +29504,28 @@
               "null"
             ],
             "description": "EVO-099 : école du professeur auteur, membre de l’école de l’élève, figée à l’envoi ; l’interface affiche « Prénom Nom · École ». Null sinon (absent avant : null)."
+          },
+          "replyTo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReplyPreview"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EVO-129 : citation du message auquel celui-ci répond (null sinon ; absent avant : null)."
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageReaction"
+            },
+            "description": "EVO-129 : réactions par émoji (absent avant : aucune)."
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "EVO-129 : supprimé par son auteur ; texte vide, l’interface affiche « Message supprimé » (absent avant : faux)."
           }
         }
       },
@@ -29431,6 +29598,14 @@
               }
             ],
             "description": "Professeur référent, canal teacher : alerte à laquelle répond l’encouragement."
+          },
+          "replyTo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "EVO-129 : message du même fil auquel on répond (404 s’il n’existe plus ou est masqué)."
           }
         }
       },
@@ -42396,6 +42571,160 @@
           }
         },
         "description": "Certificat vérifié d’un professeur de l’annuaire (EVO-109)."
+      },
+      "TypingRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "EVO-129 : conversation où l’appelant écrit. Fil à deux : learnerId, channel (et followerId pour le canal follower) ; groupe : groupId seul.",
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "reviewer",
+              "team",
+              "follower"
+            ]
+          },
+          "followerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "groupId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "MessageReaction": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "emoji",
+          "count",
+          "mine",
+          "people"
+        ],
+        "description": "EVO-129 : réaction par émoji sur un message (une par personne).",
+        "properties": {
+          "emoji": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "L’appelant a réagi avec cet émoji."
+          },
+          "people": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string"
+            },
+            "description": "Noms des autres personnes qui ont réagi ainsi (12 au plus) ; un élève lit les autres élèves « Prénom N. » et l’administration « L’équipe »."
+          }
+        }
+      },
+      "ReactionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "emoji"
+        ],
+        "properties": {
+          "emoji": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Un seul émoji (composé admis) ; null retire sa réaction."
+          }
+        }
+      },
+      "ReactionList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "messageId",
+          "reactions"
+        ],
+        "properties": {
+          "messageId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageReaction"
+            }
+          }
+        }
+      },
+      "MessageDeleted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "deleted"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "deleted": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "EmptyRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "ReplyPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "authorName",
+          "preview",
+          "deleted"
+        ],
+        "description": "EVO-129 : citation du message auquel un message répond.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "authorName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null si le message cité n’existe plus."
+          },
+          "preview": {
+            "type": "string",
+            "maxLength": 140,
+            "description": "Extrait tel que le lecteur le lirait (masqué : texte de la modération)."
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Le message cité a été supprimé ou n’existe plus : « Message supprimé »."
+          }
+        }
       }
     }
   }

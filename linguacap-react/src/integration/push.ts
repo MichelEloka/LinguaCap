@@ -283,7 +283,8 @@ let dispatchToken: string | null = null;
 
 /** Écritures qui ne créent jamais d'avis ni de message (lectures, réglages des notifications, présence « En ligne »). */
 function silentWrite(path: string): boolean {
-  return path.startsWith('/notifications/') || path === '/presence' || /\/read(\?|$)/.test(path);
+  // EVO-129 : « en train d'écrire » n'entraîne jamais de notification.
+  return path.startsWith('/notifications/') || path === '/presence' || path === '/messages/typing' || /\/read(\?|$)/.test(path);
 }
 
 /**

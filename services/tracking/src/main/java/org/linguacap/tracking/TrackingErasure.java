@@ -40,7 +40,8 @@ import org.linguacap.common.HttpError;
  *   suiveur) et les synthèses hebdomadaires envoyées ({@code follower_digests}, élève ou suiveur) ; les vérifications
  *   du jour de ses rappels ({@code reminder_checks}, EVO-062) ; ses appareils abonnés aux notifications push
  *   ({@code push_subscriptions}, EVO-063) et les envois en attente qui la concernent ({@code push_queue}, EVO-078) ;
- *   sa présence « En ligne » ({@code presence}, EVO-081) ;
+ *   sa présence « En ligne » ({@code presence}, EVO-081) ; ses réactions par émoji et celles posées sur ses
+ *   messages effacés ({@code message_reactions}, EVO-129) ;
  *   ses verdicts et ses
  *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ; ses avis et leurs réponses
  *   ({@code feedback}, {@code feedback_replies}, EVO-091, avis liés à ses notes et à sa recommandation compris), ses
@@ -160,6 +161,11 @@ public class TrackingErasure {
                     or message_id in (select id from tracking.encouragements where learner_id = ? or author_id = ?)
                     or notification_id in (select id from tracking.notifications where recipient_id = ? or learner_id = ?)
                 """, userId, userId, userId, userId, userId));
+        // Réactions (EVO-129) : celles de la personne et celles posées sur les messages effacés avec elle.
+        counts.put("tracking.message_reactions", update(connection, """
+                delete from tracking.message_reactions
+                where user_id = ? or message_id in (select id from tracking.encouragements where learner_id = ?)
+                """, userId, userId));
         counts.put("tracking.encouragements", update(connection,
                 "delete from tracking.encouragements where learner_id = ?", userId));
         counts.put("tracking.course_question_messages", update(connection, """

@@ -21,6 +21,11 @@
  * avec messages) ; pour le suiveur, un fil par élève suivi ; pour l'administration avec `?learnerId=`, les fils suiveur en
  * lecture seule. Le professeur ne lit jamais ces fils.
  *
+ * EVO-129 (contrat 1.38.0) : réponse à un message précis (`replyTo` à l'envoi, citation `ThreadMessage.replyTo`), réactions
+ * par émoji (`PUT /messages/{messageId}/reaction` `{ emoji | null }` → `ReactionList`), suppression par son auteur
+ * (`POST /messages/{messageId}/delete` `{}` → `{ id, deleted }`), « en train d'écrire » (`POST /messages/typing`
+ * `TypingRequest` → 204, signal temps réel `typing`). Mêmes routes pour les messages des groupes (groups.ts).
+ *
  * Ce module ne contient que des types et de petites aides (bornes, libellés, extraits des ancres) : aucun appel réseau.
  */
 
@@ -65,6 +70,22 @@ export interface Thread {
   readOnlyReason: string | null;
 }
 
+/**
+ * Réaction par émoji (EVO-129) : une par personne et par message ; `people` : noms des autres personnes qui ont réagi
+ * ainsi (12 au plus), `mine` : l'appelant aussi.
+ */
+export interface MessageReaction { emoji: string; count: number; mine: boolean; people: string[] }
+/** Citation d'une réponse (EVO-129) ; `deleted` : le message cité n'existe plus (« Message supprimé »). */
+export interface ReplyPreview { id: string; authorName: string | null; preview: string; deleted: boolean }
+export interface ReactionList { messageId: string; reactions: MessageReaction[] }
+/** Conversation où l'on écrit (« en train d'écrire ») : un fil (`learnerId`, `channel`, `followerId`) ou un groupe. */
+export type TypingRequest = { learnerId: string; channel: MessageChannel; followerId?: string } | { groupId: string };
+
+/** Réactions proposées d'un geste sous chaque message (les autres émojis passent par le choix complet). */
+export const quickReactions = ['👍', '❤️', '😂', '😮', '😢', '🙏'] as const;
+/** Une frappe n'envoie « en train d'écrire » qu'une fois toutes les 3 s ; la mention s'efface 6 s après le dernier signal. */
+export const typingTiming = { sendEveryMs: 3_000, showForMs: 6_000 } as const;
+
 /** Message d'un fil ; `readByOther` : l'autre partie a lu jusqu'à ce message (affiché « Lu » sous le dernier des miens). */
 export interface ThreadMessage {
   id: string;
@@ -81,13 +102,19 @@ export interface ThreadMessage {
    * l'interface affiche « Prénom Nom · École ». Null ou absent sinon.
    */
   authorSchoolName?: string | null;
+  /** EVO-129 : citation du message auquel celui-ci répond (null ou absent sinon). */
+  replyTo?: ReplyPreview | null;
+  /** EVO-129 : réactions par émoji (absent : aucune). */
+  reactions?: MessageReaction[];
+  /** EVO-129 : supprimé par son auteur (texte vide, « Message supprimé »). */
+  deleted?: boolean;
 }
 
 export interface ThreadList { threads: Thread[] }
 /** Page d'un fil, du plus ancien au plus récent ; `nextBefore` : curseur des messages plus anciens (null : début du fil). */
 export interface ThreadPage { thread: Thread; messages: ThreadMessage[]; nextBefore: string | null }
 /** `alertId` : professeur référent seulement, canal `teacher` (encouragement en réponse à une alerte). */
-export interface SendMessageRequest { text: string; clientId: string; alertId?: string }
+export interface SendMessageRequest { text: string; clientId: string; alertId?: string; replyTo?: string }
 export interface ReadMessagesRequest { upTo: string }
 export interface ReadMessagesResult { unread: number }
 
