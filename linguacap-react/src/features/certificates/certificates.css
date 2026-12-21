@@ -1,0 +1,120 @@
+/*
+ * Certificats LinguaKarl : le document (feuille A4 paysage, à l'échelle de son conteneur), la page publique de
+ * vérification (charte « Cahier » des pages publiques : en-tête clair sur papier, bandeau d'attestation à filet gauche,
+ * le certificat posé comme une feuille), la vignette réutilisable et l'impression (le certificat seul, A4 paysage).
+ * Le document garde ses propres couleurs (celles de la marque) dans les deux thèmes : c'est une feuille de papier.
+ */
+
+/* Le document */
+.cert-art { position: relative; width: 100%; aspect-ratio: 1485 / 1050; overflow: hidden; border: 1px solid var(--line-strong);
+  border-radius: 2px; background: #fdfcf8; }
+.cert-art > svg { display: block; width: 100%; height: 100%; }
+:root[data-theme='dark'] .cert-art { border-color: transparent; }
+
+/* Page publique */
+.cert-page { padding-bottom: 4.5rem; background: var(--paper); }
+.cert-hero { padding: clamp(2.25rem, 5vw, 3.75rem) 0 clamp(1.5rem, 3.5vw, 2.25rem); border-bottom: 1px solid var(--line); }
+.cert-hero-inner { display: grid; justify-items: start; gap: .7rem; }
+.cert-hero h1 { font-size: clamp(1.9rem, 4vw, 2.75rem); font-weight: 500; line-height: 1.1; letter-spacing: -.02em; font-variation-settings: 'opsz' 60; }
+.cert-summary { max-width: 62ch; color: var(--ink-2); font-size: var(--text-lg); line-height: 1.6; }
+
+.cert-form { display: grid; gap: .4rem; width: min(100%, 560px); margin-top: .6rem; }
+.cert-form > label { color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
+.cert-form-row { display: flex; gap: .5rem; }
+.cert-form-row input { flex: 1; min-width: 0; min-height: 46px; font-family: var(--font-body); font-size: 1.05rem; font-weight: 600; letter-spacing: .08em;
+  font-variant-numeric: tabular-nums; text-transform: uppercase; }
+.cert-form-row input::placeholder { color: var(--subtle); font-weight: 500; }
+.cert-form-row .btn { min-height: 46px; flex: none; }
+.cert-field-help { color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+.cert-field-error { color: var(--danger-700); font-size: var(--text-sm); font-weight: 500; line-height: 1.5; }
+
+.cert-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: 2rem; }
+.cert-result > * { min-width: 0; }
+.cert-code { font-family: var(--font-body); font-weight: 600; letter-spacing: .05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Bandeau d'attestation */
+.cert-verdict { display: flex; align-items: flex-start; gap: 1rem; padding: 1.15rem 1.35rem 1.25rem; border: 1px solid var(--line);
+  border-left: 3px solid var(--brand); border-radius: var(--r-lg); background: var(--surface); }
+.cert-verdict-icon { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: var(--r-md); background: var(--brand-50);
+  color: var(--brand-700); }
+.cert-verdict-body { display: grid; gap: .55rem; min-width: 0; }
+.cert-verdict h2 { font-size: clamp(1.2rem, 2.4vw, 1.45rem); font-weight: 500; line-height: 1.25; }
+.cert-verdict p { max-width: 75ch; color: var(--ink-2); line-height: 1.6; }
+.cert-verdict.is-revoked { border-left-color: var(--danger); }
+.cert-verdict.is-revoked .cert-verdict-icon, .cert-verdict.is-unknown .cert-verdict-icon { background: var(--danger-50); color: var(--danger-700); }
+.cert-verdict.is-unknown { border-left-color: var(--line-strong); }
+.cert-facts { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin: .25rem 0 0; }
+.cert-facts > div { display: grid; gap: .1rem; }
+.cert-facts dt { color: var(--muted); font-size: var(--text-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.cert-facts dd { margin: 0; color: var(--ink); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.cert-scores { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 0; padding: 0; list-style: none; }
+.cert-scores li { display: inline-flex; align-items: baseline; gap: .45rem; padding: .3rem .65rem; border: 1px solid var(--line); border-radius: var(--r-full);
+  background: var(--surface-2); color: var(--ink-2); font-size: var(--text-sm); }
+.cert-scores strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Le certificat posé comme une feuille */
+.cert-sheet { margin: 0; padding: clamp(.75rem, 2.5vw, 2rem); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--sunken); }
+.cert-sheet .cert-art { max-width: 1120px; margin-inline: auto; border-color: var(--line-strong); }
+.cert-toolbar { display: flex; justify-content: center; }
+.cert-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cert-toolbar .cert-actions { justify-content: center; }
+.cert-actions .btn { display: inline-flex; align-items: center; gap: .45rem; }
+.cert-spin { animation: cert-spin 900ms linear infinite; }
+@keyframes cert-spin { to { transform: rotate(360deg); } }
+
+.cert-about { display: grid; gap: .75rem; max-width: 860px; padding: 1.25rem 1.35rem; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.cert-about h2 { font-size: 1.25rem; font-weight: 500; }
+.cert-about ul { display: grid; gap: .5rem; margin: 0; padding-left: 1.1rem; color: var(--ink-2); line-height: 1.6; }
+
+/* Vignette réutilisable (profil) : mise en page selon sa propre largeur, pas celle de l'écran. */
+.cert-card { container: cert-card / inline-size; padding: 1rem; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.cert-card-layout { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 1.1rem; align-items: center; }
+.cert-card-thumb { display: block; border-radius: 2px; transition: transform var(--t-fast) var(--ease); }
+.cert-card-thumb:hover { transform: translateY(-1px); }
+.cert-card-thumb .cert-art { border-color: var(--line-strong); }
+.cert-card-body { display: grid; gap: .85rem; min-width: 0; }
+.cert-card-head { display: flex; align-items: flex-start; gap: .75rem; }
+.cert-card-head > div { flex: 1; min-width: 0; }
+.cert-card-head h2, .cert-card-head h3, .cert-card-head h4 { font-family: var(--font-display); font-size: 1.12rem; font-weight: 500; line-height: 1.3; }
+.cert-card-head p { margin-top: .15rem; color: var(--muted); font-size: var(--text-sm); }
+.cert-card-level { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line-strong); border-radius: var(--r-full);
+  color: var(--ink); font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
+.cert-card.is-revoked .cert-card-level { border-color: var(--danger); color: var(--danger-700); }
+/* Vignette étroite (téléphone, colonne de profil) : certificat au-dessus, état sous le titre, boutons deux par ligne. */
+@container cert-card (max-width: 600px) {
+  .cert-card-layout { grid-template-columns: minmax(0, 1fr); }
+  .cert-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .75rem; row-gap: .45rem; }
+  .cert-card-head .badge { grid-column: 2; justify-self: start; }
+  .cert-card-actions .cert-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cert-card-actions .cert-actions .btn { justify-content: center; min-width: 0; white-space: normal; text-align: center; line-height: 1.25; }
+  .cert-card-actions .cert-actions .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .cert-form-row { flex-direction: column; }
+  .cert-form-row .btn { width: 100%; justify-content: center; }
+  .cert-verdict { flex-direction: column; padding: 1rem 1.05rem; }
+  .cert-sheet { padding: .5rem; border-radius: var(--r-md); }
+  .cert-toolbar .cert-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .cert-toolbar .cert-actions .btn { justify-content: center; min-width: 0; white-space: normal; text-align: center; line-height: 1.25; }
+  /* Bouton principal sur toute la largeur, puis deux par ligne ; « Enregistrer dans mes photos » et un bouton resté seul
+     sur sa ligne prennent toute la largeur. */
+  .cert-toolbar .cert-actions .btn:first-child, .cert-toolbar .cert-actions [data-action='photos'],
+  .cert-toolbar .cert-actions [data-action='photos'] ~ [data-action='copy'],
+  .cert-toolbar .cert-actions .btn:last-child:nth-child(even) { grid-column: 1 / -1; }
+}
+
+/*
+ * Impression de la page (Ctrl+P) : le certificat seul, sur une feuille A4 paysage sans marge (@page posé par la page
+ * le temps de la visite) ; ni en-tête, ni pied de page, ni formulaire, ni bandeau, ni boutons.
+ */
+@media print {
+  body:has(.cert-page) { margin: 0; background: #fff; }
+  body:has(.cert-page) .app-shell { min-height: 0; display: block; }
+  body:has(.cert-page) .site-header, body:has(.cert-page) .site-footer, body:has(.cert-page) .skip-link, body:has(.cert-page) .kit-toasts,
+  .cert-noprint { display: none !important; }
+  .cert-page { padding: 0; background: #fff; }
+  .cert-page .cert-result { display: block; width: auto; margin: 0; padding: 0; }
+  .cert-sheet { width: 297mm; height: 209.5mm; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: #fff; break-inside: avoid; }
+  .cert-sheet .cert-art { width: 297mm; height: 209.5mm; max-width: none; border: 0; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -338,6 +338,12 @@ class SchoolAccessTest {
                 return Map.of();
             }
         };
+        resource.teaching = new TeachingLevels() {
+            @Override
+            TeachingRules.Teaching teaching(UUID teacherId) {
+                return TeachingRules.Teaching.NONE;
+            }
+        };
         resource.store = new RecommendationStore() {
             @Override
             RecommendationRow create(UUID learnerId, Target target, UUID by, String role, String note) {

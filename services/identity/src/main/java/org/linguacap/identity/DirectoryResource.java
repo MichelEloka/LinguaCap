@@ -101,12 +101,17 @@ public class DirectoryResource {
      * (EVO-058), jamais servi à un vrai compte ; learners : élèves suivis aujourd'hui ; average et reviewCount : moyenne
      * au dixième (null sans avis) et nombre des avis visibles de ses élèves (EVO-073) ; schoolName : nom de l'école
      * active dont il est membre (EVO-098), ou null, gardé pour la compatibilité ; school : cette école avec son logo et
-     * sa couleur (EVO-105), ou null.
+     * sa couleur (EVO-105), ou null ; levels : niveaux enseignés, limités aux niveaux enseignables du certificat
+     * (EVO-109) ; certification : certificat vérifié du professeur (niveau, source linguakarl ou external), ou null.
      */
     public record DirectoryTeacher(UUID id, String displayName, String photoUrl, String bio, List<String> languages,
                                    List<String> levels, Integer gradingDelayHours, String courseCreationMode,
                                    String availability, String since, boolean testAccount, int learners,
-                                   BigDecimal average, int reviewCount, String schoolName, DirectorySchool school) {}
+                                   BigDecimal average, int reviewCount, String schoolName, DirectorySchool school,
+                                   DirectoryCertification certification) {}
+
+    /** Certificat d'un professeur de l'annuaire (EVO-109) : level B1 à C2, source linguakarl ou external. */
+    public record DirectoryCertification(String level, String source) {}
 
     /** École d'un professeur de l'annuaire (EVO-105) : logoUrl null sans logo. */
     public record DirectorySchool(UUID id, String name, String logoUrl, String color) {}

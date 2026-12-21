@@ -48,6 +48,7 @@ const InstallPage = lazyScreen(() => import('../features/install/InstallGuide'))
 const LearnHub = lazyScreen(() => import('../features/learn/LearnPages').then((pages) => ({ default: pages.LearnHub })));
 const GuidePage = lazyScreen(() => import('../features/learn/LearnPages').then((pages) => ({ default: pages.GuidePage })));
 const LandingPage = lazyScreen(() => import('../features/landing/LandingPages'));
+const CertificatePage = lazy(() => import('../features/certificates/CertificatePage'));
 
 /** Écran de chaque page publique, à charger avant de reprendre sa version prérendue. */
 const publicScreens: [RegExp, Screen][] = [
@@ -93,6 +94,8 @@ function NavigationEffects() {
     const stop = () => window.cancelAnimationFrame(frame);
     // Les pages publiques posent elles-mêmes leur titre, leur description et leurs balises de référencement (EVO-107).
     if (isPublicPath(pathname) || pathname.startsWith('/apprendre/')) return stop;
+    // La vérification d'un certificat pose son titre (nom du titulaire et niveau une fois le code vérifié).
+    if (pathname === '/certificat' || pathname.startsWith('/certificat/')) return stop;
     const title = pathname.startsWith('/eleve') ? 'Espace élève'
       : pathname.startsWith('/professeur') ? 'Espace professeur'
         : pathname.startsWith('/administration') ? 'Administration'
@@ -152,6 +155,8 @@ function AppLayout() {
           <Route path="/apprendre" element={<LearnHub />} />
           <Route path="/apprendre/:slug" element={<GuidePage />} />
           {landingPaths.map((path) => <Route key={path} path={path} element={<LandingPage />} />)}
+          <Route path="/certificat" element={<CertificatePage />} />
+          <Route path="/certificat/:code" element={<CertificatePage />} />
           <Route path="/activer-compte" element={<SetPasswordPage invitation />} />
           <Route path="/reinitialiser" element={<SetPasswordPage />} />
           <Route path="/integration" element={<IntegrationPage />} />

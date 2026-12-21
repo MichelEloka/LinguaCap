@@ -26,6 +26,8 @@ final class JournalRules {
     static final int PAGE = 50;
     static final String DELETED = ReportRules.DELETED_ACCOUNT;
     static final String GENERIC = "a effectué une modification";
+    /** Cause des événements d'un élève devenu professeur (EVO-111). */
+    static final String BECAME_TEACHER = NotificationFeed.BECAME_TEACHER;
     private static final Pattern ACTION = Pattern.compile("[a-z]+\\.[a-z0-9_]{1,70}");
     private static final Pattern CURSOR = Pattern.compile("(\\d{1,19})_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})");
     private static final Pattern TYPE_FILTER = Pattern.compile("[a-z]+(\\.[a-z0-9_]{1,70})?");
@@ -60,7 +62,11 @@ final class JournalRules {
             "identity.identity_check_expired",
             // EVO-103/106 : synthèse des élèves rattachés (chaque entrée a sa ligne), traitements quotidiens des écoles.
             "identity.school_learners_attached", "identity.school_teacher_invitation_expired",
-            "identity.school_teacher_invitation_reminder", "identity.school_requests_reminder");
+            "identity.school_teacher_invitation_reminder", "identity.school_requests_reminder",
+            // EVO-108 à EVO-111 : certificat délivré par la correction (déjà au journal : « a corrigé le bilan »), rappels
+            // et échéance du certificat des professeurs (traitements quotidiens).
+            "identity.certificate_issued", "identity.teacher_certificate_required",
+            "identity.teacher_certificate_expired");
 
     /** Phrase par type, quand elle ne dépend ni de l'auteur ni des données. */
     static final Map<String, String> SUMMARIES = Map.ofEntries(
@@ -104,6 +110,15 @@ final class JournalRules {
             Map.entry("identity.identity_check_withdrawn", "a retiré sa pièce d’identité"),
             Map.entry("identity.identity_check_verified", "a vérifié une pièce d’identité"),
             Map.entry("identity.identity_check_refused", "a refusé une pièce d’identité"),
+            // EVO-108 à EVO-111 : certificats de langue et « Devenir professeur ».
+            Map.entry("identity.certificate_revoked", "a retiré un certificat LinguaKarl"),
+            Map.entry("identity.language_certificate_submitted", "a envoyé un certificat de langue"),
+            Map.entry("identity.language_certificate_withdrawn", "a retiré son certificat de langue"),
+            Map.entry("identity.language_certificate_verified", "a vérifié un certificat de langue"),
+            Map.entry("identity.language_certificate_refused", "a refusé un certificat de langue"),
+            Map.entry("identity.teacher_application_submitted", "a demandé à devenir professeur"),
+            Map.entry("identity.teacher_application_approved", "a accepté une demande pour devenir professeur"),
+            Map.entry("identity.teacher_application_refused", "a refusé une demande pour devenir professeur"),
             Map.entry("identity.teacher_request_created", "a demandé un suivi à un professeur"),
             Map.entry("identity.teacher_request_accepted", "a accepté une demande de suivi"),
             Map.entry("identity.teacher_request_declined", "a refusé une demande de suivi"),
@@ -221,6 +236,7 @@ final class JournalRules {
                             : "a mis fin à l’accompagnement d’un élève, qui a quitté l’école";
                 }
                 if ("referent_changed".equals(reason)) return "a changé le professeur d’un élève, qui a quitté l’école";
+                if (BECAME_TEACHER.equals(reason)) return "a clos l’adhésion d’un élève devenu professeur";
                 return self ? "a quitté l’école" : "a retiré un membre de l’école";
             }
             case "identity.school_request_cancelled" -> {
@@ -237,6 +253,20 @@ final class JournalRules {
             }
             case "identity.account_activated" -> {
                 return self ? "a activé son compte" : "a validé une inscription";
+            }
+            // EVO-111 : effets de l'approbation d'une demande « Devenir professeur ».
+            case "identity.role_changed" -> {
+                return "teacher_application".equals(data.path("cause").asText())
+                        ? "a fait d’un élève un professeur (demande « Devenir professeur »)"
+                        : SUMMARIES.get(type);
+            }
+            case "identity.teacher_assigned" -> {
+                return BECAME_TEACHER.equals(data.path("source").asText())
+                        ? "a mis fin à l’accompagnement d’un élève devenu professeur" : SUMMARIES.get(type);
+            }
+            case "identity.follower_unlinked" -> {
+                return BECAME_TEACHER.equals(data.path("reason").asText())
+                        ? "a mis fin au suivi d’un élève devenu professeur" : SUMMARIES.get(type);
             }
             case "identity.profile_updated" -> {
                 return self ? "a modifié son profil" : "a modifié le profil d’un compte";
@@ -271,6 +301,12 @@ final class JournalRules {
             // EVO-102 : le sujet est la vérification ; le compte concerné est le suiveur.
             case "identity.identity_document_submitted", "identity.identity_check_withdrawn",
                  "identity.identity_check_verified", "identity.identity_check_refused" -> uuid(data, "followerId");
+            // EVO-108 à EVO-111 : le sujet est le certificat ou la demande ; le compte concerné est son titulaire.
+            case "identity.certificate_revoked" -> uuid(data, "holderId");
+            case "identity.language_certificate_submitted", "identity.language_certificate_withdrawn",
+                 "identity.language_certificate_verified", "identity.language_certificate_refused",
+                 "identity.teacher_application_submitted", "identity.teacher_application_approved",
+                 "identity.teacher_application_refused" -> uuid(data, "userId");
             default -> type.startsWith("identity.") ? subjectId : null;
         };
         return target != null && target.equals(learnerId) ? null : target;

@@ -65,7 +65,9 @@ class Mailer {
          * (params school, expiresAt).
          */
         SCHOOL_TEACHER_ACCOUNT("school_teacher_account"), SCHOOL_TEACHER_INVITATION("school_teacher_invitation"),
-        SCHOOL_TEACHER_REMINDER("school_teacher_reminder");
+        SCHOOL_TEACHER_REMINDER("school_teacher_reminder"),
+        /** EVO-108 : certificat LinguaKarl délivré à la réussite de l'examen de passage (params level, code). */
+        CERTIFICATE_ISSUED("certificate_issued");
 
         final String code;
 
@@ -297,6 +299,19 @@ class Mailer {
                         : "L’invitation vaut jusqu’au " + expires + " : acceptez-la ou refusez-la depuis votre espace.");
                 action = appUrl + "/espace/ecole";
                 actionLabel = "Voir l’invitation";
+            }
+            case CERTIFICATE_ISSUED -> {
+                String level = params.getOrDefault("level", "");
+                String code = params.getOrDefault("code", "");
+                subject = level.isBlank() ? "Votre certificat LinguaKarl est délivré"
+                        : "Votre certificat LinguaKarl " + level + " est délivré";
+                paragraphs.add(level.isBlank() ? "Bravo : vous avez réussi l’examen de passage sur LinguaKarl."
+                        : "Bravo : vous avez réussi l’examen de passage du niveau " + level + " sur LinguaKarl.");
+                paragraphs.add((code.isBlank() ? "Votre certificat" : "Votre certificat porte le code " + code + " :")
+                        + " toute personne peut le vérifier sur la page publique des certificats LinguaKarl. Vous pouvez "
+                        + "aussi l’imprimer ou le télécharger depuis votre profil.");
+                action = code.isBlank() ? appUrl + "/espace/profil?onglet=certificats" : appUrl + "/certificat/" + code;
+                actionLabel = "Voir mon certificat";
             }
             case FOLLOWER_REMINDER -> {
                 subject = "Rappel : un élève attend votre accord sur LinguaKarl";

@@ -22,6 +22,7 @@ public class InvitationResource {
     @Inject InvitationStore invitations;
     @Inject SupabaseInvites supabase;
     @Inject SchoolStore schools;
+    @Inject CertificateStore certificates;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
     String openLanguages;
@@ -59,6 +60,14 @@ public class InvitationResource {
                     : HttpError.badRequest("L’invitation doit cibler un professeur, un élève ou un membre de l’équipe.");
         }
         UUID teacherId = resolveTeacher(caller, role, request.teacherId());
+        // EVO-110 : un professeur sans certificat vérifié, une fois son délai passé, n'invite plus de nouvel élève.
+        if ("learner".equals(role) && teacherId != null && certificates != null) {
+            CertificateRules.Qualification qualification = certificates.qualification(teacherId);
+            if (qualification != null && qualification.teacher() && !qualification.acceptsNewLearners()) {
+                throw HttpError.conflict(teacherId.equals(caller.id()) ? qualification.newLearnerMessage()
+                        : CertificateRules.OTHERS_MESSAGE);
+            }
+        }
         String languageId = AccountRules.checkInvitationLanguage(role, request.languageId(),
                 teacherId == null ? List.of() : store.teacherLanguages(teacherId),
                 AccountRules.openLanguages(openLanguages));

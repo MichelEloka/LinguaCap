@@ -79,6 +79,7 @@ public class PathResource {
     @Inject AdjustmentStore adjustments;
     @Inject StaffNames names;
     @Inject ResourceResource resources;
+    @Inject TeachingLevels teaching;
 
     @ConfigProperty(name = "lingua.services.catalogue")
     String catalogueUrl;
@@ -405,13 +406,15 @@ public class PathResource {
         if (!"active".equals(path.status())) throw HttpError.conflict("Ce parcours n’est plus actif.");
         List<StepRow> steps = paths.steps(pathId);
         StepRow active = activeStep(steps);
-        boolean hasNext = active != null && nextStep(steps, active) != null;
-        if (!hasNext) throw HttpError.conflict("Aucun niveau suivant n’est prévu dans ce parcours.");
+        StepRow next = active == null ? null : nextStep(steps, active);
+        if (next == null) throw HttpError.conflict("Aucun niveau suivant n’est prévu dans ce parcours.");
         if (!viewer.educator() && !PathRules.learnerMayAdvance(active.goalStatus(), active.finalRule())) {
             throw HttpError.conflict(PathRules.RULE_PASSAGE.equals(active.finalRule())
                     ? "Le niveau suivant s’ouvre après la réussite de l’examen de passage du niveau en cours."
                     : "Le niveau suivant s’ouvre à la remise de l’examen blanc du niveau en cours.");
         }
+        // Un professeur certifié n'ouvre que les niveaux qu'il peut enseigner (EVO-109).
+        teaching.require(callerId, viewer.role(), TeachingRules.levels(next.levelCode()));
         if (paths.activateNext(pathId, null, callerId, today(), prerequisites(steps, callerId)) != null) {
             afterActivation(pathId, callerId);
         }
@@ -486,6 +489,8 @@ public class PathResource {
                 throw HttpError.forbidden("Vous n’ajoutez que vos propres ressources.");
             }
             if (row.archived()) throw HttpError.conflict("Cette ressource est archivée.");
+            // Un professeur certifié n'ajoute de cours qu'aux niveaux qu'il peut enseigner (EVO-109).
+            teaching.require(callerId, viewer.role(), TeachingRules.levels(step.levelCode(), row.levelCode()));
             additionId = paths.insertAddition(pathId, step.id(), null, null, null, null, row.title(),
                     Math.max(1, Math.min(120, row.estimatedMinutes())), request.placement(), note, callerId, resourceId,
                     request.beforeActivityId());
@@ -516,6 +521,8 @@ public class PathResource {
                 }
             }
             if (!found) throw HttpError.notFound("Activité introuvable dans ce module.");
+            teaching.require(callerId, viewer.role(),
+                    TeachingRules.levels(step.levelCode(), text(track.path("levelCode"))));
             if (title.isBlank()) title = request.moduleId();
             additionId = paths.insertAddition(pathId, step.id(), versionId, track.path("levelCode").asText(),
                     request.moduleId(), request.activityId(), title.length() > 160 ? title.substring(0, 160) : title,

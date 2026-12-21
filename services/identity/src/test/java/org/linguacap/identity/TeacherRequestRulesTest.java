@@ -94,8 +94,15 @@ class TeacherRequestRulesTest {
     @Test
     void lesRaisonsDAbsenceSuiventLOrdreDuContrat() {
         TeacherFacts base = teacher(4, 4);
-        TeacherFacts everything = school(with(base, "Trop court", "disabled", true, null, false, List.of(), 20, NOW),
+        TeacherFacts all = school(with(base, "Trop court", "disabled", true, null, false, List.of(), 20, NOW),
                 null, false);
+        // EVO-110 : délai des professeurs déjà inscrits passé, sans certificat vérifié.
+        TeacherFacts everything = new TeacherFacts(all.id(), all.displayName(), all.photoUrl(), all.bio(), all.status(),
+                all.deletionOpen(), all.onboardedAt(), all.acceptingNewStudents(), all.courseCreationMode(),
+                all.languages(), all.levels(), all.maxLearners(), all.gradingDelayHours(), all.activeLearners(),
+                all.pendingRequests(), all.hiddenAt(), all.hiddenReason(), all.createdAt(), all.testAccount(),
+                all.reviewCount(), all.reviewTotal(), all.school(), all.directoryListed(),
+                CertificateRules.qualification("teacher", null, null, false, NOW.minusDays(1), NOW));
         assertEquals(TeacherRequestRules.REASONS, TeacherRequestRules.reasons(everything));
         assertEquals(List.of("full"), TeacherRequestRules.reasons(base));
         assertEquals(List.of("short_bio"), TeacherRequestRules.reasons(with(teacher(null, 0), "x".repeat(79), "active",

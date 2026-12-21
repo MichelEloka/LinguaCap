@@ -22,6 +22,9 @@ import org.linguacap.common.ServiceClient;
 class IdentityDocuments {
     private static final Logger LOG = Logger.getLogger(IdentityDocuments.class);
     static final String BUCKET = "linguacap-identity-documents";
+    /** Usage d'une pièce chez Médias : pièce d'identité d'un suiveur, ou scan d'un certificat de langue (EVO-109). */
+    static final String IDENTITY = "identity";
+    static final String CERTIFICATE = "certificate";
     private static final String BASE = "/v1/internal/media/identity-documents";
     private static final String UNAVAILABLE = "Les pièces d’identité sont indisponibles pour le moment : réessayez dans un instant.";
 
@@ -36,10 +39,17 @@ class IdentityDocuments {
 
     /** Réserve le dépôt : 400 (type, taille) et 409 (débit) de Médias relayés tels quels. */
     IdentityCheckResource.IdentityDocumentReservation reserve(UUID followerId, String mimeType, long size, String requestId) {
+        return reserve(followerId, mimeType, size, IDENTITY, requestId);
+    }
+
+    /** Réserve le dépôt pour un usage (identity ou certificate : un scan de certificat attend la décision, sans délai). */
+    IdentityCheckResource.IdentityDocumentReservation reserve(UUID followerId, String mimeType, long size, String purpose,
+                                                              String requestId) {
         Map<String, Object> body = new HashMap<>();
         body.put("ownerId", followerId.toString());
         body.put("mimeType", mimeType);
         body.put("size", size);
+        if (!IDENTITY.equals(purpose)) body.put("purpose", purpose);
         ServiceClient.Result result = services.exchange(media, BASE, "POST", followerId, body, "", "", false, requestId);
         relay(result, 201);
         JsonNode reservation = result.body();

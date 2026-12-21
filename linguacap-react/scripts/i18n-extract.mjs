@@ -66,6 +66,9 @@ const SKIPPED_FILES = [
   // affichés dans la page), questions fréquentes de la vitrine et contenu des pages de destination, écrits pour les
   // francophones comme les fiches ; prérendu à la construction (messages de construction).
   /^seo[\\/]/, /^prerender[\\/]/, /^features[\\/](home|learn|legal)[\\/][\w-]+-seo\.ts$/, /^features[\\/]landing[\\/]landing-pages\.ts$/,
+  // Certificat LinguaKarl : le document lui-même (dessin, texte du PDF, nom des fichiers), en français pour tous, et ses
+  // encodeurs (QR code, PDF), sans texte affiché.
+  /^features[\\/]certificates[\\/](certificate-art|certificate-export|pdf|qr)\.ts$/,
 ];
 /** Serveur : courriels (envoyés, jamais affichés) et fichiers sans message pour l'interface. */
 const SKIPPED_JAVA = /(Mailer|SupabaseInvites|Mail\w*)\.java$/;

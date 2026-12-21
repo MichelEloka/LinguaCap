@@ -234,6 +234,14 @@ public class LearningEvents {
 
     /** Parcours créé, démarré ou terminé : l'objectif global (langue, niveaux, dates, charge). */
     void path(Connection connection, UUID pathId, String type) throws SQLException {
+        path(connection, pathId, type, null);
+    }
+
+    /**
+     * Même événement avec sa cause : learning.path_withdrawn porte {@code cause} (became_teacher, EVO-110 : l'élève
+     * devenu professeur LinguaKarl). Toujours sans clé enrollmentId.
+     */
+    void path(Connection connection, UUID pathId, String type, String cause) throws SQLException {
         try (var query = connection.prepareStatement("""
                 select learner_id, language_id, status, origin, start_level, target_level, start_date, target_date,
                        initial_target_date, weekly_minutes, required_minutes, difficulty, validated_revision,
@@ -256,6 +264,7 @@ public class LearningEvents {
                         .put("validatedRevision", rows.getInt("validated_revision"))
                         // Famille d'examen du certificat visé (EVO-021), jamais son intitulé ni la date de session.
                         .put("targetCertificateFormat", rows.getString("target_certificate_format"));
+                if (cause != null) data.put("cause", cause);
                 Outbox.emit(connection, TABLE, type, "path", pathId.toString(), rows.getObject("learner_id", UUID.class),
                         null, data);
             }

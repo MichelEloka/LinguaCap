@@ -40,7 +40,7 @@ final class TeacherRequestRules {
     static final Set<String> DECLINE_REASONS = Set.of("full", "levels", "availability", "other");
     /** Raisons d'absence de l'annuaire, dans l'ordre du contrat (DirectoryReason). */
     static final List<String> REASONS = List.of("not_onboarded", "not_accepting", "short_bio", "full",
-            "too_many_requests", "hidden", "inactive", "deletion_pending", "no_language", "not_listed");
+            "too_many_requests", "hidden", "inactive", "deletion_pending", "no_language", "not_listed", "not_certified");
 
     private TeacherRequestRules() {}
 
@@ -48,14 +48,29 @@ final class TeacherRequestRules {
      * Ce qu'Identités sait d'un professeur pour l'annuaire ; testAccount : compte de test (EVO-058), listé seulement pour
      * un testeur, un compte de test ou l'administration ; reviewCount et reviewTotal : nombre et somme des notes des avis
      * visibles de ses élèves (EVO-073) ; school : son école active, ou null (EVO-098, EVO-105) ; directoryListed : faux,
-     * il s'est retiré de la recherche (EVO-105).
+     * il s'est retiré de la recherche (EVO-105) ; qualification : certificat et niveaux enseignables (EVO-109, EVO-110),
+     * ou null (aucune limite).
      */
     record TeacherFacts(UUID id, String displayName, String photoUrl, String bio, String status, boolean deletionOpen,
                         OffsetDateTime onboardedAt, Boolean acceptingNewStudents, String courseCreationMode,
                         List<String> languages, List<String> levels, Integer maxLearners, Integer gradingDelayHours,
                         int activeLearners, int pendingRequests, OffsetDateTime hiddenAt, String hiddenReason,
                         OffsetDateTime createdAt, boolean testAccount, int reviewCount, long reviewTotal,
-                        DirectoryResource.DirectorySchool school, boolean directoryListed) {
+                        DirectoryResource.DirectorySchool school, boolean directoryListed,
+                        CertificateRules.Qualification qualification) {
+
+        /** Professeur sans qualification connue (aucune limite de certificat). */
+        TeacherFacts(UUID id, String displayName, String photoUrl, String bio, String status, boolean deletionOpen,
+                     OffsetDateTime onboardedAt, Boolean acceptingNewStudents, String courseCreationMode,
+                     List<String> languages, List<String> levels, Integer maxLearners, Integer gradingDelayHours,
+                     int activeLearners, int pendingRequests, OffsetDateTime hiddenAt, String hiddenReason,
+                     OffsetDateTime createdAt, boolean testAccount, int reviewCount, long reviewTotal,
+                     DirectoryResource.DirectorySchool school, boolean directoryListed) {
+            this(id, displayName, photoUrl, bio, status, deletionOpen, onboardedAt, acceptingNewStudents,
+                    courseCreationMode, languages, levels, maxLearners, gradingDelayHours, activeLearners, pendingRequests,
+                    hiddenAt, hiddenReason, createdAt, testAccount, reviewCount, reviewTotal, school, directoryListed,
+                    null);
+        }
 
         /** Professeur hors école (EVO-098), présent dans la recherche. */
         TeacherFacts(UUID id, String displayName, String photoUrl, String bio, String status, boolean deletionOpen,
@@ -70,6 +85,18 @@ final class TeacherRequestRules {
 
         String schoolName() {
             return school == null ? null : school.name();
+        }
+
+        /** Niveaux montrés et cherchés : ceux du profil, limités aux niveaux enseignables d'un professeur certifié. */
+        List<String> shownLevels() {
+            if (levels == null || qualification == null || !qualification.restricted()) return levels;
+            return levels.stream().filter(qualification::teaches).toList();
+        }
+
+        /** Certificat montré sur la fiche (niveau et source), ou null sans certificat vérifié. */
+        DirectoryResource.DirectoryCertification certification() {
+            if (qualification == null || !qualification.qualified()) return null;
+            return new DirectoryResource.DirectoryCertification(qualification.level(), qualification.source());
         }
 
         /** Professeur sans avis. */
@@ -118,6 +145,8 @@ final class TeacherRequestRules {
         if (teacher.deletionOpen()) reasons.add("deletion_pending");
         if (teacher.languages() == null || teacher.languages().isEmpty()) reasons.add("no_language");
         if (!teacher.directoryListed()) reasons.add("not_listed");
+        // EVO-110 : sans certificat vérifié (délai des professeurs déjà inscrits passé, ou aucun délai), hors annuaire.
+        if (teacher.qualification() != null && !teacher.qualification().acceptsNewLearners()) reasons.add("not_certified");
         return List.copyOf(reasons);
     }
 
@@ -135,15 +164,16 @@ final class TeacherRequestRules {
     /**
      * Fiche servie : présentation, langues, niveaux, délai, mode de construction, disponibilité, ancienneté, compte de
      * test (EVO-058) ; élèves suivis, moyenne au dixième (null sans avis) et nombre des avis visibles (EVO-073) ; école
-     * active du professeur (EVO-098), ou null : son nom (schoolName) et l'école avec logo et couleur (EVO-105).
+     * active du professeur (EVO-098), ou null : son nom (schoolName) et l'école avec logo et couleur (EVO-105) ;
+     * niveaux limités aux niveaux enseignables et certificat montré (EVO-109).
      */
     static DirectoryResource.DirectoryTeacher card(TeacherFacts teacher) {
         return new DirectoryResource.DirectoryTeacher(teacher.id(), teacher.displayName(), teacher.photoUrl(),
-                teacher.bio() == null ? "" : teacher.bio(), teacher.languages(), teacher.levels(),
+                teacher.bio() == null ? "" : teacher.bio(), teacher.languages(), teacher.shownLevels(),
                 teacher.gradingDelayHours(), teacher.courseCreationMode(), availability(teacher),
                 IdentityStore.text(teacher.createdAt()), teacher.testAccount(), teacher.activeLearners(),
                 ReviewRules.average(teacher.reviewTotal(), teacher.reviewCount()), teacher.reviewCount(),
-                teacher.schoolName(), teacher.school());
+                teacher.schoolName(), teacher.school(), teacher.certification());
     }
 
     /**
@@ -157,7 +187,7 @@ final class TeacherRequestRules {
     /** Professeur listé pour cette langue (et ce niveau s'il est demandé). */
     static boolean listedFor(TeacherFacts teacher, String languageId, String level) {
         return reasons(teacher).isEmpty() && (languageId == null || teacher.languages().contains(languageId))
-                && (level == null || teacher.levels().contains(level));
+                && (level == null || teacher.shownLevels().contains(level));
     }
 
     /** Annuaire vu par un vrai compte : sans les professeurs comptes de test. */

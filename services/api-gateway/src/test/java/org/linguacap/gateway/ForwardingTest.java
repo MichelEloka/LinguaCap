@@ -139,6 +139,10 @@ class ForwardingTest {
                 status = path.endsWith("/K7M2Q9XA") ? 200 : 404;
                 answer = status == 200 ? "{\"id\":\"" + SCHOOL_ID + "\",\"name\":\"École Goethe\"}"
                         : "{\"code\":\"NOT_FOUND\",\"message\":\"Code inconnu.\"}";
+            } else if (path.startsWith("/v1/public/certificates/")) {
+                status = path.endsWith("/LK-B1-7KQ4-M2XA") ? 200 : 404;
+                answer = status == 200 ? "{\"code\":\"LK-B1-7KQ4-M2XA\",\"status\":\"valid\",\"holderName\":\"Léa Martin\"}"
+                        : "{\"code\":\"NOT_FOUND\",\"message\":\"Aucun certificat ne porte ce code.\"}";
             } else if (path.equals("/v1/signup/completion")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
@@ -171,7 +175,10 @@ class ForwardingTest {
                     // EVO-102 : pièce d'identité d'un suiveur, pièces à vérifier, mineurs sans suiveur.
                     + "|me/identity-(document|check)|admin/(identity-checks|minors)"
                     // EVO-104 : invitations d'école reçues par le professeur.
-                    + "|me/school-invitations).*")) {
+                    + "|me/school-invitations"
+                    // EVO-108 à EVO-111 : certificats, qualification, demandes « Devenir professeur ».
+                    + "|me/(certificates|language-certificates|teacher-application)|users/[0-9a-f-]{36}/certificates"
+                    + "|admin/(language-certificates|certificates|teacher-applications)).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -1121,6 +1128,116 @@ class ForwardingTest {
                 .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
         assertTrue(Stub.HEADERS.keySet().stream().noneMatch(path -> path.startsWith("/v1/public/schools")),
                 "aucun relais d'un code mal formé ni d'une requête refusée");
+    }
+
+    /**
+     * EVO-108 : certificat LinguaKarl d'un code, vérifié sans session ni jeton ni adresse, acteur anonyme, mis en cache une
+     * minute ; code saisi avec des espaces relayé encodé ; code mal formé, paramètre ou écriture jamais relayés.
+     */
+    @Test
+    void leCertificatDUnCodeSeLitSansSessionEtUnCodeMalFormeNEstPasRelaye() {
+        given().header("X-Linguacap-Origin", ORIGIN).header("Authorization", "Bearer " + TOKEN).accept(ContentType.JSON)
+                .when().get("/api/v1/public/certificates/LK-B1-7KQ4-M2XA")
+                .then().statusCode(200).header("Cache-Control", "public, max-age=60").body("holderName", equalTo("Léa Martin"));
+        Map<String, String> sent = Stub.HEADERS.get("/v1/public/certificates/LK-B1-7KQ4-M2XA");
+        assertEquals("00000000-0000-0000-0000-000000000000", sent.get("x-linguacap-actor"), "Acteur anonyme.");
+        assertNull(sent.get("authorization"));
+        assertNull(sent.get("x-linguacap-actor-email"));
+        assertFalse(Stub.HEADERS.containsKey("/auth/v1/user"));
+        // Code saisi avec des espaces : relayé encodé, Identités le normalise ; inconnu ici, 404 jamais mis en cache.
+        given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON).when().get("/api/v1/public/certificates/lk b1 7kq4 m2xa")
+                .then().statusCode(404).header("Cache-Control", "no-store").body("code", equalTo("NOT_FOUND"));
+        assertTrue(Stub.HEADERS.containsKey("/v1/public/certificates/lk%20b1%207kq4%20m2xa"));
+        Stub.HEADERS.clear();
+        given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON).urlEncodingEnabled(false)
+                .when().get("/api/v1/public/certificates/LK-B1_7KQ4")
+                .then().statusCode(404).body("message", equalTo("Aucun certificat ne porte ce code."));
+        given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON)
+                .when().get("/api/v1/public/certificates/" + "A".repeat(41))
+                .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON)
+                .when().get("/api/v1/public/certificates/LK-B1-7KQ4-M2XA?lang=fr")
+                .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+        given().accept(ContentType.JSON).when().get("/api/v1/public/certificates/LK-B1-7KQ4-M2XA").then().statusCode(403);
+        given().header("X-Linguacap-Origin", ORIGIN).contentType(ContentType.JSON).body("{}")
+                .when().post("/api/v1/public/certificates/LK-B1-7KQ4-M2XA")
+                .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        assertTrue(Stub.HEADERS.keySet().stream().noneMatch(path -> path.startsWith("/v1/public/certificates")),
+                "aucun relais d'un code mal formé ni d'une requête refusée");
+    }
+
+    /**
+     * EVO-108 à EVO-111 : certificats et demandes « Devenir professeur » vont à Identités. Le jeton part seulement avec la
+     * finalisation du dépôt d'un certificat externe (Médias lit le scan avec le jeton du titulaire) et avec l'adresse signée
+     * du scan pour l'administration ; jamais ailleurs, ni l'adresse vérifiée. Filtres d'état relayés, les autres refusés ;
+     * routes internes et routes absentes du contrat jamais relayées.
+     */
+    @Test
+    void lesCertificatsNeRelaientLeJetonQuAuDepotEtALaLecture() {
+        String certificate = "/admin/language-certificates/" + RESOURCE_ID;
+        String application = "/admin/teacher-applications/" + RESOURCE_ID;
+        Map<String, String> withToken = Map.of(
+                "POST /me/language-certificates/" + RESOURCE_ID + "/finalize", "{}",
+                "GET " + certificate + "/file", "");
+        Map<String, String> withoutToken = new LinkedHashMap<>();
+        withoutToken.put("GET /me/certificates", "");
+        withoutToken.put("GET /users/" + USER_ID + "/certificates", "");
+        withoutToken.put("POST /me/language-certificates", "{\"organization\":\"goethe\",\"levelCode\":\"B2\","
+                + "\"certificateNumber\":\"12345\",\"issuedOn\":\"2024-06-01\",\"mimeType\":\"application/pdf\",\"size\":2048}");
+        withoutToken.put("DELETE /me/language-certificates/" + RESOURCE_ID, "");
+        withoutToken.put("GET /admin/language-certificates", "");
+        withoutToken.put("POST " + certificate + "/verify", "{}");
+        withoutToken.put("POST " + certificate + "/refuse", "{\"reason\":\"Numéro introuvable.\"}");
+        withoutToken.put("POST /admin/certificates/LK-B1-7KQ4-M2XA/revoke", "{\"reason\":\"Fraude.\"}");
+        withoutToken.put("GET /me/teacher-application", "");
+        withoutToken.put("POST /me/teacher-application", "{\"motivation\":\"J’aime transmettre.\",\"languages\":[\"de\"],"
+                + "\"adult\":true}");
+        withoutToken.put("GET /admin/teacher-applications", "");
+        withoutToken.put("POST " + application + "/approve", "{}");
+        withoutToken.put("POST " + application + "/refuse", "{\"reason\":\"Motivation trop courte.\"}");
+        for (var routes : List.of(withToken, withoutToken)) {
+            routes.forEach((route, body) -> {
+                Stub.HEADERS.clear();
+                String method = route.substring(0, route.indexOf(' '));
+                String path = route.substring(route.indexOf(' ') + 1);
+                var request = authorized();
+                if (!body.isEmpty()) request = request.contentType(ContentType.JSON).body(body);
+                request.when().request(method, "/api/v1" + path).then().statusCode(200).body("method", equalTo(method));
+                Map<String, String> sent = Stub.HEADERS.get("/v1" + path);
+                assertEquals(USER_ID, sent.get("x-linguacap-actor"), route);
+                assertNull(sent.get("x-linguacap-actor-email"), "aucune adresse vers " + route);
+                if (routes == withToken) assertEquals("Bearer " + TOKEN, sent.get("authorization"), "jeton vers " + route);
+                else assertNull(sent.get("authorization"), "aucun jeton vers " + route);
+            });
+        }
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/admin/language-certificates?status=withdrawn").then().statusCode(200);
+        assertEquals("status=withdrawn", Stub.HEADERS.get("/v1/admin/language-certificates").get(":query"));
+        authorized().when().get("/api/v1/admin/teacher-applications?status=approved").then().statusCode(200);
+        assertEquals("status=approved", Stub.HEADERS.get("/v1/admin/teacher-applications").get(":query"));
+        for (String refused : new String[] {"/admin/language-certificates?status=expired",
+                "/admin/teacher-applications?status=withdrawn", "/admin/language-certificates?userId=" + USER_ID,
+                "/me/certificates?learnerId=" + USER_ID, "/users/" + USER_ID + "/certificates?status=all"}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+            nothingRelayed(refused);
+        }
+        for (String unknown : new String[] {"GET /me/language-certificates", "GET /me/language-certificates/" + RESOURCE_ID,
+                "PUT /me/teacher-application", "DELETE /me/teacher-application", "GET " + certificate,
+                "DELETE " + certificate, "GET /users/" + USER_ID, "POST /users/" + USER_ID + "/certificates",
+                "GET /admin/certificates/LK-B1-7KQ4-M2XA", "POST /admin/certificates/LK_B1/revoke",
+                "GET " + application, "POST /internal/identity/certificates",
+                "GET /internal/identity/teachers/" + USER_ID + "/teaching"}) {
+            Stub.HEADERS.clear();
+            String method = unknown.substring(0, unknown.indexOf(' '));
+            var request = authorized();
+            if (!method.equals("GET") && !method.equals("DELETE")) request = request.contentType(ContentType.JSON).body("{}");
+            request.when().request(method, "/api/v1" + unknown.substring(unknown.indexOf(' ') + 1))
+                    .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            assertTrue(Stub.HEADERS.isEmpty() || Stub.HEADERS.keySet().stream()
+                    .allMatch(key -> key.equals("/auth/v1/user") || key.equals("/v1/me")), "route absente : " + unknown);
+        }
     }
 
     /**

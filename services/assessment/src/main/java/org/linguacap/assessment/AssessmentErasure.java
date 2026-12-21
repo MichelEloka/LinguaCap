@@ -32,11 +32,13 @@ import org.linguacap.common.HttpError;
  * <ul>
  * <li>POST /v1/internal/assessments/erasure { userId, role } → { counts } : anonymise les tentatives de l'élève (chiffres
  * gardés, contenus produits effacés). Idempotent : rejoué, le même état est obtenu. Lignes de tentatives jamais
- * supprimées (lingua_assessment n'a pas DELETE sur ces tables) ; seul le réglage d'auto-évaluation de l'élève (décision
- * Q8) est supprimé (sort E). Le compte d'un membre du personnel ou d'un suiveur n'a rien à effacer ici (identifiants de
- * correcteur, auteur d'un réglage et commentaires adressés aux élèves gardés).</li>
+ * supprimées (lingua_assessment n'a pas DELETE sur ces tables) ; seuls le réglage d'auto-évaluation de l'élève (décision
+ * Q8) et les codes de ses certificats LinguaKarl (EVO-108, assessment.exam_certificates) sont supprimés (sort E). Le
+ * compte d'un membre du personnel ou d'un suiveur n'a rien à effacer ici (identifiants de correcteur, auteur d'un réglage
+ * et commentaires adressés aux élèves gardés).</li>
  * <li>GET /v1/internal/assessments/personal-data?userId= : tentatives avec réponses et textes, pour l'export (Q3), sans
- * les définitions (contenus du catalogue) ni les corrigés.</li>
+ * les définitions (contenus du catalogue) ni les corrigés ; un examen de passage validé porte le code de son
+ * certificat (certificateCode).</li>
  * </ul>
  */
 @Path("/v1/internal/assessments")
@@ -146,6 +148,10 @@ public class AssessmentErasure {
         counts.put("assessment.practice_grading_settings", update(connection, """
                 delete from assessment.practice_grading_settings where learner_id = ?
                 """, userId));
+        // Codes des certificats LinguaKarl de l'élève (EVO-108) : sort E, comme le certificat chez Identités.
+        counts.put("assessment.exam_certificates", update(connection, """
+                delete from assessment.exam_certificates where learner_id = ?
+                """, userId));
         return counts;
     }
 
@@ -173,8 +179,9 @@ public class AssessmentErasure {
                 select kind, number, status, rule, definition ->> 'title' as title, definition ->> 'label' as variant,
                        started_at, submitted_at, graded_at, percent, decision, scores::text as scores,
                        sections::text as sections, answers::text as answers, texts::text as texts, feedback,
-                       grading::text as grading
-                from assessment.exam_attempts where learner_id = ? order by started_at limit ?
+                       grading::text as grading,
+                       (select c.code from assessment.exam_certificates c where c.attempt_id = a.id) as certificate_code
+                from assessment.exam_attempts a where learner_id = ? order by started_at limit ?
                 """, userId, List.of("scores", "sections", "answers", "texts", "grading")));
         data.set("placementTests", rows(connection, json, """
                 select language_id, status, placed_level, started_at, completed_at, answers::text as answers,

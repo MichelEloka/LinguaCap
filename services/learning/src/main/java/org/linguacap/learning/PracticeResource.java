@@ -49,6 +49,7 @@ public class PracticeResource {
     @Inject ObjectMapper mapper;
     @Inject PathStore paths;
     @Inject PathResource pathResource;
+    @Inject TeachingLevels teaching;
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
     @ConfigProperty(name = "lingua.services.catalogue") String catalogueUrl;
@@ -168,6 +169,9 @@ public class PracticeResource {
         } else if (staff.languageId() == null || !bankActivity(callerId, staff.languageId(), levelCode, request.activityId())) {
             throw HttpError.notFound("Série introuvable dans l’espace exercices de ce niveau.");
         }
+        // Un professeur certifié (référent, de l'école ou correcteur désigné) ne propose que des séries des niveaux
+        // qu'il peut enseigner (EVO-109) ; l'administration n'est jamais limitée.
+        teaching.require(callerId, "admin".equals(staff.role()) ? "admin" : "teacher", TeachingRules.levels(levelCode));
         PracticeRecommendation created = store.recommend(staff.learnerId(), levelCode, request.activityId(), callerId,
                 staff.role(), note);
         return Response.status(Response.Status.CREATED).entity(created).build();

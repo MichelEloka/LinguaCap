@@ -140,10 +140,13 @@ public class SpeechResource {
     public SpeechAttemptView review(@PathParam("speechId") UUID speechId, SpeechReviewRequest request) {
         UUID callerId = actor.id();
         SpeechStore.Speech speech = store.find(speechId);
-        if (!ReviewQueueResource.canGrade(services, identityUrl, callerId, speech.learnerId())) {
+        JsonNode right = ReviewQueueResource.right(services, identityUrl, callerId, speech.learnerId());
+        if (right == null || !right.path("canGrade").asBoolean()) {
             throw HttpError.forbidden("Seuls les professeurs de l’élève, son correcteur désigné et l’administration"
                     + " valident cette répétition.");
         }
+        // EVO-111 : niveau de la leçon (catalogue) hors des niveaux enseignables du professeur ; inconnu, rien n'est refusé.
+        if (right.path("gradableLevels").isArray()) CertificationRules.checkLevel(right, levelCode(speech, callerId));
         if (request == null || !"validated".equals(request.decision()) && !"rejected".equals(request.decision())) {
             throw HttpError.badRequest("Indiquez « validée » ou « refusée ».");
         }
@@ -171,6 +174,16 @@ public class SpeechResource {
     }
 
     /** Phrase à répéter, pour l'affichage ; null si la clé est momentanément indisponible. */
+    /** Niveau de la leçon de l'essai (A1 à C2), lu au catalogue, ou null s'il est inconnu. */
+    private String levelCode(SpeechStore.Speech speech, UUID callerId) {
+        try {
+            JsonNode key = keys.keyOrNull(speech.lessonId(), callerId);
+            return key == null ? null : keys.levelCode(key.path("versionId").asText(null), callerId);
+        } catch (WebApplicationException error) {
+            return null;
+        }
+    }
+
     private String sentence(SpeechStore.Speech speech, UUID callerId) {
         try {
             JsonNode question = AnswerRules.questions(keys.key(speech.lessonId(), callerId)).get(speech.questionId());

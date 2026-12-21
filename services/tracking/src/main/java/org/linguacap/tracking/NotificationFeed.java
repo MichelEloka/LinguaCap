@@ -781,6 +781,9 @@ class NotificationFeed {
      *   motif d'un refus (lu dans son espace).</li>
      *   <li>school (EVO-106) : voir {@link #school} ; élève confié au principal au départ de son professeur
      *   ({@code teacher_assigned}, {@code cause} « teacher_left ») : l'élève seul ({@code school_referent_changed}).</li>
+     *   <li>certificats et professeurs certifiés (EVO-108 à EVO-111, catégories {@code certificate_*} et
+     *   {@code teacher_*} jamais masquables) : voir {@link #certification} ; élève devenu professeur (source ou motif
+     *   « became_teacher ») : l'ancien référent, les suiveurs et le principal de son école, jamais l'intéressé.</li>
      * </ul>
      * Un avis n'est jamais adressé à l'auteur de l'action ({@code actorId}).
      */
@@ -788,6 +791,7 @@ class NotificationFeed {
         if (TESTER_GRANTED.equals(event.type())) return testerGranted(event);
         if (event.type().startsWith(IDENTITY_CHECK)) return identityCheck(event);
         if (event.type().startsWith(SCHOOL_EVENT)) return school(event, lookup);
+        if (CERTIFICATION_EVENTS.contains(event.type())) return certification(event, lookup);
         UUID learner = event.learnerId();
         JsonNode data = event.data();
         if (learner == null || data == null) return List.of();
@@ -1057,6 +1061,15 @@ class NotificationFeed {
         if (member == null) return;
         String role = data.path("role").asText("");
         String reason = data.path("reason").asText("");
+        // EVO-111 : élève devenu professeur, son adhésion d'élève prend fin ; le principal est prévenu.
+        if ("learner".equals(role) && BECAME_TEACHER.equals(reason)) {
+            if (principal == null) return;
+            String learnerName = name(lookup, member, 60);
+            avis.add(new Avis(principal, "school_learner_left", (learnerName == null ? "Un élève" : learnerName)
+                    + " a quitté l’école", "Il est devenu professeur sur LinguaKarl : il ne fait plus partie des élèves de "
+                    + school + ".", SCHOOL_LINK, null));
+            return;
+        }
         if ("learner".equals(role) && "accompaniment_ended".equals(reason)) {
             String learnerName = name(lookup, member, 60);
             String title = (learnerName == null ? "Un élève" : learnerName) + " a quitté l’école";
@@ -1104,6 +1117,185 @@ class NotificationFeed {
         if (id == null) return null;
         String name = lookup.name(id);
         return name == null || name.isBlank() ? null : ExchangeRules.truncate(name.strip(), max);
+    }
+
+    // --- Certificats et professeurs certifiés (EVO-108 à EVO-111) ----------------------------------------------------
+
+    /** Cause portée par les événements existants quand un élève devient professeur (« Devenir professeur »). */
+    static final String BECAME_TEACHER = "became_teacher";
+    /** Lien des avis sur les certificats : onglet des certificats du profil (le lien d'un avis reste dans l'espace). */
+    static final String CERTIFICATES_LINK = "/espace/profil?onglet=certificats";
+    /** Motif d'un refus cité dans l'avis, au plus (le corps d'un avis tient en 300 caractères). */
+    static final int REASON_MAX = 180;
+    /**
+     * Événements d'Identités qui donnent un avis de certification. Le dépôt ou le retrait d'un certificat externe
+     * ({@code language_certificate_submitted|withdrawn}) et la demande « Devenir professeur »
+     * ({@code teacher_application_submitted}) n'en donnent aucun : l'administration les voit dans « À traiter ».
+     */
+    static final Set<String> CERTIFICATION_EVENTS = Set.of("identity.certificate_issued", "identity.certificate_revoked",
+            "identity.language_certificate_verified", "identity.language_certificate_refused",
+            "identity.teacher_application_approved", "identity.teacher_application_refused",
+            "identity.teacher_certificate_required", "identity.teacher_certificate_expired");
+    private static final java.util.regex.Pattern LEVEL = java.util.regex.Pattern.compile("[ABC][12]");
+    private static final java.util.regex.Pattern CODE =
+            java.util.regex.Pattern.compile("LK-(A1|A2|B1|B2)-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}");
+
+    /**
+     * Avis des certificats et des professeurs certifiés (catégories {@code certificate} et {@code teacher}, jamais
+     * masquables, comme {@code account}) ; jamais à l'auteur ({@code by} ou {@code actorId}) :
+     * <ul>
+     *   <li>{@code certificate_issued} : le titulaire (code de vérification) et son professeur référent ;</li>
+     *   <li>{@code certificate_revoked} : le titulaire, sans le motif (lu dans son profil) ;</li>
+     *   <li>{@code language_certificate_verified|refused} : le titulaire du certificat externe
+     *   ({@code teacher_certificate_verified}, niveau enseignable ; {@code teacher_certificate_refused}, avec le
+     *   motif) ;</li>
+     *   <li>{@code teacher_application_approved|refused} : l'auteur de la demande « Devenir professeur » (refus : avec
+     *   le motif) ;</li>
+     *   <li>{@code teacher_certificate_required} : le professeur sans certificat vérifié (compte neuf, ou rappel du
+     *   délai de 30 jours avec sa date) ; {@code teacher_certificate_expired} : délai passé.</li>
+     * </ul>
+     */
+    static List<Avis> certification(Event event, Lookup lookup) {
+        JsonNode data = event.data();
+        if (data == null) return List.of();
+        List<Avis> avis = new ArrayList<>();
+        String level = level(data.path("levelCode"));
+        switch (event.type()) {
+            case "identity.certificate_issued" -> {
+                UUID holder = uuid(data.path("holderId"));
+                if (holder == null) holder = event.learnerId();
+                if (holder == null) break;
+                String code = code(data.path("code"));
+                String of = level == null ? "" : " " + level;
+                avis.add(new Avis(holder, "certificate_issued", "Votre certificat LinguaKarl" + of + " est délivré",
+                        "Bravo, vous avez réussi l’examen de passage" + of + ". " + (code == null
+                                ? "Retrouvez votre certificat dans votre profil." : "Code de vérification : " + code
+                                + ", à partager pour prouver votre niveau."), CERTIFICATES_LINK, holder));
+                UUID teacher = uuid(data.path("teacherId"));
+                if (teacher != null && !teacher.equals(holder)) {
+                    String learnerName = name(lookup, holder, 60);
+                    avis.add(new Avis(teacher, "certificate_issued", (learnerName == null ? "Votre élève" : learnerName)
+                            + " a obtenu le certificat LinguaKarl" + of, "Il a réussi l’examen de passage" + of
+                            + (code == null ? "." : " ; son certificat se vérifie avec le code " + code + "."),
+                            "/espace/eleves/" + holder, holder));
+                }
+            }
+            case "identity.certificate_revoked" -> {
+                UUID holder = uuid(data.path("holderId"));
+                if (holder == null) holder = event.learnerId();
+                if (holder == null) break;
+                String code = code(data.path("code"));
+                avis.add(new Avis(holder, "certificate_revoked", "Votre certificat LinguaKarl" + (level == null ? ""
+                        : " " + level) + " a été retiré", (code == null ? "L’équipe LinguaKarl a retiré ce certificat."
+                        : "L’équipe LinguaKarl a retiré le certificat " + code + ".") + " Le motif figure dans votre "
+                        + "profil ; écrivez à l’équipe depuis vos messages pour toute question.", CERTIFICATES_LINK,
+                        event.learnerId()));
+            }
+            case "identity.language_certificate_verified" -> {
+                UUID user = uuid(data.path("userId"));
+                if (user == null) break;
+                String upTo = level(data.path("teachableUpTo"));
+                avis.add(new Avis(user, "teacher_certificate_verified", "Votre certificat " + external(data, level)
+                        + " est vérifié", (upTo == null ? "Vous pouvez désormais accueillir des élèves."
+                        : "Vous pouvez enseigner jusqu’au niveau " + upTo + ".") + " Le scan a été effacé.",
+                        CERTIFICATES_LINK, null));
+            }
+            case "identity.language_certificate_refused" -> {
+                UUID user = uuid(data.path("userId"));
+                if (user == null) break;
+                avis.add(new Avis(user, "teacher_certificate_refused", "Votre certificat " + external(data, level)
+                        + " n’a pas été accepté", motive(data) + "Le scan a été effacé ; vous pouvez envoyer un autre "
+                        + "certificat.", CERTIFICATES_LINK, null));
+            }
+            case "identity.teacher_application_approved" -> {
+                UUID user = uuid(data.path("userId"));
+                if (user == null) user = event.learnerId();
+                if (user == null) break;
+                avis.add(new Avis(user, "teacher_application_approved", "Vous êtes désormais professeur sur LinguaKarl",
+                        "Complétez votre profil enseignant (langues, niveaux, présentation) pour accueillir vos premiers "
+                                + "élèves. Vos certificats et votre historique sont conservés.", "/espace/profil", null));
+            }
+            case "identity.teacher_application_refused" -> {
+                UUID user = uuid(data.path("userId"));
+                if (user == null) user = event.learnerId();
+                if (user == null) break;
+                avis.add(new Avis(user, "teacher_application_refused",
+                        "Votre demande pour devenir professeur n’a pas été acceptée", motive(data)
+                                + "Vous restez élève et gardez votre parcours.", CERTIFICATES_LINK, user));
+            }
+            case "identity.teacher_certificate_required" -> {
+                UUID teacher = uuid(data.path("teacherId"));
+                if (teacher == null) teacher = event.subjectId();
+                if (teacher == null) break;
+                String day = deadlineDay(data.path("deadline"));
+                if (day == null) {
+                    avis.add(new Avis(teacher, "teacher_certificate_required", "Ajoutez votre certificat de langue",
+                            "Pour accueillir des élèves, ajoutez un certificat de niveau B1 au moins : certificat "
+                                    + "LinguaKarl, ou Goethe, telc, ÖSD, TestDaF ou DSH vérifié par l’équipe LinguaKarl.",
+                            CERTIFICATES_LINK, null));
+                    break;
+                }
+                int left = data.path("daysLeft").isIntegralNumber() ? data.path("daysLeft").asInt() : -1;
+                String title = left > 1 ? "Il vous reste " + left + " jours pour ajouter votre certificat de langue"
+                        : left == 1 ? "Il vous reste 1 jour pour ajouter votre certificat de langue"
+                        : "Ajoutez votre certificat de langue d’ici le " + day;
+                avis.add(new Avis(teacher, "teacher_certificate_required", title, "Sans certificat de niveau B1 au "
+                        + "moins vérifié d’ici le " + day + ", vous garderez vos élèves actuels mais quitterez l’annuaire "
+                        + "et n’en accueillerez plus de nouveaux.", CERTIFICATES_LINK, null));
+            }
+            case "identity.teacher_certificate_expired" -> {
+                UUID teacher = uuid(data.path("teacherId"));
+                if (teacher == null) teacher = event.subjectId();
+                if (teacher == null) break;
+                avis.add(new Avis(teacher, "teacher_certificate_expired",
+                        "Le délai pour ajouter votre certificat de langue est passé", "Vous gardez vos élèves actuels, "
+                                + "mais vous n’apparaissez plus dans l’annuaire et n’en accueillez plus de nouveaux. "
+                                + "Ajoutez un certificat de niveau B1 au moins pour retrouver votre place.",
+                        CERTIFICATES_LINK, null));
+            }
+            default -> { }
+        }
+        UUID by = uuid(data.path("by"));
+        UUID actor = actor(data);
+        avis.removeIf(item -> item.recipientId().equals(by) || item.recipientId().equals(actor));
+        return avis;
+    }
+
+    /** Niveau du cadre européen (A1 à C2) lu dans l'événement, ou null. */
+    private static String level(JsonNode node) {
+        String value = node == null ? "" : node.asText("").strip();
+        return LEVEL.matcher(value).matches() ? value : null;
+    }
+
+    /** Code d'un certificat LinguaKarl de forme valide, ou null. */
+    private static String code(JsonNode node) {
+        String value = node == null ? "" : node.asText("").strip();
+        return CODE.matcher(value).matches() ? value : null;
+    }
+
+    /** « Goethe-Institut B2 », « de langue C1 » : organisme (intitulé de l'événement ou connu) et niveau. */
+    static String external(JsonNode data, String level) {
+        String label = data.path("organizationLabel").asText("").strip().replaceAll("\\s+", " ");
+        if (label.isEmpty()) {
+            label = switch (data.path("organization").asText("")) {
+                case "goethe" -> "Goethe-Institut";
+                case "telc" -> "telc";
+                case "osd" -> "ÖSD";
+                case "testdaf" -> "TestDaF";
+                case "dsh" -> "DSH";
+                default -> "de langue";
+            };
+        }
+        return ExchangeRules.truncate(label, 40) + (level == null ? "" : " " + level);
+    }
+
+    /** « Motif : … » d'un refus (espaces réduits, tronqué), suivi d'une espace ; vide sans motif. */
+    static String motive(JsonNode data) {
+        String reason = data.path("reason").asText("").strip().replaceAll("\\s+", " ");
+        if (reason.isEmpty()) return "";
+        String text = ExchangeRules.truncate(reason, REASON_MAX);
+        return "Motif : " + text + (text.endsWith(".") || text.endsWith("…") || text.endsWith("!") || text.endsWith("?")
+                ? " " : ". ");
     }
 
     // --- Mineurs et suiveurs (EVO-102) --------------------------------------------------------------------------------
@@ -1233,6 +1425,16 @@ class NotificationFeed {
         String learnerName = lookup.name(learner);
         String someone = followerName == null || followerName.isBlank() ? null : followerName;
         String learnerWho = learnerName == null || learnerName.isBlank() ? "l’élève" : learnerName;
+        // EVO-111 : élève devenu professeur, ses liens de suivi prennent fin ; seul le suiveur est prévenu (l'intéressé
+        // reçoit l'avis de sa demande acceptée).
+        if (!linked && BECAME_TEACHER.equals(data.path("reason").asText(""))) {
+            String who = learnerName == null || learnerName.isBlank() ? "L’élève que vous suiviez"
+                    : ExchangeRules.truncate(learnerName.strip(), 60);
+            avis.add(new Avis(follower, "follow_unlinked", who + " est devenu professeur",
+                    "Son parcours d’élève est clos : ce suivi prend fin. Vos échanges restent dans vos messages.",
+                    "/espace/suivi", learner));
+            return;
+        }
         if (linked) {
             avis.add(new Avis(learner, "follow_linked", someone == null ? "Un suiveur suit désormais vos progrès"
                     : someone + " suit désormais vos progrès",
@@ -1406,7 +1608,15 @@ class NotificationFeed {
      */
     private static void accompanimentEnded(List<Avis> avis, UUID learner, UUID previousTeacher, String source, Lookup lookup) {
         if (previousTeacher == null) return;
-        if ("learner_left".equals(source)) {
+        if (BECAME_TEACHER.equals(source)) {
+            // EVO-111 : l'élève est devenu professeur ; seul l'ancien référent est prévenu.
+            String learnerName = lookup.name(learner);
+            avis.add(new Avis(previousTeacher, "assignment_teacher", (learnerName == null || learnerName.isBlank()
+                    ? "Votre élève" : ExchangeRules.truncate(learnerName.strip(), 60))
+                    + " est devenu professeur : votre accompagnement prend fin",
+                    "Son parcours d’élève est clos ; vos échanges passés restent dans vos messages.", "/espace/eleves",
+                    learner));
+        } else if ("learner_left".equals(source)) {
             String learnerName = lookup.name(learner);
             avis.add(new Avis(previousTeacher, "assignment_teacher", learnerName == null ? "Un élève a quitté votre accompagnement"
                     : learnerName + " a quitté votre accompagnement",

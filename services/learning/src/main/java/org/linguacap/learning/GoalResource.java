@@ -46,6 +46,7 @@ public class GoalResource {
     @Inject GoalStore goals;
     @Inject CourseStore courses;
     @Inject PathResource pathResource;
+    @Inject TeachingLevels teaching;
     @Inject ObjectMapper mapper;
 
     @ConfigProperty(name = "lingua.services.catalogue")
@@ -93,7 +94,7 @@ public class GoalResource {
             throw HttpError.badRequest("Choisissez l’élève, le parcours, le niveau de départ et les dates.");
         }
         UUID learnerId = LearnerAccess.parse(request.learnerId());
-        access.requireEducatorOf(callerId, learnerId);
+        String role = access.requireEducatorOf(callerId, learnerId);
         JsonNode track = track(request.trackVersionId(), callerId);
         if (!"published".equals(track.path("status").asText())) {
             throw HttpError.conflict("Cette version du parcours n’est plus proposée aux nouvelles inscriptions.");
@@ -104,6 +105,8 @@ public class GoalResource {
         String template = request.template() == null ? "standard" : request.template();
         GoalRules.Template model = GoalRules.template(template);
         String levelCode = track.path("levelCode").asText();
+        // Un professeur certifié n'attribue que les niveaux que son certificat lui permet d'enseigner (EVO-109).
+        teaching.require(callerId, role, TeachingRules.levels(levelCode));
         LocalDate today = LocalDate.now(CourseRules.PILOT_ZONE);
         LocalDate start = request.startDate() == null ? today : date(request.startDate());
         LocalDate target = request.targetDate() == null
@@ -118,7 +121,7 @@ public class GoalResource {
 
         // L'attribution crée un parcours d'un niveau (origine « assignment ») : contrat n°1 accepté d'office,
         // proposition n°1 à valider par le professeur comme avant.
-        UUID enrollmentId = pathResource.assign(learnerId, track, callerId, access.role(callerId), startLevel, start,
+        UUID enrollmentId = pathResource.assign(learnerId, track, callerId, role, startLevel, start,
                 target, template, prerequisite, prerequisiteMet, model.days());
         return Response.status(Response.Status.CREATED).entity(view(goals.byId(enrollmentId), callerId)).build();
     }

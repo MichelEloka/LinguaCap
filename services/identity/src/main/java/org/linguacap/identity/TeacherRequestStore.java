@@ -41,7 +41,8 @@ class TeacherRequestStore {
                    (select count(*) from identity.teacher_requests r
                     where r.teacher_id = p.id and r.status = 'pending' and r.expires_at > now()) as pending_requests,
                    rv.review_count, rv.review_total,
-                   sc.id as school_id, sc.name as school_name, sc.color as school_color, sc.logo_url as school_logo
+                   sc.id as school_id, sc.name as school_name, sc.color as school_color, sc.logo_url as school_logo,
+                   %s
             from identity.profiles p
             cross join lateral (
                 select count(*) as review_count, coalesce(sum(v.rating), 0) as review_total
@@ -58,7 +59,7 @@ class TeacherRequestStore {
             ) sc on true
             left join identity.teacher_profiles tp on tp.profile_id = p.id
             where p.role = 'teacher'
-            """;
+            """.formatted(CertificateStore.qualificationColumns("p.id", "p"));
     private static final String SELECT = """
             select r.id, r.learner_id, r.teacher_id, r.language_id, r.message, r.status, r.decline_reason,
                    r.decline_message, r.created_at, r.expires_at, r.decided_at, r.decided_by, r.handover_at,
@@ -197,6 +198,9 @@ class TeacherRequestStore {
             Account learner = identities.lockOrNull(connection, request.learnerId());
             lock(connection, "profiles", teacher.id());
             TeacherRequestRules.checkAccept(teacher(connection, teacher.id()), learner);
+            // EVO-110 : pas de nouvel élève sans certificat vérifié, une fois le délai passé.
+            CertificateStore.requireAcceptsNewLearners(connection, teacher.id(), learner == null ? null : learner.teacherId(),
+                    true);
             identities.assignTeacher(connection, teacher.id(), request.learnerId(), teacher.id(), requestId, "request");
             FollowerStore.execute(connection, """
                     update identity.teacher_requests set status = 'accepted', decided_at = now(), decided_by = ?
@@ -496,7 +500,8 @@ class TeacherRequestStore {
                             rows.getInt("pending_requests"), rows.getObject("directory_hidden_at", OffsetDateTime.class),
                             rows.getString("directory_hidden_reason"), rows.getObject("created_at", OffsetDateTime.class),
                             rows.getBoolean("test_account"), rows.getInt("review_count"), rows.getLong("review_total"),
-                            school(rows), rows.getBoolean("directory_listed")));
+                            school(rows), rows.getBoolean("directory_listed"),
+                            CertificateStore.qualification(rows, "teacher")));
                 }
                 return facts;
             }

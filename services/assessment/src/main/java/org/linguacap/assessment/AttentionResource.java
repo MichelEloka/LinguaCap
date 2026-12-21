@@ -23,6 +23,12 @@ import org.linguacap.common.ServiceClient;
  * désigné (Q3) ; un élève ou un suiveur reçoit 0. Les examens blancs à noter (EVO-018) comptent dans les copies ; les
  * productions d'entraînement remises sous réglage d'auto-évaluation (décision Q8) ne comptent pas (leçons d'une banque
  * d'exercices reconnues à leur préfixe, sans appel au catalogue).
+ * <p>
+ * Certificats (EVO-109, EVO-111) : les copies d'examen de passage ne comptent plus dans {@code copies} mais dans
+ * {@code certification}, pour le correcteur indépendant seulement (administration qui a le droit « certificates.grade » :
+ * élèves sans correcteur désigné indépendant ; correcteur désigné indépendant : ses élèves) ; un professeur ne compte que
+ * les productions des niveaux que son certificat lui permet de corriger (les répétitions orales, dont le niveau demande
+ * le catalogue, comptent toutes).
  */
 @Path("/v1/internal/assessments/attention")
 @Produces(MediaType.APPLICATION_JSON)
@@ -41,14 +47,14 @@ public class AttentionResource {
     public Attention attention() {
         UUID callerId = actor.id();
         String role = identities.current(callerId).path("role").asText();
-        if (ReviewQueueResource.NOT_STAFF.contains(role)) return new Attention(0, 0, 0);
+        if (ReviewQueueResource.NOT_STAFF.contains(role)) return Attention.NONE;
         boolean admin = "admin".equals(role);
         List<ExamStore.Attempt> copies = exams.awaitingGrading();
         List<MockStore.Attempt> mockCopies = mocks.awaitingGrading();
         List<MissionStore.Mission> submitted = missions.awaitingReview();
         List<SpeechStore.Speech> recorded = speeches.pending();
         if (copies.isEmpty() && mockCopies.isEmpty() && submitted.isEmpty() && recorded.isEmpty()) {
-            return new Attention(0, 0, 0);
+            return Attention.NONE;
         }
         List<UUID> learnerIds = new ArrayList<>();
         copies.forEach(attempt -> learnerIds.add(attempt.learnerId()));
@@ -66,12 +72,16 @@ public class AttentionResource {
                         && ReviewQueueResource.selfAssessed(settings, speech.learnerId(), speech.createdAt())))
                 .count();
         return new Attention(ExamResource.gradable(copies, rights, admin).size()
-                + ReviewQueueResource.mockExams(mockCopies, rights, admin).size(), (int) missionCount, (int) oralCount);
+                + ReviewQueueResource.mockExams(mockCopies, rights, admin).size(), (int) missionCount, (int) oralCount,
+                ExamResource.certificationCopies(copies, rights, admin).size());
     }
 
     /**
-     * copies : copies d'examen et examens blancs à corriger ; missions : missions remises ; oral : répétitions orales
-     * enregistrées.
+     * copies : copies d'examen (hors examen de passage) et examens blancs à corriger ; missions : missions remises ;
+     * oral : répétitions orales enregistrées ; certification (EVO-109) : copies d'examen de passage qui attendent
+     * l'appelant comme correcteur indépendant.
      */
-    public record Attention(int copies, int missions, int oral) {}
+    public record Attention(int copies, int missions, int oral, int certification) {
+        static final Attention NONE = new Attention(0, 0, 0, 0);
+    }
 }

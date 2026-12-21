@@ -38,15 +38,17 @@ class LearnerAccess {
 
     /**
      * Vérifie que le professeur référent de l'élève ou un administrateur décide pour cet élève (attribution d'un
-     * parcours) : un professeur de son école qui n'est pas son référent reçoit 403 (EVO-098).
+     * parcours) : un professeur de son école qui n'est pas son référent reçoit 403 (EVO-098). Renvoie le rôle de
+     * l'appelant (teacher ou admin), déjà lu chez Identités.
      */
-    void requireEducatorOf(UUID callerId, UUID learnerId) {
+    String requireEducatorOf(UUID callerId, UUID learnerId) {
         String role = role(callerId);
         if (!"teacher".equals(role) && !"admin".equals(role)) {
             throw HttpError.forbidden("Seuls le professeur référent et l’administration attribuent un parcours.");
         }
         JsonNode learner = identities.learner(callerId, learnerId);
         viewerOf(callerId, learnerId, role, learner).require(Decision.ASSIGNMENT);
+        return role;
     }
 
     /**

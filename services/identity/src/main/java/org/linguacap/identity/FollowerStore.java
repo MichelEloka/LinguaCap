@@ -530,6 +530,26 @@ class FollowerStore {
         return counts;
     }
 
+    /**
+     * Élève devenu professeur (EVO-111, demande approuvée par l'administration) : ses liens de suivi ouverts prennent
+     * fin (revoked, fin décidée par l'équipe) ; identity.follower_unlinked porte la raison became_teacher (seul le suiveur
+     * est prévenu). Renvoie le nombre de liens terminés.
+     */
+    int endForNewTeacher(Connection connection, UUID learnerId, UUID adminId, String requestId) throws SQLException {
+        List<LinkRow> open = list(connection, "where l.learner_id = ? and l.status in ('invited', 'pending_learner', "
+                + "'active') order by l.created_at for update of l", learnerId);
+        for (LinkRow link : open) {
+            execute(connection, """
+                    update identity.follower_links
+                    set status = 'revoked', ended_at = now(), ended_by = ?, ended_reason = 'staff', expires_at = null
+                    where id = ?
+                    """, adminId, link.id());
+            event(connection, "identity.follower_unlinked", find(connection, link.id()), "staff", adminId,
+                    CertificateRules.BECAME_TEACHER, requestId, link.status());
+        }
+        return open.size();
+    }
+
     // ---- Interne ----
 
     private LinkRow end(Connection connection, LinkRow link, String status, String reason, String actorRole,

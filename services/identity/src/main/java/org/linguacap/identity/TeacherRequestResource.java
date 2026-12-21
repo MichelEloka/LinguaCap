@@ -35,6 +35,8 @@ public class TeacherRequestResource {
     @Inject Accounts accounts;
     @Inject TeacherRequestStore store;
     @Inject ServiceClient services;
+    @Inject CertificateStore certificates;
+    @Inject LearnerPaths paths;
     @ConfigProperty(name = "lingua.services.learning") String learningUrl;
 
     /** Élève : ses demandes ; professeur : les demandes reçues (avec le résumé des demandes en attente) ; administration : toutes. */
@@ -81,12 +83,33 @@ public class TeacherRequestResource {
      * Acceptation : l'élève est rattaché, puis Apprentissage soumet son contrat en vigueur au professeur
      * (pending_teacher). Un relais en échec est rejoué par le traitement quotidien (idempotent par demande).
      */
+    /**
+     * EVO-109 et EVO-110 : un professeur sans certificat vérifié (délai passé) ne prend pas de nouvel élève ; un
+     * professeur certifié n'accepte qu'un élève dont le niveau en cours et le niveau visé sont dans ses niveaux
+     * enseignables (409 avec le message du certificat). Le parcours de l'élève est lu chez Apprentissage (503 s'il ne
+     * répond pas).
+     */
+    private void checkTeaching(Account caller, UUID id) {
+        if (certificates == null) return;
+        CertificateRules.Qualification qualification = certificates.qualification(caller.id());
+        if (qualification == null || !qualification.teacher()) return;
+        if (!qualification.acceptsNewLearners()) throw HttpError.conflict(qualification.newLearnerMessage());
+        if (!qualification.restricted()) return;
+        TeacherRequestStore.RequestRow request = store.find(id);
+        if (!caller.id().equals(request.teacherId())) return;
+        LearnerPaths.Levels levels = paths.levels(caller.id(), request.learnerId(), accounts.requestId());
+        if (!qualification.teaches(levels.currentLevel()) || !qualification.teaches(levels.targetLevel())) {
+            throw HttpError.conflict(qualification.levelMessage());
+        }
+    }
+
     @POST
     @Path("/{id}/accept")
     @Consumes(MediaType.APPLICATION_JSON)
     public TeacherRequest accept(@PathParam("id") UUID id, JsonNode body) {
         DeletionResource.requireObject(body);
         Account caller = teacher();
+        checkTeaching(caller, id);
         TeacherRequestStore.RequestRow row = store.accept(caller, id, accounts.requestId());
         store.handover(caller.id(), new TeacherRequestStore.Handover(row.id(), row.learnerId(), row.teacherId()),
                 accounts.requestId());

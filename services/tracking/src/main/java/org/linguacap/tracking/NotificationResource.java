@@ -44,6 +44,11 @@ import org.linguacap.tracking.ExchangeStore.AvisRow;
  * <p>Administration (EVO-058) : retours des testeurs à l'état « nouveau » et avis sur les modules non pris en compte
  * ({@code tests}, détail { feedback, reviews }), hors de l'élément des signalements. Avis et notes (EVO-091) : avis à
  * traiter ({@code feedback}, détail { new, lowRated } : contenus en alerte, comptes de test exclus).
+ *
+ * <p>Certificats et professeurs certifiés (EVO-109 à EVO-111) : certificats de langue externes à vérifier
+ * ({@code language_certificates}) et demandes « Devenir professeur » ({@code teacher_applications}), comptés chez
+ * Identités pour l'administration qui en a le droit ; copies d'examen de passage à corriger par un correcteur
+ * indépendant ({@code certification_grading}), comptées chez Évaluations.
  */
 @Path("/v1/notifications")
 @Produces(MediaType.APPLICATION_JSON)
@@ -115,6 +120,8 @@ public class NotificationResource {
                 detail.put("oral", oral);
                 add(todo, "corrections", copies + missions + oral, "/espace/corrections", detail);
             }
+            // EVO-109 : copies d'examen de passage qui attendent l'appelant comme correcteur indépendant.
+            certificationGrading(todo, unavailable, body);
         }
         if (caller.learner()) {
             add(todo, "answers", local.getOrDefault("answers", 0), "/espace/questions", null);
@@ -203,6 +210,8 @@ public class NotificationResource {
                     if (identityChecks < 0) unavailable.add("identity_checks");
                     else add(todo, "identity_checks", identityChecks, "/espace/utilisateurs?onglet=identites", null);
                 }
+                // EVO-110 et EVO-111 : certificats externes à vérifier, demandes « Devenir professeur ».
+                certificationAccounts(todo, unavailable, body);
             }
         }
         int total = unreadUpdates + todo.stream().mapToInt(Todo::count).sum();
@@ -379,6 +388,38 @@ public class NotificationResource {
         counts.put("messages", messages);
         counts.put("questions", questions);
         return counts;
+    }
+
+    /**
+     * « À traiter » de la certification chez Identités, pour l'administration (EVO-110, EVO-111) : certificats de langue
+     * externes à vérifier ({@code languageCertificates}, seulement avec le droit « certificates.verify ») et demandes
+     * « Devenir professeur » à décider ({@code teacherApplications}, avec « signups.decide »). Champs absents (droit
+     * manquant, Identités pas encore déployé) : rien n'est affiché ; un compte illisible rend l'élément indisponible.
+     */
+    static void certificationAccounts(List<Todo> todo, List<String> unavailable, JsonNode body) {
+        if (body == null) return;
+        if (body.has("languageCertificates")) {
+            int certificates = AttentionClient.count(body, "languageCertificates");
+            if (certificates < 0) unavailable.add("language_certificates");
+            else add(todo, "language_certificates", certificates, "/espace/utilisateurs?onglet=certificats", null);
+        }
+        if (body.has("teacherApplications")) {
+            int applications = AttentionClient.count(body, "teacherApplications");
+            if (applications < 0) unavailable.add("teacher_applications");
+            else add(todo, "teacher_applications", applications, "/espace/utilisateurs?onglet=demandes", null);
+        }
+    }
+
+    /**
+     * Copies d'examen de passage à corriger par l'appelant, correcteur indépendant (EVO-109 : administration qui a le
+     * droit « certificates.grade » ou correcteur désigné), comptées par Évaluations ({@code certification}). Champ
+     * absent (Évaluations pas encore déployé) : rien n'est affiché, sans rendre les corrections indisponibles.
+     */
+    static void certificationGrading(List<Todo> todo, List<String> unavailable, JsonNode body) {
+        if (body == null || !body.has("certification")) return;
+        int copies = AttentionClient.count(body, "certification");
+        if (copies < 0) unavailable.add("certification_grading");
+        else add(todo, "certification_grading", copies, "/espace/corrections?onglet=certification", null);
     }
 
     /** « À traiter » : une ligne par genre ayant au moins un élément. */
