@@ -182,6 +182,15 @@ class SchoolResourceTest {
             calls.add("list:" + query + "/" + status);
             return List.of();
         }
+
+        @Override void adminRemove(Account admin, UUID schoolId, UUID memberId, String note, String requestId) {
+            calls.add("remove:" + note);
+        }
+    }
+
+    /** Invitations de professeurs (EVO-104) : aucune. */
+    static final class NoSchoolInvitations extends SchoolInvitationStore {
+        @Override List<SchoolInvitationRules.Invitation> adminList(UUID schoolId) { return List.of(); }
     }
 
     /** Comptes connus (fausse base d'Identités). */
@@ -250,6 +259,7 @@ class SchoolResourceTest {
             AdminSchoolResource resource = new AdminSchoolResource();
             resource.accounts = accounts(caller);
             resource.store = schools;
+            resource.invitations = new NoSchoolInvitations();
             return resource;
         }
 
@@ -383,6 +393,9 @@ class SchoolResourceTest {
         assertEquals(denied, refusal(403, () -> world.admin(world.admin).reactivate(id, body("{}"))));
         assertEquals(denied, refusal(403, () -> world.admin(world.admin).delete(id, body("{}"))));
         assertEquals(denied, refusal(403, () -> world.admin(world.admin).principal(id, body("{}"))));
+        assertEquals(denied, refusal(403, () -> world.admin(world.admin).remove(id, world.teacher.id(),
+                body("{\"reason\":\"Compte ouvert par erreur.\"}"))));
+        assertEquals(List.of(), detail.teacherInvitations());
         // Chef d'office ; administrateur à qui le droit est donné.
         assertEquals("Indiquez le motif.", refusal(400, () -> world.admin(world.chief).suspend(id, body("{}"))));
         assertEquals("Indiquez le motif.", refusal(400, () -> world.admin(world.chief).delete(id, body("{\"reason\":\" \"}"))));
@@ -390,9 +403,13 @@ class SchoolResourceTest {
         world.admin(world.chief).reactivate(id, body("{}"));
         world.admin(world.delegate).update(id, body("{\"color\":\"violet\"}"));
         world.admin(world.delegate).principal(id, body("{\"memberId\":\"" + world.teacher.id() + "\"}"));
+        // Retrait d'un membre (EVO-104) : motif requis.
+        assertEquals("Indiquez le motif.", refusal(400, () -> world.admin(world.chief).remove(id, world.teacher.id(),
+                body("{}"))));
+        world.admin(world.delegate).remove(id, world.learner.id(), body("{\"reason\":\"Compte ouvert par erreur.\"}"));
         world.admin(world.delegate).delete(id, body("{\"reason\":\"Fermeture.\"}"));
         assertEquals(List.of("list:goe/suspended", "suspend:Signalement.", "reactivate", "update:null/null/violet/true",
-                "principal:true", "delete:Fermeture."), world.schools.calls);
+                "principal:true", "remove:Compte ouvert par erreur.", "delete:Fermeture."), world.schools.calls);
     }
 
     @Test

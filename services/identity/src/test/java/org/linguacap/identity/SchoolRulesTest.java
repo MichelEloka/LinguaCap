@@ -345,7 +345,15 @@ class SchoolRulesTest {
         assertEquals(world.principal.id(), SchoolRules.heir(world.roster, world.teacher.id()).profileId());
         assertEquals(List.of(world.learner.id()), SchoolRules.learnersOf(world.roster, world.teacher.id()));
         assertTrue(SchoolRules.becomesAutonomous(world.roster, world.roster.member(world.learner.id())));
-        assertFalse(SchoolRules.checkLeave(world.learner, world.roster));
+        // EVO-103 : l'élève dont le référent enseigne dans l'école part en mettant fin à l'accompagnement ; l'élève
+        // autonome (ou dont le référent n'est pas de l'école) part librement.
+        assertEquals(SchoolRules.LEAVE_WITH_TEACHER, message(() -> SchoolRules.checkLeave(world.learner, world.roster)));
+        Account free = account("learner", null);
+        Account outsider = account("learner", UUID.randomUUID());
+        Roster open = roster(world.school, member(world.principal, "principal", "active", 0),
+                member(free, "learner", "active", 1), member(outsider, "learner", "active", 2));
+        assertFalse(SchoolRules.checkLeave(free, open));
+        assertFalse(SchoolRules.checkLeave(outsider, open));
         // Le principal : 409 tant qu'un professeur peut reprendre son rôle.
         assertEquals(SchoolRules.TRANSMIT_FIRST, message(() -> SchoolRules.checkLeave(world.principal, world.roster)));
         // Seul professeur (des élèves restent) : son départ supprime l'école.
@@ -356,7 +364,8 @@ class SchoolRulesTest {
         assertTrue(SchoolRules.checkLeave(alone, solo));
         // Une école suspendue se quitte ; une demande en attente se retire (404 ici) ; école supprimée : 404.
         World suspended = new World("suspended", Settings.DEFAULT);
-        assertFalse(SchoolRules.checkLeave(suspended.learner, suspended.roster));
+        assertFalse(SchoolRules.checkLeave(suspended.teacher, suspended.roster));
+        assertEquals(409, status(() -> SchoolRules.checkLeave(suspended.learner, suspended.roster)));
         assertEquals(404, status(() -> SchoolRules.checkLeave(world.applicant, world.roster)));
         assertEquals(404, status(() -> SchoolRules.checkLeave(alone, roster(school("active", Settings.DEFAULT, true)))));
 
@@ -378,6 +387,45 @@ class SchoolRulesTest {
         Account outside = account("learner", UUID.randomUUID());
         Roster mixed = roster(world.school, member(world.principal, "principal", "active", 0), member(outside, "learner", "active", 1));
         assertFalse(SchoolRules.becomesAutonomous(mixed, mixed.member(outside.id())));
+    }
+
+    @Test
+    void lAdministrationRetireUnMembreSaufLePrincipal() {
+        // EVO-104 : professeur ou élève, école même suspendue ; jamais le principal ni une demande ; école supprimée.
+        World world = new World();
+        assertEquals(world.teacher.id(), SchoolRules.checkAdminRemove(world.roster, world.teacher.id()).profileId());
+        assertEquals(world.learner.id(), SchoolRules.checkAdminRemove(world.roster, world.learner.id()).profileId());
+        World suspended = new World("suspended", Settings.DEFAULT);
+        assertEquals(suspended.teacher.id(),
+                SchoolRules.checkAdminRemove(suspended.roster, suspended.teacher.id()).profileId());
+        assertTrue(message(() -> SchoolRules.checkAdminRemove(world.roster, world.principal.id()))
+                .startsWith("Le principal ne peut pas être retiré"));
+        assertEquals(404, status(() -> SchoolRules.checkAdminRemove(world.roster, world.applicant.id())));
+        assertEquals(404, status(() -> SchoolRules.checkAdminRemove(world.roster, UUID.randomUUID())));
+        assertEquals(404, status(() -> SchoolRules.checkAdminRemove(null, world.teacher.id())));
+        Roster deleted = roster(school("active", Settings.DEFAULT, true), member(world.teacher, "teacher", "active", 0));
+        assertEquals(409, status(() -> SchoolRules.checkAdminRemove(deleted, world.teacher.id())));
+    }
+
+    @Test
+    void lEleveSuitSonReferent() {
+        // EVO-103 : l'élève est dans l'école de son référent ; sans référent d'école, il ne part que s'il y était avec
+        // son ancien référent.
+        UUID school = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        Membership active = new Membership(school, "École Goethe", "active", "learner", "active", "sapin", null);
+        Membership pending = new Membership(other, "École Schiller", "active", "learner", "pending", "sapin", null);
+        assertEquals(SchoolRules.Follow.JOIN, SchoolRules.follow(null, school, false));
+        assertEquals(SchoolRules.Follow.JOIN, SchoolRules.follow(pending, school, false));
+        assertEquals(SchoolRules.Follow.NONE, SchoolRules.follow(active, school, true));
+        assertEquals(SchoolRules.Follow.MOVE, SchoolRules.follow(active, other, true));
+        assertEquals(SchoolRules.Follow.MOVE, SchoolRules.follow(active, other, false));
+        assertEquals(SchoolRules.Follow.LEAVE, SchoolRules.follow(active, null, true));
+        assertEquals(SchoolRules.Follow.NONE, SchoolRules.follow(active, null, false));
+        assertEquals(SchoolRules.Follow.NONE, SchoolRules.follow(pending, null, false));
+        assertEquals(SchoolRules.Follow.NONE, SchoolRules.follow(null, null, false));
+        assertEquals("accompaniment_ended", SchoolRules.leaveReason(null));
+        assertEquals("referent_changed", SchoolRules.leaveReason(UUID.randomUUID()));
     }
 
     @Test

@@ -84,6 +84,26 @@ class MailerTest {
     }
 
     @Test
+    void lesInvitationsDEcoleSontComposees() {
+        // EVO-104 : compte ouvert par un principal, invitation d'un professeur inscrit et son rappel.
+        String link = "https://projet.supabase.co/auth/v1/verify?token=abc&type=invite";
+        Mailer.Message account = Mailer.compose(Mailer.Kind.SCHOOL_TEACHER_ACCOUNT,
+                Map.of("link", link, "school", "École Goethe"), APP);
+        assertEquals("« École Goethe » vous invite sur LinguaKarl", account.subject());
+        assertTrue(account.text().contains("Activer mon compte : " + link));
+        Mailer.Message invitation = Mailer.compose(Mailer.Kind.SCHOOL_TEACHER_INVITATION,
+                Map.of("school", "École <Goethe>", "principal", "Anna"), APP);
+        assertTrue(invitation.text().contains("Anna, principal de « École <Goethe> »"));
+        assertTrue(invitation.text().contains("élèves que vous accompagnez rejoindront l’école"));
+        assertTrue(invitation.html().contains(APP + "/espace/ecole"));
+        assertFalse(invitation.html().contains("<Goethe>"));
+        Mailer.Message reminder = Mailer.compose(Mailer.Kind.SCHOOL_TEACHER_REMINDER,
+                Map.of("school", "École Goethe", "expiresAt", "30 décembre 2026"), APP);
+        assertEquals("Rappel : « École Goethe » attend votre réponse", reminder.subject());
+        assertTrue(reminder.text().contains("jusqu’au 30 décembre 2026"));
+    }
+
+    @Test
     void unLienNePartPasSansCleNiAdresseValide() {
         Mailer mailer = new Mailer();
         mailer.resendKey = Optional.empty();

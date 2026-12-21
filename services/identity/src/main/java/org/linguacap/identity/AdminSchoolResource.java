@@ -11,6 +11,7 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -19,6 +20,7 @@ import org.linguacap.identity.SchoolResource.SchoolMember;
 import org.linguacap.identity.SchoolResource.SchoolPerson;
 import org.linguacap.identity.SchoolResource.SchoolRequest;
 import org.linguacap.identity.SchoolResource.SchoolSettings;
+import org.linguacap.identity.SchoolResource.SchoolTeacherInvitation;
 import org.linguacap.identity.SchoolRules.Roster;
 import org.linguacap.identity.SchoolRules.School;
 
@@ -33,6 +35,7 @@ import org.linguacap.identity.SchoolRules.School;
 public class AdminSchoolResource {
     @Inject Accounts accounts;
     @Inject SchoolStore store;
+    @Inject SchoolInvitationStore invitations;
     @Inject ProfilePhotos photos;
 
     /** Écoles actives et suspendues (q : nom contenant le texte ; status : active, suspended ou deleted). */
@@ -122,6 +125,20 @@ public class AdminSchoolResource {
         return view(id);
     }
 
+    /**
+     * Retrait d'un professeur ou d'un élève { reason } (EVO-104, motif interne requis) : mêmes suites que le retrait par
+     * le principal (élèves d'un professeur repris par le principal ; élève retiré autonome) ; jamais le principal (409).
+     * Aussi pour une école suspendue ; 409 pour une école supprimée.
+     */
+    @POST
+    @Path("/{id}/members/{memberId}/remove")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public AdminSchoolDetail remove(@PathParam("id") UUID id, @PathParam("memberId") UUID memberId, JsonNode body) {
+        Account caller = manager();
+        store.adminRemove(caller, id, memberId, reason(body, true), accounts.requestId());
+        return view(id);
+    }
+
     /** Administrateur avec le droit « schools.manage » (403 sinon). */
     private Account manager() {
         Account caller = accounts.requireAdmin();
@@ -137,11 +154,19 @@ public class AdminSchoolResource {
     private AdminSchoolDetail view(UUID id) {
         Roster roster = store.roster(id);
         if (roster == null) throw HttpError.notFound(SchoolRules.NOT_FOUND);
-        return detail(roster);
+        OffsetDateTime now = OffsetDateTime.now();
+        return detail(roster, invitations.adminList(id).stream().map(item -> item.view(now)).toList());
     }
 
-    /** Fiche de l'administration : tous les membres et toutes les demandes, réglages, code et motifs internes. */
     static AdminSchoolDetail detail(Roster roster) {
+        return detail(roster, List.of());
+    }
+
+    /**
+     * Fiche de l'administration : tous les membres et toutes les demandes, réglages, code et motifs internes ;
+     * teacherInvitations : les 50 dernières invitations de professeurs (EVO-104).
+     */
+    static AdminSchoolDetail detail(Roster roster, List<SchoolTeacherInvitation> teacherInvitations) {
         School school = roster.school();
         return new AdminSchoolDetail(school.id(), school.name(), school.description(), school.color(), school.logo(),
                 school.state(),
@@ -152,7 +177,7 @@ public class AdminSchoolResource {
                 roster.pending().stream().map(SchoolRules::requestView).toList(), school.createdBy(),
                 IdentityStore.text(school.createdAt()), IdentityStore.text(school.updatedAt()),
                 IdentityStore.text(school.suspendedAt()), school.suspensionReason(),
-                IdentityStore.text(school.deletedAt()), school.deletionReason());
+                IdentityStore.text(school.deletedAt()), school.deletionReason(), List.copyOf(teacherInvitations));
     }
 
     /** Ligne de la liste : status active, suspended ou deleted ; principal (null pour une école sans principal). */
@@ -170,5 +195,5 @@ public class AdminSchoolResource {
                                     int pendingRequests, List<SchoolMember> teachers, List<SchoolMember> learners,
                                     List<SchoolRequest> requests, UUID createdBy, String createdAt, String updatedAt,
                                     String suspendedAt, String suspensionReason, String deletedAt,
-                                    String deletionReason) {}
+                                    String deletionReason, List<SchoolTeacherInvitation> teacherInvitations) {}
 }

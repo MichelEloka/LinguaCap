@@ -551,6 +551,10 @@ class SignupStore {
                     profile.is("learner") ? profile.id() : null, requestId, data);
             // Intention d'école de l'inscription (EVO-098), appliquée à l'ouverture du compte par la validation.
             SchoolStore.applyIntent(connection, db, identities, id, profile.id(), requestId);
+            // EVO-103 : élève rattaché à un professeur d'une école, qui y entre avec lui.
+            if (teacherId != null && profile.is("learner")) {
+                SchoolStore.followReferent(connection, db, identities, profile.id(), null, teacherId, adminId, requestId);
+            }
             return new Decision(profile.id(), profile.email(), profile.role(), true);
         });
     }

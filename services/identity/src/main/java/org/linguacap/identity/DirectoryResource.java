@@ -100,12 +100,16 @@ public class DirectoryResource {
      * gradingDelayHours et courseCreationMode : réponses du questionnaire, ou null ; testAccount : compte de test
      * (EVO-058), jamais servi à un vrai compte ; learners : élèves suivis aujourd'hui ; average et reviewCount : moyenne
      * au dixième (null sans avis) et nombre des avis visibles de ses élèves (EVO-073) ; schoolName : nom de l'école
-     * active dont il est membre (EVO-098), ou null.
+     * active dont il est membre (EVO-098), ou null, gardé pour la compatibilité ; school : cette école avec son logo et
+     * sa couleur (EVO-105), ou null.
      */
     public record DirectoryTeacher(UUID id, String displayName, String photoUrl, String bio, List<String> languages,
                                    List<String> levels, Integer gradingDelayHours, String courseCreationMode,
                                    String availability, String since, boolean testAccount, int learners,
-                                   BigDecimal average, int reviewCount, String schoolName) {}
+                                   BigDecimal average, int reviewCount, String schoolName, DirectorySchool school) {}
+
+    /** École d'un professeur de l'annuaire (EVO-105) : logoUrl null sans logo. */
+    public record DirectorySchool(UUID id, String name, String logoUrl, String color) {}
 
     /** reasons : raisons d'absence (DirectoryReason), vide quand la fiche est listée ; hidden : masquage, ou null. */
     public record DirectoryCard(boolean listed, List<String> reasons, DirectoryTeacher card, Hidden hidden) {}

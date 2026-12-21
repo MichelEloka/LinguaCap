@@ -35,14 +35,13 @@ class TeacherRequestStore {
                        as deletion_open,
                    tp.onboarded_at, tp.accepting_new_students, tp.course_creation_mode, tp.languages, tp.levels,
                    tp.max_learners, tp.grading_delay_hours, tp.directory_hidden_at, tp.directory_hidden_reason,
+                   coalesce(tp.directory_listed, true) as directory_listed,
                    (select count(*) from identity.profiles l
                     where l.teacher_id = p.id and l.role = 'learner' and l.status = 'active') as active_learners,
                    (select count(*) from identity.teacher_requests r
                     where r.teacher_id = p.id and r.status = 'pending' and r.expires_at > now()) as pending_requests,
                    rv.review_count, rv.review_total,
-                   (select s.name from identity.school_members m join identity.schools s on s.id = m.school_id
-                    where m.profile_id = p.id and m.status = 'active' and m.role in ('principal', 'teacher')
-                      and s.status = 'active' and s.deleted_at is null) as school_name
+                   sc.id as school_id, sc.name as school_name, sc.color as school_color, sc.logo_url as school_logo
             from identity.profiles p
             cross join lateral (
                 select count(*) as review_count, coalesce(sum(v.rating), 0) as review_total
@@ -50,6 +49,13 @@ class TeacherRequestStore {
                 join identity.profiles vl on vl.id = v.learner_id
                 where v.teacher_id = p.id and v.hidden_at is null and vl.status <> 'erased'
             ) rv
+            left join lateral (
+                select s.id, s.name, s.color, s.logo_url
+                from identity.school_members m join identity.schools s on s.id = m.school_id
+                where m.profile_id = p.id and m.status = 'active' and m.role in ('principal', 'teacher')
+                  and s.status = 'active' and s.deleted_at is null
+                limit 1
+            ) sc on true
             left join identity.teacher_profiles tp on tp.profile_id = p.id
             where p.role = 'teacher'
             """;
@@ -490,10 +496,19 @@ class TeacherRequestStore {
                             rows.getInt("pending_requests"), rows.getObject("directory_hidden_at", OffsetDateTime.class),
                             rows.getString("directory_hidden_reason"), rows.getObject("created_at", OffsetDateTime.class),
                             rows.getBoolean("test_account"), rows.getInt("review_count"), rows.getLong("review_total"),
-                            rows.getString("school_name")));
+                            school(rows), rows.getBoolean("directory_listed")));
                 }
                 return facts;
             }
         }
+    }
+
+    /** École active du professeur pour l'annuaire (EVO-105), logo seulement s'il est une adresse servie valide. */
+    private static DirectoryResource.DirectorySchool school(ResultSet rows) throws SQLException {
+        UUID id = rows.getObject("school_id", UUID.class);
+        if (id == null) return null;
+        String logo = rows.getString("school_logo");
+        return new DirectoryResource.DirectorySchool(id, rows.getString("school_name"),
+                AccountRules.validPhotoUrl(logo) ? logo : null, rows.getString("school_color"));
     }
 }

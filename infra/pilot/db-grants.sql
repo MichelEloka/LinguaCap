@@ -45,6 +45,11 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON identity.school_members TO lingua_identi
 -- identity.profiles, déjà modifiable ; droit « identities.verify » : valeur de identity.account_rights.
 GRANT SELECT, INSERT, DELETE ON identity.minor_reminders TO lingua_identity;
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.identity_checks TO lingua_identity;
+-- EVO-103 à EVO-106 (20261225000100) : invitations de professeurs par le principal (effacées avec le professeur
+-- invité, sort E ; auteur et décideur vidés à leur effacement, sort A ; invitations closes purgées à 90 jours).
+-- Présence dans l'annuaire et rappel des demandes au principal : colonnes de identity.teacher_profiles et
+-- identity.schools, déjà modifiables.
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.school_teacher_invitations TO lingua_identity;
 
 GRANT USAGE ON SCHEMA catalogue TO lingua_catalogue;
 GRANT SELECT, INSERT, UPDATE ON catalogue.levels TO lingua_catalogue;

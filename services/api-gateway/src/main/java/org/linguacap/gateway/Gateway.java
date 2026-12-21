@@ -530,6 +530,9 @@ public class Gateway {
             // EVO-098 : écoles (recherche, mon école) et écoles de l'administration.
             if (path.equals("schools/search") || path.equals("schools/mine") || path.equals("admin/schools")
                     || path.matches(ADMIN_SCHOOL)) return identity;
+            // EVO-103 et EVO-104 : aperçu avant de rejoindre une école, invitations de professeurs (principal, reçues).
+            if (path.equals("schools/join-impact") || path.matches(SCHOOL + "/teacher-invitations")
+                    || path.equals("me/school-invitations")) return identity;
             // EVO-099 à EVO-101 (Suivi) : journal d'une école et de l'administration, historique d'un élève, camarades,
             // classement, fil de l'école, conversations entre élèves.
             if (path.matches(SCHOOL + "/(journal|classmates|ranking|wall)") || path.equals("admin/journal")
@@ -642,6 +645,11 @@ public class Gateway {
                     || path.matches(SCHOOL + "/requests/" + UUID_PATH + "/(accept|refuse)")
                     || path.matches(SCHOOL + "/members/" + UUID_PATH + "/remove")
                     || path.matches(ADMIN_SCHOOL + "/(suspend|reactivate|deletion|principal)")) return identity;
+            // EVO-104 : invitations de professeurs par le principal, réponses du professeur, retrait par l'administration.
+            if (path.matches(SCHOOL + "/teacher-invitations")
+                    || path.matches(SCHOOL + "/teacher-invitations/" + UUID_PATH + "/(cancel|resend)")
+                    || path.matches("me/school-invitations/" + UUID_PATH + "/(accept|decline)")
+                    || path.matches(ADMIN_SCHOOL + "/members/" + UUID_PATH + "/remove")) return identity;
             // EVO-100 (Suivi) : publication et masquage sur le fil d'une école, message à un autre élève et accusé de lecture.
             if (path.matches(SCHOOL + "/wall") || path.matches(SCHOOL + "/wall/" + UUID_PATH + "/hide")
                     || path.matches(PEER + "/(messages|read)")) return tracking;

@@ -39,6 +39,14 @@ class TeacherRequestRulesTest {
                 pendingRequests, hiddenAt, hiddenAt == null ? null : "Présentation à revoir", t.createdAt());
     }
 
+    /** Même professeur, membre d'une école et présent ou non dans la recherche (EVO-105). */
+    private static TeacherFacts school(TeacherFacts t, DirectoryResource.DirectorySchool school, boolean listed) {
+        return new TeacherFacts(t.id(), t.displayName(), t.photoUrl(), t.bio(), t.status(), t.deletionOpen(),
+                t.onboardedAt(), t.acceptingNewStudents(), t.courseCreationMode(), t.languages(), t.levels(),
+                t.maxLearners(), t.gradingDelayHours(), t.activeLearners(), t.pendingRequests(), t.hiddenAt(),
+                t.hiddenReason(), t.createdAt(), t.testAccount(), t.reviewCount(), t.reviewTotal(), school, listed);
+    }
+
     private static Account learner(UUID teacherId, String languageId) {
         return new Account(UUID.randomUUID(), "Léa", "learner", teacherId, "active", null, Set.of(), languageId);
     }
@@ -86,7 +94,8 @@ class TeacherRequestRulesTest {
     @Test
     void lesRaisonsDAbsenceSuiventLOrdreDuContrat() {
         TeacherFacts base = teacher(4, 4);
-        TeacherFacts everything = with(base, "Trop court", "disabled", true, null, false, List.of(), 20, NOW);
+        TeacherFacts everything = school(with(base, "Trop court", "disabled", true, null, false, List.of(), 20, NOW),
+                null, false);
         assertEquals(TeacherRequestRules.REASONS, TeacherRequestRules.reasons(everything));
         assertEquals(List.of("full"), TeacherRequestRules.reasons(base));
         assertEquals(List.of("short_bio"), TeacherRequestRules.reasons(with(teacher(null, 0), "x".repeat(79), "active",
@@ -97,6 +106,26 @@ class TeacherRequestRulesTest {
                 false, NOW, true, List.of("de"), 20, null)));
         assertEquals(List.of("hidden"), TeacherRequestRules.reasons(with(teacher(null, 0), BIO, "active", false, NOW,
                 true, List.of("de"), 0, NOW)));
+    }
+
+    @Test
+    void leProfesseurRetireDeLaRechercheNEstPlusListeEtSaFicheMontreSonEcole() {
+        // EVO-105 : retiré de la recherche, il garde sa fiche (raison not_listed) ; membre d'une école, la fiche donne
+        // le nom (compatibilité) et l'école avec son logo et sa couleur.
+        DirectoryResource.DirectorySchool ecole = new DirectoryResource.DirectorySchool(UUID.randomUUID(),
+                "École Goethe", "https://media.linguacap.org/logo.png", "#1d4ed8");
+        TeacherFacts unlisted = school(teacher(10, 3), ecole, false);
+        assertEquals(List.of("not_listed"), TeacherRequestRules.reasons(unlisted));
+        assertFalse(TeacherRequestRules.listedFor(unlisted, "de", null));
+
+        var card = TeacherRequestRules.card(school(teacher(10, 3), ecole, true));
+        assertEquals("École Goethe", card.schoolName());
+        assertEquals(ecole, card.school());
+        assertTrue(TeacherRequestRules.reasons(school(teacher(10, 3), ecole, true)).isEmpty());
+
+        var alone = TeacherRequestRules.card(teacher(10, 3));
+        assertNull(alone.schoolName());
+        assertNull(alone.school());
     }
 
     @Test

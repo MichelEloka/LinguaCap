@@ -58,7 +58,14 @@ class Mailer {
          * référent (mêmes params), et relance par lien d'activation du parent invité (params link, name, deadline).
          */
         MINOR_REMINDER("minor_reminder"), MINOR_REMINDER_TEACHER("minor_reminder_teacher"),
-        FOLLOWER_REMINDER("follower_reminder");
+        FOLLOWER_REMINDER("follower_reminder"),
+        /**
+         * EVO-104 : professeur invité par le principal d'une école — lien d'activation d'une adresse inconnue (params
+         * link, name, school), invitation d'un professeur inscrit (params school, principal), rappel à J+3 et J+7
+         * (params school, expiresAt).
+         */
+        SCHOOL_TEACHER_ACCOUNT("school_teacher_account"), SCHOOL_TEACHER_INVITATION("school_teacher_invitation"),
+        SCHOOL_TEACHER_REMINDER("school_teacher_reminder");
 
         final String code;
 
@@ -253,6 +260,43 @@ class Mailer {
                 action = params.get("link");
                 actionLabel = "Activer mon compte";
                 notes.add(linkNote + " S’il ne fonctionne plus, demandez à l’élève de vous renvoyer l’invitation.");
+            }
+            case SCHOOL_TEACHER_ACCOUNT -> {
+                String school = params.getOrDefault("school", "");
+                subject = school.isBlank() ? "Une école vous invite sur LinguaKarl"
+                        : "« " + school + " » vous invite sur LinguaKarl";
+                paragraphs.add((school.isBlank() ? "Le principal d’une école" : "Le principal de « " + school + " »")
+                        + " vous invite à y enseigner l’allemand sur LinguaKarl. Votre compte de professeur vous attend : "
+                        + "confirmez votre adresse et choisissez votre mot de passe, vous ferez aussitôt partie de l’école.");
+                action = params.get("link");
+                actionLabel = "Activer mon compte";
+                notes.add(linkNote + " S’il ne fonctionne plus, demandez au principal de l’école de vous renvoyer "
+                        + "l’invitation.");
+            }
+            case SCHOOL_TEACHER_INVITATION -> {
+                String school = params.getOrDefault("school", "");
+                String principal = params.getOrDefault("principal", "");
+                subject = school.isBlank() ? "Une école vous invite à la rejoindre"
+                        : "« " + school + " » vous invite à la rejoindre";
+                paragraphs.add((principal.isBlank() ? "Le principal" : principal + ", principal")
+                        + (school.isBlank() ? " d’une école" : " de « " + school + " »")
+                        + ", vous invite à rejoindre son école sur LinguaKarl.");
+                paragraphs.add("Si vous acceptez, les élèves que vous accompagnez rejoindront l’école avec vous. "
+                        + "L’invitation vaut 14 jours : répondez depuis votre espace, rubrique « Mon école ».");
+                action = appUrl + "/espace/ecole";
+                actionLabel = "Voir l’invitation";
+            }
+            case SCHOOL_TEACHER_REMINDER -> {
+                String school = params.getOrDefault("school", "");
+                String expires = params.getOrDefault("expiresAt", "");
+                subject = school.isBlank() ? "Rappel : une école attend votre réponse"
+                        : "Rappel : « " + school + " » attend votre réponse";
+                paragraphs.add((school.isBlank() ? "Une école" : "« " + school + " »")
+                        + " vous a invité à la rejoindre sur LinguaKarl et attend votre réponse.");
+                paragraphs.add(expires.isBlank() ? "Acceptez ou refusez l’invitation depuis votre espace."
+                        : "L’invitation vaut jusqu’au " + expires + " : acceptez-la ou refusez-la depuis votre espace.");
+                action = appUrl + "/espace/ecole";
+                actionLabel = "Voir l’invitation";
             }
             case FOLLOWER_REMINDER -> {
                 subject = "Rappel : un élève attend votre accord sur LinguaKarl";

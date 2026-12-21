@@ -38,7 +38,8 @@ import org.linguacap.tracking.ExchangeStore.AvisRow;
  *
  * <p>Suiveur (EVO-022) : jamais du personnel ; son seul « À traiter » est celui des messages non lus de ses fils avec
  * les élèves qu'il suit (liens actifs lus chez Identités). Professeur (EVO-023) : demandes de suivi reçues, comptées
- * chez Identités ({@code teacherRequests}, absent avant son déploiement : rien n'est affiché).
+ * chez Identités ({@code teacherRequests}, absent avant son déploiement : rien n'est affiché) ; invitations d'école
+ * reçues ({@code school_invitations}, EVO-106, vers « Mon école »).
  *
  * <p>Administration (EVO-058) : retours des testeurs à l'état « nouveau » et avis sur les modules non pris en compte
  * ({@code tests}, détail { feedback, reviews }), hors de l'élément des signalements. Avis et notes (EVO-091) : avis à
@@ -172,6 +173,12 @@ public class NotificationResource {
                     int late = AttentionClient.count(body, "teacherRequestsOverdue");
                     if (requests < 0) unavailable.add("teacher_requests");
                     else add(todo, "teacher_requests", requests, "/espace/demandes", late > 0 ? Map.of("overdue", late) : null);
+                }
+                // Invitations d'école reçues par le professeur (EVO-106), absentes avant le déploiement d'Identités.
+                if (body.has("schoolInvitations")) {
+                    int invitations = AttentionClient.count(body, "schoolInvitations");
+                    if (invitations < 0) unavailable.add("school_invitations");
+                    else add(todo, "school_invitations", invitations, "/espace/ecole", null);
                 }
             }
             if (body != null && !body.isEmpty() && caller.admin()) {

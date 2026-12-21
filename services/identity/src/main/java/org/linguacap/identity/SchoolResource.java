@@ -61,6 +61,18 @@ public class SchoolResource {
         return Response.status(Response.Status.CREATED).entity(view(caller, id)).build();
     }
 
+    /**
+     * Aperçu pour l'avertissement d'un professeur avant de rejoindre ou de créer une école (EVO-103) : élèves dont il
+     * est le référent et demandes de suivi en attente. 403 hors professeur.
+     */
+    @GET
+    @Path("/schools/join-impact")
+    public JoinImpact joinImpact() {
+        Account caller = accounts.current();
+        if (!caller.is("teacher")) throw HttpError.forbidden("Cet aperçu est réservé aux professeurs.");
+        return store.joinImpact(caller.id());
+    }
+
     /** École de l'appelant (membre actif) ou celle de sa demande en attente ; 404 sans école ; 409 école suspendue. */
     @GET
     @Path("/schools/mine")
@@ -347,4 +359,34 @@ public class SchoolResource {
                                SchoolPerson principal, int teacherCount, int learnerCount, SchoolMembership me,
                                SchoolSettings settings, String inviteCode, List<SchoolMember> teachers,
                                List<SchoolMember> learners, List<SchoolRequest> requests) {}
+
+    /**
+     * Aperçu avant de rejoindre ou de créer une école (EVO-103) : learners, élèves dont le professeur est le référent
+     * (ils entreront dans l'école avec lui) ; pendingRequests, demandes de suivi de l'annuaire en attente (leurs élèves
+     * entreront s'il les accepte).
+     */
+    public record JoinImpact(int learners, int pendingRequests) {}
+
+    /**
+     * Invitation d'un professeur par le principal (EVO-104) : kind new_account (adresse inconnue : compte ouvert par le
+     * lien d'activation) ou existing_teacher (professeur inscrit sans école) ; status pending, accepted, declined,
+     * cancelled ou expired ; decidedAt : réponse, annulation ou échéance ; teacher : compte du professeur (dès
+     * l'invitation pour un professeur inscrit, à l'ouverture du compte sinon), ou null.
+     */
+    public record SchoolTeacherInvitation(UUID id, String email, String displayName, String kind, String status,
+                                          String invitedAt, String expiresAt, String decidedAt, SchoolPerson teacher) {}
+
+    public record SchoolTeacherInvitations(List<SchoolTeacherInvitation> invitations) {}
+
+    /** Personne nommée d'une invitation reçue (principal, auteur). */
+    public record PersonName(UUID id, String displayName) {}
+
+    /** École qui invite : nom, couleur, logo et principal. */
+    public record InvitingSchool(UUID id, String name, String color, String logoUrl, PersonName principal) {}
+
+    /** Invitation reçue par un professeur (EVO-104), en attente et valable. */
+    public record ReceivedSchoolInvitation(UUID id, InvitingSchool school, PersonName invitedBy, String invitedAt,
+                                           String expiresAt) {}
+
+    public record ReceivedSchoolInvitations(List<ReceivedSchoolInvitation> invitations) {}
 }

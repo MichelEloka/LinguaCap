@@ -173,7 +173,7 @@ class SchoolStore {
 
     /**
      * Contrôle en base d'une intention d'école à l'inscription (409 explicites) : nom libre (create), école existante
-     * et active (join, code). Renvoie l'intention avec l'école du code.
+     * et active (join, code), listée dans la recherche (join, EVO-105). Renvoie l'intention avec l'école du code.
      */
     Intent checkIntent(Intent intent) {
         if (intent == null) return null;
@@ -187,6 +187,8 @@ class SchoolStore {
                     School school = school(connection, "s.id = ?", intent.schoolId());
                     if (school == null || school.deleted()) throw HttpError.conflict("Cette école n’existe plus.");
                     if (school.suspended()) throw HttpError.conflict(SchoolRules.SUSPENDED);
+                    // EVO-105 : une école retirée de la recherche se rejoint par son code ou par invitation.
+                    if (!school.settings().listed()) throw HttpError.conflict(SchoolRules.NOT_LISTED);
                     return intent;
                 }
                 default -> {
@@ -325,7 +327,45 @@ class SchoolStore {
             if (!message.isEmpty()) data.put("message", message);
             tx.event("identity.school_member_joined", schoolId, learnerOf(request.role(), memberId), data);
             if (referent != null) tx.assignReferent(memberId, referent, caller.id());
+            // Professeur accepté : ses élèves entrent avec lui (EVO-103).
+            if ("teacher".equals(request.role())) tx.attachLearners(roster.school(), memberId, caller.id());
             return null;
+        });
+    }
+
+    /**
+     * Retrait d'un membre par l'administration (EVO-104, droit « schools.manage ») : mêmes suites que le retrait par le
+     * principal (raison « removed »), motif interne porté par l'événement (note) ; jamais le principal.
+     */
+    void adminRemove(Account admin, UUID schoolId, UUID memberId, String note, String requestId) {
+        db.transaction("remove school member (administration)", connection -> {
+            Tx tx = new Tx(connection, db, identities, requestId);
+            Roster roster = roster(connection, schoolId, true);
+            Member target = SchoolRules.checkAdminRemove(roster, memberId);
+            tx.memberLeft(roster, target, "removed", admin.id(), note);
+            return null;
+        });
+    }
+
+    /**
+     * Aperçu avant de rejoindre ou de créer une école (EVO-103) : élèves dont le professeur est le référent (ils
+     * entreront avec lui) et demandes de suivi de l'annuaire en attente (leurs élèves entreront s'il les accepte).
+     */
+    SchoolResource.JoinImpact joinImpact(UUID teacherId) {
+        return db.read("read school join impact", connection -> {
+            try (PreparedStatement query = connection.prepareStatement("""
+                    select (select count(*) from identity.profiles l
+                            where l.teacher_id = ? and l.role = 'learner' and l.status <> 'erased') as learners,
+                           (select count(*) from identity.teacher_requests r
+                            where r.teacher_id = ? and r.status = 'pending' and r.expires_at > now()) as pending
+                    """)) {
+                query.setObject(1, teacherId);
+                query.setObject(2, teacherId);
+                try (ResultSet rows = query.executeQuery()) {
+                    rows.next();
+                    return new SchoolResource.JoinImpact(rows.getInt("learners"), rows.getInt("pending"));
+                }
+            }
         });
     }
 
@@ -648,6 +688,50 @@ class SchoolStore {
     }
 
     /**
+     * L'élève suit son référent (EVO-103), après chaque écriture de identity.profiles.teacher_id (rattachement par
+     * l'administration, demande de l'annuaire acceptée, fin de l'accompagnement, invitation, validation d'une
+     * inscription, changement par l'école) : référent membre actif d'une école non supprimée → l'élève y entre (via
+     * « teacher »), quittant son école précédente ou annulant sa demande vers une autre école ; plus de référent (fin de
+     * l'accompagnement) ou référent hors de toute école alors que l'ancien référent enseigne dans l'école de l'élève →
+     * l'élève quitte son école (accompaniment_ended, referent_changed) ; l'élève qui l'avait rejointe seul y reste.
+     * Idempotent : rien quand l'élève est déjà où il doit être. by : auteur porté par les événements.
+     */
+    static void followReferent(Connection connection, Database db, IdentityStore identities, UUID learnerId,
+                               UUID previousTeacherId, UUID teacherId, UUID by, String requestId) throws SQLException {
+        Membership current = membership(connection, learnerId);
+        TeacherSchool target = teacherId == null ? null : teacherSchool(connection, teacherId);
+        TeacherSchool previous = previousTeacherId == null || current == null || !current.active() ? null
+                : teacherSchool(connection, previousTeacherId);
+        boolean referentWasMember = previous != null && previous.id().equals(current.schoolId());
+        SchoolRules.Follow follow = SchoolRules.follow(current, target == null ? null : target.id(), referentWasMember);
+        if (follow == SchoolRules.Follow.NONE) return;
+        Tx tx = new Tx(connection, db, identities, requestId);
+        if (follow == SchoolRules.Follow.LEAVE) {
+            tx.leaveWithReferent(learnerId, current, previousTeacherId, SchoolRules.leaveReason(teacherId), by);
+        } else {
+            tx.joinWithTeacher(learnerId, current, target, teacherId, by);
+        }
+    }
+
+    /** École non supprimée dont le professeur est membre actif (professeur ou principal) : id, nom, principal. */
+    record TeacherSchool(UUID id, String name, UUID principalId) {}
+
+    static TeacherSchool teacherSchool(Connection connection, UUID teacherId) throws SQLException {
+        try (PreparedStatement query = connection.prepareStatement("""
+                select s.id, s.name, s.principal_id from identity.school_members m
+                join identity.schools s on s.id = m.school_id
+                where m.profile_id = ? and m.status = 'active' and m.role in ('principal', 'teacher')
+                  and s.deleted_at is null
+                """)) {
+            query.setObject(1, teacherId);
+            try (ResultSet rows = query.executeQuery()) {
+                return rows.next() ? new TeacherSchool(rows.getObject("id", UUID.class), rows.getString("name"),
+                        rows.getObject("principal_id", UUID.class)) : null;
+            }
+        }
+    }
+
+    /**
      * Effacement d'un compte (EVO-049) : son adhésion est effacée (raison account_deleted). Ses élèves de l'école
      * passent au principal (ou au professeur le plus ancien) ; s'il était principal, le rôle passe au professeur actif
      * le plus ancien, sinon l'école est supprimée (description vidée, élèves détachés). Rejouable.
@@ -671,11 +755,18 @@ class SchoolStore {
                 tx.deleteSchool(roster, actorId, "", userId, true);
                 counts.put("schoolsDeleted", 1);
             } else {
-                for (UUID learner : SchoolRules.learnersOf(roster, userId)) {
-                    tx.assignReferent(learner, successor.profileId(), actorId);
+                List<UUID> learners = SchoolRules.learnersOf(roster, userId);
+                for (UUID learner : learners) {
+                    tx.assignReferent(learner, successor.profileId(), actorId, tx.teacherLeft(roster.school()));
                 }
                 tx.promote(roster, successor, actorId);
-                tx.leftEvent(roster.school().id(), member, "account_deleted", actorId);
+                // Élèves confiés au nouveau principal (avis groupé, EVO-106), comme au départ d'un professeur.
+                Map<String, Object> extra = new LinkedHashMap<>();
+                extra.put("heirId", successor.profileId().toString());
+                extra.put("learners", learners.size());
+                extra.put("principalId", successor.profileId().toString());
+                extra.put("schoolName", roster.school().name());
+                tx.leftEvent(roster.school().id(), member, "account_deleted", actorId, extra);
                 tx.deleteMember(roster.school().id(), userId);
             }
         } else {
@@ -831,8 +922,8 @@ class SchoolStore {
         }
     }
 
-    /** Écritures d'un changement, dans la transaction ouverte. */
-    private static final class Tx {
+    /** Écritures d'un changement, dans la transaction ouverte (aussi pour les invitations de professeurs, EVO-104). */
+    static final class Tx {
         private final Connection connection;
         private final Database db;
         private final IdentityStore identities;
@@ -887,7 +978,142 @@ class SchoolStore {
             joined.put("role", "principal");
             joined.put("via", "creation");
             event("identity.school_member_joined", id, null, joined);
+            // Ses élèves entrent avec lui (EVO-103).
+            attachLearners(id, name, teacher.id(), teacher.id(), by);
             return id;
+        }
+
+        /** Arrivée d'un professeur (EVO-103) dans cette école : ses élèves y entrent. */
+        int attachLearners(School school, UUID teacherId, UUID by) throws SQLException {
+            return attachLearners(school.id(), school.name(), school.principalId(), teacherId, by);
+        }
+
+        /**
+         * Point d'entrée unique de l'arrivée d'un professeur (création d'école, demande acceptée, invitation acceptée,
+         * compte ouvert par une invitation d'école) : chacun de ses élèves non effacés y entre (via « teacher »), en
+         * quittant son école précédente ou en voyant sa demande vers une autre école annulée ; un seul événement de
+         * synthèse identity.school_learners_attached { teacherId, count } pour les avis groupés (rien sans élève).
+         */
+        int attachLearners(UUID schoolId, String schoolName, UUID principalId, UUID teacherId, UUID by)
+                throws SQLException {
+            List<UUID> learners = new ArrayList<>();
+            try (PreparedStatement query = connection.prepareStatement("""
+                    select id from identity.profiles
+                    where teacher_id = ? and role = 'learner' and status <> 'erased' order by id
+                    """)) {
+                query.setObject(1, teacherId);
+                try (ResultSet rows = query.executeQuery()) {
+                    while (rows.next()) learners.add(rows.getObject(1, UUID.class));
+                }
+            }
+            TeacherSchool target = new TeacherSchool(schoolId, schoolName, principalId);
+            int count = 0;
+            for (UUID learner : learners) {
+                identities.lockOrNull(connection, learner);
+                Membership current = membership(connection, learner);
+                SchoolRules.Follow follow = SchoolRules.follow(current, schoolId, false);
+                if (follow != SchoolRules.Follow.JOIN && follow != SchoolRules.Follow.MOVE) continue;
+                joinWithTeacher(learner, current, target, teacherId, by);
+                count++;
+            }
+            if (count > 0) {
+                Map<String, Object> data = data(schoolId, by);
+                data.put("teacherId", teacherId.toString());
+                data.put("count", count);
+                data.put("principalId", principalId == null ? null : principalId.toString());
+                data.put("schoolName", schoolName);
+                event("identity.school_learners_attached", schoolId, null, data);
+            }
+            return count;
+        }
+
+        /**
+         * L'élève entre dans l'école de son référent (via « teacher ») : une demande en attente auprès d'elle est
+         * convertie ; une demande vers une autre école est annulée (school_request_cancelled, joined_with_teacher) ; une
+         * adhésion à une autre école prend fin (school_member_left, referent_changed). Son référent ne change pas.
+         */
+        void joinWithTeacher(UUID learnerId, Membership current, TeacherSchool target, UUID teacherId, UUID by)
+                throws SQLException {
+            boolean converted = false;
+            if (current != null && current.schoolId().equals(target.id()) && current.pending()) {
+                activate(target.id(), learnerId, teacherId);
+                converted = true;
+            } else if (current != null) {
+                lockSchool(current.schoolId());
+                deleteMember(current.schoolId(), learnerId);
+                if (current.pending()) {
+                    Map<String, Object> data = data(current.schoolId(), by);
+                    data.put("memberId", learnerId.toString());
+                    data.put("reason", "joined_with_teacher");
+                    event("identity.school_request_cancelled", current.schoolId(), learnerId, data);
+                } else {
+                    Map<String, Object> data = data(current.schoolId(), by);
+                    data.put("memberId", learnerId.toString());
+                    data.put("role", current.role());
+                    data.put("reason", "referent_changed");
+                    data.put("schoolName", current.schoolName());
+                    event("identity.school_member_left", current.schoolId(), learnerId, data);
+                }
+            }
+            if (!converted) insertMember(target.id(), learnerId, "learner", "active", teacherId, "");
+            Map<String, Object> data = data(target.id(), by);
+            data.put("memberId", learnerId.toString());
+            data.put("role", "learner");
+            data.put("via", "teacher");
+            data.put("teacherId", teacherId.toString());
+            data.put("schoolName", target.name());
+            event("identity.school_member_joined", target.id(), learnerId, data);
+        }
+
+        /**
+         * L'élève quitte son école en suivant son référent : fin de l'accompagnement (accompaniment_ended : le principal
+         * et l'ancien professeur sont prévenus) ou référent hors de toute école (referent_changed).
+         */
+        void leaveWithReferent(UUID learnerId, Membership current, UUID previousTeacherId, String reason, UUID by)
+                throws SQLException {
+            Roster roster = roster(connection, current.schoolId(), true);
+            Member member = roster == null ? null : roster.member(learnerId);
+            if (member == null || !member.active()) return;
+            deleteMember(current.schoolId(), member.profileId());
+            Map<String, Object> extra = new LinkedHashMap<>();
+            extra.put("teacherId", previousTeacherId == null ? null : previousTeacherId.toString());
+            extra.put("principalId", roster.principal() == null ? null : roster.principal().profileId().toString());
+            extra.put("schoolName", roster.school().name());
+            leftEvent(current.schoolId(), member, reason, by, extra);
+        }
+
+        /** Données du rattachement d'un élève au successeur d'un professeur qui part (avis school_referent_changed). */
+        Map<String, Object> teacherLeft(School school) {
+            Map<String, Object> extra = new LinkedHashMap<>();
+            extra.put("schoolId", school.id().toString());
+            extra.put("schoolName", school.name());
+            extra.put("cause", "teacher_left");
+            return extra;
+        }
+
+        /**
+         * Entrée d'un professeur invité par le principal (EVO-104) : adhésion active (via « invitation »,
+         * décidée par l'auteur de l'invitation), puis ses élèves avec lui.
+         */
+        void joinAsInvitedTeacher(Roster roster, UUID teacherId, UUID invitedBy, UUID invitationId, UUID by)
+                throws SQLException {
+            UUID schoolId = roster.school().id();
+            insertMember(schoolId, teacherId, "teacher", "active", invitedBy, "");
+            Map<String, Object> data = data(schoolId, by);
+            data.put("memberId", teacherId.toString());
+            data.put("role", "teacher");
+            data.put("via", "invitation");
+            data.put("invitationId", invitationId.toString());
+            event("identity.school_member_joined", schoolId, null, data);
+            attachLearners(roster.school(), teacherId, by);
+        }
+
+        void lockSchool(UUID schoolId) throws SQLException {
+            try (PreparedStatement query = connection.prepareStatement(
+                    "select id from identity.schools where id = ? for update")) {
+                query.setObject(1, schoolId);
+                query.executeQuery().close();
+            }
         }
 
         void requestMembership(Account account, Roster roster, String message, UUID by) throws SQLException {
@@ -941,39 +1167,66 @@ class SchoolStore {
 
         /** Référent changé (null : autonome) ; ses demandes de suivi en attente retirées quand il en reçoit un. */
         void assignReferent(UUID learnerId, UUID teacherId, UUID by) throws SQLException {
-            boolean changed = identities.assignTeacher(connection, by, learnerId, teacherId, requestId, "school");
+            assignReferent(learnerId, teacherId, by, Map.of());
+        }
+
+        /** extra : données ajoutées à identity.teacher_assigned (départ d'un professeur, EVO-106). */
+        void assignReferent(UUID learnerId, UUID teacherId, UUID by, Map<String, Object> extra) throws SQLException {
+            boolean changed = identities.assignTeacher(connection, by, learnerId, teacherId, requestId, "school", extra);
             if (changed && teacherId != null) {
                 TeacherRequestStore.withdrawPending(connection, db, learnerId, by, "assigned", requestId);
             }
         }
 
         void leftEvent(UUID schoolId, Member member, String reason, UUID by) throws SQLException {
+            leftEvent(schoolId, member, reason, by, Map.of());
+        }
+
+        void leftEvent(UUID schoolId, Member member, String reason, UUID by, Map<String, Object> extra)
+                throws SQLException {
             Map<String, Object> data = data(schoolId, by);
             data.put("memberId", member.profileId().toString());
             data.put("role", member.role());
             data.put("reason", reason);
+            data.putAll(extra);
             event("identity.school_member_left", schoolId, learnerOf(member.role(), member.profileId()), data);
+        }
+
+        void memberLeft(Roster roster, Member member, String reason, UUID by) throws SQLException {
+            memberLeft(roster, member, reason, by, null);
         }
 
         /**
          * Fin d'une adhésion active : les élèves dont le professeur qui part était le référent passent au principal
-         * (ou au professeur le plus ancien) ; un élève qui part (left, removed) devient autonome si son référent était
-         * de l'école.
+         * (ou au professeur le plus ancien), l'événement portant heirId et learners (nombre d'élèves confiés) pour les
+         * avis (EVO-106) ; un élève qui part (left, removed) devient autonome si son référent était de l'école. note :
+         * motif interne d'un retrait par l'administration (EVO-104), ou null.
          */
-        void memberLeft(Roster roster, Member member, String reason, UUID by) throws SQLException {
+        void memberLeft(Roster roster, Member member, String reason, UUID by, String note) throws SQLException {
             UUID schoolId = roster.school().id();
+            Map<String, Object> extra = new LinkedHashMap<>();
             if (member.teaching()) {
                 Member heir = SchoolRules.heir(roster, member.profileId());
+                List<UUID> learners = SchoolRules.learnersOf(roster, member.profileId());
                 if (heir != null) {
-                    for (UUID learner : SchoolRules.learnersOf(roster, member.profileId())) {
-                        assignReferent(learner, heir.profileId(), by);
+                    for (UUID learner : learners) {
+                        assignReferent(learner, heir.profileId(), by, teacherLeft(roster.school()));
                     }
                 }
+                extra.put("heirId", heir == null ? null : heir.profileId().toString());
+                extra.put("learners", heir == null ? 0 : learners.size());
+                Member principal = roster.principal();
+                extra.put("principalId", principal == null ? null : principal.profileId().toString());
+                extra.put("schoolName", roster.school().name());
+            }
+            if (note != null && !note.isEmpty()) {
+                extra.put("admin", true);
+                extra.put("note", note);
             }
             boolean autonomous = member.learner() && !"account_deleted".equals(reason)
                     && SchoolRules.becomesAutonomous(roster, member);
             deleteMember(schoolId, member.profileId());
-            leftEvent(schoolId, member, reason, by);
+            leftEvent(schoolId, member, reason, by, extra);
             if (autonomous) assignReferent(member.profileId(), null, by);
         }
 
@@ -1016,6 +1269,17 @@ class SchoolStore {
                             : erasure ? "account_deleted" : "left", by);
                 }
             }
+            // Invitations de professeurs en attente (EVO-104) : annulées, et leur lien d'activation avec elles.
+            FollowerStore.execute(connection, """
+                    update identity.invitations set cancelled_at = now()
+                    where accepted_at is null and cancelled_at is null and id in (
+                        select invitation_id from identity.school_teacher_invitations
+                        where school_id = ? and status = 'pending' and invitation_id is not null)
+                    """, schoolId);
+            FollowerStore.execute(connection, """
+                    update identity.school_teacher_invitations set status = 'cancelled', decided_at = now(), decided_by = ?
+                    where school_id = ? and status = 'pending'
+                    """, by, schoolId);
             FollowerStore.execute(connection, """
                     update identity.schools
                     set deleted_at = now(), deleted_by = ?, deletion_reason = ?, invite_code = null, logo_url = null,

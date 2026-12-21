@@ -25,7 +25,7 @@ class AccountRulesTest {
 
     private static TeacherProfileRequest teacherProfile(List<String> languages, List<String> levels, Integer maxLearners,
                                                         Integer gradingDelayHours, String bio) {
-        return new TeacherProfileRequest(languages, levels, maxLearners, gradingDelayHours, bio, true, "self");
+        return new TeacherProfileRequest(languages, levels, maxLearners, gradingDelayHours, bio, true, "self", null);
     }
 
     private static Account account(String role, String status, UUID teacherId, String... permissions) {
@@ -217,7 +217,7 @@ class AccountRulesTest {
     void leQuestionnaireDuProfesseurEstNormalise() {
         TeacherProfileRequest profile = AccountRules.checkTeacherProfile(
                 new TeacherProfileRequest(List.of("DE", " de"), List.of("b1", "A1", "A1"), 12, 48, "  Bonjour  ",
-                        false, "linguacap"), OPEN);
+                        false, "linguacap", false), OPEN);
         assertEquals(List.of("de"), profile.languages());
         assertEquals(List.of("A1", "B1"), profile.levels());
         assertEquals(12, profile.maxLearners());
@@ -225,14 +225,17 @@ class AccountRulesTest {
         assertEquals("Bonjour", profile.bio());
         assertEquals(false, profile.acceptingNewStudents());
         assertEquals("linguacap", profile.courseCreationMode());
+        assertEquals(false, profile.directoryListed());
 
         TeacherProfileRequest minimal = AccountRules.checkTeacherProfile(
-                new TeacherProfileRequest(List.of("de"), List.of("A2"), null, null, null, null, null), OPEN);
+                new TeacherProfileRequest(List.of("de"), List.of("A2"), null, null, null, null, null, null), OPEN);
         assertNull(minimal.maxLearners());
         assertNull(minimal.gradingDelayHours());
         assertEquals("", minimal.bio());
         assertNull(minimal.acceptingNewStudents());
         assertNull(minimal.courseCreationMode());
+        // Sans réponse, la présence dans l'annuaire enregistrée est gardée (EVO-105).
+        assertNull(minimal.directoryListed());
     }
 
     @Test
@@ -261,11 +264,11 @@ class AccountRulesTest {
         assertRefused(400, () -> AccountRules.checkTeacherProfile(
                 teacherProfile(List.of("de"), List.of("A1"), null, null, "x".repeat(501)), OPEN));
         assertRefused(400, () -> AccountRules.checkTeacherProfile(new TeacherProfileRequest(
-                List.of("de"), List.of("A1"), null, null, null, false, null), OPEN));
+                List.of("de"), List.of("A1"), null, null, null, false, null, null), OPEN));
         assertRefused(400, () -> AccountRules.checkTeacherProfile(new TeacherProfileRequest(
-                List.of("de"), List.of("A1"), null, null, null, null, "self"), OPEN));
+                List.of("de"), List.of("A1"), null, null, null, null, "self", null), OPEN));
         assertRefused(400, () -> AccountRules.checkTeacherProfile(new TeacherProfileRequest(
-                List.of("de"), List.of("A1"), null, null, null, true, "externally"), OPEN));
+                List.of("de"), List.of("A1"), null, null, null, true, "externally", null), OPEN));
     }
 
     @Test

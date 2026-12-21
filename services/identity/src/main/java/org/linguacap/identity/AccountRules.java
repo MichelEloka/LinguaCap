@@ -705,6 +705,6 @@ final class AccountRules {
             throw HttpError.badRequest("La présentation doit tenir en " + MAX_BIO_LENGTH + " caractères.");
         }
         return new TeacherProfileRequest(List.copyOf(languages), List.copyOf(levels), maxLearners, delay, bio,
-                request.acceptingNewStudents(), courseCreationMode);
+                request.acceptingNewStudents(), courseCreationMode, request.directoryListed());
     }
 }
