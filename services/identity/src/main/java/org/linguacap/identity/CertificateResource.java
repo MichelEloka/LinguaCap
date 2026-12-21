@@ -66,50 +66,7 @@ public class CertificateResource {
         return certificate.publicView();
     }
 
-    // ---- Interne ----
-
-    /**
-     * Délivrance par Évaluations (examen de passage réussi) : { learnerId, levelCode (A1 à B2), examAttemptId,
-     * examTitle, skills [{ skill, score }] } → PublicCertificate. Rejouable : la même tentative renvoie le même
-     * certificat. Courriel « certificat délivré » à la première délivrance.
-     */
-    @POST
-    @Path("/internal/identity/certificates")
-    @Consumes(MediaType.APPLICATION_JSON)
-    public PublicCertificate issue(IssueRequest request) {
-        actor.id();
-        if (request == null || request.learnerId() == null || request.examAttemptId() == null) {
-            throw HttpError.badRequest("Indiquez l’élève, le niveau et la tentative du certificat.");
-        }
-        String level = CertificateRules.issuedLevel(request.levelCode());
-        List<CertificateRules.Skill> skills = CertificateRules.skills(request.skills() == null ? null
-                : request.skills().stream().map(item -> item == null ? null
-                        : new CertificateRules.SkillInput(item.skill(), item.score())).toList());
-        CertificateStore.Issued issued = certificates.issue(request.learnerId(), level, request.examAttemptId(),
-                CertificateRules.examTitle(request.examTitle(), level), skills, actor.requestId());
-        if (issued.issued() && issued.email() != null) {
-            mailer.send(Mailer.Kind.CERTIFICATE_ISSUED, request.learnerId(), issued.email(),
-                    Map.of("level", level, "code", issued.certificate().code()), true);
-        }
-        return issued.certificate().publicView();
-    }
-
-    /**
-     * Qualification d'un compte pour Apprentissage et Évaluations : { teacherId, role, level, source, teachableLevels,
-     * status, deadline, restricted, acceptsNewLearners, levelMessage, newLearnerMessage } ; un compte qui n'est pas
-     * professeur n'est jamais limité (restricted faux, status null). 404 pour un compte inconnu ou effacé.
-     */
-    @GET
-    @Path("/internal/identity/teachers/{teacherId}/teaching")
-    public InternalTeaching teaching(@PathParam("teacherId") UUID teacherId) {
-        actor.id();
-        CertificateRules.Qualification qualification = certificates.qualification(teacherId);
-        if (qualification == null) throw HttpError.notFound("Compte introuvable.");
-        return new InternalTeaching(teacherId, qualification.role(), qualification.level(), qualification.source(),
-                qualification.teachableLevels(), qualification.status(), IdentityStore.text(qualification.deadline()),
-                qualification.restricted(), qualification.acceptsNewLearners(), qualification.levelMessage(),
-                qualification.newLearnerMessage());
-    }
+    // ---- Interne : CertificateInternalResource (préfixe /v1/internal/identity, comme les autres routes internes) ----
 
     // ---- Compte ----
 
