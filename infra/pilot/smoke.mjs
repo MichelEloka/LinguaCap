@@ -3750,13 +3750,15 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   assert.ok(accepted.learners.some((item) => item.id === asking.id && item.referentId === colleague.id));
   assert.equal((await api('/me', asking.token)).teacherId, colleague.id);
 
-  // Accès élargi : un professeur de l'école lit l'élève dont il n'est pas le référent, jamais l'élève personnel du principal.
+  // Accès élargi : un professeur de l'école lit l'élève dont il n'est pas le référent ; l'élève du principal est entré dans
+  // l'école avec lui à sa création (EVO-103) : il est lui aussi un élève de l'école.
   const read = await api(`/learners/${coded.id}`, colleague.token);
   assert.deepEqual([read.teacherId, read.schoolId], [head.id, created.id], 'teacherId reste le référent');
   const colleagueLearners = await api('/learners', colleague.token);
   assert.ok(colleagueLearners.some((item) => item.id === coded.id && item.schoolId === created.id));
-  assert.ok(!colleagueLearners.some((item) => item.id === personal.id), 'Élève personnel absent de la liste');
-  await api(`/learners/${personal.id}`, colleague.token, { status: 403 });
+  assert.ok(colleagueLearners.some((item) => item.id === personal.id && item.schoolId === created.id),
+    'Élève du principal entré dans l’école avec lui (EVO-103)');
+  assert.equal((await api(`/learners/${personal.id}`, colleague.token)).schoolId, created.id);
   await api(`/learners/${coded.id}`, otherTeacher.token, { status: 403 });
 
   // Référent hors de l'école : 409, par une demande comme par le code.
@@ -3799,7 +3801,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   // Administration : toute l'administration lit ; sans « schools.manage », 403 ; le chef suspend puis réactive, puis
   // supprime l'école (membres détachés, élèves gardant leur référent).
   assert.ok((await api(`/admin/schools${search}`, admin.token)).some((item) => item.id === created.id));
-  assert.equal((await api(`/admin/schools/${created.id}`, admin.token)).learners.length, 2);
+  assert.equal((await api(`/admin/schools/${created.id}`, admin.token)).learners.length, 3, 'Élèves : code, demande, principal');
   assert.equal((await post(`/admin/schools/${created.id}/suspend`, admin.token, { reason: 'Recette.' }, 403)).message,
     'Vous n’avez pas le droit de gérer les écoles.');
   await post(`/admin/schools/${created.id}/suspend`, chief.token, {}, 400);
@@ -3818,7 +3820,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
     and subject_id = '${created.id}' and actor_id is not null and data ? 'by';`)) >= 10, 'Événements des écoles avec leur auteur');
   localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
   console.log('Recette des écoles réussie · création et nom unique, recherche et code sans session, demandes (principal, '
-    + 'professeur de l’école), entrée par le code, référents, accès élargi sans les élèves personnels, référent hors école '
+    + 'professeur de l’école), entrée par le code, référents, accès élargi (élève du principal entré avec lui), référent hors école '
     + 'refusé, réglages et couleur, départ, droit schools.manage, suspension, réactivation et suppression.');
 }
 
@@ -5398,6 +5400,337 @@ const v4AssertResult = (attempt, format) => {
     + '(rejeu, masquage), messages entre élèves (409 pour un élève de moins de 15 ans, signalement lu par l’administration), '
     + 'message d’un professeur de l’école signé de l’école, journal de l’école, historique et journal de l’administration, '
     + 'supra administrateur absent.');
+}
+
+// --- Écoles, vague 2 (EVO-103 à EVO-106) ------------------------------------------------------------------------------
+// Élèves rattachés à l'école de leur professeur, invitations de professeurs par le principal, annuaire avec l'école, avis
+// et rappels. Les avis attendus des blocs EVO-103 à EVO-105 sont relevés par le bloc EVO-106, après un seul passage du
+// suivi et des avis.
+const v6 = { notices: [] };
+/** Avis attendu (catégorie « school ») : destinataire, genre, libellé de l'assertion. */
+const v6Expect = (account, kind, label) => v6.notices.push({ account, kind, label });
+const v6Profile = { languages: ['de'], levels: ['A1', 'A2', 'B1'], gradingDelayHours: 48, maxLearners: 10,
+  bio: 'Professeur d’allemand de la recette des écoles : j’accompagne les débutants jusqu’au B1 avec des séances régulières.',
+  acceptingNewStudents: true, courseCreationMode: 'self' };
+/** Professeur au questionnaire rempli, listé dans l'annuaire (sa première requête recopie son adresse dans Identités). */
+const v6Teacher = async (label) => {
+  const account = await createStaff(label, 'teacher');
+  await put('/me/teacher-profile', account.token, v6Profile);
+  return account;
+};
+/** École créée par un professeur, qui en devient le principal (201, SchoolDetail du principal). */
+const v6School = async (principal, label) => {
+  const name = `École de recette ${label} ${suffix}`;
+  const created = await post('/schools', principal.token, { name, description: 'École de la recette, vague 2.' }, 201);
+  return { ...created, name };
+};
+
+// Rattachement des élèves au professeur (EVO-103) : aperçu avant de créer ou de rejoindre une école ; à la création, à
+// l'acceptation d'un professeur, à l'attribution d'un élève et à l'acceptation d'une demande de l'annuaire, l'élève entre
+// dans l'école de son professeur (sa demande vers une autre école est annulée) ; il ne la quitte qu'en mettant fin à
+// l'accompagnement ; le professeur qui part laisse ses élèves dans l'école, confiés au principal.
+{
+  const head = await v6Teacher('v6-rattache-principal');
+  const second = await createStaff('v6-rattache-prof', 'teacher');
+  const other = await createStaff('v6-rattache-autre', 'teacher');
+  const first = await v4Learner('v6-rattache-eleve-1', head.id);
+  const firstTwin = await v4Learner('v6-rattache-eleve-2', head.id);
+  const seeker = await v4Learner('v6-rattache-annuaire');
+  const pending = await v4Learner('v6-rattache-demande');
+  const request = await post('/teacher-requests', seeker.token, { teacherId: head.id,
+    message: 'Bonjour, je souhaite apprendre l’allemand avec vous.' }, 201);
+
+  // 1. Aperçu (professeurs seulement) : ses deux élèves et la demande de l'annuaire en attente.
+  assert.deepEqual(await api('/schools/join-impact', head.token), { learners: 2, pendingRequests: 1 });
+  await api('/schools/join-impact', first.token, { status: 403 });
+
+  // 2. Création : ses élèves entrent avec lui (via « teacher ») ; un seul événement de synthèse pour les avis groupés.
+  const school = await v6School(head, 'rattachement');
+  assert.deepEqual(new Set(school.learners.filter((item) => item.referentId === head.id).map((item) => item.id)),
+    new Set([first.id, firstTwin.id]), 'Élèves du principal entrés avec lui');
+  const firstMe = await api('/me', first.token);
+  assert.deepEqual([firstMe.school?.id, firstMe.school?.role, firstMe.school?.status], [school.id, 'learner', 'active']);
+  assert.equal(localQuery(local.container, `select data->>'count' from identity.outbox_events
+    where type = 'identity.school_learners_attached' and subject_id = '${school.id}' and data->>'teacherId' = '${head.id}';`), '2');
+  v6Expect(first, 'school_joined_with_teacher', 'Élève entré dans l’école avec son professeur');
+
+  // 3. L'élève dont le référent enseigne dans l'école ne la quitte pas seul.
+  assert.equal((await post(`/schools/${school.id}/leave`, first.token, {}, 409)).message,
+    'Pour quitter l’école, mettez d’abord fin à l’accompagnement de votre professeur (Mon contrat).');
+
+  // 4. Demande de l'annuaire acceptée par un professeur de l'école : l'élève y entre.
+  await post(`/teacher-requests/${request.id}/accept`, head.token, {});
+  const seekerMe = await api('/me', seeker.token);
+  assert.deepEqual([seekerMe.teacherId, seekerMe.school?.id], [head.id, school.id], 'Demande de l’annuaire : l’élève rejoint l’école');
+  v6Expect(seeker, 'school_joined_with_teacher', 'Élève de l’annuaire entré dans l’école');
+
+  // 5. Professeur accepté : son élève entre avec lui ; la demande de cet élève vers une autre école est annulée.
+  const elsewhere = await v6School(other, 'rattachement-bis');
+  await post(`/schools/${elsewhere.id}/requests`, pending.token, {}, 201);
+  await put(`/admin/users/${pending.id}/teacher`, admin.token, { teacherId: second.id });
+  assert.equal((await api('/me', pending.token)).school?.status, 'pending', 'Référent hors de toute école : la demande reste');
+  assert.deepEqual(await api('/schools/join-impact', second.token), { learners: 1, pendingRequests: 0 });
+  await post(`/schools/${school.id}/requests`, second.token, {}, 201);
+  const joined = await post(`/schools/${school.id}/requests/${second.id}/accept`, head.token, {});
+  assert.ok(joined.learners.some((item) => item.id === pending.id && item.referentId === second.id), 'Élève entré avec son professeur');
+  const pendingMe = await api('/me', pending.token);
+  assert.deepEqual([pendingMe.school?.id, pendingMe.school?.status], [school.id, 'active']);
+  assert.ok(!(await api('/schools/mine', other.token)).requests.some((item) => item.memberId === pending.id),
+    'Demande vers l’autre école annulée');
+  assert.equal(localQuery(local.container, `select count(*) from identity.outbox_events
+    where type = 'identity.school_request_cancelled' and subject_id = '${elsewhere.id}'
+      and data->>'reason' = 'joined_with_teacher' and data->>'memberId' = '${pending.id}';`), '1');
+  v6Expect(second, 'school_learners_attached', 'Professeur prévenu : son élève a rejoint l’école');
+  v6Expect(pending, 'school_joined_with_teacher', 'Élève entré avec son professeur accepté');
+
+  // 6. Élève attribué à un professeur de l'école : il y entre.
+  const assigned = await v4Learner('v6-rattache-attribue', second.id);
+  assert.equal((await api('/me', assigned.token)).school?.id, school.id, 'Attribution à un professeur de l’école');
+  v6Expect(assigned, 'school_joined_with_teacher', 'Élève attribué entré dans l’école');
+
+  // 7. Fin de l'accompagnement : l'élève sort de l'école ; le principal et son ancien professeur sont prévenus.
+  const released = await post('/me/teacher/leave', pending.token, {});
+  assert.deepEqual([released.teacherId ?? null, released.school ?? null], [null, null], 'Fin de l’accompagnement : hors de l’école');
+  v6Expect(head, 'school_learner_left', 'Principal prévenu de la sortie de l’élève');
+  v6Expect(second, 'school_learner_left', 'Professeur prévenu de la sortie de son élève');
+
+  // 8. Départ du professeur : son élève reste dans l'école, confié au principal ; l'élève et le principal sont prévenus.
+  assert.deepEqual(await post(`/schools/${school.id}/leave`, second.token, {}), { left: true, schoolDeleted: false });
+  const kept = await api('/me', assigned.token);
+  assert.deepEqual([kept.teacherId, kept.school?.id], [head.id, school.id], 'Élève resté dans l’école, confié au principal');
+  v6Expect(assigned, 'school_referent_changed', 'Élève prévenu de son nouveau professeur');
+  v6Expect(head, 'school_referent_changed', 'Principal prévenu des élèves confiés');
+  console.log('Recette du rattachement des élèves réussie · aperçu avant l’école, entrée avec le professeur (création, '
+    + 'acceptation, attribution, annuaire), demande vers une autre école annulée, départ seul refusé, sortie par la fin de '
+    + 'l’accompagnement, élèves gardés au départ du professeur.');
+}
+
+// Invitations de professeurs par le principal (EVO-104) : adresse inconnue (compte professeur ouvert directement dans
+// l'école par le lien d'activation, administration prévenue), professeur inscrit sans école (invitation acceptée avec ses
+// élèves, ou refusée), annulation, adresses refusées, retrait d'un membre par l'administration (droit « schools.manage »)
+// et invitations dans la fiche de l'école.
+{
+  localSql(local.container, `update identity.profiles set admin_rank = null where admin_rank = 'chief';
+    update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`);
+  const principal = await v6Teacher('v6-invite-principal');
+  const school = await v6School(principal, 'invitations');
+  const invitations = `/schools/${school.id}/teacher-invitations`;
+  const invite = (email, displayName, status = 201, token = principal.token) => post(invitations, token,
+    { email, displayName }, status);
+
+  // 1. Réservé au principal ; champs contrôlés.
+  const freshEmail = `v6-invite-nouveau-${suffix}@example.org`;
+  await invite(freshEmail, 'Professeur invité', 403, otherTeacher.token);
+  await api(invitations, otherTeacher.token, { status: 403 });
+  await invite('pas-une-adresse', 'Professeur invité', 400);
+  await post(invitations, principal.token, { email: freshEmail, displayName: 'Professeur invité', role: 'teacher' }, 400);
+
+  // 2. Adresse inconnue : lien d'activation ; le compte s'ouvre professeur, membre actif de l'école, sans validation.
+  const fresh = await invite(freshEmail, 'Professeur invité');
+  assert.deepEqual([fresh.kind, fresh.status, fresh.teacher, fresh.email], ['new_account', 'pending', null, freshEmail]);
+  assert.ok(Date.parse(fresh.expiresAt) > Date.now() + 13 * 86_400_000, 'Invitation valable 14 jours');
+  assert.equal((await invite(freshEmail, 'Professeur invité', 409)).message, 'Une invitation est déjà en attente pour cette adresse.');
+  const freshMe = await api('/me', await followInvitation(freshEmail));
+  assert.deepEqual([freshMe.role, freshMe.school?.id, freshMe.school?.role, freshMe.school?.status],
+    ['teacher', school.id, 'teacher', 'active'], 'Compte ouvert directement professeur de l’école');
+  const opened = (await api(invitations, principal.token)).invitations.find((item) => item.id === fresh.id);
+  assert.deepEqual([opened?.status, opened?.teacher?.id], ['accepted', freshMe.id]);
+  v6Expect(principal, 'school_teacher_invitation_accepted', 'Principal prévenu du compte ouvert par son invitation');
+  v6Expect(chief, 'school_teacher_invited', 'Administration prévenue du compte ouvert par une école');
+
+  // 3. Professeur inscrit sans école : invitation dans l'application (« À traiter »), acceptée avec son élève.
+  const known = await createStaff('v6-invite-inscrit', 'teacher');
+  await api('/me', known.token);
+  const knownLearner = await v4Learner('v6-invite-eleve', known.id);
+  const asked = await invite(known.email, 'Recette v6-invite-inscrit');
+  assert.deepEqual([asked.kind, asked.status, asked.teacher?.id], ['existing_teacher', 'pending', known.id]);
+  const received = (await api('/me/school-invitations', known.token)).invitations;
+  assert.deepEqual(received.map((item) => [item.id, item.school?.id, item.school?.principal?.id, item.invitedBy?.id]),
+    [[asked.id, school.id, principal.id, principal.id]], 'Invitation reçue avec l’école et son principal');
+  assert.equal(todoCount(await bell(known.token), 'school_invitations'), 1, '« À traiter » : invitation d’école en attente');
+  await api('/me/school-invitations', knownLearner.token, { status: 403 });
+  await post(`/me/school-invitations/${asked.id}/accept`, otherTeacher.token, {}, 404);
+  const accepted = await post(`/me/school-invitations/${asked.id}/accept`, known.token, {});
+  assert.equal(accepted.me?.role, 'teacher');
+  assert.ok(accepted.learners.some((item) => item.id === knownLearner.id && item.referentId === known.id), 'Son élève entre avec lui');
+  assert.equal((await api('/me', knownLearner.token)).school?.id, school.id);
+  await post(`/me/school-invitations/${asked.id}/accept`, known.token, {}, 409);
+  assert.equal(todoCount(await bell(known.token), 'school_invitations'), 0, 'Acceptée : plus rien à traiter');
+  v6Expect(known, 'school_teacher_invitation', 'Professeur inscrit prévenu de l’invitation');
+  v6Expect(principal, 'school_learners_attached', 'Principal prévenu des élèves entrés avec le professeur');
+  v6Expect(knownLearner, 'school_joined_with_teacher', 'Élève entré avec son professeur invité');
+
+  // 4. Refus ; adresses refusées (professeur déjà dans une école, autre rôle) ; annulation d'une adresse inconnue.
+  const declining = await createStaff('v6-invite-refus', 'teacher');
+  await api('/me', declining.token);
+  const toDecline = await invite(declining.email, 'Recette v6-invite-refus');
+  assert.deepEqual(await post(`/me/school-invitations/${toDecline.id}/decline`, declining.token, {}), { declined: true });
+  assert.equal((await api(invitations, principal.token)).invitations.find((item) => item.id === toDecline.id)?.status, 'declined');
+  v6Expect(principal, 'school_teacher_invitation_declined', 'Principal prévenu du refus');
+  assert.equal((await invite(known.email, 'Recette v6-invite-inscrit', 409)).message, 'Ce professeur fait déjà partie d’une école.');
+  assert.equal((await invite(knownLearner.email, 'Recette v6-invite-eleve', 409)).message,
+    'Cette adresse n’est pas celle d’un professeur.');
+  const cancelledEmail = `v6-invite-annule-${suffix}@example.org`;
+  const toCancel = await invite(cancelledEmail, 'Professeur annulé');
+  await post(`${invitations}/${toCancel.id}/cancel`, otherTeacher.token, {}, 403);
+  assert.equal((await post(`${invitations}/${toCancel.id}/cancel`, principal.token, {})).status, 'cancelled');
+  await post(`${invitations}/${toCancel.id}/cancel`, principal.token, {}, 409);
+  await post(`${invitations}/${toCancel.id}/resend`, principal.token, {}, 409);
+  assert.match((await api('/me', await openInvitation(cancelledEmail), { status: 403 })).message, /annulée/,
+    'Invitation annulée : le lien d’activation ne vaut plus');
+
+  // 5. Administration : invitations dans la fiche ; retrait d'un membre (motif obligatoire, droit « schools.manage »,
+  // jamais le principal) ; l'élève du professeur retiré reste dans l'école, confié au principal.
+  const detail = await api(`/admin/schools/${school.id}`, admin.token);
+  assert.ok([fresh.id, asked.id, toDecline.id, toCancel.id].every((id) => detail.teacherInvitations.some((item) => item.id === id)),
+    'Invitations de professeurs dans la fiche de l’administration');
+  const remove = (memberId, token, body, status = 200) => post(`/admin/schools/${school.id}/members/${memberId}/remove`, token,
+    body, status);
+  assert.equal((await remove(known.id, admin.token, { reason: 'Recette.' }, 403)).message, 'Vous n’avez pas le droit de gérer les écoles.');
+  await remove(known.id, chief.token, {}, 400);
+  await remove(principal.id, chief.token, { reason: 'Recette.' }, 409);
+  const removed = await remove(known.id, chief.token, { reason: 'Recette : retrait.' });
+  assert.ok(!removed.teachers.some((item) => item.id === known.id), 'Professeur retiré par l’administration');
+  assert.ok(removed.learners.some((item) => item.id === knownLearner.id && item.referentId === principal.id),
+    'Son élève reste dans l’école, confié au principal');
+  assert.equal(localQuery(local.container, `select count(*) from identity.outbox_events
+    where type = 'identity.school_member_left' and subject_id = '${school.id}' and data->>'memberId' = '${known.id}'
+      and data->>'admin' = 'true' and data->>'note' = 'Recette : retrait.';`), '1', 'Retrait par l’administration, motif interne');
+  assert.ok(!(await remove(freshMe.id, chief.token, { reason: 'Recette : compte retiré.' })).teachers
+    .some((item) => item.id === freshMe.id), 'Compte ouvert par une école retiré par l’administration');
+  v6Expect(knownLearner, 'school_referent_changed', 'Élève prévenu de son nouveau professeur dans l’école');
+  localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
+  console.log('Recette des invitations de professeurs réussie · adresse inconnue (compte ouvert dans l’école), professeur '
+    + 'inscrit (« À traiter », acceptation avec ses élèves), refus, annulation (lien d’activation fermé), adresses refusées, '
+    + 'fiche de l’administration, retrait par l’administration (élèves gardés).');
+}
+
+// Annuaire et écoles (EVO-105) : le professeur d'une école y figure avec le nom et le logo de son école ; il peut se
+// retirer de la recherche (raison not_listed) ; l'élève qui le choisit rejoint l'école ; une école retirée de la
+// recherche reste joignable par son code, jamais par la recherche ni par une inscription qui la choisit.
+{
+  const teacherOfSchool = await v6Teacher('v6-annuaire-ecole');
+  const school = await v6School(teacherOfSchool, 'annuaire');
+  const seeker = await v4Learner('v6-annuaire-eleve');
+  const byCode = await v4Learner('v6-annuaire-code');
+  const card = async () => (await api('/teachers', seeker.token)).teachers.find((item) => item.id === teacherOfSchool.id);
+
+  // 1. Fiche de l'annuaire : nom (gardé pour la compatibilité) et objet de l'école.
+  const listedCard = await card();
+  assert.deepEqual([listedCard?.schoolName, listedCard?.school], [school.name,
+    { id: school.id, name: school.name, logoUrl: null, color: 'sapin' }], 'École du professeur dans l’annuaire');
+  const mine = await api('/me/directory-card', teacherOfSchool.token);
+  assert.deepEqual([mine.listed, mine.reasons, mine.card?.school?.id], [true, [], school.id]);
+
+  // 2. Retrait de la recherche (vrai par défaut) : absent de l'annuaire, raison not_listed ; un envoi sans le champ garde
+  // le choix ; valeur non booléenne refusée.
+  assert.equal((await api('/me', teacherOfSchool.token)).teacherProfile?.directoryListed, true, 'Listé par défaut');
+  const unlisted = await put('/me/teacher-profile', teacherOfSchool.token, { ...v6Profile, directoryListed: false });
+  assert.equal(unlisted.teacherProfile.directoryListed, false);
+  assert.equal(await card(), undefined, 'Retiré de la recherche : absent de l’annuaire');
+  assert.deepEqual((await api('/me/directory-card', teacherOfSchool.token)).reasons, ['not_listed']);
+  assert.equal((await put('/me/teacher-profile', teacherOfSchool.token, v6Profile)).teacherProfile.directoryListed, false,
+    'Envoi sans le champ : le choix est gardé');
+  await put('/me/teacher-profile', teacherOfSchool.token, { ...v6Profile, directoryListed: 'non' }, 400);
+  assert.equal((await put('/me/teacher-profile', teacherOfSchool.token, { ...v6Profile, directoryListed: true }))
+    .teacherProfile.directoryListed, true);
+  assert.ok(await card(), 'De nouveau dans l’annuaire');
+
+  // 3. L'élève qui choisit ce professeur rejoint son école.
+  const request = await post('/teacher-requests', seeker.token, { teacherId: teacherOfSchool.id,
+    message: 'Bonjour, je souhaite apprendre avec vous dans votre école.' }, 201);
+  await post(`/teacher-requests/${request.id}/accept`, teacherOfSchool.token, {});
+  const seekerMe = await api('/me', seeker.token);
+  assert.deepEqual([seekerMe.teacherId, seekerMe.school?.id, seekerMe.school?.role], [teacherOfSchool.id, school.id, 'learner'],
+    'Élève de l’annuaire dans l’école de son professeur');
+  v6Expect(seeker, 'school_joined_with_teacher', 'Élève prévenu qu’il rejoint l’école de son professeur');
+
+  // 4. Réglage « listed » de l'école : absente des recherches (avec ou sans session), refusée à l'inscription qui la
+  // choisit (avant la vérification anti-robot) ; son code d'invitation vaut toujours.
+  const search = `?q=${encodeURIComponent(`annuaire ${suffix}`)}`;
+  assert.ok((await api(`/public/schools${search}`)).some((item) => item.id === school.id), 'École listée par défaut');
+  assert.equal((await put(`/schools/${school.id}/settings`, teacherOfSchool.token, { listed: false })).settings.listed, false);
+  assert.ok(!(await api(`/public/schools${search}`)).some((item) => item.id === school.id), 'Absente de la recherche publique');
+  assert.ok(!(await api(`/schools/search${search}`, byCode.token)).some((item) => item.id === school.id), 'Absente de la recherche');
+  assert.deepEqual(await api(`/public/schools/code/${school.inviteCode}`), { id: school.id, name: school.name }, 'Son code vaut');
+  const refused = await json(gateway + '/api/v1/public/signup', { method: 'POST', status: 409, body: { role: 'learner',
+    displayName: 'Inscription v6', email: `v6-ecole-cachee-${suffix}@example.org`, languageId: 'de', termsVersion: '2026-12-16',
+    privacyVersion: '2026-12-16', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', school: { action: 'join', schoolId: school.id } } });
+  assert.equal(refused.message, 'Cette école ne figure pas dans la recherche : rejoignez-la avec son code d’invitation.');
+  assert.equal((await post('/schools/join', byCode.token, { code: school.inviteCode })).me.role, 'learner', 'Entrée par le code');
+  assert.equal((await put(`/schools/${school.id}/settings`, teacherOfSchool.token, { listed: true })).settings.listed, true);
+  assert.ok((await api(`/public/schools${search}`)).some((item) => item.id === school.id), 'De nouveau dans la recherche');
+  console.log('Recette de l’annuaire avec les écoles réussie · école du professeur sur sa fiche, retrait de la recherche '
+    + '(not_listed, choix gardé), élève de l’annuaire entré dans l’école, école hors de la recherche (recherches, inscription '
+    + 'refusée, code valable).');
+}
+
+// Avis et rappels des écoles (EVO-106, catégorie « school ») : rappel du professeur invité (J+3, une seule fois),
+// invitation échue (principal prévenu) puis renvoyée, rappel au principal des demandes d'adhésion en attente depuis 3 jours
+// (une fois par jour au plus), avis attendus des blocs EVO-103 à EVO-105, catégorie masquable, journal de l'école.
+{
+  const principal = await v6Teacher('v6-avis-principal');
+  const school = await v6School(principal, 'avis');
+  const invitations = `/schools/${school.id}/teacher-invitations`;
+  const invited = await createStaff('v6-avis-invite', 'teacher');
+  await api('/me', invited.token);
+  const invitation = await post(invitations, principal.token, { email: invited.email, displayName: 'Recette v6-avis-invite' }, 201);
+  const events = (type) => Number(localQuery(local.container, `select count(*) from identity.outbox_events
+    where type = '${type}' and subject_id = '${school.id}';`));
+
+  // 1. Rappel au professeur invité trois jours après le dernier envoi ; le traitement rejoué n'en renvoie pas.
+  localSql(local.container, `update identity.school_teacher_invitations set invited_at = now() - interval '4 days',
+    last_sent_at = now() - interval '4 days' where id = '${invitation.id}';`);
+  await runDaily();
+  await runDaily();
+  assert.equal(events('identity.school_teacher_invitation_reminder'), 1, 'Un rappel à J+3, une seule fois');
+  v6Expect(invited, 'school_teacher_invitation_reminder', 'Rappel au professeur invité');
+
+  // 2. Échéance : plus rien à traiter ; le traitement quotidien la clôt (principal prévenu) ; renvoyée pour 14 jours.
+  localSql(local.container, `update identity.school_teacher_invitations set expires_at = now() - interval '1 minute'
+    where id = '${invitation.id}';`);
+  assert.equal(todoCount(await bell(invited.token), 'school_invitations'), 0, 'Invitation échue : plus rien à traiter');
+  await runDaily();
+  assert.equal(events('identity.school_teacher_invitation_expired'), 1, 'Invitation échue close par le traitement quotidien');
+  const expired = (await api(invitations, principal.token)).invitations.find((item) => item.id === invitation.id);
+  assert.deepEqual([expired?.status, Boolean(expired?.decidedAt)], ['expired', true]);
+  await post(`/me/school-invitations/${invitation.id}/accept`, invited.token, {}, 409);
+  const resent = await post(`${invitations}/${invitation.id}/resend`, principal.token, {});
+  assert.equal(resent.status, 'pending');
+  assert.ok(Date.parse(resent.expiresAt) > Date.now() + 13 * 86_400_000, 'Renvoyée : de nouveau valable 14 jours');
+  assert.equal(todoCount(await bell(invited.token), 'school_invitations'), 1, 'Renvoyée : de nouveau à traiter');
+  v6Expect(principal, 'school_teacher_invitation_expired', 'Principal prévenu de l’invitation échue');
+
+  // 3. Demande d'adhésion en attente depuis 3 jours : rappel au principal, une fois par jour au plus.
+  const asking = await v4Learner('v6-avis-demande');
+  await post(`/schools/${school.id}/requests`, asking.token, { message: 'Bonjour !' }, 201);
+  localSql(local.container, `update identity.school_members set requested_at = now() - interval '4 days'
+    where school_id = '${school.id}' and profile_id = '${asking.id}';`);
+  await runDaily();
+  await runDaily();
+  assert.equal(events('identity.school_requests_reminder'), 1, 'Rappel des demandes au principal, une fois par jour');
+  v6Expect(principal, 'school_requests_reminder', 'Principal relancé pour les demandes en attente');
+
+  // 4. Avis attendus des blocs EVO-103 à EVO-106, après un passage du suivi et des avis.
+  await runJob();
+  await runJob('notifications');
+  for (const { account, kind, label } of v6.notices) {
+    assert.ok((await v3Notices(account.token)).some((item) => item.kind === kind), `${label} (${kind})`);
+  }
+
+  // 5. Catégorie « school » masquable dans les réglages des avis.
+  assert.deepEqual((await put('/notifications/settings', principal.token, { muted: ['school'] })).muted, ['school']);
+  await put('/notifications/settings', principal.token, { muted: [] });
+
+  // 6. Journal de l'école : l'invitation du principal y figure ; rappels et échéances (traitements) n'y figurent pas.
+  const journal = (await api(`/schools/${school.id}/journal`, principal.token)).entries;
+  assert.ok(journal.some((item) => item.action === 'identity.school_teacher_invitation_created' && item.actor?.id === principal.id
+    && item.summary === 'a invité un professeur dans l’école'), 'Invitation au journal de l’école');
+  assert.ok(!journal.some((item) => ['identity.school_teacher_invitation_reminder', 'identity.school_teacher_invitation_expired',
+    'identity.school_requests_reminder'].includes(item.action)), 'Traitements quotidiens absents du journal');
+  console.log(`Recette des avis et rappels des écoles réussie · rappel du professeur invité (une fois), échéance puis renvoi, `
+    + `rappel des demandes au principal (une fois par jour), ${v6.notices.length} avis de la catégorie school, catégorie `
+    + 'masquable, journal de l’école sans les traitements.');
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------

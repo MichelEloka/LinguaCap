@@ -173,7 +173,7 @@ class SchoolStore {
 
     /**
      * Contrôle en base d'une intention d'école à l'inscription (409 explicites) : nom libre (create), école existante
-     * et active (join, code). Renvoie l'intention avec l'école du code.
+     * et active (join, code), listée dans la recherche (join, EVO-105). Renvoie l'intention avec l'école du code.
      */
     Intent checkIntent(Intent intent) {
         if (intent == null) return null;
