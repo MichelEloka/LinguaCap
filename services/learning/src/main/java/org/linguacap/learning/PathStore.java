@@ -530,6 +530,60 @@ class PathStore {
         });
     }
 
+    /**
+     * Clôture des parcours ouverts (brouillon ou actif) d'un élève qui quitte l'apprentissage (EVO-110 : élève devenu
+     * professeur LinguaKarl, {@code cause} became_teacher). Chaque parcours passe « withdrawn » (ended_at), ses niveaux
+     * prévus ou ouverts sont retirés, son contrat en attente est retiré (learning.contract_withdrawn, sans auteur : action
+     * du système) et sa proposition de planning en attente écartée ; puis learning.path_withdrawn avec la cause. Toute
+     * inscription encore en cours de l'élève est retirée (ended_at), avec sa proposition de planning en attente. Rien
+     * n'est effacé : niveaux terminés, contrats décidés, séances, progression et ajouts restent l'historique.
+     * Idempotent : rejouée, rien d'ouvert, 0. Renvoie le nombre de parcours clos.
+     */
+    int closeOpen(UUID learnerId, String cause) {
+        return transaction("close learner paths", connection -> {
+            List<UUID> open = new ArrayList<>();
+            try (var query = connection.prepareStatement("""
+                    select id from learning.paths where learner_id = ? and status in ('draft', 'active')
+                    order by created_at for update
+                    """)) {
+                query.setObject(1, learnerId);
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) open.add(rows.getObject(1, UUID.class));
+                }
+            }
+            for (UUID pathId : open) {
+                for (StepRow step : steps(connection, pathId)) {
+                    if ("planned".equals(step.status()) || "active".equals(step.status())) {
+                        execute(connection, "update learning.path_steps set status = 'withdrawn' where id = ?", step.id());
+                    }
+                }
+                ContractStore.ContractRow pending = contracts.pending(connection, pathId);
+                if (pending != null) {
+                    contracts.close(connection, pathId, pending.number(), ContractRules.WITHDRAWN, null, null);
+                }
+                execute(connection,
+                        "update learning.path_revisions set status = 'discarded' where path_id = ? and status = 'proposed'",
+                        pathId);
+                execute(connection, """
+                        update learning.paths set status = 'withdrawn', ended_at = now(), paused_at = null,
+                            resume_date = null, updated_at = now()
+                        where id = ?
+                        """, pathId);
+                events.path(connection, pathId, "learning.path_withdrawn", cause);
+            }
+            execute(connection, """
+                    update learning.plan_revisions set status = 'discarded'
+                    where status = 'proposed'
+                      and enrollment_id in (select id from learning.enrollments where learner_id = ? and status = 'active')
+                    """, learnerId);
+            execute(connection, """
+                    update learning.enrollments set status = 'withdrawn', ended_at = now()
+                    where learner_id = ? and status = 'active'
+                    """, learnerId);
+            return open.size();
+        });
+    }
+
     /** Pause du parcours : l'objectif du niveau actif passe en pause (alertes suspendues). */
     void pause(UUID pathId) {
         transaction("pause path", connection -> {

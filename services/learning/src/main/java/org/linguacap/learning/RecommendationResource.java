@@ -37,6 +37,7 @@ public class RecommendationResource {
     @Inject RecommendationStore store;
     @Inject ResourceResource resources;
     @Inject PathStore paths;
+    @Inject TeachingLevels teaching;
 
     @ConfigProperty(name = "lingua.services.catalogue")
     String catalogueUrl;
@@ -55,6 +56,8 @@ public class RecommendationResource {
         if (note.length() > 300) throw HttpError.badRequest("La note tient en 300 caractères au plus.");
         RecommendationStore.Target target = request.resourceId() != null ? resourceTarget(request, viewer)
                 : courseTarget(request, viewer);
+        // Un professeur certifié ne propose que des cours des niveaux qu'il peut enseigner (EVO-109).
+        teaching.require(callerId, viewer.role(), TeachingRules.levels(target.levelCode()));
         RecommendationStore.RecommendationRow row = store.create(learnerId, target, callerId,
                 viewer.teacher() ? "teacher" : "admin", note);
         return Response.status(Response.Status.CREATED).entity(view(row, resourceViews(callerId, List.of(row)))).build();

@@ -41,6 +41,7 @@ public class ContractResource {
     @Inject PathStore paths;
     @Inject ContractStore contracts;
     @Inject PathResource pathResource;
+    @Inject TeachingLevels teaching;
 
     /** Contrats du parcours, les plus récents d'abord. */
     @GET
@@ -83,6 +84,10 @@ public class ContractResource {
         if (!startLevel.equals(path.startLevel()) && PathRules.rank(startLevel) >= ceiling) {
             throw HttpError.conflict("Le niveau de départ doit rester sous le niveau en cours.");
         }
+        // Un professeur certifié ne propose que des niveaux qu'il peut enseigner, du niveau en cours au niveau visé
+        // (EVO-109) ; l'élève et l'administration ne sont jamais limités.
+        teaching.require(callerId, viewer.role(), TeachingRules.pathLevels(startLevel,
+                active == null ? null : active.levelCode(), targetLevel));
         List<Day> days = request.availability() == null || request.availability().isEmpty()
                 ? paths.availability(pathId) : GoalRules.checkAvailability(request.availability());
         LocalDate today = PathResource.today();
@@ -213,6 +218,12 @@ public class ContractResource {
         ContractRow row = contracts.list(pathId).stream().filter(contract -> contract.number() == number).findFirst()
                 .orElseThrow(() -> HttpError.notFound("Contrat introuvable."));
         ContractRules.Decision preview = ContractRules.decide(viewer.party(), row.status(), accept);
+        if (accept && viewer.teacher()) {
+            // Accepter le contrat de l'élève, c'est enseigner ses niveaux : même limite qu'une proposition (EVO-109).
+            StepRow active = PathResource.activeStep(paths.steps(pathId));
+            teaching.require(callerId, viewer.role(), TeachingRules.pathLevels(row.terms().startLevel(),
+                    active == null ? null : active.levelCode(), row.terms().targetLevel()));
+        }
         List<PathStore.LevelChoice> choices = preview.apply()
                 ? PathResource.choices(pathResource.slotsFor(path, paths.steps(pathId), row.terms().targetLevel(),
                         pathResource.catalogue(callerId)))
