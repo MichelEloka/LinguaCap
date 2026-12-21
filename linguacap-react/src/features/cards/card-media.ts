@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CardAudio } from '../../integration/cards';
-import { SpeechCheckError, useListening } from '../speech/listen';
+import { SpeechCheckError, UNCLEAR_SPEECH, useListening } from '../speech/listen';
 import { spokenParts, type SpokenPart } from '../speech/speech-match';
 
 /**
@@ -84,7 +84,7 @@ export function useSpeechAttempt(target: string, resetKey: unknown = null, befor
   const [error, setError] = useState('');
   const quiet = useRef(beforeListen);
   quiet.current = beforeListen;
-  const { cancel, stop, listen: start } = ear;
+  const { cancel, stop, listen: start, heardVoice } = ear;
 
   useEffect(() => { cancel(); setResult(null); setError(''); }, [target, resetKey, cancel]);
 
@@ -97,7 +97,10 @@ export function useSpeechAttempt(target: string, resetKey: unknown = null, befor
     start({ maxSeconds: 8, silenceMs: 1100, enough: (texts) => spokenParts(target, texts).score === 100 })
       .then((candidates) => {
         if (candidates === null) return;
-        if (!candidates.length) { setError('Nous n’avons rien entendu. Attendez « Parlez », puis dites le mot près du micro, d’une voix normale.'); return; }
+        if (!candidates.length) {
+          setError(heardVoice() ? UNCLEAR_SPEECH : 'Nous n’avons rien entendu. Attendez « Parlez », puis dites le mot d’une voix normale : inutile de parler fort.');
+          return;
+        }
         const { parts, score, transcript } = spokenParts(target, candidates);
         setResult({ transcript, words: parts, score });
       })
@@ -107,7 +110,7 @@ export function useSpeechAttempt(target: string, resetKey: unknown = null, befor
           ? 'Le micro est refusé : autorisez-le dans votre navigateur, ou répétez à voix haute puis notez-vous.'
           : 'La reconnaissance vocale n’a pas fonctionné. Réessayez ou notez-vous vous-même.');
       });
-  }, [supported, target, ear.listening, stop, start]);
+  }, [supported, target, ear.listening, stop, start, heardVoice]);
 
   const phase: SpeechPhase = ear.listening ? 'listening' : result ? 'done' : 'idle';
   return {

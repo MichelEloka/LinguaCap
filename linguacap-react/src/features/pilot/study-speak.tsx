@@ -1,7 +1,8 @@
 /**
  * Répétition orale (`speak`) : phrase modèle et son enregistrement, bouton « Parler » avec la reconnaissance vocale du
- * navigateur (de-DE) par l'écoute commune (`speech/listen.ts` : « Parlez » seulement quand le micro capte, pauses
- * tolérées, relance si rien n'est entendu, fin au silence), envoi des transcriptions au serveur qui calcule le score
+ * navigateur (de-DE) par l'écoute commune (`speech/listen.ts` : « Parlez » seulement quand le micro capte, voix faible
+ * amplifiée, pauses tolérées, relance si rien n'est entendu, fin au silence ; l'anneau du micro suit le niveau de la
+ * voix), envoi des transcriptions au serveur qui calcule le score
  * avec la tolérance de la parole et décide. Après trois échecs, l'élève peut continuer (la phrase est alors « à revoir »).
  * Sans reconnaissance vocale (Firefox…) ou si le micro est refusé : enregistrement envoyé au professeur, qui valide.
  */
@@ -12,7 +13,7 @@ import {
   speechFallbackLabel, speechLimits, speechRecognitionNotice, type SpeakAnswer, type SpeakQuestionView, type SpeechAttemptRequest,
   type SpeechAttemptView, type SpeechRecordingReservation, type SpeechRecordingRequest,
 } from '../../integration/v4';
-import { recognitionErrors, SpeechCheckError, useListening } from '../speech/listen';
+import { recognitionErrors, SpeechCheckError, UNCLEAR_SPEECH, useListening } from '../speech/listen';
 import { spokenClass, spokenParts, speechTokens } from '../speech/speech-match';
 import { AudioCapture } from './study-recorder';
 import './study-exercise.css';
@@ -93,7 +94,7 @@ export function SpeakField({ question, value, onChange, context, token, preview 
       if (candidates === null) return;
       const transcripts = [...new Set(candidates.map((text) => text.slice(0, speechLimits.transcriptChars).trim()).filter(Boolean))]
         .slice(0, speechLimits.transcripts);
-      if (!transcripts.length) { setError(recognitionErrors['no-speech'].text); return; }
+      if (!transcripts.length) { setError(ear.heardVoice() ? UNCLEAR_SPEECH : recognitionErrors['no-speech'].text); return; }
       setHeard(transcripts[0]);
       void send(transcripts);
     } catch (failure) {
@@ -129,7 +130,7 @@ export function SpeakField({ question, value, onChange, context, token, preview 
           <div className="sx-speak-stage">
             <button type="button" className="sx-mic" onClick={listen} disabled={disabled || busy || passed || exhausted}
               aria-label={listening ? 'Arrêter l’écoute' : passed ? 'Phrase réussie' : 'Parler'} aria-pressed={listening}>
-              <span className="sx-mic-wave" aria-hidden="true" />
+              <span className="sx-mic-wave" aria-hidden="true" style={listening && ear.level > 0 ? { ['--mic-level' as string]: ear.level } : undefined} />
               {listening ? <Square size={22} fill="currentColor" aria-hidden="true" /> : passed ? <CheckCircle2 size={28} aria-hidden="true" /> : <Mic size={28} aria-hidden="true" />}
             </button>
             <div className="sx-speak-info">
@@ -139,7 +140,7 @@ export function SpeakField({ question, value, onChange, context, token, preview 
               </strong>
               <small>
                 {opening ? 'Attendez « Parlez ! » avant de dire la phrase.'
-                  : listening ? 'Dites la phrase d’une voix normale : l’écoute s’arrête toute seule quand vous avez fini.'
+                  : listening ? 'Dites la phrase d’une voix normale, sans forcer : l’écoute s’arrête toute seule quand vous avez fini.'
                   : passed ? `Score ${attempt?.score ?? 0} / 100 (seuil ${attempt?.threshold ?? question.threshold}).`
                   : preview ? 'Aperçu : la répétition est désactivée.'
                   : 'Écoutez le modèle, touchez le micro puis répétez la phrase.'}

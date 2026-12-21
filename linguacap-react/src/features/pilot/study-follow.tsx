@@ -372,7 +372,7 @@ function Practice({ follow, mode, units, required, playUnit, stopAudio, results,
   const [phase, setPhase] = useState<Phase>('idle');
   const [position, setPosition] = useState(0);
   const [failures, setFailures] = useState<Record<number, number>>({});
-  const [heard, setHeard] = useState<{ text: string; words: ReturnType<typeof checkLine>['words'] | null } | null>(null);
+  const [heard, setHeard] = useState<{ text: string; words: ReturnType<typeof checkLine>['words'] | null; voice: boolean } | null>(null);
   const [voiceOnly, setVoiceOnly] = useState(!speech.supported);
   const [problem, setProblem] = useState('');
   const run = useRef(0);
@@ -430,7 +430,7 @@ function Practice({ follow, mode, units, required, playUnit, stopAudio, results,
         if (token !== run.current || transcripts === null) return;
         const check = letters ? null : checkLine(target.text, transcripts);
         passed = letters ? letterHeard(target.text, transcripts) : Boolean(check?.passed);
-        setHeard({ text: transcripts[0] ?? '', words: check?.words ?? null });
+        setHeard({ text: transcripts[0] ?? '', words: check?.words ?? null, voice: speech.heardVoice() });
       } else {
         passed = await voice.listen(seconds);
         if (token !== run.current) return;
@@ -522,15 +522,19 @@ function Practice({ follow, mode, units, required, playUnit, stopAudio, results,
           <p className={`fl-status is-${phase}`}>
             <span className="fl-status-icon" aria-hidden="true">
               {phase === 'model' ? <Volume2 size={17} /> : phase === 'listen' ? <Mic size={17} /> : phase === 'ok' ? <Check size={17} strokeWidth={3} /> : <RotateCcw size={16} />}
-              {phase === 'listen' && voiceOnly && <i className="fl-level" style={{ transform: `scaleY(${0.2 + voice.level * 0.8})` }} />}
+              {phase === 'listen' && (voiceOnly || speech.level > 0) && (
+                <i className="fl-level" style={{ transform: `scaleY(${0.2 + (voiceOnly ? voice.level : speech.level) * 0.8})` }} />
+              )}
             </span>
             <span>
               {phase === 'model' ? 'Écoutez le modèle…'
                 : phase === 'listen' && !voiceOnly && speech.phase === 'opening' ? 'Un instant, le micro s’ouvre…'
                 : phase === 'listen' ? (letters ? 'À vous ! Dites la lettre.' : 'À vous ! Répétez.')
                   : phase === 'ok' ? (letters ? 'Bien prononcé !' : 'Bien répété !')
-                    : voiceOnly ? 'Nous ne vous avons pas entendu. Réessayez un peu plus fort.'
-                      : heard?.text ? 'Pas tout à fait. Réécoutez le modèle et réessayez.' : 'Nous n’avons rien entendu. Réessayez.'}
+                    : voiceOnly ? 'Nous ne vous avons pas entendu. Rapprochez-vous du micro et réessayez, d’une voix normale.'
+                      : heard?.text ? 'Pas tout à fait. Réécoutez le modèle et réessayez.'
+                        : heard?.voice ? 'Nous vous avons entendu, mais sans reconnaître les mots. Réessayez en articulant.'
+                          : 'Nous n’avons rien entendu. Réessayez d’une voix normale : inutile de parler fort.'}
             </span>
           </p>
           {phase === 'listen' && !voiceOnly && speech.interim && <p className="fl-heard"><span>J’entends :</span> <q lang="de">{speech.interim}</q></p>}
