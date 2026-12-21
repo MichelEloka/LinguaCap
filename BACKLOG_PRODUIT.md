@@ -90,6 +90,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-110 | Certificats externes (Goethe, telc, ÖSD, TestDaF, DSH) déposés et vérifiés par l’administration ; 30 jours et rappels pour les professeurs déjà inscrits | P0 · ✅ fait, à déployer | M | EVO-109 |
 | EVO-111 | « Devenir professeur » : élève majeur certifié LinguaKarl B1 ou plus, demande validée par l’administration | P0 · ✅ fait, à déployer | S | EVO-108 |
 | EVO-113 | Nouveau domaine linguakarl.emichfer.org ; l’ancien redirige ses pages, garde l’API et retire son service worker | P0 · ✅ fait, à déployer | S | EVO-112 |
+| EVO-114 | Micro : l’élève est entendu sans parler fort (capture du micro par l’application, voix faible amplifiée) dans tous les exercices oraux | P0 · ✅ fait, à déployer | M | EVO-082 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -767,6 +768,21 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   À faire par le responsable produit : adresses autorisées de Supabase, nom d’hôte du widget Turnstile, nouvelle
   version Android, plan du site dans la Search Console. Une reconnexion est demandée une fois (session propre à chaque
   domaine).
+- ✅ **EVO-114 Micro : entendu sans parler fort.** *Fait, à déployer.* Retours d’utilisateurs du 21/12/2026 : il fallait
+  encore parler fort et répéter pour être compris. Cause : laissée à elle-même, la reconnaissance vocale du navigateur
+  ouvre le micro sans gain automatique ni réduction du bruit. Sur ordinateur (Chrome, Edge et les navigateurs Chromium
+  à partir de la version 135), l’application ouvre désormais elle-même le micro avec le gain automatique, la réduction
+  du bruit et l’annulation d’écho, amplifie encore la voix faible (jusqu’à seize fois) et donne ce son à la
+  reconnaissance. Mesuré sur Chrome 158 avec une voix enregistrée rejouée par un micro simulé : phrase reconnue en
+  entier avec une voix mille fois plus faible que la normale. Dans tous les exercices oraux (répétition des modules,
+  lettres et répliques de l’écoute suivie, cartes) : l’anneau du micro suit le niveau de la voix, « Je vous écoute… »
+  s’affiche dès que la voix est captée, un élève qui parle encore n’est plus coupé (silence, durée maximale), et « rien
+  entendu » se distingue de « entendu mais pas compris » ; plus aucun message ne demande de parler plus fort. Le mode
+  de secours sans reconnaissance (l’élève répète, le micro vérifie qu’il parle) entend aussi la voix basse. Garde-fou :
+  hors de Google Chrome, si la piste ne rend aucun texte alors que l’élève parle, la même écoute reprend par le micro
+  du navigateur. Le son reste dans le navigateur : rien de plus n’est envoyé à LinguaKarl.
+  **Limite :** sur Android, iPhone et iPad, la reconnaissance est celle du système, qui ouvre seule le micro ; rien n’y
+  change. Pour ces appareils, la suite possible est une transcription par nos serveurs (décision et coût à valider).
 ## P1 · Correctifs
 
 - ✅ **EVO-038 Débutant déclaré.** Un élève qui se déclare totalement débutant a un parcours déjà adapté : aucun diagnostic ni question supplémentaire. Le bandeau « Diagnostic initial à passer » ne doit plus apparaître pour lui.
