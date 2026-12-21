@@ -45,6 +45,12 @@ async function login(email) {
   return session.access_token;
 }
 
+/**
+ * Professeur créé en base (EVO-109) : délai de 30 jours pour ajouter son certificat de langue, comme les professeurs déjà
+ * inscrits à la mise en production ; sans délai ni certificat, il ne prendrait aucun nouvel élève.
+ */
+const certificateDeadline = (role) => (role === 'teacher' ? "now() + interval '30 days'" : 'null');
+
 async function createAccount(label, role, teacherId) {
   const email = `${label}-${suffix}@example.org`;
   const user = await auth('/admin/users', {
@@ -55,8 +61,8 @@ async function createAccount(label, role, teacherId) {
     body: { email, password, email_confirm: true },
   });
   // Langue de l'interface déjà choisie (EVO-070) : seuls les comptes invités passent par la question.
-  localSql(local.container, `insert into identity.profiles(id,display_name,role,teacher_id,native_language)
-    values ('${user.id}', 'Recette ${label}', '${role}', ${teacherId ? `'${teacherId}'` : 'null'}, 'fr');`);
+  localSql(local.container, `insert into identity.profiles(id,display_name,role,teacher_id,native_language,certificate_deadline_at)
+    values ('${user.id}', 'Recette ${label}', '${role}', ${teacherId ? `'${teacherId}'` : 'null'}, 'fr', ${certificateDeadline(role)});`);
   return { id: user.id, email, token: await login(email) };
 }
 
@@ -70,8 +76,8 @@ async function createStaff(label, role) {
     body: { email, password, email_confirm: true },
   });
   assert.match(user.id, /^[a-f0-9-]{36}$/i);
-  localSql(local.container, `insert into identity.profiles(id,display_name,role,native_language)
-    values ('${user.id}', 'Recette ${label}', '${role}', 'fr');`);
+  localSql(local.container, `insert into identity.profiles(id,display_name,role,native_language,certificate_deadline_at)
+    values ('${user.id}', 'Recette ${label}', '${role}', 'fr', ${certificateDeadline(role)});`);
   return { id: user.id, email, token: await login(email) };
 }
 
@@ -3910,12 +3916,23 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   }
   attempt = await sectionCall('sprechen', 'submit', 200, { 'Idempotency-Key': randomUUID() });
   assert.equal(attempt.status, 'submitted', 'La fermeture de Sprechen remet la tentative');
-  const queued = (await api('/assessments/grading', teacher.token)).find((item) => item.id === attempt.id);
-  assert.equal(queued?.variantLabel, firstLabel, 'La file des corrections montre le sujet');
+  // EVO-109 : expression écrite et orale corrigées par un correcteur indépendant (chef administrateur, droit
+  // certificates.grade) ; le référent lit la copie sans pouvoir la corriger, elle n'attend pas dans sa file.
+  assert.ok(!(await api('/assessments/grading', teacher.token)).some((item) => item.id === attempt.id),
+    'La copie d’examen de passage n’attend pas le référent');
+  assert.equal((await api(`/assessments/exams/${attempt.id}`, teacher.token)).canGrade, false, 'Le référent lit la copie sans la corriger');
+  localSql(local.container, `update identity.profiles set admin_rank = null where admin_rank = 'chief';
+    update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`);
+  const queued = (await api('/assessments/grading', chief.token)).find((item) => item.id === attempt.id);
+  assert.deepEqual([queued?.variantLabel, queued?.certification], [firstLabel, true], 'La file du correcteur indépendant montre le sujet');
   const productions = variant.parts.filter((part) => part.mode !== 'closed');
-  const graded = await post(`/assessments/exams/${attempt.id}/grading`, teacher.token, {
+  const examMarks = {
     parts: Object.fromEntries(productions.map((part) => [part.id, { points: Object.fromEntries(part.criteria.map((criterion) =>
-      [criterion.id, criterion.maxPoints])) }])), feedback: 'Reprenez les écoutes du niveau avant un nouvel essai.' });
+      [criterion.id, criterion.maxPoints])) }])), feedback: 'Reprenez les écoutes du niveau avant un nouvel essai.' };
+  await post(`/assessments/exams/${attempt.id}/grading`, teacher.token, examMarks, 403);
+  const graded = await post(`/assessments/exams/${attempt.id}/grading`, chief.token, examMarks);
+  localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
+  assert.equal(graded.certificateCode ?? null, null, 'Examen à consolider : aucun certificat');
   const scores = Object.fromEntries(graded.result.sectionScores.map((item) => [item.section, item]));
   assert.deepEqual([scores.lesen.passed, scores.lesen.percent, scores.hoeren.passed, scores.schreiben.passed, scores.sprechen.passed],
     [true, 100, false, true, true], 'Décision par épreuve : Hören sous le seuil');
@@ -5731,6 +5748,410 @@ const v6School = async (principal, label) => {
   console.log(`Recette des avis et rappels des écoles réussie · rappel du professeur invité (une fois), échéance puis renvoi, `
     + `rappel des demandes au principal (une fois par jour), ${v6.notices.length} avis de la catégorie school, catégorie `
     + 'masquable, journal de l’école sans les traitements.');
+}
+
+// --- Certificats et professeurs certifiés (EVO-108 à EVO-111, contrat 1.37.0) ------------------------------------------
+// Professeurs créés en base avec le délai de 30 jours (createStaff). Droits certificates.grade et certificates.verify :
+// chef administrateur par défaut (rang posé en base le temps d'un bloc), délégués à l'administrateur de la recette puis
+// retirés. Les certificats B1 sont délivrés par la route interne d'Évaluations : la banque d'essai ne couvre que l'A1.
+const v7Profile = { languages: ['de'], levels: ['A1', 'A2', 'B1'], gradingDelayHours: 48, maxLearners: 10,
+  bio: 'Professeur d’allemand de la recette des certificats : j’accompagne les débutants jusqu’au B1, séances régulières.',
+  acceptingNewStudents: true, courseCreationMode: 'self' };
+const v7Code = /^LK-(A1|A2|B1|B2)-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
+const v7Chief = (on) => localSql(local.container, on ? `update identity.profiles set admin_rank = null where admin_rank = 'chief';
+  update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`
+  : `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
+/** Délivrance comme Évaluations la demande à la réussite d'un examen de passage (rejouable par tentative). */
+const v7Issue = (learnerId, levelCode, examAttemptId = randomUUID(), status = 200) => json(
+  `${identityJobs}/v1/internal/identity/certificates`, { method: 'POST', status,
+    headers: { 'X-Linguacap-Internal': internalSecret, 'X-Linguacap-Actor': chief.id },
+    body: { learnerId, levelCode, examAttemptId, examTitle: `Examen de passage ${levelCode}`, skills: [
+      { skill: 'oral', score: 71.6 }, { skill: 'lecture', score: 88 }, { skill: 'ecoute', score: 64 }, { skill: 'ecrit', score: 79 }] } });
+/** Élève de la recette avec un parcours ouvert (brouillon) jusqu'au niveau visé. */
+const v7Path = async (account, targetLevel) => {
+  const placement = await post('/assessments/placements', account.token, { declaredBeginner: true }, 201);
+  return post('/learning/paths', account.token,
+    { placementAttemptId: placement.id, targetLevel, startDate: inDays(1), targetDate: inDays(300) }, 201);
+};
+const v7Stored = (path) => localQuery(local.container, `select count(*) from storage.objects
+  where bucket_id = 'linguacap-identity-documents' and name = '${path}';`);
+
+// Certificat LinguaKarl (EVO-108, EVO-109) : examen de passage A1 réussi (banque d'essai), expression écrite et orale
+// corrigées par un correcteur indépendant (ni le référent, ni l'administrateur sans le droit certificates.grade ; droit
+// délégué par le chef) ; certificat délivré avec son code, servi avec la tentative ; délivrance rejouée sans doublon ;
+// page publique sans compte (code saisi en minuscules avec des espaces, code inconnu) ; profil ; retrait avec motif ; avis.
+{
+  const bank = v4LoadBank('a1', v4Dirs.examens);
+  const learner = await createAccount('v7-certifie', 'learner', null);
+  localSql(local.container, `update identity.profiles set language_id = 'de' where id = '${learner.id}';`);
+  await api('/me', learner.token);
+  await put(`/admin/users/${learner.id}/teacher`, admin.token, { teacherId: teacher.id });
+  let path = await v7Path(learner, 'A2');
+  const proposal = await put(`/learning/paths/${path.id}/availability`, learner.token, { days: fiveDays(60) });
+  path = await post(`/learning/paths/${path.id}/proposal/validate`, learner.token, { number: proposal.number });
+  if (path.contract?.pending?.status === 'pending_teacher') {
+    path = await post(`/learning/paths/${path.id}/contracts/${path.contract.pending.number}/accept`, teacher.token, { note: 'Validé.' });
+  }
+  const enrollmentId = (await api('/learning/path', learner.token)).steps[0].enrollmentId;
+  assert.ok(enrollmentId, 'Niveau A1 inscrit');
+
+  // 1. Examen de passage passé en entier, réponses justes, dans les temps.
+  let attempt = await post('/assessments/exams', learner.token, { enrollmentId, kind: 'final' }, 201);
+  assert.equal(attempt.rule, 'passage');
+  const label = attempt.variantLabel;
+  const variant = bank.variants.find((item) => item.number === label.charCodeAt(label.length - 1) - 64);
+  const partsOf = (section) => variant.parts.filter((part) => part.section === section);
+  const sectionCall = (section, action) => api(`/assessments/exams/${attempt.id}/sections/${section}/${action}`, learner.token,
+    { method: 'POST', body: {}, headers: action === 'submit' ? { 'Idempotency-Key': randomUUID() } : {} });
+  for (const section of ['lesen', 'hoeren', 'schreiben', 'sprechen']) {
+    attempt = await sectionCall(section, 'start');
+    const closed = Object.fromEntries(partsOf(section).filter((part) => part.mode === 'closed')
+      .map((part) => [part.id, keyOf(part.questions)]));
+    const texts = Object.fromEntries(partsOf(section).filter((part) => part.mode === 'written').map((part) => [part.id, v4Written]));
+    if (Object.keys(closed).length || Object.keys(texts).length) {
+      await put(`/assessments/exams/${attempt.id}/answers`, learner.token,
+        { answers: closed, ...(Object.keys(texts).length ? { texts } : {}) });
+    }
+    for (const part of partsOf(section).filter((item) => item.mode === 'oral')) {
+      const reservation = await post(`/assessments/exams/${attempt.id}/recordings`, learner.token,
+        { partId: part.id, mimeType: 'audio/webm', size: webm.length });
+      assert.ok((await sendFile(reservation, webm, 'audio/webm', learner.token)).ok);
+      await post(`/assessments/exams/${attempt.id}/recordings/${reservation.id}/finalize`, learner.token);
+    }
+    attempt = await sectionCall(section, 'submit');
+  }
+  assert.equal(attempt.status, 'submitted', 'Examen de passage remis');
+
+  // 2. Correcteur indépendant seulement : le référent lit la copie sans la corriger ; l'administrateur sans le droit
+  // certificates.grade non plus ; le chef la voit dans sa file et « À traiter », puis délègue le droit.
+  const marks = { feedback: 'Très bon examen, bravo.', parts: Object.fromEntries(variant.parts.filter((part) => part.mode !== 'closed')
+    .map((part) => [part.id, { points: Object.fromEntries(part.criteria.map((criterion) => [criterion.id, criterion.maxPoints])) }])) };
+  assert.ok(!(await api('/assessments/grading', teacher.token)).some((item) => item.id === attempt.id),
+    'La copie n’attend pas le référent');
+  assert.equal((await api(`/assessments/exams/${attempt.id}`, teacher.token)).canGrade, false, 'Le référent lit sans corriger');
+  await post(`/assessments/exams/${attempt.id}/grading`, teacher.token, marks, 403);
+  await post(`/assessments/exams/${attempt.id}/grading`, admin.token, marks, 403);
+  v7Chief(true);
+  const queued = (await api('/assessments/grading', chief.token)).find((item) => item.id === attempt.id);
+  assert.deepEqual([queued?.certification, queued?.variantLabel], [true, label], 'Copie dans la file du correcteur indépendant');
+  assert.ok(todoCount(await bell(chief.token), 'certification_grading') >= 1, '« À traiter » du correcteur indépendant');
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: [...adminDefaults, 'certificates.grade'] });
+  const graded = await post(`/assessments/exams/${attempt.id}/grading`, admin.token, marks);
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: adminDefaults });
+  assert.deepEqual([graded.status, graded.result.decision], ['graded', 'validated'], 'Examen de passage validé');
+  // Le code est servi avec la correction ; à défaut (Identités lent), la lecture suivante le redemande.
+  const code = graded.certificateCode ?? (await api(`/assessments/exams/${attempt.id}`, learner.token)).certificateCode;
+  assert.match(code ?? '', /^LK-A1-/, 'Certificat LinguaKarl A1 délivré à la réussite');
+  assert.match(code, v7Code);
+  const summary = (await api(`/assessments/exams?enrollmentId=${enrollmentId}`, learner.token)).find((item) => item.id === attempt.id);
+  assert.equal(summary?.certificateCode, code, 'Code servi avec la tentative');
+
+  // 3. Délivrance rejouée : même certificat ; tentative d'un autre élève refusée ; niveau hors A1 à B2 refusé.
+  assert.equal((await v7Issue(learner.id, 'A1', attempt.id)).code, code, 'Délivrance rejouée : même certificat');
+  assert.equal(localQuery(local.container, `select count(*) from identity.language_certificates
+    where exam_attempt_id = '${attempt.id}';`), '1');
+  await v7Issue(v3Stranger.id, 'A1', attempt.id, 409);
+  await v7Issue(learner.id, 'C1', randomUUID(), 400);
+
+  // 4. Page publique, sans compte : nom figé, compétences dans l'ordre ; saisie tolérée ; code inconnu ou mal formé.
+  const shown = await api(`/public/certificates/${code}`);
+  assert.deepEqual([shown.code, shown.status, shown.holderName, shown.levelCode, shown.revokedAt, shown.revokedReason],
+    [code, 'valid', 'Recette v7-certifie', 'A1', null, null], 'Certificat vérifiable sans compte');
+  assert.deepEqual(shown.skills.map((item) => item.skill), ['lecture', 'ecoute', 'ecrit', 'oral']);
+  assert.ok(shown.skills.every((item) => Number.isInteger(item.score) && item.score >= 0 && item.score <= 100));
+  assert.ok(!('learnerId' in shown) && !('id' in shown), 'Jamais l’identifiant du compte');
+  assert.equal((await api(`/public/certificates/${encodeURIComponent(code.toLowerCase().replaceAll('-', ' '))}`)).code, code,
+    'Code saisi en minuscules avec des espaces');
+  assert.equal((await api('/public/certificates/LK-A1-2222-2222', null, { status: 404 })).message, 'Aucun certificat ne porte ce code.');
+  await api('/public/certificates/LK-A1-0000-0000', null, { status: 404 });
+
+  // 5. Mes certificats (pas de qualification pour un élève) ; profil vu par un autre compte.
+  const mine = await api('/me/certificates', learner.token);
+  assert.deepEqual([mine.teaching, mine.certificates.map((item) => [item.kind, item.code, item.status])],
+    [null, [['linguakarl', code, 'valid']]]);
+  assert.equal((await api('/me', learner.token)).teaching, undefined, 'Qualification servie aux professeurs seulement');
+  const profile = await api(`/users/${learner.id}/certificates`, otherTeacher.token);
+  assert.deepEqual([profile.certificates.map((item) => item.code), profile.external], [[code], []], 'Certificat sur le profil');
+  await api(`/users/${randomUUID()}/certificates`, otherTeacher.token, { status: 404 });
+
+  // 6. Retrait (droit certificates.verify) avec motif, montré sur la page publique ; absent du profil ; rejoué : 409.
+  await post(`/admin/certificates/${code}/revoke`, admin.token, { reason: 'Recette.' }, 403);
+  await post(`/admin/certificates/${code}/revoke`, chief.token, { reason: ' ' }, 400);
+  await post('/admin/certificates/LK-A1-2222-2222/revoke', chief.token, { reason: 'Recette.' }, 404);
+  const revoked = await post(`/admin/certificates/${code}/revoke`, chief.token, { reason: 'Examen passé par un tiers (recette).' });
+  assert.deepEqual([revoked.status, revoked.revokedReason, Boolean(revoked.revokedAt)],
+    ['revoked', 'Examen passé par un tiers (recette).', true]);
+  await post(`/admin/certificates/${code}/revoke`, chief.token, { reason: 'Encore.' }, 409);
+  v7Chief(false);
+  assert.deepEqual(await api(`/public/certificates/${code}`).then((item) => [item.status, item.revokedReason]),
+    ['revoked', 'Examen passé par un tiers (recette).'], 'Retrait montré sur la page publique');
+  assert.deepEqual((await api(`/users/${learner.id}/certificates`, otherTeacher.token)).certificates, [], 'Retiré : absent du profil');
+
+  // 7. Avis : élève (délivrance, retrait) et référent (délivrance, lien vers la fiche de l'élève).
+  await runJob();
+  await runJob('notifications');
+  const notices = await v3Notices(learner.token);
+  assert.ok(notices.some((item) => item.kind === 'certificate_issued'), 'Avis « certificat délivré » à l’élève');
+  assert.ok(notices.some((item) => item.kind === 'certificate_revoked'), 'Avis de retrait à l’élève');
+  assert.ok((await v3Notices(teacher.token)).some((item) => item.kind === 'certificate_issued'
+    && item.link === `/espace/eleves/${learner.id}`), 'Référent prévenu de la délivrance');
+  console.log('Recette des certificats LinguaKarl réussie · examen de passage A1 réussi, correcteur indépendant (référent et '
+    + 'administrateur sans le droit refusés, droit délégué), certificat délivré avec son code, délivrance rejouée sans doublon, '
+    + 'page publique sans compte (saisie tolérée, code inconnu), profil, retrait avec motif, avis.');
+}
+
+// Professeurs certifiés (EVO-109) : délai de 30 jours (posé en base comme à la migration), rappel d'arrivée puis de J+7
+// par le traitement quotidien (une fois chacun), échéance : hors de l'annuaire (not_certified), aucun nouvel élève
+// (rattachement, invitation : 409), élèves actuels gardés ; professeur sans délai : aucun nouvel élève avant un certificat.
+{
+  const late = await createStaff('v7-prof-delai', 'teacher');
+  await put('/me/teacher-profile', late.token, v7Profile);
+  const kept = await v4Learner('v7-eleve-garde', late.id);
+  let teaching = (await api('/me', late.token)).teaching;
+  assert.deepEqual([teaching?.status, teaching?.level, teaching?.source, Boolean(teaching?.deadline), teaching?.teachableLevels],
+    ['missing', null, null, true, ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']], 'Délai en cours : tous les niveaux');
+  assert.deepEqual((await api('/me/certificates', late.token)).teaching, teaching);
+  assert.deepEqual((await api('/me/directory-card', late.token)).reasons, [], 'Listé pendant le délai');
+  const daysOf = (id) => localQuery(local.container, `select coalesce(string_agg(day::text, ',' order by day), '')
+    from identity.certificate_reminders where teacher_id = '${id}';`);
+  const lastReminder = (id, field) => localQuery(local.container, `select data->>'${field}' from identity.outbox_events
+    where type = 'identity.teacher_certificate_required' and subject_id = '${id}' order by sequence desc limit 1;`);
+
+  // 1. Rappel d'arrivée (jour 0), une seule fois ; rappel de J+7 (délai commencé il y a 7 jours), une seule fois.
+  assert.ok((await runDaily()).certificateReminders >= 1, 'Rappels envoyés par le traitement quotidien');
+  await runDaily();
+  assert.equal(daysOf(late.id), '0', 'Rappel d’arrivée, une seule fois');
+  localSql(local.container, `update identity.profiles set certificate_deadline_at = now() + interval '23 days'
+    where id = '${late.id}';`);
+  await runDaily();
+  await runDaily();
+  assert.equal(daysOf(late.id), '0,7', 'Rappel de J+7, une seule fois');
+  assert.deepEqual([lastReminder(late.id, 'day'), lastReminder(late.id, 'daysLeft')], ['7', '23']);
+
+  // 2. Échéance passée : avis une fois, plus de niveau ni de nouvel élève, hors de l'annuaire ; élève actuel gardé.
+  localSql(local.container, `update identity.profiles set certificate_deadline_at = now() - interval '1 minute'
+    where id = '${late.id}';`);
+  assert.ok((await runDaily()).teacherCertificatesExpired >= 1, 'Échéance constatée par le traitement quotidien');
+  await runDaily();
+  assert.equal(daysOf(late.id), '0,7,30', 'Échéance notée une seule fois');
+  teaching = (await api('/me', late.token)).teaching;
+  assert.deepEqual([teaching.status, teaching.teachableLevels], ['expired', []]);
+  assert.ok((await api('/me/directory-card', late.token)).reasons.includes('not_certified'), 'Raison not_certified');
+  const seeker = await v4Learner('v7-eleve-nouveau');
+  assert.ok(!(await api('/teachers', seeker.token)).teachers.some((item) => item.id === late.id), 'Absent de l’annuaire');
+  assert.match((await put(`/admin/users/${seeker.id}/teacher`, admin.token, { teacherId: late.id }, 409)).message, /certificat/,
+    'Aucun nouvel élève rattaché');
+  assert.match((await post('/invitations', late.token, { email: `v7-invite-${suffix}@example.org`, displayName: 'Élève invité',
+    role: 'learner' }, 409)).message, /délai/, 'Aucune invitation d’élève');
+  assert.equal((await api('/me/teacher', kept.token))?.id, late.id, 'Élève actuel gardé');
+
+  // 3. Professeur sans délai (créé après la mise en production) : aucun niveau, aucun nouvel élève avant un certificat.
+  const fresh = await createStaff('v7-prof-sans-delai', 'teacher');
+  localSql(local.container, `update identity.profiles set certificate_deadline_at = null where id = '${fresh.id}';`);
+  teaching = (await api('/me', fresh.token)).teaching;
+  assert.deepEqual([teaching.status, teaching.deadline, teaching.teachableLevels], ['missing', null, []]);
+  await put(`/admin/users/${seeker.id}/teacher`, admin.token, { teacherId: fresh.id }, 409);
+
+  // 4. Avis : rappels et échéance.
+  await runJob();
+  await runJob('notifications');
+  const notices = await v3Notices(late.token);
+  assert.ok(notices.some((item) => item.kind === 'teacher_certificate_required' && item.link === '/espace/profil?onglet=certificats'),
+    'Rappel du certificat');
+  assert.ok(notices.some((item) => item.kind === 'teacher_certificate_expired'), 'Avis d’échéance');
+  console.log('Recette du délai des professeurs réussie · tous les niveaux pendant le délai, rappel d’arrivée et de J+7 une '
+    + 'fois chacun, échéance constatée une fois, hors de l’annuaire (not_certified), rattachement et invitation refusés, '
+    + 'élève actuel gardé, professeur sans délai sans nouvel élève, avis.');
+}
+
+// Certificats externes (EVO-110, EVO-109) : contrôles bloquants (400), dépôt du scan dans l'espace privé, finalisation
+// rejouée, un seul certificat à vérifier ; doublon entre comptes signalé, retrait avant décision ; droit
+// certificates.verify, site officiel, adresse signée ; refus avec motif puis vérification déléguée, scan effacé à chaque
+// décision ; qualifié B1 : A1 et A2 seulement (profil 400, demande de suivi d'un élève qui vise le B1 refusée), fiche de
+// l'annuaire et profil avec le résumé vérifié ; avis.
+{
+  const holder = await createStaff('v7-prof-goethe', 'teacher');
+  await put('/me/teacher-profile', holder.token, v7Profile);
+  const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n%certificat-recette\n'), Buffer.alloc(1_024, 0x20), Buffer.from('\n%%EOF\n')]);
+  const request = { organization: 'goethe', levelCode: 'B1', certificateNumber: `GI ${suffix.slice(0, 6)}/2024`, issuedOn: '2024-06-14',
+    mimeType: 'application/pdf', size: pdf.length };
+
+  // 1. Contrôles bloquants et rôles.
+  for (const refused of [{ levelCode: 'A2' }, { organization: 'cambridge' }, { issuedOn: inDays(3) }, { certificateNumber: '??' },
+    { mimeType: 'image/gif' }]) {
+    await post('/me/language-certificates', holder.token, { ...request, ...refused }, 400);
+  }
+  await post('/me/language-certificates', admin.token, request, 403);
+
+  // 2. Dépôt direct du scan, finalisation rejouée ; un seul certificat à vérifier.
+  const deposit = async (account) => {
+    const slot = await post('/me/language-certificates', account.token, request, 201);
+    assert.ok(slot.uploadUrl.includes('/linguacap-identity-documents/') && slot.maxBytes === 5_242_880, 'Espace privé de Médias');
+    assert.ok((await sendFile(slot, pdf, 'application/pdf', account.token)).ok, 'Scan déposé');
+    const mine = await post(`/me/language-certificates/${slot.id}/finalize`, account.token, {});
+    assert.deepEqual([mine.id, mine.kind, mine.status, mine.organizationLabel, mine.fileAvailable],
+      [slot.id, 'external', 'pending', 'Goethe-Institut', true]);
+    assert.equal((await post(`/me/language-certificates/${slot.id}/finalize`, account.token, {})).id, slot.id, 'Finalisation rejouée');
+    return { ...mine, path: slot.uploadUrl.split('/').pop() };
+  };
+  const first = await deposit(holder);
+  assert.equal(v7Stored(first.path), '1');
+  await post('/me/language-certificates', holder.token, request, 409);
+  assert.equal((await api('/me', holder.token)).teaching.status, 'pending', 'Certificat à vérifier');
+
+  // 3. Droit certificates.verify exigé ; le chef voit les alertes (doublon entre comptes), le site officiel et le scan.
+  await api('/admin/language-certificates', admin.token, { status: 403 });
+  await api(`/admin/language-certificates/${first.id}/file`, holder.token, { status: 403 });
+  assert.equal(todoCount(await bell(admin.token), 'language_certificates'), 0, 'Sans le droit, rien à traiter');
+  const twin = await createStaff('v7-prof-doublon', 'teacher');
+  const copy = await deposit(twin);
+  v7Chief(true);
+  const pending = (await api('/admin/language-certificates', chief.token)).certificates;
+  const listed = pending.find((item) => item.id === first.id);
+  assert.deepEqual([listed?.user?.id, listed?.status, listed?.verifyUrl, listed?.fileAvailable, listed?.checks],
+    [holder.id, 'pending', 'https://goethe.de/verify', true, ['duplicate']], 'Doublon signalé, site officiel');
+  assert.deepEqual(pending.find((item) => item.id === copy.id)?.checks, ['duplicate']);
+  assert.ok(todoCount(await bell(chief.token), 'language_certificates') >= 2, '« À traiter » de qui a le droit');
+  assert.deepEqual(await api(`/me/language-certificates/${copy.id}`, twin.token, { method: 'DELETE' }), { withdrawn: true });
+  assert.equal(v7Stored(copy.path), '0', 'Scan retiré effacé');
+  await api(`/me/language-certificates/${copy.id}`, twin.token, { method: 'DELETE', status: 409 });
+  assert.deepEqual((await api('/admin/language-certificates?status=withdrawn', chief.token)).certificates
+    .find((item) => item.id === copy.id)?.status, 'withdrawn');
+  const signed = await api(`/admin/language-certificates/${first.id}/file`, chief.token);
+  assert.equal(signed.mimeType, 'application/pdf');
+  const readBack = await fetch(signed.url, { signal: AbortSignal.timeout(8_000) });
+  assert.equal(readBack.status, 200, 'Scan lu par l’adresse signée');
+  assert.ok(Buffer.from(await readBack.arrayBuffer()).subarray(0, 5).equals(Buffer.from('%PDF-')));
+
+  // 4. Refus avec motif (scan effacé), nouveau dépôt, vérification par l'administrateur à qui le chef délègue le droit.
+  await post(`/admin/language-certificates/${first.id}/refuse`, chief.token, { reason: ' ' }, 400);
+  const reason = 'Numéro introuvable sur goethe.de (recette).';
+  const refused = await post(`/admin/language-certificates/${first.id}/refuse`, chief.token, { reason });
+  assert.deepEqual([refused.status, refused.refusalReason, refused.fileAvailable], ['refused', reason, false]);
+  await post(`/admin/language-certificates/${first.id}/verify`, chief.token, {}, 409);
+  await api(`/admin/language-certificates/${first.id}/file`, chief.token, { status: 404 });
+  assert.equal(v7Stored(first.path), '0', 'Scan effacé dès la décision');
+  assert.deepEqual((await api('/me/certificates', holder.token)).certificates.find((item) => item.id === first.id)?.refusalReason,
+    reason, 'Motif montré au professeur');
+  assert.equal((await api('/me', holder.token)).teaching.status, 'missing');
+  const second = await deposit(holder);
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: [...adminDefaults, 'certificates.verify'] });
+  const verified = await post(`/admin/language-certificates/${second.id}/verify`, admin.token, {});
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: adminDefaults });
+  v7Chief(false);
+  assert.deepEqual([verified.status, verified.fileAvailable], ['verified', false]);
+  assert.equal(v7Stored(second.path), '0', 'Scan effacé dès la vérification');
+
+  // 5. Qualifié B1 (externe) : A1 et A2 seulement ; niveaux du profil limités ; fiche et profil avec le certificat vérifié.
+  const teaching = (await api('/me', holder.token)).teaching;
+  assert.deepEqual([teaching.status, teaching.level, teaching.source, teaching.teachableLevels, teaching.deadline],
+    ['qualified', 'B1', 'external', ['A1', 'A2'], null], 'Certificat B1 vérifié : A1 et A2');
+  const levelMessage = 'Votre certificat B1 vous permet d’enseigner jusqu’au niveau A2.';
+  assert.equal((await put('/me/teacher-profile', holder.token, v7Profile, 400)).message, levelMessage);
+  await put('/me/teacher-profile', holder.token, { ...v7Profile, levels: ['A1', 'A2'] });
+  const card = await api('/me/directory-card', holder.token);
+  assert.deepEqual([card.reasons, card.card.certification, card.card.levels], [[], { level: 'B1', source: 'external' }, ['A1', 'A2']],
+    'Fiche de l’annuaire avec le certificat vérifié');
+  assert.deepEqual(await api(`/users/${holder.id}/certificates`, otherTeacher.token), { certificates: [],
+    external: [{ organizationLabel: 'Goethe-Institut', levelCode: 'B1', year: 2024, verified: true }] }, 'Résumé vérifié, sans numéro');
+
+  // 6. Demande de suivi : élève qui vise le B1 refusé à l'acceptation (409), élève qui vise l'A2 accepté.
+  const ambitious = await v4Learner('v7-vise-b1');
+  await v7Path(ambitious, 'B1');
+  const tooFar = await post('/teacher-requests', ambitious.token, { teacherId: holder.id, message: 'Je vise le B1.' }, 201);
+  assert.equal((await post(`/teacher-requests/${tooFar.id}/accept`, holder.token, {}, 409)).message, levelMessage,
+    'Au-delà des niveaux enseignables : refusé');
+  const modest = await v4Learner('v7-vise-a2');
+  await v7Path(modest, 'A2');
+  const fine = await post('/teacher-requests', modest.token, { teacherId: holder.id, message: 'Je vise l’A2.' }, 201);
+  assert.equal((await post(`/teacher-requests/${fine.id}/accept`, holder.token, {})).status, 'accepted');
+
+  // 7. Avis du refus et de la vérification.
+  await runJob();
+  await runJob('notifications');
+  const notices = await v3Notices(holder.token);
+  assert.ok(notices.some((item) => item.kind === 'teacher_certificate_refused' && item.link === '/espace/profil?onglet=certificats'),
+    'Avis de refus');
+  assert.ok(notices.some((item) => item.kind === 'teacher_certificate_verified'), 'Avis de vérification');
+  console.log('Recette des certificats externes réussie · contrôles bloquants, scan dans l’espace privé, finalisation rejouée, '
+    + 'un seul certificat à vérifier, doublon signalé, retrait, droit certificates.verify délégué, site officiel, adresse '
+    + 'signée, refus avec motif, vérification, scans effacés, niveaux A1 et A2 (profil et demande de suivi), fiche et profil.');
+}
+
+// Devenir professeur (EVO-111) : sans certificat LinguaKarl B1, aucune demande ; avec, demande d'un élève majeur
+// (contrôles 400, 403, 409), « À traiter » de l'administration (signups.decide), refus avec motif, nouvelle demande,
+// approbation : rôle professeur qualifié B1 (A1, A2), référent et suiveur invités retirés, parcours d'élève clos chez
+// Apprentissage, certificats gardés ; avis.
+{
+  const future = await v4Learner('v7-futur-prof', teacher.id);
+  await api('/me', future.token);
+  await v7Path(future, 'A2');
+  await post('/me/followers', future.token, { email: `v7-parent-${suffix}@example.org`, displayName: 'Parent du futur professeur',
+    relation: 'parent' }, 202);
+  const body = { motivation: 'J’ai obtenu le B1 avec LinguaKarl et j’aimerais accompagner des débutants.', languages: ['de'], adult: true };
+
+  // 1. Sans certificat qualifiant : pas de demande.
+  assert.deepEqual(await api('/me/teacher-application', future.token).then((item) => [item.status, item.eligible]), ['none', false]);
+  await post('/me/teacher-application', future.token, body, 409);
+  await v7Issue(future.id, 'A2');
+  await post('/me/teacher-application', future.token, body, 409);
+
+  // 2. Certificat B1 : demande possible ; contrôles ; demande à l'étude, une seule.
+  const issued = await v7Issue(future.id, 'B1');
+  assert.match(issued.code, v7Code);
+  assert.deepEqual(await api('/me/teacher-application', future.token).then((item) => [item.status, item.eligible, item.levelCode]),
+    ['none', true, 'B1']);
+  for (const wrong of [{ adult: false }, { adult: undefined }, { motivation: ' ' }, { languages: [] }]) {
+    await post('/me/teacher-application', future.token, { ...body, ...wrong }, 400);
+  }
+  await post('/me/teacher-application', teacher.token, body, 403);
+  const submitted = await post('/me/teacher-application', future.token, body);
+  assert.deepEqual([submitted.status, submitted.levelCode, submitted.certificateCode, Boolean(submitted.submittedAt), submitted.eligible],
+    ['pending', 'B1', issued.code, true, false]);
+  await post('/me/teacher-application', future.token, body, 409);
+
+  // 3. Administration (signups.decide) : liste et « À traiter » ; refus avec motif ; nouvelle demande ; approbation.
+  await api('/admin/teacher-applications', teacher.token, { status: 403 });
+  const listed = (await api('/admin/teacher-applications', admin.token)).applications.find((item) => item.id === submitted.id);
+  assert.deepEqual([listed?.user?.id, listed?.status, listed?.levelCode, listed?.certificateCode, listed?.languages],
+    [future.id, 'pending', 'B1', issued.code, ['de']]);
+  assert.ok(todoCount(await bell(admin.token), 'teacher_applications') >= 1, 'Demande dans « À traiter »');
+  const refusal = 'Présentez votre expérience d’enseignement (recette).';
+  const refused = await post(`/admin/teacher-applications/${submitted.id}/refuse`, admin.token, { reason: refusal });
+  assert.deepEqual([refused.status, refused.refusalReason], ['refused', refusal]);
+  await post(`/admin/teacher-applications/${submitted.id}/approve`, admin.token, {}, 409);
+  assert.deepEqual(await api('/me/teacher-application', future.token).then((item) => [item.status, item.refusalReason, item.eligible]),
+    ['refused', refusal, true]);
+  const again = await post('/me/teacher-application', future.token,
+    { ...body, motivation: `${body.motivation} J’anime déjà un atelier de conversation.` });
+  const approved = await post(`/admin/teacher-applications/${again.id}/approve`, admin.token, {});
+  assert.equal(approved.status, 'approved');
+  assert.equal((await api('/admin/teacher-applications?status=approved', admin.token)).applications
+    .find((item) => item.id === again.id)?.status, 'approved');
+
+  // 4. Professeur qualifié B1 ; référent, suiveur invité et parcours d'élève clos ; certificats gardés.
+  const me = await api('/me', future.token);
+  assert.deepEqual([me.role, me.teacherId, me.teaching?.status, me.teaching?.level, me.teaching?.source, me.teaching?.teachableLevels],
+    ['teacher', null, 'qualified', 'B1', 'linguakarl', ['A1', 'A2']], 'Professeur qualifié par son certificat LinguaKarl B1');
+  assert.equal(localQuery(local.container, `select count(*) from learning.paths
+    where learner_id = '${future.id}' and status in ('draft', 'active');`), '0', 'Parcours d’élève clos');
+  assert.equal(localQuery(local.container, `select paths_closed_at is not null from identity.teacher_applications
+    where id = '${again.id}';`), 't', 'Clôture notée');
+  assert.equal(localQuery(local.container, `select count(*) from identity.follower_links
+    where learner_id = '${future.id}' and status in ('invited', 'pending_learner', 'active');`), '0', 'Suiveur invité retiré');
+  assert.deepEqual((await api('/me/certificates', future.token)).certificates.filter((item) => item.kind === 'linguakarl')
+    .map((item) => item.levelCode).sort(), ['A2', 'B1'], 'Certificats gardés');
+  await post('/me/teacher-application', future.token, body, 403);
+
+  // 5. Avis : refus puis approbation.
+  await runJob();
+  await runJob('notifications');
+  const notices = await v3Notices(future.token);
+  assert.ok(notices.some((item) => item.kind === 'teacher_application_refused'), 'Avis de refus');
+  assert.ok(notices.some((item) => item.kind === 'teacher_application_approved'), 'Avis d’approbation');
+  console.log('Recette « Devenir professeur » réussie · certificat LinguaKarl B1 exigé, élève majeur, contrôles, une demande à la '
+    + 'fois, « À traiter », refus avec motif, nouvelle demande, approbation : professeur B1 (A1, A2), référent, suiveur et '
+    + 'parcours d’élève clos, certificats gardés, avis.');
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
