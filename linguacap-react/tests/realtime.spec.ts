@@ -2,7 +2,8 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 
 // Temps réel (EVO-065) et série de jours (EVO-066) sur le simulateur (`npm run dev:mock`, port 5191) : canal simulé
 // (`window.linguacapRealtime` : emit, drop, restore, status), écran revisité affiché sans rechargement, mise à jour par un
-// signal, témoin de coupure, ni « Actualiser » ni « tirer pour recharger » sur tablette et téléphone ; carte « Ma série »,
+// signal, témoin de coupure, pas de « Actualiser » sur tablette et téléphone, « tirer pour actualiser » permis dans le
+// navigateur et bloqué dans l'application installée (EVO-132) ; carte « Ma série »,
 // félicitations avec confettis une seule fois, série vue par le professeur et le suiveur.
 // Séries de démonstration (mock-streak.ts) : Nora 4 jours (record 9), Léa 6 jours (record 12) ; `?serie=7` fixe une série
 // de 7 jours à fêter.
@@ -108,22 +109,83 @@ test('coupure du temps réel : témoin de reconnexion, retiré au retour du cana
   await expect(page.getByRole('status').filter({ hasText: 'Reconnexion…' })).toHaveCount(0);
 });
 
-test('tablette et téléphone : ni « Actualiser » ni « tirer pour recharger » ; ordinateur : « Actualiser » reste', async ({ page }) => {
+/** « Tirer pour actualiser » (EVO-132) : défilement élastique de la page et du corps (« auto » permis, « none » bloqué). */
+const overscroll = (page: Page) => page.evaluate(() =>
+  `${getComputedStyle(document.documentElement).overscrollBehaviorY} ${getComputedStyle(document.body).overscrollBehaviorY}`);
+/** Fenêtre modale quelconque (tiroir, fenêtre) ouverte puis refermée dans la page. */
+const withModal = async (page: Page, check: () => Promise<void>) => {
+  await page.evaluate(() => { const dialog = document.createElement('dialog'); dialog.id = 'test-modal'; document.body.append(dialog); dialog.showModal(); });
+  await check();
+  await page.evaluate(() => { const dialog = document.getElementById('test-modal') as HTMLDialogElement; dialog.close(); dialog.remove(); });
+};
+
+test('tablette et téléphone : pas de « Actualiser », mais « tirer pour actualiser » dans le navigateur (EVO-132) ; ordinateur : « Actualiser » reste', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/espace/eleves?as=professeur&reset=1');
   await expect(page.getByRole('heading', { name: 'Mes élèves', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Actualiser' })).toBeHidden();
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe('none');
+  expect(await overscroll(page)).toBe('auto auto');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/espace/eleves/${LEA}?as=professeur`);
   await expect(page.getByRole('heading', { name: 'Léa Durand', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Actualiser la fiche' })).toBeHidden();
+  expect(await overscroll(page)).toBe('auto auto');
+  // Fenêtre modale ou tiroir ouvert : un geste vers le bas ne recharge pas la page (contenu perdu).
+  await withModal(page, async () => { expect(await overscroll(page)).toBe('none none'); });
+  expect(await overscroll(page)).toBe('auto auto');
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/espace/eleves?as=professeur');
   await expect(page.getByRole('button', { name: 'Actualiser' })).toBeVisible();
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe('auto');
+  expect(await overscroll(page)).toBe('auto auto');
+  // Connexion, dans le navigateur (visiteur sorti du simulateur) : le geste aussi.
+  await page.evaluate(() => sessionStorage.setItem('linguacap-mock-sortie', '1'));
+  await page.goto('/connexion');
+  await expect(page.getByRole('heading', { name: 'Se connecter à LinguaKarl' })).toBeVisible();
+  expect(await overscroll(page)).toBe('auto auto');
+});
+
+test.describe('application installée (EVO-132)', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('écran d’accueil d’iPhone : « tirer pour actualiser » bloqué partout', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+    await page.goto('/espace?as=eleve-parcours&reset=1');
+    await expect(page.getByRole('heading', { name: /Bonjour Nora/ })).toBeVisible();
+    expect(await overscroll(page)).toBe('none none');
+    await page.evaluate(() => sessionStorage.setItem('linguacap-mock-sortie', '1'));
+    await page.goto('/connexion');
+    await expect(page.getByRole('heading', { name: 'Se connecter à LinguaKarl' })).toBeVisible();
+    expect(await overscroll(page)).toBe('none none');
+  });
+
+  test('appli Android : reconnue à sa première page, le geste reste bloqué aux pages suivantes', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('test.app-opened')) return;
+      sessionStorage.setItem('test.app-opened', '1');
+      Object.defineProperty(Document.prototype, 'referrer', { get: () => 'android-app://org.linguacap.app/' });
+    });
+    await page.goto('/espace?as=eleve-parcours&reset=1');
+    await expect(page.getByRole('heading', { name: /Bonjour Nora/ })).toBeVisible();
+    expect(await overscroll(page)).toBe('none none');
+    await page.reload();
+    await expect(page.getByRole('heading', { name: /Bonjour Nora/ })).toBeVisible();
+    expect(await overscroll(page)).toBe('none none');
+  });
+
+  test('appli installée depuis le navigateur (affichage standalone) : bloqué ; la fenêtre modale ne le débloque pas', async ({ page }) => {
+    await page.addInitScript(() => {
+      const original = window.matchMedia.bind(window);
+      window.matchMedia = (query: string) => query.includes('display-mode: standalone')
+        ? { ...original(query), matches: true, media: query } as MediaQueryList : original(query);
+    });
+    await page.goto('/espace?as=eleve-parcours&reset=1');
+    await expect(page.getByRole('heading', { name: /Bonjour Nora/ })).toBeVisible();
+    expect(await overscroll(page)).toBe('none none');
+    await withModal(page, async () => { expect(await overscroll(page)).toBe('none none'); });
+    expect(await overscroll(page)).toBe('none none');
+  });
 });
 
 test('série vue par le professeur (fiche) et par le suiveur (synthèse), sans fête', async ({ page }) => {

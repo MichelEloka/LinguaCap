@@ -471,6 +471,31 @@
       "expected": "Après quelques secondes, une pastille « Hors ligne » ou « Reconnexion… » s’affiche en bas de l’écran ; les données restent affichées. Au retour du réseau, elle disparaît et les écrans se remettent à jour seuls."
     },
     {
+      "id": "common.application.tirer-pour-actualiser",
+      "area": "application",
+      "title": "« Tirer pour actualiser » dans le navigateur",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir LinguaKlar dans le navigateur d’un téléphone (Chrome sur Android, Safari sur iPhone) ou d’une tablette.",
+        "En haut d’une page de l’espace, tirer l’écran vers le bas puis relâcher.",
+        "Ouvrir une fenêtre ou un panneau (par exemple le détail d’une séance), puis refaire le geste dans ce panneau."
+      ],
+      "expected": "Dans la page, le navigateur affiche son indicateur et recharge la page ; on revient au même écran. Dans une fenêtre ou un panneau ouvert, le geste fait seulement défiler son contenu : rien n’est rechargé ni perdu.",
+      "condition": "Navigateur, application non installée"
+    },
+    {
+      "id": "common.application.tirer-bloque-installee",
+      "area": "application",
+      "title": "Pas de rechargement par le geste dans l’application installée",
+      "where": "Application installée",
+      "steps": [
+        "Ouvrir l’application installée depuis son icône (Android, iPhone, iPad ou ordinateur).",
+        "En haut d’une page, tirer l’écran vers le bas puis relâcher."
+      ],
+      "expected": "Rien ne se recharge et la page ne rebondit pas : l’application reste sur l’écran affiché, qui se met à jour seul.",
+      "condition": "Application installée"
+    },
+    {
       "id": "common.connexion.se-connecter",
       "area": "connexion",
       "title": "Se connecter avec son adresse et son mot de passe",

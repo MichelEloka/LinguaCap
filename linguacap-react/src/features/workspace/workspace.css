@@ -214,11 +214,10 @@
 /* Le contenu ne rejoue pas son entrée sur des blocs de chargement : il entre quand la page arrive. */
 .ws-content:has(> .ws-skel-page:first-child) { animation: none; }
 
-/* Temps réel (EVO-065) : sur téléphone et tablette, les écrans se tiennent à jour seuls. Pas de bouton « Actualiser »
-   (`.lc-refresh`), et pas de « tirer pour recharger » du navigateur, qui rechargerait toute l'application. */
+/* Temps réel (EVO-065) : sur téléphone et tablette, les écrans se tiennent à jour seuls, sans bouton « Actualiser »
+   (`.lc-refresh`). « Tirer pour actualiser » reste permis dans le navigateur (EVO-132, styles.css). */
 @media (max-width: 1100px), (hover: none) and (pointer: coarse) {
   .lc-refresh { display: none !important; }
-  html:has(.ws), html:has(.ws) body { overscroll-behavior-y: none; }
 }
 
 /* Témoin de coupure du temps réel : pastille au-dessus de la barre du bas (téléphone) ou en bas de l'écran. */
