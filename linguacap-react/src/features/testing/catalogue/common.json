@@ -1026,6 +1026,19 @@
       "expected": "La page principale de l’espace s’ouvre, jamais la vitrine."
     },
     {
+      "id": "common.cadre.logo-ecole-replie",
+      "area": "cadre",
+      "title": "Logo de l’école dans la barre latérale repliée",
+      "where": "/espace",
+      "steps": [
+        "Sur ordinateur, se connecter avec un compte membre d’une école qui a un logo.",
+        "Replier la barre latérale (bouton en haut à gauche ou Ctrl + B), puis la déplier.",
+        "Refaire l’essai en thème sombre, et avec un compte sans école."
+      ],
+      "expected": "Repliée, la miniature en haut de la barre est le logo de l’école (en entier, dans un carré, nom de l’école au survol) ; elle ramène à la page principale. Dépliée, le logo LinguaKlar reste entier, à sa taille habituelle, avec le logo de l’école à côté. Sans école ou sans logo, la miniature LinguaKlar s’affiche. Le logo est aligné sur la barre du haut. Sur téléphone, rien ne change.",
+      "condition": "Membre actif d’une école avec un logo"
+    },
+    {
       "id": "common.cadre.fil-ariane",
       "area": "cadre",
       "title": "Fil d’Ariane de la barre du haut",

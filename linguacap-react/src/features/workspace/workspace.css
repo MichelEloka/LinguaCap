@@ -3,13 +3,20 @@
   transition: grid-template-columns var(--t-slow) var(--ease); }
 
 /* Barre latérale */
-.ws-sidebar { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; height: 100vh; padding: .9rem .7rem;
+/* EVO-116 : la ligne du logo a la hauteur de la barre du haut (56 px) et le logo est centré sur la même ligne qu'elle ;
+   auparavant, 14 px de marge au-dessus d'une ligne de 42 px le plaçaient 7 px plus bas que le bouton et le fil d'Ariane. */
+.ws-sidebar { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; height: 100vh; padding: 0 .7rem .9rem;
   background: var(--paper); border-right: 1px solid var(--line); overflow: hidden; }
-.ws-brand-row { display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 0 .45rem; }
-.ws-brand { display: flex; align-items: center; min-width: 0; }
+.ws-brand-row { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 .45rem; }
+/* Le logo LinguaKarl garde toujours sa taille (EVO-116) : un logo d'école large ne le rétrécit plus, c'est lui qui se réduit. */
+.ws-brand { display: flex; flex: none; align-items: center; min-width: 0; }
 .ws-logo-mark { display: none; }
+/* Miniature de l'école (barre repliée, EVO-116) : logo entier dans un carré de la taille de la miniature LinguaKarl. */
+.ws-school-mark { place-items: center; width: 32px; height: 32px; padding: 3px; border: 1px solid var(--line); border-radius: 25%;
+  background: var(--surface); overflow: hidden; }
+.ws-school-mark img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 3px; }
 /* Logo de l'école (EVO-098) : à côté de « LinguaKarl », sans le pousser ; jamais plus haut que le logo. */
-.ws-school-logo, .ws-top-school { display: block; flex: 0 1 auto; width: auto; max-width: 96px; height: 28px; object-fit: contain;
+.ws-school-logo, .ws-top-school { display: block; flex: 0 1 auto; width: auto; min-width: 0; max-width: 96px; height: 28px; object-fit: contain;
   border-radius: var(--r-sm); }
 .ws-school-logo { margin: 0 auto 0 .65rem; padding-left: .65rem; border-left: 1px solid var(--line); box-sizing: content-box; }
 .ws-top-school { display: none; max-width: 72px; height: 26px; }
@@ -49,6 +56,7 @@
   .ws.is-collapsed .ws-logo, .ws.is-collapsed .ws-context, .ws.is-collapsed .ws-nav span, .ws.is-collapsed .ws-account-text,
   .ws.is-collapsed .ws-role-switch { display: none; }
   .ws.is-collapsed .ws-logo-mark { display: block; }
+  .ws.is-collapsed .ws-school-mark { display: grid; }
   .ws.is-collapsed .ws-school-logo { display: none; }
   .ws.is-collapsed .ws-brand-row { justify-content: center; padding: 0; }
   .ws.is-collapsed .ws-nav { margin-top: 1.5rem; }
