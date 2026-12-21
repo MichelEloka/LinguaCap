@@ -79,6 +79,8 @@ const StreakCelebrationGate = lazy(() => import('../streak/StreakCelebration').t
 const ReportDialog = lazy(() => import('../reports/ReportDialog').then((module) => ({ default: module.ReportDialog })));
 // « Donner mon avis » (EVO-091) : avis sur LinguaKarl ou une fonctionnalité, depuis le menu du compte.
 const FeedbackDialog = lazy(() => import('../feedback/FeedbackDialog').then((module) => ({ default: module.FeedbackDialog })));
+// Aide contextuelle (EVO-119) : bulle de temps en temps, choix gardés par compte.
+const ContextualHelp = lazy(() => import('../help/ContextualHelp').then((module) => ({ default: module.ContextualHelp })));
 
 /** Champ de mot de passe avec bouton d'affichage (placé hors du libellé pour garder un nom accessible exact). */
 function PasswordField({ label, value, onChange, autoComplete, minLength }: {
@@ -597,6 +599,12 @@ export function ConnectedPage() {
         )}
         <DeviceSetupGate key={`device-${profile.id}`} token={token} profile={profile}
           paused={lock.locked || termsDue || journeyOpen} />
+        {/* Aide contextuelle (EVO-119) : une bulle à la fois, aux moments calmes. */}
+        {!lock.locked && !termsDue && !journeyOpen && !isRestricted(profile) && (
+          <Suspense fallback={null}>
+            <ContextualHelp key={`help-${profile.id}`} token={token} profile={profile} />
+          </Suspense>
+        )}
         {reporting && (
           <Suspense fallback={null}>
             <ReportDialog token={token} target={{ kind: 'screen', screen: reporting }} onClose={() => setReporting(null)} />

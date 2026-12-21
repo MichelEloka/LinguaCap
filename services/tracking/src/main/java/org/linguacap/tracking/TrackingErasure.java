@@ -44,7 +44,8 @@ import org.linguacap.common.HttpError;
  *   ses verdicts et ses
  *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ; ses avis et leurs réponses
  *   ({@code feedback}, {@code feedback_replies}, EVO-091, avis liés à ses notes et à sa recommandation compris), ses
- *   invitations à noter montrées ({@code feedback_prompts}) et son état ({@code feedback_states}) ;</li>
+ *   invitations à noter montrées ({@code feedback_prompts}) et son état ({@code feedback_states}) ; son réglage et ses
+ *   choix d'aide contextuelle ({@code help_settings}, {@code help_choices}, EVO-119) ;</li>
  *   <li><b>A</b> (anonymisé) : ses signalements ({@code reports.reporter_id} à null, contexte technique vidé, texte
  *   gardé : il décrit un contenu), ceux qu'elle avait pris en charge ({@code assignee_id}), ses réponses et notes
  *   ({@code report_events.author_id}) ; l'extrait d'un signalement qui citait un message effacé est vidé ; un professeur
@@ -221,6 +222,11 @@ public class TrackingErasure {
                 "delete from tracking.feedback_prompts where user_id = ?", userId));
         counts.put("tracking.feedback_states", update(connection,
                 "delete from tracking.feedback_states where user_id = ?", userId));
+        // EVO-119 : réglage et choix de l'aide contextuelle (E).
+        counts.put("tracking.help_settings", update(connection,
+                "delete from tracking.help_settings where user_id = ?", userId));
+        counts.put("tracking.help_choices", update(connection,
+                "delete from tracking.help_choices where user_id = ?", userId));
         eraseSchools(connection, userId, counts);
         return counts;
     }
@@ -426,6 +432,15 @@ public class TrackingErasure {
         }
         exportFeedback(connection, data, userId);
         exportSchools(connection, data, userId);
+        // Aide contextuelle (EVO-119) : réglage et choix par aide.
+        HelpStore.State help = HelpStore.state(connection, userId);
+        ObjectNode helpNode = data.putObject("help");
+        helpNode.put("enabled", help.enabled()).put("resetAt", instant(help.resetAt()));
+        ArrayNode helpChoices = helpNode.putArray("choices");
+        for (HelpStore.Choice choice : help.choices()) {
+            helpChoices.addObject().put("tipId", choice.tipId()).put("choice", choice.choice())
+                    .put("until", instant(choice.until())).put("updatedAt", instant(choice.updatedAt()));
+        }
         ArrayNode muted = data.putObject("notificationSettings").putArray("muted");
         try (var query = connection.prepareStatement("select muted from tracking.notification_settings where user_id = ?")) {
             query.setObject(1, userId);

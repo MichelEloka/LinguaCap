@@ -178,7 +178,9 @@ class ForwardingTest {
                     + "|me/school-invitations"
                     // EVO-108 à EVO-111 : certificats, qualification, demandes « Devenir professeur ».
                     + "|me/(certificates|language-certificates|teacher-application)|users/[0-9a-f-]{36}/certificates"
-                    + "|admin/(language-certificates|certificates|teacher-applications)).*")) {
+                    + "|admin/(language-certificates|certificates|teacher-applications)"
+                    // EVO-119 : aide contextuelle ; EVO-130 : statistiques de l'élève.
+                    + "|help|tracking/stats).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -1383,5 +1385,35 @@ class ForwardingTest {
             assertTrue(Stub.HEADERS.isEmpty() || Stub.HEADERS.keySet().stream()
                     .allMatch(key -> key.equals("/auth/v1/user") || key.equals("/v1/me")), "route absente : " + unknown);
         }
+    }
+
+    /** EVO-119 : choix d'aide contextuelle relayés à Suivi, sans le jeton de l'utilisateur ; aide d'identifiant invalide : 404. */
+    @Test
+    void lesChoixDAideSontRelayesASuivi() {
+        Map<String, String> routes = new java.util.LinkedHashMap<>();
+        routes.put("GET /help", "");
+        routes.put("PUT /help/tips/learner-cards", "{\"choice\":\"later\"}");
+        routes.put("PUT /help/settings", "{\"enabled\":false}");
+        routes.put("POST /help/reset", "{}");
+        routes.forEach((route, body) -> {
+            Stub.HEADERS.clear();
+            String method = route.substring(0, route.indexOf(' '));
+            String path = route.substring(route.indexOf(' ') + 1);
+            var request = authorized();
+            if (!body.isEmpty()) request = request.contentType(ContentType.JSON).body(body);
+            request.when().request(method, "/api/v1" + path).then().statusCode(200).body("method", equalTo(method));
+            Map<String, String> sent = Stub.HEADERS.get("/v1" + path);
+            assertEquals(USER_ID, sent.get("x-linguacap-actor"), route);
+            assertNull(sent.get("authorization"), "aucun jeton vers " + route);
+        });
+        for (String refused : new String[] {"/help/tips/Learner-Cards", "/help/tips/learner--cards", "/help/tips/" + "a".repeat(61)}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{\"choice\":\"later\"}").when().put("/api/v1" + refused)
+                    .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            nothingRelayed(refused);
+        }
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/help?learnerId=" + USER_ID).then().statusCode(400);
+        nothingRelayed("aide d’un autre compte");
     }
 }

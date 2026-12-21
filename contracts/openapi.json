@@ -15655,6 +15655,154 @@
           }
         }
       }
+    },
+    "/help": {
+      "get": {
+        "operationId": "getHelpState",
+        "summary": "Aide contextuelle du compte : réglage et choix (EVO-119)",
+        "description": "Tout compte ouvert. Un compte sans réglage a l’aide activée et aucun choix.",
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/help/tips/{tipId}": {
+      "put": {
+        "operationId": "chooseHelpTip",
+        "summary": "Choix pour une aide : revoir plus tard ou ne plus revoir (EVO-119)",
+        "description": "Remplace le choix précédent pour cette aide. 409 au-delà de 300 aides différentes (« Revoir toutes les aides » efface les choix).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/HelpTipIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpChoiceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/help/settings": {
+      "put": {
+        "operationId": "updateHelpSettings",
+        "summary": "Aide contextuelle activée ou coupée (Mon profil, EVO-119)",
+        "description": "Les choix déjà faits sont gardés.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/help/reset": {
+      "post": {
+        "operationId": "resetHelpTips",
+        "summary": "Revoir toutes les aides (Mon profil, EVO-119)",
+        "description": "Efface les choix du compte et réactive l’aide. Corps {}.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -16809,6 +16957,17 @@
           ]
         },
         "description": "pending par défaut (les plus anciennes d’abord) ; un autre état ou all : les plus récentes d’abord. 200 demandes au plus."
+      },
+      "HelpTipIdPath": {
+        "name": "tipId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 60
+        },
+        "example": "learner-cards"
       }
     },
     "responses": {
@@ -42396,6 +42555,99 @@
           }
         },
         "description": "Certificat vérifié d’un professeur de l’annuaire (EVO-109)."
+      },
+      "HelpChoiceKind": {
+        "type": "string",
+        "enum": [
+          "later",
+          "mastered"
+        ],
+        "description": "Choix pour une aide contextuelle (EVO-119) : later, « Revoir l’aide plus tard » (elle revient dans quatre jours) ; mastered, « Je maîtrise déjà : ne plus revoir »."
+      },
+      "HelpChoice": {
+        "type": "object",
+        "required": [
+          "tipId",
+          "choice",
+          "until",
+          "updatedAt"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tipId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 60
+          },
+          "choice": {
+            "$ref": "#/components/schemas/HelpChoiceKind"
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Retour d’une aide remise à plus tard ; null pour mastered."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "HelpState": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "resetAt",
+          "choices"
+        ],
+        "additionalProperties": false,
+        "description": "Aide contextuelle du compte (EVO-119), valable sur tous ses appareils : aide activée ou coupée (profil), dernier « Revoir toutes les aides », choix par aide. Le catalogue des aides et la fréquence (une bulle par jour et par appareil, jamais pendant une activité) appartiennent à l’interface.",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "resetAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "choices": {
+            "type": "array",
+            "maxItems": 300,
+            "items": {
+              "$ref": "#/components/schemas/HelpChoice"
+            }
+          }
+        }
+      },
+      "HelpChoiceRequest": {
+        "type": "object",
+        "required": [
+          "choice"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "choice": {
+            "$ref": "#/components/schemas/HelpChoiceKind"
+          }
+        }
+      },
+      "HelpSettingsRequest": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        }
       }
     }
   }

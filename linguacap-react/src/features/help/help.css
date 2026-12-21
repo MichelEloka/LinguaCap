@@ -1,0 +1,40 @@
+/* Aide contextuelle (EVO-119) et invitations flottantes à donner son avis (EVO-127) : une bulle à la fois, non modale. */
+
+.hp-bubble { position: fixed; z-index: 50; display: grid; gap: .6rem; box-sizing: border-box; max-width: calc(100vw - 24px); padding: .9rem 1rem 1rem;
+  border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg);
+  animation: hp-in var(--t-base) var(--ease) both; }
+.hp-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: .6rem; }
+.hp-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-md); background: var(--brand-50); color: var(--brand-700); }
+.hp-bubble h2 { margin: .2rem 0 0; color: var(--ink); font-family: var(--font-body); font-size: var(--text-md); font-weight: 650; line-height: 1.3; }
+.hp-close { margin: -.25rem -.35rem 0 0; }
+.hp-body { display: grid; gap: .4rem; }
+.hp-body p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.45; }
+.hp-body .hp-path { color: var(--muted); }
+.hp-path span { color: var(--ink-2); font-weight: 600; }
+.hp-go { display: inline-flex; align-items: center; gap: .25rem; justify-self: start; font-size: var(--text-sm); font-weight: 600; }
+.hp-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.hp-actions .btn { white-space: normal; text-align: left; }
+
+/* Flèche vers l'élément pointé */
+.hp-arrow { position: absolute; width: 14px; height: 14px; border: 1px solid var(--line-strong); background: var(--surface); transform: rotate(45deg); }
+.hp-bubble.is-right .hp-arrow { left: -8px; margin-top: -7px; border-top: 0; border-right: 0; }
+.hp-bubble.is-below .hp-arrow { top: -8px; margin-left: -7px; border-right: 0; border-bottom: 0; }
+.hp-bubble.is-above .hp-arrow { bottom: -8px; margin-left: -7px; border-top: 0; border-left: 0; }
+
+/* Élément pointé */
+.hp-target { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: var(--r-md);
+  animation: hp-pulse 1.6s var(--ease) 2; }
+
+@keyframes hp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes hp-pulse { 0%, 100% { outline-offset: 3px; } 50% { outline-offset: 6px; } }
+@media (prefers-reduced-motion: reduce) {
+  .hp-bubble, .hp-target { animation: none; }
+}
+
+/* Invitation flottante à donner son avis (EVO-127) */
+.hp-bubble.is-feedback { gap: .3rem; padding: .4rem .5rem .6rem; }
+.hp-bubble.is-feedback .fb-prompt { margin-top: 0; padding: .6rem .6rem .2rem; border: 0; background: transparent; animation: none; }
+
+/* Réglage du profil */
+.hp-pref-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .75rem; }
+.hp-pref-note { margin: 0; color: var(--muted); font-size: var(--text-sm); }

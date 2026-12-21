@@ -27,6 +27,7 @@ import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCar
 import './profile.css';
 import { useLiveSignal } from '../../integration/live';
 import { RankingPreference } from '../school/RankingPreference';
+import { HelpPreferences } from '../help/HelpPreferences';
 
 type TabId = 'profil' | 'certificats' | 'suiveurs' | 'identite' | 'avis' | 'preferences' | 'securite' | 'notifications';
 const tabIds: readonly TabId[] = ['profil', 'certificats', 'suiveurs', 'identite', 'avis', 'preferences', 'securite', 'notifications'];
@@ -366,6 +367,8 @@ function PreferencesPanel({ me, token, onChange }: { me: ProfileV2; token: strin
         <DevicePermissionList token={token} profile={me} showUnavailable />
       </Card>
       <AnalyticsConsentCard me={me} token={token} onChange={(analyticsConsent) => onChange({ ...me, analyticsConsent })} />
+      {/* EVO-119 : aide contextuelle activée ou coupée, toutes les aides à revoir. */}
+      <HelpPreferences token={token} />
       {me.role === 'learner' && <RankingPreference token={token} />}
     </div>
   );

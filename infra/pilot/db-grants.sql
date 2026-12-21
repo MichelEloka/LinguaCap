@@ -170,4 +170,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.feedback, tracking.feedback_rep
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.schools, tracking.school_members, tracking.account_flags,
     tracking.activity_log, tracking.ranking_settings, tracking.wall_posts, tracking.peer_messages, tracking.peer_reads
     TO lingua_tracking;
+-- EVO-119 (20261230000100) : aide contextuelle, réglage et choix de chaque compte (effacement : lignes supprimées).
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.help_settings, tracking.help_choices TO lingua_tracking;
 COMMIT;

@@ -504,6 +504,17 @@ Services : Identités (certificats, qualification, rappels, « Devenir professeu
 
 **Mise en production** : migrations `20261226000100` (Identités : certificats, demandes, rappels, échéance des professeurs actuels, droits `certificates.verify` et `certificates.grade`), `20261226000200` (Médias : usage des pièces privées) et `20261226000300` (Évaluations : codes des certificats délivrés), puis `infra/pilot/db-grants.sql` ; déploiement Médias, Identités, puis Évaluations, Apprentissage, Suivi, passerelle et interface. Le délai de 30 jours court dès la migration `20261226000100` : la jouer le jour de l’annonce aux professeurs. Aucun secret ni tâche Cloud Scheduler nouveaux : le traitement quotidien existant envoie les rappels, constate l’échéance, efface les scans et rejoue la clôture des parcours ; courriels par Resend, liens construits depuis l’origine de l’application (`SITE_URL`). Textes juridiques : version `2026-12-21`.
 
+## Aide contextuelle (EVO-119)
+
+De temps en temps, une bulle montre où se trouve une fonctionnalité et à quoi elle sert. Service : Suivi. Le catalogue des aides (texte, élément pointé, chemin, profil : élève, professeur, école, principal, administration, suiveur, testeur) et la fréquence (une bulle par jour et par appareil, jamais pendant une activité ni une fenêtre ouverte, d’abord les fonctionnalités les moins utilisées sur l’appareil) appartiennent à l’interface (`linguacap-react/src/features/help`). Suivi garde seulement les choix du compte, valables sur tous ses appareils.
+
+- `GET /help` → `HelpState { enabled, resetAt, choices: [{ tipId, choice, until, updatedAt }] }` : tout compte ouvert ; sans ligne, aide activée et aucun choix.
+- `PUT /help/tips/{tipId}` `{ choice: later | mastered }` → `HelpState` : « Revoir l’aide plus tard » (`until` = maintenant + 4 jours) ou « Je maîtrise déjà : ne plus revoir » (`until: null`) ; le choix remplace le précédent ; identifiant `[a-z][a-z0-9]*(-[a-z0-9]+)*`, 60 caractères (passerelle : 404 sinon) ; 409 au-delà de 300 aides.
+- `PUT /help/settings` `{ enabled }` → `HelpState` (Mon profil › Préférences ; choix gardés) ; `POST /help/reset` `{}` → `HelpState` (« Revoir toutes les aides » : choix effacés, aide activée, `resetAt`).
+- Données : migration `20261230000100` (`tracking.help_settings`, `tracking.help_choices` ; droits dans `infra/pilot/db-grants.sql`). Effacement **E** ; export `help { enabled, resetAt, choices }`. Aucun événement, aucun avis.
+- Parcours automatisés : un navigateur piloté (`navigator.webdriver`) ne montre aucune bulle flottante sauf `localStorage['linguacap-bulles'] = '1'`.
+- **Mise en production** : migration, Suivi, passerelle, interface (une interface en avance lit `GET /help` en 404 et ne montre aucune aide).
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

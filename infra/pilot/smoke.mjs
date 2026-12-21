@@ -6154,6 +6154,42 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'parcours d’élève clos, certificats gardés, avis.');
 }
 
+// Aide contextuelle (EVO-119) : choix gardés par compte (« plus tard » : retour dans quatre jours ; « je maîtrise déjà » :
+// jamais), choix remplacé, aide coupée (choix gardés) puis « Revoir toutes les aides », contrôles (400 ; identifiant refusé
+// par la passerelle : 404), choix propres à chaque compte, professeur, export des données.
+{
+  const helper = await v4Learner('v7-aide');
+  const other = await v4Learner('v7-aide-tiers');
+  assert.deepEqual(await api('/help', helper.token), { enabled: true, resetAt: null, choices: [] }, 'Aide activée par défaut');
+  const later = await put('/help/tips/learner-cards', helper.token, { choice: 'later' });
+  const postponed = later.choices.find((item) => item.tipId === 'learner-cards');
+  const delay = Date.parse(postponed.until) - Date.now();
+  assert.ok(postponed.choice === 'later' && delay > 3.9 * 86_400_000 && delay < 4.1 * 86_400_000, 'Plus tard : retour dans quatre jours');
+  const mastered = await put('/help/tips/learner-cards', helper.token, { choice: 'mastered' });
+  assert.deepEqual(mastered.choices.map((item) => [item.tipId, item.choice, item.until]), [['learner-cards', 'mastered', null]],
+    'Choix remplacé : je maîtrise déjà');
+  await put('/help/tips/learner-messages', helper.token, { choice: 'later' });
+  await put('/help/tips/learner-messages', helper.token, { choice: 'never' }, 400);
+  await put('/help/tips/learner-messages', helper.token, {}, 400);
+  await put('/help/tips/Learner-Cards', helper.token, { choice: 'later' }, 404);
+  assert.deepEqual((await api('/help', other.token)).choices, [], 'Choix propres à chaque compte');
+  const off = await put('/help/settings', helper.token, { enabled: false });
+  assert.deepEqual([off.enabled, off.choices.length], [false, 2], 'Aide coupée : choix gardés');
+  await put('/help/settings', helper.token, {}, 400);
+  const download = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${helper.token}` },
+    signal: AbortSignal.timeout(20_000) });
+  assert.equal(download.status, 200);
+  const exported = JSON.stringify(await download.json());
+  assert.ok(exported.includes('"tipId":"learner-cards"') && exported.includes('"choice":"mastered"'), 'Export : choix d’aide');
+  const reset = await post('/help/reset', helper.token, {});
+  assert.deepEqual([reset.enabled, reset.choices.length, typeof reset.resetAt], [true, 0, 'string'], 'Revoir toutes les aides');
+  const teacherHelp = await put('/help/tips/teacher-corrections', teacher.token, { choice: 'later' });
+  assert.ok(teacherHelp.choices.some((item) => item.tipId === 'teacher-corrections'), 'Professeur : choix gardé');
+  await post('/help/reset', teacher.token, {});
+  console.log('Recette de l’aide contextuelle réussie · plus tard (quatre jours), je maîtrise déjà, choix remplacé, aide '
+    + 'coupée puis toutes les aides revues, contrôles, comptes séparés, professeur, export.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {
