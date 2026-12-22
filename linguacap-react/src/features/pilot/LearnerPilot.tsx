@@ -13,6 +13,7 @@ import { useAttention } from '../exchanges/attention';
 import { CardsBadge } from '../cards/CardsBadge';
 import { seesTests } from '../testing/testing-navigation';
 import { useLiveSignal, useLiveTick } from '../../integration/live';
+import { ProgressRedirect } from '../stats/progress-routes';
 
 const LearnerOnboarding = lazy(() => import('../onboarding/LearnerOnboarding').then((module) => ({ default: module.LearnerOnboarding })));
 const LearnerContractPage = lazy(() => import('./learner-contract').then((module) => ({ default: module.LearnerContractPage })));
@@ -45,8 +46,10 @@ const DirectoryPage = lazy(() => import('../directory/DirectoryPage').then((modu
 const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ default: module.TestsPage })));
 // « Mon école » (EVO-098 à EVO-101) : camarades, classement, fil et messages entre élèves, ou rejoindre une école.
 const SchoolPage = lazy(() => import('../school/SchoolPage').then((module) => ({ default: module.SchoolPage })));
-// « Mes statistiques » (EVO-130) : temps de travail, régularité, réussite, progression, examens et cartes.
-const StatsPage = lazy(() => import('../stats/StatsPage').then((module) => ({ default: module.StatsPage })));
+// « Mes progrès » (EVO-152) : statistiques (EVO-130) et résultats réunis en une page à deux onglets.
+const ProgressPage = lazy(() => import('../stats/ProgressPage').then((module) => ({ default: module.ProgressPage })));
+// EVO-151 : profil d'un camarade d'école ou de classe.
+const ClassmatePage = lazy(() => import('../classmate/ClassmatePage').then((module) => ({ default: module.ClassmatePage })));
 // EVO-137 : « Mes rencontres » (rencontres en visio avec le professeur référent).
 const LearnerMeetingsPage = lazy(() => import('../meetings/MeetingPages').then((module) => ({ default: module.LearnerMeetingsPage })));
 // Lot A (EVO-120) : « Mes classes » et page d'une classe.
@@ -150,8 +153,10 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       <Route path="cine" element={<Navigate to="/espace/bibliotheque?vue=cine" replace />} />
       <Route path="cine/:filmId/:sequenceId" element={lazyPage(<SequencePage token={token} />)} />
       <Route path="mots" element={lazyPage(<WordsPage token={token} />)} />
-      <Route path="resultats" element={<LearnerDashboard token={token} name={name} view="results" profile={profile} />} />
-      <Route path="statistiques" element={lazyPage(<StatsPage token={token} />)} />
+      <Route path="progres" element={lazyPage(<ProgressPage token={token} name={name} />)} />
+      <Route path="resultats" element={<ProgressRedirect tab="resultats" />} />
+      <Route path="statistiques" element={<ProgressRedirect tab="statistiques" />} />
+      <Route path="camarades/:learnerId" element={lazyPage(<ClassmatePage token={token} />)} />
       <Route path="rencontres" element={guarded(lazyPage(<LearnerMeetingsPage token={token} />))} />
       {/* Lot C (EVO-122) : quiz en direct (rejoindre, jouer). */}
       <Route path="quiz/rejoindre" element={lazyPage(<LiveJoinPage token={token} />)} />

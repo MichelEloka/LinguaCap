@@ -15,6 +15,7 @@ import {
   type ClassClassmates, type ClassDetail, type ClassRanking, type ClassRankingPeriod, type ClassSummary,
 } from '../../integration/classes';
 import { errorText } from '../exchanges/common';
+import { ClassmateName } from '../classmate/ClassmateLink';
 
 export function LevelTag({ level }: { level: string | null }) {
   return level ? <span className="cl-level" translate="no">{level}</span> : null;
@@ -74,7 +75,7 @@ export function ClassmatesPanel({ token, clazz, staff }: { token: string; clazz:
             <div className="sc-mate-head">
               <Avatar name={mate.name} src={mate.photoUrl} id={mate.learnerId} size={40} />
               <span>
-                <strong><span translate="no">{mate.name}</span>{mate.me && <> (vous)</>}</strong>
+                <strong><ClassmateName id={mate.learnerId} name={mate.name} me={mate.me} />{mate.me && <> (vous)</>}</strong>
                 <small>{mate.currentLevel ? <>Niveau en cours <LevelTag level={mate.currentLevel} /></> : 'Pas de parcours en cours'}</small>
               </span>
             </div>
@@ -156,7 +157,7 @@ export function ClassRankingPanel({ token, clazz, learner }: { token: string; cl
             <li key={row.learnerId} className={`sc-rank${row.me ? ' is-me' : ''}`} aria-current={row.me ? 'true' : undefined}>
               <span className="sc-rank-number">{row.rank}{shared(row.rank) && <small>ex æquo</small>}</span>
               <Avatar name={row.name} src={row.photoUrl} id={row.learnerId} size={32} />
-              <span className="sc-rank-name"><span translate="no">{row.name}</span>{row.me && <> (vous)</>}</span>
+              <span className="sc-rank-name"><ClassmateName id={row.learnerId} name={row.name} me={row.me} enabled={learner} />{row.me && <> (vous)</>}</span>
               <span className="sc-rank-value">{period === 'week' ? `${row.value} pts` : `${row.value} %`}</span>
             </li>
           ))}

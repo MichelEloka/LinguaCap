@@ -14,6 +14,7 @@ import { errorText } from '../cards/cards-data';
 import {
   fetchBoard, fetchScopes, gameIds, gameLabels, periodLabels, scoreText, type GameBoard, type GameId, type GamePeriod, type GameScope,
 } from '../../integration/games';
+import { ClassmateName } from '../classmate/ClassmateLink';
 import './games.css';
 
 export function BoardsPage({ token, teacher = false }: { token: string; teacher?: boolean }) {
@@ -89,7 +90,7 @@ export function BoardsPage({ token, teacher = false }: { token: string; teacher?
                 <li key={row.learnerId} className={`sc-rank${row.me ? ' is-me' : ''}`} aria-current={row.me ? 'true' : undefined}>
                   <span className="sc-rank-number">{row.rank}{shared(row.rank) && <small>ex æquo</small>}</span>
                   <Avatar name={row.name} src={row.photoUrl} id={row.learnerId} size={32} />
-                  <span className="sc-rank-name"><span translate="no">{row.name}</span>{row.me && <> (vous)</>}</span>
+                  <span className="sc-rank-name"><ClassmateName id={row.learnerId} name={row.name} me={row.me} enabled={!teacher} />{row.me && <> (vous)</>}</span>
                   <span className="sc-rank-value">{scoreText(row.score)}</span>
                 </li>
               ))}

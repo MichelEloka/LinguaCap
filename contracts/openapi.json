@@ -19689,6 +19689,42 @@
         }
       }
     },
+    "/classmates/{learnerId}": {
+      "get": {
+        "operationId": "getClassmateProfile",
+        "summary": "Profil d’un camarade et ses statistiques (Suivi)",
+        "description": "Réservé aux élèves (403 sinon), pour soi ou un camarade d’école active ou de classe active (404 sinon, sans dire si le compte existe). Montre « Prénom I. », photo, école et classes communes, niveau et part du parcours faite, séances faites, points et rangs de la semaine (école, au niveau visé du camarade, si le classement y est activé ; classes communes), série de jours, meilleurs scores aux jeux (et ceux de l’appelant) et bilan des défis en différé échangés entre les deux élèves. Jamais de résultat d’examen détaillé, de réponse ni de message. Un élève retiré du classement (Mon profil) ne montre que son identité, les liens communs et le bilan des défis : level, week, streak null ; ranks et games vides. Sans Apprentissage, streak, games et challenges manquent (null ou vides).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassmateProfile"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/classes/{classId}/leaderboards": {
       "get": {
         "operationId": "getClassLeaderboard",
@@ -50610,6 +50646,405 @@
           "hidden": {
             "type": "boolean",
             "description": "Élève retiré du classement (vu par le personnel seulement ; les autres élèves ne le voient pas)."
+          }
+        }
+      },
+      "ClassmateDuel": {
+        "type": "object",
+        "description": "Défi en différé échangé entre l’appelant et son camarade, vu par l’appelant : direction sent (lancé par l’appelant) ou received ; outcome won, lost, even (scores égaux), played (relevé sans score à battre), pending, declined, expired ou cancelled ; myScore et theirScore : scores de chacun (null tant qu’inconnus).",
+        "required": [
+          "id",
+          "game",
+          "direction",
+          "outcome",
+          "myScore",
+          "theirScore",
+          "targetScore",
+          "createdAt",
+          "dueAt"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "game": {
+            "$ref": "#/components/schemas/GameId"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "received"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "won",
+              "lost",
+              "even",
+              "played",
+              "pending",
+              "declined",
+              "expired",
+              "cancelled"
+            ]
+          },
+          "myScore": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "theirScore": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "targetScore": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ClassmateProfile": {
+        "type": "object",
+        "description": "Profil d’un camarade (EVO-151). name : « Prénom I. » (nom complet pour soi). hidden : le camarade s’est retiré du classement.",
+        "required": [
+          "learnerId",
+          "name",
+          "photoUrl",
+          "me",
+          "hidden",
+          "school",
+          "classes",
+          "level",
+          "week",
+          "ranks",
+          "streak",
+          "games",
+          "challenges",
+          "canMessage",
+          "canChallenge"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "school": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "levelCode"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "levelCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "level": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "currentLevel",
+                  "targetLevel",
+                  "progressPercent",
+                  "sessionsDone",
+                  "sessionsPlanned"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "currentLevel": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "targetLevel": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "progressPercent": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "sessionsDone": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "sessionsPlanned": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "week": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "points",
+                  "start"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "points": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "start": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ranks": {
+            "type": "array",
+            "description": "Rangs de la semaine : école (scope school, au niveau visé level du camarade) et classes communes (scope class) ; ex æquo au même rang ; total : élèves classés.",
+            "items": {
+              "type": "object",
+              "required": [
+                "scope",
+                "id",
+                "name",
+                "level",
+                "rank",
+                "total"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "school",
+                    "class"
+                  ]
+                },
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rank": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "streak": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "current",
+                  "best"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "current": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "best": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "games": {
+            "type": "array",
+            "description": "Meilleurs scores de tous les temps, jeu par jeu : best (le camarade), mine (l’appelant) ; null s’il n’a pas joué.",
+            "items": {
+              "type": "object",
+              "required": [
+                "game",
+                "best",
+                "mine"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "game": {
+                  "$ref": "#/components/schemas/GameId"
+                },
+                "best": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "mine": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "challenges": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "total",
+                  "won",
+                  "lost",
+                  "even",
+                  "played",
+                  "open",
+                  "recent"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "won": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "lost": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "even": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "played": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "open": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "recent": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "$ref": "#/components/schemas/ClassmateDuel"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canMessage": {
+            "type": "boolean",
+            "description": "Messages entre élèves ouverts entre les deux (même école, réglage de l’école)."
+          },
+          "canChallenge": {
+            "type": "boolean"
           }
         }
       },

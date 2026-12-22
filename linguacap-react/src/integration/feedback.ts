@@ -174,7 +174,7 @@ const areaTitles: Record<string, string> = {
   'learner.evaluations': 'Diagnostic, bilans et examens',
   'learner.missions': 'Missions écrites et orales',
   'learner.mots': 'Carnet de mots',
-  'learner.resultats': 'Mes résultats',
+  'learner.resultats': 'Mes progrès · Résultats',
   'learner.messages': 'Messages',
   'learner.questions': 'Questions sur le cours',
   'learner.professeurs': 'Annuaire des professeurs',
@@ -183,7 +183,7 @@ const areaTitles: Record<string, string> = {
   // EVO-127 : premières utilisations et fins de jeu ; EVO-130 : statistiques.
   'learner.examens-blancs': 'Examens blancs',
   'learner.certificats': 'Mes certificats',
-  'learner.statistiques': 'Mes statistiques',
+  'learner.statistiques': 'Mes progrès · Statistiques',
   'learner.jeux': 'Jeux',
   'teacher.vue-ensemble': 'Vue d’ensemble',
   'teacher.eleves': 'Mes élèves',

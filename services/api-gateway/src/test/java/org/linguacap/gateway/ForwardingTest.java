@@ -187,7 +187,9 @@ class ForwardingTest {
                     // classements d'une classe (classes/{id}/leaderboards), périmètres des classements.
                     + "|classes|learning/(games|challenges)|games/scopes"
                     // Lot C (EVO-122, EVO-126) : quiz en direct. EVO-137 : rencontres en ligne.
-                    + "|live|learning/meetings).*")) {
+                    + "|live|learning/meetings"
+                    // EVO-151 : profil d'un camarade.
+                    + "|classmates).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -993,6 +995,28 @@ class ForwardingTest {
         }
         authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + clazz).then().statusCode(404);
         authorized().contentType(ContentType.JSON).body("{}").when().put("/api/v1" + clazz + "/ranking").then().statusCode(404);
+    }
+
+    /** EVO-151 : profil d'un camarade (Suivi), sans filtre ni jeton ; aucune écriture. */
+    @Test
+    void leProfilDUnCamaradeEstRelayeSansFiltreNiJeton() {
+        String profile = "/classmates/" + USER_ID;
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1" + profile).then().statusCode(200).header("Cache-Control", "no-store");
+        assertTrue(Stub.HEADERS.containsKey("/v1" + profile), profile);
+        assertNull(Stub.HEADERS.get("/v1" + profile).get("authorization"), "aucun jeton vers " + profile);
+        for (String refused : new String[] {profile + "?period=week", profile + "?learnerId=" + USER_ID}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+            nothingRelayed(refused);
+        }
+        for (String unknown : new String[] {"/classmates", "/classmates/abc", profile + "/stats"}) {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + unknown).then().statusCode(404);
+            nothingRelayed(unknown);
+        }
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + profile).then().statusCode(404);
     }
 
     @Test

@@ -516,6 +516,7 @@ public class Gateway {
         if (LiveRoutes.target(path, method) != null) return assessment; // Lot C : quiz en direct (EVO-122, EVO-126).
         String games = GameRoutes.service(method, path); if (games != null) return games.equals(GameRoutes.TRACKING) ? tracking : learning;
         if (MeetingRoutes.learning(method, path)) return learning; // EVO-137 : rencontres en ligne prof-élève.
+        if (ClassmateRoutes.service(method, path) != null) return tracking; // EVO-151 : profil d'un camarade.
         if (method.equals("GET")) {
             if (path.equals("me") || path.equals("learners") || path.matches("learners/" + UUID_PATH)) return identity;
             if (path.equals("invitations") || path.equals("admin/users") || path.matches("admin/users/" + UUID_PATH)

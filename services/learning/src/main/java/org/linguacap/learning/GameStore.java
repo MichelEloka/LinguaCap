@@ -685,6 +685,27 @@ class GameStore {
         }
     }
 
+    /**
+     * Défis de camarade à camarade échangés entre deux élèves, dans un sens ou dans l'autre (profil d'un camarade,
+     * EVO-151), les plus récents d'abord.
+     */
+    static List<ChallengeRow> between(Connection connection, UUID first, UUID second, int limit) throws SQLException {
+        List<ChallengeRow> list = new ArrayList<>();
+        try (var query = connection.prepareStatement("select " + CHALLENGE + " from learning.challenges"
+                + " where scope_kind = 'learner' and ((author_id = ? and scope_id = ?) or (author_id = ? and scope_id = ?))"
+                + " order by created_at desc, id limit ?")) {
+            query.setObject(1, first);
+            query.setObject(2, second);
+            query.setObject(3, second);
+            query.setObject(4, first);
+            query.setInt(5, limit);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) list.add(challenge(rows));
+            }
+        }
+        return list;
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // Mot mystère du jour
 

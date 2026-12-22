@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartLine, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, UserPlus, UserRound, Users, MonitorSmartphone, Video } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartLine, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, UserPlus, UserRound, Users, MonitorSmartphone, Video } from 'lucide-react';
 import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
 import { signInHead } from '../../seo/app-heads';
@@ -60,9 +60,8 @@ const learnerLinks = [
   { path: '/espace/contrat', label: 'Mon contrat', icon: Handshake },
   // EVO-137 : rencontres en visio avec le professeur (sous « Plus » sur mobile).
   { path: '/espace/rencontres', label: 'Mes rencontres', icon: Video },
-  { path: '/espace/resultats', label: 'Mes résultats', icon: ChartNoAxesCombined },
-  // EVO-130 : statistiques (temps de travail, régularité, réussite, progression), sous « Plus » sur mobile.
-  { path: '/espace/statistiques', label: 'Mes statistiques', icon: ChartLine },
+  // EVO-152 : « Mes progrès » réunit les statistiques (EVO-130) et les résultats, sous « Plus » sur mobile.
+  { path: '/espace/progres', label: 'Mes progrès', icon: ChartLine },
   { path: '/espace/mots', label: 'Mon carnet de mots', icon: NotebookPen },
 ];
 

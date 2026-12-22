@@ -7921,6 +7921,62 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'et annoncée, annulation annoncée, direct sans animateur, rejeu et classements séparés, joueur enregistré anonyme, export.');
 }
 
+// --- Profil d'un camarade (EVO-151) ----------------------------------------------------------------------------------
+// Professeur seul, deux élèves de sa classe personnelle et un élève tiers. Profil lu par un camarade (« Prénom I. »,
+// classe commune, niveau visé, rang de la semaine dans la classe), son propre profil (sans défi ni bilan), refus au tiers
+// (404), au professeur (403) et pour un compte inconnu (404). Défi en différé compté dans le bilan des deux côtés (lancé,
+// reçu, en cours). Élève retiré du classement : ni niveau, ni points, ni rang, ni série, ni scores ; le bilan reste.
+{
+  const coach151 = await createStaff('camarades-prof', 'teacher');
+  const mia = await v4Learner('lk-151-mia', coach151.id);
+  const noa = await v4Learner('lk-151-noa', coach151.id);
+  const outsider151 = await v4Learner('lk-151-tiers');
+  await v7Path(mia, 'A2');
+  await v7Path(noa, 'A2');
+  const class151 = await post('/classes', coach151.token, { mode: 'target', levelCode: 'A2', learnerIds: [mia.id, noa.id],
+    clientId: randomUUID(), name: `Camarades ${suffix}` }, 201);
+
+  const seen151 = await api(`/classmates/${noa.id}`, mia.token);
+  assert.ok(/^\S+ [A-ZÀ-Ý]\.$/.test(seen151.name), `Camarade en « Prénom I. » (${seen151.name})`);
+  assert.deepEqual([seen151.learnerId, seen151.me, seen151.hidden, seen151.canChallenge, seen151.school],
+    [noa.id, false, false, true, null], 'Profil d’un camarade de classe');
+  assert.deepEqual(seen151.classes.map((item) => item.id), [class151.id], 'Classe commune');
+  assert.equal(seen151.level?.targetLevel, 'A2', 'Niveau visé du camarade');
+  assert.ok(seen151.week && Number.isInteger(seen151.week.points), 'Points de la semaine');
+  assert.ok(seen151.ranks.some((rank) => rank.scope === 'class' && rank.id === class151.id && rank.rank >= 1 && rank.total === 2),
+    `Rang de la semaine dans la classe (${JSON.stringify(seen151.ranks)})`);
+  assert.ok(seen151.streak && Number.isInteger(seen151.streak.current), 'Série de jours');
+  assert.deepEqual([seen151.challenges.total, seen151.challenges.recent.length], [0, 0], 'Aucun défi encore');
+  for (const key of ['answers', 'messages', 'results', 'exams']) assert.ok(!(key in seen151), `Jamais de ${key} sur le profil`);
+
+  const self151 = await api(`/classmates/${mia.id}`, mia.token);
+  assert.deepEqual([self151.me, self151.canChallenge, self151.canMessage, self151.challenges], [true, false, false, null],
+    'Son propre profil : ni défi, ni message, ni bilan');
+  await v4Hidden(`/classmates/${noa.id}`, outsider151.token, { statuses: [404] });
+  await v4Hidden(`/classmates/${noa.id}`, coach151.token, { statuses: [403] });
+  await v4Hidden(`/classmates/${randomUUID()}`, mia.token, { statuses: [404] });
+
+  // Défi en différé lancé depuis le profil : dans le bilan des deux élèves, chacun de son côté.
+  await post('/learning/challenges', mia.token, { game: 'articles', targetScore: 40, to: { kind: 'learner', id: noa.id },
+    dueInDays: 3, clientId: randomUUID() }, 201);
+  const sent151 = (await api(`/classmates/${noa.id}`, mia.token)).challenges;
+  assert.deepEqual([sent151.total, sent151.open, sent151.recent[0]?.direction, sent151.recent[0]?.outcome, sent151.recent[0]?.myScore],
+    [1, 1, 'sent', 'pending', 40], 'Défi lancé, en cours');
+  const received151 = (await api(`/classmates/${mia.id}`, noa.token)).challenges;
+  assert.deepEqual([received151.total, received151.recent[0]?.direction, received151.recent[0]?.theirScore], [1, 'received', 40],
+    'Défi reçu, objectif du camarade');
+
+  // Retiré du classement : identité, liens et bilan seulement.
+  await put('/me/ranking', noa.token, { hidden: true });
+  const hidden151 = await api(`/classmates/${noa.id}`, mia.token);
+  assert.deepEqual([hidden151.hidden, hidden151.level, hidden151.week, hidden151.ranks, hidden151.streak, hidden151.games,
+    hidden151.challenges.total], [true, null, null, [], null, [], 1], 'Élève retiré : ni niveau, ni points, ni rang, ni scores');
+  const hiddenSelf151 = await api(`/classmates/${noa.id}`, noa.token);
+  assert.ok(hiddenSelf151.me && hiddenSelf151.hidden && hiddenSelf151.level, 'Retiré : il voit toujours ses propres chiffres');
+  await put('/me/ranking', noa.token, { hidden: false });
+  console.log('✓ Profil d’un camarade (EVO-151) : camarades de classe, refus, défis, retrait du classement');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {

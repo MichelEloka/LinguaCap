@@ -102,9 +102,9 @@ function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment
             : ended
             ? <>
                 <Link className="btn btn-primary btn-lg ld-hero-action" to="/espace/accueil/objectif">Créer mon nouveau contrat <ArrowRight size={18} aria-hidden="true" /></Link>
-                <Link className="btn btn-ghost btn-lg" to="/espace/resultats">Voir mes résultats</Link>
+                <Link className="btn btn-ghost btn-lg" to="/espace/progres?onglet=resultats">Voir mes résultats</Link>
               </>
-            : <Link className="btn btn-primary btn-lg ld-hero-action" to={completed ? '/espace/resultats' : enrollment || path ? '/espace/planning' : '/espace/accueil'}>
+            : <Link className="btn btn-primary btn-lg ld-hero-action" to={completed ? '/espace/progres?onglet=resultats' : enrollment || path ? '/espace/planning' : '/espace/accueil'}>
                 {completed ? 'Voir mes résultats' : enrollment || path ? 'Voir mon planning' : 'Construire mon parcours'} <ArrowRight size={18} aria-hidden="true" /></Link>}
         </div>
       </div>
@@ -311,7 +311,7 @@ function ResultsPreview({ results, sessions }: { results: Grade[]; sessions: Ses
           </ul>
         </>
       )}
-      <Link className="text-link ld-card-link" to="/espace/resultats">Tous les résultats <ArrowRight size={15} aria-hidden="true" /></Link>
+      <Link className="text-link ld-card-link" to="/espace/progres?onglet=resultats">Tous les résultats <ArrowRight size={15} aria-hidden="true" /></Link>
     </Card>
   );
 }

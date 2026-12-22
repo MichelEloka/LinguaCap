@@ -14,6 +14,7 @@ import {
 } from '../../integration/schools';
 import type { LevelCode } from '../../integration/v2';
 import { errorText } from '../exchanges/common';
+import { ClassmateName } from '../classmate/ClassmateLink';
 
 const periods: { value: RankingPeriod; label: string }[] = [{ value: 'progress', label: 'Progression' }, { value: 'week', label: 'Cette semaine' }];
 const valueText = (row: RankingRow, period: RankingPeriod) => (period === 'week' ? `${row.value} pts` : `${row.value} %`);
@@ -50,7 +51,7 @@ export function RankingPanel({ token, school, learner }: { token: string; school
             <li key={row.learnerId} className={`sc-rank${row.me ? ' is-me' : ''}`} aria-current={row.me ? 'true' : undefined}>
               <span className="sc-rank-number">{row.rank}{shared(row.rank) && <small>ex æquo</small>}</span>
               <Avatar name={row.name} src={row.photoUrl} id={row.learnerId} size={32} />
-              <span className="sc-rank-name"><span translate="no">{row.name}</span>{row.me && <> (vous)</>}</span>
+              <span className="sc-rank-name"><ClassmateName id={row.learnerId} name={row.name} me={row.me} enabled={learner} />{row.me && <> (vous)</>}</span>
               <span className="sc-rank-value">{valueText(row, period)}</span>
             </li>
           ))}
@@ -78,7 +79,7 @@ export function ClassmatesPanel({ token, school, onWrite }: { token: string; sch
           <div className="sc-mate-head">
             <Avatar name={mate.name} src={mate.photoUrl} id={mate.learnerId} size={40} />
             <span>
-              <strong><span translate="no">{mate.name}</span>{mate.me && <> (vous)</>}</strong>
+              <strong><ClassmateName id={mate.learnerId} name={mate.name} me={mate.me} />{mate.me && <> (vous)</>}</strong>
               <small>{mate.targetLevel ? <>Vise le niveau <span className="sc-level">{mate.targetLevel}</span></> : 'Niveau visé non choisi'}</small>
             </span>
           </div>

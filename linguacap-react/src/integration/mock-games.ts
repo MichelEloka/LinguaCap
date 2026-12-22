@@ -887,3 +887,44 @@ export const routes: Route[] = [
 
 /** Essais : nom d'un compte simulé (aucun usage hors du simulateur). */
 export const mockGamesUser = (id: string) => userById(id)?.displayName ?? null;
+
+/**
+ * EVO-151 : chiffres des jeux pour le profil d'un camarade (comme `ClassmateRules` d'Apprentissage) : meilleurs scores de
+ * tous les temps des deux élèves, et défis de camarade à camarade échangés entre eux, issue vue par celui qui regarde.
+ */
+export function classmateGames(viewerId: string, learnerId: string) {
+  const store = data();
+  const bestOf = (id: string, game: GameId) => store.bests.find((item) => item.learnerId === id && item.game === game && item.period === 'all')?.score ?? null;
+  const games = ALL_GAMES.map((game) => ({ game, best: bestOf(learnerId, game), mine: viewerId === learnerId ? null : bestOf(viewerId, game) }))
+    .filter((item) => item.best !== null || item.mine !== null);
+  const between = viewerId === learnerId ? [] : store.challenges
+    .filter((item) => item.scopeKind === 'learner' && ((item.authorId === viewerId && item.scopeId === learnerId) || (item.authorId === learnerId && item.scopeId === viewerId)))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const recent = between.slice(0, 200).map((challenge) => {
+    const author = challenge.authorId === viewerId;
+    const entry = store.entries.find((item) => item.challengeId === challenge.id && item.learnerId === challenge.scopeId) ?? null;
+    const open = isOpen(challenge);
+    let outcome: 'won' | 'lost' | 'even' | 'played' | 'pending' | 'declined' | 'expired' | 'cancelled';
+    if (challenge.status === 'cancelled') outcome = 'cancelled';
+    else if (!entry || entry.status === 'pending') outcome = open ? 'pending' : 'expired';
+    else if (entry.status === 'declined' || entry.status === 'expired') outcome = entry.status;
+    else if (entry.status === 'won') outcome = author ? 'lost' : 'won';
+    else if (challenge.targetScore === null || entry.bestScore === null) outcome = 'played';
+    else if (entry.bestScore === challenge.targetScore) outcome = 'even';
+    else outcome = author ? 'won' : 'lost';
+    const theirs = entry?.bestScore ?? null;
+    return {
+      id: challenge.id, game: challenge.game, direction: author ? 'sent' as const : 'received' as const, outcome,
+      myScore: author ? challenge.targetScore : theirs, theirScore: author ? theirs : challenge.targetScore, targetScore: challenge.targetScore,
+      createdAt: challenge.createdAt, dueAt: challenge.dueAt,
+    };
+  });
+  const count = (outcome: string) => recent.filter((item) => item.outcome === outcome).length;
+  return {
+    games,
+    challenges: {
+      total: recent.length, won: count('won'), lost: count('lost'), even: count('even'), played: count('played'), open: count('pending'),
+      recent: recent.slice(0, 5),
+    },
+  };
+}

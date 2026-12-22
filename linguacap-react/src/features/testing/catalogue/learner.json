@@ -39,7 +39,7 @@
     },
     {
       "id": "resultats",
-      "title": "Mes résultats"
+      "title": "Mes progrès · Résultats"
     },
     {
       "id": "mots",
@@ -103,7 +103,7 @@
     },
     {
       "id": "statistiques",
-      "title": "Mes statistiques"
+      "title": "Mes progrès · Statistiques"
     },
     {
       "id": "jeux",
@@ -120,6 +120,10 @@
     {
       "id": "rencontres",
       "title": "Mes rencontres"
+    },
+    {
+      "id": "camarades",
+      "title": "Profil d’un camarade"
     }
   ],
   "features": [
@@ -358,7 +362,7 @@
         "Ouvrir « Aujourd’hui » et lire « Derniers résultats ».",
         "Cliquer « Tous les résultats »."
       ],
-      "expected": "La carte montre le score moyen et une courbe des derniers scores ; le lien ouvre « Mes résultats »."
+      "expected": "La carte montre le score moyen et une courbe des derniers scores ; le lien ouvre l’onglet « Résultats » de « Mes progrès »."
     },
     {
       "id": "learner.aujourdhui.derniers-messages",
@@ -789,7 +793,7 @@
         "Cliquer « Refaire l’exercice ».",
         "Répondre et valider."
       ],
-      "expected": "L’exercice se vide ; le nouveau score est enregistré et visible dans « Mes résultats »."
+      "expected": "L’exercice se vide ; le nouveau score est enregistré et visible dans « Mes progrès », onglet « Résultats »."
     },
     {
       "id": "learner.bibliotheque.entrainement-commencer",
@@ -2212,9 +2216,9 @@
       "id": "learner.resultats.synthese",
       "area": "resultats",
       "title": "Lire la synthèse de mes résultats",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
-        "Ouvrir « Mes résultats ».",
+        "Ouvrir « Mes progrès », onglet « Résultats ».",
         "Lire la carte « Synthèse »."
       ],
       "expected": "L’anneau « Score moyen » et « Seuil de réussite : 70 % » s’affichent avec « Exercices corrigés », « Réussis », « Meilleur score » et « Dernier score » (avec son écart)."
@@ -2223,9 +2227,9 @@
       "id": "learner.resultats.evolution",
       "area": "resultats",
       "title": "Voir l’évolution de mes derniers scores",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
-        "Ouvrir « Mes résultats ».",
+        "Ouvrir « Mes progrès », onglet « Résultats ».",
         "Lire la carte « Évolution »."
       ],
       "expected": "Les 12 derniers scores s’affichent en barres, distinguées « Réussi » ou « À reprendre (moins de 70 %) »."
@@ -2234,7 +2238,7 @@
       "id": "learner.resultats.corrige",
       "area": "resultats",
       "title": "Ouvrir le corrigé d’un exercice depuis mes résultats",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
         "Dans « Tous mes résultats », cliquer une ligne.",
         "Lire le panneau « Corrigé de l’exercice »."
@@ -2245,7 +2249,7 @@
       "id": "learner.resultats.a-revoir",
       "area": "resultats",
       "title": "Repérer les exercices à revoir ou en attente",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
         "Ouvrir « Tous mes résultats ».",
         "Repérer les badges « À revoir » et « En attente de validation ».",
@@ -2257,9 +2261,9 @@
       "id": "learner.resultats.missions",
       "area": "resultats",
       "title": "Suivre mes missions dans « Mes missions »",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
-        "Ouvrir « Mes résultats ».",
+        "Ouvrir « Mes progrès », onglet « Résultats ».",
         "Dans « Mes missions », lire l’état de chaque mission (Brouillon, Envoyée, Validée, À reprendre).",
         "Cliquer « Ouvrir la mission … »."
       ],
@@ -2269,7 +2273,7 @@
       "id": "learner.resultats.criteres",
       "area": "resultats",
       "title": "Voir mes moyennes par critère de grille",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
         "Avoir au moins une mission corrigée sur grille.",
         "Lire « Mes critères sur la grille »."
@@ -2280,11 +2284,11 @@
     {
       "id": "learner.resultats.vide",
       "area": "resultats",
-      "title": "Voir « Mes résultats » sans aucun exercice fait",
-      "where": "/espace/resultats",
+      "title": "Voir l’onglet « Résultats » de « Mes progrès » sans aucun exercice fait",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
         "Se connecter avec un élève qui n’a fait aucun exercice.",
-        "Ouvrir « Mes résultats » et cliquer « Aller à mes séances »."
+        "Ouvrir « Mes progrès », onglet « Résultats », et cliquer « Aller à mes séances »."
       ],
       "expected": "Un message explique que les résultats viendront ; le bouton ouvre les séances.",
       "condition": "Aucun exercice corrigé"
@@ -4408,7 +4412,7 @@
         "Sur téléphone, toucher « Plus ».",
         "Toucher « Mes cartes »."
       ],
-      "expected": "Le menu complet s’ouvre (Exercices, Mes cartes, Mon contrat, Mes résultats, Mon carnet de mots…), puis se referme sur la page choisie."
+      "expected": "Le menu complet s’ouvre (Exercices, Mes cartes, Mon contrat, Mes progrès, Mon carnet de mots…), puis se referme sur la page choisie."
     },
     {
       "id": "learner.telephone.pages",
@@ -4769,9 +4773,9 @@
       "id": "learner.statistiques.temps",
       "area": "statistiques",
       "title": "Temps de travail par jour, semaine et mois",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
-        "Ouvrir « Mes statistiques » depuis le menu.",
+        "Ouvrir « Mes progrès » depuis le menu (onglet « Statistiques »).",
         "Dans « Temps de travail », passer de « Jours » à « Semaines » puis « Mois ».",
         "Ouvrir « Voir les données en tableau »."
       ],
@@ -4782,7 +4786,7 @@
       "id": "learner.statistiques.comparaison",
       "area": "statistiques",
       "title": "Comparaison avec la période précédente",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
         "Lire les quatre tuiles du haut : temps de travail (7 jours), séances, activités et jours actifs (30 jours).",
         "Comparer avec la période précédente indiquée sous chaque chiffre."
@@ -4794,7 +4798,7 @@
       "id": "learner.statistiques.regularite",
       "area": "statistiques",
       "title": "Régularité : série et calendrier de cinq semaines",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
         "Lire la carte « Régularité »."
       ],
@@ -4805,7 +4809,7 @@
       "id": "learner.statistiques.reussite",
       "area": "statistiques",
       "title": "Réussite par compétence et par type d’exercice",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
         "Lire « Réussite par compétence » (compréhension écrite et orale, expression écrite et orale).",
         "Lire « Réussite par type d’exercice »."
@@ -4817,7 +4821,7 @@
       "id": "learner.statistiques.progression",
       "area": "statistiques",
       "title": "Progression, examens et cartes",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
         "Lire « Progression », « Examens » et « Cartes de révision »."
       ],
@@ -4828,9 +4832,9 @@
       "id": "learner.statistiques.telephone",
       "area": "statistiques",
       "title": "Statistiques sur téléphone et en thème sombre",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
-        "Ouvrir « Mes statistiques » sur un téléphone (sous « Plus »), puis en thème sombre."
+        "Ouvrir « Mes progrès » sur un téléphone (sous « Plus »), puis en thème sombre."
       ],
       "expected": "Aucune barre de défilement horizontale ; le graphique montre une semaine ; les compétences s’affichent en blocs avec le nom de chaque source ; couleurs lisibles en thème sombre.",
       "condition": "Aucune"
@@ -5342,15 +5346,87 @@
     {
       "id": "learner.rencontres.statistiques",
       "area": "rencontres",
-      "title": "Voir la régularité de mes rencontres dans mes statistiques",
-      "where": "/espace/statistiques",
+      "title": "Voir la régularité de mes rencontres dans Mes progrès",
+      "where": "/espace/progres",
       "steps": [
-        "Ouvrir « Mes statistiques ».",
+        "Ouvrir « Mes progrès », onglet « Statistiques ».",
         "Lire la carte « Rencontres en visio »."
       ],
       "expected": "La carte indique les semaines avec une rencontre sur les huit dernières, le nombre de rencontres tenues, la dernière et la prochaine rencontre.",
       "condition": "élève suivi par un professeur, au moins une rencontre",
       "only": "suivi"
+    },
+    {
+      "id": "learner.statistiques.progres",
+      "area": "statistiques",
+      "title": "Mes progrès : statistiques et résultats sur une seule page",
+      "where": "/espace/progres",
+      "steps": [
+        "Ouvrir « Mes progrès » depuis le menu.",
+        "Passer de l’onglet « Statistiques » à l’onglet « Résultats », puis revenir.",
+        "Ouvrir les anciennes adresses /espace/statistiques et /espace/resultats (ou un ancien avis « Retour sur votre mission »)."
+      ],
+      "expected": "Une seule entrée « Mes progrès » dans le menu (plus de « Mes résultats » ni de « Mes statistiques ») ; l’onglet choisi reste dans l’adresse ; les anciennes adresses ouvrent le bon onglet.",
+      "condition": "Aucune"
+    },
+    {
+      "id": "learner.camarades.ouvrir",
+      "area": "camarades",
+      "title": "Ouvrir le profil d’un camarade",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Dans « Mon école », onglet « Camarades », cliquer sur le nom d’un camarade.",
+        "Revenir, puis ouvrir un camarade depuis le classement de l’école, celui d’une classe (« Mes classes ») et celui d’un jeu (« Jeux » › « Classements »)."
+      ],
+      "expected": "La page du camarade montre « Prénom I. », sa photo, l’école et les classes en commun, son niveau et sa progression, ses séances faites, ses points et son rang de la semaine, sa série de jours, ses meilleurs scores à côté des vôtres et le bilan de vos défis. Aucun résultat d’examen détaillé, aucune réponse, aucun message.",
+      "condition": "Élève d’une école ou d’une classe avec d’autres élèves"
+    },
+    {
+      "id": "learner.camarades.defier",
+      "area": "camarades",
+      "title": "Défier un camarade depuis son profil",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Ouvrir le profil d’un camarade.",
+        "Cliquer « Défier », choisir un jeu, puis lancer le défi."
+      ],
+      "expected": "Le camarade est déjà choisi ; le défi lancé apparaît dans le bilan « Vos défis » du profil et dans « Jeux » › « Défis » ; le camarade reçoit un avis.",
+      "condition": "Élève d’une école ou d’une classe avec d’autres élèves"
+    },
+    {
+      "id": "learner.camarades.retire",
+      "area": "camarades",
+      "title": "Profil d’un camarade retiré du classement",
+      "where": "/espace/profil?onglet=preferences",
+      "steps": [
+        "Avec un premier élève, se retirer du classement dans « Mon profil » › « Préférences ».",
+        "Avec un camarade de sa classe, ouvrir son profil (lien direct, défi ou conversation)."
+      ],
+      "expected": "Le profil ne montre que le nom, la photo, ce que les deux élèves ont en commun et le bilan des défis entre eux : ni niveau, ni points, ni rang, ni série, ni scores.",
+      "condition": "Deux comptes élèves de la même classe"
+    },
+    {
+      "id": "learner.camarades.moi",
+      "area": "camarades",
+      "title": "Voir son propre profil comme ses camarades",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Dans la liste des camarades ou un classement, repérer sa propre ligne « (vous) ».",
+        "Ouvrir son profil par l’adresse /espace/camarades/ suivie de son identifiant (ou depuis un avis)."
+      ],
+      "expected": "La page indique « Votre profil vu par vos camarades », sans « Défier » ni « Écrire » ; si vous êtes retiré du classement, elle rappelle ce que les autres ne voient pas.",
+      "condition": "Élève d’une école ou d’une classe"
+    },
+    {
+      "id": "learner.camarades.telephone",
+      "area": "camarades",
+      "title": "Profil d’un camarade sur téléphone et en thème sombre",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Ouvrir le profil d’un camarade sur un téléphone, puis en thème sombre."
+      ],
+      "expected": "Aucune barre de défilement horizontale ; les boutons « Défier » et « Écrire » se partagent la largeur ; le bilan des défis passe sur deux colonnes ; couleurs lisibles en thème sombre.",
+      "condition": "Élève d’une école ou d’une classe avec d’autres élèves"
     }
   ]
 }

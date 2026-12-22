@@ -199,7 +199,7 @@ test('390 px : annuaire, fiche en feuille du bas, demandes du professeur, sans d
   await expect(learnerBar.getByRole('link')).toHaveText([/Aujourd’hui/, /Planning/, /Bibliothèque/, /Messages/]);
   await learnerBar.getByRole('button', { name: 'Plus' }).click();
   const sections = page.getByRole('navigation', { name: 'Sections de l’application' });
-  await expect(sections.getByRole('link')).toHaveText([/Exercices/, /Mes cartes/, /Jeux/, /Mon contrat/, /Professeurs/, /Mon école/, /Mes résultats/, /Mes statistiques/, /Mon carnet de mots/]);
+  await expect(sections.getByRole('link')).toHaveText([/Exercices/, /Mes cartes/, /Jeux/, /Mon contrat/, /Professeurs/, /Mon école/, /Mes progrès/, /Mon carnet de mots/]);
   // Bouton du panneau (le fond assombri peut être recouvert par le panneau selon la hauteur des polices).
   await page.getByRole('button', { name: 'Fermer le menu' }).click();
   await expect(learnerBar.getByRole('button', { name: 'Plus' })).toHaveAttribute('aria-expanded', 'false');

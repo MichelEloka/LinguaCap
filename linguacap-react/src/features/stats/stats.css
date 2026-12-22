@@ -123,3 +123,7 @@
   .st-exam-list li { grid-template-columns: auto minmax(0, 1fr); }
   .st-exam-list li .st-meter { grid-column: 2; }
 }
+
+/* « Mes progrès » (EVO-152) : titre, onglets, puis la vue de l'onglet. */
+.pg-page > .page-heading { margin-bottom: 0; }
+.pg-page > .kit-tabs { margin-top: -.25rem; }

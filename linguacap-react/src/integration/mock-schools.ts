@@ -1218,6 +1218,18 @@ export function gameSchoolOf(profileId: string) {
   };
 }
 
+/**
+ * EVO-151 : ce que le profil d'un camarade lit de l'école (comme Suivi) : nom complet, niveau visé, part du parcours faite,
+ * points de la semaine, retrait du classement, et si l'appelant peut lui écrire (règles des messages entre élèves).
+ */
+export function schoolMateOf(actor: UserRec, learnerId: string) {
+  const stats = statsOf(learnerId);
+  return {
+    name: nameOf(learnerId), photoUrl: photoOf(learnerId), targetLevel: stats.targetLevel, progress: stats.progress, week: stats.week,
+    hidden: data().rankingHidden.includes(learnerId), canMessage: actor.id !== learnerId && peerRefusal(actor, learnerId) === null,
+  };
+}
+
 /** POST /reports : message entre élèves ou publication du fil, lus avec les droits de l'appelant (pas les siens). */
 function reportSchoolContent(context: Context) {
   const { actor, body } = context;

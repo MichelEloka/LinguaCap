@@ -3873,6 +3873,8 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-instructions', import('./mock-instructions')),
     // Lot B (EVO-121, EVO-123) : jeux, défis, mot du jour, classements (après mock-cards, dont il lit les sources).
     load('mock-games', import('./mock-games')),
+    // EVO-151 : profil d'un camarade (routes propres ; lit les écoles, les classes, les jeux et la série).
+    load('mock-classmates', import('./mock-classmates')),
     // EVO-137 : rencontres en ligne prof-élève (routes propres ; avis par mock-exchanges).
     load('mock-meetings', import('./mock-meetings')),
   ]).then((lists) => lists.flat());
