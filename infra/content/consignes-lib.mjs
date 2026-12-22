@@ -35,16 +35,27 @@ export const hasMarker = (value) => typeof value === 'string' && /(^|\s)\[fr\??\
 const FRENCH_WORDS = /(?<!\p{L})(?:le|la|les|une|est|sont|pas|vous|nous|que|qui|quel|quelle|quels|quelles|dans|avec|pour|sur|aux|cette|elle|ne|et|un|ce|il|ou|au|se|en|puis|des|du|à|où|l|d|qu|c|n|j|s)(?=[\s’'.,;:!?)]|$)/giu;
 const FRENCH_LETTERS = /[éèêàçùœâîôû]/giu;
 const QUOTED = /„[^“”"]*[“”"]|»[^«]*«|«[^»]*»|"[^"]*"|‹[^›]*›/g;
+/** Autres mots-outils français, absents de l'allemand (possessifs, prépositions, articles contractés). */
+const MORE_FRENCH = /(?<!\p{L})(?:de|ses|son|sa|mes|mon|ma|tes|ton|ta|nos|notre|vos|votre|leur|leurs|chez|ces|par|sans|très|plus|entre|vers|ou|et|quand|comment|pourquoi|quoi|dire|demander|relier|deux|trois|quatre|cinq|poliment|aussi|comme|mais|donc|\p{L}+ez)(?!\p{L})/giu;
+/** Typographie française : espace avant « : », « ? », « ! » ou « ; ». */
+const FRENCH_SPACING = /\s[:?!;](?:\s|$)/u;
 export function frenchClues(value) {
   const plain = String(value ?? '').replace(QUOTED, ' ');
   return (plain.match(FRENCH_WORDS)?.length ?? 0) + Math.min(1, plain.match(FRENCH_LETTERS)?.length ?? 0);
 }
-/** Un texte qui porte du français à traduire (deux indices au moins, ou un seul pour un texte de trois mots au plus). */
+/**
+ * Un texte qui porte du français à traduire : deux indices au moins ; pour un texte court (six mots au plus), un mot-outil
+ * français ou la typographie française suffit.
+ */
 export function needsGerman(value) {
   const plain = String(value ?? '').replace(QUOTED, ' ').trim();
   if (!plain) return false;
   const clues = frenchClues(plain);
-  return clues >= 2 || (clues === 1 && plain.split(/\s+/).length <= 3 && /[éèêàçùœ]/iu.test(plain));
+  if (clues >= 2) return true;
+  const words = plain.split(/\s+/).length;
+  const extra = (plain.match(MORE_FRENCH)?.length ?? 0) + (FRENCH_SPACING.test(plain) ? 1 : 0);
+  if (clues + extra >= 2) return true;
+  return words <= 6 && (clues + extra >= 1) && (extra > 0 || /[éèêàçùœ]/iu.test(plain) || /(?<!\p{L})(?:le|la|les|une|un|des|du|en|au|aux)(?!\p{L})/iu.test(plain));
 }
 
 // --- Marqueurs des niveaux B -------------------------------------------------------------------------------------------

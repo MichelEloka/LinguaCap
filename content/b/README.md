@@ -75,6 +75,8 @@ Une grille s’adapte en gardant ses identifiants et son total de 20 points : `c
 
 ## Consignes bilingues
 
+À l’import (EVO-128, `infra/content/consignes-lib.mjs`), un énoncé, une consigne de mission ou le premier paragraphe d’une description ou d’une consigne de partie marqués sont séparés : le français va dans `prompt` (ou `description`, `instructions`), l’allemand dans `promptDe` (`descriptionDe`, `instructionsDe`). L’élève voit l’allemand avec « Traduire », ou le français s’il a choisi « Consignes en français » ; `[fr]` (B1) et `[fr?]` (B2) ne changent plus que la règle d’écriture ci-dessous. Les autres textes marqués (leçons, explications, listes de vérification, grilles) gardent l’affichage d’avant.
+
 - **Même ligne** : `Lesen Sie den Text. [fr] Lisez le texte.` (allemand, espace, marqueur, espace, français).
 - **Ligne seule** : une ligne qui commence par `[fr] ` traduit le bloc qui la précède immédiatement (intertitre, paragraphe, puce), sans ligne vide entre les deux :
 
