@@ -8,6 +8,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Archive, ArchiveRestore, Gauge, PencilLine, UserMinus, UserPlus, UserRoundCog, UsersRound } from 'lucide-react';
 import { EmptyState } from '../../components/ui';
 import { Avatar, Callout, Card, SkeletonCard, useToast } from '../../design/kit';
+import { TextAreaField, TextField } from '../../design/kit-form';
 import { levelCodes, type LevelCode } from '../../integration/v2';
 import {
   addClassMembers, archiveClass, classLimits, fetchCandidates, removeClassMember, restoreClass, updateClass,
@@ -60,14 +61,10 @@ function NameCard({ token, clazz, onChange }: { token: string; clazz: ClassDetai
   return (
     <Card title="Nom et description" icon={<PencilLine size={18} />}>
       <form className="cl-form" onSubmit={save}>
-        <label htmlFor={ids.name}>Nom de la classe
-          <input id={ids.name} value={name} maxLength={classLimits.nameMax} onChange={(event) => setName(event.target.value)} />
-        </label>
-        <label htmlFor={ids.description}>Description (facultative)
-          <textarea id={ids.description} rows={3} maxLength={classLimits.descriptionMax} value={description}
-            onChange={(event) => setDescription(event.target.value)} />
-        </label>
-        <small className="cl-count">{description.length} / {classLimits.descriptionMax}</small>
+        <TextField id={ids.name} label="Nom de la classe" value={name} maxLength={classLimits.nameMax}
+          counter={{ value: name.length, max: classLimits.nameMax }} onChange={(event) => setName(event.target.value)} />
+        <TextAreaField id={ids.description} label="Description" optional rows={3} maxLength={classLimits.descriptionMax} value={description} showCount
+          onChange={(event) => setDescription(event.target.value)} />
         {action.error && <div role="alert"><Callout tone="warning">{action.error}</Callout></div>}
         <div className="sc-row is-end">
           <button type="submit" className="btn btn-primary btn-sm" disabled={!changed || name.trim().length < classLimits.nameMin || Boolean(action.busy)}>

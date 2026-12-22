@@ -9,11 +9,12 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Check, Copy, Crown, Eye, Handshake, ImagePlus, Inbox, KeyRound, LogOut, MailPlus, Palette, PencilLine, RefreshCw, RotateCw, Send, Settings2, Trash2,
-  UserMinus, UsersRound, X,
+  Check, Copy, Crown, Eye, Handshake, ImagePlus, Inbox, KeyRound, LogOut, Mail, MailPlus, Palette, PencilLine, RefreshCw, RotateCw, School, Send,
+  Settings2, Trash2, UserMinus, UserRound, UsersRound, X,
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { Avatar, Callout, Card, Segmented, useToast } from '../../design/kit';
+import { SubmitButton, TextAreaField, TextField } from '../../design/kit-form';
 import { applyPalette, schoolColorNames, schoolColors, schoolColorSwatches, type SchoolColor } from '../../design/palette';
 import { requestApi, type Profile } from '../../integration/api';
 import { useLive } from '../../integration/live';
@@ -70,16 +71,13 @@ function IdentityCard({ token, school, onChange }: { token: string; school: Scho
         <PencilLine size={15} aria-hidden="true" /> Modifier</button> : undefined}>
       {editing ? (
         <form className="sc-form" onSubmit={(event) => void save(event)}>
-          <label>Nom de l’école
-            <input value={name} required minLength={3} maxLength={80} onChange={(event) => setName(event.target.value)} />
-          </label>
-          <label>Présentation
-            <textarea value={description} maxLength={1000} rows={5} onChange={(event) => setDescription(event.target.value)} />
-          </label>
-          <span className="sc-count" aria-hidden="true">{`${[...description].length} / 1000`}</span>
+          <TextField label="Nom de l’école" value={name} required minLength={3} maxLength={80} icon={<School size={17} />}
+            counter={{ value: [...name].length, max: 80 }} onChange={(event) => setName(event.target.value)} />
+          <TextAreaField label="Présentation" value={description} maxLength={1000} rows={5} maxRows={12}
+            counter={{ value: [...description].length, max: 1000 }} onChange={(event) => setDescription(event.target.value)} />
           {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
           <div className="sc-row">
-            <button type="submit" className="btn btn-primary" disabled={busy}><Check size={16} aria-hidden="true" /> {busy ? 'Enregistrement…' : 'Enregistrer'}</button>
+            <SubmitButton busy={busy} icon={<Check size={16} aria-hidden="true" />}>Enregistrer</SubmitButton>
             <button type="button" className="btn btn-outline" onClick={() => setEditing(false)}>Annuler</button>
           </div>
         </form>
@@ -502,18 +500,14 @@ function InviteTeacherDialog({ token, school, onClose, onSent }: {
           <li>Professeur déjà inscrit : il reçoit l’invitation dans LinguaKlar et par e-mail, puis l’accepte ou la refuse. Ses élèves le suivent dans l’école.</li>
           <li>{`L’invitation expire au bout de ${teacherInvitationLimits.days} jours.`}</li>
         </ul>
-        <label>Adresse e-mail
-          <input type="email" value={email} maxLength={teacherInvitationLimits.emailMax} autoComplete="off" spellCheck={false}
-            placeholder="prenom.nom@exemple.fr" onChange={(event) => setEmail(event.target.value)} />
-        </label>
-        <label>Nom affiché
-          <input value={name} maxLength={teacherInvitationLimits.nameMax} autoComplete="off" placeholder="Prénom Nom"
-            onChange={(event) => setName(event.target.value)} />
-        </label>
+        <TextField label="Adresse e-mail" type="email" inputMode="email" value={email} maxLength={teacherInvitationLimits.emailMax} autoComplete="off"
+          spellCheck={false} icon={<Mail size={17} />} placeholder="prenom.nom@exemple.fr" onChange={(event) => setEmail(event.target.value)} />
+        <TextField label="Nom affiché" value={name} maxLength={teacherInvitationLimits.nameMax} autoComplete="off" placeholder="Prénom Nom"
+          icon={<UserRound size={17} />} onChange={(event) => setName(event.target.value)} />
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
         <div className="sc-row is-end">
           <button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}><Send size={16} aria-hidden="true" /> {busy ? 'Envoi…' : 'Envoyer l’invitation'}</button>
+          <SubmitButton busy={busy} busyLabel="Envoi…" icon={<Send size={16} aria-hidden="true" />}>Envoyer l’invitation</SubmitButton>
         </div>
       </form>
     </Dialog>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState, PageHeading } from '../../components/ui';
 import { Avatar, Callout, Drawer, Facts, SearchField, Segmented, SkeletonCard, Toolbar, useToast } from '../../design/kit';
+import { Field, TextAreaField } from '../../design/kit-form';
 import { schoolColorNames, schoolColors, schoolColorSwatches, type SchoolColor } from '../../design/palette';
 import { hasRight, rightDetails } from '../../integration/admin-rights';
 import type { Profile } from '../../integration/api';
@@ -409,12 +410,13 @@ function EditSchoolForm({ school, token, onCancel, onSaved }: {
 
   return (
     <form className="admin-form" onSubmit={submit} noValidate>
-      <label>Nom de l’école
-        <input ref={first} value={name} maxLength={SCHOOL_LIMITS.nameMax} onChange={(event) => setName(event.target.value)} />
-      </label>
-      <label>Description
-        <textarea rows={4} value={description} maxLength={SCHOOL_LIMITS.descriptionMax} onChange={(event) => setDescription(event.target.value)} />
-      </label>
+      <Field label="Nom de l’école" counter={{ value: name.length, max: SCHOOL_LIMITS.nameMax }}>
+        {(control) => (
+          <input ref={first} {...control} className="kit-control" value={name} maxLength={SCHOOL_LIMITS.nameMax} onChange={(event) => setName(event.target.value)} />
+        )}
+      </Field>
+      <TextAreaField label="Description" rows={4} maxRows={10} value={description} maxLength={SCHOOL_LIMITS.descriptionMax} showCount
+        onChange={(event) => setDescription(event.target.value)} />
       <fieldset className="sc-colors">
         <legend className="admin-field-label">Couleur principale</legend>
         {schoolColors.map((value) => (

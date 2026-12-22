@@ -212,7 +212,7 @@ button.acct-row:focus-visible { outline: none; box-shadow: inset var(--ring); }
 .acct-checks li { display: flex; align-items: center; gap: .45rem; color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; }
 .acct-checks li svg { flex-shrink: 0; color: var(--brand); }
 .acct-checks li span { margin-left: auto; color: var(--subtle); font-size: var(--text-xs); }
-.acct-decision label { display: grid; gap: .35rem; }
+.acct-decision label:not([class*="kit-"]) { display: grid; gap: .35rem; }
 
 .acct-steps { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .acct-steps li { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .55rem; border: 1px solid var(--line); border-radius: var(--r-full);
