@@ -433,13 +433,25 @@
     {
       "id": "follower.messages.liste-conversations",
       "area": "messages",
-      "title": "Liste des conversations : un fil par élève suivi",
+      "title": "Liste des conversations : un fil par élève suivi, et l’équipe LinguaKlar",
       "where": "/espace/messages",
       "steps": [
         "Cliquer « Messages » sur ordinateur.",
         "Lire la liste « Conversations »."
       ],
-      "expected": "Seuls les fils avec les élèves suivis apparaissent, chacun avec « Vous suivez ses progrès · parent », l’aperçu du dernier message (« Vous : … ») et ses non-lus ; le premier fil s’ouvre à droite et l’adresse contient « ?fil= »."
+      "expected": "Les fils avec les élèves suivis apparaissent, chacun avec « Vous suivez ses progrès · parent », l’aperçu du dernier message (« Vous : … ») et ses non-lus, ainsi que la conversation « L’équipe LinguaKlar » quand l’équipe vous a écrit ; le premier fil s’ouvre à droite et l’adresse contient « ?fil= »."
+    },
+    {
+      "id": "follower.messages.equipe-linguaklar",
+      "area": "messages",
+      "title": "Lire et répondre à un message de l’équipe LinguaKlar",
+      "where": "/espace/messages",
+      "steps": [
+        "Après un message de l’équipe, ouvrir l’avis de la cloche (ou la notification de l’appareil).",
+        "Lire le message, puis répondre dans la conversation « L’équipe LinguaKlar »."
+      ],
+      "expected": "L’avis « Nouveau message de l’équipe LinguaKlar » (sans le texte du message) ouvre la conversation ; le message est signé « L’équipe LinguaKlar ». Votre réponse part dans la même conversation et l’équipe voit « Lu ».",
+      "condition": "L’équipe LinguaKlar vous a écrit"
     },
     {
       "id": "follower.messages.fil-vide",
