@@ -168,6 +168,8 @@ export function MonthView({ period, events, today, active, compact, onActive, on
 // --- Semaine et jour ------------------------------------------------------------------------------------------------------
 
 const HOUR = 56;
+/** Marge au-dessus de l'heure affichée en haut de la grille, pour la moitié haute de son étiquette. */
+const LABEL_ROOM = 12;
 const MIN_BLOCK_MINUTES = 24;
 const ALLDAY_SHOWN = 3;
 const hours = Array.from({ length: 24 }, (_, hour) => hour);
@@ -224,7 +226,8 @@ export function TimeGrid({ period, events, today, now, onOpen, onOpenDay }: {
   useEffect(() => {
     const element = scroller.current;
     if (!element || touched.current) return;
-    const target = Math.min(Math.max(0, Math.min(16, focusHour)) * HOUR, element.scrollHeight - element.clientHeight);
+    // Quelques pixels au-dessus de l'heure visée : son étiquette (centrée sur le filet) reste entière en haut de la grille.
+    const target = Math.min(Math.max(0, Math.max(0, Math.min(16, focusHour)) * HOUR - LABEL_ROOM), element.scrollHeight - element.clientHeight);
     if (Math.abs(element.scrollTop - target) < 1) return;
     programmatic.current = true;
     element.scrollTop = target;

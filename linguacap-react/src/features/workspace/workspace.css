@@ -34,10 +34,14 @@
 .ws-nav a[aria-current="page"]::before { content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2px; border-radius: 2px;
   background: var(--brand); transform-origin: center; animation: lc-fade-in var(--t-base) ease both; }
 /* Compteur d'un lien (ex. contrats à valider) : pastille à droite, point sur l'icône en mode rail. */
-.ws-badge { display: inline-grid; place-items: center; min-width: 20px; height: 18px; margin-left: auto; padding: 0 6px; border-radius: var(--r-full);
-  background: var(--ink); color: var(--paper); font-size: .6875rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
-  animation: lc-pop var(--t-base) var(--ease) both; }
+.ws-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: auto; padding: 0 6px; border-radius: var(--r-full);
+  background: var(--ink); color: var(--paper); font-size: .72rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+/* Pas d'apparition en fondu (EVO-150) : arrivée après la page, la pastille restait parfois pâle, grise et illisible, sur
+   une capture d'écran entière. Le chiffre est là d'emblée, net. */
 .ws-nav a[aria-current="page"] .ws-badge { background: var(--brand); color: var(--on-ink); }
+/* Thème sombre : l'accent (celui d'une école compris) y est pastel et se lirait gris ; la pastille du lien ouvert reste
+   alors à l'encre, chiffre foncé sur fond clair, comme les autres (EVO-150). */
+:root[data-theme='dark'] .ws-nav a[aria-current="page"] .ws-badge { background: var(--ink); color: var(--paper); }
 .ws-sidebar-foot { display: grid; gap: .5rem; margin-top: auto; padding-top: .9rem; border-top: 1px solid var(--line); }
 .ws-account { display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .3rem .3rem; }
 .ws-account-text { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
