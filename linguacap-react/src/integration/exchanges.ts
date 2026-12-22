@@ -411,7 +411,7 @@ export const notificationCategories: { kind: string; label: string; hint: string
   // Lot B (EVO-121) : défis reçus, battus, rappelés et terminés.
   { kind: 'game', label: 'Jeux et défis', hint: 'Défi reçu, défi battu, plus que 24 heures, défi terminé' },
   // EVO-137 : rencontres en visio avec le professeur.
-  { kind: 'meeting', label: 'Rencontres en visio', hint: 'Proposition, rencontre déplacée ou annulée, compte rendu, rappels la veille et 15 minutes avant' },
+  { kind: 'meeting', label: 'Rencontres en visio', hint: 'Proposition, rencontre déplacée ou annulée, compte rendu, rappels la veille et 15 minutes avant ; professeurs : le point du lundi sur les élèves sans rencontre prévue' },
 ];
 
 /**

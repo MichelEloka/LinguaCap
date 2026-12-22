@@ -204,8 +204,10 @@ final class MeetingNotices {
         if (teacher == null || count <= 0) return null;
         String title = count == 1 ? "1 élève sans rencontre prévue cette semaine"
                 : count + " élèves sans rencontre prévue cette semaine";
-        String body = "Une courte visio chaque semaine aide " + (count == 1 ? "votre élève" : "vos élèves")
-                + " à garder le rythme. Recommandée, jamais obligatoire : programmez-la depuis vos rencontres.";
+        // Deux phrases entières (pas de morceau variable) : le dictionnaire anglais les traduit telles quelles.
+        String body = count == 1
+                ? "Une courte visio chaque semaine aide votre élève à garder le rythme. Recommandée, jamais obligatoire : programmez-la depuis vos rencontres."
+                : "Une courte visio chaque semaine aide vos élèves à garder le rythme. Recommandée, jamais obligatoire : programmez-la depuis vos rencontres.";
         return new Avis(teacher, WEEKLY_KIND, title, body, TEACHER_AGENDA, null);
     }
 

@@ -7471,6 +7471,58 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'le début, suspension et reprise, rappel 15 minutes avant (élève et professeur, une seule fois), arrêt, export.');
 }
 
+// --- Élèves sans rencontre prévue : bandeau et avis du lundi (EVO-143) -------------------------------------------------------
+// Le professeur de recette lit ses élèves sans rencontre prévue (planned) dans les 7 jours : élève sans série, puis
+// proposition de l'élève ; acceptée, l'élève sort de la liste ; sa rencontre de demain annulée, la suivante (dans 8 jours)
+// tombe au-delà : il revient (état active, prochaine rencontre). Refus : élève (403). Avis du lundi par le traitement de
+// Suivi (jobs/sync) : un seul par semaine, sans nom d'élève, lien vers l'agenda ; rien le lundi avant 9 h (Paris).
+{
+  const learner = await v4Learner('v9-rappel-rencontres', teacher.id);
+  const itemOf = async () => (await api('/learning/meetings/to-plan', teacher.token)).learners.find((item) => item.learnerId === learner.id);
+  const first = await api('/learning/meetings/to-plan', teacher.token);
+  assert.deepEqual([first.days, typeof first.until, first.accompanied >= 1], [7, 'string', true], 'Fenêtre de 7 jours');
+  const none = first.learners.find((item) => item.learnerId === learner.id);
+  assert.deepEqual([none?.state, none?.nextAt], ['none', null], 'Élève sans rencontre');
+  const name = none.learnerName;
+  await api('/learning/meetings/to-plan', learner.token, { status: 403 });
+  assert.ok(!(await api('/learning/meetings/to-plan', otherTeacher.token)).learners.some((item) => item.learnerId === learner.id),
+    'Un autre professeur ne voit pas cet élève');
+
+  const tomorrow = inDays(1);
+  const weekday = ((new Date(`${tomorrow}T12:00:00Z`).getUTCDay() + 6) % 7) + 1;
+  let view = await post('/learning/meetings/series', learner.token, { firstDate: tomorrow, firstTime: '18:00', frequency: 'weekly', weekday,
+    time: '18:00', durationMinutes: 45 });
+  assert.equal((await itemOf())?.state, 'learner_proposal', 'Proposition de l’élève : toujours sans rencontre prévue');
+  view = await post(`/learning/meetings/series/${view.series.id}/accept`, teacher.token, { link: 'https://meet.google.com/abc-defg-hij' });
+  assert.equal(await itemOf(), undefined, 'Rencontre prévue demain : l’élève sort de la liste');
+  const [next, after] = view.upcoming;
+  await post(`/learning/meetings/${next.id}/cancel`, teacher.token, { reason: 'Conseil de classe' });
+  const back = await itemOf();
+  assert.deepEqual([back?.state, back?.nextAt && new Date(back.nextAt).getTime()], ['active', new Date(after.startsAt).getTime()],
+    'Rencontre annulée : la suivante, dans 8 jours, est hors de la fenêtre');
+
+  // Avis du lundi : semaine remise à zéro pour le professeur de recette, puis deux passages du traitement.
+  localSql(local.container, `delete from tracking.reminder_checks where recipient_id = '${teacher.id}' and kind = 'meeting_week';
+    delete from tracking.notifications where recipient_id = '${teacher.id}' and kind = 'meeting_week';`);
+  await runJob('sync', { allowErrors: true });
+  await runJob('sync', { allowErrors: true });
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', weekday: 'short', hour: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).map((part) => [part.type, part.value]));
+  const weekly = (await v3Notices(teacher.token)).filter((item) => item.kind === 'meeting_week');
+  if (parts.weekday === 'Mon' && Number(parts.hour) < 9) {
+    assert.equal(weekly.length, 0, 'Lundi avant 9 h (Paris) : pas encore d’avis');
+  } else {
+    assert.equal(weekly.length, 1, 'Un seul avis par semaine');
+    assert.match(weekly[0].title, /^\d+ élèves? sans rencontre prévue cette semaine$/, 'Titre : le nombre seulement');
+    assert.ok(!`${weekly[0].title} ${weekly[0].body ?? ''}`.includes(name), 'Aucun nom d’élève dans l’avis');
+    assert.deepEqual([weekly[0].link, weekly[0].learnerId ?? null], ['/espace/rencontres', null], 'Lien vers l’agenda du professeur');
+    assert.equal(Number(localQuery(local.container, `select count(*) from tracking.reminder_checks
+      where recipient_id = '${teacher.id}' and kind = 'meeting_week' and sent;`)), 1, 'Semaine notée envoyée');
+  }
+  console.log('Recette des élèves sans rencontre prévue (EVO-143) réussie · élève sans série, proposition, rencontre acceptée '
+    + '(sort de la liste), annulée (revient, prochaine hors fenêtre), refus pour l’élève, avis du lundi unique et sans nom.');
+}
+
 // --- Tout ce qui s'affiche dans l'appli part aussi sur l'appareil (EVO-138) ------------------------------------------------
 // Appareils posés en base. En recette, l'envoi n'est pas configuré : les éléments restent dans la file (s'il l'était, ils
 // partiraient et laisseraient leur rafale). Messages d'un groupe : chaque membre sauf l'auteur, sans le texte ; début d'un

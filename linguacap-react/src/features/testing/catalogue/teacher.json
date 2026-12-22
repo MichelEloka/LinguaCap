@@ -2582,6 +2582,32 @@
       ],
       "expected": "Avis « Rencontre en visio demain à … » puis « Votre rencontre commence dans 15 minutes », avec le nom de l’élève ; sans lien, « Ajoutez le lien de la visio ».",
       "condition": "rencontre prévue"
+    },
+    {
+      "id": "teacher.rencontres.bandeau",
+      "area": "rencontres",
+      "title": "Voir sur l’accueil mes élèves sans rencontre prévue",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Vue d’ensemble » avec au moins un élève accompagné sans rencontre en visio prévue dans les 7 jours.",
+        "Lire le bandeau « N élèves sans rencontre prévue dans les 7 jours ».",
+        "Cliquer « Programmer » à côté d’un élève qui n’a encore aucune rencontre."
+      ],
+      "expected": "Le bandeau donne le nombre, les noms et l’état de chacun (aucune rencontre fixée, proposition en attente, suspendues, prochaine rencontre plus tard) ; il n’a aucun bouton de fermeture. « Programmer » ouvre l’onglet « Rencontres » de la fiche, la proposition prête (demain 18 h, chaque semaine) quand l’élève n’a aucune rencontre. Au-delà de quatre élèves, la liste se replie. Quand chaque élève a une rencontre prévue dans les 7 jours, le bandeau disparaît. Lisible sur téléphone, en thème clair et sombre.",
+      "condition": "élève accompagné sans rencontre prévue dans les 7 jours"
+    },
+    {
+      "id": "teacher.rencontres.point-lundi",
+      "area": "rencontres",
+      "title": "Recevoir le point du lundi sur les élèves sans rencontre prévue",
+      "where": "/espace/notifications",
+      "steps": [
+        "Avoir au moins un élève accompagné sans rencontre prévue dans les 7 jours.",
+        "Le lundi à partir de 9 h (heure de Paris), lire la cloche ou la notification de l’appareil.",
+        "Ouvrir l’avis."
+      ],
+      "expected": "Un seul avis par semaine : « N élèves sans rencontre prévue cette semaine », sans nom d’élève, recommandé et jamais obligatoire ; il ouvre l’agenda « Rencontres ». Un avis manqué le lundi arrive au passage suivant de la semaine. Rien si chaque élève a une rencontre prévue, ni si la catégorie « Rencontres en visio » est coupée dans les réglages des notifications.",
+      "condition": "élève accompagné sans rencontre prévue"
     }
   ]
 }
