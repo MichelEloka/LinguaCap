@@ -1175,7 +1175,11 @@ class NotificationFeed {
     static final Set<String> CERTIFICATION_EVENTS = Set.of("identity.certificate_issued", "identity.certificate_revoked",
             "identity.language_certificate_verified", "identity.language_certificate_refused",
             "identity.teacher_application_approved", "identity.teacher_application_refused",
-            "identity.teacher_certificate_required", "identity.teacher_certificate_expired");
+            "identity.teacher_certificate_required", "identity.teacher_certificate_expired",
+            "identity.teacher_certificate_exempted", "identity.teacher_certificate_exemption_revoked",
+            "identity.teacher_title_pending", "identity.teacher_title_acquired");
+    /** Lien des avis du titre du professeur adressés à l'élève : son contrat, où figure son professeur (EVO-142). */
+    static final String TEACHER_TITLE_LINK = "/espace/contrat";
     private static final java.util.regex.Pattern LEVEL = java.util.regex.Pattern.compile("[ABC][12]");
     private static final java.util.regex.Pattern CODE =
             java.util.regex.Pattern.compile("LK-(A1|A2|B1|B2)-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}");
@@ -1192,7 +1196,11 @@ class NotificationFeed {
      *   <li>{@code teacher_application_approved|refused} : l'auteur de la demande « Devenir professeur » (refus : avec
      *   le motif) ;</li>
      *   <li>{@code teacher_certificate_required} : le professeur sans certificat vérifié (compte neuf, ou rappel du
-     *   délai de 30 jours avec sa date) ; {@code teacher_certificate_expired} : délai passé.</li>
+     *   délai de 30 jours avec sa date) ; {@code teacher_certificate_expired} : délai passé ;</li>
+     *   <li>EVO-142 : {@code teacher_certificate_exempted} et {@code teacher_certificate_exemption_revoked} au
+     *   professeur exempté du certificat, ou dont l'exemption est retirée (sans le motif, interne à l'administration) ;
+     *   {@code teacher_title_pending} à l'élève rattaché à un professeur sans titre (« Professeur en attente de
+     *   certificat ») et {@code teacher_title_acquired} à chaque élève actuel quand le titre est acquis.</li>
      * </ul>
      */
     static List<Avis> certification(Event event, Lookup lookup) {
@@ -1293,12 +1301,71 @@ class NotificationFeed {
                                 + "Ajoutez un certificat de niveau B1 au moins pour retrouver votre place.",
                         CERTIFICATES_LINK, null));
             }
+            case "identity.teacher_certificate_exempted" -> {
+                UUID teacher = uuid(data.path("teacherId"));
+                if (teacher == null) teacher = event.subjectId();
+                if (teacher == null) break;
+                String upTo = level(data.path("teachableUpTo"));
+                if (upTo == null) upTo = level;
+                avis.add(new Avis(teacher, "teacher_certificate_exempted", "Vous êtes exempté du certificat de langue",
+                        "L’équipe LinguaKlar vous a exempté du certificat : votre titre de professeur est acquis"
+                                + (upTo == null ? "." : " et vous pouvez enseigner " + span(upTo) + "."),
+                        CERTIFICATES_LINK, null));
+            }
+            case "identity.teacher_certificate_exemption_revoked" -> {
+                UUID teacher = uuid(data.path("teacherId"));
+                if (teacher == null) teacher = event.subjectId();
+                if (teacher == null) break;
+                boolean pending = data.path("titlePending").asBoolean(true);
+                String day = deadlineDay(data.path("deadline"));
+                String body;
+                if (!pending) {
+                    body = "Votre certificat vérifié vous permet toujours d’enseigner.";
+                } else if (day != null) {
+                    body = "Ajoutez un certificat de niveau B1 au moins vérifié d’ici le " + day + " : vous gardez vos "
+                            + "élèves actuels, qui voient « Professeur en attente de certificat ».";
+                } else {
+                    body = "Ajoutez un certificat de niveau B1 au moins vérifié : vous gardez vos élèves actuels, qui "
+                            + "voient « Professeur en attente de certificat ».";
+                }
+                avis.add(new Avis(teacher, "teacher_certificate_exemption_revoked",
+                        "Votre exemption du certificat de langue a été retirée", body
+                                + " Écrivez à l’équipe depuis vos messages pour toute question.", CERTIFICATES_LINK,
+                        null));
+            }
+            case "identity.teacher_title_pending" -> {
+                UUID learner = uuid(data.path("learnerId"));
+                if (learner == null) learner = event.learnerId();
+                if (learner == null) break;
+                String teacherName = name(lookup, uuid(data.path("teacherId")), 60);
+                String day = deadlineDay(data.path("deadline"));
+                avis.add(new Avis(learner, "teacher_title_pending", "Votre professeur est en attente de certificat",
+                        (teacherName == null ? "Votre professeur" : teacherName) + " vous accompagne en attendant la "
+                                + "vérification de son certificat de langue" + (day == null ? "" : ", prévue d’ici le "
+                                + day) + ". Vous serez prévenu dès qu’il aura obtenu son titre de professeur.",
+                        TEACHER_TITLE_LINK, learner));
+            }
+            case "identity.teacher_title_acquired" -> {
+                UUID learner = uuid(data.path("learnerId"));
+                if (learner == null) learner = event.learnerId();
+                if (learner == null) break;
+                String teacherName = name(lookup, uuid(data.path("teacherId")), 60);
+                avis.add(new Avis(learner, "teacher_title_acquired", "Votre professeur a obtenu son titre",
+                        (teacherName == null ? "Votre professeur" : teacherName) + " a désormais son titre de "
+                                + "professeur LinguaKlar : la mention « Professeur en attente de certificat » disparaît.",
+                        TEACHER_TITLE_LINK, learner));
+            }
             default -> { }
         }
         UUID by = uuid(data.path("by"));
         UUID actor = actor(data);
         avis.removeIf(item -> item.recipientId().equals(by) || item.recipientId().equals(actor));
         return avis;
+    }
+
+    /** « les niveaux A1 à B1 », ou « le niveau A1 » pour une exemption jusqu’au A1. */
+    private static String span(String upTo) {
+        return "A1".equals(upTo) ? "le niveau A1" : "les niveaux A1 à " + upTo;
     }
 
     /** Niveau du cadre européen (A1 à C2) lu dans l'événement, ou null. */

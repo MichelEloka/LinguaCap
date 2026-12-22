@@ -81,7 +81,8 @@ final class FollowerRules {
         return new FollowerView(learner, objective(path), level(path, goal), week(facts, today), weeks(facts.activity(), today),
                 late, nextDue, competences(facts.results()), mockExams(facts.mockCount(), facts.lastMock()),
                 milestones(facts.milestones()), facts.accompanied() ? new Teacher(facts.teacherName() == null
-                        || facts.teacherName().isBlank() ? "Un professeur LinguaKlar" : facts.teacherName()) : null,
+                        || facts.teacherName().isBlank() ? "Un professeur LinguaKlar" : facts.teacherName(),
+                        link.teacherCertificatePending()) : null,
                 new ThreadInfo(facts.unread(), MessageResource.instant(facts.lastMessageAt())),
                 new Freshness(MessageResource.instant(facts.syncedAt())), streak(path), underFifteen ? meetings(path) : null);
     }

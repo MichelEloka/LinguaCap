@@ -263,6 +263,8 @@ class CertificateStore {
             data.put("reason", reason);
             data.put("status", after == null ? null : after.status());
             data.put("titlePending", after != null && after.titlePending());
+            data.put("deadline", after != null && after.titlePending() && after.acceptsNewLearners()
+                    ? IdentityStore.text(after.deadline()) : null);
             data.put("by", adminId.toString());
             db.record(connection, "identity.teacher_certificate_exemption_revoked", "account", teacherId, null,
                     requestId, data);
@@ -338,8 +340,8 @@ class CertificateStore {
         data.put("learnerId", learnerId.toString());
         data.put("teacherId", teacherId.toString());
         data.put("status", qualification.status());
-        data.put("deadline", qualification.acceptsNewLearners() ? CertificateRules.deadlineDay(qualification.deadline())
-                : null);
+        // Fin du délai (date et heure ISO, comme les échéances des autres avis), tant qu'il accueille des élèves.
+        data.put("deadline", qualification.acceptsNewLearners() ? IdentityStore.text(qualification.deadline()) : null);
         db.record(connection, "identity.teacher_title_pending", "account", learnerId, learnerId, requestId, data);
         return true;
     }

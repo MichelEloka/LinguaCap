@@ -109,7 +109,11 @@ public class FollowerResource {
 
     public record Milestone(String kind, String date, String label) {}
 
-    public record Teacher(String displayName) {}
+    /**
+     * Professeur référent de l'élève ; certificatePending (EVO-142) : il n'a pas encore son titre (mention « Professeur
+     * en attente de certificat », comme pour l'élève).
+     */
+    public record Teacher(String displayName, boolean certificatePending) {}
 
     public record ThreadInfo(int unread, String lastMessageAt) {}
 

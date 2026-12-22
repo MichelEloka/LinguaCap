@@ -1346,6 +1346,11 @@ class ForwardingTest {
         withoutToken.put("GET /admin/teacher-applications", "");
         withoutToken.put("POST " + application + "/approve", "{}");
         withoutToken.put("POST " + application + "/refuse", "{\"reason\":\"Motivation trop courte.\"}");
+        // EVO-142 : exemption du certificat d'un professeur et son retrait (administration).
+        String exemption = "/admin/teachers/" + USER_ID + "/certificate-exemption";
+        withoutToken.put("GET " + exemption, "");
+        withoutToken.put("POST " + exemption, "{\"levelCode\":\"B1\",\"reason\":\"Agrégée d’allemand.\"}");
+        withoutToken.put("POST " + exemption + "/revoke", "{\"reason\":\"Diplôme non confirmé.\"}");
         for (var routes : List.of(withToken, withoutToken)) {
             routes.forEach((route, body) -> {
                 Stub.HEADERS.clear();
@@ -1379,7 +1384,11 @@ class ForwardingTest {
                 "DELETE " + certificate, "GET /users/" + USER_ID, "POST /users/" + USER_ID + "/certificates",
                 "GET /admin/certificates/LK-B1-7KQ4-M2XA", "POST /admin/certificates/LK_B1/revoke",
                 "GET " + application, "POST /internal/identity/certificates",
-                "GET /internal/identity/teachers/" + USER_ID + "/teaching"}) {
+                "GET /internal/identity/teachers/" + USER_ID + "/teaching",
+                "DELETE /admin/teachers/" + USER_ID + "/certificate-exemption",
+                "PUT /admin/teachers/" + USER_ID + "/certificate-exemption",
+                "GET /admin/teachers/" + USER_ID + "/certificate-exemption/revoke",
+                "POST /admin/teachers/abc/certificate-exemption"}) {
             Stub.HEADERS.clear();
             String method = unknown.substring(0, unknown.indexOf(' '));
             var request = authorized();
