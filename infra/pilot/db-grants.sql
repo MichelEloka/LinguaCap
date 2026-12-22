@@ -181,4 +181,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.help_settings, tracking.help_ch
 -- EVO-128 (20261231000200) : langue des consignes (réglage général et choix par cours ; effacement : sort E).
 -- Les colonnes allemandes du catalogue (20261231000100) gardent les droits de leurs tables.
 GRANT SELECT, INSERT, UPDATE, DELETE ON learning.instruction_languages TO lingua_learning;
+-- Lot C · EVO-122 et EVO-126 (20270103000700) : quiz en direct, quiz partagés de l'école, parties, joueurs et réponses
+-- (effacement : quiz personnels, joueurs et réponses supprimés ; quiz d'école et parties animées gardés, sort G).
+-- 20270103000800 : canaux « live: » et « live-host: » (déclencheurs et politique, aucun droit de table nouveau).
+GRANT SELECT, INSERT, UPDATE, DELETE ON assessment.live_quizzes, assessment.live_quiz_questions,
+    assessment.live_quiz_revisions, assessment.live_games, assessment.live_players, assessment.live_answers
+    TO lingua_assessment;
 COMMIT;
