@@ -83,7 +83,7 @@
 /* ---------- Bienvenue ---------- */
 .tob-welcome { display: grid; gap: 1.1rem; }
 .tob-intro {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; overflow: hidden; list-style: none;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0; overflow: hidden; list-style: none;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
 }
 .tob-intro li { display: grid; align-content: start; gap: .7rem; padding: 1rem 1.1rem 1.1rem; box-shadow: -1px 0 0 var(--line), 0 -1px 0 var(--line); }

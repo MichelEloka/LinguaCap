@@ -9,8 +9,9 @@
  */
 import { Link, useLocation } from 'react-router-dom';
 import { ShieldCheck, UserRound } from 'lucide-react';
-import type { Profile } from '../../integration/api';
+import { profileChangedEvent, type Profile } from '../../integration/api';
 import { formatShortDate } from '../../integration/account';
+import { useLiveSignal } from '../../integration/live';
 import './account.css';
 
 export const PENDING_VALIDATION_TITLE = 'Votre compte doit encore être validé par l’équipe LinguaKlar';
@@ -30,6 +31,8 @@ function meanwhileText(role: Profile['role']) {
 export function PendingValidationBanner({ profile }: { profile: Profile }) {
   const { pathname } = useLocation();
   const pending = profile.pendingValidation;
+  // Validation (ou refus) par l'équipe : la demande change, le profil est relu et le bandeau disparaît sans recharger.
+  useLiveSignal(['signups'], () => window.dispatchEvent(new Event(profileChangedEvent)), { enabled: Boolean(pending), minGapMs: 1500 });
   if (!pending || !bannerScreens.some((screen) => screen.test(pathname))) return null;
   const onProfile = pathname.startsWith('/espace/profil');
   return (

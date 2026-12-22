@@ -29,3 +29,15 @@ alter table identity.signup_requests add constraint signup_requests_learner_lang
 alter table identity.signup_requests drop constraint if exists signup_requests_taught_languages_check;
 alter table identity.signup_requests add constraint signup_requests_taught_languages_check
     check (cardinality(languages) <= 5);
+
+-- Compte ouvert en attendant la validation de l'équipe (accès immédiat) : la personne reçoit aussi le signal « signups »
+-- de sa propre demande (validation, refus), pour que son bandeau « compte à valider » disparaisse sans recharger.
+-- L'administration le reçoit comme avant ; le signal ne porte aucune donnée. Sans Realtime (base de test), rien ne change.
+do $$
+begin
+    if to_regprocedure('lingua_realtime.watch(regclass, text, text[], text[])') is not null then
+        perform lingua_realtime.watch('identity.signup_requests', 'changed',
+            array['signups', 'admins', 'select array_agg(distinct user_id) from changed where user_id is not null']);
+    end if;
+end
+$$;

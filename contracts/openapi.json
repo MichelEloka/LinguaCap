@@ -22310,8 +22310,40 @@
             "type": "integer",
             "minimum": 0,
             "description": "EVO-120 : classes actives de l’élève ou du professeur (0 sinon) ; « Mes classes » de l’élève dès la première."
+          },
+          "pendingValidation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PendingValidation"
+              }
+            ],
+            "description": "EVO-149 : présent tant que le compte, ouvert par l’accès immédiat (élève ou professeur), attend la validation de l’équipe ; absent sinon. S’il est refusé, le compte est supprimé avec ses données (e-mail de refus)."
           }
         }
+      },
+      "PendingValidation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "submittedAt",
+          "source"
+        ],
+        "properties": {
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Envoi de la demande d’inscription."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "email",
+              "google"
+            ],
+            "description": "Inscription par e-mail ou avec Google."
+          }
+        },
+        "description": "EVO-149 : compte utilisable en attendant la validation de l’équipe ; aucune date limite."
       },
       "Profile": {
         "type": "object",
@@ -37159,22 +37191,22 @@
           },
           "languageId": {
             "$ref": "#/components/schemas/LanguageId",
-            "description": "Élève : langue apprise, parmi les langues ouvertes (exigée)."
+            "description": "Élève : langue apprise, parmi les langues ouvertes. Facultative depuis EVO-149 : choisie à l’accueil de l’élève ; gardée pour les clients anciens."
           },
           "languages": {
             "type": "array",
-            "minItems": 1,
+            "minItems": 0,
             "maxItems": 5,
             "uniqueItems": true,
             "items": {
               "$ref": "#/components/schemas/LanguageId"
             },
-            "description": "Professeur : langues enseignées, ouvertes (une au moins)."
+            "description": "Professeur : langues enseignées, ouvertes (5 au plus). Facultatives depuis EVO-149 (liste vide permise) : choisies dans le questionnaire du professeur."
           },
           "motivation": {
             "type": "string",
             "maxLength": 1000,
-            "description": "Professeur : présentation de 30 à 1 000 caractères."
+            "description": "Professeur : présentation, 1 000 caractères au plus. Facultative depuis EVO-149 (plus de minimum) : écrite dans le questionnaire du professeur."
           },
           "link": {
             "type": "string",
@@ -44961,22 +44993,22 @@
           },
           "languageId": {
             "$ref": "#/components/schemas/LanguageId",
-            "description": "Élève : langue apprise, parmi les langues ouvertes (exigée)."
+            "description": "Élève : langue apprise, parmi les langues ouvertes. Facultative depuis EVO-149 : choisie à l’accueil de l’élève ; gardée pour les clients anciens."
           },
           "languages": {
             "type": "array",
-            "minItems": 1,
+            "minItems": 0,
             "maxItems": 5,
             "uniqueItems": true,
             "items": {
               "$ref": "#/components/schemas/LanguageId"
             },
-            "description": "Professeur : langues enseignées, ouvertes (une au moins)."
+            "description": "Professeur : langues enseignées, ouvertes (5 au plus). Facultatives depuis EVO-149 (liste vide permise) : choisies dans le questionnaire du professeur."
           },
           "motivation": {
             "type": "string",
             "maxLength": 1000,
-            "description": "Professeur : présentation de 30 à 1 000 caractères."
+            "description": "Professeur : présentation, 1 000 caractères au plus. Facultative depuis EVO-149 (plus de minimum) : écrite dans le questionnaire du professeur."
           },
           "link": {
             "type": "string",

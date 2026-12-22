@@ -12,6 +12,7 @@ import {
 import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Callout, Drawer, Facts, SearchField, Segmented, SkeletonCard, Toolbar, useToast } from '../../design/kit';
+import { SegmentedField, SelectField, TextAreaField } from '../../design/kit-form';
 import { languageName } from '../../domain/languages';
 import { requestApi } from '../../integration/api';
 import {
@@ -276,8 +277,9 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
           </div>
           {signup.status === 'awaiting_approval' && signup.accessOpened && (
             <Callout tone="info" title="Compte déjà ouvert par l’accès immédiat">
-              La personne utilise déjà LinguaKlar. Validez pour clore l’examen (elle n’est pas prévenue), ou refusez : son compte
-              est alors supprimé, avec ce qu’elle y a fait.
+              La personne utilise déjà LinguaKlar ; un bandeau lui dit que son compte attend votre validation. Validez pour clore
+              l’examen (elle reçoit l’avis « Votre compte est validé »), ou refusez : son compte est alors supprimé, avec ce
+              qu’elle y a fait.
             </Callout>
           )}
           {invited && signup.invitedBy && (
@@ -302,28 +304,46 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
             { label: 'Adresse', value: signup.emailVerified ? <span className="acct-ok"><BadgeCheck size={14} aria-hidden="true" />{signup.source === 'google' ? 'Vérifiée par Google' : invited ? 'Vérifiée par le lien d’invitation' : signup.emailVerifiedAt ? `Confirmée le ${formatDate(signup.emailVerifiedAt)}` : 'Confirmée'}</span> : 'Pas encore confirmée' },
             ...(invited ? [] : [{ label: 'Âge', value: `${SIGNUP_LIMITS.minimumAge} ans ou plus (déclaré)` }]),
           ]} />
-          {signup.role !== 'follower' && (!invited || languagesOf(signup).length > 0) && (
+          {/* EVO-149 : le professeur ne donne plus qu'un lien facultatif à l'inscription ; langues et présentation se
+              choisissent en construisant le profil (fiche du compte, « Réponses d'accueil du professeur »). Une ancienne
+              demande garde les siennes, affichées ici. */}
+          {signup.role === 'teacher' && !invited && (
+            <section className="admin-sheet-section">
+              <header>
+                <span className="admin-sheet-icon" aria-hidden="true"><ExternalLink size={18} /></span>
+                <div><h3>Lien professionnel</h3><p>Donné par la personne pour aider à vérifier son profil.</p></div>
+              </header>
+              {signup.link ? (
+                <a className="acct-link" href={signup.link} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink size={16} aria-hidden="true" /><span><strong>Lien professionnel</strong><small>{domainOf(signup.link)}</small></span>
+                </a>
+              ) : <p className="acct-muted">Aucun lien donné.</p>}
+            </section>
+          )}
+          {signup.role !== 'follower' && languagesOf(signup).length > 0 && (
             <section className="admin-sheet-section">
               <header>
                 <span className="admin-sheet-icon" aria-hidden="true"><GraduationCap size={18} /></span>
-                <div><h3>{learner ? 'Langue apprise' : 'Langues enseignées'}</h3></div>
+                <div><h3>{learner ? 'Langue apprise' : 'Langues enseignées'}</h3>{!invited && <p>Indiquée avec la demande.</p>}</div>
               </header>
               <Languages ids={languagesOf(signup)} />
             </section>
           )}
-          {!learner && !invited && (
+          {!learner && !invited && signup.motivation && (
             <section className="admin-sheet-section">
               <header>
                 <span className="admin-sheet-icon" aria-hidden="true"><Quote size={18} /></span>
                 <div><h3>Présentation</h3><p>Écrite par la personne pour accompagner sa demande.</p></div>
               </header>
-              <p className="acct-quote">{signup.motivation || 'Aucune présentation.'}</p>
-              {signup.link && (
-                <a className="acct-link" href={signup.link} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink size={16} aria-hidden="true" /><span><strong>Lien professionnel</strong><small>{domainOf(signup.link)}</small></span>
-                </a>
-              )}
+              <p className="acct-quote">{signup.motivation}</p>
             </section>
+          )}
+          {signup.role !== 'follower' && !invited && languagesOf(signup).length === 0 && (
+            <p className="acct-hint acct-later-note">
+              {learner
+                ? 'La langue se choisit à l’accueil de l’élève, une fois son compte ouvert.'
+                : 'Les langues enseignées et la présentation se lisent dans la fiche du compte (« Réponses d’accueil du professeur »), une fois son questionnaire rempli.'}
+            </p>
           )}
           {invited ? (
             <section className="admin-sheet-section">
@@ -358,31 +378,24 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
               <header>
                 <span className="admin-sheet-icon" aria-hidden="true"><UserCheck size={18} /></span>
                 <div><h3>{invited ? 'Valider le compte' : 'Valider l’inscription'}</h3><p>{signup.accessOpened
-                  ? 'Le compte est déjà ouvert : la validation clôt l’examen, sans rien changer pour la personne.'
+                  ? 'Le compte est déjà ouvert : la validation clôt l’examen et retire son bandeau « compte à valider » ; la personne en est avertie.'
                   : invited ? invitedApprovalText(signup)
                   : learner
                     ? 'Le compte s’ouvre et l’accueil de l’élève commence à sa prochaine connexion.'
-                    : 'Le compte s’ouvre et l’accueil du professeur commence, prérempli avec ses langues. Aucune permission Catalogue ni Correction n’est donnée.'}</p></div>
+                    : 'Le compte s’ouvre et l’accueil du professeur commence : il y choisit ses langues et écrit sa présentation. Aucune permission Catalogue ni Correction n’est donnée.'}</p></div>
               </header>
               {attachable && (
                 <div className="admin-form-block">
-                  <span className="admin-field-label">Suivi</span>
-                  <Segmented label="Suivi de l’élève" value={attachment} onChange={setAttachment}
+                  <SegmentedField label="Suivi de l’élève" value={attachment} onChange={setAttachment}
                     options={[{ value: 'autonomous', label: 'Élève autonome' }, { value: 'teacher', label: 'Avec un professeur' }]} />
                   {attachment === 'teacher' && (
-                    <label>Professeur référent
-                      <select value={teacherId} onChange={(event) => setTeacherId(event.target.value)} required>
-                        <option value="">Choisir un professeur</option>
-                        {teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.displayName}</option>)}
-                      </select>
-                    </label>
+                    <SelectField label="Professeur référent" value={teacherId} onChange={(event) => setTeacherId(event.target.value)} required
+                      placeholder="Choisir un professeur" options={teachers.map((teacher) => ({ value: teacher.id, label: teacher.displayName }))} />
                   )}
                 </div>
               )}
-              <label>Note interne (facultative)
-                <textarea rows={2} maxLength={SIGNUP_LIMITS.reasonMax} value={note} onChange={(event) => setNote(event.target.value)}
-                  placeholder="Visible de l’administration seulement" />
-              </label>
+              <TextAreaField label="Note interne" optional rows={2} maxLength={SIGNUP_LIMITS.reasonMax} value={note} showCount
+                onChange={(event) => setNote(event.target.value)} placeholder="Visible de l’administration seulement" />
             </form>
           )}
           {open && mode === 'reject' && (
@@ -394,14 +407,10 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
                   : invited ? 'La demande est close, le compte effacé tout de suite et les liens de l’invitation retirés. La personne reçoit un courriel de refus ; celle qui l’a invitée est prévenue.'
                   : 'La demande est close et le compte effacé tout de suite. La personne reçoit un courriel de refus.'}</p></div>
               </header>
-              <label>Motif interne
-                <textarea rows={3} required maxLength={SIGNUP_LIMITS.reasonMax} value={reason} onChange={(event) => setReason(event.target.value)}
-                  placeholder="Pourquoi la demande est refusée (administration seulement)" />
-              </label>
-              <label>Message à la personne (facultatif)
-                <textarea rows={3} maxLength={SIGNUP_LIMITS.messageMax} value={message} onChange={(event) => setMessage(event.target.value)}
-                  placeholder="Ajouté au courriel de refus" />
-              </label>
+              <TextAreaField label="Motif interne" rows={3} required maxLength={SIGNUP_LIMITS.reasonMax} value={reason} showCount
+                onChange={(event) => setReason(event.target.value)} placeholder="Pourquoi la demande est refusée (administration seulement)" />
+              <TextAreaField label="Message à la personne" optional rows={3} maxLength={SIGNUP_LIMITS.messageMax} value={message} showCount
+                onChange={(event) => setMessage(event.target.value)} placeholder="Ajouté au courriel de refus" />
             </div>
           )}
           {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
