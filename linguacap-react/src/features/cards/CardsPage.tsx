@@ -187,6 +187,8 @@ export function CardsPage({ token }: { token: string }) {
   const chooseGame = (value: CardGame) => { setGame(value); saveGame(value); };
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<CardSettings | null>(null);
+  // EVO-124 : la file attend les réglages (durée de séance) ; un échec de lecture des réglages ne la bloque pas.
+  const [settingsRead, setSettingsRead] = useState(false);
   const overviewState = useCardsOverview(token, undefined, mode === 'overview');
   const reload = useCallback(() => setTick((value) => value + 1), []);
   useLiveRefresh(reload, mode === 'overview');
@@ -198,18 +200,19 @@ export function CardsPage({ token }: { token: string }) {
     : `/learning/cards?context=deck&limit=${cardLimits.deckLimit}`, token).then(readableDeck), [timed, token]);
 
   useEffect(() => {
-    if (mode !== 'overview') return;
+    if (mode !== 'overview' || !settingsRead) return;
     let active = true;
     fetchDeck().then(
       (value) => { if (active) { setDeck(value); setFailure(''); } },
       (error: unknown) => { if (active) setFailure(errorText(error)); },
     );
     return () => { active = false; };
-  }, [fetchDeck, mode, tick]);
+  }, [fetchDeck, mode, settingsRead, tick]);
 
   useEffect(() => {
     let active = true;
-    requestApi<CardSettings>('/learning/cards/settings', token).then((value) => { if (active) setSettings(value); }, () => undefined);
+    requestApi<CardSettings>('/learning/cards/settings', token).then((value) => { if (active) setSettings(value); }, () => undefined)
+      .finally(() => { if (active) setSettingsRead(true); });
     return () => { active = false; };
   }, [token, tick]);
 
