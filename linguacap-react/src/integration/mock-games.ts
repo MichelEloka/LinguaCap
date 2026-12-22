@@ -6,16 +6,17 @@
  * l'appelant, non échue (limite + 15 s, 30 min sans chrono), chaque élément répondu une fois, temps ramené à l'horloge
  * + 2 s, réponses d'un jeu chronométré au-delà de 60,5 s ignorées, réponse en moins de 250 ms : « too_fast » (hors records
  * et défis). Contenu : sources du jeu de cartes de l'élève (mock-cards). Mot du jour : le même pour toute l'école (liste
- * A1 du simulateur), mot personnel tiré des mots de l'élève sans école. Défis vers un camarade de l'école (les classes
- * viennent du lot A : aucune ici), vers l'école pour un professeur. Classements de l'école (records de la période, élèves
- * retirés absents sauf soi). Données d'exemple : records de la semaine des camarades de Nora à l'École des Tilleuls et un
- * défi de Chloé à Nora sur Paires.
+ * A1 du simulateur), mot personnel tiré des mots de l'élève sans école. Défis vers un camarade (école ou classe), vers
+ * sa classe, vers l'école pour un professeur ; classes lues chez mock-classes (lot A). Classements de l'école et d'une
+ * classe (records de la période, élèves retirés absents sauf soi). Données d'exemple : records de la semaine des
+ * camarades de Nora à l'École des Tilleuls (classe « A2 · objectif » comprise) et un défi de Chloé à Nora sur Paires.
  */
 import {
   conflict, extensionState, forbidden, invalid, notFound, now, today, userById, UUID,
   type Context, type Json, type Route, type UserRec,
 } from './mock-api';
 import { gameCard, gameEntries } from './mock-cards';
+import { gameClasses } from './mock-classes';
 import { gameSchoolOf } from './mock-schools';
 import { notify } from './mock-exchanges';
 import { checkTyped } from '../features/cards/card-games';
@@ -628,9 +629,14 @@ function schoolWide(actor: UserRec, challenge: ChallengeRec) {
   const school = learnerSchool(actor);
   return challenge.scopeKind === 'school' && Boolean(school) && school?.id === challenge.schoolId;
 }
+/** Classes actives de l'appelant (lot A), avec son rôle dans chacune. */
+type GameClass = ReturnType<typeof gameClasses>[number] & { role: 'teacher' | 'learner' };
+const classesOf = (userId: string): GameClass[] => gameClasses().flatMap((clazz): GameClass[] => clazz.teacherIds.includes(userId)
+  ? [{ ...clazz, role: 'teacher' }] : clazz.learners.some((item) => item.id === userId) ? [{ ...clazz, role: 'learner' }] : []);
 function visibleTo(actor: UserRec, challenge: ChallengeRec) {
   if (challenge.authorId === actor.id || entryOf(challenge.id, actor.id)) return true;
   if (challenge.scopeKind === 'school') return gameSchoolOf(actor.id)?.id === challenge.schoolId;
+  if (challenge.scopeKind === 'class') return classesOf(actor.id).some((clazz) => clazz.id === challenge.scopeId);
   if (challenge.scopeKind === 'learner' && challenge.schoolId) {
     const school = gameSchoolOf(actor.id);
     return Boolean(school && school.role !== 'learner' && school.id === challenge.schoolId);
@@ -692,14 +698,22 @@ function listChallenges({ actor, query }: Context) {
 function recipients({ actor }: Context): ChallengeRecipients {
   const role = authorRole(actor);
   const school = gameSchoolOf(actor.id);
+  const classes = classesOf(actor.id).filter((clazz) => clazz.role === role);
+  const options = classes.map((clazz) => ({ id: clazz.id, name: clazz.name, levelCode: clazz.levelCode }));
   if (role === 'learner') {
-    const classmates = school && school.role === 'learner'
-      ? school.learners.filter((item) => item.id !== actor.id).map((item) => ({ id: item.id, shortName: shortName(item.name), photoUrl: null, via: 'school' as const }))
-        .sort((a, b) => a.shortName.localeCompare(b.shortName, 'fr'))
-      : [];
-    return { role, classmates, classes: [], school: null };
+    const mates = new Map<string, ChallengeRecipients['classmates'][number]>();
+    if (school && school.role === 'learner') {
+      for (const item of school.learners) if (item.id !== actor.id) mates.set(item.id, { id: item.id, shortName: shortName(item.name), photoUrl: null, via: 'school' });
+    }
+    for (const clazz of classes) {
+      for (const item of clazz.learners) {
+        if (item.id !== actor.id && !mates.has(item.id)) mates.set(item.id, { id: item.id, shortName: shortName(item.name), photoUrl: null, via: 'class' });
+      }
+    }
+    const classmates = [...mates.values()].sort((a, b) => a.shortName.localeCompare(b.shortName, 'fr'));
+    return { role, classmates, classes: options, school: null };
   }
-  return { role, classmates: [], classes: [], school: school && school.role !== 'learner' ? { id: school.id, name: school.name } : null };
+  return { role, classmates: [], classes: options, school: school && school.role !== 'learner' ? { id: school.id, name: school.name } : null };
 }
 function detail({ actor, params }: Context) {
   closeDue();
@@ -734,14 +748,20 @@ function create({ actor, body }: Context) {
   }
   const school = gameSchoolOf(actor.id);
   let scopeName = '';
+  let schoolId = school?.id ?? null;
   let entries: { id: string; name: string }[] = [];
   if (to.kind === 'learner') {
-    const mate = school?.role === 'learner' ? school.learners.find((item) => item.id === to.id) : null;
+    const mate = (school?.role === 'learner' ? school.learners.find((item) => item.id === to.id) : null)
+      ?? classesOf(actor.id).filter((clazz) => clazz.role === 'learner').flatMap((clazz) => clazz.learners).find((item) => item.id === to.id);
     if (!mate) throw forbidden('Ce camarade ne partage ni votre école ni une de vos classes.');
     scopeName = shortName(mate.name);
     entries = [{ id: mate.id, name: scopeName }];
   } else if (to.kind === 'class') {
-    throw forbidden(role === 'learner' ? 'Vous ne faites pas partie de cette classe.' : 'Vous n’enseignez pas dans cette classe.');
+    const clazz = classesOf(actor.id).find((item) => item.id === to.id && item.role === role);
+    if (!clazz) throw forbidden(role === 'learner' ? 'Vous ne faites pas partie de cette classe.' : 'Vous n’enseignez pas dans cette classe.');
+    scopeName = clazz.name;
+    schoolId = clazz.schoolId;
+    entries = clazz.learners.filter((item) => item.id !== actor.id).map((item) => ({ id: item.id, name: shortName(item.name) }));
   } else {
     if (!school || school.id !== to.id || school.role === 'learner') throw forbidden('Vous n’enseignez pas dans cette école.');
     scopeName = school.name;
@@ -750,17 +770,21 @@ function create({ actor, body }: Context) {
   const mineToday = store.challenges.filter((item) => item.authorId === actor.id && item.createdAt.slice(0, 10) >= dayStart);
   if (store.challenges.filter((item) => item.authorId === actor.id && isOpen(item)).length >= 20) throw conflict('Vous avez déjà 20 défis en cours : attendez qu’ils se terminent.');
   if (role === 'learner' && mineToday.length >= 10) throw conflict('Vous avez déjà lancé 10 défis aujourd’hui : réessayez demain.');
+  if (role === 'learner' && to.kind === 'class' && mineToday.filter((item) => item.scopeKind === 'class').length >= 2) {
+    throw conflict('Vous avez déjà défié 2 classes aujourd’hui : réessayez demain.');
+  }
   const authorName = role === 'learner' ? shortName(actor.displayName) : actor.displayName;
   const challenge: ChallengeRec = {
     id: newId(), authorId: actor.id, authorRole: role, authorName, game: body.game as RoundGameId, targetScore: target,
-    scopeKind: to.kind as ChallengeRec['scopeKind'], scopeId: to.id, scopeName, schoolId: school?.id ?? null, createdAt: now(),
+    scopeKind: to.kind as ChallengeRec['scopeKind'], scopeId: to.id, scopeName, schoolId, createdAt: now(),
     dueAt: new Date(Date.now() + (days as number) * DAY).toISOString(), status: 'open', closedAt: null, clientId: body.clientId,
   };
   store.challenges.push(challenge);
   for (const entry of entries) {
     store.entries.push({ challengeId: challenge.id, learnerId: entry.id, learnerName: entry.name, status: 'pending', bestScore: null, playedAt: null });
     notify(entry.id, 'game_challenge_received', `Nouveau défi : ${gameLabels[challenge.game].label}`,
-      `${authorName} vous défie : ${target === null ? 'faire de votre mieux' : `battre ${target} points`}.`, `/espace/jeux/defis?defi=${challenge.id}`, entry.id);
+      `${authorName}${to.kind === 'class' ? ` défie la classe « ${scopeName} »` : ' vous défie'} : ${target === null ? 'faire de votre mieux' : `battre ${target} points`}.`,
+      `/espace/jeux/defis?defi=${challenge.id}`, entry.id);
   }
   signal();
   return challengeView(actor, challenge, true);
@@ -799,12 +823,24 @@ function board({ actor, params, query }: Context): GameBoard {
   const schoolId = params[0].toLowerCase();
   if (actor.role !== 'admin' && school?.id !== schoolId) throw forbidden('Cette page est réservée aux membres de l’école.');
   if (school && !school.rankingEnabled) throw conflict('Le classement est désactivé dans cette école.');
+  return ranking(actor, { kind: 'school', id: schoolId, name: school?.name ?? '' }, school?.learners ?? [], school?.hidden ?? [], query);
+}
+/** Classement d'une classe : ses membres, les professeurs de son école et l'administration ; classe inconnue : 404. */
+function classBoard({ actor, params, query }: Context): GameBoard {
+  const clazz = gameClasses().find((item) => item.id === params[0].toLowerCase());
+  if (!clazz) throw notFound('Classe introuvable.');
+  const school = gameSchoolOf(actor.id);
+  const member = clazz.teacherIds.includes(actor.id) || clazz.learners.some((item) => item.id === actor.id);
+  const schoolTeacher = Boolean(school && school.role !== 'learner' && clazz.schoolId && school.id === clazz.schoolId);
+  if (actor.role !== 'admin' && !member && !schoolTeacher) throw forbidden('Cette page est réservée aux membres de la classe.');
+  return ranking(actor, { kind: 'class', id: clazz.id, name: clazz.name }, clazz.learners, school?.hidden ?? [], query);
+}
+function ranking(actor: UserRec, scope: GameBoard['scope'], learners: { id: string; name: string }[], hiddenIds: string[], query: URLSearchParams): GameBoard {
   const game = (query.get('game') ?? 'memory') as GameId;
   const period = (query.get('period') ?? 'week') as GamePeriod;
   if (!ALL_GAMES.includes(game)) throw invalid('Jeu inconnu.');
   if (!['week', 'all', 'day'].includes(period)) throw invalid('Période inconnue : week, all ou day.');
-  const learners = school?.learners ?? [];
-  const hidden = new Set(school?.hidden ?? []);
+  const hidden = new Set(hiddenIds);
   const start = periodStart(period);
   const scored = learners.filter((item) => !hidden.has(item.id) || item.id === actor.id).map((item) => ({
     item, best: data().bests.find((best) => best.learnerId === item.id && best.game === game && best.period === period && best.periodStart === start),
@@ -816,13 +852,17 @@ function board({ actor, params, query }: Context): GameBoard {
     return list;
   }, []);
   return {
-    scope: { kind: 'school', id: schoolId, name: school?.name ?? '' }, game, period, periodStart: start, hidden: hidden.has(actor.id), rows,
-    me: rows.find((row) => row.me) ?? null,
+    scope, game, period, periodStart: start, hidden: hidden.has(actor.id), rows, me: rows.find((row) => row.me) ?? null,
   };
 }
 function scopes({ actor }: Context) {
   const school = gameSchoolOf(actor.id);
-  return { scopes: school && school.rankingEnabled ? [{ kind: 'school' as const, id: school.id, name: school.name }] : [] };
+  return {
+    scopes: [
+      ...(school && school.rankingEnabled ? [{ kind: 'school' as const, id: school.id, name: school.name }] : []),
+      ...classesOf(actor.id).map((clazz) => ({ kind: 'class' as const, id: clazz.id, name: clazz.name })),
+    ],
+  };
 }
 
 export const routes: Route[] = [
@@ -841,7 +881,7 @@ export const routes: Route[] = [
   ['POST', new RegExp(`^/learning/challenges/${UUID}/decline$`), decline],
   ['POST', new RegExp(`^/learning/challenges/${UUID}/cancel$`), cancel],
   ['GET', new RegExp(`^/schools/${UUID}/leaderboards$`), board],
-  ['GET', new RegExp(`^/classes/${UUID}/leaderboards$`), () => { throw notFound('Classe introuvable.'); }],
+  ['GET', new RegExp(`^/classes/${UUID}/leaderboards$`), classBoard],
   ['GET', /^\/games\/scopes$/, scopes],
 ];
 

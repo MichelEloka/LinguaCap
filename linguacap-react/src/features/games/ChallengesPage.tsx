@@ -1,13 +1,14 @@
 /**
  * Défis (/espace/jeux/defis, lot B, EVO-121) : défis reçus et envoyés, en cours ou terminés ; relever (lien vers le jeu),
  * refuser, annuler tant que personne n'a joué ; détail avec les participants (« Prénom I. ») ; « Lancer un défi ».
- * L'avis d'un défi mène ici avec `?defi=<id>` (détail ouvert). Professeur : défis envoyés à ses classes ou à son école.
+ * L'avis d'un défi mène ici avec `?defi=<id>` (détail ouvert) ; la page d'une classe (lot A) avec `?classe=<id>`. Professeur :
+ * défis envoyés à ses classes ou à son école.
  */
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Play, Swords } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
-import { Callout, Drawer, Segmented, SkeletonCard, Tabs, useToast } from '../../design/kit';
+import { Callout, Drawer, Segmented, SkeletonCard, TabPanel, Tabs, useToast } from '../../design/kit';
 import { useLive } from '../../integration/live';
 import { errorText } from '../cards/cards-data';
 import {
@@ -86,24 +87,20 @@ function ChallengeDetail({ token, id, onClose }: { token: string; id: string; on
 
 export function ChallengesPage({ token, teacher = false }: { token: string; teacher?: boolean }) {
   const [search, setSearch] = useSearchParams();
+  // Page d'une classe (lot A) : ?classe=<id> ; le défi lancé d'ici vise cette classe (le professeur l'ouvre aussitôt).
+  const classParam = search.get('classe');
+  const classTarget = useMemo(() => (classParam && /^[0-9a-f-]{36}$/i.test(classParam) ? { kind: 'class' as const, id: classParam } : undefined),
+    [classParam]);
   const [box, setBox] = useState<'received' | 'sent'>(teacher ? 'sent' : 'received');
   const [status, setStatus] = useState<'open' | 'closed'>('open');
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(teacher && Boolean(classTarget));
   const live = useLive<{ challenges: Challenge[] }>(`games:challenges:${box}:${status}`, () => fetchChallenges(token, box, status), { kinds: ['games'] });
   const opened = search.get('defi');
   const close = () => { const next = new URLSearchParams(search); next.delete('defi'); setSearch(next, { replace: true }); };
   const open = (id: string) => { const next = new URLSearchParams(search); next.set('defi', id); setSearch(next); };
 
-  return (
-    <div className="gm-page lc-enter">
-      <PageHeading eyebrow="Jeux" title="Défis"
-        description={teacher ? 'Lancez un défi à une classe ou à toute l’école : chaque élève joue quand il veut avant l’échéance.'
-          : 'Battez le score d’un camarade avant l’échéance, ou lancez-lui un défi à votre tour.'}
-        action={<button type="button" className="btn btn-primary" onClick={() => setCreating(true)}><Swords size={17} aria-hidden="true" /> Lancer un défi</button>} />
-      {!teacher && (
-        <Tabs tabs={[{ id: 'received', label: 'Reçus' }, { id: 'sent', label: 'Envoyés' }]} value={box} onChange={(id) => setBox(id as 'received' | 'sent')}
-          label="Boîte des défis" idPrefix="gm-box" />
-      )}
+  const body: ReactNode = (
+    <>
       <Segmented<'open' | 'closed'> label="État des défis" value={status} onChange={setStatus}
         options={[{ value: 'open', label: 'En cours' }, { value: 'closed', label: 'Terminés' }]} />
       {live.loading ? <SkeletonCard lines={4} label="Chargement des défis…" /> : !live.data ? (
@@ -128,8 +125,23 @@ export function ChallengesPage({ token, teacher = false }: { token: string; teac
         <EmptyState icon={<Swords size={26} />} title={status === 'open' ? 'Aucun défi en cours' : 'Aucun défi terminé'}
           description={box === 'received' ? 'Quand un camarade vous défie, son défi apparaît ici.' : 'Lancez un défi depuis la fin d’une partie ou avec le bouton ci-dessus.'} />
       )}
+    </>
+  );
+
+  return (
+    <div className="gm-page lc-enter">
+      <PageHeading eyebrow="Jeux" title="Défis"
+        description={teacher ? 'Lancez un défi à une classe ou à toute l’école : chaque élève joue quand il veut avant l’échéance.'
+          : 'Battez le score d’un camarade avant l’échéance, ou lancez-lui un défi à votre tour.'}
+        action={<button type="button" className="btn btn-primary" onClick={() => setCreating(true)}><Swords size={17} aria-hidden="true" /> Lancer un défi</button>} />
+      {!teacher && (
+        <Tabs tabs={[{ id: 'received', label: 'Reçus' }, { id: 'sent', label: 'Envoyés' }]} value={box} onChange={(id) => setBox(id as 'received' | 'sent')}
+          label="Boîte des défis" idPrefix="gm-box" />
+      )}
+      {teacher ? body : <TabPanel id={box} idPrefix="gm-box">{body}</TabPanel>}
       {opened && <ChallengeDetail token={token} id={opened} onClose={close} />}
-      {creating && <ChallengeDialog token={token} onClose={() => setCreating(false)} onCreated={() => { setBox('sent'); void live.reload(); }} />}
+      {creating && <ChallengeDialog token={token} defaultTo={classTarget} onClose={() => setCreating(false)}
+        onCreated={() => { setBox('sent'); void live.reload(); }} />}
     </div>
   );
 }

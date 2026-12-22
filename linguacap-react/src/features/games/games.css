@@ -2,6 +2,8 @@
    tablette (768 px) et téléphone (390 px) sans barre de défilement horizontale ; thème sombre par les variables du thème. */
 
 .gm-page { display: grid; gap: var(--s-6); min-width: 0; }
+/* Onglets « Reçus » et « Envoyés » des défis : le panneau garde l'espacement de la page. */
+.gm-page > .kit-tabpanel { display: grid; gap: var(--s-6); min-width: 0; }
 .gm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); gap: var(--s-4); }
 .gm-section { display: grid; gap: var(--s-3); min-width: 0; }
 .gm-section > h2 { margin: 0; font-size: var(--text-lg); }

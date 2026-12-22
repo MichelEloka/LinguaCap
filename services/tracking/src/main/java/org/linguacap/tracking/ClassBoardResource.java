@@ -16,7 +16,7 @@ import org.linguacap.tracking.ExchangeRules.Caller;
  * Classement d'un jeu dans une classe (EVO-121, lot B), d'après les classes projetées par le lot A
  * ({@code tracking.classes}, {@code tracking.class_members}) : membres de la classe, professeurs et principal de son
  * école, administration. Chemin plus long que la classe des pages d'une classe du lot A ({@code /v1/classes/{classId}}) :
- * cette classe l'emporte au routage. Avant la fusion du lot A, toute classe est inconnue (404).
+ * cette classe l'emporte au routage. Classe inconnue ou archivée : 404.
  */
 @Path("/v1/classes/{classId}/leaderboards")
 @Produces(MediaType.APPLICATION_JSON)
