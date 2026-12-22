@@ -34,6 +34,13 @@ c’est en écrire une nouvelle.
 
 ## Versions
 
+**Nouveautés pour les utilisateurs (EVO-139).** À chaque mise en production, ajouter l’entrée correspondante en tête de
+`linguacap-react/src/features/update/release-notes.ts` : étiquette `vAAAA.MM.JJ.N`, date, titre court et, pour chaque
+profil concerné (tout le monde, élève, professeur, école, administration, suiveur, testeur), quelques nouveautés en
+phrases simples, sans numéro `EVO-…` ni jargon ; puis leur traduction anglaise dans `linguacap-react/src/i18n/en.json`
+(`node scripts/i18n-extract.mjs` doit finir sur « 0 sans traduction »). La fenêtre « LinguaKlar a été mis à jour » les
+présente selon le profil, et la page « Nouveautés » (`/espace/nouveautes`, `/nouveautes`) en garde l’historique.
+
 ## v2026.12.22.3 — Messagerie, classes, jeux et quiz en direct
 
 Mise en production du 22/12/2026 · commit `250bc14` · contrat 1.37.0
