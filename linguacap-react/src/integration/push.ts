@@ -1,6 +1,6 @@
 /**
  * Notifications push sur l'appareil (EVO-063, contrat 1.19.0) : le navigateur s'abonne auprès de son service push avec
- * la clé publique VAPID de LinguaKarl, puis l'abonnement est confié au Suivi.
+ * la clé publique VAPID de LinguaKlar, puis l'abonnement est confié au Suivi.
  *   GET /notifications/push → `{ publicKey }` (null tant que l'envoi n'est pas configuré) ;
  *   PUT /notifications/push/subscription `{ endpoint, keys: { p256dh, auth } }` → 204 ;
  *   POST /notifications/push/subscription/remove `{ endpoint }` → 204.
@@ -18,7 +18,7 @@ import { isMockMode, requestApi } from './api';
 export type DevicePushState =
   /** Navigateur sans notifications push (ou version de développement sans service worker). */
   | 'unsupported'
-  /** iPhone ou iPad : LinguaKarl doit d'abord être ajouté à l'écran d'accueil. */
+  /** iPhone ou iPad : LinguaKlar doit d'abord être ajouté à l'écran d'accueil. */
   | 'install'
   /** L'envoi n'est pas encore configuré côté serveur. */
   | 'unavailable'

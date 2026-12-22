@@ -44,7 +44,7 @@ class MockRulesTest {
                  {'id':'written','label':'Épreuve écrite','sections':['lesen','hoeren','schreiben'],'passPercent':60},
                  {'id':'oral','label':'Épreuve orale','sections':['sprechen'],'passPercent':60}]},
                'oral':{'mode':'pair','preparationMinutes':5},
-               'mention':'Sujet original LinguaKarl au format de type telc Deutsch B1.'},
+               'mention':'Sujet original LinguaKlar au format de type telc Deutsch B1.'},
              'sections':[{'section':'lesen','label':'Lesen','minutes':30,'maxPoints':4,'passPercent':60},
                          {'section':'hoeren','label':'Hören','minutes':20,'maxPoints':2,'passPercent':60},
                          {'section':'schreiben','label':'Schreiben','minutes':30,'maxPoints':10,'passPercent':60},
@@ -352,8 +352,8 @@ class MockRulesTest {
     void lesFamillesSontNommeesSansLogoNiAffiliation() {
         assertEquals("Examen blanc · telc B1 · Sujet 1", MockRules.queueTitle("telc", "B1", MOCK));
         assertEquals("Examen blanc · ÖSD B1", MockRules.queueTitle("osd", "B1", json("{}")));
-        assertEquals("Modèles LinguaKarl", MockRules.familyLabel("linguacap"));
-        assertTrue(MockRules.familyRank("linguacap") > MockRules.familyRank("osd"), "modèles LinguaKarl en dernier");
+        assertEquals("Modèles LinguaKlar", MockRules.familyLabel("linguacap"));
+        assertTrue(MockRules.familyRank("linguacap") > MockRules.familyRank("osd"), "modèles LinguaKlar en dernier");
     }
 
     /**

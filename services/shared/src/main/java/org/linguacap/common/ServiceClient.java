@@ -105,7 +105,7 @@ public class ServiceClient {
             int status = result.statusCode();
             if (status >= 300 && status < 400 || status >= 500 && status != 503) {
                 LOG.warnf("%s %s%s a répondu HTTP %d", method, base.getHost(), pathOnly(path), status);
-                throw HttpError.unavailable("Un service LinguaKarl est indisponible.");
+                throw HttpError.unavailable("Un service LinguaKlar est indisponible.");
             }
             byte[] payload = result.body();
             return new Result(status, payload.length == 0 ? json.nullNode() : json.readTree(payload));
@@ -114,7 +114,7 @@ public class ServiceClient {
             throw HttpError.unavailable("L’appel au service a été interrompu.");
         } catch (IOException | IllegalArgumentException e) {
             LOG.warnf("%s %s%s a échoué (%s)", method, hostOf(baseUrl), pathOnly(path), e.getClass().getSimpleName());
-            throw HttpError.unavailable("Un service LinguaKarl est indisponible.");
+            throw HttpError.unavailable("Un service LinguaKlar est indisponible.");
         }
     }
 

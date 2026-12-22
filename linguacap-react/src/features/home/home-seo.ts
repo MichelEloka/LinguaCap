@@ -1,6 +1,6 @@
 /**
  * Référencement de la vitrine (EVO-107) : titre, description et questions fréquentes de l'accueil, écrits pour les
- * recherches « apprendre l'allemand en ligne », « cours d'allemand en ligne » et « LinguaKarl ». Les questions sont
+ * recherches « apprendre l'allemand en ligne », « cours d'allemand en ligne » et « LinguaKlar ». Les questions sont
  * affichées telles quelles sur la page et reprises dans les données structurées (FAQPage).
  */
 import { faqData, type Faq, type PageHead } from '../../seo/site';
@@ -8,7 +8,7 @@ import { faqData, type Faq, type PageHead } from '../../seo/site';
 export const homeFaq: Faq[] = [
   {
     question: 'Peut-on vraiment apprendre l’allemand en ligne ?',
-    answer: 'Oui, à condition de pratiquer régulièrement. LinguaKarl répartit leçons, écoutes et exercices sur vos jours d’étude, '
+    answer: 'Oui, à condition de pratiquer régulièrement. LinguaKlar répartit leçons, écoutes et exercices sur vos jours d’étude, '
       + 'corrige chaque réponse tout de suite et vous fait parler au micro : vous progressez séance après séance, à votre rythme.',
   },
   {
@@ -27,15 +27,15 @@ export const homeFaq: Faq[] = [
       + 'adapte vos séances et répond à vos messages. Vous pouvez aussi avancer seul.',
   },
   {
-    question: 'LinguaKarl prépare-t-il aux examens d’allemand ?',
+    question: 'LinguaKlar prépare-t-il aux examens d’allemand ?',
     answer: 'Oui : des examens blancs originaux, au format des certifications connues (Goethe-Zertifikat, telc, ÖSD), vous entraînent '
-      + 'niveau par niveau. LinguaKarl n’est affilié à aucun organisme certificateur et ne délivre pas ces certificats.',
+      + 'niveau par niveau. LinguaKlar n’est affilié à aucun organisme certificateur et ne délivre pas ces certificats.',
   },
 ];
 
 export const homeHead: PageHead = {
   path: '/',
-  title: 'LinguaKarl · Apprendre l’allemand en ligne, du A1 au B2',
+  title: 'LinguaKlar · Apprendre l’allemand en ligne, du A1 au B2',
   description: 'Cours d’allemand en ligne pour francophones : test de niveau, parcours sur mesure du A1 au B2, voix natives, exercices corrigés et professeur.',
   updated: '2026-12-16',
   data: [faqData('/', homeFaq)],

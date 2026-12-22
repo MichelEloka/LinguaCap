@@ -19,7 +19,7 @@ import '../certificates/language-certificates.css';
 /** Niveau certifié et sa source (EVO-108 à EVO-111) : « Certifié B2 · Goethe-Institut ». */
 export function CertificationTag({ certification }: { certification: DirectoryCertification }) {
   return (
-    <span className="dir-certified" title="Certificat de langue vérifié par LinguaKarl">
+    <span className="dir-certified" title="Certificat de langue vérifié par LinguaKlar">
       <BadgeCheck size={13} aria-hidden="true" />{certificationLabel(certification)}
     </span>
   );

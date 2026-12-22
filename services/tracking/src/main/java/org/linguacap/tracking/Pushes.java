@@ -56,7 +56,7 @@ class Pushes {
     @Inject AgroalDataSource dataSource;
     @ConfigProperty(name = "lingua.push.public-key") Optional<String> publicKeyText;
     @ConfigProperty(name = "lingua.push.private-key") Optional<String> privateKeyText;
-    @ConfigProperty(name = "lingua.push.subject", defaultValue = "https://linguakarl.emichfer.org") String subject;
+    @ConfigProperty(name = "lingua.push.subject", defaultValue = "https://linguaklar.emichfer.org") String subject;
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5))
             .followRedirects(HttpClient.Redirect.NEVER).build();
@@ -78,9 +78,25 @@ class Pushes {
 
     record Device(UUID id, UUID userId, String endpoint, String p256dh, String auth) {}
 
-    /** Éléments à annoncer par compte (ordre d'arrivée) et appareils de ces comptes. */
-    record Batch(Map<UUID, List<Item>> items, Map<UUID, List<Device>> devices) {
-        static final Batch EMPTY = new Batch(Map.of(), Map.of());
+    /**
+     * Éléments à annoncer par compte (ordre d'arrivée), appareils de ces comptes et envoi de chacun (EVO-135 : résumé de
+     * sa rafale) ; un compte connecté n'y figure pas.
+     */
+    record Batch(Map<UUID, List<Item>> items, Map<UUID, List<Device>> devices, Map<UUID, Payload> payloads) {
+        static final Batch EMPTY = new Batch(Map.of(), Map.of(), Map.of());
+
+        Batch(Map<UUID, List<Item>> items, Map<UUID, List<Device>> devices) {
+            this(items, devices, payloads(items));
+        }
+
+        private static Map<UUID, Payload> payloads(Map<UUID, List<Item>> items) {
+            Map<UUID, Payload> payloads = new LinkedHashMap<>();
+            for (Map.Entry<UUID, List<Item>> entry : items.entrySet()) {
+                Payload payload = PushRules.payload(entry.getValue());
+                if (payload != null) payloads.put(entry.getKey(), payload);
+            }
+            return payloads;
+        }
     }
 
     record Outcome(UUID deviceId, String host, int status) {}
@@ -274,24 +290,28 @@ class Pushes {
      * messages non masqués et non lus, de moins de 12 heures. Les éléments pris sortent de la file à la validation.
      */
     static Taken collect(Connection connection, OffsetDateTime now) throws SQLException {
-        record Queued(long id, UUID recipient, UUID notification, UUID message, boolean toLearner) {}
+        record Queued(long id, UUID recipient, UUID notification, UUID message, boolean toLearner, Item direct) {}
         List<Queued> queued = new ArrayList<>();
         try (var take = connection.prepareStatement("""
                 delete from tracking.push_queue where id in (
                     select id from tracking.push_queue order by id limit ? for update skip locked)
-                returning id, recipient_id, notification_id, message_id, to_learner, queued_at
+                returning id, recipient_id, notification_id, message_id, to_learner, queued_at, title, body, link
                 """)) {
             take.setInt(1, PushRules.QUEUE_PAGE);
             try (var rows = take.executeQuery()) {
                 OffsetDateTime earliest = now.minus(PushRules.WINDOW);
                 while (rows.next()) {
                     if (rows.getObject("queued_at", OffsetDateTime.class).isBefore(earliest)) {
-                        queued.add(new Queued(rows.getLong("id"), null, null, null, false));
+                        queued.add(new Queued(rows.getLong("id"), null, null, null, false, null));
                         continue;
                     }
+                    // EVO-135 : élément sans avis (question, message entre élèves, « À traiter ») : contenu dans la file.
+                    String title = rows.getString("title");
+                    Item direct = title == null ? null
+                            : PushRules.direct(rows.getLong("id"), title, rows.getString("body"), rows.getString("link"));
                     queued.add(new Queued(rows.getLong("id"), rows.getObject("recipient_id", UUID.class),
                             rows.getObject("notification_id", UUID.class), rows.getObject("message_id", UUID.class),
-                            rows.getBoolean("to_learner")));
+                            rows.getBoolean("to_learner"), direct));
                 }
             }
         }
@@ -361,12 +381,105 @@ class Pushes {
         Map<UUID, List<Item>> items = new LinkedHashMap<>();
         for (Queued item : queued) {
             if (item.recipient() == null) continue;
-            Item found = item.notification() != null ? notifications.get(item.notification())
+            Item found = item.direct() != null ? item.direct()
+                    : item.notification() != null ? notifications.get(item.notification())
                     : messages.get(item.recipient() + ":" + item.message());
             if (found != null) items.computeIfAbsent(item.recipient(), key -> new ArrayList<>()).add(found);
         }
+        // EVO-135 : un compte qui utilise LinguaKlar en ce moment voit déjà sa cloche : rien sur ses appareils.
+        items.keySet().removeAll(connected(connection, items.keySet(), now));
         if (items.isEmpty()) return new Taken(queued.size(), Batch.EMPTY);
-        return new Taken(queued.size(), new Batch(items, devices(connection, items.keySet())));
+        return new Taken(queued.size(), new Batch(items, devices(connection, items.keySet()), group(connection, items, now)));
+    }
+
+    /** Comptes connectés parmi ceux-ci (LinguaKlar ouvert et utilisé depuis moins de 2 minutes, EVO-135). */
+    static Set<UUID> connected(Connection connection, Set<UUID> users, OffsetDateTime now) throws SQLException {
+        Set<UUID> connected = new LinkedHashSet<>();
+        if (users.isEmpty()) return connected;
+        try (var query = connection.prepareStatement(
+                "select user_id, online, seen_at, active_at from tracking.presence where user_id = any(?)")) {
+            query.setArray(1, connection.createArrayOf("uuid", users.toArray()));
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    if (PushRules.connected(rows.getBoolean("online"), rows.getObject("seen_at", OffsetDateTime.class),
+                            rows.getObject("active_at", OffsetDateTime.class), now)) {
+                        connected.add(rows.getObject("user_id", UUID.class));
+                    }
+                }
+            }
+        }
+        return connected;
+    }
+
+    /**
+     * Envoi de chaque compte dans sa rafale (EVO-135) : rafales lues sous verrou, puis gardées (début, dernier envoi,
+     * nombre et derniers titres) pour que l'envoi suivant, s'il arrive moins de 2 minutes après, les résume.
+     */
+    static Map<UUID, Payload> group(Connection connection, Map<UUID, List<Item>> items, OffsetDateTime now)
+            throws SQLException {
+        Map<UUID, PushRules.Burst> bursts = new LinkedHashMap<>();
+        try (var query = connection.prepareStatement("""
+                select user_id, started_at, last_sent_at, items, titles from tracking.push_bursts
+                where user_id = any(?) for update
+                """)) {
+            query.setArray(1, connection.createArrayOf("uuid", items.keySet().toArray()));
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    List<String> titles = new ArrayList<>();
+                    for (Object title : (Object[]) rows.getArray("titles").getArray()) titles.add((String) title);
+                    bursts.put(rows.getObject("user_id", UUID.class), new PushRules.Burst(
+                            rows.getObject("started_at", OffsetDateTime.class),
+                            rows.getObject("last_sent_at", OffsetDateTime.class), rows.getInt("items"), titles));
+                }
+            }
+        }
+        Map<UUID, Payload> payloads = new LinkedHashMap<>();
+        try (var upsert = connection.prepareStatement("""
+                insert into tracking.push_bursts (user_id, started_at, last_sent_at, items, titles) values (?, ?, ?, ?, ?)
+                on conflict (user_id) do update set started_at = excluded.started_at, last_sent_at = excluded.last_sent_at,
+                    items = excluded.items, titles = excluded.titles
+                """)) {
+            for (Map.Entry<UUID, List<Item>> entry : items.entrySet()) {
+                PushRules.Grouped grouped = PushRules.group(entry.getValue(), bursts.get(entry.getKey()), now);
+                if (grouped == null) continue;
+                payloads.put(entry.getKey(), grouped.payload());
+                upsert.setObject(1, entry.getKey());
+                upsert.setObject(2, grouped.burst().startedAt());
+                upsert.setObject(3, grouped.burst().lastSentAt());
+                upsert.setInt(4, grouped.burst().items());
+                upsert.setArray(5, connection.createArrayOf("text", grouped.burst().titles().toArray()));
+                upsert.addBatch();
+            }
+            upsert.executeBatch();
+        }
+        return payloads;
+    }
+
+    /**
+     * « À traiter » d'un événement d'un autre service (EVO-135, {@link PushRules#todo}) : un élément par destinataire qui a
+     * un appareil, dans la file vidée par le passage suivant. Renvoie le nombre d'éléments ajoutés.
+     */
+    static int queueTodo(Connection connection, List<PushRules.Todo> todos) throws SQLException {
+        int queued = 0;
+        for (PushRules.Todo todo : todos) {
+            try (var insert = connection.prepareStatement("""
+                    insert into tracking.push_queue (recipient_id, kind, title, body, link)
+                    select r.id, ?, ?, ?, ? from (
+                        select p.id from tracking.people p where ? and p.role = 'admin'
+                        union select ?::uuid where ?::uuid is not null) r
+                    where exists (select 1 from tracking.push_subscriptions s where s.user_id = r.id)
+                    """)) {
+                insert.setString(1, todo.kind());
+                insert.setString(2, ExchangeRules.truncate(todo.title(), 120));
+                insert.setString(3, ExchangeRules.truncate(todo.body(), 300));
+                insert.setString(4, todo.link());
+                insert.setBoolean(5, todo.admins());
+                insert.setObject(6, todo.recipient());
+                insert.setObject(7, todo.recipient());
+                queued += insert.executeUpdate();
+            }
+        }
+        return queued;
     }
 
     /** Appareils abonnés de ces personnes, le plus récent d'abord. */
@@ -394,7 +507,7 @@ class Pushes {
         List<CompletableFuture<Outcome>> calls = new ArrayList<>();
         int skipped = 0;
         for (Map.Entry<UUID, List<Item>> entry : batch.items().entrySet()) {
-            Payload payload = PushRules.payload(entry.getValue());
+            Payload payload = batch.payloads().get(entry.getKey());
             if (payload == null) continue;
             byte[] content = PushRules.json(payload);
             for (Device device : batch.devices().getOrDefault(entry.getKey(), List.of())) {

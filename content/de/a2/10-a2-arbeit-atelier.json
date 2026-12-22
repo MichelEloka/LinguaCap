@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a2-debut",
   "sources": [
-    "LinguaKarl V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
+    "LinguaKlar V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
   ],
   "grammarFocus": [
     "weil-verbe-final",
@@ -854,7 +854,7 @@
           "text": "Sehr gern. Ich bin ab fünfzehn Uhr erreichbar. Vielen Dank!"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -862,8 +862,8 @@
       "kind": "image",
       "title": "L’offre d’apprentissage de la boulangerie",
       "alt": "Offre d’apprentissage « Ausbildung – Bäckerei Kornhaus » : « Bäckerei Kornhaus sucht ab 1. September einen Auszubildenden oder eine Auszubildende. Sie arbeiten gern im Team und fangen früh an. Senden Sie Ihren Lebenslauf und Ihr letztes Zeugnis bis zum 12. Juni an Frau Weber. »",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "variant": "sign",
@@ -893,8 +893,8 @@
       "kind": "image",
       "title": "Appeler l’atelier pour une offre",
       "alt": "Au téléphone, l’employée de l’atelier demande « Was kann ich für Sie tun? » et le candidat demande « Ist die Stelle noch frei? ». En haut : un vélo, une clé à molette et un téléphone.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "shop",
@@ -920,8 +920,8 @@
       "kind": "image",
       "title": "La réparation de vélos",
       "alt": "Un vélo vu de profil.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "bike"
@@ -932,8 +932,8 @@
       "kind": "image",
       "title": "La vente de billets",
       "alt": "Un billet.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "ticket"
@@ -944,8 +944,8 @@
       "kind": "image",
       "title": "La cuisine",
       "alt": "Une toque de cuisinier.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "chef-hat"
@@ -956,8 +956,8 @@
       "kind": "image",
       "title": "Un courriel de candidature",
       "alt": "Courriel, objet « Bewerbung um die Ausbildung » : « Sehr geehrte Damen und Herren, ich bewerbe mich um die Ausbildung ab September, weil ich gern praktisch arbeite. Letzten Sommer war ich in einer Werkstatt. Meinen Lebenslauf finden Sie im Anhang. » Pièce jointe : Lebenslauf.pdf.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "icon": "mail",
@@ -995,7 +995,7 @@
           "text": "Könnte ich bitte mit der Ausbilderin sprechen?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1008,7 +1008,7 @@
           "text": "Meinen Lebenslauf finden Sie im Anhang."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1021,7 +1021,7 @@
           "text": "Ich rufe wegen der Ausbildung an."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1034,7 +1034,7 @@
           "text": "Ist die Stelle noch frei?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1047,7 +1047,7 @@
           "text": "Letztes Jahr war ich zwei Wochen in einer Werkstatt."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1060,7 +1060,7 @@
           "text": "Bis wann kann ich mich bewerben?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1073,7 +1073,7 @@
           "text": "Ich bin ab fünfzehn Uhr erreichbar."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1193,7 +1193,7 @@
           "text": "anbei"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

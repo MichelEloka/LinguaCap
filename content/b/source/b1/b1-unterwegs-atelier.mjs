@@ -13,8 +13,8 @@ export default {
   title: 'Unterwegs, atelier : prévenir un groupe et réorganiser un trajet',
   objective: 'Relayer une information de la gare à un groupe, réagir à un imprévu, s’entraîner à comprendre des annonces et la radio, puis écrire un message de changement de programme et planifier un trajet à deux.',
   sources: [
-    'Textes, annonces, messages et exercices originaux LinguaKarl.',
-    'Tâches reprises et réécrites du brouillon B1 V1 (LinguaKarl) : prévenir un groupe, choisir un trajet à deux.',
+    'Textes, annonces, messages et exercices originaux LinguaKlar.',
+    'Tâches reprises et réécrites du brouillon B1 V1 (LinguaKlar) : prévenir un groupe, choisir un trajet à deux.',
   ],
 
   vocabulary: [

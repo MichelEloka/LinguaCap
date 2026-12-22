@@ -155,7 +155,7 @@ class SupabaseInvitesTest {
         assertEquals("recovery", calls.get(1).path("type").asText());
         assertEquals(List.of(Mailer.Kind.PASSWORD_SETUP), mailer.kinds);
 
-        // Compte d'authentification inconnu de LinguaKarl : rien n'est envoyé (aucune énumération des comptes).
+        // Compte d'authentification inconnu de LinguaKlar : rien n'est envoyé (aucune énumération des comptes).
         FakeMailer silent = new FakeMailer();
         assertNull(invites(silent).sendSignup("lea@example.org", "Léa", null, true));
         assertTrue(silent.kinds.isEmpty());

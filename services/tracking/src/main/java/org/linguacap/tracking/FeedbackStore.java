@@ -91,8 +91,18 @@ class FeedbackStore {
 
     record NpsCreated(NpsRow response, boolean replay) {}
 
-    /** Décision d'invitation ; promptKey : clé notée comme montrée, null si rien n'est montré. */
-    record Decision(boolean ask, String promptKey) {}
+    /**
+     * Décision d'invitation ; promptKey : clé notée comme montrée, null si rien n'est montré ; retryAfter : quand la
+     * redemander (EVO-127 : remise à plus tard, ou autre demande déjà faite ce jour-là), null sinon.
+     */
+    record Decision(boolean ask, String promptKey, OffsetDateTime retryAfter) {
+        Decision(boolean ask, String promptKey) {
+            this(ask, promptKey, null);
+        }
+    }
+
+    /** « Plus tard » ou « Ne plus demander pour ceci » enregistré (EVO-127). */
+    record Dismissal(String promptKey, String choice, OffsetDateTime retryAfter) {}
 
     record Counts(int fresh, int handled) {}
 
@@ -312,7 +322,7 @@ class FeedbackStore {
             }
         }
         if (answerPrompt(connection, rating.raterId(), FeedbackRules.promptKey(rating.targetKind(), rating.targetRef()),
-                now)) {
+                FeedbackRules.answerPattern(rating.targetKind(), rating.targetRef()), now)) {
             source = FeedbackRules.PROMPT;
         }
         if (rating.comment() != null) {
@@ -413,17 +423,21 @@ class FeedbackStore {
         }
     }
 
-    /** Invitation à noter ce contenu montrée dans les 24 h et sans réponse : notée comme suivie (vrai si elle existait). */
-    private static boolean answerPrompt(Connection connection, UUID userId, String key, OffsetDateTime now)
+    /**
+     * Invitation à noter ce contenu montrée dans les 24 h et sans réponse : notée comme suivie (vrai si elle existait) ;
+     * {@code pattern} : demandes du jour auxquelles la note répond aussi (fin de séance, fin de jeu : EVO-127).
+     */
+    private static boolean answerPrompt(Connection connection, UUID userId, String key, String pattern, OffsetDateTime now)
             throws SQLException {
         try (var update = connection.prepareStatement("""
-                update tracking.feedback_prompts set answered_at = ?
-                where user_id = ? and prompt_key = ? and answered_at is null and shown_at > ?
+                update tracking.feedback_prompts set answered_at = ?, postponed_until = null
+                where user_id = ? and (prompt_key = ? or prompt_key like ?) and answered_at is null and shown_at > ?
                 """)) {
             update.setObject(1, now);
             update.setObject(2, userId);
             update.setString(3, key);
-            update.setObject(4, now.minus(FeedbackRules.PROMPT_ANSWER_WINDOW));
+            update.setString(4, pattern == null ? key : pattern);
+            update.setObject(5, now.minus(FeedbackRules.PROMPT_ANSWER_WINDOW));
             return update.executeUpdate() > 0;
         }
     }
@@ -501,8 +515,18 @@ class FeedbackStore {
     // --- Invitations à noter --------------------------------------------------------------------------------------
 
     Decision claim(UUID userId, String role, String targetKind, String targetRef, OffsetDateTime now, int npsFirstDays) {
+        return claim(userId, role, targetKind, targetRef, null, null, now, npsFirstDays);
+    }
+
+    Decision claim(UUID userId, String role, String targetKind, String targetRef, String occasion, String game,
+                   OffsetDateTime now, int npsFirstDays) {
         return transaction("claim feedback prompt",
-                connection -> claim(connection, userId, role, targetKind, targetRef, now, npsFirstDays));
+                connection -> claim(connection, userId, role, targetKind, targetRef, occasion, game, now, npsFirstDays));
+    }
+
+    static Decision claim(Connection connection, UUID userId, String role, String targetKind, String targetRef,
+                          OffsetDateTime requestedAt, int npsFirstDays) throws SQLException {
+        return claim(connection, userId, role, targetKind, targetRef, null, null, requestedAt, npsFirstDays);
     }
 
     /**
@@ -511,54 +535,61 @@ class FeedbackStore {
      * dans 90 jours) ; un refus n'ajoute aucune invitation. La première demande de la note de recommandation retient la
      * première visite du compte (recommandation dans N jours).
      *
+     * <p>Avis facultatifs (EVO-127) : avec un moment ({@code occasion}), règles de {@link FeedbackRules#decideOccasion} ;
+     * sans moment, règles d'origine ; dans les deux cas, ce que le compte a retiré (« Ne plus demander pour ceci ») n'est
+     * plus demandé et une invitation remise à plus tard revient à sa date ({@code retryAfter} sinon). Une invitation
+     * reposée reprend sa ligne (montrée maintenant, plus de date de retour).
+     *
      * <p>L'heure est ramenée à la microseconde, la précision de la base : sinon une échéance écrite à l'instant (N = 0)
      * relue arrondie pourrait paraître encore à venir.
      */
     static Decision claim(Connection connection, UUID userId, String role, String targetKind, String targetRef,
-                          OffsetDateTime requestedAt, int npsFirstDays) throws SQLException {
+                          String occasion, String game, OffsetDateTime requestedAt, int npsFirstDays) throws SQLException {
         OffsetDateTime now = requestedAt.truncatedTo(ChronoUnit.MICROS);
         lockUser(connection, userId);
-        boolean nps = FeedbackRules.NPS.equals(targetKind);
-        if (nps) {
-            try (var insert = connection.prepareStatement("""
-                    insert into tracking.feedback_states (user_id, first_seen_at, nps_next_at) values (?, ?, ?)
-                    on conflict (user_id) do nothing
+        if (!FeedbackRules.NPS.equals(targetKind)) {
+            Set<String> declined = declined(connection, userId);
+            String key = occasion == null ? FeedbackRules.promptKey(targetKind, targetRef)
+                    : FeedbackRules.occasionKey(occasion, targetKind, targetRef, game, now);
+            List<Shown> history = history(connection, userId, key);
+            boolean rated = rated(connection, userId, targetKind, targetRef);
+            FeedbackRules.Outcome outcome = occasion == null
+                    ? FeedbackRules.decideLegacy(history, declined, targetKind, targetRef, role, rated, now)
+                    : FeedbackRules.decideOccasion(history, declined, occasion, key, targetKind, targetRef, role, rated, now);
+            if (!outcome.ask()) return new Decision(false, null, outcome.retryAfter());
+            try (var upsert = connection.prepareStatement("""
+                    insert into tracking.feedback_prompts (user_id, prompt_key, shown_at) values (?, ?, ?)
+                    on conflict (user_id, prompt_key) do update set shown_at = excluded.shown_at, postponed_until = null
+                    where tracking.feedback_prompts.answered_at is null and tracking.feedback_prompts.declined_at is null
                     """)) {
-                insert.setObject(1, userId);
-                insert.setObject(2, now);
-                insert.setObject(3, now.plusDays(Math.max(0, npsFirstDays)));
-                insert.executeUpdate();
+                upsert.setObject(1, userId);
+                upsert.setString(2, key);
+                upsert.setObject(3, now);
+                upsert.executeUpdate();
             }
+            return new Decision(true, key, null);
         }
-        String key = nps ? FeedbackRules.npsKey(now) : FeedbackRules.promptKey(targetKind, targetRef);
+        if (declined(connection, userId).contains(FeedbackRules.NPS)) return new Decision(false, null);
+        try (var insert = connection.prepareStatement("""
+                insert into tracking.feedback_states (user_id, first_seen_at, nps_next_at) values (?, ?, ?)
+                on conflict (user_id) do nothing
+                """)) {
+            insert.setObject(1, userId);
+            insert.setObject(2, now);
+            insert.setObject(3, now.plusDays(Math.max(0, npsFirstDays)));
+            insert.executeUpdate();
+        }
+        String key = FeedbackRules.npsKey(now);
         List<Shown> history = history(connection, userId, key);
-        boolean ask;
-        if (nps) {
-            OffsetDateTime nextAt;
-            try (var query = connection.prepareStatement(
-                    "select nps_next_at from tracking.feedback_states where user_id = ?")) {
-                query.setObject(1, userId);
-                try (var rows = query.executeQuery()) {
-                    nextAt = rows.next() ? rows.getObject(1, OffsetDateTime.class) : null;
-                }
+        OffsetDateTime nextAt;
+        try (var query = connection.prepareStatement(
+                "select nps_next_at from tracking.feedback_states where user_id = ?")) {
+            query.setObject(1, userId);
+            try (var rows = query.executeQuery()) {
+                nextAt = rows.next() ? rows.getObject(1, OffsetDateTime.class) : null;
             }
-            ask = FeedbackRules.decideNps(history, role, nextAt, lastNps(connection, userId), now);
-        } else {
-            boolean rated;
-            try (var query = connection.prepareStatement("""
-                    select exists (select 1 from tracking.ratings where rater_id = ? and target_kind = ? and target_ref = ?)
-                    """)) {
-                query.setObject(1, userId);
-                query.setString(2, targetKind);
-                query.setString(3, targetRef);
-                try (var rows = query.executeQuery()) {
-                    rows.next();
-                    rated = rows.getBoolean(1);
-                }
-            }
-            ask = FeedbackRules.decide(history, targetKind, targetRef, role, rated, now);
         }
-        if (!ask) return new Decision(false, null);
+        if (!FeedbackRules.decideNps(history, role, nextAt, lastNps(connection, userId), now)) return new Decision(false, null);
         try (var insert = connection.prepareStatement("""
                 insert into tracking.feedback_prompts (user_id, prompt_key, shown_at) values (?, ?, ?)
                 on conflict (user_id, prompt_key) do nothing
@@ -568,25 +599,115 @@ class FeedbackStore {
             insert.setObject(3, now);
             insert.executeUpdate();
         }
-        if (nps) {
-            try (var update = connection.prepareStatement(
-                    "update tracking.feedback_states set nps_next_at = ? where user_id = ?")) {
-                update.setObject(1, now.plus(FeedbackRules.NPS_EVERY));
-                update.setObject(2, userId);
-                update.executeUpdate();
-            }
+        try (var update = connection.prepareStatement(
+                "update tracking.feedback_states set nps_next_at = ? where user_id = ?")) {
+            update.setObject(1, now.plus(FeedbackRules.NPS_EVERY));
+            update.setObject(2, userId);
+            update.executeUpdate();
         }
         return new Decision(true, key);
+    }
+
+    /** Le compte a-t-il déjà noté ce contenu ? */
+    private static boolean rated(Connection connection, UUID userId, String targetKind, String targetRef) throws SQLException {
+        try (var query = connection.prepareStatement("""
+                select exists (select 1 from tracking.ratings where rater_id = ? and target_kind = ? and target_ref = ?)
+                """)) {
+            query.setObject(1, userId);
+            query.setString(2, targetKind);
+            query.setString(3, targetRef);
+            try (var rows = query.executeQuery()) {
+                rows.next();
+                return rows.getBoolean(1);
+            }
+        }
+    }
+
+    /** Sujets retirés par « Ne plus demander pour ceci » (EVO-127). */
+    static Set<String> declined(Connection connection, UUID userId) throws SQLException {
+        try (var query = connection.prepareStatement("select declined from tracking.feedback_states where user_id = ?")) {
+            query.setObject(1, userId);
+            try (var rows = query.executeQuery()) {
+                return rows.next() ? Set.copyOf(strings(rows, "declined")) : Set.of();
+            }
+        }
+    }
+
+    Dismissal dismiss(UUID userId, String key, String choice, OffsetDateTime now, int npsFirstDays) {
+        return transaction("dismiss feedback prompt", connection -> dismiss(connection, userId, key, choice, now, npsFirstDays));
+    }
+
+    /**
+     * « Plus tard » ou « Ne plus demander pour ceci » sur une invitation montrée au compte (404 sinon), sous son verrou.
+     * Plus tard : retour dans trois jours (une demande du jour n'a pas de retour) ; ne plus demander : le sujet est retiré
+     * (fins de séance, un jeu, ce contenu ou la recommandation), 500 sujets au plus. Rejouer le même choix ne change rien.
+     */
+    static Dismissal dismiss(Connection connection, UUID userId, String key, String choice, OffsetDateTime requestedAt,
+                             int npsFirstDays) throws SQLException {
+        OffsetDateTime now = requestedAt.truncatedTo(ChronoUnit.MICROS);
+        lockUser(connection, userId);
+        boolean exists;
+        try (var query = connection.prepareStatement(
+                "select 1 from tracking.feedback_prompts where user_id = ? and prompt_key = ?")) {
+            query.setObject(1, userId);
+            query.setString(2, key);
+            try (var rows = query.executeQuery()) {
+                exists = rows.next();
+            }
+        }
+        if (!exists) throw HttpError.notFound("Invitation introuvable.");
+        if (FeedbackRules.LATER.equals(choice)) {
+            OffsetDateTime until = FeedbackRules.postponedUntil(key, now);
+            try (var update = connection.prepareStatement("""
+                    update tracking.feedback_prompts set postponed_until = ?
+                    where user_id = ? and prompt_key = ? and answered_at is null and declined_at is null
+                    """)) {
+                update.setObject(1, until);
+                update.setObject(2, userId);
+                update.setString(3, key);
+                update.executeUpdate();
+            }
+            return new Dismissal(key, choice, until);
+        }
+        try (var update = connection.prepareStatement("""
+                update tracking.feedback_prompts set declined_at = coalesce(declined_at, ?), postponed_until = null
+                where user_id = ? and prompt_key = ?
+                """)) {
+            update.setObject(1, now);
+            update.setObject(2, userId);
+            update.setString(3, key);
+            update.executeUpdate();
+        }
+        String subject = FeedbackRules.declineSubject(key);
+        Set<String> declined = declined(connection, userId);
+        if (!declined.contains(subject)) {
+            ExchangeRules.checkRate(declined.size(), FeedbackRules.DECLINED_MAX,
+                    "Trop de demandes retirées : elles ne sont plus comptées.");
+            try (var upsert = connection.prepareStatement("""
+                    insert into tracking.feedback_states as s (user_id, first_seen_at, nps_next_at, declined)
+                    values (?, ?, ?, array[?::text])
+                    on conflict (user_id) do update set declined = array_append(s.declined, ?::text)
+                    """)) {
+                upsert.setObject(1, userId);
+                upsert.setObject(2, now);
+                upsert.setObject(3, now.plusDays(Math.max(0, npsFirstDays)));
+                upsert.setString(4, subject);
+                upsert.setString(5, subject);
+                upsert.executeUpdate();
+            }
+        }
+        return new Dismissal(key, choice, null);
     }
 
     /** Invitations du compte : les 200 plus récentes et celle de cette clé (montrée une fois au plus). */
     static List<Shown> history(Connection connection, UUID userId, String key) throws SQLException {
         List<Shown> history = new ArrayList<>();
         try (var query = connection.prepareStatement("""
-                (select prompt_key, shown_at, answered_at from tracking.feedback_prompts
+                (select prompt_key, shown_at, answered_at, postponed_until, declined_at from tracking.feedback_prompts
                  where user_id = ? order by shown_at desc limit 200)
                 union
-                (select prompt_key, shown_at, answered_at from tracking.feedback_prompts where user_id = ? and prompt_key = ?)
+                (select prompt_key, shown_at, answered_at, postponed_until, declined_at from tracking.feedback_prompts
+                 where user_id = ? and prompt_key = ?)
                 """)) {
             query.setObject(1, userId);
             query.setObject(2, userId);
@@ -594,7 +715,9 @@ class FeedbackStore {
             try (var rows = query.executeQuery()) {
                 while (rows.next()) {
                     history.add(new Shown(rows.getString("prompt_key"), rows.getObject("shown_at", OffsetDateTime.class),
-                            rows.getObject("answered_at", OffsetDateTime.class)));
+                            rows.getObject("answered_at", OffsetDateTime.class),
+                            rows.getObject("postponed_until", OffsetDateTime.class),
+                            rows.getObject("declined_at", OffsetDateTime.class)));
                 }
             }
         }
@@ -608,7 +731,7 @@ class FeedbackStore {
     }
 
     /**
-     * Réponse à « Recommanderiez-vous LinguaKarl ? » sous le verrou du compte : un clientId déjà reçu rend la réponse
+     * Réponse à « Recommanderiez-vous LinguaKlar ? » sous le verrou du compte : un clientId déjà reçu rend la réponse
      * enregistrée ; 409 si une réponse date de moins de 80 jours ; un commentaire crée un avis (kind nps) ; l'invitation
      * montrée dans les 24 h est notée comme suivie.
      */
@@ -699,7 +822,7 @@ class FeedbackStore {
         return transaction("reply to feedback", connection -> reply(connection, id, actorId, text, clientId, now));
     }
 
-    /** Réponse visible de l'auteur (signée « L'équipe LinguaKarl » pour lui) ; avis feedback_answered à l'auteur. */
+    /** Réponse visible de l'auteur (signée « L'équipe LinguaKlar » pour lui) ; avis feedback_answered à l'auteur. */
     static Replied reply(Connection connection, UUID id, UUID actorId, String text, UUID clientId, OffsetDateTime now)
             throws SQLException {
         FeedbackRow row = locked(connection, id);

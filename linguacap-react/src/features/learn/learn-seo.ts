@@ -31,7 +31,7 @@ const searchTitles: Record<string, string> = {
 
 export const learnHubHead: PageHead = {
   path: '/apprendre',
-  title: 'Fiches gratuites pour apprendre l’allemand (A1 à B2) · LinguaKarl',
+  title: 'Fiches gratuites pour apprendre l’allemand (A1 à B2) · LinguaKlar',
   description: 'Fiches gratuites pour apprendre l’allemand du A1 au B2 : grammaire, vocabulaire, prononciation et conseils, avec des exercices corrigés.',
   updated: published,
   pageType: 'CollectionPage',
@@ -52,7 +52,7 @@ function guideHead(guide: Guide): PageHead {
   const updated = modified[guide.slug] ?? published;
   return {
     path,
-    title: `${searchTitles[guide.slug] ?? guide.title} · LinguaKarl`,
+    title: `${searchTitles[guide.slug] ?? guide.title} · LinguaKlar`,
     description: guide.summary,
     updated,
     kind: 'article',

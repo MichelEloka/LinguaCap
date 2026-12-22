@@ -8,7 +8,7 @@ export default {
   // Script aligné sur le dialogue affiché (« Getrennt, bitte. »).
   media: [
     {
-      key: "a1-essen-dialog-audio-v3", kind: "audio", title: "Dialogue : au café", credit: "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
+      key: "a1-essen-dialog-audio-v3", kind: "audio", title: "Dialogue : au café", credit: "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
       script: [
         { voice: "sprecher", name: "Kellner", text: "Guten Tag! Was möchten Sie trinken?" },
         { pause: 0.6 },

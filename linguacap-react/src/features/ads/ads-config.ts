@@ -1,5 +1,5 @@
 /**
- * Identifiants Google AdSense de LinguaKarl (EVO-085). Ils ne sont pas secrets : ils figurent dans toute page qui affiche
+ * Identifiants Google AdSense de LinguaKlar (EVO-085). Ils ne sont pas secrets : ils figurent dans toute page qui affiche
  * une annonce. Tant que `client` est vide, aucune annonce ni aucun script de Google n'est chargé ; un emplacement sans
  * numéro de bloc ne montre rien non plus.
  * `client` : identifiant d'éditeur (« ca-pub-… ») ; `slots` : numéro de chaque bloc d'annonces display responsive créé
@@ -34,9 +34,9 @@ export const adsense: AdsenseConfig = {
 };
 
 /**
- * Domaine de LinguaKarl en production (site, application installée, appli Android) : seul endroit où Google est appelé.
+ * Domaine de LinguaKlar en production (site, application installée, appli Android) : seul endroit où Google est appelé.
  * Une copie locale, de recette ou de démonstration ne demande jamais d'annonce (trafic que Google tiendrait pour non
  * valable) ; le domaine racine `emichfer.org` redirige ici.
  */
-export const adsHosts: ReadonlySet<string> = new Set(['linguakarl.emichfer.org']);
+export const adsHosts: ReadonlySet<string> = new Set(['linguaklar.emichfer.org']);
 export const servesAds = (hostname: string) => adsHosts.has(hostname);

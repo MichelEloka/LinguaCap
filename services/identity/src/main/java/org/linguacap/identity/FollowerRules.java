@@ -33,7 +33,7 @@ final class FollowerRules {
     static final String SUSPENDED = "suspended";
     /** Réponse identique quelle que soit l'adresse (aucune énumération des comptes). */
     static final String INVITE_MESSAGE = "Invitation enregistrée : si cette adresse peut être utilisée pour suivre "
-            + "des progrès sur LinguaKarl, la personne recevra une invitation valable 7 jours.";
+            + "des progrès sur LinguaKlar, la personne recevra une invitation valable 7 jours.";
 
     private FollowerRules() {}
 
@@ -184,7 +184,7 @@ final class FollowerRules {
         if (!OPEN.contains(status)) return null;
         if (link.imposed() && !"invited".equals(status)) {
             throw HttpError.forbidden("Ce suivi a été mis en place par le professeur de l’élève : demandez à "
-                    + "l’administration de LinguaKarl d’y mettre fin.");
+                    + "l’administration de LinguaKlar d’y mettre fin.");
         }
         return "invited".equals(status) ? "declined" : "revoked";
     }

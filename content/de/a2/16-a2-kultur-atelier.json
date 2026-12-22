@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a2-suite",
   "sources": [
-    "LinguaKarl V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
+    "LinguaKlar V3, textes et exercices originaux inspirés par la progression de Deutsch im Blick (COERLL) et Der und mehr (KSU)."
   ],
   "grammarFocus": [
     "comparatif-als-wie",
@@ -835,7 +835,7 @@
           "text": "Um vier. Dann stellen wir zusammen die Tische auf."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -843,8 +843,8 @@
       "kind": "image",
       "title": "L’affiche de la fête de la cour",
       "alt": "Affiche « Hoffest am Samstag » : « Am Samstag findet unser Hoffest statt. Wir beginnen um drei. Bei Regen treffen wir uns im Gemeindehaus. Bitte bringen Sie Ihren eigenen Becher mit. Getränke gibt es vor Ort. »",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "document",
         "variant": "sign",
@@ -881,8 +881,8 @@
       "kind": "image",
       "title": "Deux lieux à comparer",
       "alt": "Deux fiches : der Garten, 30 places au soleil ; der Saal, 50 places, à l’abri en cas de pluie.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "cards",
         "height": 400,
@@ -925,8 +925,8 @@
       "kind": "image",
       "title": "Proposer son aide pour la fête",
       "alt": "Dans la cour, une nouvelle voisine dit « Ich bin neu im Viertel. » et l’organisateur lui demande « Möchten Sie auch mitmachen? ». En haut : des couverts, une note de musique et un soleil derrière un nuage.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "party",
@@ -957,7 +957,7 @@
           "text": "Der Garten ist nicht so groß wie der Saal."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -970,7 +970,7 @@
           "text": "Bei Regen feiern wir im Gemeindehaus."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -983,7 +983,7 @@
           "text": "Ich bin neu im Viertel."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -996,7 +996,7 @@
           "text": "Möchten Sie auch mitmachen?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1009,7 +1009,7 @@
           "text": "Ich finde, dass der Hof besser passt."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1022,7 +1022,7 @@
           "text": "Bei Regen können wir in den Saal gehen."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1035,7 +1035,7 @@
           "text": "Wir können uns gern duzen."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1162,7 +1162,7 @@
           "text": "vor Ort"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

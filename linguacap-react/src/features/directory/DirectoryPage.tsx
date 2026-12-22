@@ -143,7 +143,7 @@ function TeacherSheet({ token, teacher, me, path, pending, onClose, onSent }: {
               placeholder="Présentez-vous en quelques mots : votre projet, vos disponibilités, ce que vous attendez d’un professeur…" />
             <div className="dir-field-foot">
               <small id={`${messageId}-help`} className={tooLong ? 'pf-field-error' : undefined}>
-                {tooLong ? `Le message ne doit pas dépasser ${directoryLimits.message} caractères.` : 'Pas d’adresse ni de numéro : les échanges passent par la messagerie de LinguaKarl.'}
+                {tooLong ? `Le message ne doit pas dépasser ${directoryLimits.message} caractères.` : 'Pas d’adresse ni de numéro : les échanges passent par la messagerie de LinguaKlar.'}
               </small>
               <span className={`dir-counter${length > directoryLimits.message - 40 ? ' is-near' : ''}`} aria-hidden="true">{length} / {directoryLimits.message}</span>
             </div>
@@ -200,10 +200,10 @@ function TeacherSheet({ token, teacher, me, path, pending, onClose, onSent }: {
         <section className="dir-sheet-section" aria-label="Certificats">
           <h3>Certificats</h3>
           <UserCertificates token={token} userId={teacher.id} name={teacher.displayName}
-            empty="Certificat de langue vérifié par LinguaKarl avant toute inscription dans l’annuaire." />
+            empty="Certificat de langue vérifié par LinguaKlar avant toute inscription dans l’annuaire." />
         </section>
         <DirectoryTeacherReviews token={token} teacherId={teacher.id} teacherName={teacher.displayName} />
-        <p className="dir-note"><Info size={15} aria-hidden="true" />LinguaKarl présente chaque professeur de la même façon, sans tarif ni classement. Les avis viennent de ses élèves, actuels ou anciens.</p>
+        <p className="dir-note"><Info size={15} aria-hidden="true" />LinguaKlar présente chaque professeur de la même façon, sans tarif ni classement. Les avis viennent de ses élèves, actuels ou anciens.</p>
       </div>
     </Drawer>
   );
@@ -253,7 +253,7 @@ function Outcome({ request }: { request: TeacherRequest }) {
       Elle a expiré le {dayLabel(request.decidedAt ?? request.expiresAt)}. Vous pouvez en envoyer une autre.</Callout>;
   }
   return <Callout tone="info" title={`Votre demande à ${name} a été retirée`}>
-    L’équipe LinguaKarl l’a retirée, ce professeur n’étant plus disponible. Vous pouvez en envoyer une autre.</Callout>;
+    L’équipe LinguaKlar l’a retirée, ce professeur n’étant plus disponible. Vous pouvez en envoyer une autre.</Callout>;
 }
 
 export function DirectoryPage({ token, profile, onProfileChange }: {
@@ -373,7 +373,7 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
     const name = accepted?.teacher.displayName ?? teacherCard?.displayName ?? null;
     return (
       <div className="dir-page">
-        <PageHeading title="Mon professeur" description="Votre accompagnement sur LinguaKarl." />
+        <PageHeading title="Mon professeur" description="Votre accompagnement sur LinguaKlar." />
         <section className="dir-banner is-success lc-enter" aria-label="Mon accompagnement">
           <span className="dir-pulse"><Avatar name={name ?? 'Professeur'} src={accepted?.teacher.photoUrl} size={56} /></span>
           <div className="dir-banner-text">
@@ -400,7 +400,7 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
             { icon: Handshake, title: accepted ? 'Votre contrat lui est soumis' : 'Votre contrat',
               text: accepted ? `${name} le valide ou propose un ajustement ; vous en êtes averti.` : 'Vous le validez ensemble : il fixe votre rythme et votre objectif.' },
             { icon: GraduationCap, title: 'Votre parcours continue', text: 'Mêmes séances ; vos productions sont désormais corrigées par votre professeur.' },
-            { icon: MessageSquareText, title: 'Une question ?', text: 'Écrivez-lui dans la messagerie de LinguaKarl.' },
+            { icon: MessageSquareText, title: 'Une question ?', text: 'Écrivez-lui dans la messagerie de LinguaKlar.' },
           ].map(({ icon: Icon, title, text }) => (
             <li key={title} className="dir-step">
               <span className="dir-step-icon" aria-hidden="true"><Icon size={17} /></span>
@@ -440,7 +440,7 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
               </Callout>
             ) : !teachers.length ? (
               <EmptyState icon={<GraduationCap size={26} />} title="Aucun professeur disponible pour le moment"
-                description="De nouveaux professeurs rejoignent LinguaKarl régulièrement : revenez bientôt. Votre parcours continue en autonomie."
+                description="De nouveaux professeurs rejoignent LinguaKlar régulièrement : revenez bientôt. Votre parcours continue en autonomie."
                 action={<Link className="btn btn-outline" to="/espace">Retour à l’accueil</Link>} />
             ) : (
               <>

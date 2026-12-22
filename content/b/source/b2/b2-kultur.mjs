@@ -4,7 +4,7 @@
 // cohérence du texte (reprises, ersteres / letzteres, da-Wörter), ordre des éléments dans le Mittelfeld et place de nicht.
 // Le second document (-hoeren2, écoute authentique) est fourni par le lot M2 dans _media.mjs, après -wortschatz (15 min) :
 // ce module en compte 8 activités (114 min) et atteint 129 min avec lui.
-// Textes, dialogues et exercices originaux LinguaKarl (œuvres, auteurs et personnages fictifs).
+// Textes, dialogues et exercices originaux LinguaKlar (œuvres, auteurs et personnages fictifs).
 import { aide, C2, choice, fill, order, match } from '../../lib.mjs';
 
 /** « Richtig / falsch / steht nicht im Text » : r, f ou n pour la bonne réponse. */
@@ -16,7 +16,7 @@ export default {
   title: 'Kultur: Bücher, Filme und was sie mit uns machen',
   objective: 'Comprendre un essai argumenté sur le cinéma et en suivre les renvois, suivre une émission littéraire sur un roman et son adaptation en distinguant les points de vue, employer les particules modales à l’oral, relier les phrases d’un texte et ordonner correctement le milieu de la phrase (Mittelfeld, place de nicht).',
   grammarFocus: ['modalpartikeln', 'textkohaerenz', 'mittelfeld'],
-  sources: ['Textes, dialogues et exercices originaux LinguaKarl (œuvres, auteurs et personnages fictifs).'],
+  sources: ['Textes, dialogues et exercices originaux LinguaKlar (œuvres, auteurs et personnages fictifs).'],
 
   vocabulary: [
     { word: 'Verfilmung', article: 'die', plural: 'Verfilmungen', partOfSpeech: 'noun', translation: 'l’adaptation cinématographique',

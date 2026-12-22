@@ -402,7 +402,7 @@ function buildTypeModule(item, context) {
   });
   return finishModule({
     id: item.moduleId, title: text(source.title) || meta.title,
-    objective: text(source.objective), sources: source.sources ?? ['Exercices originaux LinguaKarl.'],
+    objective: text(source.objective), sources: source.sources ?? ['Exercices originaux LinguaKlar.'],
     audioProfile: source.audioProfile ?? profile.bank.audioProfile, layer: item.where, practice: { skill: meta.skill },
   }, activities, media, context);
 }
@@ -461,7 +461,7 @@ function buildModelModule(item, context) {
     id: item.moduleId, title: title ? `Modell ${model} · ${title}` : `Modell ${model}`,
     objective: text(source.objective) || `Modèle ${model} : s’entraîner aux quatre épreuves (Lesen, Hören, Schreiben, Sprechen) au format `
       + `d’une certification de niveau ${levelId.toUpperCase()}, avec durées, barème et seuil indicatifs.`,
-    sources: source.sources ?? ['Épreuves originales LinguaKarl, au format public des certifications (aucun sujet officiel repris).'],
+    sources: source.sources ?? ['Épreuves originales LinguaKlar, au format public des certifications (aucun sujet officiel repris).'],
     audioProfile: source.audioProfile ?? profile.bank.audioProfile, layer: item.where,
     practice: { skill: 'certification', model, passPercent, sections: summary },
   }, activities, media, context);
@@ -890,7 +890,7 @@ function buildVariant(item, structure, context) {
   }
   const variant = {
     number, key: variantKey(levelId, number), label: variantLabel(number), title, description,
-    sources: source.sources ?? ['Épreuves originales LinguaKarl, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris).'],
+    sources: source.sources ?? ['Épreuves originales LinguaKlar, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris).'],
     audioProfile: source.audioProfile ?? profile.bank.audioProfile, layer: item.where, sections, parts,
   };
   return { variant, media: kept };
@@ -1101,7 +1101,7 @@ const NON_AFFILIATION = 'n’est affilié à aucun organisme certificateur';
 const ORAL_MODE = { group: 'en groupe simulé (partenaires enregistrés)', pair: 'en binôme simulé (partenaire enregistré)',
   solo: 'avec un examinateur simulé (questions enregistrées)' };
 
-/** Présentation factuelle d'un format : épreuves et durées, oral, seuil retenu par LinguaKarl. */
+/** Présentation factuelle d'un format : épreuves et durées, oral, seuil retenu par LinguaKlar. */
 function formatDescription(format, sections, own) {
   const epreuves = sections.map((section) => `${section.label} ${section.minutes} min`).join(' · ');
   const preparation = format.oral.preparationMinutes
@@ -1110,7 +1110,7 @@ function formatDescription(format, sections, own) {
     ? `${format.scoring.passPercent} % dans chaque épreuve`
     : format.scoring.blocks.map((block) => `${block.passPercent} % ${block.id === 'oral' ? 'à l’oral' : 'à l’écrit'}`).join(' et ');
   return [own, `Examen blanc complet, chronométré : ${epreuves}. Oral ${ORAL_MODE[format.oral.mode]}${preparation}. `
-    + `Seuil retenu par LinguaKarl : ${seuil}. Corrigé détaillé après la remise.`].filter(Boolean).join('\n\n');
+    + `Seuil retenu par LinguaKlar : ${seuil}. Corrigé détaillé après la remise.`].filter(Boolean).join('\n\n');
 }
 
 /**
@@ -1243,7 +1243,7 @@ function mockStructure(levelSource, levelId, { report, essai, at }) {
   for (const key of unknownKeys(banque.settings, SETTINGS_KEYS)) report.fail(`${banqueAt}.settings`, `clé « ${key} » inconnue`);
   if (!text(banque.title) || text(banque.title).length > EXAM_LIMITS.title) report.fail(banqueAt, `title : titre de ${EXAM_LIMITS.title} caractères au plus`);
   const description = text(banque.description);
-  if (!description.includes(NON_AFFILIATION)) report.fail(banqueAt, 'description : « LinguaKarl n’est affilié à aucun organisme certificateur. » exigée');
+  if (!description.includes(NON_AFFILIATION)) report.fail(banqueAt, 'description : « LinguaKlar n’est affilié à aucun organisme certificateur. » exigée');
   if (description.length > EXAM_LIMITS.description) report.fail(banqueAt, `description de ${EXAM_LIMITS.description} caractères au plus`);
   const planned = [];
   for (const sujet of (Array.isArray(levelSource.sujets) ? levelSource.sujets : []).filter(isObject)) {
@@ -1394,7 +1394,7 @@ function buildMockSubject(item, plan, built, context) {
   const subject = {
     number, key: mockKey(levelId, number), label: mockLabel(number), title, description, format: built.descriptor,
     totalMinutes: built.minutes, writtenMinutes: built.writtenMinutes,
-    sources: source.sources ?? ['Sujet original LinguaKarl, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris).'],
+    sources: source.sources ?? ['Sujet original LinguaKlar, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris).'],
     audioProfile: source.audioProfile ?? profile.bank.audioProfile, layer: item.where, sections, parts,
   };
   return { subject, media: kept };
@@ -1443,7 +1443,7 @@ export async function buildMockLevel(levelId, { sourceDir = MOCK_SOURCE_DIR, onl
     bank: { title, description },
     settings: { expectedCompetences: COMPETENCES,
       successCriteria: 'Examen blanc d’entraînement : résultat calculé selon la règle du format de chaque sujet (seuils retenus '
-        + 'par LinguaKarl), corrigé détaillé servi après la remise.', passPercent: SEUIL_LINGUACAP, ...clone(settings),
+        + 'par LinguaKlar), corrigé détaillé servi après la remise.', passPercent: SEUIL_LINGUACAP, ...clone(settings),
       reviewMinutes: 0, midtermMinutes: 0, finalMinutes: 0 },
     mock: {
       plannedSubjects: planned.map(({ numero, format }) => ({ number: numero, format })),
@@ -1537,10 +1537,10 @@ export function bankCredits(rootDir, bank) {
   const base = baseCredits('v4').sources;
   const media = levels.flatMap((level) => allMedia(level).map((item) => ({ item, levelId: level.levelId })));
   const sources = [{
-    name: 'Exercices LinguaKarl', author: 'LinguaKarl', license: 'Contenus originaux LinguaKarl',
+    name: 'Exercices LinguaKlar', author: 'LinguaKlar', license: 'Contenus originaux LinguaKlar',
     used: `Textes, dialogues, consignes, questions, explications et productions des ${label} (${codes}).`,
     ...(['certification', 'exam', 'mock'].includes(bank.kind)
-      ? { changes: 'formats publics des épreuves imités, aucun sujet officiel repris ; LinguaKarl n’est affilié à aucun organisme certificateur' } : {}),
+      ? { changes: 'formats publics des épreuves imités, aucun sujet officiel repris ; LinguaKlar n’est affilié à aucun organisme certificateur' } : {}),
   }];
   if (media.some(({ item }) => item.kind === 'audio' && Array.isArray(item.script))) {
     const piper = base.find(({ name }) => name.startsWith('Piper'));
@@ -1573,7 +1573,7 @@ export function bankCredits(rootDir, bank) {
       used: `${entry.source ? `${entry.source} · ` : ''}${keys.join(', ')}`, changes: entry.changes ?? 'aucune', file,
     });
   }
-  return { description: `Origine et licence des ressources des ${label} LinguaKarl (${codes}).`, sources };
+  return { description: `Origine et licence des ressources des ${label} LinguaKlar (${codes}).`, sources };
 }
 
 function examStats({ level, variants }) {

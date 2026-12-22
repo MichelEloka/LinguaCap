@@ -44,7 +44,8 @@ import org.linguacap.common.HttpError;
  *   ses verdicts et ses
  *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ; ses avis et leurs réponses
  *   ({@code feedback}, {@code feedback_replies}, EVO-091, avis liés à ses notes et à sa recommandation compris), ses
- *   invitations à noter montrées ({@code feedback_prompts}) et son état ({@code feedback_states}) ;</li>
+ *   invitations à noter montrées ({@code feedback_prompts}) et son état ({@code feedback_states}) ; son réglage et ses
+ *   choix d'aide contextuelle ({@code help_settings}, {@code help_choices}, EVO-119) ;</li>
  *   <li><b>A</b> (anonymisé) : ses signalements ({@code reports.reporter_id} à null, contexte technique vidé, texte
  *   gardé : il décrit un contenu), ceux qu'elle avait pris en charge ({@code assignee_id}), ses réponses et notes
  *   ({@code report_events.author_id}) ; l'extrait d'un signalement qui citait un message effacé est vidé ; un professeur
@@ -155,6 +156,9 @@ public class TrackingErasure {
                 "delete from tracking.push_subscriptions where user_id = ?", userId));
         counts.put("tracking.presence", update(connection,
                 "delete from tracking.presence where user_id = ?", userId));
+        // EVO-135 : rafale en cours de ses notifications push (derniers titres annoncés).
+        counts.put("tracking.push_bursts", update(connection,
+                "delete from tracking.push_bursts where user_id = ?", userId));
         counts.put("tracking.push_queue", update(connection, """
                 delete from tracking.push_queue where recipient_id = ?
                     or message_id in (select id from tracking.encouragements where learner_id = ? or author_id = ?)
@@ -221,6 +225,11 @@ public class TrackingErasure {
                 "delete from tracking.feedback_prompts where user_id = ?", userId));
         counts.put("tracking.feedback_states", update(connection,
                 "delete from tracking.feedback_states where user_id = ?", userId));
+        // EVO-119 : réglage et choix de l'aide contextuelle (E).
+        counts.put("tracking.help_settings", update(connection,
+                "delete from tracking.help_settings where user_id = ?", userId));
+        counts.put("tracking.help_choices", update(connection,
+                "delete from tracking.help_choices where user_id = ?", userId));
         eraseSchools(connection, userId, counts);
         return counts;
     }
@@ -258,7 +267,7 @@ public class TrackingErasure {
      * Données de la personne tenues par Suivi : messages de ses fils (élève) et messages qu'elle a écrits ailleurs
      * (personnel), ses questions et ses réponses, ses signalements avec les réponses visibles (retours de testeur
      * compris), ses avis et ses réglages, ses verdicts et ses avis sur les modules de testeur (EVO-058), ses avis sur
-     * LinguaKarl avec les réponses de l'équipe, ses notes, ses réponses à la note de recommandation et les invitations à
+     * LinguaKlar avec les réponses de l'équipe, ses notes, ses réponses à la note de recommandation et les invitations à
      * noter qui lui ont été montrées (EVO-091). Les auteurs du personnel sont désignés par leur rôle, jamais par leur nom.
      */
     static ObjectNode export(Connection connection, ObjectMapper json, UUID userId) throws SQLException {
@@ -426,6 +435,15 @@ public class TrackingErasure {
         }
         exportFeedback(connection, data, userId);
         exportSchools(connection, data, userId);
+        // Aide contextuelle (EVO-119) : réglage et choix par aide.
+        HelpStore.State help = HelpStore.state(connection, userId);
+        ObjectNode helpNode = data.putObject("help");
+        helpNode.put("enabled", help.enabled()).put("resetAt", instant(help.resetAt()));
+        ArrayNode helpChoices = helpNode.putArray("choices");
+        for (HelpStore.Choice choice : help.choices()) {
+            helpChoices.addObject().put("tipId", choice.tipId()).put("choice", choice.choice())
+                    .put("until", instant(choice.until())).put("updatedAt", instant(choice.updatedAt()));
+        }
         ArrayNode muted = data.putObject("notificationSettings").putArray("muted");
         try (var query = connection.prepareStatement("select muted from tracking.notification_settings where user_id = ?")) {
             query.setObject(1, userId);
@@ -517,7 +535,7 @@ public class TrackingErasure {
         }
         ArrayNode prompts = data.putArray("feedbackPrompts");
         try (var query = connection.prepareStatement("""
-                select prompt_key, shown_at, answered_at from tracking.feedback_prompts
+                select prompt_key, shown_at, answered_at, postponed_until, declined_at from tracking.feedback_prompts
                 where user_id = ? order by shown_at, prompt_key limit ?
                 """)) {
             bind(query, userId, EXPORT_LIMIT);
@@ -525,10 +543,15 @@ public class TrackingErasure {
                 while (rows.next()) {
                     prompts.addObject().put("promptKey", rows.getString("prompt_key"))
                             .put("shownAt", instant(rows.getObject("shown_at", OffsetDateTime.class)))
-                            .put("answeredAt", instant(rows.getObject("answered_at", OffsetDateTime.class)));
+                            .put("answeredAt", instant(rows.getObject("answered_at", OffsetDateTime.class)))
+                            .put("postponedUntil", instant(rows.getObject("postponed_until", OffsetDateTime.class)))
+                            .put("declinedAt", instant(rows.getObject("declined_at", OffsetDateTime.class)));
                 }
             }
         }
+        // EVO-127 : ce que le compte a retiré (« Ne plus demander pour ceci »).
+        ArrayNode declined = data.putArray("feedbackDeclined");
+        for (String subject : FeedbackStore.declined(connection, userId)) declined.add(subject);
     }
 
     /**

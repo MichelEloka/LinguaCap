@@ -1,7 +1,7 @@
 import { LogoMark } from '../../components/Logo';
 
 /**
- * Marque du logo LinguaKarl (le L dont le pied devient une flèche), sans tuile ni lueur. Purement décorative (`aria-hidden`).
+ * Marque du logo LinguaKlar (le L dont le pied devient une flèche), sans tuile ni lueur. Purement décorative (`aria-hidden`).
  * `glow` est gardé pour compatibilité et n'a plus d'effet.
  */
 export function JourneyMark({ size = 44, className = '' }: { size?: number; glow?: boolean; className?: string }) {

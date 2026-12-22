@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "LinguaKarl API publique",
+    "title": "LinguaKlar API publique",
     "version": "1.37.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
@@ -41,7 +41,7 @@
     "/me": {
       "get": {
         "operationId": "getCurrentProfile",
-        "summary": "Profil LinguaKarl de la session",
+        "summary": "Profil LinguaKlar de la session",
         "responses": {
           "200": {
             "description": "Profil courant",
@@ -813,7 +813,7 @@
     "/admin/users": {
       "get": {
         "operationId": "listUsers",
-        "summary": "Comptes LinguaKarl (administration)",
+        "summary": "Comptes LinguaKlar (administration)",
         "responses": {
           "200": {
             "description": "Comptes",
@@ -2764,7 +2764,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles. Examens de passage (1.37.0, EVO-109) : expression écrite et orale corrigées par un correcteur indépendant seulement (administration avec certificates.grade, ou correcteur désigné qui n’est ni le référent ni un professeur de l’école de l’élève ; 403 sinon) ; validé, l’examen donne le certificat LinguaKarl du niveau (certificateCode). Toute correction d’un professeur est limitée aux niveaux que son certificat lui permet de corriger (403)."
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles. Examens de passage (1.37.0, EVO-109) : expression écrite et orale corrigées par un correcteur indépendant seulement (administration avec certificates.grade, ou correcteur désigné qui n’est ni le référent ni un professeur de l’école de l’élève ; 403 sinon) ; validé, l’examen donne le certificat LinguaKlar du niveau (certificateCode). Toute correction d’un professeur est limitée aux niveaux que son certificat lui permet de corriger (403)."
       }
     },
     "/assessments/grading": {
@@ -2789,7 +2789,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles. Examens de passage (1.37.0, EVO-109) : expression écrite et orale corrigées par un correcteur indépendant seulement (administration avec certificates.grade, ou correcteur désigné qui n’est ni le référent ni un professeur de l’école de l’élève ; 403 sinon) ; validé, l’examen donne le certificat LinguaKarl du niveau (certificateCode). Toute correction d’un professeur est limitée aux niveaux que son certificat lui permet de corriger (403)."
+        "description": "Écoles (EVO-098) : les professeurs de l’école de l’élève corrigent comme son référent (canGrade d’Identités) ; le correcteur désigné garde ses règles. Examens de passage (1.37.0, EVO-109) : expression écrite et orale corrigées par un correcteur indépendant seulement (administration avec certificates.grade, ou correcteur désigné qui n’est ni le référent ni un professeur de l’école de l’élève ; 403 sinon) ; validé, l’examen donne le certificat LinguaKlar du niveau (certificateCode). Toute correction d’un professeur est limitée aux niveaux que son certificat lui permet de corriger (403)."
       }
     },
     "/tracking/kpis": {
@@ -2842,10 +2842,10 @@
     "/languages": {
       "get": {
         "operationId": "listLanguages",
-        "summary": "Langues de LinguaKarl, leur statut et leurs niveaux publiés",
+        "summary": "Langues de LinguaKlar, leur statut et leurs niveaux publiés",
         "responses": {
           "200": {
-            "description": "Langues de LinguaKarl, leur statut et leurs niveaux publiés",
+            "description": "Langues de LinguaKlar, leur statut et leurs niveaux publiés",
             "content": {
               "application/json": {
                 "schema": {
@@ -6728,7 +6728,7 @@
       "get": {
         "operationId": "getOnlineContacts",
         "summary": "Contacts en ligne (depuis 1.28.0)",
-        "description": "Contacts de l’appelant dont LinguaKarl est ouvert : pour l’élève son professeur, son correcteur et ses suiveurs ; pour le professeur, le correcteur et le suiveur leurs élèves ; pour l’administration tout le monde. L’administration n’est vue en ligne que par l’administration. Hors ligne après 150 s sans battement. Relu sur le signal temps réel « presence ».",
+        "description": "Contacts de l’appelant dont LinguaKlar est ouvert : pour l’élève son professeur, son correcteur et ses suiveurs ; pour le professeur, le correcteur et le suiveur leurs élèves ; pour l’administration tout le monde. L’administration n’est vue en ligne que par l’administration. Hors ligne après 150 s sans battement. Relu sur le signal temps réel « presence ».",
         "responses": {
           "200": {
             "description": "Contacts en ligne",
@@ -6747,8 +6747,8 @@
       },
       "put": {
         "operationId": "beatPresence",
-        "summary": "Signaler que LinguaKarl est ouvert (depuis 1.28.0)",
-        "description": "Battement de l’interface toutes les 50 s tant que l’application est ouverte ; { online: false } quand elle passe en arrière-plan sur téléphone ou se ferme. Une bascule envoie le signal « presence » aux contacts.",
+        "summary": "Signaler que LinguaKlar est ouvert (depuis 1.28.0)",
+        "description": "Battement de l’interface toutes les 50 s tant que l’application est ouverte ; { online: false } quand elle passe en arrière-plan sur téléphone ou se ferme. Une bascule envoie le signal « presence » aux contacts. EVO-135 : { online, active } ; active dit si la personne se sert de l’appli, pour ne pas doubler la cloche d’une notification push.",
         "requestBody": {
           "required": true,
           "content": {
@@ -7803,7 +7803,7 @@
             "description": "Données personnelles",
             "headers": {
               "Content-Disposition": {
-                "description": "attachment; filename=\"linguakarl-mes-donnees-<AAAA-MM-JJ>.json\"",
+                "description": "attachment; filename=\"linguaklar-mes-donnees-<AAAA-MM-JJ>.json\"",
                 "schema": {
                   "type": "string"
                 }
@@ -11798,7 +11798,7 @@
     "/feedback": {
       "post": {
         "operationId": "sendFeedback",
-        "summary": "Donner son avis sur LinguaKarl ou une fonctionnalité (lu par l’administration seule)",
+        "summary": "Donner son avis sur LinguaKlar ou une fonctionnalité (lu par l’administration seule)",
         "requestBody": {
           "required": true,
           "content": {
@@ -11885,7 +11885,7 @@
     "/feedback/nps": {
       "post": {
         "operationId": "sendNps",
-        "summary": "Note de recommandation de LinguaKarl (0 à 10)",
+        "summary": "Note de recommandation de LinguaKlar (0 à 10)",
         "requestBody": {
           "required": true,
           "content": {
@@ -12379,7 +12379,7 @@
       "post": {
         "operationId": "completeSignup",
         "summary": "Terminer son inscription avec une session déjà reconnue (première connexion avec Google)",
-        "description": "1.33.0, EVO-097. Seule route relayée pour une session sans compte LinguaKarl : la passerelle revérifie la session, transmet son identifiant et son adresse vérifiée, et ne lit pas le profil (il n’existe pas encore ; GET /me répond 403 SIGNUP_REQUIRED jusque-là). Mêmes règles que la demande publique (rôle ouvert, langues ouvertes, 15 ans ou plus, textes en vigueur). Le compte est créé en attente de validation (access.state pending_approval) ou, avec l’accès immédiat (EVO-095), ouvert aussitôt ; l’interface relit ensuite GET /me. 400 champ invalide ou inconnu (dont email et captchaToken) ; 403 adresse de la session non vérifiée ; 409 inscriptions fermées, rôle fermé, compte ou adresse déjà inscrits, plafonds (trois demandes par adresse sur 30 jours, plafond global par heure), textes qui ont changé.",
+        "description": "1.33.0, EVO-097. Seule route relayée pour une session sans compte LinguaKlar : la passerelle revérifie la session, transmet son identifiant et son adresse vérifiée, et ne lit pas le profil (il n’existe pas encore ; GET /me répond 403 SIGNUP_REQUIRED jusque-là). Mêmes règles que la demande publique (rôle ouvert, langues ouvertes, 15 ans ou plus, textes en vigueur). Le compte est créé en attente de validation (access.state pending_approval) ou, avec l’accès immédiat (EVO-095), ouvert aussitôt ; l’interface relit ensuite GET /me. 400 champ invalide ou inconnu (dont email et captchaToken) ; 403 adresse de la session non vérifiée ; 409 inscriptions fermées, rôle fermé, compte ou adresse déjà inscrits, plafonds (trois demandes par adresse sur 30 jours, plafond global par heure), textes qui ont changé.",
         "requestBody": {
           "required": true,
           "content": {
@@ -14125,7 +14125,7 @@
       "put": {
         "operationId": "updateSchoolLogo",
         "summary": "Logo de l’école (principal)",
-        "description": "EVO-098. L’image passe à l’école chez Médias (JPEG ou PNG contrôlé et réencodé) ; montré aux membres à côté du logo de LinguaKarl. identity.school_updated { logo: set | removed }. 400 champ inconnu ; 403 hors principal ; 404 école ou image inconnue ; 409 école suspendue, image pas prête ou photo de profil ; 503 Médias indisponible.",
+        "description": "EVO-098. L’image passe à l’école chez Médias (JPEG ou PNG contrôlé et réencodé) ; montré aux membres à côté du logo de LinguaKlar. identity.school_updated { logo: set | removed }. 400 champ inconnu ; 403 hors principal ; 404 école ou image inconnue ; 409 école suspendue, image pas prête ou photo de profil ; 503 Médias indisponible.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SchoolIdPath"
@@ -15007,7 +15007,7 @@
     "/public/certificates/{code}": {
       "get": {
         "operationId": "getPublicCertificate",
-        "summary": "Vérifier un certificat LinguaKarl, sans compte",
+        "summary": "Vérifier un certificat LinguaKlar, sans compte",
         "description": "EVO-108. Certificat d’un code (normalisé : majuscules, espaces et tirets ignorés) → PublicCertificate, valide ou retiré (date et motif). 404 « Aucun certificat ne porte ce code. » pour un code inconnu, mal formé ou d’un compte effacé. Aucun paramètre ; Cache-Control: public, max-age=60.",
         "security": [],
         "parameters": [
@@ -15053,7 +15053,7 @@
       "get": {
         "operationId": "getMyCertificates",
         "summary": "Mes certificats et ma qualification de professeur",
-        "description": "EVO-108 à EVO-110. Certificats LinguaKarl (valides et retirés) et externes du compte (dépôt non finalisé exclu, scan jamais servi) ; teaching : qualification d’un professeur, null pour les autres rôles.",
+        "description": "EVO-108 à EVO-110. Certificats LinguaKlar (valides et retirés) et externes du compte (dépôt non finalisé exclu, scan jamais servi) ; teaching : qualification d’un professeur, null pour les autres rôles.",
         "responses": {
           "200": {
             "description": "Certificats",
@@ -15078,7 +15078,7 @@
       "get": {
         "operationId": "getUserCertificates",
         "summary": "Certificats montrés sur le profil d’un compte",
-        "description": "EVO-108 et EVO-110. Tout compte connecté : certificats LinguaKarl valides et résumé des certificats externes vérifiés (organisme, niveau, année, badge « vérifié par LinguaKarl »), jamais un certificat retiré, refusé ou à vérifier, jamais le numéro ni le scan. 404 pour un compte inconnu ou effacé.",
+        "description": "EVO-108 et EVO-110. Tout compte connecté : certificats LinguaKlar valides et résumé des certificats externes vérifiés (organisme, niveau, année, badge « vérifié par LinguaKlar »), jamais un certificat retiré, refusé ou à vérifier, jamais le numéro ni le scan. 404 pour un compte inconnu ou effacé.",
         "parameters": [
           {
             "$ref": "#/components/parameters/UserIdPath"
@@ -15414,7 +15414,7 @@
     "/admin/certificates/{code}/revoke": {
       "post": {
         "operationId": "revokeCertificate",
-        "summary": "Retirer un certificat LinguaKarl avec un motif (administration)",
+        "summary": "Retirer un certificat LinguaKlar avec un motif (administration)",
         "description": "EVO-108. Droit certificates.verify. Motif obligatoire (500 caractères au plus), montré sur la page publique du certificat. 404 pour un code inconnu, 409 si le certificat est déjà retiré. Événement identity.certificate_revoked ; avis certificate_revoked au titulaire.",
         "parameters": [
           {
@@ -15487,7 +15487,7 @@
       "post": {
         "operationId": "submitTeacherApplication",
         "summary": "Demander à devenir professeur",
-        "description": "EVO-111. Élève de 15 ans ou plus, qui se déclare majeur, titulaire d’un certificat LinguaKarl B1 ou B2 valide. 403 pour un autre rôle ou un élève de moins de 15 ans ; 409 sans certificat qualifiant, avec une demande déjà à l’étude ou une langue pas encore ouverte ; 400 sans majorité déclarée, sans motivation (2000 caractères au plus) ou sans langue. Événement identity.teacher_application_submitted.",
+        "description": "EVO-111. Élève de 15 ans ou plus, qui se déclare majeur, titulaire d’un certificat LinguaKlar B1 ou B2 valide. 403 pour un autre rôle ou un élève de moins de 15 ans ; 409 sans certificat qualifiant, avec une demande déjà à l’étude ou une langue pas encore ouverte ; 400 sans majorité déclarée, sans motivation (2000 caractères au plus) ou sans langue. Événement identity.teacher_application_submitted.",
         "requestBody": {
           "required": true,
           "content": {
@@ -15561,7 +15561,7 @@
       "post": {
         "operationId": "approveTeacherApplication",
         "summary": "Accepter une demande « Devenir professeur » (administration)",
-        "description": "EVO-111. Droit signups.decide. 409 si la demande n’attend plus de décision, si le compte n’est plus un élève actif, a une suppression ouverte ou n’a plus de certificat LinguaKarl B1+ valide. Le compte devient professeur (niveaux enseignables du certificat) et garde certificats et historique ; son adhésion d’élève à une école, ses liens de suiveurs, son référent et son correcteur prennent fin (prévenus, cause became_teacher), ses demandes de suivi sont retirées et ses parcours d’élève sont clos chez Apprentissage (rejoué par le traitement quotidien si Apprentissage ne répond pas). Événements identity.role_changed { cause: teacher_application } et identity.teacher_application_approved.",
+        "description": "EVO-111. Droit signups.decide. 409 si la demande n’attend plus de décision, si le compte n’est plus un élève actif, a une suppression ouverte ou n’a plus de certificat LinguaKlar B1+ valide. Le compte devient professeur (niveaux enseignables du certificat) et garde certificats et historique ; son adhésion d’élève à une école, ses liens de suiveurs, son référent et son correcteur prennent fin (prévenus, cause became_teacher), ses demandes de suivi sont retirées et ses parcours d’élève sont clos chez Apprentissage (rejoué par le traitement quotidien si Apprentissage ne répond pas). Événements identity.role_changed { cause: teacher_application } et identity.teacher_application_approved.",
         "parameters": [
           {
             "$ref": "#/components/parameters/TeacherApplicationIdPath"
@@ -15651,6 +15651,265 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/help": {
+      "get": {
+        "operationId": "getHelpState",
+        "summary": "Aide contextuelle du compte : réglage et choix (EVO-119)",
+        "description": "Tout compte ouvert. Un compte sans réglage a l’aide activée et aucun choix.",
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/help/tips/{tipId}": {
+      "put": {
+        "operationId": "chooseHelpTip",
+        "summary": "Choix pour une aide : revoir plus tard ou ne plus revoir (EVO-119)",
+        "description": "Remplace le choix précédent pour cette aide. 409 au-delà de 300 aides différentes (« Revoir toutes les aides » efface les choix).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/HelpTipIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpChoiceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/help/settings": {
+      "put": {
+        "operationId": "updateHelpSettings",
+        "summary": "Aide contextuelle activée ou coupée (Mon profil, EVO-119)",
+        "description": "Les choix déjà faits sont gardés.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/help/reset": {
+      "post": {
+        "operationId": "resetHelpTips",
+        "summary": "Revoir toutes les aides (Mon profil, EVO-119)",
+        "description": "Efface les choix du compte et réactive l’aide. Corps {}.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/prompts/dismiss": {
+      "post": {
+        "operationId": "dismissFeedbackPrompt",
+        "summary": "« Plus tard » ou « Ne plus demander pour ceci » sur une demande d’avis (EVO-127)",
+        "description": "Invitation montrée au compte (404 sinon). Rejouer le même choix ne change rien. 409 au-delà de 500 sujets retirés.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptDismissRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Choix enregistré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptDismissal"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tracking/stats": {
+      "get": {
+        "operationId": "getLearnerStats",
+        "summary": "Mes statistiques (élève) ; statistiques d’un élève (référent, administration) (EVO-130)",
+        "description": "Sans learnerId : l’élève connecté (400 pour un autre rôle). Avec learnerId : son professeur référent ou l’administration, en lecture seule (droit vérifié chez Identités ; 403 ou 404 sinon) ; suiveur : 403 (il a sa synthèse). Série de jours, cartes, réussite par type d’exercice et progression du parcours : routes existantes (/learning/streak, /learning/cards/summary, /learning/practice, /assessments/results, /learning/path).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Statistiques",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerStats"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/invitation": {
+      "get": {
+        "operationId": "getMyInvitation",
+        "summary": "Invitation qui a ouvert le compte (EVO-117)",
+        "description": "Rôle, auteur et, pour une invitation d’école, l’école à l’image de laquelle s’affiche la page d’activation (nom, logo, couleur). Permise en état restreint (compte invité en attente de validation, EVO-134). 404 si le compte n’a pas été ouvert par une invitation.",
+        "responses": {
+          "200": {
+            "description": "Invitation du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationOrigin"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -17446,7 +17705,7 @@
           "pattern": "^[A-Za-z0-9 -]{1,40}$"
         },
         "example": "LK-B1-7KQ4-M2XA",
-        "description": "Code d’un certificat LinguaKarl : LK-<niveau>-XXXX-XXXX, alphabet 23456789ABCDEFGHJKMNPQRSTUVWXYZ (ni 0, 1, I, L, O). Saisie tolérée : minuscules, espaces et tirets oubliés (Identités le normalise). Autre caractère : 404 sans appel."
+        "description": "Code d’un certificat LinguaKlar : LK-<niveau>-XXXX-XXXX, alphabet 23456789ABCDEFGHJKMNPQRSTUVWXYZ (ni 0, 1, I, L, O). Saisie tolérée : minuscules, espaces et tirets oubliés (Identités le normalise). Autre caractère : 404 sans appel."
       },
       "RevokedCertificateCodePath": {
         "name": "code",
@@ -17457,7 +17716,7 @@
           "pattern": "^[A-Za-z0-9-]{1,40}$"
         },
         "example": "LK-B1-7KQ4-M2XA",
-        "description": "Code d’un certificat LinguaKarl (forme canonique de préférence ; minuscules et tirets oubliés tolérés)."
+        "description": "Code d’un certificat LinguaKlar (forme canonique de préférence ; minuscules et tirets oubliés tolérés)."
       },
       "LanguageCertificateIdPath": {
         "name": "certificateId",
@@ -17509,6 +17768,17 @@
           ]
         },
         "description": "pending par défaut (les plus anciennes d’abord) ; un autre état ou all : les plus récentes d’abord. 200 demandes au plus."
+      },
+      "HelpTipIdPath": {
+        "name": "tipId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 60
+        },
+        "example": "learner-cards"
       },
       "GameKindPath": {
         "name": "game",
@@ -17649,7 +17919,7 @@
           "code": {
             "type": "string",
             "pattern": "^[A-Z][A-Z_]*$",
-            "description": "Code exploitable, par exemple INVALID_INPUT, INVALID_FILE, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, UNAVAILABLE ou ACCOUNT_RESTRICTED (compte restreint, 1.15.0) ou SIGNUP_REQUIRED (1.33.0, EVO-097 : session reconnue sans compte LinguaKarl, inscription à terminer par POST /signup/completion)."
+            "description": "Code exploitable, par exemple INVALID_INPUT, INVALID_FILE, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, UNAVAILABLE ou ACCOUNT_RESTRICTED (compte restreint, 1.15.0) ou SIGNUP_REQUIRED (1.33.0, EVO-097 : session reconnue sans compte LinguaKlar, inscription à terminer par POST /signup/completion)."
           },
           "message": {
             "type": "string",
@@ -18930,8 +19200,10 @@
               "pending",
               "accepted",
               "expired",
-              "cancelled"
-            ]
+              "cancelled",
+              "awaiting_approval"
+            ],
+            "description": "awaiting_approval (EVO-134) : lien ouvert, le compte attend la validation de l’administration (le référent et l’école prévus restent en attente)."
           },
           "sendCount": {
             "type": "integer",
@@ -21682,7 +21954,7 @@
           "to_consolidate",
           "completed"
         ],
-        "description": "Examen blanc : validé dans LinguaKarl ou à consolider. Bilan : completed."
+        "description": "Examen blanc : validé dans LinguaKlar ou à consolider. Bilan : completed."
       },
       "ExamSummary": {
         "type": "object",
@@ -21792,7 +22064,7 @@
                 "type": "null"
               }
             ],
-            "description": "Code du certificat LinguaKarl délivré à la réussite d’un examen de passage A1 à B2 (1.37.0, EVO-108) ; null sinon, ou tant qu’Identités ne l’a pas délivré."
+            "description": "Code du certificat LinguaKlar délivré à la réussite d’un examen de passage A1 à B2 (1.37.0, EVO-108) ; null sinon, ou tant qu’Identités ne l’a pas délivré."
           }
         }
       },
@@ -22076,7 +22348,7 @@
                 "type": "null"
               }
             ],
-            "description": "Code du certificat LinguaKarl délivré à la réussite d’un examen de passage A1 à B2 (1.37.0, EVO-108) ; null sinon, ou tant qu’Identités ne l’a pas délivré."
+            "description": "Code du certificat LinguaKlar délivré à la réussite d’un examen de passage A1 à B2 (1.37.0, EVO-108) ; null sinon, ou tant qu’Identités ne l’a pas délivré."
           }
         }
       },
@@ -29934,7 +30206,7 @@
           "team",
           "follower"
         ],
-        "description": "Un fil par élève et par canal : teacher (élève accompagné et son professeur référent), reviewer (élève autonome et son correcteur désigné), team (tout élève et « L’équipe LinguaKarl », que tout administrateur lit et où il répond), follower (1.16.0 : un fil par couple élève–suiveur, désigné par followerId ; l’administration le lit sans écrire, le professeur jamais)."
+        "description": "Un fil par élève et par canal : teacher (élève accompagné et son professeur référent), reviewer (élève autonome et son correcteur désigné), team (tout élève et « L’équipe LinguaKlar », que tout administrateur lit et où il répond), follower (1.16.0 : un fil par couple élève–suiveur, désigné par followerId ; l’administration le lit sans écrire, le professeur jamais)."
       },
       "ExchangeRole": {
         "type": "string",
@@ -29965,7 +30237,7 @@
                 "type": "null"
               }
             ],
-            "description": "Null pour « L’équipe LinguaKarl »."
+            "description": "Null pour « L’équipe LinguaKlar »."
           },
           "name": {
             "type": "string"
@@ -31711,7 +31983,7 @@
             "type": "string",
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "maxLength": 80,
-            "description": "Identifiant d’une série d’une banque d’entraînement ou d’une partie d’un modèle de certification (a1-x-gram-01, a1-c1-lesen-1), ou, depuis 1.16.0, clé d’un sujet d’examen blanc (EVO-018) : <niveau>-m<numéro> pour un sujet de la banque d’examens blancs (b1-m3), <niveau>-c<modèle> pour un modèle LinguaKarl passé en conditions d’examen (b1-c1), celle que forme POST /assessments/mock-exams { levelCode, source, number }. Le niveau de la clé est celui de levelCode."
+            "description": "Identifiant d’une série d’une banque d’entraînement ou d’une partie d’un modèle de certification (a1-x-gram-01, a1-c1-lesen-1), ou, depuis 1.16.0, clé d’un sujet d’examen blanc (EVO-018) : <niveau>-m<numéro> pour un sujet de la banque d’examens blancs (b1-m3), <niveau>-c<modèle> pour un modèle LinguaKlar passé en conditions d’examen (b1-c1), celle que forme POST /assessments/mock-exams { levelCode, source, number }. Le niveau de la clé est celui de levelCode."
           },
           "note": {
             "type": [
@@ -32296,7 +32568,7 @@
           "deletion_scheduled",
           "deactivated"
         ],
-        "description": "État d’accès calculé par Identités à chaque /me : open (accès normal), pending_approval (inscription publique vérifiée, en attente de l’administration), deletion_scheduled (suppression programmée), deactivated (compte désactivé par la personne elle-même, 1.22.0 : seule sa réactivation lui est ouverte). Liste appelée à s’étendre : tout état autre que open est restreint par la passerelle."
+        "description": "État d’accès calculé par Identités à chaque /me : open (accès normal), pending_approval (inscription publique vérifiée, en attente de l’administration), deletion_scheduled (suppression programmée), deactivated (compte désactivé par la personne elle-même, 1.22.0 : seule sa réactivation lui est ouverte). Liste appelée à s’étendre : tout état autre que open est restreint par la passerelle. EVO-134 : pending_approval vaut aussi pour un compte invité par un professeur, une école, un élève ou un testeur, en attente de la validation de l’administration."
       },
       "AccountAccess": {
         "type": "object",
@@ -32317,14 +32589,30 @@
                 ],
                 "properties": {
                   "role": {
-                    "$ref": "#/components/schemas/SignupRole"
+                    "type": "string",
+                    "enum": [
+                      "learner",
+                      "teacher",
+                      "follower"
+                    ]
                   },
                   "submittedAt": {
                     "type": "string",
                     "format": "date-time"
+                  },
+                  "invitedBy": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/InvitedBy"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "EVO-134 : compte invité en attente de validation, auteur de son invitation ; null pour une inscription publique."
                   }
                 },
-                "description": "pending_approval : rôle demandé et date de la demande."
+                "description": "pending_approval : rôle demandé et date de la demande ; invitedBy pour un compte invité (EVO-134)."
               },
               {
                 "type": "null"
@@ -32492,12 +32780,12 @@
           "termsVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-21 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
           },
           "privacyVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-21 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
           },
           "adult": {
             "type": "boolean",
@@ -32565,7 +32853,8 @@
           "emailVerifiedAt",
           "decidedAt",
           "accessOpened",
-          "source"
+          "source",
+          "invitedBy"
         ],
         "properties": {
           "id": {
@@ -32578,7 +32867,13 @@
             "type": "string"
           },
           "role": {
-            "$ref": "#/components/schemas/SignupRole"
+            "type": "string",
+            "enum": [
+              "learner",
+              "teacher",
+              "follower"
+            ],
+            "description": "Rôle demandé ; follower : suiveur invité (EVO-134)."
           },
           "languageId": {
             "oneOf": [
@@ -32632,9 +32927,21 @@
             "type": "string",
             "enum": [
               "email",
-              "google"
+              "google",
+              "invitation"
             ],
-            "description": "1.33.0, EVO-097 : email (formulaire et lien d’activation) ou google (première connexion avec Google, adresse vérifiée par Google)."
+            "description": "1.33.0, EVO-097 : email (formulaire et lien d’activation) ou google (première connexion avec Google, adresse vérifiée par Google) ; invitation (EVO-134) : compte ouvert par l’invitation d’un professeur, d’une école, d’un élève ou d’un testeur, qui attend la validation de l’administration (adresse vérifiée par le lien, textes acceptés à la première connexion validée)."
+          },
+          "invitedBy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InvitedBy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EVO-134 : qui a invité (source invitation) ; null pour une inscription."
           }
         }
       },
@@ -32666,13 +32973,23 @@
                 ]
               },
               "termsVersion": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "null pour un compte invité (EVO-134) : les textes sont acceptés à la première connexion validée."
               },
               "privacyVersion": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "acceptedAt": {
-                "type": "string",
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "format": "date-time"
               },
               "userId": {
@@ -32753,7 +33070,7 @@
                 "type": "null"
               }
             ],
-            "description": "Élève : professeur référent ; absent ou null : élève autonome."
+            "description": "Élève : professeur référent ; absent ou null : élève autonome. Compte invité (EVO-134) : 400 si renseigné, son professeur est celui de son invitation."
           },
           "note": {
             "type": "string",
@@ -34366,7 +34683,7 @@
           },
           "authorName": {
             "type": "string",
-            "description": "Pour le signaleur qui ne traite pas, une réponse est signée « L’équipe LinguaKarl »."
+            "description": "Pour le signaleur qui ne traite pas, une réponse est signée « L’équipe LinguaKlar »."
           },
           "authorRole": {
             "type": "string",
@@ -34720,7 +35037,7 @@
           "description": {
             "type": "string",
             "maxLength": 2000,
-            "description": "Présentation du sujet : doit contenir « LinguaKarl n’est affilié à aucun organisme certificateur » (contrôle de publication)."
+            "description": "Présentation du sujet : doit contenir « LinguaKlar n’est affilié à aucun organisme certificateur » (contrôle de publication)."
           },
           "sections": {
             "type": "array",
@@ -35010,7 +35327,7 @@
             "description": "Famille d’examens blancs qui prépare à ce certificat (goethe, telc, osd, testdaf) ; absent dans une réponse si aucune (1.16.0). Dans PUT /catalogue/levels/{levelId} : absente, elle se déduit de l’organisme (Goethe-Institut, telc, ÖSD, TestDaF-Institut) ; « » veut dire « aucune famille »."
           }
         },
-        "description": "Équivalence indicative avec un examen connu, sans lien ni logo. LinguaKarl n’est affilié à aucun organisme certificateur."
+        "description": "Équivalence indicative avec un examen connu, sans lien ni logo. LinguaKlar n’est affilié à aucun organisme certificateur."
       },
       "MockFamily": {
         "type": "string",
@@ -35031,7 +35348,7 @@
           "blocks",
           "bands"
         ],
-        "description": "sections : chaque épreuve atteint son seuil ; global : le total atteint le seuil ; blocks : chaque bloc (écrit, oral) atteint son seuil ; bands : une bande par épreuve, sans réussite ni échec (« estimation LinguaKarl »)."
+        "description": "sections : chaque épreuve atteint son seuil ; global : le total atteint le seuil ; blocks : chaque bloc (écrit, oral) atteint son seuil ; bands : une bande par épreuve, sans réussite ni échec (« estimation LinguaKlar »)."
       },
       "MockFormat": {
         "type": "object",
@@ -35217,7 +35534,7 @@
           "mention": {
             "type": "string",
             "maxLength": 300,
-            "description": "« Sujet original LinguaKarl au format de type … LinguaKarl n’est affilié à aucun organisme certificateur. »"
+            "description": "« Sujet original LinguaKlar au format de type … LinguaKlar n’est affilié à aucun organisme certificateur. »"
           }
         },
         "description": "Descripteur de format d’un sujet d’examen blanc (1.16.0) : ordre et durée des épreuves, compétences notées, règle de réussite, oral. Formats imités d’après les descriptions publiques, jamais copiés ; nom exact de l’examen sans logo."
@@ -35411,7 +35728,7 @@
           },
           "bands": {
             "type": "array",
-            "description": "Règle bands seulement : « estimation LinguaKarl » par épreuve, jamais une note officielle.",
+            "description": "Règle bands seulement : « estimation LinguaKlar » par épreuve, jamais une note officielle.",
             "items": {
               "type": "object",
               "required": [
@@ -35697,7 +36014,7 @@
           },
           "formats": {
             "type": "array",
-            "description": "Formats présents au niveau ; les modèles P2 en dernier, sous la famille linguacap (« Modèles LinguaKarl »).",
+            "description": "Formats présents au niveau ; les modèles P2 en dernier, sous la famille linguacap (« Modèles LinguaKlar »).",
             "items": {
               "type": "object",
               "required": [
@@ -36263,7 +36580,8 @@
           "acceptedAt",
           "endedAt",
           "endedReason",
-          "identityVerified"
+          "identityVerified",
+          "awaitingApproval"
         ],
         "properties": {
           "id": {
@@ -36369,6 +36687,10 @@
           "identityVerified": {
             "type": "boolean",
             "description": "EVO-102 : badge « Identité vérifiée » du suiveur (pièce validée par l’administration), montré une fois son accord donné ; faux sinon."
+          },
+          "awaitingApproval": {
+            "type": "boolean",
+            "description": "EVO-134 : le compte du suiveur, ouvert par l’invitation, attend la validation de l’administration ; l’invitation n’expire pas en attendant."
           }
         },
         "description": "Lien de suivi vu par l’élève, son référent ou l’administration (1.16.0), sans adresse."
@@ -37120,7 +37442,7 @@
           "since": {
             "type": "string",
             "format": "date-time",
-            "description": "Sur LinguaKarl depuis (activation du compte)."
+            "description": "Sur LinguaKlar depuis (activation du compte)."
           },
           "testAccount": {
             "type": "boolean",
@@ -38274,7 +38596,7 @@
           "certificates.verify",
           "certificates.grade"
         ],
-        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles. identities.verify (EVO-102) : vérifier les pièces d’identité des suiveurs (adresse signée, validation, refus avec motif) ; supra et chef administrateur par défaut, délégable. certificates.verify (1.37.0, EVO-110) : vérifier les certificats de langue externes (scan, validation, refus avec motif) et retirer un certificat LinguaKarl ; certificates.grade (1.37.0, EVO-109) : corriger l’expression écrite et orale des examens de passage comme correcteur indépendant ; supra et chef administrateur par défaut, délégables."
+        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles. identities.verify (EVO-102) : vérifier les pièces d’identité des suiveurs (adresse signée, validation, refus avec motif) ; supra et chef administrateur par défaut, délégable. certificates.verify (1.37.0, EVO-110) : vérifier les certificats de langue externes (scan, validation, refus avec motif) et retirer un certificat LinguaKlar ; certificates.grade (1.37.0, EVO-109) : corriger l’expression écrite et orale des examens de passage comme correcteur indépendant ; supra et chef administrateur par défaut, délégables."
       },
       "RightsChange": {
         "type": "object",
@@ -38571,6 +38893,10 @@
           "online": {
             "type": "boolean",
             "description": "true (défaut) : l’application est ouverte ; false : elle passe en arrière-plan ou se ferme."
+          },
+          "active": {
+            "type": "boolean",
+            "description": "EVO-135 : la personne se sert de LinguaKlar (page visible, activité depuis moins de 2 minutes). Absent : vaut online. Un compte ouvert et actif ne reçoit aucune notification push (la cloche suffit) ; inactif depuis 2 minutes ou parti, il reçoit tous ses avis, rappels et messages sur ses appareils, regroupés en rafale (des envois à moins de 2 minutes l’un de l’autre ne font qu’une notification, résumée et remplacée sans sonner)."
           }
         }
       },
@@ -38714,7 +39040,7 @@
           "rating",
           "nps"
         ],
-        "description": "Avis : sur LinguaKarl en général (app), sur une fonctionnalité (feature), commentaire d’une note (rating) ou de la note de recommandation (nps)."
+        "description": "Avis : sur LinguaKlar en général (app), sur une fonctionnalité (feature), commentaire d’une note (rating) ou de la note de recommandation (nps)."
       },
       "FeedbackStatus": {
         "type": "string",
@@ -38934,7 +39260,7 @@
           },
           "author": {
             "type": "string",
-            "description": "« L’équipe LinguaKarl » pour l’auteur de l’avis ; nom de l’administrateur pour l’administration (« Ancien membre de l’équipe » après effacement)."
+            "description": "« L’équipe LinguaKlar » pour l’auteur de l’avis ; nom de l’administrateur pour l’administration (« Ancien membre de l’équipe » après effacement)."
           },
           "createdAt": {
             "type": "string",
@@ -39214,15 +39540,25 @@
           },
           "targetRef": {
             "$ref": "#/components/schemas/RatingTargetRef"
+          },
+          "occasion": {
+            "$ref": "#/components/schemas/FeedbackOccasion"
+          },
+          "game": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 60,
+            "description": "Jeu terminé (occasion game_end seulement)."
           }
         },
-        "description": "targetRef exigé sauf pour nps."
+        "description": "targetRef exigé sauf pour nps. EVO-127 : occasion facultative ; module_end avec un module, session_end avec la fonctionnalité learner.seance, game_end avec learner.jeux et game, first_use avec une fonctionnalité (400 sinon). Sans occasion : invitation EVO-091 inchangée. Dans tous les cas, ce que le compte a retiré (« Ne plus demander pour ceci ») n’est plus demandé et une invitation remise à plus tard revient à sa date."
       },
       "PromptDecision": {
         "type": "object",
         "required": [
           "ask",
-          "promptKey"
+          "promptKey",
+          "retryAfter"
         ],
         "properties": {
           "ask": {
@@ -39233,7 +39569,16 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Clé de l’invitation montrée : <genre>:<contenu>, nps:<jour>, session:<jour> (fin de séance) ou game:<jeu>:<jour> (fin de jeu) ; à renvoyer à POST /feedback/prompts/dismiss."
+          },
+          "retryAfter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "EVO-127 : quand redemander (invitation remise à plus tard, ou autre demande déjà faite ce jour-là) ; null sinon."
           }
         }
       },
@@ -39261,7 +39606,7 @@
             "$ref": "#/components/schemas/Uuid"
           }
         },
-        "description": "« Recommanderiez-vous LinguaKarl ? » : élève, professeur, suiveur (403 sinon) ; 409 si déjà répondu dans les 80 derniers jours ; un commentaire crée un avis de kind nps."
+        "description": "« Recommanderiez-vous LinguaKlar ? » : élève, professeur, suiveur (403 sinon) ; 409 si déjà répondu dans les 80 derniers jours ; un commentaire crée un avis de kind nps."
       },
       "NpsResponse": {
         "type": "object",
@@ -39997,12 +40342,12 @@
           "termsVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-21 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
           },
           "privacyVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-21 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
           },
           "adult": {
             "type": "boolean",
@@ -40173,7 +40518,7 @@
               "null"
             ],
             "maxLength": 2048,
-            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKarl ; null sans logo."
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKlar ; null sans logo."
           },
           "teacherCount": {
             "type": "integer",
@@ -40233,7 +40578,7 @@
               "null"
             ],
             "maxLength": 2048,
-            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKarl ; null sans logo."
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKlar ; null sans logo."
           },
           "status": {
             "type": "string",
@@ -40419,7 +40764,7 @@
               "null"
             ],
             "maxLength": 2048,
-            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKarl ; null sans logo."
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKlar ; null sans logo."
           },
           "status": {
             "type": "string",
@@ -40733,7 +41078,7 @@
               "null"
             ],
             "maxLength": 2048,
-            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKarl ; null sans logo."
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKlar ; null sans logo."
           },
           "status": {
             "type": "string",
@@ -40821,7 +41166,7 @@
               "null"
             ],
             "maxLength": 2048,
-            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKarl ; null sans logo."
+            "description": "Logo de l’école (adresse publique, EVO-098), montré à ses membres à côté du logo de LinguaKlar ; null sans logo."
           },
           "status": {
             "type": "string",
@@ -41928,7 +42273,7 @@
               "string",
               "null"
             ],
-            "description": "Auteur de la décision (« L’équipe LinguaKarl » pour le supra administrateur) ; null sans décision ou si l’auteur a été supprimé."
+            "description": "Auteur de la décision (« L’équipe LinguaKlar » pour le supra administrateur) ; null sans décision ou si l’auteur a été supprimé."
           },
           "refusalReason": {
             "type": [
@@ -42366,7 +42711,7 @@
           "B1",
           "B2"
         ],
-        "description": "Niveau d’un certificat LinguaKarl (examens de passage A1 à B2)."
+        "description": "Niveau d’un certificat LinguaKlar (examens de passage A1 à B2)."
       },
       "TeachingLevel": {
         "type": "string",
@@ -42381,7 +42726,7 @@
       "CertificateCode": {
         "type": "string",
         "pattern": "^LK-(A1|A2|B1|B2)-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$",
-        "description": "Code unique d’un certificat LinguaKarl, vérifiable sur /certificat/<code>."
+        "description": "Code unique d’un certificat LinguaKlar, vérifiable sur /certificat/<code>."
       },
       "CertificateSkillScore": {
         "type": "object",
@@ -42467,7 +42812,7 @@
             "maxLength": 500
           }
         },
-        "description": "EVO-108 : certificat LinguaKarl vu par tout le monde (page /certificat/<code>, profil). Jamais l’identifiant du compte ni son adresse."
+        "description": "EVO-108 : certificat LinguaKlar vu par tout le monde (page /certificat/<code>, profil). Jamais l’identifiant du compte ni son adresse."
       },
       "LanguageCertificateOrganization": {
         "type": "string",
@@ -42481,7 +42826,7 @@
         ],
         "description": "Organisme d’un certificat externe : Goethe-Institut, telc, ÖSD, TestDaF, DSH, autre organisme."
       },
-      "MyLinguakarlCertificate": {
+      "MyLinguaklarCertificate": {
         "type": "object",
         "required": [
           "id",
@@ -42502,7 +42847,7 @@
           },
           "kind": {
             "type": "string",
-            "const": "linguakarl"
+            "const": "linguaklar"
           },
           "levelCode": {
             "$ref": "#/components/schemas/CertificateLevel"
@@ -42629,7 +42974,7 @@
       "MyCertificate": {
         "oneOf": [
           {
-            "$ref": "#/components/schemas/MyLinguakarlCertificate"
+            "$ref": "#/components/schemas/MyLinguaklarCertificate"
           },
           {
             "$ref": "#/components/schemas/MyExternalCertificate"
@@ -42638,11 +42983,11 @@
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "linguakarl": "#/components/schemas/MyLinguakarlCertificate",
+            "linguaklar": "#/components/schemas/MyLinguaklarCertificate",
             "external": "#/components/schemas/MyExternalCertificate"
           }
         },
-        "description": "Certificat du compte : LinguaKarl (champs de PublicCertificate) ou externe (dépôt en cours de finalisation exclu)."
+        "description": "Certificat du compte : LinguaKlar (champs de PublicCertificate) ou externe (dépôt en cours de finalisation exclu)."
       },
       "TeachingQualification": {
         "type": "object",
@@ -42663,7 +43008,7 @@
                 "type": "null"
               }
             ],
-            "description": "Meilleur certificat valide : LinguaKarl B1 ou B2, ou externe vérifié B1 à C2 ; null sans certificat qualifiant."
+            "description": "Meilleur certificat valide : LinguaKlar B1 ou B2, ou externe vérifié B1 à C2 ; null sans certificat qualifiant."
           },
           "source": {
             "type": [
@@ -42671,7 +43016,7 @@
               "null"
             ],
             "enum": [
-              "linguakarl",
+              "linguaklar",
               "external",
               null
             ]
@@ -42691,7 +43036,7 @@
               "missing",
               "expired"
             ],
-            "description": "qualified : certificat LinguaKarl B1+ valide ou externe vérifié ; pending : un certificat externe attend la vérification ; missing : aucun certificat ; expired : échéance passée sans certificat (hors de l’annuaire, pas de nouvel élève)."
+            "description": "qualified : certificat LinguaKlar B1+ valide ou externe vérifié ; pending : un certificat externe attend la vérification ; missing : aucun certificat ; expired : échéance passée sans certificat (hors de l’annuaire, pas de nouvel élève)."
           },
           "deadline": {
             "type": [
@@ -42754,7 +43099,7 @@
           "verified": {
             "type": "boolean",
             "const": true,
-            "description": "Badge « vérifié par LinguaKarl »."
+            "description": "Badge « vérifié par LinguaKlar »."
           }
         },
         "description": "Certificat externe vérifié montré sur un profil : jamais le numéro ni le scan."
@@ -42771,7 +43116,7 @@
             "items": {
               "$ref": "#/components/schemas/PublicCertificate"
             },
-            "description": "Certificats LinguaKarl valides (retirés exclus)."
+            "description": "Certificats LinguaKlar valides (retirés exclus)."
           },
           "external": {
             "type": "array",
@@ -43077,7 +43422,7 @@
                 "type": "null"
               }
             ],
-            "description": "Certificat LinguaKarl qui fonde la demande (ou meilleur certificat, sans demande)."
+            "description": "Certificat LinguaKlar qui fonde la demande (ou meilleur certificat, sans demande)."
           },
           "certificateCode": {
             "oneOf": [
@@ -43123,7 +43468,7 @@
           },
           "eligible": {
             "type": "boolean",
-            "description": "Une demande peut être déposée maintenant : élève de 15 ans ou plus titulaire d’un certificat LinguaKarl B1 ou B2 valide, sans demande à l’étude."
+            "description": "Une demande peut être déposée maintenant : élève de 15 ans ou plus titulaire d’un certificat LinguaKlar B1 ou B2 valide, sans demande à l’étude."
           }
         }
       },
@@ -43229,7 +43574,7 @@
               "string",
               "null"
             ],
-            "description": "Jamais le nom du supra administrateur (« L’équipe LinguaKarl »)."
+            "description": "Jamais le nom du supra administrateur (« L’équipe LinguaKlar »)."
           },
           "refusalReason": {
             "type": [
@@ -43278,12 +43623,671 @@
           "source": {
             "type": "string",
             "enum": [
-              "linguakarl",
+              "linguaklar",
               "external"
             ]
           }
         },
         "description": "Certificat vérifié d’un professeur de l’annuaire (EVO-109)."
+      },
+      "HelpChoiceKind": {
+        "type": "string",
+        "enum": [
+          "later",
+          "mastered"
+        ],
+        "description": "Choix pour une aide contextuelle (EVO-119) : later, « Revoir l’aide plus tard » (elle revient dans quatre jours) ; mastered, « Je maîtrise déjà : ne plus revoir »."
+      },
+      "HelpChoice": {
+        "type": "object",
+        "required": [
+          "tipId",
+          "choice",
+          "until",
+          "updatedAt"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tipId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 60
+          },
+          "choice": {
+            "$ref": "#/components/schemas/HelpChoiceKind"
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Retour d’une aide remise à plus tard ; null pour mastered."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "HelpState": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "resetAt",
+          "choices"
+        ],
+        "additionalProperties": false,
+        "description": "Aide contextuelle du compte (EVO-119), valable sur tous ses appareils : aide activée ou coupée (profil), dernier « Revoir toutes les aides », choix par aide. Le catalogue des aides et la fréquence (une bulle par jour et par appareil, jamais pendant une activité) appartiennent à l’interface.",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "resetAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "choices": {
+            "type": "array",
+            "maxItems": 300,
+            "items": {
+              "$ref": "#/components/schemas/HelpChoice"
+            }
+          }
+        }
+      },
+      "HelpChoiceRequest": {
+        "type": "object",
+        "required": [
+          "choice"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "choice": {
+            "$ref": "#/components/schemas/HelpChoiceKind"
+          }
+        }
+      },
+      "HelpSettingsRequest": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FeedbackOccasion": {
+        "type": "string",
+        "enum": [
+          "module_end",
+          "session_end",
+          "game_end",
+          "first_use"
+        ],
+        "description": "Moment d’une demande d’avis facultative (EVO-127) : fin de module (toujours, un autre jour si une demande a déjà eu lieu), fin de séance ou de jeu (une fois par jour au plus), première utilisation d’une fonctionnalité (une fois). Jamais deux demandes le même jour."
+      },
+      "PromptDismissRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "promptKey",
+          "choice"
+        ],
+        "properties": {
+          "promptKey": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "later",
+              "never"
+            ],
+            "description": "later : « Plus tard » (retour dans trois jours ; une demande de fin de séance ou de jeu revient simplement un autre jour) ; never : « Ne plus demander pour ceci » (les fins de séance, ce jeu, ce contenu ou la recommandation)."
+          }
+        }
+      },
+      "PromptDismissal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "promptKey",
+          "choice",
+          "retryAfter"
+        ],
+        "properties": {
+          "promptKey": {
+            "type": "string"
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "later",
+              "never"
+            ]
+          },
+          "retryAfter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "StatsTotals": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minutes",
+          "sessions",
+          "activities",
+          "activeDays"
+        ],
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activeDays": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "description": "Temps de travail (minutes, pauses de plus de dix minutes exclues), séances et activités terminées, jours actifs d’une période."
+      },
+      "StatsDay": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "minutes",
+          "sessions",
+          "activities"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "StatsWeek": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "weekStart",
+          "minutes",
+          "sessions",
+          "activities"
+        ],
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "StatsMonth": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "month",
+          "minutes",
+          "sessions",
+          "activities"
+        ],
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "StatsPeriods": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "last7",
+          "previous7",
+          "last30",
+          "previous30"
+        ],
+        "properties": {
+          "last7": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "previous7": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "last30": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "previous30": {
+            "$ref": "#/components/schemas/StatsTotals"
+          }
+        },
+        "description": "7 et 30 derniers jours (aujourd’hui compris) et la période précédente de même durée."
+      },
+      "StatsCompetence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "competence",
+          "percent"
+        ],
+        "properties": {
+          "competence": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "StatsExam": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "levelCode",
+          "kind",
+          "percent",
+          "decision",
+          "gradedAt"
+        ],
+        "properties": {
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "midterm",
+              "final"
+            ]
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "decision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "StatsMockSection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "section",
+          "percent"
+        ],
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "lesen",
+              "hoeren",
+              "schreiben",
+              "sprechen"
+            ]
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "StatsMock": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "family",
+          "levelCode",
+          "percent",
+          "passed",
+          "gradedAt",
+          "sections"
+        ],
+        "properties": {
+          "family": {
+            "type": "string",
+            "enum": [
+              "goethe",
+              "telc",
+              "osd",
+              "testdaf",
+              "linguacap"
+            ]
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "percent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "passed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "gradedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatsMockSection"
+            }
+          }
+        },
+        "description": "Examen blanc : résultat complet une fois corrigé, sinon épreuves corrigées automatiquement (percent et passed null)."
+      },
+      "LearnerStats": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "learnerId",
+          "today",
+          "days",
+          "weeks",
+          "months",
+          "periods",
+          "totals",
+          "competences",
+          "exams",
+          "mocks",
+          "syncedAt"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "days": {
+            "type": "array",
+            "maxItems": 35,
+            "items": {
+              "$ref": "#/components/schemas/StatsDay"
+            }
+          },
+          "weeks": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/StatsWeek"
+            }
+          },
+          "months": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/StatsMonth"
+            }
+          },
+          "periods": {
+            "$ref": "#/components/schemas/StatsPeriods"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "competences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatsCompetence"
+            }
+          },
+          "exams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatsExam"
+            }
+          },
+          "mocks": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/StatsMock"
+            }
+          },
+          "syncedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Statistiques de l’élève (EVO-130), jour de Paris : 35 jours, 12 semaines (lundi), 6 mois, périodes comparées, totaux depuis le début, compétences du dernier examen corrigé, examens du parcours, 10 derniers examens blancs, fraîcheur des synthèses. Des chiffres seulement : ni réponses, ni copies, ni textes."
+      },
+      "InvitedBy": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "kind",
+          "schoolName",
+          "learnerName",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Compte de l’invitant (null s’il a été effacé)."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Rôle de l’invitant : teacher, learner…"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "school",
+              "follower",
+              "tester"
+            ],
+            "description": "teacher : élève invité par un professeur ; school : élève ou professeur invité dans une école ; follower : suiveur invité par un élève ou son professeur ; tester : compte de test invité par un testeur."
+          },
+          "schoolName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "learnerName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Suiveur : élève suivi."
+          },
+          "text": {
+            "type": "string",
+            "description": "Phrase prête à afficher (« Invité par le professeur … »)."
+          }
+        },
+        "description": "EVO-134 : auteur de l’invitation d’un compte invité qui attend la validation de l’administration."
+      },
+      "InvitationSchool": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "logoUrl",
+          "color"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Logo de l’école (adresse publique) ; null : son nom et son initiale."
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "sapin",
+              "marine",
+              "petrole",
+              "violet",
+              "bordeaux",
+              "framboise",
+              "terracotta",
+              "ardoise"
+            ],
+            "description": "Couleur principale de l’école ; sapin : thème LinguaKlar par défaut."
+          }
+        },
+        "description": "EVO-117 : école à l’image de laquelle s’affichent la page d’activation et le courriel d’invitation."
+      },
+      "InvitationOrigin": {
+        "type": "object",
+        "required": [
+          "role",
+          "inviterName",
+          "school",
+          "awaitingApproval"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "teacher",
+              "learner",
+              "staff",
+              "follower"
+            ]
+          },
+          "inviterName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Auteur de l’invitation (« L’équipe LinguaKlar » pour le supra administrateur)."
+          },
+          "school": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InvitationSchool"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Invitation d’une école (élève ou professeur) ; null sinon, ou si l’école est supprimée ou suspendue."
+          },
+          "awaitingApproval": {
+            "type": "boolean",
+            "description": "EVO-134 : le compte attend la validation de l’administration."
+          }
+        }
       },
       "GameId": {
         "type": "string",

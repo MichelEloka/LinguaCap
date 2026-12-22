@@ -11,7 +11,7 @@ export default {
   objective: 'Écrire un courriel de conseil argumenté (150 à 250 mots), défendre un point de vue dans une discussion sur la santé au travail, simplifier une notice de médicament pour une personne qui débute en allemand et s’entraîner au format Hören (exposé avec prise de notes).',
   grammarFocus: [],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaKarl. Personnes et situations fictives ; la notice est inventée (aucun produit réel) et les informations sur l’assurance maladie sont simplifiées. Les conseils de santé ne remplacent pas un avis médical.',
+    'Textes, dialogues et exercices originaux LinguaKlar. Personnes et situations fictives ; la notice est inventée (aucun produit réel) et les informations sur l’assurance maladie sont simplifiées. Les conseils de santé ne remplacent pas un avis médical.',
   ],
 
   vocabulary: [

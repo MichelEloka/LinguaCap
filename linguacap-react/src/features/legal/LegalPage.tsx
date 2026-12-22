@@ -77,7 +77,7 @@ export function LegalPage({ kind }: { kind: LegalDocument['kind'] }) {
             </section>
           ))}
           <footer className="lg-foot">
-            <p>Une question sur ce texte ? Écrivez à l’équipe LinguaKarl depuis votre espace, ou à l’adresse de contact indiquée ci-dessus.</p>
+            <p>Une question sur ce texte ? Écrivez à l’équipe LinguaKlar depuis votre espace, ou à l’adresse de contact indiquée ci-dessus.</p>
             <Link className="btn btn-outline" to={other.path}>{kind === 'terms' ? 'Lire la politique de confidentialité' : 'Lire les conditions d’utilisation'}<ArrowRight size={16} aria-hidden="true" /></Link>
           </footer>
         </article>

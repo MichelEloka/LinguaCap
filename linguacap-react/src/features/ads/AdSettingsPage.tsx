@@ -5,7 +5,7 @@
  * - « Emplacements » : chaque emplacement se coupe à part (accueil, bibliothèque, après une séance ou un module,
  *   résultats d'examens, fin des cartes, fiches gratuites ouvertes sans compte).
  * Le réglage d'un compte se fait depuis sa fiche (Utilisateurs). Chaque compte voit le changement à sa prochaine
- * ouverture de LinguaKarl.
+ * ouverture de LinguaKlar.
  */
 import { useEffect, useState } from 'react';
 import { BookOpen, BookOpenText, GraduationCap, House, Layers, Megaphone, MonitorSmartphone, Trophy, type LucideIcon } from 'lucide-react';
@@ -72,10 +72,10 @@ export function AdSettingsPage({ token }: { token: string }) {
       <SheetSection icon={<Megaphone size={18} />} title="Toute la plateforme"
         description="Annonces Google AdSense, jamais montrées au supra ni au chef administrateur.">
         <div className="admin-switches">
-          <SwitchRow icon={<MonitorSmartphone size={18} />} title="Publicités sur LinguaKarl"
+          <SwitchRow icon={<MonitorSmartphone size={18} />} title="Publicités sur LinguaKlar"
             description={settings.enabled ? `Actives à ${activeCount} emplacement${activeCount > 1 ? 's' : ''} sur ${adPlacements.length}` : 'Coupées : personne ne voit d’annonce'}
             checked={settings.enabled} disabled={busy}
-            onChange={(enabled) => save({ enabled }, enabled ? 'Publicités rétablies sur LinguaKarl.' : 'Publicités coupées sur toute la plateforme.')} />
+            onChange={(enabled) => save({ enabled }, enabled ? 'Publicités rétablies sur LinguaKlar.' : 'Publicités coupées sur toute la plateforme.')} />
         </div>
         {settings.updatedAt && <p className="admin-hint">Dernier changement : {formatDate(settings.updatedAt, true)}.</p>}
       </SheetSection>
@@ -95,7 +95,7 @@ export function AdSettingsPage({ token }: { token: string }) {
         </div>
       </SheetSection>
       <Callout tone="info" title="Compte par compte">
-        Les publicités d’un compte se coupent depuis sa fiche, dans Utilisateurs. Chaque compte voit un changement à sa prochaine ouverture de LinguaKarl.
+        Les publicités d’un compte se coupent depuis sa fiche, dans Utilisateurs. Chaque compte voit un changement à sa prochaine ouverture de LinguaKlar.
       </Callout>
     </div>
   );

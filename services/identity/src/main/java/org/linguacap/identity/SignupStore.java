@@ -31,7 +31,7 @@ class SignupStore {
     private static final String VIEW = """
             select r.id, r.email, r.display_name, r.role, r.language_id, r.languages, r.motivation, r.link,
                    r.terms_version, r.privacy_version, r.accepted_at, r.status, r.user_id, r.email_verified_at,
-                   r.decided_by, case when d.admin_rank = 'super' then 'L’équipe LinguaKarl' else d.display_name end as decided_by_name, r.decided_at, r.decision_note, r.created_at,
+                   r.decided_by, case when d.admin_rank = 'super' then 'L’équipe LinguaKlar' else d.display_name end as decided_by_name, r.decided_at, r.decision_note, r.created_at,
                    r.status = 'awaiting_approval' and r.email_verified_at < now() - make_interval(days => %d) as overdue,
                    r.access_opened_at, r.source
             from identity.signup_requests r
@@ -272,7 +272,7 @@ class SignupStore {
                 query.setString(3, form.email());
                 try (ResultSet rows = query.executeQuery()) {
                     rows.next();
-                    if (rows.getBoolean(1)) throw HttpError.conflict("Cette adresse a déjà un compte LinguaKarl.");
+                    if (rows.getBoolean(1)) throw HttpError.conflict("Cette adresse a déjà un compte LinguaKlar.");
                     recent = rows.getInt(2);
                 }
             }
@@ -626,6 +626,8 @@ class SignupStore {
                 update.setObject(1, profile.id());
                 update.executeUpdate();
             }
+            // EVO-134 : compte invité en attente de validation, retiré par la personne (liens retirés, invitant prévenu).
+            InvitationReviewStore.withdraw(connection, db, profile.id(), requestId);
             UUID deletionId = deletions.scheduleNow(connection, profile, profile.id(), "self", requestId);
             db.record(connection, "identity.signup_withdrawn", "account", profile.id(), null, requestId,
                     Map.of("role", profile.role()));
@@ -694,14 +696,20 @@ class SignupStore {
         });
     }
 
-    /** Compte « À traiter » de l'administration (cloche) : demandes vérifiées à examiner, dont en retard. */
+    /**
+     * Compte « À traiter » de l'administration (cloche) : demandes vérifiées à examiner, dont en retard ; avec les comptes
+     * invités en attente de validation (EVO-134).
+     */
     record Counts(int toReview, int overdue) {}
 
     Counts counts() {
         return db.read("count signups", connection -> {
             try (PreparedStatement query = connection.prepareStatement("""
-                    select count(*), count(*) filter (where email_verified_at < now() - make_interval(days => ?))
-                    from identity.signup_requests where status = 'awaiting_approval'
+                    select count(*), count(*) filter (where waiting_since < now() - make_interval(days => ?))
+                    from (select email_verified_at as waiting_since from identity.signup_requests
+                          where status = 'awaiting_approval'
+                          union all
+                          select created_at from identity.invitation_reviews where status = 'awaiting_approval') open
                     """)) {
                 query.setInt(1, SignupRules.OVERDUE_DAYS);
                 try (ResultSet rows = query.executeQuery()) {
@@ -771,7 +779,7 @@ class SignupStore {
                 rows.getString("motivation"), rows.getString("link"), rows.getString("terms_version"),
                 rows.getString("privacy_version"), IdentityStore.text(rows.getObject("accepted_at", OffsetDateTime.class)),
                 rows.getObject("user_id", UUID.class), decidedBy(rows), rows.getString("decision_note"),
-                rows.getObject("access_opened_at", OffsetDateTime.class) != null, rows.getString("source"));
+                rows.getObject("access_opened_at", OffsetDateTime.class) != null, rows.getString("source"), null);
     }
 
     private static SignupResource.DecidedBy decidedBy(ResultSet rows) throws SQLException {

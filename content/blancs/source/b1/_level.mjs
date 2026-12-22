@@ -15,7 +15,7 @@ export default {
     title: 'Examens blancs B1',
     description: 'Examens blancs complets du niveau B1, chronométrés comme le jour de l’examen, au format d’un certificat '
       + '(Zertifikat B1 du Goethe-Institut et de l’ÖSD, Zertifikat Deutsch / telc Deutsch B1), avec corrigé détaillé à la fin. '
-      + 'Sujets originaux LinguaKarl. LinguaKarl n’est affilié à aucun organisme certificateur.',
+      + 'Sujets originaux LinguaKlar. LinguaKlar n’est affilié à aucun organisme certificateur.',
   },
 
   sujets: [

@@ -50,13 +50,16 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON identity.identity_checks TO lingua_ident
 -- Présence dans l'annuaire et rappel des demandes au principal : colonnes de identity.teacher_profiles et
 -- identity.schools, déjà modifiables.
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.school_teacher_invitations TO lingua_identity;
--- EVO-108 à EVO-111 (20261226000100) : certificats de langue (LinguaKarl et externes) et demandes « Devenir professeur »
+-- EVO-108 à EVO-111 (20261226000100) : certificats de langue (LinguaKlar et externes) et demandes « Devenir professeur »
 -- (effacés avec leur titulaire, sort E ; décideur, auteur du retrait et certificat d'une demande vidés à leur
 -- effacement, sort A) ; rappels du délai de 30 jours des professeurs (jamais modifiés, effacés avec le professeur,
 -- sort E). Échéance du professeur : colonne de identity.profiles, déjà modifiable ; droits « certificates.verify » et
 -- « certificates.grade » : valeurs de identity.account_rights.
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.language_certificates, identity.teacher_applications TO lingua_identity;
 GRANT SELECT, INSERT, DELETE ON identity.certificate_reminders TO lingua_identity;
+-- EVO-134 (20261228000100) : comptes invités validés par l'administration (effacés avec le compte invité, sort E ;
+-- invitant et décideur vidés à leur effacement, sort A ; demandes closes purgées à 30 jours).
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.invitation_reviews TO lingua_identity;
 
 GRANT USAGE ON SCHEMA catalogue TO lingua_catalogue;
 GRANT SELECT, INSERT, UPDATE ON catalogue.levels TO lingua_catalogue;
@@ -122,7 +125,7 @@ GRANT SELECT, INSERT ON assessment.outbox_events TO lingua_assessment;
 -- d'auto-évaluation par élève (décision Q8, effacement : sort E).
 GRANT SELECT, INSERT, UPDATE ON assessment.mock_attempts TO lingua_assessment;
 GRANT SELECT, INSERT, UPDATE, DELETE ON assessment.practice_grading_settings TO lingua_assessment;
--- EVO-108 (20261226000300) : codes des certificats LinguaKarl délivrés à la réussite d'un examen de passage (effacés
+-- EVO-108 (20261226000300) : codes des certificats LinguaKlar délivrés à la réussite d'un examen de passage (effacés
 -- avec l'élève, sort E ; jamais modifiés).
 GRANT SELECT, INSERT, DELETE ON assessment.exam_certificates TO lingua_assessment;
 
@@ -159,6 +162,9 @@ GRANT EXECUTE ON FUNCTION lingua_realtime.ensure(), lingua_realtime.outbox_pendi
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_queue TO lingua_tracking;
 -- EVO-081 (20261218000200) : présence « En ligne » (effacement : ligne du compte supprimée), battements de l'interface.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.presence TO lingua_tracking;
+-- EVO-135 (20261228000200) : rafales des notifications push (effacement : ligne du compte supprimée) ; activité
+-- (presence.active_at) et contenu des éléments sans avis (push_queue) : colonnes de tables déjà modifiables.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_bursts TO lingua_tracking;
 -- EVO-091 (20261221000100) : avis et notes (effacement : avis, réponses, invitations et état supprimés, notes et
 -- recommandations anonymisées).
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.feedback, tracking.feedback_replies, tracking.ratings,
@@ -170,6 +176,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.feedback, tracking.feedback_rep
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.schools, tracking.school_members, tracking.account_flags,
     tracking.activity_log, tracking.ranking_settings, tracking.wall_posts, tracking.peer_messages, tracking.peer_reads
     TO lingua_tracking;
+-- EVO-119 (20261230000100) : aide contextuelle, réglage et choix de chaque compte (effacement : lignes supprimées).
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.help_settings, tracking.help_choices TO lingua_tracking;
 -- Lot B, EVO-121 et EVO-123 (20270102000500) : manches de jeu, meilleurs scores, défis et leurs participations, mot
 -- mystère du jour (effacement : sort E, mot d'une école G) ; outbox_events.learner_id facultatif et sujet challenge :
 -- droits existants. EVO-124 (20270102000600) : colonnes de mémorisation et réglages des cartes, droits existants.

@@ -4,7 +4,7 @@
       Thème transparent, comme Bubblewrap : l'activité de lancement n'affiche que l'écran de démarrage
       (image @drawable/splash sur fond blanc) puis passe la main à Chrome.
     -->
-    <style name="Theme.LinguaKarl" parent="@android:style/Theme.Translucent.NoTitleBar">
+    <style name="Theme.LinguaKlar" parent="@android:style/Theme.Translucent.NoTitleBar">
         <item name="android:colorPrimary">@color/theme_color</item>
         <item name="android:colorAccent">@color/theme_color</item>
     </style>

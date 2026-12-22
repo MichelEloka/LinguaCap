@@ -44,7 +44,7 @@ test('annuaire : fiches factuelles, filtre de niveau, fiche complète et demande
   await expect(card(page, 'Sophie Lambert').getByText('Peu de places')).toBeVisible();
   await expect(card(page, 'Marie Weber').getByText('Disponible')).toBeVisible();
   await expect(card(page, 'Marie Weber').getByText('Corrige sous 48 heures')).toBeVisible();
-  await expect(card(page, 'Marie Weber').getByText('S’appuie sur les cours LinguaKarl')).toBeVisible();
+  await expect(card(page, 'Marie Weber').getByText('S’appuie sur les cours LinguaKlar')).toBeVisible();
   // Sans tarif ; élèves suivis et moyenne des avis de leurs élèves (EVO-073).
   await expect(page.locator('main')).not.toContainText(/€/);
   await expect(card(page, 'Marie Weber')).toContainText('4 élèves suivis');
@@ -199,7 +199,7 @@ test('390 px : annuaire, fiche en feuille du bas, demandes du professeur, sans d
   await expect(learnerBar.getByRole('link')).toHaveText([/Aujourd’hui/, /Planning/, /Bibliothèque/, /Messages/]);
   await learnerBar.getByRole('button', { name: 'Plus' }).click();
   const sections = page.getByRole('navigation', { name: 'Sections de l’application' });
-  await expect(sections.getByRole('link')).toHaveText([/Exercices/, /Mes cartes/, /Mon contrat/, /Professeurs/, /Mon école/, /Mes résultats/, /Mon carnet de mots/]);
+  await expect(sections.getByRole('link')).toHaveText([/Exercices/, /Mes cartes/, /Mon contrat/, /Professeurs/, /Mon école/, /Mes résultats/, /Mes statistiques/, /Mon carnet de mots/]);
   // Bouton du panneau (le fond assombri peut être recouvert par le panneau selon la hauteur des polices).
   await page.getByRole('button', { name: 'Fermer le menu' }).click();
   await expect(learnerBar.getByRole('button', { name: 'Plus' })).toHaveAttribute('aria-expanded', 'false');

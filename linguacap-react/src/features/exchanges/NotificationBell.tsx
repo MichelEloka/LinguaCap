@@ -78,7 +78,7 @@ const noticeIcons: Record<string, LucideIcon> = {
   account: ShieldCheck,
   // EVO-106 : avis de l'école (rattachement des élèves, professeur changé, départs, invitations de professeurs).
   school: School,
-  // EVO-108 à EVO-111 : certificat LinguaKarl délivré ou retiré ; certificat du professeur, demande pour devenir professeur.
+  // EVO-108 à EVO-111 : certificat LinguaKlar délivré ou retiré ; certificat du professeur, demande pour devenir professeur.
   certificate: Award, teacher: GraduationCap,
 };
 /** Avis des certificats dont l'icône précise le genre (refus, échéance, retrait). */
@@ -129,7 +129,7 @@ const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: 
   identity_checks: { title: 'Pièces d’identité à vérifier', hint: 'Envoyées par des suiveurs, effacées après la décision' },
   language_certificates: { title: 'Certificats de langue à vérifier', hint: 'Déposés par des professeurs, à contrôler sur le site de l’organisme' },
   certification_grading: { title: 'Examens de passage à corriger', hint: 'Écrit et oral, en correcteur indépendant' },
-  teacher_applications: { title: 'Demandes pour devenir professeur', hint: 'Élèves titulaires d’un certificat LinguaKarl B1 ou plus' },
+  teacher_applications: { title: 'Demandes pour devenir professeur', hint: 'Élèves titulaires d’un certificat LinguaKlar B1 ou plus' },
 };
 // Un genre inconnu de cette version de l'interface (ajout du service) reste affiché, sous un libellé neutre.
 const textsOf = (item: TodoItem) => todoTexts[item.kind] ?? { title: 'À consulter', hint: '' };

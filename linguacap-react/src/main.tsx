@@ -12,7 +12,7 @@ import './styles.css';
 import './design/app-touch.css';
 
 const root = document.getElementById('root');
-if (!root) throw new Error('Le point de montage de LinguaKarl est introuvable.');
+if (!root) throw new Error('Le point de montage de LinguaKlar est introuvable.');
 
 // Thème clair ou sombre (EVO-075) : déjà posé par index.html, suivi ici (réglage de l'appareil, autres onglets).
 watchTheme();

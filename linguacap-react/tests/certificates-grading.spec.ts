@@ -1,9 +1,9 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 
-// Examen de passage et certificat LinguaKarl (EVO-108 à EVO-111) sur le simulateur (`npm run dev:mock`) : la copie remise
+// Examen de passage et certificat LinguaKlar (EVO-108 à EVO-111) sur le simulateur (`npm run dev:mock`) : la copie remise
 // de Yanis Benali (A1, sujet B) est lue par son professeur référent sans pouvoir la noter (absente de sa file, bandeau,
 // carte de la fiche élève), corrigée par un correcteur indépendant (supra-administration, droit « Corriger les examens de
-// passage », « À traiter » de la cloche) ; la réussite délivre le certificat LinguaKarl A1, l'élève et son référent sont
+// passage », « À traiter » de la cloche) ; la réussite délivre le certificat LinguaKlar A1, l'élève et son référent sont
 // prévenus ; 390 px.
 test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -52,14 +52,14 @@ test('le référent lit la copie sans la noter ; le correcteur indépendant la c
   await page.getByRole('button', { name: 'Enregistrer la correction' }).click();
   await expect(page.getByText('Niveau validé').first()).toBeVisible();
 
-  // Yanis : certificat LinguaKarl A1 délivré, vérifiable ; avis dans la cloche.
+  // Yanis : certificat LinguaKlar A1 délivré, vérifiable ; avis dans la cloche.
   await page.goto('/espace/profil?onglet=certificats&as=eleve-mineur');
   const certificate = page.getByRole('article', { name: 'Certificat A1' });
   await expect(certificate).toContainText('Certificat de langue allemande A1', FIRST_LOAD);
   await expect(certificate.getByText('Authentique')).toBeVisible();
   await expect(certificate.getByRole('link', { name: 'Voir', exact: true })).toHaveAttribute('href', /^\/certificat\/LK-A1-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
   await bell(page).click();
-  await expect(page.getByRole('dialog', { name: 'Notifications' }).getByText('Votre certificat LinguaKarl A1 est délivré')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Notifications' }).getByText('Votre certificat LinguaKlar A1 est délivré')).toBeVisible();
   await page.keyboard.press('Escape');
 
   // Marie : prévenue de la réussite.

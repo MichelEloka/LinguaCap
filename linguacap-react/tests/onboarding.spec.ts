@@ -18,7 +18,7 @@ async function completeFirstQuestions(page: Page, available: boolean) {
   await page.getByRole('button', { name: 'Continuer', exact: true }).click();
   await expect(page.locator('.welcome-journey-trail.is-drawn')).not.toHaveCount(0);
   await expect(page.getByRole('heading', { name: /Voulez-vous construire vos cours/ })).toBeVisible();
-  await page.getByRole('radio', { name: available ? /LinguaKarl construit mes cours/ : /Je construis mes cours/ }).check();
+  await page.getByRole('radio', { name: available ? /LinguaKlar construit mes cours/ : /Je construis mes cours/ }).check();
   await page.getByRole('button', { name: 'Continuer', exact: true }).click();
   await page.getByRole('checkbox', { name: /A1/ }).check();
   await page.getByRole('button', { name: 'Continuer', exact: true }).click();

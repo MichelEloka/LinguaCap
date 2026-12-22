@@ -1,6 +1,6 @@
-# LinguaKarl sur Google Play
+# LinguaKlar sur Google Play
 
-L’application Android est une **Trusted Web Activity** : elle ouvre https://linguakarl.emichfer.org/espace dans Chrome, en plein écran et sans barre d’adresse. Le contenu reste celui du site. Une mise à jour du site ne demande donc aucune nouvelle version sur Google Play. Une nouvelle version n’est nécessaire que si l’enveloppe Android change : icône, couleurs, adresse, ou niveau d’API exigé chaque année par Google.
+L’application Android est une **Trusted Web Activity** : elle ouvre https://linguaklar.emichfer.org/espace dans Chrome, en plein écran et sans barre d’adresse. Le contenu reste celui du site. Une mise à jour du site ne demande donc aucune nouvelle version sur Google Play. Une nouvelle version n’est nécessaire que si l’enveloppe Android change : icône, couleurs, adresse, ou niveau d’API exigé chaque année par Google.
 
 | Élément | Valeur |
 | --- | --- |
@@ -48,7 +48,7 @@ Le workflow se lance aussi à chaque push sur `develop` qui modifie `android/`. 
 ## 4. Créer l’application et activer la signature Google Play
 
 1. Dans la Play Console, cliquer sur **Créer une application** :
-   - Nom : LinguaKarl.
+   - Nom : LinguaKlar.
    - Langue par défaut : Français (France).
    - Type : Application, Gratuite.
    - Accepter les déclarations.
@@ -62,7 +62,7 @@ Sans ces empreintes, l’application s’ouvre avec la barre d’adresse de Chro
 2. Copier les deux empreintes **SHA-256** :
    - « Certificat de la clé de signature d’application » ;
    - « Certificat de la clé d’importation », identique à celle affichée par le script et par le workflow.
-3. Les transmettre à l’équipe technique, qui les ajoute à `https://linguakarl.emichfer.org/.well-known/assetlinks.json` puis publie le site. La même page de la console propose un extrait « Digital Asset Links JSON » : on peut le transmettre tel quel. Côté technique, les empreintes vont dans `androidFingerprints` de `workers/web-proxy/src/index.ts` ou dans la variable `ANDROID_CERT_FINGERPRINTS` du Worker (séparées par des virgules). Tant qu’il n’y en a aucune, l’adresse répond 404 `ASSET_LINKS_UNCONFIGURED`.
+3. Les transmettre à l’équipe technique, qui les ajoute à `https://linguaklar.emichfer.org/.well-known/assetlinks.json` puis publie le site. La même page de la console propose un extrait « Digital Asset Links JSON » : on peut le transmettre tel quel. Côté technique, les empreintes vont dans `androidFingerprints` de `workers/web-proxy/src/index.ts` ou dans la variable `ANDROID_CERT_FINGERPRINTS` du Worker (séparées par des virgules). Tant qu’il n’y en a aucune, l’adresse répond 404 `ASSET_LINKS_UNCONFIGURED`.
 4. Contrôler l’adresse ci-dessus : les deux empreintes doivent y figurer. Réinstaller ensuite l’application : la barre d’adresse disparaît. Ce changement peut prendre quelques heures, le temps que le cache de Google se mette à jour.
 
 ## 6. Tester : interne, puis fermé
@@ -86,8 +86,8 @@ Sans ces empreintes, l’application s’ouvre avec la barre d’adresse de Chro
    - Image de présentation : [`play-store/banniere-1024x500.jpg`](play-store/banniere-1024x500.jpg).
    - Captures : `play-store/telephone-*.jpg`.
    - Catégorie : Enseignement.
-   - Contact : e-mail et site https://linguakarl.emichfer.org.
-2. **Politique de confidentialité** : https://linguakarl.emichfer.org/confidentialite. **Bloquant** : renseigner cette adresse uniquement après validation des textes juridiques. Sans elle, Google refuse toute publication, test fermé compris.
+   - Contact : e-mail et site https://linguaklar.emichfer.org.
+2. **Politique de confidentialité** : https://linguaklar.emichfer.org/confidentialite. **Bloquant** : renseigner cette adresse uniquement après validation des textes juridiques. Sans elle, Google refuse toute publication, test fermé compris.
 3. **Accès à l’application** : l’inscription est fermée, donc indiquer que des fonctionnalités sont restreintes et fournir un **compte élève de démonstration**. Ce compte doit :
    - être créé exprès, jamais à partir d’un compte réel ;
    - avoir un e-mail et un mot de passe, sans double authentification ;
@@ -106,7 +106,7 @@ Sans ces empreintes, l’application s’ouvre avec la barre d’adresse de Chro
    Ces données servent au fonctionnement de l’application et à la gestion du compte. Elles sont chiffrées en transit, ne sont pas partagées à des fins publicitaires, et l’utilisateur peut en demander la suppression. Faire concorder ces réponses avec les textes juridiques, y compris la reconnaissance vocale assurée par Chrome.
 8. **Suppression du compte** :
    - Dans l’application : **Mon profil › Sécurité › Supprimer mon compte**. La suppression prend effet après 14 jours et reste annulable jusque-là. Cette fonction existe déjà.
-   - Hors de l’application : Google exige aussi une adresse Web. Indiquer https://linguakarl.emichfer.org/confidentialite (section « Ce que devient votre compte supprimé ») après validation des textes.
+   - Hors de l’application : Google exige aussi une adresse Web. Indiquer https://linguaklar.emichfer.org/confidentialite (section « Ce que devient votre compte supprimé ») après validation des textes.
 9. **Autres déclarations** : application gouvernementale, fonctions financières, santé et actualités : non.
 
 ## 8. Production

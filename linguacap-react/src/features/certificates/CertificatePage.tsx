@@ -1,5 +1,5 @@
 /**
- * Page publique de vérification d'un certificat LinguaKarl (`/certificat` et `/certificat/:code`), ouverte à tous sans
+ * Page publique de vérification d'un certificat LinguaKlar (`/certificat` et `/certificat/:code`), ouverte à tous sans
  * compte, dans le cadre de la vitrine. Saisie d'un code (mis en forme à la frappe, minuscules et espaces tolérés) ;
  * l'adresse prend la forme canonique du code. Résultat : bandeau d'attestation (authentique, ou retiré avec la date et le
  * motif), le certificat lui-même, mis à l'échelle de l'écran, et ses exports (PDF, PNG, impression, photos du téléphone).
@@ -45,7 +45,7 @@ function usePageSetup(title: string) {
     };
   }, []);
   useEffect(() => {
-    document.title = `${title} · LinguaKarl`;
+    document.title = `${title} · LinguaKlar`;
   }, [title]);
 }
 
@@ -75,7 +75,7 @@ function Attestation({ certificate }: { certificate: PublicCertificate }) {
         <h2 id="cert-verdict-title">
           {revoked
             ? (certificate.revokedAt ? `Certificat retiré le ${displayDate(certificate.revokedAt)}` : 'Certificat retiré')
-            : 'Certificat authentique délivré par LinguaKarl'}
+            : 'Certificat authentique délivré par LinguaKlar'}
         </h2>
         {revoked ? (
           <>
@@ -84,7 +84,7 @@ function Attestation({ certificate }: { certificate: PublicCertificate }) {
           </>
         ) : (
           <p>
-            {`${certificate.holderName} a réussi l’examen de niveau ${certificate.levelCode} de LinguaKarl le ${displayDate(certificate.issuedAt)}.`}
+            {`${certificate.holderName} a réussi l’examen de niveau ${certificate.levelCode} de LinguaKlar le ${displayDate(certificate.issuedAt)}.`}
             {' '}L’expression écrite et l’expression orale ont été corrigées par un correcteur indépendant.
           </p>
         )}
@@ -168,10 +168,10 @@ export default function CertificatePage() {
     <div className="cert-page lc-enter">
       <header className="cert-hero cert-noprint">
         <div className="container cert-hero-inner">
-          <p className="eyebrow"><span className="eyebrow-line" /> Certificats LinguaKarl</p>
+          <p className="eyebrow"><span className="eyebrow-line" /> Certificats LinguaKlar</p>
           <h1>Vérifier un certificat</h1>
           <p className="cert-summary">
-            Chaque certificat de langue allemande délivré par LinguaKarl porte un code unique. Saisissez-le pour vérifier qu’il est
+            Chaque certificat de langue allemande délivré par LinguaKlar porte un code unique. Saisissez-le pour vérifier qu’il est
             authentique et toujours valable.
           </p>
           <form className="cert-form" onSubmit={submit} noValidate role="search" aria-label="Vérifier un certificat">
@@ -197,7 +197,7 @@ export default function CertificatePage() {
             <span className="cert-verdict-icon" aria-hidden="true"><ShieldX size={24} strokeWidth={1.75} /></span>
             <div className="cert-verdict-body">
               <h2 id="cert-missing-title">{lookup.message}</h2>
-              <p>{`Vérifiez chaque caractère du code ${lookup.code} : un certificat que LinguaKarl n’a pas délivré n’apparaît pas ici.`}</p>
+              <p>{`Vérifiez chaque caractère du code ${lookup.code} : un certificat que LinguaKlar n’a pas délivré n’apparaît pas ici.`}</p>
             </div>
           </section>
         )}
@@ -215,11 +215,11 @@ export default function CertificatePage() {
         )}
         {(lookup.state === 'idle' || lookup.state === 'invalid') && (
           <section className="cert-about cert-noprint" aria-labelledby="cert-about-title">
-            <h2 id="cert-about-title">Ce que garantit un certificat LinguaKarl</h2>
+            <h2 id="cert-about-title">Ce que garantit un certificat LinguaKlar</h2>
             <ul>
               <li>Il est délivré automatiquement quand l’élève réussit l’examen d’un niveau (A1, A2, B1 ou B2) du Cadre européen commun de référence pour les langues.</li>
               <li>L’expression écrite et l’expression orale y sont corrigées par un correcteur indépendant.</li>
-              <li>Le nom du titulaire, la date et les résultats affichés ici sont ceux enregistrés par LinguaKarl : comparez-les au document reçu.</li>
+              <li>Le nom du titulaire, la date et les résultats affichés ici sont ceux enregistrés par LinguaKlar : comparez-les au document reçu.</li>
               <li>Un certificat retiré reste consultable ici, avec la date et le motif du retrait.</li>
             </ul>
           </section>

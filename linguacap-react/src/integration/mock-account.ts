@@ -28,9 +28,10 @@
 import { PRIVACY_VERSION, TERMS_VERSION } from '../features/legal/legal-texts';
 import { mockAuthAccounts, mockAuthEmail, saveMockAuthAccount } from './mock-auth';
 import {
-  conflict, extensionState, fixedId, forbidden, HttpError, invalid, mockAccounts, newId, notFound, now, state, userById, UUID,
+  conflict, extensionState, fixedId, forbidden, HttpError, IDS, invalid, mockAccounts, newId, notFound, now, state, userById, UUID,
   type Context, type Json, type Route, type UserRec,
 } from './mock-api';
+import { schoolData, TILLEULS_ID } from './mock-school-data';
 
 /** Jeton anti-robot accepté par le simulateur (celui du widget simulé, `MOCK_CAPTCHA_TOKEN` de Turnstile.tsx). */
 const MOCK_CAPTCHA = 'simulateur-anti-robot';
@@ -42,13 +43,22 @@ const EXPORTS_PER_DAY = 3;
 type SignupStatus = 'email_pending' | 'awaiting_approval' | 'approved' | 'rejected' | 'expired' | 'withdrawn';
 type DeletionStatus = 'scheduled' | 'cancelled' | 'waiting' | 'processing' | 'failed' | 'done';
 
+/** EVO-134 : invitant d'un compte invité qui attend sa validation (forme de `invitedBy`), et liens prévus par l'invitation. */
+interface InvitedByRec {
+  id: string | null; name: string | null; role: string | null; kind: 'teacher' | 'school' | 'follower' | 'tester';
+  schoolName: string | null; learnerName: string | null; text: string;
+}
 interface SignupRec {
-  id: string; email: string; displayName: string; role: 'learner' | 'teacher'; languageId: string | null; languages: string[];
+  id: string; email: string; displayName: string; role: 'learner' | 'teacher' | 'follower'; languageId: string | null; languages: string[];
   motivation: string; link: string | null; termsVersion: string; privacyVersion: string; acceptedAt: string; status: SignupStatus;
   userId: string | null; emailVerifiedAt: string | null; decidedBy: { id: string | null; name: string } | null; decidedAt: string | null;
   decisionNote: string | null; createdAt: string;
   /** Compte ouvert par l'accès immédiat (EVO-095) ; origine de la demande (EVO-097). Absents d'un état plus ancien. */
-  accessOpened?: boolean; source?: 'email' | 'google';
+  accessOpened?: boolean; source?: 'email' | 'google' | 'invitation';
+  /** Compte invité (EVO-134) : qui a invité, professeur référent prévu par l'invitation (appliqué à la validation). */
+  invitedBy?: InvitedByRec | null; plannedTeacherId?: string | null;
+  /** École de l'invitation (EVO-117 : page d'activation à son image ; l'élève y entre à la validation). */
+  plannedSchoolId?: string | null;
 }
 interface DeletionRec {
   id: string; userId: string; displayName: string; role: UserRec['role']; requestedBy: 'self' | 'admin'; requestedByName: string | null;
@@ -73,7 +83,12 @@ const ACCOUNT_IDS = {
   camille: fixedId(0xa01), paul: fixedId(0xa02), theo: fixedId(0xa03), erased: fixedId(0xa04),
   signupCamille: fixedId(0xa11), signupPaul: fixedId(0xa12), signupEmma: fixedId(0xa13), signupLucas: fixedId(0xa14),
   deletionTheo: fixedId(0xa21), deletionDone: fixedId(0xa22),
+  /** EVO-134 : Inès Bernard, élève invitée par Marie Weber dans l'École des Tilleuls ; Sophie Durand, suiveuse invitée par Nora. */
+  ines: fixedId(0xa05), sophie: fixedId(0xa06), reviewInes: fixedId(0xa15), reviewSophie: fixedId(0xa16),
 };
+/** Professeure et élève du scénario commun (mock-api.ts) qui ont invité les comptes à valider (EVO-134). */
+const WEBER = IDS.weber;
+const NORA = IDS.parcours;
 const ago = (days: number, hours = 0) => new Date(Date.now() - days * DAY - hours * 3_600_000).toISOString();
 const ahead = (days: number) => new Date(Date.now() + days * DAY).toISOString();
 /**
@@ -110,6 +125,17 @@ function seedAccounts(): AccountData {
       { id: ACCOUNT_IDS.signupLucas, email: 'lucas.moreau@exemple.fr', displayName: 'Lucas Moreau', role: 'learner', languageId: 'de', languages: [],
         motivation: '', link: null, ...accepted, acceptedAt: ago(8), status: 'rejected', userId: null,
         emailVerifiedAt: ago(7), decidedBy, decidedAt: ago(5), decisionNote: 'Demande en double : la personne a déjà un compte invité par son professeur.', createdAt: ago(8) },
+      // EVO-134 : comptes invités en attente de validation (lien ouvert, mot de passe choisi).
+      { id: ACCOUNT_IDS.reviewInes, email: 'ines.bernard@exemple.fr', displayName: 'Inès Bernard', role: 'learner', languageId: 'de', languages: [],
+        motivation: '', link: null, termsVersion: '', privacyVersion: '', acceptedAt: '', status: 'awaiting_approval', userId: ACCOUNT_IDS.ines,
+        emailVerifiedAt: ago(1, 2), decidedBy: null, decidedAt: null, decisionNote: null, createdAt: ago(1, 2), source: 'invitation',
+        invitedBy: { id: WEBER, name: 'Marie Weber', role: 'teacher', kind: 'school', schoolName: 'École des Tilleuls', learnerName: null,
+          text: 'Invité par l’école « École des Tilleuls » (Marie Weber)' }, plannedTeacherId: WEBER, plannedSchoolId: TILLEULS_ID },
+      { id: ACCOUNT_IDS.reviewSophie, email: 'sophie.durand@exemple.fr', displayName: 'Sophie Durand', role: 'follower', languageId: null, languages: [],
+        motivation: '', link: null, termsVersion: '', privacyVersion: '', acceptedAt: '', status: 'awaiting_approval', userId: ACCOUNT_IDS.sophie,
+        emailVerifiedAt: ago(0, 5), decidedBy: null, decidedAt: null, decisionNote: null, createdAt: ago(0, 5), source: 'invitation',
+        invitedBy: { id: NORA, name: 'Nora Lefèvre', role: 'learner', kind: 'follower', schoolName: null, learnerName: 'Nora Lefèvre',
+          text: 'Invité par l’élève Nora Lefèvre' }, plannedTeacherId: null },
     ],
     deletions: [
       { id: ACCOUNT_IDS.deletionTheo, userId: ACCOUNT_IDS.theo, displayName: 'Théo Garnier', role: 'learner', requestedBy: 'self', requestedByName: null,
@@ -118,7 +144,7 @@ function seedAccounts(): AccountData {
         requestedByName: admin?.displayName ?? null, reason: 'Demande écrite reçue par courriel.', requestedAt: ago(20), scheduledFor: ago(6),
         status: 'done', steps: allSteps('done'), lastError: null, cancelledAt: null, completedAt: ago(6) },
     ],
-    pending: [ACCOUNT_IDS.camille, ACCOUNT_IDS.paul],
+    pending: [ACCOUNT_IDS.camille, ACCOUNT_IDS.paul, ACCOUNT_IDS.ines, ACCOUNT_IDS.sophie],
     erased: [ACCOUNT_IDS.erased],
     exports: {},
   };
@@ -137,15 +163,20 @@ function ensureAccounts() {
       languages: ['de'], levels: [], maxLearners: null, gradingDelayHours: null, bio: '', onboardedAt: null, acceptingNewStudents: null, courseCreationMode: null,
     } }));
   }
+  // EVO-134 : comptes invités à valider (sans référent tant que l'administration n'a pas validé).
+  if (account.pending.includes(ACCOUNT_IDS.ines)) add(newUser(ACCOUNT_IDS.ines, 'Inès Bernard', 'learner', { languageId: 'de', createdAt: ago(1, 2) }));
+  if (account.pending.includes(ACCOUNT_IDS.sophie)) add(newUser(ACCOUNT_IDS.sophie, 'Sophie Durand', 'follower' as UserRec['role'], { createdAt: ago(0, 5) }));
   add(newUser(ACCOUNT_IDS.theo, 'Théo Garnier', 'learner', { languageId: 'de', createdAt: ago(40) }));
   add(newUser(ACCOUNT_IDS.erased, 'Compte supprimé', 'learner', { status: 'disabled', createdAt: ago(60) }));
   mockAccounts['inscription-attente'] = ACCOUNT_IDS.camille;
+  mockAccounts['invitation-attente'] = ACCOUNT_IDS.ines;
   mockAccounts['suppression-programmee'] = ACCOUNT_IDS.theo;
   if (account.google && userById(account.google)) mockAccounts['google-nouveau'] = account.google;
   // Adresse Auth simulée des deux comptes (affichée par GET /me et la page d'état), sauf si elle a été changée.
   if (typeof window !== 'undefined') {
     const accounts = mockAuthAccounts();
     if (!accounts['inscription-attente']?.email) saveMockAuthAccount('inscription-attente', { ...accounts['inscription-attente'], email: 'camille.martin@exemple.fr' });
+    if (!accounts['invitation-attente']?.email) saveMockAuthAccount('invitation-attente', { ...mockAuthAccounts()['invitation-attente'], email: 'ines.bernard@exemple.fr' });
     if (!accounts['suppression-programmee']?.email) saveMockAuthAccount('suppression-programmee', { ...mockAuthAccounts()['suppression-programmee'], email: 'theo.garnier@exemple.fr' });
   }
 }
@@ -213,7 +244,10 @@ function runDue() {
 function accessOf(user: UserRec) {
   const signup = data().pending.includes(user.id)
     ? data().signups.find((item) => item.userId === user.id && item.status === 'awaiting_approval') ?? null : null;
-  if (signup) return { state: 'pending_approval', signup: { role: signup.role, submittedAt: signup.createdAt }, deletion: null };
+  if (signup) {
+    return { state: 'pending_approval', signup: { role: signup.role, submittedAt: signup.createdAt, invitedBy: signup.invitedBy ?? null },
+      deletion: null };
+  }
   const deletion = openDeletionOf(user.id);
   if (deletion) {
     return { state: 'deletion_scheduled', signup: null,
@@ -231,11 +265,12 @@ function signupSummary(signup: SignupRec) {
   return { id: signup.id, email: signup.email, displayName: signup.displayName, role: signup.role, languageId: signup.languageId,
     languages: signup.languages, status: signup.status, emailVerified: Boolean(signup.emailVerifiedAt), createdAt: signup.createdAt,
     emailVerifiedAt: signup.emailVerifiedAt, decidedAt: signup.decidedAt, accessOpened: Boolean(signup.accessOpened),
-    source: signup.source ?? 'email' };
+    source: signup.source ?? 'email', invitedBy: signup.invitedBy ?? null };
 }
 function signupDetail(signup: SignupRec) {
-  return { ...signupSummary(signup), motivation: signup.motivation, link: signup.link, termsVersion: signup.termsVersion,
-    privacyVersion: signup.privacyVersion, acceptedAt: signup.acceptedAt, userId: signup.userId, decidedBy: signup.decidedBy,
+  const invited = signup.source === 'invitation';
+  return { ...signupSummary(signup), motivation: signup.motivation, link: signup.link, termsVersion: invited ? null : signup.termsVersion,
+    privacyVersion: invited ? null : signup.privacyVersion, acceptedAt: invited ? null : signup.acceptedAt, userId: signup.userId, decidedBy: signup.decidedBy,
     decisionNote: signup.decisionNote };
 }
 function myDeletion(deletion: DeletionRec) {
@@ -325,8 +360,8 @@ async function publicSignup({ body, request }: Context) {
  * immédiat (EVO-095), en attente de validation sinon ; demande « google » déjà vérifiée, textes acceptés. 204.
  */
 async function completeSignup({ body, request, sessionRole }: Context) {
-  if (sessionRole !== 'google-nouveau') throw conflict('Cette adresse a déjà un compte LinguaKarl.');
-  if (mockAccounts['google-nouveau']) throw conflict('Cette adresse a déjà un compte LinguaKarl.');
+  if (sessionRole !== 'google-nouveau') throw conflict('Cette adresse a déjà un compte LinguaKlar.');
+  if (mockAccounts['google-nouveau']) throw conflict('Cette adresse a déjà un compte LinguaKlar.');
   const fields = await signupFields(body, request, true);
   const settings = await request<{ learner: boolean; teacher: boolean; immediateAccess: boolean }>('/public/signup-settings');
   if (!settings[fields.role]) {
@@ -420,7 +455,17 @@ async function approve({ actor, params, body, request }: Context) {
   const user = userById(signup.userId);
   if (!user) throw conflict('Le compte de cette demande n’existe plus.');
   if (body.note !== undefined && (typeof body.note !== 'string' || body.note.length > 500)) throw invalid('Note interne : 500 caractères au plus.');
-  if (body.teacherId !== undefined && body.teacherId !== null) {
+  // EVO-134 : compte invité, son professeur est celui de son invitation (rattaché à la validation).
+  if (signup.source === 'invitation') {
+    if (body.teacherId !== undefined && body.teacherId !== null) throw invalid('Le professeur d’un compte invité est celui de son invitation.');
+    user.teacherId = signup.plannedTeacherId ?? null;
+    // École de l'invitation : l'élève y entre, son référent restant l'invitant.
+    const school = signup.plannedSchoolId ? schoolData().schools.find((item) => item.id === signup.plannedSchoolId) : undefined;
+    if (school && !school.members.some((member) => member.profileId === user.id)) {
+      school.members.push({ profileId: user.id, name: user.displayName, role: signup.role === 'teacher' ? 'teacher' : 'learner',
+        status: 'active', requestedAt: null, joinedAt: now(), message: '', referentId: signup.plannedTeacherId ?? null });
+    }
+  } else if (body.teacherId !== undefined && body.teacherId !== null) {
     const teacher = typeof body.teacherId === 'string' ? userById(body.teacherId) : undefined;
     if (signup.role !== 'learner' || !teacher || teacher.role !== 'teacher' || teacher.status !== 'active') throw invalid('Professeur référent invalide.');
     user.teacherId = teacher.id;
@@ -555,6 +600,14 @@ export function routes(): Route[] {
       return { ...profile, access: accessOf(actor), termsPending: termsPendingOf(actor) };
     }],
     ['POST', /^\/me\/signup\/withdraw$/, withdraw],
+    // EVO-117 : invitation qui a ouvert le compte (page d'activation à l'image de l'école, permise en état restreint).
+    ['GET', /^\/me\/invitation$/, ({ actor }) => {
+      const signup = data().signups.find((item) => item.userId === actor.id && item.source === 'invitation');
+      if (!signup) throw notFound('Aucune invitation n’a ouvert ce compte.');
+      const school = signup.plannedSchoolId ? schoolData().schools.find((item) => item.id === signup.plannedSchoolId && item.status === 'active') : undefined;
+      return { role: signup.role, inviterName: signup.invitedBy?.name ?? null, awaitingApproval: signup.status === 'awaiting_approval',
+        school: school ? { id: school.id, name: school.name, logoUrl: school.logoUrl, color: school.color } : null };
+    }],
     ['POST', /^\/me\/terms$/, acceptTerms],
     ['GET', /^\/me\/deletion$/, ({ actor }) => {
       const deletion = openDeletionOf(actor.id);
@@ -565,7 +618,7 @@ export function routes(): Route[] {
     ['POST', /^\/me\/deactivation$/, async ({ actor, request }) => {
       if (actor.status !== 'active') throw conflict('Ce compte n’est pas actif.');
       if (actor.role === 'admin' && !state().users.some((user) => user.id !== actor.id && user.role === 'admin' && user.status === 'active')) {
-        throw conflict('Vous êtes le seul administrateur actif : LinguaKarl doit en garder au moins un.');
+        throw conflict('Vous êtes le seul administrateur actif : LinguaKlar doit en garder au moins un.');
       }
       Object.assign(actor, { status: 'disabled', selfDeactivatedAt: now() });
       return request('/me');

@@ -38,7 +38,7 @@ test('fiches : niveau certifié et source, professeur non certifié absent, cert
   const certificates = sheet.getByRole('list', { name: 'Certificats de Sophie Lambert' });
   await expect(certificates).toContainText('Goethe-Institut C1');
   await expect(certificates).toContainText('Obtenu en 2015');
-  await expect(certificates.getByText('Vérifié par LinguaKarl')).toBeVisible();
+  await expect(certificates.getByText('Vérifié par LinguaKlar')).toBeVisible();
   await expect(certificates).not.toContainText('GZC1');
 });
 

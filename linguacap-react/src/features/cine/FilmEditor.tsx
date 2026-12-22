@@ -128,7 +128,7 @@ function newFilm(levelId: string): FilmDocument {
   return {
     format: 1,
     film: { id: '', languageId: 'de', levelId, title: '', description: '', provider: 'youtube', videoId: '', channel: 'Deutsch lernen mit der DW', videoUrl: '',
-      courseUrl: '', credit: '', licenseNote: 'Vidéo lue dans le lecteur officiel de YouTube, jamais copiée. Questions, résumés et explications : contenus LinguaKarl originaux.',
+      courseUrl: '', credit: '', licenseNote: 'Vidéo lue dans le lecteur officiel de YouTube, jamais copiée. Questions, résumés et explications : contenus LinguaKlar originaux.',
       durationSeconds: 0, position: 1 },
     sequences: [],
   };

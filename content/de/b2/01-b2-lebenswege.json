@@ -5,7 +5,7 @@
   "prerequisites": [],
   "audioProfile": "b2-debut",
   "sources": [
-    "Textes, dialogues et émission de radio originaux LinguaKarl."
+    "Textes, dialogues et émission de radio originaux LinguaKlar."
   ],
   "grammarFocus": [
     "konjunktiv2-vergangenheit",
@@ -2198,7 +2198,7 @@
           "text": "Frau Doktor Brodersen, vielen Dank für das Gespräch. Und Ihnen, Frau Ramírez, alles Gute!"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2222,7 +2222,7 @@
           "text": "Wir treffen uns diesmal nicht in der Bibliothek, sondern im Gemeindesaal nebenan, weil beim letzten Mal einige Gäste stehen mussten. Geben Sie mir doch bis Ende nächster Woche kurz Bescheid, ob Sie Zeit haben. Danke und bis bald!"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -2526,7 +2526,7 @@
           "text": "unverkennbar"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

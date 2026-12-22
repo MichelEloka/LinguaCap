@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a1-suite",
   "sources": [
-    "Textes, dialogue et exercices originaux LinguaKarl V4.",
+    "Textes, dialogue et exercices originaux LinguaKlar V4.",
     "Repères de progression : Deutsch im Blick, chapitre 7 « Gesundheit und Fitness » et descripteurs A1 du CECRL."
   ],
   "layer": "content/v4/pedagogy/a1/a1-sante.mjs",
@@ -994,7 +994,7 @@
           "text": "Entschuldigung, wo ist die nächste Apotheke?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1043,7 +1043,7 @@
           "text": "Heute um elf Uhr, Marktstraße fünf. Das passt, danke!"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1051,8 +1051,8 @@
       "kind": "image",
       "title": "Mina prévient Ivo",
       "alt": "Message de Mina sur le téléphone d’Ivo : « Hallo, Ivo. Ich bin heute nicht im Kurs. Ich habe Kopfschmerzen und Husten. Morgen rufe ich in der Praxis an. Bis bald! Mina »",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "messages",
         "icon": "smartphone",
@@ -1072,8 +1072,8 @@
       "kind": "image",
       "title": "Dire où l’on a mal",
       "alt": "Quatre cartes : der Kopf, « Ich habe Kopfschmerzen. Mein Kopf tut weh. » ; der Hals, « Ich habe Halsschmerzen. Mein Hals tut weh. » ; der Bauch, « Ich habe Bauchschmerzen. Mein Bauch tut weh. » ; der Husten, « Ich habe Husten. »",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "words",
         "wordSize": 29,
@@ -1114,8 +1114,8 @@
       "kind": "image",
       "title": "Appeler le cabinet médical",
       "alt": "Au téléphone, l’accueil du cabinet dit « Praxis am Markt, guten Morgen. » et le patient répond « Ich möchte einen Termin, bitte. ». En haut : un téléphone, un stéthoscope, un calendrier et une horloge.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "doctor",
@@ -1142,8 +1142,8 @@
       "kind": "image",
       "title": "La pharmacie et le cabinet",
       "alt": "Deux panneaux. Linden-Apotheke : Bahnhofstraße 8, heute geöffnet 8–18 Uhr. Praxis am Park : Gartenstraße 12, Eingang neben dem Café, Termine nach Vereinbarung.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "cards",
         "setting": "street",
@@ -1196,7 +1196,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1210,7 +1210,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1224,7 +1224,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1238,7 +1238,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1252,7 +1252,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1266,7 +1266,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1280,7 +1280,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1294,7 +1294,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1442,7 +1442,7 @@
           "text": "Das passt."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

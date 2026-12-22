@@ -1,6 +1,6 @@
-# LinguaKarl — Frontend
+# LinguaKlar — Frontend
 
-Application React et TypeScript issue de la maquette de LinguaKarl. Les visuels de référence sont dans [maquettes](../maquettes/). Les espaces élève, professeur et administration partagent un même scénario de démonstration.
+Application React et TypeScript issue de la maquette de LinguaKlar. Les visuels de référence sont dans [maquettes](../maquettes/). Les espaces élève, professeur et administration partagent un même scénario de démonstration.
 
 ## Démarrer en local
 
@@ -45,7 +45,7 @@ Les routes disponibles et leurs formats sont décrits dans [contracts/openapi.js
 
 Les drapeaux du sélecteur sont issus de [Twemoji](https://github.com/twitter/twemoji/tree/v14.0.2), par Twitter, Inc. et ses contributeurs, sous licence [CC BY 4.0](https://github.com/twitter/twemoji/blob/v14.0.2/LICENSE-GRAPHICS). Ils sont livrés avec l’application.
 
-Le [Worker de bordure](../workers/web-proxy/wrangler.jsonc) est configuré pour servir `dist/` et relayer `/api/v1/*` sur `https://linguakarl.emichfer.org`. En hébergement, configurer `API_UPSTREAM` et le secret `API_ORIGIN_SECRET` côté Worker. La passerelle accepte le secret dans `X-Linguacap-Origin` et valide séparément la session utilisateur. Le [plan de déploiement](../PLAN_DEPLOIEMENT.md) décrit la publication.
+Le [Worker de bordure](../workers/web-proxy/wrangler.jsonc) est configuré pour servir `dist/` et relayer `/api/v1/*` sur `https://linguaklar.emichfer.org`. En hébergement, configurer `API_UPSTREAM` et le secret `API_ORIGIN_SECRET` côté Worker. La passerelle accepte le secret dans `X-Linguacap-Origin` et valide séparément la session utilisateur. Le [plan de déploiement](../PLAN_DEPLOIEMENT.md) décrit la publication.
 
 ## Organisation
 

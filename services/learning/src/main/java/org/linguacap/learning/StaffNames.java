@@ -14,12 +14,12 @@ import org.linguacap.common.ServiceClient;
 /**
  * Noms affichés de l'auteur d'une modification ou d'une note du professeur (EVO-014), avec les seules lectures que
  * l'appelant a déjà le droit de faire : son propre profil, le professeur référent de l'élève (vue de l'élève) ou la
- * fiche d'un utilisateur (administration). Sinon, et si Identités ne répond pas : « L’équipe LinguaKarl ». Un cache par
+ * fiche d'un utilisateur (administration). Sinon, et si Identités ne répond pas : « L’équipe LinguaKlar ». Un cache par
  * appel évite les lectures répétées.
  */
 @ApplicationScoped
 class StaffNames {
-    static final String TEAM = "L’équipe LinguaKarl";
+    static final String TEAM = "L’équipe LinguaKlar";
 
     @Inject IdentityClient identities;
     @Inject ServiceClient services;

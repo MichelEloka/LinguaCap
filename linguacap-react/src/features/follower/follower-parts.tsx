@@ -28,7 +28,7 @@ export type LinkViewer = 'learner' | 'staff';
 function inviterText(link: FollowerLink, viewer: LinkViewer) {
   if (link.invitedByRole === 'learner') return viewer === 'learner' ? 'par vous' : 'par l’élève';
   if (link.invitedByName) return `par ${link.invitedByName}`;
-  return link.invitedByRole === 'admin' ? 'par l’équipe LinguaKarl' : 'par le professeur';
+  return link.invitedByRole === 'admin' ? 'par l’équipe LinguaKlar' : 'par le professeur';
 }
 const endedBy: Record<string, Record<LinkViewer, string>> = {
   learner: { learner: 'par vous', staff: 'par l’élève' },
@@ -65,6 +65,8 @@ export function FollowerLinkRow({ link, viewer, actions, children }: { link: Fol
           <Badge tone={status.tone}>{status[viewer]}</Badge>
           {/* Pièce d'identité vérifiée par l'administration (EVO-102), après l'accord du suiveur. */}
           {link.identityVerified && link.status === 'active' && <IdentityVerifiedBadge />}
+          {/* EVO-134 : compte du suiveur ouvert par l'invitation, en attente de la validation de l'équipe. */}
+          {link.awaitingApproval && link.status === 'invited' && <Badge tone="neutral">Compte à valider par l’équipe</Badge>}
         </div>
         <span className="fl-link-relation">
           {relationLabels[link.relation].label}

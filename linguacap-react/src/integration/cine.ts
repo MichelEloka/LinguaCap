@@ -225,7 +225,7 @@ export const cineQuestionTypes: readonly QuestionType[] = ['choice', 'fill', 'or
 
 export const wordSourceLabels: Record<WordSourceKind, string> = { film: 'Ciné-club', activity: 'Cours', manual: 'Saisie libre' };
 /** Qui propose : libellé vu par l'élève. */
-export const recommenderLabels: Record<RecommenderRole, string> = { teacher: 'votre professeur', reviewer: 'votre correcteur', admin: 'l’équipe LinguaKarl' };
+export const recommenderLabels: Record<RecommenderRole, string> = { teacher: 'votre professeur', reviewer: 'votre correcteur', admin: 'l’équipe LinguaKlar' };
 
 /** Leçon des questions d'une séquence. */
 export const cineLessonId = (sequenceId: string) => `cine-${sequenceId}`;
@@ -302,7 +302,7 @@ export function videoIdFrom(input: string): string | null {
  * Adresse du lecteur intégré : bornes de la séquence, sous-titres allemands proposés, pas de vidéos d'autres chaînes à
  * la fin, contrôle par `postMessage` (enablejsapi) limité à l'origine de l'application. Commandes, clavier, plein écran
  * et annotations de YouTube coupés (`controls=0`, `disablekb=1`, `fs=0`, `iv_load_policy=3`) : l'élève manipule la
- * vidéo par la barre de LinguaKarl (EVO-083).
+ * vidéo par la barre de LinguaKlar (EVO-083).
  */
 export function youtubeEmbedUrl(videoId: string, options: { start?: number; end?: number; autoplay?: boolean; origin?: string } = {}): string {
   const params = new URLSearchParams({

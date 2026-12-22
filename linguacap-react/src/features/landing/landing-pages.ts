@@ -1,6 +1,6 @@
 /**
  * Pages publiques de destination (EVO-107) : une page par grande recherche (cours d'allemand en ligne avec un
- * professeur, allemand pour débutants, niveaux A1 à B2, préparation d'un examen). Texte original de LinguaKarl, écrit
+ * professeur, allemand pour débutants, niveaux A1 à B2, préparation d'un examen). Texte original de LinguaKlar, écrit
  * pour les francophones, qui décrit ce que la plateforme propose réellement ; aucun contenu repris d'un organisme de
  * certification, d'un manuel ou d'un média. Les certificats sont seulement nommés, avec la mention de non-affiliation.
  *
@@ -33,7 +33,7 @@ export interface LandingPage {
 }
 
 const updated = '2026-12-16';
-const affiliation = 'LinguaKarl n’est affilié à aucun organisme certificateur et ne délivre pas ces certificats : les équivalences sont indicatives.';
+const affiliation = 'LinguaKlar n’est affilié à aucun organisme certificateur et ne délivre pas ces certificats : les équivalences sont indicatives.';
 
 /** Texte d'un paragraphe sans ses liens (données structurées, descriptions). */
 export const plainText = (text: string) => text.replace(/\[([^\]]+)\]\((\/[^)]*)\)/g, '$1');
@@ -43,14 +43,14 @@ const crumbs = (path: string, name: string) => [{ name: 'Accueil', path: '/' }, 
 const teacherPage: LandingPage = {
   head: {
     path: '/cours-allemand-en-ligne',
-    title: 'Cours d’allemand en ligne avec un professeur · LinguaKarl',
+    title: 'Cours d’allemand en ligne avec un professeur · LinguaKlar',
     description: 'Des cours d’allemand en ligne avec un professeur qui suit vos séances, corrige vos évaluations et adapte votre planning, du niveau A1 au niveau B2.',
     updated,
     breadcrumbs: crumbs('/cours-allemand-en-ligne', 'Cours d’allemand en ligne'),
   },
   eyebrow: 'Cours d’allemand en ligne',
   title: 'Cours d’allemand en ligne avec un professeur',
-  intro: 'Sur LinguaKarl, vous apprenez l’allemand à votre rythme dans un parcours construit pour vous, et un professeur suit vos progrès : '
+  intro: 'Sur LinguaKlar, vous apprenez l’allemand à votre rythme dans un parcours construit pour vous, et un professeur suit vos progrès : '
     + 'il voit vos résultats, corrige vos évaluations et vous répond. Les cours sont écrits pour les francophones, du niveau A1 au niveau B2.',
   sections: [
     {
@@ -58,7 +58,7 @@ const teacherPage: LandingPage = {
       title: 'Comment se déroulent les cours',
       paragraphs: [
         'Tout commence par votre point de départ : un test de niveau à l’ouverture du compte, ou un départ de zéro si vous débutez. '
-          + 'Vous fixez ensuite votre objectif, le niveau visé et une date, puis vos jours d’étude : LinguaKarl répartit les séances jusqu’à cette date.',
+          + 'Vous fixez ensuite votre objectif, le niveau visé et une date, puis vos jours d’étude : LinguaKlar répartit les séances jusqu’à cette date.',
         'Chaque séance tient en quelques minutes : une leçon, une écoute, puis des exercices corrigés tout de suite. Une séance manquée ? '
           + 'Le planning se réorganise pour tenir votre date.',
       ],
@@ -99,9 +99,9 @@ const teacherPage: LandingPage = {
       id: 'tout-en-ligne',
       title: 'Un cours d’allemand en ligne complet',
       paragraphs: [
-        'Les leçons s’écoutent avec des voix natives, à vitesse réglable. Au micro, LinguaKarl vérifie votre prononciation et vos répétitions à voix haute. '
+        'Les leçons s’écoutent avec des voix natives, à vitesse réglable. Au micro, LinguaKlar vérifie votre prononciation et vos répétitions à voix haute. '
           + 'Les cartes de révision reprennent les mots déjà vus, le Ciné-club entraîne l’oreille, et les examens blancs préparent aux certifications.',
-        'LinguaKarl s’installe aussi sur téléphone, depuis le navigateur, et reste utilisable hors connexion : la progression vous suit '
+        'LinguaKlar s’installe aussi sur téléphone, depuis le navigateur, et reste utilisable hors connexion : la progression vous suit '
           + 'de l’ordinateur au téléphone. Voir [l’application mobile](/application).',
       ],
       guides: ['quinze-minutes-par-jour', 'niveaux-a1-a-b2'],
@@ -124,7 +124,7 @@ const teacherPage: LandingPage = {
         + 'et commencent là où ils en sont, jusqu’au niveau B2.',
     },
     {
-      question: 'Je suis professeur d’allemand : puis-je utiliser LinguaKarl ?',
+      question: 'Je suis professeur d’allemand : puis-je utiliser LinguaKlar ?',
       answer: 'Oui. Créez un compte professeur, indiquez vos langues, vos niveaux et vos disponibilités, puis suivez vos élèves : '
         + 'avancement, alertes, corrections et messages au même endroit.',
     },
@@ -135,7 +135,7 @@ const teacherPage: LandingPage = {
 const beginnerPage: LandingPage = {
   head: {
     path: '/allemand-debutant',
-    title: 'Allemand pour débutants : par où commencer ? · LinguaKarl',
+    title: 'Allemand pour débutants : par où commencer ? · LinguaKlar',
     description: 'Débuter en allemand pas à pas : alphabet et sons, premiers mots, phrases simples et grammaire de base, dans un parcours A1 pour francophones.',
     updated,
     breadcrumbs: crumbs('/allemand-debutant', 'Allemand pour débutants'),
@@ -176,7 +176,7 @@ const beginnerPage: LandingPage = {
       title: 'Combien de temps pour atteindre le niveau A1 ?',
       paragraphs: [
         'Le temps nécessaire dépend surtout de votre régularité. Vous choisissez une date cible et vos jours d’étude : '
-          + 'LinguaKarl répartit les séances jusqu’à cette date et réorganise le planning si vous en manquez une.',
+          + 'LinguaKlar répartit les séances jusqu’à cette date et réorganise le planning si vous en manquez une.',
         'Quelques minutes chaque jour valent mieux qu’une longue séance par semaine : la fiche '
           + '[Progresser avec 15 minutes par jour](/apprendre/quinze-minutes-par-jour) explique comment s’y tenir.',
       ],
@@ -245,8 +245,8 @@ const levelsPath = '/allemand-a1-a2-b1-b2';
 const levelsPage: LandingPage = {
   head: {
     path: levelsPath,
-    title: 'Cours d’allemand A1, A2, B1 et B2 : les niveaux · LinguaKarl',
-    description: 'Les cours d’allemand LinguaKarl du A1 au B2 : ce que vous apprenez à chaque niveau, le test pour bien démarrer et l’examen de passage pour valider.',
+    title: 'Cours d’allemand A1, A2, B1 et B2 : les niveaux · LinguaKlar',
+    description: 'Les cours d’allemand LinguaKlar du A1 au B2 : ce que vous apprenez à chaque niveau, le test pour bien démarrer et l’examen de passage pour valider.',
     updated,
     breadcrumbs: crumbs(levelsPath, 'Niveaux A1 à B2'),
     data: [{
@@ -275,7 +275,7 @@ const levelsPage: LandingPage = {
   },
   eyebrow: 'Niveaux A1, A2, B1 et B2',
   title: 'Cours d’allemand du niveau A1 au niveau B2',
-  intro: 'LinguaKarl propose quatre niveaux d’allemand, alignés sur le Cadre européen commun de référence pour les langues (CECRL). '
+  intro: 'LinguaKlar propose quatre niveaux d’allemand, alignés sur le Cadre européen commun de référence pour les langues (CECRL). '
     + 'Un test vous place au bon niveau ; un examen de passage valide chaque niveau avant le suivant.',
   sections: [
     ...levels.map((level): LandingSection => ({
@@ -302,7 +302,7 @@ const levelsPage: LandingPage = {
     {
       question: 'Que veulent dire A1, A2, B1 et B2 ?',
       answer: 'Ce sont les niveaux du Cadre européen commun de référence pour les langues (CECRL), qui en compte six, du A1 au C2. '
-        + 'A1 et A2 correspondent à un utilisateur élémentaire, B1 et B2 à un utilisateur indépendant. LinguaKarl couvre les niveaux A1 à B2.',
+        + 'A1 et A2 correspondent à un utilisateur élémentaire, B1 et B2 à un utilisateur indépendant. LinguaKlar couvre les niveaux A1 à B2.',
     },
     {
       question: 'Combien de temps faut-il pour passer d’un niveau à l’autre ?',
@@ -316,7 +316,7 @@ const levelsPage: LandingPage = {
     },
     {
       question: 'Et après le niveau B2 ?',
-      answer: 'LinguaKarl ne propose pas encore les niveaux C1 et C2 : votre parcours vous mène jusqu’au B2.',
+      answer: 'LinguaKlar ne propose pas encore les niveaux C1 et C2 : votre parcours vous mène jusqu’au B2.',
     },
   ],
   guides: ['niveaux-a1-a-b2', 'quinze-minutes-par-jour', 'genre-des-noms'],
@@ -327,14 +327,14 @@ const examPath = '/preparer-examen-allemand';
 const examPage: LandingPage = {
   head: {
     path: examPath,
-    title: 'Préparer un examen d’allemand : Goethe, telc, ÖSD · LinguaKarl',
+    title: 'Préparer un examen d’allemand : Goethe, telc, ÖSD · LinguaKlar',
     description: 'Préparez un examen d’allemand du A1 au B2 : examens blancs originaux au format des certifications connues, objectif et date de session.',
     updated,
     breadcrumbs: crumbs(examPath, 'Préparer un examen d’allemand'),
   },
   eyebrow: 'Examens et certificats',
   title: 'Préparer un examen d’allemand, du A1 au B2',
-  intro: 'Vous visez un certificat d’allemand ? LinguaKarl vous entraîne avec des examens blancs écrits pour la plateforme, au format '
+  intro: 'Vous visez un certificat d’allemand ? LinguaKlar vous entraîne avec des examens blancs écrits pour la plateforme, au format '
     + 'des certifications connues, et règle votre parcours sur la date de votre session.',
   notice: affiliation,
   sections: [
@@ -343,9 +343,9 @@ const examPage: LandingPage = {
       title: 'Les certifications d’allemand les plus connues',
       paragraphs: [
         'Plusieurs organismes délivrent des certificats d’allemand reconnus, du niveau A1 au niveau C2. Chacun a son format, ses épreuves et ses sessions ; '
-          + 'le tableau ci-dessous indique, pour chaque niveau proposé par LinguaKarl, les examens de même niveau.',
+          + 'le tableau ci-dessous indique, pour chaque niveau proposé par LinguaKlar, les examens de même niveau.',
         'Le TestDaF couvre plusieurs niveaux et sert surtout à l’entrée dans les universités allemandes, qui demandent souvent un résultat '
-          + 'proche du C1 : le parcours LinguaKarl vous mène jusqu’au B2, une base solide pour le préparer ensuite.',
+          + 'proche du C1 : le parcours LinguaKlar vous mène jusqu’au B2, une base solide pour le préparer ensuite.',
       ],
       table: {
         caption: 'Examens de même niveau (équivalence indicative)',
@@ -364,7 +364,7 @@ const examPage: LandingPage = {
       paragraphs: [
         'Dans l’espace exercices, des examens blancs du A1 au B2 reprennent la structure des grandes certifications : compréhension écrite, '
           + 'compréhension orale, expression écrite et expression orale, avec des durées et un barème indicatifs.',
-        'Tous les sujets sont des sujets originaux de LinguaKarl : aucun sujet officiel n’est repris. Les questions sont corrigées tout de suite, '
+        'Tous les sujets sont des sujets originaux de LinguaKlar : aucun sujet officiel n’est repris. Les questions sont corrigées tout de suite, '
           + 'et votre professeur peut relire vos productions écrites et orales.',
       ],
     },
@@ -394,13 +394,13 @@ const examPage: LandingPage = {
   ],
   faq: [
     {
-      question: 'LinguaKarl délivre-t-il un certificat d’allemand ?',
-      answer: 'Non. Seuls les organismes certificateurs délivrent leurs certificats. LinguaKarl vous prépare à leurs examens, '
+      question: 'LinguaKlar délivre-t-il un certificat d’allemand ?',
+      answer: 'Non. Seuls les organismes certificateurs délivrent leurs certificats. LinguaKlar vous prépare à leurs examens, '
         + 'sans affiliation avec eux.',
     },
     {
       question: 'Les sujets des examens blancs sont-ils des sujets officiels ?',
-      answer: 'Non. Ce sont des sujets originaux écrits pour LinguaKarl, au format des certifications connues ; aucun sujet officiel n’est repris.',
+      answer: 'Non. Ce sont des sujets originaux écrits pour LinguaKlar, au format des certifications connues ; aucun sujet officiel n’est repris.',
     },
     {
       question: 'Quel examen choisir : Goethe-Zertifikat, telc ou ÖSD ?',
@@ -408,8 +408,8 @@ const examPage: LandingPage = {
         + 'et les lieux des sessions près de chez vous. En cas de doute, renseignez-vous auprès de l’organisme qui exige le certificat.',
     },
     {
-      question: 'Peut-on préparer le TestDaF avec LinguaKarl ?',
-      answer: 'En partie : le TestDaF est souvent exigé à un résultat proche du C1, alors que le parcours LinguaKarl s’arrête au B2. '
+      question: 'Peut-on préparer le TestDaF avec LinguaKlar ?',
+      answer: 'En partie : le TestDaF est souvent exigé à un résultat proche du C1, alors que le parcours LinguaKlar s’arrête au B2. '
         + 'Il vous donne une base solide avant une préparation spécifique.',
     },
   ],

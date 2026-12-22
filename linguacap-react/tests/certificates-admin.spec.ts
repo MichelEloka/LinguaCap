@@ -3,7 +3,7 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // Administration des certificats (EVO-108 à EVO-111) sur le simulateur (`npm run dev:mock`) : onglet « Certificats » de la
 // page Utilisateurs (droit « Vérifier les certificats de langue ») avec les contrôles automatiques, le scan par son adresse
 // de 60 secondes, le site officiel de l'organisme, la vérification et le refus motivé (le titulaire lit la réponse) ;
-// retrait d'un certificat LinguaKarl par son code (page publique, titulaire prévenu) ; « À traiter » de la cloche ; sans le
+// retrait d'un certificat LinguaKlar par son code (page publique, titulaire prévenu) ; « À traiter » de la cloche ; sans le
 // droit, ni onglet ni « À traiter », puis droit donné par le supra ; certificats dans la fiche d'un compte ; 390 px.
 test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -67,9 +67,9 @@ test('file à vérifier : contrôles, scan, site officiel, refus motivé puis v�
   await expect(refused).toContainText('Motif : Le numéro GZB1-2009-004512 ne figure pas sur le service du Goethe-Institut.');
 });
 
-test('retrait d’un certificat LinguaKarl : motif obligatoire, page publique, titulaire prévenu', async ({ page }) => {
+test('retrait d’un certificat LinguaKlar : motif obligatoire, page publique, titulaire prévenu', async ({ page }) => {
   await page.goto('/espace/utilisateurs?onglet=certificats&as=supra-admin&reset=1');
-  const revoke = page.getByRole('region', { name: 'Retirer un certificat LinguaKarl' });
+  const revoke = page.getByRole('region', { name: 'Retirer un certificat LinguaKlar' });
   await revoke.getByLabel('Code du certificat').fill('lk a2 9rtw 4hnc', FIRST_LOAD);
   await revoke.getByRole('button', { name: 'Rechercher' }).click();
   await expect(revoke).toContainText('Hugo Petit');
@@ -123,7 +123,7 @@ test('fiche d’un compte : certificats visibles, retrait depuis la fiche ; 390 
   const sheet = page.getByRole('dialog', { name: 'Fiche de Hugo Petit' });
   const list = sheet.getByRole('list', { name: 'Certificats de Hugo Petit' });
   await expect(list.getByRole('listitem')).toHaveCount(2, FIRST_LOAD);
-  await expect(list).toContainText('Certificat LinguaKarl B1');
+  await expect(list).toContainText('Certificat LinguaKlar B1');
   await expect(list).toContainText('LK-A2-9RTW-4HNC');
   await expect(list.getByRole('link', { name: 'Vérifier le certificat B1 de Hugo Petit' })).toHaveAttribute('href', '/certificat/LK-B1-4MZP-8TRC');
   await expect(list.getByRole('button', { name: 'Retirer le certificat A2 de Hugo Petit' })).toBeVisible();
@@ -133,7 +133,7 @@ test('fiche d’un compte : certificats visibles, retrait depuis la fiche ; 390 
   const marie = page.getByRole('dialog', { name: 'Fiche de Marie Weber' }).getByRole('list', { name: 'Certificats de Marie Weber' });
   await expect(marie).toContainText('Goethe-Institut B2', FIRST_LOAD);
   await expect(marie).toContainText('Obtenu en 2019');
-  await expect(marie.getByText('Vérifié par LinguaKarl')).toBeVisible();
+  await expect(marie.getByText('Vérifié par LinguaKlar')).toBeVisible();
   await expect(marie).not.toContainText('GZB2');
 
   await page.setViewportSize({ width: 390, height: 844 });

@@ -115,7 +115,7 @@ class MinorRulesTest {
 
     @Test
     void leSupraNApparaitPasCommeAuteurDUneDecision() {
-        assertEquals("L’équipe LinguaKarl", MinorRules.deciderName("Michel", AdminRights.SUPER));
+        assertEquals("L’équipe LinguaKlar", MinorRules.deciderName("Michel", AdminRights.SUPER));
         assertEquals("Anna", MinorRules.deciderName("Anna", AdminRights.CHIEF));
         assertEquals("Paul", MinorRules.deciderName("Paul", null));
     }
@@ -158,7 +158,7 @@ class MinorRulesTest {
     @Test
     void lesRappelsParCourriel() {
         Mailer.Message learner = Mailer.compose(Mailer.Kind.MINOR_REMINDER, Map.of("deadline", "15 janvier 2027"), APP);
-        assertEquals("Votre compte LinguaKarl a besoin d’un suiveur", learner.subject());
+        assertEquals("Votre compte LinguaKlar a besoin d’un suiveur", learner.subject());
         assertTrue(learner.text().contains("d’ici le 15 janvier 2027"));
         assertTrue(learner.text().contains(APP + "/espace"));
         Mailer.Message teacher = Mailer.compose(Mailer.Kind.MINOR_REMINDER_TEACHER, Map.of("deadline", "15 janvier 2027"), APP);
@@ -166,7 +166,7 @@ class MinorRulesTest {
         assertTrue(teacher.text().contains("d’ici le 15 janvier 2027"));
         Mailer.Message parent = Mailer.compose(Mailer.Kind.FOLLOWER_REMINDER,
                 Map.of("link", "https://projet.supabase.co/auth/v1/verify?token=abc", "deadline", "15 janvier 2027"), APP);
-        assertEquals("Rappel : un élève attend votre accord sur LinguaKarl", parent.subject());
+        assertEquals("Rappel : un élève attend votre accord sur LinguaKlar", parent.subject());
         assertTrue(parent.text().contains("https://projet.supabase.co/auth/v1/verify?token=abc"));
         Mailer.Message undated = Mailer.compose(Mailer.Kind.MINOR_REMINDER, Map.of(), APP);
         assertTrue(undated.text().contains("à l’échéance"));

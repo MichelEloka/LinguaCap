@@ -145,8 +145,8 @@ export const levelFormat = (level) => (Number.isInteger(level?.format) ? level.f
 /** Origine et licence enregistrées dans la médiathèque (crédit « source · licence »). */
 export const CREDITS = {
   dib: { source: 'Deutsch im Blick, 2e éd., COERLL, Université du Texas à Austin', license: 'CC BY 4.0' },
-  piper: { source: 'LinguaKarl, voix de synthèse Piper Thorsten (voix féminines par transformation)', license: 'Voix CC0' },
-  lucide: { source: 'LinguaKarl, pictogrammes Lucide', license: 'ISC' },
+  piper: { source: 'LinguaKlar, voix de synthèse Piper Thorsten (voix féminines par transformation)', license: 'Voix CC0' },
+  lucide: { source: 'LinguaKlar, pictogrammes Lucide', license: 'ISC' },
 };
 
 /** Crédit d'un média : celui indiqué dans le contenu, sinon celui de sa technique de production. */

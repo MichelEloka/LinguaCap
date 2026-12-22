@@ -35,7 +35,8 @@ function createAuthClient(): AuthClient | null {
 /** `eleve-parcours` : élève suivie avec un parcours A1 → A2 en cours (séances V4 : exercices typés, mission, lexique). */
 /**
  * Vague 3 (mock-account.ts) : `inscription-attente` (Camille Martin, inscription publique d'élève en attente de validation)
- * et `suppression-programmee` (Théo Garnier, élève dont la suppression est programmée).
+ * et `suppression-programmee` (Théo Garnier, élève dont la suppression est programmée) ; EVO-134 : `invitation-attente` (Inès
+ * Bernard, élève invitée par Marie Weber, compte en attente de la validation de l'administration).
  */
 /**
  * EVO-058 (mock-testing.ts) : `eleve-testeur` (Awa Diallo, élève suivie par Marie Weber, marquée testeuse par
@@ -43,7 +44,7 @@ function createAuthClient(): AuthClient | null {
  */
 /** EVO-069 (mock-admins.ts) : `supra-admin` (Hélène Vasseur, supra administratrice, invisible des autres comptes). */
 /**
- * EVO-097 (mock-account.ts) : `google-nouveau` (Zoé Bernard), session Google sans compte LinguaKarl : `GET /me` répond
+ * EVO-097 (mock-account.ts) : `google-nouveau` (Zoé Bernard), session Google sans compte LinguaKlar : `GET /me` répond
  * 403 SIGNUP_REQUIRED jusqu'à `POST /signup/completion`. Choisie par les boutons Google du simulateur.
  */
 /**
@@ -57,13 +58,15 @@ function createAuthClient(): AuthClient | null {
  */
 export const mockRoles = ['eleve-autonome', 'eleve-suivi', 'eleve-parcours', 'professeur', 'professeur-nouveau', 'admin', 'equipe',
   'inscription-attente', 'suppression-programmee', 'suiveur', 'suiveur-tutrice', 'eleve-testeur', 'admin-testeur', 'supra-admin',
-  'google-nouveau', 'eleve-mineur', 'professeur-a-verifier', 'professeur-sans-certificat', 'professeur-expire'] as const;
+  'google-nouveau', 'eleve-mineur', 'professeur-a-verifier', 'professeur-sans-certificat', 'professeur-expire', 'invitation-attente'] as const;
 const mockRoleKey = 'linguacap-mock-role';
 const mockSignedOutKey = 'linguacap-mock-sortie';
 
 function mockRoleFromEmail(email: string): (typeof mockRoles)[number] {
   const value = email.toLowerCase();
   if (value.includes('inscription') || value.includes('camille')) return 'inscription-attente';
+  // EVO-134 : Inès Bernard, élève invitée par Marie Weber, compte en attente de validation.
+  if (value.includes('invitation-attente') || value.includes('ines.bernard')) return 'invitation-attente';
   if (value.includes('suppression') || value.includes('theo')) return 'suppression-programmee';
   // Suiveurs (EVO-022) : Claire Durand suit Léa ; Anne Rousseau, tutrice, suit Hugo et Nora.
   if (value.includes('tutrice') || value.includes('anne')) return 'suiveur-tutrice';
@@ -172,7 +175,7 @@ function createMockAuth(detached = false): AuthClient {
       emit('SIGNED_OUT');
       return { error: null };
     },
-    /** Connexion Google simulée (EVO-097) : session `google-nouveau`, sans compte LinguaKarl tant que l'inscription n'est pas terminée. */
+    /** Connexion Google simulée (EVO-097) : session `google-nouveau`, sans compte LinguaKlar tant que l'inscription n'est pas terminée. */
     async signInWithOAuth({ provider }: { provider: string }) {
       if (detached || provider !== 'google') return { data: { provider, url: null }, error: mockAuthError('provider_disabled', 'Unsupported provider') };
       window.sessionStorage.setItem(mockRoleKey, 'google-nouveau');
@@ -378,7 +381,7 @@ export function parseAnalyticsConsent(value: unknown): AnalyticsConsent | undefi
 }
 
 export type SchoolRole = 'principal' | 'teacher' | 'learner';
-/** École du compte ; `logoUrl` : logo choisi par le principal (montré à côté de « LinguaKarl » pour les membres actifs). */
+/** École du compte ; `logoUrl` : logo choisi par le principal (montré à côté de « LinguaKlar » pour les membres actifs). */
 export interface AccountSchool { id: string; name: string; role: SchoolRole; status: 'active' | 'pending'; color: SchoolColor; logoUrl: string | null }
 export function parseAccountSchool(value: unknown): AccountSchool | null {
   if (typeof value !== 'object' || value === null) return null;
@@ -412,10 +415,40 @@ export interface AccountAds { shown: boolean; child: boolean; placements: AdPlac
  */
 export type AccessState = 'open' | 'pending_approval' | 'deletion_scheduled' | 'deactivated';
 
-/** Demande d'inscription en attente (`pending_approval`). */
+/**
+ * Auteur de l'invitation d'un compte invité qui attend la validation de l'administration (EVO-134) : professeur, école,
+ * élève (suiveur) ou testeur ; `text` est la phrase prête à afficher (« Invité par le professeur … »).
+ */
+export interface InvitedBy {
+  id: string | null;
+  name: string | null;
+  role: string | null;
+  kind: 'teacher' | 'school' | 'follower' | 'tester';
+  schoolName: string | null;
+  learnerName: string | null;
+  text: string;
+}
+
+const invitedByKinds = new Set(['teacher', 'school', 'follower', 'tester']);
+
+/** Lit `invitedBy` (EVO-134) : null s'il est absent ou mal formé. */
+export function parseInvitedBy(value: unknown): InvitedBy | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const data = value as Record<string, unknown>;
+  if (typeof data.kind !== 'string' || !invitedByKinds.has(data.kind) || typeof data.text !== 'string') return null;
+  const textOf = (item: unknown) => (typeof item === 'string' && item.trim() ? item : null);
+  return {
+    id: textOf(data.id), name: textOf(data.name), role: textOf(data.role), kind: data.kind as InvitedBy['kind'],
+    schoolName: textOf(data.schoolName), learnerName: textOf(data.learnerName), text: data.text,
+  };
+}
+
+/** Demande d'inscription en attente (`pending_approval`) ; compte invité en attente de validation (EVO-134). */
 export interface AccessSignup {
-  role: 'learner' | 'teacher';
+  role: 'learner' | 'teacher' | 'follower';
   submittedAt: string;
+  /** Compte invité (EVO-134) : qui l'a invité ; null pour une inscription publique. */
+  invitedBy?: InvitedBy | null;
 }
 
 /** Suppression programmée (`deletion_scheduled`) : date d'exécution, auteur de la demande, annulation encore possible. */
@@ -832,8 +865,8 @@ export function parseAccess(value: unknown): AccountAccess {
     ? isoOrNull((data.deactivation as Record<string, unknown>).since) : null;
   return {
     state,
-    signup: rawSignup && submittedAt && (rawSignup.role === 'learner' || rawSignup.role === 'teacher')
-      ? { role: rawSignup.role, submittedAt } : null,
+    signup: rawSignup && submittedAt && (rawSignup.role === 'learner' || rawSignup.role === 'teacher' || rawSignup.role === 'follower')
+      ? { role: rawSignup.role, submittedAt, invitedBy: parseInvitedBy(rawSignup.invitedBy) } : null,
     deletion: rawDeletion && scheduledFor ? {
       scheduledFor, requestedBy: rawDeletion.requestedBy === 'admin' ? 'admin' : 'self', cancellable: rawDeletion.cancellable !== false,
     } : null,

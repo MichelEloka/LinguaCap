@@ -1,11 +1,11 @@
 /**
- * Fiches publiques « Apprendre l'allemand » (EVO-088) : contenu original de LinguaKarl, ouvert à tous sans compte, pour
+ * Fiches publiques « Apprendre l'allemand » (EVO-088) : contenu original de LinguaKlar, ouvert à tous sans compte, pour
  * les francophones. Chaque fiche explique une notion (grammaire, vocabulaire, prononciation) ou donne des conseils, avec
  * des exemples traduits et, sauf pour les conseils, un exercice d'essai corrigé tout de suite.
  *
  * Texte rédigé en français pour des francophones : il n'est pas traduit dans l'interface anglaise (exclu du relevé des
  * textes, affiché avec `translate="no"`). Les exemples en allemand portent `lang="de"`. Aucun contenu repris d'un
- * organisme de certification ni d'un manuel : exemples et explications écrits pour LinguaKarl.
+ * organisme de certification ni d'un manuel : exemples et explications écrits pour LinguaKlar.
  */
 
 export type GuideTheme = 'grammaire' | 'vocabulaire' | 'prononciation' | 'conseils';
@@ -104,7 +104,7 @@ export const guides: Guide[] = [
         blocks: [
           { list: [
             'Notez toujours le nom avec son article et son pluriel : der Tisch, die Tische.',
-            'Associez une couleur à chaque genre dans vos fiches de vocabulaire. C’est ce que fait LinguaKarl : chaque article a sa pastille de couleur.',
+            'Associez une couleur à chaque genre dans vos fiches de vocabulaire. C’est ce que fait LinguaKlar : chaque article a sa pastille de couleur.',
             'Dites les mots à voix haute avec leur article : l’oreille finit par retenir « der Tisch » d’un seul bloc.',
             'Révisez par petites séries régulières plutôt qu’en une seule fois.',
           ] },
@@ -373,7 +373,7 @@ export const guides: Guide[] = [
         title: 'L’accent tonique',
         blocks: [
           'En français, on appuie sur la dernière syllabe. En allemand, la plupart des mots portent l’accent sur la première syllabe du radical : ARbeit, SPRAche, FENster. Les verbes à particule séparable accentuent la particule : AUFstehen, ANrufen. Bien placer l’accent rend votre allemand plus clair que n’importe quel détail de voyelle.',
-          { tip: 'Enregistrez-vous en lisant ces exemples, puis comparez avec un enregistrement natif. Les leçons de LinguaKarl proposent des voix natives à vitesse réglable pour ce travail.' },
+          { tip: 'Enregistrez-vous en lisant ces exemples, puis comparez avec un enregistrement natif. Les leçons de LinguaKlar proposent des voix natives à vitesse réglable pour ce travail.' },
         ],
       },
     ],
@@ -1163,7 +1163,7 @@ export const guides: Guide[] = [
             'Fixez des objectifs mesurables : « 20 nouveaux mots cette semaine » plutôt que « progresser ».',
             'Une journée chargée ? Faites 5 minutes : une petite séance vaut mieux que pas de séance.',
           ] },
-          { tip: 'C’est le principe de LinguaKarl : un planning qui découpe votre objectif en séances courtes, et un professeur qui suit vos progrès.' },
+          { tip: 'C’est le principe de LinguaKlar : un planning qui découpe votre objectif en séances courtes, et un professeur qui suit vos progrès.' },
         ],
       },
     ],

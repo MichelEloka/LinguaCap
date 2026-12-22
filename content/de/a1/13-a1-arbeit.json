@@ -7,7 +7,7 @@
   ],
   "audioProfile": "a1-debut",
   "sources": [
-    "Textes, dialogue et exercices originaux LinguaKarl V4.",
+    "Textes, dialogue et exercices originaux LinguaKlar V4.",
     "Repères : Deutsch im Blick, chapitre 2 « An der Uni » et chapitre 8 sur les métiers, ainsi que la liste de vocabulaire Goethe-Zertifikat A1 Start Deutsch 1."
   ],
   "layer": "content/v4/pedagogy/a1/a1-arbeit.mjs",
@@ -1070,7 +1070,7 @@
           "text": "Am Freitag arbeite ich von zwei bis sechs Uhr."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1129,7 +1129,7 @@
           "text": "Ja, gern. Bis Freitag!"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1137,8 +1137,8 @@
       "kind": "image",
       "title": "Deux profils : études et travail",
       "alt": "Deux fiches. Liv : « Ich studiere Kunst an der Uni. Am Montag habe ich von neun bis elf Uhr Kurs. » Ben : « Ich arbeite als Fahrer. Am Samstag arbeite ich von acht bis zwölf Uhr. »",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "cards",
         "height": 400,
@@ -1176,8 +1176,8 @@
       "kind": "image",
       "title": "Jona et Elif font connaissance",
       "alt": "Dans la rue, Jona demande à Elif « Was machst du? » et Elif lui retourne la question : « Und du? Studierst du auch? ». En haut : un livre ouvert, une serviette, une toque d’étudiant et une horloge.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "scene",
         "setting": "street",
@@ -1204,8 +1204,8 @@
       "kind": "image",
       "title": "La fiche de Nika",
       "alt": "Fiche de Nika : Studium Musik, Ort Uni, Kurs Dienstag de 10 à 12 heures, Job au cinéma (Kino) le vendredi de 15 à 20 heures.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "form",
         "icon": "id-card",
@@ -1239,8 +1239,8 @@
       "kind": "image",
       "title": "Un rendez-vous refusé, un autre proposé",
       "alt": "Échange de messages : un ami écrit « Treffen wir uns am Freitag um vier Uhr? » ; Nika répond « Am Freitag arbeite ich von fünfzehn bis zwanzig Uhr. Geht es am Dienstag um dreizehn Uhr? ».",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "messages",
         "icon": "smartphone",
@@ -1263,8 +1263,8 @@
       "kind": "image",
       "title": "Une librairie",
       "alt": "Un livre ouvert, pour une librairie.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "book-open"
@@ -1275,8 +1275,8 @@
       "kind": "image",
       "title": "Un cinéma",
       "alt": "Un clap de cinéma.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "clapperboard"
@@ -1287,8 +1287,8 @@
       "kind": "image",
       "title": "Un café",
       "alt": "Une tasse de café fumante.",
-      "credit": "Illustration LinguaKarl",
-      "license": "Illustration originale LinguaKarl, pictogrammes Lucide (ISC)",
+      "credit": "Illustration LinguaKlar",
+      "license": "Illustration originale LinguaKlar, pictogrammes Lucide (ISC)",
       "image": {
         "layout": "single",
         "icon": "coffee"
@@ -1305,7 +1305,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1319,7 +1319,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1333,7 +1333,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1347,7 +1347,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1361,7 +1361,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1375,7 +1375,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1389,7 +1389,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1403,7 +1403,7 @@
         }
       ],
       "audioProfile": "a1-debut",
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1537,7 +1537,7 @@
           "text": "genau"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

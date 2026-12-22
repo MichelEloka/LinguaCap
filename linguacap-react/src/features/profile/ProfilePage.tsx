@@ -27,6 +27,7 @@ import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCar
 import './profile.css';
 import { useLiveSignal } from '../../integration/live';
 import { RankingPreference } from '../school/RankingPreference';
+import { HelpPreferences } from '../help/HelpPreferences';
 
 type TabId = 'profil' | 'certificats' | 'suiveurs' | 'identite' | 'avis' | 'preferences' | 'securite' | 'notifications';
 const tabIds: readonly TabId[] = ['profil', 'certificats', 'suiveurs', 'identite', 'avis', 'preferences', 'securite', 'notifications'];
@@ -61,7 +62,7 @@ function requestedTab(search: URLSearchParams, hash: string, role: Profile['role
  * et notifications (catégories d'avis affichées ou masquées) ; pour l'élève, « Mes suiveurs » (EVO-022, `?onglet=suiveurs`) ;
  * pour le professeur, « Mes avis » (EVO-074, `?onglet=avis` ou `#avis`) ; pour le suiveur, « Identité » (EVO-102,
  * `?onglet=identite` : pièce d'identité facultative vérifiée par l'administration) ; pour l'élève et le professeur,
- * « Certificats » (EVO-108 à EVO-111, `?onglet=certificats` : certificats LinguaKarl, certificats d'autres organismes,
+ * « Certificats » (EVO-108 à EVO-111, `?onglet=certificats` : certificats LinguaKlar, certificats d'autres organismes,
  * qualification du professeur, « Devenir professeur »).
  * Le profil est relu à l'ouverture ; chaque changement
  * enregistré remonte par `onProfileChange` (cadre de l'espace : nom et photo).
@@ -120,10 +121,10 @@ export function ProfilePage({ profile, token, onProfileChange }: {
   return (
     <div className="pf-page">
       <PageHeading title="Mon profil" description={me.role === 'learner'
-        ? 'Votre identité sur LinguaKarl, vos suiveurs, la sécurité de votre compte et vos notifications.'
-        : me.role === 'teacher' ? 'Votre identité sur LinguaKarl, les avis de vos élèves, la sécurité de votre compte et vos notifications.'
-        : me.role === 'follower' ? 'Votre identité sur LinguaKarl, votre pièce d’identité, la sécurité de votre compte et vos notifications.'
-        : 'Votre identité sur LinguaKarl, la sécurité de votre compte et vos notifications.'} />
+        ? 'Votre identité sur LinguaKlar, vos suiveurs, la sécurité de votre compte et vos notifications.'
+        : me.role === 'teacher' ? 'Votre identité sur LinguaKlar, les avis de vos élèves, la sécurité de votre compte et vos notifications.'
+        : me.role === 'follower' ? 'Votre identité sur LinguaKlar, votre pièce d’identité, la sécurité de votre compte et vos notifications.'
+        : 'Votre identité sur LinguaKlar, la sécurité de votre compte et vos notifications.'} />
       <ProfileHero me={me} onPhoto={() => setEditingPhoto(true)} />
       <Tabs tabs={tabs} value={tab} onChange={choose} label="Sections du profil" idPrefix="profil" />
       <TabPanel id={tab} idPrefix="profil">
@@ -362,10 +363,12 @@ function PreferencesPanel({ me, token, onChange }: { me: ProfileV2; token: strin
         <ThemePicker />
       </Card>
       <Card title="Cet appareil" icon={<Smartphone size={18} />}
-        description="Autorisations de LinguaKarl sur ce téléphone ou cet ordinateur, et déverrouillage par empreinte. Elles valent pour cet appareil seulement.">
+        description="Autorisations de LinguaKlar sur ce téléphone ou cet ordinateur, et déverrouillage par empreinte. Elles valent pour cet appareil seulement.">
         <DevicePermissionList token={token} profile={me} showUnavailable />
       </Card>
       <AnalyticsConsentCard me={me} token={token} onChange={(analyticsConsent) => onChange({ ...me, analyticsConsent })} />
+      {/* EVO-119 : aide contextuelle activée ou coupée, toutes les aides à revoir. */}
+      <HelpPreferences token={token} />
       {me.role === 'learner' && <RankingPreference token={token} />}
     </div>
   );
@@ -397,7 +400,7 @@ function AnalyticsConsentCard({ me, token, onChange }: { me: ProfileV2; token: s
       const saved = await updateAnalyticsConsent(token, granted);
       setConsent(saved);
       onChange(saved);
-      toast(saved.granted ? 'Merci : votre utilisation aidera à améliorer LinguaKarl.' : 'Accord retiré : votre compte est exclu des statistiques.');
+      toast(saved.granted ? 'Merci : votre utilisation aidera à améliorer LinguaKlar.' : 'Accord retiré : votre compte est exclu des statistiques.');
     } catch (failure) {
       setError(failure instanceof Error && failure.message ? failure.message : 'Votre choix n’a pas pu être enregistré. Réessayez.');
     } finally {
@@ -407,15 +410,15 @@ function AnalyticsConsentCard({ me, token, onChange }: { me: ProfileV2; token: s
 
   const granted = consent?.granted === true;
   return (
-    <Card title="Amélioration de LinguaKarl" icon={<ChartColumn size={18} />}
+    <Card title="Amélioration de LinguaKlar" icon={<ChartColumn size={18} />}
       description="Facultatif et retirable à tout moment. Nous mesurons l’usage des écrans pour corriger ce qui gêne et améliorer les parcours ; jamais le contenu de vos messages ni de vos travaux.">
       <label className={`pf-toggle${granted ? ' is-on' : ''}`}>
         <span className="pf-toggle-icon" aria-hidden="true">{granted ? <ChartColumn size={18} /> : <ChartNoAxesColumn size={18} />}</span>
         <span className="pf-toggle-text">
-          <strong>J’accepte que mon utilisation soit analysée pour améliorer LinguaKarl</strong>
+          <strong>J’accepte que mon utilisation soit analysée pour améliorer LinguaKlar</strong>
           <small>{granted
-            ? 'Votre utilisation compte dans les statistiques de LinguaKarl.'
-            : 'Sans votre accord, votre compte est exclu des statistiques de LinguaKarl.'}</small>
+            ? 'Votre utilisation compte dans les statistiques de LinguaKlar.'
+            : 'Sans votre accord, votre compte est exclu des statistiques de LinguaKlar.'}</small>
         </span>
         <input type="checkbox" role="switch" className="pf-switch" checked={granted} disabled={busy || consent === null}
           onChange={(event) => void toggle(event.target.checked)} />

@@ -52,7 +52,7 @@ final class AdminRights {
     static final String IDENTITIES_VERIFY = "identities.verify";
     /**
      * Vérifier les certificats de langue externes des professeurs (EVO-109) : lire le scan par une adresse signée de
-     * courte durée, le valider ou le refuser avec un motif, retirer un certificat LinguaKarl. Délégable.
+     * courte durée, le valider ou le refuser avec un motif, retirer un certificat LinguaKlar. Délégable.
      */
     static final String CERTIFICATES_VERIFY = "certificates.verify";
     /**
@@ -127,7 +127,7 @@ final class AdminRights {
 
     private static String denied(String right) {
         return switch (right) {
-            case INVITE -> "Votre droit d’inviter a été retiré. Contactez l’administration de LinguaKarl.";
+            case INVITE -> "Votre droit d’inviter a été retiré. Contactez l’administration de LinguaKlar.";
             case SIGNUPS_DECIDE -> "Vous n’avez pas le droit de décider des inscriptions.";
             case ADMINS_APPOINT -> "Vous n’avez pas le droit de nommer ou de destituer des administrateurs.";
             case ADMINS_DISABLE -> "Vous n’avez pas le droit de désactiver des administrateurs.";

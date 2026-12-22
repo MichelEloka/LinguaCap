@@ -62,7 +62,7 @@
   .yt-gate-text { font-size: var(--text-xs); }
 }
 /*
- * Barre de LinguaKarl (EVO-083) : les commandes de YouTube sont coupées, la vidéo se pilote ici. L'image et la barre
+ * Barre de LinguaKlar (EVO-083) : les commandes de YouTube sont coupées, la vidéo se pilote ici. L'image et la barre
  * forment un seul bloc sombre, la barre collée sous l'image et jamais posée dessus (règles de YouTube). Pendant la
  * lecture, la barre s'atténue après 3 s sans geste (`is-awake` retiré) ; en plein écran, elle s'efface.
  */
@@ -101,7 +101,7 @@
 .yt-button.is-main { width: 48px; height: 48px; border-radius: 50%; background: var(--yt-accent); color: var(--yt-bg); }
 .yt-button.is-main:hover:not(:disabled) { background: var(--yt-accent-strong); color: var(--yt-bg); }
 .yt-button.is-on { background: rgb(116 195 161 / 16%); color: var(--yt-accent); }
-/* Lien vers YouTube : aux couleurs de LinguaKarl, icône neutre, jamais le logo de YouTube redessiné. */
+/* Lien vers YouTube : aux couleurs de LinguaKlar, icône neutre, jamais le logo de YouTube redessiné. */
 .yt-watch { border-color: rgb(116 195 161 / 35%); color: var(--yt-accent); }
 .yt-watch:hover:not(:disabled) { border-color: var(--yt-accent); background: rgb(116 195 161 / 12%); color: var(--yt-accent-strong); }
 .yt-rate select { height: 40px; min-height: 0; padding: 0 1.6rem 0 .6rem; border-color: rgb(236 235 229 / 18%); border-radius: var(--r-md);

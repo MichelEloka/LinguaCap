@@ -210,7 +210,7 @@
         "Se connecter : la feuille « Préparer cet appareil » propose « Autoriser » pour les notifications (ou ouvrir « Mon profil › Préférences », carte « Cet appareil »).",
         "Toucher « Autoriser », puis accepter la demande du navigateur (ou de l’application Android)."
       ],
-      "expected": "La ligne « Notifications » passe à « Autorisées » et l’appareil est abonné sans autre réglage : l’interrupteur « Notifications sur cet appareil » de l’onglet « Notifications » est activé, et le reste après rechargement. Sur iPhone ou iPad, la feuille demande d’abord d’ajouter LinguaKarl à l’écran d’accueil ; si les notifications sont bloquées, elle explique comment les autoriser."
+      "expected": "La ligne « Notifications » passe à « Autorisées » et l’appareil est abonné sans autre réglage : l’interrupteur « Notifications sur cet appareil » de l’onglet « Notifications » est activé, et le reste après rechargement. Sur iPhone ou iPad, la feuille demande d’abord d’ajouter LinguaKlar à l’écran d’accueil ; si les notifications sont bloquées, elle explique comment les autoriser."
     },
     {
       "id": "admin.accueil.push-recevoir",
@@ -218,11 +218,11 @@
       "title": "Recevoir une notification sur l’appareil",
       "where": "/espace/notifications",
       "steps": [
-        "Autoriser les notifications sur l’appareil (feuille « Préparer cet appareil » ou « Mon profil › Préférences »), puis fermer LinguaKarl.",
+        "Autoriser les notifications sur l’appareil (feuille « Préparer cet appareil » ou « Mon profil › Préférences »), puis fermer LinguaKlar.",
         "Depuis un autre appareil ou un autre compte, envoyer un message à ce compte, ou attendre un nouvel avis de la cloche.",
         "Toucher ou cliquer la notification reçue."
       ],
-      "expected": "En quelques secondes, à toute heure, une notification LinguaKarl s’affiche sur l’appareil, avec vibration sur téléphone (« Nouveau message de … » sans le texte du message, ou le titre de l’avis ; « N nouvelles notifications » s’il y en a plusieurs) ; elle ouvre la bonne page. Les rappels gardent leurs heures. Rien quand LinguaKarl est ouvert au premier plan, rien pour une catégorie masquée ni pour ce qui a déjà été lu.",
+      "expected": "En quelques secondes, à toute heure, une notification LinguaKlar s’affiche sur l’appareil, avec vibration sur téléphone (« Nouveau message de … » sans le texte du message, ou le titre de l’avis ; « N nouvelles notifications » s’il y en a plusieurs) ; elle ouvre la bonne page. Les rappels gardent leurs heures. Rien quand LinguaKlar est ouvert au premier plan, rien pour une catégorie masquée ni pour ce qui a déjà été lu.",
       "condition": "Notifications activées sur l’appareil"
     },
     {
@@ -463,14 +463,14 @@
     {
       "id": "admin.fiche-eleve.message-equipe",
       "area": "fiche-eleve",
-      "title": "Écrire à un élève au nom de l’équipe LinguaKarl",
+      "title": "Écrire à un élève au nom de l’équipe LinguaKlar",
       "where": "/espace/eleves/:learnerId?onglet=messages",
       "steps": [
         "Ouvrir l’onglet « Messages » de la fiche.",
         "Choisir « Équipe » dans « Fil affiché » s’il est proposé.",
         "Écrire un message et cliquer « Envoyer »."
       ],
-      "expected": "Le message apparaît dans le fil ; l’élève le reçoit dans ses messages sous « L’équipe LinguaKarl »."
+      "expected": "Le message apparaît dans le fil ; l’élève le reçoit dans ses messages sous « L’équipe LinguaKlar »."
     },
     {
       "id": "admin.fiche-eleve.serie",
@@ -905,12 +905,12 @@
       "condition": "Droit « Vérifier les certificats de langue », un certificat à vérifier"
     },
     {
-      "id": "admin.certificats.retirer-linguakarl",
+      "id": "admin.certificats.retirer-linguaklar",
       "area": "certificats",
-      "title": "Retirer un certificat LinguaKarl (fraude ou erreur)",
+      "title": "Retirer un certificat LinguaKlar (fraude ou erreur)",
       "where": "/espace/utilisateurs?onglet=certificats",
       "steps": [
-        "Dans « Retirer un certificat LinguaKarl », saisir un code inconnu puis « Rechercher ».",
+        "Dans « Retirer un certificat LinguaKlar », saisir un code inconnu puis « Rechercher ».",
         "Saisir un code valable, « Rechercher », puis « Retirer ce certificat… ».",
         "Valider sans motif, puis saisir un motif et valider.",
         "Ouvrir la page publique du certificat."
@@ -942,7 +942,7 @@
         "Cliquer « Afficher les messages précédents » si le fil est long.",
         "Écrire dans « Écrire à {prénom}… » et cliquer « Envoyer » (ou Ctrl + Entrée)."
       ],
-      "expected": "Le message apparaît aussitôt dans le fil, puis « Lu » quand l’élève l’a lu. L’administration écrit au nom de « L’équipe LinguaKarl ».",
+      "expected": "Le message apparaît aussitôt dans le fil, puis « Lu » quand l’élève l’a lu. L’administration écrit au nom de « L’équipe LinguaKlar ».",
       "condition": "Administration ou permission « Correction » ; une conversation existante",
       "only": "correction"
     },
@@ -1215,7 +1215,7 @@
         "Cliquer « Enregistrer la correction ».",
         "Sans le droit, ouvrir la même copie."
       ],
-      "expected": "La note de chaque épreuve et le résultat s’affichent ; à la réussite, l’élève reçoit son certificat LinguaKarl (onglet « Certificats » de son profil) et un avis, et son professeur est prévenu ; en cas d’échec, le niveau suivant reste fermé et l’élève peut repasser un autre sujet. Sans le droit, la copie est en lecture avec l’encadré « Correction par un correcteur indépendant ». La cloche compte « Examens de passage à corriger » dans « À traiter ».",
+      "expected": "La note de chaque épreuve et le résultat s’affichent ; à la réussite, l’élève reçoit son certificat LinguaKlar (onglet « Certificats » de son profil) et un avis, et son professeur est prévenu ; en cas d’échec, le niveau suivant reste fermé et l’élève peut repasser un autre sujet. Sans le droit, la copie est en lecture avec l’encadré « Correction par un correcteur indépendant ». La cloche compte « Examens de passage à corriger » dans « À traiter ».",
       "condition": "Droit « Corriger les examens de passage » (correcteur indépendant) ; un examen de passage remis"
     },
     {
@@ -2103,9 +2103,9 @@
       "where": "/espace/utilisateurs",
       "steps": [
         "Ouvrir la fiche d’un élève ou d’un professeur, section « Certificats ».",
-        "Avec le droit « Vérifier les certificats de langue », cliquer « Retirer » sur un certificat LinguaKarl."
+        "Avec le droit « Vérifier les certificats de langue », cliquer « Retirer » sur un certificat LinguaKlar."
       ],
-      "expected": "La section montre les certificats LinguaKarl (code, date, lien « Vérifier ») et le résumé des certificats d’autres organismes vérifiés, jamais le scan ni le numéro. « Retirer » ouvre la même fenêtre de retrait avec motif ; sans le droit, le bouton n’apparaît pas.",
+      "expected": "La section montre les certificats LinguaKlar (code, date, lien « Vérifier ») et le résumé des certificats d’autres organismes vérifiés, jamais le scan ni le numéro. « Retirer » ouvre la même fenêtre de retrait avec motif ; sans le droit, le bouton n’apparaît pas.",
       "condition": "Compte d’élève ou de professeur"
     },
     {
@@ -2220,7 +2220,7 @@
         "Ouvrir la demande marquée « Compte déjà ouvert ».",
         "Lire le cadre en tête de la fiche, puis « Valider l’inscription »."
       ],
-      "expected": "La fiche explique que la personne utilise déjà LinguaKarl ; valider clôt l’examen sans prévenir la personne (la demande passe « Validée »). Refuser supprimerait le compte avec ce qu’elle y a fait."
+      "expected": "La fiche explique que la personne utilise déjà LinguaKlar ; valider clôt l’examen sans prévenir la personne (la demande passe « Validée »). Refuser supprimerait le compte avec ce qu’elle y a fait."
     },
     {
       "id": "admin.inscriptions.telephone-obligatoire",
@@ -2269,8 +2269,33 @@
         "Refuser une demande : « Refuser la demande de … », valider sans motif, puis avec un motif.",
         "Accepter une autre demande : « Accepter la demande de … », lire les conséquences, puis « Accepter la demande »."
       ],
-      "expected": "Chaque demande montre l’élève, son certificat LinguaKarl (lien vers sa page publique) et son projet. Sans motif, « Indiquez le motif du refus. » ; ensuite « Demande de … refusée : le motif lui est envoyé. ». L’acceptation affiche « … devient professeur : son espace change à sa prochaine visite. ». Le nombre affiché sur l’onglet « Demandes » compte aussi ces demandes ; sans le droit, la liste est en lecture seule.",
+      "expected": "Chaque demande montre l’élève, son certificat LinguaKlar (lien vers sa page publique) et son projet. Sans motif, « Indiquez le motif du refus. » ; ensuite « Demande de … refusée : le motif lui est envoyé. ». L’acceptation affiche « … devient professeur : son espace change à sa prochaine visite. ». Le nombre affiché sur l’onglet « Demandes » compte aussi ces demandes ; sans le droit, la liste est en lecture seule.",
       "condition": "Droit « Valider les inscriptions », une demande d’élève en attente"
+    },
+    {
+      "id": "admin.inscriptions.comptes-invites",
+      "area": "inscriptions",
+      "title": "Valider un compte invité par un professeur, une école, un élève ou un testeur",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "steps": [
+        "Ouvrir « Utilisateurs », onglet « Demandes d’inscription ».",
+        "Repérer une demande marquée « Invitation » et lire la ligne « Invité par … ».",
+        "Ouvrir la demande, lire ce que la validation ouvrira, puis cliquer « Valider le compte »."
+      ],
+      "expected": "La demande dit qui a invité (professeur, école, élève ou testeur) ; aucun professeur n’est à choisir : celui de l’invitation est rattaché à la validation. Le compte s’ouvre, la personne reçoit un e-mail et l’invitant un avis « Le compte de … est validé ».",
+      "condition": "Un compte invité par un professeur, une école, un élève ou un testeur, lien ouvert (simulateur : Inès Bernard)"
+    },
+    {
+      "id": "admin.inscriptions.comptes-invites-refus",
+      "area": "inscriptions",
+      "title": "Refuser un compte invité",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "steps": [
+        "Ouvrir une demande marquée « Invitation » (simulateur : Sophie Durand, suiveuse invitée par Nora).",
+        "Cliquer « Refuser », écrire le motif interne, puis confirmer."
+      ],
+      "expected": "Le compte est effacé tout de suite et les liens de l’invitation retirés (suivi de l’élève, école) ; la personne reçoit un e-mail de refus et l’invitant un avis « Le compte de … n’a pas été validé ». La cloche ne compte plus la demande.",
+      "condition": "Un compte invité en attente de validation"
     },
     {
       "id": "admin.suppressions.programmer",
@@ -2455,7 +2480,7 @@
       "steps": [
         "Avec un compte d’administrateur qui n’est pas supra, parcourir la liste des utilisateurs, les invitations et les messages."
       ],
-      "expected": "Le supra administrateur n’apparaît dans aucune liste ; ses actions sont signées « L’équipe LinguaKarl »."
+      "expected": "Le supra administrateur n’apparaît dans aucune liste ; ses actions sont signées « L’équipe LinguaKlar »."
     },
     {
       "id": "admin.droits.transfert",
@@ -2552,7 +2577,7 @@
       "where": "/espace/publicites",
       "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Régler les publicités »",
       "steps": [
-        "Couper « Publicités sur LinguaKarl ».",
+        "Couper « Publicités sur LinguaKlar ».",
         "Ouvrir l’espace d’un élève (accueil, bibliothèque, fin d’une séance).",
         "Revenir sur « Publicités » et les rétablir."
       ],
@@ -2569,7 +2594,7 @@
         "Dans une fenêtre de navigation privée (sans être connecté), ouvrir /apprendre puis une fiche.",
         "Couper « Fiches gratuites », puis rouvrir /apprendre dans la fenêtre privée."
       ],
-      "expected": "Le visiteur voit une seule annonce discrète sous la mention « Publicité » : en bas de la liste, ou après l’exercice d’une fiche ; un compte connecté n’en voit aucune sur les fiches. Coupé, plus aucune annonce sur les fiches. (Les annonces ne s’affichent que sur linguakarl.emichfer.org.)"
+      "expected": "Le visiteur voit une seule annonce discrète sous la mention « Publicité » : en bas de la liste, ou après l’exercice d’une fiche ; un compte connecté n’en voit aucune sur les fiches. Coupé, plus aucune annonce sur les fiches. (Les annonces ne s’affichent que sur linguaklar.emichfer.org.)"
     },
     {
       "id": "admin.telephone.barre-du-bas",
@@ -2577,7 +2602,7 @@
       "title": "Naviguer avec la barre du bas",
       "where": "/espace",
       "steps": [
-        "Ouvrir LinguaKarl sur un téléphone.",
+        "Ouvrir LinguaKlar sur un téléphone.",
         "Repérer la barre du bas : « Accueil », « Élèves », « Messages », « Questions ».",
         "Toucher « Plus » et ouvrir « Ressources », « Signalements » puis « Utilisateurs »."
       ],
@@ -2691,7 +2716,7 @@
         "Ouvrir la fiche d’un compte (tout rôle, administrateur compris).",
         "Dans la section « Recette », activer « Testeur »."
       ],
-      "expected": "Le compte porte le badge « Testeur », reçoit l’avis « Vous êtes testeur de LinguaKarl » et voit le lien « Tests » ; désactiver retire l’espace (ses verdicts restent dans la synthèse).",
+      "expected": "Le compte porte le badge « Testeur », reçoit l’avis « Vous êtes testeur de LinguaKlar » et voit le lien « Tests » ; désactiver retire l’espace (ses verdicts restent dans la synthèse).",
       "condition": "Administrateur"
     },
     {
@@ -2894,7 +2919,7 @@
         "Ouvrir l’onglet « Boîte de réception » et cliquer un avis « À traiter ».",
         "Écrire une réponse dans « Répondre à {prénom} » et cliquer « Envoyer la réponse »."
       ],
-      "expected": "La réponse s’ajoute sous l’avis, signée « L’équipe LinguaKarl » ; l’auteur reçoit « L’équipe a répondu à votre avis » dans sa cloche.",
+      "expected": "La réponse s’ajoute sous l’avis, signée « L’équipe LinguaKlar » ; l’auteur reçoit « L’équipe a répondu à votre avis » dans sa cloche.",
       "condition": "Administration"
     },
     {
@@ -2917,7 +2942,7 @@
       "where": "/espace/avis?onglet=boite",
       "steps": [
         "Dans « Boîte de réception », passer de « À traiter » à « Traités » puis « Tous ».",
-        "Filtrer par genre (« LinguaKarl en général », « Fonctionnalité », « Commentaire d’une note », « Note de recommandation ») puis par rôle."
+        "Filtrer par genre (« LinguaKlar en général », « Fonctionnalité », « Commentaire d’une note », « Note de recommandation ») puis par rôle."
       ],
       "expected": "La liste suit les filtres et les compteurs des onglets restent justes ; sans résultat, un message l’indique.",
       "condition": "Administration"
@@ -3036,7 +3061,7 @@
       "title": "Être prévenu qu’un principal ouvre le compte d’un professeur",
       "where": "/espace",
       "steps": [
-        "Avec le compte d’un principal, inviter une adresse inconnue de LinguaKarl (onglet « Membres » de « Mon école »).",
+        "Avec le compte d’un principal, inviter une adresse inconnue de LinguaKlar (onglet « Membres » de « Mon école »).",
         "Avec l’administrateur, ouvrir la cloche et cliquer l’avis « Professeur invité par un principal »."
       ],
       "expected": "L’avis nomme l’école et l’adresse invitée ; il ouvre la fiche de l’école, où l’invitation figure comme « Nouveau compte ». L’avis se coupe dans « Notifications » (catégorie « École »).",

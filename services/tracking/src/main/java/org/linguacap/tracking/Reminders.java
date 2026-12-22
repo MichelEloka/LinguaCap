@@ -287,7 +287,7 @@ class Reminders {
     }
 
     /**
-     * Message de l'équipe (professeur, correcteur, équipe LinguaKarl) non lu par l'élève depuis 24 h, envoyé dans les 72
+     * Message de l'équipe (professeur, correcteur, équipe LinguaKlar) non lu par l'élève depuis 24 h, envoyé dans les 72
      * dernières heures et non masqué : un avis pour le plus récent, une fois par message.
      */
     static int messages(Connection connection, OffsetDateTime now) throws SQLException {

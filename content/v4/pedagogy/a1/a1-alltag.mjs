@@ -7,7 +7,7 @@ export default {
   // Aucune marque réelle (le Krimi du dimanche) ; scripts alignés sur les dialogues affichés.
   media: [
     {
-      key: "a1-alltag-dialog-audio-v3", kind: "audio", title: "Dialogue : le matin dans la colocation", credit: "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
+      key: "a1-alltag-dialog-audio-v3", kind: "audio", title: "Dialogue : le matin dans la colocation", credit: "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
       script: [
         { voice: "mann", name: "Malik", text: "Guten Morgen, Sophie! Du bist schon wach?" },
         { pause: 0.6 },
@@ -35,7 +35,7 @@ export default {
       ],
     },
     {
-      key: "a1-alltag-sonntag-audio-v3", kind: "audio", title: "Clara et Yanis organisent leur dimanche", credit: "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
+      key: "a1-alltag-sonntag-audio-v3", kind: "audio", title: "Clara et Yanis organisent leur dimanche", credit: "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
       script: [
         { voice: "frau", name: "Clara", text: "Hallo Yanis! Hast du am Sonntag Zeit?" },
         { pause: 0.6 },

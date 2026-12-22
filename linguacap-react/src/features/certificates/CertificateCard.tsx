@@ -1,5 +1,5 @@
 /**
- * Vignette d'un certificat LinguaKarl, réutilisable (profil d'un élève ou d'un professeur) : le certificat en petit,
+ * Vignette d'un certificat LinguaKlar, réutilisable (profil d'un élève ou d'un professeur) : le certificat en petit,
  * son niveau, sa date, son code et son état, et les actions Voir (page publique de vérification), Télécharger le PDF,
  * Image PNG, Imprimer et Partager (lien de vérification). Sur téléphone, « Enregistrer dans mes photos » s'ajoute.
  */

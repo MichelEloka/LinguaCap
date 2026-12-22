@@ -17,7 +17,7 @@ export function NotFound() {
   return (
     <div className="container workspace-body not-found">
       <section className="panel stack lc-enter"><p className="eyebrow">Erreur 404</p><h1>Page introuvable</h1>
-        <p className="muted">Cette adresse ne correspond à aucune page LinguaKarl.</p><Link className="btn btn-primary" to="/">Revenir à l’accueil</Link></section>
+        <p className="muted">Cette adresse ne correspond à aucune page LinguaKlar.</p><Link className="btn btn-primary" to="/">Revenir à l’accueil</Link></section>
     </div>
   );
 }

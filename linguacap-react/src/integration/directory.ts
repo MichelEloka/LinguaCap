@@ -32,7 +32,7 @@ export interface DirectoryTeacher {
   courseCreationMode: CourseCreationMode | null;
   /** `few` : deux places ou moins. */
   availability: DirectoryAvailability;
-  /** Arrivée sur LinguaKarl (date ISO). */
+  /** Arrivée sur LinguaKlar (date ISO). */
   since: string | null;
   /** Compte de test (EVO-058, contrat 1.17.0) : servi aux comptes de test et à l'administration seulement. */
   testAccount: boolean;
@@ -45,12 +45,12 @@ export interface DirectoryTeacher {
   /** École du professeur (EVO-105, 1.36.0), null s'il n'en a pas. */
   school: DirectorySchool | null;
   /**
-   * Certificat qui le qualifie (EVO-108 à EVO-111) : niveau certifié, source (certificat LinguaKarl ou externe vérifié) et
+   * Certificat qui le qualifie (EVO-108 à EVO-111) : niveau certifié, source (certificat LinguaKlar ou externe vérifié) et
    * organisme ; null d'une passerelle antérieure (un professeur non certifié n'est plus dans l'annuaire).
    */
   certification: DirectoryCertification | null;
 }
-export interface DirectoryCertification { level: string; source: 'linguakarl' | 'external'; organizationLabel: string | null }
+export interface DirectoryCertification { level: string; source: 'linguaklar' | 'external'; organizationLabel: string | null }
 
 /** Raisons pour lesquelles une fiche n'est pas proposée aux élèves. */
 export type DirectoryReason =
@@ -130,7 +130,7 @@ export const directoryReasonLabels: Record<DirectoryReason, { title: string; hin
   short_bio: { title: 'Ajoutez une présentation', hint: `Au moins ${directoryLimits.minBio} caractères, dans « Identité » : votre parcours, votre façon d’enseigner.` },
   full: { title: 'Capacité atteinte', hint: 'Augmentez le nombre d’élèves envisagé ci-dessus pour réapparaître.' },
   too_many_requests: { title: 'Trop de demandes en attente', hint: 'Répondez aux demandes de suivi reçues : la fiche revient ensuite.' },
-  hidden: { title: 'Masquée par l’administration', hint: 'Écrivez à l’équipe LinguaKarl pour en savoir plus.' },
+  hidden: { title: 'Masquée par l’administration', hint: 'Écrivez à l’équipe LinguaKlar pour en savoir plus.' },
   inactive: { title: 'Compte désactivé', hint: 'Votre compte n’est pas actif pour le moment.' },
   deletion_pending: { title: 'Suppression du compte programmée', hint: 'Annulez la suppression pour réapparaître.' },
   no_language: { title: 'Aucune langue enseignée', hint: 'Choisissez au moins une langue ouverte ci-dessus.' },
@@ -190,13 +190,13 @@ function parseCertification(data: Record<string, unknown>): DirectoryCertificati
     : typeof data.teaching === 'object' && data.teaching !== null ? record(data.teaching) : null;
   if (!raw || !isString(raw.level) || !['B1', 'B2', 'C1', 'C2'].includes(raw.level)) return null;
   return {
-    level: raw.level, source: raw.source === 'linguakarl' ? 'linguakarl' : 'external',
+    level: raw.level, source: raw.source === 'linguaklar' ? 'linguaklar' : 'external',
     organizationLabel: stringOrNull(raw.organizationLabel),
   };
 }
-/** « Certifié B2 · Goethe-Institut », « Certifié B1 · LinguaKarl ». */
+/** « Certifié B2 · Goethe-Institut », « Certifié B1 · LinguaKlar ». */
 export function certificationLabel(certification: DirectoryCertification) {
-  const source = certification.source === 'linguakarl' ? 'LinguaKarl' : certification.organizationLabel;
+  const source = certification.source === 'linguaklar' ? 'LinguaKlar' : certification.organizationLabel;
   return `Certifié ${certification.level}${source ? ` · ${source}` : ''}`;
 }
 
@@ -267,13 +267,13 @@ export function isOverdue(request: Pick<TeacherRequest, 'status' | 'createdAt'>,
 }
 
 const monthYear = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
-/** « Sur LinguaKarl depuis novembre 2026 ». */
+/** « Sur LinguaKlar depuis novembre 2026 ». */
 export function sinceLabel(since: string | null) {
   if (!since || Number.isNaN(Date.parse(since))) return null;
-  return `Sur LinguaKarl depuis ${monthYear.format(new Date(since))}`;
+  return `Sur LinguaKlar depuis ${monthYear.format(new Date(since))}`;
 }
 export const courseModeLabels: Record<CourseCreationMode, string> = {
   self: 'Prépare vos cours sur mesure',
-  linguacap: 'S’appuie sur les cours LinguaKarl',
+  linguacap: 'S’appuie sur les cours LinguaKlar',
 };
 export const availabilityLabels: Record<DirectoryAvailability, string> = { open: 'Disponible', few: 'Peu de places' };

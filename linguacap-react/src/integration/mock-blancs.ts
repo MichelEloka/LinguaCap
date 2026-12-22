@@ -6,7 +6,7 @@
  *   Sprechen en groupe simulé ; réussite à l'écrit et à l'oral) ; B1 « Sujet 1 » au format de type telc Deutsch B1 (Lesen
  *   et Sprachbausteine en 90 minutes, banque de mots, oral en binôme simulé après 20 minutes de préparation, réussite à
  *   l'écrit et à l'oral) ; B1 « Sujet 2 » au format de type Goethe-Zertifikat B1 (examen commun Goethe et ÖSD, seuil par
- *   épreuve, sans préparation de l'oral). Modèles LinguaKarl (source `model`) aux niveaux A1, A2 et B1, titres des modèles
+ *   épreuve, sans préparation de l'oral). Modèles LinguaKlar (source `model`) aux niveaux A1, A2 et B1, titres des modèles
  *   de l'espace exercices. Formats retenus par C2 : telc A1, A2, B1, B2 ; ÖSD A1, A2, B2 ; Goethe B1 (règles `blocks` et
  *   `sections`). La règle `global` reste servie pour un format à venir.
  * - Routes : GET et POST /assessments/mock-exams, GET …/{id}, PUT …/answers, POST …/sections/{section}/start|submit,
@@ -53,7 +53,7 @@ const RETRY_MS = 12 * HOUR;
 const ANSWER_GRACE_MS = MINUTE;
 const RECORDING_GRACE_MS = 5 * MINUTE;
 const MAX_PLAYS = 2;
-const DISCLAIMER = 'LinguaKarl n’est affilié à aucun organisme certificateur.';
+const DISCLAIMER = 'LinguaKlar n’est affilié à aucun organisme certificateur.';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Formats (descriptions publiques des épreuves, plan §4.2)
@@ -68,7 +68,7 @@ interface Format {
 }
 const ORDER: Section[] = ['lesen', 'hoeren', 'schreiben', 'sprechen'];
 const basicSkills = (labels: Record<Section, string>): Skill[] => ORDER.map((section) => ({ id: section, label: labels[section], section }));
-const mentionOf = (label: string) => `Sujet original LinguaKarl au ${label.replace(/^Format/, 'format')}. ${DISCLAIMER}`;
+const mentionOf = (label: string) => `Sujet original LinguaKlar au ${label.replace(/^Format/, 'format')}. ${DISCLAIMER}`;
 
 /** telc A1 : trois épreuves (Hören, Lesen, Sprechen), l'écrit est une partie de Lesen (`skill: "schreiben"`). */
 const TELC_A1: Format = {
@@ -106,11 +106,11 @@ const GOETHE_B1: Format = {
   mention: mentionOf('Format de type Goethe-Zertifikat B1'),
 };
 const linguacap = (level: string): Format => ({
-  family: 'linguacap', id: `linguacap-${level.toLowerCase()}`, label: 'Modèle LinguaKarl (format de type Goethe-Zertifikat, telc, ÖSD)',
+  family: 'linguacap', id: `linguacap-${level.toLowerCase()}`, label: 'Modèle LinguaKlar (format de type Goethe-Zertifikat, telc, ÖSD)',
   prepares: ['goethe', 'telc', 'osd'], order: ORDER,
   skills: basicSkills({ lesen: 'Lesen', hoeren: 'Hören', schreiben: 'Schreiben', sprechen: 'Sprechen' }),
   scoring: { rule: 'sections', passPercent: 60 }, oral: { mode: 'solo', preparationMinutes: 0 },
-  mention: `Sujet original LinguaKarl (modèle d’entraînement, format de type Goethe-Zertifikat, telc, ÖSD). ${DISCLAIMER}`,
+  mention: `Sujet original LinguaKlar (modèle d’entraînement, format de type Goethe-Zertifikat, telc, ÖSD). ${DISCLAIMER}`,
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -248,7 +248,7 @@ const SOURCES: Record<string, SubjectSource[]> = {
   ],
 };
 
-/** Modèles LinguaKarl (source `model`) : titres des modèles de l'espace exercices, un passage d'une traite. */
+/** Modèles LinguaKlar (source `model`) : titres des modèles de l'espace exercices, un passage d'une traite. */
 const MODEL_TITLES: Record<string, [string, string]> = {
   A1: ['Modèle 1 · Premiers pas', 'Modèle 2 · En ville'],
   A2: ['Modèle 1 · Vie quotidienne', 'Modèle 2 · Travail et loisirs'],
@@ -783,7 +783,7 @@ async function listView({ actor, query, request }: Context) {
   const families = [...new Set(subjects.filter((subject) => subject.source === 'mock').map((subject) => subject.format.family))];
   const formats = [
     ...families.map((family) => ({ family, label: familyLabel(family), subjects: subjects.filter((subject) => subject.source === 'mock' && subject.format.family === family) })),
-    ...(subjects.some((subject) => subject.source === 'model') ? [{ family: 'linguacap', label: 'Modèles LinguaKarl', subjects: subjects.filter((subject) => subject.source === 'model') }] : []),
+    ...(subjects.some((subject) => subject.source === 'model') ? [{ family: 'linguacap', label: 'Modèles LinguaKlar', subjects: subjects.filter((subject) => subject.source === 'model') }] : []),
   ];
   const open = mine.find((attempt) => attempt.status === 'in_progress');
   return { levelCode: level, formats, open: open ? summaryOf(open) : null };
@@ -1032,7 +1032,7 @@ export const routes: Route[] = [
     });
     return [...base, ...mine.map((attempt) => {
       const subject = subjectOf(attempt);
-      const name = subject.source === 'mock' ? `${familyLabel(subject.format.family)} ${subject.level} · Sujet ${subject.number}` : `Modèle LinguaKarl ${subject.level} · ${subject.title.split(' · ')[0]}`;
+      const name = subject.source === 'mock' ? `${familyLabel(subject.format.family)} ${subject.level} · Sujet ${subject.number}` : `Modèle LinguaKlar ${subject.level} · ${subject.title.split(' · ')[0]}`;
       return { kind: 'mock', id: attempt.id, learnerId: attempt.learnerId, learnerName: userById(attempt.learnerId)?.displayName ?? 'Élève',
         title: `Examen blanc · ${name}`, levelCode: attempt.levelCode, context: 'practice', submittedAt: attempt.submittedAt };
     })].sort((a, b) => String((a as { submittedAt?: string }).submittedAt ?? '').localeCompare(String((b as { submittedAt?: string }).submittedAt ?? '')));

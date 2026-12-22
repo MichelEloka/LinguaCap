@@ -239,7 +239,7 @@ public class LearningEvents {
 
     /**
      * Même événement avec sa cause : learning.path_withdrawn porte {@code cause} (became_teacher, EVO-110 : l'élève
-     * devenu professeur LinguaKarl). Toujours sans clé enrollmentId.
+     * devenu professeur LinguaKlar). Toujours sans clé enrollmentId.
      */
     void path(Connection connection, UUID pathId, String type, String cause) throws SQLException {
         try (var query = connection.prepareStatement("""

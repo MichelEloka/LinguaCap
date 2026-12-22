@@ -276,7 +276,7 @@ function ContractForm({ token, path, base, title, description, accompanied, onCl
             ) : certificate.format ? (
               <p className="cg-mocks is-soon">
                 <span className="cg-mocks-icon" aria-hidden="true"><Award size={17} /></span>
-                <span><strong>Examens blancs au format {familyLabel(certificate.format)} bientôt</strong> : votre parcours garde son examen de passage LinguaKarl.</span>
+                <span><strong>Examens blancs au format {familyLabel(certificate.format)} bientôt</strong> : votre parcours garde son examen de passage LinguaKlar.</span>
               </p>
             ) : null)}
             {certificate && estimate.examDateWarning && <p className="lct-warning">{estimate.examDateWarning}</p>}

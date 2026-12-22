@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Image de partage de LinguaKarl (EVO-107) : 1200 × 630 px, montrée par Facebook, LinkedIn, WhatsApp, X… quand un lien du
+// Image de partage de LinguaKlar (EVO-107) : 1200 × 630 px, montrée par Facebook, LinkedIn, WhatsApp, X… quand un lien du
 // site est partagé (balises og:image et twitter:image de src/seo/site.ts). Dessinée ici en HTML aux couleurs et polices
 // du site, puis photographiée par le navigateur de Playwright ; le PNG produit est publié avec le site
-// (public/brand/linguakarl-partage.png). À relancer seulement pour changer l'image :
+// (public/brand/linguaklar-partage.png). À relancer seulement pour changer l'image :
 //
 //   node scripts/share-image.mjs            (PLAYWRIGHT_CHANNEL=chrome pour le Chrome installé)
 import { dirname, join } from 'node:path';
@@ -15,7 +15,7 @@ const app = join(here, '..');
 const require = createRequire(join(app, 'package.json'));
 const { chromium } = require('@playwright/test');
 
-const out = join(app, 'public', 'brand', 'linguakarl-partage.png');
+const out = join(app, 'public', 'brand', 'linguaklar-partage.png');
 /** Polices du site, intégrées à la page (une page sans adresse ne charge aucun fichier local). */
 const font = (name) => `data:font/woff2;base64,${readFileSync(join(app, 'node_modules', '@fontsource-variable', name)).toString('base64')}`;
 /** Symbole du site (celui de l'onglet du navigateur). */
@@ -54,10 +54,10 @@ const html = `<!doctype html>
 <body>
   <div class="card">
     <div class="copy">
-      <div class="brand">${mark}<span>LinguaKarl</span></div>
+      <div class="brand">${mark}<span>LinguaKlar</span></div>
       <h1>Apprendre l’allemand <em>en ligne</em></h1>
       <p>Un parcours sur mesure, des voix natives, des exercices corrigés et un professeur à vos côtés.</p>
-      <div class="site">linguakarl.emichfer.org</div>
+      <div class="site">linguaklar.emichfer.org</div>
     </div>
     <div class="ladder">
       <div class="ladder-title">Pour les francophones</div>

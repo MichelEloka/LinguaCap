@@ -4,7 +4,7 @@
  * message, en français, s'affiche tel quel.
  *
  * - `GET /me/certificates` → `{ certificates: MyCertificate[], teaching: TeachingQualification | null }` : certificats
- *   LinguaKarl (forme de `PublicCertificate`, avec `id` et `kind`) et certificats externes déposés, avec leur état.
+ *   LinguaKlar (forme de `PublicCertificate`, avec `id` et `kind`) et certificats externes déposés, avec leur état.
  * - `GET /users/{userId}/certificates` (tout compte connecté) → `{ certificates: PublicCertificate[], external:
  *   [{ organizationLabel, levelCode, year, verified: true }] }` : ce que tout le monde voit (certificats retirés exclus,
  *   jamais le scan ni le numéro d'un certificat externe).
@@ -14,11 +14,11 @@
  *   avant la décision) → `{ withdrawn: true }`.
  * - Administration, droit `certificates.verify` : `GET /admin/language-certificates?status=` ; `…/{id}/file` (adresse
  *   signée de 60 secondes) ; `POST …/{id}/verify` `{}` ; `POST …/{id}/refuse` `{ reason }` ; `POST
- *   /admin/certificates/{code}/revoke` `{ reason }` (certificat LinguaKarl).
+ *   /admin/certificates/{code}/revoke` `{ reason }` (certificat LinguaKlar).
  * - Devenir professeur : `GET|POST /me/teacher-application` ; administration (droit `signups.decide`), avec les demandes
  *   d'inscription : `GET /admin/teacher-applications?status=` et `POST /admin/teacher-applications/{id}/approve|refuse`.
  * Règle d'enseignement : un professeur n'enseigne que des niveaux strictement inférieurs au sien (B1 → A1 et A2 ; B2 → A1
- * à B1 ; C1 ou C2 → A1 à B2, LinguaKarl s'arrêtant au B2).
+ * à B1 ; C1 ou C2 → A1 à B2, LinguaKlar s'arrêtant au B2).
  */
 import { mockCertificateFileUpload, requestApi, supabase, uploadToStorage } from './api';
 import { parsePublicCertificate, type PublicCertificate } from './certificates';
@@ -35,13 +35,13 @@ export type LanguageLevel = (typeof languageLevels)[number];
 /** Niveaux qui permettent d'enseigner. */
 export const teachingLevels = ['B1', 'B2', 'C1', 'C2'] as const;
 export type TeachingLevel = (typeof teachingLevels)[number];
-/** Niveaux du parcours LinguaKarl (enseignés par un professeur). */
+/** Niveaux du parcours LinguaKlar (enseignés par un professeur). */
 const courseLevels = ['A1', 'A2', 'B1', 'B2'] as const;
 
 export type ExternalStatus = 'pending' | 'verified' | 'refused' | 'withdrawn';
 export const externalStatuses: readonly ExternalStatus[] = ['pending', 'verified', 'refused', 'withdrawn'];
 
-export interface LinguaKarlCertificate extends PublicCertificate { id: string; kind: 'linguakarl' }
+export interface LinguaKlarCertificate extends PublicCertificate { id: string; kind: 'linguaklar' }
 export interface ExternalCertificate {
   id: string;
   kind: 'external';
@@ -58,13 +58,13 @@ export interface ExternalCertificate {
   /** Scan encore lisible par l'administration (effacé après la décision ou au retrait). */
   fileAvailable: boolean;
 }
-export type MyCertificate = LinguaKarlCertificate | ExternalCertificate;
+export type MyCertificate = LinguaKlarCertificate | ExternalCertificate;
 
 export type QualificationStatus = 'qualified' | 'pending' | 'missing' | 'expired';
 /** Qualification d'un professeur : niveau certifié, source, niveaux enseignables, état et échéance des 30 jours. */
 export interface TeachingQualification {
   level: TeachingLevel | null;
-  source: 'linguakarl' | 'external' | null;
+  source: 'linguaklar' | 'external' | null;
   teachableLevels: string[];
   status: QualificationStatus;
   deadline: string | null;
@@ -111,7 +111,7 @@ export interface TeacherApplication {
   refusalReason: string | null;
   motivation: string;
   languages: string[];
-  /** Demande possible (élève majeur titulaire d'un certificat LinguaKarl B1 ou plus) ; null si le service ne le dit pas. */
+  /** Demande possible (élève majeur titulaire d'un certificat LinguaKlar B1 ou plus) ; null si le service ne le dit pas. */
   eligible: boolean | null;
   /** Raison d'une demande impossible, en français. */
   reason: string | null;
@@ -155,7 +155,7 @@ export const organizationVerifyHints: Record<ExternalOrganization, string> = {
 };
 export const externalStatusLabels: Record<ExternalStatus, { label: string; tone: 'blue' | 'green' | 'red' | 'neutral' }> = {
   pending: { label: 'En cours de vérification', tone: 'blue' },
-  verified: { label: 'Vérifié par LinguaKarl', tone: 'green' },
+  verified: { label: 'Vérifié par LinguaKlar', tone: 'green' },
   refused: { label: 'Refusé', tone: 'red' },
   withdrawn: { label: 'Retiré', tone: 'neutral' },
 };
@@ -173,7 +173,7 @@ export const mimeLabels: Record<CertificateMimeType, string> = {
 };
 
 const rank = (level: string) => (languageLevels as readonly string[]).indexOf(level);
-/** Niveaux qu'un certificat permet d'enseigner : strictement inférieurs, dans les niveaux de LinguaKarl (A1 à B2). */
+/** Niveaux qu'un certificat permet d'enseigner : strictement inférieurs, dans les niveaux de LinguaKlar (A1 à B2). */
 export function teachableLevelsOf(level: string | null | undefined): string[] {
   if (!level || rank(level) < rank('B1')) return [];
   return courseLevels.filter((course) => rank(course) < rank(level));
@@ -257,7 +257,7 @@ export function parseMyCertificate(raw: unknown): MyCertificate | null {
   if (raw.kind === 'external') return parseExternalCertificate(raw);
   try {
     const certificate = parsePublicCertificate(raw);
-    return { ...certificate, id: typeof raw.id === 'string' ? raw.id : certificate.code, kind: 'linguakarl' };
+    return { ...certificate, id: typeof raw.id === 'string' ? raw.id : certificate.code, kind: 'linguaklar' };
   } catch {
     return null;
   }
@@ -269,7 +269,7 @@ export function parseTeachingQualification(raw: unknown): TeachingQualification 
   const status: QualificationStatus = raw.status === 'qualified' || raw.status === 'pending' || raw.status === 'expired' ? raw.status : 'missing';
   const served = strings(raw.teachableLevels).filter((item) => (courseLevels as readonly string[]).includes(item));
   return {
-    level, source: raw.source === 'linguakarl' || raw.source === 'external' ? raw.source : null,
+    level, source: raw.source === 'linguaklar' || raw.source === 'external' ? raw.source : null,
     // Service muet sur les niveaux : la règle « strictement inférieurs » les déduit du niveau certifié.
     teachableLevels: Array.isArray(raw.teachableLevels) ? served : status === 'qualified' ? teachableLevelsOf(level) : [],
     status, deadline: textOrNull(raw.deadline),
@@ -507,8 +507,8 @@ export async function verifyLanguageCertificate(token: string, id: string): Prom
 export async function refuseLanguageCertificate(token: string, id: string, reason: string): Promise<void> {
   await requestApi(`/admin/language-certificates/${encodeURIComponent(id)}/refuse`, token, { method: 'POST', body: { reason } });
 }
-/** Retire un certificat LinguaKarl (fraude constatée, erreur) : la page publique l'annonce avec le motif. */
-export async function revokeLinguaKarlCertificate(token: string, code: string, reason: string): Promise<PublicCertificate | null> {
+/** Retire un certificat LinguaKlar (fraude constatée, erreur) : la page publique l'annonce avec le motif. */
+export async function revokeLinguaKlarCertificate(token: string, code: string, reason: string): Promise<PublicCertificate | null> {
   const raw = await requestApi(`/admin/certificates/${encodeURIComponent(code)}/revoke`, token, { method: 'POST', body: { reason } });
   try {
     return parsePublicCertificate(raw);

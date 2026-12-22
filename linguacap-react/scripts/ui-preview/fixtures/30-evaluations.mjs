@@ -77,7 +77,7 @@ const exams = {
       { activityId: 's3-a', title: 'Commander au café', moduleTitle: 'Essen und Trinken · Manger et boire' },
       { activityId: 'hors-planning', title: 'Les formules de politesse', moduleTitle: 'Hallo! · Se saluer' }] }),
   'f-e1-1': graded('f-e1-1', 1, 44, 'to_consolidate', { scores: {}, review: null, feedback: null, comments: {} }),
-  // Validé dans LinguaKarl.
+  // Validé dans LinguaKlar.
   'f-ok': graded('f-ok', 1, 78, 'validated', { scores: { lecture: score(3, 3), ecoute: score(2, 2), 'expression-ecrite': score(8, 10), 'expression-orale': score(11, 15) },
     feedback: 'Très bon examen blanc : vous êtes prête pour la suite du parcours.', comments: {}, review: [] }),
   // Copie remise, en attente de correction.

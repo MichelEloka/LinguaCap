@@ -1,12 +1,12 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 
 // Examens blancs de l'espace exercices (EVO-018, EVO-020, lot F9) sur le simulateur (`npm run dev:mock`, port 5191) :
-// bloc de l'accueil (formats, filtre, sujets originaux LinguaKarl), présentation du sujet (nom exact du format, mention,
+// bloc de l'accueil (formats, filtre, sujets originaux LinguaKlar), présentation du sujet (nom exact du format, mention,
 // non-affiliation), résultat selon la règle du format (blocs écrit et oral du format telc, points par compétence notée,
 // corrigé question par question), passage en conditions réelles (chronomètre du serveur, banque de mots des
 // Sprachbausteine, pause de 10 minutes puis départ automatique, oral après 20 minutes de préparation), copie corrigée par
 // la professeure, réglage « Productions d’entraînement en auto-évaluation » puis estimation personnelle (telc A1, l'écrit
-// dans Lesen), élément de séance d'un objectif Goethe A1 servi par un modèle LinguaKarl, sujet proposé par la professeure
+// dans Lesen), élément de séance d'un objectif Goethe A1 servi par un modèle LinguaKlar, sujet proposé par la professeure
 // (fiche élève › Entraînement) puis vu par Léa dans ses recommandations jusqu'à sa présentation ; aucun débordement à 390 px.
 test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -74,9 +74,9 @@ test('accueil, présentation et résultat selon la règle du format (Léa, telc 
   const telc = block.getByRole('link', { name: /^Sujet 1 · Wohnen und Nachbarschaft, telc B1/ });
   await expect(telc).toBeVisible();
   await expect(block.getByRole('link', { name: /^Sujet 2 · Arbeit und Freizeit, Goethe B1/ })).toBeVisible();
-  await expect(block.getByRole('heading', { name: 'Modèles LinguaKarl' })).toBeVisible();
+  await expect(block.getByRole('heading', { name: 'Modèles LinguaKlar' })).toBeVisible();
   await expect(block.getByText('Déjà travaillé en partie', { exact: false })).toBeVisible();
-  await expect(block).toContainText('Sujets originaux LinguaKarl au format de type Goethe-Zertifikat, telc, ÖSD');
+  await expect(block).toContainText('Sujets originaux LinguaKlar au format de type Goethe-Zertifikat, telc, ÖSD');
   // Une seule mention de non-affiliation par écran : celle de l'entrée « Préparer une certification ».
   await expect(page.getByText(affiliation)).toHaveCount(1);
 
@@ -94,12 +94,12 @@ test('accueil, présentation et résultat selon la règle du format (Léa, telc 
   // Présentation : nom exact du format, épreuves dans l'ordre, règles réelles, mention et non-affiliation.
   await telc.click();
   await expect(page.getByRole('heading', { level: 1, name: 'Sujet 1 · Wohnen und Nachbarschaft' })).toBeVisible();
-  await expect(page.locator('.mk-hero')).toContainText('Format de type telc Deutsch B1 · sujet original LinguaKarl');
+  await expect(page.locator('.mk-hero')).toContainText('Format de type telc Deutsch B1 · sujet original LinguaKlar');
   await expect(page.locator('.mk-section')).toHaveCount(4);
   await expect(page.getByText('Réussite : 60 % à l’écrit et 60 % à l’oral.')).toBeVisible();
   await expect(page.getByText('Chronomètre strict, tenu par le serveur')).toBeVisible();
   await expect(page.getByText(/Pause de 10 minutes au plus entre deux épreuves écrites/)).toBeVisible();
-  await expect(page.getByText(/Sujet original LinguaKarl au format de type telc Deutsch B1/).last()).toContainText(affiliation);
+  await expect(page.getByText(/Sujet original LinguaKlar au format de type telc Deutsch B1/).last()).toContainText(affiliation);
   await expect(page.getByText(affiliation)).toHaveCount(1);
   await expect(page.getByRole('button', { name: /Commencer Lesen · 1 h 30/ })).toBeEnabled();
 
@@ -133,7 +133,7 @@ test('passage en conditions réelles : banque de mots, pause puis départ automa
   await expect(dialog).toContainText('1 h 30 à partir de maintenant');
   await dialog.getByRole('button', { name: 'Démarrer le chronomètre' }).click();
   await expectRunning(page, 'Lesen');
-  await expect(page.getByText(/Sujet original LinguaKarl au format de type telc Deutsch B1/).last()).toContainText(affiliation);
+  await expect(page.getByText(/Sujet original LinguaKlar au format de type telc Deutsch B1/).last()).toContainText(affiliation);
 
   // Sprachbausteine, Teil 4 : liste de 15 mots affichée une fois, une liste déroulante par trou.
   await page.getByRole('button', { name: /Teil 4 · Sprachbausteine/ }).click();
@@ -204,7 +204,7 @@ test('copie d’examen blanc corrigée par la professeure, puis résultat de Lé
   await expect(copy).toContainText('Entraînement');
   await copy.click();
   await expect(page.getByRole('heading', { name: /Examen blanc · Goethe B1 · Sujet 2 · Arbeit und Freizeit/ })).toBeVisible();
-  await expect(page.getByText(/Sujet original LinguaKarl au format de type Goethe-Zertifikat B1/).first()).toBeVisible();
+  await expect(page.getByText(/Sujet original LinguaKlar au format de type Goethe-Zertifikat B1/).first()).toBeVisible();
   for (const tab of ['Schreiben', 'Sprechen']) {
     await page.getByRole('tab', { name: tab }).click();
     for (const input of await page.locator('.ev-rubric input[type="number"]').all()) await input.fill('3');
@@ -266,7 +266,7 @@ test('réglage d’auto-évaluation : la professeure l’active, Léa estime ses
   await expect(page.locator('.mk-rule-card .mk-skills')).toContainText('Schreiben');
 });
 
-test('objectif Goethe A1 : l’élément de séance propose un modèle LinguaKarl qui prépare aux mêmes épreuves', async ({ page }) => {
+test('objectif Goethe A1 : l’élément de séance propose un modèle LinguaKlar qui prépare aux mêmes épreuves', async ({ page }) => {
   await page.goto('/espace?as=eleve-suivi&reset=1');
   await expect(page.getByRole('heading', { name: /Situons votre niveau/ })).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: /Je n’ai jamais étudié/ }).click();
@@ -292,7 +292,7 @@ test('objectif Goethe A1 : l’élément de séance propose un modèle LinguaKar
   await page.getByRole('button', { name: /1er examen blanc au format/ }).first().click({ timeout: 30_000 });
   const item = page.locator('.mk-session');
   await expect(item).toBeVisible({ timeout: 30_000 });
-  await expect(item).toContainText('Examen blanc · Modèle LinguaKarl');
+  await expect(item).toContainText('Examen blanc · Modèle LinguaKlar');
   await expect(item).toContainText('Pas encore de sujet au format exact Goethe');
   await expect(item.getByRole('link', { name: /Voir le sujet et commencer/ })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -312,7 +312,7 @@ test('proposition d’un examen blanc : la professeure propose un sujet, Léa le
   await drawer.getByRole('combobox', { name: 'Sujet' }).selectOption('b1-m2');
   const chosen = drawer.locator('.mk-propose-subject');
   await expect(chosen).toContainText('Format de type Goethe-Zertifikat B1');
-  await expect(chosen).toContainText('Sujet original LinguaKarl');
+  await expect(chosen).toContainText('Sujet original LinguaKlar');
   await expect(chosen).toContainText(affiliation);
   await drawer.getByRole('textbox', { name: /Un mot pour l’élève/ }).fill('En conditions réelles, une semaine avant la session.');
   await page.setViewportSize({ width: 390, height: 844 });

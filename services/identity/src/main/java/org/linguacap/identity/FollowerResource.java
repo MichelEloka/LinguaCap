@@ -176,7 +176,7 @@ public class FollowerResource {
 
     /**
      * Envoie le lien d'activation d'un suiveur. Une adresse qui a déjà un compte d'authentification inconnu de
-     * LinguaKarl ne reçoit rien et la réponse ne change pas ; Supabase indisponible : 503, le prochain essai renverra
+     * LinguaKlar ne reçoit rien et la réponse ne change pas ; Supabase indisponible : 503, le prochain essai renverra
      * l'invitation (jamais envoyée) sans créer de second lien.
      */
     private void deliver(Account caller, FollowerStore.Delivery delivery) {
@@ -246,12 +246,14 @@ public class FollowerResource {
      * status : invited, pending_learner, active, declined, revoked ou expired ; endedReason : learner, follower,
      * staff, expired, erasure, ou null ; expiresAt : fin de validité d'une invitation ou d'une attente, null sinon ;
      * learnerName : nom de l'élève suivi (fiche d'un suiveur dans l'administration) ; identityVerified (EVO-102) : badge
-     * « Identité vérifiée » du suiveur, montré une fois son accord donné.
+     * « Identité vérifiée » du suiveur, montré une fois son accord donné ; awaitingApproval (EVO-134) : le compte du
+     * suiveur, ouvert par l'invitation, attend la validation de l'administration (l'invitation n'expire pas en attendant).
      */
     public record FollowerLink(UUID id, UUID learnerId, UUID followerId, String displayName, String photoUrl,
                                String relation, String status, String invitedByRole, String invitedByName,
                                boolean imposed, String createdAt, String acceptedAt, String endedAt,
-                               String endedReason, String expiresAt, String learnerName, boolean identityVerified) {}
+                               String endedReason, String expiresAt, String learnerName, boolean identityVerified,
+                               boolean awaitingApproval) {}
 
     /**
      * EVO-102 : followerDeadline, échéance d'un élève de moins de 15 ans qui n'a pas encore de suiveur accepté (son

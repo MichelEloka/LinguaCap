@@ -21,7 +21,7 @@ const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
 
 /**
  * Sujets d'une famille, comme l'offre d'Apprentissage (`CertificateRules.offer`, banque « mock » puis modèles) : examens
- * blancs au format exact, sinon examens blancs qui préparent la famille, sinon modèles LinguaKarl qui la préparent.
+ * blancs au format exact, sinon examens blancs qui préparent la famille, sinon modèles LinguaKlar qui la préparent.
  */
 export function subjectsOfFamily(list: MockExamList | null, family: string): MockSubject[] {
   const subjects = (list?.formats ?? []).flatMap((group) => group.subjects);
@@ -92,7 +92,7 @@ export function MockSessionItem({ token, levelCode, family, sessionId, activityI
     return (
       <div className="mk-session">
         <Callout tone="info" title={`Examens blancs au format ${familyName} ${levelCode.toUpperCase()} bientôt disponibles`}>
-          En attendant, les modèles LinguaKarl de l’espace exercices préparent aux mêmes épreuves.
+          En attendant, les modèles LinguaKlar de l’espace exercices préparent aux mêmes épreuves.
           <p><Link className="text-link" to={mockFamilyHref(levelCode, family)}>Voir les examens blancs du niveau <ArrowRight size={15} aria-hidden="true" /></Link></p>
         </Callout>
       </div>

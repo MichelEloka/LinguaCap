@@ -8,7 +8,7 @@ export default {
   // Scripts alignés sur les dialogues affichés.
   media: [
     {
-      key: "a1-stadt-dialog-audio-v3", kind: "audio", title: "Dialogue : la visite de l’appartement", credit: "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
+      key: "a1-stadt-dialog-audio-v3", kind: "audio", title: "Dialogue : la visite de l’appartement", credit: "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
       script: [
         { voice: "frau", name: "Frau Krüger", text: "Guten Tag, Herr Benali! Kommen Sie bitte herein." },
         { pause: 0.6 },
@@ -44,7 +44,7 @@ export default {
       ],
     },
     {
-      key: "a1-stadt-weg-dialog-audio-v3", kind: "audio", title: "Dialogue : demander le chemin du musée", credit: "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
+      key: "a1-stadt-weg-dialog-audio-v3", kind: "audio", title: "Dialogue : demander le chemin du musée", credit: "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
       script: [
         { voice: "frau", name: "Emma", text: "Entschuldigung! Wie komme ich zum Museum?" },
         { pause: 0.6 },

@@ -1,5 +1,5 @@
 /*
- * Liste statique des langues de LinguaKarl, alignée sur `catalogue.languages` (migration 20261128000100) : noms, ordre et
+ * Liste statique des langues de LinguaKlar, alignée sur `catalogue.languages` (migration 20261128000100) : noms, ordre et
  * ouverture des langues (réglage du service Identités). Elle ne dit pas quels niveaux sont ouverts : en mode API, la
  * vitrine lit GET /public/languages et les écrans connectés GET /languages (integration/languages.ts). Ses niveaux ne
  * valent qu'en mode démonstration, qui n'interroge pas le catalogue. Le pilote n'ouvre que l'allemand.

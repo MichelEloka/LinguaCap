@@ -170,6 +170,8 @@ class FollowerDatabaseTest {
     private UUID activate(String email) throws SQLException {
         UUID id = UUID.randomUUID();
         Account follower = identities.activate(id, email, "");
+        // EVO-134 : suiveur invité par un élève ou un professeur, validé par l'administration avant d'ouvrir.
+        InvitationReviewDatabaseTest.approveInvited(identities, id);
         assertNotNull(follower);
         assertEquals("follower", follower.role());
         assertEquals(1, events("identity.account_activated", id));

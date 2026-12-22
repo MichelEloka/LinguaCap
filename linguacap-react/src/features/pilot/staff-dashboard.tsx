@@ -337,7 +337,7 @@ function TeamHome({ profile }: { profile: Profile }) {
               return <span key={permission} className="staff-permission"><Icon size={16} aria-hidden="true" /> {entry.label}</span>;
             })}
           </div>
-          <Callout tone="tip">Besoin d’un autre accès ? Demandez-le à l’administration de LinguaKarl.</Callout>
+          <Callout tone="tip">Besoin d’un autre accès ? Demandez-le à l’administration de LinguaKlar.</Callout>
         </Card>
       )}
     </div>

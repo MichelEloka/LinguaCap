@@ -301,7 +301,7 @@ function examState(): ExamState {
 /**
  * Yanis (A1, suivi par Marie Weber) : sujet B remis il y a deux jours, compréhensions justes, écrit et oral déposés ; la
  * copie attend un correcteur indépendant (droit `certificates.grade`), jamais son professeur référent. Réussie, elle
- * délivre le certificat LinguaKarl A1 (mock-certificates).
+ * délivre le certificat LinguaKlar A1 (mock-certificates).
  */
 function seedYanis(data: ExamState) {
   const path = state().paths.find((item) => item.learnerId === IDS.yanis);

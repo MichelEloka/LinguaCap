@@ -39,8 +39,8 @@ function tone(teaching: TeachingQualification) {
 function texts(teaching: TeachingQualification, organization: string | null) {
   switch (teaching.status) {
     case 'qualified': {
-      const source = teaching.source === 'linguakarl' ? 'Certificat LinguaKarl, délivré à la réussite de l’examen de passage.'
-        : organization ? `Certificat ${organization} vérifié par LinguaKarl.` : 'Certificat vérifié par LinguaKarl.';
+      const source = teaching.source === 'linguaklar' ? 'Certificat LinguaKlar, délivré à la réussite de l’examen de passage.'
+        : organization ? `Certificat ${organization} vérifié par LinguaKlar.` : 'Certificat vérifié par LinguaKlar.';
       return {
         title: `Certifié ${teaching.level ?? ''}`.trim(),
         body: `${source} ${teachingSentence(teaching.level)}`,
@@ -49,7 +49,7 @@ function texts(teaching: TeachingQualification, organization: string | null) {
     case 'pending':
       return {
         title: 'Certificat en cours de vérification',
-        body: 'L’équipe LinguaKarl le vérifie sur le site officiel de l’organisme. Jusqu’à l’échéance, vous restez dans l’annuaire et pouvez accueillir de nouveaux élèves.',
+        body: 'L’équipe LinguaKlar le vérifie sur le site officiel de l’organisme. Jusqu’à l’échéance, vous restez dans l’annuaire et pouvez accueillir de nouveaux élèves.',
       };
     case 'expired':
       return {
@@ -59,7 +59,7 @@ function texts(teaching: TeachingQualification, organization: string | null) {
     default:
       return {
         title: 'Déposez un certificat de langue',
-        body: 'Pour enseigner sur LinguaKarl, il faut un certificat d’allemand de niveau B1 au moins (Goethe-Institut, telc, ÖSD, TestDaF, DSH). Sans certificat vérifié à l’échéance, vous gardez vos élèves mais quittez l’annuaire et n’en prenez plus de nouveaux.',
+        body: 'Pour enseigner sur LinguaKlar, il faut un certificat d’allemand de niveau B1 au moins (Goethe-Institut, telc, ÖSD, TestDaF, DSH). Sans certificat vérifié à l’échéance, vous gardez vos élèves mais quittez l’annuaire et n’en prenez plus de nouveaux.',
       };
   }
 }

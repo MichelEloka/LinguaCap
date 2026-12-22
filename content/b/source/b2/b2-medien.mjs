@@ -19,7 +19,7 @@ export default {
   objective: 'Comprendre un article argumentatif sur la diffusion des fausses informations, une émission de radio sur les données personnelles et une dépêche rapportant une étude, distinguer faits, opinions et propos rapportés, et rapporter les paroles d’autrui au discours indirect (Konjunktiv I, Konjunktiv II de remplacement, laut, zufolge).',
   grammarFocus: ['konjunktiv1-redewiedergabe'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaKarl. Personnes, émission, établissement scolaire et étude de la dépêche sont fictifs ; l’étude américaine sur la diffusion des fausses nouvelles et le règlement européen sur la protection des données sont évoqués de façon générale et simplifiée.',
+    'Textes, dialogues et exercices originaux LinguaKlar. Personnes, émission, établissement scolaire et étude de la dépêche sont fictifs ; l’étude américaine sur la diffusion des fausses nouvelles et le règlement européen sur la protection des données sont évoqués de façon générale et simplifiée.',
   ],
 
   vocabulary: [

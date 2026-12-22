@@ -15,7 +15,7 @@ export default {
   objective: 'Décrire une amitié ou une relation familiale, dire ce que l’on ressent, montrer de la compréhension et s’excuser, avec les verbes à préposition et les mots en da- et wo-.',
   grammarFocus: ['verben-mit-praepositionen', 'da-wo-pronominaladverb', 'reflexive-verben'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaKarl.',
+    'Textes, dialogues et exercices originaux LinguaKlar.',
     'Thème nouveau du parcours B1 (sans reprise du brouillon B1 V1).',
   ],
 

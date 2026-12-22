@@ -22,7 +22,7 @@ export default {
   title: 'Arbeitswelt: Homeoffice, künstliche Intelligenz und Erreichbarkeit',
   objective: 'Comprendre un article argumenté sur l’intelligence artificielle au bureau et distinguer les points de vue, suivre un reportage radio sur le droit à la déconnexion en prenant des notes, dire ce qui doit (ou aurait dû) être fait avec le passif et ses équivalents (muss geprüft werden, lässt sich lösen, ist einzuhalten).',
   grammarFocus: ['passiv-modalverb-perfekt', 'passiversatz'],
-  sources: ['Textes, reportage radio, dépêche et exercices originaux LinguaKarl.'],
+  sources: ['Textes, reportage radio, dépêche et exercices originaux LinguaKlar.'],
 
   vocabulary: [
     { word: 'Arbeitswelt', article: 'die', plural: 'Arbeitswelten', partOfSpeech: 'noun', translation: 'le monde du travail',

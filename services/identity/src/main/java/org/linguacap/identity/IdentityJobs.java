@@ -71,6 +71,7 @@ public class IdentityJobs {
     @Inject CertificateStore certificates;
     @Inject TeacherApplicationStore teacherApplications;
     @Inject LearnerPaths learnerPaths;
+    @Inject InvitationReviewStore reviews;
 
     @ConfigProperty(name = "lingua.internal-secret") Optional<String> secret;
     @ConfigProperty(name = "lingua.cloud-run") boolean cloudRun;
@@ -142,6 +143,8 @@ public class IdentityJobs {
             }
             if (signups.purge(purge)) purged++;
         }
+        // EVO-134 : demandes de validation des comptes invités closes depuis 30 jours (comptées avec les inscriptions).
+        if (reviews != null) purged += reviews.purge();
         int mails = mailer.purge();
         // EVO-102 : avant l'expiration des liens, pour qu'une invitation relancée aujourd'hui ne soit pas close.
         MinorPass minorPass = minors();

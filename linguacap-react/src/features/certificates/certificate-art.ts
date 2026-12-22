@@ -1,11 +1,11 @@
 /**
- * Le certificat LinguaKarl dessiné en SVG vectoriel, A4 paysage (1485 × 1050 unités : 5 unités par millimètre).
+ * Le certificat LinguaKlar dessiné en SVG vectoriel, A4 paysage (1485 × 1050 unités : 5 unités par millimètre).
  *
  * Document en français (une ligne en allemand), identique à l'écran, à l'impression et dans les exports : couleurs fixes
  * de la marque (encre et vert sapin sur papier ivoire, indépendantes du thème clair ou sombre), lisible imprimé en noir et
  * blanc (aucune information portée par la seule couleur). Composition de diplôme : cadre à double filet et bande guillochée
  * (courbes sinusoïdales entrelacées calculées ici), rosaces aux angles, logo, titre, mention d'attestation, nom du
- * titulaire, niveau du CECRL et descripteur propre à LinguaKarl, résultats par compétence, date, sceau du niveau, code,
+ * titulaire, niveau du CECRL et descripteur propre à LinguaKlar, résultats par compétence, date, sceau du niveau, code,
  * QR code et adresse de vérification. Certificat retiré : filigrane « RETIRÉ » en travers et date du retrait.
  *
  * Fonction pure qui rend une chaîne : la page l'insère telle quelle (polices de la page), l'export y ajoute les polices
@@ -45,7 +45,7 @@ export const skillLabels: Record<CertificateSkill, { fr: string; de: string }> =
   oral: { fr: 'Expression orale', de: 'Sprechen' },
 };
 
-/** Descripteurs propres à LinguaKarl (rédaction originale), deux lignes chacun. */
+/** Descripteurs propres à LinguaKlar (rédaction originale), deux lignes chacun. */
 export const levelDescriptors: Record<CertificateLevel, [string, string]> = {
   A1: ['Premiers pas solides en allemand : se présenter, parler de son quotidien avec des mots simples,',
     'comprendre une annonce, un message court ou un échange lent et bien articulé.'],
@@ -74,7 +74,7 @@ export function frenchDate(iso: string): string {
 /** Description courte (lecteurs d'écran, titre du document SVG, métadonnées des exports). */
 export function certificateSummary(certificate: PublicCertificate): string {
   const state = certificate.status === 'revoked' ? ' (retiré)' : '';
-  return `Certificat LinguaKarl de langue allemande${state} : ${certificate.holderName}, niveau ${certificate.levelCode} du CECRL, `
+  return `Certificat LinguaKlar de langue allemande${state} : ${certificate.holderName}, niveau ${certificate.levelCode} du CECRL, `
     + `délivré le ${frenchDate(certificate.issuedAt)}, code ${certificate.code}.`;
 }
 
@@ -213,8 +213,8 @@ export function certificateSvg(certificate: PublicCertificate, options: ArtOptio
 
   // En-tête : logo, titre, ligne allemande, ornement.
   const logoWidth = 196;
-  const logoHeight = r1(logoWidth / (2022 / 503));
-  out.push(`<image href="${escapeXml(options.logoHref ?? '/linguakarl-logo.png')}" x="${r1(cx - logoWidth / 2)}" y="122" width="${logoWidth}" height="${logoHeight}"/>`);
+  const logoHeight = r1(logoWidth / (2012 / 503));
+  out.push(`<image href="${escapeXml(options.logoHref ?? '/linguaklar-logo.png')}" x="${r1(cx - logoWidth / 2)}" y="122" width="${logoWidth}" height="${logoHeight}"/>`);
   out.push(`<text x="${cx}" y="${LAYOUT.title}" text-anchor="middle" font-size="60" font-weight="500" fill="${INK.ink}" letter-spacing="-.4">Certificat de langue allemande</text>`);
   out.push(`<text x="${cx}" y="${LAYOUT.german}" text-anchor="middle" font-size="23" font-style="italic" fill="${INK.green}" letter-spacing=".6">Zertifikat Deutsch · Niveau ${level}</text>`);
   const ornamentY = 324;
@@ -225,7 +225,7 @@ export function certificateSvg(certificate: PublicCertificate, options: ArtOptio
     + `<circle cx="${cx - 16}" cy="${ornamentY}" r="1.6" fill="${INK.green}" stroke="none"/><circle cx="${cx + 16}" cy="${ornamentY}" r="1.6" fill="${INK.green}" stroke="none"/></g>`);
 
   // Attestation : nom du titulaire, niveau, descripteur.
-  out.push(`<text x="${cx}" y="${LAYOUT.attests}" text-anchor="middle" font-size="24" font-style="italic" fill="${INK.muted}">LinguaKarl atteste que</text>`);
+  out.push(`<text x="${cx}" y="${LAYOUT.attests}" text-anchor="middle" font-size="24" font-style="italic" fill="${INK.muted}">LinguaKlar atteste que</text>`);
   const name = certificate.holderName;
   const nameSize = Math.max(30, Math.min(58, 980 / Math.max(1, name.length * 0.5)));
   const nameWidth = Math.min(1000, approxWidth(name, nameSize, 0.5));
@@ -275,7 +275,7 @@ export function certificateSvg(certificate: PublicCertificate, options: ArtOptio
     + `<circle cx="${seal.x}" cy="${seal.y}" r="${seal.r - 8}" fill="none" stroke="${INK.paper}" stroke-width="1.3"/>`
     + `<circle cx="${seal.x}" cy="${seal.y}" r="${seal.r - 11}" fill="none" stroke="${INK.paper}" stroke-width=".5"/>`
     + `<text font-family="${escapeXml(SANS)}" font-size="10.5" font-weight="600" letter-spacing="3" fill="${INK.paper}">`
-    + `<textPath href="#${id('arc-top')}" startOffset="50%" text-anchor="middle">LINGUAKARL</textPath></text>`
+    + `<textPath href="#${id('arc-top')}" startOffset="50%" text-anchor="middle">LINGUAKLAR</textPath></text>`
     + `<text font-family="${escapeXml(SANS)}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="${INK.paper}">`
     + `<textPath href="#${id('arc-bottom')}" startOffset="50%" text-anchor="middle">DEUTSCH · ALLEMAND</textPath></text>`
     + `<circle cx="${seal.x - 61}" cy="${seal.y}" r="1.8" fill="${INK.paper}"/><circle cx="${seal.x + 61}" cy="${seal.y}" r="1.8" fill="${INK.paper}"/>`

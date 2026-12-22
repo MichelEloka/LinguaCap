@@ -17,11 +17,11 @@ test.describe('téléphone', () => {
   test('dans le navigateur, la vitrine reste l’adresse d’accueil, sans débordement', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
-    await expect(page.getByRole('link', { name: 'LinguaKarl, accueil' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'LinguaKlar, accueil' }).first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     // Le logo de la page de connexion ramène à la vitrine.
     await page.goto('/connexion');
-    await page.getByRole('link', { name: 'LinguaKarl, page d’accueil' }).click();
+    await page.getByRole('link', { name: 'LinguaKlar, page d’accueil' }).click();
     await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
   });
 
@@ -34,9 +34,9 @@ test.describe('téléphone', () => {
     });
     await page.goto('/');
     await expect(page).toHaveURL(/\/connexion$/);
-    await expect(page.getByRole('heading', { name: 'Se connecter à LinguaKarl' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Se connecter à LinguaKlar' })).toBeVisible();
     // Le logo de la page de connexion ne ramène pas à la vitrine.
-    await expect(page.getByRole('link', { name: 'LinguaKarl, page d’accueil' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'LinguaKlar, page d’accueil' })).toHaveCount(0);
   });
 
   test('l’appli Android, reconnue à sa première page, reste sans vitrine dans la session', async ({ page }) => {
@@ -47,8 +47,8 @@ test.describe('téléphone', () => {
       Object.defineProperty(Document.prototype, 'referrer', { get: () => 'android-app://org.linguacap.app/' });
     });
     await page.goto('/connexion');
-    await expect(page.getByRole('heading', { name: 'Se connecter à LinguaKarl' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'LinguaKarl, page d’accueil' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Se connecter à LinguaKlar' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'LinguaKlar, page d’accueil' })).toHaveCount(0);
     await page.goto('/');
     await expect(page).toHaveURL(/\/connexion$/);
   });
@@ -57,7 +57,7 @@ test.describe('téléphone', () => {
 test('sur ordinateur, la vitrine reste l’adresse d’accueil', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
-  await expect(page.getByRole('link', { name: 'LinguaKarl, accueil' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'LinguaKlar, accueil' }).first()).toBeVisible();
 });
 
 async function openFreshSpace(page: Page, base = mock) {

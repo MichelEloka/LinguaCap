@@ -8,7 +8,7 @@ export default [
     drillTitle: "Écouter un appel à la gestion de l’immeuble",
     lessonTitle: "Lire un avis de passage et confirmer l’accès",
     sources: [
-      "LinguaKarl V4 — signalements, avis de passage, scène téléphonique et exercices originaux.",
+      "LinguaKlar V4 — signalements, avis de passage, scène téléphonique et exercices originaux.",
       "Inspiration : Deutsch im Blick, chapitre 8 (COERLL), logement et relations de voisinage ; Der und mehr, « Die Heimat » (Kennesaw State University).",
     ],
     soundModel: [
@@ -78,7 +78,7 @@ export default [
     drillTitle: "Écouter la préparation d’une inscription en groupe",
     lessonTitle: "Choisir la question et le bon groupe nominal",
     sources: [
-      "LinguaKarl V4 — annonces, échanges, modèles et exercices originaux.",
+      "LinguaKlar V4 — annonces, échanges, modèles et exercices originaux.",
       "Inspiration : Deutsch im Blick, chapitres 4 et 8, pour les situations, et Grimm Grammar (COERLL) pour les verbes avec préposition.",
     ],
     soundModel: [

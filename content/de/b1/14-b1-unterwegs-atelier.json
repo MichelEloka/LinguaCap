@@ -7,8 +7,8 @@
   ],
   "audioProfile": "b1-suite",
   "sources": [
-    "Textes, annonces, messages et exercices originaux LinguaKarl.",
-    "Tâches reprises et réécrites du brouillon B1 V1 (LinguaKarl) : prévenir un groupe, choisir un trajet à deux."
+    "Textes, annonces, messages et exercices originaux LinguaKlar.",
+    "Tâches reprises et réécrites du brouillon B1 V1 (LinguaKlar) : prévenir un groupe, choisir un trajet à deux."
   ],
   "layer": "content/b/source/b1/b1-unterwegs-atelier.mjs",
   "vocabulary": [
@@ -1186,7 +1186,7 @@
           "text": "Treffpunkt ist um sieben Uhr fünfzig am Haupteingang. Was haltet ihr davon? Gebt mir bitte bis Freitagabend Bescheid. Liebe Grüße, Sara."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1200,7 +1200,7 @@
           "text": "Du, ich habe gerade gelesen, dass unser Zug morgen ausfällt. Was machen wir jetzt?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1214,7 +1214,7 @@
           "text": "Ihre Fahrkarte gilt leider nicht für diesen Zug. Sie brauchen einen Zuschlag."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1228,7 +1228,7 @@
           "text": "Ich würde lieber mit dem Auto fahren. Dann sind wir flexibler."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1242,7 +1242,7 @@
           "text": "Tut mir leid, ich schaffe es morgen nicht bis acht Uhr zum Bahnhof."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1290,7 +1290,7 @@
           "text": "Sehr geehrte Fahrgäste, in wenigen Minuten erreichen wir Neudorf. Wegen einer Störung an der Strecke kann dieser Zug heute leider nicht bis Talheim weiterfahren. Fahrgäste nach Talheim steigen bitte in Neudorf aus. Ein Bus nach Talheim wartet vor dem Bahnhof. Wir bitten um Ihr Verständnis."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1303,7 +1303,7 @@
           "text": "Und jetzt der Verkehr. Auf der Autobahn zwischen Lindenberg und Talheim gibt es nach einem Unfall fünf Kilometer Stau. Die rechte Spur ist gesperrt. Wer nach Talheim fahren möchte, verlässt die Autobahn am besten schon an der Ausfahrt Lindenberg-Süd und fährt über die Bundesstraße weiter."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1317,7 +1317,7 @@
           "text": "Hallo Kim, hier ist Bea. Mein Flug aus Lissabon hat zwei Stunden Verspätung. Ich lande also erst um halb elf. Du musst mich nicht abholen, ich nehme dann einfach die S-Bahn. Aber kannst du bitte den Schlüssel bei deiner Nachbarin lassen? Danke dir, bis später!"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1330,7 +1330,7 @@
           "text": "Eine Information für Reisende nach Bremen. Der Zug um elf Uhr vierzig fährt heute nicht von Gleis drei, sondern von Gleis acht ab. Bitte beachten Sie außerdem: Der Zug hat heute nur fünf Wagen. Er hält im vorderen Bereich des Bahnsteigs."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1343,7 +1343,7 @@
           "text": "Gute Nachrichten für alle, die morgen früh zur Arbeit müssen: Der Streik bei den Verkehrsbetrieben der Stadt ist vorbei. Ab morgen fahren Busse und Straßenbahnen wieder nach dem normalen Fahrplan. Nur die Linie vier fährt wegen einer Baustelle noch bis Freitag eine Umleitung."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1356,7 +1356,7 @@
           "text": "Guten Tag, hier ist der Fahrradverleih am Hauptbahnhof. Sie haben für Samstag zwei Räder reserviert. Leider ist eines der Räder kaputt. Wir können Ihnen stattdessen ein E-Bike geben, ohne Aufpreis. Bitte rufen Sie uns kurz zurück und sagen Sie, ob das für Sie in Ordnung ist."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1402,7 +1402,7 @@
           "text": "Was meinst du? Was ist dir wichtig? Und wann und wo treffen wir uns? Sag mir bitte Bescheid!"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1433,7 +1433,7 @@
           "text": "Wie wäre es, wenn wir den früheren Zug nehmen?"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1446,7 +1446,7 @@
           "text": "Leider gibt es eine kleine Planänderung für Samstag."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1459,7 +1459,7 @@
           "text": "Obwohl es früh ist, finde ich den Vorschlag gut."
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     },
     {
@@ -1586,7 +1586,7 @@
           "text": "Kommt gut an!"
         }
       ],
-      "credit": "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "credit": "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
       "license": "Jeux de données des voix : CC0 et CC BY 4.0"
     }
   ]

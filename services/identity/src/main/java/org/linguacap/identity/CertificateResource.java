@@ -37,7 +37,7 @@ import org.linguacap.common.HttpError;
  *   avant la décision), comme la pièce d'identité d'un suiveur ;</li>
  *   <li>administration (droit certificates.verify) : certificats externes avec les contrôles automatiques, scan par une
  *   adresse signée de 60 secondes, vérification ou refus avec motif (le scan est effacé aussitôt), retrait d'un
- *   certificat LinguaKarl avec motif.</li>
+ *   certificat LinguaKlar avec motif.</li>
  * </ul>
  */
 @Path("/v1")
@@ -83,8 +83,8 @@ public class CertificateResource {
     }
 
     /**
-     * Certificats montrés sur le profil d'un compte (tout compte connecté) : certificats LinguaKarl valides en entier,
-     * résumé des certificats externes vérifiés (organisme, niveau, année, badge « vérifié par LinguaKarl »), jamais un
+     * Certificats montrés sur le profil d'un compte (tout compte connecté) : certificats LinguaKlar valides en entier,
+     * résumé des certificats externes vérifiés (organisme, niveau, année, badge « vérifié par LinguaKlar »), jamais un
      * certificat retiré, refusé ou à vérifier, jamais le scan. 404 pour un compte inconnu, effacé ou le supra
      * administrateur.
      */
@@ -97,18 +97,18 @@ public class CertificateResource {
             throw HttpError.notFound("Compte introuvable.");
         }
         List<CertificateStore.Certificate> shown = certificates.shown(userId);
-        List<PublicCertificate> linguakarl = new ArrayList<>();
+        List<PublicCertificate> linguaklar = new ArrayList<>();
         List<ExternalSummary> external = new ArrayList<>();
         for (CertificateStore.Certificate certificate : shown) {
-            if (certificate.linguakarl()) {
-                linguakarl.add(certificate.publicView());
+            if (certificate.linguaklar()) {
+                linguaklar.add(certificate.publicView());
             } else {
                 external.add(new ExternalSummary(CertificateRules.organizationLabel(certificate.organization()),
                         certificate.levelCode(), certificate.issuedOn() == null ? null : certificate.issuedOn().getYear(),
                         true));
             }
         }
-        return new ProfileCertificates(linguakarl, external);
+        return new ProfileCertificates(linguaklar, external);
     }
 
     // ---- Certificat externe ----
@@ -155,7 +155,7 @@ public class CertificateResource {
         DeletionResource.requireObject(body);
         Account caller = accounts.current();
         CertificateStore.Certificate certificate = certificates.own(caller.id(), id);
-        if (certificate.linguakarl()) throw HttpError.notFound("Certificat introuvable.");
+        if (certificate.linguaklar()) throw HttpError.notFound("Certificat introuvable.");
         if (!"uploading".equals(certificate.status())) {
             if ("pending".equals(certificate.status())) return certificate.mine();
             throw HttpError.conflict("Ce certificat a déjà été examiné.");
@@ -223,7 +223,7 @@ public class CertificateResource {
         return decided(certificates.decide(id, caller.id(), false, reason, accounts.requestId()), caller);
     }
 
-    /** Retrait d'un certificat LinguaKarl avec motif (montré sur la page publique) ; 409 s'il est déjà retiré. */
+    /** Retrait d'un certificat LinguaKlar avec motif (montré sur la page publique) ; 409 s'il est déjà retiré. */
     @POST
     @Path("/admin/certificates/{code}/revoke")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -281,7 +281,7 @@ public class CertificateResource {
     public record SkillScore(String skill, int score) {}
 
     /**
-     * Certificat LinguaKarl vu par tous (forme de l'interface, src/integration/certificates.ts) : status valid ou revoked
+     * Certificat LinguaKlar vu par tous (forme de l'interface, src/integration/certificates.ts) : status valid ou revoked
      * (revokedAt, revokedReason) ; holderName : nom figé à la délivrance.
      */
     public record PublicCertificate(String code, String status, String holderName, String levelCode, String issuedAt,
@@ -299,10 +299,10 @@ public class CertificateResource {
                                    String status, String deadline, boolean restricted, boolean acceptsNewLearners,
                                    String levelMessage, String newLearnerMessage) {}
 
-    /** Certificat du compte : LinguaKarl ({@link MyLinguakarlCertificate}) ou externe ({@link MyExternalCertificate}). */
+    /** Certificat du compte : LinguaKlar ({@link MyLinguaklarCertificate}) ou externe ({@link MyExternalCertificate}). */
     public interface MyCertificate {}
 
-    public record MyLinguakarlCertificate(UUID id, String kind, String levelCode, String status, String code,
+    public record MyLinguaklarCertificate(UUID id, String kind, String levelCode, String status, String code,
                                           String holderName, String issuedAt, String examTitle, List<SkillScore> skills,
                                           String revokedAt, String revokedReason) implements MyCertificate {}
 

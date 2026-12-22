@@ -129,7 +129,7 @@ class ContractRoutesTest {
      * Routes sans session : santé, langues publiées (vitrine), emplacements publicitaires des fiches gratuites (EVO-090)
      * et demande d’inscription publique (vague 3, EVO-016), seule écriture sans session, protégée par l’anti-robot et les
      * débits d’Identités ; rôles ouverts à l’inscription (EVO-092) ; écoles cherchées et école d’un code d’invitation,
-     * lues à l’inscription (EVO-098), sans nom de personne ; certificat LinguaKarl d’un code, vérifié par tout le monde
+     * lues à l’inscription (EVO-098), sans nom de personne ; certificat LinguaKlar d’un code, vérifié par tout le monde
      * (EVO-108), avec le seul nom figé du titulaire.
      */
     @Test

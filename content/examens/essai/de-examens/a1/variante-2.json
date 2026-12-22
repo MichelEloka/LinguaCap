@@ -3,9 +3,9 @@
   "key": "a1-2",
   "label": "Sujet B",
   "title": "Essai · Sport",
-  "description": "Examen d’essai de la recette : une partie par épreuve (Lesen, Hören, Schreiben et Sprechen, 5 minutes chacune) ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKarl n’est affilié à aucun organisme certificateur.",
+  "description": "Examen d’essai de la recette : une partie par épreuve (Lesen, Hören, Schreiben et Sprechen, 5 minutes chacune) ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaKlar n’est affilié à aucun organisme certificateur.",
   "sources": [
-    "Épreuves originales LinguaKarl, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+    "Épreuves originales LinguaKlar, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
   ],
   "audioProfile": "a1-suite",
   "layer": "content/examens/source/_essai/a1/variante-2.mjs",

@@ -334,6 +334,9 @@ class SchoolDatabaseTest {
         UUID userId = UUID.randomUUID();
         invitations.markSent(row.id(), userId, principal, false, "");
         identities.activate(userId, email, "");
+        // EVO-134 : invité par une école, il y entre à la validation de l'administration.
+        assertNull(schools.membership(userId));
+        InvitationReviewDatabaseTest.approveInvited(identities, userId);
         assertEquals("active", schools.membership(userId).status());
         assertEquals("learner", schools.membership(userId).role());
         assertEquals(principal, teacherOf(userId));

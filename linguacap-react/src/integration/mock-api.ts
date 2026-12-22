@@ -1,5 +1,5 @@
 /*
- * Simulateur en mémoire de l'API LinguaKarl, pour développer les écrans sans services (`npm run dev:mock`).
+ * Simulateur en mémoire de l'API LinguaKlar, pour développer les écrans sans services (`npm run dev:mock`).
  *
  * - Chargé seulement en développement quand VITE_LINGUACAP_MOCK=1 (voir api.ts) : jamais dans un build.
  * - Rôle choisi par `?as=eleve-autonome | eleve-suivi | eleve-parcours | professeur | professeur-nouveau | admin | equipe`,
@@ -3749,9 +3749,9 @@ const routes: Route[] = [
 function actorOf(token: string | undefined): UserRec {
   const role = token?.startsWith('mock-') ? token.slice(5) : '';
   const user = mockAccounts[role] ? userById(mockAccounts[role]) : undefined;
-  // Session Google sans compte LinguaKarl (EVO-097) : comme Identités, l'inscription reste à terminer.
+  // Session Google sans compte LinguaKlar (EVO-097) : comme Identités, l'inscription reste à terminer.
   if (!user && role === 'google-nouveau') {
-    throw new HttpError(403, 'SIGNUP_REQUIRED', 'Terminez votre inscription pour ouvrir votre espace LinguaKarl.');
+    throw new HttpError(403, 'SIGNUP_REQUIRED', 'Terminez votre inscription pour ouvrir votre espace LinguaKlar.');
   }
   if (!user) throw new HttpError(401, 'UNAUTHENTICATED', 'Session requise.');
   if (user.status === 'disabled' && !user.selfDeactivatedAt) throw forbidden('Ce compte est désactivé.');
@@ -3798,7 +3798,7 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * EVO-102 : mineurs et suiveurs, pièces d'identité (`mock-minors`, juste après `mock-consent` : il complète `GET /me`, la
  * fiche d'un compte, les suppressions et la cloche par `next()`, avant `mock-account` et `mock-followers`, dont il
  * fournit le badge « Identité vérifiée » et l'échéance du suiveur).
- * Certificats LinguaKarl et professeurs certifiés (EVO-108 à EVO-111) : vérification publique d'un code, certificats du
+ * Certificats LinguaKlar et professeurs certifiés (EVO-108 à EVO-111) : vérification publique d'un code, certificats du
  * compte, dépôt et vérification des certificats externes, « Devenir professeur » (`mock-certificates`, avant mock-account,
  * mock-exams et mock-directory : il complète `GET /me`, garde la correction des examens de passage, l'annuaire, les
  * demandes de suivi et les invitations, et ajoute ses « À traiter » à la cloche par `next()`).
@@ -3827,6 +3827,8 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-exchanges', import('./mock-exchanges')), load('mock-practice', import('./mock-practice')),
     load('mock-cards', import('./mock-cards')), load('mock-profile', import('./mock-profile')),
     load('mock-streak', import('./mock-streak')), load('mock-presence', import('./mock-presence')),
+    // EVO-119 : aide contextuelle (routes propres) ; EVO-130 : statistiques de l'élève (routes propres).
+    load('mock-help', import('./mock-help')), load('mock-stats', import('./mock-stats')),
     // Lot B (EVO-121, EVO-123) : jeux, défis, mot du jour, classements (après mock-cards, dont il lit les sources).
     load('mock-games', import('./mock-games')),
   ]).then((lists) => lists.flat());
@@ -3838,7 +3840,7 @@ function loadExtensions(): Promise<Route[]> {
  * la passerelle (`Gateway.RESTRICTED_ROUTES`) : toute autre route répond 403 `ACCOUNT_RESTRICTED`.
  */
 export const RESTRICTED_ROUTES: readonly string[] = ['GET /me', 'GET /me/deletion', 'POST /me/deletion', 'POST /me/deletion/cancel',
-  'GET /me/export', 'POST /me/signup/withdraw', 'POST /me/reactivation'];
+  'GET /me/export', 'POST /me/signup/withdraw', 'POST /me/reactivation', 'GET /me/invitation'];
 /**
  * Routes lues sans session, comme à la passerelle : santé, langues publiées (vitrine), annonces des fiches publiques
  * (EVO-090), rôles ouverts à l'inscription (EVO-092) et demande d'inscription publique.
@@ -3847,10 +3849,10 @@ const PUBLIC_ROUTES: readonly string[] = ['GET /health', 'GET /public/languages'
   'POST /public/signup'];
 /** Écoles de l'inscription (EVO-098), lues sans session : recherche par nom et école d'un code d'invitation. */
 const PUBLIC_SCHOOLS = /^\/public\/schools(\/code\/[^/]+)?$/;
-/** Vérification d'un certificat LinguaKarl par son code, sans session (page publique `/certificat/<code>`). */
+/** Vérification d'un certificat LinguaKlar par son code, sans session (page publique `/certificat/<code>`). */
 const PUBLIC_CERTIFICATES = /^\/public\/certificates\/[^/]+$/;
 const restrictedMessages: Record<string, string> = {
-  pending_approval: 'Votre demande d’inscription attend la validation de l’équipe LinguaKarl.',
+  pending_approval: 'Votre demande d’inscription attend la validation de l’équipe LinguaKlar.',
   deletion_scheduled: 'La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.',
   deactivated: 'Vous avez désactivé ce compte : réactivez-le pour retrouver votre espace.',
 };
@@ -4356,7 +4358,7 @@ const V4_DETAILS: Record<string, MockV4Detail> = {
     ],
   },
   'a1-hallo-nachsprechen': {
-    lesson: { title: 'Nachsprechen — Répéter', description: 'Écoutez chaque phrase, puis répétez-la à voix haute avec le bouton « Parler ». Votre navigateur reconnaît ce que vous dites et LinguaKarl le compare à la phrase modèle.\n\nAprès trois essais, vous pouvez passer à la suite : la phrase sera notée « à revoir ». Sans reconnaissance vocale, enregistrez-vous pour votre professeur.' },
+    lesson: { title: 'Nachsprechen — Répéter', description: 'Écoutez chaque phrase, puis répétez-la à voix haute avec le bouton « Parler ». Votre navigateur reconnaît ce que vous dites et LinguaKlar le compare à la phrase modèle.\n\nAprès trois essais, vous pouvez passer à la suite : la phrase sera notée « à revoir ». Sans reconnaissance vocale, enregistrez-vous pour votre professeur.' },
     transcript: null,
     questions: [
       speak('s1', 'Guten Morgen!', 'Le « g » de « Guten » est toujours dur, comme dans « gâteau » ; le « r » de « Morgen » se prononce au fond de la gorge.'),
@@ -4910,7 +4912,7 @@ Object.assign(VOCABULARY, B1_VOCABULARY);
 const keyword = (word: string, translation: string, article: FilmKeyword['article'] = null, plural: string | null = null, note: string | null = null): FilmKeyword =>
   ({ word, article, plural, translation, note });
 const DW_CREDIT = 'Film : Nicos Weg, Deutsche Welle (Deutsch lernen mit der DW), lecteur YouTube';
-const DW_LICENSE = 'Vidéo de la Deutsche Welle lue dans le lecteur officiel de YouTube, jamais copiée. Questions, résumés et explications : contenus LinguaKarl originaux.';
+const DW_LICENSE = 'Vidéo de la Deutsche Welle lue dans le lecteur officiel de YouTube, jamais copiée. Questions, résumés et explications : contenus LinguaKlar originaux.';
 const DW_COURSE = 'https://learngerman.dw.com/de/nicos-weg/c-36519687';
 
 function cineFilm(level: LevelCode, videoId: string, minutes: number, description: string, sequences: Omit<FilmSequenceFields, 'position'>[]): FilmRec {

@@ -19,7 +19,7 @@
  * Qui traite (Q7) : l'administration pour tout ; les comptes avec permission Catalogue pour les erreurs de contenu et
  * les sons ou images défectueux d'une activité, hors examen ; la modération des messages à l'administration seule. Un
  * signalement n'est vu que de son auteur et de l'équipe qui le traite ; pour le signaleur, les réponses sont signées
- * « L'équipe LinguaKarl » (`authorRole: "team"`). Avis au signaleur : catégorie `report`, genres `report_answered` et
+ * « L'équipe LinguaKlar » (`authorRole: "team"`). Avis au signaleur : catégorie `report`, genres `report_answered` et
  * `report_resolved`, lien `/espace/signalements?report=<id>`.
  *
  * Ce module contient les types, les libellés et le relevé du contexte technique (aucun appel réseau).
@@ -44,7 +44,7 @@ export type ReportStatus = 'new' | 'in_progress' | 'resolved' | 'rejected';
 export type ReportResolution = 'fixed' | 'duplicate' | 'not_reproducible' | 'not_an_issue' | 'moderated' | 'other';
 export const chosenResolutions: readonly ReportResolution[] = ['fixed', 'duplicate', 'not_reproducible', 'not_an_issue', 'other'];
 export type ReportRole = 'learner' | 'teacher' | 'follower' | 'staff' | 'admin';
-/** Auteur d'une étape : `team` pour le signaleur (réponse signée « L'équipe LinguaKarl »). */
+/** Auteur d'une étape : `team` pour le signaleur (réponse signée « L'équipe LinguaKlar »). */
 export type ReportEventRole = ReportRole | 'team';
 
 /**

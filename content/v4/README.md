@@ -1,6 +1,6 @@
-# LinguaKarl · Cours d’allemand V4
+# LinguaKlar · Cours d’allemand V4
 
-La V4 est le parcours officiel A1 et A2 de LinguaKarl. En A1, l’élève commence par l’alphabet, les sons et l’épellation. En A2, il reprend ses acquis pour raconter, expliquer une décision et gérer des échanges courants. Chaque niveau comprend un diagnostic, un bilan intermédiaire et un examen blanc portant sur l’écoute, la lecture, l’écrit et l’oral.
+La V4 est le parcours officiel A1 et A2 de LinguaKlar. En A1, l’élève commence par l’alphabet, les sons et l’épellation. En A2, il reprend ses acquis pour raconter, expliquer une décision et gérer des échanges courants. Chaque niveau comprend un diagnostic, un bilan intermédiaire et un examen blanc portant sur l’écoute, la lecture, l’écrit et l’oral.
 
 ## Ce que la V4 apporte
 
@@ -42,7 +42,7 @@ Les durées estiment le temps de travail actif. Les révisions et évaluations c
 
 Décompressez l’archive et ouvrez `A1.html` ou `A2.html` dans un navigateur. Les leçons, les MP3, les transcriptions, les lexiques, les missions et les réponses commentées sont accessibles hors ligne. Pour les écoutes, repérez d’abord la situation, puis réécoutez avec un objectif précis avant d’ouvrir la transcription.
 
-Le kit contient aussi les fichiers JSON et l’importeur LinguaKarl. Avec Node.js 22 ou supérieur, ouvrez un terminal à la racine du dossier décompressé.
+Le kit contient aussi les fichiers JSON et l’importeur LinguaKlar. Avec Node.js 22 ou supérieur, ouvrez un terminal à la racine du dossier décompressé.
 
 ```powershell
 node infra/content/check-content.mjs
@@ -62,6 +62,6 @@ La V4 est produite à partir des sources du dépôt (`content/base/de`, `content
 ## Sources et crédits
 
 - Les objectifs de communication et le choix du vocabulaire suivent les repères du CECRL et les listes A1 et A2 du Goethe-Institut. [CECRL](https://www.coe.int/fr/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale) · [Goethe A1](https://www.goethe.de/de/spr/prf/ueb/pa1.html) · [Goethe A2](https://www.goethe.de/de/spr/prf/ueb/pa2.html)
-- *Deutsch im Blick* et *Der und mehr* ont guidé le choix des situations et leur progression. *Grimm Grammar* a servi à vérifier l’ordre des mots et le cas des compléments des verbes avec préposition. Les dialogues, documents, exercices, explications et lexiques V4 ont été rédigés pour LinguaKarl. [Deutsch im Blick](https://www.coerll.utexas.edu/dib/) · [Der und mehr](https://www.kennesaw.de/learn/introductory-courses) · [Grimm Grammar, ordre des mots](https://coerll.utexas.edu/gg/pr/con_06.html) · [Grimm Grammar, verbes et prépositions](https://coerll.utexas.edu/gg/pr/vphr_01.html)
+- *Deutsch im Blick* et *Der und mehr* ont guidé le choix des situations et leur progression. *Grimm Grammar* a servi à vérifier l’ordre des mots et le cas des compléments des verbes avec préposition. Les dialogues, documents, exercices, explications et lexiques V4 ont été rédigés pour LinguaKlar. [Deutsch im Blick](https://www.coerll.utexas.edu/dib/) · [Der und mehr](https://www.kennesaw.de/learn/introductory-courses) · [Grimm Grammar, ordre des mots](https://coerll.utexas.edu/gg/pr/con_06.html) · [Grimm Grammar, verbes et prépositions](https://coerll.utexas.edu/gg/pr/vphr_01.html)
 - Les audios combinent des extraits natifs de *Deutsch im Blick* (CC BY 4.0) et les voix allemandes Thorsten et Kerstin. Tout le niveau A1 est lu lentement, les modèles à répéter, les dictées et les lexiques A1 au débit le plus posé ; les échanges A2 ont des répliques plus longues et un débit plus soutenu. Les lexiques sont lus par Thorsten, plus intelligible que Kerstin sur des mots isolés. Les sources et licences des médias sont détaillées dans `content/de/media/credits.json`. [Fiche Thorsten](https://huggingface.co/rhasspy/piper-voices/blob/cf910fb59f1d79ab3b625a63993a108751c6c25d/de/de_DE/thorsten/medium/MODEL_CARD) · [Fiche Kerstin](https://huggingface.co/rhasspy/piper-voices/blob/cf910fb59f1d79ab3b625a63993a108751c6c25d/de/de_DE/kerstin/medium/MODEL_CARD)
 - Les illustrations composées utilisent les pictogrammes Lucide (licence ISC).

@@ -22,7 +22,7 @@ import org.linguacap.tracking.NotificationFeed.Lookup;
 
 /**
  * Avis, « À traiter » et journal des certificats et des professeurs certifiés (EVO-108 à EVO-111) : certificat
- * LinguaKarl délivré ou retiré, certificat externe vérifié ou refusé (avec le motif), demande « Devenir professeur »,
+ * LinguaKlar délivré ou retiré, certificat externe vérifié ou refusé (avec le motif), demande « Devenir professeur »,
  * rappels et échéance du certificat des professeurs ; catégories certificate et teacher jamais masquables ; élève devenu
  * professeur annoncé à son ancien référent, à ses suiveurs et au principal, jamais à lui-même.
  */
@@ -101,21 +101,21 @@ class CertificationNotificationTest {
         Avis holder = avis.get(0);
         assertEquals(NORA, holder.recipientId());
         assertEquals("certificate_issued", holder.kind());
-        assertEquals("Votre certificat LinguaKarl B1 est délivré", holder.title());
+        assertEquals("Votre certificat LinguaKlar B1 est délivré", holder.title());
         assertTrue(holder.body().contains("Code de vérification : " + CODE), holder.body());
         assertEquals("/espace/profil?onglet=certificats", holder.link());
         assertEquals(NORA, holder.learnerId());
         Avis teacher = avis.get(1);
         assertEquals(WEBER, teacher.recipientId());
         assertEquals("certificate_issued", teacher.kind());
-        assertEquals("Nora Lefèvre a obtenu le certificat LinguaKarl B1", teacher.title());
+        assertEquals("Nora Lefèvre a obtenu le certificat LinguaKlar B1", teacher.title());
         assertEquals("/espace/eleves/" + NORA, teacher.link());
 
         List<Avis> alone = avis("identity.certificate_issued", NORA, issued(null));
         assertEquals(List.of(NORA), alone.stream().map(Avis::recipientId).toList(), "Élève autonome : lui seul");
         ObjectNode odd = issued(null).put("code", "<script>").put("levelCode", "Z9");
         Avis fallback = avis("identity.certificate_issued", NORA, odd).get(0);
-        assertEquals("Votre certificat LinguaKarl est délivré", fallback.title());
+        assertEquals("Votre certificat LinguaKlar est délivré", fallback.title());
         assertFalse(fallback.body().contains("<script>"), "Un code mal formé n'est jamais cité");
     }
 
@@ -127,7 +127,7 @@ class CertificationNotificationTest {
         assertEquals(1, avis.size());
         assertEquals(NORA, avis.get(0).recipientId());
         assertEquals("certificate_revoked", avis.get(0).kind());
-        assertEquals("Votre certificat LinguaKarl B1 a été retiré", avis.get(0).title());
+        assertEquals("Votre certificat LinguaKlar B1 a été retiré", avis.get(0).title());
         assertTrue(avis.get(0).body().contains(CODE));
         // Titulaire devenu professeur : sans élève dans l'enveloppe, toujours prévenu.
         assertEquals(List.of(NORA), avis("identity.certificate_revoked", null, data).stream().map(Avis::recipientId).toList());
@@ -173,7 +173,7 @@ class CertificationNotificationTest {
         assertEquals(1, yes.size());
         assertEquals(NORA, yes.get(0).recipientId());
         assertEquals("teacher_application_approved", yes.get(0).kind());
-        assertEquals("Vous êtes désormais professeur sur LinguaKarl", yes.get(0).title());
+        assertEquals("Vous êtes désormais professeur sur LinguaKlar", yes.get(0).title());
         assertEquals("/espace/profil", yes.get(0).link());
 
         List<Avis> no = avis("identity.teacher_application_refused", NORA, approved.deepCopy()
@@ -282,7 +282,7 @@ class CertificationNotificationTest {
                 JournalRules.summary("identity.language_certificate_refused", external(), ADMIN, WEBER));
         assertEquals("a envoyé un certificat de langue",
                 JournalRules.summary("identity.language_certificate_submitted", external(), WEBER, WEBER));
-        assertEquals("a retiré un certificat LinguaKarl",
+        assertEquals("a retiré un certificat LinguaKlar",
                 JournalRules.summary("identity.certificate_revoked", JSON.createObjectNode(), ADMIN, NORA));
         assertEquals("a accepté une demande pour devenir professeur",
                 JournalRules.summary("identity.teacher_application_approved", JSON.createObjectNode(), ADMIN, NORA));

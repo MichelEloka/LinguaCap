@@ -1,12 +1,12 @@
 /**
- * Les deux logos LinguaKarl (anciennement LinguaCap), aux couleurs de la charte « Cahier » (encre et vert sapin) :
- * - le logo complet (Logo) : le L, le livre ouvert et « LinguaKarl », image /brand/linguakarl-wordmark.png (l'ancien
+ * Les deux logos LinguaKlar (anciennement LinguaCap), aux couleurs de la charte « Cahier » (encre et vert sapin) :
+ * - le logo complet (Logo) : le L, le livre ouvert et « LinguaKlar », image /brand/linguaklar-wordmark.png (l'ancien
  *   fichier /brand/linguacap-wordmark.png porte le même dessin, pour les courriels déjà envoyés) ;
  * - la miniature (LogoMark) : le L et ses deux vagues dans un carré vert, dessin vectoriel (favicon, icônes, barre
  *   latérale repliée, petits écrans), couleurs prises dans les jetons (.lc-mark).
  */
-const WORDMARK = '/brand/linguakarl-wordmark.png';
-const WORDMARK_RATIO = 579 / 144;
+const WORDMARK = '/brand/linguaklar-wordmark.png';
+const WORDMARK_RATIO = 576 / 144;
 
 export function LogoMark({ size = 28, className }: { size?: number; className?: string }) {
   return (
@@ -21,7 +21,7 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
 }
 
 /** Logo complet ; size garde l'échelle de la miniature voisine (28 : en-tête, 22 : pied de page). */
-export function Logo({ size = 28, className, alt = 'LinguaKarl' }: { size?: number; className?: string; alt?: string }) {
+export function Logo({ size = 28, className, alt = 'LinguaKlar' }: { size?: number; className?: string; alt?: string }) {
   const width = Math.round(size * 5.8);
   return (
     <img className={`lc-logo${className ? ` ${className}` : ''}`} src={WORDMARK} alt={alt} width={width}

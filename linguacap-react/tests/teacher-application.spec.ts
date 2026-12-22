@@ -1,7 +1,7 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 
 // « Devenir professeur » (EVO-108 à EVO-111) sur le simulateur (`npm run dev:mock`) : élève majeur titulaire d'un certificat
-// LinguaKarl B1 (Hugo Petit) : demande contrôlée, « À traiter » de l'administration, refus motivé, nouvelle demande acceptée,
+// LinguaKlar B1 (Hugo Petit) : demande contrôlée, « À traiter » de l'administration, refus motivé, nouvelle demande acceptée,
 // le compte devient professeur (certificat gardé, qualification B1) ; élève de moins de 15 ans (Nora) : demande impossible,
 // raison claire ; 390 px.
 test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
@@ -21,14 +21,14 @@ async function apply(page: Page, button: string) {
   await expect(card.getByRole('alert')).toHaveText('Confirmez que vous êtes majeur pour devenir professeur.');
   await card.getByLabel('J’ai 18 ans ou plus').check();
   await card.getByRole('button', { name: 'Envoyer ma demande' }).click();
-  await expect(page.getByRole('status').getByText('Demande envoyée : l’équipe LinguaKarl vous répondra dans votre cloche.')).toBeVisible();
+  await expect(page.getByRole('status').getByText('Demande envoyée : l’équipe LinguaKlar vous répondra dans votre cloche.')).toBeVisible();
   await expect(card).toContainText(/Demande envoyée le /);
 }
 
 test('élève majeur certifié B1 : demande, refus motivé, nouvelle demande acceptée, le compte devient professeur', async ({ page }) => {
   await page.goto('/espace/profil?onglet=certificats&as=eleve-autonome&reset=1');
   const card = applyCard(page);
-  await expect(card).toContainText('Votre certificat B1 vous permettrait d’enseigner les niveaux A1 et A2 sur LinguaKarl.', FIRST_LOAD);
+  await expect(card).toContainText('Votre certificat B1 vous permettrait d’enseigner les niveaux A1 et A2 sur LinguaKlar.', FIRST_LOAD);
   await card.getByRole('button', { name: 'Demander à devenir professeur' }).click();
   await expect(card).toContainText('Votre compte devient un compte de professeur ; votre parcours d’élève s’arrête.');
   await expect(card.getByText('Allemand')).toBeVisible();
@@ -67,7 +67,7 @@ test('élève majeur certifié B1 : demande, refus motivé, nouvelle demande acc
 
   // Acceptée : conséquences annoncées, le compte devient professeur.
   await page.goto('/espace/utilisateurs?onglet=demandes&as=supra-admin');
-  await expect(page.getByRole('tab', { name: /Demandes d’inscription/ })).toContainText('3', FIRST_LOAD);
+  await expect(page.getByRole('tab', { name: /Demandes d’inscription/ })).toContainText('5', FIRST_LOAD);
   await panel.getByRole('button', { name: 'Accepter la demande de Hugo Petit' }).click();
   const approve = page.getByRole('dialog', { name: 'Accepter la demande de Hugo Petit ?' });
   await expect(approve).toContainText('Son parcours d’élève s’arrête');
@@ -89,7 +89,7 @@ test('élève de moins de 15 ans : demande impossible, raison claire ; 390 px sa
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/espace/profil?onglet=certificats&as=eleve-parcours&reset=1');
   await expect(page.getByRole('article', { name: 'Certificat B1' })).toBeVisible(FIRST_LOAD);
-  await expect(applyCard(page)).toContainText('Il faut être majeur pour devenir professeur sur LinguaKarl.');
+  await expect(applyCard(page)).toContainText('Il faut être majeur pour devenir professeur sur LinguaKlar.');
   await expect(applyCard(page).getByRole('button')).toHaveCount(0);
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   await page.goto('/espace/profil?onglet=certificats&as=eleve-autonome');

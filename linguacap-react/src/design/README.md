@@ -1,6 +1,6 @@
-# Charte d’interface LinguaKarl · « Cahier » (décembre 2026)
+# Charte d’interface LinguaKlar · « Cahier » (décembre 2026)
 
-LinguaKarl est une **application** (pas un site) : écrans denses mais aérés, composants d’application, retours immédiats.
+LinguaKlar est une **application** (pas un site) : écrans denses mais aérés, composants d’application, retours immédiats.
 Tout écran doit sembler appartenir au même produit. La charte « Cahier » remplace l’ancienne (bleu vif, dégradés, lueurs) :
 **papier et encre, une seule couleur d’accent, des filets plutôt que des ombres, une typographie qui porte le caractère**.
 Rien de ce qu’on voit partout dans les interfaces générées : pas d’étincelles, pas de dégradés, pas de halos, pas de verre dépoli.
@@ -31,7 +31,7 @@ Rien de ce qu’on voit partout dans les interfaces générées : pas d’étinc
 - **Classes de base** ([styles.css](../styles.css)) : `.btn` + `.btn-primary | .btn-secondary/.btn-outline | .btn-soft |
   .btn-ghost | .btn-danger`, tailles `.btn-sm`, `.btn-lg`, `.btn-block` ; `.icon-button` ; `.text-link` ; `.badge` +
   `.badge-neutral|blue|green|amber|violet|red` ; `.panel` ; `.stat-card` ; champs natifs déjà stylés ; `.inline-message` ;
-  `.eyebrow` ; `.page-heading` ; `.sr-only` ; logo complet `<Logo />` (le L, le livre ouvert et « LinguaKarl », encre et vert sapin) et
+  `.eyebrow` ; `.page-heading` ; `.sr-only` ; logo complet `<Logo />` (le L, le livre ouvert et « LinguaKlar », encre et vert sapin) et
   miniature `<LogoMark />` (le L et ses deux vagues dans un carré vert) ([Logo.tsx](../components/Logo.tsx)) : les deux
   logos d’origine, recolorés à la charte.
 - **Composants** :

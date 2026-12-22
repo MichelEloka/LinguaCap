@@ -200,7 +200,7 @@ public class SchoolResource {
 
     /**
      * Logo de l'école (principal) { photoId } : image déposée avant par la route de la photo de profil (sans l'associer
-     * au profil) ; photoId null retire le logo. Montré aux membres à côté du logo de LinguaKarl.
+     * au profil) ; photoId null retire le logo. Montré aux membres à côté du logo de LinguaKlar.
      */
     @PUT
     @Path("/schools/{id}/logo")

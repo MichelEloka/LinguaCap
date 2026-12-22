@@ -84,7 +84,7 @@
               <rules>
                 <requireJavaVersion>
                   <version>[21,22)</version>
-                  <message>LinguaKarl se compile avec Java 21 (voir .java-version).</message>
+                  <message>LinguaKlar se compile avec Java 21 (voir .java-version).</message>
                 </requireJavaVersion>
                 <requireMavenVersion>
                   <version>[3.9.0,)</version>

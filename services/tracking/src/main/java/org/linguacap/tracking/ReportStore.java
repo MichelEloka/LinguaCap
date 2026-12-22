@@ -474,7 +474,7 @@ class ReportStore {
     }
 
     /**
-     * Réponse de l'équipe, visible du signaleur (signée « L'équipe LinguaKarl ») ; avis report_answered au signaleur,
+     * Réponse de l'équipe, visible du signaleur (signée « L'équipe LinguaKlar ») ; avis report_answered au signaleur,
      * jamais à l'auteur de la réponse.
      */
     static Replied reply(Connection connection, UUID id, Viewer actor, String text, UUID clientId) throws SQLException {

@@ -96,13 +96,13 @@ public class DirectoryResource {
     }
 
     /**
-     * Fiche de l'annuaire : availability open ou few (2 places ou moins) ; since : arrivée sur LinguaKarl ;
+     * Fiche de l'annuaire : availability open ou few (2 places ou moins) ; since : arrivée sur LinguaKlar ;
      * gradingDelayHours et courseCreationMode : réponses du questionnaire, ou null ; testAccount : compte de test
      * (EVO-058), jamais servi à un vrai compte ; learners : élèves suivis aujourd'hui ; average et reviewCount : moyenne
      * au dixième (null sans avis) et nombre des avis visibles de ses élèves (EVO-073) ; schoolName : nom de l'école
      * active dont il est membre (EVO-098), ou null, gardé pour la compatibilité ; school : cette école avec son logo et
      * sa couleur (EVO-105), ou null ; levels : niveaux enseignés, limités aux niveaux enseignables du certificat
-     * (EVO-109) ; certification : certificat vérifié du professeur (niveau, source linguakarl ou external), ou null.
+     * (EVO-109) ; certification : certificat vérifié du professeur (niveau, source linguaklar ou external), ou null.
      */
     public record DirectoryTeacher(UUID id, String displayName, String photoUrl, String bio, List<String> languages,
                                    List<String> levels, Integer gradingDelayHours, String courseCreationMode,
@@ -110,7 +110,7 @@ public class DirectoryResource {
                                    BigDecimal average, int reviewCount, String schoolName, DirectorySchool school,
                                    DirectoryCertification certification) {}
 
-    /** Certificat d'un professeur de l'annuaire (EVO-109) : level B1 à C2, source linguakarl ou external. */
+    /** Certificat d'un professeur de l'annuaire (EVO-109) : level B1 à C2, source linguaklar ou external. */
     public record DirectoryCertification(String level, String source) {}
 
     /** École d'un professeur de l'annuaire (EVO-105) : logoUrl null sans logo. */

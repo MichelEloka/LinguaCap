@@ -4,7 +4,7 @@
     <color name="status_bar">#F4F2EC</color>
     <color name="navigation_bar">#F4F2EC</color>
     <color name="splash_background">#F4F2EC</color>
-    <!-- Couleur de thème LinguaKarl (thème Android de l'application) : vert sapin, accent unique de la charte. -->
+    <!-- Couleur de thème LinguaKlar (thème Android de l'application) : vert sapin, accent unique de la charte. -->
     <color name="theme_color">#1F5B47</color>
     <!-- Fond de l'icône adaptative : vert sapin de favicon.svg. -->
     <color name="ic_launcher_background">#1F5B47</color>

@@ -32,10 +32,10 @@ import org.linguacap.tracking.FeedbackStore.ReplyRow;
 import org.linguacap.tracking.ReportResource.PersonView;
 
 /**
- * Avis et notes (EVO-091). Tout compte donne son avis sur LinguaKarl ou une fonctionnalité, note les contenus qu'il suit
- * et répond, de loin en loin, à « Recommanderiez-vous LinguaKarl ? » ; le serveur décide des invitations à noter, sur tous
+ * Avis et notes (EVO-091). Tout compte donne son avis sur LinguaKlar ou une fonctionnalité, note les contenus qu'il suit
+ * et répond, de loin en loin, à « Recommanderiez-vous LinguaKlar ? » ; le serveur décide des invitations à noter, sur tous
  * les appareils. L'administration seule (tout administrateur, sans droit délégable) lit la boîte de réception, répond,
- * marque « traité » et suit les indicateurs ; l'auteur lit les réponses signées « L'équipe LinguaKarl » dans « Mes
+ * marque « traité » et suit les indicateurs ; l'auteur lit les réponses signées « L'équipe LinguaKlar » dans « Mes
  * retours ». Indépendant des avis des testeurs (EVO-058) et des signalements (EVO-048).
  */
 @Path("/v1/feedback")
@@ -66,7 +66,7 @@ public class FeedbackResource {
     }
 
     /**
-     * Avis sur LinguaKarl (app) ou une fonctionnalité (feature, rubrique de son profil ou commune) : 201, ou 200 et le même
+     * Avis sur LinguaKlar (app) ou une fonctionnalité (feature, rubrique de son profil ou commune) : 201, ou 200 et le même
      * avis si clientId est rejoué ; 409 au-delà de 5 avis par jour.
      */
     @POST
@@ -114,13 +114,34 @@ public class FeedbackResource {
         Caller caller = directory.caller();
         String kind = FeedbackRules.promptKind(request == null ? null : request.targetKind());
         String ref = FeedbackRules.NPS.equals(kind) ? null : FeedbackRules.targetRef(kind, request.targetRef());
-        FeedbackStore.Decision decision = store.claim(caller.id(), caller.role(), kind, ref, OffsetDateTime.now(),
-                npsFirstDays);
-        return new PromptDecision(decision.ask(), decision.promptKey());
+        // EVO-127 : moment de la demande facultative (fin de module, de séance, de jeu, première utilisation).
+        String occasion = FeedbackRules.NPS.equals(kind) ? null : FeedbackRules.occasion(request.occasion());
+        if (FeedbackRules.NPS.equals(kind) && request.occasion() != null && !request.occasion().isBlank()) {
+            throw HttpError.badRequest("La note de recommandation n’a pas de moment.");
+        }
+        String game = FeedbackRules.NPS.equals(kind) ? null : FeedbackRules.game(occasion, kind, ref, request.game());
+        FeedbackStore.Decision decision = store.claim(caller.id(), caller.role(), kind, ref, occasion, game,
+                OffsetDateTime.now(), npsFirstDays);
+        return new PromptDecision(decision.ask(), decision.promptKey(), MessageResource.instant(decision.retryAfter()));
     }
 
     /**
-     * « Recommanderiez-vous LinguaKarl ? » de 0 à 10 : élève, professeur, suiveur (403 sinon) ; 201, ou 200 et la même
+     * « Plus tard » (l'invitation revient dans trois jours ; une demande de fin de séance ou de jeu revient simplement un
+     * autre jour) ou « Ne plus demander pour ceci » (EVO-127) sur une invitation montrée au compte (404 sinon).
+     */
+    @POST
+    @Path("/prompts/dismiss")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public PromptDismissal dismiss(PromptDismissRequest request) {
+        Caller caller = directory.caller();
+        String key = FeedbackRules.existingKey(request == null ? null : request.promptKey());
+        String choice = FeedbackRules.dismissChoice(request.choice());
+        FeedbackStore.Dismissal dismissal = store.dismiss(caller.id(), key, choice, OffsetDateTime.now(), npsFirstDays);
+        return new PromptDismissal(dismissal.promptKey(), dismissal.choice(), MessageResource.instant(dismissal.retryAfter()));
+    }
+
+    /**
+     * « Recommanderiez-vous LinguaKlar ? » de 0 à 10 : élève, professeur, suiveur (403 sinon) ; 201, ou 200 et la même
      * réponse si clientId est rejoué ; 409 si une réponse date de moins de 80 jours.
      */
     @POST
@@ -279,7 +300,7 @@ public class FeedbackResource {
     }
 
     /**
-     * Avis servi. Pour l'auteur : sans auteur ni drapeau de compte de test, réponses signées « L'équipe LinguaKarl ». Pour
+     * Avis servi. Pour l'auteur : sans auteur ni drapeau de compte de test, réponses signées « L'équipe LinguaKlar ». Pour
      * l'administration : auteur nommé (« Compte supprimé » après effacement), signataire nommé (« Ancien membre de
      * l'équipe » après son effacement).
      */
@@ -315,7 +336,12 @@ public class FeedbackResource {
     public record RatingRequest(String title, String levelCode, String languageId, String trackVersionId, Integer rating,
                                 List<String> reasons, String comment) {}
 
-    public record PromptRequest(String targetKind, String targetRef) {}
+    /** occasion et game : demandes facultatives (EVO-127), absents pour une invitation d'origine. */
+    public record PromptRequest(String targetKind, String targetRef, String occasion, String game) {}
+
+    public record PromptDismissRequest(String promptKey, String choice) {}
+
+    public record PromptDismissal(String promptKey, String choice, String retryAfter) {}
 
     public record NpsRequest(Integer score, String comment, String clientId) {}
 
@@ -339,7 +365,8 @@ public class FeedbackResource {
 
     public record MyFeedback(List<RatingView> ratings, List<FeedbackItem> items, NpsStatus nps) {}
 
-    public record PromptDecision(boolean ask, String promptKey) {}
+    /** retryAfter (EVO-127) : quand redemander (remise à plus tard, autre demande déjà faite ce jour-là), null sinon. */
+    public record PromptDecision(boolean ask, String promptKey, String retryAfter) {}
 
     public record NpsResponse(UUID id, int score, String comment, String createdAt) {}
 

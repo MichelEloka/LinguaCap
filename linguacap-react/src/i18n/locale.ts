@@ -1,5 +1,5 @@
 /**
- * Langue de l'interface (EVO-070) : français (langue d'écriture de LinguaKarl) ou anglais.
+ * Langue de l'interface (EVO-070) : français (langue d'écriture de LinguaKlar) ou anglais.
  *
  * La langue choisie est celle du profil (`nativeLanguage`, posée à la première connexion et modifiable dans les
  * préférences) ; ce navigateur la garde (`localStorage` « linguacap.locale ») pour l'appliquer dès le chargement, avant

@@ -292,7 +292,7 @@ export function MyTeacherReview({ token, teacherId, teacherName }: { token: stri
         <div className="rv-mine-given">
           <span className="rv-mine-head"><strong>Votre avis</strong><Stars value={mine.rating} size={15} /></span>
           {mine.comment && <p className="rv-item-text">« <span translate="no">{mine.comment}</span> »</p>}
-          {mine.hidden && <p className="rv-item-hidden"><EyeOff size={14} aria-hidden="true" /> L’équipe LinguaKarl a masqué cet avis : il n’est plus affiché ni compté.</p>}
+          {mine.hidden && <p className="rv-item-hidden"><EyeOff size={14} aria-hidden="true" /> L’équipe LinguaKlar a masqué cet avis : il n’est plus affiché ni compté.</p>}
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(true)}>
             <PencilLine size={15} aria-hidden="true" /> Modifier mon avis
           </button>

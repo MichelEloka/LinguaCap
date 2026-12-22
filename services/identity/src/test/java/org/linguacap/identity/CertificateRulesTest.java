@@ -22,14 +22,14 @@ import org.linguacap.common.Cefr;
 import org.linguacap.identity.TeacherRequestRules.TeacherFacts;
 
 /**
- * Certificats LinguaKarl et professeurs certifiés (EVO-108 à EVO-111) : codes et leur normalisation, délivrance,
+ * Certificats LinguaKlar et professeurs certifiés (EVO-108 à EVO-111) : codes et leur normalisation, délivrance,
  * contrôles des certificats externes, niveaux enseignables strictement inférieurs, qualification et délai des
  * professeurs déjà inscrits, rappels, « Devenir professeur », annuaire, droits et courriel.
  */
 class CertificateRulesTest {
     private static final OffsetDateTime NOW = OffsetDateTime.parse("2026-12-21T10:00:00Z");
     private static final LocalDate TODAY = LocalDate.parse("2026-12-21");
-    private static final String APP = "https://linguakarl.emichfer.org";
+    private static final String APP = "https://linguaklar.emichfer.org";
 
     private static int status(Executable action) {
         return assertThrows(WebApplicationException.class, action).getResponse().getStatus();
@@ -89,7 +89,7 @@ class CertificateRulesTest {
     // ---- Délivrance ----
 
     @Test
-    void unCertificatLinguaKarlPorteUnNiveauDeA1AB2() {
+    void unCertificatLinguaKlarPorteUnNiveauDeA1AB2() {
         assertEquals("B1", CertificateRules.issuedLevel(" b1 "));
         assertEquals(400, status(() -> CertificateRules.issuedLevel("C1")));
         assertEquals(400, status(() -> CertificateRules.issuedLevel(null)));
@@ -184,30 +184,30 @@ class CertificateRulesTest {
 
     @Test
     void laQualificationRetientLeMeilleurCertificat() {
-        CertificateRules.Qualification linguakarl = CertificateRules.qualification("teacher", "B1", null, false, null, NOW);
-        assertEquals("qualified", linguakarl.status());
-        assertEquals("B1", linguakarl.level());
-        assertEquals("linguakarl", linguakarl.source());
-        assertEquals(List.of("A1", "A2"), linguakarl.teachableLevels());
-        assertTrue(linguakarl.restricted());
-        assertTrue(linguakarl.acceptsNewLearners());
-        assertTrue(linguakarl.teaches("A2"));
-        assertFalse(linguakarl.teaches("B1"));
-        assertTrue(linguakarl.teaches(null), "un niveau inconnu ne limite rien");
-        assertEquals("Votre certificat B1 vous permet d’enseigner jusqu’au niveau A2.", linguakarl.levelMessage());
-        assertNull(linguakarl.newLearnerMessage());
+        CertificateRules.Qualification linguaklar = CertificateRules.qualification("teacher", "B1", null, false, null, NOW);
+        assertEquals("qualified", linguaklar.status());
+        assertEquals("B1", linguaklar.level());
+        assertEquals("linguaklar", linguaklar.source());
+        assertEquals(List.of("A1", "A2"), linguaklar.teachableLevels());
+        assertTrue(linguaklar.restricted());
+        assertTrue(linguaklar.acceptsNewLearners());
+        assertTrue(linguaklar.teaches("A2"));
+        assertFalse(linguaklar.teaches("B1"));
+        assertTrue(linguaklar.teaches(null), "un niveau inconnu ne limite rien");
+        assertEquals("Votre certificat B1 vous permet d’enseigner jusqu’au niveau A2.", linguaklar.levelMessage());
+        assertNull(linguaklar.newLearnerMessage());
 
         CertificateRules.Qualification external = CertificateRules.qualification("teacher", "B2", "C1", true, NOW, NOW);
         assertEquals(List.of("C1", "external", "qualified"), List.of(external.level(), external.source(),
                 external.status()));
         assertEquals(List.of("A1", "A2", "B1", "B2"), external.teachableLevels());
-        // À niveau égal, le certificat LinguaKarl est montré.
-        assertEquals("linguakarl", CertificateRules.qualification("teacher", "B2", "B2", false, null, NOW).source());
-        // Un certificat LinguaKarl A2 ne permet pas d'enseigner.
+        // À niveau égal, le certificat LinguaKlar est montré.
+        assertEquals("linguaklar", CertificateRules.qualification("teacher", "B2", "B2", false, null, NOW).source());
+        // Un certificat LinguaKlar A2 ne permet pas d'enseigner.
         assertEquals("missing", CertificateRules.qualification("teacher", "A2", null, false, null, NOW).status());
 
-        var view = linguakarl.view();
-        assertEquals(new IdentityResource.TeachingQualification("B1", "linguakarl", List.of("A1", "A2"), "qualified",
+        var view = linguaklar.view();
+        assertEquals(new IdentityResource.TeachingQualification("B1", "linguaklar", List.of("A1", "A2"), "qualified",
                 null), view);
     }
 
@@ -296,7 +296,7 @@ class CertificateRulesTest {
     // ---- Devenir professeur ----
 
     @Test
-    void devenirProfesseurDemandeUnCertificatLinguaKarlB1EtLaMajorite() {
+    void devenirProfesseurDemandeUnCertificatLinguaKlarB1EtLaMajorite() {
         Set<String> open = Set.of("de");
         Account learner = learner(false);
         CertificateRules.Application application = CertificateRules.checkApplication(learner,
@@ -345,7 +345,7 @@ class CertificateRulesTest {
         assertEquals(List.of(), TeacherRequestRules.reasons(certified));
         var card = TeacherRequestRules.card(certified);
         assertEquals(List.of("A1", "A2"), card.levels());
-        assertEquals(new DirectoryResource.DirectoryCertification("B1", "linguakarl"), card.certification());
+        assertEquals(new DirectoryResource.DirectoryCertification("B1", "linguaklar"), card.certification());
         assertTrue(TeacherRequestRules.listedFor(certified, "de", "A2"));
         assertFalse(TeacherRequestRules.listedFor(certified, "de", "B1"), "niveau hors certificat");
 
@@ -388,7 +388,7 @@ class CertificateRulesTest {
     void leCourrielDuCertificatMeneASaPagePublique() {
         Mailer.Message message = Mailer.compose(Mailer.Kind.CERTIFICATE_ISSUED,
                 Map.of("level", "B1", "code", "LK-B1-7KQ4-M2XA"), APP);
-        assertEquals("Votre certificat LinguaKarl B1 est délivré", message.subject());
+        assertEquals("Votre certificat LinguaKlar B1 est délivré", message.subject());
         assertTrue(message.text().contains("LK-B1-7KQ4-M2XA"));
         assertTrue(message.html().contains(APP + "/certificat/LK-B1-7KQ4-M2XA"));
         assertTrue(Arrays.stream(Mailer.Kind.values()).anyMatch(kind -> kind.code.equals("certificate_issued")));

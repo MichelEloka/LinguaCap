@@ -63,8 +63,8 @@ const kindCopy: Record<EditorKind, { published: string; create: string; empty: s
     modules: '', publishNote: 'Elle remplacera la banque d’examens publiée du niveau',
   },
   mock: {
-    published: 'Banques publiées', create: '', empty: 'Aucun examen blanc pour ce niveau : seuls les modèles LinguaKarl sont proposés.',
-    hint: 'Les examens blancs de l’espace exercices : sujets originaux LinguaKarl au format exact des certifications (Goethe-Zertifikat, telc, ÖSD). Lecture seule : les sujets se modifient par les sources du contenu et l’import. Aucun sujet officiel, aucune affiliation.',
+    published: 'Banques publiées', create: '', empty: 'Aucun examen blanc pour ce niveau : seuls les modèles LinguaKlar sont proposés.',
+    hint: 'Les examens blancs de l’espace exercices : sujets originaux LinguaKlar au format exact des certifications (Goethe-Zertifikat, telc, ÖSD). Lecture seule : les sujets se modifient par les sources du contenu et l’import. Aucun sujet officiel, aucune affiliation.',
     modules: '', publishNote: 'Elle remplacera la banque d’examens blancs publiée du niveau',
   },
 };
@@ -783,7 +783,7 @@ function ExamVersionEditor({ token, version, checks, onChanged }: {
             <div><dt>Durée</dt><dd>{formatMinutes(version.variants[0]?.sections.reduce((sum, section) => sum + section.minutes, 0) ?? 0)}</dd></div>
           </dl>
           <Callout tone="info" title="Lecture seule">Les sujets se modifient dans les sources du contenu, puis par l’import. {mock
-            ? 'Sujets originaux LinguaKarl au format exact de chaque certification, nommé sans logo ; aucun sujet officiel, aucune affiliation.'
+            ? 'Sujets originaux LinguaKlar au format exact de chaque certification, nommé sans logo ; aucun sujet officiel, aucune affiliation.'
             : 'Format de type Goethe-Zertifikat, telc, ÖSD ; aucun sujet officiel, aucune affiliation.'}</Callout>
           {issues.length > 0 && (
             <Callout tone="warning" title={`${issues.length} point${issues.length > 1 ? 's' : ''} à corriger avant publication`}>

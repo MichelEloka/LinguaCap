@@ -112,15 +112,15 @@ test('administration : file, « Voir dans l’activité », prise en charge, ré
   await expect(detail.getByText('Résolu · Corrigé').first()).toBeVisible();
   await expect(detail.getByRole('button', { name: 'Rouvrir' })).toBeVisible();
 
-  // Le signaleur (Léa n’a pas fini son accueil : la cloche est ouverte depuis ses messages) : deux avis, la réponse signée « L’équipe LinguaKarl », l’état « Traité ».
+  // Le signaleur (Léa n’a pas fini son accueil : la cloche est ouverte depuis ses messages) : deux avis, la réponse signée « L’équipe LinguaKlar », l’état « Traité ».
   await page.goto('/espace/messages?as=eleve-suivi');
   await bell(page).click();
   const panel = page.getByRole('dialog', { name: 'Notifications' });
-  await expect(panel.getByText(/^L’équipe LinguaKarl a répondu à votre signalement n° \d+$/)).toBeVisible();
+  await expect(panel.getByText(/^L’équipe LinguaKlar a répondu à votre signalement n° \d+$/)).toBeVisible();
   await expect(panel.getByText(/^Votre signalement n° \d+ est traité$/)).toBeVisible();
   await page.goto('/espace/signalements?as=eleve-suivi');
   const card = page.getByRole('article', { name: /Dialogue : « Wie war dein Urlaub \? »/ });
-  await expect(card).toContainText('L’équipe LinguaKarl');
+  await expect(card).toContainText('L’équipe LinguaKlar');
   await expect(card).toContainText(answer);
   await expect(card).toContainText('Traité');
   await expect(card).toContainText('Nouveau');
@@ -197,7 +197,7 @@ test.describe('390 px', () => {
     await page.goto('/espace/signalements?as=eleve-autonome&reset=1');
     const resolved = page.getByRole('article', { name: /\/espace\/planning/ });
     await expect(resolved).toContainText('Nouveau');
-    await expect(resolved).toContainText('L’équipe LinguaKarl');
+    await expect(resolved).toContainText('L’équipe LinguaKlar');
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
 
     await page.getByRole('button', { name: 'Compte de Hugo Petit' }).click();

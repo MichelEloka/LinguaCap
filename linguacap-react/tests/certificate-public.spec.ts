@@ -1,6 +1,6 @@
 import { expect as baseExpect, test, type Download, type Page } from '@playwright/test';
 
-// Page publique de vérification d'un certificat LinguaKarl (`/certificat/:code`), sans compte, sur le simulateur
+// Page publique de vérification d'un certificat LinguaKlar (`/certificat/:code`), sans compte, sur le simulateur
 // (`npm run dev:mock`, port 5191) : code valide (bandeau d'attestation, certificat dessiné, adresse de vérification, page
 // non indexée), adresse et saisie en minuscules avec espaces, code mal formé, code inconnu, certificat retiré ; exports
 // PDF et PNG (signature et dimensions des fichiers) ; affichage à 390 px ; impression (Ctrl+P et bouton « Imprimer »).
@@ -14,7 +14,7 @@ const FIRST_LOAD = { timeout: 30_000 };
 const B1 = 'LK-B1-7KQ4-M2XA';
 const A2 = 'LK-A2-9RTW-4HNC';
 const REVOKED = 'LK-B2-3FPD-6YJH';
-const AUTHENTIC = 'Certificat authentique délivré par LinguaKarl';
+const AUTHENTIC = 'Certificat authentique délivré par LinguaKlar';
 
 const horizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const verdict = (page: Page) => page.getByRole('heading', { level: 2, name: AUTHENTIC });
@@ -33,23 +33,23 @@ async function openCertificate(page: Page, code: string) {
 test('code valide : attestation, certificat dessiné avec l’adresse de vérification, page non indexée et sans publicité', async ({ page }) => {
   await openCertificate(page, B1);
   await expect(verdict(page)).toBeVisible();
-  await expect(page.getByText('Nora Lefèvre a réussi l’examen de niveau B1 de LinguaKarl le 12 décembre 2026.')).toBeVisible();
+  await expect(page.getByText('Nora Lefèvre a réussi l’examen de niveau B1 de LinguaKlar le 12 décembre 2026.')).toBeVisible();
   await expect(page.locator('.cert-facts')).toContainText(B1);
   await expect(page.getByRole('list', { name: 'Résultats par compétence' }).getByRole('listitem')).toHaveCount(4);
 
   // Le certificat : une image pour les lecteurs d'écran, un dessin vectoriel en français avec sa ligne allemande.
-  await expect(page.getByRole('img', { name: /^Certificat LinguaKarl de langue allemande : Nora Lefèvre, niveau B1 du CECRL/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^Certificat LinguaKlar de langue allemande : Nora Lefèvre, niveau B1 du CECRL/ })).toBeVisible();
   const drawing = art(page).locator('svg');
   await expect(drawing).toContainText('Certificat de langue allemande');
   await expect(drawing).toContainText('Zertifikat Deutsch · Niveau B1');
-  await expect(drawing).toContainText('LinguaKarl atteste que');
+  await expect(drawing).toContainText('LinguaKlar atteste que');
   await expect(drawing).toContainText('Nora Lefèvre');
   await expect(drawing).toContainText('Cadre européen commun de référence pour les langues');
-  await expect(drawing).toContainText(`linguakarl.emichfer.org/certificat/${B1}`);
+  await expect(drawing).toContainText(`linguaklar.emichfer.org/certificat/${B1}`);
   await expect(drawing).not.toContainText('RETIRÉ');
-  await expect(drawing.locator('[data-qr]')).toHaveAttribute('data-qr', `https://linguakarl.emichfer.org/certificat/${B1}`);
+  await expect(drawing.locator('[data-qr]')).toHaveAttribute('data-qr', `https://linguaklar.emichfer.org/certificat/${B1}`);
 
-  await expect(page).toHaveTitle(`Certificat B1 de Nora Lefèvre · LinguaKarl`);
+  await expect(page).toHaveTitle(`Certificat B1 de Nora Lefèvre · LinguaKlar`);
   await expect(page.locator('meta[name="robots"][content="noindex"]')).toHaveCount(1);
   await expect(page.locator('.ad-slot')).toHaveCount(0);
   for (const name of ['Télécharger le PDF', 'Image PNG', 'Imprimer', 'Copier le lien']) {
@@ -64,17 +64,17 @@ test('minuscules et espaces : adresse ramenée à la forme canonique, saisie mis
   await expect(page.getByLabel('Code du certificat')).toHaveValue(B1);
 
   await page.goto('/certificat');
-  await expect(page.getByRole('heading', { name: 'Ce que garantit un certificat LinguaKarl' })).toBeVisible(FIRST_LOAD);
+  await expect(page.getByRole('heading', { name: 'Ce que garantit un certificat LinguaKlar' })).toBeVisible(FIRST_LOAD);
   const field = page.getByLabel('Code du certificat');
   await field.pressSequentially('lk a2 9rtw 4hnc');
   await expect(field).toHaveValue(A2);
   await page.getByRole('button', { name: 'Vérifier', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/certificat/${A2}$`));
   await expect(verdict(page)).toBeVisible();
-  await expect(page.getByText('Hugo Petit a réussi l’examen de niveau A2 de LinguaKarl le 28 octobre 2026.')).toBeVisible();
+  await expect(page.getByText('Hugo Petit a réussi l’examen de niveau A2 de LinguaKlar le 28 octobre 2026.')).toBeVisible();
 
   // Une adresse de vérification collée en entier donne son code.
-  await field.fill(`https://linguakarl.emichfer.org/certificat/${B1.toLowerCase()}`);
+  await field.fill(`https://linguaklar.emichfer.org/certificat/${B1.toLowerCase()}`);
   await expect(field).toHaveValue(B1);
 
   await field.fill('');
@@ -106,7 +106,7 @@ test('certificat retiré : date et motif du retrait, mention « RETIRÉ » sur l
   await expect(page.getByText('Ce certificat n’atteste plus le niveau B2 de Léa Durand.')).toBeVisible();
   await expect(verdict(page)).toHaveCount(0);
   await expect(art(page)).toHaveClass(/is-revoked/);
-  await expect(page.getByRole('img', { name: /^Certificat LinguaKarl de langue allemande \(retiré\) : Léa Durand/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^Certificat LinguaKlar de langue allemande \(retiré\) : Léa Durand/ })).toBeVisible();
   await expect(art(page).locator('svg')).toContainText('RETIRÉ');
   await expect(art(page).locator('svg')).toContainText('ce certificat n’atteste plus ce niveau');
 });
@@ -120,7 +120,7 @@ test('exports : PDF A4 paysage d’une page et image PNG 300 dpi, téléchargés
   const pdfDownload = page.waitForEvent('download');
   await toolbar.getByRole('button', { name: 'Télécharger le PDF' }).click();
   const pdfFile = await pdfDownload;
-  expect(pdfFile.suggestedFilename()).toBe(`certificat-linguakarl-${B1}.pdf`);
+  expect(pdfFile.suggestedFilename()).toBe(`certificat-linguaklar-${B1}.pdf`);
   const pdf = await bytesOf(pdfFile);
   const pdfText = pdf.toString('latin1');
   expect(pdf.length).toBeGreaterThan(100_000);
@@ -129,13 +129,13 @@ test('exports : PDF A4 paysage d’une page et image PNG 300 dpi, téléchargés
   expect(pdfText).toContain('/Type /Pages /Kids [3 0 R] /Count 1');
   expect(pdfText).toContain('/MediaBox [0 0 841.89 595.28]');
   expect(pdfText).toContain('/Subtype /Image /Width 3508 /Height 2480');
-  expect(pdfText).toContain(`/URI (https://linguakarl.emichfer.org/certificat/${B1})`);
+  expect(pdfText).toContain(`/URI (https://linguaklar.emichfer.org/certificat/${B1})`);
   await expect(page.getByText('PDF du certificat téléchargé.')).toBeVisible();
 
   const pngDownload = page.waitForEvent('download');
   await toolbar.getByRole('button', { name: 'Image PNG' }).click();
   const pngFile = await pngDownload;
-  expect(pngFile.suggestedFilename()).toBe(`certificat-linguakarl-${B1}.png`);
+  expect(pngFile.suggestedFilename()).toBe(`certificat-linguaklar-${B1}.png`);
   const png = await bytesOf(pngFile);
   expect(png.length).toBeGreaterThan(100_000);
   expect([...png.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

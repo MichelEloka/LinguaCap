@@ -371,7 +371,7 @@ public class ReportResource {
     private ReportRow handled(Viewer viewer, UUID id) {
         ReportRow row = readable(viewer, id);
         if (!ReportRules.canHandle(viewer, row.targetKind(), row.category(), row.context())) {
-            throw HttpError.forbidden("Ce signalement est traité par l’équipe LinguaKarl.");
+            throw HttpError.forbidden("Ce signalement est traité par l’équipe LinguaKlar.");
         }
         return row;
     }
@@ -410,7 +410,7 @@ public class ReportResource {
 
     /**
      * Signalement vu par l'appelant. Le signaleur qui ne traite pas : ni responsable, ni notes, réponses signées
-     * « L'équipe LinguaKarl ». L'extrait d'un message masqué n'est servi qu'à l'administration.
+     * « L'équipe LinguaKlar ». L'extrait d'un message masqué n'est servi qu'à l'administration.
      */
     Report view(Viewer viewer, ReportRow row, List<EventRow> events, Map<UUID, Person> people) {
         boolean staff = ReportRules.canHandle(viewer, row.targetKind(), row.category(), row.context());
@@ -530,7 +530,7 @@ public class ReportResource {
     /** Personne citée : null id pour un compte supprimé (« Compte supprimé »). */
     public record PersonView(UUID id, String name, String role) {}
 
-    /** authorRole « team » et authorName « L'équipe LinguaKarl » pour le signaleur qui ne traite pas. */
+    /** authorRole « team » et authorName « L'équipe LinguaKlar » pour le signaleur qui ne traite pas. */
     public record Event(UUID id, String kind, String status, String resolution, String text, String authorName,
                         String authorRole, boolean mine, boolean visibleToReporter, String createdAt) {}
 

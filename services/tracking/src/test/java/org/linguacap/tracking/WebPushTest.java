@@ -109,7 +109,7 @@ class WebPushTest {
         WebPush.Keys keys = WebPush.keys(AS_PUBLIC, AS_PRIVATE);
         assertEquals(AS_PUBLIC, keys.publicKey());
         Instant expires = Instant.parse("2026-12-15T21:00:00Z");
-        String token = WebPush.token(keys, "https://fcm.googleapis.com", expires, "https://linguakarl.emichfer.org");
+        String token = WebPush.token(keys, "https://fcm.googleapis.com", expires, "https://linguaklar.emichfer.org");
         String[] parts = token.split("\\.");
         assertEquals(3, parts.length);
         ObjectMapper json = new ObjectMapper();
@@ -118,7 +118,7 @@ class WebPushTest {
         JsonNode claims = json.readTree(WebPush.unb64(parts[1]));
         assertEquals("https://fcm.googleapis.com", claims.path("aud").asText());
         assertEquals(expires.getEpochSecond(), claims.path("exp").asLong());
-        assertEquals("https://linguakarl.emichfer.org", claims.path("sub").asText());
+        assertEquals("https://linguaklar.emichfer.org", claims.path("sub").asText());
         byte[] signature = WebPush.unb64(parts[2]);
         assertEquals(64, signature.length, "R ‖ S de 32 octets chacun (JWS)");
         Signature verify = Signature.getInstance("SHA256withECDSAinP1363Format");

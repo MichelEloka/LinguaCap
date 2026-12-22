@@ -132,13 +132,13 @@ test('administration : fil du professeur en lecture seule, fil de l’équipe ou
   await expect(page.getByRole('textbox', { name: 'Message' })).toHaveCount(0);
 
   await channel.getByRole('radio', { name: 'Équipe' }).click();
-  const note = 'Bonjour Léa, l’équipe LinguaKarl reste disponible pour toute question sur votre compte.';
+  const note = 'Bonjour Léa, l’équipe LinguaKlar reste disponible pour toute question sur votre compte.';
   await page.getByRole('textbox', { name: 'Message' }).fill(note);
   await page.getByRole('button', { name: 'Envoyer' }).click();
   await expect(delivered(page.getByRole('region', { name: /^Conversation avec/ }), note)).toBeVisible();
 
   await page.goto('/espace/messages?as=eleve-suivi');
-  await page.getByRole('list', { name: 'Conversations' }).getByRole('button', { name: /^L’équipe LinguaKarl/ }).click();
+  await page.getByRole('list', { name: 'Conversations' }).getByRole('button', { name: /^L’équipe LinguaKlar/ }).click();
   await expect(page.getByRole('region', { name: /^Conversation avec/ }).getByText(note)).toBeVisible();
 });
 

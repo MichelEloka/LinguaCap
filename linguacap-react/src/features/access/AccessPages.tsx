@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, Smartphone, UserPlus, UserRound, Users } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartLine, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, Smartphone, UserPlus, UserRound, Users } from 'lucide-react';
 import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
 import { signInHead } from '../../seo/app-heads';
@@ -40,7 +40,7 @@ import { SignupCompletionPage } from '../account/SignupCompletion';
 import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
 import { followProfileLocale } from '../../i18n/locale';
 import { applyPalette } from '../../design/palette';
-import { AccessHead, AccessLayout } from './access-layout';
+import { AccessHead, AccessLayout, useInvitationOrigin } from './access-layout';
 import './access.css';
 
 // Les quatre premiers liens forment la barre du bas sur mobile (les suivants passent dans « Plus ») : « Mes messages »
@@ -54,6 +54,8 @@ const learnerLinks = [
   { path: '/espace/cartes', label: 'Mes cartes', icon: Layers },
   { path: '/espace/contrat', label: 'Mon contrat', icon: Handshake },
   { path: '/espace/resultats', label: 'Mes résultats', icon: ChartNoAxesCombined },
+  // EVO-130 : statistiques (temps de travail, régularité, réussite, progression), sous « Plus » sur mobile.
+  { path: '/espace/statistiques', label: 'Mes statistiques', icon: ChartLine },
   { path: '/espace/mots', label: 'Mon carnet de mots', icon: NotebookPen },
 ];
 
@@ -77,8 +79,12 @@ const FollowerPilot = lazy(() => import('../follower/FollowerPilot').then((modul
 // Signalement d'un écran (EVO-048, lot F7) : « Signaler un problème » du menu du compte.
 const StreakCelebrationGate = lazy(() => import('../streak/StreakCelebration').then((module) => ({ default: module.StreakCelebrationGate })));
 const ReportDialog = lazy(() => import('../reports/ReportDialog').then((module) => ({ default: module.ReportDialog })));
-// « Donner mon avis » (EVO-091) : avis sur LinguaKarl ou une fonctionnalité, depuis le menu du compte.
+// « Donner mon avis » (EVO-091) : avis sur LinguaKlar ou une fonctionnalité, depuis le menu du compte.
 const FeedbackDialog = lazy(() => import('../feedback/FeedbackDialog').then((module) => ({ default: module.FeedbackDialog })));
+// Aide contextuelle (EVO-119) : bulle de temps en temps, choix gardés par compte.
+const ContextualHelp = lazy(() => import('../help/ContextualHelp').then((module) => ({ default: module.ContextualHelp })));
+// Demandes d'avis facultatives (EVO-127) : première utilisation d'une fonctionnalité, demandes remises à plus tard.
+const FeedbackAsk = lazy(() => import('../feedback/FeedbackAsk').then((module) => ({ default: module.FeedbackAsk })));
 
 /** Champ de mot de passe avec bouton d'affichage (placé hors du libellé pour garder un nom accessible exact). */
 function PasswordField({ label, value, onChange, autoComplete, minLength }: {
@@ -168,7 +174,7 @@ export function SignInPage() {
       <section className="acc-form">
         {!isApiMode ? (
           <>
-            <AccessHead icon={<LayoutGrid size={22} />} title="Se connecter à LinguaKarl">Explorez les trois espaces avec des comptes fictifs. Vos actions restent dans ce navigateur.</AccessHead>
+            <AccessHead icon={<LayoutGrid size={22} />} title="Se connecter à LinguaKlar">Explorez les trois espaces avec des comptes fictifs. Vos actions restent dans ce navigateur.</AccessHead>
             <nav className="acc-demo" aria-label="Espaces de démonstration">
               <Link to="/eleve"><span className="acc-demo-icon"><BookOpen size={18} strokeWidth={1.75} /></span><span><strong>Espace élève</strong><small>Planning, séances et résultats</small></span><ArrowRight size={17} /></Link>
               <Link to="/professeur"><span className="acc-demo-icon"><Users size={18} strokeWidth={1.75} /></span><span><strong>Espace professeur</strong><small>Suivi des élèves et corrections</small></span><ArrowRight size={17} /></Link>
@@ -178,7 +184,7 @@ export function SignInPage() {
           </>
         ) : !supabase ? (
           <>
-            <AccessHead icon={<LockKeyhole size={22} />} title="Se connecter à LinguaKarl" />
+            <AccessHead icon={<LockKeyhole size={22} />} title="Se connecter à LinguaKlar" />
             <p className="inline-message warning" role="status">La configuration Auth de cet environnement est incomplète. Vérifiez-la depuis la page d’intégration.</p>
           </>
         ) : recovering ? (
@@ -188,7 +194,7 @@ export function SignInPage() {
           </>
         ) : (
           <>
-            <AccessHead icon={<LockKeyhole size={22} />} title="Se connecter à LinguaKarl">{signupAvailable ? 'Connectez-vous avec l’adresse de votre compte.' : 'Connectez-vous avec l’adresse associée à votre invitation.'}</AccessHead>
+            <AccessHead icon={<LockKeyhole size={22} />} title="Se connecter à LinguaKlar">{signupAvailable ? 'Connectez-vous avec l’adresse de votre compte.' : 'Connectez-vous avec l’adresse associée à votre invitation.'}</AccessHead>
             {googleSignInAvailable() && (
               <>
                 <GoogleButton onError={setError} onStart={() => setError('')} />
@@ -270,6 +276,28 @@ function PasswordHints({ password, confirmation }: { password: string; confirmat
   );
 }
 
+/** Panneau de présentation d'une invitation d'école (EVO-117). */
+function SchoolInvitationPitch({ school, teacher }: { school: string; teacher: boolean }) {
+  return (
+    <>
+      <h2>{teacher ? `« ${school} » vous invite à y enseigner l’allemand.` : `« ${school} » vous invite à apprendre l’allemand.`}</h2>
+      {teacher ? (
+        <ul>
+          <li><Users size={18} strokeWidth={1.75} aria-hidden="true" />Vos élèves et leurs progrès au même endroit</li>
+          <li><LibraryBig size={18} strokeWidth={1.75} aria-hidden="true" />Des parcours prêts à suivre, que vous adaptez</li>
+          <li><MessageSquare size={18} strokeWidth={1.75} aria-hidden="true" />Les corrections et les messages de vos élèves</li>
+        </ul>
+      ) : (
+        <ul>
+          <li><CalendarDays size={18} strokeWidth={1.75} aria-hidden="true" />Un planning adapté à votre rythme</li>
+          <li><BookOpen size={18} strokeWidth={1.75} aria-hidden="true" />Des leçons et des exercices corrigés</li>
+          <li><MessageSquare size={18} strokeWidth={1.75} aria-hidden="true" />Le suivi de votre professeur et de votre école</li>
+        </ul>
+      )}
+    </>
+  );
+}
+
 export function SetPasswordPage({ invitation = false }: { invitation?: boolean }) {
   const { session, loading } = useSession();
   const signupAvailable = useSignupAvailable();
@@ -279,6 +307,9 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
   const [confirmation, setConfirmation] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // EVO-117 : invitation d'une école, page à son image (logo et nom « avec LinguaKlar », couleur de l'école).
+  const origin = useInvitationOrigin(invitation ? session?.access_token ?? null : null);
+  const school = origin?.school ?? null;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -312,10 +343,12 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
   }
 
   return (
-    <AccessLayout>
+    <AccessLayout school={school} pitch={school ? <SchoolInvitationPitch school={school.name} teacher={origin?.role === 'teacher'} /> : undefined}>
       <section className="acc-form">
         <AccessHead icon={<KeyRound size={22} />} title={invitation ? 'Activer mon compte' : 'Choisir un nouveau mot de passe'}>
-          {invitation ? `Bienvenue ! Choisissez le mot de passe qui protégera votre espace : ${PASSWORD_RULE_TEXT}.` : `Choisissez un nouveau mot de passe : ${PASSWORD_RULE_TEXT}.`}
+          {school
+            ? `Bienvenue dans « ${school.name} » ! Choisissez le mot de passe qui protégera votre espace : ${PASSWORD_RULE_TEXT}.`
+            : invitation ? `Bienvenue ! Choisissez le mot de passe qui protégera votre espace : ${PASSWORD_RULE_TEXT}.` : `Choisissez un nouveau mot de passe : ${PASSWORD_RULE_TEXT}.`}
         </AccessHead>
         {invalidLink && !session ? (
           <div className="acc-fields">
@@ -392,7 +425,7 @@ export function ConnectedPage() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failure, setFailure] = useState('');
-  /** Session reconnue (Google) sans compte LinguaKarl : l'inscription reste à terminer (EVO-097). */
+  /** Session reconnue (Google) sans compte LinguaKlar : l'inscription reste à terminer (EVO-097). */
   const [signupNeeded, setSignupNeeded] = useState(false);
   const [retry, setRetry] = useState(0);
   const [signOutBusy, setSignOutBusy] = useState(false);
@@ -444,13 +477,13 @@ export function ConnectedPage() {
     return () => { onApiWrite(null); cancelPushDispatch(); };
   }, [profileId]);
 
-  // Déverrouillage par empreinte (EVO-079) : verrou dû dès le premier affichage de l'espace (profil lu) si LinguaKarl n'a
+  // Déverrouillage par empreinte (EVO-079) : verrou dû dès le premier affichage de l'espace (profil lu) si LinguaKlar n'a
   // pas servi depuis 30 minutes.
   const lock = useDeviceLock(profileId);
   // Accueil plein écran affiché (élève ou professeur) : « Préparer cet appareil » attend sa fermeture.
   const journeyOpen = useJourneyOpen();
 
-  // Couleur de l'école (EVO-098) : remplace le vert de LinguaKarl dans l'espace d'un membre actif ; les pages publiques
+  // Couleur de l'école (EVO-098) : remplace le vert de LinguaKlar dans l'espace d'un membre actif ; les pages publiques
   // reprennent le vert en quittant l'espace (le souvenir du navigateur reste pour le prochain chargement).
   const schoolColor = profile?.school?.status === 'active' ? profile.school.color : null;
   useEffect(() => {
@@ -539,7 +572,7 @@ export function ConnectedPage() {
   }
 
   if (profile && token) {
-    setFeedbackViewer(profile.role);
+    setFeedbackViewer(profile.role, profile.id);
     // Textes juridiques à accepter (§7.6) : avant tout écran du compte. Tant que la fenêtre d'acceptation est due, l'espace
     // n'est pas monté derrière elle : un accueil plein écran (fenêtre modale lui aussi, ouvert après elle une fois ses
     // données lues) la recouvrirait et la laisserait hors d'atteinte jusqu'à la fin de l'accueil.
@@ -597,6 +630,13 @@ export function ConnectedPage() {
         )}
         <DeviceSetupGate key={`device-${profile.id}`} token={token} profile={profile}
           paused={lock.locked || termsDue || journeyOpen} />
+        {/* Aide contextuelle (EVO-119) et demandes d'avis facultatives (EVO-127) : une bulle à la fois, aux moments calmes. */}
+        {!lock.locked && !termsDue && !journeyOpen && !isRestricted(profile) && (
+          <Suspense fallback={null}>
+            <ContextualHelp key={`help-${profile.id}`} token={token} profile={profile} />
+            <FeedbackAsk key={`ask-${profile.id}`} token={token} profile={profile} />
+          </Suspense>
+        )}
         {reporting && (
           <Suspense fallback={null}>
             <ReportDialog token={token} target={{ kind: 'screen', screen: reporting }} onClose={() => setReporting(null)} />
@@ -634,7 +674,7 @@ export function ConnectedPage() {
       {signOutError && <p className="inline-message warning" role="alert">{signOutError}</p>}
       <section className="panel connected-panel stack">
         {!session ? (
-          <><h2>Ouvrir une session</h2><p className="muted">Connectez-vous pour retrouver votre espace LinguaKarl.</p><Link className="btn btn-primary" to="/connexion">Se connecter</Link></>
+          <><h2>Ouvrir une session</h2><p className="muted">Connectez-vous pour retrouver votre espace LinguaKlar.</p><Link className="btn btn-primary" to="/connexion">Se connecter</Link></>
         ) : (
           <><p className="inline-message warning" role="alert">{failure}</p><button className="btn btn-outline" type="button" onClick={() => setRetry((value) => value + 1)}>Réessayer</button></>
         )}

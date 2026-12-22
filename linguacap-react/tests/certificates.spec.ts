@@ -9,9 +9,9 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 // Le serveur de développement compile les écrans à la demande : lent au premier passage quand la suite tourne en parallèle.
 test.describe.configure({ timeout: 60_000 });
 
-const DISCLAIMER = 'Équivalence indicative. LinguaKarl n’est affilié à aucun organisme certificateur et ne délivre pas ces certificats.';
+const DISCLAIMER = 'Équivalence indicative. LinguaKlar n’est affilié à aucun organisme certificateur et ne délivre pas ces certificats.';
 /** Écran qui porte déjà la mention de non-affiliation : la liste ne rappelle que la nature indicative. */
-const NOTE = 'Équivalence indicative : LinguaKarl ne délivre pas ces certificats.';
+const NOTE = 'Équivalence indicative : LinguaKlar ne délivre pas ces certificats.';
 const affiliation = /n’est affilié à aucun organisme certificateur/;
 const horizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -30,7 +30,7 @@ test('choix de l’objectif : examens du niveau visé, repliés à 390 px', asyn
   await expect(line).toContainText('Niveau visé par les examens Goethe-Zertifikat B1, telc Deutsch B1 et ÖSD Zertifikat B1');
   await expect(line).toContainText('indicatif');
   await expect(line).toContainText(DISCLAIMER);
-  await expect(page.locator('main')).not.toContainText(/certificat LinguaKarl|certificat de niveau/i);
+  await expect(page.locator('main')).not.toContainText(/certificat LinguaKlar|certificat de niveau/i);
 
   await targets.getByRole('radio', { name: /A2/ }).check();
   await expect(line).toContainText('Goethe-Zertifikat A2, telc Deutsch A2 et ÖSD Zertifikat A2');

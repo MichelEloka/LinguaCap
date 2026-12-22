@@ -7,10 +7,11 @@ import { useEffect, useState } from 'react';
 import { apiBase, isApiMode } from '../app/config';
 import { LEGAL_TEXTS_VALIDATED } from '../features/legal/legal-texts';
 import {
-  currentToken, isMockMode, parseAnalyticsConsent, parseProfile, requestApi, sessionExpiredEvent, supabase, type AccountRole, type AnalyticsConsent,
-  type NativeLanguage, type ProfileV2,
+  currentToken, isMockMode, parseAnalyticsConsent, parseInvitedBy, parseProfile, requestApi, sessionExpiredEvent, supabase, type AccountRole,
+  type AnalyticsConsent, type InvitedBy, type NativeLanguage, type ProfileV2,
 } from './api';
 import type { SchoolIntent } from './public-schools';
+import { isSchoolColor, type SchoolColor } from '../design/palette';
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -147,7 +148,7 @@ export const updateSignupSettings = (token: string, change: SignupSettingsChange
 // Connexion et inscription avec Google (EVO-097, contrat 1.33.0)
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Code d'erreur de `GET /me` pour une session reconnue (Google) qui n'a pas encore de compte LinguaKarl. */
+/** Code d'erreur de `GET /me` pour une session reconnue (Google) qui n'a pas encore de compte LinguaKlar. */
 export const SIGNUP_REQUIRED = 'SIGNUP_REQUIRED';
 export const isSignupRequired = (error: unknown) => isObject(error) && error.code === SIGNUP_REQUIRED;
 
@@ -191,7 +192,7 @@ export function oauthFailure(location: Pick<Location, 'search' | 'hash'>): strin
   const code = params.get('error_code') ?? hash.get('error_code') ?? '';
   const description = params.get('error_description') ?? hash.get('error_description') ?? '';
   if (code === 'signup_disabled' || /signups? not allowed/i.test(description)) {
-    return 'Ce compte Google n’est pas encore inscrit à LinguaKarl : créez votre compte avec votre adresse e-mail.';
+    return 'Ce compte Google n’est pas encore inscrit à LinguaKlar : créez votre compte avec votre adresse e-mail.';
   }
   if (error === 'access_denied') return 'La connexion avec Google a été annulée.';
   return 'La connexion avec Google n’a pas abouti. Réessayez, ou connectez-vous avec votre adresse e-mail.';
@@ -260,7 +261,8 @@ export interface SignupRequest {
   id: string;
   email: string;
   displayName: string;
-  role: SignupRole;
+  /** `follower` : suiveur invité qui attend la validation de son compte (EVO-134). */
+  role: SignupRole | 'follower';
   languageId: string | null;
   languages: string[];
   motivation: string;
@@ -280,13 +282,64 @@ export interface SignupRequest {
   updatedAt: string | null;
   /** Compte déjà ouvert par l'accès immédiat (EVO-095, contrat 1.33.0) : la demande reste à examiner. */
   accessOpened: boolean;
-  /** Origine (EVO-097) : formulaire et lien d'activation, ou première connexion avec Google. */
-  source: 'email' | 'google';
+  /**
+   * Origine (EVO-097) : formulaire et lien d'activation, ou première connexion avec Google ; `invitation` (EVO-134) :
+   * compte ouvert par l'invitation d'un professeur, d'une école, d'un élève ou d'un testeur, qui attend sa validation.
+   */
+  source: 'email' | 'google' | 'invitation';
+  /** Qui a invité (EVO-134, source `invitation`) ; null pour une inscription. */
+  invitedBy: InvitedBy | null;
+}
+
+/** École d'une invitation (EVO-117) : la page d'activation et la page d'attente s'affichent à son image. */
+export interface InvitationSchool { id: string; name: string; logoUrl: string | null; color: SchoolColor }
+
+/** Invitation qui a ouvert le compte (`GET /me/invitation`, EVO-117) : rôle, auteur, école éventuelle, attente (EVO-134). */
+export interface InvitationOrigin {
+  role: string;
+  inviterName: string | null;
+  school: InvitationSchool | null;
+  awaitingApproval: boolean;
+}
+
+/**
+ * Invitation du compte connecté, au mieux : null si le compte n'a pas été ouvert par une invitation (404), si le service
+ * ne la connaît pas encore ou si la réponse est mal formée (la page garde alors l'image de LinguaKlar).
+ */
+export async function fetchMyInvitation(token: string): Promise<InvitationOrigin | null> {
+  try {
+    const raw = await requestApi<unknown>('/me/invitation', token);
+    if (!isObject(raw) || typeof raw.role !== 'string') return null;
+    const school = isObject(raw.school) && typeof raw.school.id === 'string' && typeof raw.school.name === 'string' && raw.school.name.trim()
+      ? { id: raw.school.id, name: raw.school.name, logoUrl: textOrNull(raw.school.logoUrl),
+        color: isSchoolColor(raw.school.color) ? raw.school.color : 'sapin' as SchoolColor }
+      : null;
+    return { role: raw.role, inviterName: textOrNull(raw.inviterName), school, awaitingApproval: raw.awaitingApproval === true };
+  } catch {
+    return null;
+  }
+}
+
+/** Qui a invité un compte en attente de validation (EVO-134), en une phrase (liste de l'administration, page d'attente). */
+export function invitedByLabel(invitedBy: InvitedBy): string {
+  const { name, schoolName } = invitedBy;
+  switch (invitedBy.kind) {
+    case 'school':
+      if (!schoolName) return name ? `Invité par une école (${name})` : 'Invité par une école';
+      return name ? `Invité par l’école « ${schoolName} » (${name})` : `Invité par l’école « ${schoolName} »`;
+    case 'follower':
+      if (!name) return 'Invité par un élève';
+      return invitedBy.role === 'teacher' ? `Invité par le professeur ${name}` : `Invité par l’élève ${name}`;
+    case 'tester':
+      return name ? `Compte de test invité par ${name}` : 'Compte de test invité par un testeur';
+    default:
+      return name ? `Invité par le professeur ${name}` : 'Invité par un professeur';
+  }
 }
 
 export function parseSignup(raw: unknown): SignupRequest | null {
   if (!isObject(raw) || typeof raw.id !== 'string' || typeof raw.email !== 'string') return null;
-  const role: SignupRole = raw.role === 'teacher' ? 'teacher' : 'learner';
+  const role: SignupRequest['role'] = raw.role === 'teacher' ? 'teacher' : raw.role === 'follower' ? 'follower' : 'learner';
   return {
     id: raw.id, email: raw.email, displayName: text(raw.displayName, raw.email), role,
     languageId: textOrNull(raw.languageId), languages: strings(raw.languages), motivation: text(raw.motivation),
@@ -297,7 +350,9 @@ export function parseSignup(raw: unknown): SignupRequest | null {
     emailVerifiedAt: textOrNull(raw.emailVerifiedAt), userId: textOrNull(raw.userId),
     decidedByName: textOrNull(raw.decidedByName) ?? (isObject(raw.decidedBy) ? textOrNull(raw.decidedBy.name) : null), decidedAt: textOrNull(raw.decidedAt), decisionNote: textOrNull(raw.decisionNote),
     createdAt: text(raw.createdAt, new Date(0).toISOString()), updatedAt: textOrNull(raw.updatedAt),
-    accessOpened: raw.accessOpened === true, source: raw.source === 'google' ? 'google' : 'email',
+    accessOpened: raw.accessOpened === true,
+    source: raw.source === 'google' ? 'google' : raw.source === 'invitation' ? 'invitation' : 'email',
+    invitedBy: parseInvitedBy(raw.invitedBy),
   };
 }
 
@@ -441,8 +496,8 @@ export const cancellableDeletion = (deletion: AccountDeletion) => deletion.cance
 // Export des données (GET /me/export, Q3)
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** « linguakarl-mes-donnees-2026-12-09.json » (nom proposé par le service, sinon celui-ci). */
-export const exportFileName = (date = new Date()) => `linguakarl-mes-donnees-${date.toISOString().slice(0, 10)}.json`;
+/** « linguaklar-mes-donnees-2026-12-09.json » (nom proposé par le service, sinon celui-ci). */
+export const exportFileName = (date = new Date()) => `linguaklar-mes-donnees-${date.toISOString().slice(0, 10)}.json`;
 
 function fileNameOf(disposition: string | null): string | null {
   const match = disposition ? /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition) : null;

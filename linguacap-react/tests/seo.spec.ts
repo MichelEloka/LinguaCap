@@ -108,10 +108,10 @@ test('données structurées : éditeur, site, page et fil d’Ariane sur chaque 
     for (const node of graph) expect(node['@type'], head.path).toBeTruthy();
 
     const [organization] = typed(graph, 'EducationalOrganization');
-    // Nouveau nom (LinguaKarl), l'ancien gardé comme autre nom pendant la transition.
-    expect(organization, head.path).toMatchObject({ name: 'LinguaKarl', alternateName: 'LinguaCap', url: `${siteOrigin}/` });
+    // Nouveau nom (LinguaKlar), l'ancien gardé comme autre nom pendant la transition.
+    expect(organization, head.path).toMatchObject({ name: 'LinguaKlar', alternateName: 'LinguaCap', url: `${siteOrigin}/` });
     expect((organization.logo as { url: string }).url).toBe(`${siteOrigin}${logoImage.path}`);
-    expect(typed(graph, 'WebSite')[0], head.path).toMatchObject({ url: `${siteOrigin}/`, name: 'LinguaKarl', alternateName: 'LinguaCap', inLanguage: 'fr-FR' });
+    expect(typed(graph, 'WebSite')[0], head.path).toMatchObject({ url: `${siteOrigin}/`, name: 'LinguaKlar', alternateName: 'LinguaCap', inLanguage: 'fr-FR' });
 
     const page = graph.find((node) => node['@id'] === `${siteOrigin}${head.path}#page`);
     expect(page, `${head.path} : nœud de la page`).toBeDefined();
@@ -130,7 +130,7 @@ test('données structurées : éditeur, site, page et fil d’Ariane sur chaque 
     // Toute adresse citée est absolue, sur le site ; aucun texte vide.
     for (const value of strings(graph)) {
       expect(value.trim().length, head.path).toBeGreaterThan(0);
-      if (/^(https?:)?\/\//.test(value)) expect(value, head.path).toMatch(/^https:\/\/linguakarl\.emichfer\.org\//);
+      if (/^(https?:)?\/\//.test(value)) expect(value, head.path).toMatch(/^https:\/\/linguaklar\.emichfer\.org\//);
     }
   }
 });

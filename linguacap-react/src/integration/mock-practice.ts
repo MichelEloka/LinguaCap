@@ -1223,7 +1223,7 @@ function overview(actor: UserRec, query: URLSearchParams): PracticeOverview {
 
 /** Explication d'un sujet d'examen blanc proposé, comme Apprentissage (`PracticeRules.proposedMock`). */
 function proposedMockText(formatLabel: string, proposal: PracticeRecommendation) {
-  const who = proposal.recommendedByRole === 'reviewer' ? 'votre correcteur' : proposal.recommendedByRole === 'admin' ? 'l’équipe LinguaKarl' : 'votre professeur';
+  const who = proposal.recommendedByRole === 'reviewer' ? 'votre correcteur' : proposal.recommendedByRole === 'admin' ? 'l’équipe LinguaKlar' : 'votre professeur';
   const label = formatLabel.trim();
   const format = !label ? 'Sujet complet'
     : `${/^format de type/i.test(label) ? 'Sujet complet au ' : 'Sujet complet, '}${label.charAt(0).toLowerCase()}${label.slice(1)},`;
@@ -1241,7 +1241,7 @@ function propose(actor: UserRec, body: Json): { status: number; body: PracticeRe
   const mock = isMockKey(body.activityId);
   let levelCode: LevelCode;
   if (mock) {
-    // Sujet d'examen blanc (EVO-018) : publié à ce niveau (banque des examens blancs ou modèle LinguaKarl).
+    // Sujet d'examen blanc (EVO-018) : publié à ce niveau (banque des examens blancs ou modèle LinguaKlar).
     if (!/^[ABC][12]$/i.test(body.levelCode) || !proposedMockSubject(body.levelCode, body.activityId, learner.id)) {
       throw notFound('Examen blanc introuvable parmi les sujets publiés de ce niveau.');
     }

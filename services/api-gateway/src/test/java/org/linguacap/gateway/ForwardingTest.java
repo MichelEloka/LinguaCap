@@ -62,7 +62,7 @@ class ForwardingTest {
     static final String OPEN_PROFILE = profile("{\"state\":\"open\"}");
     /** Routes permises à un compte restreint (§2.1 du plan de la vague 3), telles que le contrat les déclare. */
     static final Set<String> PERMITTED = Set.of("GET /me", "GET /me/deletion", "POST /me/deletion", "POST /me/deletion/cancel",
-            "GET /me/export", "POST /me/signup/withdraw", "POST /me/reactivation");
+            "GET /me/export", "POST /me/signup/withdraw", "POST /me/reactivation", "GET /me/invitation");
     static final String LANGUAGES = """
             [{"id":"de","name":"Allemand","nativeName":"Deutsch","position":1,"levels":[
               {"code":"A1","title":"Allemand A1","position":1,"moduleCount":23,"plannedMinutes":2596},
@@ -78,7 +78,7 @@ class ForwardingTest {
         static volatile int catalogueStatus = 200;
         /** Profil renvoyé par Identités à `/v1/me` (état d'accès de la vague 3 compris). */
         static volatile String me = OPEN_PROFILE;
-        /** Statut de la réponse de /v1/me (403 : session sans compte LinguaKarl, ou compte refusé). */
+        /** Statut de la réponse de /v1/me (403 : session sans compte LinguaKlar, ou compte refusé). */
         static volatile int meStatus = 200;
         static final HttpServer SERVER = start();
 
@@ -179,6 +179,8 @@ class ForwardingTest {
                     // EVO-108 à EVO-111 : certificats, qualification, demandes « Devenir professeur ».
                     + "|me/(certificates|language-certificates|teacher-application)|users/[0-9a-f-]{36}/certificates"
                     + "|admin/(language-certificates|certificates|teacher-applications)"
+                    // EVO-119 : aide contextuelle ; EVO-130 : statistiques de l'élève.
+                    + "|help|tracking/stats"
                     // Lot B (EVO-121, EVO-123) : jeux, défis, classements d'une classe, périmètres des classements.
                     + "|learning/(games|challenges)|games/scopes|classes/[0-9a-f-]{36}/leaderboards).*")) {
                 status = 200;
@@ -590,7 +592,7 @@ class ForwardingTest {
 
     /**
      * Inscription à terminer (EVO-097, première connexion avec Google) : seule route relayée pour une session qui n'a
-     * pas encore de compte LinguaKarl (403 SIGNUP_REQUIRED au profil). La session est revérifiée et son adresse vérifiée
+     * pas encore de compte LinguaKlar (403 SIGNUP_REQUIRED au profil). La session est revérifiée et son adresse vérifiée
      * part avec la demande. Tout autre refus du profil arrête la route, comme les autres.
      */
     @Test
@@ -959,7 +961,7 @@ class ForwardingTest {
     void lExportSeTelechargeCommeUnFichier() {
         authorized().when().get("/api/v1/me/export")
                 .then().statusCode(200).contentType(ContentType.JSON).header("Cache-Control", "no-store")
-                .header("Content-Disposition", matchesPattern("^attachment; filename=\"linguakarl-mes-donnees-\\d{4}-\\d{2}-\\d{2}\\.json\"$"));
+                .header("Content-Disposition", matchesPattern("^attachment; filename=\"linguaklar-mes-donnees-\\d{4}-\\d{2}-\\d{2}\\.json\"$"));
         authorized().when().get("/api/v1/me/deletion").then().statusCode(200).header("Content-Disposition", nullValue());
     }
 
@@ -1184,7 +1186,7 @@ class ForwardingTest {
     }
 
     /**
-     * EVO-108 : certificat LinguaKarl d'un code, vérifié sans session ni jeton ni adresse, acteur anonyme, mis en cache une
+     * EVO-108 : certificat LinguaKlar d'un code, vérifié sans session ni jeton ni adresse, acteur anonyme, mis en cache une
      * minute ; code saisi avec des espaces relayé encodé ; code mal formé, paramètre ou écriture jamais relayés.
      */
     @Test
@@ -1436,5 +1438,66 @@ class ForwardingTest {
             assertTrue(Stub.HEADERS.isEmpty() || Stub.HEADERS.keySet().stream()
                     .allMatch(key -> key.equals("/auth/v1/user") || key.equals("/v1/me")), "route absente : " + unknown);
         }
+    }
+
+    /** EVO-119 : choix d'aide contextuelle relayés à Suivi, sans le jeton de l'utilisateur ; aide d'identifiant invalide : 404. */
+    @Test
+    void lesChoixDAideSontRelayesASuivi() {
+        Map<String, String> routes = new java.util.LinkedHashMap<>();
+        routes.put("GET /help", "");
+        routes.put("PUT /help/tips/learner-cards", "{\"choice\":\"later\"}");
+        routes.put("PUT /help/settings", "{\"enabled\":false}");
+        routes.put("POST /help/reset", "{}");
+        routes.forEach((route, body) -> {
+            Stub.HEADERS.clear();
+            String method = route.substring(0, route.indexOf(' '));
+            String path = route.substring(route.indexOf(' ') + 1);
+            var request = authorized();
+            if (!body.isEmpty()) request = request.contentType(ContentType.JSON).body(body);
+            request.when().request(method, "/api/v1" + path).then().statusCode(200).body("method", equalTo(method));
+            Map<String, String> sent = Stub.HEADERS.get("/v1" + path);
+            assertEquals(USER_ID, sent.get("x-linguacap-actor"), route);
+            assertNull(sent.get("authorization"), "aucun jeton vers " + route);
+        });
+        for (String refused : new String[] {"/help/tips/Learner-Cards", "/help/tips/learner--cards", "/help/tips/" + "a".repeat(61)}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{\"choice\":\"later\"}").when().put("/api/v1" + refused)
+                    .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            nothingRelayed(refused);
+        }
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/help?learnerId=" + USER_ID).then().statusCode(400);
+        nothingRelayed("aide d’un autre compte");
+    }
+
+    /** EVO-127 : « Plus tard » et « Ne plus demander pour ceci » relayés à Suivi ; jamais en lecture. */
+    @Test
+    void leChoixSurUneDemandeDAvisEstRelayeASuivi() {
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body("{\"promptKey\":\"session:2026-12-22\",\"choice\":\"never\"}")
+                .when().post("/api/v1/feedback/prompts/dismiss").then().statusCode(200).body("method", equalTo("POST"));
+        assertNull(Stub.HEADERS.get("/v1/feedback/prompts/dismiss").get("authorization"));
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/feedback/prompts/dismiss").then().statusCode(404);
+        nothingRelayed("lecture d’une route d’écriture");
+    }
+
+    /** EVO-130 : statistiques de l'élève relayées à Suivi, `learnerId` seul (élève consulté), jamais le jeton. */
+    @Test
+    void lesStatistiquesDeLEleveSontRelayeesASuivi() {
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/tracking/stats").then().statusCode(200);
+        assertNull(Stub.HEADERS.get("/v1/tracking/stats").get("authorization"));
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/tracking/stats?learnerId=" + USER_ID).then().statusCode(200);
+        assertEquals("learnerId=" + USER_ID, Stub.HEADERS.get("/v1/tracking/stats").get(":query"));
+        for (String refused : new String[] {"/tracking/stats?learnerId=abc", "/tracking/stats?period=month",
+                "/tracking/stats?learnerId=" + USER_ID + "&learnerId=" + USER_ID}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused).then().statusCode(400);
+            nothingRelayed(refused);
+        }
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/tracking/stats").then().statusCode(404);
     }
 }

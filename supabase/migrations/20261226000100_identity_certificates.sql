@@ -1,7 +1,7 @@
--- EVO-108 à EVO-111 · certificats LinguaKarl et professeurs certifiés (décisions du 16/12/2026).
+-- EVO-108 à EVO-111 · certificats LinguaKlar et professeurs certifiés (décisions du 16/12/2026).
 --
 -- identity.language_certificates : certificats de langue d'un compte.
---   - kind linguakarl (EVO-108) : délivré par Évaluations à la réussite d'un examen de passage (A1 à B2), par
+--   - kind linguaklar (EVO-108) : délivré par Évaluations à la réussite d'un examen de passage (A1 à B2), par
 --     POST /v1/internal/identity/certificates, rejouable : une tentative (exam_attempt_id) donne un seul certificat.
 --     Code public LK-<niveau>-XXXX-XXXX (alphabet sans 0, O, 1, I, L), nom du titulaire figé à la délivrance, titre de
 --     l'examen et résultats par compétence (skills : [{ skill: lecture|ecoute|ecrit|oral, score 0-100 }]). Status valid,
@@ -14,7 +14,7 @@
 --     rattrapé par le traitement quotidien ; le profil public n'en montre qu'un résumé (organisme, niveau, année).
 --   Un seul certificat externe à vérifier par compte à la fois.
 -- identity.teacher_applications (EVO-111) : « Devenir professeur », demande d'un élève majeur (âge déclaré :
---   adult_declared_at) titulaire d'un certificat LinguaKarl B1 ou plus (certificate_id) ; décision de l'administration
+--   adult_declared_at) titulaire d'un certificat LinguaKlar B1 ou plus (certificate_id) ; décision de l'administration
 --   (droit signups.decide). À l'approbation, le compte devient professeur ; paths_closed_at : parcours d'élève clos chez
 --   Apprentissage (rejoué par le traitement quotidien tant qu'il est vide).
 -- identity.certificate_reminders (EVO-110) : rappels envoyés aux professeurs sans certificat vérifié (jour 0 à
@@ -24,12 +24,12 @@
 --   production : 30 jours à partir de cette migration (stockée, jamais codée en dur). Jusqu'à elle, le professeur
 --   enseigne comme avant ; ensuite, sans certificat vérifié, il garde ses élèves actuels mais quitte l'annuaire et ne
 --   prend plus de nouvel élève. Un professeur arrivé après la mise en production n'a pas de délai.
--- Droits certificates.verify (vérifier les certificats externes, retirer un certificat LinguaKarl) et
+-- Droits certificates.verify (vérifier les certificats externes, retirer un certificat LinguaKlar) et
 -- certificates.grade (corriger l'écrit et l'oral des examens de passage comme correcteur indépendant) : supra et chef
 -- administrateur par défaut, délégables.
 --
 -- Sort à l'effacement d'un compte (EVO-049, contracts/README.md) :
---   language_certificates : E (titulaire supprimé : un certificat LinguaKarl n'est plus vérifiable, la page publique
+--   language_certificates : E (titulaire supprimé : un certificat LinguaKlar n'est plus vérifiable, la page publique
 --   répond « Aucun certificat ne porte ce code. » ; scan effacé par Médias et Identités) ; decided_by et revoked_by : A
 --   (vidés quand l'administrateur auteur est supprimé, la décision reste) ;
 --   teacher_applications : E (demandeur supprimé) ; decided_by : A ;
@@ -46,12 +46,12 @@ where role = 'teacher' and status <> 'erased' and certificate_deadline_at is nul
 create table identity.language_certificates (
     id uuid primary key default gen_random_uuid(),
     user_id uuid not null references identity.profiles (id),
-    kind text not null constraint language_certificates_kind_check check (kind in ('linguakarl', 'external')),
+    kind text not null constraint language_certificates_kind_check check (kind in ('linguaklar', 'external')),
     level_code text not null
         constraint language_certificates_level_check check (level_code in ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
     status text not null constraint language_certificates_status_check
         check (status in ('valid', 'revoked', 'uploading', 'pending', 'verified', 'refused', 'withdrawn')),
-    -- Certificat LinguaKarl.
+    -- Certificat LinguaKlar.
     code text constraint language_certificates_code_key unique constraint language_certificates_code_check
         check (code ~ '^LK-(A1|A2|B1|B2)-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$'),
     holder_name text constraint language_certificates_holder_check check (char_length(holder_name) between 1 and 140),
@@ -79,14 +79,14 @@ create table identity.language_certificates (
     file_erased_at timestamptz,
     created_at timestamptz not null default now(),
     constraint language_certificates_shape_check check (
-        kind = 'linguakarl' and status in ('valid', 'revoked') and level_code in ('A1', 'A2', 'B1', 'B2')
+        kind = 'linguaklar' and status in ('valid', 'revoked') and level_code in ('A1', 'A2', 'B1', 'B2')
             and code is not null and holder_name is not null and exam_attempt_id is not null and exam_title is not null
             and skills is not null and issued_at is not null and organization is null and document_id is null
         or kind = 'external' and status in ('uploading', 'pending', 'verified', 'refused', 'withdrawn')
             and level_code in ('B1', 'B2', 'C1', 'C2') and organization is not null and certificate_number is not null
             and issued_on is not null and document_id is not null and code is null and exam_attempt_id is null),
     constraint language_certificates_revoked_check check ((status = 'revoked') = (revoked_at is not null)),
-    constraint language_certificates_submitted_check check (status = 'uploading' or kind = 'linguakarl'
+    constraint language_certificates_submitted_check check (status = 'uploading' or kind = 'linguaklar'
         or submitted_at is not null and mime_type is not null),
     constraint language_certificates_decided_check check (status not in ('verified', 'refused', 'withdrawn')
         or decided_at is not null),

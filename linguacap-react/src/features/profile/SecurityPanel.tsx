@@ -39,7 +39,7 @@ async function sessionToken(): Promise<string | null> {
 
 /**
  * Onglet « Sécurité » : adresse e-mail (changement avec double confirmation), mot de passe (actuel vérifié, règle du projet),
- * déconnexion des autres appareils, export des données, désactivation (EVO-071) et suppression du compte (EVO-049). Tout passe par Supabase Auth dans le navigateur : aucun service LinguaKarl ne voit
+ * déconnexion des autres appareils, export des données, désactivation (EVO-071) et suppression du compte (EVO-049). Tout passe par Supabase Auth dans le navigateur : aucun service LinguaKlar ne voit
  * un mot de passe ni n'écrit l'adresse ; Identités recopie seulement l'adresse vérifiée à la lecture de /me.
  */
 export function SecurityPanel({ me, token, onRefresh }: { me: ProfileV2; token?: string; onRefresh: () => Promise<void> }) {
@@ -167,7 +167,7 @@ export function SecurityPanel({ me, token, onRefresh }: { me: ProfileV2; token?:
         {notice && (
           <div role="status"><Callout tone={notice.tone} title={notice.title}>{notice.text}</Callout></div>
         )}
-        <Card title="Adresse e-mail" icon={<Mail size={18} />} description="Elle vous sert à vous connecter et à recevoir les messages de LinguaKarl.">
+        <Card title="Adresse e-mail" icon={<Mail size={18} />} description="Elle vous sert à vous connecter et à recevoir les messages de LinguaKlar.">
           <div className="pf-email-row">
             <span className="pf-email-icon" aria-hidden="true"><MailCheck size={20} /></span>
             <div className="pf-email-text">
@@ -218,7 +218,7 @@ export function SecurityPanel({ me, token, onRefresh }: { me: ProfileV2; token?:
         </Card>
 
         <Card title="Vos données" icon={<Database size={18} />}
-          description="Téléchargez tout ce que LinguaKarl garde à votre sujet : profil, parcours, réponses, messages et liste de vos enregistrements, dans un fichier JSON.">
+          description="Téléchargez tout ce que LinguaKlar garde à votre sujet : profil, parcours, réponses, messages et liste de vos enregistrements, dans un fichier JSON.">
           <div className="pf-card-actions">
             <button type="button" className="btn btn-outline" onClick={() => void exportData()} disabled={exporting}>
               {exporting ? <span className="acct-spinner" aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
@@ -253,10 +253,10 @@ export function SecurityPanel({ me, token, onRefresh }: { me: ProfileV2; token?:
       <div className="pf-side lc-enter">
         <Card title="Bons réflexes" icon={<Lightbulb size={18} />}>
           <ul className="pf-advice">
-            <li><span aria-hidden="true"><LockKeyhole size={16} /></span>LinguaKarl ne vous demandera jamais votre mot de passe, ni par e-mail ni par message.</li>
+            <li><span aria-hidden="true"><LockKeyhole size={16} /></span>LinguaKlar ne vous demandera jamais votre mot de passe, ni par e-mail ni par message.</li>
             <li><span aria-hidden="true"><Mail size={16} /></span>Gardez votre adresse à jour, car les liens de connexion et de confirmation y arrivent.</li>
             <li><span aria-hidden="true"><MonitorSmartphone size={16} /></span>Sur un ordinateur partagé, déconnectez-vous à la fin de chaque séance.</li>
-            <li><span aria-hidden="true"><ShieldCheck size={16} /></span>Un mot de passe propre à LinguaKarl protège votre compte si un autre site est piraté.</li>
+            <li><span aria-hidden="true"><ShieldCheck size={16} /></span>Un mot de passe propre à LinguaKlar protège votre compte si un autre site est piraté.</li>
           </ul>
         </Card>
       </div>
@@ -291,7 +291,7 @@ export function SecurityPanel({ me, token, onRefresh }: { me: ProfileV2; token?:
               <li>Personne ne voit plus votre compte : ni l’annuaire, ni {me.role === 'learner' ? 'votre professeur' : 'les élèves'}, ni la messagerie.</li>
               <li>Vos données sont gardées : parcours, cartes, messages et réglages.</li>
               <li>Les demandes de suivi en attente sont retirées et vous ne recevez plus de rappels.</li>
-              <li>Pour le réactiver, reconnectez-vous : LinguaKarl vous demandera de confirmer.</li>
+              <li>Pour le réactiver, reconnectez-vous : LinguaKlar vous demandera de confirmer.</li>
             </ul>
             {deactivationError && <div role="alert"><Callout tone="warning">{deactivationError}</Callout></div>}
             <div className="pf-confirm-actions">

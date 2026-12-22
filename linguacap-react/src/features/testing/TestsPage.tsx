@@ -87,7 +87,7 @@ export function TestsPage({ token, profile }: { token: string; profile: Profile 
     <div className={`ts-page${retoursOpen ? ' has-detail' : ''}`}>
       <PageHeading title={admin ? 'Tests' : 'Espace testeur'}
         description={admin ? 'Couverture du catalogue, retours des testeurs et avis sur les modules.'
-          : 'Vérifiez chaque fonctionnalité de LinguaKarl et dites-nous ce qui marche, ce qui coince et ce qui pourrait être mieux. Merci de votre aide !'}
+          : 'Vérifiez chaque fonctionnalité de LinguaKlar et dites-nous ce qui marche, ce qui coince et ce qui pourrait être mieux. Merci de votre aide !'}
         action={<span className="ts-heading-mark" aria-hidden="true"><FlaskConical size={22} /></span>} />
       {tabs.length > 1 && (
         <Tabs label="Espace Tests" idPrefix="tests" value={tab} onChange={(id) => select(id as TestsTab)}

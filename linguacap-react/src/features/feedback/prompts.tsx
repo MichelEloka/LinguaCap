@@ -1,11 +1,12 @@
 /**
- * Invitations à noter placées dans les écrans de l'élève (EVO-091) : fin d'un module (dernière séance du module terminée),
- * le titre et la version du module relus dans la bibliothèque. Les autres fins (série d'exercices, examens, cartes)
- * appellent directement `RatingPrompt` avec leur contenu.
+ * Invitations à noter placées dans les écrans de l'élève (EVO-091, EVO-127) : fin d'un module (dernière séance du module
+ * terminée ; titre et version du module relus dans la bibliothèque), fin d'une séance, fin d'un jeu. Les autres fins
+ * (série d'exercices, examens, cartes) appellent directement `RatingPrompt` avec leur contenu ; les premières utilisations
+ * sont demandées par l'hôte des demandes (FeedbackAsk), aux moments calmes.
  */
 import { useEffect, useState } from 'react';
 import { requestApi } from '../../integration/api';
-import { featureTarget, moduleTarget, type RatingTarget } from '../../integration/feedback';
+import { featureTarget, GAME_AREA, moduleTarget, SESSION_AREA, type RatingTarget } from '../../integration/feedback';
 import type { Library } from '../../integration/v2';
 import { RatingPrompt } from './ratings';
 
@@ -66,9 +67,28 @@ export function LearnerSheetPrompt({ token, learnerId }: { token: string; learne
   return <RatingPrompt token={token} target={featureTarget('teacher.fiche-eleve', 'Fiche d’un élève')} question="Que pensez-vous de la fiche de suivi d’un élève ?" />;
 }
 
-/** Fin de module : « Qu'avez-vous pensé de ce module ? », une fois, si le service le propose. */
+/**
+ * Fin de module : « Qu'avez-vous pensé de ce module ? », toujours (EVO-127), sauf module déjà noté ou retiré ; un jour où
+ * une autre demande a déjà eu lieu, elle est gardée pour le lendemain (hôte des demandes).
+ */
 export function ModuleEndPrompt({ token, moduleId, levelCode }: { token: string; moduleId: string; levelCode?: string | null }) {
   const target = useLibraryModule(token, moduleId, levelCode);
   if (!target) return null;
-  return <RatingPrompt token={token} target={target} />;
+  return <RatingPrompt token={token} target={target} occasion="module_end" />;
+}
+
+/** Fin d'une séance (EVO-127) : « Comment s'est passée cette séance ? », une fois par jour au plus. */
+export function SessionEndPrompt({ token }: { token: string }) {
+  return <RatingPrompt token={token} target={featureTarget(SESSION_AREA, 'Séances')} occasion="session_end"
+    question="Comment s’est passée cette séance ?" />;
+}
+
+/**
+ * Fin d'un jeu (EVO-127) : « Ce jeu vous a-t-il plu ? », une fois par jour au plus (avec les séances) ; « Ne plus demander
+ * pour ceci » retire ce jeu seulement. À placer sous le score final d'un jeu (`game` : identifiant du jeu, en minuscules et
+ * tirets ; `title` : son nom affiché).
+ */
+export function GameEndPrompt({ token, game, title }: { token: string; game: string; title: string }) {
+  return <RatingPrompt token={token} target={featureTarget(GAME_AREA, title)} occasion="game_end" game={game}
+    question="Ce jeu vous a-t-il plu ?" />;
 }

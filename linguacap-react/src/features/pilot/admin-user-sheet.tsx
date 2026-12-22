@@ -153,7 +153,7 @@ function TeacherResponses({ response }: { response: TeacherProfile | null | unde
           { label: 'Nouveaux élèves', value: response.acceptingNewStudents === true ? 'Disponible'
             : response.acceptingNewStudents === false ? 'A déjà ses élèves' : 'Non renseigné' },
           { label: 'Construction des cours', value: response.courseCreationMode === 'self' ? 'Par le professeur'
-            : response.courseCreationMode === 'linguacap' ? 'Avec LinguaKarl' : 'Non renseignée' },
+            : response.courseCreationMode === 'linguacap' ? 'Avec LinguaKlar' : 'Non renseignée' },
           { label: 'Nombre d’élèves envisagé', value: response.maxLearners ?? 'Non renseigné' },
           { label: 'Délai de correction', value: response.gradingDelayHours === null ? 'Non renseigné' : `${response.gradingDelayHours} h` },
         ]} />
@@ -365,7 +365,7 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
               <SheetSection icon={<Award size={18} />} title="Certificats"
                 description={user.role === 'teacher'
                   ? 'Ce que tout le monde voit sur son profil. Les certificats à vérifier sont dans l’onglet « Certificats » de la page Utilisateurs.'
-                  : 'Ce que tout le monde voit sur son profil : certificats LinguaKarl et certificats d’autres organismes vérifiés.'}>
+                  : 'Ce que tout le monde voit sur son profil : certificats LinguaKlar et certificats d’autres organismes vérifiés.'}>
                 <UserCertificates token={token} userId={user.id} name={user.displayName} canRevoke={hasRight(caller, 'certificates.verify')}
                   empty="Aucun certificat pour le moment." />
               </SheetSection>
@@ -480,7 +480,7 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
             </SheetSection>
 
             <SheetSection icon={active ? <KeyRound size={18} /> : <UserRoundCheck size={18} />} title="Accès au compte" tone={active ? 'danger' : undefined}
-              description={active ? 'Le compte peut se connecter et utiliser LinguaKarl.' : user.selfDeactivated
+              description={active ? 'Le compte peut se connecter et utiliser LinguaKlar.' : user.selfDeactivated
                 ? 'La personne a mis son compte en pause : elle le réactive en se reconnectant. Personne ne le voit en attendant.'
                 : 'Toutes les actions de ce compte sont refusées.'}>
               {self ? <p className="admin-hint">Vous ne pouvez pas désactiver votre propre compte.</p> : statusRefusal ? <p className="admin-hint">{statusRefusal}</p> : active ? (
@@ -563,7 +563,7 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
       {removingPhoto && user && (
         <Dialog title="Retirer cette photo ?" onClose={() => setRemovingPhoto(false)}>
           <div className="admin-confirm">
-            <p>La photo de <strong>{user.displayName}</strong> sera remplacée par ses initiales partout dans LinguaKarl.</p>
+            <p>La photo de <strong>{user.displayName}</strong> sera remplacée par ses initiales partout dans LinguaKlar.</p>
             <div className="admin-confirm-actions">
               <button type="button" className="btn btn-outline" onClick={() => setRemovingPhoto(false)}>Annuler</button>
               <button type="button" className="btn btn-danger" disabled={busy} onClick={() => {

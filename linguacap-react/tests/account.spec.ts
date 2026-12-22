@@ -188,7 +188,7 @@ test('administration : demandes d’inscription, validation d’un élève puis 
   await expect(page.getByRole('row', { name: /Camille Martin/ })).toHaveCount(0);
   await tabs.getByRole('tab', { name: /Demandes d’inscription/ }).click();
   await expect(page).toHaveURL(/onglet=demandes/);
-  await expect(tabs.getByRole('tab', { name: /Demandes d’inscription/ })).toContainText('2');
+  await expect(tabs.getByRole('tab', { name: /Demandes d’inscription/ })).toContainText('4');
   const paul = page.getByRole('button', { name: 'Examiner la demande de Paul Girard' });
   await expect(paul).toContainText('En attente depuis 16 jours');
 
@@ -214,7 +214,8 @@ test('administration : demandes d’inscription, validation d’un élève puis 
   await paulSheet.getByRole('button', { name: 'Refuser la demande' }).click();
   await page.getByRole('dialog', { name: 'Refuser cette demande ?' }).getByRole('button', { name: 'Refuser' }).click();
   await expect(page.getByText('Demande de Paul Girard refusée.')).toBeVisible();
-  await expect(page.getByText('Aucune demande à valider')).toBeVisible();
+  // Restent les comptes invités (EVO-134), qui attendent eux aussi la validation.
+  await expect(page.getByRole('button', { name: 'Examiner la demande de Inès Bernard' })).toBeVisible();
   await page.getByRole('radio', { name: /^Traitées/ }).click();
   await expect(page.getByRole('button', { name: 'Examiner la demande de Paul Girard' })).toContainText('Refusée');
 
@@ -234,7 +235,7 @@ test('suppression programmée : page d’état, compte à rebours, export des do
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Télécharger mes données' }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^linguakarl-mes-donnees-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(file.suggestedFilename()).toMatch(/^linguaklar-mes-donnees-\d{4}-\d{2}-\d{2}\.json$/);
   const content = JSON.parse(await (await file.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks).toString('utf8')));
   expect(content.profile.email).toBe('theo.garnier@exemple.fr');
 

@@ -8,7 +8,7 @@ export default [
     drillTitle: "Déplacer un rendez-vous auprès d’un service",
     lessonTitle: "Lire le statut d’un dossier en ligne",
     sources: [
-      "LinguaKarl V4 — formulaires, messages, scènes et exercices originaux.",
+      "LinguaKlar V4 — formulaires, messages, scènes et exercices originaux.",
       "Inspiration : Deutsch im Blick, chapitre 1 (COERLL), identification et coordonnées ; Conseil de l’Europe, CECR, volume complémentaire (2020), transactions en ligne A2.",
     ],
     soundModel: [
@@ -77,7 +77,7 @@ export default [
     lessonTitle: "Relire et clarifier un changement de programme",
     audioProfile: "a2-suite",
     sources: [
-      "LinguaKarl V4 — messages, scène du Repair-Café et exercices originaux.",
+      "LinguaKlar V4 — messages, scène du Repair-Café et exercices originaux.",
       "Inspiration : Der und mehr, « Das Ausland » (KSU) et Grimm Grammar (COERLL), connecteurs et ordre du verbe.",
     ],
     soundModel: [

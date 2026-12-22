@@ -1,9 +1,9 @@
 /**
- * Certificats d'un autre compte, visibles par tout le monde (EVO-108 à EVO-111) : certificats LinguaKarl valides (niveau,
+ * Certificats d'un autre compte, visibles par tout le monde (EVO-108 à EVO-111) : certificats LinguaKlar valides (niveau,
  * date, code, lien de la page publique de vérification) et résumé des certificats d'autres organismes vérifiés
- * (organisme, niveau, année, badge « Vérifié par LinguaKarl »), jamais le scan ni le numéro. Utilisé dans la fiche d'un
+ * (organisme, niveau, année, badge « Vérifié par LinguaKlar »), jamais le scan ni le numéro. Utilisé dans la fiche d'un
  * professeur de l'annuaire et dans la fiche d'un compte de l'administration, où le droit « Vérifier les certificats de
- * langue » ajoute « Retirer » sur un certificat LinguaKarl (motif affiché sur la page publique).
+ * langue » ajoute « Retirer » sur un certificat LinguaKlar (motif affiché sur la page publique).
  */
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -12,7 +12,7 @@ import { Dialog } from '../../components/ui';
 import { SkeletonCard, useToast } from '../../design/kit';
 import { certificatePath, type PublicCertificate } from '../../integration/certificates';
 import {
-  certificateDate, CERTIFICATE_LIMITS, fetchUserCertificates, revokeLinguaKarlCertificate, type UserCertificates as UserCertificatesData,
+  certificateDate, CERTIFICATE_LIMITS, fetchUserCertificates, revokeLinguaKlarCertificate, type UserCertificates as UserCertificatesData,
 } from '../../integration/language-certificates';
 import { errorText } from '../exchanges/common';
 import '../minors/minors.css';
@@ -50,7 +50,7 @@ export function UserCertificates({ token, userId, name, canRevoke = false, empty
           <li key={certificate.code}>
             <span className="lcert-level" aria-hidden="true">{certificate.levelCode}</span>
             <span className="lcert-public-text">
-              <strong>Certificat LinguaKarl {certificate.levelCode}</strong>
+              <strong>Certificat LinguaKlar {certificate.levelCode}</strong>
               <small>Délivré le {certificateDate(certificate.issuedAt)} · <span className="cert-code" translate="no">{certificate.code}</span></small>
             </span>
             <span className="lcert-public-side">
@@ -74,7 +74,7 @@ export function UserCertificates({ token, userId, name, canRevoke = false, empty
               <small>{certificate.year ? `Obtenu en ${certificate.year}` : 'Certificat d’un autre organisme'}</small>
             </span>
             <span className="lcert-public-side">
-              <span className="badge badge-green lcert-verified"><BadgeCheck size={13} aria-hidden="true" />Vérifié par LinguaKarl</span>
+              <span className="badge badge-green lcert-verified"><BadgeCheck size={13} aria-hidden="true" />Vérifié par LinguaKlar</span>
             </span>
           </li>
         ))}
@@ -87,7 +87,7 @@ export function UserCertificates({ token, userId, name, canRevoke = false, empty
   );
 }
 
-/** Retrait d'un certificat LinguaKarl avec un motif (500 caractères au plus), affiché sur la page publique. */
+/** Retrait d'un certificat LinguaKlar avec un motif (500 caractères au plus), affiché sur la page publique. */
 export function RevokeDialog({ token, certificate, onClose, onRevoked }: {
   token: string; certificate: PublicCertificate; onClose: () => void; onRevoked: (certificate: PublicCertificate | null) => void;
 }) {
@@ -105,7 +105,7 @@ export function RevokeDialog({ token, certificate, onClose, onRevoked }: {
     setBusy(true);
     setError('');
     try {
-      const next = await revokeLinguaKarlCertificate(token, certificate.code, text);
+      const next = await revokeLinguaKlarCertificate(token, certificate.code, text);
       toast(`Certificat ${certificate.code} retiré : sa page de vérification l’indique désormais.`);
       onRevoked(next);
     } catch (failure) {

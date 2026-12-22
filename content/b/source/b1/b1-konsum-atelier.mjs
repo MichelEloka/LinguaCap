@@ -19,8 +19,8 @@ export default {
   title: 'Konsum, atelier : écrire une réclamation efficace',
   objective: 'Écrire une réclamation formelle qui permet d’agir, réagir poliment au magasin et au téléphone, expliquer en allemand des conditions de retour rédigées en français et repérer l’avis de lecteurs sur un forum.',
   sources: [
-    'Textes, messages, avis et exercices originaux LinguaKarl.',
-    'Tâches reprises et réécrites du brouillon B1 V1 (LinguaKarl) : écrire une réclamation, négocier une solution au téléphone.',
+    'Textes, messages, avis et exercices originaux LinguaKlar.',
+    'Tâches reprises et réécrites du brouillon B1 V1 (LinguaKlar) : écrire une réclamation, négocier une solution au téléphone.',
   ],
 
   vocabulary: [

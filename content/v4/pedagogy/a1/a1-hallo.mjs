@@ -7,7 +7,7 @@ export default {
   // Script aligné sur le dialogue affiché (« Auch gut, danke. »).
   media: [
     {
-      key: "a1-hallo-dialog-audio-v3", kind: "audio", title: "Dialogue : le premier jour du cours", credit: "LinguaKarl, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
+      key: "a1-hallo-dialog-audio-v3", kind: "audio", title: "Dialogue : le premier jour du cours", credit: "LinguaKlar, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)", license: "Jeux de données des voix : CC0 et CC BY 4.0",
       script: [
         { voice: "sprecherin", name: "Frau Weber", text: "Guten Morgen! Ich bin Frau Weber, Ihre Lehrerin. Wie heißen Sie?" },
         { pause: 0.6 },

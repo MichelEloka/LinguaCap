@@ -11,20 +11,20 @@
  * Adresse publique du site (comme `siteOrigin` du Worker, workers/web-proxy). Le domaine garde l'ancien nom pour
  * l'instant : un changement de domaine est prévu (docs/referencement-google.md).
  */
-export const siteOrigin = 'https://linguakarl.emichfer.org';
-/** Nom de l'application (LinguaKarl), et son ancien nom, gardé dans les données structurées pendant la transition. */
-export const siteName = 'LinguaKarl';
+export const siteOrigin = 'https://linguaklar.emichfer.org';
+/** Nom de l'application (LinguaKlar), et son ancien nom, gardé dans les données structurées pendant la transition. */
+export const siteName = 'LinguaKlar';
 export const formerSiteName = 'LinguaCap';
 export const siteHost = new URL(siteOrigin).host;
 /** Description de la coquille de l'application (pages connectées, non indexées). */
-export const defaultDescription = 'LinguaKarl organise vos cours d’allemand, votre planning et vos évaluations dans un espace de travail commun.';
+export const defaultDescription = 'LinguaKlar organise vos cours d’allemand, votre planning et vos évaluations dans un espace de travail commun.';
 
 /** Image de partage 1200 × 630 (réseaux sociaux, messageries), produite par scripts/share-image.mjs. */
 export const shareImage = {
-  path: '/brand/linguakarl-partage.png',
+  path: '/brand/linguaklar-partage.png',
   width: 1200,
   height: 630,
-  alt: 'LinguaKarl : apprendre l’allemand en ligne, du A1 au B2, avec un parcours sur mesure et un professeur.',
+  alt: 'LinguaKlar : apprendre l’allemand en ligne, du A1 au B2, avec un parcours sur mesure et un professeur.',
 };
 /** Logo carré des données structurées (Google demande au moins 112 × 112). */
 export const logoImage = { path: '/icons/icon-512.png', width: 512, height: 512 };
@@ -66,7 +66,7 @@ export const organizationId = `${siteOrigin}/#organisation`;
 export const websiteId = `${siteOrigin}/#site`;
 export const pageId = (path: string) => `${absoluteUrl(path)}#page`;
 
-/** LinguaKarl, éditeur de toutes les pages. */
+/** LinguaKlar, éditeur de toutes les pages. */
 export function organizationData(): JsonLd {
   return {
     '@type': 'EducationalOrganization',

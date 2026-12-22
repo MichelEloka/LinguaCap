@@ -1,11 +1,11 @@
-// Crée et envoie l'invitation du premier administrateur LinguaKarl (DEV-012).
+// Crée et envoie l'invitation du premier administrateur LinguaKlar (DEV-012).
 // Refuse si un administrateur actif existe déjà : les comptes suivants s'invitent depuis l'application.
 //
 // Local (Supabase local démarré) :
 //   node infra/pilot/bootstrap-admin.mjs --local --email admin@exemple.fr --name "Prénom Nom"
 // Hébergé (variables dans le processus, jamais dans le dépôt) :
 //   SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_DATABASE_URL (rôle propriétaire, pooler en mode session)
-//   et facultativement LINGUACAP_SITE_URL (https://linguakarl.emichfer.org par défaut).
+//   et facultativement LINGUACAP_SITE_URL (https://linguaklar.emichfer.org par défaut).
 //   node infra/pilot/bootstrap-admin.mjs --email admin@exemple.fr --name "Prénom Nom"
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -40,7 +40,7 @@ function target() {
   process.env.LINGUACAP_BOOTSTRAP_DB = `${process.env.SUPABASE_DATABASE_URL}${separator}sslmode=verify-full&sslrootcert=/ca.pem`;
   return {
     api: api.origin, key: process.env.SUPABASE_SECRET_KEY,
-    site: (process.env.LINGUACAP_SITE_URL ?? 'https://linguakarl.emichfer.org').replace(/\/+$/, ''),
+    site: (process.env.LINGUACAP_SITE_URL ?? 'https://linguaklar.emichfer.org').replace(/\/+$/, ''),
     psql: (args) => ['docker', ['run', '--rm', '-i', '-e', 'LINGUACAP_BOOTSTRAP_DB', '-v', `${ca}:/ca.pem:ro`,
       'postgres:17-alpine', 'sh', '-c', 'exec psql "$LINGUACAP_BOOTSTRAP_DB" "$@"', 'psql', ...args]],
   };

@@ -1,10 +1,10 @@
 {
-  "description": "Origine et licence des ressources des banques d’entraînement LinguaKarl (A1).",
+  "description": "Origine et licence des ressources des banques d’entraînement LinguaKlar (A1).",
   "sources": [
     {
-      "name": "Exercices LinguaKarl",
-      "author": "LinguaKarl",
-      "license": "Contenus originaux LinguaKarl",
+      "name": "Exercices LinguaKlar",
+      "author": "LinguaKlar",
+      "license": "Contenus originaux LinguaKlar",
       "used": "Textes, dialogues, consignes, questions, explications et productions des banques d’entraînement (A1)."
     }
   ]

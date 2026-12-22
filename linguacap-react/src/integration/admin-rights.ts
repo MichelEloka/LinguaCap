@@ -49,8 +49,8 @@ export const rightDetails: Record<AdminRight, { title: string; description: stri
   'identities.verify': { title: 'Vérifier les pièces d’identité', description: 'Voir la pièce d’identité envoyée par un suiveur, la vérifier ou la refuser avec un motif', group: 'identities' },
   // Certificats (décision du 16/12/2026) : supra et chef administrateur par défaut ; un administrateur ne les a que si
   // l'un d'eux les lui donne.
-  'certificates.verify': { title: 'Vérifier les certificats de langue', description: 'Examiner les certificats déposés, les vérifier ou les refuser avec un motif, retirer un certificat LinguaKarl', group: 'certificates' },
-  'certificates.grade': { title: 'Corriger les examens de passage', description: 'Corriger en correcteur indépendant l’écrit et l’oral des examens qui délivrent le certificat LinguaKarl', group: 'certificates' },
+  'certificates.verify': { title: 'Vérifier les certificats de langue', description: 'Examiner les certificats déposés, les vérifier ou les refuser avec un motif, retirer un certificat LinguaKlar', group: 'certificates' },
+  'certificates.grade': { title: 'Corriger les examens de passage', description: 'Corriger en correcteur indépendant l’écrit et l’oral des examens qui délivrent le certificat LinguaKlar', group: 'certificates' },
 };
 
 export interface RightsHolder {

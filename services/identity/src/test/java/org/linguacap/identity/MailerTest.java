@@ -30,7 +30,7 @@ class MailerTest {
     @Test
     void lesQuatreMessagesSontComposes() {
         Mailer.Message learner = Mailer.compose(Mailer.Kind.SIGNUP_APPROVED, Map.of("role", "learner"), APP);
-        assertEquals("Votre compte LinguaKarl est ouvert", learner.subject());
+        assertEquals("Votre compte LinguaKlar est ouvert", learner.subject());
         assertTrue(learner.text().contains("choix de votre objectif"));
         assertTrue(learner.text().contains(APP + "/connexion"));
         Mailer.Message teacher = Mailer.compose(Mailer.Kind.SIGNUP_APPROVED, Map.of("role", "teacher"), APP);
@@ -48,7 +48,7 @@ class MailerTest {
         assertTrue(self.text().contains("Annuler la suppression : " + APP + "/espace"));
         Mailer.Message admin = Mailer.compose(Mailer.Kind.DELETION_SCHEDULED,
                 Map.of("scheduledFor", "23 décembre 2026", "requestedBy", "admin"), APP);
-        assertTrue(admin.text().contains("L’administration de LinguaKarl a programmé"));
+        assertTrue(admin.text().contains("L’administration de LinguaKlar a programmé"));
         assertFalse(admin.text().contains("/espace"));
 
         Mailer.Message done = Mailer.compose(Mailer.Kind.DELETION_DONE, Map.of(), APP);
@@ -60,17 +60,45 @@ class MailerTest {
         }
     }
 
+    /** EVO-117 : l'invitation d'une école montre son logo (ou son initiale) et son nom, « avec LinguaKlar », à sa couleur. */
+    @Test
+    void lInvitationDUneEcoleEstASonImage() {
+        String link = "https://projet.supabase.co/auth/v1/verify?token=abc&type=invite";
+        Mailer.Message withLogo = Mailer.compose(Mailer.Kind.INVITATION, Map.of("link", link, "school", "Lycée <Rabelais>",
+                "schoolLogo", "https://cdn.example.org/logo.png", "schoolColor", "marine"), APP);
+        assertEquals("« Lycée <Rabelais> » vous invite sur LinguaKlar", withLogo.subject());
+        assertTrue(withLogo.text().startsWith("« Lycée <Rabelais> » avec LinguaKlar\n\n"));
+        assertTrue(withLogo.html().contains("src=\"https://cdn.example.org/logo.png\" alt=\"Lycée &lt;Rabelais&gt;\""),
+                "logo de l’école en tête");
+        assertTrue(withLogo.html().contains("avec <img src=\"" + APP + "/brand/linguaklar-wordmark.png\""));
+        assertTrue(withLogo.html().contains("background:#1d4f8b"), "bouton à la couleur de l’école");
+        assertFalse(withLogo.html().contains("<Rabelais>"));
+
+        // Sans logo ni couleur réglée : initiale de l'école sur le vert de LinguaKlar ; logo non https ignoré.
+        Mailer.Message withoutLogo = Mailer.compose(Mailer.Kind.SCHOOL_TEACHER_ACCOUNT, Map.of("link", link,
+                "school", "école des Tilleuls", "schoolLogo", "javascript:alert(1)"), APP);
+        assertTrue(withoutLogo.html().contains(">É</span>"), "initiale à la place du logo");
+        assertFalse(withoutLogo.html().contains("javascript:"));
+        assertTrue(withoutLogo.html().contains("background:#1f5b47"));
+        assertTrue(withoutLogo.text().contains("dès que l’équipe LinguaKlar aura validé votre compte"));
+
+        // Message sans école : en-tête LinguaKlar habituel ; une école ne s'affiche jamais sur un autre message.
+        Mailer.Message other = Mailer.compose(Mailer.Kind.SIGNUP_APPROVED, Map.of("school", "Lycée Rabelais"), APP);
+        assertFalse(other.html().contains("Lycée Rabelais"));
+        assertTrue(other.html().contains("src=\"" + APP + "/brand/linguaklar-wordmark.png\" alt=\"LinguaKlar\""));
+    }
+
     @Test
     void lesLiensDAuthentificationSontComposes() {
         String link = "https://projet.supabase.co/auth/v1/verify?token=abc&type=invite&redirect_to=x";
         Mailer.Message invitation = Mailer.compose(Mailer.Kind.INVITATION, Map.of("link", link, "name", "Léa <Durand>"), APP);
-        assertEquals("Votre invitation à LinguaKarl", invitation.subject());
+        assertEquals("Votre invitation à LinguaKlar", invitation.subject());
         assertTrue(invitation.text().startsWith("Bonjour Léa <Durand>,\n\n"));
         assertTrue(invitation.text().contains("Activer mon compte : " + link));
         assertTrue(invitation.html().contains("href=\"" + link.replace("&", "&amp;") + "\""));
         assertTrue(invitation.html().contains("Bonjour Léa &lt;Durand&gt;,"));
         assertFalse(invitation.html().contains("<Durand>"));
-        assertTrue(invitation.html().contains("src=\"" + APP + "/brand/linguakarl-wordmark.png\""), "logo complet en tête");
+        assertTrue(invitation.html().contains("src=\"" + APP + "/brand/linguaklar-wordmark.png\""), "logo complet en tête");
         assertTrue(invitation.html().contains("#1f5b47"), "bouton à l’accent de la charte");
 
         Mailer.Message signup = Mailer.compose(Mailer.Kind.SIGNUP_CONFIRMATION, Map.of("link", link), APP);
@@ -89,7 +117,7 @@ class MailerTest {
         String link = "https://projet.supabase.co/auth/v1/verify?token=abc&type=invite";
         Mailer.Message account = Mailer.compose(Mailer.Kind.SCHOOL_TEACHER_ACCOUNT,
                 Map.of("link", link, "school", "École Goethe"), APP);
-        assertEquals("« École Goethe » vous invite sur LinguaKarl", account.subject());
+        assertEquals("« École Goethe » vous invite sur LinguaKlar", account.subject());
         assertTrue(account.text().contains("Activer mon compte : " + link));
         Mailer.Message invitation = Mailer.compose(Mailer.Kind.SCHOOL_TEACHER_INVITATION,
                 Map.of("school", "École <Goethe>", "principal", "Anna"), APP);
@@ -121,9 +149,9 @@ class MailerTest {
     void lesDatesEtLOrigineSontFormatees() {
         assertEquals("1er décembre 2026", Mailer.frenchDate(OffsetDateTime.parse("2026-11-30T23:30:00Z")));
         assertEquals("23 décembre 2026", Mailer.frenchDate(OffsetDateTime.parse("2026-12-23T08:00:00+01:00")));
-        assertEquals("https://linguakarl.emichfer.org", Mailer.appUrl("https://linguakarl.emichfer.org/activer-compte"));
+        assertEquals("https://linguaklar.emichfer.org", Mailer.appUrl("https://linguaklar.emichfer.org/activer-compte"));
         assertEquals("http://localhost:5173", Mailer.appUrl(""));
-        assertEquals("https://linguakarl.emichfer.org", Mailer.appUrl("activer-compte"));
+        assertEquals("https://linguaklar.emichfer.org", Mailer.appUrl("activer-compte"));
         assertEquals("&lt;a href=&quot;x&quot;&gt;l&#39;a&amp;b", Mailer.escape("<a href=\"x\">l'a&b"));
     }
 }

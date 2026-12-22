@@ -116,7 +116,7 @@ function proposalsText(proposals: { activityId: string }[]) {
 
 /**
  * « Proposer un examen blanc » : un sujet publié du niveau consulté, rangé sous le nom exact de son format (décision Q6 :
- * texte seul, sans logo, mention « Sujet original LinguaKarl » et non-affiliation), mot facultatif ; même route que les
+ * texte seul, sans logo, mention « Sujet original LinguaKlar » et non-affiliation), mot facultatif ; même route que les
  * séries, `activityId` = clé du sujet. Un sujet déjà proposé (proposition ouverte) n'est pas proposé deux fois.
  */
 function ProposeMockDrawer({ list, level, learnerId, learnerName, proposals, token, onClose, onDone }: {
@@ -126,7 +126,7 @@ function ProposeMockDrawer({ list, level, learnerId, learnerName, proposals, tok
   const toast = useToast();
   const formId = useId();
   const subjects = list.formats.flatMap((group) => group.subjects);
-  // Rangement par format exact (« Format de type telc Deutsch B1 »), modèles LinguaKarl en dernier comme dans la liste.
+  // Rangement par format exact (« Format de type telc Deutsch B1 »), modèles LinguaKlar en dernier comme dans la liste.
   const groups = [...subjects.reduce((map, subject) => map.set(subject.format.label, [...(map.get(subject.format.label) ?? []), subject]),
     new Map<string, MockSubject[]>())];
   const pending = new Set(proposals.filter((item) => !item.dismissedAt).map((item) => item.activityId));

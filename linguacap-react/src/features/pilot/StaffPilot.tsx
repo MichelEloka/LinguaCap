@@ -71,7 +71,7 @@ function StaffInvitations({ profile, token, teacherLanguages }: { profile: Profi
   const canInvite = hasRight(profile, 'invite');
   return (
     <div className="staff-page">
-      <PageHeading title="Invitations" description="Envoyez, relancez ou annulez les invitations à rejoindre LinguaKarl." action={
+      <PageHeading title="Invitations" description="Envoyez, relancez ou annulez les invitations à rejoindre LinguaKlar." action={
         <button type="button" className="btn btn-primary" onClick={() => setInviteOpen(true)} disabled={!canInvite}
           title={canInvite ? undefined : 'Votre droit d’inviter a été retiré par l’administration.'}>
           <UserPlus size={17} aria-hidden="true" /> {admin ? 'Inviter un utilisateur' : 'Inviter un élève'}

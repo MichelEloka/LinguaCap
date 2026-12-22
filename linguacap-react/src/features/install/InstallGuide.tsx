@@ -10,7 +10,7 @@ import { siteHost } from '../../seo/site';
 import { installPostponed, postponeInstall, promptInstall, useInstall, type InstallState } from './install';
 import './install.css';
 
-const INSTALLED_TEXT = 'LinguaKarl est installée : retrouvez-la sur votre écran d’accueil.';
+const INSTALLED_TEXT = 'LinguaKlar est installée : retrouvez-la sur votre écran d’accueil.';
 
 const perks = [
   { icon: House, text: 'Une icône sur l’écran d’accueil, comme une application' },
@@ -76,14 +76,14 @@ export function InstallGuide({ onInstalled }: { onInstalled?: () => void }) {
   return (
     <div className="ins-guide">
       {state.installed ? (
-        <Callout tone="success" title="LinguaKarl est installée sur cet appareil">Ouvrez-la depuis son icône sur l’écran d’accueil.</Callout>
+        <Callout tone="success" title="LinguaKlar est installée sur cet appareil">Ouvrez-la depuis son icône sur l’écran d’accueil.</Callout>
       ) : state.inApp ? (
-        <Callout tone="warning" title="Ouvrez d’abord LinguaKarl dans votre navigateur">
+        <Callout tone="warning" title="Ouvrez d’abord LinguaKlar dans votre navigateur">
           Le navigateur intégré à cette application ne permet pas l’installation : ouvrez {host} dans Chrome (Android) ou Safari (iPhone).
         </Callout>
       ) : state.canPrompt ? (
         <div className="ins-cta">
-          <button type="button" className="btn btn-primary btn-lg" onClick={() => void install()}><Download size={18} aria-hidden="true" /> Installer LinguaKarl</button>
+          <button type="button" className="btn btn-primary btn-lg" onClick={() => void install()}><Download size={18} aria-hidden="true" /> Installer LinguaKlar</button>
           <p>Gratuit, en un geste, sans magasin d’applications.</p>
         </div>
       ) : null}
@@ -93,7 +93,7 @@ export function InstallGuide({ onInstalled }: { onInstalled?: () => void }) {
       </ul>
       {state.device === 'desktop' && (
         <p className="ins-note ins-desktop"><MonitorDown size={16} strokeWidth={1.75} aria-hidden="true" /> Sur ordinateur, Chrome et Edge proposent aussi
-          l’installation : icône à droite de la barre d’adresse, ou menu « Installer LinguaKarl ».</p>
+          l’installation : icône à droite de la barre d’adresse, ou menu « Installer LinguaKlar ».</p>
       )}
     </div>
   );
@@ -109,13 +109,13 @@ export default function InstallPage() {
           <LogoMark size={60} />
           <div>
             <p className="eyebrow"><span className="eyebrow-line" /> Application mobile</p>
-            <h1>LinguaKarl sur votre téléphone</h1>
-            <p className="ins-page-intro">Installez LinguaKarl sur Android ou sur iPhone en quelques secondes, directement depuis votre navigateur.
+            <h1>LinguaKlar sur votre téléphone</h1>
+            <p className="ins-page-intro">Installez LinguaKlar sur Android ou sur iPhone en quelques secondes, directement depuis votre navigateur.
               Vous retrouvez votre compte, vos cours et votre progression.</p>
           </div>
         </header>
         <InstallGuide />
-        <p className="ins-page-back"><Link to="/connexion">Se connecter</Link> · <Link to="/">Découvrir LinguaKarl</Link></p>
+        <p className="ins-page-back"><Link to="/connexion">Se connecter</Link> · <Link to="/">Découvrir LinguaKlar</Link></p>
       </div>
     </div>
   );
@@ -150,7 +150,7 @@ export function InstallBanner({ onGuide }: { onGuide: () => void }) {
     <aside className="ins-banner lc-enter" aria-label="Installer l’application">
       <LogoMark size={36} />
       <div className="ins-banner-text">
-        <strong>Installez LinguaKarl sur cet appareil</strong>
+        <strong>Installez LinguaKlar sur cet appareil</strong>
         <span>Une icône sur l’écran d’accueil, en plein écran.</span>
       </div>
       <div className="ins-banner-actions">

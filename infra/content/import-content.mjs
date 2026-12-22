@@ -9,7 +9,7 @@
 //
 // Usage :
 //   node infra/content/import-content.mjs --dry-run [--placement]
-//   node infra/content/import-content.mjs --api https://linguakarl.emichfer.org/api/v1 \
+//   node infra/content/import-content.mjs --api https://linguaklar.emichfer.org/api/v1 \
 //     --supabase https://<projet>.supabase.co --publishable-key <clé publique> --email <adresse> [--level b1] [--publish]
 //   node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --placement [--publish]
 // Avec --films, ce sont les films du Ciné-club (content/<langue>/cine/<filmId>.json, build-cine.mjs) : document enregistré

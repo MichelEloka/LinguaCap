@@ -99,7 +99,7 @@ class ExamStore {
     }
 
     /**
-     * Codes des certificats LinguaKarl délivrés pour ces tentatives (EVO-108, assessment.exam_certificates) ; une
+     * Codes des certificats LinguaKlar délivrés pour ces tentatives (EVO-108, assessment.exam_certificates) ; une
      * tentative sans certificat est absente.
      */
     Map<UUID, String> certificateCodes(Collection<UUID> attemptIds) {

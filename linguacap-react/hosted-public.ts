@@ -11,7 +11,8 @@ const folders = ['brand', 'icons', 'screenshots'];
 
 export function hostedPublicFiles(publicDir = new URL('./public/', import.meta.url)): string[] {
   return [
-    'favicon.svg', 'linguakarl-logo.png', 'linguacap-logo.png', 'manifest.webmanifest', 'sw.js', 'offline.html', 'ads.txt', 'robots.txt',
+    // Anciens noms du logo (courriels déjà envoyés, modèles de courriels) : même dessin que linguaklar-logo.png.
+    'favicon.svg', 'linguaklar-logo.png', 'linguacap-logo.png', /* ancien nom */ 'linguakarl-logo.png', 'manifest.webmanifest', 'sw.js', 'offline.html', 'ads.txt', 'robots.txt',
     ...folders.flatMap((folder) => readdirSync(new URL(`${folder}/`, publicDir)).map((name) => `${folder}/${name}`)),
   ];
 }

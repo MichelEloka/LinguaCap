@@ -97,7 +97,7 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
       description="Vos réponses au questionnaire d’accueil, modifiables à tout moment.">
       <form className="pf-form" onSubmit={submit} noValidate>
         <LanguagePicker multiple label="Langues enseignées" languages={offered} value={draft.languages}
-          description="Les autres langues arrivent bientôt sur LinguaKarl." onChange={(languages) => set({ languages })} />
+          description="Les autres langues arrivent bientôt sur LinguaKlar." onChange={(languages) => set({ languages })} />
 
         <ChoiceGrid<LevelCode> multiple legend="Niveaux enseignés" layout="tile" columns={3} shortcuts={false} className="pf-levels"
           value={draft.levels} onChange={(levels) => set({ levels })}
@@ -129,7 +129,7 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
           value={draft.courseCreationMode} onChange={(courseCreationMode) => set({ courseCreationMode })}
           options={[
             { value: 'self', title: 'Je construis mes cours', description: 'Vous préparez le contenu et la progression.', icon: <PencilLine /> },
-            { value: 'linguacap', title: 'LinguaKarl construit mes cours', description: 'Vous partez des cours préparés.', icon: <BookOpenCheck /> },
+            { value: 'linguacap', title: 'LinguaKlar construit mes cours', description: 'Vous partez des cours préparés.', icon: <BookOpenCheck /> },
           ]} />
 
         <div className="pf-two">

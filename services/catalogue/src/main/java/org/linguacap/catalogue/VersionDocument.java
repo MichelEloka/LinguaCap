@@ -72,7 +72,7 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     /** Taille du descripteur de format enregistré (contrainte exam_variants_format_check). */
     static final int MAX_FORMAT_BYTES = 4096;
     /** Mention propre aux examens blancs (décision Q6), exigée dans le descripteur de format. */
-    static final String ORIGINAL_SUBJECT = "Sujet original LinguaKarl";
+    static final String ORIGINAL_SUBJECT = "Sujet original LinguaKlar";
     /** Banque d'examens : 3 sujets au moins pour publier (formes parallèles), 20 au plus ; 20 parties par sujet. */
     static final int MIN_EXAM_VARIANTS = 3;
     static final int MAX_EXAM_VARIANTS = 20;
@@ -346,7 +346,7 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
      * linguacap), identifiant (« telc-b1 »), nom exact de l'examen visé (« Format de type telc Deutsch B1 », sans logo),
      * description courte facultative, familles des certificats préparés, ordre des épreuves chronométrées, compétences
      * notées, règle de réussite, oral (groupe, binôme ou seul ; préparation comprise dans la durée de Sprechen) et mention
-     * (« Sujet original LinguaKarl », non-affiliation). Forme MockFormat du contrat 1.16.0.
+     * (« Sujet original LinguaKlar », non-affiliation). Forme MockFormat du contrat 1.16.0.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record MockFormat(String family, String id, String label, String summary, List<String> prepares,
@@ -1051,7 +1051,7 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
      * passage sur les épreuves de son format (durées, points, seuils, parties numérotées sans trou, questions à choix,
      * productions sur grille, sons sans transcription, mention de non-affiliation) ; format complet et cohérent avec le
      * sujet (ordre = épreuves du sujet, Sprechen en dernier, chaque partie comptée dans une compétence notée de son
-     * épreuve, règle de réussite applicable, oral décrit, mention « Sujet original LinguaKarl ») ; banques de mots
+     * épreuve, règle de réussite applicable, oral décrit, mention « Sujet original LinguaKlar ») ; banques de mots
      * partagées reprises par chaque question ; formes parallèles : les sujets d'un même format ont la même structure.
      */
     static Checks checkMockBank(List<ExamVariant> variants) {
@@ -1124,7 +1124,7 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         String mention = text(format.mention()).replace('\'', '’');
         if (!mention.contains(ORIGINAL_SUBJECT) || !mention.contains(NON_AFFILIATION)) {
             issues.add(new Issue(at + ".mention", "La mention du format " + name + " comprend « " + ORIGINAL_SUBJECT
-                    + " » et « LinguaKarl n’est affilié à aucun organisme certificateur »."));
+                    + " » et « LinguaKlar n’est affilié à aucun organisme certificateur »."));
         }
         if (nonNull(format.prepares()).isEmpty() || !MOCK_FAMILIES.containsAll(nonNull(format.prepares()))) {
             issues.add(new Issue(at + ".prepares", "Indiquez les certificats que prépare le format " + name
@@ -1267,7 +1267,7 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         String name = "du sujet " + variant.number();
         if (text(variant.title()).isBlank()) issues.add(new Issue(path + ".title", "Donnez un titre au sujet " + variant.number() + "."));
         if (!text(variant.description()).replace('\'', '’').contains(NON_AFFILIATION)) {
-            issues.add(new Issue(path + ".description", "Ajoutez à la présentation " + name + " la mention « LinguaKarl"
+            issues.add(new Issue(path + ".description", "Ajoutez à la présentation " + name + " la mention « LinguaKlar"
                     + " n’est affilié à aucun organisme certificateur »."));
         }
         Map<String, PracticeSection> sections = new java.util.LinkedHashMap<>();

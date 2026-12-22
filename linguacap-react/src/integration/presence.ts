@@ -1,12 +1,14 @@
 /**
  * « En ligne » (EVO-081, contrat 1.28.0).
  *
- * - Le compte connecté bat toutes les 50 s (`PUT /presence`) tant que LinguaKarl est ouvert : sur téléphone, tablette ou
+ * - Le compte connecté bat toutes les 50 s (`PUT /presence`) tant que LinguaKlar est ouvert : sur téléphone, tablette ou
  *   application installée, tant qu'elle est au premier plan (`{ online: false }` dès qu'elle passe en arrière-plan) ; sur
  *   ordinateur, tant que l'onglet est ouvert. Fermeture de la page ou déconnexion : `{ online: false }` aussitôt.
  * - Contacts en ligne (`GET /presence`) : une seule lecture partagée par tout l'espace, relue au signal temps réel
  *   `presence` (un contact bascule), à chaque reconnexion du canal, au retour au premier plan, et toutes les 60 s quand le
  *   canal n'est pas ouvert. Les écrans lisent `useOnline(id)` et montrent `OnlineBadge` (features/presence).
+ * - EVO-135 : chaque battement dit aussi si la personne se sert de LinguaKlar (`active` : page visible, activité depuis
+ *   moins de 2 minutes) ; tant qu'elle s'en sert, aucune notification push ne part sur ses appareils.
  */
 import { useSyncExternalStore } from 'react';
 import { isHandheld } from '../app/device';
@@ -56,10 +58,23 @@ export function refreshOnline(): Promise<void> {
   return reading;
 }
 
+/**
+ * Activité dans l'appli (EVO-135) : la personne s'en sert si la page est visible et qu'elle a cliqué, touché, tapé ou
+ * fait défiler depuis moins de 2 minutes. Le battement le dit au Suivi (`active`) : un compte actif ne reçoit pas de
+ * notification push (la cloche suffit) ; inactif ou parti, il les reçoit.
+ */
+export const ACTIVE_MS = 120_000;
+let lastActivity = Date.now();
+let lastActiveBeat = 0;
+
+const isActive = () => document.visibilityState === 'visible' && Date.now() - lastActivity < ACTIVE_MS;
+
 function beat(isOnline: boolean, keepalive = false): Promise<void> {
   const token = tokenOf();
   if (!token) return Promise.resolve();
-  return requestApi('/presence', token, { method: 'PUT', body: { online: isOnline }, keepalive })
+  const active = isOnline && isActive();
+  if (active) lastActiveBeat = Date.now();
+  return requestApi('/presence', token, { method: 'PUT', body: { online: isOnline, active }, keepalive })
     .then(() => undefined, () => undefined);
 }
 
@@ -96,6 +111,14 @@ export function startPresence(token: () => string | null): () => void {
     if (visible) void refreshOnline();
   };
   const leave = () => { void beat(false, true); };
+  // EVO-135 : de retour après plus d'une minute sans battement « actif », le Suivi l'apprend aussitôt (les notifications
+  // push s'arrêtent) ; sinon le battement régulier suffit.
+  const activity = () => {
+    lastActivity = Date.now();
+    if (foreground && Date.now() - lastActiveBeat > 60_000) void beat(true);
+  };
+  const activityEvents = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'] as const;
+  for (const name of activityEvents) window.addEventListener(name, activity, { passive: true, capture: true });
   const back = (event: PageTransitionEvent) => {
     if (!event.persisted) return;
     foreground = !handheld || document.visibilityState === 'visible';
@@ -132,6 +155,7 @@ export function startPresence(token: () => string | null): () => void {
     document.removeEventListener('visibilitychange', visibility);
     window.removeEventListener('pagehide', leave);
     window.removeEventListener('pageshow', back);
+    for (const name of activityEvents) window.removeEventListener(name, activity, { capture: true });
     tokenOf = () => null;
     setOnline(new Set());
   };
@@ -147,7 +171,7 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
-/** Ce contact a-t-il LinguaKarl ouvert ? (faux pour soi-même, un inconnu ou hors session) */
+/** Ce contact a-t-il LinguaKlar ouvert ? (faux pour soi-même, un inconnu ou hors session) */
 export function useOnline(id: string | null | undefined): boolean {
   return useSyncExternalStore(subscribe, () => Boolean(id && online.has(id)), () => false);
 }

@@ -18,8 +18,8 @@ export default {
   objective: 'Comparer des offres de formation, comprendre des conditions d’inscription, exprimer un but avec um … zu et damit, et parler de ses projets d’apprentissage (zu + infinitif, ohne … zu, statt … zu).',
   grammarFocus: ['um-zu-damit', 'zu-infinitiv', 'ohne-statt-zu'],
   sources: [
-    'Textes, dialogues et exercices originaux LinguaKarl.',
-    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKarl) : offres de cours, comparaison de deux formations, entretien de conseil.',
+    'Textes, dialogues et exercices originaux LinguaKlar.',
+    'Situations reprises et réécrites du brouillon B1 V1 (LinguaKlar) : offres de cours, comparaison de deux formations, entretien de conseil.',
   ],
 
   vocabulary: [

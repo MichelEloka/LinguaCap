@@ -205,7 +205,7 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
           </ul>
         )}
         {!admin && open.some((link) => !link.imposed) && (
-          <p className="fl-note"><ShieldCheck size={15} aria-hidden="true" />Un suivi accepté par l’élève se retire par l’élève lui-même ou par l’équipe LinguaKarl.</p>
+          <p className="fl-note"><ShieldCheck size={15} aria-hidden="true" />Un suivi accepté par l’élève se retire par l’élève lui-même ou par l’équipe LinguaKlar.</p>
         )}
       </section>
 
@@ -265,7 +265,7 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
       {confirmingUnder15 && (
         <Dialog title="Élève de moins de 15 ans" onClose={() => setConfirmingUnder15(false)}>
           <form className="fl-confirm" onSubmit={(event) => { event.preventDefault(); if (parentalConsent) void setUnder15(true); }}>
-            <p>Un élève de moins de 15 ans n’utilise LinguaKarl qu’avec l’accord d’un parent ou du représentant légal. Le suiveur
+            <p>Un élève de moins de 15 ans n’utilise LinguaKlar qu’avec l’accord d’un parent ou du représentant légal. Le suiveur
               invité ensuite par le professeur référent ou l’équipe sera rattaché sans l’accord de {who}.</p>
             <ParentalConsentCheck checked={parentalConsent} onChange={setParentalConsent} />
             <div className="fl-confirm-actions">

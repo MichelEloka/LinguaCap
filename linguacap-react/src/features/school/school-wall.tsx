@@ -1,7 +1,7 @@
 /**
  * Fil de l'école (EVO-100) : publications des membres, plus récentes d'abord, 30 par page. Publication idempotente
  * (`clientId`) ; masquage par les professeurs de l'école (texte remplacé pour les élèves) ; signalement d'une
- * publication d'un autre membre à l'équipe LinguaKarl.
+ * publication d'un autre membre à l'équipe LinguaKlar.
  */
 import { useRef, useState, type FormEvent } from 'react';
 import { EyeOff, Megaphone, Send } from 'lucide-react';

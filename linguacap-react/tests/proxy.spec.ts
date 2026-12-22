@@ -57,12 +57,12 @@ test('vitrine prérendue servie à l’adresse « / », une seule adresse pour l
   }
 });
 
-test('ancien domaine linguacap.emichfer.org : pages redirigées vers LinguaKarl, API, service worker et fichiers techniques servis sur place', async () => {
+test('ancien domaine linguacap.emichfer.org : pages redirigées vers LinguaKlar, API, service worker et fichiers techniques servis sur place', async () => {
   for (const url of ['https://linguacap.emichfer.org/', 'https://linguacap.emichfer.org/espace?onglet=historique', 'https://linguacap.emichfer.org/apprendre/genre-des-noms', 'https://linguacap.emichfer.org/activer-compte']) {
     const response = await worker.fetch(new Request(url), { ASSETS: assets });
     const target = new URL(url);
     expect(response.status, url).toBe(301);
-    expect(response.headers.get('location'), url).toBe(`https://linguakarl.emichfer.org${target.pathname}${target.search}`);
+    expect(response.headers.get('location'), url).toBe(`https://linguaklar.emichfer.org${target.pathname}${target.search}`);
   }
   for (const path of ['/sw.js', '/asset-list.json', '/offline.html', '/manifest.webmanifest', '/assets/index-abc.js', '/.well-known/assetlinks.json']) {
     expect(servedOnLegacyHost(path), path).toBe(true);
@@ -73,14 +73,14 @@ test('ancien domaine linguacap.emichfer.org : pages redirigées vers LinguaKarl,
   expect(servedOnLegacyHost('/connexion')).toBe(false);
 });
 
-test('domaine racine redirigé vers LinguaKarl sauf ads.txt, servi sur place en texte, jamais remplacé par la page (EVO-085)', async () => {
+test('domaine racine redirigé vers LinguaKlar sauf ads.txt, servi sur place en texte, jamais remplacé par la page (EVO-085)', async () => {
   for (const url of ['https://emichfer.org/', 'https://emichfer.org/espace?x=1', 'https://www.emichfer.org/conditions']) {
     const response = await worker.fetch(new Request(url), { ASSETS: assets });
     const target = new URL(url);
     expect(response.status, url).toBe(301);
     expect(response.headers.get('location')).toBe(`${siteOrigin}${target.pathname}${target.search}`);
   }
-  expect(siteOrigin).toBe('https://linguakarl.emichfer.org');
+  expect(siteOrigin).toBe('https://linguaklar.emichfer.org');
   // En http, d'abord le passage en https sur le même domaine.
   const plain = await worker.fetch(new Request('http://emichfer.org/ads.txt'), { ASSETS: assets });
   expect(plain.status).toBe(301);
@@ -133,7 +133,7 @@ test('le proxy contrôle les en-têtes internes et désactive le cache de l’AP
   globalThis.fetch = async (url, init) => {
     requests.push({ url: String(url), headers: new Headers(init?.headers), redirect: init?.redirect });
     return Response.json({ status: 'ok' }, { headers: { 'set-cookie': 'upstream=private', 'cache-control': 'public',
-      'content-disposition': 'attachment; filename="linguakarl-mes-donnees-2026-12-09.json"', 'x-internal': 'secret' } });
+      'content-disposition': 'attachment; filename="linguaklar-mes-donnees-2026-12-09.json"', 'x-internal': 'secret' } });
   };
   try {
     const response = await worker.fetch(new Request(`${site}/api/v1/health?detail=1`, {
@@ -148,7 +148,7 @@ test('le proxy contrôle les en-têtes internes et désactive le cache de l’AP
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(response.headers.get('set-cookie')).toBeNull();
     // L'export des données se télécharge sous son nom ; aucun autre en-tête du service n'est renvoyé.
-    expect(response.headers.get('content-disposition')).toBe('attachment; filename="linguakarl-mes-donnees-2026-12-09.json"');
+    expect(response.headers.get('content-disposition')).toBe('attachment; filename="linguaklar-mes-donnees-2026-12-09.json"');
     expect(response.headers.get('x-internal')).toBeNull();
   } finally {
     globalThis.fetch = originalFetch;
