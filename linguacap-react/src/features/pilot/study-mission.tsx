@@ -26,6 +26,7 @@ import {
 } from '../../integration/v4';
 import { BilingualText, FrenchHelpSwitch, GlossNote, glossUnits, hasFoldedHelp, hasGloss, type GlossMode } from './bilingual';
 import { LessonContent } from './LessonContent';
+import { Consigne, ConsigneText } from './consignes';
 import type { Placement } from './LearnerSession';
 import { MediaSequence } from './study-media';
 import { useActivityFollow } from './study-follow';
@@ -66,7 +67,7 @@ export interface MissionActivityInput {
   id: string;
   title: string;
   status?: 'todo' | 'started' | 'completed';
-  lesson: { id?: string; title?: string; description: string } | null;
+  lesson: { id?: string; title?: string; description: string; descriptionDe?: string | null } | null;
   mission?: MissionDefinition | null;
   placements?: Placement[];
   /** Transcription des sons de la mission (à la demande, repliée sous chaque son). */
@@ -413,7 +414,7 @@ export function MissionWork({ mission, viewer = 'learner' }: { mission: MissionV
       {definition.oral && (
         <section className="ms-work-part" aria-label="Production orale">
           <header><span className="ms-part-icon is-oral" aria-hidden="true"><Mic size={16} /></span><h4>{mine ? 'Mon enregistrement' : 'Production orale'}</h4></header>
-          {definition.oral.prompt && <p className="ms-work-prompt"><BilingualText text={definition.oral.prompt} /></p>}
+          {definition.oral.prompt && <p className="ms-work-prompt"><Consigne fr={definition.oral.prompt} de={definition.oral.promptDe} /></p>}
           {mission.recording?.url
             ? <div className="ms-audio"><AudioPlayer src={mission.recording.url} title={mine ? 'Mon enregistrement' : 'Enregistrement de l’élève'} /></div>
             : <p className="ms-work-empty">{mission.recording ? 'Enregistrement reçu : son adresse d’écoute a expiré, rouvrez la page.' : 'Aucun enregistrement.'}</p>}
@@ -425,7 +426,7 @@ export function MissionWork({ mission, viewer = 'learner' }: { mission: MissionV
             <span className="ms-part-icon is-written" aria-hidden="true"><PenLine size={16} /></span><h4>{mine ? 'Mon texte' : 'Production écrite'}</h4>
             <span className="ms-work-count">{plural(words, 'mot')} · {thousands.format(mission.text.length)} caractères</span>
           </header>
-          {definition.written.prompt && <p className="ms-work-prompt"><BilingualText text={definition.written.prompt} /></p>}
+          {definition.written.prompt && <p className="ms-work-prompt"><Consigne fr={definition.written.prompt} de={definition.written.promptDe} /></p>}
           <div className="ms-paper" lang="de">
             {mission.text.trim()
               ? mission.text.replace(/\r/g, '').split('\n').map((line, index) => (line.trim() ? <p key={index}>{line}</p> : <span key={index} className="ms-paper-gap" />))
@@ -793,7 +794,7 @@ export function MissionActivity({ activity, token, sessionId, preview = false, o
   const placements = (activity.placements ?? []).filter((placement) => !placement.questionId);
   const intro = (
     <>
-      {activity.lesson?.description && <LessonContent text={activity.lesson.description} />}
+      {activity.lesson?.description && <ConsigneText fr={activity.lesson.description} de={activity.lesson.descriptionDe} />}
       {helpSwitch && <FrenchHelpSwitch />}
       {placements.length > 0 && <MediaSequence placements={placements} onRenew={onRenew ?? noRenew} renderAudio={follow.renderAudio} />}
     </>
@@ -859,7 +860,7 @@ export function MissionActivity({ activity, token, sessionId, preview = false, o
               <div><p className="ms-step-kicker">Étape 1 · Parler</p><h3>Votre réponse orale</h3></div>
               <span className="ms-step-state">{recorded ? <Badge tone="green">Enregistrement envoyé</Badge> : <Badge tone="neutral">{duration(oral.maxSeconds)} au plus</Badge>}</span>
             </header>
-            {oral.prompt && <div className="ms-step-prompt"><LessonContent text={oral.prompt} compact /></div>}
+            {oral.prompt && <div className="ms-step-prompt"><ConsigneText fr={oral.prompt} de={oral.promptDe} render={(text) => <LessonContent text={text} compact />} /></div>}
             {preview
               ? <Callout tone="info">Aperçu : l’élève enregistre ici sa réponse ({duration(oral.maxSeconds)} au plus, arrêt automatique).</Callout>
               : (
@@ -887,7 +888,7 @@ export function MissionActivity({ activity, token, sessionId, preview = false, o
               <div><p className="ms-step-kicker">Étape {writtenStep} · Écrire</p><h3>Votre texte</h3></div>
               <span className="ms-step-state"><Badge tone={writtenDone ? 'green' : 'neutral'}>{written.minWords ? `${words}/${written.minWords} mots` : plural(words, 'mot')}</Badge></span>
             </header>
-            {written.prompt && <div className="ms-step-prompt"><LessonContent text={written.prompt} compact /></div>}
+            {written.prompt && <div className="ms-step-prompt"><ConsigneText fr={written.prompt} de={written.promptDe} render={(text) => <LessonContent text={text} compact />} /></div>}
             <div className={`ms-writer${ratio > .9 ? ' is-near' : ''}`}>
               <div className="ms-writer-head">
                 <label htmlFor={`ms-text-${activity.id}`}>Votre texte en allemand</label>
@@ -1022,7 +1023,7 @@ export function MissionDetailDrawer({ token, missionId, viewer, onClose }: {
               <details className="ms-recall">
                 <summary><span>Situation et consigne</span></summary>
                 <div className="ms-recall-body">
-                  <LessonContent text={mission.definition.description} compact />
+                  <ConsigneText fr={mission.definition.description} de={mission.definition.descriptionDe} render={(text) => <LessonContent text={text} compact />} />
                   {missionCriteriaOf(mission.definition).length > 0 && !mission.review && <MissionGrid criteria={missionCriteriaOf(mission.definition)} />}
                 </div>
               </details>

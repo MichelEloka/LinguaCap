@@ -544,6 +544,17 @@ Page « Mes statistiques » (`/espace/statistiques`) et onglet « Statistiques �
 
 **Mise en production** : migrations `20261228000100` (Identités : `invitation_reviews`) et `20261228000200` (Suivi : activité, contenu des éléments de file, rafales, déclencheurs), puis `infra/pilot/db-grants.sql` ; déploiement Identités, Suivi, passerelle et interface. Les comptes existants restent actifs ; les liens ouverts après le déploiement attendent la validation. Aucun secret ni tâche planifiée nouveaux.
 
+## Consignes en allemand, traduisibles (EVO-128)
+
+Services : Catalogue (stockage et vues), Apprentissage (séances, bibliothèque, langue des consignes), Évaluations (missions, modèles, corrigés), passerelle. Décisions du responsable produit du 22/12/2026 : choix au début de chaque cours (module), A1 en français et A2 à B2 en allemand par défaut, changeable à tout moment.
+
+- **Forme d’une consigne bilingue** : le champ existant garde le français ; sa version allemande est un champ voisin suffixé `De`, absent (ou `null`) quand il n’y en a pas : `prompt`/`promptDe` (questions de toutes les vues, `QuestionReview`, `DraftQuestion`, parties d’examen et de modèle), `hint`/`hintDe` (trous, vue et clé), `title`/`titleDe` (`DraftActivity`, `ActivityDetail`, `LibraryActivity`, définition de mission), `mission.oral|written.prompt`/`promptDe`, `description`/`descriptionDe` (leçon d’un exercice ou d’une mission, définition de mission) et `instructions`/`instructionsDe` (parties de bilan, d’examen de passage, d’examen blanc et de modèle). Pour un texte long (`descriptionDe`, `instructionsDe`), la version allemande ne porte que les paragraphes de tête (la consigne) : en allemand, ils remplacent les paragraphes de même rang du français, la suite (document à lire, rappel) est commune. Les explications et corrigés restent en français (ou bilingues dans leur texte aux niveaux B).
+- **Import** (`infra/content/import-content.mjs`, `consignes-lib.mjs`) : la convention des sources des niveaux B (« allemand [fr] français », « [fr?] ») est séparée en champ français et champ allemand ; les consignes françaises A1, A2 et des banques reçoivent leur allemand du dictionnaire `content/i18n/consignes-de/*.json`. Le Catalogue lit ces champs strictement : **il doit être déployé avant la prochaine importation** (un Catalogue antérieur refuse les champs `…De`).
+- **Langue des consignes** (Apprentissage) : `GET /learning/instruction-language` → `InstructionLanguages { general: auto|de|fr, scopes: { <module ou examen>: de|fr } }` ; `PUT /learning/instruction-language` `{ scope, language }` (scope vide : réglage général du profil ; identifiant d’un module, `exam-<niveau>` ou `mock-<niveau>` : choix propre, `auto` le retire). Défaut `auto` : A1 en français, A2 et plus en allemand.
+- **Effacement et export** : `learning.instruction_languages` **E** (supprimé avec le compte), exporté sous `instructionLanguages`.
+
+**Mise en production** : migrations `20261231000100` (Catalogue : `questions.prompt_de`, `activities.title_de`, `lessons.description_de`, nullables) et `20261231000200` (Apprentissage : `learning.instruction_languages`) ; déployer le Catalogue, Apprentissage et Évaluations avant de relancer l’import des contenus (`.travail/IMPORTER-TOUT.cmd`).
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

@@ -160,7 +160,7 @@ class ForwardingTest {
                 answer = "{\"id\":\"" + WORD_ID + "\",\"method\":\"" + exchange.getRequestMethod() + "\",\"received\":"
                         + (body.isEmpty() ? "null" : body) + "}";
             } else if (path.matches("/v1/(messages|questions|notifications|me/profile|admin/users|media/profile-photo"
-                    + "|learning/(practice|cards|streak)|tracks"
+                    + "|learning/(practice|cards|streak|instruction-language)|tracks"
                     // Vague 3 : suppression, export, inscription, signalements, séances, ressources, examens de passage.
                     + "|me/(deletion|export|signup|terms|phone|analytics-consent)|admin/(signups|deletions)|reports|learning/(paths|resources|course-recommendations)"
                     + "|media/resource-files|assessments/exams"
@@ -448,11 +448,15 @@ class ForwardingTest {
         // EVO-081 : battement « En ligne » et contacts en ligne.
         authorized().contentType(ContentType.JSON).body("{\"online\":true}").when().put("/api/v1/presence").then().statusCode(200);
         authorized().when().get("/api/v1/presence").then().statusCode(200);
+        // EVO-128 : langue des consignes, lue et choisie.
+        authorized().when().get("/api/v1/learning/instruction-language").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"scope\":\"a2-wohnen\",\"language\":\"de\"}")
+                .when().put("/api/v1/learning/instruction-language").then().statusCode(200);
         for (String path : new String[] {"/v1/messages/threads", "/v1/notifications/summary", "/v1/learning/practice", "/v1/questions",
                 "/v1/learning/cards/summary", "/v1/learning/cards/settings", "/v1/notifications/settings", "/v1/notifications/push",
                 "/v1/notifications/push/subscription", "/v1/notifications/push/subscription/remove",
                 "/v1/notifications/push/dispatch", "/v1/presence", "/v1/learning/streak",
-                "/v1/learning/streak/celebrations"}) {
+                "/v1/learning/streak/celebrations", "/v1/learning/instruction-language"}) {
             assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
             assertEquals(USER_ID, Stub.HEADERS.get(path).get("x-linguacap-actor"), path);
         }

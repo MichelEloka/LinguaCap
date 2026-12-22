@@ -1,0 +1,46 @@
+/*
+ * Consignes en allemand, traduisibles (EVO-128) : choix « Consignes en allemand / en français » au début d'un cours,
+ * consigne allemande suivie de « Traduire » (styles de l'aide repliée, bilingual.css), réglage du profil. Jetons
+ * uniquement (design/tokens.css) ; thème sombre par les jetons.
+ */
+
+/* Consigne courte : allemand, puis « Traduire » dessous (éléments en ligne affichés en bloc, comme .bi) */
+.cs { display: block; min-width: 0; }
+.cs-de { display: block; }
+.cs-translate .bi-help-toggle { font-family: var(--font-body); }
+.cs-fr { white-space: pre-line; }
+.cs-block-fr { margin: -.25rem 0 .75rem; }
+.cs-block-fr .bi-help { margin-top: 0; }
+
+/* Choix d'un cours : bandeau discret, mis en avant tant que l'élève n'a pas choisi */
+.cs-choice { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem .85rem; min-width: 0; margin: 0 0 1rem; padding: .65rem .85rem;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); }
+.cs-choice.is-new { border-color: var(--brand); background: var(--surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent); }
+.cs-choice-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: var(--r-md); background: var(--surface);
+  border: 1px solid var(--line); color: var(--ink-2); }
+.cs-choice.is-new .cs-choice-icon { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); }
+.cs-choice-text { flex: 1 1 16rem; display: grid; gap: .1rem; min-width: 0; }
+.cs-choice-text strong { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
+.cs-choice-text small { color: var(--muted); font-size: var(--text-xs); line-height: 1.4; }
+.cs-choice .kit-segmented { flex: 0 1 auto; flex-wrap: wrap; overflow: visible; }
+.cs-choice .kit-segmented button { min-height: 36px; white-space: normal; text-align: center; }
+
+/* Réglage du profil */
+.cs-setting { display: grid; gap: .5rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.cs-setting-option { display: flex; align-items: flex-start; gap: .65rem; min-width: 0; padding: .6rem .75rem; border: 1px solid var(--line);
+  border-radius: var(--r-md); background: var(--surface); cursor: pointer; transition: border-color var(--t-fast) ease, background var(--t-fast) ease; }
+.cs-setting-option:hover { border-color: var(--line-strong); }
+.cs-setting-option.is-checked { border-color: var(--brand); background: var(--surface-2); }
+.cs-setting-option input { margin-top: .2rem; accent-color: var(--brand); }
+.cs-setting-option span { display: grid; gap: .1rem; min-width: 0; }
+.cs-setting-option strong { color: var(--ink); font-size: var(--text-sm); font-weight: 600; }
+.cs-setting-option small { color: var(--muted); font-size: var(--text-xs); line-height: 1.4; }
+.cs-setting-option:has(input:focus-visible) { box-shadow: var(--ring); }
+.cs-setting-status { min-height: 1.2em; margin: .5rem 0 0; color: var(--muted); font-size: var(--text-xs); }
+.cs-setting-status:empty { min-height: 0; margin: 0; }
+.cs-setting-own { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin: .75rem 0 0; color: var(--muted); font-size: var(--text-sm); }
+
+@media (max-width: 560px) {
+  .cs-choice { align-items: flex-start; }
+  .cs-choice .kit-segmented { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; }
+}

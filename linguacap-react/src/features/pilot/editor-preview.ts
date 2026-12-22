@@ -22,7 +22,7 @@ function shuffled<T extends QuestionItem>(items: T[], seed: string, solution: st
  */
 export function previewQuestion(question: DraftQuestion, activityId: string): QuestionView {
   const type = questionTypeOf(question);
-  const base = { id: question.id, prompt: question.prompt };
+  const base = { id: question.id, prompt: question.prompt, ...(question.promptDe ? { promptDe: question.promptDe } : {}) };
   switch (type) {
     case 'fill': {
       const spec = (question.spec ?? { text: '', blanks: [] }) as FillSpec;

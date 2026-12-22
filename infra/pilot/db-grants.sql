@@ -178,4 +178,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.schools, tracking.school_member
     TO lingua_tracking;
 -- EVO-119 (20261230000100) : aide contextuelle, réglage et choix de chaque compte (effacement : lignes supprimées).
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.help_settings, tracking.help_choices TO lingua_tracking;
+-- EVO-128 (20261231000200) : langue des consignes (réglage général et choix par cours ; effacement : sort E).
+-- Les colonnes allemandes du catalogue (20261231000100) gardent les droits de leurs tables.
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.instruction_languages TO lingua_learning;
 COMMIT;

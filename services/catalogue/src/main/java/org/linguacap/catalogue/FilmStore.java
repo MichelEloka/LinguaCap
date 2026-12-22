@@ -177,10 +177,7 @@ class FilmStore {
                          bounds_approx, context, keywords, lesson_id)
                      values (?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?)
                      """);
-             var questions = connection.prepareStatement("""
-                     insert into catalogue.questions (lesson_id, id, position, prompt, module_ref, type, explanation, spec)
-                     values (?, ?, ?, ?, ?, ?, ?, ?::jsonb)
-                     """);
+             var questions = connection.prepareStatement(AuthoringStore.QUESTION_INSERT);
              var options = connection.prepareStatement("""
                      insert into catalogue.options (lesson_id, question_id, id, position, label, correct, feedback)
                      values (?, ?, ?, ?, ?, ?, ?)

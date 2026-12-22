@@ -111,11 +111,13 @@ final class PracticeRules {
             copy.put("mode", mode);
             copy.put("title", part.path("title").asText(""));
             copy.put("instructions", part.path("instructions").asText(""));
+            AnswerRules.german(copy, "instructionsDe", part.path("instructionsDe"));
             ArrayNode questions = copy.putArray("questions");
             for (JsonNode question : part.path("questions")) {
                 ObjectNode visibleQuestion = questions.addObject();
                 visibleQuestion.put("id", question.path("id").asText());
                 visibleQuestion.put("prompt", question.path("prompt").asText(""));
+                AnswerRules.german(visibleQuestion, "promptDe", question.path("promptDe"));
                 ArrayNode options = visibleQuestion.putArray("options");
                 for (JsonNode option : question.path("options")) {
                     options.addObject().put("id", option.path("id").asText()).put("label", option.path("label").asText(""));
@@ -209,7 +211,9 @@ final class PracticeRules {
         }
         ObjectNode review = json.createObjectNode();
         review.put("id", question.path("id").asText()).put("type", AnswerRules.CHOICE)
-                .put("prompt", question.path("prompt").asText("")).put("status", AnswerRules.INCORRECT);
+                .put("prompt", question.path("prompt").asText(""));
+        AnswerRules.german(review, "promptDe", question.path("promptDe"));
+        review.put("status", AnswerRules.INCORRECT);
         review.putNull("given");
         review.putObject("expected").put("optionId", right == null ? null : right.path("id").asText())
                 .put("label", right == null ? null : right.path("label").asText(""));

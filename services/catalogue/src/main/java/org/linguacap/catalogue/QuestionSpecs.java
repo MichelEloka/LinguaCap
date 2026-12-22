@@ -82,9 +82,16 @@ final class QuestionSpecs {
         }
     }
 
-    /** Trou d'une question « fill » : réponses acceptées, largeur du champ (caractères) et indice facultatif. */
+    /**
+     * Trou d'une question « fill » : réponses acceptées, largeur du champ (caractères), indice facultatif et sa version
+     * allemande (hintDe, EVO-128).
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Blank(String id, List<String> accept, Integer size, String hint) {}
+    public record Blank(String id, List<String> accept, Integer size, String hint, String hintDe) {
+        public Blank(String id, List<String> accept, Integer size, String hint) {
+            this(id, accept, size, hint, null);
+        }
+    }
 
     /** Paire d'une question « match ». */
     public record Pair(String left, String right) {}
@@ -149,7 +156,8 @@ final class QuestionSpecs {
                             || !ids.add(blank.id()) || nonNull(blank.accept()).size() > 10
                             || nonNull(blank.accept()).stream().anyMatch(answer -> answer == null || answer.length() > MAX_BLANK_ANSWER)
                             || blank.size() != null && (blank.size() < 1 || blank.size() > 60)
-                            || VersionDocument.text(blank.hint()).length() > 120) {
+                            || VersionDocument.text(blank.hint()).length() > 120
+                            || VersionDocument.text(blank.hintDe()).length() > 120) {
                         throw HttpError.badRequest(invalid);
                     }
                 }

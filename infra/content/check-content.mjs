@@ -44,10 +44,11 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  LEVEL_ID, QUESTION_TYPES, audioManifest, availableLevels, baseAudioDir, isLibre, levelFormat, loadRegistry, loadVoices,
+  LEVEL_ID, QUESTION_TYPES, audioManifest, availableLevels, baseAudioDir, isLibre, levelFormat, loadLevel, loadRegistry, loadVoices,
   questionType, sourceFile, spokenLines, transcriptOf,
 } from './content-lib.mjs';
 import { MAX_BODY, buildDocument } from './import-content.mjs';
+import { consigneOf, consigneSites, contentStats, dictionary, hasMarker as hasGloss, paragraphs } from './consignes-lib.mjs';
 import { MOCK, MOCK_FORMATS, PROFILES, isAtelier, profileOf } from './level-profiles.mjs';
 import { SECTION_ORDER, TYPES } from '../../content/exercices/lib.mjs';
 import { descripteur, formatOf } from '../../content/blancs/formats.mjs';
@@ -1301,7 +1302,56 @@ function checkModuleCompleteness(where, module, context, enforced) {
   }
 }
 
+// --- Consignes en allemand (EVO-128, consignes-lib.mjs) ----------------------------------------------------------------
+/** Longueurs maximales des versions allemandes, celles du champ français dans le catalogue. */
+const GERMAN_LIMITS = { prompt: 500, hint: 120, title: 120, mission: 1000, description: 4000, instructions: 4000 };
+let dictionaryChecked = false;
+
+/**
+ * Consignes d'un niveau : version allemande de chaque consigne (marqueur séparé ou dictionnaire content/i18n/consignes-de)
+ * sans marqueur ni ligne vide de trop, aux longueurs du catalogue ; couverture du niveau ; conflits du dictionnaire.
+ */
+function checkConsignes(directory) {
+  const { entries, conflicts, origin } = dictionary();
+  if (!dictionaryChecked) {
+    dictionaryChecked = true;
+    for (const conflict of conflicts) fail(`content/i18n/consignes-de`, `« ${clipText(conflict.french, 60)} » traduit deux fois autrement (${conflict.files.join(', ')})`);
+    for (const [french, german] of entries) {
+      const at = `content/i18n/consignes-de/${origin.get(french)}`;
+      if (german !== null && (typeof german !== 'string' || !german.trim())) fail(at, `« ${clipText(french, 60)} » : version allemande vide (null s'il n'en faut pas)`);
+      else if (german && hasGloss(german)) fail(at, `« ${clipText(french, 60)} » : marqueur [fr] interdit dans la version allemande`);
+      else if (german && german !== german.trim()) fail(at, `« ${clipText(french, 60)} » : espaces en début ou en fin`);
+    }
+  }
+  let level;
+  try {
+    level = loadLevel(basename(directory), dirname(directory));
+  } catch {
+    return;
+  }
+  const counts = { german: 0, missing: 0, keep: 0 };
+  for (const site of consigneSites(level)) {
+    const value = site.holder?.[site.field];
+    if (typeof value !== 'string' || !value.trim()) continue;
+    const result = consigneOf(site, { stats: contentStats() });
+    const at = `${basename(directory)} › ${site.where} › ${site.field}`;
+    if (site.lead ? result.missing.length : result.how === 'missing') counts.missing++;
+    if (result.split === 'keep') counts.keep++;
+    if (!result.de) continue;
+    counts.german++;
+    if (hasGloss(result.de) || (!site.lead && hasGloss(result.fr))) fail(at, 'marqueur [fr] resté dans la consigne séparée');
+    if (result.de.length > GERMAN_LIMITS[site.kind]) fail(at, `version allemande de ${result.de.length} caractères : ${GERMAN_LIMITS[site.kind]} au plus`);
+    if (site.lead && paragraphs(result.de).length > paragraphs(result.fr).length) fail(at, 'version allemande plus longue que le texte (paragraphes de tête seulement)');
+    if (!site.lead && result.de.includes('\n\n')) fail(at, 'ligne vide dans la version allemande d’une consigne courte');
+  }
+  const label = `${basename(dirname(directory))}/${basename(directory)}`;
+  if (counts.missing) warn(label, `${counts.missing} consigne(s) française(s) sans version allemande (node infra/content/consignes-de.mjs --missing <fichier>)`);
+  console.log(`Consignes en allemand · ${label} · ${counts.german} avec version allemande · ${counts.missing} manquante(s)`
+    + (counts.keep ? ` · ${counts.keep} énoncé(s) dont la traduction ne porte que sur la consigne (allemand gardé en entier)` : ''));
+}
+
 function checkLevel(directory) {
+  checkConsignes(directory);
   const levelFile = join(directory, 'level.json');
   const level = JSON.parse(readFileSync(levelFile, 'utf8'));
   const where = `${basename(directory)}/level.json`;

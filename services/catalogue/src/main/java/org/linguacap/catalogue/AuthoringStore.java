@@ -286,9 +286,9 @@ class AuthoringStore {
         Map<String, List<Question>> versionQuestions = versionQuestions(connection, versionId);
         Map<String, List<Activity>> activities = new LinkedHashMap<>();
         try (var query = connection.prepareStatement("""
-                select a.module_id, a.id, a.kind, a.title, a.estimated_minutes, a.competences, a.lesson_id,
+                select a.module_id, a.id, a.kind, a.title, a.title_de, a.estimated_minutes, a.competences, a.lesson_id,
                        a.mission::text as mission, a.practice::text as practice, l.title as lesson_title,
-                       l.description, l.transcript
+                       l.description, l.description_de, l.transcript
                 from catalogue.activities a left join catalogue.lessons l on l.id = a.lesson_id
                 where a.version_id = ? order by a.module_id, a.position
                 """)) {
@@ -298,7 +298,7 @@ class AuthoringStore {
                     String lessonId = rows.getString("lesson_id");
                     String activityKind = rows.getString("kind");
                     Lesson lesson = lessonId == null ? null : new Lesson(rows.getString("lesson_title"),
-                            rows.getString("description"), rows.getString("transcript"));
+                            rows.getString("description"), rows.getString("transcript"), rows.getString("description_de"));
                     List<Question> questions = lessonId == null || "lesson".equals(activityKind)
                             || "mission".equals(activityKind) ? List.of() : versionQuestions.getOrDefault(lessonId, List.of());
                     // La consigne, le texte à lire et la transcription d'un exercice sont rendus comme ceux d'une leçon :
@@ -308,7 +308,7 @@ class AuthoringStore {
                                     rows.getInt("estimated_minutes"), texts(rows.getArray("competences")), lesson, questions,
                                     placements.getOrDefault(rows.getString("id"), List.of()),
                                     readJson(rows.getString("mission"), Mission.class),
-                                    readJson(rows.getString("practice"), ActivityPractice.class)));
+                                    readJson(rows.getString("practice"), ActivityPractice.class), rows.getString("title_de")));
                 }
             }
         }
@@ -430,13 +430,11 @@ class AuthoringStore {
         // Un niveau complet compte des milliers de lignes : chaque table est écrite en un lot (un aller-retour avec
         // la base), dans l'ordre imposé par les clés étrangères.
         try (var lessons = connection.prepareStatement("""
-                     insert into catalogue.lessons (id, level_id, title, description, transcript, media_ids, version_id)
-                     values (?, ?, ?, ?, ?, '{}', ?)
+                     insert into catalogue.lessons (id, level_id, title, description, transcript, media_ids, version_id,
+                         description_de)
+                     values (?, ?, ?, ?, ?, '{}', ?, ?)
                      """);
-             var questions = connection.prepareStatement("""
-                     insert into catalogue.questions (lesson_id, id, position, prompt, module_ref, type, explanation, spec)
-                     values (?, ?, ?, ?, ?, ?, ?, ?::jsonb)
-                     """);
+             var questions = connection.prepareStatement(QUESTION_INSERT);
              var options = connection.prepareStatement("""
                      insert into catalogue.options (lesson_id, question_id, id, position, label, correct, feedback)
                      values (?, ?, ?, ?, ?, ?, ?)
@@ -448,8 +446,8 @@ class AuthoringStore {
                      """);
              var activityRows = connection.prepareStatement("""
                      insert into catalogue.activities (version_id, id, module_id, position, kind, title,
-                         estimated_minutes, competences, lesson_id, mission, practice)
-                     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb)
+                         estimated_minutes, competences, lesson_id, mission, practice, title_de)
+                     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?)
                      """);
              var placementRows = connection.prepareStatement("""
                      insert into catalogue.media_placements (version_id, activity_id, position, asset_id,
@@ -466,7 +464,7 @@ class AuthoringStore {
                      values (?, ?, ?, ?, ?::jsonb, ?::jsonb, ?::jsonb)
                      """)) {
             if (diagnostic != null) {
-                addLesson(lessons, diagnosticLesson, levelId, versionId, diagnostic.title(), diagnostic.description(), "");
+                addLesson(lessons, diagnosticLesson, levelId, versionId, diagnostic.title(), diagnostic.description(), "", null);
                 addQuestions(questions, options, diagnosticLesson, diagnostic.questions(), true);
             }
             int modulePosition = 0;
@@ -492,7 +490,8 @@ class AuthoringStore {
                         addLesson(lessons, lessonId, levelId, versionId,
                                 lesson == null ? activity.title() : orPlaceholder(lesson.title(), activity.title()),
                                 lesson == null ? "" : VersionDocument.text(lesson.description()),
-                                lesson == null ? "" : VersionDocument.text(lesson.transcript()));
+                                lesson == null ? "" : VersionDocument.text(lesson.transcript()),
+                                lesson == null ? null : VersionDocument.german(lesson.descriptionDe()));
                         if (graded) addQuestions(questions, options, lessonId, activity.questions(), false);
                     }
                     activityRows.setObject(1, versionId);
@@ -508,6 +507,7 @@ class AuthoringStore {
                             ? writeJson(activity.mission().normalized()) : null);
                     activityRows.setString(11, activity.practice() == null ? null
                             : writeJson(activity.practice().normalized()));
+                    activityRows.setString(12, VersionDocument.german(activity.titleDe()));
                     activityRows.addBatch();
                     int placementPosition = 0;
                     for (Placement placement : VersionDocument.nonNull(activity.placements())) {
@@ -551,7 +551,8 @@ class AuthoringStore {
                                 VersionDocument.nonNull(part.questions()), VersionDocument.nonNull(part.criteria()),
                                 VersionDocument.nonNull(part.placements()), part.skill(), part.sharedOptions() == null ? null
                                         : part.sharedOptions().stream().map(option -> new VersionDocument.SharedOption(
-                                                option.id(), VersionDocument.text(option.label()))).toList()))
+                                                option.id(), VersionDocument.text(option.label()))).toList(),
+                                VersionDocument.german(part.instructionsDe())))
                         .toList()));
                 variantRows.setString(7, variant.format() == null ? null : writeJson(variant.format()));
                 variantRows.addBatch();
@@ -748,15 +749,22 @@ class AuthoringStore {
     }
 
     private static void addLesson(PreparedStatement lessons, String id, String levelId, UUID versionId, String title,
-                                  String description, String transcript) throws SQLException {
+                                  String description, String transcript, String descriptionDe) throws SQLException {
         lessons.setString(1, id);
         lessons.setString(2, levelId);
         lessons.setString(3, title);
         lessons.setString(4, description);
         lessons.setString(5, transcript);
         lessons.setObject(6, versionId);
+        lessons.setString(7, descriptionDe);
         lessons.addBatch();
     }
+
+    /** Insertion d'une question (versions de parcours et séquences de film), énoncé allemand compris (EVO-128). */
+    static final String QUESTION_INSERT = """
+            insert into catalogue.questions (lesson_id, id, position, prompt, module_ref, type, explanation, spec, prompt_de)
+            values (?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?)
+            """;
 
     static void addQuestions(PreparedStatement questionRows, PreparedStatement optionRows, String lessonId,
                                      List<Question> questions, boolean diagnostic) throws SQLException {
@@ -771,6 +779,7 @@ class AuthoringStore {
             questionRows.setString(6, QuestionSpecs.typeOf(question));
             questionRows.setString(7, blankToNull(question.explanation()));
             questionRows.setString(8, spec == null ? null : QuestionSpecs.write(spec));
+            questionRows.setString(9, VersionDocument.german(question.promptDe()));
             questionRows.addBatch();
             int optionPosition = 0;
             boolean correctSeen = false;
@@ -795,7 +804,7 @@ class AuthoringStore {
     private Map<String, List<Question>> versionQuestions(Connection connection, UUID versionId) throws SQLException {
         Map<String, Map<String, Question>> byLesson = new LinkedHashMap<>();
         try (var query = connection.prepareStatement("""
-                select q.lesson_id, q.id, q.type, q.prompt, q.module_ref, q.explanation, q.spec::text as spec,
+                select q.lesson_id, q.id, q.type, q.prompt, q.prompt_de, q.module_ref, q.explanation, q.spec::text as spec,
                        o.id as option_id, o.label, o.correct, o.feedback
                 from catalogue.questions q
                 join catalogue.lessons l on l.id = q.lesson_id
@@ -819,7 +828,8 @@ class AuthoringStore {
         Question question = questions.get(id);
         if (question == null) {
             question = new Question(id, rows.getString("type"), rows.getString("prompt"), rows.getString("module_ref"),
-                    rows.getString("explanation"), new ArrayList<>(), QuestionSpecs.read(rows.getString("spec")));
+                    rows.getString("explanation"), new ArrayList<>(), QuestionSpecs.read(rows.getString("spec")),
+                    rows.getString("prompt_de"));
             questions.put(id, question);
         }
         if (rows.getString("option_id") != null) {

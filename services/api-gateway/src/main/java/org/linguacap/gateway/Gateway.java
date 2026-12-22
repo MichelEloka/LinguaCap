@@ -549,6 +549,8 @@ public class Gateway {
             if (path.equals("learning/practice") || path.equals("learning/practice-recommendations")
                     || path.equals("learning/cards") || path.equals("learning/cards/summary")
                     || path.equals("learning/cards/settings") || path.equals("learning/streak")) return learning;
+            // EVO-128 : langue des consignes (réglage général et choix par cours).
+            if (path.equals("learning/instruction-language")) return learning;
             // Vague 3 : suppression et export (permis en état restreint), demandes d'inscription et suppressions (administration),
             // modifications de séance, ressources et cours proposés (EVO-014), signalements (EVO-048).
             if (path.equals("me/deletion") || path.equals("me/export") || path.equals("admin/signups")
@@ -747,6 +749,8 @@ public class Gateway {
             // EVO-081 : battement « En ligne » de l'interface.
             if (path.equals("presence")) return tracking;
             if (path.equals("learning/cards/settings")) return learning;
+            // EVO-128 : langue des consignes choisie par l'élève.
+            if (path.equals("learning/instruction-language")) return learning;
             // Vague 3 : ressource du professeur modifiée (EVO-014).
             if (path.matches(RESOURCE)) return learning;
             // Vague 4 : réponses d'un examen blanc et réglage d'auto-évaluation ; élève de moins de 15 ans ; annuaire.

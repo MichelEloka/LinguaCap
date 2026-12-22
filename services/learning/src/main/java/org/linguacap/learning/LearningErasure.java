@@ -29,7 +29,8 @@ import org.linguacap.common.HttpError;
  * (secret interne, jamais exposées par la passerelle). Sort des données d'Apprentissage :
  * <ul>
  *   <li>Élève — E : ancien objectif (goal_plans), carnet (learner_words), cartes et leur historique (review_cards,
- *   review_logs, card_settings), félicitations de série déjà montrées (streak_celebrations, EVO-066), propositions
+ *   review_logs, card_settings), félicitations de série déjà montrées (streak_celebrations, EVO-066), langue des
+ *   consignes (instruction_languages, EVO-128), propositions
  *   reçues (film_recommendations, practice_recommendations,
  *   course_recommendations) ; A : état des activités (activity_progress.state remis à {}), notes des contrats
  *   (note, decision_note à null), date de session d'examen (paths et contracts.certificate_exam_date à null, EVO-021),
@@ -100,6 +101,8 @@ public class LearningErasure {
         counts.put("card_settings", update(connection, "delete from learning.card_settings where learner_id = ?", userId));
         counts.put("streak_celebrations",
                 update(connection, "delete from learning.streak_celebrations where learner_id = ?", userId));
+        counts.put("instruction_languages",
+                update(connection, "delete from learning.instruction_languages where learner_id = ?", userId));
         counts.put("learner_words", update(connection, "delete from learning.learner_words where learner_id = ?", userId));
         counts.put("goal_plans", update(connection, "delete from learning.goal_plans where learner_id = ?", userId));
         counts.put("film_recommendations",
@@ -192,6 +195,8 @@ public class LearningErasure {
                 "select * from learning.review_logs where learner_id = ? order by reviewed_at desc", userId);
         section(connection, data, truncated, "streakCelebrations",
                 "select * from learning.streak_celebrations where learner_id = ? order by celebrated_at desc", userId);
+        section(connection, data, truncated, "instructionLanguages",
+                "select * from learning.instruction_languages where learner_id = ? order by scope", userId);
         section(connection, data, truncated, "filmRecommendations",
                 "select * from learning.film_recommendations where learner_id = ? order by created_at desc", userId);
         section(connection, data, truncated, "practiceRecommendations",

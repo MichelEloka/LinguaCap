@@ -121,6 +121,8 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     /** Un exercice typé se remet en une fois (POST /assessments/exercises) : 30 questions au plus. */
     static final int MAX_TYPED_QUESTIONS = 30;
     static final int MAX_VOCABULARY = 100;
+    /** Version allemande des paragraphes de tête d'une description d'exercice ou de mission (EVO-128). */
+    static final int MAX_DESCRIPTION_DE = 4000;
     /**
      * Bornes techniques d'une mission, communes au catalogue, à Évaluations, à la base et à l'interface. Les
      * fourchettes propres à chaque niveau (B1 : 90 à 180 s, 1 000 à 1 500 caractères…) sont imposées par le contrôle
@@ -164,7 +166,15 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
      */
     public record Activity(String id, String kind, String title, int estimatedMinutes, List<String> competences,
                            Lesson lesson, List<Question> questions, List<Placement> placements, Mission mission,
-                           ActivityPractice practice) {
+                           ActivityPractice practice,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) String titleDe) {
+        /** Activité sans titre allemand (EVO-128). */
+        public Activity(String id, String kind, String title, int estimatedMinutes, List<String> competences,
+                        Lesson lesson, List<Question> questions, List<Placement> placements, Mission mission,
+                        ActivityPractice practice) {
+            this(id, kind, title, estimatedMinutes, competences, lesson, questions, placements, mission, practice, null);
+        }
+
         public Activity(String id, String kind, String title, int estimatedMinutes, List<String> competences,
                         Lesson lesson, List<Question> questions, List<Placement> placements) {
             this(id, kind, title, estimatedMinutes, competences, lesson, questions, placements, null, null);
@@ -208,15 +218,31 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         }
     }
 
-    public record Lesson(String title, String description, String transcript) {}
+    /**
+     * Leçon d'une activité. descriptionDe (EVO-128, exercices et missions) : version allemande des paragraphes de tête de
+     * la description (la consigne), qui remplacent en allemand les paragraphes de même rang ; null sans version allemande.
+     */
+    public record Lesson(String title, String description, String transcript,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) String descriptionDe) {
+        public Lesson(String title, String description, String transcript) {
+            this(title, description, transcript, null);
+        }
+    }
 
     /**
      * Question : type choice (null dans l'ancien format), fill, order, match, dictation ou speak. Les choix portent
      * le corrigé d'une question « choice » ; spec porte la clé des autres types. explanation est affichée après la
-     * remise, avec le corrigé.
+     * remise, avec le corrigé. promptDe (EVO-128) : version allemande de l'énoncé, que l'élève peut faire traduire
+     * (prompt reste le français) ; null sans version allemande.
      */
     public record Question(String id, String type, String prompt, String moduleRef, String explanation,
-                           List<Option> options, QuestionSpecs.Spec spec) {
+                           List<Option> options, QuestionSpecs.Spec spec,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) String promptDe) {
+        public Question(String id, String type, String prompt, String moduleRef, String explanation,
+                        List<Option> options, QuestionSpecs.Spec spec) {
+            this(id, type, prompt, moduleRef, explanation, options, spec, null);
+        }
+
         public Question(String id, String prompt, String moduleRef, List<Option> options) {
             this(id, QuestionSpecs.CHOICE, prompt, moduleRef, null, options, null);
         }
@@ -252,21 +278,34 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         /** Valeurs par défaut (2 min, 1 500 caractères, aucun minimum de mots) et textes sans espaces de bord. */
         Mission normalized() {
             return new Mission(
-                    oral == null ? null : new Oral(text(oral.prompt()), oral.maxSeconds() == null ? 120 : oral.maxSeconds()),
+                    oral == null ? null : new Oral(text(oral.prompt()), oral.maxSeconds() == null ? 120 : oral.maxSeconds(),
+                            german(oral.promptDe())),
                     written == null ? null : new Written(text(written.prompt()),
                             written.maxChars() == null ? 1500 : written.maxChars(),
-                            written.minWords() == null ? 0 : written.minWords()),
+                            written.minWords() == null ? 0 : written.minWords(), german(written.promptDe())),
                     nonNull(checklist).stream().map(VersionDocument::text).toList(),
                     criteria.stream().map(criterion -> new Criterion(criterion.id(), text(criterion.label()),
                             criterion.maxPoints())).toList());
         }
     }
 
-    /** Partie orale : enregistrement de 30 à 300 secondes. */
-    public record Oral(String prompt, Integer maxSeconds) {}
+    /** Partie orale : enregistrement de 30 à 300 secondes ; promptDe : consigne en allemand (EVO-128) ou null. */
+    public record Oral(String prompt, Integer maxSeconds, @JsonInclude(JsonInclude.Include.NON_NULL) String promptDe) {
+        public Oral(String prompt, Integer maxSeconds) {
+            this(prompt, maxSeconds, null);
+        }
+    }
 
-    /** Partie écrite : texte de 200 à 3 000 caractères au plus, avec un nombre minimal de mots (0 à 400). */
-    public record Written(String prompt, Integer maxChars, Integer minWords) {}
+    /**
+     * Partie écrite : texte de 200 à 3 000 caractères au plus, avec un nombre minimal de mots (0 à 400) ; promptDe :
+     * consigne en allemand (EVO-128) ou null.
+     */
+    public record Written(String prompt, Integer maxChars, Integer minWords,
+                          @JsonInclude(JsonInclude.Include.NON_NULL) String promptDe) {
+        public Written(String prompt, Integer maxChars, Integer minWords) {
+            this(prompt, maxChars, minWords, null);
+        }
+    }
 
     /**
      * Entrée du vocabulaire d'un module. article : der, die, das ou null ; note : précision courte (« + accusatif »,
@@ -295,7 +334,14 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
      * ou orale (oral) corrigée avec la grille de critères.
      */
     public record Part(String id, String competence, String mode, String title, String instructions,
-                       List<Question> questions, List<Criterion> criteria, List<Placement> placements) {}
+                       List<Question> questions, List<Criterion> criteria, List<Placement> placements,
+                       @JsonInclude(JsonInclude.Include.NON_NULL) String instructionsDe) {
+        /** Partie sans consigne allemande (EVO-128). */
+        public Part(String id, String competence, String mode, String title, String instructions,
+                    List<Question> questions, List<Criterion> criteria, List<Placement> placements) {
+            this(id, competence, mode, title, instructions, questions, criteria, placements, null);
+        }
+    }
 
     /** Critère de la grille de correction d'une production, noté sur maxPoints. */
     public record Criterion(String id, String label, int maxPoints) {}
@@ -328,7 +374,16 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
                            String title, String instructions, List<Question> questions, List<Criterion> criteria,
                            List<Placement> placements,
                            @JsonInclude(JsonInclude.Include.NON_NULL) String skill,
-                           @JsonInclude(JsonInclude.Include.NON_NULL) List<SharedOption> sharedOptions) {
+                           @JsonInclude(JsonInclude.Include.NON_NULL) List<SharedOption> sharedOptions,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) String instructionsDe) {
+        /** Partie sans consigne allemande (EVO-128) : paragraphes de tête des consignes en allemand, ou null. */
+        public ExamPart(String id, String section, Integer teil, Integer maxPoints, String competence, String mode,
+                        String title, String instructions, List<Question> questions, List<Criterion> criteria,
+                        List<Placement> placements, String skill, List<SharedOption> sharedOptions) {
+            this(id, section, teil, maxPoints, competence, mode, title, instructions, questions, criteria, placements,
+                    skill, sharedOptions, null);
+        }
+
         /** Partie d'un sujet de passage. */
         public ExamPart(String id, String section, Integer teil, Integer maxPoints, String competence, String mode,
                         String title, String instructions, List<Question> questions, List<Criterion> criteria,
@@ -483,6 +538,7 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
                         || part.maxPoints() != null && (part.maxPoints() < 1 || part.maxPoints() > 200)
                         || !COMPETENCES.contains(part.competence()) || !MODES.contains(part.mode())
                         || text(part.title()).length() > 120 || text(part.instructions()).length() > MAX_EXAM_INSTRUCTIONS
+                        || text(part.instructionsDe()).length() > MAX_EXAM_INSTRUCTIONS
                         || nonNull(part.criteria()).size() > 10 || nonNull(part.questions()).size() > MAX_EXAM_PART_QUESTIONS) {
                     throw HttpError.badRequest("Vérifiez l’identifiant, l’épreuve, le numéro (1 à 20), les points (1 à 200),"
                             + " la compétence, le type et la consigne de " + owner + ".");
@@ -682,7 +738,9 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
                     throw HttpError.badRequest("Deux activités portent l’identifiant " + activity.id() + ".");
                 }
                 if (!KINDS.contains(activity.kind()) || activity.estimatedMinutes() < 1 || activity.estimatedMinutes() > 240
-                        || text(activity.title()).length() > 120 || !COMPETENCES.containsAll(nonNull(activity.competences()))) {
+                        || text(activity.title()).length() > 120 || text(activity.titleDe()).length() > 120
+                        || activity.lesson() != null && text(activity.lesson().descriptionDe()).length() > MAX_DESCRIPTION_DE
+                        || !COMPETENCES.containsAll(nonNull(activity.competences()))) {
                     throw HttpError.badRequest("Vérifiez le type, le titre, la durée et les compétences de l’activité " + activity.id() + ".");
                 }
                 checkMissionStructure(activity);
@@ -703,7 +761,7 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
                 requireId(part == null ? null : part.id(), "partie");
                 if (!partIds.add(part.id()) || !COMPETENCES.contains(part.competence()) || !MODES.contains(part.mode())
                         || text(part.title()).length() > 120 || text(part.instructions()).length() > 4000
-                        || nonNull(part.criteria()).size() > 10) {
+                        || text(part.instructionsDe()).length() > 4000 || nonNull(part.criteria()).size() > 10) {
                     throw HttpError.badRequest("Vérifiez la compétence, le type et les consignes de la partie " + part.id() + ".");
                 }
                 checkQuestions(part.questions(), "la partie " + part.id());
@@ -744,9 +802,10 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         if (mission == null) return;
         Oral oral = mission.oral();
         Written written = mission.written();
-        if (oral != null && (text(oral.prompt()).length() > 1000 || oral.maxSeconds() != null
+        if (oral != null && (text(oral.prompt()).length() > 1000 || text(oral.promptDe()).length() > 1000 || oral.maxSeconds() != null
                 && (oral.maxSeconds() < MISSION_MIN_SECONDS || oral.maxSeconds() > MISSION_MAX_SECONDS))
-                || written != null && (text(written.prompt()).length() > 1000 || written.maxChars() != null
+                || written != null && (text(written.prompt()).length() > 1000 || text(written.promptDe()).length() > 1000
+                || written.maxChars() != null
                 && (written.maxChars() < MISSION_MIN_CHARS || written.maxChars() > MISSION_MAX_CHARS)
                 || written.minWords() != null && (written.minWords() < 0 || written.minWords() > MISSION_MAX_MIN_WORDS))
                 || nonNull(mission.checklist()).size() > 6
@@ -828,7 +887,8 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         Set<String> ids = new HashSet<>();
         for (Question question : nonNull(questions)) {
             requireId(question == null ? null : question.id(), "question");
-            if (!ids.add(question.id()) || text(question.prompt()).length() > 500 || nonNull(question.options()).size() > maxOptions
+            if (!ids.add(question.id()) || text(question.prompt()).length() > 500 || text(question.promptDe()).length() > 500
+                    || nonNull(question.options()).size() > maxOptions
                     || question.moduleRef() != null && !question.moduleRef().matches(ID)) {
                 throw HttpError.badRequest("Vérifiez les questions de " + owner + ".");
             }
@@ -1688,6 +1748,12 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
 
     static String text(String value) {
         return value == null ? "" : value.strip();
+    }
+
+    /** Version allemande d'une consigne (EVO-128) : texte sans espaces de bord, null si elle est absente ou vide. */
+    static String german(String value) {
+        String text = text(value);
+        return text.isEmpty() ? null : text;
     }
 
     static <T> List<T> nonNull(List<T> list) {

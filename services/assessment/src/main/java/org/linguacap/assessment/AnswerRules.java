@@ -377,12 +377,22 @@ final class AnswerRules {
      * explication, retour du choix, remarques et détail par type. Une réponse qui ne correspond pas à la question
      * est refusée (400) ; une répétition qui ne permet pas encore de passer bloque la remise (409).
      */
+    /**
+     * Version allemande d'une consigne (EVO-128) recopiée sous field si elle existe et n'est pas vide ; rien sinon (la
+     * forme d'une consigne sans allemand ne change pas).
+     */
+    static void german(ObjectNode target, String field, JsonNode value) {
+        String text = value == null || !value.isTextual() ? "" : value.asText().strip();
+        if (!text.isEmpty()) target.put(field, text);
+    }
+
     static ObjectNode review(JsonNode question, JsonNode answer, Map<UUID, SpeechOutcome> speech) {
         String id = question.path("id").asText();
         String type = type(question);
         if (!TYPES.contains(type)) throw HttpError.unavailable("La correction de cet exercice est indisponible.");
         ObjectNode review = JSON.objectNode();
         review.put("id", id).put("type", type).put("prompt", question.path("prompt").asText(""));
+        german(review, "promptDe", question.path("promptDe"));
         ObjectNode given = JSON.objectNode();
         ObjectNode expected = JSON.objectNode();
         JsonNode detail = NullNode.getInstance();

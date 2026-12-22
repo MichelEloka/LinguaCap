@@ -16,6 +16,7 @@
  *   seuil) : nouvel essai dans quatre jours.
  * Les heures viennent de l'horloge du navigateur (les recettes l'avancent avec `page.clock`).
  */
+import { germanLeadFields } from './mock-consignes';
 import {
   addDays, conflict, extensionState, forbidden, IDS, invalid, isReferent, learnerById, levelContent, newId, notFound, now, readable,
   state, today, userById, UUID, type Context, type Json, type PathRec, type Route, type StepRec, type UserRec,
@@ -200,7 +201,7 @@ const SOURCES: Record<string, VariantSource[]> = {
 interface BankQuestion { id: string; prompt: string; options: { id: string; label: string }[]; answer: string }
 interface BankPart {
   id: string; section: Section; teil: number; competence: string; mode: 'closed' | 'written' | 'oral'; title: string; instructions: string;
-  maxPoints: number; questions: BankQuestion[]; criteria: { id: string; label: string; maxPoints: number }[];
+  instructionsDe?: string; maxPoints: number; questions: BankQuestion[]; criteria: { id: string; label: string; maxPoints: number }[];
   placements: { assetId: string; assetVersion: number; usage: 'audio' | 'illustration'; alt: string | null; caption: string | null; decorative: boolean; questionId: string | null; optionId: string | null }[];
 }
 interface SectionDef { section: Section; label: string; minutes: number; maxPoints: number; passPercent: number; strategies: string }
@@ -216,9 +217,12 @@ function buildVariant(level: string, number: number, source: VariantSource): Var
   const key = `${level.toLowerCase()}-${number}`;
   const closed = (section: Section, teil: number, title: string, instructions: string, questions: Q[], text: string | null, caption: string | null): BankPart => {
     const id = `${key}-${section}-${teil}`;
+    // Comme l'import (EVO-128) : consigne française, paragraphe de tête allemand à part (instructionsDe).
+    const consigne = germanLeadFields(text ? `${instructions}\n\n${text}` : instructions);
     return {
       id, section, teil, competence: COMPETENCES[section], mode: 'closed', title,
-      instructions: text ? `${instructions}\n\n${text}` : instructions, maxPoints: questions.length * POINTS_PER_QUESTION, criteria: [],
+      instructions: consigne.fr, ...(consigne.de ? { instructionsDe: consigne.de } : {}),
+      maxPoints: questions.length * POINTS_PER_QUESTION, criteria: [],
       questions: questions.map(([prompt, options, answer], index) => ({
         id: `q${index + 1}`, prompt, options: options.map((label, position) => ({ id: 'abc'[position], label })), answer: 'abc'[answer],
       })),

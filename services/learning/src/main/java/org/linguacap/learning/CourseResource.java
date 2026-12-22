@@ -1,5 +1,6 @@
 package org.linguacap.learning;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.inject.Inject;
@@ -127,11 +128,11 @@ public class CourseResource {
                     summary.estimatedMinutes(), mapper.convertValue(content.path("activity").path("competences"), List.class),
                     summary.status(), state, summary.completedAt(), attemptId,
                     lesson.isObject() ? new LessonView(lesson.path("id").asText(), lesson.path("title").asText(),
-                            lesson.path("description").asText()) : null,
+                            lesson.path("description").asText(), CourseRules.german(lesson.path("descriptionDe"))) : null,
                     transcriptAllowed && lesson.isObject() ? nullable(lesson.path("transcript")) : null,
                     CourseRules.publicQuestions(content.path("questions")), placements,
                     CourseRules.missionDefinition(content), contentVersion, contentActivity, null, summary.added(), note,
-                    null));
+                    null, null, CourseRules.german(content.path("activity").path("titleDe"))));
         }
         JsonNode vocabulary = vocabulary(callerId, session);
         Map<String, Map<String, Object>> wanted = new LinkedHashMap<>();
@@ -428,7 +429,12 @@ public class CourseResource {
 
     public record EnrollmentSessions(List<SessionSummary> current, int superseded) {}
 
-    public record LessonView(String id, String title, String description) {}
+    /** descriptionDe (EVO-128) : paragraphes de tête de la description en allemand (consigne), absent sinon. */
+    public record LessonView(String id, String title, String description, @JsonInclude(JsonInclude.Include.NON_NULL) String descriptionDe) {
+        public LessonView(String id, String title, String description) {
+            this(id, title, description, null);
+        }
+    }
 
     /** Support d'une activité, d'une question (questionId) ou d'un choix (optionId), avec son adresse temporaire. */
     public record PlacementView(int position, String assetId, int assetVersion, String usage, String alt,
@@ -447,16 +453,30 @@ public class CourseResource {
      * à l'élève avant la remise.
      */
     public record MissionDefinition(String description, MissionOral oral, MissionWritten written, List<String> checklist,
-                                    List<MissionCriterion> criteria) {}
+                                    List<MissionCriterion> criteria, @JsonInclude(JsonInclude.Include.NON_NULL) String descriptionDe) {
+        /** Mission sans consigne allemande (EVO-128). */
+        public MissionDefinition(String description, MissionOral oral, MissionWritten written, List<String> checklist,
+                                 List<MissionCriterion> criteria) {
+            this(description, oral, written, checklist, criteria, null);
+        }
+    }
 
     /** Critère de la grille d'une mission, noté de 0 à maxPoints par le correcteur. */
     public record MissionCriterion(String id, String label, int maxPoints) {}
 
     /** Enregistrement de maxSeconds secondes au plus (arrêt automatique côté navigateur). */
-    public record MissionOral(String prompt, int maxSeconds) {}
+    public record MissionOral(String prompt, int maxSeconds, @JsonInclude(JsonInclude.Include.NON_NULL) String promptDe) {
+        public MissionOral(String prompt, int maxSeconds) {
+            this(prompt, maxSeconds, null);
+        }
+    }
 
     /** Texte de maxChars caractères au plus et de minWords mots au moins. */
-    public record MissionWritten(String prompt, int maxChars, int minWords) {}
+    public record MissionWritten(String prompt, int maxChars, int minWords, @JsonInclude(JsonInclude.Include.NON_NULL) String promptDe) {
+        public MissionWritten(String prompt, int maxChars, int minWords) {
+            this(prompt, maxChars, minWords, null);
+        }
+    }
 
     /** Exercice à reprendre lors d'une révision de module, avec ses questions à revoir et son dernier score. */
     public record ReviewItem(String activityId, String title, UUID trackVersionId, List<String> flagged,
@@ -478,7 +498,19 @@ public class CourseResource {
                                  List<PlacementView> placements, MissionDefinition mission, UUID contentVersionId,
                                  String contentActivityId, List<ReviewItem> reviewItems, boolean added,
                                  TeacherNote teacherNote, ResourceResource.TeacherResourceView resource,
-                                 String mockFamily) {
+                                 String mockFamily, @JsonInclude(JsonInclude.Include.NON_NULL) String titleDe) {
+        /** Activité sans titre allemand (EVO-128). */
+        public ActivityDetail(String id, int position, String kind, String title, int estimatedMinutes,
+                              List<?> competences, String status, JsonNode state, String completedAt, String attemptId,
+                              LessonView lesson, String transcript, JsonNode questions, List<PlacementView> placements,
+                              MissionDefinition mission, UUID contentVersionId, String contentActivityId,
+                              List<ReviewItem> reviewItems, boolean added, TeacherNote teacherNote,
+                              ResourceResource.TeacherResourceView resource, String mockFamily) {
+            this(id, position, kind, title, estimatedMinutes, competences, status, state, completedAt, attemptId, lesson,
+                    transcript, questions, placements, mission, contentVersionId, contentActivityId, reviewItems, added,
+                    teacherNote, resource, mockFamily, null);
+        }
+
         /** Activité qui n'est pas un examen blanc au format (forme d'avant EVO-021). */
         public ActivityDetail(String id, int position, String kind, String title, int estimatedMinutes,
                               List<?> competences, String status, JsonNode state, String completedAt, String attemptId,
@@ -505,7 +537,7 @@ public class CourseResource {
         ActivityDetail withPlacements(List<PlacementView> files) {
             return new ActivityDetail(id, position, kind, title, estimatedMinutes, competences, status, state,
                     completedAt, attemptId, lesson, transcript, questions, files, mission, contentVersionId,
-                    contentActivityId, reviewItems, added, teacherNote, resource, mockFamily);
+                    contentActivityId, reviewItems, added, teacherNote, resource, mockFamily, titleDe);
         }
     }
 

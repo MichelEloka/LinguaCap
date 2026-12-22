@@ -47,6 +47,7 @@
  *   (mock-directory.ts) suivent la même règle ; les deux derniers passent avant `mock-exchanges` dont ils complètent les réponses. Chaque équivalence porte `format` (goethe, telc,
  *   osd, testdaf), déduit de l'organisme comme au catalogue si l'éditeur ne le donne pas.
  */
+import { germanFields, germanLead, germanText, promptFields } from './mock-consignes';
 import type {
   Addition, AdditionCreated, AdditionRemoved, CompetenceScore, Contract, ContractProposer, ContractStatus, ContractTerms,
   CurrentProfileV2, Day, Difficulty, DifficultyBand, DifficultyCode, Estimate, ExamKind, Language, LevelCode, LevelSpan, Library,
@@ -1752,13 +1753,28 @@ function activityContent(level: MockLevelContent, activityId: string) {
   return {
     module: found.module, level, id, kind, title, minutes, competences, questions,
     // Comme Apprentissage : la grille est toujours servie avec la mission ([] sans grille).
-    mission: source?.mission ? { description: source.lesson?.description ?? '', ...source.mission, criteria: missionCriteriaOf(source.mission) } : null,
+    mission: source?.mission ? germanMission({ description: source.lesson?.description ?? '', ...source.mission, criteria: missionCriteriaOf(source.mission) }) : null,
     lesson: source?.lesson ?? detail?.lesson ?? (kind === 'lesson' ? { title, description: summary } : null),
     // Comme l'import : sans transcription rédigée, celles des sons de la leçon, séparées par une ligne vide.
     transcript: source?.transcript ?? detail?.transcript ?? (LESSON_SOUNDS[id]?.map((sound) => sound.transcript).join('\n\n') || null),
   };
 }
 type MockContent = NonNullable<ReturnType<typeof activityContent>>;
+/** Leçon d'un exercice ou d'une mission avec le paragraphe de tête de sa consigne en allemand (EVO-128), s'il existe. */
+function germanLesson<T extends { description: string }>(kind: string, lesson: T): T & { descriptionDe?: string } {
+  const german = kind === 'exercise' || kind === 'mission' ? germanLead(lesson.description) : null;
+  return german ? { ...lesson, descriptionDe: german } : lesson;
+}
+/** Mission servie avec ses consignes allemandes (orale, écrite, situation), comme Apprentissage (EVO-128). */
+function germanMission<T extends { description: string; oral: { prompt: string } | null; written: { prompt: string } | null }>(mission: T): T {
+  const part = <P extends { prompt: string } | null>(value: P): P => {
+    if (!value) return value;
+    const { fr, de } = germanFields(value.prompt);
+    return (de ? { ...value, prompt: fr, promptDe: de } : value) as P;
+  };
+  const lead = germanLead(mission.description);
+  return { ...mission, oral: part(mission.oral), written: part(mission.written), ...(lead ? { descriptionDe: lead } : {}) };
+}
 const lessonIdOf = (activityId: string) => `lecon-${activityId}`;
 /** Activité du catalogue d'une leçon : « lecon-<activité> », aussi pour un cours ajouté (« ajout-xxxxxx-<activité> »). */
 function contentOfLesson(lessonId: string): MockContent | undefined {
@@ -1794,12 +1810,14 @@ function matchItems(lessonId: string, question: DraftQuestionV4) {
 }
 /** Vue d'une question sans corrigé (forme servie par le catalogue). */
 function questionView(lessonId: string, question: DraftQuestionV4): QuestionView {
-  const base = { id: question.id, prompt: question.prompt };
+  // Comme l'import (EVO-128) : énoncé français et, s'il y en a une, sa version allemande.
+  const base = { id: question.id, ...promptFields(question.prompt, (question as { promptDe?: string | null }).promptDe) };
   switch (question.type ?? 'choice') {
     case 'fill': {
       const spec = question.spec as FillSpec;
       return { ...base, type: 'fill', text: spec.text, blanks: spec.blanks.map(({ id, accept, size, hint }) => ({
-        id, size: size ?? Math.max(4, ...accept.map((value) => value.length + 2)), hint: hint ?? null })) };
+        id, size: size ?? Math.max(4, ...accept.map((value) => value.length + 2)), hint: hint ?? null,
+        ...(germanText(hint) ? { hintDe: germanText(hint) } : {}) })) };
     }
     case 'order': return { ...base, type: 'order', tokens: orderTokens(lessonId, question) };
     case 'match': {
@@ -2573,9 +2591,11 @@ function libraryActivity(actor: UserRec, versionId: string, activityId: string):
   if (!content) throw notFound('Activité introuvable.');
   return {
     id: content.id, position: content.module.activities.findIndex(([id]) => id === content.id) + 1, kind: content.kind, title: content.title,
+    ...(germanText(content.title) ? { titleDe: germanText(content.title) } : {}),
     estimatedMinutes: content.minutes, competences: content.competences, status: 'todo', state: {}, completedAt: null, attemptId: null,
     // Comme l'API : la transcription d'un exercice attend la réponse (elle contient souvent la solution).
-    lesson: content.lesson ? { id: lessonIdOf(content.id), ...content.lesson } : null, transcript: content.kind === 'exercise' ? null : content.transcript,
+    lesson: content.lesson ? germanLesson(content.kind, { id: lessonIdOf(content.id), ...content.lesson }) : null,
+    transcript: content.kind === 'exercise' ? null : content.transcript,
     questions: content.questions.map((question) => questionView(lessonIdOf(content.id), question)),
     placements: activityPlacements(content, false), trackVersionId: versionId, levelCode: level.code,
     moduleId: content.module.id, moduleTitle: content.module.title, mission: content.mission,
@@ -2615,8 +2635,9 @@ function sessionDetail(actor: UserRec, sessionId: string) {
       const status = activityStatus(path, session.levelCode, item.id);
       return {
         id: item.id, position: index + 1, kind: item.kind, title: item.title, estimatedMinutes: item.minutes, competences: content?.competences ?? [],
+        ...(germanText(item.title) ? { titleDe: germanText(item.title) } : {}),
         status, state: progress?.state ?? {}, completedAt: progress?.completedAt ?? null, attemptId: progress?.attemptId ?? null,
-        lesson: content?.lesson ? { id: lessonIdOf(content.id), ...content.lesson }
+        lesson: content?.lesson ? germanLesson(content.kind, { id: lessonIdOf(content.id), ...content.lesson })
           : item.kind === 'review' ? { id: `lecon-${item.id}`, title: item.title, description: 'Reprenez le vocabulaire et les phrases clés du module, puis refaites les exercices où vous avez hésité.' } : null,
         transcript: content?.kind === 'exercise' && status !== 'completed' ? null : content?.transcript ?? null,
         questions: content ? content.questions.map((question) => questionView(lessonIdOf(content.id), question)) : [],
@@ -3829,6 +3850,7 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-streak', import('./mock-streak')), load('mock-presence', import('./mock-presence')),
     // EVO-119 : aide contextuelle (routes propres) ; EVO-130 : statistiques de l'élève (routes propres).
     load('mock-help', import('./mock-help')), load('mock-stats', import('./mock-stats')),
+    load('mock-instructions', import('./mock-instructions')),
   ]).then((lists) => lists.flat());
   return extensionRoutes;
 }
