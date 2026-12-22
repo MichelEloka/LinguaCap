@@ -34,6 +34,22 @@ c’est en écrire une nouvelle.
 
 ## Versions
 
+## v2026.12.22.2 — LinguaKlar, nouveau domaine, certificats
+
+Mise en production du 22/12/2026 · commit `da9a2d4` · contrat 1.37.0
+
+- **EVO-136** · Nom définitif : LinguaKlar (« klar » : clair, en allemand) au lieu de « LinguaKarl » ; logo « Klar » (pied des lettres arrondi) ; textes juridiques du 22/12/2026, à accepter une fois
+- **EVO-113** · Nouveau domaine linguaklar.emichfer.org ; l’ancien domaine redirige chaque page (301), garde l’API et retire son service worker
+- **EVO-108 à EVO-111** · Certificats LinguaKlar vérifiables par code et QR code ; professeurs certifiés (B1 au moins, niveaux strictement inférieurs, correction indépendante des examens de passage) ; certificats externes vérifiés par l’administration ; 30 jours et rappels pour les professeurs déjà inscrits ; « Devenir professeur »
+- **EVO-134** · Comptes invités (élèves invités par un professeur ou une école, professeurs d’école, suiveurs, testeurs) validés par l’administration
+- **EVO-117** · Invitation d’une école à son image (logo, « avec LinguaKlar », couleur de l’école)
+- **EVO-135** · Avis, rappels et messages aussi en notification push quand l’utilisateur n’est pas sur l’appli, regroupés
+- **EVO-128** · Consignes des exercices en allemand avec « Traduire » ; langue choisie au début de chaque cours (A1 en français, A2 et plus en allemand par défaut)
+- **EVO-119** · Aide contextuelle (« Revoir l’aide plus tard », « Je maîtrise déjà ») ; **EVO-127** · avis facultatifs en fin de module, de séance ou de jeu et à la première utilisation ; **EVO-130** · « Mes statistiques » de l’élève
+- **EVO-131** · Numéros des séances continus après une replanification ; **EVO-132** · « tirer pour actualiser » dans le navigateur ; **EVO-115** · installation sur ordinateur ; **EVO-116** · logo de l’école dans la bande repliée, logo aligné ; **EVO-118** · nouveau contrat proposé après un contrat terminé ; **EVO-125** · mise à jour annoncée avec sa version ; **EVO-133** · qui a marqué quoi dans les tests
+
+Migrations ajoutées : `20261226000100` à `000400` (certificats, nom LinguaKlar), `20261227000100` (marques des tests), `20261228000100` et `000200` (comptes invités, push), `20261230000100` et `000200` (aide, avis), `20261231000100` et `000200` (consignes en allemand)
+
 ## v2026.12.22.1 — Micro : entendu sans parler fort
 
 Mise en production du 22/12/2026 · commit `3efd0d3` · contrat 1.36.0 (inchangé)

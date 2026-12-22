@@ -85,34 +85,34 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-106 | Avis et rappels des écoles (rattachement, invitations de professeurs, départs, demandes en attente) | P0 · ✅ livré | S | EVO-103 |
 | EVO-107 | Référencement Google : pages publiques prérendues, titres, descriptions, données structurées, plan du site, pages de destination | P0 · ✅ livré | M | EVO-088 |
 | EVO-112 | Nouveau nom : LinguaCap devient LinguaKlar (textes, logo, courriels, application Android, contenus, textes juridiques) | P0 · ✅ livré | S | — |
-| EVO-108 | Certificat LinguaKlar délivré à la réussite de l’examen de passage (A1 à B2) : code vérifiable par tous, page publique, QR code, impression, PDF et image ; retrait par l’administration | P0 · ✅ fait, à déployer | L | EVO-020 |
-| EVO-109 | Professeurs certifiés : certificat de niveau B1 au moins, niveaux enseignés strictement inférieurs, correction indépendante des examens de passage | P0 · ✅ fait, à déployer | L | EVO-108 |
-| EVO-110 | Certificats externes (Goethe, telc, ÖSD, TestDaF, DSH) déposés et vérifiés par l’administration ; 30 jours et rappels pour les professeurs déjà inscrits | P0 · ✅ fait, à déployer | M | EVO-109 |
-| EVO-111 | « Devenir professeur » : élève majeur certifié LinguaKlar B1 ou plus, demande validée par l’administration | P0 · ✅ fait, à déployer | S | EVO-108 |
-| EVO-113 | Nouveau domaine linguaklar.emichfer.org ; l’ancien redirige ses pages, garde l’API et retire son service worker | P0 · ✅ fait, à déployer | S | EVO-112 |
+| EVO-108 | Certificat LinguaKlar délivré à la réussite de l’examen de passage (A1 à B2) : code vérifiable par tous, page publique, QR code, impression, PDF et image ; retrait par l’administration | P0 · ✅ livré | L | EVO-020 |
+| EVO-109 | Professeurs certifiés : certificat de niveau B1 au moins, niveaux enseignés strictement inférieurs, correction indépendante des examens de passage | P0 · ✅ livré | L | EVO-108 |
+| EVO-110 | Certificats externes (Goethe, telc, ÖSD, TestDaF, DSH) déposés et vérifiés par l’administration ; 30 jours et rappels pour les professeurs déjà inscrits | P0 · ✅ livré | M | EVO-109 |
+| EVO-111 | « Devenir professeur » : élève majeur certifié LinguaKlar B1 ou plus, demande validée par l’administration | P0 · ✅ livré | S | EVO-108 |
+| EVO-113 | Nouveau domaine linguaklar.emichfer.org ; l’ancien redirige ses pages, garde l’API et retire son service worker | P0 · ✅ livré | S | EVO-112 |
 | EVO-114 | Micro : l’élève est entendu sans parler fort (capture du micro par l’application, voix faible amplifiée) dans tous les exercices oraux | P0 · ✅ livré | M | EVO-082 |
-| EVO-115 | Installer l’appli sur ordinateur : proposée aussi sur PC et Mac (Chrome, Edge, Safari) | P0 · (en cours) | S | EVO-076 |
-| EVO-116 | Bande de gauche repliée (ordinateur) : miniature du logo de l’école ; défaut de style du logo corrigé | P0 · (en cours) | S | EVO-098 |
-| EVO-117 | Invitation d’une école à son image : logo de l’école « avec LinguaKlar », thème de l’école (LinguaKlar par défaut) | P0 · (en cours) | S | EVO-104 |
-| EVO-118 | Contrat terminé : un nouveau contrat est proposé à l’élève | P0 · (en cours) | S | EVO-054 |
-| EVO-119 | Aide contextuelle de temps en temps : où trouver une fonctionnalité ; « Revoir plus tard », « Je maîtrise déjà » | P0 · (en cours) | M | — |
-| EVO-120 | Classes du professeur et de l’école (par niveau visé ou par niveau atteint) : élèves qui se voient, discutent et suivent leurs progrès ; toute l’école se voit | P0 · (en cours) | L | EVO-098 |
-| EVO-121 | Jeux : scores, classements, meilleurs scores et défis en différé, en classe et dans toute l’école | P0 · (en cours) | L | EVO-120 |
-| EVO-122 | Quiz en direct façon Kahoot : créé par LinguaKlar depuis les cours ou par le professeur, code de partie | P0 · (en cours) | L | EVO-120 |
-| EVO-123 | Nouveaux jeux de mémoire : Paires, Der/die/das chrono, Mot mystère du jour, Phrase en désordre | P0 · (en cours) | M | EVO-121 |
-| EVO-124 | Cartes : réglages personnels (durée…) et mémorisation plus intelligente | P0 · (en cours) | M | EVO-067 |
-| EVO-125 | Mise à jour de l’appli annoncée avec son numéro de version | P0 · (en cours) | S | — |
-| EVO-126 | Ressources et modifications de cours partagées entre les professeurs d’une école | P0 · (en cours) | M | EVO-098 |
-| EVO-127 | Avis facultatifs : fin de module, fin de séance ou de jeu (une fois par jour au plus), première utilisation d’une fonctionnalité | P0 · (en cours) | S | EVO-091 |
-| EVO-128 | Consignes des exercices en allemand avec « Traduire » ; langue choisie au début de chaque cours (A1 en français, A2 et plus en allemand par défaut) | P0 · (en cours) | L | — |
-| EVO-129 | Messagerie : « en train d’écrire », émojis, réponse à un message, groupes, fichiers | P0 · (en cours) | L | EVO-022 |
-| EVO-130 | Statistiques et performances de l’élève (temps de travail, réussite, progression) | P0 · (en cours) | M | — |
-| EVO-131 | Correctif : numéros des séances qui repartent de 36 après une replanification | P0 · (en cours) | S | — |
-| EVO-132 | « Tirer pour actualiser » dans le navigateur ; bloqué seulement dans l’appli installée | P0 · (en cours) | S | EVO-076 |
-| EVO-133 | Tests : l’administration voit qui a marqué quoi | P0 · (en cours) | S | EVO-087 |
-| EVO-134 | Comptes invités (élèves invités par un professeur ou une école, professeurs d’école, suiveurs, testeurs) validés par l’administration | P0 · (en cours) | M | EVO-092 |
-| EVO-135 | Avis et rappels envoyés aussi en notification push quand l’utilisateur n’est pas connecté | P0 · (en cours) | M | EVO-078 |
-| EVO-136 | Nom définitif : LinguaKlar (« klar » : clair) au lieu de « LinguaKlar » ; domaine linguaklar.emichfer.org ; logo « Klar » ; textes juridiques du 22/12/2026 | P0 · ✅ fait, à déployer | S | EVO-112 |
+| EVO-115 | Installer l’appli sur ordinateur : proposée aussi sur PC et Mac (Chrome, Edge, Safari) | P0 · ✅ livré | S | EVO-076 |
+| EVO-116 | Bande de gauche repliée (ordinateur) : miniature du logo de l’école ; défaut de style du logo corrigé | P0 · ✅ livré | S | EVO-098 |
+| EVO-117 | Invitation d’une école à son image : logo de l’école « avec LinguaKlar », thème de l’école (LinguaKlar par défaut) | P0 · ✅ livré | S | EVO-104 |
+| EVO-118 | Contrat terminé : un nouveau contrat est proposé à l’élève | P0 · ✅ livré | S | EVO-054 |
+| EVO-119 | Aide contextuelle de temps en temps : où trouver une fonctionnalité ; « Revoir plus tard », « Je maîtrise déjà » | P0 · ✅ livré | M | — |
+| EVO-120 | Classes du professeur et de l’école (par niveau visé ou par niveau atteint) : élèves qui se voient, discutent et suivent leurs progrès ; toute l’école se voit | P0 · ✅ fait, à déployer | L | EVO-098 |
+| EVO-121 | Jeux : scores, classements, meilleurs scores et défis en différé, en classe et dans toute l’école | P0 · ✅ fait, à déployer | L | EVO-120 |
+| EVO-122 | Quiz en direct façon Kahoot : créé par LinguaKlar depuis les cours ou par le professeur, code de partie | P0 · ✅ fait, à déployer | L | EVO-120 |
+| EVO-123 | Nouveaux jeux de mémoire : Paires, Der/die/das chrono, Mot mystère du jour, Phrase en désordre | P0 · ✅ fait, à déployer | M | EVO-121 |
+| EVO-124 | Cartes : réglages personnels (durée…) et mémorisation plus intelligente | P0 · ✅ fait, à déployer | M | EVO-067 |
+| EVO-125 | Mise à jour de l’appli annoncée avec son numéro de version | P0 · ✅ livré | S | — |
+| EVO-126 | Ressources et modifications de cours partagées entre les professeurs d’une école | P0 · ✅ fait, à déployer | M | EVO-098 |
+| EVO-127 | Avis facultatifs : fin de module, fin de séance ou de jeu (une fois par jour au plus), première utilisation d’une fonctionnalité | P0 · ✅ livré | S | EVO-091 |
+| EVO-128 | Consignes des exercices en allemand avec « Traduire » ; langue choisie au début de chaque cours (A1 en français, A2 et plus en allemand par défaut) | P0 · ✅ livré | L | — |
+| EVO-129 | Messagerie : « en train d’écrire », émojis, réponse à un message, groupes, fichiers | P0 · ✅ fait, à déployer | L | EVO-022 |
+| EVO-130 | Statistiques et performances de l’élève (temps de travail, réussite, progression) | P0 · ✅ livré | M | — |
+| EVO-131 | Correctif : numéros des séances qui repartent de 36 après une replanification | P0 · ✅ livré | S | — |
+| EVO-132 | « Tirer pour actualiser » dans le navigateur ; bloqué seulement dans l’appli installée | P0 · ✅ livré | S | EVO-076 |
+| EVO-133 | Tests : l’administration voit qui a marqué quoi | P0 · ✅ livré | S | EVO-087 |
+| EVO-134 | Comptes invités (élèves invités par un professeur ou une école, professeurs d’école, suiveurs, testeurs) validés par l’administration | P0 · ✅ livré | M | EVO-092 |
+| EVO-135 | Avis et rappels envoyés aussi en notification push quand l’utilisateur n’est pas connecté | P0 · ✅ livré | M | EVO-078 |
+| EVO-136 | Nom définitif : LinguaKlar (« klar » : clair) au lieu de « LinguaKlar » ; domaine linguaklar.emichfer.org ; logo « Klar » ; textes juridiques du 22/12/2026 | P0 · ✅ livré | S | EVO-112 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -765,7 +765,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   Android et le logo complet (« Karl » dans le vert et le dessin d’origine) prennent le nom LinguaKlar ; textes juridiques
   en version du 21/12/2026 (« LinguaCap devient LinguaKlar : seul le nom change »). Les identifiants techniques (domaine,
   services, paquets, clés de stockage) restent inchangés. Script rejouable : `.travail/renommer-linguaklar.py`.
-- ✅ **EVO-108 à EVO-111 Certificats et professeurs certifiés.** *Fait, à déployer.* Décisions du 16/12/2026.
+- ✅ **EVO-108 à EVO-111 Certificats et professeurs certifiés.** *Fait et livré en production le 22/12/2026 (v2026.12.22.2).* Décisions du 16/12/2026.
   - **Certificat LinguaKlar (EVO-108)** : délivré automatiquement à la réussite de l’examen de passage d’un niveau (A1 à
     B2), code unique `LK-<niveau>-XXXX-XXXX` vérifiable par tous sur `/certificat/<code>` (page jamais indexée, sans
     publicité), QR code, impression, PDF et image ; visible sur le profil ; retrait motivé par l’administration.
@@ -780,7 +780,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     n’en accueillent plus de nouveaux.
   - **Devenir professeur (EVO-111)** : élève majeur titulaire du certificat LinguaKlar B1 ou plus ; demande validée par
     l’administration (droit `signups.decide`) ; le compte devient professeur, certificats et historique gardés.
-- ✅ **EVO-113 Nouveau domaine : linguaklar.emichfer.org.** *Fait, à déployer.* Demande du 21/12/2026 : le site passe de
+- ✅ **EVO-113 Nouveau domaine : linguaklar.emichfer.org.** *Fait et livré en production le 22/12/2026 (v2026.12.22.2).* Demande du 21/12/2026 : le site passe de
   linguacap.emichfer.org à linguaklar.emichfer.org (domaine personnalisé du Worker). L’ancien domaine redirige
   définitivement (301) chaque page vers la même adresse du nouveau, liens des courriels déjà envoyés compris ; il continue
   de servir l’API (anciennes versions encore ouvertes, application Android déjà installée), le service worker,
@@ -805,13 +805,13 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   du navigateur. Le son reste dans le navigateur : rien de plus n’est envoyé à LinguaKlar.
   **Limite :** sur Android, iPhone et iPad, la reconnaissance est celle du système, qui ouvre seule le micro ; rien n’y
   change. Pour ces appareils, la suite possible est une transcription par nos serveurs (décision et coût à valider).
-- ✅ **EVO-136 Nom définitif : LinguaKlar.** *Fait, à déployer.* Demande du 22/12/2026 : le nom voulu est LinguaKlar
+- ✅ **EVO-136 Nom définitif : LinguaKlar.** *Fait et livré en production le 22/12/2026 (v2026.12.22.2).* Demande du 22/12/2026 : le nom voulu est LinguaKlar
   (« klar » veut dire « clair » en allemand) ; le nom brièvement « LinguaKarl » du 21/12/2026 (EVO-112) était une faute
   de frappe. Tous les textes, courriels, contenus, documents, l’application Android, les certificats et le logo complet
   (« Klar » dans le vert d’origine, pied des lettres dessinées arrondi) prennent le nom LinguaKlar ; nouveau domaine
   linguaklar.emichfer.org (EVO-113) ; textes juridiques en version du 22/12/2026 ; anciens noms de fichiers du logo
   gardés pour les courriels déjà envoyés. Script rejouable après chaque fusion : `.travail/renommer-linguaklar.py`.
-- **EVO-115 à EVO-135 (en cours).** Demandes et retours d’utilisateurs du 21-22/12/2026 ; décisions du responsable
+- **EVO-115 à EVO-135.** *Livrés le 22/12/2026 (v2026.12.22.2) : EVO-115 à 119, 125, 127, 128, 130 à 135 ; faits, à déployer : EVO-120 à 124, 126, 129.* Demandes et retours d’utilisateurs du 21-22/12/2026 ; décisions du responsable
   produit du 22/12/2026 : tous les comptes invités (élèves invités par un professeur ou une école, professeurs d’école,
   suiveurs, testeurs) attendent la validation d’un administrateur ; les élèves de moins de 15 ans ont tout le social
   (classes, classements, défis, discussions) ; jeux de mémoire ajoutés : Paires, Der/die/das chrono, Mot mystère du
@@ -1060,6 +1060,9 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     Google) ; livrés en production le 21/12/2026 (version v2026.12.21.2).
 20. ✅ **« Micro sans parler fort »** : EVO-114 (capture du micro par l’application, voix faible amplifiée, élève jamais
     coupé, messages sans « parlez plus fort ») ; livré en production le 22/12/2026 (version v2026.12.22.1).
+21. ✅ **« LinguaKlar »** : EVO-136 (nom définitif), EVO-113 (domaine linguaklar.emichfer.org), EVO-108 à EVO-111
+    (certificats et professeurs certifiés), EVO-115 à EVO-119, EVO-125, EVO-127, EVO-128, EVO-130 à EVO-135 ; livrés en
+    production le 22/12/2026 (version v2026.12.22.2).
 
 ## Questions encore ouvertes
 
