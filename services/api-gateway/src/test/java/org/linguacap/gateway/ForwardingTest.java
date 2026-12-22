@@ -180,7 +180,9 @@ class ForwardingTest {
                     + "|me/(certificates|language-certificates|teacher-application)|users/[0-9a-f-]{36}/certificates"
                     + "|admin/(language-certificates|certificates|teacher-applications)"
                     // EVO-119 : aide contextuelle ; EVO-130 : statistiques de l'élève.
-                    + "|help|tracking/stats).*")) {
+                    + "|help|tracking/stats"
+                    // Lot C (EVO-122, EVO-126) : quiz en direct.
+                    + "|live).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -1450,5 +1452,70 @@ class ForwardingTest {
         }
         Stub.HEADERS.clear();
         authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/tracking/stats").then().statusCode(404);
+    }
+
+    /**
+     * Lot C (EVO-122, EVO-126) : quiz en direct relayés à Évaluations (LiveRoutes), jamais avec le jeton de l'utilisateur ;
+     * filtres de la bibliothèque et des parties passées relayés tels quels, tout autre filtre refusé sans relais.
+     */
+    @Test
+    void lesQuizEnDirectSontRelayesAuxEvaluationsSansLeJeton() {
+        String quiz = "/live/quizzes/" + RESOURCE_ID;
+        String game = "/live/games/" + MISSION_ID;
+        Map<String, String> routes = new java.util.LinkedHashMap<>();
+        routes.put("GET /live/quizzes", "");
+        routes.put("POST /live/quizzes", "{\"title\":\"Quiz\"}");
+        routes.put("POST /live/quizzes/generate", "{\"levelCode\":\"A1\",\"count\":10}");
+        routes.put("GET " + quiz, "");
+        routes.put("PUT " + quiz, "{\"version\":1}");
+        routes.put("POST " + quiz + "/archive", "{}");
+        routes.put("POST " + quiz + "/duplicate", "{}");
+        routes.put("GET " + quiz + "/history", "");
+        routes.put("POST /live/games", "{\"quizId\":\"" + RESOURCE_ID + "\"}");
+        routes.put("GET /live/games", "");
+        routes.put("GET /live/games/current", "");
+        routes.put("GET /live/games/scopes", "");
+        routes.put("POST /live/games/join", "{\"code\":\"123456\"}");
+        routes.put("GET " + game, "");
+        routes.put("POST " + game + "/start", "{}");
+        routes.put("POST " + game + "/next", "{\"force\":true}");
+        routes.put("POST " + game + "/cancel", "{}");
+        routes.put("POST " + game + "/answers", "{\"questionIndex\":0,\"optionId\":\"a\"}");
+        routes.put("POST " + game + "/players/" + USER_ID + "/remove", "{}");
+        routes.put("GET " + game + "/results", "");
+        routes.forEach((route, body) -> {
+            Stub.HEADERS.clear();
+            String method = route.substring(0, route.indexOf(' '));
+            String path = route.substring(route.indexOf(' ') + 1);
+            var request = authorized();
+            if (!body.isEmpty()) request = request.contentType(ContentType.JSON).body(body);
+            request.when().request(method, "/api/v1" + path).then().statusCode(200).body("method", equalTo(method));
+            Map<String, String> sent = Stub.HEADERS.get("/v1" + path);
+            assertEquals(USER_ID, sent.get("x-linguacap-actor"), route);
+            assertNull(sent.get("authorization"), "aucun jeton vers " + route);
+            assertNull(sent.get("idempotency-key"), route);
+        });
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/live/quizzes?scope=school").then().statusCode(200);
+        assertEquals("scope=school", Stub.HEADERS.get("/v1/live/quizzes").get(":query"));
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/live/games?scopeKind=class&scopeId=" + SCHOOL_ID + "&status=finished").then().statusCode(200);
+        assertTrue(Stub.HEADERS.get("/v1/live/games").get(":query").contains("status=finished"));
+        for (String refused : new String[] {"/live/quizzes?scope=all", "/live/games?status=lobby",
+                "/live/games?scopeId=abc", "/live/games/current?learnerId=" + USER_ID}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused).then().statusCode(400);
+            nothingRelayed(refused);
+        }
+        for (String unknown : new String[] {"DELETE " + quiz, "PUT " + game, "GET /live/games/join", "POST " + quiz,
+                "GET /live/quizzes/generate", "POST " + game + "/players/" + USER_ID}) {
+            Stub.HEADERS.clear();
+            String method = unknown.substring(0, unknown.indexOf(' '));
+            var request = authorized();
+            if (!method.equals("GET") && !method.equals("DELETE")) request = request.contentType(ContentType.JSON).body("{}");
+            request.when().request(method, "/api/v1" + unknown.substring(unknown.indexOf(' ') + 1))
+                    .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            nothingRelayed(unknown);
+        }
     }
 }
