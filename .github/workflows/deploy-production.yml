@@ -23,6 +23,7 @@ jobs:
       services: ${{ steps.plan.outputs.services }}
       frontend: ${{ steps.plan.outputs.frontend }}
       database: ${{ steps.plan.outputs.database }}
+      tested: ${{ steps.tested.outputs.tested }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,17 +40,37 @@ jobs:
           baseline=${baseline:-$INITIAL_BASELINE}
           echo "Comparaison avec la dernière publication réussie : ${baseline:-initialisation complète}"
           node infra/ci/plan-deploy.mjs --base "$baseline" --head "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+      # Commit déjà qualifié : la CI (ci.yml) a réussi sur ce commit exact (develop ou demande de fusion vers production ;
+      # la protection de la branche production l'exige d'ailleurs). La publication ne la rejoue pas : quelques minutes
+      # au lieu d'une demi-heure.
+      - id: tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=1" \
+            --jq '.total_count' 2>/dev/null || echo 0)
+          if [[ "${count:-0}" -gt 0 ]]; then
+            echo "CI déjà réussie sur $GITHUB_SHA : qualification non rejouée."
+            echo "tested=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tested=false" >> "$GITHUB_OUTPUT"
+          fi
 
   quality:
     name: Qualifier la publication
     needs: plan
-    if: needs.plan.outputs.services != '[]' || needs.plan.outputs.frontend == 'true' || needs.plan.outputs.database == 'true'
+    if: >-
+      ${{ needs.plan.outputs.tested != 'true' &&
+          (needs.plan.outputs.services != '[]' || needs.plan.outputs.frontend == 'true' || needs.plan.outputs.database == 'true') }}
     uses: ./.github/workflows/ci.yml
 
   database:
     name: Appliquer les migrations Supabase
     needs: [plan, quality]
-    if: needs.plan.outputs.database == 'true'
+    if: >-
+      ${{ !cancelled() && (needs.quality.result == 'success' || (needs.quality.result == 'skipped' && needs.plan.outputs.tested == 'true')) &&
+          needs.plan.outputs.database == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
@@ -82,7 +103,7 @@ jobs:
     name: Publier les services Quarkus modifiés
     needs: [plan, quality, database]
     if: >-
-      ${{ !cancelled() && needs.quality.result == 'success' &&
+      ${{ !cancelled() && (needs.quality.result == 'success' || (needs.quality.result == 'skipped' && needs.plan.outputs.tested == 'true')) &&
           (needs.database.result == 'success' || needs.database.result == 'skipped') &&
           needs.plan.outputs.services != '[]' }}
     runs-on: ubuntu-latest
@@ -125,7 +146,7 @@ jobs:
     name: Publier le Worker et le frontend
     needs: [plan, quality, database, backend]
     if: >-
-      ${{ !cancelled() && needs.quality.result == 'success' &&
+      ${{ !cancelled() && (needs.quality.result == 'success' || (needs.quality.result == 'skipped' && needs.plan.outputs.tested == 'true')) &&
           (needs.database.result == 'success' || needs.database.result == 'skipped') &&
           (needs.backend.result == 'success' || needs.backend.result == 'skipped') &&
           needs.plan.outputs.frontend == 'true' }}
@@ -166,14 +187,14 @@ jobs:
           fi
           npx --yes wrangler@4.165.0 deploy --config ../workers/web-proxy/wrangler.jsonc --keep-vars
           # Domaine du site linguaklar.emichfer.org (EVO-113) : au premier déploiement, Cloudflare crée l'enregistrement DNS
-          # et le certificat du domaine personnalisé ; on laisse jusqu'à cinq minutes avant de conclure à un échec.
-          for attempt in {1..30}; do
+          # et le certificat du domaine personnalisé (plus de cinq minutes le 22/12/2026) ; on laisse jusqu'à quinze minutes.
+          for attempt in {1..90}; do
             if curl --fail --silent --max-time 16 https://linguaklar.emichfer.org/connexion > /dev/null; then
               echo "Site servi sur linguaklar.emichfer.org (tentative ${attempt})."
               break
             fi
-            if [[ "$attempt" == 30 ]]; then
-              echo "::error::linguaklar.emichfer.org ne répond pas après cinq minutes."
+            if [[ "$attempt" == 90 ]]; then
+              echo "::error::linguaklar.emichfer.org ne répond pas après quinze minutes."
               exit 1
             fi
             sleep 10
