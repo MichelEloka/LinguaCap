@@ -122,8 +122,9 @@ const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: 
   corrections: { title: 'Remises à corriger', hint: 'Copies, missions et répétitions' },
   questions: { title: 'Questions d’élèves', hint: 'Sur un passage, une question ou un support du cours' },
   answers: { title: 'Réponses à vos questions', hint: 'À lire sous l’élément du cours' },
-  messages: { title: 'Messages non lus', hint: 'Vos élèves vous ont écrit', learnerHint: 'Votre professeur, l’équipe ou un suiveur vous a écrit',
-    followerHint: 'Un élève que vous suivez vous a écrit' },
+  // EVO-144 : l'équipe LinguaKlar écrit aussi aux professeurs, aux suiveurs et au personnel.
+  messages: { title: 'Messages non lus', hint: 'Vos élèves ou l’équipe LinguaKlar vous ont écrit', learnerHint: 'Votre professeur, l’équipe ou un suiveur vous a écrit',
+    followerHint: 'Un élève que vous suivez ou l’équipe LinguaKlar vous a écrit' },
   reports: { title: 'Signalements', hint: 'À examiner' },
   signups: { title: 'Demandes d’inscription', hint: 'À valider ou refuser' },
   deletions: { title: 'Suppressions en attente', hint: 'Élèves à confier ou exécution à reprendre' },

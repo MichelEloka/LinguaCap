@@ -180,6 +180,8 @@ class GroupService {
             if (!contacts(caller).keySet().containsAll(wanted)) throw HttpError.forbidden(GroupRules.NOT_CONTACT);
         }
         GroupRow group = store.create(caller.id(), kind, name, refId, wanted, clientId);
+        // EVO-145 : avis d'ajout aux membres, aussitôt sur les appareils hors connexion.
+        dispatch();
         return detail(caller, context(caller, group.id()));
     }
 
@@ -216,6 +218,7 @@ class GroupService {
             throw HttpError.forbidden(GroupRules.NOT_CONTACT);
         }
         store.addMembers(groupId, caller.id(), wanted);
+        dispatch();
         return detail(caller, context(caller, groupId));
     }
 
@@ -230,7 +233,13 @@ class GroupService {
             throw HttpError.forbidden(GroupRules.ADMINS_ONLY_MEMBERS);
         }
         store.removeMember(groupId, caller.id(), memberId);
+        dispatch();
         return detail(caller, context(caller, groupId));
+    }
+
+    /** Avis d'ajout ou de retrait (MessageNotices) poussés aussitôt, comme un message (au plus 3 s d'attente). */
+    private void dispatch() {
+        if (pushes != null) pushes.dispatch(ExchangeStore.PUSH_WAIT);
     }
 
     /** Rôle d'un membre (propriétaire seul) : admin, member, ou owner (transmission : il devient administrateur). */

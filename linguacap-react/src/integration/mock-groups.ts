@@ -16,8 +16,9 @@ import { groupLimits } from './groups';
 import type { MessageAttachment, NotificationSummary } from './exchanges';
 import { messageLimits, messagePreview } from './exchanges';
 import { activeMembers, activeSchoolOf, memberName, schoolData } from './mock-school-data';
-import { attachFiles, dropReactions, reactionsOf, registerMessageSource, removeFiles } from './mock-messaging';
+import { attachFiles, dropReactions, HIDDEN_NOTICE, onMessageHidden, reactionsOf, registerMessageSource, removeFiles } from './mock-messaging';
 import { createSchoolReport } from './mock-reports';
+import { notify } from './mock-exchanges';
 import { mockAvailablePhoto } from './mock-profile';
 
 type Json = Record<string, unknown>;
@@ -255,7 +256,32 @@ function create(actor: UserRec, body: Json) {
   data().members.push({ groupId: group.id, memberId: actor.id, role: 'owner', joinedAt: at, readUntil: null });
   for (const id of wanted) data().members.push({ groupId: group.id, memberId: id, role: 'member', joinedAt: at, readUntil: null });
   event(group.id, actor.id, 'created', null, name);
+  tellAdded(group, actor, wanted);
   return { status: 201, body: detail(actor, group.id) };
+}
+
+// EVO-145 : ajout et retrait par un autre membre (avis, vignette, appareil), comme `MessageNotices` de Suivi ; jamais à
+// l'auteur ni à qui part de lui-même, jamais pour un groupe tenu par une classe ou une école.
+const groupTitle = (name: string) => {
+  const letters = [...name.trim()];
+  if (!letters.length) return '« Groupe »';
+  return `« ${letters.length > 60 ? `${letters.slice(0, 59).join('')}…` : letters.join('')} »`;
+};
+const actorName = (id: string) => userById(id)?.displayName.trim() || 'Un membre du groupe';
+function tellAdded(group: GroupRec, actor: UserRec, memberIds: string[]) {
+  if (group.managed) return;
+  for (const id of memberIds) {
+    if (id === actor.id) continue;
+    notify(id, 'group_added', `Ajout au groupe ${groupTitle(group.name)}`,
+      `${actorName(actor.id)} a ajouté votre compte au groupe : ouvrez-le pour lire et écrire.`,
+      `/espace/messages?onglet=groupes&groupe=${group.id}`, null);
+  }
+}
+function tellRemoved(groupId: string, actorId: string, memberId: string) {
+  const group = data().groups.find((item) => item.id === groupId);
+  if (!group || group.managed || actorId === memberId) return;
+  notify(memberId, 'group_removed', `Retrait du groupe ${groupTitle(group.name)}`,
+    `${actorName(actorId)} a retiré votre compte du groupe : ses messages ne vous sont plus visibles.`, '/espace/messages?onglet=groupes', null);
 }
 
 function leaveOrRemove(groupId: string, actorId: string, memberId: string) {
@@ -264,6 +290,7 @@ function leaveOrRemove(groupId: string, actorId: string, memberId: string) {
   if (!member) return;
   store.members = store.members.filter((item) => item !== member);
   event(groupId, actorId, actorId === memberId ? 'left' : 'removed', memberId);
+  tellRemoved(groupId, actorId, memberId);
   if (member.role !== 'owner') return;
   const rest = membersOf(groupId);
   const heir = rest.find((item) => item.role === 'admin') ?? rest[0];
@@ -315,6 +342,15 @@ function read(actor: UserRec, groupId: string, body: Json) {
   if (!me.readUntil || upTo.sentAt > me.readUntil) me.readUntil = upTo.sentAt;
   return { unread: unreadOf(group, me) };
 }
+
+// EVO-145 : message d'un groupe masqué par la modération : son auteur l'apprend, sans le texte, lien vers le groupe.
+onMessageHidden((id, actorId) => {
+  const message = data().messages.find((item) => item.id === id && item.kind === 'text');
+  if (!message?.authorId || message.authorId === actorId) return;
+  notify(message.authorId, HIDDEN_NOTICE.kind, HIDDEN_NOTICE.title,
+    'La modération l’a retiré du groupe à la suite d’un signalement : il n’est plus visible.',
+    `/espace/messages?onglet=groupes&groupe=${message.groupId}`, null);
+});
 
 registerMessageSource((id, actor) => {
   const message = data().messages.find((item) => item.id === id && item.kind === 'text');
@@ -397,6 +433,7 @@ export const routes: Route[] = [
       data().members.push({ groupId: group.id, memberId: id, role: 'member', joinedAt: now(), readUntil: null });
       event(group.id, actor.id, 'added', id);
     }
+    tellAdded(group, actor, wanted);
     return detail(actor, group.id);
   }],
   ['PUT', new RegExp(`${GROUP}/members/${UUID}$`), ({ actor, params, body }) => {

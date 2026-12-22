@@ -260,6 +260,13 @@ class ReportDatabaseTest {
                     "Rejouable sans effet");
             assertEquals(1, count(connection, "select count(*) from tracking.notifications where recipient_id = ?", learner));
             assertEquals(admin.id(), ReportStore.report(connection, first.id()).assigneeId());
+            // EVO-145 : l'auteur du message (le professeur) l'apprend, une fois, sans le texte, lien vers la conversation.
+            assertEquals(1, count(connection, """
+                    select count(*) from tracking.notifications where recipient_id = ? and kind = 'account_message_hidden'
+                      and title = 'Votre message a été masqué' and link = ? and body not like '%déplacé%'
+                    """, teacher, "/espace/messages?fil=" + learner + "/teacher"), "Avis à l'auteur, rejoué sans doublon");
+            assertEquals(0, count(connection, "select count(*) from tracking.notifications where recipient_id = ?", admin.id()),
+                    "Jamais à qui masque");
         });
     }
 
@@ -284,6 +291,10 @@ class ReportDatabaseTest {
             assertTrue(hidden.hidden(), "Les autres lecteurs voient « Message masqué par la modération »");
             assertEquals(1, count(connection, "select count(*) from tracking.course_question_messages where id = ?"
                     + " and hidden_by = ?", answer, admin.id()));
+            assertEquals(1, count(connection, """
+                    select count(*) from tracking.notifications where recipient_id = ? and kind = 'account_message_hidden'
+                      and link = '/espace/questions'
+                    """, teacher), "EVO-145 : l'auteur de la réponse l'apprend");
         });
     }
 

@@ -2770,12 +2770,30 @@ const todoCount = (summary, kind) => summary.todo.find((item) => item.kind === k
   await say(admin.token, p2Learner.id, 'teacher', 'L’administration n’écrit pas ici.', 403);
   assert.ok((await api(thread(p2Learner.id, 'teacher'), admin.token)).messages.length >= 3, 'L’administration lit le fil');
   const toTeam = await say(p2Solo.token, p2Solo.id, 'team', 'Bonjour, comment changer mon rythme ?');
+  // EVO-144 : sans le droit « Écrire aux utilisateurs », l'administrateur lit le fil de l'équipe sans y écrire ni compter
+  // ses non-lus ; le chef (rang rendu le temps de la délégation) lui donne le droit, puis le lui retire après sa réponse.
+  const readOnlyTeam = (await api('/messages/threads', admin.token)).threads
+    .find((item) => item.learnerId === p2Solo.id && item.channel === 'team');
+  assert.deepEqual([readOnlyTeam?.unread, readOnlyTeam?.canWrite], [0, false], 'Sans le droit : fil de l’équipe en lecture');
+  assert.equal((await say(admin.token, p2Solo.id, 'team', 'Sans le droit.', 403)).message,
+    'Vous lisez cette conversation sans y écrire : il faut le droit « Écrire aux utilisateurs ».');
+  localSql(local.container, `update identity.profiles set admin_rank = null where admin_rank = 'chief';
+    update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`);
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: [...adminDefaults, 'messages.team'] });
+  localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
+  assert.ok((await api('/me', admin.token)).rights.includes('messages.team'), 'Droit « Écrire aux utilisateurs » délégué');
   assert.ok((await api('/messages/threads', admin.token)).threads.some((item) => item.learnerId === p2Solo.id && item.channel === 'team'
-    && item.unread >= 1), 'L’administration voit le fil de l’équipe');
+    && item.unread >= 1 && item.canWrite), 'L’administration voit le fil de l’équipe');
   const teamAnswer = await say(admin.token, p2Solo.id, 'team', 'Bonjour, depuis votre parcours : « Modifier mes jours ».');
   assert.equal(teamAnswer.authorRole, 'admin');
   assert.match((await api(thread(p2Solo.id, 'team'), p2Solo.token)).messages.find((item) => item.id === teamAnswer.id).authorName,
     /quipe LinguaKlar/, 'L’élève lit « L’équipe LinguaKlar »');
+  // Droits par défaut rendus aussitôt (le rang de chef le temps de la décision) : la suite ne dépend pas de ce droit.
+  localSql(local.container, `update identity.profiles set admin_rank = null where admin_rank = 'chief';
+    update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`);
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: adminDefaults });
+  localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
+  await say(admin.token, p2Solo.id, 'team', 'Droit retiré.', 403);
   await say(p2Auto.token, p2Auto.id, 'reviewer', 'Pouvez-vous relire ma production ?');
   assert.ok((await api('/messages/threads', p2Reviewer.token)).threads.some((item) => item.learnerId === p2Auto.id
     && item.channel === 'reviewer'), 'Le correcteur désigné reçoit le fil');
@@ -3586,6 +3604,13 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   assert.ok(masked?.hidden && masked.text !== hidden.text, 'Le fil de l’élève montre « Message masqué »');
   assert.ok((await api(`/messages/threads/${p2Learner.id}/teacher`, admin.token)).messages.some((item) => item.id === hidden.id),
     'L’administration garde la lecture du message masqué');
+  // EVO-145 : son auteur l'apprend, sans le texte du message, avec le lien de la conversation (un seul avis au rejeu).
+  await post(`/reports/${onMessage.id}/hide-message`, admin.token, {});
+  const hiddenNotices = (await v3Notices(teacher.token)).filter((item) => item.kind === 'account_message_hidden'
+    && item.link === `/espace/messages?fil=${p2Learner.id}/teacher`);
+  assert.deepEqual(hiddenNotices.map((item) => item.title), ['Votre message a été masqué'], 'Avis à l’auteur du message masqué');
+  assert.ok(!hiddenNotices[0].body.includes('Message à masquer'), 'Jamais le texte du message masqué');
+  assert.ok(!(await v3Notices(admin.token)).some((item) => item.kind === 'account_message_hidden'), 'Jamais à qui masque');
   console.log('Recette des signalements réussie · question citée (extrait du serveur), bloc absent et fil non lu refusés, dix par jour, '
     + 'rejeu idempotent, file et compte de la cloche, prise en charge, note interne cachée, réponse avec avis, résolution, message masqué.');
 }
@@ -5473,6 +5498,14 @@ const v4AssertResult = (attempt, format) => {
   assert.deepEqual([wallPost.authorName, wallPost.authorRole, wallPost.mine, wallPost.hidden], ['Recette E.', 'learner', true, false]);
   assert.equal((await post(`${school}/wall`, lea.token, wallBody, 200)).id, wallPost.id, 'Publication rejouée');
   assert.ok((await api(`${school}/wall`, nora.token)).posts.some((item) => item.id === wallPost.id && item.text === wallBody.text));
+  // EVO-145 : publications non lues (celles des autres, 14 jours) sur l'onglet « École » ; lues jusqu'à la plus récente.
+  assert.equal((await api(`${school}/wall`, lea.token)).unread, 0, 'Sa propre publication ne compte pas');
+  assert.ok((await api(`${school}/wall`, nora.token)).unread >= 1, 'Publication nouvelle pour Nora');
+  await post(`${school}/wall/read`, nora.token, {}, 400);
+  await post(`${school}/wall/read`, outsider.token, { upTo: wallPost.id }, 403);
+  assert.equal((await post(`${school}/wall/read`, nora.token, { upTo: wallPost.id }, 200)).unread, 0, 'Fil lu');
+  assert.equal((await api(`${school}/wall`, nora.token)).unread, 0);
+  assert.equal((await post(`${school}/wall/read`, admin.token, { upTo: wallPost.id }, 200)).unread, 0, 'Administration : rien à lire');
   await expectStatus(`${school}/wall`, outsider.token, 403);
   await post(`${school}/wall`, admin.token, { text: 'Bonjour', clientId: randomUUID() }, 403);
   await post(`${school}/wall/${wallPost.id}/hide`, nora.token, {}, 403);
@@ -5491,7 +5524,10 @@ const v4AssertResult = (attempt, format) => {
   assert.deepEqual(noraThreads.map((item) => [item.learnerId, item.unread, item.canWrite]), [[lea.id, 1, true]]);
   assert.equal((await post(`/peers/${lea.id}/read`, nora.token, { upTo: peerMessage.id })).unread, 0);
   assert.equal((await api(`/peers/${lea.id}/messages`, nora.token)).messages.at(-1)?.text, peerBody.text);
-  const toYoung = await raw(`/peers/${young.id}/messages`, lea.token, { method: 'POST',
+  // EVO-145 : « … est en train d'écrire » entre camarades (conversation peer:<élève qui écrit>), jamais hors de l'école.
+  assert.equal((await raw('/messages/typing', lea.token, { method: 'POST', body: { peerId: nora.id } })).status, 204);
+  assert.equal((await raw('/messages/typing', lea.token, { method: 'POST', body: { peerId: outsider.id } })).status, 403);
+  const toYoung =await raw(`/peers/${young.id}/messages`, lea.token, { method: 'POST',
     body: { text: 'Salut', clientId: randomUUID() } });
   assert.equal(toYoung.status, 201, 'Message à un élève de moins de 15 ans');
   const fromYoung = await raw(`/peers/${lea.id}/messages`, young.token, { method: 'POST',
@@ -6690,6 +6726,19 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   const events = (await api(`${groupPath}/messages`, coach.token)).messages.filter((item) => item.kind === 'event').map((item) => item.event);
   assert.deepEqual(events, ['created', 'role', 'left']);
   assert.equal((await raw129(groupPath, ben.token)).status, 404, 'Plus membre : groupe introuvable');
+  // EVO-145 : avis d'ajout à chaque membre (jamais au créateur, un seul malgré la création rejouée), de retrait au membre
+  // retiré par un autre (jamais à celui qui part de lui-même) ; catégorie « group », lien vers le groupe ou l'onglet.
+  const groupLink = `/espace/messages?onglet=groupes&groupe=${group.group.id}`;
+  const groupNotices = async (token, kind) => (await api('/notifications?limit=50', token)).items.filter((item) => item.kind === kind);
+  assert.deepEqual((await groupNotices(ana.token, 'group_added')).map((item) => [item.title, item.link]),
+    [['Ajout au groupe « Révisions du jeudi »', groupLink]], 'Avis d’ajout à la création');
+  assert.equal((await groupNotices(coach.token, 'group_added')).length, 0, 'Jamais au créateur');
+  assert.equal((await groupNotices(ben.token, 'group_removed')).length, 0, 'Départ de soi-même : aucun avis');
+  await post(`${groupPath}/members`, coach.token, { memberIds: [ben.id] });
+  assert.equal((await groupNotices(ben.token, 'group_added')).length, 2, 'Ajouté de nouveau : nouvel avis');
+  await post(`${groupPath}/members/${ben.id}/remove`, coach.token, {});
+  assert.deepEqual((await groupNotices(ben.token, 'group_removed')).map((item) => [item.title, item.link]),
+    [['Retrait du groupe « Révisions du jeudi »', '/espace/messages?onglet=groupes']], 'Avis de retrait');
 
   // 4. Groupe tenu par la route interne (classes, EVO-120) : membres remplacés, ni ajout ni départ par l'interface.
   const classId = randomUUID();
@@ -7919,6 +7968,84 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + `l’élève connecté (jamais au lanceur), ${quiet140 ? 'heures calmes respectées' : 'notification à 30 s hors connexion'}, `
     + 'invitation rejointe, départ seul, invitation périmée, partie jusqu’au bout ; droit, aperçu, programmation, salle ouverte '
     + 'et annoncée, annulation annoncée, direct sans animateur, rejeu et classements séparés, joueur enregistré anonyme, export.');
+}
+
+// --- L'équipe LinguaKlar écrit à tout compte (EVO-144), conversations en onglets (EVO-145) ----------------------------
+// Professeur de la recette (compte qui n'est pas élève) : l'équipe lui écrit dans « L'équipe LinguaKlar », le fil
+// apparaît chez lui avec son non-lu, il y répond (rôle « account »), et l'envoi part sur son appareil sans le texte.
+// Droit « Écrire aux utilisateurs » (messages.team) : chef administrateur d'office (rang posé en base le temps du bloc),
+// administrateur sans lui en lecture seule (403 au message clair, aucun non-lu), délégué par le chef puis retiré. Un
+// administrateur n'a pas de fil de l'équipe ; ni lui ni personne d'autre n'écrit dans celui d'un autre administrateur.
+// Le professeur n'écrit que là (autres canaux : 404). Export : ses messages avec l'équipe.
+{
+  const coach144 = await createStaff('lk-144-prof', 'teacher');
+  const plain144 = await createStaff('lk-144-admin', 'admin');
+  const team144 = `/messages/threads/${coach144.id}/team`;
+  const write144 = (token, text, status = 201) => post(team144, token, { text, clientId: randomUUID() }, status);
+  const teamOf144 = async (token) => (await api('/messages/threads', token)).threads
+    .find((item) => item.learnerId === coach144.id && item.channel === 'team');
+  localSql(local.container, `insert into tracking.push_subscriptions (user_id, endpoint, p256dh, auth)
+    values ('${coach144.id}', 'https://fcm.googleapis.com/fcm/send/recette-144-prof-${suffix}', 'B${'A'.repeat(86)}', '${'A'.repeat(22)}')
+    on conflict (endpoint) do nothing;`);
+  v7Chief(true);
+
+  // 1. Sans le droit : lecture seule, refus clair ; pas encore de fil chez le professeur.
+  const readOnly144 = 'Vous lisez cette conversation sans y écrire : il faut le droit « Écrire aux utilisateurs ».';
+  assert.equal((await write144(plain144.token, 'Bonjour de l’équipe.', 403)).message, readOnly144);
+  assert.equal(await teamOf144(coach144.token), undefined, 'Le fil de l’équipe apparaît à son premier message');
+
+  // 2. Le chef écrit : fil listé chez le professeur (non-lu, « L'équipe LinguaKlar »), envoi sur l'appareil sans le texte.
+  const hello144 = await write144(chief.token, `Bonjour, les examens blancs B1 sont en ligne (${suffix}).`);
+  assert.equal(hello144.authorRole, 'admin');
+  const listed144 = await teamOf144(coach144.token);
+  assert.deepEqual([listed144?.title, listed144?.unread, listed144?.canWrite], ['L’équipe LinguaKlar', 1, true],
+    'Fil de l’équipe chez le professeur');
+  assert.ok(((await bell(coach144.token)).todo.find((item) => item.kind === 'messages')?.count ?? 0) >= 1, 'Non-lu dans la cloche');
+  assert.ok(Number(localQuery(local.container, `select
+    (select count(*) from tracking.push_queue where recipient_id = '${coach144.id}' and message_id = '${hello144.id}')
+    + (select count(*) from tracking.push_bursts where user_id = '${coach144.id}'
+       and 'Nouveau message de l’équipe LinguaKlar' = any(titles));`)) >= 1, 'Envoi sur l’appareil du professeur');
+  assert.equal(localQuery(local.container, `select count(*) from tracking.push_queue
+    where recipient_id = '${coach144.id}' and (title like '%${suffix}%' or body like '%${suffix}%');`), '0', 'Jamais le texte');
+  const read144 = await api(team144, coach144.token);
+  assert.match(read144.messages.find((item) => item.id === hello144.id)?.authorName ?? '', /quipe LinguaKlar/,
+    'Le professeur lit « L’équipe LinguaKlar », jamais le nom de l’administrateur');
+  await post(`${team144}/read`, coach144.token, { upTo: hello144.id });
+  assert.equal((await teamOf144(coach144.token))?.unread, 0, 'Lu');
+
+  // 3. Réponse du professeur (rôle « account ») ; il n'a que ce fil.
+  const answer144 = await write144(coach144.token, 'Merci, je préviens mes élèves.');
+  assert.equal(answer144.authorRole, 'account');
+  await api(`/messages/threads/${coach144.id}/teacher`, coach144.token, { status: 404 });
+  const seen144 = (await api(`/messages/threads?learnerId=${coach144.id}`, chief.token)).threads;
+  assert.ok(seen144.some((item) => item.channel === 'team' && item.unread >= 1 && item.canWrite), 'Le chef lit la réponse');
+
+  // 4. Administrateur sans le droit : il lit, sans non-lu ni écriture ; délégué par le chef, il écrit ; retiré, 403.
+  const plainView144 = await teamOf144(plain144.token);
+  assert.deepEqual([plainView144?.unread, plainView144?.canWrite, plainView144?.readOnlyReason], [0, false, readOnly144]);
+  await put(`/admin/users/${plain144.id}/rights`, chief.token, { rights: [...adminDefaults, 'messages.team'] });
+  assert.equal((await write144(plain144.token, 'Bonne soirée, Marie.')).authorRole, 'admin', 'Droit délégué : il écrit');
+  await put(`/admin/users/${plain144.id}/rights`, chief.token, { rights: adminDefaults });
+  await write144(plain144.token, 'Droit retiré.', 403);
+
+  // 5. Un administrateur n'a pas de fil de l'équipe ; personne n'écrit dans celui d'un administrateur.
+  await api(`/messages/threads/${plain144.id}/team`, plain144.token, { status: 404 });
+  await post(`/messages/threads/${plain144.id}/team`, chief.token, { text: 'Entre collègues.', clientId: randomUUID() }, 404);
+  v7Chief(false);
+
+  // 6. Export du professeur : ses messages avec l'équipe.
+  const download144 = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${coach144.token}` },
+    signal: AbortSignal.timeout(20_000) });
+  assert.equal(download144.status, 200);
+  const export144 = JSON.stringify(await download144.json());
+  assert.ok(export144.includes('Merci, je préviens mes élèves.') && export144.includes(suffix), 'Export : le fil de l’équipe');
+
+  localSql(local.container, `delete from tracking.push_subscriptions where endpoint like 'https://fcm.googleapis.com/fcm/send/recette-144-%';
+    delete from tracking.push_queue where recipient_id = '${coach144.id}';`);
+  console.log('Recette de « L’équipe LinguaKlar » (EVO-144, EVO-145) réussie · fil de l’équipe d’un professeur ouvert au premier '
+    + 'message, non-lu, envoi sans le texte, auteur « L’équipe LinguaKlar », lecture, réponse du compte, autres canaux absents ; '
+    + 'droit « Écrire aux utilisateurs » : lecture seule et 403 sans lui, délégué puis retiré ; aucun fil pour un '
+    + 'administrateur ; export.');
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------

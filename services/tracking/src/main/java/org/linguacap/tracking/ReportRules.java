@@ -45,8 +45,8 @@ final class ReportRules {
     static final String WALL_POST = "wall_post";
     /** Message d'un groupe de discussion (EVO-129) : l'administration le lit alors en entier. */
     static final String GROUP_MESSAGE = "group_message";
-    /** Écran des groupes : la messagerie. */
-    static final String GROUPS_LINK = "/espace/messages";
+    /** Écran des groupes : l'onglet « Groupes » des conversations (EVO-145). */
+    static final String GROUPS_LINK = "/espace/messages?onglet=groupes";
     static final String BUG = "bug";
     /** Proposition d'amélioration d'un testeur : cible feature seulement. */
     static final String IDEA = "idea";

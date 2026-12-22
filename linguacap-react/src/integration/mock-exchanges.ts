@@ -32,9 +32,9 @@ import type {
   AnchorKind, CourseQuestion, ExchangeRole, MessageAttachment, MessageChannel, NotificationItem, NotificationSummary, QuestionAnchor, QuestionContext,
   QuestionStatus, Thread, ThreadMessage, TodoItem, TodoKind,
 } from './exchanges';
-import { messageLimits, messagePreview, normalizeExcerpt, questionLimits } from './exchanges';
+import { messageLimits, messagePreview, normalizeExcerpt, questionLimits, threadKey } from './exchanges';
 import { pilotToday } from './pilot-day';
-import { attachFiles, dropReactions, reactionsOf, registerMessageSource, removeFiles } from './mock-messaging';
+import { attachFiles, dropReactions, HIDDEN_NOTICE, onMessageHidden, reactionsOf, registerMessageSource, removeFiles } from './mock-messaging';
 import { activeRightsOf, adminRankOf } from './mock-admins';
 import { FOLLOWER_IDS } from './mock-followers';
 
@@ -369,6 +369,25 @@ registerMessageSource((id, actor) => {
     authorId: item.authorId, deleted: Boolean(item.deletedAt), hidden: Boolean(hiddenIds()[id]), canWrite: writable,
     remove: () => { item.deletedAt = now(); item.text = ''; dropReactions(id); removeFiles(item.attachments); item.attachments = []; },
   };
+});
+
+// EVO-145 : message d'un fil ou réponse à une question masqués par la modération : leur auteur l'apprend, sans le texte,
+// avec le lien de la conversation (comme `MessageNotices.hidden` de Suivi).
+onMessageHidden((id, actorId) => {
+  const record = data().messages.find((message) => message.id === id);
+  if (record) {
+    if (record.authorId !== actorId) {
+      notify(record.authorId, HIDDEN_NOTICE.kind, HIDDEN_NOTICE.title,
+        'La modération l’a retiré de la conversation à la suite d’un signalement : il n’est plus visible.',
+        `/espace/messages?fil=${threadKey(record.learnerId, record.channel, record.followerId)}`, null);
+    }
+    return;
+  }
+  const answer = data().questions.flatMap((question) => question.messages).find((message) => message.id === id);
+  if (answer && answer.authorId !== actorId) {
+    notify(answer.authorId, HIDDEN_NOTICE.kind, HIDDEN_NOTICE.title,
+      'La modération a retiré votre réponse à une question sur le cours : elle n’est plus visible.', '/espace/questions', null);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------------------------------

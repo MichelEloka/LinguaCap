@@ -52,6 +52,7 @@ public class ReportResource {
     @Inject ExchangeStore exchanges;
     @Inject SchoolStore schools;
     @Inject GroupService groups;
+    @Inject Pushes pushes;
     @Inject ServiceClient services;
     @Inject ObjectMapper json;
 
@@ -203,7 +204,10 @@ public class ReportResource {
         Viewer viewer = viewer();
         ReportRow row = handled(viewer, reportId(id));
         ReportRules.checkHide(viewer, row.targetKind());
-        return detail(viewer, store.hideMessage(row.id(), viewer));
+        ReportRow hidden = store.hideMessage(row.id(), viewer);
+        // EVO-145 : l'avis à l'auteur du message masqué part aussitôt sur son appareil s'il n'est pas connecté.
+        if (pushes != null) pushes.dispatch(ExchangeStore.PUSH_WAIT);
+        return detail(viewer, hidden);
     }
 
     /** Signalement vu par son auteur (réponses et clôture lues). */

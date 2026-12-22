@@ -653,6 +653,8 @@ class ReportStore {
             hide.setObject(2, target);
             if (hide.executeUpdate() > 0) {
                 SchoolStore.own(connection, actor.id(), JournalRules.MESSAGE_HIDDEN, null, null, null, false);
+                // EVO-145 : son auteur l'apprend (avis, vignette, appareil), sans le texte du message.
+                MessageNotices.hidden(connection, report.targetKind(), target, actor.id());
             }
         }
         List<UUID> open = new ArrayList<>();

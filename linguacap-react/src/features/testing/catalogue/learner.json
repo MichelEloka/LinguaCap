@@ -1052,6 +1052,18 @@
       "expected": "« Signalement envoyé » confirme l’envoi. Si la modération retient le message, il s’affiche « Message masqué par la modération »."
     },
     {
+      "id": "learner.messages.message-masque",
+      "area": "messages",
+      "title": "Être prévenu qu’un de ses messages a été masqué",
+      "where": "/espace/notifications",
+      "steps": [
+        "Écrire un message à votre professeur (ou dans un groupe, ou à un camarade d’école).",
+        "Depuis un autre compte de la conversation, le signaler ; depuis l’administration, ouvrir le signalement et choisir « Masquer le message ».",
+        "Revenir sur votre compte et ouvrir « Notifications »."
+      ],
+      "expected": "Un avis « Votre message a été masqué » explique que la modération l’a retiré à la suite d’un signalement, sans en citer le texte, et ouvre la conversation où il se trouvait (« Message masqué par la modération » à sa place). Un seul avis même si le message est masqué une seconde fois ; jamais pour l’administrateur qui masque."
+    },
+    {
       "id": "learner.messages.questions-cours",
       "area": "messages",
       "title": "Ouvrir mes questions sur le cours depuis les messages",
@@ -1176,6 +1188,19 @@
         "Cliquer « Quitter le groupe » et confirmer."
       ],
       "expected": "Le groupe disparaît de votre liste ; les autres membres lisent « Prénom N. a quitté le groupe »."
+    },
+    {
+      "id": "learner.messages.groupe-ajout-retrait",
+      "area": "messages",
+      "title": "Être prévenu d’un ajout à un groupe ou d’un retrait",
+      "where": "/espace/notifications",
+      "steps": [
+        "Depuis le compte de votre professeur, créer un groupe de discussion avec vous, ou vous ajouter à un groupe existant.",
+        "Revenir sur votre compte : ouvrir la cloche, puis « Notifications ».",
+        "Depuis le compte du professeur, vous retirer du groupe ; revenir sur votre compte."
+      ],
+      "expected": "Un avis « Ajout au groupe « <groupe> » » nomme qui vous a ajouté et ouvre le groupe dans l’onglet « Groupes » ; après le retrait, « Retrait du groupe « <groupe> » » mène à l’onglet « Groupes », où le groupe n’apparaît plus. Connecté, une vignette l’annonce ; hors connexion, la notification part sur l’appareil. Rien pour celui qui ajoute ou retire, rien quand on quitte soi-même un groupe, rien pour la conversation d’une classe (elle suit la classe).",
+      "condition": "Élève qui a un professeur référent ou une école"
     },
     {
       "id": "learner.exercices.niveau",

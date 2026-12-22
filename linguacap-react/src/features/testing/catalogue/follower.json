@@ -591,7 +591,7 @@
         "Cliquer la cloche « Notifications ».",
         "Cliquer « Messages non lus »."
       ],
-      "expected": "La cloche et l’entrée « Messages » portent un compteur ; « À traiter » ne montre que « Messages non lus » (« Un élève que vous suivez vous a écrit »), jamais de contrat, copie ou question, et mène à « Messages »."
+      "expected": "La cloche et l’entrée « Messages » portent un compteur ; « À traiter » ne montre que « Messages non lus » (« Un élève que vous suivez ou l’équipe LinguaKlar vous a écrit »), jamais de contrat, copie ou question, et mène à « Messages »."
     },
     {
       "id": "follower.notifications.avis-invitation",
