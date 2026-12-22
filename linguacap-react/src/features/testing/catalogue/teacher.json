@@ -88,6 +88,10 @@
     {
       "id": "notes",
       "title": "Noter les cours et les outils"
+    },
+    {
+      "id": "jeux",
+      "title": "Jeux et défis"
     }
   ],
   "features": [
@@ -2145,6 +2149,28 @@
       ],
       "expected": "La même vue que « Mes statistiques » de l’élève (temps de travail, comparaison, régularité, réussite, progression, examens, cartes), sans action à sa place. La fiche d’un élève qui n’est pas le sien reste refusée.",
       "condition": "Professeur référent de l’élève"
+    },
+    {
+      "id": "teacher.jeux.defi-ecole",
+      "area": "jeux",
+      "title": "Lancer un défi à l’école ou à une classe",
+      "where": "/espace/jeux/defis",
+      "steps": [
+        "Ouvrir « Mon école › Classement » puis « Lancer un défi à l’école ».",
+        "Cliquer « Lancer un défi », choisir le jeu, « Toute l’école » ou une classe, l’échéance."
+      ],
+      "expected": "« Défi lancé. » ; les élèves reçoivent l’avis « Nouveau défi » et vous voyez combien ont joué."
+    },
+    {
+      "id": "teacher.jeux.classements",
+      "area": "jeux",
+      "title": "Voir les classements des jeux de l’école",
+      "where": "/espace/jeux/classements",
+      "steps": [
+        "Ouvrir « Mon école › Classement » puis « Classements des jeux ».",
+        "Changer de jeu et de période."
+      ],
+      "expected": "Les meilleurs scores des élèves s’affichent, sans les élèves retirés du classement ; les professeurs n’y figurent pas."
     }
   ]
 }
