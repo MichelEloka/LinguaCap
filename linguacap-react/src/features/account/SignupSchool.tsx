@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Building2, Check, GraduationCap, KeyRound, School, Search, UserRound, UsersRound } from 'lucide-react';
 import { Callout, Segmented } from '../../design/kit';
+import { Field, InputShell, RadioCards, TextAreaField, TextField } from '../../design/kit-form';
 import { schoolColorSwatches } from '../../design/palette';
 import {
   findSchoolByCode, normalizeSchoolCode, SCHOOL_LIMITS, schoolCodeShape, schoolQuery, searchPublicSchools, type SchoolCard, type SchoolCodeView,
@@ -114,7 +115,7 @@ export function schoolRecap(role: SignupRole, draft: SchoolDraft): { label: stri
 }
 
 function FieldError({ id, message }: { id: string; message?: string }) {
-  return message ? <small className="acct-field-error" id={id}>{message}</small> : null;
+  return message ? <small className="kit-field-error acct-field-error" id={id}>{message}</small> : null;
 }
 
 /**
@@ -131,17 +132,9 @@ export function SchoolPathChoice({ role, draft, onChange, errors }: {
     ? { ...current, learnerPath: value as LearnerPath } : { ...current, teacherPath: value as TeacherPath }));
   return (
     <div className="ss-path">
-      <fieldset className="ss-options">
-        <legend className="ss-legend">{learner ? 'Comment allez-vous apprendre ?' : 'Comment allez-vous enseigner ?'}</legend>
-        {options.map((option) => (
-          <label key={option.value} className={`ss-option${path === option.value ? ' is-selected' : ''}`}>
-            <input type="radio" name={`signup-path-${role}`} value={option.value} checked={path === option.value} onChange={() => choose(option.value)} />
-            <span className="ss-option-icon">{option.icon}</span>
-            <span className="ss-option-text"><strong>{option.title}</strong><small>{option.text}</small></span>
-            <span className="acct-role-check" aria-hidden="true"><Check size={14} /></span>
-          </label>
-        ))}
-      </fieldset>
+      <RadioCards<LearnerPath | TeacherPath> legend={learner ? 'Comment allez-vous apprendre ?' : 'Comment allez-vous enseigner ?'}
+        className="ss-options" name={`signup-path-${role}`} value={path} onChange={choose}
+        options={options.map((option) => ({ value: option.value, icon: option.icon, title: option.title, description: option.text }))} />
       {learner && draft.learnerPath === 'school' && <SchoolFinder draft={draft} onChange={onChange} allowCode error={errors.school} />}
       {learner && draft.learnerPath === 'teacher' && (
         <Callout tone="info" title="Un professeur vous a invité ?">
@@ -198,14 +191,13 @@ function SchoolFinder({ draft, onChange, allowCode, error }: {
       )}
       {byCode ? <CodeField draft={draft} onChange={onChange} errorId={errorId} /> : (
         <>
-          <label className="ss-search">Nom de votre école
-            <span className="ss-search-field">
-              <Search size={17} aria-hidden="true" />
-              <input type="search" name="schoolSearch" autoComplete="off" value={query} maxLength={SCHOOL_LIMITS.queryMax}
-                placeholder="Par exemple : École des Tilleuls" onChange={(event) => setQuery(event.target.value)}
-                aria-describedby={['signup-school-search-status', errorId].filter(Boolean).join(' ')} aria-invalid={Boolean(error)} />
-            </span>
-          </label>
+          <Field label="Nom de votre école" id="signup-school-search" className="ss-search">
+            <InputShell icon={<Search size={17} />}>
+              <input id="signup-school-search" className="kit-control" type="search" name="schoolSearch" autoComplete="off" value={query}
+                maxLength={SCHOOL_LIMITS.queryMax} placeholder="Par exemple : École des Tilleuls" onChange={(event) => setQuery(event.target.value)}
+                aria-describedby={['signup-school-search-status', errorId].filter(Boolean).join(' ')} aria-invalid={error ? true : undefined} />
+            </InputShell>
+          </Field>
           {draft.chosen && (
             <p className="ss-chosen" role="status"><Check size={16} aria-hidden="true" />
               <span>{`École choisie : ${draft.chosen.name}`}</span></p>
@@ -282,11 +274,13 @@ function CodeField({ draft, onChange, errorId }: {
   return (
     <div className="ss-code">
       <div className="ss-code-row">
-        <label>Code de votre école
-          <input name="schoolCode" value={draft.code} maxLength={12} autoComplete="off" autoCapitalize="characters" spellCheck={false}
-            placeholder="8 lettres et chiffres" className="ss-code-input" aria-invalid={Boolean(errorId)} aria-describedby={errorId}
-            onChange={(event) => { const value = event.target.value; onChange((current) => ({ ...current, code: value })); }} />
-        </label>
+        <Field label="Code de votre école" id="signup-school-code">
+          <InputShell icon={<KeyRound size={17} />}>
+            <input id="signup-school-code" name="schoolCode" value={draft.code} maxLength={12} autoComplete="off" autoCapitalize="characters" spellCheck={false}
+              placeholder="8 lettres et chiffres" className="kit-control ss-code-input" aria-invalid={errorId ? true : undefined} aria-describedby={errorId}
+              onChange={(event) => { const value = event.target.value; onChange((current) => ({ ...current, code: value })); }} />
+          </InputShell>
+        </Field>
         <button type="button" className="btn btn-outline" onClick={() => void verify(code)} disabled={checking || !schoolCodeShape.test(code)}>
           <KeyRound size={16} aria-hidden="true" /> {checking ? 'Vérification…' : 'Vérifier le code'}
         </button>
@@ -304,23 +298,15 @@ function CreateSchoolFields({ draft, onChange, errors }: {
 }) {
   const length = [...draft.description.trim()].length;
   return (
-    <div className="acc-fields ss-create">
-      <label>Nom de l’école
-        <input name="schoolName" value={draft.name} maxLength={SCHOOL_LIMITS.nameMax} autoComplete="organization" placeholder="Par exemple : École des Tilleuls"
-          onChange={(event) => { const value = event.target.value; onChange((current) => ({ ...current, name: value })); }}
-          aria-invalid={Boolean(errors.schoolName)} aria-describedby={errors.schoolName ? 'signup-schoolName-error' : undefined} />
-        <FieldError id="signup-schoolName-error" message={errors.schoolName} />
-      </label>
-      <label>Description de l’école (facultatif)
-        <textarea name="schoolDescription" rows={3} value={draft.description} maxLength={SCHOOL_LIMITS.descriptionMax}
-          placeholder="Votre établissement, vos classes, ce que vos élèves y trouvent…"
-          onChange={(event) => { const value = event.target.value; onChange((current) => ({ ...current, description: value })); }}
-          aria-invalid={Boolean(errors.schoolDescription)}
-          aria-describedby={`signup-schoolDescription-count${errors.schoolDescription ? ' signup-schoolDescription-error' : ''}`} />
-        <span className="acct-counter" id="signup-schoolDescription-count">{`${length} / ${SCHOOL_LIMITS.descriptionMax}`}</span>
-        <FieldError id="signup-schoolDescription-error" message={errors.schoolDescription} />
-      </label>
-      <p className="acct-hint">Vous choisirez ensuite sa couleur, qui accepte les élèves et son code d’invitation, dans « Mon école ».</p>
+    <div className="acct-fields ss-create">
+      <TextField label="Nom de l’école" id="signup-schoolName" name="schoolName" value={draft.name} maxLength={SCHOOL_LIMITS.nameMax}
+        autoComplete="organization" placeholder="Par exemple : École des Tilleuls" icon={<Building2 size={17} />} error={errors.schoolName}
+        onChange={(event) => { const value = event.target.value; onChange((current) => ({ ...current, name: value })); }} />
+      <TextAreaField label="Description de l’école" optional id="signup-schoolDescription" name="schoolDescription" rows={3} value={draft.description}
+        maxLength={SCHOOL_LIMITS.descriptionMax} placeholder="Votre établissement, vos classes, ce que vos élèves y trouvent…"
+        counter={{ value: length, max: SCHOOL_LIMITS.descriptionMax }} error={errors.schoolDescription}
+        hint="Vous choisirez ensuite sa couleur, qui accepte les élèves et son code d’invitation, dans « Mon école »."
+        onChange={(event) => { const value = event.target.value; onChange((current) => ({ ...current, description: value })); }} />
     </div>
   );
 }

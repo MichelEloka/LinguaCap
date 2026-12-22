@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartLine, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, UserPlus, UserRound, Users, MonitorSmartphone, Video } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartLine, ChartNoAxesCombined, Dumbbell, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, Mail, MailCheck, MessageSquare, NotebookPen, ShieldCheck, UserPlus, UserRound, Users, MonitorSmartphone, Video } from 'lucide-react';
 import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
 import { signInHead } from '../../seo/app-heads';
@@ -35,6 +35,7 @@ import { PageSkeleton, WorkspaceFrame, WorkspaceSkeleton } from '../workspace/Wo
 import { NotificationBell } from '../exchanges/NotificationBell';
 import { RealtimeIndicator } from '../workspace/RealtimeIndicator';
 import { MinorDeadlineBanner } from '../minors/MinorDeadlineBanner';
+import { PendingValidationBanner } from '../account/PendingValidationBanner';
 import { AccessGate } from '../account/AccessGate';
 import { TermsPrompt } from '../account/TermsPrompt';
 import { useJourneyOpen } from '../journey/journey-presence';
@@ -46,6 +47,7 @@ import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, pass
 import { followProfileLocale } from '../../i18n/locale';
 import { applyPalette } from '../../design/palette';
 import { AccessHead, AccessLayout, useInvitationOrigin } from './access-layout';
+import { PasswordField as KitPasswordField, SubmitButton, TextField } from '../../design/kit-form';
 import './access.css';
 
 // Les quatre premiers liens forment la barre du bas sur mobile (les suivants passent dans « Plus ») : « Mes messages »
@@ -97,23 +99,21 @@ const LiveQuizBanner = lazy(() => import('../live-quiz/JoinPage').then((module) 
 // Partie rapide (EVO-141) : invitation d'un élève du même niveau reçue dans l'application.
 const MatchInviteBanner = lazy(() => import('../live-quiz/JoinPage').then((module) => ({ default: module.MatchInviteBanner })));
 
-/** Champ de mot de passe avec bouton d'affichage (placé hors du libellé pour garder un nom accessible exact). */
+/** Champ de mot de passe du kit (EVO-148), bouton d'affichage hors du libellé pour garder un nom accessible exact. */
 function PasswordField({ label, value, onChange, autoComplete, minLength }: {
   label: string; value: string; onChange: (value: string) => void; autoComplete: string; minLength?: number;
 }) {
-  const id = useId();
-  const [visible, setVisible] = useState(false);
   return (
-    <div className="field acc-password">
-      <label htmlFor={id}>{label}</label>
-      <div className="acc-password-box">
-        <input id={id} required type={visible ? 'text' : 'password'} minLength={minLength} autoComplete={autoComplete} value={value} onChange={(event) => onChange(event.target.value)} />
-        <button type="button" className="acc-reveal" onClick={() => setVisible(!visible)} aria-pressed={visible}
-          aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>
-          {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-        </button>
-      </div>
-    </div>
+    <KitPasswordField label={label} required minLength={minLength} autoComplete={autoComplete} value={value} icon={<LockKeyhole size={17} />}
+      onChange={(event) => onChange(event.target.value)} />
+  );
+}
+
+/** Adresse e-mail des pages d'accès (kit). */
+function EmailField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <TextField label="Adresse e-mail" required type="email" autoComplete="email" inputMode="email" placeholder="prenom.nom@exemple.fr" value={value}
+      icon={<Mail size={17} />} onChange={(event) => onChange(event.target.value)} />
   );
 }
 
@@ -214,11 +214,11 @@ export function SignInPage() {
             )}
             <form className="acc-fields" onSubmit={submit}>
               {expired && <p className="inline-message warning" role="status">Votre session a expiré. Reconnectez-vous pour continuer.</p>}
-              <label className="field">Adresse e-mail<input required type="email" autoComplete="email" placeholder="prenom.nom@exemple.fr" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+              <EmailField value={email} onChange={setEmail} />
               <PasswordField label="Mot de passe" autoComplete="current-password" value={password} onChange={setPassword} />
               <button className="text-link acc-forgot" type="button" onClick={() => { setError(''); setRecovering(true); }}>Mot de passe oublié</button>
               {error && <p className="inline-message warning" role="alert">{error}</p>}
-              <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy}>{busy ? 'Connexion en cours…' : 'Se connecter'}</button>
+              <SubmitButton size="lg" block busy={busy} busyLabel="Connexion en cours…">Se connecter</SubmitButton>
             </form>
             {signupAvailable && (
               <p className="acc-switch">Pas encore de compte ?
@@ -257,9 +257,9 @@ function RecoveryRequest({ email, setEmail, back }: { email: string; setEmail: (
 
   return (
     <form className="acc-fields" onSubmit={submit}>
-      <label className="field">Adresse e-mail<input type="email" required autoComplete="email" placeholder="prenom.nom@exemple.fr" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+      <EmailField value={email} onChange={setEmail} />
       {notice && <p className="acc-notice" role="status"><MailCheck size={18} aria-hidden="true" />{notice}</p>}
-      <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy}>{busy ? 'Envoi en cours…' : 'Demander un lien'}</button>
+      <SubmitButton size="lg" block busy={busy} busyLabel="Envoi en cours…">Demander un lien</SubmitButton>
       <button className="text-link acc-back" type="button" onClick={back}><ArrowLeft size={16} aria-hidden="true" />Revenir à la connexion</button>
     </form>
   );
@@ -378,7 +378,7 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
             <PasswordField label="Confirmer le mot de passe" minLength={PASSWORD_MIN} autoComplete="new-password" value={confirmation} onChange={setConfirmation} />
             <PasswordHints password={password} confirmation={confirmation} />
             {error && <p className="inline-message warning" role="alert">{error}</p>}
-            <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
+            <SubmitButton size="lg" block busy={busy}>Enregistrer</SubmitButton>
           </form>
         ) : (
           <div className="acc-fields">
@@ -617,6 +617,8 @@ export function ConnectedPage() {
           <RealtimeIndicator />
           {/* Élève de moins de 15 ans sans suiveur accepté (EVO-102) : échéance et invitation, sans rien bloquer. */}
           {profile.role === 'learner' && !termsDue && <MinorDeadlineBanner token={token} minor={profile.minor} />}
+          {/* Compte ouvert en attendant la validation de l'équipe (EVO-149) : accueil de l'espace et « Mon profil ». */}
+          {!termsDue && <PendingValidationBanner profile={profile} />}
           {/* Quiz en direct dans une classe ou l'école de l'élève (lot C, EVO-122) : rejoindre en un geste. */}
           {profile.role === 'learner' && !termsDue && <Suspense fallback={null}><LiveQuizBanner token={token} /></Suspense>}
           {profile.role === 'learner' && !termsDue && <Suspense fallback={null}><MatchInviteBanner token={token} /></Suspense>}

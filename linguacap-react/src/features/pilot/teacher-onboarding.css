@@ -149,8 +149,6 @@
 .tob-presentation { display: grid; gap: 1.1rem; }
 .tob-bio { display: grid; gap: .4rem; }
 .tob-bio textarea { min-height: 190px; padding: .9rem 1rem; font-size: 1rem; line-height: 1.6; border-radius: var(--r-md); }
-.tob-bio small { justify-self: end; color: var(--subtle); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.tob-bio small.is-near { color: var(--warning); font-weight: 600; }
 .tob-scene-preview { display: none; }
 
 /* ---------- Récapitulatif ---------- */

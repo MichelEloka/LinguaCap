@@ -142,7 +142,8 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       <Route path="contrat" element={guarded(lazyPage(<LearnerContractPage token={token} profile={profile} onProfileChange={onProfileChange} />))} />
       <Route path="accueil/*" element={onboarding === null ? <OnboardingCover />
         : onboarding === 'unavailable' ? <Navigate to="/espace" replace />
-        : <Suspense fallback={<OnboardingCover />}><LearnerOnboarding token={token} name={name} state={onboarding} reload={reload} /></Suspense>} />
+        : <Suspense fallback={<OnboardingCover />}><LearnerOnboarding token={token} name={name} state={onboarding} reload={reload}
+          pendingValidation={Boolean(profile?.pendingValidation)} /></Suspense>} />
       <Route path="bibliotheque" element={lazyPage(<LibraryPage token={token} />)} />
       <Route path="bibliotheque/entrainement/:attemptId" element={lazyPage(<PracticeExamPage token={token} />)} />
       <Route path="bibliotheque/:versionId/:activityId" element={lazyPage(<LibraryActivityPage token={token} />)} />

@@ -25,7 +25,7 @@ const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(
 // ---------------------------------------------------------------------------------------------------------------------
 
 export const SIGNUP_LIMITS = {
-  nameMin: 2, nameMax: 80, emailMax: 254, motivationMin: 30, motivationMax: 1000, linkMax: 300, teacherLanguagesMax: 5,
+  nameMin: 2, nameMax: 80, emailMax: 254, motivationMax: 1000, linkMax: 300, teacherLanguagesMax: 5,
   reasonMax: 500, messageMax: 1000, minimumAge: 15,
 } as const;
 /** Délai de grâce d'une suppression demandée par l'utilisateur (Q2) et validité d'un lien d'activation. */
@@ -55,11 +55,11 @@ export interface SignupForm {
   role: SignupRole;
   displayName: string;
   email: string;
-  /** Élève : langue apprise. */
+  /** Élève : langue apprise. Plus demandée à l'inscription (EVO-149) : choisie à l'accueil de l'élève. */
   languageId?: string;
-  /** Professeur : langues enseignées (1 à 5). */
+  /** Professeur : langues enseignées (5 au plus). Plus demandées à l'inscription (EVO-149) : questionnaire du professeur. */
   languages?: string[];
-  /** Professeur : présentation courte (30 à 1 000 caractères). */
+  /** Professeur : présentation (1 000 caractères au plus). Plus demandée à l'inscription (EVO-149) : questionnaire du professeur. */
   motivation?: string;
   /** Professeur : lien professionnel facultatif (`https://`). */
   link?: string;
