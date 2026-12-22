@@ -41,6 +41,16 @@ phrases simples, sans numéro `EVO-…` ni jargon ; puis leur traduction anglais
 (`node scripts/i18n-extract.mjs` doit finir sur « 0 sans traduction »). La fenêtre « LinguaKlar a été mis à jour » les
 présente selon le profil, et la page « Nouveautés » (`/espace/nouveautes`, `/nouveautes`) en garde l’historique.
 
+## v2026.12.22.8 — Quiz LinguaKlar et parties rapides
+
+Mise en production du 22/12/2026 · commit `b643ca1` · contrat 1.37.0
+
+- **EVO-140** · Quiz « LinguaKlar » ouverts à tous les élèves d’un niveau : automatiques le lundi, le mercredi et le vendredi à 19 h (heure de Paris), salle ouverte 15 minutes avant, sans animateur ; rejouables 7 jours dans un classement séparé ; programmés, prévisualisés ou annulés par l’administration avec le droit délégable « Quiz LinguaKlar » (`quizzes.linguaklar`)
+- **EVO-141** · Parties rapides de 2 à 4 élèves du même niveau : invitations progressives (élèves connectés tout de suite, notification sur l’appareil au bout de 30 s, deux par jour au plus, jamais entre 21 h et 8 h), parcours enregistré anonyme d’un vrai joueur au bout de 2 minutes ; joueurs affichés « Prénom I. »
+- Textes juridiques du 25/12/2026 (quiz LinguaKlar, parties rapides, nouvelle section « Professeurs et certificats »), à accepter une fois
+
+Migrations ajoutées : `20270109000100` (Évaluations : quiz automatiques, salles des parties rapides), `20270109000200` (Suivi : invitations aux jeux), `20270109000300` (Identités : droit `quizzes.linguaklar`)
+
 ## v2026.12.22.7 — Rappel des rencontres à programmer
 
 Mise en production du 22/12/2026 · commit `64f9f47` · contrat 1.37.0

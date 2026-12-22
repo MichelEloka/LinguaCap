@@ -116,10 +116,20 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-137 | Rencontres en ligne prof-élève : première rencontre proposée après le contrat, fréquence (chaque semaine recommandé), lien de visio du professeur, rappels, présence et compte rendu | P0 · ✅ livré | M | EVO-054 |
 | EVO-138 | Tout ce qui s’affiche dans l’appli arrive aussi en notification push hors connexion : messages de groupe, tous les « À traiter », début d’un quiz en direct… | P0 · ✅ livré | M | EVO-135 |
 | EVO-139 | Mise à jour annoncée avec ses nouveautés (selon le profil) et page « Nouveautés » | P0 · ✅ livré | S | EVO-125 |
-| EVO-140 | Quiz « LinguaKlar » : créés par l’administration ou automatiquement (lundi, mercredi, vendredi à 19 h, un par niveau), invitation dans l’appli et en push, rejouables 7 jours | P0 · ✅ fait, à déployer | M | EVO-122, EVO-138 |
-| EVO-141 | Partie rapide par matchmaking (2 à 4 élèves du même niveau) ; invitations progressives aux connectés puis en push (2 par jour au plus, pas de 21 h à 8 h) ; parcours enregistré d’un vrai joueur après 2 minutes | P0 · ✅ fait, à déployer | M | EVO-122, EVO-138 |
+| EVO-140 | Quiz « LinguaKlar » : créés par l’administration ou automatiquement (lundi, mercredi, vendredi à 19 h, un par niveau), invitation dans l’appli et en push, rejouables 7 jours | P0 · ✅ livré | M | EVO-122, EVO-138 |
+| EVO-141 | Partie rapide par matchmaking (2 à 4 élèves du même niveau) ; invitations progressives aux connectés puis en push (2 par jour au plus, pas de 21 h à 8 h) ; parcours enregistré d’un vrai joueur après 2 minutes | P0 · ✅ livré | M | EVO-122, EVO-138 |
 | EVO-142 | Exemption du certificat d’un professeur par un administrateur (droit délégable par le chef et le supra, niveau maximal choisi, motif, retirable) ; « Professeur en attente de certificat » visible des élèves, avis au rattachement et à l’obtention du titre | P0 · ✅ livré | M | EVO-108 à EVO-111 |
 | EVO-143 | Rappel permanent au professeur : élèves sans rencontre en visio prévue dans les 7 jours (bandeau non fermable sur l’accueil, bouton « Programmer »), avis chaque semaine | P0 · ✅ livré | S | EVO-137 |
+| EVO-144 | Messages de l’équipe LinguaKlar à n’importe quel utilisateur (élève, professeur, suiveur, école) : l’utilisateur lit « L’équipe LinguaKlar », l’équipe voit le nom de l’administrateur auteur, sauf le supra | P0 · (en cours) | M | EVO-129 |
+| EVO-145 | Page des conversations en 3 onglets (Personnes, Groupes, École) avec messages entre élèves et fil de l’école ; « … est en train d’écrire » sur l’aperçu ; corrections d’affichage des conversations | P0 · (en cours) | M | EVO-129, EVO-120 |
+| EVO-146 | Notifications visibles dans l’appli (vignettes discrètes, cloche animée, rien pendant séance, exercice, examen ou partie) ; inventaire complet : avis et notification sur l’appareil pour chaque événement ; règle pour toute nouvelle fonctionnalité | P0 · (en cours) | M | EVO-138 |
+| EVO-147 | Interfaces des jeux retravaillées (Paires à grandes cartes, tous les jeux, quiz en direct, parties rapides, quiz LinguaKlar) | P0 · (en cours) | M | EVO-121 à EVO-123, EVO-140, EVO-141 |
+| EVO-148 | Formulaires soignés sur toute l’application : champs, listes, cases, interrupteurs, dates, fichiers, aides et erreurs | P0 · (en cours) | M | EVO-059 |
+| EVO-149 | Inscription sans question en double : langue(s) et présentation demandées une seule fois, à la construction du profil ; lien professionnel facultatif pour un professeur | P0 · (en cours) | S | EVO-092 |
+| EVO-150 | Reprise de l’UX et du design des interfaces ajoutées depuis la dernière refonte (écoles, classes, certificats, nouveautés, avis, administration, testeurs…) | P0 · (en cours) | L | EVO-059, EVO-061 |
+| EVO-151 | Profil d’un camarade avec ses statistiques ; défi depuis son profil, en différé (tout jeu) ou en direct (partie rapide privée à deux, 2 minutes pour accepter), camarade notifié | P0 · (en cours) | M | EVO-121, EVO-141 |
+| EVO-152 | « Statistiques » et « Mes résultats » regroupés en une page dans l’espace élève | P0 · (en cours) | S | — |
+| EVO-153 | Calendrier façon agenda (jour, semaine, mois) : planning, rencontres en visio, quiz LinguaKlar, défis, examens blancs | P0 · (en cours) | M | EVO-137, EVO-140 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -1089,6 +1099,9 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     certificat » visible des élèves et des suiveurs) ; livré en production le 22/12/2026 (version v2026.12.22.6).
 26. ✅ **« Rencontres à programmer »** : EVO-143 (bandeau permanent du professeur pour les élèves sans rencontre prévue
     dans les 7 jours, avis du lundi) ; livré en production le 22/12/2026 (version v2026.12.22.7).
+27. ✅ **« Quiz LinguaKlar et parties rapides »** : EVO-140 (quiz du niveau trois soirs par semaine, rejouables 7 jours),
+    EVO-141 (parties rapides de 2 à 4 élèves, invitations progressives, parcours enregistré anonyme) ; livrés en
+    production le 22/12/2026 (version v2026.12.22.8), avec les textes juridiques du 25/12/2026.
 
 ## Questions encore ouvertes
 
