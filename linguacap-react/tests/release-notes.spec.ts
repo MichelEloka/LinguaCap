@@ -1,5 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
-import { audiencesOf, compareReleases, notesFor, releaseNotes, sortedReleases, takeUnseenReleases } from '../src/features/update/release-notes';
+import { audiencesOf, compareReleases, notesFor, releaseDate, releaseNotes, sortedReleases, takeUnseenReleases } from '../src/features/update/release-notes';
 
 // Nouveautés de chaque mise à jour (EVO-139), sur le simulateur : la fenêtre « LinguaKlar a été mis à jour » liste les
 // nouveautés publiées depuis la dernière vue sur l'appareil, filtrées par profil (« Voir toutes les nouveautés » sinon),
@@ -13,6 +13,8 @@ const learnerNote = (entry = latest) => entry.notes.learner![0];
 const teacherNote = (entry = latest) => entry.notes.teacher![0];
 const adminNote = (entry = latest) => entry.notes.admin![0];
 const followerNote = (entry = latest) => entry.notes.follower![0];
+/** Mise en production la plus récente qui a des nouveautés pour les suiveurs (toutes n'en ont pas). */
+const withFollower = sortedReleases().find((entry) => (entry.notes.follower?.length ?? 0) > 0)!;
 
 /**
  * Ouvre l'espace de `persona` sur un appareil qui a déjà ouvert une version précédente et vu les notes jusqu'à `seen`
@@ -119,7 +121,7 @@ test('mise à jour sur un appareil qui n’a vu aucune note : seulement la plus 
   await expect(notes.getByRole('article')).toHaveCount(1);
   await expect(notes.getByRole('article', { name: latest.version })).toBeVisible();
   // Suiveur : ses nouveautés et celles de tout le monde, pas celles des élèves.
-  await expect(notes.getByText(followerNote(), { exact: true })).toBeVisible();
+  await expect(notes.getByText(latest.notes.follower?.[0] ?? latest.notes.all![0], { exact: true })).toBeVisible();
   await expect(notes.getByText(learnerNote(), { exact: true })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Continuer' }).click();
   await expect(dialog).toHaveCount(0);
@@ -147,7 +149,7 @@ test('page « Nouveautés » de l’espace : son profil par défaut, « Toutes �
   const articles = page.getByRole('article');
   await expect(articles).toHaveCount(releaseNotes.length);
   await expect(articles.first()).toHaveAttribute('aria-label', latest.version);
-  await expect(articles.first()).toContainText('22 décembre 2026');
+  await expect(articles.first()).toContainText(releaseDate(latest));
   await expect(page.getByText(learnerNote(oldest), { exact: true })).toBeVisible();
   await expect(page.getByText(teacherNote(), { exact: true })).toHaveCount(0);
 
@@ -184,7 +186,7 @@ test('page publique « Nouveautés » depuis le pied de page : toutes les nouvea
   await expect(filter.getByRole('button', { name: 'Pour moi' })).toHaveCount(0);
   await expect(filter.getByRole('button', { name: 'Toutes' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText(teacherNote(), { exact: true })).toBeVisible();
-  await expect(page.getByText(followerNote(), { exact: true })).toBeVisible();
+  await expect(page.getByText(followerNote(withFollower), { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await noHorizontalScroll(page);
 });

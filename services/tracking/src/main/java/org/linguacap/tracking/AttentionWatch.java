@@ -86,7 +86,8 @@ class AttentionWatch {
 
     /**
      * Relevé demandé (import d'événements, action dans l'interface) : aussitôt s'il n'y en a pas eu depuis 20 s, sinon à
-     * la fin du délai ; un relevé en cours en enchaîne un autre. Rien sans envoi configuré (clés VAPID).
+     * la fin du délai ; un relevé en cours en enchaîne un autre. Sans envoi configuré (clés VAPID), aucun appareil ne
+     * s'abonne : aucun compte à relever.
      */
     CompletableFuture<Void> request() {
         return request(false);
@@ -104,7 +105,7 @@ class AttentionWatch {
     }
 
     private CompletableFuture<Void> request(boolean force) {
-        if (pushes == null || pushes.keys() == null) return CompletableFuture.completedFuture(null);
+        if (dataSource == null) return CompletableFuture.completedFuture(null);
         synchronized (this) {
             if (running != null) {
                 again = true;
@@ -130,7 +131,7 @@ class AttentionWatch {
             executor.execute(() -> {
                 try {
                     int queued = sweep(OffsetDateTime.now());
-                    if (queued > 0) pushes.dispatch();
+                    if (queued > 0 && pushes != null) pushes.dispatch();
                 } catch (RuntimeException error) {
                     LOG.warnf("Attention sweep failed: %s", error.getClass().getSimpleName());
                 } finally {
