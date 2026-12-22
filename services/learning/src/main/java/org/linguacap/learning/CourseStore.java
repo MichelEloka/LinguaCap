@@ -287,6 +287,7 @@ class CourseStore {
             }
         }
         Touches touches = touches(connection, enrollmentId);
+        Map<UUID, Integer> numbers = displayNumbers(connection, enrollmentId);
         List<SessionSummary> sessions = new ArrayList<>();
         OffsetDateTime now = OffsetDateTime.now();
         try (var query = connection.prepareStatement("""
@@ -309,7 +310,9 @@ class CourseStore {
                             : CourseRules.sessionStatus(startedAt, completedAt, dueAt, now);
                     LocalDate date = dueAt.atZoneSameInstant(CourseRules.PILOT_ZONE).toLocalDate();
                     boolean modified = touches.touch(date, rows.getString("module_id"), refs.getOrDefault(id, List.of()));
-                    sessions.add(new SessionSummary(id, rows.getInt("position"), rows.getString("module_id"),
+                    // Numéro affiché (EVO-131), pas le numéro enregistré : continu après une replanification.
+                    int number = numbers.getOrDefault(id, rows.getInt("position"));
+                    sessions.add(new SessionSummary(id, number, rows.getString("module_id"),
                             rows.getString("title"), dueAt.toString(), status, text(startedAt), text(completedAt),
                             items.stream().mapToInt(ActivitySummary::estimatedMinutes).sum(), rows.getInt("slot"),
                             List.copyOf(items), modified));
@@ -317,6 +320,27 @@ class CourseStore {
             }
         }
         return sessions;
+    }
+
+    /**
+     * Numéros affichés des séances de l'inscription (EVO-131, {@link CourseRules#displayNumbers}) : toutes ses séances
+     * sont relues (numéro et validité seulement), même pour une séance seule, car son rang dépend des autres.
+     */
+    private static Map<UUID, Integer> displayNumbers(Connection connection, UUID enrollmentId) throws SQLException {
+        List<CourseRules.NumberedSession> rows = new ArrayList<>();
+        try (var query = connection.prepareStatement("""
+                select id, position, (superseded_at is null or completed_at is not null) as live
+                from learning.sessions where enrollment_id = ?
+                """)) {
+            query.setObject(1, enrollmentId);
+            try (var result = query.executeQuery()) {
+                while (result.next()) {
+                    rows.add(new CourseRules.NumberedSession(result.getObject("id", UUID.class), result.getInt("position"),
+                            result.getBoolean("live")));
+                }
+            }
+        }
+        return CourseRules.displayNumbers(rows);
     }
 
     private JsonNode parse(String value) {

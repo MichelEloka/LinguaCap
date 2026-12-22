@@ -115,7 +115,8 @@ public class PathResource {
                 placement == null ? null : new OnboardingPlacement(placement.path("id").asText(),
                         placement.path("status").asText(), progress.placedLevel(), text(placement.path("completedAt"))),
                 path == null ? null : new OnboardingPath(path.id().toString(), path.status(), path.validatedRevision()),
-                progress.steps(), progress.started(), progress.blocked());
+                progress.steps(), progress.started(), progress.blocked(),
+                PathRules.startCeiling(null, paths.completedTargets(callerId)));
     }
 
     /**
@@ -243,7 +244,8 @@ public class PathResource {
         if (!"completed".equals(placement.path("status").asText())) {
             throw HttpError.conflict("Terminez votre test de niveau avant de choisir votre objectif.");
         }
-        String placedLevel = text(placement.path("placedLevel"));
+        // Nouveau contrat après un parcours terminé (EVO-118) : le niveau atteint vaut le résultat du test.
+        String placedLevel = PathRules.startCeiling(text(placement.path("placedLevel")), paths.completedTargets(callerId));
         String languageId = text(placement.path("languageId")) != null ? text(placement.path("languageId"))
                 : viewer.languageId() != null ? viewer.languageId() : "de";
         String startLevel = request.startLevel() == null ? placedLevel : PathRules.checkStartLevel(request.startLevel());
@@ -299,7 +301,8 @@ public class PathResource {
             throw HttpError.badRequest("Indiquez le niveau visé et les dates.");
         }
         String placedLevel = path.placementAttemptId() == null ? null
-                : text(placement(callerId, callerId, path.placementAttemptId()).path("placedLevel"));
+                : PathRules.startCeiling(text(placement(callerId, callerId, path.placementAttemptId()).path("placedLevel")),
+                        paths.completedTargets(path.learnerId()));
         String startLevel = request.startLevel() == null ? path.startLevel() : PathRules.checkStartLevel(request.startLevel());
         PathRules.checkStartNotAbovePlacement(startLevel, placedLevel);
         CertificateRules.TargetCertificate certificate = certificate(callerId, path.languageId(), request.targetCertificate(),
@@ -1722,9 +1725,10 @@ public class PathResource {
 
     public record OnboardingPath(String id, String status, int validatedRevision) {}
 
+    /** reachedLevel (EVO-118) : plus haut niveau atteint par un parcours terminé, départ possible d'un nouveau contrat. */
     public record OnboardingState(boolean accompanied, String languageId, boolean languageLocked, OnboardingTeacher teacher,
                                   OnboardingPlacement placement, OnboardingPath path, List<OnboardingStep> steps,
-                                  boolean completed, String blockedReason) {}
+                                  boolean completed, String blockedReason, String reachedLevel) {}
 
     public record PathCreateRequest(String placementAttemptId, String targetLevel, String startDate, String targetDate,
                                     String startLevel, TargetCertificateRequest targetCertificate, String examDate) {}

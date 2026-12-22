@@ -2039,6 +2039,140 @@
       ],
       "expected": "La bulle tient dans l’écran, au-dessus de la barre du bas ; pour une fonctionnalité rangée sous « Plus », elle pointe « Plus » et donne le chemin.",
       "condition": "Aide activée"
+    },
+    {
+      "id": "common.application.page-guide",
+      "area": "application",
+      "title": "Page /application : guide pour téléphone, tablette et ordinateur",
+      "where": "/application",
+      "steps": [
+        "Ouvrir /application sur un ordinateur, puis sur un téléphone Android et sur un iPhone.",
+        "Lire les guides et la liste des avantages."
+      ],
+      "expected": "« LinguaKlar sur votre téléphone et votre ordinateur » décrit les gestes pour « Ordinateur (PC et Mac) », « Android » et « iPhone et iPad » ; le guide de l’appareil utilisé passe en premier avec « Votre appareil ». L’onglet s’intitule « Appli d’allemand pour Android, iPhone, PC et Mac · LinguaKlar »."
+    },
+    {
+      "id": "common.application.installer-ordinateur",
+      "area": "application",
+      "title": "Installer LinguaKlar sur un ordinateur avec Chrome ou Edge",
+      "where": "/espace",
+      "steps": [
+        "Sur un PC ou un Mac, ouvrir l’espace dans Chrome ou Edge.",
+        "Cliquer « Installer » sur le bandeau de l’accueil (ou l’icône d’installation à droite de la barre d’adresse).",
+        "Confirmer dans la fenêtre du navigateur."
+      ],
+      "expected": "LinguaKlar s’ouvre dans sa propre fenêtre, sans barre d’adresse ; « LinguaKlar est installée : elle s’ouvre dans sa propre fenêtre et se retrouve parmi vos applications. » s’affiche. L’application apparaît dans le menu Démarrer (Windows) ou le Launchpad (Mac) ; le bandeau et « Installer l’application » du menu du compte disparaissent dans l’application.",
+      "condition": "Ordinateur avec Chrome ou Edge"
+    },
+    {
+      "id": "common.application.safari-mac",
+      "area": "application",
+      "title": "Ajouter LinguaKlar au Dock avec Safari sur Mac",
+      "where": "/application",
+      "steps": [
+        "Sur un Mac sous macOS Sonoma ou plus récent, ouvrir /application dans Safari.",
+        "Lire le bloc « Safari sur Mac », puis choisir Fichier › Ajouter au Dock et cliquer « Ajouter »."
+      ],
+      "expected": "Le bloc « Safari sur Mac » porte « Votre navigateur » ; l’icône LinguaKlar arrive dans le Dock et s’ouvre dans sa propre fenêtre.",
+      "condition": "Mac avec Safari 17 ou plus"
+    },
+    {
+      "id": "common.application.firefox-ordinateur",
+      "area": "application",
+      "title": "Firefox sur ordinateur : l’installation est expliquée comme impossible",
+      "where": "/application",
+      "steps": [
+        "Sur un ordinateur, ouvrir /application dans Firefox.",
+        "Ouvrir aussi l’accueil de l’espace, puis « Installer l’application » dans le menu du compte."
+      ],
+      "expected": "« Firefox ne sait pas installer LinguaKlar sur ordinateur » invite à ouvrir le site dans Chrome, Edge ou Safari ; aucun bandeau d’installation sur l’accueil.",
+      "condition": "Ordinateur avec Firefox"
+    },
+    {
+      "id": "common.application.bandeau-espace",
+      "area": "application",
+      "title": "Bandeau d’installation sur l’accueil de l’espace",
+      "where": "/espace",
+      "steps": [
+        "Se connecter dans le navigateur d’un téléphone, d’une tablette, puis d’un ordinateur (Chrome ou Edge).",
+        "Ouvrir l’accueil de l’espace.",
+        "Toucher « Installer » (Android, Chrome ou Edge sur ordinateur) ou « Comment faire » (iPhone, Safari sur Mac)."
+      ],
+      "expected": "Le bandeau « Installez LinguaKlar sur cet appareil » s’affiche en haut de l’accueil ; « Installer » ouvre la fenêtre du système, « Comment faire » le guide « Installer l’application ». Sur ordinateur, il n’apparaît que si le navigateur sait installer (Chrome, Edge, Safari 17 ou plus), jamais dans Firefox ni si LinguaKlar est déjà installée. Jamais sur les autres pages, ni pendant une séance ou un exercice.",
+      "condition": "Application non installée"
+    },
+    {
+      "id": "common.application.tirer-pour-actualiser",
+      "area": "application",
+      "title": "« Tirer pour actualiser » dans le navigateur",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir LinguaKlar dans le navigateur d’un téléphone (Chrome sur Android, Safari sur iPhone) ou d’une tablette.",
+        "En haut d’une page de l’espace, tirer l’écran vers le bas puis relâcher.",
+        "Ouvrir une fenêtre ou un panneau (par exemple le détail d’une séance), puis refaire le geste dans ce panneau."
+      ],
+      "expected": "Dans la page, le navigateur affiche son indicateur et recharge la page ; on revient au même écran. Dans une fenêtre ou un panneau ouvert, le geste fait seulement défiler son contenu : rien n’est rechargé ni perdu.",
+      "condition": "Navigateur, application non installée"
+    },
+    {
+      "id": "common.application.tirer-bloque-installee",
+      "area": "application",
+      "title": "Pas de rechargement par le geste dans l’application installée",
+      "where": "Application installée",
+      "steps": [
+        "Ouvrir l’application installée depuis son icône (Android, iPhone, iPad ou ordinateur).",
+        "En haut d’une page, tirer l’écran vers le bas puis relâcher."
+      ],
+      "expected": "Rien ne se recharge et la page ne rebondit pas : l’application reste sur l’écran affiché, qui se met à jour seul.",
+      "condition": "Application installée"
+    },
+    {
+      "id": "common.application.mise-a-jour-annoncee",
+      "area": "application",
+      "title": "Mise à jour annoncée avec son numéro de version",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir son espace avant une mise en production, puis le rouvrir (ou recharger la page) après celle-ci.",
+        "Lire la fenêtre, cliquer « Continuer », puis recharger la page."
+      ],
+      "expected": "La fenêtre « LinguaKlar a été mis à jour » indique « Vous utilisez maintenant la version AAAA.MM.JJ · commit ». Elle ne revient pas au rechargement, et rien ne s’affiche à la toute première visite sur un appareil ; « Préparer cet appareil » attend qu’elle soit fermée.",
+      "condition": "Une mise en production a eu lieu depuis la dernière visite"
+    },
+    {
+      "id": "common.application.nouvelle-version-prete",
+      "area": "application",
+      "title": "Nouvelle version prête pendant que l’application reste ouverte",
+      "where": "/espace",
+      "steps": [
+        "Laisser l’espace ouvert (ou l’application installée en arrière-plan) pendant une mise en production.",
+        "Revenir sur l’onglet ou l’application, puis cliquer « Mettre à jour »."
+      ],
+      "expected": "Un bandeau « Une nouvelle version de LinguaKlar est prête (…) » s’affiche en bas de l’écran ; « Mettre à jour » recharge la page, puis la fenêtre annonce la nouvelle version ; « Plus tard » le masque.",
+      "condition": "Mise en production pendant que l’espace est ouvert"
+    },
+    {
+      "id": "common.application.version-affichee",
+      "area": "application",
+      "title": "Numéro de version dans le profil et le pied de page",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir « Mon profil » et descendre en bas de la page.",
+        "Se déconnecter et lire le pied de page de la vitrine."
+      ],
+      "expected": "« Version AAAA.MM.JJ · commit » s’affiche en bas du profil et dans le pied de page des pages publiques, identique dans les deux."
+    },
+    {
+      "id": "common.cadre.logo-ecole-replie",
+      "area": "cadre",
+      "title": "Logo de l’école dans la barre latérale repliée",
+      "where": "/espace",
+      "steps": [
+        "Sur ordinateur, se connecter avec un compte membre d’une école qui a un logo.",
+        "Replier la barre latérale (bouton en haut à gauche ou Ctrl + B), puis la déplier.",
+        "Refaire l’essai en thème sombre, et avec un compte sans école."
+      ],
+      "expected": "Repliée, la miniature en haut de la barre est le logo de l’école (en entier, dans un carré, nom de l’école au survol) ; elle ramène à la page principale. Dépliée, le logo LinguaKlar reste entier, à sa taille habituelle, avec le logo de l’école à côté. Sans école ou sans logo, la miniature LinguaKlar s’affiche. Le logo est aligné sur la barre du haut. Sur téléphone, rien ne change.",
+      "condition": "Membre actif d’une école avec un logo"
     }
   ]
 }

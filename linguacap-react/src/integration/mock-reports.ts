@@ -631,7 +631,7 @@ async function close(report: ReportRecord, actor: UserRec, status: 'resolved' | 
   const duplicateNumber = duplicateOf ? data().reports.find((item) => item.id === duplicateOf)?.number ?? null : null;
   // Retour de test : « Corrigé : à retester » remet le verdict du testeur à `retest` ; sinon « Retour de test clos ».
   if (isFeature(report) && status === 'resolved' && resolution === 'fixed' && report.category !== 'idea' && report.reporterId && report.featureId) {
-    markRetest(report.reporterId, report.featureId);
+    markRetest(report.reporterId, report.featureId, actor.id);
   }
   const title = isFeature(report) ? status === 'resolved' && resolution === 'fixed' ? 'Corrigé : à retester' : 'Retour de test clos'
     : status === 'rejected' ? `Votre signalement n° ${report.number} a été clos` : `Votre signalement n° ${report.number} est traité`;

@@ -77,13 +77,21 @@ class TestStore {
      */
     static Verdict ko(Connection connection, ReportStore.NewReport report, OffsetDateTime now) throws SQLException {
         ReportStore.Created created = ReportStore.create(connection, report, now);
-        ResultRow result = verdict(connection, report.reporterId(), report.reporterRole(), report.featureId(), KO);
+        // Envoi rejoué (même clientId, coupure réseau) : pas une nouvelle marque, l'historique n'en reçoit pas d'autre.
+        ResultRow result = verdict(connection, report.reporterId(), report.reporterRole(), report.featureId(), KO,
+                !created.replay());
         return new Verdict(result, created);
     }
 
     /** Verdict courant du testeur sur la fonctionnalité, remplacé (rôle du moment retenu pour la synthèse). */
     static ResultRow verdict(Connection connection, UUID testerId, String role, String featureId, String verdict)
             throws SQLException {
+        return verdict(connection, testerId, role, featureId, verdict, true);
+    }
+
+    /** {@code recorded} : la marque entre dans l'historique des verdicts (EVO-133). */
+    static ResultRow verdict(Connection connection, UUID testerId, String role, String featureId, String verdict,
+                             boolean recorded) throws SQLException {
         try (var upsert = connection.prepareStatement("""
                 insert into tracking.test_results (tester_id, tester_role, feature_id, verdict, updated_at)
                 values (?, ?, ?, ?, clock_timestamp())
@@ -95,27 +103,105 @@ class TestStore {
             upsert.setString(2, role);
             upsert.setString(3, featureId);
             upsert.setString(4, verdict);
+            ResultRow result;
             try (var rows = upsert.executeQuery()) {
                 rows.next();
-                return result(rows);
+                result = result(rows);
             }
+            // Qui a marqué quoi (EVO-133) : chaque verdict du testeur entre dans l'historique, auteur : lui-même.
+            if (recorded) history(connection, testerId, role, featureId, verdict, testerId, result.updatedAt());
+            return result;
         }
     }
 
     /**
      * Retour « ne marche pas » clos comme corrigé (ReportStore) : le verdict du testeur, s'il existe encore, passe à
-     * « à retester ».
+     * « à retester » ; le changement entre dans l'historique avec son auteur ({@code changedBy}, EVO-133).
      */
-    static int retest(Connection connection, UUID testerId, String featureId) throws SQLException {
+    static int retest(Connection connection, UUID testerId, String featureId, UUID changedBy) throws SQLException {
         if (testerId == null || featureId == null) return 0;
         try (var update = connection.prepareStatement("""
                 update tracking.test_results set verdict = 'retest', updated_at = clock_timestamp()
                 where tester_id = ? and feature_id = ? and verdict <> 'retest'
+                returning tester_role, updated_at
                 """)) {
             update.setObject(1, testerId);
             update.setString(2, featureId);
-            return update.executeUpdate();
+            int changed = 0;
+            try (var rows = update.executeQuery()) {
+                while (rows.next()) {
+                    history(connection, testerId, rows.getString("tester_role"), featureId, RETEST, changedBy,
+                            rows.getObject("updated_at", OffsetDateTime.class));
+                    changed++;
+                }
+            }
+            return changed;
         }
+    }
+
+    /** Historique des verdicts (EVO-133) : une ligne par marque ou changement d'état, avec son auteur et sa date. */
+    private static void history(Connection connection, UUID testerId, String role, String featureId, String verdict,
+                                UUID changedBy, OffsetDateTime at) throws SQLException {
+        try (var insert = connection.prepareStatement("""
+                insert into tracking.test_result_events (tester_id, tester_role, feature_id, verdict, changed_by, created_at)
+                values (?, ?, ?, ?, ?, ?)
+                """)) {
+            insert.setObject(1, testerId);
+            insert.setString(2, role);
+            insert.setString(3, featureId);
+            insert.setString(4, verdict);
+            insert.setObject(5, changedBy);
+            insert.setObject(6, at);
+            insert.executeUpdate();
+        }
+    }
+
+    /** Verdict courant d'un testeur sur une fonctionnalité, pour l'administration (EVO-133). */
+    record FeatureVerdict(UUID testerId, String testerRole, String verdict, OffsetDateTime updatedAt) {}
+
+    /** Marque ou changement d'état d'un verdict (EVO-133) ; changedBy : null après l'effacement de son auteur. */
+    record VerdictEvent(UUID testerId, String testerRole, String verdict, UUID changedBy, OffsetDateTime at) {}
+
+    /** Verdicts courants des testeurs sur une fonctionnalité, les plus récents d'abord. */
+    List<FeatureVerdict> featureVerdicts(String featureId) {
+        return read("read feature verdicts", connection -> {
+            List<FeatureVerdict> verdicts = new ArrayList<>();
+            try (var query = connection.prepareStatement("""
+                    select tester_id, tester_role, verdict, updated_at from tracking.test_results
+                    where feature_id = ? order by updated_at desc, tester_id
+                    """)) {
+                query.setString(1, featureId);
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        verdicts.add(new FeatureVerdict(rows.getObject("tester_id", UUID.class), rows.getString("tester_role"),
+                                rows.getString("verdict"), rows.getObject("updated_at", OffsetDateTime.class)));
+                    }
+                }
+            }
+            return verdicts;
+        });
+    }
+
+    /** Historique des verdicts d'une fonctionnalité, plus récents d'abord ({@code limit} lignes au plus). */
+    List<VerdictEvent> featureHistory(String featureId, int limit) {
+        return read("read feature verdict history", connection -> {
+            List<VerdictEvent> events = new ArrayList<>();
+            try (var query = connection.prepareStatement("""
+                    select tester_id, tester_role, verdict, changed_by, created_at from tracking.test_result_events
+                    where feature_id = ? order by created_at desc, id limit ?
+                    """)) {
+                query.setString(1, featureId);
+                query.setInt(2, limit);
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        events.add(new VerdictEvent(rows.getObject("tester_id", UUID.class), rows.getString("tester_role"),
+                                rows.getString("verdict"), rows.getObject("changed_by", UUID.class),
+                                rows.getObject("created_at", OffsetDateTime.class)));
+                    }
+                }
+            }
+            return events;
+        });
     }
 
     List<ResultRow> results(UUID testerId) {

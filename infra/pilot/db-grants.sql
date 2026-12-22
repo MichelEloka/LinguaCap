@@ -146,6 +146,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.follower_message_reads, trackin
 -- EVO-058 (20261212000200) : verdicts des testeurs et avis sur les modules (effacement : sort E) ; retours « feature »
 -- dans tracking.reports et colonnes testeur d'identity.profiles et identity.invitations : droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.test_results, tracking.module_reviews TO lingua_tracking;
+-- EVO-133 (20261227000100) : historique des verdicts des testeurs, qui a marqué quoi (effacement : sort E, auteur A).
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.test_result_events TO lingua_tracking;
 -- EVO-062 (20261214000100) : vérifications du jour des rappels automatiques (effacement : sort E) ; avis « reminder_* »
 -- dans tracking.notifications : droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.reminder_checks TO lingua_tracking;

@@ -412,7 +412,11 @@ public class CourseResource {
         }
     }
 
-    /** modified : une modification active du professeur touche la séance (jour, note, ordre, ajout dans la séance). */
+    /**
+     * modified : une modification active du professeur touche la séance (jour, note, ordre, ajout dans la séance).
+     * position : numéro affiché de la séance, continu dans l'inscription (EVO-131, {@link CourseRules#displayNumbers}),
+     * et non le numéro enregistré en base, qui saute ceux des séances écartées par une replanification.
+     */
     public record SessionSummary(UUID id, int position, String moduleId, String title, String dueAt, String status,
                                  String startedAt, String completedAt, int estimatedMinutes, int slot,
                                  List<ActivitySummary> activities, boolean modified) {

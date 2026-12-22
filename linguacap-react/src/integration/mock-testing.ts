@@ -28,7 +28,7 @@ import {
 } from './mock-api';
 import { createFeatureReport, featureReports, seedFeatureReport } from './mock-reports';
 import type { ReportRole } from './reports';
-import type { ModuleReview, MyTests, TestOverview, TestResult, TestVerdict } from './testing';
+import type { ModuleReview, MyTests, TestFeatureResults, TesterVerdict, TestOverview, TestResult, TestVerdict } from './testing';
 
 export const TESTER_IDS = { sarah: fixedId(0xe01), tom: fixedId(0xe02) } as const;
 
@@ -38,7 +38,13 @@ interface ReviewRec {
   id: string; userId: string; moduleId: string; moduleTitle: string; levelCode: string | null; languageId: string | null; trackVersionId: string | null;
   rating: number; opinion: string; improvements: string; createdAt: string; updatedAt: string; handledAt: string | null; handledBy: string | null;
 }
-interface TestingData { flags: Record<string, Flags>; results: ResultRec[]; reviews: ReviewRec[]; invitations: Record<string, boolean> }
+/** Marque ou changement d'état d'un verdict (EVO-133) ; changedBy : le testeur, ou l'administrateur d'un « à retester ». */
+interface VerdictEventRec { userId: string; featureId: string; verdict: TestVerdict; at: string; changedBy: string | null }
+interface TestingData {
+  flags: Record<string, Flags>; results: ResultRec[]; reviews: ReviewRec[]; invitations: Record<string, boolean>;
+  /** Historique des verdicts (EVO-133), absent d'un état enregistré avant lui. */
+  history?: VerdictEventRec[];
+}
 
 const FEATURE_ID = /^(learner|teacher|follower|admin|common)(\.[a-z0-9]+(-[a-z0-9]+)*){2}$/;
 const MODULE_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
@@ -89,9 +95,16 @@ function seed(): TestingData {
       [TESTER_IDS.sarah]: { tester: true, testAccount: false, testerSince: daysAgo(30) },
       [TESTER_IDS.tom]: { tester: true, testAccount: true, testerSince: daysAgo(6) },
     },
-    results: [], reviews: [], invitations: {},
+    results: [], reviews: [], invitations: {}, history: [],
   };
-  const result = (userId: string, featureId: string, verdict: TestVerdict, at: string) => data.results.push({ userId, featureId, verdict, updatedAt: at });
+  // Chaque verdict d'exemple entre aussi dans l'historique (EVO-133) : marqué par le testeur, ou « à retester » par
+  // Inès Morel, qui a corrigé.
+  const result = (userId: string, featureId: string, verdict: TestVerdict, at: string) => {
+    data.results.push({ userId, featureId, verdict, updatedAt: at });
+    data.history?.push({ userId, featureId, verdict, at, changedBy: verdict === 'retest' ? IDS.morel : userId });
+  };
+  const marked = (userId: string, featureId: string, verdict: TestVerdict, at: string) =>
+    data.history?.push({ userId, featureId, verdict, at, changedBy: userId });
 
   // Awa : deux « ça marche », un « ne marche pas » pris en compte avec une réponse, un corrigé à retester (réponse pas
   // encore vue), un « ne marche pas » nouveau, une idée.
@@ -106,6 +119,7 @@ function seed(): TestingData {
       { kind: 'status', status: 'in_progress', createdAt: daysAgo(2) },
       { kind: 'reply', text: 'Merci Awa ! Nous reproduisons le souci sur Android et préparons une correction.', createdAt: hoursAgo(36) },
     ] });
+  marked(IDS.awa, l(2), 'ko', daysAgo(6));
   result(IDS.awa, l(2), 'retest', hoursAgo(5));
   seedFeatureReport({ reporterId: IDS.awa, reporterRole: 'learner', category: 'bug', featureId: l(2), createdAt: daysAgo(6), status: 'resolved',
     resolution: 'fixed', assigneeId: IDS.morel, reporterSeenAt: daysAgo(6),
@@ -162,12 +176,18 @@ const testing = () => extensionState<TestingData>('testing', seed);
 export function ensureTesting() { testing(); }
 export const flagsOf = (userId: string | null | undefined): Flags => (userId && testing().flags[userId]) || NO_FLAGS;
 export const isTester = (userId: string) => flagsOf(userId).tester;
-/** « Corrigé, à retester » (mock-reports) : le verdict du testeur repasse à `retest`. */
-export function markRetest(userId: string, featureId: string) {
-  const results = testing().results;
-  const found = results.find((item) => item.userId === userId && item.featureId === featureId);
-  if (found) Object.assign(found, { verdict: 'retest', updatedAt: now() });
-  else results.push({ userId, featureId, verdict: 'retest', updatedAt: now() });
+/** Historique des verdicts (EVO-133), créé pour un état enregistré avant lui. */
+const historyOf = () => (testing().history ??= []);
+
+/**
+ * « Corrigé, à retester » (mock-reports) : le verdict du testeur repasse à `retest` ; comme TestStore.retest, seulement
+ * s'il existe encore et n'est pas déjà à retester, et l'historique retient l'administrateur `changedBy`.
+ */
+export function markRetest(userId: string, featureId: string, changedBy: string | null = null) {
+  const found = testing().results.find((item) => item.userId === userId && item.featureId === featureId);
+  if (!found || found.verdict === 'retest') return;
+  Object.assign(found, { verdict: 'retest', updatedAt: now() });
+  historyOf().push({ userId, featureId, verdict: 'retest', at: found.updatedAt, changedBy });
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -206,7 +226,32 @@ function setResult(userId: string, featureId: string, verdict: TestVerdict) {
   const found = results.find((item) => item.userId === userId && item.featureId === featureId);
   if (found) Object.assign(found, { verdict, updatedAt: now() });
   else results.push({ userId, featureId, verdict, updatedAt: now() });
-  return results.find((item) => item.userId === userId && item.featureId === featureId) as ResultRec;
+  const saved = results.find((item) => item.userId === userId && item.featureId === featureId) as ResultRec;
+  historyOf().push({ userId, featureId, verdict, at: saved.updatedAt, changedBy: userId });
+  return saved;
+}
+
+/** Personne servie à l'administration (forme ReportPerson) : nom, ou « Compte supprimé ». */
+function personOf(id: string | null, role: ReportRole | null = null) {
+  if (!id) return null;
+  const user = userById(id);
+  return { id, name: user?.displayName ?? 'Compte supprimé', role: (role ?? user?.role ?? null) as ReportRole | null };
+}
+
+/** GET /tests/features/{featureId}/results (EVO-133) : verdict de chaque testeur et historique, plus récents d'abord. */
+function featureResults({ actor, params }: Context): TestFeatureResults {
+  requireAdmin(actor);
+  const featureId = decodeURIComponent(params[0]);
+  if (!FEATURE_ID.test(featureId)) throw invalid('Fonctionnalité inconnue.');
+  const roleOf = (userId: string) => (userById(userId)?.role ?? null) as ReportRole | null;
+  const tester = (userId: string) => personOf(userId, roleOf(userId)) as TesterVerdict['tester'];
+  return {
+    featureId,
+    results: testing().results.filter((item) => item.featureId === featureId).sort((x, y) => y.updatedAt.localeCompare(x.updatedAt))
+      .map((item) => ({ tester: tester(item.userId), verdict: item.verdict, updatedAt: item.updatedAt })),
+    history: historyOf().filter((item) => item.featureId === featureId).sort((x, y) => y.at.localeCompare(x.at)).slice(0, 200)
+      .map((item) => ({ tester: tester(item.userId), verdict: item.verdict, at: item.at, changedBy: personOf(item.changedBy) })),
+  };
 }
 
 function onlyKeys(body: Json, keys: string[]) {
@@ -428,6 +473,7 @@ export const routes: Route[] = [
   ['POST', /^\/tests\/ideas$/, sendIdea],
   ['PUT', /^\/tests\/module-reviews\/([^/]+)$/, saveReview],
   ['GET', /^\/tests\/overview$/, ({ actor }) => overview(actor)],
+  ['GET', /^\/tests\/features\/([^/]+)\/results$/, featureResults],
   ['GET', /^\/tests\/module-reviews$/, listReviews],
   ['POST', new RegExp(`^/tests/module-reviews/${UUID}/handle$`), handleReview],
   ['PUT', new RegExp(`^/admin/users/${UUID}/testing$`), setTesting],

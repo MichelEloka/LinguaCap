@@ -674,6 +674,19 @@
       "condition": "Parcours terminé"
     },
     {
+      "id": "learner.planning.numeros-apres-replanification",
+      "area": "planning",
+      "title": "Numéros des séances après une replanification",
+      "where": "/espace/planning",
+      "steps": [
+        "Terminer deux ou trois séances.",
+        "Changer ses jours d’étude, puis valider la nouvelle proposition de planning.",
+        "Lire « Séance … sur … » sur « Aujourd’hui », puis les numéros dans « Mon planning » et dans une séance ouverte."
+      ],
+      "expected": "Les séances restent numérotées 1, 2, 3… sans trou : les séances terminées gardent leur numéro et la suivante porte le numéro d’après (par exemple « Séance 4 sur 30 », jamais « Séance 36 »).",
+      "condition": "Au moins une séance terminée"
+    },
+    {
       "id": "learner.bibliotheque.niveaux",
       "area": "bibliotheque",
       "title": "Choisir un niveau dans la bibliothèque",
@@ -1672,6 +1685,32 @@
       "expected": "L’annuaire des professeurs s’ouvre.",
       "condition": "Élève autonome (sans professeur référent)",
       "only": "autonome"
+    },
+    {
+      "id": "learner.contrat.termine-nouveau",
+      "area": "contrat",
+      "title": "Contrat terminé : créer un nouveau contrat",
+      "where": "/espace/contrat",
+      "steps": [
+        "Terminer son parcours (examen de fin du dernier niveau réussi).",
+        "Lire l’accueil « Aujourd’hui », puis ouvrir « Mon contrat ».",
+        "Cliquer « Créer un nouveau contrat »."
+      ],
+      "expected": "L’accueil annonce « Objectif atteint : votre contrat est terminé » avec « Créer mon nouveau contrat » ; « Mon contrat » affiche « Fixez votre prochain objectif » et le dernier contrat marqué « Terminé », sans avenant possible. Le bouton ouvre l’étape « Nouveau contrat · objectif et durée ».",
+      "condition": "Parcours terminé"
+    },
+    {
+      "id": "learner.contrat.nouveau-jusquau-bout",
+      "area": "contrat",
+      "title": "Nouveau contrat créé jusqu’au bout, depuis le niveau atteint",
+      "where": "/espace/accueil/objectif",
+      "steps": [
+        "Depuis « Créer un nouveau contrat », vérifier le point de départ proposé.",
+        "Choisir le niveau visé et la durée, puis « Valider mon objectif ».",
+        "Régler ses jours, « Voir mon planning », puis « Valider mon planning » et « Aller à mon accueil »."
+      ],
+      "expected": "Le point de départ est le niveau atteint (« Votre parcours terminé vous a mené au niveau … »), sans repasser le test ; on peut repartir plus bas, pas plus haut. Après validation, l’accueil montre « Séance 1 sur … » du nouveau niveau et « Mon contrat » le contrat n° 1 (à valider par le professeur pour un élève suivi).",
+      "condition": "Parcours terminé"
     },
     {
       "id": "learner.professeurs.menu",

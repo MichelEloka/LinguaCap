@@ -304,6 +304,18 @@
       "expected": "Chaque onglet affiche son contenu ; après rechargement le même onglet reste ouvert (paramètre « onglet » dans l’adresse). « Retour aux élèves » ramène à la liste."
     },
     {
+      "id": "teacher.fiche-eleve.numeros-seances",
+      "area": "fiche-eleve",
+      "title": "Numéros des séances d’un élève replanifié",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir la fiche d’un élève qui a terminé des séances puis changé de planning.",
+        "Lire les numéros dans l’onglet « Séances », puis ouvrir une séance."
+      ],
+      "expected": "Les séances sont numérotées 1, 2, 3… sans trou, comme chez l’élève : les séances terminées d’abord, puis celles du planning en vigueur ; le tiroir de la séance affiche le même numéro.",
+      "condition": "Élève avec au moins une séance terminée et une replanification"
+    },
+    {
       "id": "teacher.fiche-eleve.badge-contrat",
       "area": "fiche-eleve",
       "title": "Ouvrir le contrat à valider depuis l’en-tête de la fiche",

@@ -1509,7 +1509,23 @@ const a1Replanned = await post(goalPath(a1Course.id, 'proposal/validate'), teach
 assert.ok(a1Replanned.supersededSessions >= 1 && !a1Replanned.sessions.some((session) => session.id === a1Late.id),
   'La séance en retard est replanifiée');
 assert.equal(a1Replanned.sessions.filter((session) => session.status === 'completed').length, 2, 'Les séances faites restent acquises');
-const a1Sheet = await api(`/tracking/learners/${a1Learner.id}`, teacher.token);
+// Numéros des séances après une replanification (EVO-131) : en base, la révision en cours reste numérotée après les
+// séances écartées ; l'élève et son référent voient pourtant 1, 2, 3… sans trou (planning, accueil, séance lue seule).
+{
+  const numbers = (sessions) => sessions.map((session) => session.position).sort((a, b) => a - b);
+  const expected = a1Replanned.sessions.map((_, index) => index + 1);
+  assert.deepEqual(numbers(a1Replanned.sessions), expected, 'Planning validé : séances numérotées sans trou');
+  assert.deepEqual(numbers((await api('/learning/enrollment', a1Learner.token)).sessions), expected, 'Accueil de l’élève : 1 à N');
+  assert.ok(Number(localQuery(local.container, `select max(position) from learning.sessions
+    where enrollment_id = '${a1Course.id}' and superseded_at is null;`)) > expected.length, 'En base, le numéro enregistré saute les séances écartées');
+  const next = [...a1Replanned.sessions].sort((a, b) => a.position - b.position).find((session) => session.status !== 'completed');
+  assert.equal(next.position, 3, 'Après deux séances faites, la suivante est la séance 3');
+  assert.equal((await api(`/learning/sessions/${next.id}`, a1Learner.token)).session.position, 3, 'Séance lue seule : même numéro');
+  assert.equal((await api(`/learning/sessions/${next.id}`, teacher.token)).session.position, 3, 'Le référent voit le même numéro');
+  console.log('Recette « numéros des séances » (EVO-131) réussie · 1 à N sans trou après une replanification, accueil, '
+    + 'séance lue seule, référent.');
+}
+const a1Sheet =await api(`/tracking/learners/${a1Learner.id}`, teacher.token);
 assert.ok(a1Sheet.results.filter((grade) => grade.kind !== 'diagnostic').length >= 1, 'Les résultats apparaissent dans la fiche');
 
 // A2 autonome : prérequis par le diagnostic, planning validé par l'élève, séance, bilan puis examen blanc corrigés.
@@ -5028,6 +5044,22 @@ const v4AssertResult = (attempt, format) => {
   await api('/tests/overview', tester.token, { status: 403 });
   assert.ok(todoCount(await bell(admin.token), 'tests') >= 1, 'Compte « tests » dans la cloche de l’administration');
 
+  // EVO-133 : qui a marqué quoi. Verdict courant du testeur nommé et daté ; historique : « Ne marche pas » du testeur
+  // puis « à retester » signé de l'administrateur qui a corrigé ; réservé à l'administration ; fonctionnalité hors motif refusée par la passerelle (404).
+  {
+    const marks = await api(`/tests/features/${encodeURIComponent(feature)}/results`, admin.token);
+    const current = marks.results.find((item) => item.tester.id === tester.id);
+    assert.deepEqual([marks.featureId, current?.verdict, Boolean(current?.tester.name), Boolean(Date.parse(current?.updatedAt))],
+      [feature, 'retest', true, true], 'Verdict courant nommé et daté');
+    const changes = marks.history.filter((item) => item.tester.id === tester.id).map((item) => [item.verdict, item.changedBy?.id ?? null]);
+    assert.deepEqual(changes.slice(0, 2), [['retest', admin.id], ['ko', tester.id]], 'Historique : à retester par l’administrateur, marque du testeur');
+    assert.ok((await api(`/tests/features/${encodeURIComponent(working)}/results`, admin.token)).history
+      .some((item) => item.tester.id === tester.id && item.verdict === 'ok'), '« Ça marche » dans l’historique');
+    await api(`/tests/features/${encodeURIComponent(feature)}/results`, tester.token, { status: 403 });
+    await api('/tests/features/vitrine.langues/results', admin.token, { status: 404 });
+    console.log('Recette « qui a marqué quoi » (EVO-133) réussie · verdict nommé et daté, historique avec l’auteur du « à retester ».');
+  }
+
   // 8. Invitation d'un professeur testeur : compte de test et testeur ; inviteur non testeur : vrai compte.
   const testerTeacher = await createStaff('v5-prof-testeur', 'teacher');
   await put('/me/teacher-profile', testerTeacher.token, { languages: ['de'], levels: ['A1', 'A2'], gradingDelayHours: 48, maxLearners: 10,
@@ -6456,6 +6488,29 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.ok(served.titleDe && served.lesson?.descriptionDe, `${source.id} : titre et consigne en allemand dans la bibliothèque`);
   console.log(`Recette des consignes en allemand réussie · langue des consignes (selon le niveau, réglage général, choix par cours, `
     + `retrait, refus), ${germanPrompts.length} énoncés A1 en allemand au catalogue, titres et consignes d’exercices, bibliothèque.`);
+}
+
+// --- Contrat terminé, nouveau contrat (EVO-118) --------------------------------------------------------------------------
+// Parcours d'un élève débutant (test « débutant déclaré ») terminé en base, objectif A1 atteint : l'accueil annonce le
+// niveau atteint ; un nouveau contrat part de A1 sans repasser le test (A2 refusé : au-dessus du niveau atteint) ; le
+// nouveau brouillon devient le parcours de l'élève.
+{
+  const learner = await v4Learner('v8-nouveau-contrat');
+  await api('/me', learner.token);
+  const first = await v7Path(learner, 'A1');
+  // Parcours seul passé « terminé » (ses niveaux, sans inscription, restent prévus) : c'est son état qui compte ici.
+  localSql(local.container, `update learning.paths set status = 'completed', ended_at = now() where id = '${first.id}';`);
+  const onboarding = await api('/learning/onboarding', learner.token);
+  assert.deepEqual([onboarding.reachedLevel, onboarding.completed, onboarding.path?.status], ['A1', true, 'completed'],
+    'Niveau atteint annoncé par l’accueil');
+  const body = { placementAttemptId: first.placementAttemptId, targetLevel: 'A2', startDate: inDays(1), targetDate: inDays(200) };
+  await post('/learning/paths', learner.token, { ...body, startLevel: 'A2', targetLevel: 'B1' }, 409);
+  const renewed = await post('/learning/paths', learner.token, { ...body, startLevel: 'A1' }, 201);
+  assert.deepEqual([renewed.status, renewed.startLevel, renewed.targetLevel], ['draft', 'A1', 'A2'], 'Nouveau contrat depuis le niveau atteint');
+  assert.equal((await api('/learning/path', learner.token)).id, renewed.id, 'Le nouveau brouillon est le parcours de l’élève');
+  assert.equal((await api('/learning/onboarding', learner.token)).completed, false, 'Accueil repris aux jours et au planning');
+  console.log('Recette « nouveau contrat » (EVO-118) réussie · niveau atteint annoncé, départ du niveau atteint sans nouveau '
+    + 'test, départ plus haut refusé, nouveau brouillon.');
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------

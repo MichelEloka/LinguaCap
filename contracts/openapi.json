@@ -11477,6 +11477,38 @@
         }
       }
     },
+    "/tests/features/{featureId}/results": {
+      "get": {
+        "operationId": "getTestFeatureResults",
+        "summary": "Qui a marqué quoi sur une fonctionnalité : verdict de chaque testeur et historique (administration, EVO-133)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FeatureIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verdicts et historique",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestFeatureResults"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/tests/module-reviews/{reviewId}/handle": {
       "post": {
         "operationId": "handleModuleReview",
@@ -16290,6 +16322,15 @@
         },
         "example": "a1-hallo"
       },
+      "FeatureIdPath": {
+        "name": "featureId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/FeatureId"
+        },
+        "example": "learner.planning.vue-ensemble"
+      },
       "FilmIdPath": {
         "name": "filmId",
         "in": "path",
@@ -19095,7 +19136,8 @@
           },
           "position": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "Numéro affiché de la séance (EVO-131) : 1, 2, 3… sans trou dans l’inscription, séances terminées puis séances du planning en vigueur. Les séances écartées par une replanification ne comptent pas ; lue seule, une séance écartée prend le numéro de la suivante."
           },
           "moduleId": {
             "$ref": "#/components/schemas/Slug"
@@ -24275,6 +24317,25 @@
                   "language_unavailable",
                   "placement_unavailable",
                   "no_target_available"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reachedLevel": {
+            "description": "EVO-118 : plus haut niveau atteint par un parcours terminé de l’élève (objectif validé), null sans parcours terminé. Un nouveau contrat (POST /learning/paths) peut partir de ce niveau sans repasser le test.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2"
                 ]
               },
               {
@@ -37775,6 +37836,85 @@
           }
         },
         "description": "Synthèse de la recette (administration) : verdicts par fonctionnalité, activité par testeur (noms : /admin/users), notes des modules."
+      },
+      "TestFeatureResults": {
+        "type": "object",
+        "description": "EVO-133 : verdict courant de chaque testeur (plus récents d’abord) et historique des marques et changements d’état (200 lignes au plus, plus récentes d’abord).",
+        "required": [
+          "featureId",
+          "results",
+          "history"
+        ],
+        "properties": {
+          "featureId": {
+            "$ref": "#/components/schemas/FeatureId"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TesterVerdict"
+            }
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/TestVerdictChange"
+            }
+          }
+        }
+      },
+      "TesterVerdict": {
+        "type": "object",
+        "required": [
+          "tester",
+          "verdict",
+          "updatedAt"
+        ],
+        "properties": {
+          "tester": {
+            "$ref": "#/components/schemas/ReportPerson"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/TestVerdict"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TestVerdictChange": {
+        "type": "object",
+        "description": "Marque du testeur (« ok », « ko ») ou changement d’état (« retest » : l’administrateur qui a clos le retour comme corrigé). changedBy : null si l’auteur a été effacé ou n’est pas connu (verdicts antérieurs à l’historique).",
+        "required": [
+          "tester",
+          "verdict",
+          "at",
+          "changedBy"
+        ],
+        "properties": {
+          "tester": {
+            "$ref": "#/components/schemas/ReportPerson"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/TestVerdict"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changedBy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
       },
       "StreakCelebration": {
         "type": "object",

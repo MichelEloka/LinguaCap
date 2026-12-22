@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartLine, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, Smartphone, UserPlus, UserRound, Users } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartLine, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, UserPlus, UserRound, Users, MonitorSmartphone } from 'lucide-react';
 import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
 import { signInHead } from '../../seo/app-heads';
@@ -35,6 +35,7 @@ import { MinorDeadlineBanner } from '../minors/MinorDeadlineBanner';
 import { AccessGate } from '../account/AccessGate';
 import { TermsPrompt } from '../account/TermsPrompt';
 import { useJourneyOpen } from '../journey/journey-presence';
+import { UpdateNotice } from '../update/UpdateNotice';
 import { GoogleButton, googleSignInAvailable, OrSeparator } from '../account/GoogleButton';
 import { SignupCompletionPage } from '../account/SignupCompletion';
 import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
@@ -214,7 +215,7 @@ export function SignInPage() {
                 <Link className="text-link" to="/inscription"><UserPlus size={16} aria-hidden="true" />Créer un compte</Link></p>
             )}
             {!install.installed && (
-              <p className="acc-switch"><Link className="text-link" to="/application"><Smartphone size={16} aria-hidden="true" />Installer l’application sur votre téléphone</Link></p>
+              <p className="acc-switch"><Link className="text-link" to="/application"><MonitorSmartphone size={16} aria-hidden="true" />Installer l’application sur cet appareil</Link></p>
             )}
           </>
         )}
@@ -482,6 +483,8 @@ export function ConnectedPage() {
   const lock = useDeviceLock(profileId);
   // Accueil plein écran affiché (élève ou professeur) : « Préparer cet appareil » attend sa fermeture.
   const journeyOpen = useJourneyOpen();
+  // Mise à jour annoncée (EVO-125) : « Préparer cet appareil » attend que sa fenêtre soit refermée.
+  const [updateOpen, setUpdateOpen] = useState(false);
 
   // Couleur de l'école (EVO-098) : remplace le vert de LinguaKlar dans l'espace d'un membre actif ; les pages publiques
   // reprennent le vert en quittant l'espace (le souvenir du navigateur reste pour le prochain chargement).
@@ -628,10 +631,11 @@ export function ConnectedPage() {
           <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })}
             onSignOut={signOut} signingOut={signOutBusy} />
         )}
+        <UpdateNotice paused={lock.locked || termsDue || journeyOpen} onOpenChange={setUpdateOpen} />
         <DeviceSetupGate key={`device-${profile.id}`} token={token} profile={profile}
-          paused={lock.locked || termsDue || journeyOpen} />
+          paused={lock.locked || termsDue || journeyOpen || updateOpen} />
         {/* Aide contextuelle (EVO-119) et demandes d'avis facultatives (EVO-127) : une bulle à la fois, aux moments calmes. */}
-        {!lock.locked && !termsDue && !journeyOpen && !isRestricted(profile) && (
+        {!lock.locked && !termsDue && !journeyOpen && !updateOpen && !isRestricted(profile) && (
           <Suspense fallback={null}>
             <ContextualHelp key={`help-${profile.id}`} token={token} profile={profile} />
             <FeedbackAsk key={`ask-${profile.id}`} token={token} profile={profile} />

@@ -42,12 +42,18 @@ function shiftDay(iso: string, days: number) {
   return isoDay(date);
 }
 
-export function StepObjective({ token, attempt, language, path, onBack, onSaved }: {
-  token: string; attempt: PlacementView; language: Language | null; path: PathView | null; onBack: () => void;
+/**
+ * `reached` (EVO-118) : niveau atteint par le parcours terminé de l'élève, qui choisit son nouveau contrat ; s'il dépasse
+ * le résultat du test, il devient le point de départ proposé (le serveur l'accepte comme le test).
+ */
+export function StepObjective({ token, attempt, language, path, reached = null, onBack, onSaved }: {
+  token: string; attempt: PlacementView; language: Language | null; path: PathView | null; reached?: LevelCode | null; onBack: () => void;
   onSaved: (path: PathView) => Promise<void>;
 }) {
   const { direction } = useScene();
-  const placed = attempt.result?.placedLevel ?? 'A0';
+  const tested = attempt.result?.placedLevel ?? 'A0';
+  const renewing = Boolean(reached && levelRank(reached) > levelRank(tested));
+  const placed: StartLevel = renewing && reached ? reached : tested;
   const levels = language?.levels ?? [];
   const startOptions = (['A0', ...levelCodes] as StartLevel[]).filter((code) => levelRank(code) <= levelRank(placed));
   const [startLevel, setStartLevel] = useState<StartLevel>(path?.startLevel ?? placed);
@@ -185,7 +191,8 @@ export function StepObjective({ token, attempt, language, path, onBack, onSaved 
 
   return (
     <JourneyStage className="lo-objective">
-      <JourneyQuestion stepKey="objective" direction={direction} icon={goal === 'certificate' ? <Award /> : <Target />} eyebrow="Objectif et durée"
+      <JourneyQuestion stepKey="objective" direction={direction} icon={goal === 'certificate' ? <Award /> : <Target />}
+        eyebrow={reached ? 'Nouveau contrat · objectif et durée' : 'Objectif et durée'}
         title={goal === 'certificate' ? 'Quel certificat visez-vous, et pour quand ?' : 'Quel niveau visez-vous, et pour quand ?'}
         description={goal === 'certificate'
           ? 'Choisissez l’examen que vous préparez : il fixe le niveau à atteindre, et deux examens blancs à son format s’ajoutent au dernier niveau.'
@@ -195,7 +202,9 @@ export function StepObjective({ token, attempt, language, path, onBack, onSaved 
             <span className="lo-label">Point de départ</span>
             <Segmented label="Point de départ" value={startLevel} onChange={(value) => setStartLevel(value)}
               options={startOptions.map((code) => ({ value: code, label: code === 'A0' ? 'Débutant' : code }))} />
-            <small className="lo-help">Votre test indique {levelName(placed)}. Vous pouvez repartir plus bas pour consolider les bases.</small>
+            <small className="lo-help">{renewing
+              ? <>Votre parcours terminé vous a mené au niveau {levelName(placed)}. Vous pouvez repartir plus bas pour consolider les bases.</>
+              : <>Votre test indique {levelName(placed)}. Vous pouvez repartir plus bas pour consolider les bases.</>}</small>
           </div>
         )}
 

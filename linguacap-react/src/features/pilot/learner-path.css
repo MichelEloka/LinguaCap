@@ -34,6 +34,8 @@
 .lpa-note { color: var(--muted); font-size: var(--text-sm); }
 .lpa-done-line { color: var(--ink-2); }
 .lpa-done-note { color: var(--muted); font-size: var(--text-xs); }
+/* Contrat terminé (EVO-118) : « Créer un nouveau contrat » sous le bilan du parcours. */
+.lpa-done-action { margin-top: .55rem; }
 
 /* Temps prévu face au temps nécessaire : une barre pleine, le repère « nécessaire » en encre. */
 .lpa-capacity { display: grid; gap: .5rem; padding: .85rem 0 0; border-top: 1px solid var(--line); }

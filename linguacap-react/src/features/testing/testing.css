@@ -313,3 +313,25 @@
   .ts-row { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
   .ts-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Qui a marqué quoi (EVO-133) : verdict de chaque testeur avec sa date (un point d'état, pas de bloc coloré), historique
+   des marques et des « à retester ». */
+.ts-marks { display: grid; gap: .55rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.ts-mark-list, .ts-history { display: grid; gap: .1rem; margin: 0; padding: 0; list-style: none; }
+.ts-mark { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .65rem; padding: .45rem 0;
+  border-bottom: 1px solid var(--line); }
+.ts-mark:last-child { border-bottom: 0; }
+.ts-mark-who { display: grid; min-width: 0; line-height: 1.3; }
+.ts-mark-who strong { overflow: hidden; color: var(--ink); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+.ts-mark-who small { color: var(--muted); font-size: var(--text-xs); }
+.ts-mark-verdict { display: inline-flex; align-items: center; gap: .4rem; color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; }
+.ts-mark time, .ts-history time { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ts-history li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: .55rem; padding: .3rem 0;
+  color: var(--ink-2); font-size: var(--text-sm); }
+.ts-history .ts-dot { transform: translateY(-1px); }
+@media (max-width: 560px) {
+  .ts-mark { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .ts-mark time { grid-column: 2 / -1; }
+  .ts-history li { grid-template-columns: auto minmax(0, 1fr); }
+  .ts-history time { grid-column: 2; }
+}

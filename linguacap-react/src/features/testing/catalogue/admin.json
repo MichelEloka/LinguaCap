@@ -2778,6 +2778,31 @@
       "condition": "Administrateur"
     },
     {
+      "id": "admin.recette.qui-a-marque",
+      "area": "recette",
+      "title": "Voir qui a marqué quoi sur une fonctionnalité",
+      "where": "/espace/tests",
+      "steps": [
+        "Ouvrir « Tests », onglet « Synthèse ».",
+        "Ouvrir une fonctionnalité déjà testée par un ou plusieurs testeurs.",
+        "Lire « Qui a marqué quoi », puis « Historique des verdicts »."
+      ],
+      "expected": "Chaque testeur apparaît avec son nom, son rôle, son verdict (« Ça marche », « Ne marche pas », « À retester ») et la date et l’heure de sa marque. L’historique liste les marques du plus récent au plus ancien, et chaque « à retester » avec l’administrateur qui a corrigé (« … a remis à retester le verdict de … »).",
+      "condition": "Au moins un verdict de testeur"
+    },
+    {
+      "id": "admin.recette.qui-a-marque-direct",
+      "area": "recette",
+      "title": "Une nouvelle marque apparaît dans « Qui a marqué quoi »",
+      "where": "/espace/tests",
+      "steps": [
+        "Ouvrir une fonctionnalité dans la synthèse.",
+        "Pendant ce temps, un testeur la marque « Ça marche » ou « Ne marche pas » ; ou bien clore son retour « Corrigé, à retester »."
+      ],
+      "expected": "Sans recharger la page, le verdict du testeur et l’historique se mettent à jour avec son nom et l’heure de la marque (ou le nom de l’administrateur pour « à retester »).",
+      "condition": "Un testeur actif en même temps"
+    },
+    {
       "id": "admin.recette.retours",
       "area": "recette",
       "title": "Traiter les retours des testeurs",

@@ -276,3 +276,4 @@
   .pf-field .kit-segmented { justify-self: stretch; }
   .pf-field .kit-segmented button { flex: 1; padding-inline: .4rem; }
 }
+.pf-version { margin-top: 1.5rem; text-align: center; }

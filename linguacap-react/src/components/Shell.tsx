@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Activity, BookOpen, BookOpenText, CalendarDays, ChartNoAxesCombined, ClipboardList, Files, LayoutDashboard, Menu, MessageSquare, Smartphone, Users, X } from 'lucide-react';
+import { Activity, BookOpen, BookOpenText, CalendarDays, ChartNoAxesCombined, ClipboardList, Files, LayoutDashboard, Menu, MessageSquare, MonitorSmartphone, Users, X } from 'lucide-react';
 import { isApiMode } from '../app/config';
 import { Logo as BrandLogo } from './Logo';
 import type { Role } from '../domain/types';
 import { levelSeries, usePublicOffer } from '../integration/languages';
 import { LocaleSwitch } from '../i18n/LocaleSwitch';
+import { versionLabel } from '../app/version';
 
 const primaryLinks = [
   { path: '/', title: 'Accueil', end: true },
@@ -56,7 +57,7 @@ export function Header() {
             ? sections.map((link) => <a key={link.href} href={link.href} onClick={() => setExpanded(false)}>{link.title}</a>)
             : primaryLinks.map((link) => <NavLink key={link.path} to={link.path} end={'end' in link && link.end} onClick={() => setExpanded(false)}>{link.title}</NavLink>)}
           <NavLink to="/apprendre" onClick={() => setExpanded(false)}>Apprendre l’allemand</NavLink>
-          <NavLink to="/application" onClick={() => setExpanded(false)}>Application mobile</NavLink>
+          <NavLink to="/application" onClick={() => setExpanded(false)}>Application</NavLink>
           {expanded && <Link className="mobile-access" to="/connexion" onClick={() => setExpanded(false)}>{isApiMode ? 'Se connecter' : 'Accès à la démo'}</Link>}
         </nav>
         {/* Langue de la vitrine et des pages d'accès (EVO-070), gardée dans ce navigateur. */}
@@ -79,9 +80,11 @@ export function Footer() {
         <Logo footer />
         <span className="footer-offer">{offer.languages}{offer.codes.length ? ` · ${levelSeries(offer.codes)}` : ''} · Apprendre à son rythme</span>
         <Link to="/apprendre"><BookOpenText size={15} strokeWidth={1.75} aria-hidden="true" /> Apprendre l’allemand</Link>
-        <Link to="/application"><Smartphone size={15} strokeWidth={1.75} aria-hidden="true" /> Application mobile</Link>
+        <Link to="/application"><MonitorSmartphone size={15} strokeWidth={1.75} aria-hidden="true" /> Application</Link>
         <Link to="/integration"><Activity size={15} strokeWidth={1.75} aria-hidden="true" /> État du service</Link>
         {!isApiMode && <span className="footer-mode">Données de démonstration</span>}
+        {/* Version de l'application (EVO-125), fixée à la construction. */}
+        <span className="footer-version">Version {versionLabel()}</span>
       </div>
     </footer>
   );
