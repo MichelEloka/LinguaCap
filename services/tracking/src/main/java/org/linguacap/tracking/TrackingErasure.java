@@ -167,7 +167,11 @@ public class TrackingErasure {
                 delete from tracking.push_queue where recipient_id = ?
                     or message_id in (select id from tracking.encouragements where learner_id = ? or author_id = ?)
                     or notification_id in (select id from tracking.notifications where recipient_id = ? or learner_id = ?)
-                """, userId, userId, userId, userId, userId));
+                    or ref_id in (select id from tracking.chat_group_messages where author_id = ?)
+                """, userId, userId, userId, userId, userId, userId));
+        // EVO-138 : « À traiter » déjà vus par la personne (point de départ des annonces sur ses appareils).
+        counts.put("tracking.push_attention", update(connection,
+                "delete from tracking.push_attention where user_id = ?", userId));
         // Pièces jointes (EVO-129) : celles de la personne et celles des messages effacés avec elle (fils de l'élève).
         counts.put("tracking.message_attachments", update(connection, """
                 delete from tracking.message_attachments

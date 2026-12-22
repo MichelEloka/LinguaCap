@@ -290,33 +290,56 @@ class Pushes {
      * messages non masqués et non lus, de moins de 12 heures. Les éléments pris sortent de la file à la validation.
      */
     static Taken collect(Connection connection, OffsetDateTime now) throws SQLException {
-        record Queued(long id, UUID recipient, UUID notification, UUID message, boolean toLearner, Item direct) {}
+        record Queued(long id, UUID recipient, UUID notification, UUID message, boolean toLearner, Item direct,
+                      String kind, UUID ref) {}
         List<Queued> queued = new ArrayList<>();
         try (var take = connection.prepareStatement("""
                 delete from tracking.push_queue where id in (
                     select id from tracking.push_queue order by id limit ? for update skip locked)
-                returning id, recipient_id, notification_id, message_id, to_learner, queued_at, title, body, link
+                returning id, recipient_id, notification_id, message_id, to_learner, queued_at, title, body, link, kind,
+                    ref_id
                 """)) {
             take.setInt(1, PushRules.QUEUE_PAGE);
             try (var rows = take.executeQuery()) {
                 OffsetDateTime earliest = now.minus(PushRules.WINDOW);
+                // EVO-138 : début d'un quiz en direct, sans intérêt au-delà de 30 minutes.
+                OffsetDateTime liveEarliest = now.minus(PushRules.LIVE_TTL);
                 while (rows.next()) {
-                    if (rows.getObject("queued_at", OffsetDateTime.class).isBefore(earliest)) {
-                        queued.add(new Queued(rows.getLong("id"), null, null, null, false, null));
+                    OffsetDateTime queuedAt = rows.getObject("queued_at", OffsetDateTime.class);
+                    String kind = rows.getString("kind");
+                    if (queuedAt.isBefore(earliest) || PushRules.LIVE_GAME.equals(kind) && queuedAt.isBefore(liveEarliest)) {
+                        queued.add(new Queued(rows.getLong("id"), null, null, null, false, null, null, null));
                         continue;
                     }
                     // EVO-135 : élément sans avis (question, message entre élèves, « À traiter ») : contenu dans la file.
                     String title = rows.getString("title");
                     Item direct = title == null ? null
-                            : PushRules.direct(rows.getLong("id"), title, rows.getString("body"), rows.getString("link"));
+                            : PushRules.direct(rows.getLong("id"), kind, title, rows.getString("body"), rows.getString("link"));
                     queued.add(new Queued(rows.getLong("id"), rows.getObject("recipient_id", UUID.class),
                             rows.getObject("notification_id", UUID.class), rows.getObject("message_id", UUID.class),
-                            rows.getBoolean("to_learner"), direct));
+                            rows.getBoolean("to_learner"), direct, kind, rows.getObject("ref_id", UUID.class)));
                 }
             }
         }
         if (queued.isEmpty()) return new Taken(0, Batch.EMPTY);
+        int taken = queued.size();
         queued.sort((left, right) -> Long.compare(left.id(), right.id()));
+
+        // EVO-138 : élément sans avis d'une catégorie masquée par son destinataire (jeux, parcours) : rien ne part ; message
+        // d'un groupe déjà lu, masqué, supprimé, ou destinataire sorti du groupe : rien non plus.
+        Set<UUID> directRecipients = new LinkedHashSet<>();
+        List<UUID[]> groupPairs = new ArrayList<>();
+        for (Queued item : queued) {
+            if (item.direct() == null || item.recipient() == null) continue;
+            if (item.kind() != null) directRecipients.add(item.recipient());
+            if (GROUP_MESSAGE.equals(item.kind()) && item.ref() != null) groupPairs.add(new UUID[] {item.recipient(), item.ref()});
+        }
+        Map<UUID, Set<String>> mutedOf = muted(connection, directRecipients);
+        Set<String> groupStill = groupMessagesStill(connection, groupPairs);
+        queued.removeIf(item -> item.direct() != null && item.recipient() != null
+                && (PushRules.muted(item.kind(), mutedOf.get(item.recipient()))
+                    || GROUP_MESSAGE.equals(item.kind()) && item.ref() != null
+                       && !groupStill.contains(item.recipient() + ":" + item.ref())));
 
         List<UUID> notificationIds = new ArrayList<>();
         for (Queued item : queued) if (item.notification() != null) notificationIds.add(item.notification());
@@ -388,8 +411,54 @@ class Pushes {
         }
         // EVO-135 : un compte qui utilise LinguaKlar en ce moment voit déjà sa cloche : rien sur ses appareils.
         items.keySet().removeAll(connected(connection, items.keySet(), now));
-        if (items.isEmpty()) return new Taken(queued.size(), Batch.EMPTY);
-        return new Taken(queued.size(), new Batch(items, devices(connection, items.keySet()), group(connection, items, now)));
+        if (items.isEmpty()) return new Taken(taken, Batch.EMPTY);
+        return new Taken(taken, new Batch(items, devices(connection, items.keySet()), group(connection, items, now)));
+    }
+
+    /** Genre de la file d'un message de groupe (EVO-138). */
+    static final String GROUP_MESSAGE = "group_message";
+
+    /** Catégories d'avis masquées par chacun de ces comptes (EVO-138 : éléments sans avis de la file). */
+    static Map<UUID, Set<String>> muted(Connection connection, Set<UUID> users) throws SQLException {
+        Map<UUID, Set<String>> muted = new LinkedHashMap<>();
+        if (users.isEmpty()) return muted;
+        try (var query = connection.prepareStatement(
+                "select user_id, muted from tracking.notification_settings where user_id = any(?)")) {
+            query.setArray(1, connection.createArrayOf("uuid", users.toArray()));
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    Set<String> categories = new LinkedHashSet<>();
+                    Array values = rows.getArray("muted");
+                    if (values != null) for (Object category : (Object[]) values.getArray()) categories.add((String) category);
+                    muted.put(rows.getObject("user_id", UUID.class), categories);
+                }
+            }
+        }
+        return muted;
+    }
+
+    /**
+     * Messages de groupe encore à annoncer (EVO-138), « destinataire:message » : message de texte ni masqué ni supprimé,
+     * destinataire toujours membre du groupe et qui ne l'a pas encore lu.
+     */
+    static Set<String> groupMessagesStill(Connection connection, List<UUID[]> pairs) throws SQLException {
+        Set<String> still = new LinkedHashSet<>();
+        if (pairs.isEmpty()) return still;
+        try (var query = connection.prepareStatement("""
+                select q.recipient, g.id
+                from unnest(?::uuid[], ?::uuid[]) as q(recipient, message_id)
+                join tracking.chat_group_messages g on g.id = q.message_id
+                join tracking.chat_group_members m on m.group_id = g.group_id and m.member_id = q.recipient
+                where g.kind = 'text' and g.hidden_at is null and g.deleted_at is null
+                  and (m.read_until is null or m.read_until < g.sent_at)
+                """)) {
+            query.setArray(1, connection.createArrayOf("uuid", pairs.stream().map(pair -> pair[0]).toArray()));
+            query.setArray(2, connection.createArrayOf("uuid", pairs.stream().map(pair -> pair[1]).toArray()));
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) still.add(rows.getObject(1, UUID.class) + ":" + rows.getObject(2, UUID.class));
+            }
+        }
+        return still;
     }
 
     /** Comptes connectés parmi ceux-ci (LinguaKlar ouvert et utilisé depuis moins de 2 minutes, EVO-135). */
@@ -462,12 +531,16 @@ class Pushes {
     static int queueTodo(Connection connection, List<PushRules.Todo> todos) throws SQLException {
         int queued = 0;
         for (PushRules.Todo todo : todos) {
+            // EVO-138 : aussi le principal d'une école active (school), jamais l'auteur de l'action (exclude).
             try (var insert = connection.prepareStatement("""
                     insert into tracking.push_queue (recipient_id, kind, title, body, link)
                     select r.id, ?, ?, ?, ? from (
                         select p.id from tracking.people p where ? and p.role = 'admin'
-                        union select ?::uuid where ?::uuid is not null) r
-                    where exists (select 1 from tracking.push_subscriptions s where s.user_id = r.id)
+                        union select ?::uuid where ?::uuid is not null
+                        union select s.principal_id from tracking.schools s
+                              where s.id = ?::uuid and s.status = 'active' and s.principal_id is not null) r
+                    where r.id is distinct from ?::uuid
+                      and exists (select 1 from tracking.push_subscriptions s where s.user_id = r.id)
                     """)) {
                 insert.setString(1, todo.kind());
                 insert.setString(2, ExchangeRules.truncate(todo.title(), 120));
@@ -476,6 +549,8 @@ class Pushes {
                 insert.setBoolean(5, todo.admins());
                 insert.setObject(6, todo.recipient());
                 insert.setObject(7, todo.recipient());
+                insert.setObject(8, todo.school());
+                insert.setObject(9, todo.exclude());
                 queued += insert.executeUpdate();
             }
         }
@@ -515,7 +590,7 @@ class Pushes {
                     skipped++;
                     continue;
                 }
-                calls.add(sendOne(current, device, content, payload.urgent()));
+                calls.add(sendOne(current, device, content, payload.urgent(), payload.keep()));
             }
         }
         if (skipped > 0) LOG.warnf("Push budget reached: %d devices skipped this pass", skipped);
@@ -533,7 +608,8 @@ class Pushes {
         return counts[0];
     }
 
-    private CompletableFuture<Outcome> sendOne(WebPush.Keys current, Device device, byte[] content, boolean urgent) {
+    private CompletableFuture<Outcome> sendOne(WebPush.Keys current, Device device, byte[] content, boolean urgent,
+                                               Duration keep) {
         if (!WebPush.allowedEndpoint(device.endpoint())) {
             return CompletableFuture.completedFuture(new Outcome(device.id(), "refused", 410));
         }
@@ -546,7 +622,7 @@ class Pushes {
         }
         HttpRequest request = HttpRequest.newBuilder(URI.create(device.endpoint()))
                 .timeout(Duration.ofSeconds(10))
-                .header("TTL", String.valueOf(PushRules.TTL.toSeconds()))
+                .header("TTL", String.valueOf(keep.toSeconds()))
                 // Haute : livré tout de suite, même téléphone en veille (Android retient sinon les envois « normal »).
                 .header("Urgency", urgent ? "high" : "normal")
                 .header("Content-Encoding", "aes128gcm")

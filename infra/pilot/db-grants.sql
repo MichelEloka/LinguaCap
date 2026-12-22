@@ -215,4 +215,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON assessment.live_quizzes, assessment.live
 -- droits existants. EVO-124 (20270102000600) : colonnes de mémorisation et réglages des cartes, droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON learning.game_rounds, learning.game_bests, learning.challenges,
     learning.challenge_entries, learning.daily_words TO lingua_learning;
+-- EVO-138 (20270105000100) : « À traiter » déjà vus par chaque compte, pour annoncer chaque nouvel élément sur ses
+-- appareils (effacement : ligne du compte supprimée) ; push_queue.ref_id : droits existants ; déclencheur des parties
+-- de quiz en direct (fonction SECURITY DEFINER) : aucun droit de plus pour lingua_assessment.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_attention TO lingua_tracking;
 COMMIT;

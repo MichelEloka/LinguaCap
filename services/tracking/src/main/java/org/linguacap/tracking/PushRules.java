@@ -1,12 +1,14 @@
 package org.linguacap.tracking;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -33,16 +35,32 @@ final class PushRules {
     static final int QUEUE_PAGE = 500;
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    /** Élément à annoncer : avis de la cloche, ou message (lien vers les messages) ; urgent : priorité haute. */
-    record Item(UUID id, String title, String body, String link, boolean message, boolean urgent) {}
+    /**
+     * Élément à annoncer : avis de la cloche, ou message (lien vers les messages) ; urgent : priorité haute ; ttl
+     * (EVO-138) : garde chez le service push plus courte que {@link #TTL} (début d'un quiz en direct), null sinon.
+     */
+    record Item(UUID id, String title, String body, String link, boolean message, boolean urgent, Duration ttl) {
+        Item(UUID id, String title, String body, String link, boolean message, boolean urgent) {
+            this(id, title, body, link, message, urgent, null);
+        }
+    }
 
     /**
      * Contenu chiffré pour l'appareil, lu par le service worker ; urgent n'est pas envoyé (en-tête Urgency). renotify
      * (EVO-135) : faux pour un envoi qui remplace en silence celui d'une même rafale (même tag).
      */
-    record Payload(String title, String body, String link, String tag, boolean urgent, boolean renotify) {
+    record Payload(String title, String body, String link, String tag, boolean urgent, boolean renotify, Duration ttl) {
+        Payload(String title, String body, String link, String tag, boolean urgent, boolean renotify) {
+            this(title, body, link, tag, urgent, renotify, null);
+        }
+
         Payload(String title, String body, String link, String tag, boolean urgent) {
             this(title, body, link, tag, urgent, true);
+        }
+
+        /** Garde chez le service push (en-tête TTL) : {@link #TTL}, ou plus court pour un envoi de courte durée. */
+        Duration keep() {
+            return ttl == null ? TTL : ttl;
         }
     }
 
@@ -53,12 +71,29 @@ final class PushRules {
      * « À traiter ») : titre, texte et lien posés à l'entrée dans la file ; priorité haute.
      */
     static Item direct(long queueId, String title, String body, String link) {
-        return new Item(UUID.nameUUIDFromBytes(("push-" + queueId).getBytes(java.nio.charset.StandardCharsets.UTF_8)),
-                title, body == null ? "" : body, link == null ? "/espace/notifications" : link, false, true);
+        return direct(queueId, null, title, body, link);
     }
 
-    /** « À traiter » annoncé sur l'appareil : un compte, ou toute l'administration (admins). */
-    record Todo(UUID recipient, boolean admins, String kind, String title, String body, String link) {}
+    /**
+     * Même élément d'après son genre (EVO-138) : un message d'un groupe ou entre élèves compte comme un message (rafale
+     * « N nouveaux messages ») ; le début d'un quiz en direct n'est gardé que 30 minutes chez le service push.
+     */
+    static Item direct(long queueId, String kind, String title, String body, String link) {
+        return new Item(UUID.nameUUIDFromBytes(("push-" + queueId).getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                title, body == null ? "" : body, link == null ? "/espace/notifications" : link,
+                kind != null && MESSAGE_KINDS.contains(kind), true, LIVE_GAME.equals(kind) ? LIVE_TTL : null);
+    }
+
+    /**
+     * « À traiter » annoncé sur l'appareil : un compte, toute l'administration (admins) et/ou le principal d'une école
+     * ({@code school}, EVO-138) ; jamais {@code exclude} (l'auteur de l'action).
+     */
+    record Todo(UUID recipient, boolean admins, UUID school, UUID exclude, String kind, String title, String body,
+                String link) {
+        Todo(UUID recipient, boolean admins, String kind, String title, String body, String link) {
+            this(recipient, admins, null, null, kind, title, body, link);
+        }
+    }
 
     static final String SIGNUPS_LINK = "/espace/utilisateurs?onglet=demandes";
 
@@ -84,6 +119,211 @@ final class PushRules {
             }
             default -> List.of();
         };
+    }
+
+    // --- EVO-138 : tout ce qui s'affiche dans l'appli -----------------------------------------------------------------
+
+    /** Éléments de la file comptés comme des messages (rafale « N nouveaux messages ») : groupes et messages entre élèves. */
+    static final Set<String> MESSAGE_KINDS = Set.of("group_message", "peer_message");
+    /** Début d'un quiz en direct : gardé 30 minutes au plus (file et service push), la partie n'attend pas. */
+    static final String LIVE_GAME = "game_live";
+    static final Duration LIVE_TTL = Duration.ofMinutes(30);
+
+    /**
+     * Élément sans avis masqué par les réglages : son genre commence par une catégorie d'avis masquée (« game_live » et
+     * « Jeux et défis », « path_recommended » et « Parcours ») ; jamais un « À traiter » (todo_…) ni un message.
+     */
+    static boolean muted(String kind, java.util.Collection<String> categories) {
+        if (kind == null || categories == null || categories.isEmpty()) return false;
+        int cut = kind.indexOf('_');
+        return categories.contains(cut < 0 ? kind : kind.substring(0, cut));
+    }
+
+    /**
+     * Annonces d'un événement d'un autre service sans avis (EVO-135, complétées par EVO-138) : celles de
+     * {@link #todo(String, JsonNode)}, puis :
+     * <ul>
+     *   <li>{@code learning.contract_proposed} : proposition de l'équipe qui attend l'élève (pending_learner) ; proposition
+     *   de l'élève qui attend son professeur référent, ou l'administration s'il n'en a pas (pending_teacher, hors contrat
+     *   soumis par le système, qui a déjà son avis) ;</li>
+     *   <li>{@code identity.school_request_created} : le principal de l'école (demande d'adhésion) ;</li>
+     *   <li>{@code learning.practice_recommended}, {@code learning.film_recommended} : l'élève (série d'exercices ou
+     *   séquence du Ciné-club proposée, catégorie « path » masquable).</li>
+     * </ul>
+     * Jamais à l'auteur de l'action.
+     */
+    static List<Todo> todo(TrackingSync.Event event, NotificationFeed.Contacts contacts, String learnerName) {
+        if (event == null || event.type() == null) return List.of();
+        JsonNode data = event.data();
+        UUID learner = event.learnerId();
+        UUID actor = data == null ? null : NotificationFeed.actor(data);
+        List<Todo> todos = switch (event.type()) {
+            case "learning.contract_proposed" -> contractTodo(data, learner, contacts, learnerName);
+            case "identity.school_request_created" -> {
+                UUID school = data == null ? null : NotificationFeed.uuid(data.path("schoolId"));
+                UUID member = data == null ? null : NotificationFeed.uuid(data.path("memberId"));
+                yield school == null ? List.of() : List.of(new Todo(null, false, school, member, "todo_school_requests",
+                        "teacher".equals(data.path("role").asText("")) ? "Un professeur demande à rejoindre votre école"
+                                : "Un élève demande à rejoindre votre école",
+                        "Ouvrez les demandes de l’école pour l’accepter ou la refuser.", "/espace/ecole?onglet=demandes"));
+            }
+            case "learning.practice_recommended", "learning.film_recommended" -> recommendation(event.type(), data, learner);
+            default -> todo(event.type(), data);
+        };
+        if (actor == null || todos.isEmpty()) return todos;
+        List<Todo> kept = new ArrayList<>();
+        for (Todo todo : todos) {
+            if (actor.equals(todo.recipient())) continue;
+            kept.add(todo.exclude() == null && todo.recipient() == null
+                    ? new Todo(null, todo.admins(), todo.school(), actor, todo.kind(), todo.title(), todo.body(), todo.link())
+                    : todo);
+        }
+        return kept;
+    }
+
+    private static List<Todo> contractTodo(JsonNode data, UUID learner, NotificationFeed.Contacts contacts, String name) {
+        if (data == null || learner == null) return List.of();
+        String status = data.path("status").asText("");
+        UUID proposer = NotificationFeed.uuid(data.path("proposerId"));
+        if ("pending_learner".equals(status)) {
+            if (learner.equals(proposer)) return List.of();
+            return List.of(new Todo(learner, false, "todo_contracts", "Un contrat attend votre réponse",
+                    "Ouvrez votre contrat pour accepter cette proposition ou en discuter.", "/espace/contrat"));
+        }
+        if (!"pending_teacher".equals(status) || "system".equals(data.path("proposedBy").asText(""))) return List.of();
+        String who = name == null || name.isBlank() ? "votre élève" : ExchangeRules.truncate(name, 60);
+        String title = "Contrat proposé par " + who;
+        String body = "Acceptez-le, refusez-le ou proposez d’autres conditions.";
+        UUID teacher = contacts == null ? null : contacts.teacherId();
+        if (teacher != null) {
+            return teacher.equals(proposer) ? List.of() : List.of(new Todo(teacher, false, "todo_contracts", title, body,
+                    "/espace/contrats"));
+        }
+        return List.of(new Todo(null, true, null, proposer, "todo_contracts", title, body, "/espace/contrats"));
+    }
+
+    private static List<Todo> recommendation(String type, JsonNode data, UUID learner) {
+        if (data == null || learner == null) return List.of();
+        String who = switch (data.path("recommendedByRole").asText("")) {
+            case "teacher" -> "Votre professeur";
+            case "reviewer" -> "Votre correcteur";
+            default -> ExchangeRules.TEAM_NAME;
+        };
+        if ("learning.practice_recommended".equals(type)) {
+            String level = data.path("levelCode").asText("");
+            boolean known = level.matches("[ABC][12]");
+            return List.of(new Todo(learner, false, "path_recommended", who + " vous propose une série d’exercices",
+                    known ? "Niveau " + level + " : retrouvez-la dans l’espace exercices." : "Retrouvez-la dans l’espace exercices.",
+                    known ? "/espace/exercices/" + level.toLowerCase(java.util.Locale.ROOT) : "/espace/exercices"));
+        }
+        String film = data.path("filmId").asText("");
+        String sequence = data.path("sequenceId").asText("");
+        boolean direct = film.matches("[A-Za-z0-9._-]{1,80}") && sequence.matches("[A-Za-z0-9._-]{1,80}");
+        return List.of(new Todo(learner, false, "path_recommended", who + " vous propose une séquence du Ciné-club",
+                "Regardez-la puis répondez à ses questions, pour aller plus loin.",
+                direct ? "/espace/cine/" + film + "/" + sequence : "/espace/bibliotheque?vue=cine"));
+    }
+
+    /**
+     * « À traiter » suivis par compte (EVO-138) : comptés comme la cloche (mêmes sources, mêmes droits), relevés à chaque
+     * lecture de la cloche et, hors connexion, par Suivi ({@link AttentionWatch}) ; chaque hausse est annoncée une fois.
+     * Les autres « À traiter » ont leur propre annonce : messages, questions et réponses, messages entre élèves (file
+     * remplie par la base), contrats, inscriptions et demandes de suivi (événements), invitations d'école (avis).
+     */
+    static final List<String> WATCHED = List.of("corrections", "certification_grading", "reports", "tests", "feedback",
+            "feedback_low", "deletions", "minors", "identity_checks", "language_certificates", "teacher_applications");
+
+    /**
+     * Comptes suivis d'un compte d'après les réponses des sources : null = source non interrogée pour lui (pas le droit)
+     * ou indisponible ; un champ absent (droit manquant, service antérieur) ou illisible est laissé de côté. corrections
+     * (Évaluations : copies, missions, oral, certification), accounts (Identités, administration seulement : suppressions,
+     * mineurs, pièces d'identité, certificats de langue, demandes « Devenir professeur »), comptes du Suivi.
+     */
+    static Map<String, Integer> watched(JsonNode corrections, JsonNode accounts, Integer reports, Integer tests,
+                                        Integer feedback, Integer feedbackLow) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        if (corrections != null) {
+            int copies = AttentionClient.count(corrections, "copies");
+            int missions = AttentionClient.count(corrections, "missions");
+            int oral = AttentionClient.count(corrections, "oral");
+            if (copies >= 0 && missions >= 0 && oral >= 0) counts.put("corrections", copies + missions + oral);
+            if (corrections.has("certification")) {
+                put(counts, "certification_grading", AttentionClient.count(corrections, "certification"));
+            }
+        }
+        if (accounts != null && accounts.isObject() && !accounts.isEmpty()) {
+            if (accounts.has("deletionsWaiting")) put(counts, "deletions", AttentionClient.count(accounts, "deletionsWaiting"));
+            if (accounts.has("minorsDue")) put(counts, "minors", AttentionClient.count(accounts, "minorsDue"));
+            if (accounts.has("identityChecks")) put(counts, "identity_checks", AttentionClient.count(accounts, "identityChecks"));
+            if (accounts.has("languageCertificates")) {
+                put(counts, "language_certificates", AttentionClient.count(accounts, "languageCertificates"));
+            }
+            if (accounts.has("teacherApplications")) {
+                put(counts, "teacher_applications", AttentionClient.count(accounts, "teacherApplications"));
+            }
+        }
+        if (reports != null) put(counts, "reports", reports);
+        if (tests != null) put(counts, "tests", tests);
+        if (feedback != null) put(counts, "feedback", feedback);
+        if (feedbackLow != null) put(counts, "feedback_low", feedbackLow);
+        return counts;
+    }
+
+    private static void put(Map<String, Integer> counts, String kind, int count) {
+        if (count >= 0) counts.put(kind, count);
+    }
+
+    /**
+     * Nouveaux éléments par genre : hausse depuis le dernier compte connu. Rien au tout premier relevé du compte
+     * ({@code previous} null) ni pour un genre qu'il ne voyait pas encore (droit tout juste reçu) : ce qui attendait déjà
+     * n'est pas annoncé. Une baisse (éléments traités) devient le nouveau point de départ.
+     */
+    static Map<String, Integer> added(Map<String, Integer> previous, Map<String, Integer> current) {
+        Map<String, Integer> added = new LinkedHashMap<>();
+        if (previous == null || current == null) return added;
+        for (Map.Entry<String, Integer> entry : current.entrySet()) {
+            Integer before = previous.get(entry.getKey());
+            if (before != null && entry.getValue() != null && entry.getValue() > before) {
+                added.put(entry.getKey(), entry.getValue() - before);
+            }
+        }
+        return added;
+    }
+
+    /** Annonce de {@code count} nouveaux éléments d'un « À traiter » suivi (genre de la file : todo_<genre>), ou null. */
+    static Todo attention(UUID recipient, String kind, int count) {
+        if (recipient == null || count <= 0 || kind == null) return null;
+        boolean one = count == 1;
+        String[] text = switch (kind) {
+            case "corrections" -> new String[] {one ? "Nouvelle remise à corriger" : count + " nouvelles remises à corriger",
+                    "Copies, missions ou répétitions orales : ouvrez vos corrections.", "/espace/corrections"};
+            case "certification_grading" -> new String[] {one ? "Copie d’examen de passage à corriger"
+                    : count + " copies d’examen de passage à corriger",
+                    "Vous en êtes le correcteur indépendant : ouvrez les corrections.", "/espace/corrections?onglet=certification"};
+            case "reports" -> new String[] {one ? "Nouveau signalement à traiter" : count + " nouveaux signalements à traiter",
+                    "Ouvrez les signalements pour les prendre en charge.", "/espace/signalements"};
+            case "tests" -> new String[] {one ? "Nouveau retour de test à lire" : count + " nouveaux retours de test à lire",
+                    "Retours des testeurs ou avis sur les modules : ouvrez la recette.", "/espace/tests?onglet=retours"};
+            case "feedback" -> new String[] {one ? "Nouvel avis à traiter" : count + " nouveaux avis à traiter",
+                    "Ouvrez la boîte de réception des avis pour répondre.", FeedbackRules.BOX_LINK};
+            case "feedback_low" -> new String[] {one ? "Contenu mal noté à revoir" : count + " contenus mal notés à revoir",
+                    "Sa note moyenne passe sous le seuil d’alerte : ouvrez « Contenus à revoir ».", "/espace/avis?onglet=contenus"};
+            case "deletions" -> new String[] {one ? "Suppression de compte en attente" : count + " suppressions de compte en attente",
+                    "Des élèves sont à confier, ou la suppression doit être reprise.", "/espace/utilisateurs?onglet=suppressions"};
+            case "minors" -> new String[] {one ? "Élève de moins de 15 ans sans suiveur"
+                    : count + " élèves de moins de 15 ans sans suiveur",
+                    "Sans suiveur accepté, le compte sera supprimé dans moins de 7 jours.", "/espace/utilisateurs?onglet=mineurs"};
+            case "identity_checks" -> new String[] {one ? "Pièce d’identité à vérifier" : count + " pièces d’identité à vérifier",
+                    "Un suiveur attend la vérification de sa pièce d’identité.", "/espace/utilisateurs?onglet=identites"};
+            case "language_certificates" -> new String[] {one ? "Certificat de langue à vérifier"
+                    : count + " certificats de langue à vérifier",
+                    "Un professeur attend la vérification de son certificat.", "/espace/utilisateurs?onglet=certificats"};
+            case "teacher_applications" -> new String[] {one ? "Nouvelle demande pour devenir professeur"
+                    : count + " nouvelles demandes pour devenir professeur",
+                    "Ouvrez les demandes pour l’accepter ou la refuser.", "/espace/utilisateurs?onglet=demandes"};
+            default -> null;
+        };
+        return text == null ? null : new Todo(recipient, false, "todo_" + kind, text[0], text[1], text[2]);
     }
 
     // --- EVO-135 : présence et regroupement ---------------------------------------------------------------------------
@@ -130,30 +370,42 @@ final class PushRules {
         titles = new ArrayList<>(titles.subList(Math.max(0, titles.size() - SUMMARY_TITLES), titles.size()));
         String tag = "lc-burst-" + started.toEpochSecond();
         boolean urgent = items.stream().anyMatch(Item::urgent);
+        Duration ttl = ttl(items);
         Payload payload;
         if (total == 1) {
             Item item = items.get(0);
             payload = new Payload(item.title(), item.body() == null ? "" : item.body(),
-                    item.link() == null ? "/espace/notifications" : item.link(), tag, urgent, true);
+                    item.link() == null ? "/espace/notifications" : item.link(), tag, urgent, true, ttl);
         } else {
             boolean messages = !continuing && items.stream().allMatch(Item::message);
             List<String> shown = new ArrayList<>(titles).reversed();
             int others = total - shown.size();
             String body = String.join(" · ", shown) + (others > 0 ? " · et " + others + (others > 1 ? " autres" : " autre") : "");
-            String link = messages ? "/espace/messages" : sameLink(items, continuing);
+            // EVO-138 : des messages d'un même groupe ouvrent ce groupe ; de fils différents, la messagerie.
+            String link = sameLink(items, continuing, messages ? "/espace/messages" : "/espace/notifications");
             payload = new Payload(messages ? total + " nouveaux messages" : total + " nouvelles notifications",
-                    ExchangeRules.truncate(body, 240), link, tag, urgent, !continuing);
+                    ExchangeRules.truncate(body, 240), link, tag, urgent, !continuing, ttl);
         }
         return new Grouped(payload, new Burst(started, now, total, List.copyOf(titles)));
     }
 
-    /** Lien commun aux éléments d'une première rafale (le bon écran), sinon la liste des avis. */
-    private static String sameLink(List<Item> items, boolean continuing) {
+    /** Lien commun aux éléments d'une première rafale (le bon écran), sinon {@code fallback}. */
+    private static String sameLink(List<Item> items, boolean continuing, String fallback) {
         String first = items.get(0).link();
         if (continuing || first == null || items.stream().anyMatch(item -> !first.equals(item.link()))) {
-            return "/espace/notifications";
+            return fallback;
         }
         return first;
+    }
+
+    /** Garde la plus longue des éléments envoyés (null : {@link #TTL}) : courte seulement si tous le sont. */
+    private static Duration ttl(List<Item> items) {
+        Duration longest = null;
+        for (Item item : items) {
+            if (item.ttl() == null) return null;
+            if (longest == null || item.ttl().compareTo(longest) > 0) longest = item.ttl();
+        }
+        return longest;
     }
 
     private PushRules() {
