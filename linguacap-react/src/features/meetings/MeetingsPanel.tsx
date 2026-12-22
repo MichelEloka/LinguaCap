@@ -121,7 +121,7 @@ export function MeetingStatsLine({ stats }: { stats: LearnerMeetings['stats'] })
   if (!stats.weeks && !stats.held) return null;
   const share = stats.weeks ? Math.round((stats.weeksWithMeeting / stats.weeks) * 100) : 0;
   return (
-    <div className="mt-stats" aria-label="Régularité des rencontres">
+    <div className="mt-stats" role="group" aria-label="Régularité des rencontres">
       <div className="mt-stat">
         <strong>{stats.weeksWithMeeting}<small> / {stats.weeks} semaine{stats.weeks > 1 ? 's' : ''}</small></strong>
         <span>avec une rencontre (régularité)</span>
@@ -253,8 +253,8 @@ export function MeetingsPanel({ token, learnerId, learnerName }: {
         <Card className="mt-series" title="Rencontres en visio" icon={<Video size={19} />} description={rhythmText(series.terms)}
           action={<Badge tone={seriesStatusLabels[series.status].tone}>{seriesStatusLabels[series.status].label}</Badge>}>
           <ul className="mt-terms">
-            <li><Video size={15} aria-hidden="true" /> {series.link ? <>Visio : <ServiceLabel service={series.service} link={series.link} /></>
-              : party === 'teacher' ? 'Aucun lien de visio pour la série' : 'Le lien de la visio sera ajouté par votre professeur'}</li>
+            {series.link ? <li>Visio : <ServiceLabel service={series.service} link={series.link} /></li>
+              : <li><Video size={15} aria-hidden="true" /> {party === 'teacher' ? 'Aucun lien de visio pour la série' : 'Le lien de la visio sera ajouté par votre professeur'}</li>}
             {series.status === 'paused' && <li><Pause size={15} aria-hidden="true" /> Suspendues depuis le {meetingDay(series.pausedAt ?? series.createdAt)}{series.pauseReason ? ` · Motif : ${series.pauseReason}` : ''}</li>}
           </ul>
           {series.canManage && (

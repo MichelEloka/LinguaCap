@@ -67,7 +67,8 @@
 .mt-time { min-width: 7.5rem; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
 
 .mt-days { display: grid; gap: .25rem; padding: .25rem 1.25rem 1rem; }
-.mt-day h3 { margin: .75rem 0 .1rem; color: var(--ink-2); font-size: var(--text-sm); text-transform: capitalize; }
+.mt-day h3 { margin: .75rem 0 .1rem; color: var(--ink-2); font-size: var(--text-sm); }
+.mt-day h3::first-letter { text-transform: uppercase; }
 
 /* Régularité. */
 .mt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: .75rem; padding: 0 1.25rem 1rem; }
