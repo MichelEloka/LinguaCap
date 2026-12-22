@@ -29,7 +29,7 @@ import org.linguacap.tracking.SchoolRules.View;
 
 /**
  * Règles des écoles dans Suivi (EVO-099 à EVO-101), sans base : visibilité par rôle, fil de l'école, messages entre
- * élèves (jamais pour un élève de moins de 15 ans, des deux côtés), historique d'un élève, fil « teacher » ouvert aux
+ * élèves (à tout âge depuis le 22/12/2026), historique d'un élève, fil « teacher » ouvert aux
  * professeurs de l'école, camarades et classement (ex æquo, élèves retirés), semaine de Paris, points, noms, assemblage
  * des camarades avec un faux Apprentissage.
  */
