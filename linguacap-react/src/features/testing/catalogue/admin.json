@@ -933,6 +933,44 @@
       "condition": "Droit « Vérifier les certificats de langue »"
     },
     {
+      "id": "admin.certificats.exemption-sans-droit",
+      "area": "certificats",
+      "title": "Exemption du certificat : sans le droit, pas de bouton",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Avec un administrateur qui n’a pas le droit « Exempter un professeur du certificat », ouvrir la fiche d’un professeur sans certificat vérifié.",
+        "Lire la section « Exemption du certificat »."
+      ],
+      "expected": "La section montre « Professeur en attente de certificat » et l’état de son certificat, sans bouton « Exempter du certificat » ; elle indique : « Il vous faut le droit « Exempter un professeur du certificat », que le supra ou le chef administrateur peut vous donner. »",
+      "condition": "Administrateur sans le droit « Exempter un professeur du certificat » ; un professeur sans certificat vérifié"
+    },
+    {
+      "id": "admin.certificats.exempter",
+      "area": "certificats",
+      "title": "Exempter un professeur du certificat jusqu’à un niveau choisi",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un professeur sans certificat vérifié, section « Exemption du certificat », puis cliquer « Exempter du certificat ».",
+        "Cliquer « Continuer » sans rien choisir, puis choisir le niveau le plus haut qu’il peut enseigner (A1 à B2) et cliquer de nouveau sans motif.",
+        "Saisir un motif, cliquer « Continuer », relire la confirmation puis cliquer « Confirmer l’exemption »."
+      ],
+      "expected": "Sans niveau : « Choisissez le niveau le plus haut que ce professeur peut enseigner. » ; sans motif : « Indiquez le motif de l’exemption : il est gardé dans le journal de l’administration. ». Ensuite « … est exempté du certificat jusqu’au niveau X. » ; la section affiche « Exempté jusqu’au niveau X, par … le … », les niveaux A1 à X et le motif. Le professeur reçoit un avis, ses élèves apprennent que son titre est acquis ; l’action et son motif figurent au « Journal ».",
+      "condition": "Supra administrateur, chef administrateur ou droit « Exempter un professeur du certificat »"
+    },
+    {
+      "id": "admin.certificats.retirer-exemption",
+      "area": "certificats",
+      "title": "Retirer l’exemption du certificat d’un professeur",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un professeur exempté, section « Exemption du certificat ».",
+        "Avec un administrateur qui n’est ni chef ni supra : constater l’absence du bouton « Retirer l’exemption ».",
+        "En chef ou supra administrateur : cliquer « Retirer l’exemption », valider sans motif, puis saisir un motif et valider."
+      ],
+      "expected": "Sans être chef ou supra : « Seul le chef ou le supra administrateur peut retirer l’exemption. ». Sans motif : « Indiquez le motif du retrait de l’exemption. ». Ensuite « L’exemption de … est retirée. » ; la section redevient « Professeur en attente de certificat » (ou « Titre acquis par son certificat ») et « Exemptions retirées (1) » garde l’exemption, ses auteurs et les motifs. Le professeur reçoit un avis ; ses élèves le gardent.",
+      "condition": "Un professeur exempté du certificat"
+    },
+    {
       "id": "admin.messages.boite",
       "area": "messages",
       "title": "Consulter la boîte de réception",

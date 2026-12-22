@@ -144,9 +144,10 @@
 /* EVO-142 : exemption du certificat d'un professeur (fiche de l'administration). */
 .lcert-exempt-panel { display: grid; gap: .65rem; min-width: 0; }
 .lcert-exempt-state { display: grid; justify-items: start; gap: .4rem; min-width: 0; }
-.lcert-exempt-state p { margin: 0; overflow-wrap: anywhere; }
-.lcert-exempt-reason { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.lcert-exempt-state p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
+.lcert-exempt-state p strong { color: var(--ink); }
+.lcert-exempt-reason { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
 .lcert-exempt-label { color: var(--ink); font-weight: 600; }
-.lcert-exempt-history summary { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); cursor: pointer; }
+.lcert-exempt-history summary { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font-size: var(--text-sm); cursor: pointer; }
 .lcert-exempt-history ul { display: grid; gap: .4rem; margin: .5rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: var(--text-sm); }
 .lcert-exempt-history li { overflow-wrap: anywhere; }

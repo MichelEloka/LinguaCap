@@ -764,6 +764,18 @@
       ],
       "expected": "La carte indique le nombre de rencontres tenues, la date de la dernière et le dernier compte rendu du professeur ; elle n’apparaît pas pour un élève de 15 ans ou plus.",
       "condition": "suiveur d’un élève de moins de 15 ans"
+    },
+    {
+      "id": "follower.synthese.professeur-en-attente",
+      "area": "synthese",
+      "title": "« Professeur en attente de certificat » dans la synthèse",
+      "where": "/espace/suivi",
+      "steps": [
+        "Ouvrir la synthèse d’un élève suivi.",
+        "Lire « Professeur : … » dans l’en-tête."
+      ],
+      "expected": "Si le professeur de l’élève n’a pas encore son titre, « Professeur en attente de certificat » suit son nom ; la mention disparaît dès que le titre est acquis.",
+      "condition": "Élève suivi dont le professeur n’a pas de certificat de langue vérifié"
     }
   ]
 }
