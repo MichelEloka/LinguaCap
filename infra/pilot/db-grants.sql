@@ -170,4 +170,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.feedback, tracking.feedback_rep
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.schools, tracking.school_members, tracking.account_flags,
     tracking.activity_log, tracking.ranking_settings, tracking.wall_posts, tracking.peer_messages, tracking.peer_reads
     TO lingua_tracking;
+-- Lot A, EVO-120 et EVO-126 (20270101000100 à 20270101000400) : classes d'Identités (gardées à l'effacement, sort G)
+-- et leurs membres (sort E) ; classes projetées dans Suivi (sort G) et leurs membres (sort E).
+GRANT SELECT, INSERT, UPDATE ON identity.classes TO lingua_identity;
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.class_members TO lingua_identity;
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.classes, tracking.class_members TO lingua_tracking;
 COMMIT;

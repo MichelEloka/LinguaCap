@@ -120,9 +120,10 @@ public class ProgressResource {
         for (UUID learnerId : learnerIds) {
             ActivePath path = paths.get(learnerId);
             if (path == null) continue;
-            Count count = count(steps.getOrDefault(path.id(), List.of()), projected.getOrDefault(path.id(), Map.of()));
-            progress.add(new LearnerProgress(learnerId, path.targetLevel(), path.startLevel(), count.done(),
-                    count.planned(), percent(count.done(), count.planned())));
+            List<StepCount> pathSteps = steps.getOrDefault(path.id(), List.of());
+            Count count = count(pathSteps, projected.getOrDefault(path.id(), Map.of()));
+            progress.add(new LearnerProgress(learnerId, path.targetLevel(), path.startLevel(), currentLevel(pathSteps),
+                    count.done(), count.planned(), percent(count.done(), count.planned())));
         }
         return progress;
     }
@@ -176,6 +177,20 @@ public class ProgressResource {
         return new Count(done, planned);
     }
 
+    /**
+     * Niveau en cours (EVO-120, classes « par niveau atteint ») : même règle que {@link LearnerPathsResource#currentLevel},
+     * sur les niveaux dans l'ordre des rangs : niveau de l'étape active ; sans étape active, le premier niveau prévu ;
+     * sinon null.
+     */
+    static String currentLevel(List<StepCount> steps) {
+        String planned = null;
+        for (StepCount step : steps) {
+            if ("active".equals(step.status())) return step.levelCode();
+            if (planned == null && "planned".equals(step.status())) planned = step.levelCode();
+        }
+        return planned;
+    }
+
     /** round(100 × terminées / prévues), 0 sans séance prévue, 100 au plus. */
     static int percent(int done, int planned) {
         if (planned <= 0) return 0;
@@ -191,7 +206,10 @@ public class ProgressResource {
 
     public record ProgressRequest(List<String> learnerIds) {}
 
-    /** Avancement d'un élève sur son parcours en cours (progressPercent : 0 à 100). */
-    public record LearnerProgress(UUID learnerId, String targetLevel, String startLevel, int sessionsDone,
-                                  int sessionsPlanned, int progressPercent) {}
+    /**
+     * Avancement d'un élève sur son parcours en cours (progressPercent : 0 à 100) ; currentLevel : niveau en cours
+     * (EVO-120, ajout compatible : étape active, sinon premier niveau prévu), ou null.
+     */
+    public record LearnerProgress(UUID learnerId, String targetLevel, String startLevel, String currentLevel,
+                                  int sessionsDone, int sessionsPlanned, int progressPercent) {}
 }
