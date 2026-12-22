@@ -3850,6 +3850,8 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-streak', import('./mock-streak')), load('mock-presence', import('./mock-presence')),
     // EVO-119 : aide contextuelle (routes propres) ; EVO-130 : statistiques de l'élève (routes propres).
     load('mock-help', import('./mock-help')), load('mock-stats', import('./mock-stats')),
+    // Lot C (EVO-122, EVO-126) : quiz en direct et quiz partagés de l'école (routes propres).
+    load('mock-live-quiz', import('./mock-live-quiz')),
     load('mock-instructions', import('./mock-instructions')),
   ]).then((lists) => lists.flat());
   return extensionRoutes;
