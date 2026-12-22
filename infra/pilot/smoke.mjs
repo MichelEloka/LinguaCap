@@ -6343,6 +6343,100 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'parcours d’élève clos, certificats gardés, avis.');
 }
 
+// Exemption du certificat (EVO-142, décisions du 22/12/2026) : élève rattaché à un professeur sans titre prévenu une fois
+// (« Professeur en attente de certificat » sur sa carte et dans l'annuaire, à la place de « Certifié ») ; droit
+// certificates.exempt (chef par défaut, délégué puis retiré ; 403 sans lui), niveau et motif contrôlés (400), compte qui
+// n'est pas professeur (409) ; exemption jusqu'au B1 : titre acquis, niveaux A1 à B1 (profil limité), élève prévenu, une
+// seule exemption à la fois (409) ; journal avec le motif ; retrait réservé au chef ou au supra (403), motif exigé, retour
+// au statut du délai sans nouvel avis à l'élève ; avis au professeur ; export.
+{
+  const untitled = await createStaff('v7-prof-exempte', 'teacher');
+  await put('/me/teacher-profile', untitled.token, v7Profile);
+  const pupil = await v4Learner('v7-eleve-exempte', untitled.id);
+  const route = `/admin/teachers/${untitled.id}/certificate-exemption`;
+  const reason = 'Recette EVO-142 : professeur d’allemand diplômé, certificat déjà contrôlé par l’école.';
+  const outboxCount = (type, subjectId) => localQuery(local.container, `select count(*) from identity.outbox_events
+    where type = '${type}' and subject_id = '${subjectId}';`);
+
+  // 1. Titre en attente : carte du professeur de l'élève, fiche de l'annuaire sans « Certifié » ; avis une seule fois
+  //    (rattachement, puis le traitement quotidien ne le renvoie pas).
+  assert.equal((await api('/me/teacher', pupil.token)).certificatePending, true, 'Carte : professeur en attente de certificat');
+  const seeker = await v4Learner('v7-eleve-annuaire-exemption');
+  const listed = (await api('/teachers', seeker.token)).teachers.find((item) => item.id === untitled.id);
+  assert.deepEqual([listed?.certificatePending, listed?.certification ?? null], [true, null], 'Annuaire : la mention, sans « Certifié »');
+  await runDaily();
+  assert.equal(outboxCount('identity.teacher_title_pending', pupil.id), '1', 'Avis « en attente » une seule fois');
+
+  // 2. Lecture par toute l'administration ; exemption : droit certificates.exempt (403 sans lui), contrôles (400, 409).
+  v7Chief(true);
+  let state = await api(route, admin.token);
+  assert.deepEqual([state.exemption, state.history, state.canExempt, state.canRevoke, state.teaching?.status],
+    [null, [], false, false, 'missing'], 'État lu sans le droit');
+  await post(route, admin.token, { levelCode: 'B1', reason }, 403);
+  await post(route, chief.token, { levelCode: 'C1', reason }, 400);
+  await post(route, chief.token, { levelCode: 'B1', reason: '   ' }, 400);
+  await api(`/admin/teachers/${pupil.id}/certificate-exemption`, chief.token, { status: 409 });
+  assert.equal((await api(route, chief.token)).canExempt, true, 'Le chef a le droit par défaut');
+
+  // 3. Droit délégué par le chef : l'administrateur exempte jusqu'au B1 ; une seule exemption à la fois.
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: [...adminDefaults, 'certificates.exempt'] });
+  state = await post(route, admin.token, { levelCode: 'b1', reason });
+  assert.deepEqual([state.exemption?.levelCode, state.exemption?.teachableLevels, state.exemption?.reason, state.canExempt,
+    state.canRevoke, state.teaching?.status, state.teaching?.exemptUpTo],
+  ['B1', ['A1', 'A2', 'B1'], reason, false, false, 'qualified', 'B1'], 'Exempté jusqu’au B1, retrait réservé au chef');
+  await post(route, admin.token, { levelCode: 'A2', reason }, 409);
+  // Retrait : ni l'administrateur qui a le droit (403), ni sans motif (400).
+  await post(`${route}/revoke`, admin.token, { reason: 'Essai.' }, 403);
+  await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: adminDefaults });
+
+  // 4. Titre acquis : niveaux A1 à B1 (profil limité), plus de mention, élève prévenu.
+  let teaching = (await api('/me', untitled.token)).teaching;
+  assert.deepEqual([teaching.status, teaching.level, teaching.exemptUpTo, teaching.teachableLevels],
+    ['qualified', null, 'B1', ['A1', 'A2', 'B1']], 'Exemption : niveaux A1 à B1');
+  assert.equal((await put('/me/teacher-profile', untitled.token, { ...v7Profile, levels: ['A1', 'B2'] }, 400)).message,
+    'Votre exemption du certificat vous permet d’enseigner jusqu’au niveau B1.');
+  assert.equal((await api('/me/teacher', pupil.token)).certificatePending, false, 'Titre acquis : plus de mention');
+  assert.equal(outboxCount('identity.teacher_title_acquired', pupil.id), '1', 'Élève prévenu du titre acquis');
+
+  // 5. Retrait par le chef, motif exigé : retour au statut du délai, élève gardé et sans nouvel avis.
+  await post(`${route}/revoke`, chief.token, { reason: '' }, 400);
+  state = await post(`${route}/revoke`, chief.token, { reason: 'Recette EVO-142 : exemption retirée.' });
+  assert.deepEqual([state.exemption, state.history.length, state.history[0]?.revokedReason, state.teaching?.status],
+    [null, 1, 'Recette EVO-142 : exemption retirée.', 'missing'], 'Retrait gardé dans l’historique');
+  await post(`${route}/revoke`, chief.token, { reason: 'Encore.' }, 409);
+  v7Chief(false);
+  teaching = (await api('/me', untitled.token)).teaching;
+  assert.deepEqual([teaching.status, Boolean(teaching.deadline), teaching.exemptUpTo ?? null], ['missing', true, null], 'Délai retrouvé');
+  const card = await api('/me/teacher', pupil.token);
+  assert.deepEqual([card.id, card.certificatePending], [untitled.id, true], 'Élève gardé, mention revenue');
+  await runDaily();
+  assert.equal(outboxCount('identity.teacher_title_pending', pupil.id), '1', 'Pas de nouvel avis à l’élève après le retrait');
+
+  // 6. Avis, journal avec le motif, export du professeur.
+  await runJob();
+  await runJob('notifications');
+  const pupilNotices = await v3Notices(pupil.token);
+  assert.ok(pupilNotices.some((item) => item.kind === 'teacher_title_pending' && item.link === '/espace/contrat'), 'Avis « en attente »');
+  assert.ok(pupilNotices.some((item) => item.kind === 'teacher_title_acquired'), 'Avis « titre acquis »');
+  const teacherNotices = await v3Notices(untitled.token);
+  assert.ok(teacherNotices.some((item) => item.kind === 'teacher_certificate_exempted'), 'Avis de l’exemption');
+  assert.ok(teacherNotices.some((item) => item.kind === 'teacher_certificate_exemption_revoked'), 'Avis du retrait');
+  const logged = (await api(`/admin/journal?actorId=${admin.id}`, chief.token)).entries
+    .find((item) => item.action === 'identity.teacher_certificate_exempted');
+  assert.match(logged?.summary ?? '', /^a exempté un professeur du certificat de langue \(niveaux A1 à B1\), motif : « Recette EVO-142/,
+    'Journal : exemption et motif');
+  const download = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${untitled.token}` },
+    signal: AbortSignal.timeout(20_000) });
+  assert.equal(download.status, 200);
+  const exported = JSON.stringify(await download.json());
+  assert.ok(exported.includes('"certificateExemptions"') && exported.includes('Recette EVO-142 : exemption retirée.'),
+    'Export : exemptions du professeur');
+  console.log('Recette de l’exemption du certificat réussie · élève prévenu une fois, mention sur la carte et dans l’annuaire, '
+    + 'droit certificates.exempt (403 sans lui, délégué), contrôles, exemption jusqu’au B1 (niveaux A1 à B1, profil limité), '
+    + 'titre acquis et élève prévenu, une exemption à la fois, retrait par le chef seulement avec motif, délai retrouvé sans '
+    + 'nouvel avis, avis du professeur, journal avec le motif, export.');
+}
+
 // Aide contextuelle (EVO-119) : choix gardés par compte (« plus tard » : retour dans quatre jours ; « je maîtrise déjà » :
 // jamais), choix remplacé, aide coupée (choix gardés) puis « Revoir toutes les aides », contrôles (400 ; identifiant refusé
 // par la passerelle : 404), choix propres à chaque compte, professeur, export des données.

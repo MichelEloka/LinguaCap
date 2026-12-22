@@ -411,3 +411,7 @@
   .study-activity-ask { width: 100%; margin-left: 0; padding-top: 0; }
   .study-activity-ask .ex-ask-toggle { width: 100%; justify-content: center; min-height: 40px; }
 }
+
+/* EVO-142 : « Professeur en attente de certificat » à côté du nom du professeur dans la liste et l'en-tête d'un fil. */
+.ex-row-title-pending { justify-self: start; margin-top: .1rem; }
+.ex-thread-title-pending { margin-left: .35rem; }

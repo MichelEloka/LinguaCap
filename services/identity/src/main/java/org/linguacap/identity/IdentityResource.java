@@ -267,7 +267,11 @@ public class IdentityResource {
         return origin;
     }
 
-    /** Professeur référent de l'élève connecté, ou null pour un élève autonome. */
+    /**
+     * Professeur référent de l'élève connecté, ou null pour un élève autonome. certificatePending (EVO-142) : son titre
+     * de professeur n'est pas encore acquis (ni certificat vérifié ni exemption) : l'élève voit « Professeur en attente
+     * de certificat » à côté de son nom.
+     */
     @GET
     @Path("/me/teacher")
     public JsonNode teacher() {
@@ -280,8 +284,11 @@ public class IdentityResource {
         if (teacher == null) return NullNode.getInstance();
         TeacherProfile profile = store.teacherProfile(teacher.id());
         if (profile == null) profile = TeacherProfile.EMPTY;
+        CertificateRules.Qualification qualification = certificates == null ? null
+                : certificates.qualification(teacher.id());
         return json.valueToTree(new TeacherCard(teacher.id(), teacher.displayName(), profile.bio(),
-                profile.gradingDelayHours(), profile.languages(), teacher.photoUrl()));
+                profile.gradingDelayHours(), profile.languages(), teacher.photoUrl(),
+                qualification != null && qualification.titlePending()));
     }
 
     /**
@@ -489,10 +496,12 @@ public class IdentityResource {
      * certificat valide ou vérifié (B1 au moins), ou null ; teachableLevels : niveaux qu'il peut enseigner (strictement
      * inférieurs au certificat, jusqu'au B2 ; tous pendant le délai des professeurs déjà inscrits ; aucun sans certificat
      * après le délai) ; status qualified, pending (certificat externe à vérifier), missing ou expired (délai passé) ;
-     * deadline : fin du délai de 30 jours des professeurs déjà inscrits à la mise en production, ou null.
+     * deadline : fin du délai de 30 jours des professeurs déjà inscrits à la mise en production, ou null ; exemptUpTo
+     * (EVO-142) : niveau maximal de son exemption du certificat en cours (A1 à B2 : il enseigne de A1 à ce niveau
+     * inclus), ou null ; avec un certificat, les niveaux enseignables sont les plus étendus des deux.
      */
     public record TeachingQualification(String level, String source, List<String> teachableLevels, String status,
-                                        String deadline) {}
+                                        String deadline, String exemptUpTo) {}
 
     /**
      * Téléphone du compte (EVO-096). number : numéro vérifié (E.164), ou null ; pending : numéro auquel un code a été
@@ -576,6 +585,7 @@ public class IdentityResource {
                 true);
     }
 
+    /** certificatePending (EVO-142) : titre de professeur pas encore acquis (ni certificat vérifié ni exemption). */
     public record TeacherCard(UUID id, String displayName, String bio, Integer gradingDelayHours,
-                              List<String> languages, String photoUrl) {}
+                              List<String> languages, String photoUrl, boolean certificatePending) {}
 }

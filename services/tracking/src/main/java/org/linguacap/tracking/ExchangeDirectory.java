@@ -65,11 +65,20 @@ class ExchangeDirectory {
 
     /**
      * Lien de suivi vu par Identités (route interne, sans adresse) : état servi aux autres services (« active » seulement
-     * si les deux comptes sont actifs), relation, lien imposé, dates, noms et photos des deux comptes.
+     * si les deux comptes sont actifs), relation, lien imposé, dates, noms et photos des deux comptes ;
+     * teacherCertificatePending (EVO-142, route {@code /follow} seulement) : le professeur de l'élève n'a pas encore son
+     * titre (faux s'il est absent : Identités pas encore déployé).
      */
     record FollowLink(UUID linkId, UUID learnerId, UUID followerId, String status, String relation, boolean imposed,
                       String since, String endedAt, String learnerName, String learnerPhotoUrl, String learnerLanguageId,
-                      String followerName, String followerPhotoUrl) {
+                      String followerName, String followerPhotoUrl, boolean teacherCertificatePending) {
+        FollowLink(UUID linkId, UUID learnerId, UUID followerId, String status, String relation, boolean imposed,
+                   String since, String endedAt, String learnerName, String learnerPhotoUrl, String learnerLanguageId,
+                   String followerName, String followerPhotoUrl) {
+            this(linkId, learnerId, followerId, status, relation, imposed, since, endedAt, learnerName, learnerPhotoUrl,
+                    learnerLanguageId, followerName, followerPhotoUrl, false);
+        }
+
         boolean active() {
             return "active".equals(status);
         }
@@ -273,7 +282,7 @@ class ExchangeDirectory {
         return new FollowLink(linkId, learner, follower, node.path("status").asText(""), text(node, "relation"),
                 node.path("imposed").asBoolean(false), text(node, "since"), text(node, "endedAt"), text(node, "learnerName"),
                 text(node, "learnerPhotoUrl"), text(node, "learnerLanguageId"), text(node, "followerName"),
-                text(node, "followerPhotoUrl"));
+                text(node, "followerPhotoUrl"), node.path("teacherCertificatePending").asBoolean(false));
     }
 
     /** Noms et photos lus dans les liens, retenus pour nommer les auteurs des fils. */

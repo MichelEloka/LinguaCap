@@ -235,6 +235,77 @@ public class CertificateResource {
         return certificates.revoke(canonical, caller.id(), reason, accounts.requestId()).publicView();
     }
 
+    // ---- Exemption du certificat (EVO-142) ----
+
+    /**
+     * Exemption d'un professeur vue par l'administration (tout administrateur) : qualification, exemption en cours et
+     * historique, et ce que l'appelant peut faire (canExempt : droit certificates.exempt ; canRevoke : chef ou supra
+     * administrateur). 404 pour un compte inconnu ou effacé, 409 pour un compte qui n'est pas professeur.
+     */
+    @GET
+    @Path("/admin/teachers/{teacherId}/certificate-exemption")
+    public TeacherExemption exemption(@PathParam("teacherId") UUID teacherId) {
+        Account caller = accounts.requireAdmin();
+        return exemptionOf(caller, exemptionTarget(caller, teacherId));
+    }
+
+    /**
+     * Exempte le professeur du certificat (droit certificates.exempt) : levelCode (A1 à B2, plus haut niveau enseigné,
+     * inclus) et reason (motif obligatoire, 500 caractères au plus). 409 si une exemption est déjà en cours.
+     */
+    @POST
+    @Path("/admin/teachers/{teacherId}/certificate-exemption")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public TeacherExemption exempt(@PathParam("teacherId") UUID teacherId, ExemptionRequest request) {
+        Account caller = accounts.requireAdmin();
+        AdminRights.require(caller, AdminRights.CERTIFICATES_EXEMPT);
+        Account teacher = exemptionTarget(caller, teacherId);
+        String level = CertificateRules.exemptionLevel(request == null ? null : request.levelCode());
+        String reason = CertificateRules.reason(request == null ? null : request.reason(),
+                "Indiquez le motif de l’exemption.");
+        certificates.exempt(teacher, caller.id(), level, reason, accounts.requestId());
+        return exemptionOf(caller, teacher);
+    }
+
+    /**
+     * Retire l'exemption en cours (chef ou supra administrateur seulement, 403 sinon), avec un motif obligatoire : le
+     * professeur repasse au statut de ses certificats et de son délai. 409 sans exemption en cours.
+     */
+    @POST
+    @Path("/admin/teachers/{teacherId}/certificate-exemption/revoke")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public TeacherExemption revokeExemption(@PathParam("teacherId") UUID teacherId,
+                                            IdentityCheckResource.Refusal body) {
+        Account caller = accounts.requireAdmin();
+        if (!AdminRights.chiefOrSuper(caller)) throw HttpError.forbidden(CertificateRules.EXEMPT_FORBIDDEN);
+        Account teacher = exemptionTarget(caller, teacherId);
+        String reason = CertificateRules.reason(body == null ? null : body.reason(),
+                "Indiquez le motif du retrait de l’exemption.");
+        certificates.revokeExemption(teacher.id(), caller.id(), reason, accounts.requestId());
+        return exemptionOf(caller, teacher);
+    }
+
+    private Account exemptionTarget(Account caller, UUID teacherId) {
+        Account target = identities.findAccount(teacherId);
+        if (target == null || target.erased() || !AdminRights.sees(caller, target)) {
+            throw HttpError.notFound("Compte introuvable.");
+        }
+        if (!target.is("teacher")) throw HttpError.conflict("Seul un professeur peut être exempté du certificat de langue.");
+        return target;
+    }
+
+    private TeacherExemption exemptionOf(Account caller, Account teacher) {
+        List<CertificateStore.Exemption> exemptions = certificates.exemptions(teacher.id());
+        CertificateStore.Exemption current = !exemptions.isEmpty() && exemptions.get(0).current() ? exemptions.get(0)
+                : null;
+        CertificateRules.Qualification qualification = certificates.qualification(teacher.id());
+        return new TeacherExemption(teacher.id(), teacher.displayName(),
+                qualification == null ? null : qualification.view(), current == null ? null : current.view(),
+                exemptions.stream().map(CertificateStore.Exemption::view).toList(),
+                current == null && !teacher.pending() && AdminRights.can(caller, AdminRights.CERTIFICATES_EXEMPT),
+                current != null && AdminRights.chiefOrSuper(caller));
+    }
+
     // ---- Commun ----
 
     private Account verifier() {
@@ -294,10 +365,13 @@ public class CertificateResource {
     public record IssueRequest(UUID learnerId, String levelCode, UUID examAttemptId, String examTitle,
                                List<SkillRequest> skills) {}
 
-    /** Qualification servie aux autres services (voir {@link CertificateRules.Qualification}). */
+    /**
+     * Qualification servie aux autres services (voir {@link CertificateRules.Qualification}) ; exemptUpTo : niveau
+     * maximal de l'exemption du certificat en cours (EVO-142), ou null.
+     */
     public record InternalTeaching(UUID teacherId, String role, String level, String source, List<String> teachableLevels,
                                    String status, String deadline, boolean restricted, boolean acceptsNewLearners,
-                                   String levelMessage, String newLearnerMessage) {}
+                                   String levelMessage, String newLearnerMessage, String exemptUpTo) {}
 
     /** Certificat du compte : LinguaKlar ({@link MyLinguaklarCertificate}) ou externe ({@link MyExternalCertificate}). */
     public interface MyCertificate {}
@@ -339,4 +413,24 @@ public class CertificateResource {
                                    String levelCode, String certificateNumber, String issuedOn, String submittedAt,
                                    String status, String verifyUrl, List<String> checks, boolean fileAvailable,
                                    String decidedAt, String refusalReason) {}
+
+    /** Demande d'exemption : levelCode A1 à B2 (plus haut niveau enseigné, inclus), reason obligatoire. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record ExemptionRequest(String levelCode, String reason) {}
+
+    /**
+     * Exemption du certificat (EVO-142) : teachableLevels (A1 jusqu'à levelCode inclus), auteur (grantedByName,
+     * « L’équipe LinguaKlar » pour le supra administrateur, null s'il a été effacé) ; revokedAt, revokedByName et
+     * revokedReason si elle a été retirée.
+     */
+    public record ExemptionView(UUID id, String levelCode, List<String> teachableLevels, String reason, String grantedAt,
+                                String grantedByName, String revokedAt, String revokedByName, String revokedReason) {}
+
+    /**
+     * Exemption d'un professeur vue par l'administration : teaching (qualification, exemption comprise), exemption en
+     * cours ou null, history (toutes, la plus récente d'abord), canExempt et canRevoke pour l'appelant.
+     */
+    public record TeacherExemption(UUID teacherId, String teacherName, IdentityResource.TeachingQualification teaching,
+                                   ExemptionView exemption, List<ExemptionView> history, boolean canExempt,
+                                   boolean canRevoke) {}
 }

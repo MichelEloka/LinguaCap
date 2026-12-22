@@ -1805,6 +1805,21 @@
       "condition": "Parcours terminé"
     },
     {
+      "id": "learner.contrat.professeur-en-attente",
+      "area": "contrat",
+      "title": "« Professeur en attente de certificat » à côté du nom de son professeur",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui » et lire la ligne « Votre professeur : … ».",
+        "Ouvrir « Mes messages » : la conversation avec son professeur, puis son en-tête.",
+        "Ouvrir « Mon contrat », carte « Votre professeur ».",
+        "Ouvrir la cloche."
+      ],
+      "expected": "Tant que son professeur n’a pas son titre (certificat de langue vérifié ou exemption), « Professeur en attente de certificat » suit son nom à l’accueil, dans la messagerie (liste et en-tête) et au contrat. La cloche contient « Votre professeur est en attente de certificat » (une seule fois), puis « Votre professeur a obtenu son titre » : la mention disparaît partout.",
+      "condition": "Élève rattaché à un professeur sans certificat de langue vérifié",
+      "only": "suivi"
+    },
+    {
       "id": "learner.professeurs.menu",
       "area": "professeurs",
       "title": "Voir l’entrée « Professeurs » dans le menu",
@@ -1986,6 +2001,18 @@
       ],
       "expected": "Chaque fiche porte « Certifié niveau · organisme » ; aucun professeur sans certificat vérifié n’apparaît. La section « Certificats » montre l’organisme, le niveau, « Obtenu en … » et « Vérifié par LinguaKlar », jamais le numéro ni le scan.",
       "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.en-attente-certificat",
+      "area": "professeurs",
+      "title": "Annuaire : professeur en attente de certificat",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Ouvrir « Professeurs ».",
+        "Repérer une fiche marquée « Professeur en attente de certificat », puis cliquer « Voir la fiche »."
+      ],
+      "expected": "La fiche d’un professeur dont le certificat n’est pas encore vérifié porte « Professeur en attente de certificat » à la place de « Certifié … », sur la carte comme dans la fiche complète ; les autres gardent leur mention « Certifié B2 · Goethe-Institut »…",
+      "condition": "Un professeur sans certificat vérifié qui accueille de nouveaux élèves (dans ses 30 jours)"
     },
     {
       "id": "learner.ecole.rejoindre-code",

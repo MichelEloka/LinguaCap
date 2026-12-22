@@ -82,6 +82,8 @@ public class Gateway {
     private static final String ADMIN_CERTIFICATE = "admin/language-certificates/" + UUID_PATH;
     /** Demande « Devenir professeur » décidée par l'administration. */
     private static final String TEACHER_APPLICATION = "admin/teacher-applications/" + UUID_PATH;
+    /** EVO-142 : exemption du certificat d'un professeur (administration). */
+    private static final String CERTIFICATE_EXEMPTION = "admin/teachers/" + UUID_PATH + "/certificate-exemption";
     /**
      * Code d'un certificat LinguaKlar lu sans session : lettres, chiffres, tirets et espaces (saisie tolérée) ; Identités le
      * normalise et en vérifie la forme. Dans l'adresse d'un retrait (administration) : sans espace.
@@ -614,6 +616,8 @@ public class Gateway {
             if (path.equals("me/certificates") || path.matches("users/" + UUID_PATH + "/certificates")
                     || path.equals("me/teacher-application") || path.equals("admin/language-certificates")
                     || path.matches(ADMIN_CERTIFICATE + "/file") || path.equals("admin/teacher-applications")) return identity;
+            // EVO-142 : exemption du certificat d'un professeur (administration).
+            if (path.matches(CERTIFICATE_EXEMPTION)) return identity;
             // EVO-119 (Suivi) : choix d'aide contextuelle du compte ; EVO-130 : statistiques de l'élève.
             if (path.equals("help") || path.equals("tracking/stats")) return tracking;
         }
@@ -748,6 +752,8 @@ public class Gateway {
                     || path.equals("me/teacher-application") || path.matches(TEACHER_APPLICATION + "/(approve|refuse)")) {
                 return identity;
             }
+            // EVO-142 : exemption du certificat d'un professeur et son retrait (administration).
+            if (path.matches(CERTIFICATE_EXEMPTION) || path.matches(CERTIFICATE_EXEMPTION + "/revoke")) return identity;
             // EVO-119 (Suivi) : « Revoir toutes les aides ».
             if (path.equals("help/reset")) return tracking;
         }

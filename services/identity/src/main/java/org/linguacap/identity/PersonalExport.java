@@ -570,6 +570,37 @@ class PersonalExport {
                 }
             }
         }
+        // Exemptions du certificat du professeur (EVO-142) : niveau, motif, dates (l'auteur reste interne).
+        ArrayNode exemptions = document.putArray("certificateExemptions");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select level_code, reason, granted_at, revoked_at, revoked_reason from identity.certificate_exemptions
+                where teacher_id = ? order by granted_at
+                """)) {
+            query.setObject(1, userId);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    exemptions.addObject().put("levelCode", rows.getString("level_code"))
+                            .put("reason", rows.getString("reason")).put("grantedAt", text(rows, "granted_at"))
+                            .put("revokedAt", text(rows, "revoked_at"))
+                            .put("revokedReason", rows.getString("revoked_reason"));
+                }
+            }
+        }
+        // Avis reçus par l'élève sur le titre de son professeur (EVO-142).
+        ArrayNode titleNotices = document.putArray("teacherTitleNotices");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select p.display_name as teacher_name, n.sent_at from identity.teacher_title_notices n
+                left join identity.profiles p on p.id = n.teacher_id and p.status <> 'erased'
+                where n.learner_id = ? order by n.sent_at
+                """)) {
+            query.setObject(1, userId);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    titleNotices.addObject().put("teacherName", rows.getString("teacher_name"))
+                            .put("sentAt", text(rows, "sent_at"));
+                }
+            }
+        }
         ArrayNode applications = document.putArray("teacherApplications");
         try (PreparedStatement query = connection.prepareStatement("""
                 select motivation, languages, level_code, status, submitted_at, decided_at, refusal_reason

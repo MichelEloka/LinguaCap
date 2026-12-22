@@ -19725,6 +19725,138 @@
           }
         }
       }
+    },
+    "/admin/teachers/{teacherId}/certificate-exemption": {
+      "get": {
+        "operationId": "getTeacherCertificateExemption",
+        "summary": "Exemption du certificat d’un professeur (administration)",
+        "description": "EVO-142. Tout administrateur : qualification du professeur (exemption comprise), exemption en cours et historique, et ce que l’appelant peut faire (canExempt : droit certificates.exempt ; canRevoke : chef ou supra administrateur). 404 pour un compte inconnu ou effacé, 409 pour un compte qui n’est pas professeur.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exemption du professeur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherExemption"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "exemptTeacherFromCertificate",
+        "summary": "Exempter un professeur du certificat de langue (administration)",
+        "description": "EVO-142. Droit certificates.exempt (supra et chef administrateur par défaut, délégable). Le titre de professeur est acquis : il enseigne de A1 jusqu’au niveau choisi inclus (la règle « strictement inférieur » des certificats ne s’applique pas) et accueille de nouveaux élèves. Motif obligatoire (500 caractères au plus), tracé dans le journal « qui a fait quoi ». 400 (niveau hors A1 à B2, motif manquant), 403 sans le droit, 404, 409 (pas professeur, inscription en attente, exemption déjà en cours). Événement identity.teacher_certificate_exempted (avis teacher_certificate_exempted au professeur) ; si le titre vient d’être acquis, identity.teacher_title_acquired pour chaque élève actuel (avis teacher_title_acquired).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateExemptionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Professeur exempté",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherExemption"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/teachers/{teacherId}/certificate-exemption/revoke": {
+      "post": {
+        "operationId": "revokeTeacherCertificateExemption",
+        "summary": "Retirer l’exemption du certificat d’un professeur (chef ou supra administrateur)",
+        "description": "EVO-142. Chef ou supra administrateur seulement (403 sinon, même avec certificates.exempt). Motif obligatoire, tracé dans le journal. Le professeur repasse au statut de ses certificats et de son délai ; ses élèves le gardent. 409 sans exemption en cours. Événement identity.teacher_certificate_exemption_revoked (avis teacher_certificate_exemption_revoked au professeur, sans le motif).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Exemption retirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherExemption"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -27108,6 +27240,10 @@
               "null"
             ],
             "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+          },
+          "certificatePending": {
+            "type": "boolean",
+            "description": "EVO-142 : le professeur n’a pas encore son titre (ni certificat vérifié ni exemption) ; l’élève voit « Professeur en attente de certificat » à côté de son nom. Faux s’il est absent (ancien service)."
           }
         }
       },
@@ -34520,7 +34656,7 @@
           "game",
           "meeting"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif). class_* (EVO-120) : class_added (nouveau membre d’une classe), class_level_changed (membres : niveau de la classe changé), class_archived (élèves) ; jamais à l’auteur, aucun avis à un retrait. game_* (lot B, EVO-121) : game_challenge_received (destinataires d’un défi), game_challenge_beaten (auteur), game_challenge_reminder (24 heures avant l’échéance), game_challenge_closed (auteur et participants). meeting_* (EVO-137) : meeting_proposed (autre partie), meeting_accepted (auteur de la proposition), meeting_withdrawn, meeting_paused, meeting_resumed, meeting_stopped, meeting_moved, meeting_cancelled (autre partie), meeting_reported et meeting_link (élève), meeting_reminder_day (la veille) et meeting_reminder_soon (15 minutes avant) : élève et professeur."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif) ; EVO-142 : teacher_certificate_exempted, teacher_certificate_exemption_revoked (professeur), teacher_title_pending (élève rattaché à un professeur sans titre), teacher_title_acquired (élèves actuels quand le titre est acquis). class_* (EVO-120) : class_added (nouveau membre d’une classe), class_level_changed (membres : niveau de la classe changé), class_archived (élèves) ; jamais à l’auteur, aucun avis à un retrait. game_* (lot B, EVO-121) : game_challenge_received (destinataires d’un défi), game_challenge_beaten (auteur), game_challenge_reminder (24 heures avant l’échéance), game_challenge_closed (auteur et participants). meeting_* (EVO-137) : meeting_proposed (autre partie), meeting_accepted (auteur de la proposition), meeting_withdrawn, meeting_paused, meeting_resumed, meeting_stopped, meeting_moved, meeting_cancelled (autre partie), meeting_reported et meeting_link (élève), meeting_reminder_day (la veille) et meeting_reminder_soon (15 minutes avant) : élève et professeur."
       },
       "Notification": {
         "type": "object",
@@ -40947,6 +41083,10 @@
                 "properties": {
                   "displayName": {
                     "type": "string"
+                  },
+                  "certificatePending": {
+                    "type": "boolean",
+                    "description": "EVO-142 : le professeur de l’élève n’a pas encore son titre (mention « Professeur en attente de certificat » pour le suiveur aussi). Faux s’il est absent."
                   }
                 }
               },
@@ -41214,6 +41354,10 @@
               }
             ],
             "description": "Certificat vérifié du professeur (1.37.0) : niveau et source ; null pendant le délai de 30 jours."
+          },
+          "certificatePending": {
+            "type": "boolean",
+            "description": "EVO-142 : titre de professeur pas encore acquis (pendant le délai de 30 jours) : la fiche porte « Professeur en attente de certificat » à la place du badge « Certifié ». Faux s’il est absent."
           }
         },
         "description": "Fiche d’un professeur dans l’annuaire (1.16.0) : faits, sans tarif, sans adresse ni contact ; depuis 1.25.0 (EVO-073), élèves suivis et moyenne des avis de ses élèves. Depuis 1.37.0 (EVO-109), levels est limité aux niveaux que son certificat lui permet d’enseigner."
@@ -42392,9 +42536,10 @@
           "schools.manage",
           "identities.verify",
           "certificates.verify",
-          "certificates.grade"
+          "certificates.grade",
+          "certificates.exempt"
         ],
-        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles. identities.verify (EVO-102) : vérifier les pièces d’identité des suiveurs (adresse signée, validation, refus avec motif) ; supra et chef administrateur par défaut, délégable. certificates.verify (1.37.0, EVO-110) : vérifier les certificats de langue externes (scan, validation, refus avec motif) et retirer un certificat LinguaKlar ; certificates.grade (1.37.0, EVO-109) : corriger l’expression écrite et orale des examens de passage comme correcteur indépendant ; supra et chef administrateur par défaut, délégables."
+        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles. identities.verify (EVO-102) : vérifier les pièces d’identité des suiveurs (adresse signée, validation, refus avec motif) ; supra et chef administrateur par défaut, délégable. certificates.verify (1.37.0, EVO-110) : vérifier les certificats de langue externes (scan, validation, refus avec motif) et retirer un certificat LinguaKlar ; certificates.grade (1.37.0, EVO-109) : corriger l’expression écrite et orale des examens de passage comme correcteur indépendant ; supra et chef administrateur par défaut, délégables. certificates.exempt (EVO-142) : exempter un professeur du certificat de langue (niveau maximal et motif) ; supra et chef administrateur par défaut, délégable ; le retrait d’une exemption reste au chef et au supra."
       },
       "RightsChange": {
         "type": "object",
@@ -46843,9 +46988,23 @@
             ],
             "format": "date-time",
             "description": "Fin du délai de 30 jours des professeurs inscrits avant la mise en production ; null pour un professeur créé ensuite (aucun délai : pas de nouvel élève avant un certificat) ou qualifié."
+          },
+          "exemptUpTo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              null
+            ],
+            "description": "EVO-142 : niveau maximal de l’exemption du certificat en cours, ou null. Avec une exemption, status vaut qualified et teachableLevels va de A1 jusqu’à ce niveau inclus ; avec aussi un certificat vérifié, la qualification la plus favorable s’applique (niveaux les plus étendus), level et source restant ceux du certificat (null sans certificat). Champ facultatif : absent d’un ancien service."
           }
         },
-        "description": "EVO-109 et EVO-110 : qualification d’un professeur ; servie aux professeurs seulement."
+        "description": "EVO-109 et EVO-110 : qualification d’un professeur ; servie aux professeurs seulement. EVO-142 : exemption du certificat (exemptUpTo)."
       },
       "MyCertificates": {
         "type": "object",
@@ -54013,6 +54172,159 @@
             "format": "date-time"
           }
         }
+      },
+      "CertificateExemptionRequest": {
+        "type": "object",
+        "required": [
+          "levelCode",
+          "reason"
+        ],
+        "properties": {
+          "levelCode": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2"
+            ],
+            "description": "Plus haut niveau que le professeur peut enseigner (inclus)."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Motif (400 s’il est vide ou dépasse 500 caractères)."
+          }
+        },
+        "description": "EVO-142 : exemption du certificat d’un professeur."
+      },
+      "CertificateExemption": {
+        "type": "object",
+        "required": [
+          "id",
+          "levelCode",
+          "teachableLevels",
+          "reason",
+          "grantedAt",
+          "grantedByName",
+          "revokedAt",
+          "revokedByName",
+          "revokedReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelCode": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2"
+            ]
+          },
+          "teachableLevels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LevelCode"
+            },
+            "description": "De A1 jusqu’à levelCode inclus."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "grantedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "grantedByName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Auteur ; « L’équipe LinguaKlar » pour le supra administrateur ; null si son compte a été supprimé."
+          },
+          "revokedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "revokedByName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Auteur du retrait (même règle que grantedByName)."
+          },
+          "revokedReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "EVO-142 : exemption du certificat (en cours si revokedAt est null)."
+      },
+      "TeacherExemption": {
+        "type": "object",
+        "required": [
+          "teacherId",
+          "teacherName",
+          "teaching",
+          "exemption",
+          "history",
+          "canExempt",
+          "canRevoke"
+        ],
+        "properties": {
+          "teacherId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "teacherName": {
+            "type": "string"
+          },
+          "teaching": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TeachingQualification"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exemption": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CertificateExemption"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exemption en cours, ou null."
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CertificateExemption"
+            },
+            "description": "Toutes les exemptions, celle en cours d’abord puis les plus récentes."
+          },
+          "canExempt": {
+            "type": "boolean",
+            "description": "L’appelant a le droit certificates.exempt et aucune exemption n’est en cours."
+          },
+          "canRevoke": {
+            "type": "boolean",
+            "description": "Une exemption est en cours et l’appelant est chef ou supra administrateur."
+          }
+        },
+        "description": "EVO-142 : exemption du certificat d’un professeur vue par l’administration."
       }
     }
   }

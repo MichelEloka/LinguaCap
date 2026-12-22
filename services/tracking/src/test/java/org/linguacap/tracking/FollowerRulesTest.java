@@ -40,7 +40,8 @@ class FollowerRulesTest {
             "mockExams", "mockExams.count", "mockExams.last", "mockExams.last.family", "mockExams.last.levelCode",
             "mockExams.last.sections", "mockExams.last.sections[].section", "mockExams.last.sections[].percent",
             "milestones", "milestones[].kind", "milestones[].date", "milestones[].label",
-            "teacher", "teacher.displayName", "thread", "thread.unread", "thread.lastMessageAt",
+            "teacher", "teacher.displayName", "teacher.certificatePending",
+            "thread", "thread.unread", "thread.lastMessageAt",
             "freshness", "freshness.syncedAt", "streak", "streak.current", "streak.best",
             // EVO-137 : rencontres en ligne, pour le suiveur d'un élève de moins de 15 ans seulement (null sinon).
             "meetings");
@@ -159,6 +160,14 @@ class FollowerRulesTest {
         assertEquals("2026-11-30", view.weeks().get(3).weekStart());
         assertEquals(8, view.weeks().get(3).minutes(), "Une pause de plus de dix minutes ne compte pas");
         assertEquals("M. Weber", view.teacher().displayName());
+        assertEquals(false, view.teacher().certificatePending());
+        // EVO-142 : professeur sans titre, mention « Professeur en attente de certificat » pour le suiveur aussi.
+        FollowLink pending = ExchangeDirectory.link(json("{'linkId':'" + UUID.randomUUID() + "','learnerId':'" + LEARNER
+                + "','followerId':'" + FOLLOWER + "','status':'active','teacherCertificatePending':true}"), null, null);
+        assertEquals(true, FollowerRules.view(pending, summary(), facts(), NOW).teacher().certificatePending());
+        assertEquals(false, ExchangeDirectory.link(json("{'linkId':'" + UUID.randomUUID() + "','learnerId':'" + LEARNER
+                + "','followerId':'" + FOLLOWER + "','status':'active'}"), null, null).teacherCertificatePending(),
+                "Identités pas encore déployé : pas de mention");
         assertEquals(1, view.thread().unread());
         assertEquals("2026-12-08T18:00:00Z", view.thread().lastMessageAt());
         assertEquals("2026-12-09T09:55:00Z", view.freshness().syncedAt());

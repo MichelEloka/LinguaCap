@@ -68,6 +68,6 @@ public class CertificateInternalResource {
         return new CertificateResource.InternalTeaching(teacherId, qualification.role(), qualification.level(),
                 qualification.source(), qualification.teachableLevels(), qualification.status(), IdentityStore.text(qualification.deadline()),
                 qualification.restricted(), qualification.acceptsNewLearners(), qualification.levelMessage(),
-                qualification.newLearnerMessage());
+                qualification.newLearnerMessage(), qualification.exemptUpTo());
     }
 }

@@ -240,6 +240,94 @@ class CertificationNotificationTest {
         assertTrue(principal.get(0).body().contains("devenu professeur"), principal.get(0).body());
     }
 
+    // ---- Exemption du certificat et titre de professeur (EVO-142) ----
+
+    @Test
+    void leProfesseurExempteOuDontLExemptionEstRetireeEstPrevenuSansLeMotif() {
+        ObjectNode exempted = JSON.createObjectNode().put("exemptionId", UUID.randomUUID().toString())
+                .put("teacherId", WEBER.toString()).put("levelCode", "B1").put("teachableUpTo", "B1")
+                .put("reason", "Agrégée d’allemand").put("by", ADMIN.toString());
+        List<Avis> granted = avis("identity.teacher_certificate_exempted", null, exempted, WEBER, Contacts.NONE);
+        assertEquals(List.of(WEBER), granted.stream().map(Avis::recipientId).toList());
+        assertEquals("teacher_certificate_exempted", granted.get(0).kind());
+        assertEquals("Vous êtes exempté du certificat de langue", granted.get(0).title());
+        assertTrue(granted.get(0).body().contains("les niveaux A1 à B1"), granted.get(0).body());
+        assertFalse(granted.get(0).body().contains("Agrégée"), "le motif reste interne");
+        assertEquals(NotificationFeed.CERTIFICATES_LINK, granted.get(0).link());
+        assertTrue(avis("identity.teacher_certificate_exempted", null, exempted.deepCopy().put("teachableUpTo", "A1"),
+                WEBER, Contacts.NONE).get(0).body().contains("le niveau A1"));
+        // Jamais à l'auteur (un administrateur ne s'exempte pas, mais la règle commune s'applique).
+        assertEquals(List.of(), avis("identity.teacher_certificate_exempted", null,
+                exempted.deepCopy().put("by", WEBER.toString()), WEBER, Contacts.NONE));
+
+        ObjectNode revoked = JSON.createObjectNode().put("teacherId", WEBER.toString()).put("levelCode", "B1")
+                .put("reason", "Diplôme non confirmé").put("status", "missing").put("titlePending", true)
+                .put("deadline", "2027-01-20T10:00:00Z").put("by", ADMIN.toString());
+        Avis withdrawn = avis("identity.teacher_certificate_exemption_revoked", null, revoked, WEBER, Contacts.NONE).get(0);
+        assertEquals("teacher_certificate_exemption_revoked", withdrawn.kind());
+        assertEquals("Votre exemption du certificat de langue a été retirée", withdrawn.title());
+        assertTrue(withdrawn.body().contains("d’ici le 20 janvier 2027"), withdrawn.body());
+        assertTrue(withdrawn.body().contains("Professeur en attente de certificat"), withdrawn.body());
+        assertFalse(withdrawn.body().contains("Diplôme"), "le motif reste interne");
+        Avis certified = avis("identity.teacher_certificate_exemption_revoked", null,
+                revoked.deepCopy().put("titlePending", false).putNull("deadline"), WEBER, Contacts.NONE).get(0);
+        assertTrue(certified.body().startsWith("Votre certificat vérifié vous permet toujours d’enseigner."),
+                certified.body());
+        Avis expired = avis("identity.teacher_certificate_exemption_revoked", null,
+                revoked.deepCopy().put("status", "expired").putNull("deadline"), WEBER, Contacts.NONE).get(0);
+        assertFalse(expired.body().contains("d’ici"), expired.body());
+    }
+
+    @Test
+    void lElevePrevenuDuTitreDeSonProfesseur() {
+        ObjectNode pending = JSON.createObjectNode().put("learnerId", NORA.toString()).put("teacherId", WEBER.toString())
+                .put("status", "missing").put("deadline", "2027-01-20T10:00:00Z");
+        List<Avis> waiting = avis("identity.teacher_title_pending", NORA, pending, NORA, Contacts.NONE);
+        assertEquals(List.of(NORA), waiting.stream().map(Avis::recipientId).toList());
+        assertEquals("teacher_title_pending", waiting.get(0).kind());
+        assertEquals("Votre professeur est en attente de certificat", waiting.get(0).title());
+        assertTrue(waiting.get(0).body().startsWith("Marie Weber vous accompagne"), waiting.get(0).body());
+        assertTrue(waiting.get(0).body().contains("d’ici le 20 janvier 2027"), waiting.get(0).body());
+        assertEquals("/espace/contrat", waiting.get(0).link());
+        assertEquals(NORA, waiting.get(0).learnerId());
+        Avis noDeadline = avis("identity.teacher_title_pending", NORA, pending.deepCopy().putNull("deadline")
+                .put("teacherId", UUID.randomUUID().toString()), NORA, Contacts.NONE).get(0);
+        assertTrue(noDeadline.body().startsWith("Votre professeur vous accompagne"), noDeadline.body());
+        assertFalse(noDeadline.body().contains("d’ici"), noDeadline.body());
+
+        ObjectNode acquired = JSON.createObjectNode().put("learnerId", NORA.toString()).put("teacherId", WEBER.toString())
+                .put("cause", "exemption");
+        Avis title = avis("identity.teacher_title_acquired", NORA, acquired, NORA, Contacts.NONE).get(0);
+        assertEquals("teacher_title_acquired", title.kind());
+        assertEquals("Votre professeur a obtenu son titre", title.title());
+        assertTrue(title.body().contains("Marie Weber a désormais son titre"), title.body());
+        assertEquals(NORA, title.recipientId());
+        // Catégorie « teacher » : jamais masquable, comme les autres avis des professeurs certifiés.
+        assertFalse(ExchangeRules.AVIS_KINDS.contains("teacher"));
+    }
+
+    @Test
+    void leJournalTraceLExemptionAvecSonMotifSansLesAvisDesEleves() {
+        ObjectNode exempted = JSON.createObjectNode().put("teacherId", WEBER.toString()).put("levelCode", "B1")
+                .put("reason", "  Agrégée   d’allemand ").put("by", ADMIN.toString());
+        assertTrue(JournalRules.recorded("identity.teacher_certificate_exempted", ADMIN, null, exempted));
+        assertEquals("a exempté un professeur du certificat de langue (niveaux A1 à B1), motif : « Agrégée d’allemand »",
+                JournalRules.summary("identity.teacher_certificate_exempted", exempted, ADMIN, WEBER));
+        assertEquals("a exempté un professeur du certificat de langue (niveau A1), motif : « Agrégée d’allemand »",
+                JournalRules.summary("identity.teacher_certificate_exempted", exempted.deepCopy().put("levelCode", "A1"),
+                        ADMIN, WEBER));
+        ObjectNode revoked = JSON.createObjectNode().put("teacherId", WEBER.toString()).put("reason", "x".repeat(300));
+        String summary = JournalRules.summary("identity.teacher_certificate_exemption_revoked", revoked, ADMIN, WEBER);
+        assertTrue(summary.startsWith("a retiré l’exemption du certificat d’un professeur, motif : « "), summary);
+        assertTrue(summary.length() <= 200, summary);
+        assertTrue(summary.endsWith("… »"), summary);
+        assertEquals(WEBER, JournalRules.target("identity.teacher_certificate_exempted", exempted, null, WEBER),
+                "le compte concerné est le professeur");
+        for (String type : List.of("identity.teacher_title_pending", "identity.teacher_title_acquired")) {
+            assertFalse(JournalRules.recorded(type, ADMIN, NORA, JSON.createObjectNode()), type);
+        }
+    }
+
     @Test
     void lesÉlémentsÀTraiterDeLaCertification() {
         List<NotificationResource.Todo> todo = new ArrayList<>();

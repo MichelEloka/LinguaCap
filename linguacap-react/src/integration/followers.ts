@@ -176,7 +176,8 @@ export interface FollowerView {
   competences: { competence: string; percent: number }[];
   mockExams: FollowMockExams;
   milestones: FollowMilestone[];
-  teacher: { displayName: string } | null;
+  /** certificatePending (EVO-142) : le professeur n'a pas encore son titre (« Professeur en attente de certificat »). */
+  teacher: { displayName: string; certificatePending?: boolean } | null;
   thread: { unread: number; lastMessageAt: string | null };
   freshness: { syncedAt: string | null } | null;
   /** Série de jours prévus tenus d'affilée (EVO-066, contrat 1.20.0) ; null d'un service antérieur. */
@@ -295,7 +296,8 @@ export function parseFollowerView(raw: unknown): FollowerView {
     },
     milestones: list(data.milestones).filter((item) => typeof item.label === 'string' && typeof item.date === 'string')
       .map((item) => ({ kind: text(item.kind), date: item.date as string, label: item.label as string })),
-    teacher: isObject(data.teacher) && typeof data.teacher.displayName === 'string' ? { displayName: data.teacher.displayName } : null,
+    teacher: isObject(data.teacher) && typeof data.teacher.displayName === 'string'
+      ? { displayName: data.teacher.displayName, certificatePending: data.teacher.certificatePending === true } : null,
     thread: { unread: count(thread.unread), lastMessageAt: textOrNull(thread.lastMessageAt) },
     freshness: isObject(data.freshness) ? { syncedAt: textOrNull(data.freshness.syncedAt) } : null,
     streak: isObject(data.streak) ? { current: count(data.streak.current), best: count(data.streak.best) } : null,

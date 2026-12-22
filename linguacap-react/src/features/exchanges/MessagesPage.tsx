@@ -24,6 +24,7 @@ import { useAttention } from './attention';
 import { errorText, plural, shortMoment } from './common';
 import { ThreadAvatar, ThreadView, threadPersonId, threadRole, type ThreadSide } from './ThreadView';
 import { OnlineBadge } from '../presence/OnlineBadge';
+import { threadTitlePending, TitlePendingMention, useMyTeacherTitle } from '../certificates/teacher-title';
 import './exchanges.css';
 
 type Side = ThreadSide;
@@ -65,7 +66,11 @@ function useRelations(token: string, side: Side, needed: boolean) {
     : relations.get(side === 'learner' ? thread.followerId ?? '' : thread.learnerId) ?? null;
 }
 
-function ThreadRow({ thread, side, relation, current, onOpen }: { thread: Thread; side: Side; relation: string | null; current: boolean; onOpen: () => void }) {
+function ThreadRow({ thread, side, relation, current, onOpen, titlePending = false }: {
+  thread: Thread; side: Side; relation: string | null; current: boolean; onOpen: () => void;
+  /** EVO-142 : professeur référent de l'élève sans titre (« Professeur en attente de certificat »). */
+  titlePending?: boolean;
+}) {
   const last = thread.lastMessage;
   const own = last && (side === 'learner' ? last.authorRole === 'learner' : last.authorRole !== 'learner');
   const name = side === 'learner' ? thread.title : thread.learnerName;
@@ -82,6 +87,7 @@ function ThreadRow({ thread, side, relation, current, onOpen }: { thread: Thread
             {last && <time dateTime={last.sentAt}>{shortMoment(last.sentAt)}</time>}
           </span>
           {(side !== 'staff' || thread.channel !== 'teacher') && <small className="ex-row-role">{threadRole(thread, side, relation)}</small>}
+          {titlePending && <TitlePendingMention className="ex-row-title-pending" />}
           <span className="ex-row-preview">
             <span>{last ? <>{own && 'Vous : '}<span translate="no">{last.preview}</span></> : side === 'staff' ? 'Aucun message pour le moment' : 'Écrivez le premier message'}</span>
             {thread.unread > 0 && <b className="ex-count" aria-hidden="true">{thread.unread > 9 ? '9+' : thread.unread}</b>}
@@ -125,6 +131,8 @@ export function MessagesPage({ token, side, groups: withGroups = side !== 'follo
   const [creating, setCreating] = useState(false);
   const hasFollowerThreads = Boolean(threads?.some((thread) => thread.channel === 'follower'));
   const relationOfThread = useRelations(token, side, hasFollowerThreads);
+  // EVO-142 : la mention « Professeur en attente de certificat » suit le nom du professeur référent de l'élève.
+  const teacherTitle = useMyTeacherTitle(token, side === 'learner');
   const text = headings[side];
 
   // Sans temps réel : liste relue quand le nombre de messages non lus change (nouveau message reçu).
@@ -213,6 +221,7 @@ export function MessagesPage({ token, side, groups: withGroups = side !== 'follo
         <ul className="ex-rows lc-stagger" aria-label="Conversations">
           {shown.map((thread) => (
             <ThreadRow key={threadKeyOf(thread)} thread={thread} side={side} relation={relationOfThread(thread)}
+              titlePending={threadTitlePending(thread, teacherTitle)}
               current={Boolean(selected && sameThread(thread, selected))} onOpen={() => open(thread)} />
           ))}
         </ul>

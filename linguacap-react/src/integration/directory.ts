@@ -49,6 +49,11 @@ export interface DirectoryTeacher {
    * organisme ; null d'une passerelle antérieure (un professeur non certifié n'est plus dans l'annuaire).
    */
   certification: DirectoryCertification | null;
+  /**
+   * EVO-142 : titre de professeur pas encore acquis (pendant son délai de 30 jours) : « Professeur en attente de
+   * certificat » à la place du badge « Certifié ». Faux d'une passerelle antérieure.
+   */
+  certificatePending?: boolean;
 }
 export interface DirectoryCertification { level: string; source: 'linguaklar' | 'external'; organizationLabel: string | null }
 
@@ -181,6 +186,7 @@ export function parseDirectoryTeacher(value: unknown): DirectoryTeacher {
     } : {}),
     school: parseDirectorySchool(data),
     certification: parseCertification(data),
+    certificatePending: data.certificatePending === true,
   };
 }
 

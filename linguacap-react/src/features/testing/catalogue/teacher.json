@@ -1976,6 +1976,19 @@
       "condition": "Professeur dont l’échéance de 30 jours est passée sans certificat vérifié"
     },
     {
+      "id": "teacher.certificat.exemption",
+      "area": "certificat",
+      "title": "Voir son exemption du certificat",
+      "where": "/espace/profil?onglet=certificats",
+      "steps": [
+        "Ouvrir « Mon profil », onglet « Certificats ».",
+        "Ouvrir l’onglet « Profil », carte « Enseignement », et cocher un niveau au-delà de l’exemption.",
+        "Ouvrir la cloche."
+      ],
+      "expected": "« Qualification pour enseigner » affiche « Exempté du certificat (niveaux A1 à X) » (ou « (niveau A1) ») et les niveaux permis ; avec un certificat vérifié, la ligne s’ajoute sous le certificat et le plus favorable des deux s’applique. Un niveau au-delà est refusé : « Votre exemption du certificat vous permet d’enseigner jusqu’au niveau X. ». La cloche contient « Vous êtes exempté du certificat de langue », puis « Votre exemption du certificat de langue a été retirée » si l’administration la retire.",
+      "condition": "Professeur exempté du certificat par l’administration"
+    },
+    {
       "id": "teacher.avis.lire",
       "area": "avis",
       "title": "Lire les avis de ses élèves",

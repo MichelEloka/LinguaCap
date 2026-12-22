@@ -13,6 +13,7 @@ import {
 } from '../../integration/directory';
 import { gradingDelayLabels } from '../../integration/v2';
 import { ReviewSummary } from './teacher-reviews';
+import { TitlePendingMention } from '../certificates/teacher-title';
 import './directory.css';
 import '../certificates/language-certificates.css';
 
@@ -107,7 +108,9 @@ export function DirectoryTeacherCard({ teacher, onOpen, highlight, requested, as
             ? <span className="dir-availability is-requested"><Send size={12} aria-hidden="true" />Demande envoyée</span>
             : <AvailabilityPill availability={teacher.availability} />}
           {teacher.testAccount && <span className="badge badge-neutral dir-test-account">Compte de test</span>}
-          {teacher.certification && <CertificationTag certification={teacher.certification} />}
+          {/* EVO-142 : pendant le délai de 30 jours, la mention remplace le badge « Certifié ». */}
+          {teacher.certificatePending ? <TitlePendingMention />
+            : teacher.certification && <CertificationTag certification={teacher.certification} />}
           {teacher.levels.length > 0 && (
             <ul className="dir-levels" aria-label="Niveaux enseignés">
               {teacher.levels.map((level) => <li key={level} className={`dir-level${highlight === level ? ' is-match' : ''}`}>{level}</li>)}

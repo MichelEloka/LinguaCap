@@ -25,6 +25,7 @@ import { levelCodes, levelLabel, type LevelCode, type PathView, type TeacherCard
 import { notifyAttentionChanged } from '../exchanges/attention';
 import { seesDirectory } from './directory-navigation';
 import { AvailabilityPill, CertificationTag, DirectorySchoolTag, DirectoryTeacherCard, dayLabel, delayText, teacherTitle, weeklyLabel } from './directory-parts';
+import { TitlePendingMention } from '../certificates/teacher-title';
 import { UserCertificates } from '../certificates/UserCertificates';
 import { LeaveTeacherButton } from './LeaveTeacher';
 import { DirectoryTeacherReviews } from './teacher-reviews';
@@ -183,7 +184,8 @@ function TeacherSheet({ token, teacher, me, path, pending, onClose, onSent }: {
             {teacher.levels.length > 0 && (
               <ul className="dir-levels" aria-label="Niveaux enseignés">{teacher.levels.map((level) => <li key={level} className="dir-level">{level}</li>)}</ul>
             )}
-            {teacher.certification && <CertificationTag certification={teacher.certification} />}
+            {teacher.certificatePending ? <TitlePendingMention />
+              : teacher.certification && <CertificationTag certification={teacher.certification} />}
             {teacher.school && <DirectorySchoolTag school={teacher.school} large />}
           </div>
         </div>
@@ -378,6 +380,7 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
           <span className="dir-pulse"><Avatar name={name ?? 'Professeur'} src={accepted?.teacher.photoUrl} size={56} /></span>
           <div className="dir-banner-text">
             <strong>{accepted ? `${name} vous accompagne désormais` : name ? `${name} vous accompagne` : 'Un professeur vous accompagne'}</strong>
+            {teacherCard?.certificatePending && <TitlePendingMention className="dir-banner-title-pending" />}
             <small>{accepted
               ? `Demande acceptée le ${dayLabel(accepted.decidedAt ?? accepted.createdAt)}. Votre contrat en vigueur lui est soumis : il continue de s’appliquer jusqu’à sa réponse.`
               : 'Votre professeur référent suit votre parcours, corrige vos productions et valide votre contrat avec vous.'}</small>

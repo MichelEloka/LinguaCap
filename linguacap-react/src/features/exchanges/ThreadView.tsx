@@ -36,6 +36,7 @@ import {
 import { insertAt } from './emoji';
 import { AttachButton, AttachmentList, ComposerFileList, useComposerFiles } from './Attachments';
 import { OnlineBadge } from '../presence/OnlineBadge';
+import { threadTitlePending, TitlePendingMention, useMyTeacherTitle } from '../certificates/teacher-title';
 import './exchanges.css';
 
 /** Point de vue : l'élève, le personnel (professeur, correcteur, administration) ou le suiveur (canal `follower`). */
@@ -465,6 +466,8 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
   const lastOwn = [...messages].reverse().find(ownSide);
   const name = thread ? side === 'learner' ? thread.title : thread.learnerName : '';
   const first = firstNameOf(name);
+  // EVO-142 : professeur référent sans titre, mention à côté de son nom dans l'en-tête du fil.
+  const teacherTitle = useMyTeacherTitle(token, side === 'learner' && channel === 'teacher');
   const closedFollower = channel === 'follower' && thread && !thread.canWrite && side === 'learner';
 
   // Noms des personnes qui écrivent : auteurs du fil, interlocuteur, élève ; l'équipe pour l'administration.
@@ -509,7 +512,8 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
           )}
           {thread ? <ThreadAvatar thread={thread} side={side} size={42} /> : <Skeleton width={42} height={42} radius={21} />}
           <div className="ex-thread-title">
-            {thread ? <><h2>{name}</h2><p>{threadRole(thread, side, relation)} <OnlineBadge id={threadPersonId(thread, side)} /></p></>
+            {thread ? <><h2>{name}</h2><p>{threadRole(thread, side, relation)} <OnlineBadge id={threadPersonId(thread, side)} />
+              {side === 'learner' && threadTitlePending(thread, teacherTitle) && <TitlePendingMention className="ex-thread-title-pending" />}</p></>
               : <><Skeleton width="40%" height={16} /><Skeleton width="28%" height={12} /></>}
           </div>
         </header>

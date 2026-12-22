@@ -208,7 +208,7 @@ class CertificateRulesTest {
 
         var view = linguaklar.view();
         assertEquals(new IdentityResource.TeachingQualification("B1", "linguaklar", List.of("A1", "A2"), "qualified",
-                null), view);
+                null, null), view);
     }
 
     @Test

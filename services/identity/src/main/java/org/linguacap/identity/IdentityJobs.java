@@ -87,6 +87,7 @@ public class IdentityJobs {
      * (rappels aux professeurs sans certificat vérifié), teacherCertificatesExpired (délais passés), certificateScansErased
      * (scans effacés de Storage), learnerPathsClosed (parcours des élèves devenus professeurs clos chez Apprentissage).
      * EVO-120 : classLevelsChanged (classes « par niveau atteint » dont le niveau a suivi la majorité de leurs élèves).
+     * EVO-142 : teacherTitleNotices (élèves prévenus que leur professeur attend son certificat).
      */
     public record Summary(boolean ran, int deletionsDone, int deletionsWaiting, int deletionsFailed,
                           int signupsExpired, int signupsPurged, int authUsersDeleted, int mailsPurged,
@@ -95,7 +96,8 @@ public class IdentityJobs {
                           int minorsDeleted, int identityChecksExpired, int identityDocumentsErased,
                           int schoolInvitationsExpired, int schoolInvitationReminders, int schoolRequestReminders,
                           int schoolInvitationsPurged, int certificateReminders, int teacherCertificatesExpired,
-                          int certificateScansErased, int learnerPathsClosed, int classLevelsChanged) {}
+                          int certificateScansErased, int learnerPathsClosed, int classLevelsChanged,
+                          int teacherTitleNotices) {}
 
     @POST
     @Path("/daily")
@@ -105,7 +107,8 @@ public class IdentityJobs {
         try (Connection lock = dataSource.getConnection()) {
             if (!tryLock(lock)) {
                 LOG.info("Identity daily job already running: skipped");
-                return new Summary(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                return new Summary(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                        0);
             }
             try {
                 return run();
@@ -168,7 +171,8 @@ public class IdentityJobs {
                 requestsExpired, replayed, stillPending, phoneChecks, minorPass.reminders(), minorPass.relaunches(),
                 minorPass.deleted(), minorPass.checksExpired(), minorPass.documentsErased(), schoolPass.expired(),
                 schoolPass.reminders(), schoolPass.principals(), schoolPass.purged(), certificatePass.reminders(),
-                certificatePass.expired(), certificatePass.erased(), certificatePass.pathsClosed(), classLevels);
+                certificatePass.expired(), certificatePass.erased(), certificatePass.pathsClosed(), classLevels,
+                certificatePass.titleNotices());
         LOG.infof("Identity daily job: %d deletions done, %d waiting, %d failed; %d signups expired, %d purged; "
                 + "%d mails purged; %d follower links and %d teacher requests expired; %d handovers replayed, %d pending; "
                 + "%d phone checks purged",
@@ -181,8 +185,9 @@ public class IdentityJobs {
                 + "%d invitations purged", schoolPass.expired(), schoolPass.reminders(), schoolPass.principals(),
                 schoolPass.purged());
         LOG.infof("Identity daily job (certificates): %d reminders, %d teachers past their deadline, %d scans erased, "
-                + "%d learner paths closed", certificatePass.reminders(), certificatePass.expired(),
-                certificatePass.erased(), certificatePass.pathsClosed());
+                + "%d learner paths closed, %d teacher title notices", certificatePass.reminders(),
+                certificatePass.expired(), certificatePass.erased(), certificatePass.pathsClosed(),
+                certificatePass.titleNotices());
         LOG.infof("Identity daily job (classes): %d class levels changed", classLevels);
         return summary;
     }
@@ -198,13 +203,14 @@ public class IdentityJobs {
     }
 
     /** Résultat du passage des certificats (EVO-108 à EVO-111). */
-    record CertificatePass(int reminders, int expired, int erased, int pathsClosed) {}
+    record CertificatePass(int reminders, int expired, int erased, int pathsClosed, int titleNotices) {}
 
     /**
      * Certificats et professeurs certifiés : rappels aux professeurs sans certificat vérifié (jour 0, J+7, J+14, J+21,
      * J+27, J+29 de leur délai) et délai passé (avis par l'événement), scans des certificats décidés ou retirés effacés,
-     * dépôts jamais finalisés retirés, clôture chez Apprentissage des parcours des élèves devenus professeurs rejouée.
-     * Chaque partie est indépendante : une erreur est notée et la suite du traitement continue.
+     * dépôts jamais finalisés retirés, clôture chez Apprentissage des parcours des élèves devenus professeurs rejouée,
+     * élèves d'un professeur sans titre prévenus une fois (EVO-142, élèves déjà rattachés à la mise en production
+     * compris). Chaque partie est indépendante : une erreur est notée et la suite du traitement continue.
      */
     private CertificatePass certificates() {
         int reminders = 0;
@@ -240,7 +246,13 @@ public class IdentityJobs {
         } catch (WebApplicationException error) {
             LOG.warnf("Learner paths closing postponed (HTTP %d)", error.getResponse().getStatus());
         }
-        return new CertificatePass(reminders, expired, erased, closed);
+        int titleNotices = 0;
+        try {
+            titleNotices = certificates.noticePendingTitles("");
+        } catch (WebApplicationException error) {
+            LOG.warnf("Teacher title notices postponed (HTTP %d)", error.getResponse().getStatus());
+        }
+        return new CertificatePass(reminders, expired, erased, closed, titleNotices);
     }
 
     /** Résultat du passage des invitations d'école (EVO-104, EVO-106). */

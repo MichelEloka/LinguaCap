@@ -66,7 +66,12 @@ final class JournalRules {
             // EVO-108 à EVO-111 : certificat délivré par la correction (déjà au journal : « a corrigé le bilan »), rappels
             // et échéance du certificat des professeurs (traitements quotidiens).
             "identity.certificate_issued", "identity.teacher_certificate_required",
-            "identity.teacher_certificate_expired");
+            "identity.teacher_certificate_expired",
+            // EVO-142 : avis du titre du professeur à ses élèves (effets du rattachement, de l'exemption ou du certificat,
+            // déjà au journal, ou du traitement quotidien).
+            "identity.teacher_title_pending", "identity.teacher_title_acquired");
+    /** Motif cité dans le journal (exemption du certificat et son retrait, EVO-142), au plus. */
+    static final int REASON_MAX = 110;
 
     /** Phrase par type, quand elle ne dépend ni de l'auteur ni des données. */
     static final Map<String, String> SUMMARIES = Map.ofEntries(
@@ -316,6 +321,16 @@ final class JournalRules {
             case "identity.profile_updated" -> {
                 return self ? "a modifié son profil" : "a modifié le profil d’un compte";
             }
+            // EVO-142 : exemption du certificat d'un professeur et son retrait, motif compris.
+            case "identity.teacher_certificate_exempted" -> {
+                String upTo = data.path("levelCode").asText("");
+                String levels = upTo.matches("A2|B1|B2") ? " (niveaux A1 à " + upTo + ")"
+                        : "A1".equals(upTo) ? " (niveau A1)" : "";
+                return "a exempté un professeur du certificat de langue" + levels + reason(data);
+            }
+            case "identity.teacher_certificate_exemption_revoked" -> {
+                return "a retiré l’exemption du certificat d’un professeur" + reason(data);
+            }
             case "assessment.mission_reviewed" -> {
                 String decision = data.path("decision").asText("");
                 return switch (decision) {
@@ -368,6 +383,13 @@ final class JournalRules {
         if ((type.startsWith("identity.school_") || type.startsWith("identity.class_member_"))
                 && "learner".equals(data.path("role").asText())) return uuid(data, "memberId");
         return null;
+    }
+
+    /** « , motif : « … » » (espaces réduits, coupé au-delà de {@link #REASON_MAX} caractères), vide sans motif. */
+    static String reason(JsonNode data) {
+        String text = data == null ? "" : data.path("reason").asText("").strip().replaceAll("\\s+", " ");
+        if (text.isEmpty()) return "";
+        return ", motif : « " + ExchangeRules.truncate(text, REASON_MAX) + " »";
     }
 
     static UUID uuid(JsonNode data, String field) {
