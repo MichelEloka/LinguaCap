@@ -42,6 +42,9 @@ import org.linguacap.learning.MeetingStore.SeriesRow;
  * <p>
  * Changement de professeur ou fin de l'accompagnement : la série en vigueur s'arrête dès la lecture suivante (le
  * référent lu chez Identités n'est plus celui de la série), rencontres à venir effacées.
+ * <p>
+ * EVO-143 : {@code GET /learning/meetings/to-plan} liste au professeur ses élèves sans rencontre prévue dans les sept
+ * prochains jours (bandeau de l'accueil, avis hebdomadaire de Suivi).
  */
 @Path("/v1/learning")
 @Produces(MediaType.APPLICATION_JSON)
@@ -79,26 +82,9 @@ public class MeetingResource {
         if (!"teacher".equals(access.role(callerId))) {
             throw HttpError.forbidden("L’agenda des rencontres est réservé aux professeurs.");
         }
-        Map<UUID, String> names = new LinkedHashMap<>();
-        for (JsonNode learner : identities.learners(callerId)) {
-            if (!callerId.toString().equals(learner.path("teacherId").asText())) continue;
-            names.put(UUID.fromString(learner.path("id").asText()), learner.path("displayName").asText(""));
-        }
+        Map<UUID, String> names = referred(callerId);
         OffsetDateTime now = OffsetDateTime.now();
-        Map<UUID, SeriesRow> series = store.transaction("meeting agenda", connection -> {
-            Map<UUID, SeriesRow> live = new LinkedHashMap<>();
-            for (SeriesRow row : MeetingStore.liveOfTeacher(connection, callerId)) {
-                if (!names.containsKey(row.learnerId())) {
-                    // Élève parti (autre référent, fin de l'accompagnement, compte effacé) : la série s'arrête.
-                    MeetingStore.lock(connection, row.learnerId());
-                    stopStale(connection, row, now);
-                    continue;
-                }
-                topUp(connection, row, now);
-                live.put(row.learnerId(), MeetingStore.series(connection, row.id()));
-            }
-            return live;
-        });
+        Map<UUID, SeriesRow> series = liveSeries(callerId, names, now, "meeting agenda");
         List<MeetingRow> meetings = store.read("meeting agenda", connection -> MeetingStore.ofTeacher(connection, callerId,
                 names.keySet(), now.minusDays(MeetingRules.REPORT_DAYS), now.plusDays(MeetingRules.HORIZON_DAYS + 7L)));
         List<AgendaItem> items = new ArrayList<>();
@@ -120,6 +106,80 @@ public class MeetingResource {
                     row == null ? null : seriesView(row, Party.TEACHER, true, now), upcoming, toReport));
         }
         return new MeetingAgenda(items, now.toString());
+    }
+
+    /**
+     * EVO-143 : élèves accompagnés par le professeur (il est leur référent) qui n'ont aucune rencontre en visio prévue
+     * (état planned) dans les sept prochains jours, avec l'état de leurs rencontres et la prochaine prévue au-delà.
+     * Lu par le bandeau permanent de l'accueil du professeur et, pour son compte, par le traitement de Suivi (avis du
+     * lundi). Réservé aux professeurs (403 sinon) ; les rencontres sont recommandées, jamais obligatoires.
+     */
+    @GET
+    @Path("/meetings/to-plan")
+    public MeetingsToPlan toPlan() {
+        UUID callerId = actor.id();
+        if (!"teacher".equals(access.role(callerId))) {
+            throw HttpError.forbidden("Le rappel des rencontres est réservé aux professeurs.");
+        }
+        Map<UUID, String> names = referred(callerId);
+        OffsetDateTime now = OffsetDateTime.now();
+        Map<UUID, SeriesRow> series = liveSeries(callerId, names, now, "meetings to plan");
+        // Une rencontre commencée il y a moins d'une heure (60 minutes au plus) peut être en cours.
+        List<MeetingRow> meetings = store.read("meetings to plan", connection -> MeetingStore.ofTeacher(connection, callerId,
+                names.keySet(), now.minusHours(1), now.plusDays(MeetingRules.HORIZON_DAYS + 7L)));
+        return new MeetingsToPlan(toPlan(names, series, meetings, now), names.size(), MeetingRules.PLAN_AHEAD_DAYS,
+                MeetingRules.planHorizon(now).toString(), now.toString());
+    }
+
+    /** Élèves sans rencontre prévue dans les sept jours, dans l'ordre des noms (règles de {@link MeetingRules}). */
+    static List<ToPlanItem> toPlan(Map<UUID, String> names, Map<UUID, SeriesRow> series, List<MeetingRow> meetings,
+                                   OffsetDateTime now) {
+        Map<UUID, List<MeetingRules.Slot>> slots = new LinkedHashMap<>();
+        for (MeetingRow meeting : meetings) {
+            slots.computeIfAbsent(meeting.learnerId(), id -> new ArrayList<>())
+                    .add(new MeetingRules.Slot(meeting.startsAt(), meeting.durationMinutes(), meeting.status()));
+        }
+        List<ToPlanItem> items = new ArrayList<>();
+        for (Map.Entry<UUID, String> learner : names.entrySet()) {
+            List<MeetingRules.Slot> own = slots.getOrDefault(learner.getKey(), List.of());
+            if (!MeetingRules.needsMeeting(own, now)) continue;
+            SeriesRow row = series.get(learner.getKey());
+            OffsetDateTime next = MeetingRules.nextPlanned(own, now);
+            items.add(new ToPlanItem(learner.getKey(), learner.getValue(),
+                    MeetingRules.planState(row == null ? null : row.status(), row == null ? null : row.proposedBy()),
+                    next == null ? null : next.toString()));
+        }
+        return items;
+    }
+
+    /** Élèves dont l'appelant est le professeur référent (lus chez Identités), avec leur nom. */
+    private Map<UUID, String> referred(UUID callerId) {
+        Map<UUID, String> names = new LinkedHashMap<>();
+        for (JsonNode learner : identities.learners(callerId)) {
+            if (!callerId.toString().equals(learner.path("teacherId").asText())) continue;
+            names.put(UUID.fromString(learner.path("id").asText()), learner.path("displayName").asText(""));
+        }
+        return names;
+    }
+
+    /**
+     * Séries en vigueur du professeur, par élève : rencontres régulières complétées ; la série d'un élève parti (autre
+     * référent, fin de l'accompagnement, compte effacé) s'arrête.
+     */
+    private Map<UUID, SeriesRow> liveSeries(UUID callerId, Map<UUID, String> names, OffsetDateTime now, String operation) {
+        return store.transaction(operation, connection -> {
+            Map<UUID, SeriesRow> live = new LinkedHashMap<>();
+            for (SeriesRow row : MeetingStore.liveOfTeacher(connection, callerId)) {
+                if (!names.containsKey(row.learnerId())) {
+                    MeetingStore.lock(connection, row.learnerId());
+                    stopStale(connection, row, now);
+                    continue;
+                }
+                topUp(connection, row, now);
+                live.put(row.learnerId(), MeetingStore.series(connection, row.id()));
+            }
+            return live;
+        });
     }
 
     // --- Série ---------------------------------------------------------------------------------------------------------
@@ -648,4 +708,16 @@ public class MeetingResource {
                              List<MeetingView> toReport) {}
 
     public record MeetingAgenda(List<AgendaItem> learners, String now) {}
+
+    /**
+     * EVO-143 : élève sans rencontre prévue dans les sept jours ; state none | learner_proposal | teacher_proposal |
+     * paused | active ; nextAt : prochaine rencontre prévue au-delà des sept jours, ou null.
+     */
+    public record ToPlanItem(UUID learnerId, String learnerName, String state, String nextAt) {}
+
+    /**
+     * EVO-143 : élèves concernés (dans l'ordre des noms), nombre d'élèves accompagnés, fenêtre (days, until : fin de la
+     * fenêtre) et heure du serveur.
+     */
+    public record MeetingsToPlan(List<ToPlanItem> learners, int accompanied, int days, String until, String now) {}
 }
