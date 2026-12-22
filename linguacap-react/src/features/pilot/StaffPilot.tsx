@@ -52,6 +52,9 @@ const ClassPage = lazy(() => import('../classes/ClassPage').then((module) => ({ 
 const LiveQuizRoutes = lazy(() => import('../live-quiz/LiveQuizPage').then((module) => ({ default: module.LiveQuizRoutes })));
 // EVO-140 : quiz LinguaKlar ouverts à tout un niveau (droit « Quiz LinguaKlar »).
 const LinguaKlarAdminPage = lazy(() => import('../live-quiz/LinguaKlarAdminPage').then((module) => ({ default: module.LinguaKlarAdminPage })));
+// EVO-156 : banques de questions des quiz LinguaKlar (même droit « Quiz LinguaKlar »).
+const QuizBanksPage = lazy(() => import('../live-quiz/QuizBanksPage').then((module) => ({ default: module.QuizBanksPage })));
+const QuizBankEditorPage = lazy(() => import('../live-quiz/QuizBankEditor').then((module) => ({ default: module.QuizBankEditorPage })));
 // Lot B (EVO-121) : défis lancés à une classe ou à l'école, classements des jeux (professeur).
 const ChallengesPage = lazy(() => import('../games/ChallengesPage').then((module) => ({ default: module.ChallengesPage })));
 const BoardsPage = lazy(() => import('../games/BoardsPage').then((module) => ({ default: module.BoardsPage })));
@@ -172,6 +175,8 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {admin && <Route path="journal" element={lazyPage(<AdminJournalPage token={token} />)} />}
         {allowed('publicites') && <Route path="publicites" element={lazyPage(<StaffSection title="Publicités" description="Annonces de la plateforme : interrupteur général et emplacements, à couper ou rétablir à tout moment."><AdSettingsPage token={token} /></StaffSection>)} />}
         {allowed('quiz-linguaklar') && <Route path="quiz-linguaklar" element={lazyPage(<LinguaKlarAdminPage token={token} />)} />}
+        {allowed('quiz-linguaklar') && <Route path="quiz-linguaklar/banques" element={lazyPage(<QuizBanksPage token={token} />)} />}
+        {allowed('quiz-linguaklar') && <Route path="quiz-linguaklar/banques/:bankId" element={lazyPage(<QuizBankEditorPage token={token} />)} />}
         {admin && <Route path="indicateurs" element={<StaffSection title="Indicateurs" description="Usages du pilote par période, niveau, cadence et type de parcours."><KpiPanel token={token} /></StaffSection>} />}
         {allowed('catalogue') && <Route path="catalogue/*" element={<StaffSection title="Catalogue" description="Niveaux d’allemand, versions des parcours et films du Ciné-club."><CataloguePanel token={token} /></StaffSection>} />}
         {allowed('mediatheque') && <Route path="mediatheque" element={<StaffSection title="Médiathèque" description="Images et sons à associer aux activités ; les parcours conservent les versions publiées."><MediaLibraryPanel token={token} /></StaffSection>} />}

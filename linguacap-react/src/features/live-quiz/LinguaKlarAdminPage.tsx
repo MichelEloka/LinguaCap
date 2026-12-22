@@ -1,11 +1,13 @@
 /**
  * Quiz LinguaKlar côté administration (EVO-140), `/espace/quiz-linguaklar` (droit « Quiz LinguaKlar », supra et chef
  * d'office, délégable) : calendrier automatique (lundi, mercredi, vendredi à 19 h, un quiz par niveau), quiz programmé à
- * la main pour tout un niveau (questions proposées par LinguaKlar à partir du cours publié, aperçu avant programmation),
- * liste des 30 derniers jours avec classements et annulation tant que le quiz n'a pas commencé.
+ * la main pour tout un niveau (questions proposées par LinguaKlar à partir de la banque de questions du niveau et du cours
+ * publié, EVO-156, aperçu avant programmation), liste des 30 derniers jours avec classements et annulation tant que le
+ * quiz n'a pas commencé. Lien vers les banques de questions (QuizBanksPage).
  */
 import { useId, useMemo, useState, type FormEvent } from 'react';
-import { CalendarClock, CalendarPlus, Eye, ListOrdered, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CalendarClock, CalendarPlus, Eye, Library, ListOrdered, X } from 'lucide-react';
 import { Badge, PageHeading } from '../../components/ui';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
 import { LogoMark } from '../../components/Logo';
@@ -15,6 +17,7 @@ import {
   cancelLinguaKlarQuiz, levelStatusLabels, linguaKlarAdmin, parisDate, parisToIso, parisWhen, previewLinguaKlarQuiz,
   scheduleDays, scheduleHour, scheduleLinguaKlarQuiz, type LevelAdminGame,
 } from '../../integration/live-linguaklar';
+import { quizBanksPath } from '../../integration/quiz-banks';
 import { ConfirmDialog } from '../pilot/editor-parts';
 import { errorText, newClientId } from '../exchanges/common';
 import { levelStatusTones, RankingsDrawer } from './LinguaKlarQuizPage';
@@ -45,7 +48,8 @@ export function LinguaKlarAdminPage({ token }: { token: string }) {
   return (
     <div className="staff-page lq-lk-page lq-lk-admin">
       <PageHeading eyebrow="Jeux" title="Quiz LinguaKlar"
-        description="Quiz en direct ouverts à tous les élèves d’un niveau, animés au nom de LinguaKlar : les questions avancent seules." />
+        description="Quiz en direct ouverts à tous les élèves d’un niveau, animés au nom de LinguaKlar : les questions avancent seules."
+        action={<Link className="btn btn-outline" to={quizBanksPath}><Library size={17} aria-hidden="true" /> Banques de questions</Link>} />
       {problem && <p className="inline-message warning" role="alert">{problem}</p>}
       {live.loading ? <SkeletonCard lines={5} label="Chargement des quiz LinguaKlar…" /> : !data ? (
         <div role="alert"><Callout tone="warning" title="Quiz LinguaKlar indisponibles"><p>{live.error ? errorText(live.error) : 'Réessayez dans un instant.'}</p></Callout></div>
@@ -53,7 +57,7 @@ export function LinguaKlarAdminPage({ token }: { token: string }) {
         <>
           <div className="lq-lk-grid">
             <Card icon={<CalendarClock size={18} />} title="Calendrier automatique">
-              <p>{`Le ${scheduleDays(data.schedule)} à ${scheduleHour(data.schedule)} (heure de Paris), un quiz par niveau : ${data.schedule.questionCount} questions de ${data.schedule.questionSeconds} secondes tirées du cours publié.`}</p>
+              <p>{`Le ${scheduleDays(data.schedule)} à ${scheduleHour(data.schedule)} (heure de Paris), un quiz par niveau : ${data.schedule.questionCount} questions de ${data.schedule.questionSeconds} secondes tirées de la banque de questions du niveau et des cours publiés.`}</p>
               <ul className="lq-lk-facts">
                 <li>{`Salle ouverte et invitations ${data.schedule.opensMinutesBefore} minutes avant le début.`}</li>
                 <li>{`Rejouable seul pendant ${data.schedule.replayDays} jours, avec un classement à part.`}</li>
@@ -203,7 +207,10 @@ function ScheduleForm({ token, levels, onScheduled }: { token: string; levels: s
               {shown.map((question, index) => (
                 <li key={`${index}-${question.prompt}`}>
                   <span>{question.prompt}</span>
-                  <small className="muted">Réponse : {question.options.filter((option) => question.correctIds.includes(option.id)).map((option) => option.label).join(', ')}</small>
+                  <small className="muted">
+                    {question.sourceRef?.startsWith('bank:') ? 'Banque de questions' : 'Cours publié'}
+                    {' · Réponse : '}{question.options.filter((option) => question.correctIds.includes(option.id)).map((option) => option.label).join(', ')}
+                  </small>
                 </li>
               ))}
             </ol>

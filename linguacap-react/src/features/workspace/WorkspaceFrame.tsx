@@ -43,6 +43,8 @@ const focusScreens = [
   /^\/espace\/(seance|evaluation|cine)\//, /^\/espace\/diagnostic/, /^\/espace\/bibliotheque\/[^/]+\/[^/]+/,
   /^\/espace\/exercices\/[^/]+\/(?!certification\/[^/]+$)[^/]+\/[^/]+/, /^\/espace\/corrections\/(?!(missions|oral)$)[^/]+/,
   /^\/espace\/catalogue\/(versions|films)\/[^/]+/,
+  // EVO-156 : éditeur d'une banque de quiz LinguaKlar.
+  /^\/espace\/quiz-linguaklar\/banques\/[^/]+/,
 ];
 /** Écran de travail en plein écran (séance, exercice, correction…) : les bandeaux de l'espace s'y effacent. */
 export const isFocusScreen = (pathname: string) => focusScreens.some((pattern) => pattern.test(pathname));
