@@ -207,6 +207,9 @@
   /* En-têtes de carte : le titre suffit, sans tuile d'icône à côté. */
   html .kit-card-head > .kit-card-icon { display: none; }
   html .kit-card { gap: .85rem; padding: 1.1rem 1rem; }
+  /* Titre et précision d'abord ; l'action passe dessous quand elle les serrerait sur une colonne étroite (EVO-150). */
+  html .kit-card-head { flex-wrap: wrap; row-gap: .7rem; }
+  html .kit-card-head > div:not(.kit-card-action) { flex: 1 1 12rem; }
 
   /* En-tête de page sans trait de séparation : la barre du haut porte déjà le nom de l'écran. */
   html .page-heading { padding-bottom: 0; border-bottom: 0; }

@@ -36,11 +36,23 @@ export function ServiceLabel({ service, link }: { service?: MeetingServiceId | n
 }
 
 /** « Rejoindre la rencontre » : ouvre la visio dans un nouvel onglet (ou l'appli de visio), jamais intégrée à la page. */
-export function JoinLink({ meeting, prominent = false, compact = false }: { meeting: Meeting; prominent?: boolean; compact?: boolean }) {
+export function JoinLink({ meeting, prominent = false, compact = false, quiet = false }: {
+  meeting: Meeting; prominent?: boolean; compact?: boolean;
+  /** Rencontre lointaine d'une longue liste : simple icône (même nom accessible), le bouton entier reste aux plus proches. */
+  quiet?: boolean;
+}) {
   if (!meeting.link) return null;
+  const name = `Rejoindre la rencontre du ${meetingMoment(meeting.startsAt)} sur ${serviceName(meeting.service)} (nouvel onglet)`;
+  if (quiet && !prominent) {
+    return (
+      <a className="icon-button mt-join is-quiet" href={meeting.link} target="_blank" rel="noopener noreferrer" aria-label={name} title="Rejoindre la rencontre">
+        <Video size={17} aria-hidden="true" />
+      </a>
+    );
+  }
   return (
     <a className={`btn ${prominent ? 'btn-primary' : 'btn-outline'}${compact ? ' btn-sm' : ''} mt-join`} href={meeting.link} target="_blank"
-      rel="noopener noreferrer" aria-label={`Rejoindre la rencontre du ${meetingMoment(meeting.startsAt)} sur ${serviceName(meeting.service)} (nouvel onglet)`}>
+      rel="noopener noreferrer" aria-label={name}>
       <Video size={compact ? 15 : 17} aria-hidden="true" /> Rejoindre la rencontre <ExternalLink size={14} aria-hidden="true" />
     </a>
   );

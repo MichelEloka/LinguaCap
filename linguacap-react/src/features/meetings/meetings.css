@@ -16,6 +16,8 @@
 .mt-service-icon { display: inline-grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: var(--r-sm);
   color: var(--brand-700); background: var(--brand-50); border: 1px solid var(--brand-100); }
 .mt-join { white-space: nowrap; }
+.mt-join.is-quiet { color: var(--muted); border: 1px solid var(--line); }
+.mt-join.is-quiet:hover { color: var(--ink); border-color: var(--line-strong); }
 
 /* Invitation, proposition et bandeau de l'accueil. */
 .mt-invite, .mt-banner, .mt-offer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .85rem 1.25rem;

@@ -132,7 +132,7 @@
   background: var(--surface); color: var(--ink-2); font-weight: 500; font-size: var(--text-sm);
   transition: background var(--t-fast) ease, border-color var(--t-fast) ease, color var(--t-fast) ease; }
 .kit-chip:hover { border-color: var(--ink-2); }
-.kit-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.kit-chip:is([aria-pressed="true"], [aria-checked="true"]) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
 /* Vue maître-détail */
 .kit-split { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 1rem; align-items: start; }
