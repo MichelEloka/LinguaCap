@@ -114,7 +114,7 @@ function DevicePushCard({ token, userId }: { token: string; userId: string }) {
   const note = state ? deviceNotes[state] : undefined;
   return (
     <Card title="Sur cet appareil" icon={<Smartphone size={18} />}
-      description="Recevez vos rappels, vos avis et vos nouveaux messages même quand LinguaKlar est fermé.">
+      description="Recevez vos rappels, vos avis, vos messages et ce qui vous attend dès que vous n’utilisez plus LinguaKlar (appli fermée ou 2 minutes sans activité).">
       {!state ? <SkeletonCard lines={2} label="Lecture de cet appareil…" /> : note ? (
         <Callout tone={note.tone} title={note.title}>{note.text}</Callout>
       ) : (
@@ -123,7 +123,7 @@ function DevicePushCard({ token, userId }: { token: string; userId: string }) {
           <span className="pf-toggle-text">
             <strong>Notifications sur cet appareil</strong>
             <small>{state === 'on'
-              ? 'Activées : les catégories affichées dans « Avis de la cloche » et vos messages arrivent ici aussitôt.'
+              ? 'Activées : quand vous n’utilisez pas LinguaKlar, les catégories affichées dans « Avis de la cloche », vos messages et ce qui vous attend arrivent ici ; des notifications rapprochées sont regroupées.'
               : 'Désactivées : vos avis restent dans la cloche de LinguaKlar.'}</small>
           </span>
           <input type="checkbox" role="switch" className="pf-switch" checked={state === 'on'} disabled={busy}

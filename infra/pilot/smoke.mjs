@@ -114,6 +114,33 @@ async function followInvitation(email) {
   return login(email);
 }
 
+/** Demande de validation d'un compte invité (EVO-134), lue dans la file « Demandes d'inscription » de l'administration. */
+async function invitedSignup(email) {
+  return (await api('/admin/signups', admin.token)).signups.find((item) => item.source === 'invitation'
+    && item.email === email.toLowerCase() && item.status === 'awaiting_approval');
+}
+
+/**
+ * Compte invité par un professeur, une école, un élève ou un testeur (EVO-134) : après l'ouverture du lien, il attend la
+ * validation de l'administration ; la recette le valide aussitôt (droit signups.decide) quand il l'attend. Renvoie la
+ * session du compte ouvert ; la demande validée reste lisible dans `lastInvited` (null : compte ouvert sans attente).
+ */
+let lastInvited = null;
+async function followInvited(email) {
+  const token = await followInvitation(email);
+  const me = await api('/me', token);
+  lastInvited = null;
+  if (me.access?.state === 'pending_approval') {
+    const signup = await invitedSignup(email);
+    assert.ok(signup, 'Compte invité dans les demandes de l’administration (EVO-134)');
+    assert.equal(me.access.signup?.invitedBy?.kind, signup.invitedBy?.kind, 'Page d’attente et file disent le même invitant');
+    await post(`/admin/signups/${signup.id}/approve`, admin.token, {});
+    assert.equal((await api('/me', token)).access?.state, 'open', 'Compte invité ouvert par la validation');
+    lastInvited = signup;
+  }
+  return token;
+}
+
 // --- Premier administrateur (DEV-012) -------------------------------------------------------------
 assert.deepEqual(await api('/health'), { status: 'ok' });
 await api('/me', null, { status: 401 });
@@ -169,6 +196,49 @@ const invite = await post('/invitations', teacher.token, { email, displayName: '
 assert.equal(invite.teacherId, teacher.id);
 assert.equal(invite.status, 'pending');
 const learnerToken = await followInvitation(email);
+// EVO-134 · comptes invités validés par l'administration (a : élève invité par un professeur). Le lien ouvert, le compte
+// attend la validation : page d'état « pending_approval » qui dit qui a invité, aucune route de l'espace, invitation
+// « awaiting_approval » chez le professeur, élève absent de sa liste, demande dans la file de l'administration (cloche) ;
+// un professeur ne décide pas ; validation : compte ouvert, rattaché au professeur, professeur et élève prévenus.
+{
+  const waiting = await api('/me', learnerToken);
+  assert.equal(waiting.access?.state, 'pending_approval', 'Élève invité par un professeur : en attente de validation');
+  assert.deepEqual([waiting.access?.signup?.invitedBy?.kind, waiting.access?.signup?.invitedBy?.id], ['teacher', teacher.id],
+    'La page d’attente dit qui a invité');
+  assert.equal(waiting.teacherId ?? null, null, 'Rattachement au professeur en attente');
+  assert.equal((await api('/learners', learnerToken, { status: 403 })).code, 'ACCOUNT_RESTRICTED', 'Aucune donnée de l’espace');
+  assert.equal((await api('/invitations', teacher.token)).find((item) => item.id === invite.id)?.status, 'awaiting_approval');
+  assert.ok(!(await api('/learners', teacher.token)).some((item) => item.id === waiting.id), 'Élève pas encore dans la liste');
+  const review = await invitedSignup(email);
+  assert.ok(review, 'Compte invité dans les demandes d’inscription');
+  assert.deepEqual([review.role, review.invitedBy?.kind, review.invitedBy?.name, review.emailVerified],
+    ['learner', 'teacher', 'Recette prof', true], 'Qui a invité qui');
+  assert.ok(((await api('/notifications/summary', admin.token)).todo.find((item) => item.kind === 'signups')?.count ?? 0) >= 1,
+    '« À traiter » de l’administration');
+  await post(`/admin/signups/${review.id}/approve`, teacher.token, {}, 403);
+  await post(`/admin/signups/${review.id}/approve`, admin.token, { teacherId: otherTeacher.id }, 400);
+  await post(`/admin/signups/${review.id}/approve`, admin.token, { note: 'Recette EVO-134.' });
+  const opened = await api('/me', learnerToken);
+  assert.deepEqual([opened.access?.state, opened.teacherId], ['open', teacher.id], 'Validé : compte ouvert, rattaché au professeur');
+  assert.equal((await api('/invitations', teacher.token)).find((item) => item.id === invite.id)?.status, 'accepted');
+  await post(`/admin/signups/${review.id}/approve`, admin.token, {}, 409);
+  assert.equal(localQuery(local.container, `select count(*) from identity.outbox_events
+    where type = 'identity.invited_account_approved' and data->>'userId' = '${opened.id}';`), '1', 'Décision émise pour Suivi');
+  // Refus : compte effacé aussitôt, invitation retirée de la liste du professeur, décision émise pour son avis.
+  const refusedEmail = `eleve-refuse-${suffix}@example.org`;
+  const refusedInvite = await post('/invitations', teacher.token, { email: refusedEmail, displayName: 'Élève refusé', role: 'learner' }, 201);
+  await followInvitation(refusedEmail);
+  const refusedReview = await invitedSignup(refusedEmail);
+  assert.ok(refusedReview, 'Second compte invité dans les demandes');
+  await post(`/admin/signups/${refusedReview.id}/reject`, admin.token, {}, 400);
+  assert.equal((await post(`/admin/signups/${refusedReview.id}/reject`, admin.token,
+    { note: 'Recette : adresse inconnue du professeur.' })).status, 'rejected');
+  assert.ok(!(await api('/invitations', teacher.token)).some((item) => item.id === refusedInvite.id), 'Invitation retirée au refus');
+  assert.equal(localQuery(local.container, `select count(*) from identity.outbox_events
+    where type = 'identity.invited_account_rejected' and subject_id = '${refusedReview.id}';`), '1');
+  console.log('Recette EVO-134 (a) réussie · élève invité par un professeur en attente, validé par l’administration ; refus '
+    + '(compte effacé, invitation retirée).');
+}
 const learner = await api('/me', learnerToken);
 assert.equal(learner.role, 'learner');
 assert.deepEqual(learner.permissions, []);
@@ -1563,7 +1633,7 @@ const followedInvite = await post('/invitations', teacher.token,
 assert.equal(followedInvite.languageId, 'de');
 await post('/invitations', teacher.token,
   { email: `parcours-anglais-${suffix}@example.org`, displayName: 'Refus', role: 'learner', languageId: 'en' }, 409);
-const followedToken = await followInvitation(followedEmail);
+const followedToken = await followInvited(followedEmail);
 const followedMe = await api('/me', followedToken);
 assert.deepEqual([followedMe.languageId, followedMe.teacherId], ['de', teacher.id], 'La langue vient de l’invitation');
 await put('/me/language', followedToken, { languageId: 'de' }, 403);
@@ -4444,9 +4514,12 @@ const v4AssertResult = (attempt, format) => {
   /** Ouvre le courriel d'un suiveur invité : compte activé au rôle follower, invitation reçue. */
   const activate = async (number, learnerId = learner.id) => {
     const email = followerEmail(number);
-    const token = await followInvitation(email);
+    const token = await followInvited(email);
     const me = await api('/me', token);
     assert.equal(me.role, 'follower', 'Compte activé avec le rôle follower');
+    // EVO-134 (c) : suiveur invité par l'élève ou son professeur : validé par l'administration avant tout accès ; un
+    // suiveur invité par l'administration s'ouvre aussitôt.
+    if (lastInvited) assert.equal(lastInvited.invitedBy?.kind, 'follower', 'Suiveur invité : validé par l’administration');
     const invitations = (await api('/me/followed', token)).invitations;
     const invitation = invitations.find((item) => item.learnerId === learnerId) ?? invitations[0];
     assert.ok(invitation, 'Invitation visible du suiveur');
@@ -4458,6 +4531,8 @@ const v4AssertResult = (attempt, format) => {
   const invited = await invite(learner.token, 1);
   assert.equal(typeof invited.message, 'string');
   const first = await activate(1);
+  assert.deepEqual([lastInvited?.role, lastInvited?.invitedBy?.id, lastInvited?.invitedBy?.learnerName != null],
+    ['follower', learner.id, true], 'EVO-134 (c) : suiveur invité par l’élève, validé par l’administration');
   await post(`/me/followed/${first.linkId}/accept`, first.token, {}, 400);
   const followed = await post(`/me/followed/${first.linkId}/accept`, first.token, { adultDeclared: true });
   assert.deepEqual(followed.learners.map((item) => item.learnerId), [learner.id], 'Élève suivi après l’accord');
@@ -4649,7 +4724,7 @@ const v4AssertResult = (attempt, format) => {
     && item.pendingFollowers === 1));
 
   // 4. Pièce d'identité du parent : dépôt réservé au suiveur, contrôle du fichier, une seule pièce en attente.
-  const parentToken = await followInvitation(parentEmail);
+  const parentToken = await followInvited(parentEmail);
   const parent = await api('/me', parentToken);
   assert.equal(parent.role, 'follower');
   const identityPdf = Buffer.concat([Buffer.from('%PDF-1.4\n%piece-recette\n'), Buffer.alloc(1_024, 0x20), Buffer.from('\n%%EOF\n')]);
@@ -4952,7 +5027,9 @@ const v4AssertResult = (attempt, format) => {
   const inviteeEmail = `v5-invite-${suffix}@example.org`;
   const invitation = await post('/invitations', testerTeacher.token, { email: inviteeEmail, displayName: 'Recette v5-invité', role: 'learner' }, 201);
   assert.equal(invitation.testAccount, true, 'Invitation d’un testeur : compte de test');
-  const invitee = await api('/me', await followInvitation(inviteeEmail));
+  const invitee = await api('/me', await followInvited(inviteeEmail));
+  // EVO-134 (d) : compte de test invité par un testeur, validé par l'administration avant d'ouvrir.
+  assert.equal(lastInvited?.invitedBy?.kind, 'tester', 'Testeur invité : validé par l’administration');
   assert.deepEqual([invitee.tester, invitee.testAccount], [true, true], 'Invité d’un testeur : compte de test et testeur');
   assert.equal((await api('/invitations', testerTeacher.token)).find((item) => item.email === inviteeEmail)?.testAccount, true);
 
@@ -5545,12 +5622,30 @@ const v6School = async (principal, label) => {
   await invite('pas-une-adresse', 'Professeur invité', 400);
   await post(invitations, principal.token, { email: freshEmail, displayName: 'Professeur invité', role: 'teacher' }, 400);
 
-  // 2. Adresse inconnue : lien d'activation ; le compte s'ouvre professeur, membre actif de l'école, sans validation.
+  // 2. Adresse inconnue : lien d'activation ; EVO-134 (b) : le compte attend la validation de l'administration (l'école
+  // reste en attente), puis s'ouvre professeur, membre actif de l'école.
   const fresh = await invite(freshEmail, 'Professeur invité');
   assert.deepEqual([fresh.kind, fresh.status, fresh.teacher, fresh.email], ['new_account', 'pending', null, freshEmail]);
   assert.ok(Date.parse(fresh.expiresAt) > Date.now() + 13 * 86_400_000, 'Invitation valable 14 jours');
   assert.equal((await invite(freshEmail, 'Professeur invité', 409)).message, 'Une invitation est déjà en attente pour cette adresse.');
-  const freshMe = await api('/me', await followInvitation(freshEmail));
+  const freshToken = await followInvitation(freshEmail);
+  // EVO-117 : la page d'activation lit l'école de l'invitation (nom, logo, couleur), même en attente de validation ; un
+  // compte qui n'a pas été ouvert par une invitation n'en a pas (404).
+  localSql(local.container, `update identity.schools set color = 'marine', logo_url = null where id = '${school.id}';`);
+  const freshOrigin = await api('/me/invitation', freshToken);
+  assert.deepEqual([freshOrigin.role, freshOrigin.school?.id, freshOrigin.school?.name, freshOrigin.school?.color,
+    freshOrigin.school?.logoUrl, freshOrigin.awaitingApproval], ['teacher', school.id, school.name, 'marine', null, true],
+  'EVO-117 : activation à l’image de l’école (sans logo : son nom et son initiale)');
+  await api('/me/invitation', otherTeacher.token, { status: 404 });
+  const freshWaiting = await api('/me', freshToken);
+  assert.deepEqual([freshWaiting.access?.state, freshWaiting.access?.signup?.invitedBy?.kind, freshWaiting.school ?? null],
+    ['pending_approval', 'school', null], 'Professeur invité par l’école : en attente de validation, hors de l’école');
+  const freshReview = await invitedSignup(freshEmail);
+  assert.deepEqual([freshReview?.role, freshReview?.invitedBy?.schoolName, freshReview?.invitedBy?.id],
+    ['teacher', school.name, principal.id], 'Qui a invité qui : école et principal');
+  assert.equal((await api(invitations, principal.token)).invitations.find((item) => item.id === fresh.id)?.status, 'pending');
+  await post(`/admin/signups/${freshReview.id}/approve`, admin.token, {});
+  const freshMe = await api('/me', freshToken);
   assert.deepEqual([freshMe.role, freshMe.school?.id, freshMe.school?.role, freshMe.school?.status],
     ['teacher', school.id, 'teacher', 'active'], 'Compte ouvert directement professeur de l’école');
   const opened = (await api(invitations, principal.token)).invitations.find((item) => item.id === fresh.id);
@@ -5751,6 +5846,41 @@ const v6School = async (principal, label) => {
   console.log(`Recette des avis et rappels des écoles réussie · rappel du professeur invité (une fois), échéance puis renvoi, `
     + `rappel des demandes au principal (une fois par jour), ${v6.notices.length} avis de la catégorie school, catégorie `
     + 'masquable, journal de l’école sans les traitements.');
+}
+
+// --- Notifications push hors connexion (EVO-135) ---------------------------------------------------------------------
+// Présence : le battement dit si la personne se sert de l'appli (`active`) ; tant qu'elle s'en sert, rien ne part sur
+// ses appareils. Un « À traiter » sans avis (compte invité à valider) entre dans la file des administrateurs qui ont un
+// appareil, à l'import des événements : en file, ou déjà annoncé (rafale enregistrée) si l'envoi est configuré.
+{
+  await put('/presence', learnerToken, { online: true, active: true }, 204);
+  const activeAt = () => localQuery(local.container, `select coalesce(active_at::text, '') from tracking.presence
+    where user_id = '${learner.id}';`);
+  const first = activeAt();
+  assert.ok(first, 'Activité notée par le battement « active »');
+  await put('/presence', learnerToken, { online: true, active: false }, 204);
+  assert.equal(activeAt(), first, 'Battement sans activité : la dernière activité ne bouge pas');
+  await put('/presence', learnerToken, { online: true }, 204);
+  assert.notEqual(activeAt(), '', 'Interface antérieure : un battement « online » vaut activité');
+
+  const p256dh = 'B' + 'A'.repeat(86);
+  localSql(local.container, `insert into tracking.push_subscriptions (user_id, endpoint, p256dh, auth)
+    values ('${admin.id}', 'https://fcm.googleapis.com/fcm/send/recette-135-${suffix}', '${p256dh}', '${'A'.repeat(22)}')
+    on conflict (endpoint) do nothing;
+    update tracking.presence set active_at = null where user_id = '${admin.id}';`);
+  const pushEmail = `eleve-push-${suffix}@example.org`;
+  await post('/invitations', teacher.token, { email: pushEmail, displayName: 'Élève push', role: 'learner' }, 201);
+  await followInvitation(pushEmail);
+  await runJob('notifications');
+  const announced = Number(localQuery(local.container, `select
+    (select count(*) from tracking.push_queue where recipient_id = '${admin.id}' and kind = 'todo_signups')
+    + (select count(*) from tracking.push_bursts where user_id = '${admin.id}');`));
+  assert.ok(announced >= 1, '« À traiter » de l’administration annoncé sur son appareil');
+  const pushReview = await invitedSignup(pushEmail);
+  await post(`/admin/signups/${pushReview.id}/approve`, admin.token, {});
+  localSql(local.container, `delete from tracking.push_subscriptions where user_id = '${admin.id}'
+    and endpoint like 'https://fcm.googleapis.com/fcm/send/recette-135-%';`);
+  console.log('Recette EVO-135 réussie · battement « active », « À traiter » sans avis annoncé sur l’appareil.');
 }
 
 // --- Certificats et professeurs certifiés (EVO-108 à EVO-111, contrat 1.37.0) ------------------------------------------

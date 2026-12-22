@@ -60,6 +60,34 @@ class MailerTest {
         }
     }
 
+    /** EVO-117 : l'invitation d'une école montre son logo (ou son initiale) et son nom, « avec LinguaKlar », à sa couleur. */
+    @Test
+    void lInvitationDUneEcoleEstASonImage() {
+        String link = "https://projet.supabase.co/auth/v1/verify?token=abc&type=invite";
+        Mailer.Message withLogo = Mailer.compose(Mailer.Kind.INVITATION, Map.of("link", link, "school", "Lycée <Rabelais>",
+                "schoolLogo", "https://cdn.example.org/logo.png", "schoolColor", "marine"), APP);
+        assertEquals("« Lycée <Rabelais> » vous invite sur LinguaKlar", withLogo.subject());
+        assertTrue(withLogo.text().startsWith("« Lycée <Rabelais> » avec LinguaKlar\n\n"));
+        assertTrue(withLogo.html().contains("src=\"https://cdn.example.org/logo.png\" alt=\"Lycée &lt;Rabelais&gt;\""),
+                "logo de l’école en tête");
+        assertTrue(withLogo.html().contains("avec <img src=\"" + APP + "/brand/linguaklar-wordmark.png\""));
+        assertTrue(withLogo.html().contains("background:#1d4f8b"), "bouton à la couleur de l’école");
+        assertFalse(withLogo.html().contains("<Rabelais>"));
+
+        // Sans logo ni couleur réglée : initiale de l'école sur le vert de LinguaKlar ; logo non https ignoré.
+        Mailer.Message withoutLogo = Mailer.compose(Mailer.Kind.SCHOOL_TEACHER_ACCOUNT, Map.of("link", link,
+                "school", "école des Tilleuls", "schoolLogo", "javascript:alert(1)"), APP);
+        assertTrue(withoutLogo.html().contains(">É</span>"), "initiale à la place du logo");
+        assertFalse(withoutLogo.html().contains("javascript:"));
+        assertTrue(withoutLogo.html().contains("background:#1f5b47"));
+        assertTrue(withoutLogo.text().contains("dès que l’équipe LinguaKlar aura validé votre compte"));
+
+        // Message sans école : en-tête LinguaKlar habituel ; une école ne s'affiche jamais sur un autre message.
+        Mailer.Message other = Mailer.compose(Mailer.Kind.SIGNUP_APPROVED, Map.of("school", "Lycée Rabelais"), APP);
+        assertFalse(other.html().contains("Lycée Rabelais"));
+        assertTrue(other.html().contains("src=\"" + APP + "/brand/linguaklar-wordmark.png\" alt=\"LinguaKlar\""));
+    }
+
     @Test
     void lesLiensDAuthentificationSontComposes() {
         String link = "https://projet.supabase.co/auth/v1/verify?token=abc&type=invite&redirect_to=x";

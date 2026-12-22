@@ -14,6 +14,8 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -43,6 +45,7 @@ public class SignupResource {
     @Inject Erasure erasure;
     @Inject ObjectMapper json;
     @Inject SchoolStore schools;
+    @Inject InvitationReviewStore reviews;
 
     @ConfigProperty(name = "lingua.signup.open", defaultValue = "false") boolean open;
     @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12-22") String termsVersion;
@@ -176,14 +179,20 @@ public class SignupResource {
             throw HttpError.badRequest("Statut inconnu : email_pending, awaiting_approval, approved, rejected, expired "
                     + "ou withdrawn.");
         }
-        return Map.of("signups", store.list(status));
+        // EVO-134 : comptes invités en attente de validation, dans la même file que les inscriptions.
+        List<SignupSummary> signups = new ArrayList<>(store.list(status));
+        if (reviews != null) signups.addAll(reviews.list(status));
+        signups.sort(Comparator.comparing((SignupSummary item) -> "awaiting_approval".equals(item.status()) ? 0 : 1)
+                .thenComparing(SignupSummary::createdAt, Comparator.nullsLast(String::compareTo)));
+        return Map.of("signups", signups);
     }
 
     @GET
     @Path("/admin/signups/{id}")
     public SignupDetail detail(@PathParam("id") UUID id) {
         accounts.requireAdmin();
-        return store.detail(id);
+        SignupDetail review = review(id);
+        return review != null ? review : store.detail(id);
     }
 
     /**
@@ -197,6 +206,16 @@ public class SignupResource {
         Account caller = accounts.requireAdmin();
         AdminRights.require(caller, AdminRights.SIGNUPS_DECIDE);
         Approval request = approval == null ? new Approval(null, null) : approval;
+        // EVO-134 : compte invité (professeur, école, élève, testeur) ; ses liens suivent l'invitation.
+        if (review(id) != null) {
+            if (request.teacherId() != null) {
+                throw HttpError.badRequest("Le professeur d’un compte invité est celui de son invitation.");
+            }
+            SignupStore.Decision invited = reviews.approve(caller.id(), id, request.note(), accounts.requestId());
+            mailer.send(Mailer.Kind.INVITED_ACCOUNT_APPROVED, invited.userId(), invited.email(),
+                    Map.of("role", invited.role()), true);
+            return identities.user(invited.userId());
+        }
         SignupStore.Decision decision = store.approve(caller.id(), id, request.teacherId(), request.note(),
                 accounts.requestId());
         // Compte déjà ouvert par l'accès immédiat (EVO-095) : la validation ne lui apprend rien, aucun courriel.
@@ -219,11 +238,18 @@ public class SignupResource {
         AdminRights.require(caller, AdminRights.SIGNUPS_DECIDE);
         if (refusal == null) throw HttpError.badRequest("Indiquez le motif du refus (interne).");
         String message = SignupRules.checkApplicantMessage(refusal.message());
-        SignupStore.Rejection rejection = store.reject(caller.id(), id, refusal.note(), accounts.requestId());
-        mailer.send(Mailer.Kind.SIGNUP_REJECTED, rejection.userId(), rejection.email(),
+        boolean invited = review(id) != null;
+        SignupStore.Rejection rejection = invited ? reviews.reject(caller.id(), id, refusal.note(), accounts.requestId())
+                : store.reject(caller.id(), id, refusal.note(), accounts.requestId());
+        mailer.send(invited ? Mailer.Kind.INVITED_ACCOUNT_REJECTED : Mailer.Kind.SIGNUP_REJECTED, rejection.userId(), rejection.email(),
                 message == null ? Map.of() : Map.of("message", message), true);
         erasure.run(rejection.deletionId());
         return rejection.detail();
+    }
+
+    /** Demande de validation d'un compte invité (EVO-134) de cet identifiant, ou null. */
+    private SignupDetail review(UUID id) {
+        return reviews == null ? null : reviews.detail(id);
     }
 
     public record Approval(UUID teacherId, String note) {}
@@ -232,14 +258,23 @@ public class SignupResource {
 
     /**
      * accessOpened (EVO-095) : compte déjà ouvert par l'accès immédiat, la demande restant à examiner ; source
-     * (EVO-097) : email (formulaire et lien d'activation) ou google (première connexion avec Google).
+     * (EVO-097) : email (formulaire et lien d'activation), google (première connexion avec Google) ou invitation (compte
+     * invité qui attend sa validation, EVO-134 ; invitedBy dit qui l'a invité, null pour une inscription).
      * Demande vue dans la liste. status : email_pending (adresse non vérifiée), awaiting_approval, approved, rejected,
      * expired ou withdrawn ; overdue : vérifiée et en attente depuis plus de 14 jours.
      */
     public record SignupSummary(UUID id, String displayName, String email, String role, String languageId,
                                 List<String> languages, String status, boolean emailVerified, String createdAt,
                                 String emailVerifiedAt, String decidedAt, boolean overdue, boolean accessOpened,
-                                String source) {}
+                                String source, InvitedBy invitedBy) {}
+
+    /**
+     * Auteur d'une invitation dont le compte attend sa validation (EVO-134, source « invitation ») : id, name et role de
+     * l'invitant ; kind teacher, school, follower ou tester ; schoolName (invitation d'une école) ; learnerName (élève
+     * suivi par un suiveur) ; text : phrase prête à afficher (« Invité par le professeur … »).
+     */
+    public record InvitedBy(UUID id, String name, String role, String kind, String schoolName, String learnerName,
+                            String text) {}
 
     /** Administrateur qui a décidé (nom « Compte supprimé » s'il a depuis été effacé). */
     public record DecidedBy(UUID id, String name) {}
@@ -249,10 +284,11 @@ public class SignupResource {
                                List<String> languages, String status, boolean emailVerified, String createdAt,
                                String emailVerifiedAt, String decidedAt, boolean overdue, String motivation, String link,
                                String termsVersion, String privacyVersion, String acceptedAt, UUID userId,
-                               DecidedBy decidedBy, String decisionNote, boolean accessOpened, String source) {
+                               DecidedBy decidedBy, String decisionNote, boolean accessOpened, String source,
+                               InvitedBy invitedBy) {
         SignupSummary summary() {
             return new SignupSummary(id, displayName, email, role, languageId, languages, status, emailVerified,
-                    createdAt, emailVerifiedAt, decidedAt, overdue, accessOpened, source);
+                    createdAt, emailVerifiedAt, decidedAt, overdue, accessOpened, source, invitedBy);
         }
     }
 }

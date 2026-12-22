@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  BadgeCheck, CalendarClock, Check, ExternalLink, FileCheck2, GraduationCap, Hourglass, MailQuestion, Quote, RefreshCw, UserCheck,
+  BadgeCheck, CalendarClock, Check, ExternalLink, FileCheck2, GraduationCap, Hourglass, MailPlus, MailQuestion, Quote, RefreshCw, UserCheck,
   UserPlus, UserX, X,
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
@@ -15,7 +15,7 @@ import { Avatar, Callout, Drawer, Facts, SearchField, Segmented, SkeletonCard, T
 import { languageName } from '../../domain/languages';
 import { requestApi } from '../../integration/api';
 import {
-  ACTIVATION_LINK_DAYS, approveSignup, daysSince, fetchSignup, rejectSignup, SIGNUP_LIMITS, type SignupRequest, type SignupStatus,
+  ACTIVATION_LINK_DAYS, approveSignup, daysSince, fetchSignup, invitedByLabel, rejectSignup, SIGNUP_LIMITS, type SignupRequest, type SignupStatus,
 } from '../../integration/account';
 import type { AdminUser } from '../pilot/AccountsPilot';
 import { formatDate, formatRelative, getError, RoleBadge } from '../pilot/admin-common';
@@ -46,14 +46,27 @@ function Languages({ ids }: { ids: string[] }) {
   return <span className="acct-flags">{ids.map((id) => <span key={id}><LanguageFlag languageId={id} />{languageName(id)}</span>)}</span>;
 }
 
-/** Compte déjà ouvert par l'accès immédiat (EVO-095) ; inscription par Google (EVO-097). */
+/** Compte déjà ouvert par l'accès immédiat (EVO-095) ; inscription par Google (EVO-097) ; compte invité (EVO-134). */
 function OriginBadges({ signup }: { signup: SignupRequest }) {
   return (
     <>
       {signup.accessOpened && signup.status === 'awaiting_approval' && <Badge tone="blue">Compte déjà ouvert</Badge>}
       {signup.source === 'google' && <Badge tone="neutral">Google</Badge>}
+      {signup.source === 'invitation' && <Badge tone="violet"><MailPlus size={13} aria-hidden="true" />Invitation</Badge>}
     </>
   );
+}
+
+/** Ce que la validation d'un compte invité ouvre (EVO-134), selon qui l'a invité. */
+function invitedApprovalText(signup: SignupRequest): string {
+  switch (signup.invitedBy?.kind) {
+    case 'school': return signup.role === 'teacher'
+      ? 'Le compte s’ouvre et le professeur devient membre de l’école qui l’a invité. L’école est prévenue.'
+      : 'Le compte s’ouvre et l’élève entre dans l’école, avec le professeur qui l’a invité. L’école est prévenue.';
+    case 'follower': return 'Le compte s’ouvre : le suiveur peut alors accepter de suivre l’élève. L’élève est prévenu.';
+    case 'tester': return 'Le compte de test s’ouvre avec l’espace « Tests ». Le testeur qui l’a invité est prévenu.';
+    default: return 'Le compte s’ouvre et l’élève est rattaché au professeur qui l’a invité. Le professeur est prévenu.';
+  }
 }
 
 function VerifiedBadge({ signup }: { signup: SignupRequest }) {
@@ -120,6 +133,7 @@ export function SignupRequestsPanel({ token, signups, error, onReload }: {
                     <span className="acct-row-main">
                       <strong>{signup.displayName}</strong>
                       <small>{signup.email}</small>
+                      {signup.invitedBy && <small className="acct-invited-by">{invitedByLabel(signup.invitedBy)}</small>}
                       <span className="acct-row-tags">
                         <RoleBadge role={signup.role} />
                         <Languages ids={languagesOf(signup)} />
@@ -166,7 +180,10 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const open = signup.status === 'awaiting_approval' || signup.status === 'email_pending';
+  const invited = signup.source === 'invitation';
+  // Compte invité (EVO-134) : son professeur est celui de son invitation, rien à choisir à la validation.
   const learner = signup.role === 'learner';
+  const attachable = learner && !invited;
 
   // Détail relu (présentation complète, décision) ; la ligne de la liste suffit en attendant. EVO-080 : décision prise
   // par un autre administrateur, adresse confirmée : relu en direct.
@@ -179,23 +196,23 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
 
   // Professeurs actifs qui enseignent la langue de l'élève (sinon tous les professeurs actifs).
   useEffect(() => {
-    if (!learner || !open) return;
+    if (!attachable || !open) return;
     let active = true;
     requestApi<AdminUser[]>('/admin/users', token).then((users) => {
       if (active) setTeachers(users.filter((user) => user.role === 'teacher' && user.status === 'active'));
     }, () => undefined);
     return () => { active = false; };
-  }, [token, learner, open]);
+  }, [token, attachable, open]);
 
   async function approve(event?: FormEvent) {
     event?.preventDefault();
     if (busy) return;
-    if (learner && attachment === 'teacher' && !teacherId) { setError('Choisissez le professeur référent de l’élève.'); return; }
+    if (attachable && attachment === 'teacher' && !teacherId) { setError('Choisissez le professeur référent de l’élève.'); return; }
     setBusy(true);
     setError('');
     try {
-      await approveSignup(token, signup.id, { teacherId: learner && attachment === 'teacher' ? teacherId : null, ...(note.trim() ? { note: note.trim() } : {}) });
-      toast(`Inscription de ${signup.displayName} validée : le compte est ouvert.`);
+      await approveSignup(token, signup.id, { teacherId: attachable && attachment === 'teacher' ? teacherId : null, ...(note.trim() ? { note: note.trim() } : {}) });
+      toast(invited ? `Compte de ${signup.displayName} validé : il est ouvert.` : `Inscription de ${signup.displayName} validée : le compte est ouvert.`);
       notifyAttentionChanged();
       onDecided();
     } catch (failure) {
@@ -237,7 +254,7 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
           <X size={17} aria-hidden="true" /> Refuser
         </button>
         <button type="submit" form="acct-approve-form" className="btn btn-primary" disabled={busy || signup.status !== 'awaiting_approval'}>
-          <UserCheck size={17} aria-hidden="true" /> {busy ? 'Validation…' : 'Valider l’inscription'}
+          <UserCheck size={17} aria-hidden="true" /> {busy ? 'Validation…' : invited ? 'Valider le compte' : 'Valider l’inscription'}
         </button>
       </>
     );
@@ -245,7 +262,9 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
   return (
     <>
       <Drawer title={`Demande de ${signup.displayName}`} onClose={onClose} footer={footer}
-        description={learner ? 'Inscription d’un élève' : 'Inscription d’un professeur'}>
+        description={invited
+          ? (signup.role === 'follower' ? 'Compte invité d’un suiveur' : learner ? 'Compte invité d’un élève' : 'Compte invité d’un professeur')
+          : learner ? 'Inscription d’un élève' : 'Inscription d’un professeur'}>
         <div className="admin-sheet acct-sheet">
           <div className="admin-identity">
             <Avatar name={signup.displayName} size={56} />
@@ -261,6 +280,14 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
               est alors supprimé, avec ce qu’elle y a fait.
             </Callout>
           )}
+          {invited && signup.invitedBy && (
+            <Callout tone="info" title={invitedByLabel(signup.invitedBy)}>
+              {signup.invitedBy.kind === 'follower' && signup.invitedBy.learnerName
+                ? `Suiveur invité pour suivre ${signup.invitedBy.learnerName}. `
+                : ''}La personne a ouvert le lien de son invitation et choisi son mot de passe ; son compte attend votre
+              décision avant d’accéder à LinguaKlar.
+            </Callout>
+          )}
           {signup.status === 'awaiting_approval' && !signup.accessOpened && waited > OVERDUE_DAYS && (
             <Callout tone="warning" title={`En attente depuis ${waited} jours`}>La personne attend une réponse : validez ou refusez sa demande.</Callout>
           )}
@@ -272,17 +299,19 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
           )}
           <Facts items={[
             { label: 'Demande envoyée', value: formatDate(signup.createdAt, true) },
-            { label: 'Adresse', value: signup.emailVerified ? <span className="acct-ok"><BadgeCheck size={14} aria-hidden="true" />{signup.source === 'google' ? 'Vérifiée par Google' : signup.emailVerifiedAt ? `Confirmée le ${formatDate(signup.emailVerifiedAt)}` : 'Confirmée'}</span> : 'Pas encore confirmée' },
-            { label: 'Âge', value: `${SIGNUP_LIMITS.minimumAge} ans ou plus (déclaré)` },
+            { label: 'Adresse', value: signup.emailVerified ? <span className="acct-ok"><BadgeCheck size={14} aria-hidden="true" />{signup.source === 'google' ? 'Vérifiée par Google' : invited ? 'Vérifiée par le lien d’invitation' : signup.emailVerifiedAt ? `Confirmée le ${formatDate(signup.emailVerifiedAt)}` : 'Confirmée'}</span> : 'Pas encore confirmée' },
+            ...(invited ? [] : [{ label: 'Âge', value: `${SIGNUP_LIMITS.minimumAge} ans ou plus (déclaré)` }]),
           ]} />
-          <section className="admin-sheet-section">
-            <header>
-              <span className="admin-sheet-icon" aria-hidden="true"><GraduationCap size={18} /></span>
-              <div><h3>{learner ? 'Langue apprise' : 'Langues enseignées'}</h3></div>
-            </header>
-            <Languages ids={languagesOf(signup)} />
-          </section>
-          {!learner && (
+          {signup.role !== 'follower' && (!invited || languagesOf(signup).length > 0) && (
+            <section className="admin-sheet-section">
+              <header>
+                <span className="admin-sheet-icon" aria-hidden="true"><GraduationCap size={18} /></span>
+                <div><h3>{learner ? 'Langue apprise' : 'Langues enseignées'}</h3></div>
+              </header>
+              <Languages ids={languagesOf(signup)} />
+            </section>
+          )}
+          {!learner && !invited && (
             <section className="admin-sheet-section">
               <header>
                 <span className="admin-sheet-icon" aria-hidden="true"><Quote size={18} /></span>
@@ -296,16 +325,25 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
               )}
             </section>
           )}
-          <section className="admin-sheet-section">
-            <header>
-              <span className="admin-sheet-icon" aria-hidden="true"><FileCheck2 size={18} /></span>
-              <div><h3>Textes acceptés</h3><p>{signup.acceptedAt ? `Le ${formatDate(signup.acceptedAt, true)}` : 'À l’envoi de la demande'}</p></div>
-            </header>
-            <ul className="acct-checks">
-              <li><Check size={15} aria-hidden="true" />Conditions d’utilisation <span>version {signup.termsVersion || '—'}</span></li>
-              <li><Check size={15} aria-hidden="true" />Politique de confidentialité <span>version {signup.privacyVersion || '—'}</span></li>
-            </ul>
-          </section>
+          {invited ? (
+            <section className="admin-sheet-section">
+              <header>
+                <span className="admin-sheet-icon" aria-hidden="true"><FileCheck2 size={18} /></span>
+                <div><h3>Textes à accepter</h3><p>À la première connexion, une fois le compte validé.</p></div>
+              </header>
+            </section>
+          ) : (
+            <section className="admin-sheet-section">
+              <header>
+                <span className="admin-sheet-icon" aria-hidden="true"><FileCheck2 size={18} /></span>
+                <div><h3>Textes acceptés</h3><p>{signup.acceptedAt ? `Le ${formatDate(signup.acceptedAt, true)}` : 'À l’envoi de la demande'}</p></div>
+              </header>
+              <ul className="acct-checks">
+                <li><Check size={15} aria-hidden="true" />Conditions d’utilisation <span>version {signup.termsVersion || '—'}</span></li>
+                <li><Check size={15} aria-hidden="true" />Politique de confidentialité <span>version {signup.privacyVersion || '—'}</span></li>
+              </ul>
+            </section>
+          )}
           {!open && (
             <section className="admin-sheet-section">
               <header>
@@ -319,13 +357,14 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
             <form id="acct-approve-form" className="admin-sheet-section acct-decision" onSubmit={approve}>
               <header>
                 <span className="admin-sheet-icon" aria-hidden="true"><UserCheck size={18} /></span>
-                <div><h3>Valider l’inscription</h3><p>{signup.accessOpened
+                <div><h3>{invited ? 'Valider le compte' : 'Valider l’inscription'}</h3><p>{signup.accessOpened
                   ? 'Le compte est déjà ouvert : la validation clôt l’examen, sans rien changer pour la personne.'
+                  : invited ? invitedApprovalText(signup)
                   : learner
                     ? 'Le compte s’ouvre et l’accueil de l’élève commence à sa prochaine connexion.'
                     : 'Le compte s’ouvre et l’accueil du professeur commence, prérempli avec ses langues. Aucune permission Catalogue ni Correction n’est donnée.'}</p></div>
               </header>
-              {learner && (
+              {attachable && (
                 <div className="admin-form-block">
                   <span className="admin-field-label">Suivi</span>
                   <Segmented label="Suivi de l’élève" value={attachment} onChange={setAttachment}
@@ -352,6 +391,7 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
                 <span className="admin-sheet-icon" aria-hidden="true"><UserX size={18} /></span>
                 <div><h3>Refuser la demande</h3><p>{signup.accessOpened
                   ? 'La demande est close et le compte, déjà ouvert, est supprimé tout de suite avec ce que la personne y a fait. Elle reçoit un courriel de refus.'
+                  : invited ? 'La demande est close, le compte effacé tout de suite et les liens de l’invitation retirés. La personne reçoit un courriel de refus ; celle qui l’a invitée est prévenue.'
                   : 'La demande est close et le compte effacé tout de suite. La personne reçoit un courriel de refus.'}</p></div>
               </header>
               <label>Motif interne
@@ -370,7 +410,8 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
       {confirming && (
         <Dialog title="Refuser cette demande ?" onClose={() => setConfirming(false)}>
           <div className="admin-confirm">
-            <p>La demande de <strong>{signup.displayName}</strong> sera close et son compte effacé. La personne pourra refaire une demande plus tard.</p>
+            <p>La demande de <strong>{signup.displayName}</strong> sera close et son compte effacé. {invited
+              ? 'Une nouvelle invitation restera possible.' : 'La personne pourra refaire une demande plus tard.'}</p>
             <div className="admin-confirm-actions">
               <button type="button" className="btn btn-outline" onClick={() => setConfirming(false)}>Annuler</button>
               <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void reject()}><UserX size={17} aria-hidden="true" /> Refuser</button>

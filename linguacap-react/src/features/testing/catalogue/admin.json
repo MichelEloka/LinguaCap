@@ -2273,6 +2273,31 @@
       "condition": "Droit « Valider les inscriptions », une demande d’élève en attente"
     },
     {
+      "id": "admin.inscriptions.comptes-invites",
+      "area": "inscriptions",
+      "title": "Valider un compte invité par un professeur, une école, un élève ou un testeur",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "steps": [
+        "Ouvrir « Utilisateurs », onglet « Demandes d’inscription ».",
+        "Repérer une demande marquée « Invitation » et lire la ligne « Invité par … ».",
+        "Ouvrir la demande, lire ce que la validation ouvrira, puis cliquer « Valider le compte »."
+      ],
+      "expected": "La demande dit qui a invité (professeur, école, élève ou testeur) ; aucun professeur n’est à choisir : celui de l’invitation est rattaché à la validation. Le compte s’ouvre, la personne reçoit un e-mail et l’invitant un avis « Le compte de … est validé ».",
+      "condition": "Un compte invité par un professeur, une école, un élève ou un testeur, lien ouvert (simulateur : Inès Bernard)"
+    },
+    {
+      "id": "admin.inscriptions.comptes-invites-refus",
+      "area": "inscriptions",
+      "title": "Refuser un compte invité",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "steps": [
+        "Ouvrir une demande marquée « Invitation » (simulateur : Sophie Durand, suiveuse invitée par Nora).",
+        "Cliquer « Refuser », écrire le motif interne, puis confirmer."
+      ],
+      "expected": "Le compte est effacé tout de suite et les liens de l’invitation retirés (suivi de l’élève, école) ; la personne reçoit un e-mail de refus et l’invitant un avis « Le compte de … n’a pas été validé ». La cloche ne compte plus la demande.",
+      "condition": "Un compte invité en attente de validation"
+    },
+    {
       "id": "admin.suppressions.programmer",
       "area": "suppressions",
       "title": "Programmer la suppression d’un compte",

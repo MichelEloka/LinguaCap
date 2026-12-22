@@ -36,7 +36,12 @@ public class PresenceResource {
     @Inject Actor actor;
     @Inject AgroalDataSource dataSource;
 
-    public record Beat(Boolean online) {}
+    /**
+     * online : LinguaKlar ouvert (premier plan sur téléphone) ; active (EVO-135, facultatif) : la personne s'en sert
+     * (activité depuis moins de 2 minutes, page visible). Absent (interface antérieure) : vaut online. Un compte ouvert et
+     * actif ne reçoit pas de notification push (la cloche suffit).
+     */
+    public record Beat(Boolean online, Boolean active) {}
 
     public record Online(List<UUID> online) {}
 
@@ -45,8 +50,9 @@ public class PresenceResource {
     public void beat(Beat beat) throws SQLException {
         UUID id = actor.id();
         boolean online = beat == null || beat.online() == null || beat.online();
+        boolean active = online && (beat == null || beat.active() == null || beat.active());
         try (Connection connection = dataSource.getConnection()) {
-            beat(connection, id, online);
+            beat(connection, id, online, active);
         }
     }
 
@@ -61,12 +67,22 @@ public class PresenceResource {
 
     /** Battement d'un compte, puis balayage des présences expirées. */
     static void beat(Connection connection, UUID user, boolean online) throws SQLException {
+        beat(connection, user, online, online);
+    }
+
+    /**
+     * Battement avec l'activité (EVO-135) : active_at prend l'heure du battement quand la personne se sert de LinguaKlar,
+     * garde sa valeur sinon (elle vieillit : au-delà de 2 minutes, les notifications push repartent).
+     */
+    static void beat(Connection connection, UUID user, boolean online, boolean active) throws SQLException {
         try (var statement = connection.prepareStatement("""
-                insert into tracking.presence (user_id, seen_at, online) values (?, now(), ?)
-                on conflict (user_id) do update set seen_at = excluded.seen_at, online = excluded.online
+                insert into tracking.presence (user_id, seen_at, online, active_at) values (?, now(), ?, case when ? then now() end)
+                on conflict (user_id) do update set seen_at = excluded.seen_at, online = excluded.online,
+                    active_at = coalesce(excluded.active_at, tracking.presence.active_at)
                 """)) {
             statement.setObject(1, user);
             statement.setBoolean(2, online);
+            statement.setBoolean(3, active);
             statement.executeUpdate();
         }
         sweep(connection);

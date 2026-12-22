@@ -65,6 +65,8 @@ export interface FollowerLink {
    * sur un lien actif. Absent d'une passerelle antérieure : false.
    */
   identityVerified: boolean;
+  /** Compte du suiveur ouvert par l'invitation, en attente de la validation de l'administration (EVO-134). */
+  awaitingApproval?: boolean;
 }
 export interface FollowerLinkList { followers: FollowerLink[] }
 /**
@@ -217,6 +219,7 @@ export function parseFollowerLink(raw: unknown): FollowerLink {
     invitedByRole: inviter(data.invitedByRole), invitedByName: textOrNull(data.invitedByName), imposed: data.imposed === true,
     createdAt: text(data.createdAt), acceptedAt: textOrNull(data.acceptedAt), endedAt: textOrNull(data.endedAt),
     endedReason: endReason(data.endedReason), expiresAt: textOrNull(data.expiresAt), identityVerified: data.identityVerified === true,
+    awaitingApproval: data.awaitingApproval === true,
   };
 }
 export const parseFollowerLinks = (raw: unknown): FollowerLink[] =>

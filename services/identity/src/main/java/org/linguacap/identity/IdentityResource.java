@@ -38,6 +38,8 @@ public class IdentityResource {
     @Inject SchoolStore schools;
     @Inject MinorStore minors;
     @Inject CertificateStore certificates;
+    @Inject InvitationReviewStore reviews;
+    @Inject InvitationStore invitations;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
     String openLanguages;
@@ -250,6 +252,20 @@ public class IdentityResource {
         }
     }
 
+    /**
+     * Invitation qui a ouvert le compte de l'appelant (EVO-117) : rôle, auteur et, pour une invitation d'école, l'école à
+     * l'image de laquelle la page d'activation s'affiche (nom, logo, couleur). Permise en état restreint (compte invité
+     * en attente de validation, EVO-134). 404 si le compte n'a pas été ouvert par une invitation.
+     */
+    @GET
+    @Path("/me/invitation")
+    public InvitationOrigin invitation() {
+        Account caller = accounts.currentAnyAccess();
+        InvitationOrigin origin = invitations == null ? null : invitations.originOf(caller.id());
+        if (origin == null) throw HttpError.notFound("Aucune invitation n’a ouvert ce compte.");
+        return origin;
+    }
+
     /** Professeur référent de l'élève connecté, ou null pour un élève autonome. */
     @GET
     @Path("/me/teacher")
@@ -414,8 +430,14 @@ public class IdentityResource {
                     deletion.requestedBy(), deletion.cancellableBySelf()), null);
         }
         if (AccountRules.ACCESS_PENDING.equals(state)) {
+            // EVO-134 : compte ouvert par une invitation, en attente de validation : la page dit qui a invité.
+            InvitationReviewStore.Review review = reviews == null ? null : reviews.pendingOf(account.id());
+            if (review != null) {
+                return new Access(state, new SignupAccess(account.role(), IdentityStore.text(review.createdAt()),
+                        review.invitedByView()), null, null);
+            }
             OffsetDateTime submittedAt = store.signupSubmittedAt(account.id());
-            return new Access(state, new SignupAccess(account.role(), IdentityStore.text(submittedAt)), null, null);
+            return new Access(state, new SignupAccess(account.role(), IdentityStore.text(submittedAt), null), null, null);
         }
         if (AccountRules.ACCESS_DEACTIVATED.equals(state)) {
             return new Access(state, null, null, new DeactivationAccess(IdentityStore.text(account.selfDeactivatedAt())));
@@ -496,8 +518,23 @@ public class IdentityResource {
     /** since : date de la désactivation. */
     public record DeactivationAccess(String since) {}
 
-    /** role : rôle demandé (learner ou teacher) ; submittedAt : date de la demande. */
-    public record SignupAccess(String role, String submittedAt) {}
+    /**
+     * Invitation qui a ouvert le compte (EVO-117) : role du compte, inviterName (auteur ; « L'équipe LinguaKlar » pour le
+     * supra administrateur), school (invitation d'une école : son image), awaitingApproval (EVO-134).
+     */
+    public record InvitationOrigin(String role, String inviterName, InvitationSchool school, boolean awaitingApproval) {}
+
+    /**
+     * École d'une invitation (EVO-117) : nom, logo (adresse publique, ou null : initiale sur la couleur) et couleur
+     * principale (sapin, marine, petrole, violet, bordeaux, framboise, terracotta ou ardoise ; sapin : thème LinguaKlar).
+     */
+    public record InvitationSchool(UUID id, String name, String logoUrl, String color) {}
+
+    /**
+     * role : rôle demandé (learner ou teacher ; follower pour un suiveur invité) ; submittedAt : date de la demande ;
+     * invitedBy (EVO-134) : auteur de l'invitation d'un compte invité en attente de validation, null pour une inscription.
+     */
+    public record SignupAccess(String role, String submittedAt, SignupResource.InvitedBy invitedBy) {}
 
     /** requestedBy : self ou admin ; cancellable : le titulaire peut encore l'annuler. */
     public record DeletionAccess(String scheduledFor, String requestedBy, boolean cancellable) {}

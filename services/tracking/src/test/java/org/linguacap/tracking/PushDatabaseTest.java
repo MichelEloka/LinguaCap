@@ -207,4 +207,83 @@ class PushDatabaseTest {
                     "Le message effacé de l’élève ne part plus");
         });
     }
+
+    /**
+     * EVO-135 : un compte qui se sert de LinguaKlar (battement « active » de moins de 2 minutes) ne reçoit rien sur ses
+     * appareils ; ouvert mais inactif, ou parti, il les reçoit. Des envois rapprochés font une rafale : le second résume
+     * les deux et remplace le premier en silence.
+     */
+    @Test
+    void lesPushPartentHorsConnexionEtSeRegroupent() throws Exception {
+        rolledBack(connection -> {
+            OffsetDateTime now = OffsetDateTime.now();
+            UUID lea = UUID.randomUUID();
+            UUID teacher = UUID.randomUUID();
+            device(connection, lea);
+            device(connection, teacher);
+            PresenceResource.beat(connection, teacher, true, true);
+            PresenceResource.beat(connection, lea, true, false);
+            avis(connection, lea, "contract_proposed", now, false);
+            avis(connection, teacher, "grading_mission", now, false);
+            Pushes.Batch first = Pushes.collect(connection, now).batch();
+            assertFalse(first.items().containsKey(teacher), "Connecté et actif : la cloche suffit");
+            assertTrue(first.items().containsKey(lea), "Ouvert sans activité : la notification part");
+            assertTrue(first.payloads().get(lea).renotify());
+            assertEquals("Avis contract_proposed", first.payloads().get(lea).title());
+
+            avis(connection, lea, "planning_updated", now, false);
+            Pushes.Batch second = Pushes.collect(connection, now.plusSeconds(30)).batch();
+            PushRules.Payload grouped = second.payloads().get(lea);
+            assertEquals("2 nouvelles notifications", grouped.title());
+            assertEquals(first.payloads().get(lea).tag(), grouped.tag(), "Même rafale : même notification");
+            assertFalse(grouped.renotify(), "Remplacée sans sonner de nouveau");
+            avis(connection, lea, "path_ready", now, false);
+            PushRules.Payload later = Pushes.collect(connection, now.plusMinutes(5)).batch().payloads().get(lea);
+            assertEquals("Avis path_ready", later.title(), "Après 2 minutes : nouvelle rafale");
+            assertTrue(later.renotify());
+        });
+    }
+
+    /** EVO-135 : questions sur le cours, messages entre élèves et « À traiter » entrent aussi dans la file. */
+    @Test
+    void questionsMessagesEntreElevesEtATraiterPartentAussi() throws Exception {
+        rolledBack(connection -> {
+            OffsetDateTime now = OffsetDateTime.now();
+            UUID lea = UUID.randomUUID();
+            UUID teacher = UUID.randomUUID();
+            UUID admin = UUID.randomUUID();
+            UUID nora = UUID.randomUUID();
+            for (UUID user : List.of(lea, teacher, admin, nora)) device(connection, user);
+            execute(connection, """
+                    insert into tracking.people (id, display_name, role)
+                    values (?, 'Léa Martin', 'learner'), (?, 'Mme Weber', 'teacher'), (?, 'Admin', 'admin'), (?, 'Nora', 'learner')
+                    """, lea, teacher, admin, nora);
+            execute(connection, "insert into tracking.learner_contacts (learner_id, teacher_id) values (?, ?)", lea, teacher);
+            UUID question = UUID.randomUUID();
+            execute(connection, """
+                    insert into tracking.course_questions (id, learner_id, language_id, level_code, track_version_id, activity_id,
+                        activity_title, anchor_kind, context, client_id)
+                    values (?, ?, 'de', 'A1', ?, 'au-cafe', 'Au café', 'activity', 'library', ?)
+                    """, question, lea, UUID.randomUUID(), UUID.randomUUID());
+            execute(connection, """
+                    insert into tracking.course_question_messages (question_id, author_id, author_role, text) values (?, ?, 'learner', 'Pourquoi ?')
+                    """, question, lea);
+            execute(connection, """
+                    insert into tracking.course_question_messages (question_id, author_id, author_role, text) values (?, ?, 'teacher', 'Parce que.')
+                    """, question, teacher);
+            execute(connection, """
+                    insert into tracking.peer_messages (school_id, sender_id, recipient_id, text, client_id) values (?, ?, ?, 'Salut', ?)
+                    """, UUID.randomUUID(), nora, lea, UUID.randomUUID());
+            Pushes.queueTodo(connection, PushRules.todo("identity.invitation_review_requested", null));
+            Pushes.Batch batch = Pushes.collect(connection, now).batch();
+            assertEquals(List.of("Nouvelle question de Léa Martin"), batch.items().get(teacher).stream().map(Item::title).toList());
+            assertEquals(List.of("Réponse à votre question", "Nouveau message de Nora"),
+                    batch.items().get(lea).stream().map(Item::title).toList());
+            assertEquals("/espace/questions", batch.items().get(lea).get(0).link());
+            assertEquals("/espace/ecole?onglet=messages", batch.items().get(lea).get(1).link());
+            assertTrue(batch.items().get(admin).stream().anyMatch(item -> item.title().equals("Nouveau compte invité à valider")),
+                    "« À traiter » de l’administration");
+            assertFalse(batch.items().containsKey(nora), "Jamais à l’auteur");
+        });
+    }
 }

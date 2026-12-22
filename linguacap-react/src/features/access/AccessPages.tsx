@@ -40,7 +40,7 @@ import { SignupCompletionPage } from '../account/SignupCompletion';
 import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
 import { followProfileLocale } from '../../i18n/locale';
 import { applyPalette } from '../../design/palette';
-import { AccessHead, AccessLayout } from './access-layout';
+import { AccessHead, AccessLayout, useInvitationOrigin } from './access-layout';
 import './access.css';
 
 // Les quatre premiers liens forment la barre du bas sur mobile (les suivants passent dans « Plus ») : « Mes messages »
@@ -276,6 +276,28 @@ function PasswordHints({ password, confirmation }: { password: string; confirmat
   );
 }
 
+/** Panneau de présentation d'une invitation d'école (EVO-117). */
+function SchoolInvitationPitch({ school, teacher }: { school: string; teacher: boolean }) {
+  return (
+    <>
+      <h2>{teacher ? `« ${school} » vous invite à y enseigner l’allemand.` : `« ${school} » vous invite à apprendre l’allemand.`}</h2>
+      {teacher ? (
+        <ul>
+          <li><Users size={18} strokeWidth={1.75} aria-hidden="true" />Vos élèves et leurs progrès au même endroit</li>
+          <li><LibraryBig size={18} strokeWidth={1.75} aria-hidden="true" />Des parcours prêts à suivre, que vous adaptez</li>
+          <li><MessageSquare size={18} strokeWidth={1.75} aria-hidden="true" />Les corrections et les messages de vos élèves</li>
+        </ul>
+      ) : (
+        <ul>
+          <li><CalendarDays size={18} strokeWidth={1.75} aria-hidden="true" />Un planning adapté à votre rythme</li>
+          <li><BookOpen size={18} strokeWidth={1.75} aria-hidden="true" />Des leçons et des exercices corrigés</li>
+          <li><MessageSquare size={18} strokeWidth={1.75} aria-hidden="true" />Le suivi de votre professeur et de votre école</li>
+        </ul>
+      )}
+    </>
+  );
+}
+
 export function SetPasswordPage({ invitation = false }: { invitation?: boolean }) {
   const { session, loading } = useSession();
   const signupAvailable = useSignupAvailable();
@@ -285,6 +307,9 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
   const [confirmation, setConfirmation] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // EVO-117 : invitation d'une école, page à son image (logo et nom « avec LinguaKlar », couleur de l'école).
+  const origin = useInvitationOrigin(invitation ? session?.access_token ?? null : null);
+  const school = origin?.school ?? null;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -318,10 +343,12 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
   }
 
   return (
-    <AccessLayout>
+    <AccessLayout school={school} pitch={school ? <SchoolInvitationPitch school={school.name} teacher={origin?.role === 'teacher'} /> : undefined}>
       <section className="acc-form">
         <AccessHead icon={<KeyRound size={22} />} title={invitation ? 'Activer mon compte' : 'Choisir un nouveau mot de passe'}>
-          {invitation ? `Bienvenue ! Choisissez le mot de passe qui protégera votre espace : ${PASSWORD_RULE_TEXT}.` : `Choisissez un nouveau mot de passe : ${PASSWORD_RULE_TEXT}.`}
+          {school
+            ? `Bienvenue dans « ${school.name} » ! Choisissez le mot de passe qui protégera votre espace : ${PASSWORD_RULE_TEXT}.`
+            : invitation ? `Bienvenue ! Choisissez le mot de passe qui protégera votre espace : ${PASSWORD_RULE_TEXT}.` : `Choisissez un nouveau mot de passe : ${PASSWORD_RULE_TEXT}.`}
         </AccessHead>
         {invalidLink && !session ? (
           <div className="acc-fields">

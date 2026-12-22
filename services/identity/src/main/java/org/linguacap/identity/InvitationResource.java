@@ -10,6 +10,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.linguacap.common.HttpError;
@@ -102,9 +103,22 @@ public class InvitationResource {
 
     /** parentalConsent : l'auteur vient de confirmer l'accord d'un parent (élève de moins de 15 ans), gardé à l'historique. */
     private Invitation send(Account caller, InvitationStore.Row invitation, boolean reissued, boolean parentalConsent) {
-        UUID userId = supabase.send(invitation.email(), invitation.displayName(), invitation.invitedUserId());
+        // EVO-117 : élève invité dans une école, message à l'image de l'école (au mieux : sans elle, message ordinaire).
+        Map<String, String> brand = invitation.schoolId() == null ? Map.of() : brand(invitation.schoolId());
+        UUID userId = brand.isEmpty() ? supabase.send(invitation.email(), invitation.displayName(), invitation.invitedUserId())
+                : supabase.send(invitation.email(), invitation.displayName(), invitation.invitedUserId(), brand);
         return invitations.markSent(invitation.id(), userId, caller.id(), reissued, accounts.requestId(), false,
                 parentalConsent).view();
+    }
+
+    /** Nom, logo et couleur de l'école d'une invitation (EVO-117), vide si elle est illisible. */
+    private Map<String, String> brand(UUID schoolId) {
+        try {
+            SchoolRules.Roster roster = schools == null ? null : schools.roster(schoolId);
+            return roster == null ? Map.of() : roster.school().brand();
+        } catch (RuntimeException unreadable) {
+            return Map.of();
+        }
     }
 
     private void authorize(Account caller, UUID id) {

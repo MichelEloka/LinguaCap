@@ -3838,7 +3838,7 @@ function loadExtensions(): Promise<Route[]> {
  * la passerelle (`Gateway.RESTRICTED_ROUTES`) : toute autre route répond 403 `ACCOUNT_RESTRICTED`.
  */
 export const RESTRICTED_ROUTES: readonly string[] = ['GET /me', 'GET /me/deletion', 'POST /me/deletion', 'POST /me/deletion/cancel',
-  'GET /me/export', 'POST /me/signup/withdraw', 'POST /me/reactivation'];
+  'GET /me/export', 'POST /me/signup/withdraw', 'POST /me/reactivation', 'GET /me/invitation'];
 /**
  * Routes lues sans session, comme à la passerelle : santé, langues publiées (vitrine), annonces des fiches publiques
  * (EVO-090), rôles ouverts à l'inscription (EVO-092) et demande d'inscription publique.

@@ -57,6 +57,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON identity.school_teacher_invitations TO l
 -- « certificates.grade » : valeurs de identity.account_rights.
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.language_certificates, identity.teacher_applications TO lingua_identity;
 GRANT SELECT, INSERT, DELETE ON identity.certificate_reminders TO lingua_identity;
+-- EVO-134 (20261228000100) : comptes invités validés par l'administration (effacés avec le compte invité, sort E ;
+-- invitant et décideur vidés à leur effacement, sort A ; demandes closes purgées à 30 jours).
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.invitation_reviews TO lingua_identity;
 
 GRANT USAGE ON SCHEMA catalogue TO lingua_catalogue;
 GRANT SELECT, INSERT, UPDATE ON catalogue.levels TO lingua_catalogue;
@@ -159,6 +162,9 @@ GRANT EXECUTE ON FUNCTION lingua_realtime.ensure(), lingua_realtime.outbox_pendi
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_queue TO lingua_tracking;
 -- EVO-081 (20261218000200) : présence « En ligne » (effacement : ligne du compte supprimée), battements de l'interface.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.presence TO lingua_tracking;
+-- EVO-135 (20261228000200) : rafales des notifications push (effacement : ligne du compte supprimée) ; activité
+-- (presence.active_at) et contenu des éléments sans avis (push_queue) : colonnes de tables déjà modifiables.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_bursts TO lingua_tracking;
 -- EVO-091 (20261221000100) : avis et notes (effacement : avis, réponses, invitations et état supprimés, notes et
 -- recommandations anonymisées).
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.feedback, tracking.feedback_replies, tracking.ratings,

@@ -57,7 +57,14 @@ class FollowerStore {
         }
 
         String liveStatus() {
+            // EVO-134 : suiveur dont le compte attend la validation de l'administration : l'invitation attend avec lui.
+            if (awaitingApproval()) return status;
             return FollowerRules.live(status, expiresAt, checkedAt);
+        }
+
+        /** Compte du suiveur créé par l'invitation, en attente de la validation de l'administration (EVO-134). */
+        boolean awaitingApproval() {
+            return "pending".equals(followerStatus) && "invited".equals(status);
         }
 
         /** État servi aux autres services : « suspended » si un des deux comptes n'est plus actif. */
@@ -101,8 +108,8 @@ class FollowerStore {
                     IdentityStore.text(createdAt), IdentityStore.text(acceptedAt),
                     IdentityStore.text(endedAt != null ? endedAt : "expired".equals(liveStatus()) ? expiresAt : null),
                     endedReason != null ? endedReason : "expired".equals(liveStatus()) ? "expired" : null,
-                    FollowerRules.OPEN.contains(liveStatus()) ? IdentityStore.text(expiresAt) : null, learnerName,
-                    shownVerified());
+                    FollowerRules.OPEN.contains(liveStatus()) && !awaitingApproval() ? IdentityStore.text(expiresAt) : null,
+                    learnerName, shownVerified(), awaitingApproval());
         }
 
         FollowInternalResource.FollowLink internal() {
@@ -443,6 +450,9 @@ class FollowerStore {
                 set status = 'expired', ended_at = now(), ended_reason = 'expired'
                 where status in ('invited', 'pending_learner') and expires_at <= now()
                   and (?::uuid is null or learner_id = ?::uuid)
+                  -- EVO-134 : suiveur dont le compte attend la validation de l'administration : son lien attend aussi.
+                  and not exists (select 1 from identity.profiles f where f.id = follower_links.follower_id
+                                  and f.status = 'pending')
                 returning id
                 """)) {
             bind(update, learnerId, learnerId);
