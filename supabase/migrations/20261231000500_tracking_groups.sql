@@ -124,7 +124,7 @@ select lingua_realtime.watch('tracking.chat_groups', 'changed',
     array['groups', 'users', 'select array_agg(distinct x) from changed g
       cross join unnest(lingua_realtime.group_audience(g.id)) as x']);
 
--- Réactions : « messages » aux deux côtés d'un fil (20261229000200), « groups » aux membres du groupe du message.
+-- Réactions : « messages » aux deux côtés d'un fil (20261231000400), « groups » aux membres du groupe du message.
 create or replace function lingua_realtime.reactions_changed() returns trigger
     language plpgsql
     security definer

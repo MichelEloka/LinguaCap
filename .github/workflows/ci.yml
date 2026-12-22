@@ -105,6 +105,11 @@ jobs:
           node-version-file: .nvmrc
       - name: Tester la sélection des cibles à déployer
         run: node --test infra/ci/plan-deploy.test.mjs
+      # Une migration plus ancienne que la dernière de production serait refusée au déploiement (22/12/2026).
+      - name: Contrôler l'ordre des migrations
+        run: |
+          git fetch --no-tags --depth=1 origin 'refs/tags/v*:refs/tags/v*' || true
+          node infra/ci/check-migration-order.mjs
       - name: Analyser le script de déploiement
         run: shellcheck infra/ci/deploy-service.sh
       - name: Valider les workflows GitHub Actions

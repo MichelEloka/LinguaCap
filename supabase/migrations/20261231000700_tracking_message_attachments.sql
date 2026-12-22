@@ -1,4 +1,4 @@
--- EVO-129 · pièces jointes des messages (fils à deux et groupes), tenues par Médias (20261229000400) ; Suivi garde le
+-- EVO-129 · pièces jointes des messages (fils à deux et groupes), tenues par Médias (20261231000600) ; Suivi garde le
 -- lien entre un message et ses fichiers, avec leur nom affiché, type, taille et genre (image, pdf, audio, document).
 --
 -- Additif et compatible avec la version précédente de Suivi pendant le déploiement :
