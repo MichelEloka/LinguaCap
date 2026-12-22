@@ -41,6 +41,8 @@ import org.linguacap.common.HttpError;
  *   notes et propositions faites aux élèves (adressées à l'élève), sous son identifiant devenu orphelin ; ses
  *   ressources partagées avec une école et l'historique des ressources d'école (EVO-126), noms figés « Compte
  *   supprimé » (A).</li>
+ *   <li>Rencontres en ligne (EVO-137) — élève : séries et rencontres E ; professeur : séries arrêtées, rencontres à
+ *   venir E, liens et motifs A, rencontres passées et comptes rendus G pour l'élève.</li>
  * </ul>
  * Les deux parts s'appliquent quel que soit le rôle annoncé (un compte sans ligne d'un genre n'y est pas touché). Une
  * seule transaction sous un verrou consultatif du compte ; rejouée, elle ne trouve plus rien et renvoie des zéros. Le
@@ -115,6 +117,9 @@ public class LearningErasure {
                 update(connection, "delete from learning.course_recommendations where learner_id = ?", userId));
         // Lot B (EVO-121, EVO-123) : manches, records, défis et participations, mot mystère personnel (E).
         counts.putAll(GameStore.erase(connection, userId));
+        // EVO-137 : rencontres en ligne. Élève : séries et rencontres effacées (E). Professeur : séries arrêtées,
+        // rencontres à venir effacées, liens et motifs vidés (A), rencontres passées et comptes rendus gardés pour l'élève.
+        counts.putAll(MeetingStore.erase(connection, userId));
         // --- Élève : textes vidés, chiffres gardés.
         counts.put("activity_progress", update(connection, """
                 update learning.activity_progress set state = '{}'::jsonb
@@ -221,6 +226,8 @@ public class LearningErasure {
                 "select * from learning.teacher_resource_revisions where edited_by = ? order by edited_at desc", userId);
         // Lot B (EVO-121, EVO-123) : manches (sans corrigé), records, défis lancés et reçus, mot mystère personnel.
         for (var entry : GameStore.EXPORTS.entrySet()) section(connection, data, truncated, entry.getKey(), entry.getValue(), userId);
+        // EVO-137 : séries et rencontres en ligne (élève ou professeur), comptes rendus compris.
+        for (var entry : MeetingStore.EXPORTS.entrySet()) section(connection, data, truncated, entry.getKey(), entry.getValue(), userId);
         data.set("truncated", truncated);
         return data;
     }

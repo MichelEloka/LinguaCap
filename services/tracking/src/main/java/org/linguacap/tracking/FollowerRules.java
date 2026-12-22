@@ -61,6 +61,14 @@ final class FollowerRules {
      * @param facts   faits de Suivi
      */
     static FollowerView view(FollowLink link, JsonNode path, Facts facts, OffsetDateTime now) {
+        return view(link, path, facts, now, false);
+    }
+
+    /**
+     * underFifteen : l'élève a moins de 15 ans ; seul son suiveur voit la ligne « Rencontres » (EVO-137 : rencontres en
+     * ligne tenues, date de la dernière et dernier compte rendu du professeur).
+     */
+    static FollowerView view(FollowLink link, JsonNode path, Facts facts, OffsetDateTime now, boolean underFifteen) {
         String language = language(link.learnerLanguageId());
         if (language == null && path != null) language = language(text(path, "languageId"));
         LearnerCard learner = new LearnerCard(link.learnerId(), link.learnerName() == null ? "" : link.learnerName(),
@@ -75,7 +83,26 @@ final class FollowerRules {
                 milestones(facts.milestones()), facts.accompanied() ? new Teacher(facts.teacherName() == null
                         || facts.teacherName().isBlank() ? "Un professeur LinguaKlar" : facts.teacherName()) : null,
                 new ThreadInfo(facts.unread(), MessageResource.instant(facts.lastMessageAt())),
-                new Freshness(MessageResource.instant(facts.syncedAt())), streak(path));
+                new Freshness(MessageResource.instant(facts.syncedAt())), streak(path), underFifteen ? meetings(path) : null);
+    }
+
+    /** Rencontres en ligne (EVO-137) lues dans la synthèse d'Apprentissage ; null si elle n'en porte pas. */
+    static FollowerResource.Meetings meetings(JsonNode path) {
+        JsonNode node = path == null ? null : path.get("meetings");
+        if (node == null || !node.isObject()) return null;
+        String report = text(node, "lastReport");
+        return new FollowerResource.Meetings(Math.max(0, node.path("held").asInt(0)), instant(text(node, "lastHeldAt")),
+                report == null ? null : ExchangeRules.truncate(report, 1000), instant(text(node, "lastReportAt")));
+    }
+
+    /** Instant ISO relu (forme UTC de l'API), ou null s'il manque ou est illisible. */
+    private static String instant(String value) {
+        if (value == null) return null;
+        try {
+            return MessageResource.instant(OffsetDateTime.parse(value));
+        } catch (java.time.format.DateTimeParseException error) {
+            return null;
+        }
     }
 
     /** Série de jours prévus tenus (EVO-066), lue dans la synthèse d'Apprentissage ; null si elle manque. */

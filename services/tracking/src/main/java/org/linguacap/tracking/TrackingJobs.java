@@ -30,6 +30,7 @@ public class TrackingJobs {
     @Inject NotificationFeed feed;
     @Inject ObjectMapper json;
     @Inject LearningGames games;
+    @Inject LearningMeetings meetings;
 
     @ConfigProperty(name = "lingua.internal-secret") Optional<String> secret;
     @ConfigProperty(name = "lingua.cloud-run") boolean cloudRun;
@@ -42,6 +43,8 @@ public class TrackingJobs {
         authorize();
         // Lot B (EVO-121) : défis échus clos et rappels 24 h avant, avant l'import (leurs avis partent dans ce passage).
         games.closeDue();
+        // EVO-137 : rencontres régulières à venir et rappels (veille, 15 minutes avant), importés comme avis ensuite.
+        meetings.remindDue();
         return sync.sync();
     }
 

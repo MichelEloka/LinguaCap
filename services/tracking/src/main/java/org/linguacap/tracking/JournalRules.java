@@ -153,6 +153,17 @@ final class JournalRules {
             Map.entry("learning.goal_paused", "a mis le parcours en pause"),
             Map.entry("learning.goal_resumed", "a repris le parcours"),
             Map.entry("learning.session_completed", "a terminé une séance"),
+            // EVO-137 : rencontres en ligne prof-élève.
+            Map.entry("learning.meeting_proposed", "a proposé des rencontres en visio"),
+            Map.entry("learning.meeting_series_accepted", "a accepté des rencontres en visio"),
+            Map.entry("learning.meeting_series_withdrawn", "a retiré une proposition de rencontres"),
+            Map.entry("learning.meeting_series_paused", "a suspendu les rencontres en visio"),
+            Map.entry("learning.meeting_series_resumed", "a repris les rencontres en visio"),
+            Map.entry("learning.meeting_series_stopped", "a arrêté les rencontres en visio"),
+            Map.entry("learning.meeting_moved", "a déplacé une rencontre"),
+            Map.entry("learning.meeting_cancelled", "a annulé une rencontre"),
+            Map.entry("learning.meeting_link_changed", "a changé le lien d’une visio"),
+            Map.entry("learning.meeting_reported", "a noté une rencontre"),
             // Évaluations.
             Map.entry("assessment.mission_submitted", "a remis la mission"),
             Map.entry("assessment.attempt_submitted", "a remis le bilan"),

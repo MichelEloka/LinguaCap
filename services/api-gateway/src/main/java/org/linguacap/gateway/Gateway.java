@@ -496,6 +496,7 @@ public class Gateway {
     private static Map<String, String> filtersOf(String path) {
         { Map<String, String> lotA = ClassRoutes.filters(path); if (lotA != null) return lotA; }
         if (GameRoutes.filters(path) != null) return GameRoutes.filters(path);
+        if (MeetingRoutes.filters(path) != null) return MeetingRoutes.filters(path); // EVO-137 : rencontres en ligne.
         if (FILTERS.containsKey(path)) return FILTERS.get(path);
         if (path.matches(FOLLOWER_THREAD)) return FOLLOWER_PAGE_FILTERS;
         // EVO-099 à EVO-101 : journal et classement d'une école, fil et historique (page), conversation entre élèves.
@@ -512,6 +513,7 @@ public class Gateway {
         { String lotA = ClassRoutes.target(method, path, identity, learning, tracking); if (lotA != null) return lotA; }
         if (LiveRoutes.target(path, method) != null) return assessment; // Lot C : quiz en direct (EVO-122, EVO-126).
         String games = GameRoutes.service(method, path); if (games != null) return games.equals(GameRoutes.TRACKING) ? tracking : learning;
+        if (MeetingRoutes.learning(method, path)) return learning; // EVO-137 : rencontres en ligne prof-élève.
         if (method.equals("GET")) {
             if (path.equals("me") || path.equals("learners") || path.matches("learners/" + UUID_PATH)) return identity;
             if (path.equals("invitations") || path.equals("admin/users") || path.matches("admin/users/" + UUID_PATH)

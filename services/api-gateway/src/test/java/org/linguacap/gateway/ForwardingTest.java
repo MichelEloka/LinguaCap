@@ -186,8 +186,8 @@ class ForwardingTest {
                     // Lot A (EVO-120, EVO-126) : classes (Identités, Suivi) ; lot B (EVO-121, EVO-123) : jeux, défis,
                     // classements d'une classe (classes/{id}/leaderboards), périmètres des classements.
                     + "|classes|learning/(games|challenges)|games/scopes"
-                    // Lot C (EVO-122, EVO-126) : quiz en direct.
-                    + "|live).*")) {
+                    // Lot C (EVO-122, EVO-126) : quiz en direct. EVO-137 : rencontres en ligne.
+                    + "|live|learning/meetings).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -905,6 +905,42 @@ class ForwardingTest {
             authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + unknown).then().statusCode(404);
         }
         authorized().when().get("/api/v1/learning/games/memory/rounds").then().statusCode(404);
+    }
+
+    /** EVO-137 : rencontres en ligne relayées à Apprentissage, sans jeton ; seul learnerId (UUID) suit la lecture. */
+    @Test
+    void lesRencontresEnLigneSontRelayeesAApprentissage() {
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/learning/meetings?learnerId=" + USER_ID).then().statusCode(200);
+        assertEquals("learnerId=" + USER_ID, Stub.HEADERS.get("/v1/learning/meetings").get(":query"));
+        assertNull(Stub.HEADERS.get("/v1/learning/meetings").get("authorization"));
+        for (String plain : new String[] {"/learning/meetings", "/learning/meetings/agenda"}) {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + plain).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + plain), plain);
+        }
+        for (String refused : new String[] {"/learning/meetings?learnerId=abc", "/learning/meetings?teacherId=" + USER_ID,
+                "/learning/meetings/agenda?learnerId=" + USER_ID}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused).then().statusCode(400);
+            nothingRelayed(refused);
+        }
+        String series = "/learning/meetings/series/" + RESOURCE_ID;
+        String meeting = "/learning/meetings/" + RESOURCE_ID;
+        for (String written : new String[] {"/learning/meetings/series", series + "/accept", series + "/withdraw", series + "/pause",
+                series + "/resume", series + "/stop", meeting + "/move", meeting + "/cancel", meeting + "/report"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + written).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + written), written);
+            assertNull(Stub.HEADERS.get("/v1" + written).get("authorization"), written);
+        }
+        for (String link : new String[] {series + "/link", meeting + "/link"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{\"link\":null}").when().put("/api/v1" + link).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + link), link);
+        }
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + series + "/delete").then().statusCode(404);
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/learning/meetings/agenda").then().statusCode(404);
     }
 
     /** Lot A (EVO-120, EVO-126) : classes, pages d'une classe, ressources d'école ; filtres relayés, jamais le jeton. */

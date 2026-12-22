@@ -172,6 +172,23 @@ class FollowerStore {
                 thread == null ? 0 : thread.unread(), thread == null ? null : thread.last().sentAt(), synced);
     }
 
+    /**
+     * L'élève a-t-il moins de 15 ans (état projeté d'Identités, {@code tracking.account_flags}) ? Seul le suiveur d'un tel
+     * élève voit ses rencontres en ligne (EVO-137). Non en cas de doute (aucune ligne, base indisponible).
+     */
+    boolean underFifteen(UUID learnerId) {
+        try (Connection connection = dataSource.getConnection();
+             var query = connection.prepareStatement("select under_15 from tracking.account_flags where account_id = ?")) {
+            query.setObject(1, learnerId);
+            try (var rows = query.executeQuery()) {
+                return rows.next() && rows.getBoolean(1);
+            }
+        } catch (SQLException error) {
+            LOG.warnf("Follower view age flag unavailable (SQLSTATE %s)", error.getSQLState());
+            return false;
+        }
+    }
+
     private static Goal goal(Connection connection, UUID learnerId, OffsetDateTime now) throws SQLException {
         UUID enrollmentId;
         String level;

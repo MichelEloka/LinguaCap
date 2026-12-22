@@ -802,6 +802,7 @@ class NotificationFeed {
      *   <li>certificats et professeurs certifiés (EVO-108 à EVO-111, catégories {@code certificate_*} et
      *   {@code teacher_*} jamais masquables) : voir {@link #certification} ; élève devenu professeur (source ou motif
      *   « became_teacher ») : l'ancien référent, les suiveurs et le principal de son école, jamais l'intéressé.</li>
+     *   <li>meeting (EVO-137, {@code learning.meeting_*}) : voir {@link MeetingNotices}.</li>
      * </ul>
      * Un avis n'est jamais adressé à l'auteur de l'action ({@code actorId}).
      */
@@ -812,6 +813,8 @@ class NotificationFeed {
         if (event.type().startsWith(SCHOOL_EVENT)) return school(event, lookup);
         if (event.type().startsWith(ClassNotices.CLASS_EVENT)) return ClassNotices.avis(event);
         if (event.type().startsWith(GameNotices.PREFIX)) return GameNotices.avis(event, lookup);
+        // EVO-137 : rencontres en ligne prof-élève (catégorie meeting), avec l'équipe projetée pour les rappels.
+        if (MeetingNotices.handles(event)) return MeetingNotices.avis(event, contacts, lookup);
         if (CERTIFICATION_EVENTS.contains(event.type())) return certification(event, lookup);
         UUID learner = event.learnerId();
         JsonNode data = event.data();
