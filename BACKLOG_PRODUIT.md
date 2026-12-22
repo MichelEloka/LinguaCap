@@ -113,6 +113,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-134 | Comptes invités (élèves invités par un professeur ou une école, professeurs d’école, suiveurs, testeurs) validés par l’administration | P0 · ✅ livré | M | EVO-092 |
 | EVO-135 | Avis et rappels envoyés aussi en notification push quand l’utilisateur n’est pas connecté | P0 · ✅ livré | M | EVO-078 |
 | EVO-136 | Nom définitif : LinguaKlar (« klar » : clair) au lieu de « LinguaKlar » ; domaine linguaklar.emichfer.org ; logo « Klar » ; textes juridiques du 22/12/2026 | P0 · ✅ livré | S | EVO-112 |
+| EVO-137 | Rencontres en ligne prof-élève : première rencontre proposée après le contrat, fréquence (chaque semaine recommandé), lien de visio du professeur, rappels, présence et compte rendu | P0 · (en cours) | M | EVO-054 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -811,6 +812,13 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   (« Klar » dans le vert d’origine, pied des lettres dessinées arrondi) prennent le nom LinguaKlar ; nouveau domaine
   linguaklar.emichfer.org (EVO-113) ; textes juridiques en version du 22/12/2026 ; anciens noms de fichiers du logo
   gardés pour les courriels déjà envoyés. Script rejouable après chaque fusion : `.travail/renommer-linguaklar.py`.
+- **EVO-137 Rencontres en ligne (en cours).** Demande du 22/12/2026 : pour mieux suivre l’élève, le professeur et
+  l’élève se retrouvent en visio, au moins une fois par semaine de préférence, jamais obligatoire. Décisions : après le
+  contrat, une première rencontre est proposée (facultative) puis une fréquence (chaque semaine, toutes les deux
+  semaines, chaque mois) ; la visio se fait par un lien fourni par le professeur (bouton qui ouvre Google Meet, ou un
+  lien Zoom, Teams…), Google Meet ne pouvant pas s’afficher dans l’appli ; LinguaKlar gère le planning, les rappels,
+  « Rejoindre », le déplacement et l’annulation ; après chaque rencontre, présence et court compte rendu du professeur,
+  visibles de l’élève (et du suiveur d’un mineur) ; élèves de moins de 15 ans : comme les autres.
 - **EVO-115 à EVO-135.** *Livrés le 22/12/2026 (v2026.12.22.2) : EVO-115 à 119, 125, 127, 128, 130 à 135 ; faits, à déployer : EVO-120 à 124, 126, 129.* Demandes et retours d’utilisateurs du 21-22/12/2026 ; décisions du responsable
   produit du 22/12/2026 : tous les comptes invités (élèves invités par un professeur ou une école, professeurs d’école,
   suiveurs, testeurs) attendent la validation d’un administrateur ; les élèves de moins de 15 ans ont tout le social
