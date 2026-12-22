@@ -1428,4 +1428,23 @@ class ForwardingTest {
         authorized().when().get("/api/v1/feedback/prompts/dismiss").then().statusCode(404);
         nothingRelayed("lecture d’une route d’écriture");
     }
+
+    /** EVO-130 : statistiques de l'élève relayées à Suivi, `learnerId` seul (élève consulté), jamais le jeton. */
+    @Test
+    void lesStatistiquesDeLEleveSontRelayeesASuivi() {
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/tracking/stats").then().statusCode(200);
+        assertNull(Stub.HEADERS.get("/v1/tracking/stats").get("authorization"));
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/tracking/stats?learnerId=" + USER_ID).then().statusCode(200);
+        assertEquals("learnerId=" + USER_ID, Stub.HEADERS.get("/v1/tracking/stats").get(":query"));
+        for (String refused : new String[] {"/tracking/stats?learnerId=abc", "/tracking/stats?period=month",
+                "/tracking/stats?learnerId=" + USER_ID + "&learnerId=" + USER_ID}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused).then().statusCode(400);
+            nothingRelayed(refused);
+        }
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/tracking/stats").then().statusCode(404);
+    }
 }

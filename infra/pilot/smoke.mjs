@@ -6246,6 +6246,37 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'fin de module et première utilisation reportées, contrôles, ne plus demander, plus tard (trois jours), indicateurs, export.');
 }
 
+// Statistiques de l'élève (EVO-130) : un élève suivi par le professeur de recette lit les siennes (35 jours, 12 semaines, 6 mois, périodes
+// comparées, totaux cohérents avec les séries), son professeur référent et l'administration les lisent avec learnerId,
+// un autre professeur, un autre élève et un suiveur sont refusés ; sans learnerId, un professeur reçoit 400.
+{
+  await runJob('sync', { allowErrors: true });
+  const statsLearner = await v4Learner('v7-stats', teacher.id);
+  const own = await api('/tracking/stats', statsLearner.token);
+  assert.equal(own.learnerId, statsLearner.id);
+  assert.match(own.today, /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual([own.days.length, own.weeks.length, own.months.length], [35, 12, 6], 'Séries : 35 jours, 12 semaines, 6 mois');
+  assert.equal(own.days.at(-1).date, own.today, 'Dernier jour : aujourd’hui (Paris)');
+  const sumOf = (list, key) => list.reduce((total, item) => total + item[key], 0);
+  assert.ok(sumOf(own.days, 'activities') <= own.totals.activities && sumOf(own.days, 'sessions') <= own.totals.sessions,
+    'Totaux depuis le début : au moins les 35 derniers jours');
+  assert.equal(own.periods.last7.activities, sumOf(own.days.slice(-7), 'activities'), '7 derniers jours = somme des jours');
+  for (const key of ['last7', 'previous7', 'last30', 'previous30']) {
+    assert.ok(own.periods[key].activeDays >= 0 && own.periods[key].activeDays <= (key.endsWith('7') ? 7 : 30), key);
+  }
+  assert.ok(Array.isArray(own.exams) && Array.isArray(own.mocks) && Array.isArray(own.competences));
+  assert.deepEqual((await api(`/tracking/stats?learnerId=${statsLearner.id}`, teacher.token)).totals, own.totals, 'Référent : même vue');
+  assert.equal((await api(`/tracking/stats?learnerId=${statsLearner.id}`, admin.token)).learnerId, statsLearner.id, 'Administration');
+  await api(`/tracking/stats?learnerId=${statsLearner.id}`, otherTeacher.token, { status: 403 });
+  const stranger = await v4Learner('v7-stats-tiers');
+  await api(`/tracking/stats?learnerId=${statsLearner.id}`, stranger.token, { status: 403 });
+  assert.equal((await api(`/tracking/stats?learnerId=${stranger.id}`, stranger.token)).learnerId, stranger.id, 'Soi-même avec learnerId');
+  await api('/tracking/stats', teacher.token, { status: 400 });
+  await api('/tracking/stats?learnerId=abc', statsLearner.token, { status: 400 });
+  console.log('Recette des statistiques de l’élève réussie · séries (jours, semaines, mois), périodes comparées, totaux, '
+    + 'référent et administration, refus d’un tiers, contrôles.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {

@@ -2108,6 +2108,18 @@
       ],
       "expected": "La carte affiche « Merci pour votre réponse ! » ; avec ou sans réponse, elle ne revient pas avant trois mois.",
       "condition": "Compte ouvert depuis plus de 14 jours, pas de réponse depuis 90 jours"
+    },
+    {
+      "id": "teacher.fiche-eleve.statistiques",
+      "area": "fiche-eleve",
+      "title": "Statistiques d’un élève (lecture seule)",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir la fiche d’un de ses élèves.",
+        "Choisir l’onglet « Statistiques »."
+      ],
+      "expected": "La même vue que « Mes statistiques » de l’élève (temps de travail, comparaison, régularité, réussite, progression, examens, cartes), sans action à sa place. La fiche d’un élève qui n’est pas le sien reste refusée.",
+      "condition": "Professeur référent de l’élève"
     }
   ]
 }

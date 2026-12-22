@@ -15847,6 +15847,45 @@
           }
         }
       }
+    },
+    "/tracking/stats": {
+      "get": {
+        "operationId": "getLearnerStats",
+        "summary": "Mes statistiques (élève) ; statistiques d’un élève (référent, administration) (EVO-130)",
+        "description": "Sans learnerId : l’élève connecté (400 pour un autre rôle). Avec learnerId : son professeur référent ou l’administration, en lecture seule (droit vérifié chez Identités ; 403 ou 404 sinon) ; suiveur : 403 (il a sa synthèse). Série de jours, cartes, réussite par type d’exercice et progression du parcours : routes existantes (/learning/streak, /learning/cards/summary, /learning/practice, /assessments/results, /learning/path).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Statistiques",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerStats"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -42771,6 +42810,364 @@
             "format": "date-time"
           }
         }
+      },
+      "StatsTotals": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minutes",
+          "sessions",
+          "activities",
+          "activeDays"
+        ],
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activeDays": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "description": "Temps de travail (minutes, pauses de plus de dix minutes exclues), séances et activités terminées, jours actifs d’une période."
+      },
+      "StatsDay": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "minutes",
+          "sessions",
+          "activities"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "StatsWeek": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "weekStart",
+          "minutes",
+          "sessions",
+          "activities"
+        ],
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "StatsMonth": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "month",
+          "minutes",
+          "sessions",
+          "activities"
+        ],
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "StatsPeriods": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "last7",
+          "previous7",
+          "last30",
+          "previous30"
+        ],
+        "properties": {
+          "last7": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "previous7": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "last30": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "previous30": {
+            "$ref": "#/components/schemas/StatsTotals"
+          }
+        },
+        "description": "7 et 30 derniers jours (aujourd’hui compris) et la période précédente de même durée."
+      },
+      "StatsCompetence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "competence",
+          "percent"
+        ],
+        "properties": {
+          "competence": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "StatsExam": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "levelCode",
+          "kind",
+          "percent",
+          "decision",
+          "gradedAt"
+        ],
+        "properties": {
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "midterm",
+              "final"
+            ]
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "decision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "StatsMockSection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "section",
+          "percent"
+        ],
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "lesen",
+              "hoeren",
+              "schreiben",
+              "sprechen"
+            ]
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "StatsMock": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "family",
+          "levelCode",
+          "percent",
+          "passed",
+          "gradedAt",
+          "sections"
+        ],
+        "properties": {
+          "family": {
+            "type": "string",
+            "enum": [
+              "goethe",
+              "telc",
+              "osd",
+              "testdaf",
+              "linguacap"
+            ]
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "percent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "passed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "gradedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatsMockSection"
+            }
+          }
+        },
+        "description": "Examen blanc : résultat complet une fois corrigé, sinon épreuves corrigées automatiquement (percent et passed null)."
+      },
+      "LearnerStats": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "learnerId",
+          "today",
+          "days",
+          "weeks",
+          "months",
+          "periods",
+          "totals",
+          "competences",
+          "exams",
+          "mocks",
+          "syncedAt"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "days": {
+            "type": "array",
+            "maxItems": 35,
+            "items": {
+              "$ref": "#/components/schemas/StatsDay"
+            }
+          },
+          "weeks": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/StatsWeek"
+            }
+          },
+          "months": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/StatsMonth"
+            }
+          },
+          "periods": {
+            "$ref": "#/components/schemas/StatsPeriods"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "competences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatsCompetence"
+            }
+          },
+          "exams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatsExam"
+            }
+          },
+          "mocks": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/StatsMock"
+            }
+          },
+          "syncedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Statistiques de l’élève (EVO-130), jour de Paris : 35 jours, 12 semaines (lundi), 6 mois, périodes comparées, totaux depuis le début, compétences du dernier examen corrigé, examens du parcours, 10 derniers examens blancs, fraîcheur des synthèses. Des chiffres seulement : ni réponses, ni copies, ni textes."
       }
     }
   }

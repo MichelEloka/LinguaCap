@@ -4566,6 +4566,76 @@
       ],
       "expected": "Une fois par jour au plus (avec les séances), jamais un jour où une autre demande a eu lieu ; « Ne plus demander pour ceci » retire ce jeu seulement.",
       "condition": "Jeux équipés de la demande d’avis (composant GameEndPrompt)"
+    },
+    {
+      "id": "learner.statistiques.temps",
+      "area": "statistiques",
+      "title": "Temps de travail par jour, semaine et mois",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Ouvrir « Mes statistiques » depuis le menu.",
+        "Dans « Temps de travail », passer de « Jours » à « Semaines » puis « Mois ».",
+        "Ouvrir « Voir les données en tableau »."
+      ],
+      "expected": "Les barres montrent les minutes de travail (14 derniers jours, 7 sur téléphone ; 12 semaines ; 6 mois) avec une phrase de tendance ; le tableau reprend chaque période avec le temps, les séances et les activités. Mêmes chiffres que la synthèse vue par un suiveur.",
+      "condition": "Élève avec quelques activités terminées"
+    },
+    {
+      "id": "learner.statistiques.comparaison",
+      "area": "statistiques",
+      "title": "Comparaison avec la période précédente",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Lire les quatre tuiles du haut : temps de travail (7 jours), séances, activités et jours actifs (30 jours).",
+        "Comparer avec la période précédente indiquée sous chaque chiffre."
+      ],
+      "expected": "Chaque tuile montre l’évolution (+ ou − en %, « = » si stable, « Nouveau » sans période précédente), dite en toutes lettres aux lecteurs d’écran.",
+      "condition": "Aucune"
+    },
+    {
+      "id": "learner.statistiques.regularite",
+      "area": "statistiques",
+      "title": "Régularité : série et calendrier de cinq semaines",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Lire la carte « Régularité »."
+      ],
+      "expected": "La série de jours tenus et le record s’affichent, puis un calendrier de cinq semaines (du lundi au dimanche) dont chaque case dit le temps du jour au survol ; une phrase donne le nombre de jours actifs.",
+      "condition": "Aucune"
+    },
+    {
+      "id": "learner.statistiques.reussite",
+      "area": "statistiques",
+      "title": "Réussite par compétence et par type d’exercice",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Lire « Réussite par compétence » (compréhension écrite et orale, expression écrite et orale).",
+        "Lire « Réussite par type d’exercice »."
+      ],
+      "expected": "Pour chaque compétence : moyenne, exercices, dernier examen et dernier examen blanc (« — » sans résultat). Par type : exercices des cours et séries de l’espace exercices, avec le nombre de séries faites et l’évolution sur 30 jours.",
+      "condition": "Élève avec des exercices corrigés"
+    },
+    {
+      "id": "learner.statistiques.progression",
+      "area": "statistiques",
+      "title": "Progression, examens et cartes",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Lire « Progression », « Examens » et « Cartes de révision »."
+      ],
+      "expected": "Deux jauges : niveau en cours et objectif (séances terminées) ; bilans, examens de passage et examens blancs avec leur pourcentage ; mots appris, cartes à revoir et réussite des révisions sur 30 jours.",
+      "condition": "Parcours commencé"
+    },
+    {
+      "id": "learner.statistiques.telephone",
+      "area": "statistiques",
+      "title": "Statistiques sur téléphone et en thème sombre",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Ouvrir « Mes statistiques » sur un téléphone (sous « Plus »), puis en thème sombre."
+      ],
+      "expected": "Aucune barre de défilement horizontale ; le graphique montre une semaine ; les compétences s’affichent en blocs avec le nom de chaque source ; couleurs lisibles en thème sombre.",
+      "condition": "Aucune"
     }
   ]
 }

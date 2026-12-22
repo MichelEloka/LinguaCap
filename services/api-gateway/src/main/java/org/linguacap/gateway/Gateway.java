@@ -40,7 +40,9 @@ public class Gateway {
             // Vague 3 : cours proposés hors planning (EVO-014).
             "learning/course-recommendations",
             // EVO-066 : série de jours prévus tenus.
-            "learning/streak");
+            "learning/streak",
+            // EVO-130 : statistiques de l'élève (son référent ou l'administration, en lecture seule).
+            "tracking/stats");
     /** Aide contextuelle (EVO-119) : une aide du catalogue de l'interface, identifiant en minuscules et tirets. */
     private static final String HELP_TIP = "help/tips/(?=.{1,60}$)[a-z][a-z0-9]*(-[a-z0-9]+)*";
     /** Lexique d'un module de la bibliothèque (V4) : lu aussi avec ?learnerId= par le référent ou l'administration. */
@@ -586,8 +588,8 @@ public class Gateway {
             if (path.equals("me/certificates") || path.matches("users/" + UUID_PATH + "/certificates")
                     || path.equals("me/teacher-application") || path.equals("admin/language-certificates")
                     || path.matches(ADMIN_CERTIFICATE + "/file") || path.equals("admin/teacher-applications")) return identity;
-            // EVO-119 (Suivi) : choix d'aide contextuelle du compte.
-            if (path.equals("help")) return tracking;
+            // EVO-119 (Suivi) : choix d'aide contextuelle du compte ; EVO-130 : statistiques de l'élève.
+            if (path.equals("help") || path.equals("tracking/stats")) return tracking;
         }
         if (method.equals("POST")) {
             if (path.equals("invitations") || path.matches("invitations/" + UUID_PATH + "/(resend|cancel)")) return identity;

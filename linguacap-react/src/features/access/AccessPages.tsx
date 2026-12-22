@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, Smartphone, UserPlus, UserRound, Users } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartLine, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, Smartphone, UserPlus, UserRound, Users } from 'lucide-react';
 import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
 import { signInHead } from '../../seo/app-heads';
@@ -54,6 +54,8 @@ const learnerLinks = [
   { path: '/espace/cartes', label: 'Mes cartes', icon: Layers },
   { path: '/espace/contrat', label: 'Mon contrat', icon: Handshake },
   { path: '/espace/resultats', label: 'Mes résultats', icon: ChartNoAxesCombined },
+  // EVO-130 : statistiques (temps de travail, régularité, réussite, progression), sous « Plus » sur mobile.
+  { path: '/espace/statistiques', label: 'Mes statistiques', icon: ChartLine },
   { path: '/espace/mots', label: 'Mon carnet de mots', icon: NotebookPen },
 ];
 

@@ -527,6 +527,15 @@ Complète « Avis et notes » (EVO-091) sans le dupliquer : mêmes notes (`track
 - Données : migration `20261230000200` (contrainte des clés élargie, `feedback_prompts.postponed_until` et `declined_at`, `feedback_states.declined` ; aucune table ni droit nouveau). Effacement inchangé (**E**) ; export : `feedbackPrompts` avec `postponedUntil` et `declinedAt`, `feedbackDeclined`.
 - **Mise en production** : migration, Suivi, passerelle, interface (face à un Suivi antérieur, `occasion` est ignoré — règles d'EVO-091 — et `dismiss` répond 404 sans effet visible).
 
+## Statistiques de l’élève (EVO-130)
+
+Page « Mes statistiques » (`/espace/statistiques`) et onglet « Statistiques » de la fiche d’un élève (professeur référent, administration ; lecture seule). Une seule route nouvelle, pour ce qu’aucune route ne servait à l’élève : le temps de travail et les séries.
+
+- `GET /tracking/stats[?learnerId=]` (Suivi) → `LearnerStats { learnerId, today, days[35], weeks[12], months[6], periods { last7, previous7, last30, previous30 }, totals, competences, exams, mocks, syncedAt }` ; `StatsTotals { minutes, sessions, activities, activeDays }`. Lu dans les projections existantes (`tracking.activity`, `tracking.sessions`, `tracking.goals.results`, `tracking.event_log`), règle de temps des indicateurs et du « Temps de travail » du suiveur (pauses de plus de dix minutes exclues), jours de Paris. Sans `learnerId` : l’élève (400 pour un autre rôle) ; avec : l’élève lui-même, ou le personnel dont Identités autorise la lecture de l’élève (`GET /v1/learners/{id}` : 403 ou 404 sinon) ; un autre élève ou un suiveur : 403. Des chiffres seulement : ni réponses, ni copies, ni textes.
+- Le reste de la page vient des routes existantes, chacune facultative : série (`/learning/streak`), cartes (`/learning/cards/summary`), réussite par type d’exercice (`/learning/practice`, `/assessments/results`), progression (`/learning/path`, sinon `/learning/enrollment`), toutes avec `?learnerId=` pour le professeur.
+- Passerelle : `tracking/stats` parmi les lectures d’un élève (`learnerId` seul, forme UUID). Aucune migration, aucune donnée nouvelle, aucun effacement à prévoir.
+- **Mise en production** : Suivi, passerelle, interface (une interface en avance reçoit 404 : la page affiche l’erreur et les cartes des autres sources).
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.
