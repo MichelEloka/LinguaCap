@@ -55,6 +55,10 @@ Le [Worker de bordure](../workers/web-proxy/wrangler.jsonc) est configuré pour 
 - `src/domain/`, `src/demo/` et `src/integration/` séparent les types, la démonstration locale et les contrats API.
 - `tests/` contient les parcours de recette dans le navigateur.
 
+## Notifications
+
+La cloche (`src/features/exchanges/NotificationBell.tsx`) et les vignettes (`NotificationToasts.tsx`) lisent le résumé de Suivi. Une vignette apparaît en bas à droite sur ordinateur, en haut sur téléphone. Elle dure 6 s, sauf pour les « À traiter » et les messages, et il n’y en a jamais plus de 3 à la fois. Un écran qui demande de la concentration (séance, exercice, examen, micro, partie, quiz, Ciné-club) se déclare avec `useFocusMode(genre, actif)` (`src/features/exchanges/focus.ts`) : ce qui arrive pendant ce temps s’annonce en une vignette à la sortie. L’inventaire complet et la règle pour une nouvelle fonctionnalité se trouvent dans [docs/NOTIFICATIONS.md](../docs/NOTIFICATIONS.md).
+
 ## Médias de la leçon de démonstration
 
 - [Coffee and white saucer](https://commons.wikimedia.org/wiki/File:Coffee_and_white_saucer.jpg), Douglas Perkins, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), miniature 500 px.

@@ -32,6 +32,22 @@ class PushRulesTest {
     }
 
     @Test
+    void unMotifOuUneRéponseDeLÉquipeNePartJamaisSurLAppareil() {
+        Item refused = PushRules.notification(A, "teacher_application_refused",
+                "Votre demande pour devenir professeur n’a pas été acceptée", "Motif : profil incomplet. Vous restez élève.",
+                "/espace/profil");
+        assertEquals("Ouvrez LinguaKlar pour lire le motif.", refused.body());
+        assertEquals("Votre demande pour devenir professeur n’a pas été acceptée", refused.title());
+        for (String kind : List.of("teacher_certificate_refused", "report_answered", "report_resolved", "feedback_answered",
+                "feedback_handled")) {
+            Item item = PushRules.notification(A, kind, "Titre", "Texte écrit par l’équipe", "/espace");
+            assertFalse(item.body().contains("équipe") && item.body().contains("écrit"), kind);
+            assertTrue(item.body().startsWith("Ouvrez LinguaKlar"), kind);
+        }
+        assertEquals("Texte", PushRules.notification(A, "class_added", "Titre", "Texte", "/espace").body());
+    }
+
+    @Test
     void unSeulÉlémentPartTelQuel() {
         Item avis = new Item(A, "Votre séance du jour vous attend", "À faire avant 20 h.", "/espace/seance/x", false, false);
         Payload payload = PushRules.payload(List.of(avis));

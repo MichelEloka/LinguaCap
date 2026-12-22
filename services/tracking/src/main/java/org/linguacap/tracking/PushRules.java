@@ -250,8 +250,8 @@ final class PushRules {
         return counts;
     }
 
-    private static void put(Map<String, Integer> counts, String kind, int count) {
-        if (count >= 0) counts.put(kind, count);
+    private static void put(Map<String, Integer> counts, String watched, int count) {
+        if (count >= 0) counts.put(watched, count);
     }
 
     /**
@@ -399,10 +399,24 @@ final class PushRules {
     private PushRules() {
     }
 
-    /** Avis de la cloche : priorité haute, sauf pour les rappels (catégorie « reminder »). */
+    /**
+     * EVO-146 : avis dont le texte cite un texte privé (motif d'un refus, réponse ou message de clôture de l'équipe) :
+     * sur l'appareil (écran verrouillé, appareil partagé), une phrase générale à la place ; l'avis de l'appli garde son
+     * texte. Voir docs/NOTIFICATIONS.md, colonne « Texte poussé ».
+     */
+    static final Map<String, String> PRIVATE_BODIES = Map.of(
+            "teacher_certificate_refused", "Ouvrez LinguaKlar pour lire le motif et envoyer un autre certificat.",
+            "teacher_application_refused", "Ouvrez LinguaKlar pour lire le motif.",
+            "report_answered", "Ouvrez LinguaKlar pour lire la réponse de l’équipe.",
+            "report_resolved", "Ouvrez LinguaKlar pour lire le message de l’équipe.",
+            "feedback_answered", "Ouvrez LinguaKlar pour lire la réponse de l’équipe.",
+            "feedback_handled", "Ouvrez LinguaKlar pour lire ce que l’équipe a fait.");
+
+    /** Avis de la cloche : priorité haute, sauf pour les rappels (catégorie « reminder ») ; texte privé remplacé. */
     static Item notification(UUID id, String kind, String title, String body, String link) {
         boolean reminder = kind != null && kind.startsWith("reminder");
-        return new Item(id, title, body, link, false, !reminder, ttl(kind));
+        String pushed = kind == null ? body : PRIVATE_BODIES.getOrDefault(kind, body);
+        return new Item(id, title, pushed, link, false, !reminder, ttl(kind));
     }
 
     /**
