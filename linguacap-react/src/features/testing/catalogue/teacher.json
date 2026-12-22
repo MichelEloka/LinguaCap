@@ -108,6 +108,10 @@
     {
       "id": "rencontres",
       "title": "Rencontres"
+    },
+    {
+      "id": "calendrier",
+      "title": "Calendrier"
     }
   ],
   "features": [
@@ -2621,6 +2625,74 @@
       ],
       "expected": "Un seul avis par semaine : « N élèves sans rencontre prévue cette semaine », sans nom d’élève, recommandé et jamais obligatoire ; il ouvre l’agenda « Rencontres ». Un avis manqué le lundi arrive au passage suivant de la semaine. Rien si chaque élève a une rencontre prévue, ni si la catégorie « Rencontres en visio » est coupée dans les réglages des notifications.",
       "condition": "élève accompagné sans rencontre prévue"
+    },
+    {
+      "id": "teacher.calendrier.vues",
+      "area": "calendrier",
+      "title": "Ouvrir le calendrier et changer de vue",
+      "where": "/espace/calendrier",
+      "steps": [
+        "Ouvrir « Calendrier » dans le menu.",
+        "Passer par les vues « Jour », « Semaine », « Mois » et « Liste », avancer et reculer, revenir avec « Aujourd’hui »."
+      ],
+      "expected": "On y voit les rencontres avec chaque élève (avec son nom), les quiz en direct que vous animez, vos défis en cours, les dates visées de vos élèves et l’échéance de votre certificat de langue s’il y en a une, chacun avec sa couleur et son icône. Les heures sont celles de Paris. Lisible sur téléphone, en thème clair et sombre."
+    },
+    {
+      "id": "teacher.calendrier.noter",
+      "area": "calendrier",
+      "title": "Noter une rencontre passée depuis le calendrier",
+      "where": "/espace/calendrier",
+      "steps": [
+        "Revenir à la semaine d’une rencontre passée pas encore notée et la cliquer.",
+        "Cliquer « Noter la rencontre », choisir tenue ou absence, écrire un compte rendu et valider."
+      ],
+      "expected": "La même fenêtre que dans l’agenda s’ouvre ; après validation, le message « Rencontre notée. » s’affiche et l’état de la rencontre change dans le calendrier. « Ouvrir la fiche de l’élève » mène à l’onglet « Rencontres » de l’élève.",
+      "condition": "rencontre passée non notée"
+    },
+    {
+      "id": "teacher.calendrier.programmer",
+      "area": "calendrier",
+      "title": "Programmer une rencontre depuis la carte « À programmer »",
+      "where": "/espace/calendrier",
+      "steps": [
+        "Lire la carte « À programmer » à côté du calendrier.",
+        "Cliquer « Programmer » à côté d’un élève."
+      ],
+      "expected": "La carte liste les élèves sans rencontre prévue dans les 7 jours (rappel recommandé, jamais obligatoire) ; « Programmer » ouvre l’onglet « Rencontres » de la fiche de l’élève, prêt à proposer. Quand chacun a une rencontre prévue, la carte indique « Tout est programmé ».",
+      "condition": "élève accompagné sans rencontre prévue dans les 7 jours"
+    },
+    {
+      "id": "teacher.calendrier.regulieres",
+      "area": "calendrier",
+      "title": "Voir les rencontres régulières des mois suivants",
+      "where": "/espace/calendrier?vue=mois",
+      "steps": [
+        "Avancer de trois mois en vue « Mois ».",
+        "Cliquer une rencontre en pointillés."
+      ],
+      "expected": "Les rencontres régulières pas encore créées (au-delà de huit semaines) sont annoncées en pointillés, avec le nom de l’élève et l’heure ; leur fiche explique qu’elles seront créées huit semaines à l’avance, avec le lien de la visio.",
+      "condition": "élève avec des rencontres régulières en cours"
+    },
+    {
+      "id": "teacher.calendrier.legende-clavier",
+      "area": "calendrier",
+      "title": "Masquer un type d’événement et naviguer au clavier",
+      "where": "/espace/calendrier",
+      "steps": [
+        "Cliquer « Défis » dans la légende, puis recharger la page.",
+        "Utiliser les raccourcis t, n, p, j, s, m et l, puis les flèches dans la grille du mois."
+      ],
+      "expected": "Les défis disparaissent et le choix reste sur ce navigateur ; les raccourcis changent de période et de vue, les flèches changent de jour dans le mois."
+    },
+    {
+      "id": "teacher.calendrier.liens",
+      "area": "calendrier",
+      "title": "Ouvrir le calendrier depuis les rencontres",
+      "where": "/espace/rencontres",
+      "steps": [
+        "Dans « Rencontres », cliquer « Voir le calendrier »."
+      ],
+      "expected": "Le calendrier s’ouvre en vue « Semaine » ; l’agenda des rencontres reste inchangé."
     }
   ]
 }

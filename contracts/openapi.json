@@ -19859,6 +19859,59 @@
         }
       }
     },
+    "/learning/meetings/calendar": {
+      "get": {
+        "operationId": "getMeetingCalendar",
+        "tags": [
+          "Rencontres"
+        ],
+        "summary": "Rencontres d’une période pour le calendrier de l’élève ou du professeur (EVO-153)",
+        "description": "Élève : ses rencontres (toutes ses séries) ; professeur : ses rencontres avec chaque élève dont il est le référent (même règle que l’agenda) ; 403 pour un autre compte. Période en jours de Paris, from et to inclus (AAAA-MM-JJ), 62 jours au plus : 400 « Indiquez la période du calendrier : from et to, au format AAAA-MM-JJ. », « La fin de la période précède son début. » ou « Le calendrier se lit par périodes de 62 jours au plus. ». Tous les états (planned, cancelled, held, absent), avec les mêmes droits d’action que /learning/meetings ; withName : nom de l’autre partie (professeur référent actuel pour l’élève, null pour un ancien professeur ; élève pour le professeur). projected : rencontres régulières à venir d’une série en cours qui ne sont pas encore créées (elles le sont huit semaines à l’avance), dix au plus par série, sans lien ni action. Comme l’agenda, la lecture complète les rencontres régulières et arrête la série d’un élève parti. Heures servies en ISO (UTC) ; l’interface les montre à l’heure de Paris.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "Premier jour de la période (heure de Paris).",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Dernier jour de la période, inclus (62 jours au plus).",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rencontres de la période",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingCalendar"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/learning/meetings/series": {
       "post": {
         "operationId": "proposeMeetings",
@@ -55640,6 +55693,123 @@
           "now": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "MeetingCalendar": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "zone",
+          "meetings",
+          "projected",
+          "now"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "Premier jour lu (Paris)."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Dernier jour lu, inclus (Paris)."
+          },
+          "zone": {
+            "type": "string",
+            "description": "Fuseau des jours : Europe/Paris."
+          },
+          "meetings": {
+            "type": "array",
+            "description": "Rencontres qui commencent dans la période, dans l’ordre.",
+            "items": {
+              "$ref": "#/components/schemas/CalendarMeeting"
+            }
+          },
+          "projected": {
+            "type": "array",
+            "description": "Rencontres régulières à venir, pas encore créées.",
+            "items": {
+              "$ref": "#/components/schemas/ProjectedMeeting"
+            }
+          },
+          "now": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CalendarMeeting": {
+        "type": "object",
+        "required": [
+          "learnerId",
+          "teacherId",
+          "withName",
+          "meeting"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "teacherId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "withName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nom de l’autre partie (null : ancien professeur de l’élève)."
+          },
+          "meeting": {
+            "$ref": "#/components/schemas/Meeting"
+          }
+        }
+      },
+      "ProjectedMeeting": {
+        "type": "object",
+        "required": [
+          "seriesId",
+          "learnerId",
+          "teacherId",
+          "withName",
+          "startsAt",
+          "endsAt",
+          "durationMinutes"
+        ],
+        "properties": {
+          "seriesId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "teacherId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "withName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "enum": [
+              30,
+              45,
+              60
+            ]
           }
         }
       },

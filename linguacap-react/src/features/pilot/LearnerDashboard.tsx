@@ -18,6 +18,7 @@ import { LearnerPath } from './learner-path';
 import { ResultsView, SessionsByWeek } from './learner-views';
 import { CineRecommendationBanner } from '../cine/cine-banner';
 import { PlanningMeetingsCard } from '../meetings/MeetingPages';
+import { CalendarLink } from '../calendar/CalendarLink';
 import './learner-dashboard.css';
 
 /** `threads` : fils de messagerie de l'élève (EVO-012), null si la messagerie ne répond pas. */
@@ -93,6 +94,8 @@ export function LearnerDashboard({ token, name, view, profile }: { token: string
       {streak && streak.current > 0 && <span className="ld-date-streak"><StreakChip current={streak.current} best={streak.best} /></span>}</>
     : sectionText[view];
 
+  // EVO-153 : le planning mène au calendrier (séances, rencontres, quiz, défis et échéances au même endroit).
+  const headingAction = view === 'planning' ? <CalendarLink view="mois" /> : undefined;
   const errorBanner = failure && (
     <div role="alert" className="ld-alert">
       <Callout tone="warning" title="Chargement impossible">
@@ -105,7 +108,7 @@ export function LearnerDashboard({ token, name, view, profile }: { token: string
   if (!data) {
     return (
       <div className="ld-page lc-enter">
-        <PageHeading title={pageTitle} description={description} />
+        <PageHeading title={pageTitle} description={description} action={headingAction} />
         {failure ? errorBanner : <LoadingView view={view} />}
       </div>
     );
@@ -117,7 +120,7 @@ export function LearnerDashboard({ token, name, view, profile }: { token: string
 
   return (
     <div className="ld-page lc-enter" key={view}>
-      <PageHeading title={pageTitle} description={description} />
+      <PageHeading title={pageTitle} description={description} action={headingAction} />
       {errorBanner}
       {view === 'home' && <CineRecommendationBanner token={token} />}
       {view === 'home' && <HomeView token={token} enrollment={enrollment} results={results} threads={threads} path={path} profile={profile} />}

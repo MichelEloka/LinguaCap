@@ -57,6 +57,8 @@ const ChallengesPage = lazy(() => import('../games/ChallengesPage').then((module
 const BoardsPage = lazy(() => import('../games/BoardsPage').then((module) => ({ default: module.BoardsPage })));
 // EVO-137 : agenda des rencontres en visio du professeur.
 const TeacherMeetingsPage = lazy(() => import('../meetings/MeetingPages').then((module) => ({ default: module.TeacherMeetingsPage })));
+// EVO-153 : calendrier du professeur (rencontres avec chaque élève, quiz en direct, défis, échéances).
+const CalendarPage = lazy(() => import('../calendar/CalendarPage').then((module) => ({ default: module.CalendarPage })));
 
 export type { TrackingAlert, TrackingSummary } from './staff-kit';
 export { goalStatusNames } from './staff-kit';
@@ -194,6 +196,7 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {profile.role === 'teacher' && <Route path="jeux" element={<Navigate to="/espace/jeux/defis" replace />} />}
         {/* EVO-137 : rencontres en visio avec les élèves dont il est le référent. */}
         {profile.role === 'teacher' && <Route path="rencontres" element={lazyPage(<TeacherMeetingsPage token={token} />)} />}
+        {profile.role === 'teacher' && <Route path="calendrier" element={lazyPage(<CalendarPage token={token} profile={profile} />)} />}
         <Route path="mes-retours" element={lazyPage(<MyFeedbackPage token={token} role={profile.role} />)} />
         <Route path="nouveautes" element={lazyPage(<ReleaseNotesPage profile={profile} />)} />
         {admin && <Route path="avis" element={lazyPage(<FeedbackAdminPage token={token} />)} />}

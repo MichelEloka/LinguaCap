@@ -291,6 +291,73 @@ final class MeetingRules {
         return dates;
     }
 
+    // --- Calendrier de l'élève et du professeur (EVO-153) ----------------------------------------------------------------
+
+    /** Période lue au plus par le calendrier : les six semaines d'une vue « mois » et la marge d'une vue « liste ». */
+    static final int CALENDAR_MAX_DAYS = 62;
+    /** Rencontres régulières annoncées au plus par série et par période (une par semaine sur 62 jours : neuf). */
+    static final int CALENDAR_MAX_PROJECTED = 10;
+    static final String CALENDAR_RANGE_REFUSAL = "Indiquez la période du calendrier : from et to, au format AAAA-MM-JJ.";
+
+    /** Période du calendrier : du premier au dernier jour, inclus, en jours de Paris. */
+    record CalendarRange(LocalDate from, LocalDate to) {
+        /** Début du premier jour, à Paris. */
+        OffsetDateTime start() {
+            return from.atStartOfDay(ZONE).toOffsetDateTime();
+        }
+
+        /** Début du lendemain du dernier jour, à Paris (borne exclue). */
+        OffsetDateTime end() {
+            return to.plusDays(1).atStartOfDay(ZONE).toOffsetDateTime();
+        }
+
+        boolean contains(OffsetDateTime instant) {
+            return !instant.isBefore(start()) && instant.isBefore(end());
+        }
+    }
+
+    /** Période demandée (400 sinon) : deux jours AAAA-MM-JJ, le second pas avant le premier, 62 jours au plus. */
+    static CalendarRange checkCalendarRange(String from, String to) {
+        LocalDate first = calendarDay(from);
+        LocalDate last = calendarDay(to);
+        if (last.isBefore(first)) throw HttpError.badRequest("La fin de la période précède son début.");
+        if (ChronoUnit.DAYS.between(first, last) + 1 > CALENDAR_MAX_DAYS) {
+            throw HttpError.badRequest("Le calendrier se lit par périodes de 62 jours au plus.");
+        }
+        return new CalendarRange(first, last);
+    }
+
+    private static LocalDate calendarDay(String value) {
+        if (value == null || !DATE.matcher(value).matches()) throw HttpError.badRequest(CALENDAR_RANGE_REFUSAL);
+        try {
+            return LocalDate.parse(value);
+        } catch (DateTimeParseException error) {
+            throw HttpError.badRequest(CALENDAR_RANGE_REFUSAL);
+        }
+    }
+
+    /**
+     * Rencontres régulières d'une série en cours qui ne sont pas encore créées (elles le sont huit semaines à l'avance),
+     * annoncées dans le calendrier : de next (prochain jour à créer) de 7, 14 ou 28 jours en 7, 14 ou 28 jours, débuts
+     * dans la période et à venir, dix au plus. Rien pour une seule rencontre ou sans prochain jour.
+     */
+    static List<OffsetDateTime> projected(LocalDate next, LocalTime time, String frequency, CalendarRange range,
+                                          OffsetDateTime now) {
+        int step = frequency == null ? 0 : step(frequency);
+        if (next == null || time == null || step == 0) return List.of();
+        LocalDate day = next;
+        if (day.isBefore(range.from())) {
+            long gap = ChronoUnit.DAYS.between(day, range.from());
+            day = day.plusDays((gap + step - 1) / step * step);
+        }
+        List<OffsetDateTime> starts = new java.util.ArrayList<>();
+        for (; !day.isAfter(range.to()) && starts.size() < CALENDAR_MAX_PROJECTED; day = day.plusDays(step)) {
+            OffsetDateTime start = at(day, time);
+            if (start.isAfter(now)) starts.add(start);
+        }
+        return starts;
+    }
+
     // --- Rappels --------------------------------------------------------------------------------------------------------
 
     /** Rappel de la veille : à partir de 18 h (Paris) la veille et jusqu'à une heure avant le début. */
