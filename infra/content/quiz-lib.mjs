@@ -85,7 +85,7 @@ export function structureErrors(document, { requireLevel = true } = {}) {
     if (question.kind === 'choice') {
       if (question.answer !== undefined) errors.push(`${at} : answer est réservé aux vrai-faux.`);
       if (!Array.isArray(question.options) || question.options.length > LIMITS.maxOptions) {
-        errors.push(`${at} : ${LIMITS.maxOptions} réponses au plus.`);
+        errors.push(`${at} : de 2 à 4 réponses dans une liste « options ».`);
       } else {
         const optionIds = new Set();
         question.options.forEach((option, position) => {

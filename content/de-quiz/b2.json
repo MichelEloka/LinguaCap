@@ -1,0 +1,4368 @@
+{
+  "format": 1,
+  "levelId": "b2",
+  "title": "Quiz LinguaKlar · B2",
+  "description": "Questions du soir et des parties rapides pour les élèves B2 : vocabulaire des thèmes du cours (parcours de vie, travail, études, santé, logement, médias, environnement, économie, sciences, société, culture, vivre ensemble), faux amis, genres des suffixes, discours indirect, irréel du passé, passif et ses équivalents, connecteurs, expressions et culture des pays germanophones.",
+  "courseShare": 20,
+  "note": "",
+  "questions": [
+    {
+      "id": "b2-voc-001",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « die Lebenserwartung » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le niveau de vie",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "l’espérance de vie",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "la joie de vivre",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le mode de vie",
+          "correct": false
+        }
+      ],
+      "explanation": "die Lebenserwartung : l’espérance de vie (erwarten : attendre) ; der Lebensstandard : le niveau de vie ; die Lebensweise : le mode de vie ; die Lebensfreude : la joie de vivre.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-002",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « auswandern » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "immigrer",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "randonner",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "émigrer",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "déménager",
+          "correct": false
+        }
+      ],
+      "explanation": "auswandern : quitter son pays (émigrer) ; einwandern : immigrer ; umziehen : déménager ; wandern : randonner.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-003",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « der Werdegang » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le parcours",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "le progrès",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la croissance",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la démarche",
+          "correct": false
+        }
+      ],
+      "explanation": "der Werdegang : le parcours (scolaire, professionnel) d’une personne : Sie erzählt von ihrem beruflichen Werdegang.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-004",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Faux ami : que veut dire « der Konkurs » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le concours",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le cours de bourse",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la concurrence",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la faillite",
+          "correct": true
+        }
+      ],
+      "explanation": "der Konkurs : la faillite (Konkurs anmelden : déposer le bilan ; on dit aussi die Insolvenz) ; le concours : der Wettbewerb ; la concurrence : die Konkurrenz ; le cours : der Kurs.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-005",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Welches Verb passt? Wegen der Krise musste die Firma 200 Mitarbeiter ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "entlassen",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "zulassen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "verlassen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "erlassen",
+          "correct": false
+        }
+      ],
+      "explanation": "entlassen : licencier (die Entlassung) ; verlassen : quitter ; erlassen : promulguer (une loi) ; zulassen : autoriser.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-006",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « die Elternzeit » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la garde d’enfants",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la réunion de parents d’élèves",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "les allocations familiales",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le congé parental",
+          "correct": true
+        }
+      ],
+      "explanation": "die Elternzeit : le congé parental (jusqu’à trois ans par enfant en Allemagne) ; die Kinderbetreuung : la garde d’enfants ; das Kindergeld : les allocations familiales ; der Elternabend : la réunion de parents.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-007",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Welches Wort passt? Er hat seine Stelle selbst ___, weil er ein besseres Angebot hatte.",
+      "options": [
+        {
+          "id": "a",
+          "label": "gestrichen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "verloren",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "entlassen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "gekündigt",
+          "correct": true
+        }
+      ],
+      "explanation": "seine Stelle kündigen : démissionner ; jemanden entlassen : licencier quelqu’un ; die Kündigung : la démission ou le licenciement.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-008",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Gewerkschaft » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "l’entreprise",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le syndicat",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "l’atelier",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le patronat",
+          "correct": false
+        }
+      ],
+      "explanation": "die Gewerkschaft : le syndicat de salariés ; die Werkstatt : l’atelier ; die Arbeitgeber : le patronat.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-009",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Welcher Ausdruck bedeutet fast dasselbe wie « hauptsächlich » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "außerdem",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "immerhin",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "vor allem",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "trotzdem",
+          "correct": false
+        }
+      ],
+      "explanation": "hauptsächlich = vor allem : surtout, principalement ; trotzdem : malgré tout ; außerdem : en outre ; immerhin : tout de même.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-010",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« Die Kurzarbeit » désigne le chômage partiel décidé en période de crise.",
+      "answer": true,
+      "explanation": "die Kurzarbeit : le chômage partiel (moins d’heures de travail, l’État compense une partie du salaire : das Kurzarbeitergeld) ; à ne pas confondre avec die Teilzeit, le temps partiel choisi.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-011",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Faux ami : que désigne « das Gymnasium » en Allemagne ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "une salle de sport",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "un club de gymnastique",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "une université",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "un établissement secondaire",
+          "correct": true
+        }
+      ],
+      "explanation": "das Gymnasium : école secondaire qui mène à l’Abitur (le baccalauréat). La salle de sport : die Turnhalle ou das Fitnessstudio.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-012",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Pour dire « prendre des notes », on dit « sich Noten machen ».",
+      "answer": false,
+      "explanation": "Prendre des notes : sich Notizen machen. die Note : la note scolaire (en Allemagne, de 1, très bien, à 6) ou la note de musique.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-013",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Welches Verb passt? Nach der Grundschule ___ die Kinder auf eine weiterführende Schule.",
+      "options": [
+        {
+          "id": "a",
+          "label": "ändern",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "verwandeln",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "wechseln",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "tauschen",
+          "correct": false
+        }
+      ],
+      "explanation": "auf eine andere Schule wechseln : changer d’école ; tauschen : échanger un objet ; ändern : modifier ; verwandeln : transformer.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-014",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Vorlesung » à l’université ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le cours magistral",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "la lecture",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le séminaire",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "l’examen écrit",
+          "correct": false
+        }
+      ],
+      "explanation": "die Vorlesung : le cours magistral (le professeur parle, les étudiants prennent des notes) ; la lecture : das Lesen ; das Seminar : le séminaire, en petit groupe ; die Klausur : l’examen écrit.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-015",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « das Zeugnis » à l’école ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le bulletin scolaire",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "le témoin",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "l’emploi du temps",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le manuel",
+          "correct": false
+        }
+      ],
+      "explanation": "das Zeugnis : le bulletin, le certificat ; der Zeuge : le témoin ; der Stundenplan : l’emploi du temps ; das Lehrbuch : le manuel.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-016",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Welches Wort passt? Ohne beruflichen ___ findet man heute nur schwer eine gute Stelle.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Entschluss",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Anschluss",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Abschluss",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Ausschluss",
+          "correct": false
+        }
+      ],
+      "explanation": "der Abschluss : le diplôme de fin d’études ; der Anschluss : le raccordement, la correspondance ; der Ausschluss : l’exclusion ; der Entschluss : la décision.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-017",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « die Notaufnahme » à l’hôpital ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la consultation",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "les urgences",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "le bloc opératoire",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la salle d’attente",
+          "correct": false
+        }
+      ],
+      "explanation": "die Notaufnahme : le service des urgences (der Notfall : l’urgence ; aufnehmen : admettre) ; das Wartezimmer : la salle d’attente ; der OP-Saal : le bloc opératoire ; die Sprechstunde : la consultation.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-018",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Welches Verb passt? Die Ärztin hat mir ein Medikament gegen die Schmerzen ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "zugeschrieben",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "unterschrieben",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "abgeschrieben",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "verschrieben",
+          "correct": true
+        }
+      ],
+      "explanation": "verschreiben : prescrire (das Rezept : l’ordonnance) ; zuschreiben : attribuer ; unterschreiben : signer ; abschreiben : copier.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-019",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "« Die Vorsorge » désigne la prévention, par exemple un examen de dépistage.",
+      "answer": true,
+      "explanation": "die Vorsorge : la prévention ; die Vorsorgeuntersuchung : l’examen de dépistage, le bilan de santé.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-020",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Nebenwirkung » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "l’effet secondaire",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "la contre-indication",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "l’interaction",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "l’effet placebo",
+          "correct": false
+        }
+      ],
+      "explanation": "die Nebenwirkung : l’effet secondaire ; die Wechselwirkung : l’interaction ; die Gegenanzeige : la contre-indication.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-021",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « Sie hat eine Stelle in Wien bekommen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Elle a obtenu un poste à Vienne.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Elle est devenue cheffe à Vienne.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Elle a cherché un poste à Vienne.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Elle a quitté un poste à Vienne.",
+          "correct": false
+        }
+      ],
+      "explanation": "Piège pour qui connaît l’anglais : bekommen = recevoir, obtenir (et non to become). « Devenir » se dit werden : Sie wird Chefin.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-022",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « allerdings » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "surtout",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "en tout cas",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "d’ailleurs",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "toutefois",
+          "correct": true
+        }
+      ],
+      "explanation": "allerdings : toutefois, cependant : Das Hotel ist schön, allerdings sehr teuer. En réponse, « Allerdings! » veut dire « et comment ! » ; d’ailleurs : übrigens ; en tout cas : jedenfalls.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-023",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Quel mot veut dire « actuellement » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "eigentlich",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "zurzeit",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "tatsächlich",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "endlich",
+          "correct": false
+        }
+      ],
+      "explanation": "zurzeit (ou derzeit, aktuell) : actuellement ; eigentlich : en fait ; tatsächlich : réellement ; endlich : enfin.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-024",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « der Makler » quand on cherche un logement ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "l’agent immobilier",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "le concierge",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le notaire",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le propriétaire",
+          "correct": false
+        }
+      ],
+      "explanation": "der Makler, die Maklerin : l’agent immobilier (die Maklerprovision : les frais d’agence) ; der Vermieter : le propriétaire bailleur ; der Hausmeister : le concierge ; der Notar : le notaire.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-025",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Welches Wort passt? Das alte Haus wird gerade ___: Es bekommt neue Fenster und eine moderne Heizung.",
+      "options": [
+        {
+          "id": "a",
+          "label": "vermietet",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "gekündigt",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "saniert",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "abgerissen",
+          "correct": false
+        }
+      ],
+      "explanation": "sanieren : rénover en profondeur, remettre aux normes (die Sanierung) ; abreißen : démolir ; kündigen : résilier (un contrat) ; vermieten : louer à quelqu’un.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-026",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« Die Kaltmiete » comprend le chauffage et l’eau chaude.",
+      "answer": false,
+      "explanation": "die Kaltmiete : le loyer hors charges ; die Warmmiete : le loyer charges comprises (chauffage, eau…). Kalt et warm ne parlent pas ici de température.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-027",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Welches Verb passt? Steigende Mieten ___ viele Familien aus der Innenstadt.",
+      "options": [
+        {
+          "id": "a",
+          "label": "verdrehen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "verdrücken",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "verdienen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "verdrängen",
+          "correct": true
+        }
+      ],
+      "explanation": "verdrängen : évincer, chasser (die Verdrängung) ; verdrehen : tordre ; verdienen : gagner (de l’argent) ; verdrücken (familier) : avaler.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-028",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « die Pressefreiheit » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le communiqué de presse",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la conférence de presse",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la liberté de la presse",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "la revue de presse",
+          "correct": false
+        }
+      ],
+      "explanation": "die Pressefreiheit : la liberté de la presse (frei : libre) ; die Pressekonferenz : la conférence de presse ; die Pressemitteilung : le communiqué de presse ; die Presseschau : la revue de presse.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-029",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Glaubwürdigkeit » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la dignité",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la crédulité",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la crédibilité",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "la croyance",
+          "correct": false
+        }
+      ],
+      "explanation": "glaubwürdig : digne de foi, crédible → die Glaubwürdigkeit ; die Leichtgläubigkeit : la crédulité ; der Glaube : la croyance ; die Würde : la dignité.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-030",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Welches Wort passt? Diese Zeitung gilt als sehr ___: Ihre Informationen stimmen fast immer.",
+      "options": [
+        {
+          "id": "a",
+          "label": "zufällig",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "zuverlässig",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "zugänglich",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "zulässig",
+          "correct": false
+        }
+      ],
+      "explanation": "zuverlässig : fiable ; zulässig : autorisé, admissible ; zugänglich : accessible ; zufällig : dû au hasard.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-031",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « verschwenden » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "économiser",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "gaspiller",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "recycler",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "trier",
+          "correct": false
+        }
+      ],
+      "explanation": "verschwenden : gaspiller (die Verschwendung ; die Lebensmittelverschwendung : le gaspillage alimentaire) ; recyceln : recycler ; sparen : économiser ; trennen : trier.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-032",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Welches Wort passt? Die Industrie muss den ___ von Treibhausgasen deutlich senken.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Anstoß",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Ausstoß",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Zusammenstoß",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Verstoß",
+          "correct": false
+        }
+      ],
+      "explanation": "der Ausstoß : l’émission, le rejet (der CO₂-Ausstoß) ; der Anstoß : l’impulsion, le coup d’envoi ; der Verstoß : l’infraction ; der Zusammenstoß : la collision.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-033",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« Die Energiewende » désigne une grande panne d’électricité.",
+      "answer": false,
+      "explanation": "die Energiewende : la transition énergétique, l’abandon du nucléaire et du charbon au profit des énergies renouvelables (die Wende : le tournant) ; une panne de courant : der Stromausfall.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-034",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Dürre » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la dureté",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la durée",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la sécheresse",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "l’inondation",
+          "correct": false
+        }
+      ],
+      "explanation": "die Dürre : la sécheresse ; die Dauer : la durée ; die Härte : la dureté ; die Überschwemmung : l’inondation.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-035",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « der Umsatz » dans une entreprise ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le bénéfice",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le taux d’intérêt",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le changement de cap",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le chiffre d’affaires",
+          "correct": true
+        }
+      ],
+      "explanation": "der Umsatz : le chiffre d’affaires ; der Gewinn : le bénéfice ; der Kurswechsel : le changement de cap ; der Zinssatz : le taux d’intérêt.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-036",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Welches Verb passt? Die Preise ___ seit Monaten.",
+      "options": [
+        {
+          "id": "a",
+          "label": "steigen",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "erhöhen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "steigern",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "heben",
+          "correct": false
+        }
+      ],
+      "explanation": "steigen (intransitif) : augmenter, monter ; steigern, erhöhen et heben demandent un complément : Die Firma erhöht die Preise.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-037",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « der Wettbewerb » en économie ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la concurrence",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "la météo",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la candidature",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le pari",
+          "correct": false
+        }
+      ],
+      "explanation": "der Wettbewerb : la concurrence, aussi le concours ; die Wette : le pari ; das Wetter : la météo ; die Bewerbung : la candidature.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-038",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« Das Bruttoeinkommen » est le revenu avant impôts et cotisations.",
+      "answer": true,
+      "explanation": "brutto : avant déductions (impôts, cotisations sociales) ; netto : ce qui reste réellement, le revenu net ; das Einkommen : le revenu.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-039",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Welches Verb passt? Die Ergebnisse der Studie wurden in einer Fachzeitschrift ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "verordnet",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "versichert",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "verabschiedet",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "veröffentlicht",
+          "correct": true
+        }
+      ],
+      "explanation": "veröffentlichen : publier (die Veröffentlichung) ; verabschieden : adopter (une loi) ; versichern : assurer ; verordnen : prescrire.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-040",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « die Erkenntnis » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la gratitude",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la reconnaissance",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la connaissance",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "la confession",
+          "correct": false
+        }
+      ],
+      "explanation": "die Erkenntnis : ce que l’on a compris, un résultat (neue Erkenntnisse der Forschung) ; die Anerkennung : la reconnaissance ; das Bekenntnis : la confession.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-041",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "« Der Versuch » peut désigner une expérience scientifique.",
+      "answer": true,
+      "explanation": "der Versuch : la tentative, l’essai ; en sciences : l’expérience (das Experiment) : Im Labor wurde ein Versuch durchgeführt.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-042",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Gleichberechtigung » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "l’égalité des droits",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "l’indifférence",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la justification",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "l’équilibre",
+          "correct": false
+        }
+      ],
+      "explanation": "die Gleichberechtigung : l’égalité des droits ; das Gleichgewicht : l’équilibre ; die Gleichgültigkeit : l’indifférence ; die Rechtfertigung : la justification.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-043",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « die Einbürgerung » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le droit d’asile",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la naturalisation",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "l’intégration",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le recensement",
+          "correct": false
+        }
+      ],
+      "explanation": "die Einbürgerung : la naturalisation (sich einbürgern lassen : se faire naturaliser ; der Bürger : le citoyen) ; die Integration : l’intégration ; das Asylrecht : le droit d’asile ; die Volkszählung : le recensement.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-044",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « die Vorurteile » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "les précédents",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "les avantages",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "les jugements",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "les préjugés",
+          "correct": true
+        }
+      ],
+      "explanation": "das Vorurteil, die Vorurteile : le préjugé ; das Urteil : le jugement ; der Vorteil : l’avantage.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-045",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Welches Wort passt? Die ___ des Theaterstücks dauerte fast drei Stunden.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Aufführung",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Ausführung",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Anführung",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Einführung",
+          "correct": false
+        }
+      ],
+      "explanation": "die Aufführung : la représentation ; die Ausführung : l’exécution, la réalisation ; die Einführung : l’introduction ; die Anführung : la citation.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-046",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Welches Wort passt? Bitte nehmen Sie ___ auf Ihre Nachbarn und seien Sie nach 22 Uhr leise.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Vorsicht",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Einsicht",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Aussicht",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Rücksicht",
+          "correct": true
+        }
+      ],
+      "explanation": "Rücksicht nehmen auf + accusatif : avoir des égards pour ; die Vorsicht : la prudence ; die Aussicht : la vue ; die Einsicht : la compréhension.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-047",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Welches Verb passt? Eine Mediatorin hilft, den Streit zwischen den Nachbarn zu ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "schleifen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "schichten",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "schlichten",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "schlachten",
+          "correct": false
+        }
+      ],
+      "explanation": "einen Streit schlichten : régler, apaiser un conflit (die Schlichtung) ; schlachten : abattre (un animal) ; schichten : empiler ; schleifen : aiguiser.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-voc-048",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « nachweisen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "renvoyer",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "expulser",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "prouver",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "indiquer",
+          "correct": false
+        }
+      ],
+      "explanation": "nachweisen : prouver, démontrer (der Nachweis : la preuve) ; hinweisen auf : indiquer, signaler ; verweisen : renvoyer ; ausweisen : expulser.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-001",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Welcher Artikel passt? ___ Entscheidung fiel der Regierung schwer.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Die",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Das",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Der",
+          "correct": false
+        }
+      ],
+      "explanation": "Les noms en -ung sont féminins : die Entscheidung, die Wohnung, die Forschung.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-002",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Welcher Artikel passt? ___ Möglichkeit, im Ausland zu studieren, ist attraktiv.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Das",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Die",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Der",
+          "correct": false
+        }
+      ],
+      "explanation": "Les noms en -heit et -keit sont féminins : die Möglichkeit, die Freiheit, die Gesundheit.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-003",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Welcher Artikel passt? ___ Wachstum der Wirtschaft hat sich verlangsamt.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Das",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Die",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Der",
+          "correct": false
+        }
+      ],
+      "explanation": "Les noms en -tum sont le plus souvent neutres : das Wachstum, das Eigentum, das Altertum.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-004",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 3,
+      "prompt": "Welches Nomen ist maskulin?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Wachstum",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Eigentum",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Irrtum",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Altertum",
+          "correct": false
+        }
+      ],
+      "explanation": "Deux noms courants en -tum sont masculins : der Irrtum (l’erreur) et der Reichtum (la richesse) ; les autres sont neutres : das Wachstum, das Eigentum.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-005",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Welches Nomen ist feminin?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mehrheit",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Experiment",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Zentrum",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ergebnis",
+          "correct": false
+        }
+      ],
+      "explanation": "-heit : féminin (die Mehrheit : la majorité) ; das Ergebnis, das Experiment et das Zentrum sont neutres.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-006",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Welcher Artikel passt? ___ Tourismus ist für Österreich sehr wichtig.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Die",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Der",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Das",
+          "correct": false
+        }
+      ],
+      "explanation": "Les noms en -ismus sont masculins : der Tourismus, der Journalismus, der Kapitalismus.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-007",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Welcher Artikel passt? Das Parlament hat ___ Argument der Opposition abgelehnt.",
+      "options": [
+        {
+          "id": "a",
+          "label": "den",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "das",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "die",
+          "correct": false
+        }
+      ],
+      "explanation": "Les noms d’origine latine en -ment sont le plus souvent neutres : das Argument, das Dokument, das Parlament ; accusatif neutre : das.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-008",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Welches Wort passt? Nach ___ neuen Gesetz müssen Firmen ihre Emissionen offenlegen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "der",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "das",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "dem",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "den",
+          "correct": false
+        }
+      ],
+      "explanation": "das Gesetz (la loi) est neutre, contrairement au français ; nach + datif → nach dem neuen Gesetz (aux termes de la nouvelle loi).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-009",
+      "kind": "true_false",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "« Erkenntnis » est un nom féminin : die Erkenntnis.",
+      "answer": true,
+      "explanation": "-nis est souvent neutre (das Ergebnis, das Zeugnis), mais féminin dans die Erkenntnis, die Kenntnis, die Erlaubnis.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-010",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Que veut dire « das Steuer » (neutre) ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le volant",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "le pilote",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "l’impôt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le guidon",
+          "correct": false
+        }
+      ],
+      "explanation": "das Steuer : le volant (am Steuer sitzen) ; die Steuer : l’impôt (Steuern zahlen) ; der Lenker : le guidon.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-011",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 3,
+      "prompt": "Welcher Artikel passt? ___ dritte Band der Enzyklopädie erscheint im Mai.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Das",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Die",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Der",
+          "correct": true
+        }
+      ],
+      "explanation": "der Band (die Bände) : le volume d’un livre ; das Band (die Bänder) : le ruban, le lien ; die Band (die Bands) : le groupe de musique.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-012",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Welcher Artikel passt? ___ Gehalt einer Ingenieurin ist oft hoch.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Der",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Das",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Die",
+          "correct": false
+        }
+      ],
+      "explanation": "das Gehalt : le salaire ; der Gehalt : la teneur (der Gehalt an Zucker : la teneur en sucre).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-013",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Welche Form passt? Die Journalistin hat ___ um ein Interview gebeten.",
+      "options": [
+        {
+          "id": "a",
+          "label": "der Experte",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "dem Experten",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "den Expert",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "den Experten",
+          "correct": true
+        }
+      ],
+      "explanation": "n-Deklination : der Experte prend -n à tous les cas sauf au nominatif singulier ; jemanden um etwas bitten → accusatif : den Experten. De même der Kollege, der Kunde, der Zeuge.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-014",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Welche Form passt? Die Bilder des ___ sind in vielen Museen zu sehen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Fotograf",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Fotografs",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Fotografes",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Fotografen",
+          "correct": true
+        }
+      ],
+      "explanation": "der Fotograf suit la n-Deklination, comme der Architekt, der Philosoph, der Planet : génitif des Fotografen, sans -s ; de même den, dem Fotografen.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-015",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 3,
+      "prompt": "Welche Form passt? Die Schreibweise des ___ ist schwierig.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Namen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Namens",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Names",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Name",
+          "correct": false
+        }
+      ],
+      "explanation": "Quelques noms (der Name, der Gedanke, der Glaube, der Buchstabe) prennent -ns au génitif : des Namens, des Gedankens.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-016",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Was ist der Plural von « das Studium » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Studiums",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die Studien",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "die Studenten",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "die Studia",
+          "correct": false
+        }
+      ],
+      "explanation": "das Studium → die Studien ; de même das Museum → die Museen, das Zentrum → die Zentren.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-017",
+      "kind": "true_false",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Le pluriel de « das Thema » est « die Themas ».",
+      "answer": false,
+      "explanation": "das Thema → die Themen, comme das Drama → die Dramen.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-018",
+      "kind": "true_false",
+      "theme": "genre",
+      "difficulty": 3,
+      "prompt": "« Der Moment » et « das Moment » ont le même sens.",
+      "answer": false,
+      "explanation": "der Moment : l’instant (Einen Moment, bitte!) ; das Moment : le facteur, l’élément décisif (ein wichtiges Moment).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gen-019",
+      "kind": "true_false",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "« Die Wissenschaft » est féminin, comme tous les noms en -schaft.",
+      "answer": true,
+      "explanation": "-schaft est toujours féminin : die Wissenschaft, die Gesellschaft, die Wirtschaft, die Freundschaft.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-001",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Welche Präposition passt? ___ der hohen Kosten wurde das Projekt gestoppt.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Aufgrund",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Innerhalb",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Anstatt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Trotz",
+          "correct": false
+        }
+      ],
+      "explanation": "aufgrund + génitif : en raison de ; trotz : malgré ; anstatt : au lieu de ; innerhalb : à l’intérieur de, en moins de.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-002",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Welche Präposition passt? ___ der steigenden Arbeitslosigkeit plant die Regierung neue Maßnahmen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Angesichts",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Außerhalb",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Mithilfe",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Anstatt",
+          "correct": false
+        }
+      ],
+      "explanation": "angesichts + génitif : face à, vu ; anstatt : au lieu de ; außerhalb : en dehors de ; mithilfe : à l’aide de.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-003",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Welche Präposition passt? ___ eines Unfalls war die Autobahn stundenlang gesperrt.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Infolge",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Anlässlich",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Mithilfe",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Hinsichtlich",
+          "correct": false
+        }
+      ],
+      "explanation": "infolge + génitif : à la suite de ; hinsichtlich : en ce qui concerne ; mithilfe : à l’aide de ; anlässlich : à l’occasion de.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-004",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Welche Präposition passt? Ich habe noch eine Frage ___ der Anmeldefrist.",
+      "options": [
+        {
+          "id": "a",
+          "label": "hinsichtlich",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "infolge",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "anstelle",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "zugunsten",
+          "correct": false
+        }
+      ],
+      "explanation": "hinsichtlich (= bezüglich) + génitif : concernant, au sujet de ; infolge : à la suite de ; anstelle : à la place de ; zugunsten : en faveur de.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-005",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Welche Präposition passt? ___ einer App können Patienten ihre Termine buchen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Oberhalb",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Zugunsten",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Mithilfe",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Angesichts",
+          "correct": false
+        }
+      ],
+      "explanation": "mithilfe + génitif : à l’aide de ; angesichts : face à ; zugunsten : en faveur de ; oberhalb : au-dessus de.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-006",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Dans la langue soutenue, « wegen », « trotz » et « aufgrund » sont suivis de l’accusatif.",
+      "answer": false,
+      "explanation": "Non : du génitif (wegen des Wetters, trotz des Regens, aufgrund der Lage) ; à l’oral, on entend souvent le datif après wegen et trotz.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-007",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Welches Wort passt? ___ mehr man liest, desto größer wird der Wortschatz.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Je",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Wie",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Desto",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Umso",
+          "correct": false
+        }
+      ],
+      "explanation": "je + comparatif (verbe à la fin), puis desto ou umso + comparatif (suivi du verbe) : plus …, plus … : Je früher, desto besser.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-008",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « es sei denn » dans « Wir gehen wandern, es sei denn, es regnet » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "bien que",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "à moins que",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "pour que",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "puisque",
+          "correct": false
+        }
+      ],
+      "explanation": "es sei denn : à moins que ; suivi d’une principale (verbe en 2e position) ou de dass : …, es sei denn, dass es regnet.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-009",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Welches Wort passt? Sie spart viel Geld, ___ sie mit dem Fahrrad zur Arbeit fährt.",
+      "options": [
+        {
+          "id": "a",
+          "label": "damit",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "sodass",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "obwohl",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "indem",
+          "correct": true
+        }
+      ],
+      "explanation": "indem : en (+ participe présent), exprime le moyen : Sie spart Geld, indem sie Rad fährt = en allant à vélo.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-010",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Welches Wort passt? Der Zug hatte Verspätung, ___ wir den Anschluss verpasst haben.",
+      "options": [
+        {
+          "id": "a",
+          "label": "sodass",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "damit",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "zumal",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "indem",
+          "correct": false
+        }
+      ],
+      "explanation": "sodass : si bien que (conséquence) ; damit : pour que (but) ; indem : en (moyen) ; zumal : d’autant plus que.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-011",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Welches Wort passt? Ich bleibe heute zu Hause, ___ ich ohnehin erkältet bin.",
+      "options": [
+        {
+          "id": "a",
+          "label": "sofern",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "sodass",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "zumal",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "indem",
+          "correct": false
+        }
+      ],
+      "explanation": "zumal : d’autant plus que ; ajoute une raison qui renforce la première, verbe à la fin. sofern : pourvu que.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-012",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Welches Wort passt? Mein Bruder liebt die Großstadt, ___ ich lieber auf dem Land lebe.",
+      "options": [
+        {
+          "id": "a",
+          "label": "damit",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "sofern",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "sodass",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "wohingegen",
+          "correct": true
+        }
+      ],
+      "explanation": "wohingegen (= während) : alors que, tandis que ; oppose deux faits, verbe à la fin.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-013",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Welches Wort passt? Die Mieten in der Stadt sind stark gestiegen. ___ ziehen viele Familien aufs Land.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Folglich",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Indem",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Sodass",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Zumal",
+          "correct": false
+        }
+      ],
+      "explanation": "folglich : par conséquent ; adverbe en 1re position, suivi du verbe : Folglich ziehen viele Familien aufs Land. sodass, zumal et indem sont des conjonctions de subordination (verbe à la fin) : elles ne peuvent pas ouvrir cette principale.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-014",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Après « sofern », le verbe conjugué se place en deuxième position.",
+      "answer": false,
+      "explanation": "sofern (pourvu que, si) est une conjonction de subordination : verbe à la fin : …, sofern das Wetter gut ist.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-015",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Welche Form passt? Der Antrag kann auch online ___ werden.",
+      "options": [
+        {
+          "id": "a",
+          "label": "eingereicht",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "einreichen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "eingereichte",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "einzureichen",
+          "correct": false
+        }
+      ],
+      "explanation": "Passif avec verbe de modalité : modal + participe II + werden : Der Antrag kann eingereicht werden (peut être déposé).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-016",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Welche Form passt? Das Gebäude hätte längst renoviert werden ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "müssen",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "musste",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "muss",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "gemusst",
+          "correct": false
+        }
+      ],
+      "explanation": "Modal au Konjunktiv II passé : double infinitif : hätte renoviert werden müssen (aurait dû être rénové depuis longtemps).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-017",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Welcher Satz steht im Perfekt Passiv?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Das Rathaus hat renoviert worden.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Das Rathaus ist renoviert geworden.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Das Rathaus wird renoviert werden.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Das Rathaus ist renoviert worden.",
+          "correct": true
+        }
+      ],
+      "explanation": "Parfait passif : sein + participe II + worden (et non geworden) : Das Rathaus ist renoviert worden.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-018",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "« Die Wohnung ist bereits vermietet » est un passif d’état (Zustandspassiv).",
+      "answer": true,
+      "explanation": "Zustandspassiv : sein + participe II, résultat d’une action (l’appartement est loué) ; Vorgangspassiv : Die Wohnung wird vermietet.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-019",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Welcher Satz bedeutet « Das Problem kann gelöst werden » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Das Problem lässt lösen.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Das Problem lässt sich lösen.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Das Problem muss man lösen.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Das Problem hat sich gelöst.",
+          "correct": false
+        }
+      ],
+      "explanation": "sich lassen + infinitif = können + passif : Das lässt sich ändern = cela peut être changé.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-020",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Welches Adjektiv bedeutet « kann bezahlt werden » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "zahlreich",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "zahlungsfähig",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "bezahlbar",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "bezahlt",
+          "correct": false
+        }
+      ],
+      "explanation": "-bar = « qui peut être … » : bezahlbar (abordable), machbar (faisable), erreichbar (joignable).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-021",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Was bedeutet « Der Lärm war kaum zu ertragen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Man wollte ihn kaum ertragen.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Man hat ihn gern ertragen.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Man musste ihn kaum ertragen.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Man konnte ihn kaum ertragen.",
+          "correct": true
+        }
+      ],
+      "explanation": "sein + zu + infinitif = passif avec können ou müssen ; ici können : kaum zu ertragen = à peine supportable.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-022",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "« Unverzichtbar » veut dire « dont on ne peut pas se passer ».",
+      "answer": true,
+      "explanation": "auf etwas verzichten : renoncer à ; un- + -bar : unverzichtbar = indispensable, auquel on ne peut pas renoncer.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-023",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Welche Form passt? Die seit Jahren ___ Preise belasten viele Familien.",
+      "options": [
+        {
+          "id": "a",
+          "label": "steigend",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "gestiegen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "steigenden",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "steigende",
+          "correct": false
+        }
+      ],
+      "explanation": "Participe I employé comme épithète, décliné comme un adjectif : die seit Jahren steigenden Preise = les prix qui augmentent depuis des années.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-024",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Welcher Relativsatz entspricht « der von der Stadt geplante Park » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "der Park, der für die Stadt plant",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "der Park, der die Stadt plant",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "der Park, der von der Stadt geplant wird",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "der Park, der die Stadt geplant hat",
+          "correct": false
+        }
+      ],
+      "explanation": "Participe II épithète = sens passif : der von der Stadt geplante Park = le parc prévu par la ville (que la ville prévoit).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-025",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Welcher Nebensatz entspricht « bei Nichtbeachtung der Regeln » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "damit man die Regeln nicht beachtet",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "obwohl man die Regeln nicht beachtet",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "weil man die Regeln nicht beachtet",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "wenn man die Regeln nicht beachtet",
+          "correct": true
+        }
+      ],
+      "explanation": "Verbalisation : bei + nom → wenn (condition) : bei Nichtbeachtung = wenn man nicht beachtet ; de même wegen → weil, trotz → obwohl.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-026",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Welcher Ausdruck entspricht « nachdem er das Studium abgeschlossen hatte » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "während des Studiums",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "nach Abschluss des Studiums",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "statt des Studiums",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "vor Abschluss des Studiums",
+          "correct": false
+        }
+      ],
+      "explanation": "Nominalisation : nachdem + verbe → nach + nom : nach Abschluss des Studiums ; bevor → vor.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-027",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Welche Partikel passt? Komm ___ mal vorbei, wenn du Zeit hast!",
+      "options": [
+        {
+          "id": "a",
+          "label": "doch",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "etwa",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "denn",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "ja",
+          "correct": false
+        }
+      ],
+      "explanation": "doch (mal) rend l’invitation amicale : « Komm doch mal vorbei! » = passe donc nous voir. ja, dans un ordre, sonne comme une mise en garde (Komm ja pünktlich!) ; denn et etwa s’emploient dans les questions.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-028",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Dans « Das ist ja interessant! », « ja » exprime la surprise et ne veut pas dire « oui ».",
+      "answer": true,
+      "explanation": "ja, particule modale : surprise ou évidence partagée : Du weißt ja, dass … = tu sais bien que …",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-029",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Welche Partikel passt? « Ich habe den Bus verpasst. » – « Das ist ___ so, da kann man nichts machen. »",
+      "options": [
+        {
+          "id": "a",
+          "label": "überhaupt",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "etwa",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "eben",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "denn",
+          "correct": false
+        }
+      ],
+      "explanation": "eben (ou halt) : constat résigné, « c’est comme ça » : Das ist eben so. denn et etwa s’emploient dans les questions.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-030",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Welches Wort passt? ___ beschäftigst du dich gerade? – Mit meiner Masterarbeit.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Womit",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Wovon",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Wofür",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Woran",
+          "correct": false
+        }
+      ],
+      "explanation": "sich beschäftigen mit + datif : s’occuper de, travailler sur ; question sur une chose : Womit beschäftigst du dich? Sur une personne : Mit wem …?",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-031",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Welches Wort passt? In der Diskussion geht es vor allem ___, wer die Kosten trägt.",
+      "options": [
+        {
+          "id": "a",
+          "label": "daran",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "darum",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "davon",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "darüber",
+          "correct": false
+        }
+      ],
+      "explanation": "es geht um + accusatif : il s’agit de ; devant une subordonnée ou un infinitif : Es geht darum, wer … / Es geht darum, Kosten zu sparen.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-032",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Welche Präposition passt? Der Erfolg des Projekts hängt ___ der Finanzierung ab.",
+      "options": [
+        {
+          "id": "a",
+          "label": "an",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "mit",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "auf",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "von",
+          "correct": true
+        }
+      ],
+      "explanation": "abhängen von + datif : dépendre de : Das hängt vom Wetter ab.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-033",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "« Ich verlasse mich auf meinem Kollegen » est correct.",
+      "answer": false,
+      "explanation": "sich verlassen auf + accusatif : compter sur : Ich verlasse mich auf meinen Kollegen ; comme warten auf ou sich freuen auf, ce verbe demande l’accusatif.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-034",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Welches Wort passt? ___ zu spät kommt, muss draußen warten.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Was",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Der",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Wer",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Welcher",
+          "correct": false
+        }
+      ],
+      "explanation": "wer (celui qui, quiconque) : relative sans antécédent placée en tête : Wer zu spät kommt, (der) muss warten.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-gram-035",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Welches Wort passt? Sie hat die Prüfung bestanden, ___ sich alle gefreut haben.",
+      "options": [
+        {
+          "id": "a",
+          "label": "worüber",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "was",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "darüber",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "über das",
+          "correct": false
+        }
+      ],
+      "explanation": "Relative qui reprend toute la phrase : was ou wo- + préposition ; sich freuen über → worüber.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-001",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Indirekte Rede (Konjunktiv I): Der Minister sagt, er ___ mit dem Ergebnis zufrieden.",
+      "options": [
+        {
+          "id": "a",
+          "label": "war",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "ist",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "wäre gewesen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "sei",
+          "correct": true
+        }
+      ],
+      "explanation": "Konjunktiv I de sein : ich sei, du seist, er sei, wir seien ; il marque le discours rapporté, surtout dans la presse.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-002",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Welche Konjunktiv-I-Form passt? Die Sprecherin erklärt, das Unternehmen ___ neue Mitarbeiter einstellen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "will",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "wollte",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "wolle",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "gewollt",
+          "correct": false
+        }
+      ],
+      "explanation": "Konjunktiv I : radical de l’infinitif + -e à la 3e personne : er wolle, er könne, er müsse, er habe.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-003",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Konjunktiv I der Vergangenheit: Er behauptet, er ___ den Brief nie bekommen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "hatte",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "hätte gehabt",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "hat",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "habe",
+          "correct": true
+        }
+      ],
+      "explanation": "Passé au Konjunktiv I : habe ou sei + participe II : er habe … bekommen, sie sei … gegangen.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-004",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Discours indirect : ici, le Konjunktiv I se confond avec l’indicatif. Quelle forme choisir ? « Sie sagen, sie ___ keine Zeit. »",
+      "options": [
+        {
+          "id": "a",
+          "label": "hätten",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "habe",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "haben",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "hatten",
+          "correct": false
+        }
+      ],
+      "explanation": "sie haben (Konjunktiv I) = indicatif, donc on prend le Konjunktiv II : Sie sagen, sie hätten keine Zeit.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-005",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Dans « Sie sagt, sie sei krank », « sei » est au Konjunktiv II.",
+      "answer": false,
+      "explanation": "sei est le Konjunktiv I de sein (discours indirect) ; le Konjunktiv II de sein est wäre.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-006",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Indirekte Rede: « Ruf mich an! » → Sie sagt, ich ___ sie anrufen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "sollst",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "solle",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "gesollt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "sollen",
+          "correct": false
+        }
+      ],
+      "explanation": "Impératif au discours indirect : sollen (ordre) ou mögen (prière) au Konjunktiv I : Sie sagt, ich solle sie anrufen.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-007",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Welche Form passt? ___ ich mehr gelernt, hätte ich die Prüfung bestanden.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Wäre",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Wenn",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Würde",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Hätte",
+          "correct": true
+        }
+      ],
+      "explanation": "Condition sans wenn : le verbe conjugué ouvre la phrase : Hätte ich mehr gelernt, … = Wenn ich mehr gelernt hätte, … (si j’avais plus travaillé). lernen se conjugue avec haben.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-008",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Welche Form passt? Ohne deine Hilfe ___ ich nie nach Berlin gezogen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "wäre",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "sei",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "hätte",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "würde",
+          "correct": false
+        }
+      ],
+      "explanation": "ziehen (déménager) forme son passé avec sein → Konjunktiv II passé : wäre … gezogen (je n’aurais jamais déménagé à Berlin).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-009",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Welche Wortstellung ist richtig? Ich glaube, dass er früher ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "hätte kommen sollen",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "kommen gesollt hätte",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "hätte sollen kommen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "kommen sollen hätte",
+          "correct": false
+        }
+      ],
+      "explanation": "Double infinitif en subordonnée : l’auxiliaire se place AVANT les deux infinitifs : …, dass er früher hätte kommen sollen.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-010",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "« Wäre ich doch zu Hause geblieben! » exprime un regret.",
+      "answer": true,
+      "explanation": "Konjunktiv II passé + doch : souhait irréel, regret : si seulement j’étais resté à la maison !",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-011",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Welche Form passt? Er tut so, als ob er nichts davon gewusst ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "wird",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "würde",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "hätte",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "wäre",
+          "correct": false
+        }
+      ],
+      "explanation": "als ob + Konjunktiv II, verbe à la fin : als ob er nichts gewusst hätte (comme s’il n’en avait rien su).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-012",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Que veut dire « Das Museum soll sehr sehenswert sein » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Le musée valait le détour.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Je suis sûr que le musée vaut le détour.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Le musée prétend valoir le détour.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "On dit que le musée vaut le détour.",
+          "correct": true
+        }
+      ],
+      "explanation": "sollen (sens subjectif) : on dit que, il paraît que : Das Museum soll sehenswert sein = le musée vaudrait le détour.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-013",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Que veut dire « Er will das Problem allein gelöst haben » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Il aurait voulu résoudre le problème seul.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Il prétend avoir résolu le problème seul.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Il veut résoudre le problème seul.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "On dit qu’il a résolu le problème seul.",
+          "correct": false
+        }
+      ],
+      "explanation": "wollen (sens subjectif) : le sujet l’affirme lui-même, sans preuve : il prétend l’avoir résolu seul. Avec sollen, ce sont les autres qui le disent.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-014",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Que marque « dürfte » dans « Die Reparatur dürfte etwa zwei Stunden dauern » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "une permission",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "une rumeur",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "une supposition",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "une obligation",
+          "correct": false
+        }
+      ],
+      "explanation": "dürfte (Konjunktiv II de dürfen) : supposition prudente, « sans doute » : Das dürfte stimmen = c’est sans doute vrai.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-015",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "« Er müsste schon zu Hause sein » exprime une supposition assez sûre.",
+      "answer": true,
+      "explanation": "müsste : supposition fondée (il devrait déjà être chez lui) ; dürfte : supposition plus prudente.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-016",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Welcher Satz drückt eine fast sichere Vermutung über die Vergangenheit aus?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Er muss den Termin vergessen haben.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Er hat den Termin vergessen müssen.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Er musste den Termin vergessen.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Er soll den Termin vergessen.",
+          "correct": false
+        }
+      ],
+      "explanation": "müssen + infinitif passé (vergessen haben) : quasi-certitude sur le passé : il a dû oublier le rendez-vous.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-017",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Welche Form passt? Sie ist noch nicht da. Sie ___ den Zug verpasst haben.",
+      "options": [
+        {
+          "id": "a",
+          "label": "wird",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "wäre",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "hat",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "wurde",
+          "correct": false
+        }
+      ],
+      "explanation": "Futur II (werden + participe II + haben ou sein) : supposition sur le passé : Sie wird den Zug verpasst haben = elle aura raté le train.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-018",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Welche Form passt? Bis Ende Juni ___ wir das Projekt abgeschlossen haben.",
+      "options": [
+        {
+          "id": "a",
+          "label": "sind",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "wurden",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "hatten",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "werden",
+          "correct": true
+        }
+      ],
+      "explanation": "Futur II : action terminée à un moment du futur : Bis Ende Juni werden wir das Projekt abgeschlossen haben (nous l’aurons terminé).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-019",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "« Sie wird angerufen haben » veut dire « elle va appeler ».",
+      "answer": false,
+      "explanation": "Futur II : Sie wird angerufen haben = elle aura appelé (supposition ou action accomplie) ; elle va appeler : Sie wird anrufen.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-020",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Welche Form ist das Präteritum von « sich entscheiden » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "er entschiedete sich",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "er entschieden sich",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "er entscheidete sich",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "er entschied sich",
+          "correct": true
+        }
+      ],
+      "explanation": "Verbe fort : entscheiden, entschied, entschieden : Er entschied sich für ein Medizinstudium.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-021",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Welche Form passt? Mein Bruder ___ mein Auto in die Werkstatt gefahren.",
+      "options": [
+        {
+          "id": "a",
+          "label": "hat",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "wurde",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "wäre",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "ist",
+          "correct": false
+        }
+      ],
+      "explanation": "fahren avec un complément d’objet (mein Auto) se conjugue avec haben : Er hat das Auto gefahren. Sans complément, pour un déplacement : Er ist nach Wien gefahren.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-022",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Welches Partizip II passt? Der Preis wurde ihr letztes Jahr ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "verliehen",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "verleiht",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "verleihen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "geverliehen",
+          "correct": false
+        }
+      ],
+      "explanation": "verleihen (décerner, prêter), verlieh, verliehen : pas de ge- avec le préfixe inséparable ver-.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-023",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Welche Form ist der Konjunktiv II von « kommen » (er) ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "er käme",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "er kamte",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "er kommte",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "er kämme",
+          "correct": false
+        }
+      ],
+      "explanation": "Konjunktiv II des verbes forts : radical du prétérit, avec inflexion sur a, o, u : kam → käme, gab → gäbe, flog → flöge.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-024",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Welche Form passt? Es ___ besser, wenn wir früher losfahren würden.",
+      "options": [
+        {
+          "id": "a",
+          "label": "war",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "hätte",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "wäre",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "sei",
+          "correct": false
+        }
+      ],
+      "explanation": "Konjunktiv II de sein : wäre (plutôt que « würde sein ») : Es wäre besser, wenn … = il vaudrait mieux que … ; sei est le Konjunktiv I, war l’indicatif.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-025",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Welche Form passt? Wenn niemand gespendet hätte, ___ das Museum nie gebaut worden.",
+      "options": [
+        {
+          "id": "a",
+          "label": "würde",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "hat",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "hätte",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "wäre",
+          "correct": true
+        }
+      ],
+      "explanation": "Passif au Konjunktiv II passé : wäre + participe II + worden : Das Museum wäre nie gebaut worden (n’aurait jamais été construit).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-conj-026",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Konjunktiv I: Der Trainer sagt, die Mannschaft ___ das nächste Spiel gewinnen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "werde",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "würden",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "wird",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "wurde",
+          "correct": false
+        }
+      ],
+      "explanation": "Futur au discours indirect : werde + infinitif (Konjunktiv I de werden) : Er sagt, er werde kommen.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-001",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Welches Verb passt? Geld ___ bei dieser Entscheidung keine Rolle.",
+      "options": [
+        {
+          "id": "a",
+          "label": "gibt",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "macht",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "nimmt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "spielt",
+          "correct": true
+        }
+      ],
+      "explanation": "eine (keine) Rolle spielen : jouer un (aucun) rôle, compter : Geld spielt keine Rolle = l’argent n’a aucune importance.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-002",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Welches Verb passt? Für diese Stelle ___ nur Bewerber mit Erfahrung in Frage.",
+      "options": [
+        {
+          "id": "a",
+          "label": "stehen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "stellen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "gehen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "kommen",
+          "correct": true
+        }
+      ],
+      "explanation": "in Frage kommen : entrer en ligne de compte ; etwas in Frage stellen : remettre quelque chose en question.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-003",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Welches Verb passt? Viele Fachleute ___ scharfe Kritik an dem neuen Gesetz.",
+      "options": [
+        {
+          "id": "a",
+          "label": "geben",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "halten",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "üben",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "machen",
+          "correct": false
+        }
+      ],
+      "explanation": "Kritik üben an + datif : critiquer, formuler des critiques (registre soutenu) ; on dit aussi Kritik äußern.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-004",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Welches Verb passt? Die Regierung muss endlich eine Entscheidung ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "nehmen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "stellen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "treffen",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "machen",
+          "correct": false
+        }
+      ],
+      "explanation": "eine Entscheidung treffen : prendre une décision (ni « machen » ni « nehmen »).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-005",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Welches Nomen passt? Der ständige Lärm geht mir auf die ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Füße",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Ohren",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Haare",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Nerven",
+          "correct": true
+        }
+      ],
+      "explanation": "jemandem auf die Nerven gehen : taper sur les nerfs de quelqu’un, l’agacer.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-006",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Welcher Ausdruck leitet ein Gegenargument ein?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Dagegen spricht, dass …",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Das zeigt deutlich, dass …",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Hinzu kommt, dass …",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ein weiterer Vorteil ist …",
+          "correct": false
+        }
+      ],
+      "explanation": "Dagegen spricht, dass … : argument contraire ; Hinzu kommt, dass … : de plus ; Ein weiterer Vorteil ist … : nouvel argument pour.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-007",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Welcher Satzanfang drückt eine Meinung vorsichtig aus?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ich bin fest davon überzeugt, dass …",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Mir scheint, dass …",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Ohne jeden Zweifel …",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Es ist klar, dass …",
+          "correct": false
+        }
+      ],
+      "explanation": "Avis nuancé : Mir scheint, dass … / Ich habe den Eindruck, dass … ; Ich bin fest davon überzeugt : conviction forte.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-008",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "Que veut dire « etwas in Kauf nehmen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "prendre une décision",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "acheter à crédit",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "faire une bonne affaire",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "accepter un inconvénient",
+          "correct": true
+        }
+      ],
+      "explanation": "etwas in Kauf nehmen : accepter un inconvénient, s’en accommoder : Für die Stelle nimmt sie den langen Arbeitsweg in Kauf.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-009",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Welches Verb passt? Die Bürgerinitiative hat großen Einfluss auf die Planung ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "gemacht",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "genommen",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "gestellt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "gegeben",
+          "correct": false
+        }
+      ],
+      "explanation": "Einfluss nehmen auf + accusatif : exercer une influence sur ; Einfluss haben auf : avoir de l’influence sur.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-010",
+      "kind": "true_false",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "« Den Nagel auf den Kopf treffen » veut dire « voir juste, mettre dans le mille ».",
+      "answer": true,
+      "explanation": "den Nagel auf den Kopf treffen (mot à mot : frapper le clou sur la tête) : dire exactement ce qu’il faut : Mit deiner Bemerkung hast du den Nagel auf den Kopf getroffen.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-011",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Que veut dire « Das ist nicht mein Bier » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ce n’est pas mon problème.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Ce n’est pas mon tour.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Ce n’est pas ma faute.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Je ne bois pas d’alcool.",
+          "correct": false
+        }
+      ],
+      "explanation": "Das ist nicht mein Bier (familier) : ce ne sont pas mes affaires, ce n’est pas mon problème.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-012",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Que veut dire « Er hat Schwein gehabt » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Il a eu de la chance.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Il a trop mangé.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Il a eu peur.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Il s’est mal conduit.",
+          "correct": false
+        }
+      ],
+      "explanation": "Schwein haben (familier) : avoir de la chance ; Pech haben : ne pas avoir de chance.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-013",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Que veut dire « auf dem Holzweg sein » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "avancer lentement",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "se promener en forêt",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "être sur la bonne voie",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "se tromper complètement",
+          "correct": true
+        }
+      ],
+      "explanation": "auf dem Holzweg sein : faire fausse route, se tromper ; auf dem richtigen Weg sein : être sur la bonne voie.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-014",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Welcher Satz passt in einen Brief an eine Behörde?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ich bitte Sie, mir die Unterlagen zuzusenden.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Her mit den Unterlagen!",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Kannst du mir die Unterlagen schicken?",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Schick mir mal die Unterlagen.",
+          "correct": false
+        }
+      ],
+      "explanation": "Registre soutenu : Sie, verbe précis (zusenden), formule « Ich bitte Sie, … zu … » ; du et mal relèvent du registre familier.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-015",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Welches Verb passt? (formelle E-Mail) Für Rückfragen ___ ich Ihnen gern zur Verfügung.",
+      "options": [
+        {
+          "id": "a",
+          "label": "liege",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "bin",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "stelle",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "stehe",
+          "correct": true
+        }
+      ],
+      "explanation": "Formule de fin : Für Rückfragen stehe ich Ihnen gern zur Verfügung (je reste à votre disposition).",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-016",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Mit welchem Ausdruck fasst man eine Diskussion zusammen?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Zum einen …",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Erstens …",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Alles in allem …",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Im Gegensatz dazu …",
+          "correct": false
+        }
+      ],
+      "explanation": "Alles in allem / Zusammenfassend lässt sich sagen : en somme, pour conclure ; zum einen … zum anderen : d’une part … d’autre part.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-017",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "Welches Verb passt? Das neue Gesetz ___ am 1. Januar in Kraft.",
+      "options": [
+        {
+          "id": "a",
+          "label": "geht",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "steht",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "kommt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "tritt",
+          "correct": true
+        }
+      ],
+      "explanation": "in Kraft treten : entrer en vigueur ; außer Kraft treten : cesser d’être en vigueur.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-018",
+      "kind": "true_false",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "« Jemandem einen Bären aufbinden » veut dire rendre un grand service à quelqu’un.",
+      "answer": false,
+      "explanation": "jemandem einen Bären aufbinden : raconter des histoires à quelqu’un, lui faire croire un mensonge.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-019",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Welches Verb passt? Die Firma hat die Verantwortung für den Fehler ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "übernommen",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "unternommen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "überlegt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "überfallen",
+          "correct": false
+        }
+      ],
+      "explanation": "die Verantwortung übernehmen : assumer la responsabilité ; etwas unternehmen : entreprendre ; überlegen : réfléchir.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-020",
+      "kind": "true_false",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "« Zur Sprache kommen » veut dire « être abordé » au cours d’une discussion.",
+      "answer": true,
+      "explanation": "zur Sprache kommen : être abordé (Das Thema kam zur Sprache) ; etwas zur Sprache bringen : aborder un sujet.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-021",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Welcher Satz zeigt, dass man einverstanden ist?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Da stimme ich Ihnen zu.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Das sehe ich anders.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Davon halte ich nichts.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Da bin ich anderer Meinung.",
+          "correct": false
+        }
+      ],
+      "explanation": "Approuver : Da stimme ich Ihnen zu, Da haben Sie recht ; contester : Das sehe ich anders, Ich bin anderer Meinung.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-exp-022",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "Welches Nomen passt? Der Vorschlag stieß bei den Bürgern auf breite ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Zustimmung",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Abstimmung",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Annahme",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Bestimmung",
+          "correct": false
+        }
+      ],
+      "explanation": "auf Zustimmung (ou Ablehnung) stoßen : être bien (ou mal) accueilli ; die Abstimmung : le vote ; die Bestimmung : la disposition, la règle.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-cult-001",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 1,
+      "prompt": "Was ist die « Tagesschau » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "eine Nachrichtensendung im Fernsehen",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "ein Wetterbericht im Radio",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "eine Kochsendung am Abend",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "eine Tageszeitung aus Berlin",
+          "correct": false
+        }
+      ],
+      "explanation": "Die Tagesschau (ARD) est l’un des journaux télévisés les plus regardés d’Allemagne ; diffusée depuis 1952, son édition principale passe à 20 heures.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-cult-002",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "Seit welchem Jahr gilt das Grundgesetz der Bundesrepublik?",
+      "options": [
+        {
+          "id": "a",
+          "label": "1990",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "1945",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "1949",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "1961",
+          "correct": false
+        }
+      ],
+      "explanation": "Das Grundgesetz (la Loi fondamentale) est entré en vigueur en mai 1949 ; depuis 1990, il vaut pour toute l’Allemagne réunifiée.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-cult-003",
+      "kind": "true_false",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "Im Bundesrat sind die Regierungen der Länder vertreten.",
+      "answer": true,
+      "explanation": "Bundesrat : chambre où siègent les gouvernements des Länder, qui participent ainsi aux lois fédérales ; Bundestag : parlement élu par les citoyens.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-cult-004",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "Wer schrieb « Faust » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Heinrich Heine",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Gotthold Ephraim Lessing",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Friedrich Schiller",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Johann Wolfgang von Goethe",
+          "correct": true
+        }
+      ],
+      "explanation": "Goethe (1749–1832) a écrit « Faust » (1re partie publiée en 1808) ; Schiller est l’auteur de « Wilhelm Tell », Heine du « Buch der Lieder », Lessing de « Nathan der Weise ».",
+      "points": "standard"
+    },
+    {
+      "id": "b2-cult-005",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "Wie nennt man es in der Schweiz, wenn die Bürger direkt über ein Gesetz entscheiden?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Bundestagswahl",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die Landtagswahl",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Volksabstimmung",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "die Kanzlerwahl",
+          "correct": false
+        }
+      ],
+      "explanation": "Démocratie directe : les Suisses votent plusieurs fois par an (Volksabstimmung) sur des lois, des initiatives populaires et des référendums.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-cult-006",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 1,
+      "prompt": "Wer leitet in Deutschland die Bundesregierung?",
+      "options": [
+        {
+          "id": "a",
+          "label": "der Bundespräsident",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "der Bundeskanzler",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "der Ministerpräsident",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "der Bundestagspräsident",
+          "correct": false
+        }
+      ],
+      "explanation": "Le chancelier (der Bundeskanzler, die Bundeskanzlerin), élu par le Bundestag, dirige le gouvernement ; le président fédéral est le chef de l’État, au rôle surtout protocolaire ; un Ministerpräsident dirige un Land.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-cult-007",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 3,
+      "prompt": "Welche Kunstschule gründete Walter Gropius 1919 in Weimar?",
+      "options": [
+        {
+          "id": "a",
+          "label": "das Bauhaus",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "die Wiener Werkstätte",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Documenta",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "den Blauen Reiter",
+          "correct": false
+        }
+      ],
+      "explanation": "Das Bauhaus (Weimar 1919, puis Dessau et Berlin) : école d’art, d’architecture et de design fondée par Walter Gropius.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-cult-008",
+      "kind": "true_false",
+      "theme": "culture",
+      "difficulty": 3,
+      "prompt": "Albert Einstein wurde für seine Relativitätstheorie mit dem Nobelpreis für Physik ausgezeichnet.",
+      "answer": false,
+      "explanation": "Faux : Einstein a reçu le prix Nobel de physique de 1921 (remis en 1922), notamment pour sa découverte de la loi de l’effet photoélectrique, et non pour la relativité.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-cult-009",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 3,
+      "prompt": "Welcher Philosoph schrieb die « Kritik der reinen Vernunft » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Arthur Schopenhauer",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Immanuel Kant",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Karl Marx",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Friedrich Nietzsche",
+          "correct": false
+        }
+      ],
+      "explanation": "Immanuel Kant (1724–1804), philosophe de Königsberg, a publié la « Kritik der reinen Vernunft » en 1781.",
+      "points": "standard"
+    },
+    {
+      "id": "b2-cult-010",
+      "kind": "true_false",
+      "theme": "culture",
+      "difficulty": 1,
+      "prompt": "Die Schweiz ist kein Mitglied der Europäischen Union.",
+      "answer": true,
+      "explanation": "La Suisse n’est pas membre de l’UE : elle y est liée par des accords bilatéraux et fait partie de l’espace Schengen. L’Autriche, elle, est membre depuis 1995.",
+      "points": "standard"
+    }
+  ]
+}

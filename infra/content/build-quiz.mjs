@@ -138,7 +138,8 @@ async function main(argv) {
     const json = `${JSON.stringify(document, null, 2)}\n`;
     const file = join(out, `${levelId}.json`);
     if (check) {
-      if (!existsSync(file) || readFileSync(file, 'utf8') !== json) {
+      // Fins de ligne comparées sans tenir compte de la conversion de Git sous Windows (core.autocrlf).
+      if (!existsSync(file) || readFileSync(file, 'utf8').replace(/\r\n/g, '\n') !== json) {
         console.log(`   ${relative(root, file)} est à reconstruire (node infra/content/build-quiz.mjs --level ${levelId}).`);
       }
     } else if (!errors.length) {
