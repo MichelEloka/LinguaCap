@@ -13,6 +13,11 @@ export function pilotToday(offsetDays = 0, now = new Date()): string {
   return new Date(Date.UTC(year, month - 1, day + offsetDays)).toISOString().slice(0, 10);
 }
 
+/** Jour du pilote (Paris) d'un instant ISO : « 2026-12-22T23:30:00Z » est le 23 à Paris. */
+export function pilotDayOf(instant: string | Date): string {
+  return pilotFormat.format(typeof instant === 'string' ? new Date(instant) : instant);
+}
+
 /** Le plus tardif de deux jours « AAAA-MM-JJ » (un début déjà passé est ramené à aujourd'hui). */
 export function notBefore(day: string, floor: string): string {
   return day < floor ? floor : day;

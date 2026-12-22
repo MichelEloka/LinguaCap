@@ -25,6 +25,7 @@ import type {
   GameRound, GamesOverview, LetterStatus, MysteryState, RoundGameId,
 } from './games';
 import { gameLabels } from './games';
+import { pilotDayOf } from './pilot-day';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Données
@@ -408,11 +409,11 @@ async function overview({ actor, request }: Context): Promise<GamesOverview> {
     return best ? { score: best.score, at: best.achievedAt } : null;
   };
   const day = today();
-  const mystery = store.rounds.find((round) => round.learnerId === actor.id && round.game === 'mystery' && round.startedAt.slice(0, 10) === day) ?? null;
+  const mystery = store.rounds.find((round) => round.learnerId === actor.id && round.game === 'mystery' && pilotDayOf(round.startedAt) === day) ?? null;
   return {
     games: ALL_GAMES.map((game) => ({
       game, available: open[game], reason: open[game] ? null : LOCKED, best: bestOf(game, 'all'), weekBest: bestOf(game, 'week'),
-      todayPlayed: store.rounds.filter((round) => round.learnerId === actor.id && round.game === game && round.status === 'finished' && round.finishedAt?.slice(0, 10) === day).length,
+      todayPlayed: store.rounds.filter((round) => round.learnerId === actor.id && round.game === game && round.status === 'finished' && !!round.finishedAt && pilotDayOf(round.finishedAt) === day).length,
     })),
     mystery: { available: true, done: mystery?.status === 'finished', solved: Boolean(mystery?.result && mystery.result.score > 0), tries: mystery?.guesses.length ?? 0 },
     challenges: { received: received(actor).filter((item) => playable(actor, item)).length, sent: store.challenges.filter((item) => item.authorId === actor.id && isOpen(item)).length },
@@ -767,7 +768,7 @@ function create({ actor, body }: Context) {
     scopeName = school.name;
   }
   const dayStart = today();
-  const mineToday = store.challenges.filter((item) => item.authorId === actor.id && item.createdAt.slice(0, 10) >= dayStart);
+  const mineToday = store.challenges.filter((item) => item.authorId === actor.id && pilotDayOf(item.createdAt) >= dayStart);
   if (store.challenges.filter((item) => item.authorId === actor.id && isOpen(item)).length >= 20) throw conflict('Vous avez déjà 20 défis en cours : attendez qu’ils se terminent.');
   if (role === 'learner' && mineToday.length >= 10) throw conflict('Vous avez déjà lancé 10 défis aujourd’hui : réessayez demain.');
   if (role === 'learner' && to.kind === 'class' && mineToday.filter((item) => item.scopeKind === 'class').length >= 2) {

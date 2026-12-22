@@ -223,7 +223,7 @@ test('professeur : rencontres avec chaque élève, « Noter la rencontre » depu
   await expect(detail).toHaveCount(0);
   const report = page.getByRole('dialog', { name: 'Noter la rencontre' });
   await report.getByRole('radio', { name: 'A eu lieu' }).check();
-  await report.getByLabel('Compte rendu (facultatif)').fill('Points travaillés : le datif. À revoir : les prépositions.');
+  await report.getByLabel('Compte rendu').fill('Points travaillés : le datif. À revoir : les prépositions.');
   await report.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByText('Rencontre notée.')).toBeVisible();
   await expect(report).toHaveCount(0);
