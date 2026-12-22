@@ -2076,10 +2076,10 @@
       "title": "Messages entre élèves avant 15 ans",
       "where": "/espace/ecole?onglet=messages",
       "steps": [
-        "Ouvrir l’onglet « Messages ».",
-        "Ouvrir l’onglet « Camarades »."
+        "Ouvrir l’onglet « Camarades », puis cliquer sur « Écrire » à côté d’un camarade.",
+        "Envoyer un message, puis ouvrir l’onglet « Messages »."
       ],
-      "expected": "L’onglet « Messages » affiche « Les messages privés entre élèves ne sont pas ouverts aux élèves de moins de 15 ans. » ; aucun bouton « Écrire » n’apparaît, et vos camarades ne peuvent pas vous écrire.",
+      "expected": "Comme pour un élève de 15 ans ou plus : le bouton « Écrire » apparaît à côté des camarades, le message part et la conversation figure dans l’onglet « Messages » ; vos camarades peuvent vous répondre (mêmes droits à tout âge depuis le 22/12/2026).",
       "condition": "Élève de moins de 15 ans membre d’une école"
     },
     {
