@@ -41,7 +41,9 @@ class FollowerRulesTest {
             "mockExams.last.sections", "mockExams.last.sections[].section", "mockExams.last.sections[].percent",
             "milestones", "milestones[].kind", "milestones[].date", "milestones[].label",
             "teacher", "teacher.displayName", "thread", "thread.unread", "thread.lastMessageAt",
-            "freshness", "freshness.syncedAt", "streak", "streak.current", "streak.best");
+            "freshness", "freshness.syncedAt", "streak", "streak.current", "streak.best",
+            // EVO-137 : rencontres en ligne, pour le suiveur d'un élève de moins de 15 ans seulement (null sinon).
+            "meetings");
 
     private static JsonNode json(String text) {
         try {
@@ -218,5 +220,22 @@ class FollowerRulesTest {
         for (String status : List.of("completed", "paused", "not_started", "on_track", "late")) {
             assertTrue(FollowerRules.LEVEL_STATUSES.contains(status));
         }
+    }
+
+    /** EVO-137 : ligne « Rencontres » pour le suiveur d'un élève de moins de 15 ans seulement, jamais le lien de visio. */
+    @Test
+    void lesRencontresNeSontServiesQuAuSuiveurDUnEleveDeMoinsDe15Ans() {
+        JsonNode withMeetings = json("""
+                {'status':'active','startLevel':'A1','targetLevel':'A2','targetDate':'2027-06-30',
+                 'meetings':{'held':3,'lastHeldAt':'2026-12-15T17:00:00Z','lastReport':'Points travaillés : le datif.',
+                   'lastReportAt':'2026-12-15T17:00:00Z','link':'https://meet.google.com/abc'}}
+                """);
+        FollowerView minor = FollowerRules.view(link(), withMeetings, facts(), NOW, true);
+        assertEquals(3, minor.meetings().held());
+        assertEquals("Points travaillés : le datif.", minor.meetings().lastReport());
+        assertEquals("2026-12-15T17:00:00Z", minor.meetings().lastHeldAt());
+        assertFalse(JSON.valueToTree(minor).toString().contains("meet.google.com"), "Jamais le lien de visio");
+        assertNull(FollowerRules.view(link(), withMeetings, facts(), NOW, false).meetings(), "Élève de 15 ans ou plus : rien");
+        assertNull(FollowerRules.view(link(), summary(), facts(), NOW, true).meetings(), "Sans rencontre : rien");
     }
 }
