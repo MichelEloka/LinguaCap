@@ -1,8 +1,8 @@
 /* Mise à jour annoncée (EVO-125) : fenêtre « … a été mis à jour », bandeau « nouvelle version prête », ligne « Version … ». */
 .up-body { display: flex; align-items: flex-start; gap: .85rem; margin-top: .35rem; }
 .up-body p { color: var(--ink-2); line-height: 1.55; }
-.up-icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--r-md); background: var(--brand-50);
-  color: var(--brand-700); }
+/* Pictogramme LinguaKlar (le L et ses deux vagues), pas d'icône générique. */
+.up-mark { flex: none; }
 .up-actions { display: flex; justify-content: flex-end; margin-top: 1.1rem; }
 /* Bandeau centré en bas de l'écran (au-dessus de la barre du bas sur téléphone et tablette tactile). */
 .up-banner { position: fixed; left: 50%; bottom: 1rem; z-index: 45; display: flex; flex-wrap: wrap; align-items: center;

@@ -5,7 +5,8 @@
  */
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, MessageSquareHeart, MessageSquareText, PencilLine, Sparkles, Star } from 'lucide-react';
+import { CheckCircle2, MessageSquareHeart, MessageSquareText, PencilLine, Star } from 'lucide-react';
+import { LogoMark } from '../../components/Logo';
 import { Badge, EmptyState, PageHeading } from '../../components/ui';
 import { SkeletonCard } from '../../design/kit';
 import type { AccountRole } from '../../integration/api';
@@ -87,7 +88,7 @@ export function MyFeedbackPage({ token, role }: { token: string; role: AccountRo
         <>
           {done.length > 0 && (
             <section className="fb-section fb-done" aria-labelledby="fb-done-title">
-              <h2 id="fb-done-title"><Sparkles size={18} aria-hidden="true" /> Vous avez dit, nous avons fait</h2>
+              <h2 id="fb-done-title"><LogoMark size={20} className="fb-done-mark" /> Vous avez dit, nous avons fait</h2>
               <ul>
                 {done.map((item) => {
                   const handled = [...item.replies].reverse().find((reply) => reply.kind === 'handled');

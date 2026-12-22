@@ -14,7 +14,8 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw, Sparkles } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+import { LogoMark } from '../../components/Logo';
 import { Dialog } from '../../components/ui';
 import { appVersion, publishedVersion, takeUpdatedVersion, versionLabel } from '../../app/version';
 import { audienceTitles, notesFor, releaseDate, takeUnseenReleases, type ReleaseAudience, type ReleaseNote } from './release-notes';
@@ -79,7 +80,7 @@ export function UpdateNotice({ paused, onOpenChange, audiences }: {
       {open && announced && (
         <Dialog title="LinguaKlar a été mis à jour" onClose={dismiss}>
           <div className="up-body">
-            <span className="up-icon" aria-hidden="true"><Sparkles size={22} /></span>
+            <LogoMark size={40} className="up-mark" />
             <p>Vous utilisez maintenant la version <strong>{versionLabel(announced.version)}</strong>. Les nouveautés sont déjà en place : rien à faire de votre côté.</p>
           </div>
           {releases.length > 0 && (
