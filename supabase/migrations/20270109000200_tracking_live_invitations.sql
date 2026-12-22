@@ -1,5 +1,5 @@
 -- EVO-140 · Quiz « LinguaKlar » ; EVO-141 · Parties rapides : invitations, par Suivi, à partir des événements
--- d'Évaluations (migration 20270106000100).
+-- d'Évaluations (migration 20270109000100).
 --
 -- - Quiz LinguaKlar (assessment.live_level_opened) : avis de la cloche « game_linguaklar » aux élèves dont l'objectif
 --   en cours est de ce niveau (2 000 au plus, les plus récemment actifs) ; notification push par la file commune des

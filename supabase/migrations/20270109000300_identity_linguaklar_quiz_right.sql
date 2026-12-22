@@ -9,4 +9,4 @@ alter table identity.account_rights drop constraint account_rights_right_name_ch
         'invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable', 'accounts.delete',
         'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage', 'ads.manage',
         'signups.open', 'signups.immediate', 'schools.manage', 'identities.verify', 'certificates.verify',
-        'certificates.grade', 'quizzes.linguaklar'));
+        'certificates.grade', 'certificates.exempt', 'quizzes.linguaklar'));
