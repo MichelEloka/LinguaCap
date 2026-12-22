@@ -20,6 +20,9 @@ import java.util.UUID;
  *   <li>Moment : aussitôt, à toute heure (choix du responsable produit, 15 décembre 2026 ; le mode « Ne pas déranger »
  *   du téléphone s'applique). Les rappels (EVO-062, EVO-064) ne sont créés que dans leurs plages horaires.</li>
  *   <li>Priorité : haute pour les messages et les avis (livrés même téléphone en veille), normale pour les rappels.</li>
+ *   <li>EVO-135 : rien pour un compte connecté, rafales regroupées ; EVO-138 : messages des groupes, début d'un quiz en
+ *   direct, contrats à décider, demandes d'adhésion à une école, propositions d'exercices et du Ciné-club, et chaque
+ *   nouvel « À traiter » de la cloche ({@link #WATCHED}) ; catégories masquées respectées pour les éléments sans avis.</li>
  * </ul>
  */
 final class PushRules {

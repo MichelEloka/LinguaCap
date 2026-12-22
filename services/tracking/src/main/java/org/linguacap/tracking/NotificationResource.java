@@ -49,6 +49,10 @@ import org.linguacap.tracking.ExchangeStore.AvisRow;
  * ({@code language_certificates}) et demandes « Devenir professeur » ({@code teacher_applications}), comptés chez
  * Identités pour l'administration qui en a le droit ; copies d'examen de passage à corriger par un correcteur
  * indépendant ({@code certification_grading}), comptées chez Évaluations.
+ *
+ * <p>Notifications sur l'appareil (EVO-138) : chaque lecture du résumé retient les « À traiter » vus par la personne
+ * ({@link AttentionWatch#remember}) ; hors connexion, seuls les nouveaux éléments lui sont annoncés ({@link AttentionWatch}),
+ * relevés aussi à chaque {@code POST /notifications/push/dispatch}.
  */
 @Path("/v1/notifications")
 @Produces(MediaType.APPLICATION_JSON)
