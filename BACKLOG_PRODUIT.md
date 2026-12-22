@@ -113,9 +113,9 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-134 | Comptes invités (élèves invités par un professeur ou une école, professeurs d’école, suiveurs, testeurs) validés par l’administration | P0 · ✅ livré | M | EVO-092 |
 | EVO-135 | Avis et rappels envoyés aussi en notification push quand l’utilisateur n’est pas connecté | P0 · ✅ livré | M | EVO-078 |
 | EVO-136 | Nom définitif : LinguaKlar (« klar » : clair) au lieu de « LinguaKlar » ; domaine linguaklar.emichfer.org ; logo « Klar » ; textes juridiques du 22/12/2026 | P0 · ✅ livré | S | EVO-112 |
-| EVO-137 | Rencontres en ligne prof-élève : première rencontre proposée après le contrat, fréquence (chaque semaine recommandé), lien de visio du professeur, rappels, présence et compte rendu | P0 · ✅ fait, à déployer | M | EVO-054 |
-| EVO-138 | Tout ce qui s’affiche dans l’appli arrive aussi en notification push hors connexion : messages de groupe, tous les « À traiter », début d’un quiz en direct… | P0 · ✅ fait, à déployer | M | EVO-135 |
-| EVO-139 | Mise à jour annoncée avec ses nouveautés (selon le profil) et page « Nouveautés » | P0 · ✅ fait, à déployer | S | EVO-125 |
+| EVO-137 | Rencontres en ligne prof-élève : première rencontre proposée après le contrat, fréquence (chaque semaine recommandé), lien de visio du professeur, rappels, présence et compte rendu | P0 · ✅ livré | M | EVO-054 |
+| EVO-138 | Tout ce qui s’affiche dans l’appli arrive aussi en notification push hors connexion : messages de groupe, tous les « À traiter », début d’un quiz en direct… | P0 · ✅ livré | M | EVO-135 |
+| EVO-139 | Mise à jour annoncée avec ses nouveautés (selon le profil) et page « Nouveautés » | P0 · ✅ livré | S | EVO-125 |
 | EVO-140 | Quiz « LinguaKlar » : créés par l’administration ou automatiquement (lundi, mercredi, vendredi à 19 h, un par niveau), invitation dans l’appli et en push, rejouables 7 jours | P0 · (en cours) | M | EVO-122, EVO-138 |
 | EVO-141 | Partie rapide par matchmaking (2 à 4 élèves du même niveau) ; invitations progressives aux connectés puis en push (2 par jour au plus, pas de 21 h à 8 h) ; parcours enregistré d’un vrai joueur après 2 minutes | P0 · (en cours) | M | EVO-122, EVO-138 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
@@ -816,7 +816,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   (« Klar » dans le vert d’origine, pied des lettres dessinées arrondi) prennent le nom LinguaKlar ; nouveau domaine
   linguaklar.emichfer.org (EVO-113) ; textes juridiques en version du 22/12/2026 ; anciens noms de fichiers du logo
   gardés pour les courriels déjà envoyés. Script rejouable après chaque fusion : `.travail/renommer-linguaklar.py`.
-- **EVO-137 Rencontres en ligne (✅ fait, à déployer).** Demande du 22/12/2026 : pour mieux suivre l’élève, le professeur et
+- **EVO-137 Rencontres en ligne (✅ livré).** Demande du 22/12/2026 : pour mieux suivre l’élève, le professeur et
   l’élève se retrouvent en visio, au moins une fois par semaine de préférence, jamais obligatoire. Décisions : après le
   contrat, une première rencontre est proposée (facultative) puis une fréquence (chaque semaine, toutes les deux
   semaines, chaque mois) ; la visio se fait par un lien fourni par le professeur (bouton qui ouvre Google Meet, ou un
@@ -1078,6 +1078,9 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 22. ✅ **« Messagerie, classes, jeux et quiz »** : EVO-129 (messagerie complète), EVO-120 (classes), EVO-126 (ressources
     d’école partagées), EVO-121, EVO-123, EVO-124 (jeux, défis, cartes FSRS), EVO-122 (quiz en direct) ; livrés en
     production le 22/12/2026 (version v2026.12.22.3).
+23. ✅ **« Rencontres en visio et notifications »** : EVO-137 (rencontres en visio prof-élève), EVO-138 (tout ce qui
+    s’affiche part aussi sur l’appareil), EVO-139 (nouveautés à chaque mise à jour) ; livrés en production le
+    22/12/2026 (version v2026.12.22.4).
 
 ## Questions encore ouvertes
 

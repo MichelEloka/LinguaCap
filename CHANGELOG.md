@@ -41,6 +41,18 @@ phrases simples, sans numéro `EVO-…` ni jargon ; puis leur traduction anglais
 (`node scripts/i18n-extract.mjs` doit finir sur « 0 sans traduction »). La fenêtre « LinguaKlar a été mis à jour » les
 présente selon le profil, et la page « Nouveautés » (`/espace/nouveautes`, `/nouveautes`) en garde l’historique.
 
+## v2026.12.22.4 — Rencontres en visio, notifications de tout sur l’appareil, nouveautés
+
+Mise en production du 22/12/2026 · commit `7fc136f` · contrat 1.37.0
+
+- **EVO-137** · Rencontres en visio facultatives prof-élève : première rencontre et rythme proposés après le contrat, lien de visio donné par le professeur (Google Meet, Zoom, Teams…, sans logo de marque), agenda, déplacement et annulation, rappels la veille et 15 minutes avant, présence et court compte rendu ; régularité dans les statistiques ; synthèse du suiveur pour un élève de moins de 15 ans
+- **EVO-138** · Tout ce qui s’affiche dans l’appli part aussi en notification sur l’appareil hors connexion : messages de groupe (sans leur texte), tous les « À traiter » selon les droits, début d’un quiz en direct, contrats à décider, demandes pour rejoindre une école, exercices et séquences proposés ; réglages « Jeux et défis » et « Parcours »
+- **EVO-139** · Nouveautés à chaque mise à jour, selon le profil, dans la fenêtre « LinguaKlar a été mis à jour » et la page « Nouveautés » (`/espace/nouveautes`, `/nouveautes`)
+- Pictogramme LinguaKlar à la place des étoiles scintillantes (fenêtre de mise à jour, « Vous avez dit, nous avons fait »)
+- Textes juridiques du 24/12/2026 (rencontres en visio), à accepter une fois
+
+Migrations ajoutées : `20270104000100` (rencontres), `20270105000100` (notifications sur l’appareil : `push_queue.ref_id`, `push_attention`, déclencheurs des groupes et des parties)
+
 ## v2026.12.22.3 — Messagerie, classes, jeux et quiz en direct
 
 Mise en production du 22/12/2026 · commit `250bc14` · contrat 1.37.0
