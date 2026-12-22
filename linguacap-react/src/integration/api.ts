@@ -356,6 +356,11 @@ export interface Profile {
    * des 30 jours). Absente pour tout autre compte et d'une passerelle antérieure.
    */
   teaching?: TeachingQualification | null;
+  /**
+   * Classes actives du compte (EVO-120) : l'élève voit « Mes classes » dès sa première classe. Absent d'une passerelle
+   * antérieure : 0.
+   */
+  classCount?: number;
 }
 
 /**
@@ -914,6 +919,8 @@ export function parseProfile(result: unknown): ProfileV2 {
       ads: parseAds(data.ads), phone: parsePhone(data.phone), school: parseAccountSchool(data.school),
       analyticsConsent: parseAnalyticsConsent(data.analyticsConsent), minor: parseMinorStatus(data.minor),
       ...(result.role === 'teacher' && 'teaching' in data ? { teaching: parseTeachingQualification(data.teaching) } : {}),
+      // EVO-120 : classes actives.
+      classCount: typeof data.classCount === 'number' && data.classCount > 0 ? Math.floor(data.classCount) : 0,
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

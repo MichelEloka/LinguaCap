@@ -1187,6 +1187,12 @@ async function directoryRequestAccepted(context: Context) {
   return result;
 }
 
+/** Ressources d'école (EVO-126, mock-sessions) : école où le professeur enseigne (adhésion active) et s'il en est le principal. */
+export function teachingPlaceOf(teacherId: string) {
+  const school = schoolOfTeacher(teacherId);
+  return school ? { schoolId: school.id, principal: school.principalId === teacherId } : null;
+}
+
 /**
  * Carte d'annuaire (mock-directory) : école du professeur, avec son nom, son logo et sa couleur (EVO-105), ou null.
  */

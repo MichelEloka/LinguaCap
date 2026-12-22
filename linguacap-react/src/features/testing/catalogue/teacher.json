@@ -88,6 +88,14 @@
     {
       "id": "notes",
       "title": "Noter les cours et les outils"
+    },
+    {
+      "id": "classes",
+      "title": "Mes classes"
+    },
+    {
+      "id": "ressources-ecole",
+      "title": "Ressources de l’école"
     }
   ],
   "features": [
@@ -2190,6 +2198,158 @@
       ],
       "expected": "La même vue que « Mes statistiques » de l’élève (temps de travail, comparaison, régularité, réussite, progression, examens, cartes), sans action à sa place. La fiche d’un élève qui n’est pas le sien reste refusée.",
       "condition": "Professeur référent de l’élève"
+    },
+    {
+      "id": "teacher.classes.creer-objectif",
+      "area": "classes",
+      "title": "Créer une classe par niveau visé",
+      "where": "/espace/classes",
+      "steps": [
+        "Ouvrir « Mes classes », puis « Créer une classe ».",
+        "Choisir « Même objectif (niveau visé) », un niveau (par exemple A2), puis « Continuer ».",
+        "Vérifier les élèves proposés (cochés quand ils visent ce niveau), ouvrir « Ajouter d’autres élèves » si besoin, puis « Continuer ».",
+        "Garder le nom proposé « A2 · objectif » ou le changer, puis « Continuer » et « Créer la classe »."
+      ],
+      "expected": "« La classe « … » est créée. » s’affiche et la page de la classe s’ouvre sur « Élèves et progression » : les élèves cochés y figurent avec leur niveau en cours, leur niveau visé et leur progression."
+    },
+    {
+      "id": "teacher.classes.creer-niveau",
+      "area": "classes",
+      "title": "Créer une classe qui suit le niveau atteint",
+      "where": "/espace/classes",
+      "steps": [
+        "Dans « Créer une classe », choisir « Même niveau atteint (la classe suit le niveau) » et un niveau.",
+        "Cocher les élèves proposés, puis terminer la création.",
+        "Ouvrir l’onglet « Réglages » de la classe."
+      ],
+      "expected": "Le nom proposé est « Niveau … ». Dans « Réglages », la carte « Niveau » explique que la classe suit le niveau atteint par la majorité de ses élèves ; le niveau ne se choisit pas à la main."
+    },
+    {
+      "id": "teacher.classes.page",
+      "area": "classes",
+      "title": "Parcourir la page d’une classe",
+      "where": "/espace/classes",
+      "steps": [
+        "Ouvrir une classe depuis « Mes classes ».",
+        "Passer par les onglets « Élèves et progression », « Classement », « Discussion », « Jeux », « Quiz » et « Réglages »."
+      ],
+      "expected": "Le tableau des élèves montre niveaux, progression, séances et points de la semaine ; un élève retiré du classement est marqué d’un œil barré. Le classement se lit par progression ou pour la semaine. « Discussion », « Jeux » et « Quiz » mènent à la discussion, aux classements et défis, et aux quiz en direct de la classe."
+    },
+    {
+      "id": "teacher.classes.membres",
+      "area": "classes",
+      "title": "Ajouter et retirer des élèves",
+      "where": "/espace/classes",
+      "steps": [
+        "Dans l’onglet « Réglages » d’une classe, cliquer « Ajouter » sur un élève proposé, ou « Ajouter d’autres élèves ou professeurs ».",
+        "Retirer un élève avec « Retirer », puis confirmer."
+      ],
+      "expected": "Chaque ajout et retrait met la liste « Membres » à jour (60 élèves et 5 professeurs au plus). Le professeur responsable ne se retire pas ; un élève déjà dans 10 classes ne peut pas être ajouté."
+    },
+    {
+      "id": "teacher.classes.reglages",
+      "area": "classes",
+      "title": "Renommer, changer le niveau ou le responsable",
+      "where": "/espace/classes",
+      "steps": [
+        "Dans « Réglages », modifier le nom ou la description, puis « Enregistrer ».",
+        "Pour une classe par objectif, choisir un autre niveau visé.",
+        "Dans « Professeur responsable », confier la classe à un autre professeur de la classe."
+      ],
+      "expected": "Chaque changement s’enregistre aussitôt ; un nom déjà pris par une autre classe est refusé avec un message clair. Les élèves sont prévenus d’un changement de niveau."
+    },
+    {
+      "id": "teacher.classes.archiver",
+      "area": "classes",
+      "title": "Archiver puis rétablir une classe",
+      "where": "/espace/classes",
+      "steps": [
+        "Dans « Réglages », cliquer « Archiver la classe », puis confirmer.",
+        "Dans « Mes classes », cocher « Afficher les classes archivées », rouvrir la classe, puis « Rétablir la classe »."
+      ],
+      "expected": "La classe archivée disparaît pour ses élèves (ils sont prévenus) et reste visible des professeurs ; rétablie, elle retrouve ses membres."
+    },
+    {
+      "id": "teacher.classes.ecole",
+      "area": "classes",
+      "title": "Voir les classes de l’école",
+      "where": "/espace/ecole?onglet=classes",
+      "steps": [
+        "Ouvrir « Mon école », onglet « Classes ».",
+        "Ouvrir une classe d’un collègue."
+      ],
+      "expected": "Toutes les classes de l’école sont listées ; un professeur de l’école lit la classe d’un collègue, le principal peut aussi la gérer (onglet « Réglages »).",
+      "condition": "Professeur membre d’une école"
+    },
+    {
+      "id": "teacher.classes.personnelle",
+      "area": "classes",
+      "title": "Créer une classe sans école",
+      "where": "/espace/classes",
+      "steps": [
+        "Avec un professeur sans école, créer une classe."
+      ],
+      "expected": "Seuls les élèves que vous suivez sont proposés et aucun co-professeur n’est possible : la classe est une classe personnelle. Si vous rejoignez ensuite une école, elle devient une classe de l’école.",
+      "condition": "Compte professeur sans école"
+    },
+    {
+      "id": "teacher.ressources-ecole.onglets",
+      "area": "ressources-ecole",
+      "title": "Les miennes et les ressources de l’école",
+      "where": "/espace/ressources",
+      "steps": [
+        "Ouvrir « Ressources ».",
+        "Passer de l’onglet « Les miennes » à « Ressources de l’école »."
+      ],
+      "expected": "« Les miennes » montre vos ressources ; « Ressources de l’école » celles partagées par les professeurs de l’école, avec le badge « Partagée avec l’école » et « Modifiée par … le … » quand un collègue les a modifiées.",
+      "condition": "Professeur membre d’une école"
+    },
+    {
+      "id": "teacher.ressources-ecole.partager",
+      "area": "ressources-ecole",
+      "title": "Partager une ressource avec l’école",
+      "where": "/espace/ressources",
+      "steps": [
+        "Créer une ressource : la case « Partager avec les professeurs de mon école » est cochée par défaut.",
+        "Ouvrir une ressource personnelle, puis « Partager avec l’école » ; ou utiliser « Tout partager » dans le bandeau.",
+        "Ouvrir une ressource partagée, puis « Retirer du partage »."
+      ],
+      "expected": "Une ressource partagée apparaît dans « Ressources de l’école » pour tous les professeurs de l’école ; retirée du partage, elle redevient personnelle à son auteur.",
+      "condition": "Professeur membre d’une école"
+    },
+    {
+      "id": "teacher.ressources-ecole.modifier",
+      "area": "ressources-ecole",
+      "title": "Modifier une ressource d’un collègue",
+      "where": "/espace/ressources?onglet=ecole",
+      "steps": [
+        "Ouvrir une ressource partagée par un collègue, puis « Modifier ».",
+        "Changer le titre, puis « Enregistrer ».",
+        "Ouvrir « Historique »."
+      ],
+      "expected": "La ressource est enregistrée ; l’historique liste chaque version avec son auteur, sa date et les champs changés. Si un collègue l’a modifiée entre-temps, « Un autre professeur vient de modifier cette ressource : rechargez-la avant de l’enregistrer. » s’affiche avec « Recharger la ressource ».",
+      "condition": "Professeur membre d’une école"
+    },
+    {
+      "id": "teacher.ressources-ecole.dupliquer",
+      "area": "ressources-ecole",
+      "title": "Dupliquer une ressource",
+      "where": "/espace/ressources",
+      "steps": [
+        "Ouvrir une ressource, puis « Dupliquer »."
+      ],
+      "expected": "Une copie personnelle « … (copie) » rejoint « Les miennes » ; elle se modifie sans changer l’originale. Avant de quitter une école, dupliquez les ressources partagées à garder."
+    },
+    {
+      "id": "teacher.ressources-ecole.parcours",
+      "area": "ressources-ecole",
+      "title": "Ajouter une ressource de l’école au parcours d’un élève",
+      "where": "/espace/ressources?onglet=ecole",
+      "steps": [
+        "Ouvrir une ressource de l’école, puis « Ajouter au parcours d’un élève » ou « Proposer à un élève »."
+      ],
+      "expected": "La ressource s’ajoute comme une ressource personnelle ; dans l’ajout d’un cours d’une séance, l’onglet des ressources propose aussi celles de l’école.",
+      "condition": "Professeur membre d’une école"
     }
   ]
 }

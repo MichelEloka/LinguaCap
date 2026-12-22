@@ -196,4 +196,12 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.chat_groups, tracking.chat_grou
 -- EVO-129 (20261229000500) : pièces jointes des messages (effacement : sort E) ; encouragements.attachment_count :
 -- droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.message_attachments TO lingua_tracking;
+-- Lot A, EVO-120 et EVO-126 (20270101000100 à 20270101000400) : classes d'Identités (gardées à l'effacement, sort G)
+-- et leurs membres (sort E) ; classes projetées dans Suivi (sort G) et leurs membres (sort E).
+GRANT SELECT, INSERT, UPDATE ON identity.classes TO lingua_identity;
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.class_members TO lingua_identity;
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.classes, tracking.class_members TO lingua_tracking;
+-- EVO-126 : historique des ressources (ressource personnelle effacée avec elle, sort E ; ressource d'école gardée, sort G,
+-- noms figés anonymisés) ; colonnes nouvelles de learning.teacher_resources et media.teacher_files : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.teacher_resource_revisions TO lingua_learning;
 COMMIT;

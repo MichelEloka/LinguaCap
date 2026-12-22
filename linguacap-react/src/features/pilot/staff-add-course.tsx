@@ -81,7 +81,11 @@ export function AddCourseDrawer({ path, learnerName, token, onClose, onChanged, 
   const [source, setSource] = useState<Source>('library');
   const wantsResources = source === 'resources';
   const resources = useLoad<TeacherResource[]>(
-    () => wantsResources ? requestApi<ResourceList>('/learning/resources', token).then((list) => list.resources) : Promise.resolve([]),
+    // EVO-126 : les miennes, puis celles de mon école (403 hors école : aucune).
+    () => wantsResources ? Promise.all([
+      requestApi<ResourceList>('/learning/resources', token).then((list) => list.resources),
+      requestApi<ResourceList>('/learning/resources?scope=school', token).then((list) => list.resources, () => [] as TeacherResource[]),
+    ]).then(([mine, school]) => [...mine, ...school.filter((item) => !mine.some((own) => own.id === item.id))]) : Promise.resolve([]),
     [token, wantsResources],
   );
   const [levelCode, setLevelCode] = useState<LevelCode | null>(before?.levelCode ?? null);

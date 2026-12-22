@@ -108,6 +108,10 @@
     {
       "id": "jeux",
       "title": "Jeux"
+    },
+    {
+      "id": "classes",
+      "title": "Mes classes"
     }
   ],
   "features": [
@@ -4819,6 +4823,51 @@
         "Ouvrir une séance d’un module où vous n’avez rien choisi."
       ],
       "expected": "Le réglage est enregistré ; les cours sans choix propre suivent ce réglage (« Selon le niveau » : A1 en français, A2 et plus en allemand). « Appliquer ce réglage à tous les cours » efface les choix propres."
+    },
+    {
+      "id": "learner.classes.liste",
+      "area": "classes",
+      "title": "Retrouver mes classes",
+      "where": "/espace/classes",
+      "steps": [
+        "Ouvrir « Mes classes » (dans « Plus » sur téléphone), ou le lien « Mes classes » de l’onglet « Camarades » de « Mon école »."
+      ],
+      "expected": "Chaque classe montre son nom, son niveau, son critère et son nombre d’élèves. L’entrée « Mes classes » n’apparaît qu’à partir de la première classe.",
+      "condition": "Élève membre d’au moins une classe"
+    },
+    {
+      "id": "learner.classes.camarades",
+      "area": "classes",
+      "title": "Voir la progression de mes camarades",
+      "where": "/espace/classes",
+      "steps": [
+        "Ouvrir une classe, onglet « Élèves et progression »."
+      ],
+      "expected": "Les camarades apparaissent en « Prénom I. » avec leur niveau en cours, leur progression et leurs points de la semaine ; vous vous voyez « (vous) ». Un camarade retiré du classement n’apparaît pas.",
+      "condition": "Élève membre d’au moins une classe"
+    },
+    {
+      "id": "learner.classes.classement",
+      "area": "classes",
+      "title": "Classement de la classe",
+      "where": "/espace/classes",
+      "steps": [
+        "Ouvrir l’onglet « Classement » d’une classe.",
+        "Passer de « Progression » à « Cette semaine »."
+      ],
+      "expected": "Les élèves sont classés, ex æquo au même rang ; vous vous y voyez toujours, même retiré du classement (Mon profil › Préférences).",
+      "condition": "Élève membre d’au moins une classe"
+    },
+    {
+      "id": "learner.classes.avis",
+      "area": "classes",
+      "title": "Être prévenu d’une nouvelle classe",
+      "where": "/espace/notifications",
+      "steps": [
+        "Se faire ajouter à une classe par un professeur, puis ouvrir la cloche."
+      ],
+      "expected": "L’avis « Vous faites partie de la classe « … » » ouvre la page de la classe ; la catégorie « Classes » se masque dans les réglages des avis.",
+      "condition": "Élève d’un professeur qui crée une classe"
     }
   ]
 }

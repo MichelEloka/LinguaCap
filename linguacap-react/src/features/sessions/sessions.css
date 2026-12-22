@@ -136,6 +136,15 @@
 .res-row:hover { background: var(--surface-2); }
 .res-row:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 .res-row-end { flex-shrink: 0; color: var(--muted); font-size: var(--text-xs); }
+/* EVO-126 : badge « Partagée avec l'école » et auteur de la dernière modification. */
+.res-row-end:has(.badge) { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem .5rem; max-width: 45%; }
+.res-banner-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.res-share-toggle > span { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); font-weight: 600; }
+.res-history { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.res-history li { display: grid; gap: .2rem; padding: .7rem 0; }
+.res-history li + li { border-top: 1px solid var(--line); }
+.res-history strong { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.res-history small { color: var(--muted); font-size: var(--text-sm); }
 .res-line { display: flex; align-items: center; gap: .75rem; min-width: 0; }
 .res-line-text { display: grid; min-width: 0; }
 .res-line-text strong { overflow: hidden; color: var(--ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }

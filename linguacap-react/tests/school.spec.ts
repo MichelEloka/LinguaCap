@@ -36,7 +36,7 @@ test('principal : présentation, code d’invitation, couleur appliquée tout de
   await sections(page).getByRole('link', { name: 'Mon école' }).click();
   await expect(page.getByRole('heading', { name: 'École des Tilleuls', level: 1 })).toBeVisible();
   await expect.poll(() => palette(page)).toBe('marine');
-  await expect(tabs(page).getByRole('tab')).toHaveText(['Présentation', 'Membres', /Demandes/, 'Fil de l’école', 'Classement', 'Journal', 'Réglages']);
+  await expect(tabs(page).getByRole('tab')).toHaveText(['Présentation', 'Membres', 'Classes', /Demandes/, 'Fil de l’école', 'Classement', 'Journal', 'Réglages']);
 
   // Code d'invitation lisible, copiable, renouvelable par le principal.
   const code = page.getByRole('status', { name: 'Code d’invitation' });

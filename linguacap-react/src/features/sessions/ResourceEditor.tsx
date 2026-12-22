@@ -32,8 +32,10 @@ const fileHints: Record<FileKind, string> = {
   audio: 'Un enregistrement court et net : l’élève l’écoute autant de fois qu’il veut.',
 };
 
-export function ResourceEditor({ token, profile, resource, onClose, onSaved }: {
+export function ResourceEditor({ token, profile, resource, onClose, onSaved, onReload }: {
   token: string; profile: Profile; resource: TeacherResource | null; onClose: () => void; onSaved: (resource: TeacherResource) => void;
+  /** Ressource d'école modifiée entre-temps par un collègue (409) : fermer et relire la version à jour. */
+  onReload?: () => void;
 }) {
   const toast = useToast();
   const ids = { title: useId(), url: useId(), text: useId(), minutes: useId(), level: useId(), file: useId() };
@@ -52,6 +54,10 @@ export function ResourceEditor({ token, profile, resource, onClose, onSaved }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [touched, setTouched] = useState(false);
+  // EVO-126 : professeur membre d'une école (partage par défaut à la création), conflit de version (409).
+  const inSchool = profile.role === 'teacher' && profile.school?.status === 'active' && profile.school.role !== 'learner';
+  const [share, setShare] = useState(true);
+  const [stale, setStale] = useState(false);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => { abort.current?.abort(); }, []);
   useEffect(() => () => { if (upload?.preview?.startsWith('blob:')) URL.revokeObjectURL(upload.preview); }, [upload?.preview]);
@@ -99,15 +105,19 @@ export function ResourceEditor({ token, profile, resource, onClose, onSaved }: {
     const body: ResourceRequest = {
       kind, title: title.trim(), instructions: instructions.trim(), estimatedMinutes: duration, languageId, levelCode: levelCode || null,
       ...(kind === 'link' ? { url: url.trim() } : {}), ...(fileKind && fileId ? { fileId } : {}),
+      // EVO-126 : version lue (409 si un collègue l'a modifiée entre-temps) ; partage avec l'école à la création.
+      ...(resource && typeof resource.version === 'number' ? { version: resource.version } : {}),
+      ...(!resource && inSchool ? { shareWithSchool: share } : {}),
     };
     try {
       const saved = resource
         ? await requestApi<TeacherResource>(`/learning/resources/${encodeURIComponent(resource.id)}`, token, { method: 'PUT', body })
         : await requestApi<TeacherResource>('/learning/resources', token, { method: 'POST', body });
-      toast(resource ? `« ${saved.title} » est enregistrée.` : `« ${saved.title} » rejoint vos ressources.`);
+      toast(resource ? `« ${saved.title} » est enregistrée.` : saved.shared ? `« ${saved.title} » est partagée avec votre école.` : `« ${saved.title} » rejoint vos ressources.`);
       onSaved(saved);
     } catch (failure) {
       setError(errorText(failure));
+      setStale((failure as { status?: unknown }).status === 409 && Boolean(resource?.shared));
     } finally {
       setBusy(false);
     }
@@ -218,7 +228,20 @@ export function ResourceEditor({ token, profile, resource, onClose, onSaved }: {
             <ResourceView resource={{ ...resource, title: title || resource.title, instructions, url: kind === 'link' ? url : null }} token={token} showInstructions={false} />
           </div>
         )}
-        {error && <div role="alert"><Callout tone="warning" title="Enregistrement impossible">{error}</Callout></div>}
+        {!resource && inSchool && (
+          <label className="res-field res-share-toggle">
+            <span><input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} /> Partager avec les professeurs de mon école</span>
+            <small className="res-help">Ils pourront la lire, la modifier et l’ajouter aux parcours de leurs élèves ; l’historique garde chaque modification.</small>
+          </label>
+        )}
+        {error && (
+          <div role="alert">
+            <Callout tone="warning" title="Enregistrement impossible">
+              {error}
+              {stale && onReload && <> <button type="button" className="btn btn-soft btn-sm" onClick={onReload}>Recharger la ressource</button></>}
+            </Callout>
+          </div>
+        )}
       </form>
     </Drawer>
   );

@@ -544,6 +544,9 @@ class DeletionStore {
             // Avant l'effacement des invitations : un lien de suivi peut viser l'invitation de la personne.
             counts.putAll(FollowerStore.erase(connection, db, userId, uuidArray(connection, invitations), requestId));
             counts.putAll(TeacherRequestStore.erase(connection, db, userId, requestId));
+            // Classes (EVO-120), avant l'école : adhésions effacées, classes d'école reprises par le principal, classes
+            // personnelles archivées.
+            counts.putAll(ClassStore.erase(connection, db, userId, actorId, requestId));
             // Adhésion à une école (EVO-098) : effacée ; élèves de l'école repris, rôle de principal transmis ou école
             // supprimée.
             counts.putAll(SchoolStore.erase(connection, db, identities, userId, actorId, requestId));

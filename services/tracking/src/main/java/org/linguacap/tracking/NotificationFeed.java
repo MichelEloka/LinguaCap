@@ -796,6 +796,7 @@ class NotificationFeed {
         if (event.type().startsWith(INVITED_ACCOUNT)) return invitedAccount(event);
         if (event.type().startsWith(IDENTITY_CHECK)) return identityCheck(event);
         if (event.type().startsWith(SCHOOL_EVENT)) return school(event, lookup);
+        if (event.type().startsWith(ClassNotices.CLASS_EVENT)) return ClassNotices.avis(event);
         if (CERTIFICATION_EVENTS.contains(event.type())) return certification(event, lookup);
         UUID learner = event.learnerId();
         JsonNode data = event.data();

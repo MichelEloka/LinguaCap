@@ -334,6 +334,10 @@ class PersonalExport {
                 }
             }
         }
+        // Classes (EVO-120) : classes dont le compte est membre ou responsable (nom, rôle, entrée, archivage).
+        if (account.is("learner") || account.is("teacher")) {
+            document.set("classes", new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(ClassStore.export(connection, id)));
+        }
         // Invitations d'école reçues par le professeur (EVO-104) : adresse et nom donnés par le principal.
         if (account.is("teacher")) {
             ArrayNode received = document.putArray("schoolInvitations");

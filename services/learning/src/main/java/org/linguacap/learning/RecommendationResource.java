@@ -104,8 +104,9 @@ public class RecommendationResource {
         UUID resourceId = LearnerAccess.parse(request.resourceId());
         ResourceStore.ResourceRow resource = resources.row(resourceId);
         if (resource == null) throw HttpError.notFound("Ressource introuvable.");
-        if (!resource.ownerId().equals(viewer.callerId()) && !viewer.admin()) {
-            throw HttpError.forbidden("Vous ne proposez que vos propres ressources.");
+        // EVO-126 : la sienne, ou une ressource de son école actuelle.
+        if (!viewer.admin() && !resources.usableBy(viewer.callerId(), resource)) {
+            throw HttpError.forbidden("Vous ne proposez que vos ressources et celles de votre école.");
         }
         if (resource.archived()) throw HttpError.conflict("Cette ressource est archivée.");
         return new RecommendationStore.Target(resource.levelCode(), null, null, null, resourceId, resource.title());

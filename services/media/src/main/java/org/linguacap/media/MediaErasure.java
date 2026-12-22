@@ -35,7 +35,9 @@ import org.linguacap.common.HttpError;
  *   <li>E : autorisations de lecture du compte (storage_read_grants, production_read_grants, teacher_file_grants,
  *   identity_document_grants, message_file_grants)
  *   et celles posées sur ses fichiers, plus la purge générale des autorisations expirées depuis plus d'un jour ;</li>
- *   <li>G : médiathèque du catalogue (assets, asset_versions, uploads), dont l'auteur devient un identifiant orphelin.</li>
+ *   <li>G : médiathèque du catalogue (assets, asset_versions, uploads), dont l'auteur devient un identifiant orphelin ;
+ *   fichiers des ressources d'une école (teacher_files.school_id posé, EVO-126), gardés avec leur ligne et leur objet
+ *   pour les professeurs de l'école.</li>
  * </ul>
  * Déroulé : erasure ferme aussitôt les lignes du compte (plus aucun dépôt ni aucune lecture : politiques Storage) et
  * renvoie la liste exacte de ses objets ; Identités les efface avec sa clé d'administration (Médias n'en détient
@@ -116,7 +118,7 @@ public class MediaErasure {
                 """, userId, userId);
         grants += update(connection, """
                 delete from media.teacher_file_grants
-                where actor_id = ? or file_id in (select id from media.teacher_files where owner_id = ?)
+                where actor_id = ? or file_id in (select id from media.teacher_files where owner_id = ? and school_id is null)
                 """, userId, userId);
         grants += update(connection, """
                 delete from media.identity_document_grants
@@ -144,7 +146,7 @@ public class MediaErasure {
         update(connection, """
                 update media.teacher_files
                 set status = 'removed', reason = ?, removed_at = now(), finalized_at = coalesce(finalized_at, now())
-                where owner_id = ? and status in ('pending', 'available')
+                where owner_id = ? and school_id is null and status in ('pending', 'available')
                 """, ERASED, userId);
         update(connection, """
                 update media.identity_documents
@@ -153,7 +155,7 @@ public class MediaErasure {
                 """, ERASED, userId);
         counts.put("productions", count(connection, "select count(*) from media.productions where owner_id = ?", userId));
         counts.put("profilePhotos", count(connection, "select count(*) from media.profile_photos where owner_id = ?", userId));
-        counts.put("teacherFiles", count(connection, "select count(*) from media.teacher_files where owner_id = ?", userId));
+        counts.put("teacherFiles", count(connection, "select count(*) from media.teacher_files where owner_id = ? and school_id is null", userId));
         counts.put("identityDocuments",
                 count(connection, "select count(*) from media.identity_documents where owner_id = ?", userId));
         counts.put("messageFiles", count(connection, "select count(*) from media.message_files where owner_id = ?", userId));
@@ -169,7 +171,7 @@ public class MediaErasure {
                 union
                 select 'linguacap-resources', path from media.teacher_files,
                     unnest(array[upload_path, object_path]) as path
-                where owner_id = ? and deleted_at is null
+                where owner_id = ? and school_id is null and deleted_at is null
                 union
                 select 'linguacap-identity-documents', upload_path from media.identity_documents
                 where owner_id = ? and erased_at is null
@@ -197,7 +199,7 @@ public class MediaErasure {
         int open = count(connection, """
                 select (select count(*) from media.productions where owner_id = ? and status in ('pending', 'available'))
                      + (select count(*) from media.profile_photos where owner_id = ? and status in ('pending', 'available'))
-                     + (select count(*) from media.teacher_files where owner_id = ? and status in ('pending', 'available'))
+                     + (select count(*) from media.teacher_files where owner_id = ? and school_id is null and status in ('pending', 'available'))
                      + (select count(*) from media.identity_documents where owner_id = ? and status in ('pending', 'received'))
                      + (select count(*) from media.message_files where owner_id = ? and status in ('pending', 'available'))
                 """, userId, userId, userId, userId, userId);
@@ -211,7 +213,7 @@ public class MediaErasure {
                 """, userId);
         grants += update(connection, """
                 delete from media.teacher_file_grants
-                where file_id in (select id from media.teacher_files where owner_id = ?)
+                where file_id in (select id from media.teacher_files where owner_id = ? and school_id is null)
                 """, userId);
         grants += update(connection, """
                 delete from media.identity_document_grants
@@ -224,7 +226,7 @@ public class MediaErasure {
         counts.put("messageFiles", update(connection, "delete from media.message_files where owner_id = ?", userId));
         counts.put("productions", update(connection, "delete from media.productions where owner_id = ?", userId));
         counts.put("profilePhotos", update(connection, "delete from media.profile_photos where owner_id = ?", userId));
-        counts.put("teacherFiles", update(connection, "delete from media.teacher_files where owner_id = ?", userId));
+        counts.put("teacherFiles", update(connection, "delete from media.teacher_files where owner_id = ? and school_id is null", userId));
         counts.put("identityDocuments",
                 update(connection, "delete from media.identity_documents where owner_id = ?", userId));
         counts.put("readGrants", grants);

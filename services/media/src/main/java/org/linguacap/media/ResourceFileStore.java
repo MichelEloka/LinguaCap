@@ -251,6 +251,26 @@ class ResourceFileStore {
         return files;
     }
 
+    /**
+     * École des fichiers d'une ressource partagée (EVO-126) : posée au partage, à la création ou à la modification d'une
+     * ressource d'école, retirée (null) au retrait du partage ; un fichier d'école n'est plus effacé avec son auteur.
+     * Renvoie le nombre de fichiers changés (les fichiers inconnus sont ignorés).
+     */
+    int markSchool(List<UUID> fileIds, UUID schoolId) {
+        if (fileIds.isEmpty()) return 0;
+        return read("mark school teacher files", connection -> {
+            try (var update = connection.prepareStatement("""
+                    update media.teacher_files set school_id = ?::uuid
+                    where id = any(?) and school_id is distinct from ?::uuid and deleted_at is null
+                    """)) {
+                update.setObject(1, schoolId);
+                update.setArray(2, connection.createArrayOf("uuid", fileIds.toArray()));
+                update.setObject(3, schoolId);
+                return update.executeUpdate();
+            }
+        });
+    }
+
     /** Autorisations de lecture de 60 secondes : le temps de signer l'adresse de chaque fichier. */
     void grant(UUID actorId, List<UUID> fileIds) {
         if (fileIds.isEmpty()) return;

@@ -25,6 +25,7 @@ import { setLiveScope, useLiveSignal } from '../../integration/live';
 import { staffWorkspaceLinks } from '../pilot/staff-navigation';
 import { withDirectoryLink } from '../directory/directory-navigation';
 import { withSchoolLink } from '../school/school-navigation';
+import { withClassesLink } from '../classes/classes-navigation';
 import { withTestsLink } from '../testing/testing-navigation';
 import { TesterProvider } from '../testing/tester-context';
 import { AdsProvider } from '../ads/ads';
@@ -582,10 +583,10 @@ export function ConnectedPage() {
     const termsDue = Boolean(profile.termsPending) && legalTextsValidated();
     // Trois embranchements : élève, suiveur (jamais StaffPilot ni ses liens), personnel. « Tests » (EVO-058) ferme la
     // liste pour un testeur ou l'administration, après les quatre liens de la barre du bas.
-    const links = withTestsLink(withSchoolLink(profile.role === 'learner'
+    const links = withTestsLink(withClassesLink(withSchoolLink(profile.role === 'learner'
       ? withDirectoryLink(learnerLinks, profile)
       : profile.role === 'follower' ? followerLinks
-      : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' })), profile), profile);
+      : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' })), profile), profile), profile);
     // Logo de l'école (EVO-098), pour un membre actif seulement.
     const school = profile.school?.status === 'active' ? profile.school : null;
     // « Signalements » est une entrée de la navigation pour qui traite la file ; les autres retrouvent les leurs par le menu.

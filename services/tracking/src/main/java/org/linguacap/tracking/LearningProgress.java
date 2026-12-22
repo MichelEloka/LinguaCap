@@ -16,8 +16,8 @@ import org.linguacap.common.ServiceClient;
 
 /**
  * Avancement des élèves lu chez Apprentissage pour les camarades et le classement (EVO-101, plan §5) : route interne
- * {@code POST /v1/internal/learning/progress} { learnerIds ≤ 500 } → [{ learnerId, targetLevel, startLevel, sessionsDone,
- * sessionsPlanned, progressPercent }] (parcours actif ; élève absent sinon). Appelée par lots de 500 avec l'acteur
+ * {@code POST /v1/internal/learning/progress} { learnerIds ≤ 500 } → [{ learnerId, targetLevel, startLevel, currentLevel,
+ * sessionsDone, sessionsPlanned, progressPercent }] (parcours actif ; élève absent sinon ; currentLevel depuis EVO-120). Appelée par lots de 500 avec l'acteur
  * technique de Suivi. Une route absente (404, Apprentissage déployé après Suivi) ou une indisponibilité donnent un
  * avancement inconnu (élèves sans niveau visé ni progression), jamais une erreur de la page.
  */
@@ -26,9 +26,17 @@ class LearningProgress {
     private static final Logger LOG = Logger.getLogger(LearningProgress.class);
     static final int BATCH = 500;
 
-    /** Parcours actif d'un élève : niveaux de départ et visé, séances faites et prévues, part faite (0 à 100). */
+    /**
+     * Parcours actif d'un élève : niveaux de départ et visé, séances faites et prévues, part faite (0 à 100) ;
+     * currentLevel : niveau en cours (EVO-120, null s'il manque, Apprentissage plus ancien compris).
+     */
     record Progress(UUID learnerId, String targetLevel, String startLevel, int sessionsDone, int sessionsPlanned,
-                    Integer progressPercent) {}
+                    Integer progressPercent, String currentLevel) {
+        Progress(UUID learnerId, String targetLevel, String startLevel, int sessionsDone, int sessionsPlanned,
+                 Integer progressPercent) {
+            this(learnerId, targetLevel, startLevel, sessionsDone, sessionsPlanned, progressPercent, null);
+        }
+    }
 
     /** Source de l'avancement (Apprentissage, ou un faux dans les essais). */
     @FunctionalInterface
@@ -75,9 +83,11 @@ class LearningProgress {
             String start = item.path("startLevel").asText(null);
             Integer percent = item.path("progressPercent").isNumber()
                     ? Math.max(0, Math.min(100, item.path("progressPercent").asInt())) : null;
+            String current = item.path("currentLevel").asText(null);
             list.add(new Progress(learner, target != null && target.matches("[ABC][12]") ? target : null,
                     start != null && start.matches("A0|[ABC][12]") ? start : null, item.path("sessionsDone").asInt(0),
-                    item.path("sessionsPlanned").asInt(0), percent));
+                    item.path("sessionsPlanned").asInt(0), percent,
+                    current != null && current.matches("[ABC][12]") ? current : null));
         }
         for (Progress progress : list) found.put(progress.learnerId(), progress);
         return found;

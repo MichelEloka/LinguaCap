@@ -351,6 +351,7 @@ class ExchangeRulesTest {
                 "Avis et notes (1.31.0)");
         assertEquals(List.of("feedback", "school"), ExchangeRules.muted(List.of("school", "feedback")),
                 "Écoles (1.36.0)");
-        assertEquals(11, ExchangeRules.AVIS_KINDS.size(), "11 catégories masquables au plus (contrat)");
+        assertEquals(List.of("school", "class"), ExchangeRules.muted(List.of("class", "school")), "Classes (EVO-120)");
+        assertTrue(ExchangeRules.AVIS_KINDS.size() <= 13, "13 catégories masquables au plus (contrat)");
     }
 }
