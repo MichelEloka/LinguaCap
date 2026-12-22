@@ -137,6 +137,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-158 | Famille de jeux « Classements » : genre avancé (variante de Der, die, das chrono, terminaisons et noms composés, règle expliquée), pluriels, prépositions et cas, verbes (séparables, haben ou sein, forts ou faibles) | P0 · (en cours) | M | EVO-123, EVO-157 |
 | EVO-159 | Jeux de grille : « Stadt, Land, Fluss » (lettre tirée, un mot par colonne) et tableaux à compléter (déclinaisons, conjugaisons), et autres jeux du même type | P0 · (en cours) | M | EVO-157 |
 | EVO-160 | Jeux de lettres : trouver les mots possibles à partir d’une liste de lettres en temps limité, et variantes (mot le plus long, anagrammes…) ; lexique LinguaKlar original par niveau (mots des cours, complétés par l’équipe, signalement « ce mot existe ») | P0 · (en cours) | M | EVO-157 |
+| EVO-161 | « Défi LinguaKlar du jour » : chaque jour à 17 h, par niveau, un jeu ou un quiz court tiré au hasard des cours, exercices et vocabulaire du niveau, ouvert 24 h, classement du niveau, avis et notification ; envois de l’administration (niveaux, jeu ou quiz ou au hasard, longueur, ouverture, durée de 1 h à 7 jours, aperçu, questions retirables ; droit « Quiz LinguaKlar » élargi aux jeux) | P0 · (en cours) | M | EVO-140, EVO-156, EVO-157 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
