@@ -165,12 +165,11 @@ function questionsOf(value: unknown): LiveQuestion[] {
   if (!Array.isArray(value) || value.length === 0) throw invalid('Ajoutez au moins une question.');
   if (value.length > 50) throw invalid('Un quiz compte 50 questions au plus.');
   return value.map((raw, position) => {
-    const where = `Question ${position + 1} : `;
     const item = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
     const kind = item.kind ?? 'choice';
-    if (kind !== 'choice' && kind !== 'true_false') throw invalid(`${where}type inconnu (choix ou vrai-faux).`);
+    if (kind !== 'choice' && kind !== 'true_false') throw invalid(`Question ${position + 1} : type inconnu (choix ou vrai-faux).`);
     const prompt = typeof item.prompt === 'string' ? item.prompt.trim() : '';
-    if (!prompt || prompt.length > 200) throw invalid(`${where}l’énoncé compte de 1 à 200 caractères.`);
+    if (!prompt || prompt.length > 200) throw invalid(`Question ${position + 1} : l’énoncé compte de 1 à 200 caractères.`);
     const rawOptions = Array.isArray(item.options) ? item.options as Record<string, unknown>[] : [];
     const renamed = new Map<string, string>();
     let options: LiveOption[];
@@ -179,14 +178,14 @@ function questionsOf(value: unknown): LiveQuestion[] {
       renamed.set(String(rawOptions[1]?.id ?? 'b'), 'b');
       options = [{ id: 'a', label: 'Vrai' }, { id: 'b', label: 'Faux' }];
     } else {
-      if (rawOptions.length < 2 || rawOptions.length > 4) throw invalid(`${where}proposez de 2 à 4 réponses.`);
+      if (rawOptions.length < 2 || rawOptions.length > 4) throw invalid(`Question ${position + 1} : proposez de 2 à 4 réponses.`);
       const labels = new Set<string>();
       options = rawOptions.map((option, index) => {
         const id = typeof option.id === 'string' ? option.id : '';
         const label = typeof option.label === 'string' ? option.label.trim() : '';
-        if (!/^[a-z0-9]{1,8}$/.test(id) || renamed.has(id)) throw invalid(`${where}identifiants de réponse invalides.`);
-        if (!label || label.length > 80) throw invalid(`${where}chaque réponse compte de 1 à 80 caractères.`);
-        if (labels.has(label.toLowerCase())) throw invalid(`${where}deux réponses sont identiques.`);
+        if (!/^[a-z0-9]{1,8}$/.test(id) || renamed.has(id)) throw invalid(`Question ${position + 1} : identifiants de réponse invalides.`);
+        if (!label || label.length > 80) throw invalid(`Question ${position + 1} : chaque réponse compte de 1 à 80 caractères.`);
+        if (labels.has(label.toLowerCase())) throw invalid(`Question ${position + 1} : deux réponses sont identiques.`);
         labels.add(label.toLowerCase());
         renamed.set(id, IDS4[index]);
         return { id: IDS4[index], label };
@@ -195,16 +194,16 @@ function questionsOf(value: unknown): LiveQuestion[] {
     const correct = new Set<string>();
     for (const id of Array.isArray(item.correctIds) ? item.correctIds : []) {
       const mapped = renamed.get(String(id));
-      if (!mapped) throw invalid(`${where}la bonne réponse n’est pas parmi les réponses.`);
+      if (!mapped) throw invalid(`Question ${position + 1} : la bonne réponse n’est pas parmi les réponses.`);
       correct.add(mapped);
     }
-    if (!correct.size) throw invalid(`${where}cochez la bonne réponse.`);
-    if (kind === 'true_false' && correct.size !== 1) throw invalid(`${where}une seule bonne réponse pour un vrai-faux.`);
-    if (correct.size === options.length) throw invalid(`${where}toutes les réponses ne peuvent pas être justes.`);
+    if (!correct.size) throw invalid(`Question ${position + 1} : cochez la bonne réponse.`);
+    if (kind === 'true_false' && correct.size !== 1) throw invalid(`Question ${position + 1} : une seule bonne réponse pour un vrai-faux.`);
+    if (correct.size === options.length) throw invalid(`Question ${position + 1} : toutes les réponses ne peuvent pas être justes.`);
     const points = item.points ?? 'standard';
-    if (points !== 'standard' && points !== 'double') throw invalid(`${where}points standard ou double.`);
+    if (points !== 'standard' && points !== 'double') throw invalid(`Question ${position + 1} : points standard ou double.`);
     const explanation = typeof item.explanation === 'string' ? item.explanation.trim() : '';
-    if (explanation.length > 300) throw invalid(`${where}l’explication compte 300 caractères au plus.`);
+    if (explanation.length > 300) throw invalid(`Question ${position + 1} : l’explication compte 300 caractères au plus.`);
     return {
       kind, prompt, options, correctIds: options.map((option) => option.id).filter((id) => correct.has(id)),
       seconds: item.seconds === null || item.seconds === undefined ? null : seconds(item.seconds, 20), points, explanation,
@@ -547,11 +546,14 @@ function step(game: GameRec, force: boolean) {
 /** Animateur fictif de la partie d'essai : révélation à l'échéance, puis classement et question suivante. */
 function autoAdvance(game: GameRec, index: number) {
   const status = game.status;
-  const wait = status === 'question' ? Math.max(0, (game.deadline ?? Date.now()) - Date.now()) + GRACE_MS : 3000;
-  game.timers.push(later(wait, () => {
+  // Question : échéance (délai accéléré par linguacap-live-speed) ; révélation et classement : 2,5 s, toujours.
+  const run = () => {
     if (game.status !== status || game.index !== index || ended(game)) return;
     try { step(game, true); } catch { /* étape déjà passée */ }
-  }));
+  };
+  game.timers.push(status === 'question'
+    ? later(Math.max(0, (game.deadline ?? Date.now()) - Date.now()) + GRACE_MS, run)
+    : window.setTimeout(run, 2500));
 }
 
 function newGame(fields: { hostId: string; hostName: string; quizId: string | null; scope: LiveGameScope; title: string; levelCode: string;
@@ -718,7 +720,8 @@ function join({ actor, body }: Context) {
   if (game.status !== 'lobby' && game.index >= game.questions.length - 1) throw conflict('La dernière question a commencé : il est trop tard pour rejoindre cette partie.');
   if (active(game).length >= 60) throw conflict('La partie est complète (60 joueurs).');
   addPlayer(game, actor.id, member!.name, false);
-  if (game.auto && game.status === 'lobby') game.timers.push(later(2500, () => { if (game.status === 'lobby') startGame(game); }));
+  // Animateur fictif : la partie commence 2,5 s après l'arrivée de l'élève (salle d'attente visible).
+  if (game.auto && game.status === 'lobby') game.timers.push(window.setTimeout(() => { if (game.status === 'lobby') startGame(game); }, 2500));
   return playerView(game, game.players.find((player) => player.id === actor.id)!);
 }
 

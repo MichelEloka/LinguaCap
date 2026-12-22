@@ -40,6 +40,9 @@ const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ 
 const SchoolPage = lazy(() => import('../school/SchoolPage').then((module) => ({ default: module.SchoolPage })));
 // « Mes statistiques » (EVO-130) : temps de travail, régularité, réussite, progression, examens et cartes.
 const StatsPage = lazy(() => import('../stats/StatsPage').then((module) => ({ default: module.StatsPage })));
+// Lot C (EVO-122) : rejoindre un quiz en direct par son code, écran du joueur.
+const LiveJoinPage = lazy(() => import('../live-quiz/JoinPage').then((module) => ({ default: module.JoinPage })));
+const LivePlayerScreen = lazy(() => import('../live-quiz/PlayerScreen').then((module) => ({ default: module.PlayerScreen })));
 
 /** `unavailable` : la route d'accueil ne répond pas (service antérieur à l'incrément) ; l'espace reste alors ouvert. */
 type Onboarding = OnboardingState | 'unavailable' | null;
@@ -134,6 +137,9 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       <Route path="mots" element={lazyPage(<WordsPage token={token} />)} />
       <Route path="resultats" element={<LearnerDashboard token={token} name={name} view="results" profile={profile} />} />
       <Route path="statistiques" element={lazyPage(<StatsPage token={token} />)} />
+      {/* Lot C (EVO-122) : quiz en direct (rejoindre, jouer). */}
+      <Route path="quiz/rejoindre" element={lazyPage(<LiveJoinPage token={token} />)} />
+      <Route path="quiz/jouer/:gameId" element={lazyPage(<LivePlayerScreen token={token} />)} />
       <Route path="messages" element={lazyPage(<MessagesPage token={token} side="learner" />)} />
       <Route path="questions" element={lazyPage(<QuestionsPage token={token} side="learner" />)} />
       <Route path="notifications" element={lazyPage(<NotificationsPage token={token} learner />)} />

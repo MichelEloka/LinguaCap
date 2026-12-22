@@ -122,12 +122,11 @@ final class LiveRules {
     }
 
     private static Question question(JsonNode item, int number) {
-        String where = "Question " + number + " : ";
-        if (item == null || !item.isObject()) throw HttpError.badRequest(where + "forme invalide.");
+        if (item == null || !item.isObject()) throw HttpError.badRequest("Question " + number + " : forme invalide.");
         String kind = item.path("kind").asText(CHOICE);
-        if (!CHOICE.equals(kind) && !TRUE_FALSE.equals(kind)) throw HttpError.badRequest(where + "type inconnu (choix ou vrai-faux).");
+        if (!CHOICE.equals(kind) && !TRUE_FALSE.equals(kind)) throw HttpError.badRequest("Question " + number + " : type inconnu (choix ou vrai-faux).");
         String prompt = item.path("prompt").asText("").strip();
-        if (prompt.isEmpty() || prompt.length() > 200) throw HttpError.badRequest(where + "l’énoncé compte de 1 à 200 caractères.");
+        if (prompt.isEmpty() || prompt.length() > 200) throw HttpError.badRequest("Question " + number + " : l’énoncé compte de 1 à 200 caractères.");
         JsonNode options = item.path("options");
         Map<String, String> renamed = new LinkedHashMap<>();
         List<Option> kept = new ArrayList<>();
@@ -143,17 +142,17 @@ final class LiveRules {
             kept.add(new Option("b", "Faux"));
         } else {
             if (!options.isArray() || options.size() < 2 || options.size() > 4) {
-                throw HttpError.badRequest(where + "proposez de 2 à 4 réponses.");
+                throw HttpError.badRequest("Question " + number + " : proposez de 2 à 4 réponses.");
             }
             Set<String> labels = new HashSet<>();
             for (JsonNode option : options) {
                 String id = option.path("id").asText("");
                 String label = option.path("label").asText("").strip();
                 if (!OPTION_ID.matcher(id).matches() || renamed.containsKey(id)) {
-                    throw HttpError.badRequest(where + "identifiants de réponse invalides.");
+                    throw HttpError.badRequest("Question " + number + " : identifiants de réponse invalides.");
                 }
-                if (label.isEmpty() || label.length() > 80) throw HttpError.badRequest(where + "chaque réponse compte de 1 à 80 caractères.");
-                if (!labels.add(label.toLowerCase(java.util.Locale.ROOT))) throw HttpError.badRequest(where + "deux réponses sont identiques.");
+                if (label.isEmpty() || label.length() > 80) throw HttpError.badRequest("Question " + number + " : chaque réponse compte de 1 à 80 caractères.");
+                if (!labels.add(label.toLowerCase(java.util.Locale.ROOT))) throw HttpError.badRequest("Question " + number + " : deux réponses sont identiques.");
                 String next = IDS[kept.size()];
                 renamed.put(id, next);
                 kept.add(new Option(next, label));
@@ -162,17 +161,17 @@ final class LiveRules {
         Set<String> correct = new LinkedHashSet<>();
         for (JsonNode id : item.path("correctIds")) {
             String mapped = renamed.get(id.asText(""));
-            if (mapped == null) throw HttpError.badRequest(where + "la bonne réponse n’est pas parmi les réponses.");
+            if (mapped == null) throw HttpError.badRequest("Question " + number + " : la bonne réponse n’est pas parmi les réponses.");
             correct.add(mapped);
         }
-        if (correct.isEmpty()) throw HttpError.badRequest(where + "cochez la bonne réponse.");
-        if (TRUE_FALSE.equals(kind) && correct.size() != 1) throw HttpError.badRequest(where + "une seule bonne réponse pour un vrai-faux.");
-        if (correct.size() == kept.size()) throw HttpError.badRequest(where + "toutes les réponses ne peuvent pas être justes.");
+        if (correct.isEmpty()) throw HttpError.badRequest("Question " + number + " : cochez la bonne réponse.");
+        if (TRUE_FALSE.equals(kind) && correct.size() != 1) throw HttpError.badRequest("Question " + number + " : une seule bonne réponse pour un vrai-faux.");
+        if (correct.size() == kept.size()) throw HttpError.badRequest("Question " + number + " : toutes les réponses ne peuvent pas être justes.");
         Integer seconds = item.hasNonNull("seconds") ? seconds(item.path("seconds").asInt(), DEFAULT_SECONDS) : null;
         String points = item.path("points").asText(STANDARD);
-        if (!STANDARD.equals(points) && !DOUBLE.equals(points)) throw HttpError.badRequest(where + "points standard ou double.");
+        if (!STANDARD.equals(points) && !DOUBLE.equals(points)) throw HttpError.badRequest("Question " + number + " : points standard ou double.");
         String explanation = item.path("explanation").asText("").strip();
-        if (explanation.length() > 300) throw HttpError.badRequest(where + "l’explication compte 300 caractères au plus.");
+        if (explanation.length() > 300) throw HttpError.badRequest("Question " + number + " : l’explication compte 300 caractères au plus.");
         String source = item.hasNonNull("sourceRef") ? item.path("sourceRef").asText("").strip() : null;
         if (source != null && (source.isEmpty() || source.length() > 200)) source = null;
         List<String> ordered = kept.stream().map(Option::id).filter(correct::contains).toList();
