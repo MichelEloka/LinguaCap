@@ -7095,8 +7095,9 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.ok(overview.games.every((game) => game.available && game.best === null), 'Jeux ouverts, sans record');
   assert.deepEqual([overview.challenges.received, overview.challenges.sent, overview.mystery.done], [0, 0, false]);
   await refused('/learning/games', principal.token, 403);
-  await post('/learning/games/mystery/rounds', kim.token, { clientId: randomUUID() }, 400);
-  await post('/learning/games/belote/rounds', kim.token, { clientId: randomUUID() }, 400);
+  // Le mot mystère se joue par essais (pas de manche) et « belote » n'est pas un jeu : la passerelle ne les relaie pas (404).
+  await post('/learning/games/mystery/rounds', kim.token, { clientId: randomUUID() }, 404);
+  await post('/learning/games/belote/rounds', kim.token, { clientId: randomUUID() }, 404);
   await post('/learning/games/memory/rounds', kim.token, { clientId: randomUUID(), cardIds: [randomUUID()] }, 400);
 
   // Paires : 12 tuiles (6 paires), manche rejouée par clientId ; un coup manqué puis tout juste : 590 points au plus.
