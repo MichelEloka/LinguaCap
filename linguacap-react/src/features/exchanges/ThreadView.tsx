@@ -171,15 +171,19 @@ export function MessageComposer({ onSend, placeholder, suggestions, autoFocus = 
       )}
       <ComposerFileList files={files.files} onRemove={files.remove} />
       <div className="ex-composer-box">
-        <EmojiButton onPick={insertEmoji} disabled={disabled} />
-        {attachToken && <AttachButton onFiles={files.add} disabled={disabled} />}
-        <label className="ex-composer-field">
-          <span className="sr-only">Message</span>
-          <textarea ref={field} rows={1} value={text} maxLength={messageLimits.max} placeholder={placeholder} disabled={disabled}
-            aria-describedby={error ? 'ex-composer-error' : undefined}
-            onChange={(event) => { setText(event.target.value); if (error) setError(''); if (event.target.value.trim()) onTyping?.(); }}
-            onKeyDown={keyboard} />
-        </label>
+        {/* Sur téléphone, émojis et pièce jointe dans le champ (une bulle, comme une messagerie de téléphone) ; sur
+            ordinateur, ce bloc s'efface (display: contents) et la barre reste en ligne. */}
+        <div className="ex-composer-input">
+          <EmojiButton onPick={insertEmoji} disabled={disabled} />
+          {attachToken && <AttachButton onFiles={files.add} disabled={disabled} />}
+          <label className="ex-composer-field">
+            <span className="sr-only">Message</span>
+            <textarea ref={field} rows={1} value={text} maxLength={messageLimits.max} placeholder={placeholder} disabled={disabled}
+              aria-describedby={error ? 'ex-composer-error' : undefined}
+              onChange={(event) => { setText(event.target.value); if (error) setError(''); if (event.target.value.trim()) onTyping?.(); }}
+              onKeyDown={keyboard} />
+          </label>
+        </div>
         {/* Nom accessible fixe : à 390 px le libellé visible est masqué et le titre (raccourci) ne doit pas le remplacer. */}
         <button type="submit" className="btn btn-primary ex-send" disabled={disabled || files.uploading || (!length && !canSendEmpty)} aria-keyshortcuts="Control+Enter"
           aria-label="Envoyer" title="Envoyer (Ctrl + Entrée)">

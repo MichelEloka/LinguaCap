@@ -131,9 +131,10 @@
 .ex-composer { display: grid; gap: .4rem; }
 .ex-composer-suggestions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .ex-composer-box { display: flex; align-items: flex-end; gap: .55rem; }
+.ex-composer-input { display: contents; }
 .ex-composer-field { flex: 1; min-width: 0; display: block; }
 .ex-composer-field textarea { display: block; width: 100%; min-height: 42px; max-height: 12rem; padding: .58rem .85rem; resize: none; line-height: 1.45;
-  border-radius: var(--r-md); background: var(--surface); }
+  border-radius: var(--r-md); background: var(--surface); font-weight: 400; }
 .ex-send { min-height: 42px; }
 .ex-composer-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 1.1rem; }
 .ex-composer-hint, .ex-composer-note { color: var(--subtle); font-size: var(--text-xs); font-weight: 500; }
@@ -361,13 +362,22 @@
   .ex-msg { max-width: 92%; }
   .ex-send span { display: none; }
   .ex-send { width: 42px; padding: 0; justify-content: center; }
-  /* Barre de message agrandie sur téléphone : champ haut et large, texte en 16 px (pas de zoom sur iPhone), boutons resserrés
-     (zones tactiles de 44 px gardées), bouton Envoyer à la hauteur du champ. */
-  .ex-thread-compose { padding-inline: .45rem; }
-  .ex-composer-box { gap: .2rem; }
-  .ex-composer-box .ex-tool { height: 50px; }
-  .ex-composer-field { margin-left: .2rem; }
-  .ex-composer-field textarea { min-height: 50px; padding: .75rem 1rem; font-size: 16px; line-height: 1.4; border-radius: 25px; }
+  /* Barre de message sur téléphone, comme une messagerie de téléphone : une bulle avec les émojis à gauche et la pièce
+     jointe à droite dans le champ, texte en 16 px (pas de zoom sur iPhone), Envoyer rond à côté, à la hauteur de la bulle.
+     L'ordre du code (émojis, pièce jointe, champ) est gardé pour l'ordinateur ; ici la pièce jointe passe après le champ. */
+  .ex-thread-compose { padding-inline: .5rem; }
+  .ex-composer-box { gap: .4rem; }
+  .ex-composer-input { display: flex; flex: 1; min-width: 0; align-items: flex-end; border: 1px solid var(--line-strong);
+    border-radius: 25px; background: var(--surface); transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease; }
+  .ex-composer-input:focus-within { border-color: var(--brand); box-shadow: var(--ring); }
+  /* Panneau des émojis au-dessus de toute la bulle, même quand le message fait plusieurs lignes. */
+  .ex-composer-input { position: relative; }
+  .ex-composer-input .ex-emoji-anchor { position: static; }
+  .ex-composer-input .ex-composer-field { order: 1; }
+  .ex-composer-input > .ex-tool { order: 2; }
+  .ex-composer-input .ex-tool { width: 42px; height: 48px; border-radius: 50%; }
+  .ex-composer-input .ex-composer-field textarea { min-height: 48px; padding: .75rem .2rem; border: 0; border-radius: 0;
+    background: transparent; box-shadow: none; font-size: 16px; line-height: 1.4; }
   .ex-composer-box .ex-send { width: 50px; min-height: 50px; border-radius: 50%; }
   .ex-composer-hint { display: none; }
   .ex-ask-banner { bottom: calc(4.6rem + env(safe-area-inset-bottom)); gap: .6rem; }
