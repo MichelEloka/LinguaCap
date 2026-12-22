@@ -11,7 +11,8 @@
  * - PUT /tests/module-reviews/{moduleId} `ModuleReviewRequest` → `ModuleReview` (un avis par testeur et par module).
  * - Administration : GET /tests/overview → `TestOverview` ; GET /tests/module-reviews[?moduleId=] → `ModuleReviewList` ;
  *   POST /tests/module-reviews/{reviewId}/handle `{}` → `ModuleReview` ; PUT /admin/users/{userId}/testing
- *   `{ tester, testAccount }` → `AdminUserDetail`.
+ *   `{ tester, testAccount }` → `AdminUserDetail` ; GET /tests/features/{featureId}/results → `TestFeatureResults`
+ *   (EVO-133 : qui a marqué quoi, verdict de chaque testeur et historique avec l'auteur de chaque changement).
  * - Les retours se lisent comme des signalements : GET /reports?scope=mine&target=feature (testeur),
  *   GET /reports?scope=queue&target=feature&status= (administration), GET /reports/{id}, actions /reports/{id}/….
  *   Lien d'un avis au testeur : `/espace/tests?fonction=<featureId>`. Un « corrigé » (`resolve` `fixed`) d'un « ne marche
@@ -62,6 +63,13 @@ export interface ModuleReview {
 }
 
 export interface MyTests { results: TestResult[]; reviews: ModuleReview[] }
+
+/** Qui a marqué quoi (EVO-133) : verdict courant d'un testeur, avec son nom et sa date. */
+export interface TesterVerdict { tester: ReportPerson; verdict: TestVerdict; updatedAt: string }
+/** Marque du testeur ou changement d'état (« à retester » : l'administrateur qui a corrigé) ; changedBy null : inconnu. */
+export interface TestVerdictChange { tester: ReportPerson; verdict: TestVerdict; at: string; changedBy: ReportPerson | null }
+/** GET /tests/features/{featureId}/results (administration) : plus récents d'abord ; historique de 200 lignes au plus. */
+export interface TestFeatureResults { featureId: string; results: TesterVerdict[]; history: TestVerdictChange[] }
 export interface ModuleReviewList { reviews: ModuleReview[] }
 
 export interface FeatureStat { featureId: string; ok: number; ko: number; retest: number; feedbackOpen: number; ideasOpen: number; lastAt: string | null }
@@ -124,6 +132,10 @@ export const saveModuleReview = (token: string, moduleId: string, body: ModuleRe
   requestApi<ModuleReview>(`/tests/module-reviews/${encodeURIComponent(moduleId)}`, token, { method: 'PUT', body });
 
 export const fetchTestOverview = (token: string) => requestApi<TestOverview>('/tests/overview', token);
+
+/** Verdicts des testeurs et historique d'une fonctionnalité (EVO-133, administration). */
+export const fetchFeatureResults = (token: string, featureId: string) =>
+  requestApi<TestFeatureResults>(`/tests/features/${encodeURIComponent(featureId)}/results`, token);
 
 export const fetchModuleReviews = (token: string, moduleId?: string) =>
   requestApi<ModuleReviewList>(`/tests/module-reviews${moduleId ? `?moduleId=${encodeURIComponent(moduleId)}` : ''}`, token);

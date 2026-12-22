@@ -4959,6 +4959,22 @@ const v4AssertResult = (attempt, format) => {
   await api('/tests/overview', tester.token, { status: 403 });
   assert.ok(todoCount(await bell(admin.token), 'tests') >= 1, 'Compte « tests » dans la cloche de l’administration');
 
+  // EVO-133 : qui a marqué quoi. Verdict courant du testeur nommé et daté ; historique : « Ne marche pas » du testeur
+  // puis « à retester » signé de l'administrateur qui a corrigé ; réservé à l'administration ; fonctionnalité hors motif refusée par la passerelle (404).
+  {
+    const marks = await api(`/tests/features/${encodeURIComponent(feature)}/results`, admin.token);
+    const current = marks.results.find((item) => item.tester.id === tester.id);
+    assert.deepEqual([marks.featureId, current?.verdict, Boolean(current?.tester.name), Boolean(Date.parse(current?.updatedAt))],
+      [feature, 'retest', true, true], 'Verdict courant nommé et daté');
+    const changes = marks.history.filter((item) => item.tester.id === tester.id).map((item) => [item.verdict, item.changedBy?.id ?? null]);
+    assert.deepEqual(changes.slice(0, 2), [['retest', admin.id], ['ko', tester.id]], 'Historique : à retester par l’administrateur, marque du testeur');
+    assert.ok((await api(`/tests/features/${encodeURIComponent(working)}/results`, admin.token)).history
+      .some((item) => item.tester.id === tester.id && item.verdict === 'ok'), '« Ça marche » dans l’historique');
+    await api(`/tests/features/${encodeURIComponent(feature)}/results`, tester.token, { status: 403 });
+    await api('/tests/features/vitrine.langues/results', admin.token, { status: 404 });
+    console.log('Recette « qui a marqué quoi » (EVO-133) réussie · verdict nommé et daté, historique avec l’auteur du « à retester ».');
+  }
+
   // 8. Invitation d'un professeur testeur : compte de test et testeur ; inviteur non testeur : vrai compte.
   const testerTeacher = await createStaff('v5-prof-testeur', 'teacher');
   await put('/me/teacher-profile', testerTeacher.token, { languages: ['de'], levels: ['A1', 'A2'], gradingDelayHours: 48, maxLearners: 10,

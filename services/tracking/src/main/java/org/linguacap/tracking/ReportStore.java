@@ -660,7 +660,7 @@ class ReportStore {
                 ReportRules.closedBody(resolution, duplicateNumber, ReportRules.MODERATED.equals(resolution) ? null : text,
                         report.targetKind()));
         if (ReportRules.retest(report.targetKind(), report.category(), status, resolution) && report.reporterId() != null) {
-            TestStore.retest(connection, report.reporterId(), report.featureId());
+            TestStore.retest(connection, report.reporterId(), report.featureId(), actor.id());
         }
     }
 

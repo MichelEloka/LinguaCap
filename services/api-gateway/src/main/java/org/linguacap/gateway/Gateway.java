@@ -24,6 +24,8 @@ import java.util.concurrent.CompletableFuture;
 @Produces(MediaType.APPLICATION_JSON)
 public class Gateway {
     private static final String SLUG = "[a-z0-9][a-z0-9-]{0,79}";
+    /** Fonctionnalité du catalogue des testeurs (EVO-133), comme FeatureId du contrat : « profil.rubrique.fonction ». */
+    private static final String FEATURE_ID = "(learner|teacher|follower|admin|common)(\\.[a-z0-9]+(-[a-z0-9]+)*){2}";
     private static final String UUID_PATH = "[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}";
     private static final String LEVEL = "[abc][12]";
     /** Numéro de contrat d'un parcours. */
@@ -552,6 +554,8 @@ public class Gateway {
             if (path.equals("reports") || path.matches("reports/" + UUID_PATH)) return tracking;
             // EVO-058 : testeurs (verdicts, avis sur les modules) et synthèse de la recette.
             if (path.equals("tests/me") || path.equals("tests/overview") || path.equals("tests/module-reviews")) return tracking;
+            // EVO-133 : qui a marqué quoi, verdicts et historique d'une fonctionnalité (administration).
+            if (path.matches("tests/features/" + FEATURE_ID + "/results")) return tracking;
             // EVO-091 : avis et notes (mes retours ; boîte de réception, indicateurs et notes d'un contenu de l'administration).
             if (path.equals("feedback/me") || path.equals("feedback/inbox") || path.equals("feedback/kpis")
                     || path.equals("feedback/ratings") || path.matches("feedback/" + UUID_PATH)) return tracking;

@@ -42,7 +42,8 @@ import org.linguacap.common.HttpError;
  *   ({@code push_subscriptions}, EVO-063) et les envois en attente qui la concernent ({@code push_queue}, EVO-078) ;
  *   sa présence « En ligne » ({@code presence}, EVO-081) ;
  *   ses verdicts et ses
- *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ; ses avis et leurs réponses
+ *   avis de testeur ({@code test_results} et leur historique {@code test_result_events}, EVO-133 ; {@code module_reviews},
+ *   EVO-058 ; l'auteur d'un « à retester » qu'elle a posé est anonymisé) ; ses avis et leurs réponses
  *   ({@code feedback}, {@code feedback_replies}, EVO-091, avis liés à ses notes et à sa recommandation compris), ses
  *   invitations à noter montrées ({@code feedback_prompts}) et son état ({@code feedback_states}) ;</li>
  *   <li><b>A</b> (anonymisé) : ses signalements ({@code reports.reporter_id} à null, contexte technique vidé, texte
@@ -195,6 +196,11 @@ public class TrackingErasure {
                 "update tracking.report_events set author_id = null where author_id = ?", userId));
         counts.put("tracking.test_results", update(connection,
                 "delete from tracking.test_results where tester_id = ?", userId));
+        // Historique des verdicts (EVO-133) : ceux du testeur effacés, l'auteur d'un « à retester » anonymisé.
+        int verdictEvents = update(connection, "delete from tracking.test_result_events where tester_id = ?", userId);
+        verdictEvents += update(connection,
+                "update tracking.test_result_events set changed_by = null where changed_by = ?", userId);
+        counts.put("tracking.test_result_events", verdictEvents);
         int reviews = update(connection, "delete from tracking.module_reviews where reviewer_id = ?", userId);
         reviews += update(connection,
                 "update tracking.module_reviews set handled_by = null where handled_by = ?", userId);

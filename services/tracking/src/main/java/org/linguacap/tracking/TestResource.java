@@ -39,6 +39,9 @@ import org.linguacap.tracking.TestStore.ReviewRow;
 @Path("/v1/tests")
 @Produces(MediaType.APPLICATION_JSON)
 public class TestResource {
+    /** Lignes d'historique servies par fonctionnalité (EVO-133). */
+    static final int HISTORY_LIMIT = 200;
+
     @Inject ExchangeDirectory directory;
     @Inject TestStore store;
     @Inject ExchangeStore exchanges;
@@ -127,6 +130,41 @@ public class TestResource {
                 new TodoCounts(overview.todo().feedback(), overview.todo().reviews()));
     }
 
+    /**
+     * Qui a marqué quoi (EVO-133, administration) : verdict courant de chaque testeur sur une fonctionnalité, avec son nom
+     * et sa date, et l'historique des marques et changements d'état (« à retester » : l'administrateur qui a clos le
+     * retour comme corrigé), plus récents d'abord, {@link #HISTORY_LIMIT} lignes au plus.
+     */
+    @GET
+    @Path("/features/{featureId}/results")
+    public FeatureResults featureResults(@PathParam("featureId") String featureIdValue) {
+        TestRules.requireAdmin(directory.caller().role());
+        String featureId = ReportRules.featureId(featureIdValue);
+        List<TestStore.FeatureVerdict> verdicts = store.featureVerdicts(featureId);
+        List<TestStore.VerdictEvent> events = store.featureHistory(featureId, HISTORY_LIMIT);
+        Set<UUID> ids = new LinkedHashSet<>();
+        for (TestStore.FeatureVerdict verdict : verdicts) ids.add(verdict.testerId());
+        for (TestStore.VerdictEvent event : events) {
+            ids.add(event.testerId());
+            if (event.changedBy() != null) ids.add(event.changedBy());
+        }
+        Map<UUID, Person> people = exchanges.people(ids);
+        List<TesterVerdict> results = verdicts.stream().map(verdict -> new TesterVerdict(
+                ReportResource.person(verdict.testerId(), verdict.testerRole(), people), verdict.verdict(),
+                MessageResource.instant(verdict.updatedAt()))).toList();
+        List<VerdictChange> history = events.stream().map(event -> new VerdictChange(
+                ReportResource.person(event.testerId(), event.testerRole(), people), event.verdict(),
+                MessageResource.instant(event.at()), changedBy(event, people))).toList();
+        return new FeatureResults(featureId, results, history);
+    }
+
+    /** Auteur d'un changement : le testeur lui-même, l'administrateur (« à retester »), ou null (effacé, inconnu). */
+    private static ReportResource.PersonView changedBy(TestStore.VerdictEvent event, Map<UUID, Person> people) {
+        if (event.changedBy() == null) return null;
+        if (event.changedBy().equals(event.testerId())) return ReportResource.person(event.testerId(), event.testerRole(), people);
+        return ReportResource.person(event.changedBy(), null, people);
+    }
+
     /** Avis des testeurs sur les modules (d'un module si moduleId est donné), plus récents d'abord (administration). */
     @GET
     @Path("/module-reviews")
@@ -206,6 +244,14 @@ public class TestResource {
                                String updatedAt, String handledAt, ReportResource.PersonView reviewer) {}
 
     public record MyTests(List<TestResult> results, List<ModuleReview> reviews) {}
+
+    /** Verdict courant d'un testeur (EVO-133) : son nom (ou « Compte supprimé »), son verdict et sa date. */
+    public record TesterVerdict(ReportResource.PersonView tester, String verdict, String updatedAt) {}
+
+    /** Marque ou changement d'état (EVO-133) ; changedBy : le testeur, l'administrateur (« à retester »), ou null. */
+    public record VerdictChange(ReportResource.PersonView tester, String verdict, String at, ReportResource.PersonView changedBy) {}
+
+    public record FeatureResults(String featureId, List<TesterVerdict> results, List<VerdictChange> history) {}
 
     public record ModuleReviewList(List<ModuleReview> reviews) {}
 

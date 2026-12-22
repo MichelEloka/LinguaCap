@@ -7,8 +7,8 @@
  *   (`?retour=<id>`) ;
  * - « Modules » : avis des testeurs par module (moyenne, nombre, à lire), « Marquer pris en compte » ;
  * - « Testeurs » : comptes testeurs, leur avancement et le lien vers leur fiche.
- * Le contrat ne donne pas le verdict de chaque testeur par fonctionnalité : le panneau montre les totaux et les retours
- * signés de leur auteur.
+ * Le panneau d'une fonctionnalité montre aussi qui a marqué quoi (EVO-133, GET /tests/features/{id}/results) : le verdict
+ * de chaque testeur avec sa date, et l'historique des marques et des « à retester » avec leur auteur.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -20,8 +20,8 @@ import { Avatar, Callout, Chip, Drawer, SearchField, Segmented, SkeletonCard, Sp
 import { roleNames } from '../../integration/api';
 import type { Report, ReportStatus } from '../../integration/reports';
 import {
-  feedbackState, fetchFeedbackQueue, fetchModuleReviews, handleModuleReview, ratingLabels,
-  type FeatureStat, type ModuleReview, type ModuleStat, type TestOverview,
+  feedbackState, fetchFeatureResults, fetchFeedbackQueue, fetchModuleReviews, handleModuleReview, ratingLabels,
+  type FeatureStat, type ModuleReview, type ModuleStat, type TestFeatureResults, type TestOverview, type TestVerdict,
 } from '../../integration/testing';
 import type { AdminUser } from '../pilot/AccountsPilot';
 import { formatDate, formatRelative, TestingBadges } from '../pilot/admin-common';
@@ -81,6 +81,79 @@ function useFeatureFeedback(token: string, featureId: string) {
   return { reports, error };
 }
 
+const verdictLabels: Record<TestVerdict, string> = { ok: 'Ça marche', ko: 'Ne marche pas', retest: 'À retester' };
+/** Marque du testeur, phrase entière (traduite d'un bloc). */
+const markedTexts: Record<TestVerdict, string> = { ok: 'a marqué « Ça marche »', ko: 'a marqué « Ne marche pas »', retest: 'a marqué « À retester »' };
+/** Date et heure d'une marque, au format de l'interface. */
+const longMoment = (iso: string) => formatDate(iso, true);
+
+/**
+ * Qui a marqué quoi (EVO-133) : verdict courant de chaque testeur (nom, verdict, date) et historique des marques et des
+ * changements d'état (« à retester » : l'administrateur qui a corrigé), relus en direct.
+ */
+function FeatureMarks({ token, featureId }: { token: string; featureId: string }) {
+  const [data, setData] = useState<TestFeatureResults | null>(null);
+  const [error, setError] = useState('');
+  const [all, setAll] = useState(false);
+  const live = useLiveTick(['tests', 'reports'], { minGapMs: 2000 });
+  useEffect(() => {
+    let active = true;
+    fetchFeatureResults(token, featureId).then((next) => { if (active) { setData(next); setError(''); } },
+      (failure: unknown) => { if (active) setError(errorText(failure)); });
+    return () => { active = false; };
+  }, [token, featureId, live]);
+  const history = data ? (all ? data.history : data.history.slice(0, 8)) : [];
+  return (
+    <>
+      <section className="ts-marks" aria-labelledby="ts-marks-title">
+        <h3 id="ts-marks-title">Qui a marqué quoi</h3>
+        {error ? <p className="ts-field-error" role="alert">{error}</p> : !data ? <SkeletonCard lines={2} label="Chargement des verdicts…" />
+          : data.results.length === 0 ? <p className="ts-muted">Aucun testeur n’a encore marqué cette fonctionnalité.</p> : (
+            <ul className="ts-mark-list" aria-label="Verdicts des testeurs">
+              {data.results.map((item) => (
+                <li key={`${item.tester.id ?? 'supprime'}-${item.updatedAt}`} className="ts-mark">
+                  <Avatar name={item.tester.name} size={28} />
+                  <span className="ts-mark-who"><strong>{item.tester.name}</strong>
+                    <small>{item.tester.role ? roleNames[item.tester.role as keyof typeof roleNames] ?? '' : ''}</small></span>
+                  <span className="ts-mark-verdict"><span className={`ts-dot is-${item.verdict}`} aria-hidden="true" />{verdictLabels[item.verdict]}</span>
+                  <time dateTime={item.updatedAt} title={longMoment(item.updatedAt)}>{longMoment(item.updatedAt)}</time>
+                </li>
+              ))}
+            </ul>
+          )}
+      </section>
+      {data && data.history.length > 0 && (
+        <section className="ts-marks" aria-labelledby="ts-history-title">
+          <h3 id="ts-history-title">Historique des verdicts</h3>
+          <ol className="ts-history" aria-label="Historique des verdicts">
+            {history.map((item, index) => {
+              const byTeam = item.changedBy && item.changedBy.id !== item.tester.id;
+              return (
+                <li key={`${item.at}-${index}`}>
+                  <span className={`ts-dot is-${item.verdict}`} aria-hidden="true" />
+                  <span className="ts-history-text">
+                    {byTeam
+                      ? <><strong>{item.changedBy?.name}</strong> a remis à retester le verdict de <strong>{item.tester.name}</strong></>
+                      : !item.changedBy && item.verdict === 'retest'
+                        ? <>Verdict de <strong>{item.tester.name}</strong> remis à retester</>
+                        : <><strong>{item.tester.name}</strong> {markedTexts[item.verdict]}</>}
+                  </span>
+                  <time dateTime={item.at}>{longMoment(item.at)}</time>
+                </li>
+              );
+            })}
+          </ol>
+          {data.history.length > 8 && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAll(!all)}>
+              {all ? 'Réduire' : `Voir les ${data.history.length} changements`}
+            </button>
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+
 function AdminFeatureDrawer({ token, feature, stat, onClose, onOpenRetour }: {
   token: string; feature: CatalogFeature; stat?: FeatureStat; onClose: () => void; onOpenRetour: (id: string) => void;
 }) {
@@ -99,6 +172,8 @@ function AdminFeatureDrawer({ token, feature, stat, onClose, onOpenRetour }: {
           <div className="is-ko"><dt>Ne marche pas</dt><dd>{stat?.ko ?? 0}</dd></div>
           <div className="is-retest"><dt>À retester</dt><dd>{stat?.retest ?? 0}</dd></div>
         </dl>
+        {/* Qui a marqué quoi (EVO-133) : nom du testeur et date de chaque verdict, historique des changements. */}
+        <FeatureMarks token={token} featureId={feature.id} />
         <FeatureScenario feature={feature} />
         <section className="ts-feedback" aria-labelledby="ts-admin-feedback-title">
           <h3 id="ts-admin-feedback-title">Retours des testeurs</h3>
