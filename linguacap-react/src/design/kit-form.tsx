@@ -79,7 +79,7 @@ export function Field({ label, id: given, hint, error, success, optional, requir
     <div className={`kit-field${error ? ' is-invalid' : success ? ' is-valid' : ''} ${className}`.trim()}>
       <div className={`kit-field-top${hideLabel ? ' sr-only' : ''}`}>
         <label className="kit-field-label" htmlFor={id}>
-          {label}{optional && <span className="kit-field-optional">Facultatif</span>}
+          {label}{optional && <>{' '}<span className="kit-field-optional">Facultatif</span></>}
         </label>
         {action && <span className="kit-field-action">{action}</span>}
       </div>
@@ -441,7 +441,7 @@ export function FileDrop({ label, hint, accept, maxBytes, file, previewUrl, onFi
   return (
     <div className={`kit-field kit-drop-field${error ? ' is-invalid' : ''} ${className}`.trim()}>
       <div className="kit-field-top">
-        <label className="kit-field-label" htmlFor={id}>{label}{optional && <span className="kit-field-optional">Facultatif</span>}</label>
+        <label className="kit-field-label" htmlFor={id}>{label}{optional && <>{' '}<span className="kit-field-optional">Facultatif</span></>}</label>
       </div>
       <input ref={input} id={id} className="kit-drop-input" type="file" accept={accept} disabled={disabled || busy} aria-describedby={describedBy}
         aria-invalid={error ? true : undefined} onChange={(event: ChangeEvent<HTMLInputElement>) => { take(event.target.files); event.target.value = ''; }} />

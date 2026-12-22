@@ -40,10 +40,8 @@ async function openSignup(page: Page) {
   await expect(page.getByRole('heading', { name: 'Créer un compte', level: 1 })).toBeVisible(FIRST_LOAD);
 }
 
-/** Étapes « langue » et « vous » d'un élève, jusqu'au récapitulatif. */
+/** Étape « coordonnées » d'un élève (plus de langue à l'inscription, EVO-149), jusqu'au récapitulatif. */
 async function learnerDetails(page: Page, name: string, email: string) {
-  await page.getByRole('button', { name: /Continuer/ }).click();
-  await page.getByRole('radio', { name: /^Allemand/ }).check();
   await page.getByRole('button', { name: /Continuer/ }).click();
   await page.getByLabel('Nom affiché').fill(name);
   await page.getByLabel('Adresse e-mail').fill(email);
@@ -135,11 +133,8 @@ test('professeur par e-mail qui crée son école : nom déjà pris refusé par l
   await page.getByLabel('Description de l’école').fill('Allemand du CE2 à la terminale.');
   await page.getByRole('button', { name: /Continuer/ }).click();
 
-  await page.getByRole('checkbox', { name: /^Allemand/ }).check();
-  await page.getByRole('button', { name: /Continuer/ }).click();
   await page.getByLabel('Nom affiché').fill('Paul Lenoir');
   await page.getByLabel('Adresse e-mail').fill('paul.lenoir@exemple.fr');
-  await page.getByLabel('Présentation').fill('Professeur d’allemand en collège depuis dix ans, passionné de théâtre.');
   await page.getByRole('button', { name: /Continuer/ }).click();
   await expect(page.locator('.acct-recap')).toContainText('Création de école des tilleuls, dont vous serez le principal');
   await acceptTerms(page);
@@ -149,7 +144,7 @@ test('professeur par e-mail qui crée son école : nom déjà pris refusé par l
 
   await page.getByRole('button', { name: /^Modifier : École/ }).click();
   await page.getByLabel('Nom de l’école').fill('Collège Jean-Moulin');
-  for (let step = 0; step < 3; step += 1) await page.getByRole('button', { name: /Continuer/ }).click();
+  for (let step = 0; step < 2; step += 1) await page.getByRole('button', { name: /Continuer/ }).click();
   await expect(page.locator('.acct-recap')).toContainText('Création de Collège Jean-Moulin, dont vous serez le principal');
   await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
   await expect(page.getByText(SENT)).toBeVisible();
@@ -175,7 +170,6 @@ test('Google, élève avec le code de son école : compte ouvert dans l’école
   await page.getByRole('radio', { name: 'Avec un code' }).click();
   await page.getByLabel('Code de votre école').fill('DEUTSCH2');
   await expect(page.getByText('Vous rejoindrez École des Tilleuls dès l’ouverture de votre compte.')).toBeVisible();
-  await page.getByRole('radio', { name: /^Allemand/ }).check();
   await page.getByLabel('Nom affiché').fill('Zoé Bernard');
   const analytics = page.getByRole('checkbox', { name: /J’accepte que mon utilisation soit analysée/ });
   await expect(analytics).not.toBeChecked();
@@ -205,9 +199,7 @@ test('Google, professeur qui rejoint son école : la demande attend le principal
   await expect(page.getByText('Choisissez votre école dans la liste.')).toBeVisible();
   await page.getByLabel('Nom de votre école').fill('marronniers');
   await page.getByRole('radio', { name: /^Collège Les Marronniers/ }).check();
-  await page.getByRole('checkbox', { name: /^Allemand/ }).check();
   await page.getByLabel('Nom affiché').fill('Zoé Bernard');
-  await page.getByLabel('Présentation').fill('Professeure d’allemand depuis huit ans, j’accompagne des adultes vers le B1.');
   await page.getByRole('checkbox', { name: /conditions d’utilisation/ }).check();
   await page.getByRole('checkbox', { name: /politique de confidentialité/ }).check();
   await page.getByRole('checkbox', { name: /J’ai au moins 15 ans/ }).check();

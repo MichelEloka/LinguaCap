@@ -1,7 +1,7 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 
 // Lot 2 de l'inscription sur le simulateur (`npm run dev:mock`, port 5191) :
-// - EVO-097 : « S'inscrire avec Google » puis « Terminez votre inscription » (profil, langue, nom, 15 ans, textes) ; la
+// - EVO-097 : « S'inscrire avec Google » puis « Terminez votre inscription » (profil, nom, 15 ans, textes ; plus de langue depuis EVO-149) ; la
 //   session Google simulée (`google-nouveau`) n'a pas de compte tant que l'inscription n'est pas terminée ;
 // - EVO-095 : accès immédiat, réglé dans la carte « Ouverture des inscriptions » avec le droit délégable « Régler l'accès
 //   immédiat » ; coupé, le compte attend la validation ; la demande d'un compte déjà ouvert reste à examiner ;
@@ -53,7 +53,6 @@ test('Google, accès immédiat : l’inscription se termine après Google et l�
   await expect(page.getByText('Choisissez votre profil.')).toBeVisible();
   await expect(page.getByText('L’inscription est réservée aux personnes de 15 ans ou plus.')).toBeVisible();
   await page.getByRole('radio', { name: /J’apprends une langue/ }).check();
-  await page.getByRole('radio', { name: /^Allemand/ }).check();
   await page.getByLabel('Nom affiché').fill('Zoé Bernard');
   await page.getByRole('checkbox', { name: /conditions d’utilisation/ }).check();
   await page.getByRole('checkbox', { name: /politique de confidentialité/ }).check();
@@ -79,7 +78,7 @@ test('Google, accès immédiat : l’inscription se termine après Google et l�
   const sheet = page.getByRole('dialog', { name: 'Demande de Zoé Bernard' });
   await expect(sheet.getByText('Compte déjà ouvert par l’accès immédiat')).toBeVisible();
   await expect(sheet.getByText('Vérifiée par Google')).toBeVisible();
-  await expect(sheet.getByText('Le compte est déjà ouvert : la validation clôt l’examen, sans rien changer pour la personne.')).toBeVisible();
+  await expect(sheet.getByText('Le compte est déjà ouvert : la validation clôt l’examen et retire son bandeau « compte à valider » ; la personne en est avertie.')).toBeVisible();
 });
 
 test('accès immédiat coupé par le supra : la page d’inscription l’annonce et le compte Google attend la validation', async ({ page }) => {
@@ -97,9 +96,7 @@ test('accès immédiat coupé par le supra : la page d’inscription l’annonce
   await expect(page.getByText('Quelques informations, puis l’équipe valide votre demande avant d’ouvrir votre compte.')).toBeVisible(FIRST_LOAD);
   await signUpWithGoogle(page);
   await page.getByRole('radio', { name: /J’enseigne/ }).check();
-  await page.getByRole('checkbox', { name: /^Allemand/ }).check();
   await page.getByLabel('Nom affiché').fill('Zoé Bernard');
-  await page.getByLabel('Présentation').fill('Professeure d’allemand depuis huit ans, j’accompagne des adultes vers le B1.');
   await page.getByRole('checkbox', { name: /conditions d’utilisation/ }).check();
   await page.getByRole('checkbox', { name: /politique de confidentialité/ }).check();
   await page.getByRole('checkbox', { name: /J’ai au moins 15 ans/ }).check();

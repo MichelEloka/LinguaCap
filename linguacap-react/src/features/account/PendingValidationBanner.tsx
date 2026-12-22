@@ -17,7 +17,7 @@ import './account.css';
 export const PENDING_VALIDATION_TITLE = 'Votre compte doit encore être validé par l’équipe LinguaKlar';
 export const PENDING_VALIDATION_TEXT = 'S’il n’est pas validé, il sera supprimé avec ses données.';
 const NO_DEADLINE_TEXT = 'Aucune date limite n’est fixée : l’équipe relit chaque inscription, en général sous quelques jours ouvrés.';
-const INFORMED_TEXT = 'Vous serez prévenu par e-mail et par une notification dès que votre compte sera validé.';
+const INFORMED_TEXT = 'Vous serez prévenu par une notification dès que votre compte sera validé, et par e-mail s’il ne l’est pas.';
 
 /** Écrans où le bandeau reste affiché : accueil de l'espace, accueil de l'élève (première connexion), « Mon profil ». */
 const bannerScreens = [/^\/espace\/?$/, /^\/espace\/accueil(\/|$)/, /^\/espace\/profil(\/|$)/];

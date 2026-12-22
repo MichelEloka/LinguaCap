@@ -37,6 +37,9 @@ async function onboardBraun(page: Page) {
   await page.getByRole('button', { name: 'Continuer', exact: true }).click();
   await page.getByRole('radio', { name: /48 heures|2 jours/ }).check();
   await page.getByRole('button', { name: 'Continuer', exact: true }).click();
+  // Présentation facultative, demandée à tout professeur depuis EVO-149.
+  await expect(page.getByRole('heading', { name: 'Présentez-vous en quelques mots' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continuer', exact: true }).click();
   await page.getByRole('button', { name: 'Valider et ouvrir les invitations' }).click();
   await expect(page).toHaveURL(/\/espace\/invitations/);
 }

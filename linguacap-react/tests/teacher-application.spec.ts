@@ -67,7 +67,7 @@ test('élève majeur certifié B1 : demande, refus motivé, nouvelle demande acc
 
   // Acceptée : conséquences annoncées, le compte devient professeur.
   await page.goto('/espace/utilisateurs?onglet=demandes&as=supra-admin');
-  await expect(page.getByRole('tab', { name: /Demandes d’inscription/ })).toContainText('5', FIRST_LOAD);
+  await expect(page.getByRole('tab', { name: /Demandes d’inscription/ })).toContainText('7', FIRST_LOAD);
   await panel.getByRole('button', { name: 'Accepter la demande de Hugo Petit' }).click();
   const approve = page.getByRole('dialog', { name: 'Accepter la demande de Hugo Petit ?' });
   await expect(approve).toContainText('Son parcours d’élève s’arrête');

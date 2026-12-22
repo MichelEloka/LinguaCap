@@ -30,8 +30,12 @@ async function completeFirstQuestions(page: Page, available: boolean) {
 
 test('un professeur déjà accompagné d’élèves passe aux invitations et ses réponses sont consultables', async ({ page }) => {
   await completeFirstQuestions(page, false);
+  // EVO-149 : la présentation n'est plus demandée à l'inscription ; le questionnaire la demande à tout professeur (facultative).
+  await expect(page.getByRole('heading', { name: 'Présentez-vous en quelques mots' })).toBeVisible();
+  await expect(page.getByText(/elle aide l’équipe LinguaKlar à valider votre profil/)).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Courte présentation' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continuer', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Tout est prêt ?' })).toBeVisible();
-  await expect(page.getByRole('textbox', { name: 'Courte présentation' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Valider et ouvrir les invitations' }).click();
   await expect(page).toHaveURL(/\/espace\/invitations/);
 

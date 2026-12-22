@@ -44,10 +44,10 @@ test('le supra administrateur ferme un profil puis les deux : inscription, accue
   await page.goto('/inscription');
   await expect(page.getByRole('heading', { name: 'Créer un compte', level: 1 })).toBeVisible();
   await expect(page.getByRole('radio', { name: /J’enseigne/ })).toBeDisabled();
-  await expect(page.locator('.acct-role.is-closed')).toContainText('Inscriptions fermées pour le moment.');
+  await expect(page.getByText('Inscriptions fermées pour le moment.')).toBeVisible();
   await expect(page.getByRole('radio', { name: /J’apprends une langue/ })).toBeChecked();
   await page.getByRole('button', { name: /Continuer/ }).click();
-  await expect(page.getByRole('heading', { name: 'Quelle langue voulez-vous apprendre ?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Comment vous joindre ?' })).toBeVisible();
   // L'accueil garde « Créer un compte » tant qu'un profil est ouvert.
   await page.goto('/');
   await expect(page.locator('.home-hero').getByRole('link', { name: /Créer un compte/ })).toBeVisible();
@@ -74,7 +74,7 @@ test('le supra administrateur ferme un profil puis les deux : inscription, accue
   await expect(page.getByText('Inscriptions des professeurs ouvertes.')).toBeVisible();
   await page.goto('/inscription');
   await expect(page.getByRole('radio', { name: /J’enseigne/ })).toBeEnabled();
-  await expect(page.locator('.acct-role.is-closed')).toHaveCount(0);
+  await expect(page.getByText('Inscriptions fermées pour le moment.')).toHaveCount(0);
 });
 
 test('droit délégable : un administrateur sans le droit lit l’état, puis le change une fois le droit donné', async ({ page }) => {
