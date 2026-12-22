@@ -41,6 +41,15 @@ phrases simples, sans numéro `EVO-…` ni jargon ; puis leur traduction anglais
 (`node scripts/i18n-extract.mjs` doit finir sur « 0 sans traduction »). La fenêtre « LinguaKlar a été mis à jour » les
 présente selon le profil, et la page « Nouveautés » (`/espace/nouveautes`, `/nouveautes`) en garde l’historique.
 
+## v2026.12.22.7 — Rappel des rencontres à programmer
+
+Mise en production du 22/12/2026 · commit `64f9f47` · contrat 1.37.0
+
+- **EVO-143** · Bandeau permanent (sans fermeture) sur l’accueil du professeur tant qu’un de ses élèves n’a aucune rencontre en visio prévue dans les 7 jours : nombre, noms, état (proposition à examiner, en attente, suspendue) et bouton « Programmer » qui ouvre la proposition prête dans la fiche de l’élève ; route `GET /learning/meetings/to-plan`
+- Avis du lundi à partir de 9 h (heure de Paris, rattrapé jusqu’au dimanche) : « N élèves sans rencontre prévue cette semaine », sans nom d’élève, une fois par professeur et par semaine, aussi en notification sur l’appareil ; masquable avec les avis des rencontres
+
+Aucune migration.
+
 ## v2026.12.22.6 — Titre de professeur plus transparent
 
 Mise en production du 22/12/2026 · commit `c7e97b9` · contrat 1.37.0
