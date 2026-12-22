@@ -41,6 +41,15 @@ phrases simples, sans numéro `EVO-…` ni jargon ; puis leur traduction anglais
 (`node scripts/i18n-extract.mjs` doit finir sur « 0 sans traduction »). La fenêtre « LinguaKlar a été mis à jour » les
 présente selon le profil, et la page « Nouveautés » (`/espace/nouveautes`, `/nouveautes`) en garde l’historique.
 
+## v2026.12.22.5 — Messagerie plus confortable sur téléphone
+
+Mise en production du 22/12/2026 · commit `6064a32` · contrat 1.37.0
+
+- Messagerie sur téléphone : émojis et pièce jointe dans le champ (une bulle de 50 px, comme une messagerie de téléphone), texte en 16 px (pas de zoom sur iPhone), bouton Envoyer rond à la hauteur de la bulle, panneau des émojis au-dessus de la bulle ; sur ordinateur, barre inchangée
+- Texte tapé dans la barre de message en graisse normale (il s’affichait en demi-gras)
+
+Aucune migration.
+
 ## v2026.12.22.4 — Rencontres en visio, notifications de tout sur l’appareil, nouveautés
 
 Mise en production du 22/12/2026 · commit `7fc136f` · contrat 1.37.0
