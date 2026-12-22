@@ -9,6 +9,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { Callout, Drawer, SkeletonCard, Steps, useToast } from '../../design/kit';
+import { TextAreaField, TextField } from '../../design/kit-form';
 import { levelCodes, type LevelCode } from '../../integration/v2';
 import {
   classLimits, classModeLabels, createClass, fetchCandidates, suggestedClassName,
@@ -162,16 +163,11 @@ export function ClassCreateWizard({ token, onClose, onCreated }: { token: string
     if (step === 2) {
       return (
         <div className="cl-form">
-          <label htmlFor={ids.name}>Nom de la classe
-            <input id={ids.name} value={name} maxLength={classLimits.nameMax} aria-invalid={Boolean(nameProblem)}
-              onChange={(event) => { setName(event.target.value); setNameEdited(true); }} />
-          </label>
+          <TextField id={ids.name} label="Nom de la classe" value={name} maxLength={classLimits.nameMax} aria-invalid={nameProblem ? true : undefined}
+            counter={{ value: name.length, max: classLimits.nameMax }} onChange={(event) => { setName(event.target.value); setNameEdited(true); }} />
           {nameProblem && <small className="res-error" role="alert">{nameProblem}</small>}
-          <label htmlFor={ids.description}>Description (facultative)
-            <textarea id={ids.description} rows={3} maxLength={classLimits.descriptionMax} value={description}
-              onChange={(event) => setDescription(event.target.value)} placeholder="Groupe du mardi soir, préparation du certificat B1." />
-          </label>
-          <small className="cl-count">{description.length} / {classLimits.descriptionMax}</small>
+          <TextAreaField id={ids.description} label="Description" optional rows={3} maxLength={classLimits.descriptionMax} value={description} showCount
+            onChange={(event) => setDescription(event.target.value)} placeholder="Groupe du mardi soir, préparation du certificat B1." />
           {school && (candidates?.teachers.length ?? 0) > 0 && (
             <fieldset className="cl-choices">
               <legend className="cl-step-title">Autres professeurs de la classe (facultatif)</legend>

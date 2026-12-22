@@ -1828,7 +1828,7 @@
         "Répondre aux autres questions.",
         "Sur le récapitulatif, cliquer sur « Valider et ouvrir les invitations »."
       ],
-      "expected": "La présentation n’est pas demandée et l’aperçu indique « Profil réservé à votre espace ». Après l’écran de célébration, la page « Invitations » s’ouvre.",
+      "expected": "La présentation reste demandée, facultative (« Continuer » sans rien écrire) : elle n’est plus demandée à l’inscription et aide l’équipe LinguaKlar à valider le profil. L’aperçu indique « Profil réservé à votre espace ». Après l’écran de célébration, la page « Invitations » s’ouvre.",
       "condition": "Professeur qui n’a jamais fait l’accueil"
     },
     {

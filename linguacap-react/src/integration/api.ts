@@ -58,12 +58,16 @@ function createAuthClient(): AuthClient | null {
  */
 export const mockRoles = ['eleve-autonome', 'eleve-suivi', 'eleve-parcours', 'professeur', 'professeur-nouveau', 'admin', 'equipe',
   'inscription-attente', 'suppression-programmee', 'suiveur', 'suiveur-tutrice', 'eleve-testeur', 'admin-testeur', 'supra-admin',
-  'google-nouveau', 'eleve-mineur', 'professeur-a-verifier', 'professeur-sans-certificat', 'professeur-expire', 'invitation-attente'] as const;
+  'google-nouveau', 'eleve-mineur', 'professeur-a-verifier', 'professeur-sans-certificat', 'professeur-expire', 'invitation-attente',
+  'inscription-ouverte', 'professeur-a-valider'] as const;
 const mockRoleKey = 'linguacap-mock-role';
 const mockSignedOutKey = 'linguacap-mock-sortie';
 
 function mockRoleFromEmail(email: string): (typeof mockRoles)[number] {
   const value = email.toLowerCase();
+  // EVO-149 : comptes ouverts par l'accès immédiat, encore à valider (Léon Petit, élève ; Mathis Roche, professeur).
+  if (value.includes('inscription-ouverte') || value.includes('leon') || value.includes('léon')) return 'inscription-ouverte';
+  if (value.includes('professeur-a-valider') || value.includes('mathis')) return 'professeur-a-valider';
   if (value.includes('inscription') || value.includes('camille')) return 'inscription-attente';
   // EVO-134 : Inès Bernard, élève invitée par Marie Weber, compte en attente de validation.
   if (value.includes('invitation-attente') || value.includes('ines.bernard')) return 'invitation-attente';
@@ -361,7 +365,15 @@ export interface Profile {
    * antérieure : 0.
    */
   classCount?: number;
+  /**
+   * Inscription encore à examiner d'un compte déjà ouvert par l'accès immédiat (EVO-149) : l'équipe LinguaKlar peut
+   * encore la refuser, le compte est alors supprimé avec ses données. Absente sinon et d'une passerelle antérieure.
+   */
+  pendingValidation?: PendingValidation | null;
 }
+
+/** Inscription encore à examiner (EVO-149) : date de la demande et origine (formulaire, ou Google). Aucun délai. */
+export interface PendingValidation { submittedAt: string; source: 'email' | 'google' }
 
 /**
  * Échéance d'un élève de moins de 15 ans : sans suiveur qui a accepté le lien à cette date (`deadline`), le compte est
@@ -897,6 +909,13 @@ function parseAds(value: unknown): AccountAds {
   return { shown: shown && placements.length > 0, child: ads.child === true, placements: shown ? placements : [] };
 }
 
+function parsePendingValidation(value: unknown): PendingValidation | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const item = value as Record<string, unknown>;
+  if (typeof item.submittedAt !== 'string' || Number.isNaN(Date.parse(item.submittedAt))) return null;
+  return { submittedAt: item.submittedAt, source: item.source === 'google' ? 'google' : 'email' };
+}
+
 /** Lit un profil renvoyé par Identités (GET /me, PUT /me/language, PUT /me/teacher-profile). */
 export function parseProfile(result: unknown): ProfileV2 {
   if (typeof result === 'object' && result !== null && 'id' in result &&
@@ -921,6 +940,8 @@ export function parseProfile(result: unknown): ProfileV2 {
       ...(result.role === 'teacher' && 'teaching' in data ? { teaching: parseTeachingQualification(data.teaching) } : {}),
       // EVO-120 : classes actives.
       classCount: typeof data.classCount === 'number' && data.classCount > 0 ? Math.floor(data.classCount) : 0,
+      // EVO-149 : inscription à accès immédiat encore à examiner.
+      pendingValidation: parsePendingValidation(data.pendingValidation),
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

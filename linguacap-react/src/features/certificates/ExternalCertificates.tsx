@@ -6,9 +6,10 @@
  * Le scan n'est vu que par l'équipe LinguaKlar et il est effacé dès la décision.
  */
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
-import { FileImage, FileText, Hourglass, ShieldCheck, ShieldX, Undo2, Upload, X } from 'lucide-react';
+import { Building2, FileImage, FileText, Hash, Hourglass, ShieldCheck, ShieldX, Undo2, Upload, X } from 'lucide-react';
 import { Badge, Dialog, ProgressBar } from '../../components/ui';
 import { useToast } from '../../design/kit';
+import { DateField, SelectField, SubmitButton, TextField } from '../../design/kit-form';
 import {
   certificateDate, certificateFileProblem, certificateMimeOf, CERTIFICATE_LIMITS, depositProblem, externalOrganizations, externalStatusLabels,
   fileSizeText, mimeLabels, organizationLabels, sendExternalCertificate, teachingLevels, teachingSentence, withdrawExternalCertificate,
@@ -208,29 +209,16 @@ export function ExternalCertificateForm({ token, teacher, onSent }: { token: str
     <form className="lcert-form mn-upload" onSubmit={(event) => void submit(event)} noValidate aria-labelledby={`${id}-title`}>
       <h3 className="mn-upload-title" id={`${id}-title`}>Déposer un certificat</h3>
       <div className="lcert-fields">
-        <label className="lcert-field">Organisme
-          <select value={organization} disabled={disabled} onChange={(event) => setOrganization(event.target.value as ExternalOrganization | '')}>
-            <option value="">Choisir…</option>
-            {externalOrganizations.map((value) => <option key={value} value={value}>{organizationLabels[value]}</option>)}
-          </select>
-        </label>
-        <div className="lcert-field">
-          <label htmlFor={`${id}-level`}>Niveau</label>
-          <select id={`${id}-level`} value={levelCode} disabled={disabled} aria-describedby={`${id}-level-help`}
-            onChange={(event) => setLevelCode(event.target.value as TeachingLevel | '')}>
-            <option value="">Choisir…</option>
-            {teachingLevels.map((value) => <option key={value} value={value}>{value}</option>)}
-          </select>
-          <small id={`${id}-level-help`}>{teacher && levelCode ? teachingSentence(levelCode)
-            : 'B1 au moins : un professeur enseigne les niveaux inférieurs au sien.'}</small>
-        </div>
-        <label className="lcert-field">Numéro du certificat
-          <input value={certificateNumber} disabled={disabled} maxLength={CERTIFICATE_LIMITS.number} autoComplete="off" spellCheck={false}
-            onChange={(event) => setNumber(event.target.value)} placeholder="Tel qu’il figure sur le certificat" />
-        </label>
-        <label className="lcert-field">Date de délivrance
-          <input type="date" value={issuedOn} disabled={disabled} max={parisToday()} onChange={(event) => setIssuedOn(event.target.value)} />
-        </label>
+        <SelectField label="Organisme" value={organization} disabled={disabled} placeholder="Choisir…" icon={<Building2 size={17} />}
+          onChange={(event) => setOrganization(event.target.value as ExternalOrganization | '')}
+          options={externalOrganizations.map((value) => ({ value, label: organizationLabels[value] }))} />
+        <SelectField id={`${id}-level`} label="Niveau" value={levelCode} disabled={disabled} placeholder="Choisir…"
+          onChange={(event) => setLevelCode(event.target.value as TeachingLevel | '')}
+          hint={teacher && levelCode ? teachingSentence(levelCode) : 'B1 au moins : un professeur enseigne les niveaux inférieurs au sien.'}
+          options={teachingLevels.map((value) => ({ value, label: value }))} />
+        <TextField label="Numéro du certificat" value={certificateNumber} disabled={disabled} maxLength={CERTIFICATE_LIMITS.number} autoComplete="off"
+          spellCheck={false} icon={<Hash size={17} />} onChange={(event) => setNumber(event.target.value)} placeholder="Tel qu’il figure sur le certificat" />
+        <DateField label="Date de délivrance" value={issuedOn} disabled={disabled} max={parisToday()} onChange={(event) => setIssuedOn(event.target.value)} />
       </div>
       <label className={`mn-drop${dragging ? ' is-dragging' : ''}`}
         onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
@@ -259,9 +247,7 @@ export function ExternalCertificateForm({ token, teacher, onSent }: { token: str
         </div>
       )}
       <div className="mn-upload-actions">
-        <button type="submit" className="btn btn-primary" disabled={disabled}>
-          <Upload size={16} aria-hidden="true" /> {sending ? 'Envoi…' : 'Envoyer le certificat'}
-        </button>
+        <SubmitButton busy={Boolean(sending)} busyLabel="Envoi…" icon={<Upload size={16} aria-hidden="true" />}>Envoyer le certificat</SubmitButton>
         {!file && !sending && (
           <button type="button" className="btn btn-ghost" onClick={() => input.current?.click()}>Parcourir…</button>
         )}

@@ -91,6 +91,37 @@ Rien de ce qu’on voit partout dans les interfaces générées : pas d’étinc
      de zoom à la saisie sur iPhone) ; aucune largeur au-delà de l’écran, même pendant une animation (le téléphone
      dézoomerait).
 
+## Formulaires (EVO-148)
+
+Tout nouveau formulaire se construit avec [kit-form.tsx](kit-form.tsx) (styles dans [kit-form.css](kit-form.css)) ; les
+champs natifs restants (`input`, `select`, `textarea`, cases, boutons radio, fichier) prennent le même dessin par la section
+« Champs » de [styles.css](../styles.css). Composants :
+
+| Besoin | Composant | Notes |
+| --- | --- | --- |
+| Champ avec libellé, aide, erreur, succès, compteur | `Field` | `children` en fonction reçoit `id`, `aria-describedby`, `aria-invalid` (contrôle à référence, saisie de code) |
+| Texte, adresse, téléphone, lien | `TextField` | `icon` à gauche, `suffix` (unité) ou `trailing` (bouton) à droite ; `optional` affiche « Facultatif » |
+| Mot de passe | `PasswordField` | bouton « Afficher / Masquer le mot de passe » hors du libellé |
+| Nombre | `NumberField` | boutons moins et plus, `onValue(null)` quand le champ est vidé |
+| Zone de texte | `TextAreaField` | hauteur qui suit le texte (`maxRows`), `showCount` ou `counter` |
+| Liste déroulante | `SelectField` | `options`, `placeholder` (« Choisir… ») |
+| Date, heure, date et heure | `DateField`, `TimeField`, `DateTimeField` | sélecteur natif, aux couleurs du thème |
+| Case à cocher | `Checkbox` | `description`, `card` (case en carte) |
+| Choix exclusif expliqué | `RadioCards`, `RadioList` | vrai bouton radio sur toute la carte ; `badge`, `icon`, `columns` |
+| Interrupteur | `Switch` | `input role="switch"` ; `busy` pendant l'enregistrement |
+| Choix court | `SegmentedField` | `Segmented` avec libellé de champ |
+| Fichier | `FileDrop` | glisser-déposer, aperçu d'une image, « Remplacer », « Retirer », progression |
+| Formulaire en étapes | `FormSteps` | étapes faites cliquables ; sur téléphone, seul le libellé en cours |
+| Groupes, actions | `FormSection`, `FormActions` | actions empilées (principale en haut) sur téléphone |
+| Envoi | `SubmitButton` | `busy` : figé, `aria-busy`, indicateur et `busyLabel` (« Enregistrement… ») |
+
+Règles : un libellé visible par champ (`hideLabel` seulement quand le contexte le dit déjà), « Facultatif » plutôt que
+« (facultatif) » dans le libellé, l'erreur sous le champ (qui passe en `aria-invalid`), l'aide toujours visible ; cibles de
+44 px sur téléphone et tablette ; états focus, désactivé, lecture seule et erreur en clair et en sombre. Les interrupteurs
+propres aux écrans (`.dir-switch`, `.fl-switch`, `.admin-switch`, `.pf-switch`, `.sc-switch`) reprennent le dessin de
+`Switch`. Restent hors du kit : la barre de message et les fenêtres de la messagerie (`features/exchanges/`), les jeux et
+quiz (`features/games/`, `features/live-quiz/`).
+
 ## Règles d’expérience (inchangées)
 
 1. Pas de texte brut en bloc : `ListItem`, `StatCard`, `ProgressRing`, `Bars`, `Sparkline`, `Facts`.

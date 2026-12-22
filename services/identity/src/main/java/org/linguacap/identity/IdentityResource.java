@@ -362,7 +362,16 @@ public class IdentityResource {
                 AdminRights.superAdmin(account) || AdminRights.chief(account) ? account.adminRank() : null,
                 List.copyOf(AdminRights.effective(account)), account.nativeLanguage(),
                 ads(account), phone(account), school(account), analyticsConsent(account), minor(account),
-                teaching(account), classCount(account));
+                teaching(account), classCount(account), pendingValidation(account));
+    }
+
+    /**
+     * EVO-149 : compte ouvert par l'accès immédiat dont l'inscription attend encore l'examen de l'équipe (il sera supprimé
+     * avec ses données s'il est refusé) ; null sinon. Seuls élèves et professeurs s'inscrivent.
+     */
+    private PendingValidation pendingValidation(Account account) {
+        if (signups == null || !account.active() || !account.is("learner") && !account.is("teacher")) return null;
+        return signups.underReview(account.id());
     }
 
     /** Classes actives d'un élève ou d'un professeur (EVO-120) : l'élève voit « Mes classes » dès la première. */
@@ -489,7 +498,18 @@ public class IdentityResource {
                                          com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
                                  TeachingQualification teaching,
                                  // EVO-120 : classes actives du compte (élève ou professeur), 0 sinon.
-                                 int classCount) {}
+                                 int classCount,
+                                 // EVO-149 : inscription à accès immédiat encore à examiner ; absente sinon.
+                                 @com.fasterxml.jackson.annotation.JsonInclude(
+                                         com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                                 PendingValidation pendingValidation) {}
+
+    /**
+     * Inscription encore à examiner d'un compte déjà ouvert (EVO-149) : submittedAt, date de la demande ; source email
+     * (formulaire) ou google (première connexion avec Google). Sans délai : la demande attend la décision de l'équipe ;
+     * refusée, elle supprime le compte et ses données.
+     */
+    public record PendingValidation(String submittedAt, String source) {}
 
     /**
      * Qualification d'un professeur (EVO-109, EVO-110) : level et source (linguaklar ou external) de son meilleur

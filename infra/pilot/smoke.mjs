@@ -3737,11 +3737,14 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   assert.deepEqual([immediateOn.immediateAccess, immediateOn.phoneRequired, immediateOn.phoneAvailable, immediateOn.learner],
     [true, false, false, true], 'Accès immédiat rétabli, téléphone non exigé, SMS non configurés');
   assert.deepEqual(await api('/public/signup-settings'), { learner: true, teacher: true, immediateAccess: true });
-  const immediateRequest = request('immediat');
+  // EVO-149 : inscription sans langue (choisie une seule fois, à l'accueil de l'élève).
+  const immediateRequest = request('immediat', { languageId: undefined });
   await signup(immediateRequest);
   const immediateToken = await followInvitation(immediateRequest.email);
   const immediateMe = await api('/me', immediateToken);
   assert.equal(immediateMe.access.state, 'open', 'Accès immédiat : le compte s’ouvre dès l’adresse vérifiée');
+  assert.deepEqual([immediateMe.pendingValidation?.source, Boolean(immediateMe.pendingValidation?.submittedAt)], ['email', true],
+    'Compte ouvert, encore à valider par l’équipe (bandeau)');
   const openedRequest = await signupOf(immediateRequest.email);
   assert.deepEqual([openedRequest.status, openedRequest.accessOpened, openedRequest.source], ['awaiting_approval', true, 'email'],
     'La demande d’un compte déjà ouvert reste à examiner');
@@ -3750,6 +3753,10 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const confirmedRequest = await post(`/admin/signups/${openedRequest.id}/approve`, admin.token, {});
   assert.equal(confirmedRequest.user.status, 'active');
   assert.equal((await api(`/admin/signups/${openedRequest.id}`, admin.token)).status, 'approved', 'Validation : examen clos');
+  assert.equal((await api('/me', immediateToken)).pendingValidation, undefined, 'Compte validé : plus de bandeau');
+  await runJob('notifications');
+  assert.ok((await api('/notifications?limit=50', immediateToken)).items.some((item) => item.kind === 'account_approved'),
+    'Avis « Votre compte est validé » (identity.signup_approved)');
 
   // EVO-094 : formulaire rempli de nouveau pour une demande pas encore confirmée : rien avant 5 minutes, puis le lien repart.
   const unconfirmed = request('non-confirmee');

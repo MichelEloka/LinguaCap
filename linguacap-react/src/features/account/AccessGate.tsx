@@ -198,6 +198,16 @@ function PendingApproval({ profile, token, onSignOut, signingOut }: { profile: P
           {profile.email && <div><dt>Adresse</dt><dd className="acct-wrap">{profile.email}</dd></div>}
           {signup && <div><dt>{invitedBy ? 'Compte créé' : 'Demande envoyée'}</dt><dd>{formatShortDate(signup.submittedAt)}</dd></div>}
         </dl>
+        {/* EVO-149 : ce que devient le compte sans validation, dit clairement (refus = effacement immédiat, e-mail). */}
+        <div className="pv-notice" role="note">
+          <ShieldCheck size={18} aria-hidden="true" />
+          <div>
+            <strong>{invitedBy ? 'Votre compte doit être validé par l’équipe LinguaKlar' : 'Votre demande doit être validée par l’équipe LinguaKlar'}</strong>
+            <p>{invitedBy
+              ? 'S’il n’est pas validé, votre compte sera supprimé avec ses données. Vous en serez informé par e-mail, de même que la personne qui vous a invité.'
+              : 'Si elle n’est pas validée, votre compte sera supprimé avec ses données. Vous en serez informé par e-mail.'}</p>
+          </div>
+        </div>
         <p className="acct-delay"><Clock3 size={16} aria-hidden="true" />Délai indicatif : quelques jours ouvrés.</p>
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
         <div className="acct-actions">

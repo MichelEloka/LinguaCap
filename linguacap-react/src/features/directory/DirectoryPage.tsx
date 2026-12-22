@@ -15,6 +15,7 @@ import {
 import { Dialog, EmptyState, PageHeading, ProgressBar } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Callout, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
+import { SubmitButton, TextAreaField } from '../../design/kit-form';
 import { languageName } from '../../domain/languages';
 import { parseProfile, requestApi, type Profile, type ProfileV2 } from '../../integration/api';
 import {
@@ -132,23 +133,15 @@ function TeacherSheet({ token, teacher, me, path, pending, onClose, onSent }: {
           <button type="button" className="btn btn-ghost" onClick={() => { setStep('sheet'); setError(''); }} disabled={busy}>
             <ArrowLeft size={17} aria-hidden="true" /> Retour à la fiche
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => void send()} disabled={busy || tooLong}>
-            <Send size={17} aria-hidden="true" /> {busy ? 'Envoi…' : 'Envoyer la demande'}
-          </button>
+          <SubmitButton type="button" onClick={() => void send()} busy={busy} busyLabel="Envoi…" disabled={tooLong}
+            icon={<Send size={17} aria-hidden="true" />}>Envoyer la demande</SubmitButton>
         </div>}>
         <div className="dir-form lc-enter">
-          <div className="dir-field">
-            <label htmlFor={messageId}>Votre message <span className="dir-optional">facultatif</span></label>
-            <textarea id={messageId} rows={5} value={message} maxLength={directoryLimits.message + 50} onChange={(event) => setMessage(event.target.value)}
-              aria-invalid={tooLong} aria-describedby={`${messageId}-help`}
-              placeholder="Présentez-vous en quelques mots : votre projet, vos disponibilités, ce que vous attendez d’un professeur…" />
-            <div className="dir-field-foot">
-              <small id={`${messageId}-help`} className={tooLong ? 'pf-field-error' : undefined}>
-                {tooLong ? `Le message ne doit pas dépasser ${directoryLimits.message} caractères.` : 'Pas d’adresse ni de numéro : les échanges passent par la messagerie de LinguaKlar.'}
-              </small>
-              <span className={`dir-counter${length > directoryLimits.message - 40 ? ' is-near' : ''}`} aria-hidden="true">{length} / {directoryLimits.message}</span>
-            </div>
-          </div>
+          <TextAreaField label="Votre message" optional id={messageId} rows={5} value={message} maxLength={directoryLimits.message + 50}
+            onChange={(event) => setMessage(event.target.value)} counter={{ value: length, max: directoryLimits.message }}
+            error={tooLong ? `Le message ne doit pas dépasser ${directoryLimits.message} caractères.` : undefined}
+            hint={tooLong ? undefined : 'Pas d’adresse ni de numéro : les échanges passent par la messagerie de LinguaKlar.'}
+            placeholder="Présentez-vous en quelques mots : votre projet, vos disponibilités, ce que vous attendez d’un professeur…" />
           <section className="dir-sheet-section" aria-label={`Ce que ${teacher.displayName} verra`}>
             <h3>Ce que {teacher.displayName} verra</h3>
             <Recap name={me.displayName} path={path} message={message} />

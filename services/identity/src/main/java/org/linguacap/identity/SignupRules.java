@@ -11,15 +11,16 @@ import java.util.regex.Pattern;
 import org.linguacap.common.HttpError;
 
 /**
- * Règles de l'inscription publique (EVO-016, Q9), sans accès à la base : testées unitairement. Élève autonome (une
- * langue apprise, ouverte) ou professeur (une à cinq langues enseignées, présentation de 30 à 1 000 caractères, lien
- * professionnel facultatif en https) ; conditions et confidentialité acceptées dans leur version courante ; 15 ans au
- * moins ; jeton anti-robot.
+ * Règles de l'inscription publique (EVO-016, Q9), sans accès à la base : testées unitairement. Nom, adresse, rôle (élève
+ * autonome ou professeur), 15 ans au moins, conditions et confidentialité acceptées dans leur version courante, jeton
+ * anti-robot ; pour un professeur, un lien professionnel facultatif en https. EVO-149 (22/12/2026) : la langue apprise
+ * (élève), les langues enseignées et la présentation (professeur) ne sont plus demandées à l'inscription mais une seule
+ * fois, à la construction du profil (accueil de l'élève, questionnaire du professeur). Elles restent acceptées, et
+ * contrôlées, quand une ancienne interface les envoie encore.
  */
 final class SignupRules {
     /** Corps d'une demande publique : 8 Ko au plus (présentation du professeur et description d'une école, EVO-098). */
     static final int MAX_BODY_BYTES = 8192;
-    static final int MIN_MOTIVATION = 30;
     static final int MAX_MOTIVATION = 1000;
     static final int MAX_LANGUAGES = 5;
     static final int MAX_LINK = 300;
@@ -52,8 +53,8 @@ final class SignupRules {
     private SignupRules() {}
 
     /**
-     * Demande validée et normalisée. learner : languageId ; teacher : languages, motivation et link (ou null) ; school :
-     * intention d'école (EVO-098), ou null.
+     * Demande validée et normalisée. learner : languageId (null depuis EVO-149, choisie à l'accueil) ; teacher : link
+     * (ou null), languages (vide) et motivation (vide) depuis EVO-149 ; school : intention d'école (EVO-098), ou null.
      */
     record SignupForm(String role, String displayName, String email, String languageId, List<String> languages,
                       String motivation, String link, String termsVersion, String privacyVersion, String captchaToken,
@@ -148,14 +149,18 @@ final class SignupRules {
             if (present(body, "languages") || present(body, "motivation") || present(body, "link")) {
                 throw HttpError.badRequest("La présentation et les langues enseignées concernent les professeurs.");
             }
-            String languageId = AccountRules.checkOpenLanguage(text(body, "languageId"), openLanguages);
+            // EVO-149 : langue choisie à l'accueil de l'élève ; une ancienne interface peut encore l'envoyer.
+            String languageId = present(body, "languageId")
+                    ? AccountRules.checkOpenLanguage(text(body, "languageId"), openLanguages) : null;
             return new SignupForm(role, displayName, email, languageId, List.of(), "", null, terms, privacy, token,
                     SchoolRules.checkIntent(body.get("school"), role), analyticsConsent(body));
         }
         if (present(body, "languageId")) {
             throw HttpError.badRequest("Un professeur indique les langues qu’il enseigne.");
         }
-        List<String> languages = checkLanguages(body.get("languages"), openLanguages);
+        // EVO-149 : langues enseignées et présentation demandées au questionnaire du professeur ; facultatives ici.
+        List<String> languages = present(body, "languages") ? checkLanguages(body.get("languages"), openLanguages)
+                : List.of();
         String motivation = checkMotivation(text(body, "motivation"));
         String link = checkLink(text(body, "link"));
         return new SignupForm(role, displayName, email, null, languages, motivation, link, terms, privacy, token,
@@ -188,16 +193,18 @@ final class SignupRules {
         return List.copyOf(new ArrayList<>(languages));
     }
 
-    /** Présentation du professeur : 30 à 1 000 caractères, fins de ligne unifiées, sans caractère de contrôle. */
+    /**
+     * Présentation du professeur envoyée par une ancienne interface (EVO-149 : facultative, vide sinon) : 1 000
+     * caractères au plus, fins de ligne unifiées, sans caractère de contrôle.
+     */
     static String checkMotivation(String motivation) {
         String text = motivation == null ? "" : motivation.replace("\r\n", "\n").replace('\r', '\n')
                 .replaceAll("[ \\t\\u00A0]+\\n", "\n").replaceAll("\\n{3,}", "\n\n").strip();
         if (text.codePoints().anyMatch(point -> point != '\n' && point != '\t' && AccountRules.forbiddenCharacter(point))) {
             throw HttpError.badRequest("La présentation contient des caractères non autorisés.");
         }
-        int length = text.codePointCount(0, text.length());
-        if (length < MIN_MOTIVATION || length > MAX_MOTIVATION) {
-            throw HttpError.badRequest("Présentez-vous en " + MIN_MOTIVATION + " à " + MAX_MOTIVATION + " caractères.");
+        if (text.codePointCount(0, text.length()) > MAX_MOTIVATION) {
+            throw HttpError.badRequest("La présentation doit tenir en " + MAX_MOTIVATION + " caractères.");
         }
         return text;
     }

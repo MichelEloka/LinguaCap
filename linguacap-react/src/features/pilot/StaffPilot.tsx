@@ -153,7 +153,8 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
   return (
     <div className="staff-workspace">
       {teacher.needsOnboarding && (
-        <TeacherOnboarding name={profile.displayName} token={token} initial={teacher.teacherProfile} onDone={teacher.update} />
+        <TeacherOnboarding name={profile.displayName} token={token} initial={teacher.teacherProfile} onDone={teacher.update}
+          pendingValidation={Boolean(profile.pendingValidation)} />
       )}
       {educator && attention.status === 'error' && <ContractsBadge token={token} pathname={pathname} />}
       {profile.role === 'teacher' && <RequestsBadge />}

@@ -144,7 +144,7 @@ tr:hover .admin-open, tr.is-selected .admin-open { color: var(--ink); background
 .admin-danger-button { color: var(--danger); border-color: var(--line-strong); }
 .admin-danger-button:hover:not(:disabled) { color: var(--danger); background: var(--danger-50); border-color: var(--danger); }
 .admin-assign { display: flex; align-items: flex-end; gap: .6rem; }
-.admin-assign > label { flex: 1; min-width: 0; }
+.admin-assign > :is(label, .kit-field) { flex: 1; min-width: 0; }
 .admin-assign > .btn { flex-shrink: 0; }
 .admin-field-label { display: block; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
 .admin-role-picker { display: grid; gap: .45rem; }

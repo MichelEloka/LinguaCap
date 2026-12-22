@@ -2,6 +2,7 @@ import { Headphones, Image as ImageIcon, Plus, Search, Upload } from 'lucide-rea
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Badge, Dialog, EmptyState, PageHeading } from '../../components/ui';
+import { FileDrop, SegmentedField, SubmitButton, TextAreaField, TextField } from '../../design/kit-form';
 import { useDemo } from '../../demo/context';
 import type { MediaAsset } from '../../domain/types';
 import MediaPreview from './MediaPreview';
@@ -84,32 +85,22 @@ function UploadDialog({ close }: { close: () => void }) {
   return (
     <Dialog title="Ajouter un média" onClose={close}>
       <form className="admin-form stack" onSubmit={submit}>
-        <div className="form-grid">
-          <label>Type
-            <select value={kind} onChange={event => {
-              setKind(event.target.value === 'audio' ? 'audio' : 'image');
-              setFile(null);
-              setError('');
-            }}>
-              <option value="image">Image</option>
-              <option value="audio">Audio</option>
-            </select>
-          </label>
-          <label>Titre<input required value={title} onChange={event => setTitle(event.target.value)} maxLength={100} /></label>
-        </div>
-        <label className="admin-upload">
-          <Upload size={20} />
-          <span>Fichier {kind === 'audio' ? 'audio' : 'image'} <small className="muted">· 750 Ko maximum</small></span>
-          <input key={kind} type="file" accept={mimeTypes[kind].join(',')} required onChange={event => setFile(event.target.files?.[0] ?? null)} />
-        </label>
+        <SegmentedField label="Type" value={kind} onChange={(next) => { setKind(next); setFile(null); setError(''); }}
+          options={[{ value: 'image', label: 'Image' }, { value: 'audio', label: 'Audio' }]} />
+        <TextField label="Titre" required value={title} onChange={event => setTitle(event.target.value)} maxLength={100} />
+        <FileDrop key={kind} label={kind === 'audio' ? 'Fichier audio' : 'Image'} accept={mimeTypes[kind].join(',')} maxBytes={maxFileBytes}
+          file={file} onFile={(chosen) => { setFile(chosen); setError(''); }} onReject={setError} busy={loading}
+          icon={kind === 'audio' ? <Headphones size={22} /> : <ImageIcon size={22} />} cta={kind === 'audio' ? 'Choisir un fichier audio' : 'Choisir une image'}
+          hint={kind === 'audio' ? 'MP3, OGG, WAV, WebM ou M4A · 750 Ko au plus.' : 'JPEG, PNG ou WebP · 750 Ko au plus.'} />
         {kind === 'image'
-          ? <label>Texte alternatif<input value={alt} onChange={event => setAlt(event.target.value)} placeholder="Décrivez ce que montre l’image." required maxLength={220} /></label>
-          : <label>Transcription<textarea value={transcript} onChange={event => setTranscript(event.target.value)} rows={3} maxLength={2_000} /></label>}
-        <label>Crédit ou source<input value={credit} onChange={event => setCredit(event.target.value)} maxLength={170} /></label>
+          ? <TextField label="Texte alternatif" value={alt} onChange={event => setAlt(event.target.value)} placeholder="Décrivez ce que montre l’image." required
+            maxLength={220} hint="Lu par les lecteurs d’écran à la place de l’image." />
+          : <TextAreaField label="Transcription" optional value={transcript} onChange={event => setTranscript(event.target.value)} rows={3} maxLength={2_000} showCount />}
+        <TextField label="Crédit ou source" optional value={credit} onChange={event => setCredit(event.target.value)} maxLength={170} />
         {error && <p className="admin-error" role="alert">{error}</p>}
         <div className="admin-form-actions">
           <button type="button" className="btn btn-outline" onClick={close}>Annuler</button>
-          <button type="submit" className="btn btn-primary" disabled={loading}>{loading ? 'Lecture du fichier…' : 'Ajouter à la médiathèque'}</button>
+          <SubmitButton busy={loading} busyLabel="Lecture du fichier…" icon={<Upload size={17} aria-hidden="true" />}>Ajouter à la médiathèque</SubmitButton>
         </div>
       </form>
     </Dialog>

@@ -217,7 +217,7 @@
   html .badge { border-radius: var(--r-full); padding-inline: .6rem; }
   html .icon-button { border-radius: 50%; }
   html .kit-segmented { border-radius: var(--r-full); padding: 3px; }
-  html .kit-segmented button { min-height: 36px; padding-inline: .9rem; border-radius: var(--r-full); }
+  html .kit-segmented button { min-height: 40px; padding-inline: .9rem; border-radius: var(--r-full); }
   html .kit-segmented button[aria-checked="true"] { box-shadow: var(--shadow-sm); }
 
   /* Onglets : pastilles qui défilent, l'onglet ouvert à l'encre. */

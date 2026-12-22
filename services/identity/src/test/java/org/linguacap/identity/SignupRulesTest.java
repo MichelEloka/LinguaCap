@@ -73,6 +73,45 @@ class SignupRulesTest {
         assertEquals("https://www.example.org/jonas", teacher.link());
     }
 
+    /**
+     * EVO-149 : nom, adresse, rôle, âge et textes suffisent ; la langue (élève), les langues enseignées et la
+     * présentation (professeur) se donnent à la construction du profil. Une ancienne interface peut encore les envoyer.
+     */
+    @Test
+    void laLangueEtLaPresentationSontFacultatives() {
+        ObjectNode learner = learner("lea@example.org");
+        learner.remove("languageId");
+        SignupRules.SignupForm form = SignupRules.check(learner, OPEN, TERMS);
+        assertNull(form.languageId());
+        assertEquals(List.of(), form.languages());
+
+        ObjectNode teacher = teacher("jonas@example.org");
+        teacher.remove("languages");
+        teacher.remove("motivation");
+        SignupRules.SignupForm minimal = SignupRules.check(teacher, OPEN, TERMS);
+        assertEquals(List.of(), minimal.languages());
+        assertEquals("", minimal.motivation());
+        assertEquals("https://www.example.org/jonas", minimal.link());
+
+        teacher.remove("link");
+        teacher.putArray("languages");
+        teacher.put("motivation", "  ");
+        SignupRules.SignupForm empty = SignupRules.check(teacher, OPEN, TERMS);
+        assertEquals(List.of(), empty.languages());
+        assertEquals("", empty.motivation());
+        assertNull(empty.link());
+        // Présentation courte d'une ancienne interface : acceptée telle quelle (plus de minimum).
+        assertEquals("Court.", SignupRules.check(teacher("jonas@example.org").put("motivation", " Court. "), OPEN, TERMS)
+                .motivation());
+        // La session (Google) suit les mêmes règles.
+        ObjectNode completion = teacher("jonas@example.org");
+        completion.remove("email");
+        completion.remove("captchaToken");
+        completion.remove("languages");
+        completion.remove("motivation");
+        assertEquals(List.of(), SignupRules.checkCompletion(completion, "jonas@example.org", OPEN, TERMS).languages());
+    }
+
     /** Accord à l'analyse d'utilisation (plan des écoles §9) : facultatif, faux par défaut, booléen seulement. */
     @Test
     void lAccordALAnalyseEstFacultatif() {
@@ -102,7 +141,8 @@ class SignupRulesTest {
         assertEquals(409, refused(learner("lea@example.org").put("termsVersion", "2026-01")));
         assertEquals(400, refused(learner("lea@example.org").put("privacyVersion", "v1")));
         assertEquals(400, refused(teacher("jonas@example.org").put("languageId", "de")));
-        assertEquals(400, refused(teacher("jonas@example.org").put("motivation", "Trop court.")));
+        assertEquals(400, refused(teacher("jonas@example.org").put("motivation", "a".repeat(1001))));
+        assertEquals(400, refused(teacher("jonas@example.org").put("motivation", "Bonjour\u0007")));
         assertEquals(400, refused(teacher("jonas@example.org").put("link", "http://www.example.org")));
         assertEquals(400, refused(teacher("jonas@example.org").put("link", "https://localhost/jonas")));
         assertEquals(400, refused(teacher("jonas@example.org").put("link", "https://moi:secret@example.org/x")));

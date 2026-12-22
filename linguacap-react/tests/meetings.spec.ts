@@ -32,7 +32,7 @@ async function weberAccepts(page: Page) {
   await page.goto(`/espace/eleves/${NORA}?onglet=rencontres&as=professeur`);
   const offer = page.getByRole('region', { name: /Nora Lefèvre propose des rencontres en visio/ });
   await expect(offer).toBeVisible();
-  await offer.getByLabel('Lien de la visio (facultatif)').fill('https://meet.google.com/abc-defg-hij');
+  await offer.getByLabel('Lien de la visio').fill('https://meet.google.com/abc-defg-hij');
   await expect(offer.getByRole('status')).toContainText('Lien reconnu : Google Meet');
   await offer.getByRole('button', { name: 'Accepter' }).click();
   await expect(offer).toHaveCount(0);
@@ -61,10 +61,10 @@ test('élève : invitation après le contrat, « Plus tard », proposition ; le 
   await expect(offer.getByText('Première rencontre : mardi 12 janvier à 18 h')).toBeVisible();
   await expect(offer.getByRole('link', { name: /Créer une réunion Google Meet/ })).toHaveAttribute('href', 'https://meet.google.com/new');
   await expect(offer.getByRole('link', { name: /Créer une réunion Google Meet/ })).toHaveAttribute('target', '_blank');
-  await offer.getByLabel('Lien de la visio (facultatif)').fill('https://exemple.fr/visio');
+  await offer.getByLabel('Lien de la visio').fill('https://exemple.fr/visio');
   await offer.getByRole('button', { name: 'Accepter' }).click();
   await expect(offer.getByRole('alert')).toContainText('Collez le lien d’une visio connue');
-  await offer.getByLabel('Lien de la visio (facultatif)').fill('https://meet.google.com/abc-defg-hij');
+  await offer.getByLabel('Lien de la visio').fill('https://meet.google.com/abc-defg-hij');
   await expect(offer.getByRole('status')).toContainText('Lien reconnu : Google Meet');
   await expect(offer.locator('img')).toHaveCount(0);
   await offer.getByRole('button', { name: 'Accepter' }).click();
@@ -95,7 +95,7 @@ test('professeur : déplacer, annuler avec un motif, suspendre et reprendre ; mo
   await first.getByRole('button', { name: /^Déplacer la rencontre du/ }).click();
   const move = page.getByRole('dialog', { name: 'Déplacer la rencontre' });
   await move.getByLabel('Heure (Paris)').selectOption('19:30');
-  await move.getByLabel('Motif (facultatif)').fill('Conseil de classe');
+  await move.getByLabel('Motif').fill('Conseil de classe');
   await move.getByRole('button', { name: 'Déplacer', exact: true }).click();
   await expect(move).toHaveCount(0);
   await expect(upcoming.getByRole('listitem').first()).toContainText('19 h 30');
@@ -105,7 +105,7 @@ test('professeur : déplacer, annuler avec un motif, suspendre et reprendre ; mo
   const second = upcoming.getByRole('listitem').nth(1);
   await second.getByRole('button', { name: /^Annuler la rencontre du/ }).click();
   const cancel = page.getByRole('dialog', { name: 'Annuler la rencontre ?' });
-  await cancel.getByLabel('Motif (facultatif)').fill('Vacances');
+  await cancel.getByLabel('Motif').fill('Vacances');
   await cancel.getByRole('button', { name: 'Annuler la rencontre' }).click();
   await expect(upcoming.getByRole('listitem').nth(1)).toContainText('Annulée');
   await expect(upcoming.getByRole('listitem').nth(1)).toContainText('Motif : Vacances');
@@ -124,7 +124,7 @@ test('professeur : déplacer, annuler avec un motif, suspendre et reprendre ; mo
   await absent.getByRole('button', { name: /^Modifier le compte rendu/ }).click();
   const report = page.getByRole('dialog', { name: 'Noter la rencontre' });
   await report.getByRole('radio', { name: 'A eu lieu' }).check();
-  await report.getByLabel('Compte rendu (facultatif)').fill('Points travaillés : le datif. À revoir : les prépositions.');
+  await report.getByLabel('Compte rendu').fill('Points travaillés : le datif. À revoir : les prépositions.');
   await report.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(past.getByText('Points travaillés : le datif. À revoir : les prépositions.')).toBeVisible();
 });
@@ -143,8 +143,9 @@ test('compte rendu : noté après la rencontre, lu par l’élève, ses statisti
   await todo.getByRole('button', { name: 'Noter la rencontre du mardi 12 janvier' }).click();
   const dialog = page.getByRole('dialog', { name: 'Noter la rencontre' });
   await expect(dialog.getByRole('radio', { name: 'A eu lieu' })).toBeChecked();
-  await dialog.getByLabel('Compte rendu (facultatif)').fill('Points travaillés : se présenter. À revoir : les nombres.');
-  await expect(dialog.getByText(/^57 \/ 1 000 caractères/)).toBeVisible();
+  await dialog.getByLabel('Compte rendu').fill('Points travaillés : se présenter. À revoir : les nombres.');
+  await expect(dialog.getByText('57 / 1000', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Visible de l’élève (et du suiveur d’un élève de moins de 15 ans).')).toBeVisible();
   await dialog.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByRole('region', { name: 'Rencontres passées' }).getByText('Points travaillés : se présenter. À revoir : les nombres.')).toBeVisible();
 

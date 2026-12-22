@@ -9,6 +9,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bug, CheckCircle2, ImageOff, Info, Lightbulb, MessageSquareWarning, MoreHorizontal, Send, SpellCheck } from 'lucide-react';
 import { Callout, Chip, Drawer } from '../../design/kit';
+import { SubmitButton, TextAreaField } from '../../design/kit-form';
 import { requestApi } from '../../integration/api';
 import { anchorKindLabels, type QuestionAnchor } from '../../integration/exchanges';
 import {
@@ -153,8 +154,8 @@ export function ReportDialog({ token, target, onClose, onSent }: {
       onClose={onClose}
       footer={<>
         <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-        <button type="button" className="btn btn-primary" onClick={() => void submit()} disabled={busy || !text.trim()}>
-          <Send size={16} aria-hidden="true" /> {busy ? 'Envoi…' : 'Envoyer'}</button>
+        <SubmitButton type="button" onClick={() => void submit()} busy={busy} busyLabel="Envoi…" disabled={!text.trim()}
+          icon={<Send size={16} aria-hidden="true" />}>Envoyer</SubmitButton>
       </>}>
       <div className="rp-form">
         <Quoted target={target} />
@@ -172,12 +173,9 @@ export function ReportDialog({ token, target, onClose, onSent }: {
           </div>
           <p className="rp-category-hint" key={category}><Icon size={15} aria-hidden="true" /> {reportCategoryLabels[category].hint}</p>
         </fieldset>
-        <div className="field">
-          <label htmlFor="rp-text">Décrivez le problème</label>
-          <textarea id="rp-text" rows={5} maxLength={reportLimits.text} value={text} autoFocus placeholder={placeholders[category]}
-            aria-describedby="rp-text-count" onChange={(event) => { setText(event.target.value); setError(''); }} />
-          <small id="rp-text-count" className="ex-field-hint">{text.length} / {reportLimits.text.toLocaleString('fr-FR')}</small>
-        </div>
+        <TextAreaField id="rp-text" label="Décrivez le problème" rows={5} maxRows={12} maxLength={reportLimits.text} value={text} autoFocus
+          placeholder={placeholders[category]} counter={{ value: text.length, max: reportLimits.text }}
+          onChange={(event) => { setText(event.target.value); setError(''); }} />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
         <details className="rp-tech">
           <summary><Info size={15} aria-hidden="true" /> <span>Informations jointes : navigateur, taille d’écran, version de l’application</span></summary>

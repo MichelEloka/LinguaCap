@@ -64,17 +64,16 @@ test('vitrine : bouton « Créer un compte », pastille sans « sur invitation �
   await expect(page).toHaveURL(/\/inscription$/);
 });
 
-test('inscription d’un élève : étapes, contrôles, accords, anti-robot simulé, réponse identique, demande vue de l’administration', async ({ page }) => {
+test('inscription d’un élève : trois étapes sans langue, contrôles, accords, compte à valider annoncé, réponse identique', async ({ page }) => {
   await asVisitor(page);
   await page.goto('/?reset=1');
   await signupSteps(page, /J’apprends une langue/);
-  await expect(page.getByRole('heading', { name: 'Quelle langue voulez-vous apprendre ?' })).toBeFocused();
-  // Les langues « Bientôt » sont visibles mais non choisissables.
-  await expect(page.getByRole('radio', { name: /Espagnol/ })).toBeDisabled();
-  await page.getByRole('button', { name: /Continuer/ }).click();
-  await expect(page.getByText('Choisissez la langue que vous voulez apprendre.')).toBeVisible();
-  await page.getByRole('radio', { name: /^Allemand/ }).check();
-  await page.getByRole('button', { name: /Continuer/ }).click();
+  await expect(page.getByRole('navigation', { name: 'Étapes de l’inscription' }).getByRole('listitem')).toHaveCount(3);
+  await expect(page.getByRole('heading', { name: 'Comment vous joindre ?' })).toBeFocused();
+  // EVO-149 : la langue ne se choisit plus à l'inscription, une seule fois à l'ouverture de l'espace.
+  await expect(page.getByRole('radio', { name: /^Allemand/ })).toHaveCount(0);
+  await expect(page.getByText('Votre langue et votre niveau se choisissent une seule fois, à l’ouverture de votre espace.')).toBeVisible();
+  await expect(page.getByText('Vous y recevrez le lien pour choisir votre mot de passe.')).toBeVisible();
 
   await page.getByLabel('Nom affiché').fill('N');
   await page.getByLabel('Adresse e-mail').fill('nina@');
@@ -88,12 +87,15 @@ test('inscription d’un élève : étapes, contrôles, accords, anti-robot simu
   // Récapitulatif, retour en arrière sans perte, accords obligatoires.
   const recap = page.locator('.acct-recap');
   await expect(recap).toContainText('Élève');
-  await expect(recap).toContainText('Allemand');
+  await expect(recap).not.toContainText('Allemand');
   await expect(recap).toContainText('Nina Keller');
   await expect(recap).toContainText('nina.keller@exemple.fr');
   await page.getByRole('button', { name: /^Modifier : Nom affiché/ }).click();
   await expect(page.getByLabel('Nom affiché')).toHaveValue('  Nina   Keller ');
   await page.getByRole('button', { name: /Continuer/ }).click();
+  // Accès immédiat (EVO-095) : la validation par l'équipe et la suppression en cas de refus sont annoncées avant l'envoi.
+  await expect(page.getByRole('note').filter({ hasText: 'Votre compte sera ensuite validé par l’équipe LinguaKlar' }))
+    .toContainText('S’il n’est pas validé, votre compte sera supprimé avec ses données.');
   await expect(page.getByRole('status', { name: 'Vérification anti-robot réussie' })).toBeVisible();
   await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
   await expect(page.getByText('Acceptez les conditions d’utilisation pour continuer.')).toBeVisible();
@@ -109,8 +111,6 @@ test('inscription d’un élève : étapes, contrôles, accords, anti-robot simu
 
   // Une adresse déjà connue reçoit exactement la même réponse (aucune énumération des comptes).
   await signupSteps(page, /J’apprends une langue/);
-  await page.getByRole('radio', { name: /^Allemand/ }).check();
-  await page.getByRole('button', { name: /Continuer/ }).click();
   await page.getByLabel('Nom affiché').fill('Hugo Petit');
   await page.getByLabel('Adresse e-mail').fill('hugo.petit@exemple.fr');
   await page.getByRole('button', { name: /Continuer/ }).click();
@@ -120,29 +120,27 @@ test('inscription d’un élève : étapes, contrôles, accords, anti-robot simu
   await expect(page.getByText(SENT)).toBeVisible();
 });
 
-test('inscription d’un professeur : langues enseignées, présentation de 30 caractères au moins, lien https facultatif', async ({ page }) => {
+test('inscription d’un professeur : ni langues ni présentation, lien https facultatif, demande vue de l’administration', async ({ page }) => {
   await asVisitor(page);
   await page.goto('/?reset=1');
   await page.setViewportSize({ width: 390, height: 844 });
   await signupSteps(page, /J’enseigne/);
-  await expect(page.getByRole('heading', { name: 'Quelles langues enseignez-vous ?' })).toBeVisible();
-  await page.getByRole('button', { name: /Continuer/ }).click();
-  await expect(page.getByText('Choisissez au moins une langue enseignée.')).toBeVisible();
-  await page.getByRole('checkbox', { name: /^Allemand/ }).check();
-  await page.getByRole('button', { name: /Continuer/ }).click();
+  await expect(page.getByRole('heading', { name: 'Comment vous joindre ?' })).toBeVisible();
+  // EVO-149 : langues enseignées et présentation se donnent une seule fois, dans le questionnaire du professeur.
+  await expect(page.getByRole('checkbox', { name: /^Allemand/ })).toHaveCount(0);
+  await expect(page.getByLabel('Présentation')).toHaveCount(0);
+  await expect(page.getByText(/Vos langues enseignées et votre présentation se choisissent une seule fois/)).toBeVisible();
   await page.getByLabel('Nom affiché').fill('Sophie Lang');
   await page.getByLabel('Adresse e-mail').fill('sophie.lang@exemple.fr');
-  await page.getByLabel('Présentation').fill('Professeure d’allemand.');
-  await expect(page.getByText(/Encore \d+ caractères au moins/)).toBeVisible();
-  await page.getByLabel('Lien professionnel (facultatif)').fill('http://exemple.fr');
+  await page.getByLabel('Lien professionnel').fill('http://exemple.fr');
   await page.getByRole('button', { name: /Continuer/ }).click();
-  await expect(page.getByText('Présentez-vous en 30 caractères au moins.')).toBeVisible();
   await expect(page.getByText('Le lien doit commencer par https:// (300 caractères au plus).')).toBeVisible();
-  await page.getByLabel('Présentation').fill('Professeure d’allemand en lycée depuis huit ans, je prépare mes élèves au Goethe-Zertifikat.');
-  await page.getByLabel('Lien professionnel (facultatif)').fill('https://www.exemple.fr/sophie-lang');
+  await expect(page.getByLabel('Lien professionnel')).toHaveAttribute('aria-invalid', 'true');
+  await page.getByLabel('Lien professionnel').fill('https://www.exemple.fr/sophie-lang');
   await page.getByRole('button', { name: /Continuer/ }).click();
   await expect(page.locator('.acct-recap')).toContainText('Professeur');
   await expect(page.locator('.acct-recap')).toContainText('https://www.exemple.fr/sophie-lang');
+  await expect(page.locator('.acct-recap')).not.toContainText('Allemand');
   for (const name of [/J’accepte les conditions/, /J’ai lu la politique/, /J’ai au moins 15 ans/]) await page.getByRole('checkbox', { name }).check();
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
@@ -163,6 +161,9 @@ test('compte en attente de validation : page d’état sans espace, retrait de l
   await expect(page.locator('.acct-summary')).toContainText('Allemand');
   await expect(page.locator('.acct-summary')).toContainText('camille.martin@exemple.fr');
   await expect(page.getByText('Délai indicatif : quelques jours ouvrés.')).toBeVisible();
+  // EVO-149 : la validation par l'équipe et la suppression en cas de refus sont dites clairement.
+  await expect(page.getByRole('note').filter({ hasText: 'Votre demande doit être validée par l’équipe LinguaKlar' }))
+    .toContainText('Si elle n’est pas validée, votre compte sera supprimé avec ses données. Vous en serez informé par e-mail.');
   // Ni cadre, ni navigation, ni cloche.
   await expect(page.getByRole('navigation', { name: 'Sections de l’application' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Notifications/ })).toHaveCount(0);
@@ -188,7 +189,8 @@ test('administration : demandes d’inscription, validation d’un élève puis 
   await expect(page.getByRole('row', { name: /Camille Martin/ })).toHaveCount(0);
   await tabs.getByRole('tab', { name: /Demandes d’inscription/ }).click();
   await expect(page).toHaveURL(/onglet=demandes/);
-  await expect(tabs.getByRole('tab', { name: /Demandes d’inscription/ })).toContainText('4');
+  // Camille, Paul, les comptes invités d'Inès et Sophie, les comptes déjà ouverts de Léon et Mathis (EVO-149).
+  await expect(tabs.getByRole('tab', { name: /Demandes d’inscription/ })).toContainText('6');
   const paul = page.getByRole('button', { name: 'Examiner la demande de Paul Girard' });
   await expect(paul).toContainText('En attente depuis 16 jours');
 
@@ -198,7 +200,7 @@ test('administration : demandes d’inscription, validation d’un élève puis 
   await expect(sheet.getByText(/Conditions d’utilisation/)).toContainText('version 2026-12');
   await sheet.getByRole('radio', { name: 'Avec un professeur' }).click();
   await sheet.getByLabel('Professeur référent').selectOption({ label: 'Marie Weber' });
-  await sheet.getByLabel('Note interne (facultative)').fill('Recommandée par Marie Weber.');
+  await sheet.getByLabel('Note interne').fill('Recommandée par Marie Weber.');
   await sheet.getByRole('button', { name: 'Valider l’inscription' }).click();
   await expect(page.getByText('Inscription de Camille Martin validée : le compte est ouvert.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Examiner la demande de Camille Martin' })).toHaveCount(0);
@@ -210,7 +212,7 @@ test('administration : demandes d’inscription, validation d’un élève puis 
   await paulSheet.getByRole('button', { name: 'Refuser', exact: true }).click();
   await expect(paulSheet.getByRole('button', { name: 'Refuser la demande' })).toBeDisabled();
   await paulSheet.getByLabel('Motif interne').fill('Profil à compléter : aucune expérience vérifiable.');
-  await paulSheet.getByLabel('Message à la personne (facultatif)').fill('Vous pourrez refaire une demande avec un lien vers votre parcours.');
+  await paulSheet.getByLabel('Message à la personne').fill('Vous pourrez refaire une demande avec un lien vers votre parcours.');
   await paulSheet.getByRole('button', { name: 'Refuser la demande' }).click();
   await page.getByRole('dialog', { name: 'Refuser cette demande ?' }).getByRole('button', { name: 'Refuser' }).click();
   await expect(page.getByText('Demande de Paul Girard refusée.')).toBeVisible();
@@ -304,7 +306,7 @@ test('administration : suppression programmée depuis la fiche, liste « Suppres
   await theo.getByRole('button', { name: 'Supprimer définitivement maintenant' }).click();
   const confirm = page.getByRole('dialog', { name: 'Supprimer définitivement maintenant ?' });
   await expect(confirm.getByText('Cette action est définitive', { exact: false })).toBeVisible();
-  await confirm.getByLabel('Motif interne (facultatif)').fill('Demande confirmée par écrit.');
+  await confirm.getByLabel('Motif interne').fill('Demande confirmée par écrit.');
   await confirm.getByRole('button', { name: 'Supprimer définitivement' }).click();
   await expect(page.getByText('Suppression définitive du compte de Théo Garnier lancée.')).toBeVisible();
   // La fiche s'ouvre dans l'onglet « Comptes » : retour à la liste des suppressions.

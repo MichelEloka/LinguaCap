@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle, CalendarClock, CheckCircle2, CircleDashed, ChevronRight, Hourglass, RefreshCw, RotateCcw, Trash2, UserRoundX, XCircle } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { Avatar, Callout, Segmented, SkeletonCard, useToast } from '../../design/kit';
+import { SubmitButton, TextAreaField } from '../../design/kit-form';
 import type { AccountRole } from '../../integration/api';
 import {
   cancellableDeletion, cancelUserDeletion, DELETION_GRACE_DAYS, daysUntil, formatLongDate, openDeletion, scheduleUserDeletion,
@@ -50,16 +51,13 @@ function HastenDialog({ token, userId, name, onClose, onDone }: {
       <div className="admin-confirm">
         <p>Le compte de <strong>{name}</strong> et ses données personnelles sont effacés tout de suite, sans attendre la fin
           du délai. Cette action est définitive : elle ne pourra plus être annulée.</p>
-        <label>Motif interne (facultatif)
-          <textarea rows={2} maxLength={SIGNUP_LIMITS.reasonMax} value={reason} onChange={(event) => setReason(event.target.value)}
-            placeholder="Demande écrite reçue le… (administration seulement)" />
-        </label>
+        <TextAreaField label="Motif interne" optional rows={2} maxLength={SIGNUP_LIMITS.reasonMax} value={reason} showCount
+          onChange={(event) => setReason(event.target.value)} placeholder="Demande écrite reçue le… (administration seulement)" />
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
         <div className="admin-confirm-actions">
           <button type="button" className="btn btn-outline" onClick={onClose}>Garder le délai</button>
-          <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void confirm()}>
-            <Trash2 size={17} aria-hidden="true" /> {busy ? 'Suppression…' : 'Supprimer définitivement'}
-          </button>
+          <SubmitButton type="button" variant="danger" busy={busy} busyLabel="Suppression…" onClick={() => void confirm()}
+            icon={<Trash2 size={17} aria-hidden="true" />}>Supprimer définitivement</SubmitButton>
         </div>
       </div>
     </Dialog>
@@ -364,10 +362,8 @@ export function DeletionSection({ token, user, deletion, self, learners, onChang
                 L’exécution attendra que ses élèves soient confiés à un autre professeur.
               </Callout>
             )}
-            <label>Motif interne
-              <textarea rows={3} required maxLength={SIGNUP_LIMITS.reasonMax} value={reason} onChange={(event) => setReason(event.target.value)}
-                placeholder="Demande reçue par écrit le…, compte inutilisé… (administration seulement)" />
-            </label>
+            <TextAreaField label="Motif interne" rows={3} required maxLength={SIGNUP_LIMITS.reasonMax} value={reason} showCount
+              onChange={(event) => setReason(event.target.value)} placeholder="Demande reçue par écrit le…, compte inutilisé… (administration seulement)" />
             <div className="admin-confirm-actions">
               <button type="button" className="btn btn-ghost" onClick={() => { setComposing(false); setError(''); }}>Annuler</button>
               <button type="submit" className="btn btn-danger" disabled={busy || !reason.trim()}><Trash2 size={17} aria-hidden="true" /> Continuer</button>

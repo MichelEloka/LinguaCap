@@ -10,6 +10,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, MessageSquareQuote, PencilLine, Send, Star, UsersRound } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { Callout, Card, Skeleton, useToast } from '../../design/kit';
+import { SubmitButton, TextAreaField } from '../../design/kit-form';
 import { requestApi } from '../../integration/api';
 import { errorText } from '../onboarding/onboarding-kit';
 import './directory.css';
@@ -158,19 +159,15 @@ export function ReviewDialog({ token, teacherId, teacherName, mine, onClose, onS
           <StarPicker value={rating} onChange={setRating} invalid={touched && rating === null} labelledBy={ratingId} />
           {touched && rating === null && <small className="rv-problem" role="alert">Choisissez une note de 1 à 5 étoiles.</small>}
         </div>
-        <div className="rv-field">
-          <label htmlFor={commentId} className="rv-label">Votre commentaire <span className="rv-optional">facultatif</span></label>
-          <textarea id={commentId} rows={5} value={comment} onChange={(event) => setComment(event.target.value)}
-            placeholder="Ce qui vous aide, ce qui pourrait être mieux…" aria-invalid={tooLong || undefined}
-            aria-describedby={`${commentId}-count`} />
-          <small id={`${commentId}-count`} className={`rv-count${tooLong ? ' is-over' : ''}`}>{length} / {REVIEW_MAX} caractères</small>
-        </div>
+        <TextAreaField label="Votre commentaire" optional id={commentId} rows={5} value={comment} onChange={(event) => setComment(event.target.value)}
+          placeholder="Ce qui vous aide, ce qui pourrait être mieux…" counter={{ value: length, max: REVIEW_MAX }}
+          error={tooLong ? `Le commentaire ne doit pas dépasser ${REVIEW_MAX} caractères.` : undefined} />
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
         <div className="rv-actions">
           <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Annuler</button>
-          <button type="submit" className="btn btn-primary" disabled={busy || tooLong}>
-            <Send size={16} aria-hidden="true" /> {busy ? 'Envoi…' : mine ? 'Enregistrer mon avis' : 'Publier mon avis'}
-          </button>
+          <SubmitButton busy={busy} busyLabel="Envoi…" disabled={tooLong} icon={<Send size={16} aria-hidden="true" />}>
+            {mine ? 'Enregistrer mon avis' : 'Publier mon avis'}
+          </SubmitButton>
         </div>
       </form>
     </Dialog>
@@ -225,16 +222,13 @@ function ReviewItem({ review, moderation }: { review: TeacherReview; moderation?
         <Dialog title="Masquer cet avis ?" onClose={() => setHiding(false)}>
           <div className="rv-form">
             <p className="rv-form-intro">L’avis de {review.author} ne sera plus affiché ni compté dans la moyenne. L’élève verra qu’il est masqué.</p>
-            <label className="rv-field">
-              <span className="rv-label">Motif (gardé par l’administration)</span>
-              <textarea rows={3} value={reason} maxLength={REASON_MAX} onChange={(event) => setReason(event.target.value)} />
-            </label>
+            <TextAreaField label="Motif" hint="Gardé par l’administration." rows={3} value={reason} maxLength={REASON_MAX} showCount
+              onChange={(event) => setReason(event.target.value)} />
             {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
             <div className="rv-actions">
               <button type="button" className="btn btn-outline" onClick={() => setHiding(false)} disabled={busy}>Annuler</button>
-              <button type="button" className="btn btn-danger" onClick={() => void moderate(true)} disabled={busy}>
-                <EyeOff size={16} aria-hidden="true" /> {busy ? 'Masquage…' : 'Masquer l’avis'}
-              </button>
+              <SubmitButton type="button" variant="danger" onClick={() => void moderate(true)} busy={busy} busyLabel="Masquage…"
+                icon={<EyeOff size={16} aria-hidden="true" />}>Masquer l’avis</SubmitButton>
             </div>
           </div>
         </Dialog>

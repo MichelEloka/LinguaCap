@@ -104,6 +104,9 @@
 .lo-failure { width: min(100%, 820px); margin: 0 auto; padding: clamp(1.75rem, 5vh, 3rem) clamp(1.25rem, 4vw, 3rem) 0; }
 .lo-failure .kit-callout > div { display: grid; justify-items: start; gap: .5rem; }
 .lo-failure + .lo-scene .jq-stage { padding-top: 1.25rem; }
+/* Compte à valider par l'équipe (EVO-149) : le message au-dessus de la première étape. */
+.lo-validation { width: min(100%, 820px); margin: 0 auto; padding: clamp(1.25rem, 4vh, 2.25rem) clamp(1.25rem, 4vw, 3rem) 0; }
+.lo-validation + .lo-scene .jq-stage { padding-top: 1.25rem; }
 
 .lo-note { display: flex; align-items: flex-start; gap: .5rem; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
 .lo-note svg { flex: 0 0 auto; margin-top: .15rem; color: var(--muted); }
@@ -454,7 +457,7 @@
 @media (max-width: 860px) {
   .lo-quiz-head { padding-top: 1.25rem; }
   .lo-quiz .jq-stage { padding-top: .75rem; }
-  .lo-failure { padding-top: 1.25rem; }
+  .lo-failure, .lo-validation { padding-top: 1.25rem; }
   .lo-test-intro { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {

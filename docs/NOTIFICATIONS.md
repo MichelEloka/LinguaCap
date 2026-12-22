@@ -55,6 +55,7 @@ Une catégorie masquée disparaît de la cloche, des vignettes et de l’apparei
 | Événement | Genre | Catégorie | Avis | Vignette | Appareil | Lien | Texte poussé |
 |---|---|---|---|---|---|---|---|
 | Compte invité validé (à la personne invitée) | `account_approved` | `account` | oui | 6 s | oui | `/espace` | avis |
+| Inscription validée par l’équipe (au titulaire : compte ouvert, ou compte déjà ouvert par l’accès immédiat rendu définitif, EVO-149) | `account_approved` | `account` | oui | 6 s | oui | `/espace` | avis |
 | Compte invité validé, refusé ou retiré (à qui l’a invité, à l’élève d’un suiveur invité) | `account_invitation_approved`, `account_invitation_rejected`, `account_invitation_withdrawn` | `account` | oui | 6 s | oui | élèves, école, suiveurs ou tests selon l’invitation | avis |
 | Compte réactivé par l’équipe | `account_enabled` | `account` | oui | 6 s | oui | `/espace` | avis |
 | Suppression du compte programmée ou annulée par l’équipe | `account_deletion_scheduled`, `account_deletion_cancelled` | `account` | oui | 6 s | oui | `/espace/profil` | avis |

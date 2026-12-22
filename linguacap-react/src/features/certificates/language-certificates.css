@@ -67,6 +67,7 @@
 @media (max-width: 620px) {
   .lcert-fields { grid-template-columns: minmax(0, 1fr); }
   .lcert-form .mn-upload-actions .btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  .lcert-form .mn-upload-actions .kit-submit { flex-basis: 100%; }
 }
 
 /* ---------- Devenir professeur ---------- */

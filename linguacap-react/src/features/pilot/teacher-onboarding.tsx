@@ -19,6 +19,8 @@ import {
 } from '../journey';
 import './teacher-onboarding.css';
 import { useLiveTick } from '../../integration/live';
+import { TextAreaField } from '../../design/kit-form';
+import { PendingValidationNotice } from '../account/PendingValidationBanner';
 
 type ProfileWithTeacher = Profile & { teacherProfile?: TeacherProfile | null };
 
@@ -223,8 +225,13 @@ function Classroom({ count }: { count: number | null }) {
   );
 }
 
-export function TeacherOnboarding({ name, token, initial, onDone }: {
-  name: string; token: string; initial: TeacherProfile | null; onDone: (profile: TeacherProfile) => void;
+/**
+ * Questionnaire d'accueil du professeur. EVO-149 : seul endroit où se choisissent les langues enseignées et la présentation
+ * (plus demandées à l'inscription) ; la présentation est proposée à chaque premier accueil, carte publique ou non.
+ * `pendingValidation` : compte ouvert en attendant la validation de l'équipe (message dès l'accueil).
+ */
+export function TeacherOnboarding({ name, token, initial, onDone, pendingValidation = false }: {
+  name: string; token: string; initial: TeacherProfile | null; onDone: (profile: TeacherProfile) => void; pendingValidation?: boolean;
 }) {
   const toast = useToast();
   const navigate = useNavigate();
@@ -249,7 +256,9 @@ export function TeacherOnboarding({ name, token, initial, onDone }: {
   const readyKey = readyLevels.join();
   const baseQuestions = updating && initial ? missingPreferences(initial) : firstTimeQuestions;
   const showCard = answers.acceptingNewStudents === true;
-  const askBio = showCard && (!updating || baseQuestions.includes('availability'));
+  // Premier accueil : la présentation est toujours proposée (EVO-149, plus demandée à l'inscription) ; ensuite, seulement
+  // avec la question de disponibilité, pour une carte publique.
+  const askBio = !updating || (showCard && baseQuestions.includes('availability'));
   const questions: QuestionId[] = askBio ? [...baseQuestions, 'bio'] : [...baseQuestions];
   const steps: StepId[] = ['welcome', ...questions, 'summary'];
   const index = steps.indexOf(step);
@@ -360,7 +369,7 @@ export function TeacherOnboarding({ name, token, initial, onDone }: {
     ['learners', 'Élèves envisagés', answers.maxLearners ? `Jusqu’à ${answers.maxLearners}` : 'À préciser'],
     ['delay', 'Délai de correction', answers.gradingDelayHours ? gradingDelayLabels[answers.gradingDelayHours] : 'À préciser'],
   ];
-  if (showCard) summaryRows.push(['bio', 'Présentation', answers.bio.trim() || 'Aucune pour le moment']);
+  if (showCard || askBio) summaryRows.push(['bio', 'Présentation', answers.bio.trim() || 'Aucune pour le moment']);
 
   const content: Record<StepId, { eyebrow: string; title: string; lead: string; body: ReactNode }> = {
     welcome: {
@@ -373,7 +382,9 @@ export function TeacherOnboarding({ name, token, initial, onDone }: {
             <li><span><Languages size={20} aria-hidden="true" /></span><div><strong>Vos langues et vos niveaux</strong><small>Pour inviter des élèves dans la bonne langue.</small></div></li>
             <li><span><Users size={20} aria-hidden="true" /></span><div><strong>Votre disponibilité</strong><small>Pour adapter votre espace à vos besoins.</small></div></li>
             <li><span><PencilLine size={20} aria-hidden="true" /></span><div><strong>La construction des cours</strong><small>Vous choisissez qui prépare vos cours.</small></div></li>
+            <li><span><Eye size={20} aria-hidden="true" /></span><div><strong>Votre présentation</strong><small>Quelques lignes pour vos élèves et pour l’équipe LinguaKlar.</small></div></li>
           </ul>
+          {pendingValidation && <PendingValidationNotice when="welcome" role="teacher" />}
           <p className="tob-welcome-meta"><Clock3 size={15} aria-hidden="true" /> Environ deux minutes · tout reste modifiable ensuite</p>
         </div>
       ),
@@ -463,14 +474,15 @@ export function TeacherOnboarding({ name, token, initial, onDone }: {
     },
     bio: {
       eyebrow: '', title: 'Présentez-vous en quelques mots',
-      lead: 'Votre parcours, votre façon d’enseigner, ce qui vous plaît dans la langue : quelques lignes suffisent. Facultatif.',
+      lead: showCard
+        ? 'Votre parcours, votre façon d’enseigner, ce qui vous plaît dans la langue : quelques lignes suffisent. Facultatif.'
+        : 'Votre parcours et votre façon d’enseigner, en quelques lignes : vos élèves la liront, et elle aide l’équipe LinguaKlar à valider votre profil. Facultatif.',
       body: (
         <div className="tob-presentation">
           <div className="tob-bio">
-            <label htmlFor={bioId} className="sr-only">Courte présentation</label>
-            <textarea id={bioId} rows={6} maxLength={MAX_BIO} value={answers.bio} onChange={(event) => set({ bio: event.target.value })}
+            <TextAreaField label="Courte présentation" hideLabel id={bioId} rows={6} maxRows={12} maxLength={MAX_BIO} value={answers.bio}
+              counter={{ value: answers.bio.length, max: MAX_BIO }} onChange={(event) => set({ bio: event.target.value })}
               placeholder="Professeure d’allemand depuis dix ans, j’aime faire parler mes élèves dès la première séance…" />
-            <small className={answers.bio.length > MAX_BIO - 40 ? 'is-near' : undefined}>{answers.bio.length} / {MAX_BIO}</small>
           </div>
           <div className="tob-scene-preview">
             <TeacherCard name={name} answers={answers} revealed={revealed} focus="bio" compact />

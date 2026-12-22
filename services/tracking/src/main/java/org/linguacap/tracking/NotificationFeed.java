@@ -914,6 +914,7 @@ class NotificationFeed {
     /** Avis d'un événement selon les règles établies avant EVO-146 (voir {@link #avis}). */
     private static List<Avis> known(Event event, Contacts contacts, Lookup lookup) {
         if (TESTER_GRANTED.equals(event.type())) return testerGranted(event);
+        if (SIGNUP_APPROVED.equals(event.type())) return signupApproved(event);
         if (event.type().startsWith(INVITED_ACCOUNT)) return invitedAccount(event);
         if (event.type().startsWith(IDENTITY_CHECK)) return identityCheck(event);
         if (event.type().startsWith(SCHOOL_EVENT)) return school(event, lookup);
@@ -1618,6 +1619,29 @@ class NotificationFeed {
         UUID actor = actor(data);
         avis.removeIf(item -> item.recipientId().equals(by) || item.recipientId().equals(actor));
         return avis;
+    }
+
+    // --- Inscription validée par l'administration (EVO-149) -------------------------------------------------------
+
+    static final String SIGNUP_APPROVED = "identity.signup_approved";
+
+    /**
+     * Inscription validée (catégorie account, jamais masquable) : le titulaire du compte ({@code account_approved}, même
+     * genre qu'un compte invité validé). {@code opened} faux : compte déjà ouvert par l'accès immédiat, qui ne risque
+     * plus d'être supprimé ; vrai : l'espace vient de s'ouvrir. Jamais l'administrateur auteur.
+     */
+    static List<Avis> signupApproved(Event event) {
+        JsonNode data = event.data();
+        UUID account = data == null ? null : uuid(data.path("userId"));
+        if (account == null) account = event.subjectId();
+        if (account == null || data == null) return List.of();
+        UUID by = uuid(data.path("by"));
+        if (account.equals(by) || account.equals(actor(data))) return List.of();
+        boolean opened = data.path("opened").asBoolean(false);
+        return List.of(new Avis(account, "account_approved", "Votre compte est validé", opened
+                ? "Bienvenue sur LinguaKlar : votre espace est ouvert."
+                : "L’équipe LinguaKlar a vérifié votre inscription : votre compte est définitivement ouvert.",
+                "/espace", null));
     }
 
     // --- Testeurs (EVO-058) -------------------------------------------------------------------------------------------

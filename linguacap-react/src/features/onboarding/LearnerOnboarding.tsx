@@ -27,6 +27,7 @@ import { StepObjective } from './step-objective';
 import { StepDays } from './step-days';
 import { StepPlanning } from './step-planning';
 import { StepStart } from './step-start';
+import { PendingValidationNotice } from '../account/PendingValidationBanner';
 import './learner-onboarding.css';
 
 const order: OnboardingStepId[] = ['language', 'placement', 'result', 'objective', 'days', 'planning', 'start'];
@@ -72,8 +73,10 @@ function SceneLoading({ label }: { label: string }) {
   );
 }
 
-export function LearnerOnboarding({ token, name, state, reload }: {
+export function LearnerOnboarding({ token, name, state, reload, pendingValidation = false }: {
   token: string; name: string; state: OnboardingState; reload: () => Promise<OnboardingState | null>;
+  /** Compte ouvert en attendant la validation de l'équipe (EVO-149) : le message s'affiche à l'étape de la langue. */
+  pendingValidation?: boolean;
 }) {
   const { '*': splat = '' } = useParams();
   const navigate = useNavigate();
@@ -265,6 +268,7 @@ export function LearnerOnboarding({ token, name, state, reload }: {
             </Callout>
           </div>
         )}
+        {pendingValidation && step === 'language' && <div className="lo-validation"><PendingValidationNotice when="welcome" role="learner" /></div>}
         <SceneTransition sceneKey={ready ? step : 'loading'} direction={direction}>{scene}</SceneTransition>
       </JourneyShell>
     </SceneContext.Provider>

@@ -2,11 +2,12 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import {
-  BadgeCheck, CalendarX2, Database, Download, Eye, EyeOff, KeyRound, LaptopMinimal, Lightbulb, LockKeyhole, LogOut, Mail, MailCheck, MailWarning,
+  BadgeCheck, CalendarX2, Database, Download, KeyRound, LaptopMinimal, Lightbulb, LockKeyhole, LogOut, Mail, MailCheck, MailWarning,
   MonitorSmartphone, MoonStar, PencilLine, Send, ShieldCheck, Trash2,
 } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { Callout, Card, Drawer, SkeletonCard, useToast } from '../../design/kit';
+import { PasswordField as KitPasswordField, SubmitButton, TextField } from '../../design/kit-form';
 import { authLinkParams } from '../../app/config';
 import { createReauthClient, supabase, type ProfileV2 } from '../../integration/api';
 import { deactivateMyAccount, DELETION_GRACE_DAYS, downloadMyData, formatLongDate, requestMyDeletion } from '../../integration/account';
@@ -334,24 +335,13 @@ function returnNotice(user: User | null): Notice {
   return { tone: 'success', title: 'Adresse confirmée', text: `Vous vous connectez désormais avec ${user?.email ?? 'votre nouvelle adresse'}.` };
 }
 
-/** Champ de mot de passe avec bouton d'affichage, hors du libellé pour garder un nom accessible exact. */
+/** Champ de mot de passe du kit (bouton d'affichage hors du libellé : nom accessible exact). */
 function PasswordField({ label, value, onChange, autoComplete, describedBy }: {
   label: string; value: string; onChange: (value: string) => void; autoComplete: string; describedBy?: string;
 }) {
-  const id = useId();
-  const [visible, setVisible] = useState(false);
   return (
-    <div className="pf-field">
-      <label htmlFor={id}>{label}</label>
-      <div className="pf-password">
-        <input id={id} type={visible ? 'text' : 'password'} autoComplete={autoComplete} value={value} required aria-describedby={describedBy}
-          onChange={(event) => onChange(event.target.value)} />
-        <button type="button" className="pf-reveal" onClick={() => setVisible(!visible)} aria-pressed={visible}
-          aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>
-          {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-        </button>
-      </div>
-    </div>
+    <KitPasswordField label={label} autoComplete={autoComplete} value={value} required aria-describedby={describedBy}
+      icon={<LockKeyhole size={17} />} onChange={(event) => onChange(event.target.value)} />
   );
 }
 
@@ -386,13 +376,14 @@ function EmailDrawer({ current, onClose, onSent }: { current: string; onClose: (
     <Drawer title="Changer d’adresse e-mail" description={`Adresse actuelle : ${current}`} onClose={onClose}
       footer={<>
         <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-        <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>{busy ? 'Envoi…' : 'Envoyer les deux liens'}</button>
+        <SubmitButton form={formId} busy={busy} busyLabel="Envoi…" icon={<Send size={17} aria-hidden="true" />}>Envoyer les deux liens</SubmitButton>
       </>}>
       <form id={formId} className="pf-form" onSubmit={submit} noValidate>
-        <label className="field">Nouvelle adresse<input type="email" autoComplete="email" required value={address} placeholder="prenom.nom@exemple.fr"
-          onChange={(event) => setAddress(event.target.value)} /></label>
-        <label className="field">Confirmer la nouvelle adresse<input type="email" autoComplete="off" required value={again}
-          onChange={(event) => setAgain(event.target.value)} onPaste={(event) => event.preventDefault()} /></label>
+        <TextField label="Nouvelle adresse" type="email" autoComplete="email" inputMode="email" required value={address} placeholder="prenom.nom@exemple.fr"
+          icon={<Mail size={17} />} onChange={(event) => setAddress(event.target.value)} />
+        <TextField label="Confirmer la nouvelle adresse" type="email" autoComplete="off" inputMode="email" required value={again}
+          icon={<Mail size={17} />} hint="Saisissez-la de nouveau, sans la coller."
+          onChange={(event) => setAgain(event.target.value)} onPaste={(event) => event.preventDefault()} />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
       </form>
       <ol className="pf-steps" aria-label="Étapes du changement d’adresse">
@@ -462,9 +453,9 @@ function PasswordDrawer({ email, onClose, onChanged }: { email: string; onClose:
     <Drawer title="Changer de mot de passe" description="Votre mot de passe actuel confirme que c’est bien vous." onClose={onClose}
       footer={<>
         <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-        <button type="submit" form={formId} className="btn btn-primary" disabled={busy || !ready || code === ''}>
-          {busy ? 'Vérification…' : code !== null ? 'Confirmer avec le code' : 'Changer le mot de passe'}
-        </button>
+        <SubmitButton form={formId} busy={busy} busyLabel="Vérification…" disabled={!ready || code === ''} icon={<KeyRound size={17} aria-hidden="true" />}>
+          {code !== null ? 'Confirmer avec le code' : 'Changer le mot de passe'}
+        </SubmitButton>
       </>}>
       <form id={formId} className="pf-form" onSubmit={submit} noValidate>
         {/* Nom d'utilisateur caché : les gestionnaires de mots de passe rattachent ainsi le nouveau mot de passe au bon compte. */}
@@ -480,7 +471,8 @@ function PasswordDrawer({ email, onClose, onChanged }: { email: string; onClose:
         {code !== null && (
           <div className="pf-code">
             <Callout tone="info" title="Confirmez avec le code reçu">Pour votre sécurité, un code vient d’être envoyé à {email}.</Callout>
-            <label className="field">Code reçu par e-mail<input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(event) => setCode(event.target.value)} /></label>
+            <TextField label="Code reçu par e-mail" inputMode="numeric" autoComplete="one-time-code" value={code} inputClassName="pf-code-input"
+              onChange={(event) => setCode(event.target.value)} />
           </div>
         )}
         {error && <p className="inline-message warning" role="alert">{error}</p>}
@@ -567,10 +559,10 @@ function DeletionDrawer({ email, teacher, exporting, onExport, onClose, onSchedu
         <p className="acct-when"><CalendarX2 size={16} aria-hidden="true" />Votre espace se ferme dès la demande ; tout est effacé le {date}.</p>
         <form id={formId} className="pf-form" onSubmit={submit} noValidate>
           <input type="email" autoComplete="username" value={email} readOnly hidden />
-          <label className="field">Tapez votre adresse e-mail pour confirmer
-            <input type="email" autoComplete="off" value={typed} placeholder={email} onChange={(event) => setTyped(event.target.value)}
-              onPaste={(event) => event.preventDefault()} aria-invalid={typed !== '' && !matches} />
-          </label>
+          <TextField label="Tapez votre adresse e-mail pour confirmer" type="email" autoComplete="off" inputMode="email" value={typed} placeholder={email}
+            icon={<Mail size={17} />} onChange={(event) => setTyped(event.target.value)} onPaste={(event) => event.preventDefault()}
+            error={typed !== '' && !matches ? 'L’adresse ne correspond pas à celle de votre compte.' : undefined}
+            success={matches ? 'Adresse confirmée.' : undefined} />
           <PasswordField label="Mot de passe" autoComplete="current-password" value={password} onChange={setPassword} />
           {error && <p className="inline-message warning" role="alert">{error}</p>}
         </form>
