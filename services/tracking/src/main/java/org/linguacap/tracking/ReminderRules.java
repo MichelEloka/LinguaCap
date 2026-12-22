@@ -95,6 +95,40 @@ final class ReminderRules {
         return !time.isBefore(EVENING) && time.isBefore(NIGHT);
     }
 
+    /**
+     * Rappel des cartes réglé par l'élève (EVO-124) : heure de Paris de 7 h à 21 h (18 h par défaut), désactivable ;
+     * l'avis part dans la plage [heure, heure + 3). La passe du soir tourne donc de 7 h à minuit.
+     */
+    static final int DEFAULT_CARDS_HOUR = 18;
+    static final LocalTime FIRST_CARDS_HOUR = LocalTime.of(7, 0);
+
+    static boolean eveningPass(ZonedDateTime paris) {
+        return !paris.toLocalTime().isBefore(FIRST_CARDS_HOUR);
+    }
+
+    /** Rappel des cartes dû à cette heure pour cet élève : activé et dans [heure, heure + 3). */
+    static boolean cardsWindow(ZonedDateTime paris, boolean enabled, int hour) {
+        int now = paris.getHour();
+        return enabled && now >= hour && now < Math.min(24, hour + 3);
+    }
+
+    /**
+     * Heure où revérifier l'élève aujourd'hui (rappel des cartes à son heure, contrats et série à 18 h), ou null quand
+     * tout est décidé pour la journée.
+     */
+    static Integer nextCheck(ZonedDateTime paris, boolean enabled, int hour) {
+        int now = paris.getHour();
+        Integer next = null;
+        if (enabled && now < hour) next = hour;
+        if (now < EVENING.getHour()) next = next == null ? EVENING.getHour() : Math.min(next, EVENING.getHour());
+        return next;
+    }
+
+    /** Genre de la vérification « en attente jusqu'à telle heure » : cards_wait_ suivi d'une lettre (a = 0 h). */
+    static String waitKind(int hour) {
+        return "cards_wait_" + (char) ('a' + Math.max(0, Math.min(23, hour)));
+    }
+
     /** Point du jour du personnel : du lundi au vendredi, de 8 h à 18 h. */
     static boolean staffWindow(ZonedDateTime paris) {
         DayOfWeek day = paris.getDayOfWeek();

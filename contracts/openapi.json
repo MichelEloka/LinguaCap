@@ -15655,6 +15655,706 @@
           }
         }
       }
+    },
+    "/learning/games": {
+      "get": {
+        "operationId": "getGames",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Accueil des jeux : records, mot mystère, défis en cours (élève, lot B)",
+        "responses": {
+          "200": {
+            "description": "Jeux",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GamesOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/games/{game}/rounds": {
+      "post": {
+        "operationId": "startGameRound",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameKindPath"
+          }
+        ],
+        "summary": "Ouvrir une manche (201 ; 200 si clientId est rejoué)",
+        "description": "409 « Terminez quelques leçons pour débloquer ce jeu. », défi clos ou refusé. Le jeton de l’utilisateur est relayé (sons de l’Écoute).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameRoundRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Manche ouverte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameRound"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Manche déjà ouverte (rejeu)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameRound"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/games/rounds/{roundId}/answers": {
+      "post": {
+        "operationId": "checkGameSentence",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameRoundIdPath"
+          }
+        ],
+        "summary": "Phrase en désordre : vérifier une phrase (2 essais)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentenceAnswerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vérification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentenceCheck"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/games/rounds/{roundId}/finish": {
+      "post": {
+        "operationId": "finishGameRound",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameRoundIdPath"
+          }
+        ],
+        "summary": "Terminer une manche : score recalculé par le serveur (rejouable)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameFinishRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Résultat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/games/rounds/{roundId}/abandon": {
+      "post": {
+        "operationId": "abandonGameRound",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameRoundIdPath"
+          }
+        ],
+        "summary": "Abandonner une manche ouverte",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Manche abandonnée"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/games/history": {
+      "get": {
+        "operationId": "getGameHistory",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameQuery"
+          },
+          {
+            "$ref": "#/components/parameters/GameHistoryLimitQuery"
+          }
+        ],
+        "summary": "Dernières manches terminées",
+        "responses": {
+          "200": {
+            "description": "Manches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/games/mystery/today": {
+      "get": {
+        "operationId": "getMysteryToday",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Mot mystère du jour (le même pour toute l’école)",
+        "responses": {
+          "200": {
+            "description": "Partie du jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MysteryState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/games/mystery/guesses": {
+      "post": {
+        "operationId": "guessMystery",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Proposer un mot (vérifié par le serveur, 6 essais)",
+        "description": "400 « Le mot doit avoir N lettres (a à z, ä, ö, ü, ß). » ; 409 si le jour est déjà joué.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MysteryGuessRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Partie du jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MysteryState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/challenges": {
+      "get": {
+        "operationId": "getChallenges",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ChallengeBoxQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ChallengeStatusQuery"
+          }
+        ],
+        "summary": "Défis reçus ou envoyés",
+        "responses": {
+          "200": {
+            "description": "Défis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createChallenge",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Lancer un défi (201 ; 200 si clientId est rejoué)",
+        "description": "Débits : 10 défis par jour pour un élève, dont 2 vers une classe ; 20 ouverts au plus (409).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChallengeCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Défi lancé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Défi déjà lancé (rejeu)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/challenges/recipients": {
+      "get": {
+        "operationId": "getChallengeRecipients",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Destinataires possibles d’un défi",
+        "responses": {
+          "200": {
+            "description": "Destinataires",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeRecipients"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/challenges/{challengeId}": {
+      "get": {
+        "operationId": "getChallenge",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ChallengeIdPath"
+          }
+        ],
+        "summary": "Détail d’un défi (auteur, participants, professeurs du périmètre)",
+        "responses": {
+          "200": {
+            "description": "Défi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/challenges/{challengeId}/decline": {
+      "post": {
+        "operationId": "declineChallenge",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ChallengeIdPath"
+          }
+        ],
+        "summary": "Refuser un défi reçu",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Défi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/challenges/{challengeId}/cancel": {
+      "post": {
+        "operationId": "cancelChallenge",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ChallengeIdPath"
+          }
+        ],
+        "summary": "Annuler son défi tant que personne n’a joué",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Défi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/leaderboards": {
+      "get": {
+        "operationId": "getSchoolLeaderboard",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/GameQuery"
+          },
+          {
+            "$ref": "#/components/parameters/GamePeriodQuery"
+          }
+        ],
+        "summary": "Classement d’un jeu dans une école (Suivi)",
+        "description": "409 « Le classement est désactivé dans cette école. » ou école suspendue.",
+        "responses": {
+          "200": {
+            "description": "Classement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameBoard"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/leaderboards": {
+      "get": {
+        "operationId": "getClassLeaderboard",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "name": "classId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "example": "9c3b5e7c-4d60-4b82-8c3d-1e2f4a5b6c73",
+            "description": "Classe (lot A)."
+          },
+          {
+            "$ref": "#/components/parameters/GameQuery"
+          },
+          {
+            "$ref": "#/components/parameters/GamePeriodQuery"
+          }
+        ],
+        "summary": "Classement d’un jeu dans une classe (Suivi, classes du lot A)",
+        "responses": {
+          "200": {
+            "description": "Classement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameBoard"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/games/scopes": {
+      "get": {
+        "operationId": "getGameScopes",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Périmètres des classements de l’appelant (école, classes)",
+        "responses": {
+          "200": {
+            "description": "Périmètres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameScopes"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -16809,6 +17509,97 @@
           ]
         },
         "description": "pending par défaut (les plus anciennes d’abord) ; un autre état ou all : les plus récentes d’abord. 200 demandes au plus."
+      },
+      "GameKindPath": {
+        "name": "game",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/RoundGameId"
+        },
+        "example": "memory",
+        "description": "Jeu qui s’ouvre par une manche (lot B)."
+      },
+      "GameRoundIdPath": {
+        "name": "roundId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "7a3c1e5b-2d4f-4a6b-8c0d-1e2f3a4b5c6d",
+        "description": "Manche d’un jeu (lot B)."
+      },
+      "ChallengeIdPath": {
+        "name": "challengeId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "8b4d2f6c-3e5a-4b7c-9d1e-2f3a4b5c6d7e",
+        "description": "Défi (lot B)."
+      },
+      "GameQuery": {
+        "name": "game",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/GameId"
+        },
+        "description": "Jeu (memory par défaut pour un classement)."
+      },
+      "GamePeriodQuery": {
+        "name": "period",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "week",
+            "all",
+            "day"
+          ],
+          "default": "week"
+        },
+        "description": "Semaine (lundi, Paris), depuis toujours, ou jour (mot mystère)."
+      },
+      "GameHistoryLimitQuery": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20
+        }
+      },
+      "ChallengeBoxQuery": {
+        "name": "box",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "received",
+            "sent"
+          ],
+          "default": "received"
+        }
+      },
+      "ChallengeStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "open",
+            "closed"
+          ],
+          "default": "open"
+        }
       }
     },
     "responses": {
@@ -29886,9 +30677,10 @@
           "directory",
           "reminder",
           "feedback",
-          "school"
+          "school",
+          "game"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif). game_* (lot B, EVO-121) : game_challenge_received (destinataires d’un défi), game_challenge_beaten (auteur), game_challenge_reminder (24 heures avant l’échéance), game_challenge_closed (auteur et participants)."
       },
       "Notification": {
         "type": "object",
@@ -30014,7 +30806,7 @@
           "muted": {
             "type": "array",
             "uniqueItems": true,
-            "maxItems": 11,
+            "maxItems": 13,
             "items": {
               "$ref": "#/components/schemas/NotificationCategory"
             },
@@ -31201,6 +31993,33 @@
               "$ref": "#/components/schemas/ReviewCard"
             },
             "description": "Cartes à présenter, dans l’ordre."
+          },
+          "session": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "minutes",
+                  "cards"
+                ],
+                "properties": {
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 60
+                  },
+                  "cards": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 50
+                  }
+                },
+                "description": "Séance minutée (EVO-124) : sans limit, nombre de cartes tiré de la durée médiane d’une carte."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -31351,8 +32170,77 @@
             "items": {
               "$ref": "#/components/schemas/CardFacet"
             }
+          },
+          "sessionMinutes": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 60,
+                "description": "null : sans limite."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewOrder": {
+            "type": "string",
+            "enum": [
+              "due",
+              "random",
+              "level"
+            ],
+            "default": "due"
+          },
+          "newPosition": {
+            "type": "string",
+            "enum": [
+              "after",
+              "mixed",
+              "before"
+            ],
+            "default": "after"
+          },
+          "newOrder": {
+            "type": "string",
+            "enum": [
+              "course",
+              "random"
+            ],
+            "default": "course"
+          },
+          "retention": {
+            "type": "number",
+            "enum": [
+              0.8,
+              0.85,
+              0.9,
+              0.95
+            ],
+            "default": 0.9,
+            "description": "Exigence de mémorisation (FSRS-4.5)."
+          },
+          "reminderEnabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "reminderHour": {
+            "type": "integer",
+            "minimum": 7,
+            "maximum": 21,
+            "default": 18
+          },
+          "autoplayAudio": {
+            "type": "boolean",
+            "default": true
+          },
+          "showExamples": {
+            "type": "boolean",
+            "default": true
           }
-        }
+        },
+        "description": "Réglages des cartes. Lot B (EVO-124) : champs ajoutés facultatifs au PUT (absents, ils ne changent pas) ; GET les rend tous."
       },
       "CardOutcome": {
         "type": "object",
@@ -42396,6 +43284,1543 @@
           }
         },
         "description": "Certificat vérifié d’un professeur de l’annuaire (EVO-109)."
+      },
+      "GameId": {
+        "type": "string",
+        "enum": [
+          "match",
+          "typing",
+          "listening",
+          "speed",
+          "memory",
+          "articles",
+          "sentence",
+          "mystery"
+        ],
+        "description": "Jeux notés (lot B) : match (Associer, ancien « Paires » d’EVO-068), typing (Écrire le mot), listening (Écoute), speed (Contre-la-montre, 60 s), memory (Paires, mémoire), articles (Der, die, das chrono, 60 s), sentence (Phrase en désordre), mystery (Mot mystère du jour). Les cartes classiques n’ont ni score ni classement."
+      },
+      "RoundGameId": {
+        "type": "string",
+        "enum": [
+          "match",
+          "typing",
+          "listening",
+          "speed",
+          "memory",
+          "articles",
+          "sentence"
+        ],
+        "description": "Jeux qui s’ouvrent par une manche."
+      },
+      "GameBest": {
+        "type": "object",
+        "required": [
+          "score",
+          "at"
+        ],
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GameSummary": {
+        "type": "object",
+        "required": [
+          "game",
+          "available",
+          "reason",
+          "best",
+          "weekBest",
+          "todayPlayed"
+        ],
+        "properties": {
+          "game": {
+            "$ref": "#/components/schemas/GameId"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "best": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GameBest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weekBest": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GameBest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "todayPlayed": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "GamesOverview": {
+        "type": "object",
+        "required": [
+          "games",
+          "mystery",
+          "challenges"
+        ],
+        "properties": {
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameSummary"
+            }
+          },
+          "mystery": {
+            "type": "object",
+            "required": [
+              "available",
+              "done",
+              "solved",
+              "tries"
+            ],
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "done": {
+                "type": "boolean"
+              },
+              "solved": {
+                "type": "boolean"
+              },
+              "tries": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              }
+            }
+          },
+          "challenges": {
+            "type": "object",
+            "required": [
+              "received",
+              "sent"
+            ],
+            "properties": {
+              "received": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sent": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      },
+      "GameRoundRequest": {
+        "type": "object",
+        "required": [
+          "clientId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "challengeId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cardIds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "description": "Jeux de cartes : 2 à 50 cartes de l’élève (3 au moins pour Associer)."
+          }
+        }
+      },
+      "GameToken": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^k[0-9]{1,2}$"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "GameItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "word",
+          "article",
+          "translation",
+          "translationEn",
+          "lang",
+          "tokens"
+        ],
+        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase, ni la paire d’une tuile).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "word": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "article": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "der",
+                  "die",
+                  "das"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "translation": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "translationEn": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lang": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "de",
+                  "fr"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tokens": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GameToken"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GameRules": {
+        "type": "object",
+        "required": [
+          "maxScore",
+          "perCorrect",
+          "perWrong",
+          "attempts",
+          "timeLimitSeconds"
+        ],
+        "properties": {
+          "maxScore": {
+            "type": "integer"
+          },
+          "perCorrect": {
+            "type": "integer"
+          },
+          "perWrong": {
+            "type": "integer"
+          },
+          "attempts": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeLimitSeconds": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GameRound": {
+        "type": "object",
+        "required": [
+          "id",
+          "game",
+          "status",
+          "startedAt",
+          "expiresAt",
+          "timeLimitSeconds",
+          "serverTime",
+          "items",
+          "rules",
+          "challenge"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "game": {
+            "$ref": "#/components/schemas/GameId"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "finished",
+              "abandoned",
+              "void"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timeLimitSeconds": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameItem"
+            }
+          },
+          "rules": {
+            "$ref": "#/components/schemas/GameRules"
+          },
+          "challenge": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "challengeId",
+                  "targetScore"
+                ],
+                "properties": {
+                  "challengeId": {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  "targetScore": {
+                    "oneOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GameAnswer": {
+        "type": "object",
+        "required": [
+          "itemId"
+        ],
+        "additionalProperties": false,
+        "description": "Réponse : itemId (carte, nom, tuile retournée), answer (carte ou traduction choisie, mot écrit, article, vrai ou faux), shownCardId (Contre-la-montre : carte dont la traduction était montrée), atMs (instant depuis le début de la manche).",
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "answer": {
+            "oneOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shownCardId": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "atMs": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GameFinishRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "type": "array",
+            "maxItems": 400,
+            "items": {
+              "$ref": "#/components/schemas/GameAnswer"
+            }
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600000
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "GameDetail": {
+        "type": "object",
+        "required": [
+          "itemId",
+          "correct",
+          "expected"
+        ],
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "correct": {
+            "type": "boolean"
+          },
+          "expected": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GameChallengeOutcome": {
+        "type": "object",
+        "required": [
+          "challengeId",
+          "status",
+          "targetScore",
+          "beaten"
+        ],
+        "properties": {
+          "challengeId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChallengeEntryStatus"
+          },
+          "targetScore": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "beaten": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GameResult": {
+        "type": "object",
+        "required": [
+          "roundId",
+          "game",
+          "score",
+          "maxScore",
+          "correct",
+          "total",
+          "durationMs",
+          "flags",
+          "personalBest",
+          "previousBest",
+          "weekBest",
+          "details",
+          "challenge"
+        ],
+        "description": "Score recalculé par le serveur ; flags : too_fast (hors records et défis), late, clock.",
+        "properties": {
+          "roundId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "game": {
+            "$ref": "#/components/schemas/GameId"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxScore": {
+            "type": "integer"
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "too_fast",
+                "late",
+                "clock"
+              ]
+            }
+          },
+          "personalBest": {
+            "type": "boolean"
+          },
+          "previousBest": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weekBest": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameDetail"
+            }
+          },
+          "challenge": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GameChallengeOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "SentenceAnswerRequest": {
+        "type": "object",
+        "required": [
+          "itemId",
+          "order"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "order": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SentenceCheck": {
+        "type": "object",
+        "required": [
+          "correct",
+          "attemptsLeft",
+          "solution"
+        ],
+        "properties": {
+          "correct": {
+            "type": "boolean"
+          },
+          "attemptsLeft": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "solution": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "PlayedRound": {
+        "type": "object",
+        "required": [
+          "id",
+          "game",
+          "score",
+          "maxScore",
+          "correct",
+          "total",
+          "durationMs",
+          "finishedAt",
+          "flags",
+          "challengeId"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "game": {
+            "$ref": "#/components/schemas/GameId"
+          },
+          "score": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxScore": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correct": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationMs": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finishedAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "challengeId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GameHistory": {
+        "type": "object",
+        "required": [
+          "rounds"
+        ],
+        "properties": {
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayedRound"
+            }
+          }
+        }
+      },
+      "MysteryLetter": {
+        "type": "object",
+        "required": [
+          "letter",
+          "status"
+        ],
+        "properties": {
+          "letter": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "present",
+              "absent"
+            ]
+          }
+        }
+      },
+      "MysteryGuess": {
+        "type": "object",
+        "required": [
+          "word",
+          "letters"
+        ],
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "letters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MysteryLetter"
+            }
+          }
+        }
+      },
+      "MysteryState": {
+        "type": "object",
+        "required": [
+          "day",
+          "scope",
+          "length",
+          "maxTries",
+          "guesses",
+          "solved",
+          "finished",
+          "solution",
+          "article",
+          "translation",
+          "score",
+          "roundId"
+        ],
+        "description": "Mot mystère du jour : solution, article, traduction et score servis seulement à la fin (finished).",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "school",
+              "learner"
+            ]
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 8
+          },
+          "maxTries": {
+            "type": "integer",
+            "enum": [
+              6
+            ]
+          },
+          "guesses": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/MysteryGuess"
+            }
+          },
+          "solved": {
+            "type": "boolean"
+          },
+          "finished": {
+            "type": "boolean"
+          },
+          "solution": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "article": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "der",
+                  "die",
+                  "das"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "translation": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roundId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "MysteryGuessRequest": {
+        "type": "object",
+        "required": [
+          "guess"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "guess": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 8
+          }
+        }
+      },
+      "ChallengeEntryStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "played",
+          "won",
+          "declined",
+          "expired"
+        ]
+      },
+      "ChallengeTarget": {
+        "type": "object",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "class",
+              "school"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "ChallengeCreateRequest": {
+        "type": "object",
+        "required": [
+          "game",
+          "to",
+          "clientId"
+        ],
+        "additionalProperties": false,
+        "description": "Élève : vers un camarade (même école ou classe) ou sa classe ; professeur : vers sa classe ou son école. Pas de texte libre.",
+        "properties": {
+          "game": {
+            "$ref": "#/components/schemas/RoundGameId"
+          },
+          "roundId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetScore": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "$ref": "#/components/schemas/ChallengeTarget"
+          },
+          "dueInDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 14,
+            "default": 3
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "ChallengeParticipant": {
+        "type": "object",
+        "required": [
+          "learnerId",
+          "name",
+          "status",
+          "bestScore",
+          "me"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChallengeEntryStatus"
+          },
+          "bestScore": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "me": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Challenge": {
+        "type": "object",
+        "required": [
+          "id",
+          "game",
+          "author",
+          "authorRole",
+          "targetScore",
+          "scope",
+          "createdAt",
+          "dueAt",
+          "status",
+          "closedAt",
+          "me",
+          "counts",
+          "participants"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "game": {
+            "$ref": "#/components/schemas/RoundGameId"
+          },
+          "author": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "authorRole": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "teacher"
+            ]
+          },
+          "targetScore": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "type": "object",
+            "required": [
+              "kind",
+              "id",
+              "name"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "learner",
+                  "class",
+                  "school"
+                ]
+              },
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "cancelled"
+            ]
+          },
+          "closedAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "me": {
+            "type": "object",
+            "required": [
+              "role",
+              "status",
+              "bestScore",
+              "canPlay",
+              "canDecline",
+              "canCancel"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": [
+                  "author",
+                  "participant",
+                  "viewer"
+                ]
+              },
+              "status": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ChallengeEntryStatus"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "bestScore": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "canPlay": {
+                "type": "boolean"
+              },
+              "canDecline": {
+                "type": "boolean"
+              },
+              "canCancel": {
+                "type": "boolean"
+              }
+            }
+          },
+          "counts": {
+            "type": "object",
+            "required": [
+              "participants",
+              "played",
+              "won"
+            ],
+            "properties": {
+              "participants": {
+                "type": "integer"
+              },
+              "played": {
+                "type": "integer"
+              },
+              "won": {
+                "type": "integer"
+              }
+            }
+          },
+          "participants": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ChallengeParticipant"
+                },
+                "description": "Détail seulement (null dans les listes) ; noms « Prénom I. »."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ChallengeList": {
+        "type": "object",
+        "required": [
+          "challenges"
+        ],
+        "properties": {
+          "challenges": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Challenge"
+            }
+          }
+        }
+      },
+      "ChallengeRecipients": {
+        "type": "object",
+        "required": [
+          "role",
+          "classmates",
+          "classes",
+          "school"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "teacher"
+            ]
+          },
+          "classmates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "shortName",
+                "photoUrl",
+                "via"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "shortName": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "via": {
+                  "type": "string",
+                  "enum": [
+                    "school",
+                    "class"
+                  ]
+                }
+              }
+            }
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "levelCode"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "levelCode": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "school": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GameBoardRow": {
+        "type": "object",
+        "required": [
+          "rank",
+          "learnerId",
+          "name",
+          "photoUrl",
+          "score",
+          "me"
+        ],
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "me": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GameBoard": {
+        "type": "object",
+        "required": [
+          "scope",
+          "game",
+          "period",
+          "periodStart",
+          "hidden",
+          "rows",
+          "me"
+        ],
+        "description": "Classement d’un jeu : ex æquo au même rang, élèves retirés du classement absents (sauf soi), noms « Prénom I. ».",
+        "properties": {
+          "scope": {
+            "type": "object",
+            "required": [
+              "kind",
+              "id",
+              "name"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "school",
+                  "class"
+                ]
+              },
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "game": {
+            "$ref": "#/components/schemas/GameId"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "week",
+              "all",
+              "day"
+            ]
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameBoardRow"
+            }
+          },
+          "me": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GameBoardRow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GameScopes": {
+        "type": "object",
+        "required": [
+          "scopes"
+        ],
+        "properties": {
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "id",
+                "name"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "school",
+                    "class"
+                  ]
+                },
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

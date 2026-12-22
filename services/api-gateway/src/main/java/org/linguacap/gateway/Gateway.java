@@ -482,6 +482,7 @@ public class Gateway {
      * follower) ; null si la route n'en a pas.
      */
     private static Map<String, String> filtersOf(String path) {
+        if (GameRoutes.filters(path) != null) return GameRoutes.filters(path);
         if (FILTERS.containsKey(path)) return FILTERS.get(path);
         if (path.matches(FOLLOWER_THREAD)) return FOLLOWER_PAGE_FILTERS;
         // EVO-099 à EVO-101 : journal et classement d'une école, fil et historique (page), conversation entre élèves.
@@ -493,6 +494,7 @@ public class Gateway {
     }
 
     private String destination(String path, String method) {
+        String games = GameRoutes.service(method, path); if (games != null) return games.equals(GameRoutes.TRACKING) ? tracking : learning;
         if (method.equals("GET")) {
             if (path.equals("me") || path.equals("learners") || path.matches("learners/" + UUID_PATH)) return identity;
             if (path.equals("invitations") || path.equals("admin/users") || path.matches("admin/users/" + UUID_PATH)
@@ -802,6 +804,7 @@ public class Gateway {
                 || method.equals("GET") && path.matches("/v1/" + IDENTITY_CHECK + "/file")
                 || method.equals("POST") && path.matches("/v1/" + MY_CERTIFICATE + "/finalize")
                 || method.equals("GET") && path.matches("/v1/" + ADMIN_CERTIFICATE + "/file")
+                || GameRoutes.needsUserToken(method, path)
                 ? user.token() : "";
         // L'adresse vérifiée ne part qu'avec le profil et avec l'inscription à terminer (EVO-097), qui en a besoin.
         String email = path.equals("/v1/me") || method.equals("POST") && path.equals("/v1/" + SIGNUP_COMPLETION)
