@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlarmClock, Bell, BellOff, BellRing, CalendarClock, ClipboardCheck, Flag, GraduationCap, Handshake, Inbox, Route, School, Smartphone, UserRoundCheck, UsersRound, type LucideIcon } from 'lucide-react';
+import { AlarmClock, Bell, BellOff, BellRing, CalendarClock, ClipboardCheck, Flag, Gamepad2, GraduationCap, Handshake, Inbox, Route, School, Smartphone, UserRoundCheck, UsersRound, type LucideIcon } from 'lucide-react';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi, type AccountRole } from '../../integration/api';
 import { notificationCategories, type NotificationSettings } from '../../integration/exchanges';
@@ -9,14 +9,14 @@ import { useLiveTick } from '../../integration/live';
 
 const icons: Record<string, LucideIcon> = {
   planning: CalendarClock, path: Route, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck,
-  report: Flag, follow: UsersRound, directory: GraduationCap, reminder: AlarmClock, school: School,
+  report: Flag, follow: UsersRound, directory: GraduationCap, reminder: AlarmClock, school: School, game: Gamepad2,
 };
 
 /** Catégories d'avis utiles à chaque rôle, avec une explication à la place du lecteur (le reste vient des échanges). */
 const categoriesByRole: Record<AccountRole, Record<string, string>> = {
   learner: {
     planning: 'Votre professeur met à jour votre planning, une pause ou une reprise.',
-    path: 'Votre professeur ajoute un cours ou une ressource à votre parcours, ou vous propose un cours.',
+    path: 'Votre professeur ajoute un cours ou une ressource à votre parcours, ou vous propose un cours, une série d’exercices ou une séquence du Ciné-club.',
     contract: 'Votre professeur accepte, refuse ou retire une proposition de contrat.',
     grading: 'Une mission ou une copie vient d’être corrigée.',
     assignment: 'Un nouveau professeur ou correcteur vous accompagne.',
@@ -27,6 +27,8 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
     feedback: 'L’équipe LinguaKlar répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
     school: 'Vous rejoignez l’école de votre professeur, ou un autre professeur de l’école vous accompagne désormais.',
     class: 'Un professeur vous ajoute à une classe, le niveau d’une de vos classes change ou une classe est archivée.',
+    // EVO-138 : défis (EVO-121) et début d'un quiz en direct dans une classe ou l'école (EVO-122).
+    game: 'Un défi vous est lancé, battu ou bientôt terminé ; un quiz en direct commence dans votre classe ou votre école.',
   },
   teacher: {
     planning: 'Un élève modifie son planning, se met en pause ou reprend.',
@@ -37,6 +39,7 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
     feedback: 'L’équipe LinguaKlar répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
     school: 'Une école vous invite ; des élèves rejoignent ou quittent l’école ; un professeur répond à votre invitation.',
     class: 'Un collègue vous ajoute à une classe, ou le niveau d’une de vos classes change.',
+    game: 'Un élève bat un défi que vous avez lancé, ou ce défi se termine.',
   },
   staff: {
     assignment: 'Un élève autonome vous est confié pour la correction.',
@@ -116,7 +119,7 @@ function DevicePushCard({ token, userId }: { token: string; userId: string }) {
   const note = state ? deviceNotes[state] : undefined;
   return (
     <Card title="Sur cet appareil" icon={<Smartphone size={18} />}
-      description="Recevez vos rappels, vos avis, vos messages et ce qui vous attend dès que vous n’utilisez plus LinguaKlar (appli fermée ou 2 minutes sans activité).">
+      description="Recevez vos rappels, vos avis, vos messages (groupes compris), tout ce qui vous attend et les quiz en direct qui commencent, dès que vous n’utilisez plus LinguaKlar (appli fermée ou 2 minutes sans activité).">
       {!state ? <SkeletonCard lines={2} label="Lecture de cet appareil…" /> : note ? (
         <Callout tone={note.tone} title={note.title}>{note.text}</Callout>
       ) : (

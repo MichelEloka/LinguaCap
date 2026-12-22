@@ -72,6 +72,9 @@ class NotificationFeed {
     static final int JOB_PASSES = 20;
     static final List<String> PRODUCERS = List.of("identity", "learning", "assessment");
     static final String LOCK_KEY = "tracking.notification_feed";
+    /** Attente du relevé des « À traiter » par le traitement périodique (EVO-138). */
+    static final Duration JOB_WATCH_WAIT = Duration.ofSeconds(30);
+    private static final String CONTRACT_PROPOSED = "learning.contract_proposed";
     /**
      * Causes d'un planning recalculé qui ne créent pas d'avis de planning : la décision sur un contrat (l'avis du contrat
      * suffit) et une action de l'équipe sur le parcours (séance modifiée, cours ou ressource ajoutés : leur avis suffit).
@@ -83,6 +86,7 @@ class NotificationFeed {
     @Inject ServiceClient services;
     @Inject Reminders reminders;
     @Inject Pushes pushes;
+    @Inject AttentionWatch watch;
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
     @ConfigProperty(name = "lingua.services.learning") String learningUrl;
@@ -222,6 +226,12 @@ class NotificationFeed {
         OffsetDateTime now = OffsetDateTime.now();
         created += digests(now);
         created += reminders.run(now);
+        // EVO-138 : nouveaux « À traiter » du personnel hors connexion (mineurs à l'échéance compris), puis la file.
+        try {
+            if (watch != null) watch.request(JOB_WATCH_WAIT, true);
+        } catch (RuntimeException error) {
+            LOG.warnf("Attention sweep failed: %s", error.getClass().getSimpleName());
+        }
         // Notifications push (EVO-063, EVO-078) : ce que la file garde encore, rappels compris.
         try {
             pushes.run(now);
@@ -342,6 +352,8 @@ class NotificationFeed {
                 connection.commit();
                 // EVO-078 : les avis créés partent aussitôt sur les appareils (file remplie par la base).
                 if (result.created() > 0) pushes.dispatch();
+                // EVO-138 : des événements importés peuvent ajouter des « À traiter » (corrections, demandes…).
+                if (result.imported() > 0 && watch != null) watch.request();
                 return result;
             } catch (SQLException | RuntimeException error) {
                 connection.rollback();
@@ -518,11 +530,15 @@ class NotificationFeed {
                     imported++;
                     if ("identity".equals(producer)) updateContacts(connection, event);
                     if (event.occurredAt().isBefore(since)) continue;
-                    List<Avis> avis = avis(event, contacts(connection, event.learnerId()), lookup);
+                    Contacts contacts = contacts(connection, event.learnerId());
+                    List<Avis> avis = avis(event, contacts, lookup);
                     created += insert(connection, event.id(), avis);
-                    // EVO-135 : « À traiter » sans avis (inscription, compte invité, demande de suivi) annoncé sur l'appareil.
+                    // EVO-135 : « À traiter » sans avis (inscription, compte invité, demande de suivi) annoncé sur l'appareil ;
+                    // EVO-138 : contrat à décider, demande pour rejoindre une école, exercices ou Ciné-club proposés.
                     if (event.occurredAt().isAfter(OffsetDateTime.now().minus(PushRules.WINDOW))) {
-                        Pushes.queueTodo(connection, PushRules.todo(event.type(), event.data()));
+                        String learnerName = CONTRACT_PROPOSED.equals(event.type()) && event.learnerId() != null
+                                ? lookup.name(event.learnerId()) : null;
+                        Pushes.queueTodo(connection, PushRules.todo(event, contacts, learnerName));
                     }
                 }
                 try (var update = connection.prepareStatement("""

@@ -44,6 +44,7 @@ class GroupService {
     @Inject GroupStore store;
     @Inject MessageExtras extras;
     @Inject MessageFiles files;
+    @Inject Pushes pushes;
 
     // --- Contacts -------------------------------------------------------------------------------------------------
 
@@ -289,6 +290,8 @@ class GroupService {
         UUID clientId = ExchangeRules.clientId(clientValue);
         List<MessageFiles.Attachment> joined = files.attach(caller.id(), fileIds, clientId);
         GroupStore.Sent sent = store.send(groupId, caller.id(), text, clientId, MessageResource.replyTo(replyValue), joined);
+        // EVO-138 : notification push aussitôt aux membres hors connexion (file remplie par la base), au plus 3 s.
+        if (!sent.replay() && pushes != null) pushes.dispatch(ExchangeStore.PUSH_WAIT);
         MessageRow quoted = sent.message().replyToId() == null ? null : store.message(sent.message().replyToId());
         List<MessageRow> rows = new ArrayList<>(List.of(sent.message()));
         if (quoted != null) rows.add(quoted);

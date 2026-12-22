@@ -9,8 +9,10 @@ test.describe.configure({ timeout: 90_000 });
 
 test('le battement dit que la personne se sert de l’appli ; le profil explique les notifications hors utilisation', async ({ page }) => {
   await page.goto('/espace/profil?onglet=notifications&as=eleve-autonome&reset=1');
-  await expect(page.getByText('Recevez vos rappels, vos avis, vos messages et ce qui vous attend dès que vous n’utilisez plus LinguaKlar '
-    + '(appli fermée ou 2 minutes sans activité).')).toBeVisible(FIRST_LOAD);
+  await expect(page.getByText('Recevez vos rappels, vos avis, vos messages (groupes compris), tout ce qui vous attend et les quiz en '
+    + 'direct qui commencent, dès que vous n’utilisez plus LinguaKlar (appli fermée ou 2 minutes sans activité).')).toBeVisible(FIRST_LOAD);
+  // EVO-138 : l'élève peut couper « Jeux et défis » (défis et débuts de quiz en direct sur l'appareil).
+  await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch', { name: /Jeux et défis/ })).toBeChecked();
   // Premier battement à l'ouverture de l'espace : appli visible et utilisée.
   await expect.poll(() => page.evaluate(() => Object.keys((window as unknown as { linguacapMock?: { state(): { extensions?: { presence?: { active?: Record<string, number> } } } } }).linguacapMock?.state().extensions?.presence?.active ?? {}).length))
     .toBeGreaterThan(0);

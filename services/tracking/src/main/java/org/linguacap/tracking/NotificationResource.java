@@ -49,6 +49,10 @@ import org.linguacap.tracking.ExchangeStore.AvisRow;
  * ({@code language_certificates}) et demandes « Devenir professeur » ({@code teacher_applications}), comptés chez
  * Identités pour l'administration qui en a le droit ; copies d'examen de passage à corriger par un correcteur
  * indépendant ({@code certification_grading}), comptées chez Évaluations.
+ *
+ * <p>Notifications sur l'appareil (EVO-138) : chaque lecture du résumé retient les « À traiter » vus par la personne
+ * ({@link AttentionWatch#remember}) ; hors connexion, seuls les nouveaux éléments lui sont annoncés ({@link AttentionWatch}),
+ * relevés aussi à chaque {@code POST /notifications/push/dispatch}.
  */
 @Path("/v1/notifications")
 @Produces(MediaType.APPLICATION_JSON)
@@ -67,6 +71,7 @@ public class NotificationResource {
     @Inject SchoolStore schools;
     @Inject Pushes pushes;
     @Inject GroupStore groups;
+    @Inject AttentionWatch watch;
 
     static final Duration DISPATCH_IMPORT_WAIT = Duration.ofSeconds(3);
     static final Duration DISPATCH_WAIT = Duration.ofSeconds(4);
@@ -107,8 +112,16 @@ public class NotificationResource {
             if (count < 0) unavailable.add("contracts");
             else add(todo, "contracts", count, caller.learner() ? "/espace/contrat" : "/espace/contrats", null);
         }
+        // EVO-138 : comptes suivis (sources lues ci-dessous), point de départ des annonces sur l'appareil.
+        JsonNode watchedCorrections = null;
+        JsonNode watchedAccounts = null;
+        Integer watchedReports = null;
+        Integer watchedTests = null;
+        Integer watchedFeedback = null;
+        Integer watchedLow = null;
         if (corrections != null) {
             JsonNode body = AttentionClient.await(corrections, deadline, "assessment");
+            watchedCorrections = body;
             int copies = AttentionClient.count(body, "copies");
             int missions = AttentionClient.count(body, "missions");
             int oral = AttentionClient.count(body, "oral");
@@ -152,7 +165,8 @@ public class NotificationResource {
         ReportRules.Viewer viewer = ReportResource.viewer(caller, directory.me());
         if (viewer.handler()) {
             try {
-                add(todo, "reports", reports.todo(viewer), "/espace/signalements", null);
+                watchedReports = reports.todo(viewer);
+                add(todo, "reports", watchedReports, "/espace/signalements", null);
             } catch (WebApplicationException error) {
                 unavailable.add("reports");
             }
@@ -161,6 +175,7 @@ public class NotificationResource {
         if (caller.admin()) {
             try {
                 TestStore.Todo pending = tests.todo();
+                watchedTests = pending.feedback() + pending.reviews();
                 Map<String, Integer> detail = new LinkedHashMap<>();
                 detail.put("feedback", pending.feedback());
                 detail.put("reviews", pending.reviews());
@@ -171,6 +186,8 @@ public class NotificationResource {
             // Avis et notes (EVO-091) : avis à traiter, contenus en alerte en détail.
             try {
                 FeedbackStore.Todo pending = feedback.todo();
+                watchedFeedback = pending.fresh();
+                watchedLow = pending.lowRated();
                 Map<String, Integer> detail = new LinkedHashMap<>();
                 detail.put("new", pending.fresh());
                 detail.put("lowRated", pending.lowRated());
@@ -199,6 +216,7 @@ public class NotificationResource {
                 }
             }
             if (body != null && !body.isEmpty() && caller.admin()) {
+                watchedAccounts = body;
                 int signups = AttentionClient.count(body, "signupsToReview");
                 int overdue = AttentionClient.count(body, "signupsOverdue");
                 int deletions = AttentionClient.count(body, "deletionsWaiting");
@@ -223,6 +241,11 @@ public class NotificationResource {
                 // EVO-110 et EVO-111 : certificats externes à vérifier, demandes « Devenir professeur ».
                 certificationAccounts(todo, unavailable, body);
             }
+        }
+        // EVO-138 : ce que la personne voit ici ne lui sera pas annoncé sur ses appareils.
+        if (watch != null) {
+            watch.remember(caller.id(), PushRules.watched(watchedCorrections, watchedAccounts, watchedReports, watchedTests,
+                    watchedFeedback, watchedLow));
         }
         int total = unreadUpdates + todo.stream().mapToInt(Todo::count).sum();
         return new Summary(total, todo, unreadUpdates, unavailable, Instant.now().toString());
@@ -340,6 +363,8 @@ public class NotificationResource {
         directory.caller();
         if (pushes.publicKey() == null) return;
         feed.refresh(DISPATCH_IMPORT_WAIT);
+        // EVO-138 : nouveaux « À traiter » des comptes hors connexion (relevé de 20 s en 20 s au plus).
+        watch.request(DISPATCH_IMPORT_WAIT, false);
         pushes.dispatch(DISPATCH_WAIT);
     }
 

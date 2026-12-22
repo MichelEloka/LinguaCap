@@ -2162,6 +2162,41 @@
       "expected": "« Version AAAA.MM.JJ · commit » s’affiche en bas du profil et dans le pied de page des pages publiques, identique dans les deux."
     },
     {
+      "id": "common.application.nouveautes-mise-a-jour",
+      "area": "application",
+      "title": "Nouveautés présentées avec la mise à jour",
+      "where": "/espace",
+      "steps": [
+        "Après une mise en production, ouvrir LinguaKlar sur un appareil qui avait déjà ouvert la version précédente.",
+        "Lire la fenêtre « LinguaKlar a été mis à jour », puis cliquer « Voir toutes les nouveautés », puis « Seulement pour mon profil ».",
+        "Cliquer « Historique », revenir à l’accueil et recharger la page."
+      ],
+      "expected": "La fenêtre donne la version, puis les nouveautés de chaque mise en production publiée depuis votre dernière visite sur cet appareil (titre, étiquette vAAAA.MM.JJ.N, date) : « Pour tout le monde » et celles de votre profil seulement. « Voir toutes les nouveautés » montre aussi celles des autres profils. « Historique » ouvre la page « Nouveautés ». Au rechargement, la fenêtre ne revient pas ; elle n’apparaît jamais à la toute première visite sur un appareil.",
+      "condition": "Une mise en production avec de nouvelles notes depuis votre dernière visite"
+    },
+    {
+      "id": "common.application.nouveautes-page",
+      "area": "application",
+      "title": "Page « Nouveautés » : historique filtré par profil",
+      "where": "/espace/nouveautes",
+      "steps": [
+        "Ouvrir « Mon profil », descendre en bas de la page et cliquer « Nouveautés » à côté de la version.",
+        "Choisir « Toutes », puis un autre profil (par exemple « Administration »), puis « Pour moi ».",
+        "Refaire l’essai sur téléphone et en thème sombre."
+      ],
+      "expected": "Toutes les mises en production s’affichent, la plus récente d’abord, chacune avec son titre, sa version et sa date. « Pour moi » (choisi d’office) garde vos nouveautés et celles de tout le monde ; « Toutes » ajoute celles des autres profils ; un profil ne montre que les siennes et celles de tout le monde. Aucun défilement de côté sur téléphone."
+    },
+    {
+      "id": "common.application.nouveautes-pied-de-page",
+      "area": "application",
+      "title": "Nouveautés depuis le pied de page des pages publiques",
+      "where": "/nouveautes",
+      "steps": [
+        "Se déconnecter, ouvrir une page publique (par exemple « Application ») et cliquer « Nouveautés » à côté de la version, en bas de la page."
+      ],
+      "expected": "La page « Nouveautés » s’ouvre sans connexion, avec toutes les nouveautés (« Toutes » choisi d’office) et le choix d’un profil."
+    },
+    {
       "id": "common.cadre.logo-ecole-replie",
       "area": "cadre",
       "title": "Logo de l’école dans la barre latérale repliée",

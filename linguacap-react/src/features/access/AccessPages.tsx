@@ -39,6 +39,7 @@ import { AccessGate } from '../account/AccessGate';
 import { TermsPrompt } from '../account/TermsPrompt';
 import { useJourneyOpen } from '../journey/journey-presence';
 import { UpdateNotice } from '../update/UpdateNotice';
+import { audiencesOf } from '../update/release-notes';
 import { GoogleButton, googleSignInAvailable, OrSeparator } from '../account/GoogleButton';
 import { SignupCompletionPage } from '../account/SignupCompletion';
 import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
@@ -641,7 +642,7 @@ export function ConnectedPage() {
           <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })}
             onSignOut={signOut} signingOut={signOutBusy} />
         )}
-        <UpdateNotice paused={lock.locked || termsDue || journeyOpen} onOpenChange={setUpdateOpen} />
+        <UpdateNotice paused={lock.locked || termsDue || journeyOpen} onOpenChange={setUpdateOpen} audiences={audiencesOf(profile)} />
         <DeviceSetupGate key={`device-${profile.id}`} token={token} profile={profile}
           paused={lock.locked || termsDue || journeyOpen || updateOpen} />
         {/* Aide contextuelle (EVO-119) et demandes d'avis facultatives (EVO-127) : une bulle à la fois, aux moments calmes. */}

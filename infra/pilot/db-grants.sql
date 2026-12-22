@@ -218,4 +218,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON learning.game_rounds, learning.game_best
 -- EVO-137 (20270104000100) : rencontres en ligne prof-élève, séries et rencontres (effacement : élève E ; professeur A,
 -- rencontres à venir E) ; sujet meeting de learning.outbox_events : droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON learning.meeting_series, learning.meetings TO lingua_learning;
+-- EVO-138 (20270105000100) : « À traiter » déjà vus par chaque compte, pour annoncer chaque nouvel élément sur ses
+-- appareils (effacement : ligne du compte supprimée) ; push_queue.ref_id : droits existants ; déclencheur des parties
+-- de quiz en direct (fonction SECURITY DEFINER) : aucun droit de plus pour lingua_assessment.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_attention TO lingua_tracking;
 COMMIT;

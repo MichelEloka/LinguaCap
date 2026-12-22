@@ -281,9 +281,10 @@ test('notifications : une catégorie d’avis masquée reste masquée, les élé
   await expect(reminders).not.toBeChecked();
 
   // Le professeur ne voit que les catégories qui le concernent (dont son point du jour, les réponses à ses avis, EVO-091,
-  // les avis de son école, EVO-106, et ceux de ses classes, EVO-120).
+  // les avis de son école, EVO-106, ceux de ses classes, EVO-120, et ses défis, EVO-138).
   await page.goto('/espace/profil?onglet=notifications&as=professeur');
-  await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch')).toHaveCount(8);
+  await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch')).toHaveCount(9);
+  await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch', { name: /Jeux et défis/ })).toBeChecked();
   await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch', { name: /^École/ })).toBeChecked();
   await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch', { name: /^Classes/ })).toBeChecked();
   await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch', { name: /Réponses à vos avis/ })).toBeChecked();

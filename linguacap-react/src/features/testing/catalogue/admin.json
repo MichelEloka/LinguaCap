@@ -226,6 +226,20 @@
       "condition": "Notifications activées sur l’appareil"
     },
     {
+      "id": "admin.accueil.push-a-traiter",
+      "area": "accueil",
+      "title": "Être prévenu de chaque nouvel élément à traiter, selon ses droits",
+      "where": "/espace/notifications",
+      "steps": [
+        "Activer les notifications sur cet appareil, puis fermer LinguaKlar (ou ne plus y toucher pendant 2 minutes).",
+        "Depuis d’autres comptes : faire un signalement, envoyer un retour de testeur, donner un avis, déposer une pièce d’identité de suiveur ou un certificat de langue, demander à devenir professeur.",
+        "Recommencer avec un administrateur qui n’a pas le droit « Vérifier les pièces d’identité » ni « Vérifier les certificats ».",
+        "Toucher chaque notification."
+      ],
+      "expected": "En moins d’une minute, chaque nouvel élément arrive une fois (« Nouveau signalement à traiter », « Nouveau retour de test à lire », « Nouvel avis à traiter », « Pièce d’identité à vérifier », « Certificat de langue à vérifier », « Nouvelle demande pour devenir professeur »…), regroupé s’il y en a plusieurs, et ouvre le bon onglet. Sans le droit correspondant, rien n’arrive pour les pièces d’identité ni pour les certificats. Rien de ce qui attendait déjà, ni de ce que la cloche a montré ; rien pendant que l’on utilise LinguaKlar.",
+      "condition": "Notifications activées sur l’appareil"
+    },
+    {
       "id": "admin.accueil.push-desactiver",
       "area": "accueil",
       "title": "Désactiver les notifications de l’appareil",

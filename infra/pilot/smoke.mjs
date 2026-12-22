@@ -7469,6 +7469,112 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'le début, suspension et reprise, rappel 15 minutes avant (élève et professeur, une seule fois), arrêt, export.');
 }
 
+// --- Tout ce qui s'affiche dans l'appli part aussi sur l'appareil (EVO-138) ------------------------------------------------
+// Appareils posés en base. En recette, l'envoi n'est pas configuré : les éléments restent dans la file (s'il l'était, ils
+// partiraient et laisseraient leur rafale). Messages d'un groupe : chaque membre sauf l'auteur, sans le texte ; début d'un
+// quiz en direct : les élèves de l'école, jamais l'animateur ; demande pour rejoindre l'école : le principal ; « À traiter »
+// suivis : un signalement nouveau est annoncé une fois à l'administrateur hors connexion (relevé du traitement), après le
+// point de départ posé par sa cloche.
+{
+  const raw138 = async (path, token, { method = 'GET', body } = {}) => {
+    const response = await fetch(gateway + '/api/v1' + path, {
+      method, headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000),
+    });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  const done138 = async (path, token, body = {}) => {
+    const result = await raw138(path, token, { method: 'POST', body });
+    assert.ok([200, 201, 204].includes(result.status), `POST ${path} : ${result.status} ${result.body?.message ?? ''}`);
+    return result.body;
+  };
+  const device138 = (user, tag) => localSql(local.container, `insert into tracking.push_subscriptions (user_id, endpoint, p256dh, auth)
+    values ('${user}', 'https://fcm.googleapis.com/fcm/send/recette-138-${tag}-${suffix}', 'B${'A'.repeat(86)}', '${'A'.repeat(22)}')
+    on conflict (endpoint) do nothing;`);
+  // En file, ou déjà parti (titre gardé dans la rafale du compte) si l'envoi est configuré.
+  const announced138 = (user, kind, title) => Number(localQuery(local.container, `select
+    (select count(*) from tracking.push_queue where recipient_id = '${user}' and kind = '${kind}' and title = '${title}')
+    + (select count(*) from tracking.push_bursts where user_id = '${user}' and '${title}' = any(titles));`));
+  const queued138 = (user, kind) => Number(localQuery(local.container,
+    `select count(*) from tracking.push_queue where recipient_id = '${user}' and kind = '${kind}';`));
+
+  // 1. Messages d'un groupe : les membres qui ont un appareil, jamais l'auteur, jamais le texte.
+  const coach = await createStaff('push-138-prof', 'teacher');
+  const ana = await v4Learner('push-138-ana', coach.id);
+  const ben = await v4Learner('push-138-ben', coach.id);
+  for (const [user, tag] of [[coach.id, 'prof'], [ana.id, 'ana'], [ben.id, 'ben']]) device138(user, tag);
+  const groupName = `Révisions ${suffix}`;
+  const created = await post('/groups', coach.token, { name: groupName, memberIds: [ana.id, ben.id], clientId: randomUUID() }, 201);
+  await post(`/groups/${created.group.id}/messages`, ana.token, { text: 'Secret de la recette 138', clientId: randomUUID() }, 201);
+  const groupTitle = `Nouveau message dans « ${groupName} »`;
+  for (const user of [ben.id, coach.id]) {
+    assert.ok(announced138(user, 'group_message', groupTitle) >= 1, 'Message du groupe annoncé aux autres membres');
+  }
+  assert.equal(queued138(ana.id, 'group_message'), 0, 'Jamais à l’auteur');
+  assert.equal(localQuery(local.container, `select count(*) from tracking.push_queue
+    where kind = 'group_message' and (title like '%Secret%' or body like '%Secret%');`), '0', 'Jamais le texte du message');
+  assert.equal(localQuery(local.container, `select coalesce(max(link), '') from tracking.push_queue
+    where recipient_id = '${ben.id}' and kind = 'group_message';`) || `/espace/messages?groupe=${created.group.id}`,
+    `/espace/messages?groupe=${created.group.id}`, 'La notification ouvre le groupe');
+
+  // 2. Demande pour rejoindre une école : le principal ; début d'un quiz en direct : les élèves de l'école.
+  const head = await createStaff('push-138-principal', 'teacher');
+  const lia = await v4Learner('push-138-lia');
+  const max = await v4Learner('push-138-max');
+  for (const [user, tag] of [[head.id, 'principal'], [lia.id, 'lia'], [max.id, 'max']]) device138(user, tag);
+  const school = await done138('/schools', head.token, { name: `École des notifications ${suffix}`,
+    description: 'École de la recette des notifications.' });
+  const schoolId = school.id ?? school.school?.id;
+  // L'école est projetée dans Suivi (principal connu), comme une école ouverte depuis un moment.
+  await runJob('sync');
+  await done138(`/schools/${schoolId}/requests`, lia.token, {});
+  await runJob('notifications');
+  assert.ok(announced138(head.id, 'todo_school_requests', 'Un élève demande à rejoindre votre école') >= 1,
+    'Demande d’adhésion annoncée au principal');
+  for (const learner of [lia, max]) {
+    if (learner === max) await done138(`/schools/${schoolId}/requests`, max.token, {});
+    await done138(`/schools/${schoolId}/requests/${learner.id}/accept`, head.token, {});
+  }
+  const quiz = await post('/live/quizzes', head.token, { title: `Les couleurs ${suffix}`, levelCode: 'A1', questionSeconds: 10,
+    clientId: randomUUID(), questions: [{ kind: 'choice', prompt: 'Comment dit-on « rouge » ?',
+      options: [{ id: 'x', label: 'rot' }, { id: 'y', label: 'blau' }], correctIds: ['x'] }] }, 201);
+  const game = await post('/live/games', head.token, { quizId: quiz.id, scope: { kind: 'school', id: schoolId }, clientId: randomUUID() }, 201);
+  const liveTitle = `Un quiz commence : ${quiz.title}`;
+  for (const learner of [lia, max]) {
+    assert.ok(announced138(learner.id, 'game_live', liveTitle) >= 1, 'Début du quiz annoncé aux élèves de l’école');
+  }
+  assert.equal(queued138(head.id, 'game_live'), 0, 'Jamais à l’animateur');
+  const liveLink = localQuery(local.container, `select coalesce(max(link), '') from tracking.push_queue
+    where recipient_id = '${lia.id}' and kind = 'game_live';`);
+  if (liveLink) assert.equal(liveLink, `/espace/quiz/rejoindre?code=${game.code}`, 'La notification ouvre « Rejoindre »');
+
+  // 3. « À traiter » suivis : la cloche pose le point de départ ; hors connexion, un nouveau signalement est annoncé une fois.
+  device138(admin.id, 'admin');
+  await api('/notifications/summary', admin.token);
+  const baseline = Number(localQuery(local.container, `select coalesce(counts->>'reports', '-1') from tracking.push_attention
+    where user_id = '${admin.id}';`) || -1);
+  assert.ok(baseline >= 0, 'Point de départ posé par la cloche de l’administrateur');
+  localSql(local.container, `update tracking.presence set online = false, active_at = null where user_id = '${admin.id}';
+    update tracking.push_attention set checked_at = null where user_id = '${admin.id}';`);
+  await post('/reports', ana.token, { technical: v3Technical, clientId: randomUUID(), category: 'bug',
+    text: 'Le bouton de l’accueil est illisible (recette 138).', target: { kind: 'screen' }, screen: '/espace' }, 201);
+  await runJob('notifications');
+  assert.ok(announced138(admin.id, 'todo_reports', 'Nouveau signalement à traiter') >= 1,
+    'Nouveau signalement annoncé à l’administrateur hors connexion');
+  assert.equal(localQuery(local.container, `select counts->>'reports' from tracking.push_attention where user_id = '${admin.id}';`),
+    String(baseline + 1), 'Compte relevé gardé');
+  const before = queued138(admin.id, 'todo_reports');
+  localSql(local.container, `update tracking.push_attention set checked_at = null where user_id = '${admin.id}';`);
+  await runJob('notifications');
+  assert.ok(queued138(admin.id, 'todo_reports') <= before, 'Annoncé une seule fois');
+
+  localSql(local.container, `delete from tracking.push_subscriptions where endpoint like 'https://fcm.googleapis.com/fcm/send/recette-138-%';
+    delete from tracking.push_queue where recipient_id in ('${coach.id}', '${ana.id}', '${ben.id}', '${head.id}', '${lia.id}',
+      '${max.id}', '${admin.id}');`);
+  console.log('Recette EVO-138 réussie · messages de groupe (membres, sans l’auteur ni le texte), demande d’adhésion au principal, '
+    + 'début d’un quiz en direct aux élèves de l’école, nouveau signalement annoncé une fois à l’administrateur hors connexion.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {
