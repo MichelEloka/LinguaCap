@@ -40,6 +40,16 @@ export const audienceTitles: Record<ReleaseAudience, string> = {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 'v2026.12.22.5',
+    date: '2026-12-22',
+    title: 'Messagerie plus confortable sur téléphone',
+    notes: {
+      all: [
+        'Sur téléphone, la barre de message est plus grande : émojis et pièces jointes dans le champ, texte plus lisible, sans zoom de la page quand vous écrivez.',
+      ],
+    },
+  },
+  {
     version: 'v2026.12.22.4',
     date: '2026-12-22',
     title: 'Rencontres en visio, notifications de tout ce qui vous attend, nouveautés à chaque mise à jour',

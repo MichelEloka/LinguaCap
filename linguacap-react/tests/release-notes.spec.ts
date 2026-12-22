@@ -9,10 +9,13 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 
 const announced = 'LinguaKlar a été mis à jour';
 const [latest, previous, oldest] = sortedReleases();
-const learnerNote = (entry = latest) => entry.notes.learner![0];
-const teacherNote = (entry = latest) => entry.notes.teacher![0];
-const adminNote = (entry = latest) => entry.notes.admin![0];
-const followerNote = (entry = latest) => entry.notes.follower![0];
+/** Mise en production la plus récente qui a des nouveautés pour ce profil (une petite version peut n'en avoir que pour tous). */
+const newestFor = (audience: 'learner' | 'teacher' | 'admin' | 'follower') =>
+  sortedReleases().find((entry) => (entry.notes[audience]?.length ?? 0) > 0)!;
+const learnerNote = (entry = newestFor('learner')) => entry.notes.learner![0];
+const teacherNote = (entry = newestFor('teacher')) => entry.notes.teacher![0];
+const adminNote = (entry = newestFor('admin')) => entry.notes.admin![0];
+const followerNote = (entry = newestFor('follower')) => entry.notes.follower![0];
 /** Mise en production la plus récente qui a des nouveautés pour les suiveurs (toutes n'en ont pas). */
 const withFollower = sortedReleases().find((entry) => (entry.notes.follower?.length ?? 0) > 0)!;
 
