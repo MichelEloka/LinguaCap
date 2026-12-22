@@ -114,6 +114,8 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-135 | Avis et rappels envoyés aussi en notification push quand l’utilisateur n’est pas connecté | P0 · ✅ livré | M | EVO-078 |
 | EVO-136 | Nom définitif : LinguaKlar (« klar » : clair) au lieu de « LinguaKlar » ; domaine linguaklar.emichfer.org ; logo « Klar » ; textes juridiques du 22/12/2026 | P0 · ✅ livré | S | EVO-112 |
 | EVO-137 | Rencontres en ligne prof-élève : première rencontre proposée après le contrat, fréquence (chaque semaine recommandé), lien de visio du professeur, rappels, présence et compte rendu | P0 · (en cours) | M | EVO-054 |
+| EVO-138 | Tout ce qui s’affiche dans l’appli arrive aussi en notification push hors connexion : messages de groupe, tous les « À traiter », début d’un quiz en direct… | P0 · (en cours) | M | EVO-135 |
+| EVO-139 | Mise à jour annoncée avec ses nouveautés (selon le profil) et page « Nouveautés » | P0 · (en cours) | S | EVO-125 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
