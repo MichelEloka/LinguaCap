@@ -35,7 +35,10 @@ import org.linguacap.learning.CardRules.TodayLog;
 class CardStore {
     private static final Logger LOG = Logger.getLogger(CardStore.class);
     private static final String COLUMNS = "id, language_id, source_kind, source_ref, facet, state, suspended_reason, step, "
-            + "interval_days, ease, reps, lapses, due_at, last_reviewed_at, created_at";
+            + "interval_days, ease, reps, lapses, due_at, last_reviewed_at, created_at, stability, difficulty, scheduler";
+    /** Réglages lus et écrits (EVO-124 compris). */
+    private static final String SETTINGS = "new_per_day, max_reviews, facets, session_minutes, review_order, new_position, "
+            + "new_order, retention, reminder_enabled, reminder_hour, autoplay_audio, show_examples";
     /** Graine du verrou consultatif des cartes (distincte de celle du carnet de mots). */
     private static final int LOCK_SEED = 47;
     private static final String REVISION = "revision-";
@@ -46,6 +49,19 @@ class CardStore {
             """;
 
     @Inject AgroalDataSource dataSource;
+
+    /**
+     * Algorithme des cartes (EVO-124) : fsrs (défaut) ou sm2 (retour arrière). En sm2, le service reprend la facilité et
+     * l'intervalle, toujours tenus à jour ; les cartes déjà converties le seront de nouveau au retour de fsrs.
+     */
+    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "lingua.cards.scheduler", defaultValue = "fsrs")
+    String scheduler;
+
+    /** Algorithme en vigueur (fsrs pour toute valeur inconnue). */
+    String mode() {
+        return CardRules.SM2.equals(scheduler == null ? null : scheduler.strip().toLowerCase(java.util.Locale.ROOT))
+                ? CardRules.SM2 : CardRules.FSRS;
+    }
 
     @FunctionalInterface
     interface Work<T> {
@@ -80,13 +96,28 @@ class CardStore {
     }
 
     List<CardRow> apply(UUID learnerId, String languageId, Reconciliation changes) {
-        return transaction("complete card deck", connection -> apply(connection, learnerId, languageId, changes));
+        String born = mode();
+        return transaction("complete card deck", connection -> apply(connection, learnerId, languageId, changes, born));
     }
 
     Reviewed review(UUID learnerId, UUID cardId, String grade, String context, UUID sessionId, Integer durationMs,
                     UUID clientId, Instant now) {
+        String algorithm = mode();
         return transaction("review card", connection -> review(connection, learnerId, cardId, grade, context, sessionId,
-                durationMs, clientId, now));
+                durationMs, clientId, now, algorithm));
+    }
+
+    /** Cartes servies converties en FSRS (conversion paresseuse, échéances inchangées) ; telles quelles en sm2. */
+    List<CardRow> converted(UUID learnerId, List<CardRow> cards) {
+        if (!CardRules.FSRS.equals(mode()) || cards.stream().allMatch(card -> CardRules.FSRS.equals(card.scheduler()))) {
+            return cards;
+        }
+        return transaction("convert cards", connection -> convert(connection, learnerId, cards));
+    }
+
+    /** Durées des 200 dernières révisions de l'élève (ms), pour la séance minutée. */
+    List<Integer> recentDurations(UUID learnerId) {
+        return read("read review durations", connection -> recentDurations(connection, learnerId));
     }
 
     CardRow suspend(UUID learnerId, UUID cardId) {
@@ -191,12 +222,18 @@ class CardStore {
      */
     static List<CardRow> apply(Connection connection, UUID learnerId, String languageId, Reconciliation changes)
             throws SQLException {
+        return apply(connection, learnerId, languageId, changes, CardRules.SM2);
+    }
+
+    /** Complète le jeu ; les cartes créées naissent avec l'algorithme donné (fsrs depuis EVO-124). */
+    static List<CardRow> apply(Connection connection, UUID learnerId, String languageId, Reconciliation changes,
+                               String born) throws SQLException {
         lock(connection, learnerId);
         int room = Math.max(0, CardRules.MAX_CARDS - count(connection, learnerId));
         if (!changes.create().isEmpty() && room > 0) {
             try (var insert = connection.prepareStatement("""
-                    insert into learning.review_cards (learner_id, language_id, source_kind, source_ref, facet)
-                    values (?, ?, ?, ?, ?) on conflict (learner_id, source_kind, source_ref, facet) do nothing
+                    insert into learning.review_cards (learner_id, language_id, source_kind, source_ref, facet, scheduler)
+                    values (?, ?, ?, ?, ?, ?) on conflict (learner_id, source_kind, source_ref, facet) do nothing
                     """)) {
                 for (NewCard card : changes.create().subList(0, Math.min(room, changes.create().size()))) {
                     insert.setObject(1, learnerId);
@@ -204,6 +241,7 @@ class CardStore {
                     insert.setString(3, card.sourceKind());
                     insert.setString(4, card.sourceRef());
                     insert.setString(5, card.facet());
+                    insert.setString(6, CardRules.FSRS.equals(born) ? CardRules.FSRS : CardRules.SM2);
                     insert.addBatch();
                 }
                 insert.executeBatch();
@@ -237,6 +275,16 @@ class CardStore {
      */
     static Reviewed review(Connection connection, UUID learnerId, UUID cardId, String grade, String context,
                            UUID sessionId, Integer durationMs, UUID clientId, Instant now) throws SQLException {
+        return review(connection, learnerId, cardId, grade, context, sessionId, durationMs, clientId, now, CardRules.SM2);
+    }
+
+    /**
+     * Révision avec l'algorithme donné. fsrs : une carte pas encore convertie l'est d'abord (journal rejoué), puis S et
+     * D sont mis à jour avec l'exigence de l'élève ; la facilité SM-2 reste tenue à jour. sm2 : règles d'avant EVO-124.
+     */
+    static Reviewed review(Connection connection, UUID learnerId, UUID cardId, String grade, String context,
+                           UUID sessionId, Integer durationMs, UUID clientId, Instant now, String algorithm)
+            throws SQLException {
         lock(connection, learnerId);
         CardRow card = lockCard(connection, learnerId, cardId);
         if (card == null) return null;
@@ -278,11 +326,29 @@ class CardStore {
                 }
             }
         }
-        Schedule next = CardRules.review(card.schedule(), grade, cardId, now);
+        Schedule next;
+        CardFsrs.Memory memory = null;
+        Double retrievability = null;
+        boolean fsrs = CardRules.FSRS.equals(algorithm);
+        if (fsrs) {
+            CardFsrs.Memory current = card.memory();
+            if (current == null && !CardRules.NEW.equals(card.state())) {
+                current = CardRules.convert(card, logs(connection, List.of(cardId)).get(cardId));
+            }
+            Settings settings = settings(connection, learnerId);
+            CardRules.FsrsReview reviewed = CardRules.fsrsReview(card, current, grade, now,
+                    settings == null ? CardFsrs.DEFAULT_RETENTION : settings.retention());
+            next = reviewed.schedule();
+            memory = reviewed.memory();
+            retrievability = reviewed.retrievability();
+        } else {
+            next = CardRules.review(card.schedule(), grade, cardId, now);
+        }
         OffsetDateTime reviewedAt = CardRules.utc(now);
         try (var update = connection.prepareStatement("""
                 update learning.review_cards set state = ?, suspended_reason = null, step = ?, interval_days = ?,
-                    ease = ?, reps = ?, lapses = ?, due_at = ?, last_reviewed_at = ?
+                    ease = ?, reps = ?, lapses = ?, due_at = ?, last_reviewed_at = ?,
+                    stability = coalesce(?, stability), difficulty = coalesce(?, difficulty), scheduler = ?
                 where id = ? and learner_id = ?
                 """)) {
             update.setString(1, next.state());
@@ -293,14 +359,18 @@ class CardStore {
             update.setInt(6, next.lapses());
             update.setObject(7, next.dueAt());
             update.setObject(8, reviewedAt);
-            update.setObject(9, cardId);
-            update.setObject(10, learnerId);
+            update.setBigDecimal(9, memory == null ? null : decimal(memory.stability(), 4));
+            update.setBigDecimal(10, memory == null ? null : decimal(memory.difficulty(), 3));
+            update.setString(11, fsrs ? CardRules.FSRS : CardRules.SM2);
+            update.setObject(12, cardId);
+            update.setObject(13, learnerId);
             update.executeUpdate();
         }
         try (var insert = connection.prepareStatement("""
                 insert into learning.review_logs (card_id, learner_id, reviewed_at, grade, state_before, context,
-                    session_id, duration_ms, interval_before, interval_after, client_id)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    session_id, duration_ms, interval_before, interval_after, client_id, scheduler, stability_after,
+                    difficulty_after, retrievability)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """)) {
             insert.setObject(1, cardId);
             insert.setObject(2, learnerId);
@@ -314,6 +384,10 @@ class CardStore {
             insert.setInt(9, card.intervalDays());
             insert.setInt(10, next.intervalDays());
             insert.setObject(11, clientId);
+            insert.setString(12, fsrs ? CardRules.FSRS : CardRules.SM2);
+            insert.setBigDecimal(13, memory == null ? null : decimal(memory.stability(), 4));
+            insert.setBigDecimal(14, memory == null ? null : decimal(memory.difficulty(), 3));
+            insert.setBigDecimal(15, retrievability == null ? null : decimal(retrievability, 3));
             insert.executeUpdate();
         }
         // Journal conservé 12 mois.
@@ -323,7 +397,88 @@ class CardStore {
             purge.setObject(2, CardRules.utc(now).minusMonths(12));
             purge.executeUpdate();
         }
-        return new Reviewed(card.with(next, reviewedAt), false);
+        return new Reviewed(fsrs ? card.with(next, reviewedAt, memory, CardRules.FSRS)
+                : card.with(next, reviewedAt, null, CardRules.SM2), false);
+    }
+
+    /**
+     * Conversion paresseuse en FSRS des cartes données (EVO-124) : journal de chaque carte rejoué (une lecture pour
+     * toutes), sinon estimation depuis la facilité et l'intervalle ; échéance, état et intervalle inchangés. Une carte
+     * déjà convertie (ou convertie entre-temps) ne change pas. Renvoie les cartes dans le même ordre.
+     */
+    static List<CardRow> convert(Connection connection, UUID learnerId, List<CardRow> cards) throws SQLException {
+        List<UUID> pending = cards.stream().filter(card -> !CardRules.FSRS.equals(card.scheduler())).map(CardRow::id).toList();
+        if (pending.isEmpty()) return cards;
+        java.util.Map<UUID, List<CardFsrs.LogStep>> logs = logs(connection, pending);
+        List<CardRow> result = new ArrayList<>();
+        try (var update = connection.prepareStatement("""
+                update learning.review_cards set stability = ?, difficulty = ?, scheduler = 'fsrs'
+                where id = ? and learner_id = ? and scheduler = 'sm2'
+                """)) {
+            boolean any = false;
+            for (CardRow card : cards) {
+                if (CardRules.FSRS.equals(card.scheduler())) {
+                    result.add(card);
+                    continue;
+                }
+                CardFsrs.Memory memory = CardRules.NEW.equals(card.state()) ? null : CardRules.convert(card, logs.get(card.id()));
+                // Carte suspendue jamais notée : rien à retenir, elle reste en sm2 (convertie à sa réactivation).
+                if (memory == null && !CardRules.NEW.equals(card.state())) {
+                    result.add(card);
+                    continue;
+                }
+                update.setBigDecimal(1, memory == null ? null : decimal(memory.stability(), 4));
+                update.setBigDecimal(2, memory == null ? null : decimal(memory.difficulty(), 3));
+                update.setObject(3, card.id());
+                update.setObject(4, learnerId);
+                update.addBatch();
+                any = true;
+                result.add(card.converted(memory));
+            }
+            if (any) update.executeBatch();
+        }
+        return result;
+    }
+
+    /** Journal des cartes données, dans l'ordre des notes. */
+    static java.util.Map<UUID, List<CardFsrs.LogStep>> logs(Connection connection, Collection<UUID> cardIds)
+            throws SQLException {
+        java.util.Map<UUID, List<CardFsrs.LogStep>> logs = new java.util.HashMap<>();
+        if (cardIds.isEmpty()) return logs;
+        try (var query = connection.prepareStatement("""
+                select card_id, grade, state_before, reviewed_at from learning.review_logs
+                where card_id = any(?) order by reviewed_at, id
+                """)) {
+            query.setArray(1, uuids(connection, cardIds));
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    logs.computeIfAbsent(rows.getObject("card_id", UUID.class), key -> new ArrayList<>())
+                            .add(new CardFsrs.LogStep(rows.getString("grade"), rows.getString("state_before"),
+                                    rows.getObject("reviewed_at", OffsetDateTime.class)));
+                }
+            }
+        }
+        return logs;
+    }
+
+    /** Durées des dernières révisions notées (ms), les plus récentes d'abord. */
+    static List<Integer> recentDurations(Connection connection, UUID learnerId) throws SQLException {
+        List<Integer> durations = new ArrayList<>();
+        try (var query = connection.prepareStatement("""
+                select duration_ms from learning.review_logs where learner_id = ? and duration_ms is not null
+                order by reviewed_at desc limit ?
+                """)) {
+            query.setObject(1, learnerId);
+            query.setInt(2, CardRules.DURATION_SAMPLE);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) durations.add(rows.getInt(1));
+            }
+        }
+        return durations;
+    }
+
+    private static BigDecimal decimal(double value, int scale) {
+        return BigDecimal.valueOf(value).setScale(scale, RoundingMode.HALF_UP);
     }
 
     /** « Ne plus montrer » : carte suspendue par l'élève (sans effet si elle l'est déjà) ; null si elle n'est pas à lui. */
@@ -364,7 +519,7 @@ class CardStore {
 
     static Settings settings(Connection connection, UUID learnerId) throws SQLException {
         try (var query = connection.prepareStatement(
-                "select new_per_day, max_reviews, facets from learning.card_settings where learner_id = ?")) {
+                "select " + SETTINGS + " from learning.card_settings where learner_id = ?")) {
             query.setObject(1, learnerId);
             try (var rows = query.executeQuery()) {
                 return rows.next() ? settings(rows) : null;
@@ -375,15 +530,30 @@ class CardStore {
     static Settings saveSettings(Connection connection, UUID learnerId, Settings settings) throws SQLException {
         Array facets = connection.createArrayOf("text", settings.facets().toArray());
         try (var upsert = connection.prepareStatement("""
-                insert into learning.card_settings (learner_id, new_per_day, max_reviews, facets) values (?, ?, ?, ?)
+                insert into learning.card_settings (learner_id, new_per_day, max_reviews, facets, session_minutes,
+                    review_order, new_position, new_order, retention, reminder_enabled, reminder_hour, autoplay_audio,
+                    show_examples) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 on conflict (learner_id) do update set new_per_day = excluded.new_per_day,
-                    max_reviews = excluded.max_reviews, facets = excluded.facets, updated_at = now()
-                returning new_per_day, max_reviews, facets
-                """)) {
+                    max_reviews = excluded.max_reviews, facets = excluded.facets,
+                    session_minutes = excluded.session_minutes, review_order = excluded.review_order,
+                    new_position = excluded.new_position, new_order = excluded.new_order, retention = excluded.retention,
+                    reminder_enabled = excluded.reminder_enabled, reminder_hour = excluded.reminder_hour,
+                    autoplay_audio = excluded.autoplay_audio, show_examples = excluded.show_examples, updated_at = now()
+                returning\s""" + SETTINGS)) {
             upsert.setObject(1, learnerId);
             upsert.setInt(2, settings.newPerDay());
             upsert.setInt(3, settings.maxReviews());
             upsert.setArray(4, facets);
+            if (settings.sessionMinutes() == null) upsert.setNull(5, java.sql.Types.INTEGER);
+            else upsert.setInt(5, settings.sessionMinutes());
+            upsert.setString(6, settings.reviewOrder());
+            upsert.setString(7, settings.newPosition());
+            upsert.setString(8, settings.newOrder());
+            upsert.setBigDecimal(9, decimal(settings.retention(), 2));
+            upsert.setBoolean(10, settings.reminderEnabled());
+            upsert.setInt(11, settings.reminderHour());
+            upsert.setBoolean(12, settings.autoplayAudio());
+            upsert.setBoolean(13, settings.showExamples());
             try (var rows = upsert.executeQuery()) {
                 rows.next();
                 return settings(rows);
@@ -490,7 +660,13 @@ class CardStore {
                 rows.getInt("interval_days"), rows.getBigDecimal("ease").movePointRight(2)
                         .setScale(0, RoundingMode.HALF_UP).intValueExact(),
                 rows.getInt("reps"), rows.getInt("lapses"), rows.getObject("due_at", OffsetDateTime.class),
-                rows.getObject("last_reviewed_at", OffsetDateTime.class), rows.getObject("created_at", OffsetDateTime.class));
+                rows.getObject("last_reviewed_at", OffsetDateTime.class), rows.getObject("created_at", OffsetDateTime.class),
+                number(rows.getBigDecimal("stability")), number(rows.getBigDecimal("difficulty")),
+                rows.getString("scheduler"));
+    }
+
+    private static Double number(BigDecimal value) {
+        return value == null ? null : value.doubleValue();
     }
 
     private static Settings settings(ResultSet rows) throws SQLException {
@@ -498,7 +674,13 @@ class CardStore {
         try {
             List<String> values = new ArrayList<>();
             for (Object value : (Object[]) facets.getArray()) values.add(String.valueOf(value));
-            return new Settings(rows.getInt("new_per_day"), rows.getInt("max_reviews"), CardRules.canonical(values));
+            int minutes = rows.getInt("session_minutes");
+            Integer sessionMinutes = rows.wasNull() ? null : minutes;
+            return new Settings(rows.getInt("new_per_day"), rows.getInt("max_reviews"), CardRules.canonical(values),
+                    sessionMinutes, rows.getString("review_order"), rows.getString("new_position"),
+                    rows.getString("new_order"), CardFsrs.retention(rows.getBigDecimal("retention").doubleValue()),
+                    rows.getBoolean("reminder_enabled"), rows.getInt("reminder_hour"), rows.getBoolean("autoplay_audio"),
+                    rows.getBoolean("show_examples"));
         } finally {
             facets.free();
         }

@@ -99,18 +99,62 @@ final class CardRules {
     /** Durée d'une révision enregistrée : 10 minutes au plus. */
     static final int MAX_DURATION_MS = 600_000;
 
+    /** Algorithmes de répétition (EVO-124) : SM-2 simplifié (avant) et FSRS-4.5 (défaut, réglage lingua.cards.scheduler). */
+    static final String SM2 = "sm2";
+    static final String FSRS = "fsrs";
+    static final Set<String> SCHEDULERS = Set.of(SM2, FSRS);
+
+    /** Réglages personnels (EVO-124) : séance de 5 à 60 minutes (null : sans limite), ordres, rappel de 7 h à 21 h. */
+    static final int MIN_SESSION_MINUTES = 5;
+    static final int MAX_SESSION_MINUTES = 60;
+    static final List<String> REVIEW_ORDERS = List.of("due", "random", "level");
+    static final List<String> NEW_POSITIONS = List.of("after", "mixed", "before");
+    static final List<String> NEW_ORDERS = List.of("course", "random");
+    static final int MIN_REMINDER_HOUR = 7;
+    static final int MAX_REMINDER_HOUR = 21;
+    static final int DEFAULT_REMINDER_HOUR = 18;
+    /** Séance minutée : 12 s par carte sans historique, 5 à 50 cartes, médiane des 200 dernières révisions. */
+    static final int DEFAULT_CARD_SECONDS = 12;
+    static final int MIN_SESSION_CARDS = 5;
+    static final int DURATION_SAMPLE = 200;
+
     private CardRules() {}
 
     // ---------------------------------------------------------------------------------------------------------------
     // Formes
 
-    /** Réglages de l'élève (faces dans l'ordre canonique) : forme de GET et PUT /learning/cards/settings. */
-    public record Settings(int newPerDay, int maxReviews, List<String> facets) {}
+    /**
+     * Réglages de l'élève (faces dans l'ordre canonique) : forme de GET et PUT /learning/cards/settings. EVO-124 :
+     * sessionMinutes (null : sans limite), reviewOrder (due, random, level), newPosition (after, mixed, before),
+     * newOrder (course, random), retention (0,80 à 0,95), rappel du jour (reminderEnabled, reminderHour de 7 à 21),
+     * son automatique et exemples.
+     */
+    public record Settings(int newPerDay, int maxReviews, List<String> facets, Integer sessionMinutes, String reviewOrder,
+                           String newPosition, String newOrder, double retention, boolean reminderEnabled,
+                           int reminderHour, boolean autoplayAudio, boolean showExamples) {
+        /** Réglages d'avant EVO-124 : les nouveaux champs prennent leur valeur par défaut. */
+        public Settings(int newPerDay, int maxReviews, List<String> facets) {
+            this(newPerDay, maxReviews, facets, null, "due", "after", "course", CardFsrs.DEFAULT_RETENTION, true,
+                    DEFAULT_REMINDER_HOUR, true, true);
+        }
+    }
 
-    /** Carte telle qu'en base (ease en centièmes). */
+    /**
+     * Carte telle qu'en base (ease en centièmes) ; stability et difficulty : mémoire FSRS (null avant la conversion ou
+     * pour une carte nouvelle) ; scheduler : algorithme qui a calculé la dernière échéance.
+     */
     record CardRow(UUID id, String languageId, String sourceKind, String sourceRef, String facet, String state,
                    String suspendedReason, int step, int intervalDays, int ease, int reps, int lapses,
-                   OffsetDateTime dueAt, OffsetDateTime lastReviewedAt, OffsetDateTime createdAt) {
+                   OffsetDateTime dueAt, OffsetDateTime lastReviewedAt, OffsetDateTime createdAt, Double stability,
+                   Double difficulty, String scheduler) {
+        /** Carte d'avant EVO-124 (SM-2, sans mémoire FSRS). */
+        CardRow(UUID id, String languageId, String sourceKind, String sourceRef, String facet, String state,
+                String suspendedReason, int step, int intervalDays, int ease, int reps, int lapses,
+                OffsetDateTime dueAt, OffsetDateTime lastReviewedAt, OffsetDateTime createdAt) {
+            this(id, languageId, sourceKind, sourceRef, facet, state, suspendedReason, step, intervalDays, ease, reps,
+                    lapses, dueAt, lastReviewedAt, createdAt, null, null, SM2);
+        }
+
         /** Source de la carte : ses faces sont « sœurs » (une seule montrée par jour). */
         String sourceKey() {
             return CardRules.sourceKey(sourceKind, sourceRef);
@@ -128,12 +172,38 @@ final class CardRules {
             return LEARNING.equals(state) || RELEARNING.equals(state);
         }
 
+        /** Mémoire FSRS enregistrée (null si la carte n'est pas encore convertie ou jamais notée). */
+        CardFsrs.Memory memory() {
+            return FSRS.equals(scheduler) && stability != null && difficulty != null
+                    ? new CardFsrs.Memory(stability, difficulty) : null;
+        }
+
         CardRow with(Schedule schedule, OffsetDateTime reviewedAt) {
             return new CardRow(id, languageId, sourceKind, sourceRef, facet, schedule.state(), null, schedule.step(),
                     schedule.intervalDays(), schedule.ease(), schedule.reps(), schedule.lapses(), schedule.dueAt(),
-                    reviewedAt, createdAt);
+                    reviewedAt, createdAt, stability, difficulty, scheduler);
+        }
+
+        CardRow with(Schedule schedule, OffsetDateTime reviewedAt, CardFsrs.Memory memory, String algorithm) {
+            return new CardRow(id, languageId, sourceKind, sourceRef, facet, schedule.state(), null, schedule.step(),
+                    schedule.intervalDays(), schedule.ease(), schedule.reps(), schedule.lapses(), schedule.dueAt(),
+                    reviewedAt, createdAt, memory == null ? stability : memory.stability(),
+                    memory == null ? difficulty : memory.difficulty(), algorithm);
+        }
+
+        /** Carte convertie en FSRS (échéance inchangée). */
+        CardRow converted(CardFsrs.Memory memory) {
+            return new CardRow(id, languageId, sourceKind, sourceRef, facet, state, suspendedReason, step, intervalDays,
+                    ease, reps, lapses, dueAt, lastReviewedAt, createdAt, memory == null ? null : memory.stability(),
+                    memory == null ? null : memory.difficulty(), FSRS);
         }
     }
+
+    /** Révision FSRS : nouvel état, mémoire après la note, probabilité de souvenir au moment de la note (révision). */
+    record FsrsReview(Schedule schedule, CardFsrs.Memory memory, Double retrievability) {}
+
+    /** Séance minutée de la page « Mes cartes » : durée réglée et nombre de cartes servies. */
+    public record SessionPlan(int minutes, int cards) {}
 
     /** État de répétition d'une carte. */
     record Schedule(String state, int step, int intervalDays, int ease, int reps, int lapses, OffsetDateTime dueAt) {}
@@ -315,6 +385,90 @@ final class CardRules {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
+    // Répétition espacée FSRS-4.5 (EVO-124)
+
+    /**
+     * Révision FSRS d'une carte. Les étapes de 1 et 10 minutes (puis 10 minutes après un oubli) restent celles de SM-2 ;
+     * pendant les étapes, S et D ne changent pas, sauf à la toute première note (S0, D0). Sortie des étapes : I(r, S)
+     * arrondi, un jour au moins (« Facile » : un jour de plus). En révision : S et D mis à jour avec R au jour de la
+     * note ; intervalles dispersés comme SM-2 puis ordonnés (Difficile ≤ Bien − 1, Facile ≥ Bien + 1), 365 jours au plus.
+     * La facilité SM-2 et l'intervalle restent tenus à jour (retour arrière possible). memory : mémoire actuelle (null
+     * pour une carte jamais notée).
+     */
+    static FsrsReview fsrsReview(CardRow card, CardFsrs.Memory memory, String grade, Instant now, double retention) {
+        Schedule sm2 = review(card.schedule(), grade, card.id(), now);
+        int g = CardFsrs.grade(grade);
+        double r = CardFsrs.retention(retention);
+        int reps = card.reps() + 1;
+        LocalDate today = day(now);
+        int ease = sm2.ease();
+        if (NEW.equals(card.state())) {
+            // Toute première note : S0 et D0 de la note ; « Facile » sort aussitôt des étapes avec I(r, S0(4)).
+            CardFsrs.Memory first = CardFsrs.initial(g);
+            Schedule next = g == 4 ? graduated(CardFsrs.days(r, first.stability()), ease, reps, card.lapses(), today)
+                    : learning(LEARNING, g, 0, CardFsrs.days(r, first.stability()), ease, reps, card.lapses(), now,
+                            today, LEARNING_STEPS);
+            return new FsrsReview(next, first, null);
+        }
+        if (memory == null) memory = CardFsrs.estimate(card.state(), card.intervalDays(), card.ease(), card.reps());
+        if (memory == null) memory = CardFsrs.initial(3);
+        if (card.inSteps()) {
+            boolean relearning = RELEARNING.equals(card.state());
+            int[] steps = relearning ? RELEARNING_STEPS : LEARNING_STEPS;
+            int step = Math.max(0, Math.min(card.step(), steps.length - 1));
+            return new FsrsReview(learning(card.state(), g, step, CardFsrs.days(r, memory.stability()), ease, reps,
+                    card.lapses(), now, today, steps), memory, null);
+        }
+        double elapsed = CardFsrs.elapsedDays(card.lastReviewedAt(), now);
+        if (card.lastReviewedAt() == null) elapsed = Math.max(0, card.intervalDays());
+        double recall = CardFsrs.retrievability(elapsed, memory.stability());
+        Double logged = CardFsrs.round(recall, 3);
+        if (g == 1) {
+            CardFsrs.Memory lapsed = CardFsrs.review(memory, 1, elapsed);
+            return new FsrsReview(step(RELEARNING, 0, CardFsrs.days(r, lapsed.stability()), ease, reps,
+                    card.lapses() + 1, now, RELEARNING_STEPS), lapsed, logged);
+        }
+        CardFsrs.Memory hard = CardFsrs.review(memory, 2, elapsed);
+        CardFsrs.Memory good = CardFsrs.review(memory, 3, elapsed);
+        CardFsrs.Memory easy = CardFsrs.review(memory, 4, elapsed);
+        int[] intervals = ordered(spread(CardFsrs.days(r, hard.stability()), 1, card.id(), reps),
+                spread(CardFsrs.days(r, good.stability()), 1, card.id(), reps),
+                spread(CardFsrs.days(r, easy.stability()), 1, card.id(), reps));
+        CardFsrs.Memory next = g == 2 ? hard : g == 3 ? good : easy;
+        return new FsrsReview(graduated(intervals[g - 2], ease, reps, card.lapses(), today), next, logged);
+    }
+
+    /**
+     * Étape d'apprentissage FSRS (S et D inchangés) : again revient au début, hard refait l'étape, good avance ou sort
+     * avec {@code good} jours, easy sort avec un jour de plus. Une carte réapprise garde son intervalle de sortie.
+     */
+    private static Schedule learning(String state, int g, int step, int good, int ease, int reps, int lapses,
+                                     Instant now, LocalDate today, int[] steps) {
+        int kept = RELEARNING.equals(state) ? good : 0;
+        return switch (g) {
+            case 1 -> step(state, 0, kept, ease, reps, lapses, now, steps);
+            case 2 -> step(state, step, kept, ease, reps, lapses, now, steps);
+            case 3 -> step + 1 < steps.length ? step(state, step + 1, kept, ease, reps, lapses, now, steps)
+                    : graduated(good, ease, reps, lapses, today);
+            default -> graduated(Math.min(MAX_INTERVAL, good + 1), ease, reps, lapses, today);
+        };
+    }
+
+    /** Intervalles ordonnés comme FSRS : Difficile ≤ Bien, Bien ≥ Difficile + 1, Facile ≥ Bien + 1 ; 365 jours au plus. */
+    static int[] ordered(int hard, int good, int easy) {
+        int h = Math.min(hard, good);
+        int g = Math.max(good, h + 1);
+        int e = Math.max(easy, g + 1);
+        return new int[] {Math.min(MAX_INTERVAL, h), Math.min(MAX_INTERVAL, g), Math.min(MAX_INTERVAL, e)};
+    }
+
+    /** Mémoire à retenir pour une carte SM-2 : journal rejoué s'il existe, sinon estimation (null : carte nouvelle). */
+    static CardFsrs.Memory convert(CardRow card, List<CardFsrs.LogStep> logs) {
+        CardFsrs.Memory replayed = logs == null || logs.isEmpty() ? null : CardFsrs.replay(logs);
+        return replayed != null ? replayed : CardFsrs.estimate(card.state(), card.intervalDays(), card.ease(), card.reps());
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
     // Faces, réglages
 
     static String sourceKey(String kind, String ref) {
@@ -358,6 +512,111 @@ final class CardRules {
             chosen.add(facet);
         }
         return new Settings(newPerDay, maxReviews, FACETS.stream().filter(chosen::contains).toList());
+    }
+
+    /** Champs acceptés par PUT /learning/cards/settings ; un champ absent ne change pas. */
+    static final Set<String> SETTING_FIELDS = Set.of("newPerDay", "maxReviews", "facets", "sessionMinutes", "reviewOrder",
+            "newPosition", "newOrder", "retention", "reminderEnabled", "reminderHour", "autoplayAudio", "showExamples");
+
+    /**
+     * Réglages après une modification (EVO-124) : chaque champ présent est validé (400 sinon), chaque champ absent garde
+     * sa valeur. sessionMinutes null : séance sans limite.
+     */
+    static Settings update(Settings current, com.fasterxml.jackson.databind.JsonNode body) {
+        if (body == null || !body.isObject()) throw HttpError.badRequest("Indique les réglages des cartes.");
+        body.fieldNames().forEachRemaining(name -> {
+            if (!SETTING_FIELDS.contains(name)) throw HttpError.badRequest("Réglage inconnu : " + name + ".");
+        });
+        Integer newPerDay = body.has("newPerDay") ? integer(body.get("newPerDay")) : Integer.valueOf(current.newPerDay());
+        Integer maxReviews = body.has("maxReviews") ? integer(body.get("maxReviews")) : Integer.valueOf(current.maxReviews());
+        List<String> facets = current.facets();
+        if (body.has("facets")) {
+            com.fasterxml.jackson.databind.JsonNode list = body.get("facets");
+            if (!list.isArray()) throw HttpError.badRequest("Choisis au moins une face de carte.");
+            List<String> values = new ArrayList<>();
+            list.forEach(item -> values.add(item.isTextual() ? item.asText() : null));
+            facets = values;
+        }
+        Settings base = settings(newPerDay, maxReviews, facets);
+        Integer minutes = current.sessionMinutes();
+        if (body.has("sessionMinutes")) {
+            com.fasterxml.jackson.databind.JsonNode value = body.get("sessionMinutes");
+            minutes = value.isNull() ? null : integer(value);
+            if (!value.isNull() && (minutes == null || minutes < MIN_SESSION_MINUTES || minutes > MAX_SESSION_MINUTES)) {
+                throw HttpError.badRequest("Durée de séance : de 5 à 60 minutes, ou sans limite.");
+            }
+        }
+        String reviewOrder = choice(body, "reviewOrder", REVIEW_ORDERS, current.reviewOrder(),
+                "Ordre des révisions : due, random ou level.");
+        String newPosition = choice(body, "newPosition", NEW_POSITIONS, current.newPosition(),
+                "Place des nouvelles cartes : after, mixed ou before.");
+        String newOrder = choice(body, "newOrder", NEW_ORDERS, current.newOrder(),
+                "Ordre des nouvelles cartes : course ou random.");
+        double retention = current.retention();
+        if (body.has("retention")) {
+            com.fasterxml.jackson.databind.JsonNode value = body.get("retention");
+            double asked = value.isNumber() ? value.asDouble() : -1;
+            if (CardFsrs.RETENTIONS.stream().noneMatch(allowed -> Math.abs(allowed - asked) < 1e-9)) {
+                throw HttpError.badRequest("Exigence de mémorisation : 0,80, 0,85, 0,90 ou 0,95.");
+            }
+            retention = CardFsrs.retention(asked);
+        }
+        boolean reminderEnabled = flag(body, "reminderEnabled", current.reminderEnabled());
+        int reminderHour = current.reminderHour();
+        if (body.has("reminderHour")) {
+            Integer hour = integer(body.get("reminderHour"));
+            if (hour == null || hour < MIN_REMINDER_HOUR || hour > MAX_REMINDER_HOUR) {
+                throw HttpError.badRequest("Heure du rappel : de 7 h à 21 h.");
+            }
+            reminderHour = hour;
+        }
+        return new Settings(base.newPerDay(), base.maxReviews(), base.facets(), minutes, reviewOrder, newPosition, newOrder,
+                retention, reminderEnabled, reminderHour, flag(body, "autoplayAudio", current.autoplayAudio()),
+                flag(body, "showExamples", current.showExamples()));
+    }
+
+    private static Integer integer(com.fasterxml.jackson.databind.JsonNode value) {
+        return value != null && value.isIntegralNumber() && value.canConvertToInt() ? value.asInt() : null;
+    }
+
+    private static String choice(com.fasterxml.jackson.databind.JsonNode body, String field, List<String> allowed,
+                                 String current, String message) {
+        if (!body.has(field)) return current;
+        com.fasterxml.jackson.databind.JsonNode value = body.get(field);
+        if (!value.isTextual() || !allowed.contains(value.asText())) throw HttpError.badRequest(message);
+        return value.asText();
+    }
+
+    private static boolean flag(com.fasterxml.jackson.databind.JsonNode body, String field, boolean current) {
+        if (!body.has(field)) return current;
+        if (!body.get(field).isBoolean()) throw HttpError.badRequest(field + " : vrai ou faux.");
+        return body.get(field).asBoolean();
+    }
+
+    /**
+     * Cartes d'une séance minutée : {@code round(minutes·60 / durée médiane)} (12 s sans historique), de 5 à 50 ; null
+     * sans limite de durée.
+     */
+    static SessionPlan session(Integer minutes, List<Integer> recentDurations) {
+        if (minutes == null) return null;
+        List<Integer> sorted = recentDurations == null ? List.of() : recentDurations.stream()
+                .filter(value -> value != null && value > 0).sorted().toList();
+        double seconds = DEFAULT_CARD_SECONDS;
+        if (!sorted.isEmpty()) {
+            int middle = sorted.size() / 2;
+            double median = sorted.size() % 2 == 1 ? sorted.get(middle) : (sorted.get(middle - 1) + sorted.get(middle)) / 2.0;
+            seconds = Math.max(1, median / 1000.0);
+        }
+        int cards = (int) Math.round(minutes * 60 / seconds);
+        return new SessionPlan(minutes, Math.max(MIN_SESSION_CARDS, Math.min(MAX_LIMIT, cards)));
+    }
+
+    /** Tirage stable d'une carte pour un jour : même ordre « au hasard » toute la journée, autre le lendemain. */
+    static long dailyRank(UUID cardId, LocalDate day) {
+        long x = cardId.getMostSignificantBits() ^ cardId.getLeastSignificantBits() ^ day.toEpochDay() * 0x9E3779B97F4A7C15L;
+        x = (x ^ (x >>> 30)) * 0xBF58476D1CE4E5B9L;
+        x = (x ^ (x >>> 27)) * 0x94D049BB133111EBL;
+        return x ^ (x >>> 31);
     }
 
     /** Niveau d'une carte de lexique (« A2/module/entrée ») ; null pour un mot du carnet. */
@@ -454,12 +713,24 @@ final class CardRules {
         Comparator<CardRow> byDue = Comparator.comparing(CardRow::dueAt).thenComparing(CardRow::id);
         Comparator<CardRow> focused = focus == null ? (a, b) -> 0
                 : Comparator.comparing((CardRow card) -> !focus.test(card));
+        LocalDate pilotDay = day(now);
+        // EVO-124 : ordre des révisions (les plus en retard d'abord, au hasard du jour, par niveau) et des nouvelles cartes.
+        Comparator<CardRow> reviewOrder = switch (settings.reviewOrder() == null ? "due" : settings.reviewOrder()) {
+            case "random" -> Comparator.comparingLong((CardRow card) -> dailyRank(card.id(), pilotDay)).thenComparing(byDue);
+            case "level" -> Comparator.comparingInt((CardRow card) -> {
+                int rank = Cefr.rank(levelOf(card.sourceKind(), card.sourceRef()));
+                return rank < 0 ? Integer.MAX_VALUE : rank;
+            }).thenComparing(byDue);
+            default -> byDue;
+        };
         stepsDue.sort(focused.thenComparing(byDue));
         stepsAhead.sort(focused.thenComparing(byDue));
-        reviews.sort(focused.thenComparing(byDue));
-        fresh.sort(Comparator.comparingLong((CardRow card) -> order.getOrDefault(card.sourceKey(), Long.MAX_VALUE))
+        reviews.sort(focused.thenComparing(reviewOrder));
+        Comparator<CardRow> course = Comparator.comparingLong((CardRow card) -> order.getOrDefault(card.sourceKey(), Long.MAX_VALUE))
                 .thenComparing(CardRow::sourceRef).thenComparingInt(card -> INTRODUCTION.indexOf(card.facet()))
-                .thenComparing(CardRow::id));
+                .thenComparing(CardRow::id);
+        fresh.sort("random".equals(settings.newOrder()) && focus == null
+                ? Comparator.comparingLong((CardRow card) -> dailyRank(card.id(), pilotDay)).thenComparing(course) : course);
 
         for (CardRow card : stepsDue) claim(touched, card);
         for (CardRow card : stepsAhead) claim(touched, card);
@@ -484,8 +755,24 @@ final class CardRules {
         List<CardRow> ordered = new ArrayList<>();
         if (focus == null) {
             ordered.addAll(stepsDue);
-            ordered.addAll(dueReviews);
-            ordered.addAll(newCards);
+            // EVO-124 : nouvelles cartes après les révisions (défaut), avant, ou mêlées (une nouvelle après chaque part
+            // égale de révisions).
+            String position = settings.newPosition() == null ? "after" : settings.newPosition();
+            if ("before".equals(position)) {
+                ordered.addAll(newCards);
+                ordered.addAll(dueReviews);
+            } else if ("mixed".equals(position) && !newCards.isEmpty() && !dueReviews.isEmpty()) {
+                int every = Math.max(1, (int) Math.ceil(dueReviews.size() / (double) (newCards.size() + 1)));
+                int next = 0;
+                for (int index = 0; index < dueReviews.size(); index++) {
+                    ordered.add(dueReviews.get(index));
+                    if ((index + 1) % every == 0 && next < newCards.size()) ordered.add(newCards.get(next++));
+                }
+                ordered.addAll(newCards.subList(next, newCards.size()));
+            } else {
+                ordered.addAll(dueReviews);
+                ordered.addAll(newCards);
+            }
             ordered.addAll(stepsAhead);
         } else {
             ordered.addAll(stepsDue.stream().filter(focus).toList());

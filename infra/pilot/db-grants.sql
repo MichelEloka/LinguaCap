@@ -170,4 +170,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.feedback, tracking.feedback_rep
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.schools, tracking.school_members, tracking.account_flags,
     tracking.activity_log, tracking.ranking_settings, tracking.wall_posts, tracking.peer_messages, tracking.peer_reads
     TO lingua_tracking;
+-- Lot B, EVO-121 et EVO-123 (20270102000500) : manches de jeu, meilleurs scores, défis et leurs participations, mot
+-- mystère du jour (effacement : sort E, mot d'une école G) ; outbox_events.learner_id facultatif et sujet challenge :
+-- droits existants. EVO-124 (20270102000600) : colonnes de mémorisation et réglages des cartes, droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.game_rounds, learning.game_bests, learning.challenges,
+    learning.challenge_entries, learning.daily_words TO lingua_learning;
 COMMIT;

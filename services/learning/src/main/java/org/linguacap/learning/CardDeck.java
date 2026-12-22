@@ -331,6 +331,17 @@ class CardDeck {
      * jeton de l'élève, en une demande ; sans Médias, le segment reste sans adresse) et l'issue de chaque note.
      */
     List<CardResource.CardView> views(UUID callerId, List<CardRow> cards, Map<String, Content> contents, Instant now) {
+        return views(callerId, cards, contents, now, null);
+    }
+
+    /**
+     * Cartes servies ; avec les réglages de l'élève, l'aperçu des notes suit l'algorithme en vigueur (FSRS et son
+     * exigence, EVO-124), sinon SM-2.
+     */
+    List<CardResource.CardView> views(UUID callerId, List<CardRow> cards, Map<String, Content> contents, Instant now,
+                                      Settings settings) {
+        String mode = settings == null ? CardRules.SM2 : store.mode();
+        double retention = settings == null ? CardFsrs.DEFAULT_RETENTION : settings.retention();
         Map<String, Map<String, Object>> wanted = new LinkedHashMap<>();
         for (CardRow card : cards) {
             Content content = contents == null ? null : contents.get(card.sourceKey());
@@ -340,12 +351,17 @@ class CardDeck {
             }
         }
         Map<String, JsonNode> files = lexicons.files(callerId, wanted);
-        return cards.stream().map(card -> view(card, contents == null ? null : contents.get(card.sourceKey()), files, now))
-                .toList();
+        return cards.stream().map(card -> view(card, contents == null ? null : contents.get(card.sourceKey()), files, now,
+                mode, retention)).toList();
     }
 
     /** Carte servie ; sans contenu (source disparue), le mot et la traduction restent vides. */
     static CardResource.CardView view(CardRow card, Content content, Map<String, JsonNode> files, Instant now) {
+        return view(card, content, files, now, CardRules.SM2, CardFsrs.DEFAULT_RETENTION);
+    }
+
+    static CardResource.CardView view(CardRow card, Content content, Map<String, JsonNode> files, Instant now, String mode,
+                                      double retention) {
         CardResource.CardSource source;
         if (content != null) {
             source = new CardResource.CardSource(content.kind(), content.levelCode(), content.moduleId(),
@@ -368,15 +384,25 @@ class CardDeck {
                 content == null ? null : content.plural(), content == null ? null : content.partOfSpeech(),
                 content == null || content.translation() == null ? "" : content.translation(),
                 content == null ? null : content.translationEn(), content == null ? null : content.example(), audio,
-                outcomes(card, now));
+                outcomes(card, now, mode, retention));
     }
 
     /** Issue de chaque note (état, échéance, intervalle), pour les boutons « dans 10 min », « dans 3 j ». */
     static CardResource.CardOutcomes outcomes(CardRow card, Instant now) {
+        return outcomes(card, now, CardRules.SM2, CardFsrs.DEFAULT_RETENTION);
+    }
+
+    /** Issue de chaque note selon l'algorithme (fsrs : mémoire de la carte, estimée si elle n'est pas convertie). */
+    static CardResource.CardOutcomes outcomes(CardRow card, Instant now, String mode, double retention) {
         if (card.suspended()) return null;
+        boolean fsrs = CardRules.FSRS.equals(mode);
+        CardFsrs.Memory memory = fsrs ? card.memory() : null;
+        if (fsrs && memory == null && !CardRules.NEW.equals(card.state())) memory = CardRules.convert(card, List.of());
         CardResource.CardOutcome[] outcomes = new CardResource.CardOutcome[CardRules.GRADES.size()];
         for (int i = 0; i < outcomes.length; i++) {
-            CardRules.Schedule next = CardRules.review(card.schedule(), CardRules.GRADES.get(i), card.id(), now);
+            CardRules.Schedule next = fsrs
+                    ? CardRules.fsrsReview(card, memory, CardRules.GRADES.get(i), now, retention).schedule()
+                    : CardRules.review(card.schedule(), CardRules.GRADES.get(i), card.id(), now);
             outcomes[i] = new CardResource.CardOutcome(next.state(), text(next.dueAt()), next.intervalDays());
         }
         return new CardResource.CardOutcomes(outcomes[0], outcomes[1], outcomes[2], outcomes[3]);

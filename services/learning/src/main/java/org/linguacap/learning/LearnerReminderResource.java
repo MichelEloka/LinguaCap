@@ -52,8 +52,12 @@ public class LearnerReminderResource {
         StreakRules.Streak streak = planStreak(learnerId);
         return new Reminders(summary.due(), summary.newAvailable(), summary.reviewedToday(), summary.streakDays(),
                 summary.total(), awaiting.count(), awaiting.since() == null ? null : awaiting.since().toString(),
-                streak.current(), streak.today());
+                streak.current(), streak.today(),
+                new CardsReminder(deck.settings().reminderEnabled(), deck.settings().reminderHour()));
     }
+
+    /** Rappel des cartes réglé par l'élève (EVO-124) : activé ou non, heure de Paris (7 à 21, 18 par défaut). */
+    public record CardsReminder(boolean enabled, int hour) {}
 
     /** Série de jours prévus tenus (EVO-066), pour le rappel « votre série est en jeu ». */
     private StreakRules.Streak planStreak(UUID learnerId) {
@@ -93,5 +97,5 @@ public class LearnerReminderResource {
      * (kept, pending, rest).
      */
     public record Reminders(int due, int newAvailable, int reviewedToday, int streakDays, int total, int contractsAwaiting,
-                            String contractsWaitingSince, int planStreak, String planToday) {}
+                            String contractsWaitingSince, int planStreak, String planToday, CardsReminder cardsReminder) {}
 }

@@ -64,6 +64,7 @@ public class CardResource {
         UUID learnerId = actor.id();
         boolean session = "session".equals(CardRules.context(context));
         int size = CardRules.limit(limit, session);
+        boolean timed = !session && (limit == null || limit.isBlank());
         UUID revisionId = session ? id(sessionId, "Indique la séance de la révision (sessionId).", true) : null;
         String languageId = learnerLanguage(learnerId);
         Predicate<CardRow> focus = null;
@@ -81,9 +82,13 @@ public class CardResource {
         Map<String, Long> order = deck.order();
         Plan all = CardRules.plan(active, order, deck.today(), deck.settings(), now, null);
         Plan served = session ? CardRules.plan(active, order, deck.today(), deck.settings(), now, focus) : all;
-        List<CardRow> cards = served.cards().subList(0, Math.min(size, served.cards().size()));
+        // EVO-124 : séance minutée de « Mes cartes » (sans limit) : nombre de cartes tiré de la durée médiane d'une carte.
+        CardRules.SessionPlan plan = timed ? CardRules.session(deck.settings().sessionMinutes(),
+                deck.settings().sessionMinutes() == null ? List.of() : store.recentDurations(learnerId)) : null;
+        if (plan != null) size = plan.cards();
+        List<CardRow> cards = store.converted(learnerId, served.cards().subList(0, Math.min(size, served.cards().size())));
         return new CardQueue(CardRules.day(now).toString(), CardRules.summary(active, all, deck.today(), deck.streak()),
-                decks.views(learnerId, cards, deck.contents(), now));
+                decks.views(learnerId, cards, deck.contents(), now, deck.settings()), plan);
     }
 
     /**
@@ -114,15 +119,19 @@ public class CardResource {
         return CardDeck.effective(store.snapshot(learnerId, languageId, Instant.now()));
     }
 
-    /** Réglages : 0 à 30 nouvelles cartes par jour, 20 à 200 révisions par jour, au moins une face. */
+    /**
+     * Réglages : 0 à 30 nouvelles cartes par jour, 20 à 200 révisions par jour, au moins une face ; EVO-124 : durée de
+     * séance, ordres, exigence, rappel, son et exemples. Un champ absent garde sa valeur.
+     */
     @PUT
     @Path("/cards/settings")
     @Consumes(MediaType.APPLICATION_JSON)
-    public Settings saveSettings(SettingsRequest request) {
+    public Settings saveSettings(JsonNode request) {
         UUID learnerId = actor.id();
-        learnerLanguage(learnerId);
-        if (request == null) throw HttpError.badRequest("Indique les réglages des cartes.");
-        return store.saveSettings(learnerId, CardRules.settings(request.newPerDay(), request.maxReviews(), request.facets()));
+        String languageId = learnerLanguage(learnerId);
+        if (request == null || !request.isObject()) throw HttpError.badRequest("Indique les réglages des cartes.");
+        Settings current = CardDeck.effective(store.snapshot(learnerId, languageId, Instant.now()));
+        return store.saveSettings(learnerId, CardRules.update(current, request));
     }
 
     /**
@@ -178,7 +187,7 @@ public class CardResource {
         CardDeck.Deck deck = decks.deck(learnerId, card.languageId(), now, false);
         List<CardRow> active = deck.active();
         Plan plan = CardRules.plan(active, deck.order(), deck.today(), deck.settings(), now, null);
-        return new CardResult(decks.views(learnerId, List.of(card), deck.contents(), now).get(0),
+        return new CardResult(decks.views(learnerId, List.of(card), deck.contents(), now, deck.settings()).get(0),
                 CardRules.summary(active, plan, deck.today(), deck.streak()));
     }
 
@@ -241,8 +250,11 @@ public class CardResource {
     // ---------------------------------------------------------------------------------------------------------------
     // Formes
 
-    /** day : jour du pilote (Paris, AAAA-MM-JJ) ; cards : file du jour dans l'ordre de présentation. */
-    public record CardQueue(String day, Summary summary, List<CardView> cards) {}
+    /**
+     * day : jour du pilote (Paris, AAAA-MM-JJ) ; cards : file du jour dans l'ordre de présentation ; session : séance
+     * minutée de « Mes cartes » (EVO-124), null sans durée réglée ou avec limit.
+     */
+    public record CardQueue(String day, Summary summary, List<CardView> cards, CardRules.SessionPlan session) {}
 
     /**
      * Carte servie. state : new, learning, review, relearning (suspended après « Ne plus montrer ») ; dueAt : null pour
@@ -279,5 +291,4 @@ public class CardResource {
     /** grade : again, hard, good ou easy ; context : session ou deck (défaut) ; sessionId avec session seulement. */
     public record ReviewRequest(String grade, Integer durationMs, String context, String sessionId, String clientId) {}
 
-    public record SettingsRequest(Integer newPerDay, Integer maxReviews, List<String> facets) {}
 }
