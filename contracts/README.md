@@ -763,6 +763,43 @@ Cloud Scheduler nouveaux (le traitement `jobs/sync` existant appelle la route in
 24/12/2026 (section « Rencontres en visio », données traitées, destinataires, service de visio tiers choisi par le
 professeur, conservation des comptes rendus), validés par le responsable produit.
 
+## Élèves sans rencontre prévue : bandeau du professeur et avis du lundi (EVO-143)
+
+Rappel permanent aux professeurs, sans contrainte : les rencontres restent **recommandées** (au moins une par semaine),
+**jamais obligatoires**. Élève concerné : accompagné par le professeur (il est son référent, accompagnement en cours) et
+sans rencontre **prévue** (état `planned`, pas encore terminée) d'ici sept jours — jusqu'à la même heure de Paris le
+septième jour (changements d'heure compris) ; une rencontre en cours compte. Une proposition en attente (de l'élève ou du
+professeur), des rencontres suspendues, une rencontre annulée ou déplacée au-delà des sept jours ne comptent pas.
+
+- **Lecture** : `GET /learning/meetings/to-plan` (professeur, 403 « Le rappel des rencontres est réservé aux professeurs. »
+  sinon) → `MeetingsToPlan { learners: [{ learnerId, learnerName, state, nextAt }], accompanied, days: 7, until, now }`,
+  élèves dans l'ordre des noms ; `state` : `none` (aucune série en cours), `learner_proposal` (proposition de l'élève à
+  examiner), `teacher_proposal` (proposition du professeur en attente), `paused`, `active` ; `nextAt` : prochaine rencontre
+  prévue au-delà des sept jours, sinon null. Comme l'agenda : séries complétées, série d'un élève parti arrêtée.
+- **Bandeau** (accueil du professeur, `TeacherMeetingBanner`) : tant qu'au moins un élève est concerné, sans bouton de
+  fermeture ; nombre, noms et état ; « Programmer » ouvre `/espace/eleves/{id}?onglet=rencontres&programmer=1` : sans série
+  en cours, la proposition s'ouvre prête (rythme de la dernière série arrêtée, sinon demain 18 h chaque semaine, 45 min) ;
+  sinon l'onglet montre la proposition à examiner, l'attente ou la reprise. Liste repliée au-delà de quatre élèves (trois
+  montrés, « Voir les N autres élèves »). Relu sur le temps réel `meetings` et `learner`.
+- **Avis du lundi** (Suivi, `LearningMeetings.weekly`) : dans le traitement `jobs/sync` existant (toutes les 15 minutes),
+  juste après l'appel de `remind-due` ; aucune tâche Cloud Scheduler nouvelle. À partir du **lundi 9 h, heure de Paris**,
+  pour chaque professeur connu du Suivi (référent d'au moins un élève, `tracking.learner_contacts`) qui n'a pas coupé la
+  catégorie `meeting` : Suivi lit `GET /v1/learning/meetings/to-plan` pour son compte (même règle que le bandeau) et, s'il
+  a au moins un élève concerné, crée l'avis `meeting_week` (catégorie `meeting`, masquable) « N élèves sans rencontre
+  prévue cette semaine », lien `/espace/rencontres` (agenda), **sans nom d'élève** (ni dans l'avis ni dans la notification
+  poussée, qui en reprend le titre et le texte). Une fois par professeur et par semaine : `tracking.reminder_checks`
+  (genre `meeting_week`, jour = lundi de la semaine) et une source déterministe ; un passage manqué est rattrapé au
+  suivant, jusqu'au dimanche ; le lundi avant 9 h, rien. Un professeur sans élève concerné est noté pour la semaine (rien
+  envoyé). 100 professeurs au plus par passage (lots de 25, 5 lectures en parallèle) ; un échec de lecture est retenté au
+  passage suivant. Journaux : des nombres seulement.
+- **Données** : aucune table ni colonne nouvelles (aucune migration) ; les lignes `meeting_week` de
+  `tracking.reminder_checks` sont purgées après huit jours et effacées avec le compte, les avis comme les autres.
+
+**Mise en production** : aucune migration ni droit SQL nouveaux ; déployer Apprentissage (route `to-plan`) avant Suivi
+(sinon les lectures du lundi échouent et sont retentées au passage suivant), puis la passerelle et l'interface (une
+interface en avance reçoit 404 sur `/learning/meetings/to-plan` : le bandeau ne s'affiche pas). Aucun secret ni tâche
+Cloud Scheduler nouveaux.
+
 ## Tout ce qui s’affiche part aussi sur l’appareil ; nouveautés à chaque mise à jour (EVO-138, EVO-139)
 
 Aucune route ni schéma nouveaux (contrat inchangé) ; mêmes règles qu’EVO-135 : rien pour un compte connecté, catégories masquées respectées, rafales regroupées, lien vers le bon écran, jamais le texte d’un message.

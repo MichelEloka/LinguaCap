@@ -41,6 +41,16 @@ phrases simples, sans numéro `EVO-…` ni jargon ; puis leur traduction anglais
 (`node scripts/i18n-extract.mjs` doit finir sur « 0 sans traduction »). La fenêtre « LinguaKlar a été mis à jour » les
 présente selon le profil, et la page « Nouveautés » (`/espace/nouveautes`, `/nouveautes`) en garde l’historique.
 
+## v2026.12.22.6 — Titre de professeur plus transparent
+
+Mise en production du 22/12/2026 · commit `c7e97b9` · contrat 1.37.0
+
+- **EVO-142** · Exemption du certificat d’un professeur par un administrateur : droit délégable « Exempter un professeur du certificat » (donné et retiré par le chef et le supra), niveau le plus haut enseigné (A1 à B2) et motif obligatoires, retrait par le chef ou le supra, journal et export
+- « Professeur en attente de certificat » visible de l’élève (accueil, messagerie, contrat, annuaire à la place de « Certifié ») et du suiveur ; avis au rattachement et à l’obtention du titre
+- Délai du certificat d’un professeur affiché dans ses rappels
+
+Migration ajoutée : `20270107000100` (exemptions du certificat, avis du titre, droit `certificates.exempt`)
+
 ## v2026.12.22.5 — Messagerie plus confortable sur téléphone
 
 Mise en production du 22/12/2026 · commit `6064a32` · contrat 1.37.0

@@ -44,6 +44,15 @@ export interface LearnerMeetings {
 export interface MeetingAgendaItem { learnerId: string; learnerName: string; series: MeetingSeries | null; upcoming: Meeting[]; toReport: Meeting[] }
 export interface MeetingAgenda { learners: MeetingAgendaItem[]; now: string }
 
+/**
+ * EVO-143 : où en sont les rencontres d'un élève sans rencontre prévue dans les sept jours (vu de son professeur) :
+ * aucune série, proposition de l'élève à examiner, proposition du professeur en attente, suspendues, série en cours.
+ */
+export type MeetingPlanState = 'none' | 'learner_proposal' | 'teacher_proposal' | 'paused' | 'active';
+export interface MeetingToPlan { learnerId: string; learnerName: string; state: MeetingPlanState; nextAt: string | null }
+/** EVO-143 : élèves du professeur sans rencontre en visio prévue dans les sept prochains jours (heure de Paris). */
+export interface MeetingsToPlan { learners: MeetingToPlan[]; accompanied: number; days: number; until: string; now: string }
+
 export interface MeetingProposalRequest {
   learnerId?: string; firstDate?: string | null; firstTime?: string | null; frequency: MeetingFrequency; weekday?: number | null;
   time?: string | null; durationMinutes: number; link?: string | null; note?: string | null;
@@ -203,6 +212,8 @@ export const meetingsApi = {
   learner: (token: string, learnerId?: string) =>
     requestApi<LearnerMeetings>(`/learning/meetings${learnerId ? `?learnerId=${encodeURIComponent(learnerId)}` : ''}`, token),
   agenda: (token: string) => requestApi<MeetingAgenda>('/learning/meetings/agenda', token),
+  /** EVO-143 : bandeau permanent de l'accueil du professeur. */
+  toPlan: (token: string) => requestApi<MeetingsToPlan>('/learning/meetings/to-plan', token),
   propose: (token: string, body: MeetingProposalRequest) =>
     requestApi<LearnerMeetings>('/learning/meetings/series', token, { method: 'POST', body }),
   series: (token: string, seriesId: string, action: SeriesAction, body: SeriesBody = {}) => seriesAction(token, seriesId, action, body),

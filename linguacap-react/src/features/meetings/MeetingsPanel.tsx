@@ -4,8 +4,13 @@
  * reprendre, arrêter), rencontres à venir (rejoindre, déplacer, annuler), rencontres à noter (professeur), historique
  * avec les comptes rendus, régularité. Même écran pour l'élève (« Mes rencontres ») et pour le professeur (fiche de
  * l'élève, onglet « Rencontres ») ; l'équipe qui lit seulement n'a aucune action.
+ *
+ * EVO-143 : « Programmer » du bandeau de l'accueil ouvre la fiche avec ?programmer=1 : sans série en vigueur, la
+ * proposition s'ouvre, prête (rythme de la dernière série arrêtée, sinon demain 18 h chaque semaine) ; sinon l'onglet
+ * montre la proposition à examiner, l'attente ou la reprise.
  */
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   CalendarCheck2, CalendarClock, CalendarX2, CircleCheck, ClipboardPen, History, Link2, MessageSquareQuote, Pause, Play, Repeat,
   Shuffle, Square, Undo2, Video,
@@ -147,7 +152,23 @@ export function MeetingsPanel({ token, learnerId, learnerName }: {
   const [acceptError, setAcceptError] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [params, setParams] = useSearchParams();
   const data = live.data;
+  const wantsPlan = params.get('programmer') === '1';
+
+  useEffect(() => {
+    if (!wantsPlan || !data) return;
+    const current = data.series && data.series.status !== 'stopped' ? data.series : null;
+    if (data.viewerParty === 'teacher' && data.accompanied && data.canPropose && !current) {
+      const previous = data.series?.status === 'stopped' ? data.series.terms : null;
+      setDialog({ kind: 'plan', title: `Proposer des rencontres à ${learnerName ?? 'votre élève'}`, initial: previous ? { ...previous, firstAt: null } : null });
+    }
+    setParams((query) => {
+      const next = new URLSearchParams(query);
+      next.delete('programmer');
+      return next;
+    }, { replace: true });
+  }, [wantsPlan, data, learnerName, setParams]);
 
   if (!data) {
     return live.error ? <div role="alert"><Callout tone="warning" title="Rencontres indisponibles">{errorText(live.error)}</Callout></div>

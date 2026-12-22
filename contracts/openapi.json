@@ -19831,6 +19831,34 @@
         }
       }
     },
+    "/learning/meetings/to-plan": {
+      "get": {
+        "operationId": "getMeetingsToPlan",
+        "tags": [
+          "Rencontres"
+        ],
+        "summary": "Élèves du professeur sans rencontre en visio prévue dans les sept prochains jours (EVO-143)",
+        "description": "Réservé aux professeurs (403 sinon). Chaque élève dont l’appelant est le professeur référent et qui n’a aucune rencontre prévue (état planned, pas encore terminée) commençant dans les sept prochains jours (jusqu’au même moment sept jours plus tard, heure de Paris) : une rencontre annulée, notée ou déplacée au-delà ne compte pas. state : none (aucune série en vigueur), learner_proposal (proposition de l’élève à examiner), teacher_proposal (proposition du professeur en attente de l’élève), paused (rencontres suspendues), active (série en cours sans rencontre dans les sept jours) ; nextAt : prochaine rencontre prévue au-delà. Lu par le bandeau permanent de l’accueil du professeur et, pour le compte de chaque professeur, par le traitement de Suivi (avis du lundi). Les rencontres sont recommandées, jamais obligatoires.",
+        "responses": {
+          "200": {
+            "description": "Élèves sans rencontre prévue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingsToPlan"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/learning/meetings/series": {
       "post": {
         "operationId": "proposeMeetings",
@@ -55539,6 +55567,75 @@
           },
           "stats": {
             "$ref": "#/components/schemas/MeetingStats"
+          },
+          "now": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MeetingsToPlan": {
+        "type": "object",
+        "required": [
+          "learners",
+          "accompanied",
+          "days",
+          "until",
+          "now"
+        ],
+        "properties": {
+          "learners": {
+            "type": "array",
+            "description": "Élèves concernés, dans l’ordre des noms.",
+            "items": {
+              "type": "object",
+              "required": [
+                "learnerId",
+                "learnerName",
+                "state",
+                "nextAt"
+              ],
+              "properties": {
+                "learnerId": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "learnerName": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "learner_proposal",
+                    "teacher_proposal",
+                    "paused",
+                    "active"
+                  ]
+                },
+                "nextAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Prochaine rencontre prévue au-delà des sept jours, ou null."
+                }
+              }
+            }
+          },
+          "accompanied": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Élèves dont l’appelant est le professeur référent."
+          },
+          "days": {
+            "type": "integer",
+            "description": "Fenêtre en jours (7)."
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fin de la fenêtre (même moment, sept jours plus tard, heure de Paris)."
           },
           "now": {
             "type": "string",

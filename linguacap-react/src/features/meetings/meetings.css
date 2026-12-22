@@ -28,6 +28,15 @@
 .mt-invite-text p:not(.mt-kicker), .mt-banner-text p:not(.mt-kicker) { margin: 0; color: var(--ink-2); font-size: var(--text-sm); }
 .mt-invite-actions, .mt-banner-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
 .mt-banner.is-next { border-left-color: var(--success); }
+/* EVO-143 : élèves sans rencontre prévue (accueil du professeur), permanent, liste repliable. */
+.mt-reminder-list { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: .5rem;
+  margin: 0; padding: 0; list-style: none; min-width: 0; }
+.mt-reminder-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; min-width: 0;
+  padding: .55rem .7rem; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); }
+.mt-reminder-who { display: grid; gap: .1rem; min-width: 0; }
+.mt-reminder-who strong { color: var(--ink); overflow-wrap: anywhere; }
+.mt-reminder-who span { color: var(--muted); font-size: var(--text-xs); line-height: 1.4; }
+.mt-reminder-more { grid-column: 1 / -1; justify-self: start; }
 .mt-offer { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
 .mt-offer > header { display: flex; align-items: center; gap: .85rem; min-width: 0; }
 .mt-offer > header > div { display: grid; gap: .25rem; min-width: 0; }
@@ -116,5 +125,7 @@
 }
 @media (max-width: 420px) {
   .mt-join { white-space: normal; }
+  .mt-reminder-item { grid-template-columns: auto minmax(0, 1fr); }
+  .mt-reminder-item > .btn { grid-column: 1 / -1; justify-content: center; }
   .mt-offer-actions, .mt-dialog-actions { flex-direction: column-reverse; align-items: stretch; }
 }

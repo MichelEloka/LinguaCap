@@ -46,6 +46,9 @@ public class TrackingJobs {
         games.closeDue();
         // EVO-137 : rencontres régulières à venir et rappels (veille, 15 minutes avant), importés comme avis ensuite.
         meetings.remindDue();
+        // EVO-143 : le lundi dès 9 h (Paris, rattrapage jusqu'au dimanche), avis aux professeurs dont des élèves n'ont aucune
+        // rencontre prévue dans les sept jours ; il part sur l'appareil avec les autres avis de ce passage.
+        meetings.weekly(java.time.OffsetDateTime.now());
         // EVO-140 : quiz LinguaKlar du créneau créés et annoncés, invitations importées ensuite par ce passage.
         live.scheduled();
         return sync.sync();

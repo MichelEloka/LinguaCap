@@ -118,8 +118,8 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-139 | Mise à jour annoncée avec ses nouveautés (selon le profil) et page « Nouveautés » | P0 · ✅ livré | S | EVO-125 |
 | EVO-140 | Quiz « LinguaKlar » : créés par l’administration ou automatiquement (lundi, mercredi, vendredi à 19 h, un par niveau), invitation dans l’appli et en push, rejouables 7 jours | P0 · (en cours) | M | EVO-122, EVO-138 |
 | EVO-141 | Partie rapide par matchmaking (2 à 4 élèves du même niveau) ; invitations progressives aux connectés puis en push (2 par jour au plus, pas de 21 h à 8 h) ; parcours enregistré d’un vrai joueur après 2 minutes | P0 · (en cours) | M | EVO-122, EVO-138 |
-| EVO-142 | Exemption du certificat d’un professeur par un administrateur (droit délégable par le chef et le supra, niveau maximal choisi, motif, retirable) ; « Professeur en attente de certificat » visible des élèves, avis au rattachement et à l’obtention du titre | P0 · ✅ fait, à déployer | M | EVO-108 à EVO-111 |
-| EVO-143 | Rappel permanent au professeur : élèves sans rencontre en visio prévue dans les 7 jours (bandeau non fermable sur l’accueil, bouton « Programmer »), avis chaque semaine | P0 · (en cours) | S | EVO-137 |
+| EVO-142 | Exemption du certificat d’un professeur par un administrateur (droit délégable par le chef et le supra, niveau maximal choisi, motif, retirable) ; « Professeur en attente de certificat » visible des élèves, avis au rattachement et à l’obtention du titre | P0 · ✅ livré | M | EVO-108 à EVO-111 |
+| EVO-143 | Rappel permanent au professeur : élèves sans rencontre en visio prévue dans les 7 jours (bandeau non fermable sur l’accueil, bouton « Programmer »), avis chaque semaine | P0 · ✅ fait, à déployer | S | EVO-137 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -1083,6 +1083,10 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 23. ✅ **« Rencontres en visio et notifications »** : EVO-137 (rencontres en visio prof-élève), EVO-138 (tout ce qui
     s’affiche part aussi sur l’appareil), EVO-139 (nouveautés à chaque mise à jour) ; livrés en production le
     22/12/2026 (version v2026.12.22.4).
+24. ✅ **« Messagerie sur téléphone »** : barre de message agrandie, émojis et pièce jointe dans le champ ; livrée en
+    production le 22/12/2026 (version v2026.12.22.5).
+25. ✅ **« Titre de professeur »** : EVO-142 (exemption du certificat par un administrateur, « Professeur en attente de
+    certificat » visible des élèves et des suiveurs) ; livré en production le 22/12/2026 (version v2026.12.22.6).
 
 ## Questions encore ouvertes
 

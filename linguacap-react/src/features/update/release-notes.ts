@@ -40,6 +40,17 @@ export const audienceTitles: Record<ReleaseAudience, string> = {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 'v2026.12.22.7',
+    date: '2026-12-22',
+    title: 'Rappel des rencontres à programmer',
+    notes: {
+      teacher: [
+        'Votre accueil rappelle en permanence les élèves sans rencontre en visio prévue dans les 7 prochains jours, avec un bouton « Programmer » pour chacun.',
+        'Chaque lundi matin, un avis vous dit combien d’élèves n’ont pas encore de rencontre prévue dans la semaine.',
+      ],
+    },
+  },
+  {
     version: 'v2026.12.22.6',
     date: '2026-12-22',
     title: 'Titre de professeur plus transparent',
