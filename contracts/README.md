@@ -829,3 +829,44 @@ Service propriétaire : Évaluations (parties sans animateur au déroulé du qui
 - **Interface** : « Quiz LinguaKlar » (`/espace/jeux/quiz-linguaklar[?partie=<id>]`, quiz du niveau, classements, rejeu), « Partie rapide » (`/espace/jeux/partie-rapide[?invitation=<id>]`), cartes de la page des jeux (« Avec les élèves de votre niveau »), bandeaux `LiveQuizBanner` (quiz du niveau ouvert) et `MatchInviteBanner` ; administration « Quiz LinguaKlar » (`/espace/quiz-linguaklar`, droit `quizzes.linguaklar`). Simulateur : `mock-live-linguaklar.ts` (repères `linguacap-mock-linguaklar=open`, `linguacap-mock-match=alone`, `linguacap-mock-match-invite=open|full|ended`).
 
 **Mise en production** : migrations `20270109000100`, `20270109000200` et `20270109000300`, puis `infra/pilot/db-grants.sql` ; déploiement Identités (droit), Évaluations, Suivi, passerelle et interface (Suivi avant Évaluations : 404 noté sans erreur ; une interface en avance reçoit 404 sur `/live/linguaklar` et `/live/matches` : les cartes ne s’ouvrent pas). Aucun secret, aucune tâche Cloud Scheduler ni droit IAM nouveaux (le traitement `jobs/sync` existant appelle la route interne). Donner le droit « Quiz LinguaKlar » aux administrateurs qui programment. Textes juridiques du 25/12/2026 (version `2026-12-25`), validés par le responsable produit le 22/12/2026 : section « Jeux, défis et quiz » (quiz LinguaKlar ouverts à tout un niveau, parties rapides avec des élèves du même niveau, parcours rejoués anonymes, invitations et notifications), nouvelle section « Professeurs et certificats » (EVO-142), données traitées et durées de conservation ; acceptation une fois par tous les comptes.
+
+## Calendrier de l’élève et du professeur (EVO-153)
+
+Page `/espace/calendrier` (élève : « Mon calendrier » ; professeur : « Calendrier ») : vues jour, semaine, mois et liste
+(la liste est la vue par défaut sur téléphone, la semaine ailleurs ; `?vue=jour|semaine|mois|liste&date=AAAA-MM-JJ`),
+« Aujourd’hui », période précédente et suivante, petit mois, légende qui masque un type (gardé dans ce navigateur), une
+couleur et une icône par type, fiche d’un événement avec son action (Rejoindre, Ouvrir, Programmer, Noter la rencontre).
+Heures de Paris partout (un appareil à une autre heure le signale) ; clavier : flèches, Début/Fin, Page préc./suiv. dans
+la grille du mois, raccourcis `t` `n` `p` `j` `s` `m` `l`. Le calendrier **ne remplace aucun écran** : chaque fiche renvoie à
+l’écran existant ; « Voir le calendrier » sur le planning et les rencontres.
+
+- **Une seule route nouvelle** (Apprentissage, contrat 1.37.0 complété, numéro inchangé) : `GET /learning/meetings/calendar?from=AAAA-MM-JJ&to=AAAA-MM-JJ`
+  → `MeetingCalendar { from, to, zone, meetings: CalendarMeeting[], projected: ProjectedMeeting[], now }`. Jours de
+  Paris, `from` et `to` inclus, 62 jours au plus (400 « Indiquez la période du calendrier : from et to, au format
+  AAAA-MM-JJ. », « La fin de la période précède son début. », « Le calendrier se lit par périodes de 62 jours au
+  plus. » ; la passerelle refuse déjà un jour mal écrit). Élèves et professeurs seulement (403 « Le calendrier des
+  rencontres est réservé aux élèves et aux professeurs. »). `CalendarMeeting { learnerId, teacherId, withName, meeting }`
+  : toutes les rencontres de la période, **passées comprises** et tous états (l’agenda ne garde que l’à-venir et
+  l’à-noter) ; `meeting` est la `Meeting` de l’agenda (mêmes droits `canMove`, `canCancel`, `canReport`, lien de visio) ;
+  `withName` : le professeur référent actuel pour l’élève (null pour un ancien professeur), l’élève pour le professeur
+  (élèves dont il est le référent, même règle que l’agenda). `ProjectedMeeting { seriesId, learnerId, teacherId, withName,
+  startsAt, endsAt, durationMinutes }` : rencontres régulières d’une série **en cours** pas encore créées (elles le sont
+  huit semaines à l’avance), du prochain jour à créer de 7, 14 ou 28 jours en 7, 14 ou 28 jours, à venir, dix au plus par
+  série ; jamais pour une série suspendue, une proposition ou une rencontre unique ; sans lien ni action.
+- **Autres sources, routes existantes** (lues par l’interface, chacune à part : une source en panne est nommée dans
+  l’avertissement « Calendrier incomplet », le reste s’affiche) — élève : planning (`GET /learning/path`, sinon l’inscription :
+  séances, examens blancs et évaluations de fin de niveau, session d’examen, date visée), quiz LinguaKlar du niveau
+  (`GET /live/linguaklar` : quiz créés et créneaux lundi, mercredi, vendredi 19 h annoncés), quiz en direct en cours
+  (`GET /live/games/current`), défis ouverts reçus et lancés (`GET /learning/challenges?box=…&status=open`), échéance du
+  suiveur des moins de 15 ans (profil) ; professeur : quiz en direct qu’il anime (`GET /live/games`), défis lancés ouverts, dates visées de ses élèves
+  (`GET /tracking/overview`), échéance du certificat de langue (profil), carte « À programmer » (`GET /learning/meetings/to-plan`,
+  EVO-143) ; « Noter la rencontre » reprend la fenêtre de l’agenda. Relu sur le temps réel `meetings`, `live`, `games`,
+  `path`, `learner`, `contracts`.
+- **Données** : aucune table, colonne, migration, notification ni avis nouveaux.
+- **Simulateur** : `mock-meetings.ts` sert la même route (mêmes règles, projections comprises) ; Yanis (`?as=eleve-mineur`)
+  a une rencontre chaque mardi à 18 h avec Marie Weber (`?as=professeur`) ; Nora (`?as=eleve-parcours`) n’en a pas.
+
+**Mise en production** : aucune migration ni droit SQL nouveaux ; déployer Apprentissage (route `calendar`), puis la
+passerelle, puis l’interface (une interface en avance reçoit 404 sur `/learning/meetings/calendar` : les rencontres
+manquent au calendrier et « les rencontres » est nommé dans l’avertissement, le reste s’affiche). Aucun secret ni tâche
+Cloud Scheduler nouveaux.

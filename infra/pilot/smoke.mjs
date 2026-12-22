@@ -7617,6 +7617,79 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + '(sort de la liste), annulée (revient, prochaine hors fenêtre), refus pour l’élève, avis du lundi unique et sans nom.');
 }
 
+// --- Calendrier de l'élève et du professeur (EVO-153) ---------------------------------------------------------------------
+// Un élève du professeur de recette, rencontres chaque semaine acceptées. Lecture d'une période (jours de Paris, from et to
+// inclus, 62 jours au plus) : rencontres créées, rencontres régulières annoncées au-delà des huit semaines (sans lien ni
+// action), même lecture pour le professeur avec le nom de l'élève ; une rencontre passée depuis 40 jours (hors de l'agenda)
+// reste au calendrier, à compléter, puis tenue. Refus : période illisible, à l'envers ou trop longue (400), administration (403).
+{
+  const learner = await v4Learner('v9-calendrier', teacher.id);
+  const alone = await v4Learner('v9-calendrier-seul');
+  const calendar = (token, from, to, status = 200) => api(`/learning/meetings/calendar?from=${from}&to=${to}`, token, { status });
+  const tomorrow = inDays(1);
+  const weekday = ((new Date(`${tomorrow}T12:00:00Z`).getUTCDay() + 6) % 7) + 1;
+  let view = await post('/learning/meetings/series', learner.token, { firstDate: tomorrow, firstTime: '18:00', frequency: 'weekly', weekday,
+    time: '18:00', durationMinutes: 45 });
+  view = await post(`/learning/meetings/series/${view.series.id}/accept`, teacher.token, { link: 'https://meet.google.com/abc-defg-hij' });
+  const seriesId = view.series.id;
+  const first = view.upcoming[0];
+
+  // Élève : les rencontres créées de la période, avec le nom de son professeur et les mêmes droits que /learning/meetings.
+  const soon = await calendar(learner.token, inDays(0), inDays(13));
+  assert.deepEqual([soon.from, soon.to, soon.zone], [inDays(0), inDays(13), 'Europe/Paris'], 'Période lue, jours de Paris');
+  assert.deepEqual(soon.meetings.map((item) => item.meeting.id), view.upcoming.slice(0, 2).map((meeting) => meeting.id),
+    'Demain et dans huit jours, dans l’ordre');
+  assert.ok(soon.meetings.every((item) => item.learnerId === learner.id && item.teacherId === teacher.id && item.withName),
+    'Rencontres de l’élève avec le nom de son professeur');
+  assert.deepEqual([soon.meetings[0].meeting.link, soon.meetings[0].meeting.canMove, soon.meetings[0].meeting.canReport],
+    ['https://meet.google.com/abc-defg-hij', true, false], 'Lien de la visio et actions de l’élève');
+  assert.equal(soon.projected.length, 0, 'Rien d’annoncé dans les huit semaines : les rencontres y sont créées');
+
+  // Au-delà des huit semaines : rencontres régulières annoncées (jours 57 à 90 : cinq jours de la semaine choisie).
+  const later = await calendar(learner.token, inDays(57), inDays(90));
+  assert.equal(later.meetings.length + later.projected.length, 5, 'Cinq rencontres hebdomadaires sur la période');
+  assert.ok(later.projected.length >= 4, `Rencontres annoncées au-delà de l’horizon (${later.projected.length})`);
+  const parisClock = (iso) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  assert.ok(later.projected.every((item) => item.seriesId === seriesId && item.durationMinutes === 45 && parisClock(item.startsAt) === '18:00'
+    && new Date(item.endsAt) - new Date(item.startsAt) === 45 * 60_000 && !('link' in item)), 'Annoncées à 18 h (Paris), 45 min, sans lien');
+  assert.ok(!later.projected.some((item) => later.meetings.some((row) => row.meeting.startsAt === item.startsAt)), 'Jamais en double');
+
+  // Professeur : mêmes rencontres, avec le nom de l'élève ; un autre professeur ne les voit pas.
+  const learnerName = (await api('/learning/meetings/agenda', teacher.token)).learners.find((item) => item.learnerId === learner.id).learnerName;
+  const staffSoon = (await calendar(teacher.token, inDays(0), inDays(13))).meetings.filter((item) => item.learnerId === learner.id);
+  assert.deepEqual(staffSoon.map((item) => [item.meeting.id, item.withName]), soon.meetings.map((item) => [item.meeting.id, learnerName]),
+    'Calendrier du professeur : nom de l’élève');
+  assert.equal(staffSoon[0].meeting.canEditLink, true, 'Actions du professeur');
+  assert.ok((await calendar(teacher.token, inDays(57), inDays(90))).projected.filter((item) => item.learnerId === learner.id).length >= 4,
+    'Rencontres annoncées chez le professeur');
+  const stranger = await calendar(otherTeacher.token, inDays(0), inDays(13));
+  assert.ok(!stranger.meetings.some((item) => item.learnerId === learner.id), 'Un autre professeur ne voit pas ces rencontres');
+
+  // Rencontre passée depuis 40 jours : hors de l'agenda (30 jours), toujours au calendrier, à compléter, puis tenue.
+  localSql(local.container, `update learning.meetings set starts_at = now() - interval '40 days' where id = '${first.id}';`);
+  const agendaItem = (await api('/learning/meetings/agenda', teacher.token)).learners.find((item) => item.learnerId === learner.id);
+  assert.ok(!agendaItem.toReport.some((meeting) => meeting.id === first.id), 'Hors de l’agenda au-delà de 30 jours');
+  const pastOf = async (token) => (await calendar(token, inDays(-45), inDays(-1))).meetings.find((item) => item.meeting.id === first.id);
+  assert.deepEqual([(await pastOf(teacher.token))?.meeting.status, (await pastOf(teacher.token))?.meeting.canReport], ['planned', true],
+    'Rencontre passée au calendrier du professeur, à compléter');
+  await post(`/learning/meetings/${first.id}/report`, teacher.token, { attendance: 'held', report: 'Le calendrier en allemand.' });
+  const held = await pastOf(learner.token);
+  assert.deepEqual([held?.meeting.status, held?.meeting.report], ['held', 'Le calendrier en allemand.'], 'Rencontre tenue, compte rendu');
+
+  // Élève sans professeur : calendrier vide ; périodes refusées ; administration refusée.
+  const empty = await calendar(alone.token, inDays(0), inDays(61));
+  assert.deepEqual([empty.meetings.length, empty.projected.length], [0, 0], 'Sans professeur : aucune rencontre (62 jours lus)');
+  assert.equal((await calendar(learner.token, inDays(5), inDays(1), 400)).message, 'La fin de la période précède son début.');
+  assert.equal((await calendar(learner.token, inDays(0), inDays(62), 400)).message, 'Le calendrier se lit par périodes de 62 jours au plus.');
+  assert.equal((await api(`/learning/meetings/calendar?from=${inDays(0)}`, learner.token, { status: 400 })).message,
+    'Indiquez la période du calendrier : from et to, au format AAAA-MM-JJ.');
+  await api(`/learning/meetings/calendar?from=2027-1-5&to=${inDays(1)}`, learner.token, { status: 400 });
+  await calendar(admin.token, inDays(0), inDays(6), 403);
+  console.log('Recette du calendrier (EVO-153) réussie · rencontres de la période (élève et professeur, noms, droits), rencontres '
+    + 'régulières annoncées au-delà des huit semaines sans lien ni doublon, rencontre passée hors agenda puis tenue, périodes '
+    + 'refusées, administration refusée.');
+}
+
 // --- Tout ce qui s'affiche dans l'appli part aussi sur l'appareil (EVO-138) ------------------------------------------------
 // Appareils posés en base. En recette, l'envoi n'est pas configuré : les éléments restent dans la file (s'il l'était, ils
 // partiraient et laisseraient leur rafale). Messages d'un groupe : chaque membre sauf l'auteur, sans le texte ; début d'un
