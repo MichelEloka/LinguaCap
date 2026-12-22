@@ -149,8 +149,8 @@ function link(report: ReportRecord, actor: UserRec, mine: boolean) {
   }
   if (report.targetKind === 'message') return '/espace/messages';
   if (report.targetKind === 'question_message') return '/espace/questions';
-  if (report.targetKind === 'peer_message') return mine ? '/espace/ecole?onglet=messages' : null;
-  if (report.targetKind === 'wall_post') return mine ? '/espace/ecole?onglet=fil' : null;
+  if (report.targetKind === 'peer_message') return mine ? '/espace/messages?onglet=personnes' : null;
+  if (report.targetKind === 'wall_post') return mine ? '/espace/messages?onglet=ecole' : null;
   if (report.targetKind === 'group_message') return mine ? '/espace/messages' : null;
   return null;
 }

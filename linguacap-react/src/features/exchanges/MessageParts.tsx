@@ -422,6 +422,69 @@ export function useTypingPeople(conversation: string | null, self: string | null
   return { typing: [...people.keys()], clear };
 }
 
+/**
+ * EVO-145 : personnes en train d'écrire dans chaque conversation de la liste (clé du fil, `group:<id>`, `peer:<camarade>`),
+ * pour la mention à droite des conversations. `typingIn(clé)` : leurs identifiants ; `clearConversation(clé)` : message
+ * reçu, la mention s'efface aussitôt. `self` n'est jamais compté.
+ */
+export function useTypingByConversation(self: string | null) {
+  const [map, setMap] = useState<ReadonlyMap<string, ReadonlyMap<string, number>>>(() => new Map());
+  useEffect(() => {
+    const off = onRealtimeSignal((signal) => {
+      const { conversation, user } = signal;
+      if (signal.kind !== 'typing' || !conversation || !user || user === self) return;
+      setMap((current) => new Map(current).set(conversation, new Map(current.get(conversation) ?? []).set(user, Date.now() + typingTiming.showForMs)));
+    });
+    const timer = window.setInterval(() => {
+      setMap((current) => {
+        const now = Date.now();
+        if (![...current.values()].some((people) => [...people.values()].some((until) => until <= now))) return current;
+        const next = new Map<string, ReadonlyMap<string, number>>();
+        for (const [conversation, people] of current) {
+          const kept = new Map([...people].filter(([, until]) => until > now));
+          if (kept.size) next.set(conversation, kept);
+        }
+        return next;
+      });
+    }, 1_000);
+    return () => { off(); window.clearInterval(timer); };
+  }, [self]);
+  const typingIn = useCallback((conversation: string) => [...(map.get(conversation)?.keys() ?? [])], [map]);
+  const clearConversation = useCallback((conversation: string) => {
+    setMap((current) => {
+      if (!current.has(conversation)) return current;
+      const next = new Map(current);
+      next.delete(conversation);
+      return next;
+    });
+  }, []);
+  return { typingIn, clearConversation };
+}
+
+/**
+ * EVO-145 : mention discrète à droite d'une conversation de la liste, à la place de l'heure : « est en train d'écrire… »
+ * (fil à deux, à la suite du nom) ou « Prénom écrit… » (groupe) ; points animés, immobiles si l'animation est réduite.
+ */
+export function RowTyping({ group = null }: {
+  /** Groupe : nombre de personnes qui écrivent et nom de la seule qui écrit (null tant qu'il n'est pas connu). */
+  group?: { count: number; name: string | null } | null;
+}) {
+  return (
+    <span className="ex-row-typing">
+      <span className="ex-typing-dots" aria-hidden="true"><i /><i /><i /></span>
+      {!group ? <span>est en train d’écrire…</span>
+        : group.count > 1 ? <span>{`${group.count} personnes écrivent…`}</span>
+        : group.name ? <span><span translate="no">{firstNameOf(group.name)}</span> écrit…</span>
+        : <span>Quelqu’un écrit…</span>}
+    </span>
+  );
+}
+
+/** Mention « en train d'écrire » d'une conversation de groupe, pour le nom accessible de sa ligne. */
+export function rowTypingLabel(group: { count: number; name: string | null }) {
+  return group.count > 1 ? `${group.count} personnes écrivent` : group.name ? `${firstNameOf(group.name)} écrit` : 'quelqu’un écrit';
+}
+
 /** Signal « en train d'écrire » pendant la frappe : au plus une fois toutes les 3 s, au mieux (aucune erreur affichée). */
 export function useTypingSender(token: string, target: TypingRequest | null) {
   const last = useRef(0);

@@ -14,7 +14,7 @@ import { conflict, extensionState, forbidden, IDS, invalid, newId, notFound, now
 import type { GroupContact, GroupDetail, GroupEvent, GroupKind, GroupMember, GroupMessage, GroupRole, GroupSummary } from './groups';
 import { groupLimits } from './groups';
 import type { MessageAttachment, NotificationSummary } from './exchanges';
-import { messageLimits } from './exchanges';
+import { messageLimits, messagePreview } from './exchanges';
 import { activeMembers, activeSchoolOf, memberName, schoolData } from './mock-school-data';
 import { attachFiles, dropReactions, reactionsOf, registerMessageSource, removeFiles } from './mock-messaging';
 import { createSchoolReport } from './mock-reports';
@@ -176,7 +176,7 @@ function summary(actor: UserRec, group: GroupRec): GroupSummary {
     lastMessage: last ? {
       id: last.id, kind: last.kind, event: last.event, authorName: nameFor(actor, last.authorId), subjectName: nameFor(actor, last.subjectId),
       preview: last.kind === 'event' ? last.text : last.deletedAt ? 'Message supprimé' : hidden ? 'Message masqué par la modération.'
-        : !last.text && last.attachments?.length ? 'Pièce jointe' : last.text.replace(/\s+/g, ' ').slice(0, messageLimits.preview),
+        : !last.text && last.attachments?.length ? 'Pièce jointe' : messagePreview(last.text),
       sentAt: last.sentAt, mine: last.authorId === actor.id,
     } : null,
   };

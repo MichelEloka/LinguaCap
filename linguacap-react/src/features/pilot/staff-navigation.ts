@@ -29,6 +29,8 @@ interface StaffWorkspaceLink {
  *   « Gérer les écoles » permet de modifier, suspendre, réactiver, supprimer une école ou d'en changer le principal ;
  * - « Journal » (EVO-099) pour l'administration, après « Écoles » : qui a fait quoi, filtres par auteur, élève, école,
  *   type et dates ;
+ * - « Messages » (EVO-144) pour un compte « Équipe » sans la correction, après ses sections : sa conversation avec
+ *   l'équipe LinguaKlar ;
  * - « Quiz LinguaKlar » (EVO-140) pour l'administrateur qui a le droit « Quiz LinguaKlar » (supra et chef d'office,
  *   délégable), en dernier : calendrier automatique, quiz programmés à la main pour tout un niveau, annulation.
  */
@@ -71,6 +73,8 @@ export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
     );
   }
   if (handlesReports(profile)) items.push({ path: '/espace/signalements', label: 'Signalements', icon: Flag });
+  // EVO-144 : l'équipe LinguaKlar écrit à tout compte ; un compte « Équipe » sans correction lit et répond ici.
+  if (!corrector) items.push({ path: '/espace/messages', label: 'Messages', icon: MessagesSquare });
   if (admin) {
     items.push(
       { path: '/espace/utilisateurs', label: 'Utilisateurs', icon: UserRoundCog },

@@ -512,6 +512,8 @@ function MessagesTab({ sheet, learnerId, token, canMessage, autoFocus, onSent }:
     return () => { active = false; };
   }, [canMessage, learnerId, token, live]);
   const lastStaff = useRef<string | null>(null);
+  // « Écrire » de l'administration (EVO-144) : la conversation « L'équipe LinguaKlar » de l'élève, prête à l'écriture.
+  useEffect(() => { if (autoFocus && !canMessage) setChannel('team'); }, [autoFocus, canMessage]);
   return (
     <div className="staff-page-body">
       {!canMessage && channels.length > 1 && (
@@ -611,10 +613,12 @@ function ReleaseLearner({ token, learnerId, name }: { token: string; learnerId: 
 }
 
 /** `canRelease` : professeur référent, qui peut laisser l'élève (EVO-072). */
-export function LearnerSheetPage({ learnerId, token, canMessage = false, canRelease = false, askFeedback = false }: {
+export function LearnerSheetPage({ learnerId, token, canMessage = false, canRelease = false, askFeedback = false, teamWriter = false }: {
   learnerId: string; token: string; canMessage?: boolean; canRelease?: boolean;
   /** Professeur : invitation discrète à noter la fiche de suivi (EVO-091). */
   askFeedback?: boolean;
+  /** Administration avec le droit « Écrire aux utilisateurs » (EVO-144) : bouton « Écrire » (conversation de l'équipe). */
+  teamWriter?: boolean;
 }) {
   const [params, setParams] = useSearchParams();
   const [focusComposer, setFocusComposer] = useState(false);
@@ -707,6 +711,11 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false, canRele
                 {canMessage && (
                   <button type="button" className="btn btn-primary" onClick={() => { openTab('messages'); setFocusComposer(true); }}>
                     <MessageCircle size={17} aria-hidden="true" /> Encourager
+                  </button>
+                )}
+                {!canMessage && teamWriter && (
+                  <button type="button" className="btn btn-primary" onClick={() => { openTab('messages'); setFocusComposer(true); }}>
+                    <MessageCircle size={17} aria-hidden="true" /> Écrire
                   </button>
                 )}
                 <button type="button" className="btn btn-outline lc-refresh" onClick={refresh} aria-label="Actualiser la fiche" title="Actualiser">

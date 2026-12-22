@@ -20,9 +20,9 @@ import { useLiveSignal } from '../../integration/live';
 import { isOfflineQueued, useQueuedWrites } from '../../integration/offline';
 import { realtimeStatus } from '../../integration/realtime';
 import {
-  channelLabels, messageLimits, messageProblem, roleNamesOf, threadKey, threadQuery, type MessageAttachment, type MessageChannel, type MessageReaction,
+  channelLabels, messageLimits, messageProblem, ownerAuthored, ownTeamThread, roleNamesOf, threadKey, threadQuery, type MessageAttachment, type MessageChannel, type MessageReaction,
   type ReactionList, type ReadMessagesResult, type ReplyPreview, type SendMessageRequest, type Thread, type ThreadMessage, type ThreadPage,
-  type TypingRequest,
+  type ExchangeRole, type TypingRequest,
 } from '../../integration/exchanges';
 import type { Moderated } from '../../integration/reports';
 import { dayHeading, dayKey, formatClock } from '../pilot/learner-calendar';
@@ -65,6 +65,11 @@ export function threadPersonId(thread: Pick<Thread, 'channel' | 'counterpart' | 
   return thread.counterpart?.id ?? null;
 }
 
+const accountTeamRoles: Partial<Record<ExchangeRole, string>> = {
+  teacher: 'Professeur · échange avec l’équipe LinguaKlar', staff: 'Équipe · échange avec l’équipe LinguaKlar',
+  follower: 'Suiveur · échange avec l’équipe LinguaKlar',
+};
+
 /**
  * Sous-titre d'un fil : rôle de l'interlocuteur pour l'élève (« Suiveur · parent » avec `relation`), canal pour le
  * personnel (le suiveur nommé dans un fil suiveur), « Élève que vous suivez » pour le suiveur.
@@ -72,7 +77,10 @@ export function threadPersonId(thread: Pick<Thread, 'channel' | 'counterpart' | 
 export function threadRole(thread: Pick<Thread, 'channel' | 'counterpart'>, side: Side, relation?: string | null) {
   if (side === 'follower') return relation ? `Vous suivez ses progrès · ${relation}` : 'Élève que vous suivez';
   if (side === 'staff') {
-    return thread.channel === 'follower' && thread.counterpart ? `Échange avec son suiveur, ${thread.counterpart.name}` : channelLabels[thread.channel].staffTitle;
+    if (thread.channel === 'follower' && thread.counterpart) return `Échange avec son suiveur, ${thread.counterpart.name}`;
+    // EVO-144 : titulaire qui n'est pas élève, nommé par son rôle (« Professeur · échange avec l'équipe LinguaKlar »).
+    if (thread.channel === 'team' && thread.counterpart) return accountTeamRoles[thread.counterpart.role] ?? channelLabels.team.staffTitle;
+    return channelLabels[thread.channel].staffTitle;
   }
   // Suiveur supprimé : « Ancien suiveur », sans identité (counterpart.id null).
   if (thread.channel === 'follower') return thread.counterpart && !thread.counterpart.id ? 'Compte supprimé' : relation ? `Suiveur · ${relation}` : 'Votre suiveur';
@@ -220,7 +228,7 @@ export interface BubbleMessage {
  * bulle : le menu.
  */
 export function MessageBubble({ token, message, own, grouped = false, avatar, author, canWrite, onReact, onReply, onDelete, onJump,
-  report = true, reportKind = 'message', saving = false, children }: {
+  report = true, reportKind = 'message', saving = false, deletable = true, children }: {
   token: string; message: BubbleMessage; own: boolean; grouped?: boolean; avatar?: ReactNode; author?: ReactNode; canWrite: boolean;
   /** Réaction en cours d'enregistrement (réactions `aria-busy`). */
   saving?: boolean;
@@ -228,8 +236,13 @@ export function MessageBubble({ token, message, own, grouped = false, avatar, au
   onDelete: (message: BubbleMessage) => Promise<void>; onJump: (id: string) => void;
   /** Faux : pas de « Signaler » (administration en lecture). */
   report?: boolean;
-  /** Cible du signalement : message d'un fil (`message`) ou d'un groupe (`group_message`, EVO-129). */
-  reportKind?: 'message' | 'group_message'; children?: ReactNode;
+  /**
+   * Cible du signalement : message d'un fil (`message`), d'un groupe (`group_message`, EVO-129) ou d'une conversation
+   * entre élèves de l'école (`peer_message`, EVO-145).
+   */
+  reportKind?: 'message' | 'group_message' | 'peer_message'; children?: ReactNode;
+  /** Faux : pas de « Supprimer le message » sur les siens (conversations entre élèves). */
+  deletable?: boolean;
 }) {
   const { openRef, handlers } = useLongPress();
   const hidden = message.hidden === true;
@@ -238,7 +251,7 @@ export function MessageBubble({ token, message, own, grouped = false, avatar, au
   const reactions = message.reactions ?? [];
   const mineEmoji = reactions.find((reaction) => reaction.mine)?.emoji ?? null;
   const reportable = report && !own && !message.mine && active;
-  const actions = active && (canWrite || reportable || (message.mine && !deleted));
+  const actions = active && (canWrite || reportable || (message.mine && deletable && !deleted));
   return (
     <article data-message-id={message.id}
       className={`ex-msg ${own ? 'is-own' : 'is-other'}${grouped ? ' is-grouped' : ''}${actions ? ' rp-has-menu' : ''}${hidden ? ' rp-is-hidden' : ''}${deleted ? ' is-deleted' : ''}`}>
@@ -259,9 +272,10 @@ export function MessageBubble({ token, message, own, grouped = false, avatar, au
         <MessageActions token={token} authorName={message.authorName} openRef={openRef} mineEmoji={mineEmoji}
           onReact={canWrite ? (emoji) => onReact(message, emoji) : undefined}
           onReply={canWrite ? () => onReply(message) : undefined}
-          onDelete={message.mine ? () => onDelete(message) : undefined}
+          onDelete={message.mine && deletable ? () => onDelete(message) : undefined}
           report={!reportable ? null : reportKind === 'group_message'
             ? { kind: 'group_message', groupMessageId: message.id, excerpt: message.text, authorName: message.authorName }
+            : reportKind === 'peer_message' ? { kind: 'peer_message', peerMessageId: message.id, excerpt: message.text, authorName: message.authorName }
             : { kind: 'message', messageId: message.id, excerpt: message.text, authorName: message.authorName }} />
       )}
     </article>
@@ -461,14 +475,17 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
     }
   }
 
-  // Son côté à droite : l'élève ; le suiveur (côté suiveur, et pour l'administration dans un fil suiveur) ; le personnel.
-  const ownSide = (message: ThreadMessage) => side === 'learner' ? message.authorRole === 'learner' : message.authorRole !== 'learner';
+  // EVO-144 : sa propre conversation avec l'équipe (professeur, équipe, suiveur) se lit du côté de son titulaire.
+  const view: Side = side !== 'learner' && thread && ownTeamThread(thread) ? 'learner' : side;
+  // Son côté à droite : le titulaire du fil (élève, ou compte dans sa conversation avec l'équipe) ; le suiveur (côté
+  // suiveur, et pour l'administration dans un fil suiveur) ; le personnel.
+  const ownSide = (message: ThreadMessage) => view === 'learner' ? ownerAuthored(message.authorRole) : !ownerAuthored(message.authorRole);
   const lastOwn = [...messages].reverse().find(ownSide);
-  const name = thread ? side === 'learner' ? thread.title : thread.learnerName : '';
+  const name = thread ? view === 'learner' ? thread.title : thread.learnerName : '';
   const first = firstNameOf(name);
   // EVO-142 : professeur référent sans titre, mention à côté de son nom dans l'en-tête du fil.
-  const teacherTitle = useMyTeacherTitle(token, side === 'learner' && channel === 'teacher');
-  const closedFollower = channel === 'follower' && thread && !thread.canWrite && side === 'learner';
+  const teacherTitle = useMyTeacherTitle(token, view === 'learner' && channel === 'teacher');
+  const closedFollower = channel === 'follower' && thread && !thread.canWrite && view === 'learner';
 
   // Noms des personnes qui écrivent : auteurs du fil, interlocuteur, élève ; l'équipe pour l'administration.
   const typingNames = useMemo(() => typing.map((id) => {
@@ -476,8 +493,8 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
     if (known) return known.authorName;
     if (thread?.counterpart?.id === id) return thread.counterpart.name;
     if (thread?.learnerId === id) return thread.learnerName;
-    return side === 'learner' && channel === 'team' ? (thread?.counterpart?.name ?? name) : name;
-  }), [typing, messages, thread, side, channel, name]);
+    return view === 'learner' && channel === 'team' ? (thread?.counterpart?.name ?? name) : name;
+  }), [typing, messages, thread, view, channel, name]);
 
   const days: { key: string; date: Date; items: ThreadMessage[] }[] = [];
   for (const message of messages) {
@@ -493,7 +510,7 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
       <MessageComposer label={`Écrire à ${name}`} onSend={send} autoFocus={autoFocus} suggestions={suggestions} onTyping={sendTyping} attachToken={token}
         replying={replyTo ? { authorName: replyTo.mine ? 'vous-même' : replyTo.authorName, preview: excerptOf(replyTo.text) } : null}
         onCancelReply={() => setReplyTo(null)} focusKey={replyTo?.id ?? null}
-        placeholder={side !== 'learner' ? `Écrire à ${first}…` : channel === 'team' ? 'Écrire à l’équipe LinguaKlar…' : `Écrire à ${first}…`}
+        placeholder={view !== 'learner' ? `Écrire à ${first}…` : channel === 'team' ? 'Écrire à l’équipe LinguaKlar…' : `Écrire à ${first}…`}
         note={alertId ? 'Message rattaché à l’alerte en cours' : channel === 'follower' ? 'Fil privé : ni le professeur ni le correcteur ne le lisent' : undefined} />
     </>
   ) : closedFollower ? (
@@ -510,10 +527,10 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
           {onBack && (
             <button type="button" className="icon-button ex-back" onClick={onBack} aria-label="Retour aux conversations"><ArrowLeft size={20} aria-hidden="true" /></button>
           )}
-          {thread ? <ThreadAvatar thread={thread} side={side} size={42} /> : <Skeleton width={42} height={42} radius={21} />}
+          {thread ? <ThreadAvatar thread={thread} side={view} size={42} /> : <Skeleton width={42} height={42} radius={21} />}
           <div className="ex-thread-title">
-            {thread ? <><h2>{name}</h2><p>{threadRole(thread, side, relation)} <OnlineBadge id={threadPersonId(thread, side)} />
-              {side === 'learner' && threadTitlePending(thread, teacherTitle) && <TitlePendingMention className="ex-thread-title-pending" />}</p></>
+            {thread ? <><h2>{name}</h2><p>{threadRole(thread, view, relation)} <OnlineBadge id={threadPersonId(thread, view)} />
+              {view === 'learner' && threadTitlePending(thread, teacherTitle) && <TitlePendingMention className="ex-thread-title-pending" />}</p></>
               : <><Skeleton width="40%" height={16} /><Skeleton width="28%" height={12} /></>}
           </div>
         </header>
@@ -533,9 +550,9 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
         ) : messages.length === 0 && pending.length === 0 ? (
           <div className="ex-thread-empty">
             <span className="ex-thread-empty-icon" aria-hidden="true"><MessageCircle size={24} /></span>
-            <strong>{side === 'staff' ? `Aucun message avec ${first} pour le moment` : side === 'follower' ? `Écrivez à ${first}` : 'Commencez la conversation'}</strong>
-            <p>{side === 'staff' ? channel === 'follower' ? 'Aucun message dans ce fil pour le moment.' : `Écrivez le premier message : ${first} le verra dans son espace et pourra vous répondre.`
-              : side === 'follower' ? `Un encouragement, une question, une bonne nouvelle : ${first} le verra dans sa messagerie et pourra vous répondre.`
+            <strong>{view === 'staff' ? `Aucun message avec ${first} pour le moment` : view === 'follower' ? `Écrivez à ${first}` : 'Commencez la conversation'}</strong>
+            <p>{view === 'staff' ? channel === 'follower' ? 'Aucun message dans ce fil pour le moment.' : `Écrivez le premier message : ${first} le verra dans son espace et pourra vous répondre.`
+              : view === 'follower' ? `Un encouragement, une question, une bonne nouvelle : ${first} le verra dans sa messagerie et pourra vous répondre.`
               : channelLabels[channel].empty}</p>
           </div>
         ) : (
@@ -553,17 +570,18 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
                   const previous = day.items[index - 1];
                   const grouped = Boolean(previous && ownSide(previous) === own && previous.authorId === message.authorId);
                   const hidden = (message as ThreadMessage & Moderated).hidden === true;
-                  const shownName = side === 'learner' && message.authorRole === 'admin' ? 'L’équipe LinguaKlar' : message.authorName;
+                  const shownName = view === 'learner' && message.authorRole === 'admin' ? 'L’équipe LinguaKlar' : message.authorName;
                   return (
                     <Fragment key={message.id}>
                       <MessageBubble token={token} own={own} grouped={grouped} canWrite={thread.canWrite} saving={saving.has(message.id)}
                         message={{ ...message, authorName: shownName, hidden }}
-                        avatar={side === 'learner' && message.authorRole === 'admin' ? <TeamMark size={32} />
-                          : <PersonAvatar name={message.authorName} size={32} photoUrl={side === 'staff' ? thread.learnerPhotoUrl : thread.counterpart?.photoUrl} />}
-                        author={(!own || side === 'staff') ? (
+                        avatar={view === 'learner' && message.authorRole === 'admin' ? <TeamMark size={32} />
+                          : <PersonAvatar name={message.authorName} size={32} photoUrl={view === 'staff' ? thread.learnerPhotoUrl : thread.counterpart?.photoUrl} />}
+                        author={(!own || view === 'staff') ? (
                           <span className="ex-msg-author">{own && message.mine ? 'Vous' : message.authorName}
                             {message.authorSchoolName && !(own && message.mine) ? <span className="ex-msg-school" translate="no"> · {message.authorSchoolName}</span> : null}
-                            {side === 'staff' && message.authorRole !== 'learner' && !message.mine ? <small> · {roleNamesOf[message.authorRole]}</small> : null}</span>
+                            {view === 'staff' && !ownerAuthored(message.authorRole) && !message.mine && message.authorName !== channelLabels.team.title
+                              ? <small> · {roleNamesOf[message.authorRole]}</small> : null}</span>
                         ) : null}
                         onReact={(item, emoji) => void react(item, emoji)} onReply={(item) => setReplyTo(item)} onDelete={remove}
                         onJump={(id) => void jump(id)} />

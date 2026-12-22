@@ -202,6 +202,11 @@ export const routes: Route[] = [
       if (!uuid.test(groupId)) throw invalid('Groupe invalide.');
       return undefined;
     }
+    // EVO-145 : conversation entre élèves de l'école (signal `peer:<appelant>` chez le camarade).
+    if (body.peerId !== undefined) {
+      if (typeof body.peerId !== 'string' || !uuid.test(body.peerId)) throw invalid('Camarade invalide.');
+      return undefined;
+    }
     if (typeof body.learnerId !== 'string' || !uuid.test(body.learnerId)) throw invalid('Sélectionnez un élève avec un identifiant valide.');
     if (!['teacher', 'reviewer', 'team', 'follower'].includes(String(body.channel))) {
       throw invalid('Canal inconnu : choisissez teacher, reviewer, team ou follower.');

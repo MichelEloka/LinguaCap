@@ -13,7 +13,10 @@
  * - Notifications : « À traiter » comptés en direct à chaque lecture (contrats, files de corrections, questions, messages) ;
  *   avis créés à la suite des actions simulées (planning validé, pause, reprise, cours ajouté, contrat décidé, mission
  *   ou répétition corrigée), comme les avis que Suivi tire des tables de sortie.
- * - Données d'exemple : fil de Léa et de Marie Weber (dernier message de Léa non lu), message de Hugo à l'équipe, question
+ * - EVO-144 : conversation « L'équipe LinguaKlar » de tout compte qui n'est pas administrateur (rôle d'auteur `account` pour
+ *   son titulaire) ; l'administration y écrit avec le droit `messages.team`, la lit sans lui (0 non-lu, 403 à l'envoi).
+ * - Données d'exemple : fil de Léa et de Marie Weber (dernier message de Léa non lu), message de Hugo à l'équipe, messages
+ *   de l'équipe à Marie Weber et à Claire Durand (lus), question
  *   ouverte de Yanis (exercice « heißen, kommen, sein »), question de Léa répondue (dialogue A2 « Wie war dein Urlaub? »),
  *   avis de Léa (mission corrigée), de Nora (contrat accepté) et de Marie Weber (planning d'Awa modifié).
  */
@@ -29,9 +32,11 @@ import type {
   AnchorKind, CourseQuestion, ExchangeRole, MessageAttachment, MessageChannel, NotificationItem, NotificationSummary, QuestionAnchor, QuestionContext,
   QuestionStatus, Thread, ThreadMessage, TodoItem, TodoKind,
 } from './exchanges';
-import { messageLimits, normalizeExcerpt, questionLimits } from './exchanges';
+import { messageLimits, messagePreview, normalizeExcerpt, questionLimits } from './exchanges';
 import { pilotToday } from './pilot-day';
 import { attachFiles, dropReactions, reactionsOf, registerMessageSource, removeFiles } from './mock-messaging';
+import { activeRightsOf, adminRankOf } from './mock-admins';
+import { FOLLOWER_IDS } from './mock-followers';
 
 type Json = Record<string, unknown>;
 
@@ -77,6 +82,18 @@ const data = () => extensionState<ExchangeData>('exchanges', seedExchanges);
 
 const learners = () => state().users.filter((user) => user.role === 'learner');
 const isAdmin = (actor: UserRec) => actor.role === 'admin';
+/**
+ * EVO-144 : conversation « L'équipe LinguaKlar » de tout compte qui n'est pas administrateur (professeur, équipe, suiveur,
+ * comme l'élève). Le titulaire écrit sous le rôle `account` ; l'administration y écrit avec le droit « Écrire aux
+ * utilisateurs » (`messages.team`, supra et chef par défaut), la lit sans lui.
+ */
+const ACCOUNT_ROLES = ['teacher', 'staff', 'follower'];
+const isAccount = (user: UserRec) => ACCOUNT_ROLES.includes(user.role as string);
+const ownerAuthored = (role: ExchangeRole) => role === 'learner' || role === 'account';
+const teamWriter = (actor: UserRec) => isAdmin(actor) && activeRightsOf(actor.id).includes('messages.team');
+const TEAM_READ_ONLY = 'Vous lisez cette conversation sans y écrire : il faut le droit « Écrire aux utilisateurs ».';
+const ACCOUNT_TEAM_ONLY = 'Ce compte n’a qu’une conversation : celle avec l’équipe LinguaKlar.';
+const ADMIN_HAS_NO_THREAD = 'Un administrateur fait partie de l’équipe : il n’a pas de conversation avec elle.';
 const isReviewerOf = (actor: UserRec, learner: UserRec) => actor.id === learner.reviewerId && !learner.teacherId
   && (actor.role !== 'learner');
 /** Canal ouvert à l'écriture de l'élève : professeur s'il est accompagné, correcteur s'il est autonome avec correcteur, équipe toujours. */
@@ -87,18 +104,23 @@ function channelOpen(learner: UserRec, channel: MessageChannel) {
 }
 /** Rôle sous lequel `actor` lit le fil (null : aucun droit). */
 function readerRole(actor: UserRec, learner: UserRec, channel: MessageChannel): ExchangeRole | null {
-  if (actor.id === learner.id) return 'learner';
+  if (actor.id === learner.id) return learner.role === 'learner' ? 'learner' : 'account';
   if (isAdmin(actor)) return 'admin';
+  if (learner.role !== 'learner') return null;
   if (channel === 'teacher' && actor.role === 'teacher' && learner.teacherId === actor.id) return 'teacher';
   if (channel === 'reviewer' && isReviewerOf(actor, learner)) return 'reviewer';
   return null;
 }
 function canWrite(actor: UserRec, learner: UserRec, channel: MessageChannel): { ok: boolean; reason: string | null } {
   if (actor.id === learner.id) {
+    if (learner.role !== 'learner') return { ok: true, reason: null };
     return channelOpen(learner, channel) ? { ok: true, reason: null }
       : { ok: false, reason: channel === 'teacher' ? 'Vous n’êtes plus accompagné par ce professeur : le fil reste lisible.' : 'Ce correcteur ne vous suit plus : le fil reste lisible.' };
   }
-  if (channel === 'team') return isAdmin(actor) ? { ok: true, reason: null } : { ok: false, reason: 'Fil réservé à l’équipe LinguaKlar.' };
+  if (channel === 'team') {
+    if (!isAdmin(actor)) return { ok: false, reason: 'Fil réservé à l’équipe LinguaKlar.' };
+    return teamWriter(actor) ? { ok: true, reason: null } : { ok: false, reason: TEAM_READ_ONLY };
+  }
   if (isAdmin(actor)) return { ok: false, reason: 'L’administration lit ce fil sans y écrire : l’élève échange avec son professeur ou son correcteur.' };
   if (channel === 'teacher') return actor.role === 'teacher' && learner.teacherId === actor.id ? { ok: true, reason: null } : { ok: false, reason: 'Fil réservé au professeur référent.' };
   return isReviewerOf(actor, learner) ? { ok: true, reason: null } : { ok: false, reason: 'Fil réservé au correcteur désigné.' };
@@ -106,12 +128,22 @@ function canWrite(actor: UserRec, learner: UserRec, channel: MessageChannel): { 
 function threadLearner(actor: UserRec, learnerId: string, channel: string) {
   if (!channels.includes(channel as MessageChannel)) throw invalid('Canal inconnu : teacher, reviewer ou team.');
   const learner = userById(learnerId);
-  if (!learner || learner.role !== 'learner') throw notFound('Élève introuvable.');
+  if (!learner) throw notFound('Élève introuvable.');
+  if (learner.role !== 'learner') {
+    // Titulaire qui n'est pas élève (EVO-144) : sa seule conversation est celle de l'équipe, lue par lui et l'administration.
+    const self = actor.id === learner.id;
+    if (self && isAdmin(learner)) throw notFound(ADMIN_HAS_NO_THREAD);
+    if (!isAccount(learner) || (!self && !(isAdmin(actor) && channel === 'team'))) throw notFound('Élève introuvable.');
+    if (channel !== 'team') throw notFound(ACCOUNT_TEAM_ONLY);
+    return { learner, channel: 'team' as MessageChannel };
+  }
   if (!readerRole(actor, learner, channel as MessageChannel)) throw forbidden('Ce fil n’est pas accessible à votre compte.');
   return { learner, channel: channel as MessageChannel };
 }
 const roleOfAuthor = (user: UserRec | undefined): ExchangeRole => (user?.role === 'admin' ? 'admin' : user?.role === 'staff' ? 'reviewer'
   : user?.role === 'learner' ? 'learner' : 'teacher');
+/** Titulaire vu par l'équipe : l'élève, ou le compte avec son rôle (EVO-144). */
+const ownerRole = (user: UserRec): ExchangeRole => (user.role === 'learner' ? 'learner' : user.role as ExchangeRole);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Messages
@@ -133,17 +165,21 @@ const readUntil = (learnerId: string, channel: MessageChannel, readerId: string)
 function unreadFor(actor: UserRec, learner: UserRec, channel: MessageChannel, messages = threadMessages(learner.id, channel)) {
   const until = readUntil(learner.id, channel, actor.id);
   const learnerSide = actor.id === learner.id;
-  return messages.filter((message) => (learnerSide ? message.authorRole !== 'learner' : message.authorRole === 'learner') && message.sentAt > until
+  // Administration sans le droit d'écrire à l'équipe : lecture seule, rien à traiter (comme le service, hors participants).
+  if (!learnerSide && channel === 'team' && isAdmin(actor) && !teamWriter(actor)) return 0;
+  return messages.filter((message) => (learnerSide ? !ownerAuthored(message.authorRole) : ownerAuthored(message.authorRole)) && message.sentAt > until
     && !message.deletedAt).length;
 }
 /** L'autre partie a lu jusqu'à `sentAt` : l'élève pour un message du personnel ; un membre du personnel du canal sinon. */
 function readByOther(message: MessageRecord, learner: UserRec) {
-  if (message.authorRole !== 'learner') return readUntil(learner.id, message.channel, learner.id) >= message.sentAt;
+  if (!ownerAuthored(message.authorRole)) return readUntil(learner.id, message.channel, learner.id) >= message.sentAt;
   return data().reads.some((read) => read.learnerId === learner.id && read.channel === message.channel && read.readerId !== learner.id
     && read.readUntil >= message.sentAt);
 }
 function authorName(message: MessageRecord, viewerIsLearner: boolean) {
   if (message.authorRole === 'admin' && viewerIsLearner) return TEAM;
+  // Le supra administrateur signe « L'équipe LinguaKlar » partout (EVO-144), comme dans les noms tenus par Suivi.
+  if (message.authorRole === 'admin' && adminRankOf(message.authorId) === 'super') return TEAM;
   return userById(message.authorId)?.displayName ?? (message.authorRole === 'admin' ? TEAM : 'Ancien membre');
 }
 const hiddenIds = () => (state().extensions?.reports as { hidden?: Record<string, unknown> } | undefined)?.hidden ?? {};
@@ -169,7 +205,7 @@ function messageView(message: MessageRecord, actor: UserRec, learner: UserRec, t
   };
 }
 function counterpartOf(actor: UserRec, learner: UserRec, channel: MessageChannel): Thread['counterpart'] {
-  if (actor.id !== learner.id) return { id: learner.id, name: learner.displayName, role: 'learner', photoUrl: photoOf(learner) };
+  if (actor.id !== learner.id) return { id: learner.id, name: learner.displayName, role: ownerRole(learner), photoUrl: photoOf(learner) };
   if (channel === 'team') return null;
   const holder = userById((channel === 'teacher' ? learner.teacherId : learner.reviewerId) ?? '');
   return holder ? { id: holder.id, name: holder.displayName, role: channel === 'teacher' ? 'teacher' : 'reviewer', photoUrl: photoOf(holder) } : null;
@@ -185,7 +221,7 @@ function threadView(actor: UserRec, learner: UserRec, channel: MessageChannel, m
     learnerId: learner.id, learnerName: learner.displayName, learnerPhotoUrl: photoOf(learner), channel, title, counterpart,
     lastMessage: last ? { id: last.id, authorRole: last.authorRole, sentAt: last.sentAt,
       preview: last.deletedAt ? 'Message supprimé' : !last.text && last.attachments?.length ? 'Pièce jointe'
-        : last.text.replace(/\s+/g, ' ').slice(0, messageLimits.preview) } : null,
+        : messagePreview(last.text) } : null,
     unread: unreadFor(actor, learner, channel, messages), canWrite: write.ok, readOnlyReason: write.reason,
   };
 }
@@ -194,6 +230,8 @@ function threadView(actor: UserRec, learner: UserRec, channel: MessageChannel, m
 function threadsOf(actor: UserRec, learnerId: string | null): Thread[] {
   if (learnerId) {
     const learner = userById(learnerId);
+    // Conversation de l'équipe d'un compte qui n'est pas élève (EVO-144), pour l'administration.
+    if (learner && isAccount(learner) && isAdmin(actor)) return [threadView(actor, learner, 'team')];
     if (!learner || learner.role !== 'learner') throw notFound('Élève introuvable.');
     const visible = channels.filter((channel) => readerRole(actor, learner, channel) && (channelOpen(learner, channel) || threadMessages(learner.id, channel).length));
     if (!visible.length) throw forbidden('Cet élève n’est pas suivi par votre compte.');
@@ -204,10 +242,17 @@ function threadsOf(actor: UserRec, learnerId: string | null): Thread[] {
       .map((channel) => threadView(actor, actor, channel));
   }
   const list: Thread[] = [];
+  // Sa propre conversation avec l'équipe, dès qu'elle a un message (EVO-144).
+  if (isAccount(actor) && threadMessages(actor.id, 'team').length) list.push(threadView(actor, actor, 'team'));
   for (const learner of learners()) {
     if (actor.role === 'teacher' && learner.teacherId === actor.id) list.push(threadView(actor, learner, 'teacher'));
     if (isReviewerOf(actor, learner)) list.push(threadView(actor, learner, 'reviewer'));
     if (isAdmin(actor) && threadMessages(learner.id, 'team').length) list.push(threadView(actor, learner, 'team'));
+  }
+  if (isAdmin(actor)) {
+    for (const account of state().users.filter(isAccount)) {
+      if (threadMessages(account.id, 'team').length) list.push(threadView(actor, account, 'team'));
+    }
   }
   const at = (thread: Thread) => thread.lastMessage?.sentAt ?? '';
   return list.sort((a, b) => Number(b.unread > 0) - Number(a.unread > 0) || at(b).localeCompare(at(a)) || a.learnerName.localeCompare(b.learnerName, 'fr'));
@@ -268,12 +313,15 @@ function sendMessage(actor: UserRec, learnerId: string, channel: string, body: J
   if (data().messages.filter((message) => message.authorId === actor.id && message.sentAt > since).length >= 20) throw tooMany();
   const message: MessageRecord = {
     id: newId(), learnerId: learner.id, channel: target.channel, authorId: actor.id,
-    authorRole: actor.id === learner.id ? 'learner' : target.channel === 'team' ? 'admin' : target.channel === 'reviewer' ? 'reviewer' : 'teacher',
+    authorRole: actor.id === learner.id ? (learner.role === 'learner' ? 'learner' : 'account')
+      : target.channel === 'team' ? 'admin' : target.channel === 'reviewer' ? 'reviewer' : 'teacher',
     text, sentAt: now(), clientId: body.clientId, alertId, replyToId, attachments: attachFiles(actor, body.attachments, body.clientId),
-    authorSchoolName: actor.id === learner.id ? null : sharedSchoolName(actor.id, learner.id),
+    authorSchoolName: actor.id === learner.id || target.channel === 'team' ? null : sharedSchoolName(actor.id, learner.id),
   };
   data().messages.push(message);
-  recordJournal(actor.id, 'tracking.message_sent', 'a envoyé un message', { learner: learner.id });
+  // Conversation d'un compte qui n'est pas élève : le journal le nomme en cible, sans élève (comme le service).
+  recordJournal(actor.id, 'tracking.message_sent', 'a envoyé un message',
+    learner.role === 'learner' ? { learner: learner.id } : { target: learner.id });
   // Écrire vaut lecture de tout ce qui précède.
   markRead(actor, learner, target.channel, message.sentAt);
   return { status: 201, body: messageView(message, actor, learner) };
@@ -664,6 +712,12 @@ function seedExchanges(): ExchangeData {
   message(IDS.parcours, 'teacher', IDS.weber, 'teacher', 'Bienvenue Nora ! Ton parcours A1 → A2 commence aujourd’hui. Écris-moi ici si une consigne te semble floue : je réponds en général dans la journée.', hoursAgo(5))
     .authorSchoolName = 'École des Tilleuls';
   message(IDS.autonome, 'team', IDS.autonome, 'learner', 'Bonjour, je voudrais viser le niveau A2 plutôt que A1 : est-ce possible sans repasser le test de niveau ?', hoursAgo(20));
+  // EVO-144 : l'équipe écrit aussi aux comptes qui ne sont pas élèves (professeur, suiveur) ; messages déjà lus (les
+  // compteurs de leurs cloches restent ceux des tests).
+  const toWeber = message(IDS.weber, 'team', IDS.morel, 'admin', 'Bonjour Marie, merci pour vos corrections rapides cette semaine. Les examens blancs B1 sont en ligne : vos élèves peuvent s’y essayer dès maintenant.', hoursAgo(30));
+  seed.reads.push({ learnerId: IDS.weber, channel: 'team', readerId: IDS.weber, readUntil: toWeber.sentAt });
+  const toClaire = message(FOLLOWER_IDS.claire, 'team', IDS.morel, 'admin', 'Bonjour Claire, la synthèse de la semaine de Léa arrive désormais le lundi matin. Répondez ici si vous avez la moindre question.', hoursAgo(52));
+  seed.reads.push({ learnerId: FOLLOWER_IDS.claire, channel: 'team', readerId: FOLLOWER_IDS.claire, readUntil: toClaire.sentAt });
 
   const A1 = VERSIONS.A1.id;
   const A2 = VERSIONS.A2.id;

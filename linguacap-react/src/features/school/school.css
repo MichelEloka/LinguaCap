@@ -123,39 +123,12 @@
 .sc-post { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .sc-post.is-hidden { background: var(--surface-2); border-style: dashed; }
 .sc-post-head { display: flex; align-items: center; gap: .65rem; min-width: 0; }
-.sc-post-head > span { display: grid; flex: 1; gap: .1rem; min-width: 0; }
+.sc-post-head > span:not(.kit-avatar) { display: grid; flex: 1; gap: .1rem; min-width: 0; }
+.sc-post-head > .kit-avatar { flex-shrink: 0; }
 .sc-post-head strong { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: var(--text-md); }
 .sc-post-head small { color: var(--muted); font-size: var(--text-xs); }
 .sc-post-text { margin: 0; color: var(--ink); line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 .sc-post-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
-
-/* ---------- Messages entre élèves ---------- */
-.sc-peers { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); min-height: 420px; overflow: hidden; background: var(--surface);
-  border: 1px solid var(--line); border-radius: var(--r-lg); }
-.sc-threads { display: grid; align-content: start; margin: 0; padding: .4rem; list-style: none; border-right: 1px solid var(--line); overflow-y: auto; }
-.sc-thread { display: flex; align-items: center; gap: .65rem; width: 100%; min-width: 0; padding: .6rem .6rem; color: inherit; text-align: left;
-  background: none; border: 0; border-radius: var(--r-md); cursor: pointer; }
-.sc-thread:hover { background: var(--sunken); }
-.sc-thread[aria-current="true"] { background: var(--brand-50); }
-.sc-thread > span { display: grid; flex: 1; gap: .1rem; min-width: 0; }
-.sc-thread strong, .sc-thread small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sc-thread small { color: var(--muted); font-size: var(--text-sm); }
-.sc-thread .ws-badge { flex-shrink: 0; margin-left: 0; }
-.sc-conversation { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
-.sc-conversation-head { display: flex; align-items: center; gap: .65rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
-.sc-conversation-head strong { flex: 1; min-width: 0; }
-.sc-conversation-head .sc-back { display: none; }
-.sc-bubbles { display: grid; align-content: start; gap: .55rem; max-height: 52vh; margin: 0; padding: 1rem; list-style: none; overflow-y: auto; }
-.sc-bubble { display: grid; gap: .25rem; justify-items: start; max-width: min(80%, 34rem); }
-.sc-bubble.is-mine { justify-self: end; justify-items: end; }
-.sc-bubble > div { padding: .55rem .8rem; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); }
-.sc-bubble.is-mine > div { background: var(--brand-50); border-color: var(--brand-100); }
-.sc-bubble p { margin: 0; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
-.sc-bubble small { display: flex; align-items: center; gap: .4rem; color: var(--muted); font-size: var(--text-xs); }
-.sc-send { display: flex; align-items: flex-end; gap: .5rem; padding: .75rem 1rem; border-top: 1px solid var(--line); }
-.sc-send textarea { min-height: 44px; max-height: 160px; }
-.sc-conversation-empty { display: grid; place-items: center; padding: 2rem; color: var(--muted); text-align: center; }
-.sc-readonly { padding: .75rem 1rem; border-top: 1px solid var(--line); }
 
 /* ---------- Vague 2 : avertissement du professeur, invitations ---------- */
 .sc-impact { min-width: 0; }
@@ -170,11 +143,5 @@
 
 @media (max-width: 760px) {
   .sc-grid { grid-template-columns: minmax(0, 1fr); }
-  .sc-peers { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .sc-threads { border-right: 0; border-bottom: 1px solid var(--line); max-height: 220px; }
-  .sc-peers.has-thread .sc-threads { display: none; }
-  .sc-peers:not(.has-thread) .sc-conversation { display: none; }
-  .sc-conversation-head .sc-back { display: grid; margin-left: -.4rem; }
-  .sc-bubble { max-width: 92%; }
   .sc-identity-text h2 { font-size: 1.2rem; }
 }

@@ -44,8 +44,14 @@ export type MessageChannel = 'teacher' | 'reviewer' | 'team' | 'follower';
 export const messageChannels: readonly MessageChannel[] = ['teacher', 'reviewer', 'team', 'follower'];
 /** Canaux du personnel (fils élève ↔ professeur, correcteur, équipe) : jamais lus par un suiveur. */
 export const staffChannels: readonly MessageChannel[] = ['teacher', 'reviewer', 'team'];
-/** Rôle de l'auteur d'un message ou d'une réponse (l'administration signe « L'équipe LinguaKlar » côté élève). */
-export type ExchangeRole = 'learner' | 'teacher' | 'reviewer' | 'admin' | 'follower';
+/**
+ * Rôle de l'auteur d'un message ou d'une réponse (l'administration signe « L'équipe LinguaKlar » côté élève). EVO-144 :
+ * `account`, titulaire qui n'est pas élève (professeur, équipe, suiveur) dans sa conversation avec l'équipe ; `staff`,
+ * rôle d'un tel titulaire (compte « Équipe ») vu par l'administration (`ThreadCounterpart.role`).
+ */
+export type ExchangeRole = 'learner' | 'teacher' | 'reviewer' | 'admin' | 'follower' | 'account' | 'staff';
+/** Côté du titulaire du fil : l'élève, ou le compte qui n'est pas élève dans sa conversation avec l'équipe (EVO-144). */
+export const ownerAuthored = (role: ExchangeRole) => role === 'learner' || role === 'account';
 
 /** `id` null : « L'équipe LinguaKlar » (aucun membre en particulier). */
 export interface ThreadCounterpart { id: string | null; name: string; role: ExchangeRole; photoUrl: string | null }
@@ -81,8 +87,11 @@ export interface MessageReaction { emoji: string; count: number; mine: boolean; 
 /** Citation d'une réponse (EVO-129) ; `deleted` : le message cité n'existe plus (« Message supprimé »). */
 export interface ReplyPreview { id: string; authorName: string | null; preview: string; deleted: boolean }
 export interface ReactionList { messageId: string; reactions: MessageReaction[] }
-/** Conversation où l'on écrit (« en train d'écrire ») : un fil (`learnerId`, `channel`, `followerId`) ou un groupe. */
-export type TypingRequest = { learnerId: string; channel: MessageChannel; followerId?: string } | { groupId: string };
+/**
+ * Conversation où l'on écrit (« en train d'écrire ») : un fil (`learnerId`, `channel`, `followerId`), un groupe, ou
+ * (EVO-145) la conversation avec un camarade de l'école (`peerId` ; le camarade reçoit `peer:<appelant>`).
+ */
+export type TypingRequest = { learnerId: string; channel: MessageChannel; followerId?: string } | { groupId: string } | { peerId: string };
 
 /** Pièce jointe d'un message (EVO-129) : fichier privé, lu par une adresse signée de courte durée. */
 export type AttachmentKind = 'image' | 'pdf' | 'audio' | 'document';
@@ -183,7 +192,8 @@ export const channelLabels: Record<MessageChannel, { title: string; staffTitle: 
 };
 
 export const roleNamesOf: Record<ExchangeRole, string> = {
-  learner: 'Élève', teacher: 'Professeur', reviewer: 'Correcteur', admin: 'Équipe LinguaKlar', follower: 'Suiveur',
+  learner: 'Élève', teacher: 'Professeur', reviewer: 'Correcteur', admin: 'Équipe LinguaKlar', follower: 'Suiveur', account: 'Titulaire',
+  staff: 'Équipe',
 };
 /** Nom affiché d'un suiveur dont le compte a été effacé (messages gardés sans nom, comme « Ancien membre de l'équipe »). */
 export const FORMER_FOLLOWER = 'Ancien suiveur';
@@ -226,6 +236,19 @@ export function threadQuery(ref: ThreadRef, extra: Record<string, string | numbe
 /** Adresse d'un fil dans l'espace (`/espace/messages?fil=<élève>/<canal>[/<suiveur>]`). */
 export const threadHref = (learnerId: string, channel: MessageChannel, followerId?: string | null) =>
   `/espace/messages?fil=${encodeURIComponent(threadKey(learnerId, channel, followerId))}`;
+/** EVO-144 : conversation « L'équipe LinguaKlar » d'un compte, ouverte par l'administration (`?fil=<compte>/team`). */
+export const teamThreadLink = (accountId: string) => `/espace/messages?onglet=personnes&fil=${encodeURIComponent(`${accountId}/team`)}`;
+/** EVO-145 : conversation avec un camarade de l'école (`?onglet=personnes&eleve=<id>`). */
+export const peerThreadLink = (learnerId: string) => `/espace/messages?onglet=personnes&eleve=${encodeURIComponent(learnerId)}`;
+/** EVO-145 : fil de l'école, dans les messages. */
+export const SCHOOL_WALL_LINK = '/espace/messages?onglet=ecole';
+
+/**
+ * EVO-144 : le titulaire lit sa propre conversation avec l'équipe (interlocuteur absent ou « L'équipe LinguaKlar ») ; vu
+ * de son côté, comme un élève, même s'il est professeur, équipe ou suiveur.
+ */
+export const ownTeamThread = (thread: Pick<Thread, 'channel' | 'counterpart'>) =>
+  thread.channel === 'team' && (!thread.counterpart || (thread.counterpart.id === null && thread.counterpart.role === 'admin'));
 export function parseThreadKey(value: string | null): ThreadRef | null {
   // Identifiants tels que le service les donne (UUID) ; seul le format « <élève>/<canal>[/<suiveur>] » est vérifié ici.
   const follower = value?.match(/^([^/\s]{1,64})\/follower\/([^/\s]{1,64})$/);
@@ -311,6 +334,12 @@ export const contextLabels: Record<QuestionContext, string> = { session: 'Séanc
 /** Normalisation des extraits (comme le serveur) : NFC, espaces réduits, minuscules. Deux extraits égaux ont la même empreinte. */
 export function normalizeExcerpt(text: string): string {
   return text.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+/** Aperçu d'un message dans une liste (comme le serveur) : espaces réduits, 140 caractères au plus, « … » quand il est coupé. */
+export function messagePreview(text: string): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  const chars = [...flat];
+  return chars.length <= messageLimits.preview ? flat : `${chars.slice(0, messageLimits.preview - 1).join('').trimEnd()}…`;
 }
 /** Extrait envoyé avec une ancre : texte tel qu'il figure dans le contenu, coupé à 300 caractères. */
 export function clipExcerpt(text: string): string {

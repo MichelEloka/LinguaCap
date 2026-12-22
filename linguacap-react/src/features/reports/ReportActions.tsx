@@ -2,7 +2,7 @@
  * Petites briques de signalement insérées dans les échanges (EVO-048) : menu d'une bulle de message (« Signaler ce
  * message »), lien « Signaler » sous une réponse à une question, et texte d'un message masqué par la modération.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { EyeOff, Flag, MoreHorizontal } from 'lucide-react';
 import { hiddenMessageText } from '../../integration/reports';
 import { ReportDialog, type ReportDialogTarget } from './ReportDialog';
@@ -60,13 +60,42 @@ export function ReportLink({ token, target, label = 'Signaler', description }: {
   );
 }
 
+/** Adresses web d'un texte : http(s) seulement, sans la ponctuation qui les suit dans la phrase. */
+const WEB_ADDRESS = /\bhttps?:\/\/[^\s<>"«»]+/gi;
+const TRAILING = /[.,;:!?…)\]}'’"»]+$/;
+
+/**
+ * Texte d'une personne dont les adresses web deviennent des liens (EVO-145) : nouvel onglet, sans transmettre la page
+ * d'origine ; le texte reste du texte (aucun HTML interprété).
+ */
+export function LinkedText({ text }: { text: string }) {
+  const parts: ReactNode[] = [];
+  let from = 0;
+  for (const match of text.matchAll(WEB_ADDRESS)) {
+    const start = match.index ?? 0;
+    const address = match[0].replace(TRAILING, '');
+    let valid = false;
+    try {
+      valid = ['http:', 'https:'].includes(new URL(address).protocol);
+    } catch {
+      valid = false;
+    }
+    if (!valid) continue;
+    if (start > from) parts.push(text.slice(from, start));
+    parts.push(<a key={start} href={address} target="_blank" rel="noopener noreferrer nofollow ugc" className="rp-web-link">{address}</a>);
+    from = start + address.length;
+  }
+  if (from < text.length) parts.push(text.slice(from));
+  return <>{parts}</>;
+}
+
 /**
  * Texte d'un message après modération : masqué, texte de remplacement (élève, professeur) → « Message masqué par la modération » ;
  * masqué avec texte (administration) → le texte, atténué, avec la mention.
  */
 export function ModeratedText({ text, hidden }: { text: string; hidden: boolean }) {
   // Texte d'une personne : jamais traduit par l'interface anglaise (EVO-070).
-  if (!hidden) return <p translate="no">{text}</p>;
+  if (!hidden) return <p translate="no"><LinkedText text={text} /></p>;
   // Hors administration, le serveur sert `hiddenMessageText` à la place du texte (vide pour un service plus ancien).
   if (!text.trim() || text.trim() === hiddenMessageText) {
     return <p className="rp-hidden-text"><EyeOff size={14} aria-hidden="true" /> Message masqué par la modération</p>;

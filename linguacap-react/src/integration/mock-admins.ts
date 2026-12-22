@@ -16,7 +16,7 @@ import {
   rightsChangeRefusal, type AdminRank, type AdminRight,
 } from './admin-rights';
 import {
-  conflict, extensionState, fixedId, forbidden, HttpError, invalid, mockAccounts, notFound, state, userById, UUID,
+  conflict, extensionState, fixedId, forbidden, HttpError, IDS, invalid, mockAccounts, notFound, state, userById, UUID,
   type Context, type Json, type Route, type UserRec,
 } from './mock-api';
 
@@ -36,9 +36,11 @@ function ensureAccounts() {
 }
 ensureAccounts();
 
+// Inès Morel (`?as=admin`) a reçu « Écrire aux utilisateurs » (EVO-144) ; Sarah Lemoine (`?as=admin-testeur`) a les
+// droits par défaut d'un administrateur, sans lui.
 const admins = () => extensionState<AdminsData>('admins', () => {
   ensureAccounts();
-  return { ranks: { [ADMIN_IDS.helene]: 'super' }, overrides: {} };
+  return { ranks: { [ADMIN_IDS.helene]: 'super' }, overrides: { [IDS.morel]: { 'messages.team': true } } };
 });
 
 const rankOf = (id: string): AdminRank | null => admins().ranks[id] ?? null;
