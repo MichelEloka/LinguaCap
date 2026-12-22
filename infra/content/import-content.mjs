@@ -39,6 +39,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
+import { consigneFields } from './consignes-lib.mjs';
 import {
   BANKS, allMedia, audioFile, audioManifest, availableLevels, bankOf, contentDir, creditOf, imageFile, levelFormat, levelKind, loadLevel,
   loadPlacement, mediaDirectories, placementMedia, questionType, root, transcriptOf,
@@ -71,7 +72,8 @@ export function questionSpec(question) {
   switch (questionType(question)) {
     case 'fill':
       return { text: question.text, blanks: (question.blanks ?? []).map((blank) => ({
-        id: String(blank.id), accept: blank.accept, size: blank.size ?? null, hint: blank.hint ?? null })) };
+        id: String(blank.id), accept: blank.accept, size: blank.size ?? null,
+        ...(blank.hint ? consigneFields('hint', blank.hint) : { hint: null }) })) };
     case 'order':
       return { answers: question.answers };
     case 'match':
@@ -102,7 +104,11 @@ function vocabularyAudio(entry, assets, manifest) {
  * Au format 4, les questions portent leur type, leur explication et leur clé (spec), les choix leur retour, les
  * activités « mission » leur mission et les modules leur vocabulaire (segments du son du lexique, d'après manifest).
  * Au format 5, une mission porte sa grille (criteria) : envoyée seulement si elle n'est pas vide, pour qu'un catalogue
- * antérieur reste compatible avec les niveaux A1 et A2. Les marqueurs de consigne bilingue passent tels quels.
+ * antérieur reste compatible avec les niveaux A1 et A2.
+ * Consignes en allemand (EVO-128, consignes-lib.mjs) : chaque consigne est envoyée en français (prompt, hint, title,
+ * description, instructions) avec, s'il y en a une, sa version allemande (promptDe, hintDe, titleDe, descriptionDe,
+ * instructionsDe) : marqueur « allemand [fr] français » des niveaux B séparé, ou dictionnaire content/i18n/consignes-de.
+ * Le catalogue doit connaître ces champs (EVO-128) : un catalogue antérieur, qui lit strictement, les refuse.
  * Au format 6 (banques), modules et activités portent en plus leurs métadonnées practice (plan P2 §7.4) : module
  * { skill } ou { skill: 'certification', model, passPercent, sections }, activité { tags, difficulty, section?, teil?,
  * maxPoints? } ; ni diagnostic ni évaluations ; le document porte le genre (kind) de la version visée. Les documents des
@@ -139,7 +145,7 @@ export function buildDocument(level, assets, { manifest = {} } = {}) {
     if (!v4) return { id: question.id, prompt: question.prompt, moduleRef: diagnostic ? question.moduleRef : null, options };
     const type = questionType(question);
     return {
-      id: question.id, type, prompt: question.prompt, moduleRef: diagnostic ? question.moduleRef : null,
+      id: question.id, type, ...consigneFields('prompt', question.prompt), moduleRef: diagnostic ? question.moduleRef : null,
       explanation: question.explanation?.trim() || null, options: type === 'choice' ? options : [], spec: questionSpec(question),
     };
   });
@@ -166,7 +172,8 @@ export function buildDocument(level, assets, { manifest = {} } = {}) {
           ({ section, label, minutes, maxPoints, passPercent, strategies })),
         parts: (variant.parts ?? []).map((part) => ({
           id: part.id, section: part.section, ...(mock ? { skill: part.skill } : {}), teil: part.teil, maxPoints: part.maxPoints,
-          competence: part.competence, mode: part.mode, title: part.title, instructions: part.instructions, questions: questions(part.questions),
+          competence: part.competence, mode: part.mode, title: part.title,
+          ...consigneFields('instructions', part.instructions, { lead: 4 }), questions: questions(part.questions),
           criteria: (part.criteria ?? []).map(({ id, label, maxPoints }) => ({ id, label, maxPoints })),
           placements: (part.placements ?? []).map(placement),
           ...(mock && part.sharedOptions ? { sharedOptions: part.sharedOptions.map(({ id, label }) => ({ id, label })) } : {}),
@@ -185,15 +192,21 @@ export function buildDocument(level, assets, { manifest = {} } = {}) {
     modules: level.modules.map((module) => ({
       id: module.id, title: module.title, objective: module.objective, prerequisites: module.prerequisites ?? [],
       activities: module.activities.map((activity) => ({
-        id: activity.id, kind: activity.kind, title: activity.title, estimatedMinutes: activity.estimatedMinutes,
+        id: activity.id, kind: activity.kind, ...consigneFields('title', activity.title), estimatedMinutes: activity.estimatedMinutes,
         competences: activity.competences,
-        lesson: { title: activity.lesson.title, description: activity.lesson.description, transcript: transcript(activity) },
+        lesson: {
+          title: activity.lesson.title,
+          ...(['exercise', 'mission'].includes(activity.kind)
+            ? consigneFields('description', activity.lesson.description, { lead: 1 }) : { description: activity.lesson.description }),
+          transcript: transcript(activity),
+        },
         questions: activity.kind === 'exercise' ? questions(activity.questions) : [],
         placements: (activity.placements ?? []).map(placement),
         ...(bank ? { practice: activity.practice ?? null } : {}),
         ...(v4 ? { mission: activity.kind === 'mission' ? {
-          oral: activity.mission?.oral ? { prompt: activity.mission.oral.prompt, maxSeconds: activity.mission.oral.maxSeconds ?? 120 } : null,
-          written: activity.mission?.written ? { prompt: activity.mission.written.prompt,
+          oral: activity.mission?.oral ? { ...consigneFields('prompt', activity.mission.oral.prompt),
+            maxSeconds: activity.mission.oral.maxSeconds ?? 120 } : null,
+          written: activity.mission?.written ? { ...consigneFields('prompt', activity.mission.written.prompt),
             maxChars: activity.mission.written.maxChars ?? 1500, minWords: activity.mission.written.minWords ?? 0 } : null,
           checklist: activity.mission?.checklist ?? [],
           ...(activity.mission?.criteria?.length ? { criteria: activity.mission.criteria.map(({ id, label, maxPoints }) =>
@@ -211,7 +224,8 @@ export function buildDocument(level, assets, { manifest = {} } = {}) {
     assessments: (level.assessments ?? []).map((assessment) => ({
       kind: assessment.kind, title: assessment.title, description: assessment.description ?? '',
       parts: assessment.parts.map((part) => ({
-        id: part.id, competence: part.competence, mode: part.mode, title: part.title, instructions: part.instructions,
+        id: part.id, competence: part.competence, mode: part.mode, title: part.title,
+        ...consigneFields('instructions', part.instructions, { lead: 4 }),
         questions: questions(part.questions), criteria: part.criteria ?? [], placements: (part.placements ?? []).map(placement),
       })),
     })),

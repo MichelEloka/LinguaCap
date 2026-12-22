@@ -15655,6 +15655,64 @@
           }
         }
       }
+    },
+    "/learning/instruction-language": {
+      "get": {
+        "operationId": "readInstructionLanguage",
+        "summary": "Langue des consignes de l’élève",
+        "description": "EVO-128.",
+        "responses": {
+          "200": {
+            "description": "Réglage général et choix par cours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructionLanguages"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "chooseInstructionLanguage",
+        "summary": "Choisir la langue des consignes (réglage général ou cours)",
+        "description": "EVO-128. 400 pour une portée ou une langue inconnue.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructionLanguageChoice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Langue des consignes à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructionLanguages"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -17342,6 +17400,13 @@
             "items": {
               "$ref": "#/components/schemas/Option"
             }
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -19069,6 +19134,13 @@
                   },
                   "description": {
                     "type": "string"
+                  },
+                  "descriptionDe": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "EVO-128 : paragraphes de tête de la description (consigne), qui remplacent en allemand les paragraphes de même rang en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
                   }
                 }
               },
@@ -19191,6 +19263,13 @@
             ],
             "pattern": "^[a-z]{2,20}$",
             "description": "Activité mock : famille du format d’examen blanc (1.16.0) ; null sinon."
+          },
+          "titleDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : titre de l’activité en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -19811,6 +19890,14 @@
                 "type": "null"
               }
             ]
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "EVO-128 : énoncé (prompt reste le français) en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -19903,6 +19990,14 @@
               "string",
               "null"
             ]
+          },
+          "descriptionDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000,
+            "description": "EVO-128 : paragraphes de tête de la description (consigne d’un exercice ou d’une mission), qui remplacent en allemand les paragraphes de même rang en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -19995,6 +20090,14 @@
               }
             ],
             "description": "Versions practice et certification seulement : étiquettes, difficulté, épreuve et partie."
+          },
+          "titleDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120,
+            "description": "EVO-128 : titre en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -20197,6 +20300,14 @@
             "items": {
               "$ref": "#/components/schemas/DraftPlacement"
             }
+          },
+          "instructionsDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000,
+            "description": "EVO-128 : paragraphes de tête de la consigne, qui remplacent en allemand les paragraphes de même rang en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -23110,6 +23221,13 @@
                       }
                     }
                   }
+                },
+                "promptDe": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
                 }
               }
             }
@@ -23184,6 +23302,13 @@
           },
           "selfPractice": {
             "type": "boolean"
+          },
+          "instructionsDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : paragraphes de tête de la consigne en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -25701,6 +25826,13 @@
             "items": {
               "$ref": "#/components/schemas/QuestionItem"
             }
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -25754,9 +25886,23 @@
                     "string",
                     "null"
                   ]
+                },
+                "hintDe": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "EVO-128 : indice du trou en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
                 }
               }
             }
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -25788,6 +25934,13 @@
               "$ref": "#/components/schemas/QuestionItem"
             },
             "description": "Jetons (k + 6 caractères hexadécimaux), dans un ordre déterministe qui n’est jamais une solution."
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -25825,6 +25978,13 @@
             "items": {
               "$ref": "#/components/schemas/QuestionItem"
             }
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -25856,6 +26016,13 @@
               "null"
             ],
             "minimum": 1
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         },
         "description": "Le son de la dictée est un support de la question (questionId)."
@@ -25890,6 +26057,13 @@
             "type": "integer",
             "minimum": 50,
             "maximum": 100
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -26358,6 +26532,13 @@
                 "type": "null"
               }
             ]
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -26684,6 +26865,14 @@
             "type": "integer",
             "minimum": 30,
             "maximum": 300
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "description": "EVO-128 : consigne orale en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         },
         "description": "Enregistrement de 30 à 300 s. Fourchettes par niveau (contrôle des contenus) : A1-A2 30 à 120, B1 90 à 180, B2 120 à 300."
@@ -26710,6 +26899,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 400
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "description": "EVO-128 : consigne écrite en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         },
         "description": "Fourchettes par niveau (contrôle des contenus) : A1-A2 200 à 1 500 caractères et 0 à 200 mots, B1 1 000 à 1 500 et 40 à 120, B2 1 500 à 3 000 et 100 à 220."
@@ -26839,6 +27036,20 @@
             },
             "maxItems": 6,
             "description": "Grille figée dans la remise ([] sans grille) ; servie aussi avec l’activité, avant la remise."
+          },
+          "descriptionDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : paragraphes de tête de la situation en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
+          },
+          "titleDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : titre de la mission en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         },
         "description": "Définition figée dans la remise, avec la consigne."
@@ -27521,6 +27732,14 @@
                     "null"
                   ],
                   "maxLength": 120
+                },
+                "hintDe": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 120,
+                  "description": "EVO-128 : indice du trou en allemand ; absent ou null sans version allemande."
                 }
               }
             },
@@ -33846,7 +34065,7 @@
             "items": {
               "type": "object"
             },
-            "description": "Parties d’évaluation (forme AssessmentPart) avec section, teil et maxPoints ; questions à choix seulement."
+            "description": "Parties d’évaluation (forme AssessmentPart) avec section, teil et maxPoints ; questions à choix seulement. EVO-128 : instructionsDe (paragraphes de tête de la consigne en allemand) et promptDe des questions, absents sans version allemande."
           },
           "format": {
             "oneOf": [
@@ -42396,6 +42615,64 @@
           }
         },
         "description": "Certificat vérifié d’un professeur de l’annuaire (EVO-109)."
+      },
+      "InstructionLanguages": {
+        "type": "object",
+        "required": [
+          "general",
+          "scopes"
+        ],
+        "additionalProperties": false,
+        "description": "EVO-128 : langue des consignes de l’élève, sur tous ses appareils.",
+        "properties": {
+          "general": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "de",
+              "fr"
+            ],
+            "description": "Réglage général du profil : auto (selon le niveau : A1 en français, A2 et plus en allemand), de ou fr."
+          },
+          "scopes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "de",
+                "fr"
+              ]
+            },
+            "description": "Choix faits au début d’un cours (identifiant du module, a1-hallo) ou d’un examen (exam-<niveau>, mock-<niveau>)."
+          }
+        }
+      },
+      "InstructionLanguageChoice": {
+        "type": "object",
+        "required": [
+          "language"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 80,
+            "pattern": "^([a-z0-9]+(-[a-z0-9]+)*)?$",
+            "description": "Absent, null ou vide : réglage général ; sinon identifiant du module ou de l’examen."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "de",
+              "fr"
+            ],
+            "description": "auto retire le choix d’un cours (il suit à nouveau le réglage général)."
+          }
+        }
       }
     }
   }

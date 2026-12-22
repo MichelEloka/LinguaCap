@@ -147,10 +147,19 @@ final class CourseRules {
         List<String> checklist = new ArrayList<>();
         for (JsonNode item : mission.path("checklist")) checklist.add(item.asText());
         return new MissionDefinition(content.path("lesson").path("description").asText(""),
-                oral.isObject() ? new MissionOral(oral.path("prompt").asText(""), oral.path("maxSeconds").asInt(120)) : null,
+                oral.isObject() ? new MissionOral(oral.path("prompt").asText(""), oral.path("maxSeconds").asInt(120),
+                        german(oral.path("promptDe"))) : null,
                 written.isObject() ? new MissionWritten(written.path("prompt").asText(""),
-                        written.path("maxChars").asInt(1500), written.path("minWords").asInt(0)) : null,
-                List.copyOf(checklist), missionCriteria(mission.path("criteria")));
+                        written.path("maxChars").asInt(1500), written.path("minWords").asInt(0),
+                        german(written.path("promptDe"))) : null,
+                List.copyOf(checklist), missionCriteria(mission.path("criteria")),
+                german(content.path("lesson").path("descriptionDe")));
+    }
+
+    /** Version allemande d'une consigne servie par le Catalogue (EVO-128) : texte, ou null si absente ou vide. */
+    static String german(JsonNode value) {
+        String text = value == null || !value.isTextual() ? "" : value.asText().strip();
+        return text.isEmpty() ? null : text;
     }
 
     /** Critères d'une grille : identifiant, libellé et points, sans doublon d'identifiant (6 au plus). */

@@ -170,4 +170,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.feedback, tracking.feedback_rep
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.schools, tracking.school_members, tracking.account_flags,
     tracking.activity_log, tracking.ranking_settings, tracking.wall_posts, tracking.peer_messages, tracking.peer_reads
     TO lingua_tracking;
+-- EVO-128 (20261231000200) : langue des consignes (réglage général et choix par cours ; effacement : sort E).
+-- Les colonnes allemandes du catalogue (20261231000100) gardent les droits de leurs tables.
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.instruction_languages TO lingua_learning;
 COMMIT;

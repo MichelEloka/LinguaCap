@@ -21,7 +21,7 @@
 // est traduite.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { root } from './content-lib.mjs';
+import { BANKS, availableLevels, contentDir, loadLevel, root } from './content-lib.mjs';
 
 export const dictionaryDir = join(root, 'content', 'i18n', 'consignes-de');
 
@@ -349,4 +349,28 @@ export function statsOf(levels) {
     for (const site of consigneSites(level)) if (!site.lead && hasMarker(site.holder?.[site.field])) texts.push(site.holder[site.field]);
   }
   return glossStats(texts);
+}
+
+/** Racines des contenus construits : cours (content/de) et banques (entraînement, certification, examens, blancs). */
+export const CONTENT_ROOTS = () => [contentDir, ...Object.values(BANKS).map((bank) => bank.directory)];
+
+let sharedStats;
+/**
+ * Consignes partagées de tous les niveaux construits (cours et banques), calculées une fois : la séparation d'un
+ * énoncé ne dépend pas du niveau importé.
+ */
+export function contentStats() {
+  sharedStats ??= statsOf(CONTENT_ROOTS().flatMap((base) => availableLevels(base).map((levelId) => loadLevel(levelId, base))));
+  return sharedStats;
+}
+
+/**
+ * Champs d'une consigne pour le document importé : { [field]: français, [field + 'De']: allemand } (le second absent
+ * sans version allemande). lead : texte long (paragraphes de tête).
+ */
+export function consigneFields(field, value, { lead = 0, stats = contentStats(), entries } = {}) {
+  if (typeof value !== 'string') return { [field]: value };
+  const options = entries ? { entries, stats } : { stats };
+  const result = lead ? longConsigne(value, { ...options, lead }) : shortConsigne(value, options);
+  return { [field]: result.fr, ...(result.de ? { [`${field}De`]: result.de } : {}) };
 }
