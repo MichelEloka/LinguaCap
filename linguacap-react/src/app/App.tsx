@@ -49,6 +49,8 @@ const LearnHub = lazyScreen(() => import('../features/learn/LearnPages').then((p
 const GuidePage = lazyScreen(() => import('../features/learn/LearnPages').then((pages) => ({ default: pages.GuidePage })));
 const LandingPage = lazyScreen(() => import('../features/landing/LandingPages'));
 const CertificatePage = lazy(() => import('../features/certificates/CertificatePage'));
+// Nouveautés (EVO-139) : historique des mises en production, lien « Nouveautés » du pied de page.
+const ReleaseNotesPage = lazy(() => import('../features/update/ReleaseNotesPage').then((pages) => ({ default: pages.ReleaseNotesPage })));
 
 /** Écran de chaque page publique, à charger avant de reprendre sa version prérendue. */
 const publicScreens: [RegExp, Screen][] = [
@@ -99,7 +101,8 @@ function NavigationEffects() {
     const title = pathname.startsWith('/eleve') ? 'Espace élève'
       : pathname.startsWith('/professeur') ? 'Espace professeur'
         : pathname.startsWith('/administration') ? 'Administration'
-          : pathname === '/integration' ? 'Intégration' : 'Apprendre l’allemand';
+          : pathname === '/integration' ? 'Intégration'
+            : pathname === '/nouveautes' || pathname === '/espace/nouveautes' ? 'Nouveautés' : 'Apprendre l’allemand';
     document.title = `${title} · ${siteName}`;
     return stop;
   }, [pathname, hash, navigate]);
@@ -160,6 +163,7 @@ function AppLayout() {
           <Route path="/activer-compte" element={<SetPasswordPage invitation />} />
           <Route path="/reinitialiser" element={<SetPasswordPage />} />
           <Route path="/integration" element={<IntegrationPage />} />
+          <Route path="/nouveautes" element={<ReleaseNotesPage />} />
           <Route path="/espace/*" element={<ConnectedPage />} />
           <Route path="/eleve/*" element={<Workspace role="learner"><LearnerSpace /></Workspace>} />
           <Route path="/professeur/*" element={<Workspace role="teacher"><TeacherSpace /></Workspace>} />

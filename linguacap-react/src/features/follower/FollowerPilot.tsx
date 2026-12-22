@@ -18,6 +18,8 @@ const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) =>
 const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
 // EVO-091 : « Mes retours » (avis et notes de l'appelant), ouvert depuis le menu du compte et les avis de réponse.
 const MyFeedbackPage = lazy(() => import('../feedback/MyFeedbackPage').then((module) => ({ default: module.MyFeedbackPage })));
+// EVO-139 : « Nouveautés », historique des mises en production (lien de « Mon profil » et de la fenêtre de mise à jour).
+const ReleaseNotesPage = lazy(() => import('../update/ReleaseNotesPage').then((module) => ({ default: module.ReleaseNotesPage })));
 // Recette (EVO-058) : espace « Tests » d'un suiveur testeur.
 const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ default: module.TestsPage })));
 
@@ -39,6 +41,7 @@ export function FollowerPilot({ token, profile, onProfileChange }: {
       <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />
       <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side="reporter" />)} />
       <Route path="mes-retours" element={lazyPage(<MyFeedbackPage token={token} role="follower" />)} />
+      <Route path="nouveautes" element={lazyPage(<ReleaseNotesPage profile={profile} />)} />
       {seesTests(profile) && <Route path="tests" element={lazyPage(<TestsPage token={token} profile={profile} />)} />}
       <Route path="*" element={<Navigate to="/espace" replace />} />
     </Routes>

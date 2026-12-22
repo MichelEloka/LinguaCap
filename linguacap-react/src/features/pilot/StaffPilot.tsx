@@ -31,6 +31,8 @@ const ResourcesPage = lazy(() => import('../sessions/ResourcesPage').then((modul
 const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
 // EVO-091 : « Mes retours » (avis et notes de l'appelant), ouvert depuis le menu du compte et les avis de réponse.
 const MyFeedbackPage = lazy(() => import('../feedback/MyFeedbackPage').then((module) => ({ default: module.MyFeedbackPage })));
+// EVO-139 : « Nouveautés », historique des mises en production (lien de « Mon profil » et de la fenêtre de mise à jour).
+const ReleaseNotesPage = lazy(() => import('../update/ReleaseNotesPage').then((module) => ({ default: module.ReleaseNotesPage })));
 // EVO-091 : « Avis et notes » de l'administration (tableau de bord, contenus à revoir, boîte de réception).
 const AdminSchoolsPage = lazy(() => import('../schools/AdminSchoolsPage').then((module) => ({ default: module.AdminSchoolsPage })));
 const AdminJournalPage = lazy(() => import('../journal/AdminJournalPage').then((module) => ({ default: module.AdminJournalPage })));
@@ -186,6 +188,7 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {profile.role === 'teacher' && <Route path="jeux/classements" element={lazyPage(<BoardsPage token={token} teacher />)} />}
         {profile.role === 'teacher' && <Route path="jeux" element={<Navigate to="/espace/jeux/defis" replace />} />}
         <Route path="mes-retours" element={lazyPage(<MyFeedbackPage token={token} role={profile.role} />)} />
+        <Route path="nouveautes" element={lazyPage(<ReleaseNotesPage profile={profile} />)} />
         {admin && <Route path="avis" element={lazyPage(<FeedbackAdminPage token={token} />)} />}
         <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />
         {allowed('tests') && <Route path="tests" element={lazyPage(<TestsPage token={token} profile={profile} />)} />}
