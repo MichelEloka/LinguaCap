@@ -129,6 +129,50 @@ class ClassStore {
             }
             default -> { }
         }
+        if (clazz != null && CHAT_EVENTS.contains(event.type())) syncChatGroup(connection, clazz);
+    }
+
+    /** Événements d'une classe qui changent sa conversation de groupe (EVO-120 et EVO-129). */
+    private static final java.util.Set<String> CHAT_EVENTS = java.util.Set.of("identity.class_created", "identity.class_updated",
+            "identity.class_member_added", "identity.class_member_removed", "identity.class_archived", "identity.class_restored");
+
+    /**
+     * Conversation de groupe de la classe (groupe « tenu » de la messagerie, type `class`) : créée avec la classe, ses
+     * membres remplacés par ceux de la classe (propriétaire : le professeur qui l'a créée ; autres professeurs :
+     * administrateurs ; élèves : membres), fermée à l'archivage (messages gardés), rouverte à la restauration.
+     * Rejouable : sans changement, aucun événement de groupe.
+     */
+    static void syncChatGroup(Connection connection, UUID clazz) throws SQLException {
+        String name;
+        UUID owner;
+        String status;
+        try (var query = connection.prepareStatement("select name, owner_id, status from tracking.classes where id = ?")) {
+            query.setObject(1, clazz);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) return;
+                name = rows.getString(1);
+                owner = rows.getObject(2, UUID.class);
+                status = rows.getString(3);
+            }
+        }
+        if ("archived".equals(status)) {
+            GroupStore.close(connection, "class", clazz);
+            return;
+        }
+        if (name == null || name.isBlank()) return;
+        List<GroupStore.Wanted> wanted = new ArrayList<>();
+        try (var query = connection.prepareStatement(
+                "select profile_id, role from tracking.class_members where class_id = ? order by since, profile_id")) {
+            query.setObject(1, clazz);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    wanted.add(new GroupStore.Wanted(rows.getObject(1, UUID.class),
+                            TEACHER.equals(rows.getString(2)) ? GroupRules.ADMIN : GroupRules.MEMBER));
+                }
+            }
+        }
+        String chatName = name.length() > GroupRules.NAME_MAX ? name.substring(0, GroupRules.NAME_MAX) : name;
+        GroupStore.sync(connection, "class", clazz, chatName, owner, wanted);
     }
 
     private static String mode(String value) {

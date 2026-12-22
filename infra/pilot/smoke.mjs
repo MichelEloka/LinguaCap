@@ -6701,6 +6701,17 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   });
   await expectStatus(`/classes/${personal.id}/classmates`, stranger.token, 403);
   assert.equal(mates.classmates.find((item) => item.me)?.learnerId, pupilA.id);
+  // Conversation de la classe (EVO-120 et EVO-129) : groupe tenu, créé par la projection de Suivi, propriétaire le
+  // professeur, membres les élèves de la classe ; un élève extérieur ne le voit pas.
+  const classChat = await eventually(async () => {
+    const chat = (await api('/groups', solo.token)).groups.find((group) => group.kind === 'class' && group.refId === personal.id);
+    assert.ok(chat?.managed, 'Conversation de groupe de la classe créée');
+    return chat;
+  });
+  const chatDetail = await api(`/groups/${classChat.id}`, pupilA.token);
+  assert.deepEqual(chatDetail.members.map((member) => member.id).sort(), [solo.id, pupilA.id, pupilB.id].sort(),
+    'Membres de la conversation : le professeur et les élèves de la classe');
+  assert.ok(!(await api('/groups', stranger.token)).groups.some((group) => group.id === classChat.id), 'Conversation fermée aux autres');
   const weekRanking = await api(`/classes/${personal.id}/ranking?period=week`, pupilB.token);
   assert.deepEqual([weekRanking.classId, weekRanking.period, weekRanking.levels], [personal.id, 'week', []]);
   await expectStatus(`/classes/${personal.id}/ranking?period=month`, pupilB.token, 400);

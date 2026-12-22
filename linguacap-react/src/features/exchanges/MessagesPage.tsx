@@ -142,6 +142,15 @@ export function MessagesPage({ token, side, groups: withGroups = side !== 'follo
     setParams(id ? { groupe: id } : {}, { replace });
   }, [setParams]);
 
+  // Lien « Discussion » d'une classe (EVO-120) : `?conversation=class:<id de la classe>` ouvre la conversation de groupe de
+  // cette classe (groupe tenu par la classe, EVO-129) dès que la liste des groupes est lue.
+  const classConversation = /^class:([0-9a-f-]{36})$/i.exec(params.get('conversation') ?? '')?.[1] ?? null;
+  useEffect(() => {
+    if (!classConversation || !groupList) return;
+    const group = groupList.find((item) => item.kind === 'class' && item.refId === classConversation);
+    if (group) setParams({ groupe: group.id }, { replace: true });
+  }, [classConversation, groupList, setParams]);
+
   // Sur bureau, le premier fil s'ouvre d'emblée (non lus d'abord), sinon le premier groupe ; sur mobile, la liste d'abord.
   useEffect(() => {
     if (compact || selected || selectedGroup) return;

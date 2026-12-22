@@ -450,20 +450,23 @@ class GroupStore {
 
     /** Ferme un groupe tenu (classe supprimée…) : lecture seule, messages gardés. */
     boolean close(String kind, UUID refId) {
-        return transaction("close managed group", connection -> {
-            try (var update = connection.prepareStatement("""
-                    update tracking.chat_groups set closed_at = coalesce(closed_at, now()), updated_at = now()
-                    where kind = ? and ref_id = ? and managed and closed_at is null returning id
-                    """)) {
-                update.setString(1, kind);
-                update.setObject(2, refId);
-                try (var rows = update.executeQuery()) {
-                    if (!rows.next()) return false;
-                    event(connection, rows.getObject(1, UUID.class), null, "closed", null, null);
-                    return true;
-                }
+        return transaction("close managed group", connection -> close(connection, kind, refId));
+    }
+
+    /** Fermeture dans la transaction en cours (projection des classes, EVO-120). */
+    static boolean close(Connection connection, String kind, UUID refId) throws SQLException {
+        try (var update = connection.prepareStatement("""
+                update tracking.chat_groups set closed_at = coalesce(closed_at, now()), updated_at = now()
+                where kind = ? and ref_id = ? and managed and closed_at is null returning id
+                """)) {
+            update.setString(1, kind);
+            update.setObject(2, refId);
+            try (var rows = update.executeQuery()) {
+                if (!rows.next()) return false;
+                event(connection, rows.getObject(1, UUID.class), null, "closed", null, null);
+                return true;
             }
-        });
+        }
     }
 
     private static void insertMember(Connection connection, UUID groupId, UUID memberId, String role, UUID addedBy)
