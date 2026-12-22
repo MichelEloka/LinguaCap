@@ -97,7 +97,7 @@ test('invitation à une partie rapide : bandeau, salle rejointe, partie lancée'
   await expect(banner).toContainText('Partie rapide : un élève vous attend');
   await banner.getByRole('link', { name: 'Rejoindre' }).click();
   await expect(page).toHaveURL(/\/espace\/jeux\/partie-rapide\?invitation=[0-9a-f-]{36}$/);
-  await expect(page.getByText('Partie rapide du niveau A1 : 1 joueur sur 4 dans la salle.')).toBeVisible();
+  await expect(page.getByText('Partie rapide du niveau A1, quiz de 10 questions : 1 joueur sur 4 dans la salle.')).toBeVisible();
   await page.getByRole('button', { name: 'Rejoindre la partie' }).click();
   await expect(page.getByRole('list', { name: 'Joueurs de la salle' }).getByText('Hugo P.')).toBeVisible();
   await expect(page).toHaveURL(/\/espace\/quiz\/jouer\/[0-9a-f-]{36}$/, { timeout: 20_000 });

@@ -63,7 +63,7 @@ class GameNoticesTest {
         assertEquals("game_challenge_received", first.kind());
         assertTrue(first.kind().startsWith(GameNotices.CATEGORY + "_"), "catégorie masquable game");
         assertTrue(ExchangeRules.AVIS_KINDS.contains("game"));
-        assertEquals("Nouveau défi : Paires", first.title());
+        assertEquals("Nouveau défi : Paires cachées", first.title());
         assertEquals("Ali B. défie la classe « B1 · objectif » : battre 420 points avant jeudi 24 décembre à 10h00.",
                 first.body());
         assertEquals("/espace/jeux/defis?defi=" + CHALLENGE, first.link());
@@ -106,7 +106,7 @@ class GameNoticesTest {
         assertEquals(List.of(AUTHOR, LEA, NORA), closed.stream().map(Avis::recipientId).toList());
         assertEquals("2 élèves ont joué, 1 a battu le score. Nora B. l’emporte.", closed.get(0).body());
         assertEquals("Nora B. remporte le défi avec 540 points.", closed.get(1).body());
-        assertEquals("Vous remportez le défi : Paires", closed.get(2).title());
+        assertEquals("Vous remportez le défi : Paires cachées", closed.get(2).title());
         assertTrue(NotificationFeed.avis(event("learning.challenge_unknown", null, "{\"challengeId\":\"" + CHALLENGE + "\"}"),
                 NotificationFeed.Contacts.NONE, LOOKUP).isEmpty());
     }

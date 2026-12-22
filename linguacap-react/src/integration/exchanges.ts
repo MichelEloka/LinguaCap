@@ -408,8 +408,9 @@ export const notificationCategories: { kind: string; label: string; hint: string
   { kind: 'school', label: 'École', hint: 'Arrivées et départs d’élèves, nouveau professeur, invitations de professeurs' },
   // Classes (EVO-120, lot A) : ajout à une classe, niveau de la classe changé, classe archivée.
   { kind: 'class', label: 'Classes', hint: 'Ajout à une classe, niveau de la classe changé, classe archivée' },
-  // Lot B (EVO-121) : défis reçus, battus, rappelés et terminés ; EVO-140/141 : quiz LinguaKlar et parties rapides.
-  { kind: 'game', label: 'Jeux et défis', hint: 'Défi reçu, défi battu, plus que 24 heures, défi terminé, quiz LinguaKlar du niveau, invitations aux parties rapides' },
+  // Lot B (EVO-121) : défis reçus, battus, rappelés et terminés ; EVO-140/141 : quiz LinguaKlar et parties rapides ;
+  // EVO-151/154 : défis en direct d'un camarade (reçu, refusé, sans réponse).
+  { kind: 'game', label: 'Jeux et défis', hint: 'Défi reçu, défi battu, plus que 24 heures, défi terminé, quiz LinguaKlar du niveau, invitations aux parties rapides, défis en direct d’un camarade' },
   // EVO-137 : rencontres en visio avec le professeur.
   { kind: 'meeting', label: 'Rencontres en visio', hint: 'Proposition, rencontre déplacée ou annulée, compte rendu, rappels la veille et 15 minutes avant ; professeurs : le point du lundi sur les élèves sans rencontre prévue' },
 ];

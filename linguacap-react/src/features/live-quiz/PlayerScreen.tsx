@@ -7,10 +7,14 @@
  * EVO-140/141 : partie sans animateur (quiz LinguaKlar d'un niveau, rejeu, partie rapide), au nom de LinguaKlar
  * (pictogramme de la marque) : compte à rebours de la salle jusqu'au début prévu, étapes minutées ; chaque écran relit la
  * partie à la fin de l'étape en cours (avec un léger décalage), ce qui fait avancer la partie côté serveur.
+ *
+ * EVO-154/155 : parties entre élèves (partie rapide, défi en direct, solo) plus vivantes (LivePulse : qui a répondu et en
+ * combien de temps, réponse juste la plus rapide, classement qui bouge) ; seul, ni rang ni podium ; à la fin, « Rejouer »,
+ * « Revanche » ou « Rejouer en solo ».
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Clock, ListOrdered, RotateCcw, X } from 'lucide-react';
+import { ArrowLeft, Check, Clock, ListOrdered, X } from 'lucide-react';
 import { LogoMark } from '../../components/Logo';
 import { SkeletonCard } from '../../design/kit';
 import { Badge } from '../../components/ui';
@@ -21,7 +25,15 @@ import { useLiveGame } from '../../integration/live-quiz-channel';
 import { answerLiveGame, liveGameResults, type LivePlayerView, type LiveResults, type LiveState } from '../../integration/live-quiz';
 import { levelQuizPath, parisHour, remainingText } from '../../integration/live-linguaklar';
 import { Countdown, Podium, Shape, pointsText, rankText, tileClass, useCountdown } from './live-ui';
+import { AnswerStrip, MatchEndActions, MovingBoard, RevealPulse } from './LivePulse';
 import './live-quiz.css';
+
+/** Parties entre élèves : nom du périmètre (Évaluations, LiveMatchStore) et phrase de la salle d'attente. */
+const matchScopeTexts: Record<string, string> = {
+  'Partie rapide': 'Partie rapide entre élèves du même niveau',
+  'Défi en direct': 'Défi en direct entre deux camarades',
+  'Quiz en solo': 'Seul, sans adversaire : ni rang ni podium',
+};
 
 export function PlayerScreen({ token }: { token: string }) {
   const { gameId = '' } = useParams();
@@ -102,7 +114,10 @@ export function PlayerScreen({ token }: { token: string }) {
   const answeredNow = sent && sent.index === state.index ? sent : null;
   const question = state.question;
   const scopeText = view.scope.kind === 'class' ? `Classe ${view.scope.name}` : view.scope.kind === 'school' ? `École ${view.scope.name}`
-    : view.scope.kind === 'match' ? 'Partie rapide entre élèves du même niveau' : `Quiz du niveau ${view.levelCode}`;
+    : view.scope.kind === 'match' ? (matchScopeTexts[view.scope.name] ?? matchScopeTexts['Partie rapide']) : `Quiz du niveau ${view.levelCode}`;
+  // Parties entre élèves (EVO-154) : seul (quiz en solo), ni rang ni podium ; à quatre au plus, le direct se raconte.
+  const alone = state.players <= 1;
+  const rows = state.live?.rows ?? [];
   // Quiz LinguaKlar : classements du direct et des rejeux (l'identifiant du quiz est celui du périmètre).
   const rankingsPath = view.scope.kind === 'level' ? `${levelQuizPath()}?classements=${view.scope.id}` : null;
 
@@ -144,10 +159,12 @@ export function PlayerScreen({ token }: { token: string }) {
             <SentAnswer options={question.options} optionId={answeredNow.optionId} />
             <p className="muted">Attendez la fin de la question…</p>
             <Countdown seconds={seconds} total={state.seconds} />
+            <AnswerStrip live={state.live} meId={me.playerId} />
           </section>
         ) : (
           <section className="lq-question" aria-labelledby="lq-player-prompt">
             <Countdown seconds={seconds} total={state.seconds} />
+            <AnswerStrip live={state.live} meId={me.playerId} />
             {question.points === 'double' && <Badge tone="amber">Points doubles</Badge>}
             <h1 id="lq-player-prompt" className="lq-player-prompt">{question.prompt}</h1>
             <div className={`lq-buttons lq-buttons-${question.options.length}`}>
@@ -170,33 +187,39 @@ export function PlayerScreen({ token }: { token: string }) {
             <p>Bonne réponse : <strong>{question.options.filter((option) => state.reveal?.correctIds.includes(option.id)).map((option) => option.label).join(' ou ')}</strong></p>
           )}
           {state.reveal?.explanation && <p className="muted">{state.reveal.explanation}</p>}
-          <p className="lq-rank">Vous êtes {rankText(rank)} sur {state.players}</p>
+          <p className="lq-rank">{alone ? `Total : ${pointsText(total)}` : `Vous êtes ${rankText(rank)} sur ${state.players}`}</p>
+          <RevealPulse live={state.live} meId={me.playerId} />
         </section>
       ) : state.status === 'leaderboard' ? (
         <section className="lq-player-card" aria-live="polite">
-          <h1>Vous êtes {rankText(rank)}</h1>
+          <h1>{alone ? 'Votre total' : `Vous êtes ${rankText(rank)}`}</h1>
           <p className="lq-points">{pointsText(total)}</p>
-          <ol className="lq-board lq-board-small">
-            {state.top.map((row) => (
-              <li key={row.playerId} className={row.playerId === me.playerId ? 'is-me' : ''}>
-                <span className="lq-board-rank">{rankText(row.rank)}</span><span className="lq-board-name">{row.name}</span>
-                <span className="lq-board-score">{row.score.toLocaleString('fr-FR')}</span>
-              </li>
-            ))}
-          </ol>
+          {rows.length > 1 ? <MovingBoard rows={rows} meId={me.playerId} count={state.count} /> : !alone && (
+            <ol className="lq-board lq-board-small">
+              {state.top.map((row) => (
+                <li key={row.playerId} className={row.playerId === me.playerId ? 'is-me' : ''}>
+                  <span className="lq-board-rank">{rankText(row.rank)}</span><span className="lq-board-name">{row.name}</span>
+                  <span className="lq-board-score">{row.score.toLocaleString('fr-FR')}</span>
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
       ) : state.status === 'finished' ? (
         <section className="lq-player-card" aria-live="polite">
           <h1>Partie terminée</h1>
-          <p className="lq-rank">Vous finissez {rankText(rank)} sur {state.players} · {pointsText(total)}</p>
-          <Podium top={state.top} />
+          <p className="lq-rank">{alone
+            ? `${pointsText(total)} · ${me.correct} bonne${me.correct > 1 ? 's' : ''} réponse${me.correct > 1 ? 's' : ''} sur ${state.count}`
+            : `Vous finissez ${rankText(rank)} sur ${state.players} · ${pointsText(total)}`}</p>
+          {!alone && <Podium top={state.top} />}
+          {rows.length > 1 && <MovingBoard rows={rows} meId={me.playerId} count={state.count} final />}
           {auto && (
             <div className="lq-end-actions">
               {rankingsPath && <Link className="btn btn-primary" to={rankingsPath}><ListOrdered size={16} aria-hidden="true" /> Voir les classements</Link>}
-              {view.scope.kind === 'match' && <Link className="btn btn-primary" to="/espace/jeux/partie-rapide"><RotateCcw size={16} aria-hidden="true" /> Nouvelle partie rapide</Link>}
+              {view.scope.kind === 'match' && <MatchEndActions token={token} matchId={view.scope.id} />}
             </div>
           )}
-          <GameEndPrompt token={token} game="quiz-en-direct" title={auto ? (view.scope.kind === 'match' ? 'Partie rapide' : 'Quiz LinguaKlar') : 'Quiz en direct'} />
+          <GameEndPrompt token={token} game="quiz-en-direct" title={auto ? (view.scope.kind === 'match' ? view.scope.name || 'Partie rapide' : 'Quiz LinguaKlar') : 'Quiz en direct'} />
           {results && results.questions.length > 0 && (
             <details className="lq-mine">
               <summary>Revoir mes réponses</summary>

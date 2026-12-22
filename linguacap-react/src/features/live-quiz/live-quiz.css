@@ -285,3 +285,61 @@
   .lq-match-seats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lq-lk-live, .lq-match-room { padding: var(--s-4); }
 }
+
+/*
+ * EVO-154/155 : longueur du quiz, défi en direct (attente, temps pour accepter), direct plus vivant (qui a répondu, le
+ * plus rapide, classement qui bouge). Jetons seulement : justes dans les deux thèmes ; mouvement réduit respecté.
+ */
+/* Longueur : RadioCards du kit des formulaires (design/kit-form.css) ; seulement l'espace sous le choix. */
+.lq-match-intro .lq-lengths { margin: 0 0 1rem; }
+
+.lq-duel .lq-match-actions { margin-top: .25rem; }
+.lq-duel-timer { display: grid; gap: .4rem; min-width: 0; margin: 0 0 .9rem; }
+.lq-duel-timer p { display: inline-flex; align-items: center; gap: .4rem; margin: 0; font-weight: 600; color: var(--ink-2);
+  font-variant-numeric: tabular-nums; }
+.lq-duel-timer svg { flex: none; color: var(--brand); }
+.lq-duel-timer .lq-countdown-track { display: block; width: 100%; }
+.lq-duel-timer.is-low p, .lq-duel-timer.is-low svg { color: var(--danger); }
+.lq-duel-timer.is-low .lq-countdown-track span { background: var(--danger); }
+.lq-match-room .lq-duel-timer { margin: 0; }
+
+/* Qui a répondu (pendant la question) et réponses de chacun (révélation) */
+.lq-pulse { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.lq-pulse li { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; min-width: 0; padding: .35rem .7rem;
+  font-size: var(--text-sm); color: var(--muted); background: var(--surface-2); border: 1px dashed var(--line); border-radius: var(--r-full);
+  transition: background var(--t-base) var(--ease), border-color var(--t-base) var(--ease); }
+.lq-pulse li svg { flex: none; }
+.lq-pulse li.is-done { color: var(--ink-2); background: var(--brand-50); border: 1px solid var(--brand); animation: lq-in 200ms ease-out; }
+.lq-pulse li.is-done svg { color: var(--brand); }
+.lq-pulse-name { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.lq-pulse-what { font-variant-numeric: tabular-nums; }
+.lq-pulse-points { font-weight: 600; color: var(--brand); font-variant-numeric: tabular-nums; }
+.lq-pulse-reveal li { border-style: solid; }
+.lq-pulse-reveal li.is-right { background: var(--success-50); border-color: var(--success); }
+.lq-pulse-reveal li.is-right svg { color: var(--success); }
+.lq-pulse-reveal li.is-wrong { background: var(--danger-50); border-color: var(--danger); }
+.lq-pulse-reveal li.is-wrong svg { color: var(--danger); }
+.lq-pulse-reveal li.is-me { box-shadow: inset 0 0 0 1px var(--ink-2); }
+.lq-reveal-pulse { display: grid; gap: .6rem; justify-items: center; width: 100%; }
+.lq-fastest { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem; font-weight: 600; color: var(--ink); }
+.lq-fastest svg { flex: none; color: var(--warning); }
+.lq-streak { display: inline-flex; align-items: center; gap: .15rem; font-size: var(--text-xs); font-weight: 600; color: var(--warning-700);
+  font-variant-numeric: tabular-nums; }
+.lq-streak svg { flex: none; color: var(--warning); }
+
+/* Classement qui bouge : chaque ligne part de sa place d'avant la question */
+.lq-moving li { --lq-gap: .5rem; }
+.lq-moving li.is-moving { position: relative; z-index: 1; animation: lq-move 650ms var(--ease-spring, cubic-bezier(.2, .8, .2, 1)) both; }
+.lq-moving .lq-board-name { display: grid; gap: .1rem; text-align: left; }
+.lq-moving .lq-board-name small { font-weight: 400; font-size: var(--text-xs); color: var(--muted); }
+.lq-moving .lq-board-score { display: inline-flex; align-items: center; gap: .45rem; }
+.lq-move { display: inline-flex; align-items: center; }
+.lq-move.is-up { color: var(--success); }
+.lq-move.is-down { color: var(--danger); }
+@keyframes lq-move {
+  from { transform: translateY(calc(var(--lq-from) * (100% + var(--lq-gap)))); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lq-moving li.is-moving, .lq-pulse li.is-done { animation: none; }
+}

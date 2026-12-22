@@ -659,12 +659,39 @@ class LiveStore {
 
     // ——— Parties sans animateur (EVO-140, EVO-141) ———
 
-    /** Après une réponse : étapes échues d'une partie sans animateur (révélation dès la dernière réponse attendue). */
+    /**
+     * Après une réponse : étapes échues d'une partie sans animateur (révélation dès la dernière réponse attendue) ; EVO-154 :
+     * dans une partie entre élèves encore à la même question, l'état public est réécrit (seq + 1) pour annoncer à tous qui
+     * a répondu et en combien de temps (canal « live: »), jamais si c'est juste.
+     */
     void settleAuto(UUID gameId, OffsetDateTime now) {
         transaction("settle automatic live game", connection -> {
             Game game = game(connection, gameId, false);
-            return game == null || !game.automatic() || game.ended() ? game : advance(connection, game, now);
+            if (game == null || !game.automatic() || game.ended()) return game;
+            Game after = advance(connection, game, now);
+            if (after == game && LiveRules.QUESTION.equals(game.status()) && LiveRules.lively(game)) {
+                return announceAnswers(connection, gameId, now);
+            }
+            return after;
         });
+    }
+
+    /** Réécrit l'état public de la question en cours avec les réponses reçues (ligne verrouillée, lectures validées). */
+    private Game announceAnswers(Connection connection, UUID gameId, OffsetDateTime now) throws SQLException {
+        Game locked = gameWhere(connection, "id = ? and ?::uuid is null", gameId, null, true);
+        if (locked == null || locked.ended() || !LiveRules.QUESTION.equals(locked.status())) return locked;
+        List<Player> players = players(connection, gameId);
+        Map<UUID, Answer> answers = answers(connection, gameId, locked.index());
+        int seq = locked.seq() + 1;
+        ObjectNode state = LiveAuto.decorate(LiveRules.publicState(json, locked, seq, locked.status(), locked.index(),
+                locked.openedAt(), locked.deadline(), players, answers, now), locked);
+        try (var update = connection.prepareStatement("update assessment.live_games set seq = ?, public_state = ?::jsonb where id = ?")) {
+            update.setInt(1, seq);
+            update.setString(2, state.toString());
+            update.setObject(3, gameId);
+            update.executeUpdate();
+        }
+        return game(connection, gameId, false);
     }
 
     /** Partie sans animateur à créer : quiz LinguaKlar, rejeu ou partie rapide (liste des joueurs pour ces deux derniers). */
@@ -1155,6 +1182,9 @@ class LiveStore {
         // parcours rejoué d'un joueur effacé : A (le fantôme ne répond plus).
         counts.put("assessment.live_matches", update(connection,
                 "delete from assessment.live_matches where launcher_id = ?", userId));
+        // EVO-154 : défis en direct adressés au compte (salle et nom court du camarade défié) : E.
+        counts.put("assessment.live_matches.invitee", update(connection,
+                "delete from assessment.live_matches where invitee_id = ?", userId));
         counts.put("assessment.live_match_players", update(connection,
                 "delete from assessment.live_match_players where player_id = ?", userId));
         counts.put("assessment.live_games.created_by", update(connection,
@@ -1216,7 +1246,7 @@ class LiveStore {
         ArrayNode matches = data.putArray("liveMatches");
         try (var query = connection.prepareStatement("""
                 select m.level_code, m.status, m.created_at, m.ended_at, m.ghost, m.launcher_id = p.player_id as launched,
-                       p.display_name, p.joined_at, p.left_at, p.invited
+                       p.display_name, p.joined_at, p.left_at, p.invited, m.kind, m.question_count
                 from assessment.live_match_players p join assessment.live_matches m on m.id = p.match_id
                 where p.player_id = ? order by p.joined_at limit 2000
                 """)) {
@@ -1227,7 +1257,23 @@ class LiveStore {
                             .put("launched", rows.getBoolean("launched")).put("invited", rows.getBoolean("invited"))
                             .put("againstRecordedRun", rows.getBoolean("ghost")).put("name", rows.getString("display_name"))
                             .put("createdAt", rows.getString("created_at")).put("joinedAt", rows.getString("joined_at"))
-                            .put("leftAt", rows.getString("left_at")).put("endedAt", rows.getString("ended_at"));
+                            .put("leftAt", rows.getString("left_at")).put("endedAt", rows.getString("ended_at"))
+                            .put("kind", rows.getString("kind")).put("questionCount", rows.getInt("question_count"));
+                }
+            }
+        }
+        // EVO-154 : défis en direct reçus (acceptés ou non) : état, longueur, dates ; jamais l'identifiant du lanceur.
+        ArrayNode duels = data.putArray("liveDuelInvitations");
+        try (var query = connection.prepareStatement("""
+                select level_code, status, question_count, created_at, decided_at, invitee_name from assessment.live_matches
+                where invitee_id = ? order by created_at limit 2000
+                """)) {
+            query.setObject(1, userId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    duels.addObject().put("levelCode", rows.getString("level_code")).put("status", rows.getString("status"))
+                            .put("questionCount", rows.getInt("question_count")).put("name", rows.getString("invitee_name"))
+                            .put("createdAt", rows.getString("created_at")).put("decidedAt", rows.getString("decided_at"));
                 }
             }
         }

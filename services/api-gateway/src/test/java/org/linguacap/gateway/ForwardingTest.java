@@ -1678,6 +1678,9 @@ class ForwardingTest {
         routes.put("POST " + match + "/leave", "{}");
         routes.put("POST " + match + "/ghost", "{}");
         routes.put("GET " + match + "/invitation", "");
+        // EVO-154/155 : défi en direct (même lancement, avec opponentId), refus, quiz en solo.
+        routes.put("POST /live/matches/solo", "{\"questionCount\":5}");
+        routes.put("POST " + match + "/decline", "{}");
         routes.forEach((route, body) -> {
             Stub.HEADERS.clear();
             String method = route.substring(0, route.indexOf(' '));
@@ -1706,7 +1709,7 @@ class ForwardingTest {
         for (String unknown : new String[] {"DELETE " + quiz, "PUT " + game, "GET /live/games/join", "POST " + quiz,
                 "GET /live/quizzes/generate", "POST " + game + "/players/" + USER_ID, "POST /live/linguaklar",
                 "GET /live/matches", "DELETE /live/matches/" + RESOURCE_ID, "GET /live/linguaklar/" + MISSION_ID,
-                "POST /live/linguaklar/admin/" + MISSION_ID}) {
+                "POST /live/linguaklar/admin/" + MISSION_ID, "GET /live/matches/solo", "GET " + match + "/decline"}) {
             Stub.HEADERS.clear();
             String method = unknown.substring(0, unknown.indexOf(' '));
             var request = authorized();

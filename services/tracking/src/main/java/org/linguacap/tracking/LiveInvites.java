@@ -29,12 +29,46 @@ final class LiveInvites {
         if (data == null || !LiveInviteRules.handles(event.type())) return 0;
         String level = data.path("levelCode").asText("");
         if (!level.matches("[ABC][12]")) return 0;
+        if (LiveInviteRules.duel(event.type())) return duel(connection, event, level, now);
         return switch (event.type()) {
             case LiveInviteRules.LEVEL_OPENED -> levelOpened(connection, event, level, now);
             case LiveInviteRules.LEVEL_CANCELLED -> levelCancelled(connection, event, level);
             default -> "offline".equals(data.path("stage").asText()) ? matchOffline(connection, event, level, now)
                     : matchOnline(connection, event, level, now);
         };
+    }
+
+    /**
+     * Défi en direct d'un camarade (EVO-151, EVO-154) : avis, vignette et notification sur l'appareil par la file commune
+     * des avis. L'invitation va au camarade défié (rien si l'événement arrive après les 2 minutes) ; le refus et l'absence
+     * de réponse vont au lanceur, avec le lien du défi en différé. De 21 h à 8 h (Paris), l'avis seul : rien sur
+     * l'appareil.
+     */
+    private static int duel(Connection connection, Event event, String level, OffsetDateTime now) throws SQLException {
+        JsonNode data = event.data();
+        String matchId = data.path("matchId").asText("");
+        UUID launcher = ExchangeRules.uuidOrNull(data.path("launcherId").asText(""));
+        UUID invitee = ExchangeRules.uuidOrNull(data.path("inviteeId").asText(""));
+        if (ExchangeRules.uuidOrNull(matchId) == null || launcher == null || invitee == null || launcher.equals(invitee)) return 0;
+        String game = LiveInviteRules.game(data.path("game").asText(""));
+        int questions = Math.max(1, data.path("questionCount").asInt(10));
+        Map<UUID, UUID> created;
+        if (LiveInviteRules.DUEL_INVITED.contains(event.type())) {
+            if (!LiveInviteRules.fresh(event.type(), null, event.occurredAt(), null, now)) return 0;
+            created = insert(connection, event.id(), List.of(invitee), LiveInviteRules.KIND_DUEL_INVITE,
+                    LiveInviteRules.duelTitle(data.path("launcherName").asText("")),
+                    LiveInviteRules.duelBody(game, level, questions), LiveInviteRules.matchLink(matchId, game));
+        } else {
+            boolean declined = LiveInviteRules.DUEL_DECLINED.contains(event.type());
+            String name = data.path("inviteeName").asText("");
+            created = insert(connection, event.id(), List.of(launcher),
+                    declined ? LiveInviteRules.KIND_DUEL_DECLINED : LiveInviteRules.KIND_DUEL_MISSED,
+                    declined ? LiveInviteRules.declinedTitle(name) : LiveInviteRules.missedTitle(name),
+                    declined ? LiveInviteRules.declinedBody() : LiveInviteRules.missedBody(),
+                    LiveInviteRules.delayedLink(invitee.toString(), game));
+        }
+        if (LiveInviteRules.quiet(now)) unqueue(connection, new ArrayList<>(created.values()));
+        return created.size();
     }
 
     private static int levelOpened(Connection connection, Event event, String level, OffsetDateTime now) throws SQLException {
@@ -105,8 +139,11 @@ final class LiveInvites {
         }
         Set<UUID> excluded = excluded(connection, event, match, connected);
         List<UUID> recipients = LiveInviteRules.pick(connected, excluded, LiveInviteRules.MATCH_ONLINE);
+        String game = LiveInviteRules.game(event.data().path("game").asText(""));
         Map<UUID, UUID> created = insert(connection, event.id(), recipients, LiveInviteRules.KIND_MATCH_APP,
-                LiveInviteRules.matchAppTitle(), LiveInviteRules.matchAppBody(level), LiveInviteRules.matchLink(matchId));
+                LiveInviteRules.matchAppTitle(),
+                LiveInviteRules.matchAppBody(level, game, event.data().path("questionCount").asInt(10)),
+                LiveInviteRules.matchLink(matchId, game));
         // Dans l'appli seulement : la personne connectée voit l'avis tout de suite (le push viendra, s'il le faut, à 30 s).
         unqueue(connection, new ArrayList<>(created.values()));
         record(connection, match, created.keySet(), "app", level, now);
@@ -153,6 +190,8 @@ final class LiveInvites {
         }
         List<UUID> recipients = LiveInviteRules.pushable(candidates, sent, excluded, now);
         if (recipients.isEmpty()) return 0;
+        String game = LiveInviteRules.game(event.data().path("game").asText(""));
+        int questions = event.data().path("questionCount").asInt(10);
         try (var insert = connection.prepareStatement("""
                 insert into tracking.push_queue (recipient_id, kind, title, body, link, ref_id) values (?, ?, ?, ?, ?, ?)
                 """)) {
@@ -160,8 +199,8 @@ final class LiveInvites {
                 insert.setObject(1, recipient);
                 insert.setString(2, LiveInviteRules.KIND_MATCH_PUSH);
                 insert.setString(3, LiveInviteRules.matchPushTitle());
-                insert.setString(4, LiveInviteRules.matchPushBody(level));
-                insert.setString(5, LiveInviteRules.matchLink(matchId));
+                insert.setString(4, LiveInviteRules.matchPushBody(level, game, questions));
+                insert.setString(5, LiveInviteRules.matchLink(matchId, game));
                 insert.setObject(6, match);
                 insert.addBatch();
             }

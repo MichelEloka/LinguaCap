@@ -427,6 +427,8 @@ final class PushRules {
     static Duration ttl(String kind) {
         if (LIVE_GAME.equals(kind) || LiveInviteRules.KIND_LEVEL.equals(kind)) return LIVE_TTL;
         if (LiveInviteRules.KIND_MATCH_PUSH.equals(kind)) return LiveInviteRules.MATCH_PUSH_TTL;
+        // EVO-154 : défi en direct, sans objet après les 2 minutes laissées pour accepter.
+        if (LiveInviteRules.KIND_DUEL_INVITE.equals(kind)) return LiveInviteRules.DUEL_WINDOW;
         return null;
     }
 

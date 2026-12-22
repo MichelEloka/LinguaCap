@@ -6,7 +6,7 @@
  * élève retiré du classement ne montre que son identité, les liens communs et le bilan des défis. Chiffres des jeux :
  * mock-games ; série : mock-streak.
  */
-import { forbidden, notFound, UUID, type Context, type Route } from './mock-api';
+import { forbidden, notFound, UUID, type Context, type Route, type UserRec } from './mock-api';
 import { classLevelOf, gameClasses } from './mock-classes';
 import { classmateGames } from './mock-games';
 import { gameSchoolOf, schoolMateOf } from './mock-schools';
@@ -91,6 +91,26 @@ async function profile(context: Context): Promise<ClassmateProfile> {
     ranks, streak: { current: streak.current, best: streak.best }, games: games.games,
     challenges: self ? null : games.challenges, canMessage: !self && mate.canMessage, canChallenge: !self,
   };
+}
+
+/**
+ * EVO-154 : camarade qu'on peut défier en direct (même école, deux élèves actifs, ou classe commune), avec son « Prénom I. »
+ * et son niveau en cours (sinon visé) ; null sinon.
+ */
+export function classmateOf(actor: UserRec, otherId: string): { name: string; level: string | null } | null {
+  const id = otherId.toLowerCase();
+  if (actor.role !== 'learner' || id === actor.id) return null;
+  const mine = gameSchoolOf(actor.id);
+  const theirs = gameSchoolOf(id);
+  const school = mine && theirs && mine.id === theirs.id && mine.role === 'learner' && theirs.role === 'learner' ? mine : null;
+  const classes = gameClasses().filter((clazz) => clazz.learners.some((item) => item.id === actor.id)
+    && clazz.learners.some((item) => item.id === id));
+  if (!school && classes.length === 0) return null;
+  const mate = schoolMateOf(actor, id);
+  const fullName = school?.learners.find((item) => item.id === id)?.name
+    ?? classes.flatMap((clazz) => clazz.learners).find((item) => item.id === id)?.name ?? mate.name;
+  const levels = classLevelOf(id);
+  return { name: shortName(fullName), level: levels?.current ?? levels?.target ?? mate.targetLevel ?? null };
 }
 
 export const routes: Route[] = [

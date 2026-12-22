@@ -58,6 +58,24 @@ export interface LiveState {
    * salle) ; stepUntil : fin de la révélation ou du classement (5 s) ; replay : rejeu solitaire d'un quiz LinguaKlar.
    */
   auto?: boolean; host?: 'linguaklar'; kind?: 'level' | 'match'; replay?: boolean; startsAt?: string | null; stepUntil?: string | null;
+  /** EVO-154 : direct plus vivant des parties sans animateur (qui a répondu, le plus rapide, classement qui bouge). */
+  live?: LiveStateLive;
+}
+/**
+ * Direct plus vivant (EVO-154) : `answered` pendant la question (qui a répondu et en combien de temps, jamais si c'est
+ * juste ; 4 joueurs au plus), `fastest` à la révélation (bonne réponse la plus rapide), `rows` à la révélation, au
+ * classement et à la fin (réponse, justesse, temps, points gagnés, total, rang, rang d'avant, série). Aucun message.
+ */
+export interface LiveStateLive {
+  answered: { playerId: string; name: string; ms: number }[];
+  /** Pendant la question : ceux qui n'ont pas encore répondu (ordre alphabétique). */
+  waiting: { playerId: string; name: string }[];
+  fastest: { playerId: string; name: string; ms: number } | null;
+  rows: LiveRow[];
+}
+export interface LiveRow {
+  playerId: string; name: string; answered: boolean; correct: boolean; ms: number | null; points: number; score: number; rank: number;
+  previousRank: number; streak: number; correctTotal: number;
 }
 export interface LivePlayerRow {
   playerId: string; name: string; score: number; correct: number; rank: number | null; removed: boolean; joinedAt: string | null;

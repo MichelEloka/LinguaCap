@@ -4,11 +4,13 @@
  * jeux (côte à côte avec les siens) et bilan des défis échangés. Jamais de résultat d'examen détaillé, de réponse ni de
  * message. Un camarade retiré du classement ne montre que son identité, les liens communs et le bilan des défis.
  *
- * « Défier » : défi en différé sur n'importe quel jeu (ChallengeDialog, destinataire choisi d'avance). Ouvert depuis
- * les listes des membres d'une classe, les classements (école, classe, jeux) et « Mon école ».
+ * « Défier » : défi en différé sur n'importe quel jeu ou en direct (partie privée à deux, 2 minutes pour accepter ;
+ * ChallengeDialog, destinataire choisi d'avance). `?defi=differe[&jeu=<jeu>]` (lien de l'avis « a refusé » ou « n'a
+ * pas répondu ») ou `?defi=direct` ouvre le dialogue d'emblée. Ouvert depuis les listes des membres d'une classe, les
+ * classements (école, classe, jeux) et « Mon école ».
  */
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck, EyeOff, Gamepad2, MessageSquare, Swords, Target, Trophy, UsersRound } from 'lucide-react';
 import { Badge, EmptyState, ProgressBar, type BadgeTone } from '../../components/ui';
 import { Avatar, Callout, Card, SkeletonCard } from '../../design/kit';
@@ -19,7 +21,7 @@ import {
 import { gameLabels, notifyGamesChanged } from '../../integration/games';
 import { useLive } from '../../integration/live';
 import { errorText, plural } from '../exchanges/common';
-import { ChallengeDialog } from '../games/ChallengeDialog';
+import { ChallengeDialog, type ChallengeWhen, type DialogGame } from '../games/ChallengeDialog';
 import './classmate.css';
 
 const outcomeTones: Record<DuelOutcome, BadgeTone> = {
@@ -32,7 +34,17 @@ const rankText = (rank: number) => (rank === 1 ? '1er' : `${rank}e`);
 export function ClassmatePage({ token }: { token: string }) {
   const { learnerId = '' } = useParams();
   const navigate = useNavigate();
-  const [challenging, setChallenging] = useState(false);
+  const [params, setParams] = useSearchParams();
+  // Lien d'un avis (« a refusé votre défi en direct ») : dialogue ouvert d'emblée, en différé, sur le jeu proposé.
+  const [challenging, setChallenging] = useState<{ when: ChallengeWhen; game?: DialogGame } | null>(() => {
+    const asked = params.get('defi');
+    if (asked !== 'differe' && asked !== 'direct') return null;
+    return { when: asked === 'direct' ? 'live' : 'later', game: (params.get('jeu') ?? undefined) as DialogGame | undefined };
+  });
+  const closeDialog = () => {
+    setChallenging(null);
+    if (params.has('defi')) setParams({}, { replace: true });
+  };
   const live = useLive<ClassmateProfile>(`classmate:${learnerId}`, () => fetchClassmate(token, learnerId),
     { kinds: ['school', 'classes', 'games', 'learner'], minGapMs: 2_000 });
   const profile = live.data;
@@ -78,7 +90,7 @@ export function ClassmatePage({ token }: { token: string }) {
         {!profile.me && (
           <div className="cm-actions">
             {profile.canChallenge && (
-              <button type="button" className="btn btn-primary" onClick={() => setChallenging(true)}>
+              <button type="button" className="btn btn-primary" onClick={() => setChallenging({ when: 'later' })}>
                 <Swords size={17} aria-hidden="true" /> Défier
               </button>
             )}
@@ -109,11 +121,11 @@ export function ClassmatePage({ token }: { token: string }) {
           <GamesCard profile={profile} who={who} />
         </div>
       )}
-      {!profile.me && <ChallengesCard challenges={profile.challenges} who={who} onChallenge={profile.canChallenge ? () => setChallenging(true) : null} />}
+      {!profile.me && <ChallengesCard challenges={profile.challenges} who={who} onChallenge={profile.canChallenge ? () => setChallenging({ when: 'later' }) : null} />}
 
-      {challenging && (
-        <ChallengeDialog token={token} defaultTo={{ kind: 'learner', id: profile.learnerId }} onClose={() => setChallenging(false)}
-          onCreated={() => { setChallenging(false); notifyGamesChanged(); void live.reload(); }} />
+      {challenging && profile.canChallenge && (
+        <ChallengeDialog token={token} defaultTo={{ kind: 'learner', id: profile.learnerId }} when={challenging.when} initialGame={challenging.game}
+          onClose={closeDialog} onCreated={() => { closeDialog(); notifyGamesChanged(); void live.reload(); }} />
       )}
     </div>
   );

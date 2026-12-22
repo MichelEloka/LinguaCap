@@ -18716,8 +18716,8 @@
     "/live/matches": {
       "post": {
         "operationId": "launchLiveMatch",
-        "summary": "Lancer ou rejoindre une partie rapide",
-        "description": "Élève avec un niveau en cours (403, 409) : rejoint la plus ancienne salle en attente de son niveau qui a une place (200), sinon en lance une (201) et invite tout de suite les élèves connectés du niveau. 10 questions de 15 s tirées des cours publiés du niveau. Rejouable (clientId).",
+        "summary": "Lancer ou rejoindre une partie rapide, ou défier un camarade en direct",
+        "description": "Élève avec un niveau en cours (403, 409) : rejoint la plus ancienne salle en attente de son niveau qui a une place (200, quelle que soit sa longueur), sinon en lance une (201) et invite tout de suite les élèves connectés du niveau. Questions de 15 s tirées des cours publiés du niveau, 5, 10 (par défaut) ou 20 (questionCount, 400 sinon). Avec opponentId : défi en direct, salle privée à deux au niveau le plus bas des deux élèves, 2 minutes pour accepter (404 « Vous ne pouvez défier en direct qu’un élève de votre école ou d’une de vos classes. », 409 si ce camarade n’a pas de parcours ou si un autre défi attend déjà une réponse ; le même défi en attente est rendu, 200). Rejouable (clientId).",
         "requestBody": {
           "required": true,
           "content": {
@@ -18748,6 +18748,63 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/matches/solo": {
+      "post": {
+        "operationId": "startLiveMatchSolo",
+        "summary": "Quiz en solo",
+        "description": "EVO-155 : quiz seul de la longueur choisie (5, 10 ou 20 questions de 15 s, niveau en cours de l’élève : 403, 409 comme une partie rapide) ; salle déjà commencée (kind solo, stage started) et gameId, compte à rebours de 5 s. Rejouable (clientId : 200).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveMatchSolo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Quiz rejoué (clientId)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveMatch"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Quiz lancé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveMatch"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -18848,13 +18905,13 @@
     "/live/matches/{matchId}/join": {
       "post": {
         "operationId": "joinLiveMatch",
-        "summary": "Rejoindre une partie rapide (invitation)",
+        "summary": "Rejoindre une partie rapide (invitation) ou accepter un défi en direct",
         "parameters": [
           {
             "$ref": "#/components/parameters/LiveMatchIdPath"
           }
         ],
-        "description": "Élève du même niveau ; salle en attente avec une place (409 « complète » ou « terminée » : l’écran propose d’en lancer une).",
+        "description": "Élève du même niveau ; salle en attente avec une place (409 « complète » ou « terminée » : l’écran propose d’en lancer une). Défi en direct : le camarade défié seulement (404 sinon), dans les 2 minutes (409 « Ce défi en direct est terminé : il n’attend plus de réponse. ») ; la partie part aussitôt.",
         "requestBody": {
           "required": true,
           "content": {
@@ -18882,6 +18939,54 @@
             "$ref": "#/components/responses/Error"
           },
           "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/matches/{matchId}/decline": {
+      "post": {
+        "operationId": "declineLiveMatch",
+        "summary": "Refuser un défi en direct",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveMatchIdPath"
+          }
+        ],
+        "description": "Camarade défié seulement (404 sinon) ; défi encore en attente (409 « Ce défi en direct est déjà terminé. » sinon). Le lanceur est prévenu (avis game_duel_declined) et peut envoyer un défi en différé.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Défi refusé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveMatch"
+                }
+              }
+            }
+          },
+          "401": {
             "$ref": "#/components/responses/Error"
           },
           "404": {
@@ -18992,13 +19097,13 @@
     "/live/matches/{matchId}/invitation": {
       "get": {
         "operationId": "getLiveMatchInvitation",
-        "summary": "Invitation à une partie rapide",
+        "summary": "Invitation à une partie rapide ou à un défi en direct",
         "parameters": [
           {
             "$ref": "#/components/parameters/LiveMatchIdPath"
           }
         ],
-        "description": "Élève du même niveau (404 sinon, comme une salle inconnue).",
+        "description": "Élève du même niveau (404 sinon, comme une salle inconnue) ; défi en direct : son lanceur et le camarade défié seulement ; quiz en solo : 404.",
         "responses": {
           "200": {
             "description": "Invitation",
@@ -52054,7 +52159,7 @@
           "top",
           "results"
         ],
-        "description": "État public d’une partie (canal Realtime « live:<gameId> », événement « state », et vues de cette API) : jamais de corrigé avant la révélation. question : pendant la question et la révélation ; reveal : pendant la révélation ; top : 5 au classement, 3 au podium ; results : [points de la question, total, rang, juste (1/0)] par joueur, à partir de la révélation. Partie sans animateur (EVO-140/141) : auto, host « linguaklar », kind (level, match), replay, startsAt (compte à rebours de la salle), stepUntil (fin de la révélation ou du classement, 5 s chacun).",
+        "description": "État public d’une partie (canal Realtime « live:<gameId> », événement « state », et vues de cette API) : jamais de corrigé avant la révélation. question : pendant la question et la révélation ; reveal : pendant la révélation ; top : 5 au classement, 3 au podium ; results : [points de la question, total, rang, juste (1/0)] par joueur, à partir de la révélation. Partie sans animateur (EVO-140/141) : auto, host « linguaklar », kind (level, match), replay, startsAt (compte à rebours de la salle), stepUntil (fin de la révélation ou du classement, 5 s chacun). live (EVO-154, parties sans animateur) : qui a répondu et en combien de temps, le plus rapide à la révélation, classement qui bouge (LiveStateLive).",
         "properties": {
           "seq": {
             "type": "integer"
@@ -52245,6 +52350,9 @@
             ],
             "format": "date-time"
           },
+          "live": {
+            "$ref": "#/components/schemas/LiveStateLive"
+          },
           "results": {
             "anyOf": [
               {
@@ -52262,6 +52370,146 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "LiveStateLive": {
+        "type": "object",
+        "required": [
+          "answered",
+          "waiting",
+          "fastest",
+          "rows"
+        ],
+        "description": "Direct plus vivant (EVO-154), parties sans animateur. answered : pendant la question, les joueurs qui ont répondu et en combien de temps (ms), jamais si c’est juste (parties rapides, défis et solos de 4 joueurs au plus ; l’état est republié à chaque réponse) ; waiting : pendant la question, ceux qui n’ont pas encore répondu, par ordre alphabétique (mêmes parties) ; fastest : à la révélation, la bonne réponse la plus rapide (toute partie sans animateur, quiz LinguaKlar compris), sinon null ; rows : à la révélation, au classement et à la fin (4 joueurs au plus) : réponse, justesse, temps, points gagnés, total, rang et rang d’avant la question (classement qui bouge), série de bonnes réponses, total de bonnes réponses. Aucun message entre joueurs.",
+        "properties": {
+          "answered": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": [
+                "playerId",
+                "name",
+                "ms"
+              ],
+              "properties": {
+                "playerId": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "ms": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "waiting": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": [
+                "playerId",
+                "name"
+              ],
+              "properties": {
+                "playerId": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "fastest": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "playerId",
+                  "name",
+                  "ms"
+                ],
+                "properties": {
+                  "playerId": {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": [
+                "playerId",
+                "name",
+                "answered",
+                "correct",
+                "ms",
+                "points",
+                "score",
+                "rank",
+                "previousRank",
+                "streak",
+                "correctTotal"
+              ],
+              "properties": {
+                "playerId": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "answered": {
+                  "type": "boolean"
+                },
+                "correct": {
+                  "type": "boolean"
+                },
+                "ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "points": {
+                  "type": "integer"
+                },
+                "score": {
+                  "type": "integer"
+                },
+                "rank": {
+                  "type": "integer"
+                },
+                "previousRank": {
+                  "type": "integer"
+                },
+                "streak": {
+                  "type": "integer"
+                },
+                "correctTotal": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         }
       },
@@ -53316,9 +53564,38 @@
       "LiveMatchLaunch": {
         "type": "object",
         "additionalProperties": false,
+        "description": "Partie rapide (sans opponentId) ou défi en direct à un camarade (opponentId : élève de la même école ou d’une classe commune). questionCount : longueur choisie par le lanceur (EVO-155), 10 par défaut ; en partie rapide, la salle rejointe garde sa longueur.",
         "properties": {
           "clientId": {
             "$ref": "#/components/schemas/Uuid"
+          },
+          "questionCount": {
+            "type": "integer",
+            "enum": [
+              5,
+              10,
+              20
+            ]
+          },
+          "opponentId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "LiveMatchSolo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "questionCount": {
+            "type": "integer",
+            "enum": [
+              5,
+              10,
+              20
+            ]
           }
         }
       },
@@ -53344,9 +53621,13 @@
           "gameId",
           "againstRecordedRun",
           "invited",
-          "presenceSeconds"
+          "presenceSeconds",
+          "kind",
+          "opponent",
+          "acceptBy",
+          "game"
         ],
-        "description": "Salle d’une partie rapide (EVO-141), vue par un de ses joueurs. stage : searching, online (élèves connectés invités), offline (invitations push après 30 s), ghost (après 2 minutes seul : partie contre un parcours enregistré proposée), filling (2 joueurs ou plus : départ à startsAt, tout de suite à 4), puis started (gameId : /live/games/{gameId}), cancelled, expired (10 minutes). invited : étape d’invitation déclenchée par cet appel (l’interface demande alors l’envoi des notifications).",
+        "description": "Salle d’une partie rapide (EVO-141), d’un défi en direct ou d’un quiz en solo (EVO-154, EVO-155), vue par un de ses joueurs (ou, pour un défi, par le camarade défié avant qu’il accepte). stage : searching, online (élèves connectés invités), offline (invitations push après 30 s), ghost (après 2 minutes seul : partie contre un parcours enregistré proposée), filling (2 joueurs ou plus : départ à startsAt, tout de suite à 4), invited (défi : le camarade a jusqu’à acceptBy), puis started (gameId : /live/games/{gameId}), cancelled, expired (10 minutes), declined (défi refusé), missed (défi sans réponse en 2 minutes). invited : étape d’invitation déclenchée par cet appel (l’interface demande alors l’envoi des notifications). kind : quick (partie rapide, 2 à 4 joueurs), duel (défi en direct, 2 joueurs), solo (1 joueur). opponent : l’autre élève d’un défi (role : invitee vu par le lanceur, launcher vu par le camarade). game : quiz (les parties en direct des autres jeux ont la même forme : LearningLiveMatch).",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/Uuid"
@@ -53360,7 +53641,9 @@
               "waiting",
               "started",
               "cancelled",
-              "expired"
+              "expired",
+              "declined",
+              "missed"
             ]
           },
           "stage": {
@@ -53371,9 +53654,12 @@
               "offline",
               "ghost",
               "filling",
+              "invited",
               "started",
               "cancelled",
-              "expired"
+              "expired",
+              "declined",
+              "missed"
             ]
           },
           "players": {
@@ -53469,6 +53755,61 @@
           },
           "presenceSeconds": {
             "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "duel",
+              "solo"
+            ]
+          },
+          "opponent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveMatchOpponent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "acceptBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "quiz"
+            ]
+          }
+        }
+      },
+      "LiveMatchOpponent": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "description": "L’autre élève d’un défi en direct : « Prénom I. » (lien vers son profil de camarade).",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "invitee",
+              "launcher"
+            ]
           }
         }
       },
@@ -53480,9 +53821,16 @@
           "state",
           "present",
           "maxPlayers",
-          "gameId"
+          "gameId",
+          "kind",
+          "questionCount",
+          "questionSeconds",
+          "launcherName",
+          "acceptBy",
+          "duelStatus",
+          "serverTime"
         ],
-        "description": "Lien d’une invitation à une partie rapide : open (place libre), full (4 joueurs), ended (commencée, annulée ou expirée : l’écran propose d’en lancer une), joined (déjà dans la salle). Ni joueurs ni noms.",
+        "description": "Lien d’une invitation à une partie rapide : open (place libre), full (4 joueurs), ended (commencée, annulée ou expirée : l’écran propose d’en lancer une), joined (déjà dans la salle). Ni joueurs ni noms, sauf pour un défi en direct : launcherName (« Prénom I. » du lanceur), acceptBy (fin des 2 minutes), duelStatus (waiting, started, declined, missed, cancelled, expired). questionCount : longueur de la salle, vue avant d’accepter (EVO-155).",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/Uuid"
@@ -53514,6 +53862,51 @@
                 "type": "null"
               }
             ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "duel"
+            ]
+          },
+          "questionCount": {
+            "type": "integer"
+          },
+          "questionSeconds": {
+            "type": "integer"
+          },
+          "launcherName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "acceptBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "duelStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "waiting",
+              "started",
+              "declined",
+              "missed",
+              "cancelled",
+              "expired",
+              null
+            ]
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

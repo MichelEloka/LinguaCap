@@ -10,18 +10,22 @@
  *   `localStorage['linguacap-mock-match'] = 'alone'` (personne ne vient : invitations, puis parcours enregistré). Si
  *   `localStorage['linguacap-mock-match-invite']` vaut `open`, `full` ou `ended`, une salle lancée par « Hugo P. » attend
  *   l'élève, avec l'avis « Partie rapide : un élève vous attend » dans la cloche.
+ * - EVO-154/155 : longueur (5, 10, 20), quiz en solo, défi en direct d'un camarade (accepté au bout de 3 s, sauf
+ *   `linguacap-mock-duel` = `decline` ou `silent`) ; `linguacap-mock-duel-invite` = `open` ou `ended` : défi de « Hugo P. »
+ *   à l'élève, avec l'avis « Hugo P. vous défie en direct ».
  * Délais divisés par `localStorage['linguacap-live-speed']` (tests : 10), comme le quiz en direct.
  */
 import type { Context, Route, UserRec } from './mock-api';
 import { conflict, forbidden, invalid, newId, notFound, state, UUID } from './mock-api';
 import { activeRightsOf } from './mock-admins';
+import { classmateOf } from './mock-classmates';
 import { notify } from './mock-exchanges';
 import {
   active, addPlayer, choice, ended, games, iso, newGame, playerView, ranked, shortName, speed, trueFalse, type GameRec, type PlayerRec,
 } from './mock-live-quiz';
 import type { LiveCurrentGame, LiveQuestion } from './live-quiz';
 import type {
-  LevelAdminGame, LevelGame, LevelQuizStatus, LevelRankings, LevelSchedule, LiveMatch, LiveMatchInvitation, Ranking,
+  LevelAdminGame, LevelGame, LevelQuizStatus, LevelRankings, LevelSchedule, LiveMatch, LiveMatchInvitation, MatchKind, QuizLength, Ranking,
 } from './live-linguaklar';
 
 const DAY = 86_400_000;
@@ -382,7 +386,7 @@ function cancel({ actor, params }: Context) {
   return adminView(quiz);
 }
 
-// ——— Parties rapides ———
+// ——— Parties rapides (EVO-141), défis en direct et quiz en solo (EVO-154/155) ———
 
 interface Seat { id: string; name: string; joinedAt: number; seenAt: number; leftAt: number | null; fake: boolean; invited: boolean }
 interface MatchRec {
@@ -391,6 +395,7 @@ interface MatchRec {
   clientId: string | null; timers: number[]; invited: 'online' | 'offline' | null;
   /** Salle d'invitation du simulateur (élèves fictifs seuls) : gardée ouverte, complète figée. */
   seeded?: 'open' | 'full';
+  kind: MatchKind; questionCount: QuizLength; inviteeId: string | null; inviteeName: string | null; decidedAt: number | null;
 }
 const matches = new Map<string, MatchRec>();
 const MIN_PLAYERS = 2;
@@ -400,13 +405,36 @@ const MAX_WAIT = 10 * 60_000;
 const fillWait = () => scaled(10_000);
 const offlineAfter = () => scaled(30_000);
 const ghostAfter = () => scaled(120_000);
+/** Défi en direct : 2 minutes pour accepter (accélérées comme les autres délais). */
+const acceptWithin = () => scaled(120_000);
+const NOT_A_CLASSMATE = 'Vous ne pouvez défier en direct qu’un élève de votre école ou d’une de vos classes.';
+const DUEL_ENDED = 'Ce défi en direct est terminé : il n’attend plus de réponse.';
+const NAMES: Record<MatchKind, string> = { quick: 'Partie rapide', duel: 'Défi en direct', solo: 'Quiz en solo' };
 
+const maxOf = (match: MatchRec) => (match.kind === 'duel' ? 2 : match.kind === 'solo' ? 1 : MAX_PLAYERS);
+const acceptByOf = (match: MatchRec) => (match.kind === 'duel' ? match.createdAt + acceptWithin() : null);
 const present = (match: MatchRec, time = Date.now()) => match.seats.filter((seat) => seat.leftAt === null && (seat.fake || seat.seenAt >= time - SEEN_TTL));
+
+/** Longueur demandée : 5, 10 (par défaut) ou 20 questions ; 400 sinon (comme MatchRules.length). */
+function lengthOf(value: unknown): QuizLength {
+  if (value === undefined || value === null) return 10;
+  if (![5, 10, 20].includes(Number(value))) throw invalid('Longueur du quiz : 5, 10 ou 20 questions.');
+  return Number(value) as QuizLength;
+}
 
 function settleMatch(match: MatchRec) {
   if (match.status !== 'waiting' || match.seeded === 'full') return;
   const time = Date.now();
   const here = present(match, time);
+  if (match.kind === 'duel') {
+    if (!here.some((seat) => seat.id === match.launcherId)) { close(match, 'cancelled'); return; }
+    if (here.length >= 2) { start(match, here, false); return; }
+    if (time >= (acceptByOf(match) ?? time)) {
+      close(match, 'missed');
+      duelNotice(match, 'missed');
+    }
+    return;
+  }
   match.filledAt = here.length >= MIN_PLAYERS ? match.filledAt ?? time : null;
   if (!match.seeded && !here.some((seat) => !seat.fake)) { close(match, 'cancelled'); return; }
   if (time >= match.createdAt + MAX_WAIT) { close(match, 'expired'); return; }
@@ -419,72 +447,146 @@ function settleMatch(match: MatchRec) {
     match.invited = 'offline';
   }
 }
-function close(match: MatchRec, status: 'cancelled' | 'expired') {
+function close(match: MatchRec, status: 'cancelled' | 'expired' | 'declined' | 'missed') {
   match.status = status;
+  match.decidedAt = Date.now();
   match.timers.forEach((timer) => window.clearTimeout(timer));
 }
 function start(match: MatchRec, seats: Seat[], ghost: boolean) {
   match.timers.forEach((timer) => window.clearTimeout(timer));
   const players = ghost ? [...seats, { id: newId(), name: `Un joueur du niveau ${match.levelCode}`, fake: true }] : seats;
   const game = newGame({ hostId: `linguaklar-${match.id}`, hostName: 'LinguaKlar', quizId: null,
-    scope: { kind: 'match', id: match.id, name: 'Partie rapide' }, title: 'Partie rapide', levelCode: match.levelCode,
-    questions: pick(10, Math.floor(Math.random() * POOL.length)), fallback: 15, roster: players.map((seat) => ({ id: seat.id, name: seat.name })),
+    scope: { kind: 'match', id: match.id, name: NAMES[match.kind] }, title: NAMES[match.kind], levelCode: match.levelCode,
+    questions: pick(match.questionCount, Math.floor(Math.random() * POOL.length)), fallback: 15,
+    roster: players.map((seat) => ({ id: seat.id, name: seat.name })),
     code: '', clientId: null, auto: true, linguaklar: { kind: 'match', startsAt: Date.now() + scaled(5000), stepUntil: null, replayOf: null } });
   players.forEach((seat) => addPlayer(game, seat.id, seat.name, seat.fake));
   match.status = 'started';
   match.gameId = game.id;
   match.ghost = ghost;
+  match.decidedAt = match.decidedAt ?? Date.now();
+}
+
+/** Refus ou absence de réponse d'un défi : avis au lanceur, lien du défi en différé (profil du camarade). */
+function duelNotice(match: MatchRec, outcome: 'declined' | 'missed') {
+  const who = match.inviteeName || 'Votre camarade';
+  notify(match.launcherId, outcome === 'declined' ? 'game_duel_declined' : 'game_duel_missed',
+    outcome === 'declined' ? `${who} a refusé votre défi en direct` : `${who} n’a pas répondu à votre défi en direct`,
+    outcome === 'declined' ? 'Envoyez plutôt un défi en différé, à relever quand ce sera possible.'
+      : 'Pas de réponse en 2 minutes : envoyez plutôt un défi en différé, à relever quand ce sera possible.',
+    `/espace/camarades/${match.inviteeId}?defi=differe`, match.launcherId);
 }
 
 function matchView(match: MatchRec, viewerId: string): LiveMatch {
   const time = Date.now();
   const here = present(match, time);
   const waiting = match.status === 'waiting';
-  const stage: LiveMatch['stage'] = !waiting ? match.status as LiveMatch['stage'] : here.length >= MIN_PLAYERS ? 'filling'
-    : here.length === 1 && time >= match.createdAt + ghostAfter() ? 'ghost' : match.invitedOfflineAt !== null ? 'offline'
-      : match.invitedOnlineAt !== null ? 'online' : 'searching';
+  const quick = match.kind === 'quick';
+  const stage: LiveMatch['stage'] = !waiting ? match.status as LiveMatch['stage'] : match.kind === 'duel' ? (here.length >= 2 ? 'filling' : 'invited')
+    : here.length >= MIN_PLAYERS ? 'filling'
+      : here.length === 1 && time >= match.createdAt + ghostAfter() ? 'ghost' : match.invitedOfflineAt !== null ? 'offline'
+        : match.invitedOnlineAt !== null ? 'online' : 'searching';
   const invited = match.invited;
   match.invited = null;
+  const acceptBy = acceptByOf(match);
+  let opponent: LiveMatch['opponent'] = null;
+  if (match.kind === 'duel') {
+    const launcher = viewerId === match.launcherId;
+    const otherId = launcher ? match.inviteeId ?? '' : match.launcherId;
+    const seat = match.seats.find((item) => item.id === otherId);
+    opponent = { id: otherId, name: seat?.name ?? (launcher ? match.inviteeName : null) ?? 'Votre camarade', role: launcher ? 'invitee' : 'launcher' };
+  }
   return {
     id: match.id, levelCode: match.levelCode, status: match.status, stage,
     players: (waiting ? here : match.seats.filter((seat) => seat.leftAt === null)).map((seat) => ({ name: seat.name, me: seat.id === viewerId })),
-    present: here.length, minPlayers: MIN_PLAYERS, maxPlayers: MAX_PLAYERS, questionCount: 10, questionSeconds: 15,
+    present: here.length, minPlayers: MIN_PLAYERS, maxPlayers: maxOf(match), questionCount: match.questionCount, questionSeconds: 15,
     createdAt: iso(match.createdAt)!, serverTime: iso(time)!,
-    startsAt: waiting && here.length >= MIN_PLAYERS && match.filledAt !== null ? iso(match.filledAt + fillWait()) : null,
-    offlineInvitesAt: waiting ? iso(match.createdAt + offlineAfter()) : null, ghostAt: waiting ? iso(match.createdAt + ghostAfter()) : null,
-    ghostAvailable: waiting && here.length === 1 && time >= match.createdAt + ghostAfter(), gameId: match.gameId,
+    startsAt: waiting && quick && here.length >= MIN_PLAYERS && match.filledAt !== null ? iso(match.filledAt + fillWait()) : null,
+    offlineInvitesAt: waiting && quick ? iso(match.createdAt + offlineAfter()) : null,
+    ghostAt: waiting && quick ? iso(match.createdAt + ghostAfter()) : null,
+    ghostAvailable: waiting && quick && here.length === 1 && time >= match.createdAt + ghostAfter(),
+    gameId: match.seats.some((seat) => seat.id === viewerId) ? match.gameId : null,
     againstRecordedRun: match.ghost, invited, presenceSeconds: SEEN_TTL / 1000,
+    kind: match.kind, opponent, acceptBy: iso(acceptBy), game: 'quiz',
   };
 }
 
+/** Salle d'un joueur qui y est entré, ou d'un défi pour son lanceur et le camarade défié ; 404 sinon. */
 function memberMatch(actor: UserRec, id: string): MatchRec {
   const match = matches.get(id);
-  if (!match || !match.seats.some((seat) => seat.id === actor.id)) throw notFound(MATCH_NOT_FOUND);
+  if (!match || (!match.seats.some((seat) => seat.id === actor.id) && !(match.kind === 'duel' && match.inviteeId === actor.id))) {
+    throw notFound(MATCH_NOT_FOUND);
+  }
   return match;
+}
+
+function newRoom(kind: MatchKind, level: string, learner: { id: string; name: string }, length: QuizLength, clientId: string | null,
+  invitee: { id: string; name: string } | null): MatchRec {
+  const time = Date.now();
+  const match: MatchRec = { id: newId(), levelCode: level, launcherId: learner.id, status: 'waiting', createdAt: time, filledAt: null,
+    invitedOnlineAt: kind === 'quick' ? time : null, invitedOfflineAt: null, gameId: null, ghost: false, clientId, timers: [],
+    invited: kind === 'quick' ? 'online' : null, kind, questionCount: length, inviteeId: invitee?.id ?? null,
+    inviteeName: invitee?.name ?? null, decidedAt: null,
+    seats: [{ id: learner.id, name: learner.name, joinedAt: time, seenAt: time, leftAt: null, fake: false, invited: false }] };
+  matches.set(match.id, match);
+  return match;
+}
+
+/** Niveau commun d'un défi : le plus bas des deux. */
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const lowest = (a: string, b: string | null) => (b && LEVELS.indexOf(b) >= 0 && LEVELS.indexOf(b) < LEVELS.indexOf(a) ? b : a);
+
+/**
+ * Défi en direct : camarade de la même école ou d'une classe commune (404 sinon), au niveau le plus bas des deux ; le
+ * camarade simulé accepte au bout de 3 s, sauf `localStorage['linguacap-mock-duel']` = `decline` (il refuse) ou `silent`
+ * (pas de réponse : le défi expire après 2 minutes).
+ */
+function duel(actor: UserRec, learner: { id: string; name: string; level: string }, opponentId: string, length: QuizLength, clientId: string | null) {
+  if (opponentId === learner.id) throw invalid('Choisissez un camarade à défier.');
+  const mate = classmateOf(actor, opponentId);
+  if (!mate) throw notFound(NOT_A_CLASSMATE);
+  [...matches.values()].forEach(settleMatch);
+  const pending = [...matches.values()].find((match) => match.kind === 'duel' && match.launcherId === learner.id && match.status === 'waiting');
+  if (pending && pending.inviteeId === opponentId) return { status: 200, body: matchView(pending, learner.id) };
+  if (pending) throw conflict('Vous attendez déjà la réponse d’un autre camarade : annulez ce défi avant d’en lancer un autre.');
+  const match = newRoom('duel', lowest(learner.level, mate.level), learner, length, clientId, { id: opponentId, name: mate.name });
+  notify(opponentId, 'game_duel_invite', `${learner.name} vous défie en direct`,
+    `Quiz de ${length} questions (niveau ${match.levelCode}) : vous avez 2 minutes pour accepter.`, `/espace/jeux/partie-rapide?invitation=${match.id}`, opponentId);
+  const behaviour = flag('linguacap-mock-duel');
+  if (behaviour !== 'silent') {
+    match.timers.push(window.setTimeout(() => {
+      if (match.status !== 'waiting') return;
+      if (behaviour === 'decline') { close(match, 'declined'); duelNotice(match, 'declined'); return; }
+      match.seats.push({ id: opponentId, name: mate.name, joinedAt: Date.now(), seenAt: Date.now(), leftAt: null, fake: true, invited: true });
+      settleMatch(match);
+    }, scaled(3000)));
+  }
+  return { status: 201, body: matchView(match, learner.id) };
 }
 
 function launch({ actor, body }: Context) {
   const learner = placed(actor);
   const clientId = typeof body.clientId === 'string' ? body.clientId : null;
+  const length = lengthOf(body.questionCount);
   const replayed = clientId ? [...matches.values()].find((match) => match.launcherId === learner.id && match.clientId === clientId) : undefined;
   if (replayed) { settleMatch(replayed); return { status: 200, body: matchView(replayed, learner.id) }; }
+  if (body.opponentId !== undefined && body.opponentId !== null) {
+    if (typeof body.opponentId !== 'string' || !new RegExp(`^${UUID}$`).test(body.opponentId)) throw invalid('opponentId invalide.');
+    return duel(actor, learner, body.opponentId.toLowerCase(), length, clientId);
+  }
   [...matches.values()].forEach(settleMatch);
-  const seated = [...matches.values()].find((match) => match.status === 'waiting'
+  const seated = [...matches.values()].find((match) => match.kind === 'quick' && match.status === 'waiting'
     && match.seats.some((seat) => seat.id === learner.id && seat.leftAt === null));
   if (seated) return { status: 200, body: matchView(seated, learner.id) };
-  // Salle d'un autre élève du niveau qui attend : elle est rejointe.
-  const open = [...matches.values()].filter((match) => match.status === 'waiting' && match.levelCode === learner.level
+  // Salle d'un autre élève du niveau qui attend : elle est rejointe, avec sa longueur.
+  const open = [...matches.values()].filter((match) => match.kind === 'quick' && match.status === 'waiting' && match.levelCode === learner.level
     && present(match).length < MAX_PLAYERS).sort((a, b) => a.createdAt - b.createdAt)[0];
   if (open) {
     open.seats.push({ id: learner.id, name: learner.name, joinedAt: Date.now(), seenAt: Date.now(), leftAt: null, fake: false, invited: false });
     settleMatch(open);
     return { status: 200, body: matchView(open, learner.id) };
   }
-  const time = Date.now();
-  const match: MatchRec = { id: newId(), levelCode: learner.level, launcherId: learner.id, status: 'waiting', createdAt: time, filledAt: null,
-    invitedOnlineAt: time, invitedOfflineAt: null, gameId: null, ghost: false, clientId, timers: [], invited: 'online',
-    seats: [{ id: learner.id, name: learner.name, joinedAt: time, seenAt: time, leftAt: null, fake: false, invited: false }] };
-  matches.set(match.id, match);
+  const match = newRoom('quick', learner.level, learner, length, clientId, null);
   if (flag('linguacap-mock-match') !== 'alone') {
     match.timers.push(window.setTimeout(() => {
       if (match.status !== 'waiting') return;
@@ -495,10 +597,22 @@ function launch({ actor, body }: Context) {
   return { status: 201, body: matchView(match, learner.id) };
 }
 
+/** Quiz en solo de la longueur choisie : salle déjà commencée, partie après le compte à rebours de 5 s. */
+function solo({ actor, body }: Context) {
+  const learner = placed(actor);
+  const clientId = typeof body.clientId === 'string' ? body.clientId : null;
+  const length = lengthOf(body.questionCount);
+  const replayed = clientId ? [...matches.values()].find((match) => match.launcherId === learner.id && match.clientId === clientId) : undefined;
+  if (replayed) return { status: 200, body: matchView(replayed, learner.id) };
+  const match = newRoom('solo', learner.level, learner, length, clientId, null);
+  start(match, match.seats, false);
+  return { status: 201, body: matchView(match, learner.id) };
+}
+
 function wait({ actor, params }: Context) {
   const match = memberMatch(actor, params[0]);
-  const seat = match.seats.find((item) => item.id === actor.id)!;
-  if (seat.leftAt === null) seat.seenAt = Date.now();
+  const seat = match.seats.find((item) => item.id === actor.id);
+  if (seat && seat.leftAt === null) seat.seenAt = Date.now();
   settleMatch(match);
   return matchView(match, actor.id);
 }
@@ -511,10 +625,10 @@ function readMatch({ actor, params }: Context) {
 
 function leave({ actor, params }: Context) {
   const match = memberMatch(actor, params[0]);
-  const seat = match.seats.find((item) => item.id === actor.id)!;
-  if (match.status === 'waiting' && seat.leftAt === null) {
+  const seat = match.seats.find((item) => item.id === actor.id);
+  if (match.status === 'waiting' && seat && seat.leftAt === null) {
     seat.leftAt = Date.now();
-    if (!present(match).some((item) => !item.fake)) close(match, 'cancelled');
+    if (match.kind === 'duel' ? actor.id === match.launcherId : !present(match).some((item) => !item.fake)) close(match, 'cancelled');
   }
   return matchView(match, actor.id);
 }
@@ -523,7 +637,7 @@ function ghost({ actor, params }: Context) {
   const match = memberMatch(actor, params[0]);
   settleMatch(match);
   const here = present(match);
-  if (match.status !== 'waiting' || here.length !== 1 || Date.now() < match.createdAt + ghostAfter()) {
+  if (match.kind !== 'quick' || match.status !== 'waiting' || here.length !== 1 || Date.now() < match.createdAt + ghostAfter()) {
     throw conflict('La partie contre un joueur enregistré se propose après 2 minutes d’attente seul.');
   }
   start(match, here, true);
@@ -534,25 +648,41 @@ function invitationState(match: MatchRec, viewerId: string): LiveMatchInvitation
   const seat = match.seats.find((item) => item.id === viewerId);
   if (seat && seat.leftAt === null && (match.status === 'waiting' || match.status === 'started')) return 'joined';
   if (match.status !== 'waiting') return 'ended';
-  return present(match).length >= MAX_PLAYERS ? 'full' : 'open';
+  return present(match).length >= maxOf(match) ? 'full' : 'open';
 }
 
 function invitation({ actor, params }: Context): LiveMatchInvitation {
-  const learner = placed(actor);
+  const learner = learnerOf(actor);
   const match = matches.get(params[0]);
-  if (!match || match.levelCode !== learner.level) throw notFound(MATCH_NOT_FOUND);
+  if (!match || match.kind === 'solo') throw notFound(MATCH_NOT_FOUND);
+  if (match.kind === 'duel' ? learner.id !== match.launcherId && learner.id !== match.inviteeId : match.levelCode !== learner.level) {
+    throw notFound(MATCH_NOT_FOUND);
+  }
   settleMatch(match);
-  return { id: match.id, levelCode: match.levelCode, state: invitationState(match, learner.id), present: present(match).length,
-    maxPlayers: MAX_PLAYERS, gameId: invitationState(match, learner.id) === 'joined' ? match.gameId : null };
+  const state = invitationState(match, learner.id);
+  const launcher = match.seats.find((seat) => seat.id === match.launcherId);
+  return { id: match.id, levelCode: match.levelCode, state, present: present(match).length, maxPlayers: maxOf(match),
+    gameId: state === 'joined' ? match.gameId : null, kind: match.kind === 'duel' ? 'duel' : 'quick', questionCount: match.questionCount,
+    questionSeconds: 15, launcherName: match.kind === 'duel' ? launcher?.name ?? null : null, acceptBy: iso(acceptByOf(match)),
+    duelStatus: match.kind === 'duel' ? match.status as LiveMatchInvitation['duelStatus'] : null, serverTime: iso(Date.now())! };
 }
 
 function joinRoom({ actor, params }: Context) {
-  const learner = placed(actor);
+  const learner = learnerOf(actor);
   const match = matches.get(params[0]);
-  if (!match) throw notFound(MATCH_NOT_FOUND);
+  if (!match || match.kind === 'solo') throw notFound(MATCH_NOT_FOUND);
   settleMatch(match);
   const seat = match.seats.find((item) => item.id === learner.id);
   if (seat && seat.leftAt === null && match.status !== 'cancelled' && match.status !== 'expired') return matchView(match, learner.id);
+  if (match.kind === 'duel') {
+    if (learner.id !== match.inviteeId) throw notFound(MATCH_NOT_FOUND);
+    if (match.status !== 'waiting') throw conflict(match.status === 'declined' ? 'Vous avez refusé ce défi en direct.' : DUEL_ENDED);
+    match.seats.push({ id: learner.id, name: learner.name, joinedAt: Date.now(), seenAt: Date.now(), leftAt: null, fake: false, invited: true });
+    match.decidedAt = Date.now();
+    settleMatch(match);
+    return matchView(match, learner.id);
+  }
+  if (!learner.level) throw conflict(NO_LEVEL);
   if (match.status !== 'waiting') throw conflict('Cette partie rapide est terminée : lancez-en une autre.');
   if (match.levelCode !== learner.level) throw conflict(`Cette partie rapide est réservée aux élèves du niveau ${match.levelCode}.`);
   if (present(match).length >= MAX_PLAYERS) throw conflict('Cette partie rapide est complète : lancez-en une autre.');
@@ -561,23 +691,55 @@ function joinRoom({ actor, params }: Context) {
   return matchView(match, learner.id);
 }
 
-/** Salle lancée par « Hugo P. » (élève fictif du même niveau) et son avis dans la cloche, une fois par session simulée. */
+/** Refus d'un défi en direct par le camarade défié : le lanceur est prévenu (avis). */
+function declineRoom({ actor, params }: Context) {
+  const learner = learnerOf(actor);
+  const match = matches.get(params[0]);
+  if (!match || match.kind !== 'duel' || match.inviteeId !== learner.id) throw notFound(MATCH_NOT_FOUND);
+  settleMatch(match);
+  if (match.status !== 'waiting') throw conflict('Ce défi en direct est déjà terminé.');
+  close(match, 'declined');
+  duelNotice(match, 'declined');
+  return matchView(match, learner.id);
+}
+
+/**
+ * Salles d'invitation du simulateur, une fois par session simulée : partie rapide lancée par « Hugo P. »
+ * (`linguacap-mock-match-invite` = `open`, `full` ou `ended`) ; défi en direct de « Hugo P. » à l'élève
+ * (`linguacap-mock-duel-invite` = `open` ou `ended`), avec leurs avis dans la cloche.
+ */
 let invitedSeeded = false;
+let duelSeeded = false;
 function seedInvitation(actor: UserRec) {
-  const mode = flag('linguacap-mock-match-invite');
-  if (invitedSeeded || !mode || actor.role !== 'learner') return;
+  if (actor.role !== 'learner') return;
   const level = levelOf(actor);
   if (!level) return;
-  invitedSeeded = true;
   const time = Date.now();
   const fakeSeat = (name: string, index: number): Seat => ({ id: newId(), name, joinedAt: time - index, seenAt: time, leftAt: null, fake: true, invited: index > 0 });
-  const seats = mode === 'full' ? FAKES.slice(0, 4).map(fakeSeat) : [fakeSeat('Hugo P.', 0)];
-  const match: MatchRec = { id: newId(), levelCode: level, launcherId: seats[0].id, status: mode === 'ended' ? 'cancelled' : 'waiting',
-    createdAt: time, filledAt: mode === 'full' ? time : null, invitedOnlineAt: time, invitedOfflineAt: null, gameId: null, ghost: false,
-    seats, clientId: null, timers: [], invited: null, seeded: mode === 'ended' ? undefined : mode === 'full' ? 'full' : 'open' };
-  matches.set(match.id, match);
-  notify(actor.id, 'game_match_invite', 'Partie rapide : un élève vous attend',
-    `Un élève du niveau ${level} lance une partie rapide de quiz : rejoignez-le maintenant.`, `/espace/jeux/partie-rapide?invitation=${match.id}`, actor.id);
+  const mode = flag('linguacap-mock-match-invite');
+  if (!invitedSeeded && mode) {
+    invitedSeeded = true;
+    const seats = mode === 'full' ? FAKES.slice(0, 4).map(fakeSeat) : [fakeSeat('Hugo P.', 0)];
+    const match: MatchRec = { id: newId(), levelCode: level, launcherId: seats[0].id, status: mode === 'ended' ? 'cancelled' : 'waiting',
+      createdAt: time, filledAt: mode === 'full' ? time : null, invitedOnlineAt: time, invitedOfflineAt: null, gameId: null, ghost: false,
+      seats, clientId: null, timers: [], invited: null, seeded: mode === 'ended' ? undefined : mode === 'full' ? 'full' : 'open',
+      kind: 'quick', questionCount: 10, inviteeId: null, inviteeName: null, decidedAt: null };
+    matches.set(match.id, match);
+    notify(actor.id, 'game_match_invite', 'Partie rapide : un élève vous attend',
+      `Un élève du niveau ${level} lance une partie rapide de quiz (10 questions) : rejoignez-le maintenant.`, `/espace/jeux/partie-rapide?invitation=${match.id}`, actor.id);
+  }
+  const duelMode = flag('linguacap-mock-duel-invite');
+  if (!duelSeeded && duelMode) {
+    duelSeeded = true;
+    const launcher = fakeSeat('Hugo P.', 0);
+    const match: MatchRec = { id: newId(), levelCode: level, launcherId: launcher.id, status: duelMode === 'ended' ? 'missed' : 'waiting',
+      createdAt: time, filledAt: null, invitedOnlineAt: null, invitedOfflineAt: null, gameId: null, ghost: false, seats: [launcher],
+      clientId: null, timers: [], invited: null, kind: 'duel', questionCount: 5, inviteeId: actor.id,
+      inviteeName: shortName(actor.displayName), decidedAt: duelMode === 'ended' ? time : null };
+    matches.set(match.id, match);
+    notify(actor.id, 'game_duel_invite', 'Hugo P. vous défie en direct',
+      `Quiz de 5 questions (niveau ${level}) : vous avez 2 minutes pour accepter.`, `/espace/jeux/partie-rapide?invitation=${match.id}`, actor.id);
+  }
 }
 
 /** Quiz du niveau dont la salle est ouverte ou qui a commencé : ils s'ajoutent aux parties en cours de l'élève. */
@@ -613,6 +775,8 @@ export const routes: Route[] = [
   ['POST', new RegExp(`^/live/linguaklar/${UUID}/replay$`), replay],
   ['GET', new RegExp(`^/live/linguaklar/${UUID}/rankings$`), rankings],
   ['POST', /^\/live\/matches$/, launch],
+  ['POST', /^\/live\/matches\/solo$/, solo],
+  ['POST', new RegExp(`^/live/matches/${UUID}/decline$`), declineRoom],
   ['GET', new RegExp(`^/live/matches/${UUID}$`), readMatch],
   ['POST', new RegExp(`^/live/matches/${UUID}/wait$`), wait],
   ['POST', new RegExp(`^/live/matches/${UUID}/join$`), joinRoom],

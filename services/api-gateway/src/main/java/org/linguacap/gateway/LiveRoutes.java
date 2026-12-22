@@ -8,7 +8,8 @@ import java.util.regex.Pattern;
  * Évaluations, sans le jeton de l'utilisateur (aucun fichier) ni clé d'idempotence (les écritures rejouables portent un
  * clientId dans leur corps). Gateway appelle {@link #target} au début de son routage et range {@link #QUIZ_FILTERS} et
  * {@link #GAME_FILTERS} dans ses filtres nommés. EVO-140 : quiz « LinguaKlar » d'un niveau (live/linguaklar, rejeu,
- * classements, administration) ; EVO-141 : parties rapides (live/matches), sans paramètre de requête.
+ * classements, administration) ; EVO-141 : parties rapides (live/matches), sans paramètre de requête ; EVO-154/155 : défi
+ * en direct (refus : decline) et quiz en solo (live/matches/solo).
  */
 final class LiveRoutes {
     private LiveRoutes() {}
@@ -25,7 +26,7 @@ final class LiveRoutes {
     private static final Pattern WRITES = Pattern.compile("live/quizzes|live/quizzes/generate|" + QUIZ + "/(archive|duplicate)"
             + "|live/games|live/games/join|" + GAME + "/(start|next|cancel|answers)|" + GAME + "/players/" + UUID + "/remove"
             + "|" + LINGUAKLAR + "/(join|replay)|live/linguaklar/admin|live/linguaklar/admin/preview|live/linguaklar/admin/" + UUID
-            + "/cancel|live/matches|" + MATCH + "/(wait|join|leave|ghost)");
+            + "/cancel|live/matches|live/matches/solo|" + MATCH + "/(wait|join|leave|ghost|decline)");
     private static final Pattern UPDATES = Pattern.compile(QUIZ);
 
     /** Bibliothèque des quiz : mes quiz ou ceux de l'école. */
