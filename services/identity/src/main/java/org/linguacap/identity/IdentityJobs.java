@@ -72,6 +72,7 @@ public class IdentityJobs {
     @Inject TeacherApplicationStore teacherApplications;
     @Inject LearnerPaths learnerPaths;
     @Inject InvitationReviewStore reviews;
+    @Inject ClassStore classes;
 
     @ConfigProperty(name = "lingua.internal-secret") Optional<String> secret;
     @ConfigProperty(name = "lingua.cloud-run") boolean cloudRun;
@@ -85,6 +86,7 @@ public class IdentityJobs {
      * schoolRequestReminders (principaux relancés), schoolInvitationsPurged. EVO-108 à EVO-111 : certificateReminders
      * (rappels aux professeurs sans certificat vérifié), teacherCertificatesExpired (délais passés), certificateScansErased
      * (scans effacés de Storage), learnerPathsClosed (parcours des élèves devenus professeurs clos chez Apprentissage).
+     * EVO-120 : classLevelsChanged (classes « par niveau atteint » dont le niveau a suivi la majorité de leurs élèves).
      */
     public record Summary(boolean ran, int deletionsDone, int deletionsWaiting, int deletionsFailed,
                           int signupsExpired, int signupsPurged, int authUsersDeleted, int mailsPurged,
@@ -93,7 +95,7 @@ public class IdentityJobs {
                           int minorsDeleted, int identityChecksExpired, int identityDocumentsErased,
                           int schoolInvitationsExpired, int schoolInvitationReminders, int schoolRequestReminders,
                           int schoolInvitationsPurged, int certificateReminders, int teacherCertificatesExpired,
-                          int certificateScansErased, int learnerPathsClosed) {}
+                          int certificateScansErased, int learnerPathsClosed, int classLevelsChanged) {}
 
     @POST
     @Path("/daily")
@@ -103,7 +105,7 @@ public class IdentityJobs {
         try (Connection lock = dataSource.getConnection()) {
             if (!tryLock(lock)) {
                 LOG.info("Identity daily job already running: skipped");
-                return new Summary(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                return new Summary(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             }
             try {
                 return run();
@@ -160,11 +162,13 @@ public class IdentityJobs {
         int phoneChecks = phones.purge();
         SchoolPass schoolPass = schools();
         CertificatePass certificatePass = certificates();
+        // EVO-120 : niveau des classes « par niveau atteint » (majorité stricte de leurs élèves).
+        int classLevels = classLevels();
         Summary summary = new Summary(true, done, waiting, failed, expired, purged, authDeleted, mails, linksExpired,
                 requestsExpired, replayed, stillPending, phoneChecks, minorPass.reminders(), minorPass.relaunches(),
                 minorPass.deleted(), minorPass.checksExpired(), minorPass.documentsErased(), schoolPass.expired(),
                 schoolPass.reminders(), schoolPass.principals(), schoolPass.purged(), certificatePass.reminders(),
-                certificatePass.expired(), certificatePass.erased(), certificatePass.pathsClosed());
+                certificatePass.expired(), certificatePass.erased(), certificatePass.pathsClosed(), classLevels);
         LOG.infof("Identity daily job: %d deletions done, %d waiting, %d failed; %d signups expired, %d purged; "
                 + "%d mails purged; %d follower links and %d teacher requests expired; %d handovers replayed, %d pending; "
                 + "%d phone checks purged",
@@ -179,7 +183,18 @@ public class IdentityJobs {
         LOG.infof("Identity daily job (certificates): %d reminders, %d teachers past their deadline, %d scans erased, "
                 + "%d learner paths closed", certificatePass.reminders(), certificatePass.expired(),
                 certificatePass.erased(), certificatePass.pathsClosed());
+        LOG.infof("Identity daily job (classes): %d class levels changed", classLevels);
         return summary;
+    }
+
+    /** Classes qui suivent le niveau de leurs élèves (EVO-120) ; une erreur est notée et le traitement continue. */
+    private int classLevels() {
+        try {
+            return ClassResource.followAll(classes, learnerPaths, MinorRules.SYSTEM);
+        } catch (WebApplicationException error) {
+            LOG.warnf("Class levels postponed (HTTP %d)", error.getResponse().getStatus());
+            return 0;
+        }
     }
 
     /** Résultat du passage des certificats (EVO-108 à EVO-111). */

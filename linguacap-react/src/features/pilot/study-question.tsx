@@ -4,11 +4,12 @@
  * Chaque choix reste un bouton radio natif dont le nom accessible est le texte du choix ; l'image d'un choix
  * illustré fait partie de la tuile (un clic dessus sélectionne la réponse), son enregistrement reste à côté.
  * Niveaux B : la consigne porte sa traduction (` [fr] `, affichée dessous) ou une aide repliée (` [fr?] `), voir bilingual.tsx.
+ * EVO-128 : `promptDe`, consigne en allemand affichée avec « Traduire » quand l'élève a choisi l'allemand (consignes.tsx).
  */
 import { useRef } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { AlertCircle, Check } from 'lucide-react';
-import { BilingualText } from './bilingual';
+import { Consigne } from './consignes';
 import './learner-session.css';
 
 export interface ChoiceExtra { label?: string; picture?: ReactNode; audio?: ReactNode }
@@ -17,10 +18,11 @@ export interface ChoiceExtra { label?: string; picture?: ReactNode; audio?: Reac
  * Carte d'une question : numéro (coché une fois la réponse prête), consigne, type facultatif (« Dictée »…), supports,
  * saisie propre au type et rappel si la question est restée sans réponse à la remise.
  */
-export function QuestionFrame({ index, prompt, tag, answered = false, locked = false, missing = false, missingText = 'Choisissez une réponse.',
+export function QuestionFrame({ index, prompt, promptDe, tag, answered = false, locked = false, missing = false, missingText = 'Choisissez une réponse.',
   media, children, cardRef, className = '' }: {
   index: number;
   prompt: string;
+  promptDe?: string | null;
   tag?: ReactNode;
   answered?: boolean;
   locked?: boolean;
@@ -36,7 +38,7 @@ export function QuestionFrame({ index, prompt, tag, answered = false, locked = f
       <legend className="study-question-head">
         <span className="study-question-num" aria-hidden="true">{answered && !locked ? <Check size={15} strokeWidth={3} /> : index + 1}</span>
         <span className="sr-only">Question {index + 1} : </span>
-        <span className="study-question-prompt"><BilingualText text={prompt} /></span>
+        <span className="study-question-prompt"><Consigne fr={prompt} de={promptDe} /></span>
         {tag && <span className="study-question-tag">{tag}</span>}
       </legend>
       {media && <div className="study-question-media">{media}</div>}
@@ -46,9 +48,10 @@ export function QuestionFrame({ index, prompt, tag, answered = false, locked = f
   );
 }
 
-export function QuestionCard({ index, prompt, name, options, value, onChoose, locked = false, missing = false, media, extras, cardRef, tag }: {
+export function QuestionCard({ index, prompt, promptDe, name, options, value, onChoose, locked = false, missing = false, media, extras, cardRef, tag }: {
   index: number;
   prompt: string;
+  promptDe?: string | null;
   name: string;
   options: { id: string; text: string }[];
   value?: string;
@@ -65,7 +68,7 @@ export function QuestionCard({ index, prompt, name, options, value, onChoose, lo
   const visual = options.some((option) => extras?.(option.id)?.picture);
   const short = !visual && options.every((option) => (option.text ?? '').trim().length <= 30);
   return (
-    <QuestionFrame index={index} prompt={prompt} tag={tag} answered={Boolean(value)} locked={locked} missing={missing} media={media} cardRef={cardRef}>
+    <QuestionFrame index={index} prompt={prompt} promptDe={promptDe} tag={tag} answered={Boolean(value)} locked={locked} missing={missing} media={media} cardRef={cardRef}>
       <div className={`study-choices${visual ? ' is-visual' : short ? ' is-short' : ''}`}>
         {options.map((option, position) => {
           const extra = extras?.(option.id);

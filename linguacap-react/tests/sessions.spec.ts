@@ -112,7 +112,7 @@ test('note et ressource ajoutées par le professeur : l’élève les voit dans 
 
 test('ressources : créer un lien, déposer un PDF ; une WebP animée est refusée avant l’envoi', async ({ page }) => {
   await page.goto('/espace/ressources?as=professeur&reset=1');
-  await expect(page.getByRole('heading', { name: 'Mes ressources', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ressources', level: 1 })).toBeVisible();
   await expect(page.locator('.res-row')).toHaveCount(5);
 
   await page.getByRole('button', { name: 'Nouvelle ressource' }).click();
@@ -124,7 +124,8 @@ test('ressources : créer un lien, déposer un PDF ; une WebP animée est refus�
   await expect(editor.getByText('Collez une adresse qui commence par https://.')).toBeVisible();
   await editor.getByLabel('Adresse du lien').fill('https://www.exemple.fr/allemand/modaux');
   await editor.getByRole('button', { name: 'Créer la ressource' }).click();
-  await expect(page.getByText('« Conjugaison : les verbes de modalité » rejoint vos ressources.')).toBeVisible();
+  // EVO-126 : Marie Weber enseigne dans une école : sa ressource est partagée avec l'école par défaut.
+  await expect(page.getByText('« Conjugaison : les verbes de modalité » est partagée avec votre école.')).toBeVisible();
   // La fiche de la nouvelle ressource s'ouvre (aperçu côté élève et actions).
   const detail = page.getByRole('dialog', { name: 'Conjugaison : les verbes de modalité' });
   await expect(detail.getByRole('link', { name: /Ouvrir le lien/ })).toHaveAttribute('href', 'https://www.exemple.fr/allemand/modaux');
@@ -202,7 +203,7 @@ test('390 px : panneau de séance plein écran, menu en feuille du bas, ressourc
   await expect(drawer).toBeVisible();
 
   await page.goto('/espace/ressources?as=professeur');
-  await expect(page.getByRole('heading', { name: 'Mes ressources', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ressources', level: 1 })).toBeVisible();
   await expect(page.locator('.res-row').first()).toBeVisible();
   await noHorizontalOverflow(page);
 });

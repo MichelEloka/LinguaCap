@@ -191,4 +191,24 @@ class TesterDatabaseTest {
             assertEquals(0, replay.get("tracking.module_reviews"));
         });
     }
+
+    @Test
+    void chaqueMarqueEtChaqueÀRetesterEntrentDansLHistoriqueAvecLeurAuteur() throws Exception {
+        rolledBack(connection -> {
+            UUID tester = UUID.randomUUID();
+            UUID admin = UUID.randomUUID();
+            String feature = "learner.planning." + unique("histo-");
+            TestStore.verdict(connection, tester, "learner", feature, TestStore.OK);
+            TestStore.verdict(connection, tester, "learner", feature, TestStore.KO);
+            assertEquals(1, TestStore.retest(connection, tester, feature, admin), "Corrigé : à retester");
+            assertEquals(0, TestStore.retest(connection, tester, feature, admin), "Déjà à retester : rien de plus");
+            String events = "select count(*) from tracking.test_result_events where feature_id = ?";
+            assertEquals(3, count(connection, events, feature), "Deux marques et un changement d’état");
+            assertEquals(2, count(connection, events + " and changed_by = ? and verdict in ('ok', 'ko')", feature, tester));
+            assertEquals(1, count(connection, events + " and changed_by = ? and verdict = 'retest' and tester_role = 'learner'",
+                    feature, admin), "« À retester » signé de l’administrateur");
+            assertEquals(1, count(connection, "select count(*) from tracking.test_results where feature_id = ? and verdict = 'retest'",
+                    feature), "Le verdict courant reste unique");
+        });
+    }
 }

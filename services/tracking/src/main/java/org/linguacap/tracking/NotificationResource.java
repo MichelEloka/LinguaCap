@@ -66,6 +66,7 @@ public class NotificationResource {
     @Inject FeedbackStore feedback;
     @Inject SchoolStore schools;
     @Inject Pushes pushes;
+    @Inject GroupStore groups;
 
     static final Duration DISPATCH_IMPORT_WAIT = Duration.ofSeconds(3);
     static final Duration DISPATCH_WAIT = Duration.ofSeconds(4);
@@ -128,7 +129,16 @@ public class NotificationResource {
         } else if (!caller.follower()) {
             add(todo, "questions", local.getOrDefault("questions", 0), "/espace/questions", null);
         }
-        add(todo, "messages", local.getOrDefault("messages", 0), "/espace/messages", null);
+        // Groupes de discussion (EVO-129) : leurs non-lus comptent avec ceux des fils.
+        int groupUnread = 0;
+        if (!caller.admin() && !caller.follower() && groups != null && !unavailable.contains("messages")) {
+            try {
+                groupUnread = groups.unread(caller.id());
+            } catch (WebApplicationException error) {
+                LOG.warn("Group unread count unavailable");
+            }
+        }
+        add(todo, "messages", local.getOrDefault("messages", 0) + groupUnread, "/espace/messages", null);
         // Messages entre élèves d'une école (EVO-100) : non lus de l'élève.
         if (caller.learner() && schools != null) {
             try {

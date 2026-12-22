@@ -57,6 +57,8 @@ interface ReportRecord {
   /** Message entre élèves, publication du fil d'une école (EVO-100, cibles vérifiées par mock-schools) et leur texte entier. */
   peerMessageId?: string | null;
   wallPostId?: string | null;
+  /** Message d'un groupe de discussion (EVO-129, cible vérifiée par mock-groups). */
+  groupMessageId?: string | null;
   messageText?: string | null;
   status: ReportStatus; resolution: ReportResolution | null; duplicateOf: string | null; assigneeId: string | null; clientId: string;
   createdAt: string; updatedAt: string; reporterSeenAt: string | null; events: EventRecord[];
@@ -128,7 +130,7 @@ function canHandle(actor: UserRec, report: ReportRecord) {
 }
 const canRead = (actor: UserRec, report: ReportRecord) => report.reporterId === actor.id || canHandle(actor, report);
 const hiddenOf = (report: ReportRecord) => Boolean((report.messageId && data().hidden[report.messageId])
-  || (report.questionMessageId && data().hidden[report.questionMessageId]));
+  || (report.questionMessageId && data().hidden[report.questionMessageId]) || (report.groupMessageId && data().hidden[report.groupMessageId]));
 
 function person(id: string | null, role: ReportRole | null): ReportPerson {
   if (!id) return { id: null, name: DELETED_ACCOUNT, role };
@@ -149,6 +151,7 @@ function link(report: ReportRecord, actor: UserRec, mine: boolean) {
   if (report.targetKind === 'question_message') return '/espace/questions';
   if (report.targetKind === 'peer_message') return mine ? '/espace/ecole?onglet=messages' : null;
   if (report.targetKind === 'wall_post') return mine ? '/espace/ecole?onglet=fil' : null;
+  if (report.targetKind === 'group_message') return mine ? '/espace/messages' : null;
   return null;
 }
 
@@ -168,7 +171,7 @@ function reportView(report: ReportRecord, actor: UserRec, withEvents = true): Re
     };
   });
   const lastVisible = report.events.filter((event) => event.visibleToReporter && event.authorId !== report.reporterId).at(-1);
-  const messageExists = Boolean(report.messageId || report.questionMessageId);
+  const messageExists = Boolean(report.messageId || report.questionMessageId || report.groupMessageId);
   return {
     id: report.id, number: report.number, category: report.category, status: report.status, resolution: report.resolution,
     duplicateOf: report.duplicateOf, duplicateOfNumber: report.duplicateOf ? data().reports.find((item) => item.id === report.duplicateOf)?.number ?? null : null,
@@ -177,14 +180,15 @@ function reportView(report: ReportRecord, actor: UserRec, withEvents = true): Re
       activityId: report.activityId, activityTitle: report.activityTitle, anchor: report.anchor ? { ...report.anchor, excerpt } : null, excerpt,
       context: report.context, sessionId: report.sessionId, messageId: report.messageId, questionMessageId: report.questionMessageId,
       messageHidden: hidden, link: link(report, actor, mine), featureId: report.featureId ?? null,
-      peerMessageId: report.peerMessageId ?? null, wallPostId: report.wallPostId ?? null,
+      peerMessageId: report.peerMessageId ?? null, wallPostId: report.wallPostId ?? null, groupMessageId: report.groupMessageId ?? null,
       messageText: isAdmin(actor) ? report.messageText ?? null : null,
     },
     screen: report.screen, technical: staff || mine ? { ...report.technical } : null, text: report.text,
     reporter: staff ? person(report.reporterId, report.reporterRole) : null,
     assignee: staff && report.assigneeId ? person(report.assigneeId, null) : null,
     mine, unseen: mine && Boolean(lastVisible && (!report.reporterSeenAt || report.reporterSeenAt < lastVisible.createdAt)),
-    canHandle: staff, canHide: isAdmin(actor) && messageExists && !hidden && (report.targetKind === 'message' || report.targetKind === 'question_message'),
+    canHandle: staff, canHide: isAdmin(actor) && messageExists && !hidden
+      && (report.targetKind === 'message' || report.targetKind === 'question_message' || report.targetKind === 'group_message'),
     createdAt: report.createdAt, updatedAt: report.updatedAt, events,
   };
 }
@@ -392,7 +396,7 @@ export function createFeatureReport(actor: UserRec, fields: { category: unknown;
  * pas son propre message), puis mêmes règles que POST /reports (catégorie, texte, `clientId` rejoué → 200, débits).
  * Traités par l'administration seule ; lien vers l'école pour le signaleur.
  */
-export function createSchoolReport(actor: UserRec, body: Json, target: { kind: 'peer_message' | 'wall_post'; id: string; text: string }) {
+export function createSchoolReport(actor: UserRec, body: Json, target: { kind: 'peer_message' | 'wall_post' | 'group_message'; id: string; text: string }) {
   const category = body.category as ReportCategory;
   if (category === 'idea') throw invalid('Une idée d’amélioration se propose sur une fonctionnalité, depuis l’espace « Tests ».');
   if (!categories.includes(category)) {
@@ -407,7 +411,8 @@ export function createSchoolReport(actor: UserRec, body: Json, target: { kind: '
     id: newId(), number: 0, reporterId: actor.id, reporterRole: actor.role, category, targetKind: target.kind, languageId: actor.languageId,
     levelCode: null, trackVersionId: null, activityId: null, activityTitle: null, anchor: null, context: null, sessionId: null,
     messageId: null, questionMessageId: null, peerMessageId: target.kind === 'peer_message' ? target.id : null,
-    wallPostId: target.kind === 'wall_post' ? target.id : null, messageText: target.text, screen: null, excerpt: clip(target.text),
+    wallPostId: target.kind === 'wall_post' ? target.id : null, groupMessageId: target.kind === 'group_message' ? target.id : null,
+    messageText: target.text, screen: null, excerpt: clip(target.text),
     technical: technicalOf(body.technical), text, status: 'new', resolution: null, duplicateOf: null, assigneeId: null,
     clientId: body.clientId, createdAt: at, updatedAt: at, reporterSeenAt: at, events: [],
   };
@@ -631,7 +636,7 @@ async function close(report: ReportRecord, actor: UserRec, status: 'resolved' | 
   const duplicateNumber = duplicateOf ? data().reports.find((item) => item.id === duplicateOf)?.number ?? null : null;
   // Retour de test : « Corrigé : à retester » remet le verdict du testeur à `retest` ; sinon « Retour de test clos ».
   if (isFeature(report) && status === 'resolved' && resolution === 'fixed' && report.category !== 'idea' && report.reporterId && report.featureId) {
-    markRetest(report.reporterId, report.featureId);
+    markRetest(report.reporterId, report.featureId, actor.id);
   }
   const title = isFeature(report) ? status === 'resolved' && resolution === 'fixed' ? 'Corrigé : à retester' : 'Retour de test clos'
     : status === 'rejected' ? `Votre signalement n° ${report.number} a été clos` : `Votre signalement n° ${report.number} est traité`;
@@ -703,11 +708,11 @@ async function act(context: Context, action: string) {
     }
     case 'hide-message': {
       if (!isAdmin(actor)) throw forbidden('Seule l’administration modère les messages.');
-      const messageId = report.messageId ?? report.questionMessageId;
+      const messageId = report.messageId ?? report.questionMessageId ?? report.groupMessageId;
       if (!messageId) throw conflict('Ce signalement ne porte pas sur un message.');
       data().hidden[messageId] ??= { at: now(), by: actor.id };
       // Chaque signalement encore ouvert sur ce message est résolu « masqué par la modération », avec un avis.
-      const others = data().reports.filter((item) => open(item.status) && (item.messageId ?? item.questionMessageId) === messageId);
+      const others = data().reports.filter((item) => open(item.status) && (item.messageId ?? item.questionMessageId ?? item.groupMessageId) === messageId);
       for (const item of others) await close(item, actor, 'resolved', 'moderated', null, MODERATED_TEXT, request);
       break;
     }

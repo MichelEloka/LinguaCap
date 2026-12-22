@@ -17,6 +17,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 body { margin: 0; min-width: 320px; }
+/* « Tirer pour actualiser » et défilement élastique (EVO-132) : permis dans le navigateur (téléphone, tablette,
+   ordinateur) ; bloqués dans l'application installée seulement (marque posée par index.html, et affichage de
+   l'écran d'accueil par sécurité), où le geste rechargerait toute l'application. Une fenêtre modale ou un tiroir
+   ouvert le bloque aussi : un geste vers le bas dans la fenêtre ne recharge pas la page (formulaire perdu). */
+html[data-installed], html[data-installed] body { overscroll-behavior-y: none; }
+html:has(dialog:modal), html:has(dialog:modal) body { overscroll-behavior-y: none; }
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  html, body { overscroll-behavior-y: none; }
+}
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
 button:disabled { cursor: not-allowed; opacity: .5; }
@@ -228,6 +237,8 @@ a .stat-card:hover, a.stat-card:hover { border-color: var(--ink-2); }
 .footer-inner a:not(.brand) + a:not(.brand) { margin-left: 0; }
 .footer-offer { padding-left: 1.5rem; border-left: 1px solid var(--line); }
 .footer-mode { padding: .15rem .5rem; border: 1px solid var(--line-strong); border-radius: var(--r-sm); color: var(--ink-2); font-size: var(--text-xs); font-weight: 500; }
+/* Version de l'application (EVO-125). */
+.footer-version { color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 
 /* Page introuvable */
 .not-found { display: grid; place-items: center; min-height: 52vh; }

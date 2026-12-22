@@ -25,6 +25,7 @@ import { requestApi } from '../../integration/api';
 import type { LevelCertificate } from '../../integration/languages';
 import { ReportDialog, type ReportDialogTarget } from '../reports/ReportDialog';
 import { LessonContent } from './LessonContent';
+import { ConsigneText } from './consignes';
 import { OralRecorder } from './exams-recorder';
 import {
   AttemptHistory, CompetenceIcon, MAX_LISTENS, PASSAGE_NAME, QuestionCard, ResultSummary, SaveIndicator, WordBankPart, WritingPad, competenceTone, dateTime,
@@ -558,7 +559,11 @@ function SectionRunner({ token, exam: served, section, onExam, onClosed, onReloa
                   <Flag size={15} aria-hidden="true" /> Signaler un problème
                 </button>
               </header>
-              {part.instructions && <div className="ev-instructions"><LessonContent text={part.instructions} compact /></div>}
+              {part.instructions && (
+                <div className="ev-instructions">
+                  <ConsigneText fr={part.instructions} de={part.instructionsDe} render={(text) => <LessonContent text={text} compact />} />
+                </div>
+              )}
               <PassageMedia part={part} exam={exam} />
               {part.mode === 'closed' && (part.sharedOptions?.length ? (
                 <WordBankPart part={part} exam={exam} onAnswer={(questionId, optionId) => answer(part.id, questionId, optionId)} />

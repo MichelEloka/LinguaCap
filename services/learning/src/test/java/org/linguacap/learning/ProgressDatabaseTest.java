@@ -121,6 +121,7 @@ class ProgressDatabaseTest {
         List<ProgressResource.LearnerProgress> progress = ProgressResource.read(connection,
                 new LinkedHashSet<>(List.of(NEWCOMER, DRAFTING, LEARNER)));
         // Prévues : A2 2 + B1 3 (1 terminée, 1 à venir, 1 terminée puis replanifiée) + B2 2 projetées = 7 ; faites : 4.
-        assertEquals(List.of(new ProgressResource.LearnerProgress(LEARNER, "B1", "A1", 4, 7, 57)), progress);
+        // Niveau en cours (EVO-120) : celui de l'étape active, B1.
+        assertEquals(List.of(new ProgressResource.LearnerProgress(LEARNER, "B1", "A1", "B1", 4, 7, 57)), progress);
     }
 }

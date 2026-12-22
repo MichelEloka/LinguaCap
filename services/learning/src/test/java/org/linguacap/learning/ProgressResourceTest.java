@@ -81,6 +81,18 @@ class ProgressResourceTest {
     }
 
     @Test
+    void niveauEnCoursEtapeActiveSinonPremierNiveauPrevu() {
+        // EVO-120 : même règle que LearnerPathsResource.currentLevel, niveaux dans l'ordre des rangs.
+        assertEquals("B1", ProgressResource.currentLevel(List.of(new StepCount("A2", "completed", true, 10, 10),
+                new StepCount("B1", "active", true, 12, 3), new StepCount("B2", "planned", false, 0, 0))));
+        assertEquals("A2", ProgressResource.currentLevel(List.of(new StepCount("A2", "planned", false, 0, 0),
+                new StepCount("B1", "planned", false, 0, 0))), "aucune étape active : le premier niveau prévu");
+        assertEquals(null, ProgressResource.currentLevel(List.of(new StepCount("A2", "completed", true, 4, 4))),
+                "tout est terminé : aucun niveau en cours");
+        assertEquals(null, ProgressResource.currentLevel(List.of()));
+    }
+
+    @Test
     void routeInterneSousSecretEtListeVideSansLireLaBase() {
         ProgressResource resource = new ProgressResource();
         List<Boolean> checked = new ArrayList<>();

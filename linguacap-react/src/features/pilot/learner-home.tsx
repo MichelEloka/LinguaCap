@@ -45,7 +45,9 @@ import { AdSlot } from '../ads/ads';
 
 function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment | null; next?: SessionSummary; path: PathView | null }) {
   const sessions = enrollment?.sessions ?? [];
-  const completed = Boolean(sessions.length && !next);
+  // Contrat terminé (EVO-118) : parcours terminé, objectif atteint ; un nouveau contrat est proposé.
+  const ended = path?.status === 'completed' && !next;
+  const completed = ended || Boolean(sessions.length && !next);
   const action = next?.status === 'planned' ? 'Commencer la séance' : 'Reprendre la séance';
   const done = next ? doneActivities(next) : 0;
   const total = next?.activities.length ?? 0;
@@ -54,7 +56,7 @@ function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment
     <section className="ld-hero ld-area-hero" aria-labelledby="ld-next-title">
       <div className="ld-hero-copy">
         <p className="ld-hero-caption">Ma prochaine séance</p>
-        <h2 id="ld-next-title">{next?.title ?? (completed ? 'Toutes vos séances sont terminées' : 'Votre parcours se prépare')}</h2>
+        <h2 id="ld-next-title">{next?.title ?? (ended ? 'Objectif atteint : votre contrat est terminé' : completed ? 'Toutes vos séances sont terminées' : 'Votre parcours se prépare')}</h2>
         <div className="ld-hero-tags">
           <span className="ld-hero-tag"><BookOpen size={14} aria-hidden="true" /> {enrollment ? `${path ? languageName(path.languageId) : 'Allemand'} · ${enrollment.levelCode}` : 'Mon parcours'}</span>
           {path?.targetCertificate
@@ -86,11 +88,18 @@ function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment
             )}
           </>
         ) : (
-          <p className="ld-hero-text">{completed ? 'Consultez vos résultats pour retrouver le travail effectué.' : 'Vos séances apparaîtront dès que votre planning sera validé.'}</p>
+          <p className="ld-hero-text">{ended
+            ? 'Bravo ! Fixez votre prochain objectif : votre nouveau contrat part du niveau atteint, sans repasser le test.'
+            : completed ? 'Consultez vos résultats pour retrouver le travail effectué.' : 'Vos séances apparaîtront dès que votre planning sera validé.'}</p>
         )}
         <div className="ld-hero-actions">
           {next
             ? <Link className="btn btn-primary btn-lg ld-hero-action" to={`/espace/seance/${next.id}`}><Play size={18} fill="currentColor" aria-hidden="true" /> {action}</Link>
+            : ended
+            ? <>
+                <Link className="btn btn-primary btn-lg ld-hero-action" to="/espace/accueil/objectif">Créer mon nouveau contrat <ArrowRight size={18} aria-hidden="true" /></Link>
+                <Link className="btn btn-ghost btn-lg" to="/espace/resultats">Voir mes résultats</Link>
+              </>
             : <Link className="btn btn-primary btn-lg ld-hero-action" to={completed ? '/espace/resultats' : enrollment || path ? '/espace/planning' : '/espace/accueil'}>
                 {completed ? 'Voir mes résultats' : enrollment || path ? 'Voir mon planning' : 'Construire mon parcours'} <ArrowRight size={18} aria-hidden="true" /></Link>}
         </div>

@@ -9,7 +9,7 @@
  *   CODE D'INVITATION FIXE : DEUTSCH2 (affiché « DEUT-SCH2 »), jusqu'à ce que le principal en demande un nouveau.
  * - Principal : Marie Weber (`?as=professeur`) ; professeure : Sophie Klein (fictive).
  * - Élèves : Nora Lefèvre (`?as=eleve-parcours`, A2, référente Marie Weber), Chloé Martin (B1), Samuel Ngoma (A2) et
- *   Lina Garcia (A2, moins de 15 ans : pas de messages privés). Classement A2 « Cette semaine » : Samuel et Lina ex æquo.
+ *   Lina Garcia (A2, moins de 15 ans : mêmes droits que les autres depuis le 22/12/2026, messages privés compris). Classement A2 « Cette semaine » : Samuel et Lina ex æquo.
  * - Demandes en attente : Mehdi Haddad (élève, avec un message) et Thomas Roux (professeur, au principal seul).
  * - Fil : quatre publications, dont une masquée par la modération ; conversation Nora ↔ Chloé avec un message non lu
  *   (élément `peers` de la cloche de Nora).
@@ -884,14 +884,12 @@ function weekStart() {
 /** Refus d'une conversation entre élèves (`SchoolRules.checkPeer`), ou null si l'appelant peut écrire. */
 function peerRefusal(actor: UserRec, otherId: string): HttpError | null {
   if (actor.role !== 'learner') return new HttpError(403, 'FORBIDDEN', PEERS_LEARNERS);
-  if (under15(actor.id)) return new HttpError(409, 'CONFLICT', 'Les messages privés entre élèves ne sont pas ouverts aux élèves de moins de 15 ans.');
   if (actor.id === otherId) return new HttpError(400, 'INVALID_INPUT', 'Vous ne pouvez pas vous écrire à vous-même.');
   const mineNow = membershipOf(actor.id);
   if (!mineNow || mineNow.member.status !== 'active') return new HttpError(403, 'FORBIDDEN', 'Rejoignez une école pour écrire à vos camarades.');
   const other = activeMember(mineNow.school, otherId);
   if (!other || other.role !== 'learner') return new HttpError(403, 'FORBIDDEN', 'Vous ne pouvez écrire qu’aux élèves de votre école.');
   if (!mineNow.school.settings.peerMessages) return new HttpError(409, 'CONFLICT', 'Les messages entre élèves sont désactivés dans cette école.');
-  if (under15(otherId)) return new HttpError(409, 'CONFLICT', 'Cet élève a moins de 15 ans : les messages privés ne lui sont pas ouverts.');
   return null;
 }
 
@@ -1011,7 +1009,6 @@ const preview = (text: string) => ([...text].length > 140 ? `${[...text].slice(0
 
 function requirePeerCaller(actor: UserRec) {
   if (actor.role !== 'learner') throw forbidden(PEERS_LEARNERS);
-  if (under15(actor.id)) throw conflict('Les messages privés entre élèves ne sont pas ouverts aux élèves de moins de 15 ans.');
 }
 
 /** Accès à une conversation : écriture, sinon lecture seule (raison) si elle garde des messages, sinon le refus. */
@@ -1147,7 +1144,7 @@ const withInvitationSchools = (context: Context) => mapNext<Json[]>(context, (ro
 
 /** Cloche de l'élève : messages non lus de ses camarades (`peers`, lien vers l'onglet « Messages » de l'école). */
 const withPeers = (context: Context) => mapNext<Json>(context, (summary) => {
-  if (context.actor.role !== 'learner' || under15(context.actor.id)) return;
+  if (context.actor.role !== 'learner') return;
   const count = data().peers.filter((item) => item.toId === context.actor.id && !item.readAt).length;
   if (!count) return;
   const todo = Array.isArray(summary.todo) ? summary.todo : [];
@@ -1188,6 +1185,12 @@ async function directoryRequestAccepted(context: Context) {
   const learnerId = learner && typeof learner === 'object' ? (learner as Json).id : null;
   if (typeof learnerId === 'string') afterTeacherChange(learnerId, null);
   return result;
+}
+
+/** Ressources d'école (EVO-126, mock-sessions) : école où le professeur enseigne (adhésion active) et s'il en est le principal. */
+export function teachingPlaceOf(teacherId: string) {
+  const school = schoolOfTeacher(teacherId);
+  return school ? { schoolId: school.id, principal: school.principalId === teacherId } : null;
 }
 
 /**

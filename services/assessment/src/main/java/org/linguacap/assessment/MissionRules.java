@@ -73,18 +73,23 @@ final class MissionRules {
         ObjectNode definition = JSON.objectNode();
         definition.put("title", activity.path("title").asText(""));
         definition.put("description", content.path("lesson").path("description").asText(""));
+        // Consignes en allemand (EVO-128) : titre, paragraphes de tête de la situation, consignes orale et écrite.
+        AnswerRules.german(definition, "titleDe", activity.path("titleDe"));
+        AnswerRules.german(definition, "descriptionDe", content.path("lesson").path("descriptionDe"));
         JsonNode oral = mission.path("oral");
         if (oral.isObject()) {
-            definition.putObject("oral").put("prompt", oral.path("prompt").asText(""))
+            ObjectNode spoken = definition.putObject("oral").put("prompt", oral.path("prompt").asText(""))
                     .put("maxSeconds", bounded(oral.path("maxSeconds"), MIN_SECONDS, MAX_SECONDS, DEFAULT_SECONDS));
+            AnswerRules.german(spoken, "promptDe", oral.path("promptDe"));
         } else {
             definition.putNull("oral");
         }
         JsonNode written = mission.path("written");
         if (written.isObject()) {
-            definition.putObject("written").put("prompt", written.path("prompt").asText(""))
+            ObjectNode text = definition.putObject("written").put("prompt", written.path("prompt").asText(""))
                     .put("maxChars", bounded(written.path("maxChars"), MIN_CHARS, MAX_TEXT, DEFAULT_CHARS))
                     .put("minWords", bounded(written.path("minWords"), 0, MAX_MIN_WORDS, 0));
+            AnswerRules.german(text, "promptDe", written.path("promptDe"));
         } else {
             definition.putNull("written");
         }
@@ -281,6 +286,7 @@ final class MissionRules {
     static ObjectNode visibleDefinition(JsonNode definition) {
         ObjectNode visible = JSON.objectNode();
         visible.put("description", definition.path("description").asText(""));
+        AnswerRules.german(visible, "descriptionDe", definition.path("descriptionDe"));
         visible.set("oral", definition.path("oral").isObject() ? definition.get("oral").deepCopy() : JSON.nullNode());
         visible.set("written", definition.path("written").isObject() ? definition.get("written").deepCopy() : JSON.nullNode());
         visible.set("checklist", definition.path("checklist").isArray() ? definition.get("checklist").deepCopy() : JSON.arrayNode());

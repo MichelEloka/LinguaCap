@@ -164,19 +164,14 @@ public class SchoolResource {
     }
 
     /**
-     * Qui l'appelant peut joindre par message privé : élève membre, sans mention « moins de 15 ans » (projection et
-     * profil lu chez Identités), messages ouverts dans l'école, camarade sans mention non plus.
+     * Qui l'appelant peut joindre par message privé : élève membre, messages ouverts dans l'école. Les élèves de moins de
+     * 15 ans comme les autres (décision du 22/12/2026).
      */
     private Predicate<UUID> messaging(Caller caller, View view, List<Candidate> candidates) {
         if (!caller.learner() || !view.learner() || !view.school().peerMessages() || !view.school().active()) {
             return id -> false;
         }
-        Set<UUID> ids = new HashSet<>();
-        candidates.forEach(candidate -> ids.add(candidate.learnerId()));
-        ids.add(caller.id());
-        Set<UUID> minors = schools.under15(ids);
-        if (PeerResource.under15(directory, schools, caller, minors.contains(caller.id()))) return id -> false;
-        return id -> !minors.contains(id);
+        return id -> true;
     }
 
     /** Élèves actifs de l'école avec leurs noms, photos, avancement (Apprentissage), points et réglage du classement. */

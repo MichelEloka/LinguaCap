@@ -1,5 +1,6 @@
 package org.linguacap.learning;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -157,7 +158,12 @@ public class LibraryResource {
     /** Entraînement proposé : le bilan intermédiaire seulement ; l'examen blanc garde available à false. */
     public record Practice(String kind, String title, boolean available) {}
 
-    public record LibraryLesson(String id, String title, String description) {}
+    /** descriptionDe (EVO-128) : paragraphes de tête de la description en allemand (consigne), absent sinon. */
+    public record LibraryLesson(String id, String title, String description, @JsonInclude(JsonInclude.Include.NON_NULL) String descriptionDe) {
+        public LibraryLesson(String id, String title, String description) {
+            this(id, title, description, null);
+        }
+    }
 
     /** Support d'une activité, d'une question (questionId) ou d'un choix (optionId), avec son adresse temporaire. */
     public record LibraryPlacement(int position, String assetId, int assetVersion, String usage, String alt,
@@ -179,5 +185,16 @@ public class LibraryResource {
                                   List<String> competences, String status, JsonNode state, String completedAt,
                                   String attemptId, LibraryLesson lesson, String transcript, JsonNode questions,
                                   List<LibraryPlacement> placements, UUID trackVersionId, String levelCode,
-                                  String moduleId, String moduleTitle, CourseResource.MissionDefinition mission) {}
+                                  String moduleId, String moduleTitle, CourseResource.MissionDefinition mission,
+                                  @JsonInclude(JsonInclude.Include.NON_NULL) String titleDe) {
+        /** Activité sans titre allemand (EVO-128). */
+        public LibraryActivity(String id, int position, String kind, String title, int estimatedMinutes,
+                               List<String> competences, String status, JsonNode state, String completedAt,
+                               String attemptId, LibraryLesson lesson, String transcript, JsonNode questions,
+                               List<LibraryPlacement> placements, UUID trackVersionId, String levelCode,
+                               String moduleId, String moduleTitle, CourseResource.MissionDefinition mission) {
+            this(id, position, kind, title, estimatedMinutes, competences, status, state, completedAt, attemptId, lesson,
+                    transcript, questions, placements, trackVersionId, levelCode, moduleId, moduleTitle, mission, null);
+        }
+    }
 }

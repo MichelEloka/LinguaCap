@@ -117,18 +117,21 @@ export function LearnerOnboarding({ token, name, state, reload }: {
   const placementDone = (attempt?.status ?? state.placement?.status) === 'completed';
   const draft = path?.status === 'draft' ? path : null;
   const started = path ? path.status !== 'draft' : Boolean(state.path && state.path.status !== 'draft');
+  // Contrat terminé (EVO-118) : parcours terminé, un nouveau contrat se choisit à l'étape « Objectif » (« Nouveau contrat »).
+  const renewing = (path ? path.status : state.path?.status) === 'completed';
+  const frozen = started && !renewing;
 
   const reachable = useCallback((id: OnboardingStepId) => {
     switch (id) {
       case 'language': return true;
       case 'placement': return Boolean(state.languageId);
       case 'result': return placementDone;
-      case 'objective': return placementDone && !started && state.blockedReason !== 'no_target_available';
+      case 'objective': return placementDone && (!started || renewing) && state.blockedReason !== 'no_target_available';
       case 'days': return Boolean(draft);
       case 'planning': return Boolean(draft && (proposal || draft.proposal));
       case 'start': return started || state.completed;
     }
-  }, [state, placementDone, started, draft, proposal]);
+  }, [state, placementDone, started, renewing, draft, proposal]);
 
   const defaultStep = useMemo<OnboardingStepId>(() => {
     if (state.completed || started) return 'start';
@@ -178,7 +181,7 @@ export function LearnerOnboarding({ token, name, state, reload }: {
       : server === 'current' ? 'todo' : server;
     return {
       id, label: onboardingStepLabels[id], icon: stepIcons[id], status,
-      reachable: ready && reachable(id) && !(started && frozenOnceStarted.includes(id)),
+      reachable: ready && reachable(id) && !(frozen && frozenOnceStarted.includes(id)),
     };
   });
 
@@ -211,7 +214,8 @@ export function LearnerOnboarding({ token, name, state, reload }: {
         onContinue={() => go('objective')} />
     )
     : step === 'objective' && attempt ? (
-      <StepObjective token={token} attempt={attempt} language={language} path={draft} onBack={() => go('result')}
+      <StepObjective token={token} attempt={attempt} language={language} path={draft} reached={state.reachedLevel ?? null}
+        onBack={() => (renewing ? leave('/espace/contrat') : go('result'))}
         onSaved={async (view) => { setPath(view); setProposal(null); await advance('days'); }} />
     )
     : step === 'days' && draft ? (

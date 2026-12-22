@@ -17,12 +17,15 @@ import {
   type SpeakReview,
 } from '../../integration/v4';
 import { BilingualText } from './bilingual';
+import { Consigne } from './consignes';
 import './study-exercise.css';
 
 const statusIcons: Record<QuestionReviewStatus, typeof Check> = { correct: Check, incorrect: X, pending: Clock3, flagged: Flag };
 
 /** Énoncé joint par Évaluations au corrigé (absent des anciennes remises). */
 const reviewPrompt = (review: QuestionReview) => (review as { prompt?: string | null }).prompt ?? null;
+/** Énoncé allemand du corrigé (EVO-128) : celui de la vue, sinon celui servi avec le corrigé. */
+const reviewPromptDe = (review: QuestionReview, view?: QuestionView) => view?.promptDe ?? (review as { promptDe?: string | null }).promptDe ?? null;
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 function errorText(error: unknown) {
@@ -236,7 +239,7 @@ export function ReviewCard({ review, view, index, media }: { review: QuestionRev
         <span className="sx-review-mark" aria-hidden="true"><Icon size={16} strokeWidth={3} /></span>
         <div className="sx-review-titles">
           <p className="sx-review-kicker">Question {index + 1}{review.type !== 'choice' ? ` · ${questionTypeLabels[review.type]}` : ''}</p>
-          <h4 id={`sx-review-${review.id}`}><BilingualText text={view?.prompt ?? reviewPrompt(review) ?? questionTypeLabels[review.type]} /></h4>
+          <h4 id={`sx-review-${review.id}`}><Consigne fr={view?.prompt ?? reviewPrompt(review) ?? questionTypeLabels[review.type]} de={reviewPromptDe(review, view)} /></h4>
         </div>
         <Badge tone={questionReviewStatusTones[review.status]}>{questionReviewStatusLabels[review.status]}</Badge>
       </header>

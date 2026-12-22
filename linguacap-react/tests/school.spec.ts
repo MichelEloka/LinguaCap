@@ -36,7 +36,7 @@ test('principal : présentation, code d’invitation, couleur appliquée tout de
   await sections(page).getByRole('link', { name: 'Mon école' }).click();
   await expect(page.getByRole('heading', { name: 'École des Tilleuls', level: 1 })).toBeVisible();
   await expect.poll(() => palette(page)).toBe('marine');
-  await expect(tabs(page).getByRole('tab')).toHaveText(['Présentation', 'Membres', /Demandes/, 'Fil de l’école', 'Classement', 'Journal', 'Réglages']);
+  await expect(tabs(page).getByRole('tab')).toHaveText(['Présentation', 'Membres', 'Classes', /Demandes/, 'Fil de l’école', 'Classement', 'Journal', 'Réglages']);
 
   // Code d'invitation lisible, copiable, renouvelable par le principal.
   const code = page.getByRole('status', { name: 'Code d’invitation' });
@@ -209,9 +209,9 @@ test('élève : camarades, classement par niveau visé, fil et signalement, pré
   const mates = page.getByRole('list', { name: 'Élèves de l’école' });
   await expect(mates.getByRole('listitem')).toHaveCount(4);
   await expect(mates.getByText('Nora L. (vous)')).toBeVisible();
-  // Lina a moins de 15 ans : pas de messages privés avec elle.
+  // Lina a moins de 15 ans : mêmes droits que les autres (décision du 22/12/2026), on lui écrit aussi.
   await expect(page.getByRole('button', { name: 'Écrire à Chloé M.' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Écrire à Lina G.' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Écrire à Lina G.' })).toBeVisible();
 
   await tabs(page).getByRole('tab', { name: 'Classement' }).click();
   const levels = page.getByRole('radiogroup', { name: 'Niveau visé' });

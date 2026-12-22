@@ -14,6 +14,7 @@ import { requestApi } from '../../integration/api';
 import { useLevelCertificates } from '../../integration/languages';
 import type { PathView } from '../../integration/v2';
 import { BilingualText } from './bilingual';
+import { ConsigneChoice, ConsigneLanguageProvider, ConsigneText, useConsigneScope } from './consignes';
 import { LessonContent } from './LessonContent';
 import type { Enrollment } from './LearnerSession';
 import { OralRecorder } from './exams-recorder';
@@ -184,6 +185,9 @@ function ExamPage({ token }: { token: string }) {
   const saveTimer = useRef<number | undefined>(undefined);
   const passage = isPassage(exam);
   const certificates = useLevelCertificates(token, passage ? languageId : null, exam?.definition.levelCode);
+  // Langue des consignes (EVO-128) : choix propre aux examens du niveau (passage ou bilans), sinon profil ou défaut du niveau.
+  const level = exam?.definition.levelCode;
+  const consigne = useConsigneScope(token, level ? `${passage ? 'exam' : 'bilan'}-${level.toLowerCase()}` : null, level);
   // EVO-080 : copie corrigée ou tentative commencée ailleurs : relue en direct (jamais pendant que l'élève compose).
   useLiveSignal(['learner', 'results'], () => setRefresh((value) => value + 1),
     { enabled: exam?.status !== 'in_progress', minGapMs: 1500 });
@@ -312,6 +316,8 @@ function ExamPage({ token }: { token: string }) {
     <div className={`ev-page lc-enter${passage ? ' is-passage' : ''}`}>
       {!running && <Link className="text-link ev-back" to="/espace"><ArrowLeft size={16} aria-hidden="true" /> Retour à mon espace</Link>}
       <ExamHero kind={examKind} exam={exam} compact={Boolean(running)} />
+      {exam?.status === 'in_progress' && <ConsigneChoice state={consigne} label="cet examen" />}
+      <ConsigneLanguageProvider language={consigne.language}>
 
       {loadError && (
         <div role="alert" className="ev-load-error">
@@ -397,7 +403,11 @@ function ExamPage({ token }: { token: string }) {
                         ? <Badge tone="green"><Check size={13} strokeWidth={3} aria-hidden="true" /> Complète</Badge>
                         : <Badge tone="neutral">{states[index].label}</Badge>}
                     </header>
-                    {part.instructions && <div className="ev-instructions"><LessonContent text={part.instructions} compact /></div>}
+                    {part.instructions && (
+                      <div className="ev-instructions">
+                        <ConsigneText fr={part.instructions} de={part.instructionsDe} render={(text) => <LessonContent text={text} compact />} />
+                      </div>
+                    )}
                     <ExamMedia part={part} exam={exam} />
                     {part.mode === 'closed' && (
                       <div className="ev-questions">
@@ -459,6 +469,7 @@ function ExamPage({ token }: { token: string }) {
           </div>
         </Dialog>
       )}
+      </ConsigneLanguageProvider>
     </div>
   );
 }

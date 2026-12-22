@@ -24,10 +24,12 @@ import { IdentityPanel } from '../minors/IdentityPanel';
 import { MyCertificatesPanel } from '../certificates/MyCertificatesPanel';
 import { TeacherReviewsPanel } from '../directory/teacher-reviews';
 import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCard';
+import { InstructionLanguageCard } from '../pilot/consignes';
 import './profile.css';
 import { useLiveSignal } from '../../integration/live';
 import { RankingPreference } from '../school/RankingPreference';
 import { HelpPreferences } from '../help/HelpPreferences';
+import { VersionLine } from '../update/UpdateNotice';
 
 type TabId = 'profil' | 'certificats' | 'suiveurs' | 'identite' | 'avis' | 'preferences' | 'securite' | 'notifications';
 const tabIds: readonly TabId[] = ['profil', 'certificats', 'suiveurs', 'identite', 'avis', 'preferences', 'securite', 'notifications'];
@@ -137,6 +139,8 @@ export function ProfilePage({ profile, token, onProfileChange }: {
         {tab === 'securite' && <SecurityPanel me={me} token={token} onRefresh={refresh} />}
         {tab === 'notifications' && <NotificationsPanel role={me.role} token={token} userId={me.id} />}
       </TabPanel>
+      {/* Version de l'application (EVO-125), utile pour signaler un problème. */}
+      <VersionLine className="pf-version" />
       {editingPhoto && <PhotoEditor token={token} role={me.role} onClose={() => setEditingPhoto(false)} onSaved={update} />}
     </div>
   );
@@ -358,6 +362,7 @@ function PreferencesPanel({ me, token, onChange }: { me: ProfileV2; token: strin
         <LocalePicker value={language} busy={saving} onChange={(locale) => void chooseLanguage(locale)} />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
       </Card>
+      {me.role === 'learner' && <InstructionLanguageCard token={token} />}
       <Card title="Apparence" icon={<Palette size={18} />}
         description="Thème clair ou sombre. « Comme l’appareil » suit le réglage de votre téléphone ou de votre ordinateur ; le choix vaut pour ce navigateur.">
         <ThemePicker />

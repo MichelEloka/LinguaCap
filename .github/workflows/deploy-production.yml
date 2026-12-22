@@ -145,6 +145,8 @@ jobs:
           cache: npm
           cache-dependency-path: linguacap-react/package-lock.json
       - run: npm ci
+      # Version de l'application (EVO-125) : vite.config.ts la compose avec la date de construction (heure de Paris) et
+      # le commit déployé (GITHUB_SHA, posée par GitHub Actions), « AAAA.MM.JJ-abc1234 » ; annoncée après chaque mise à jour.
       - run: npm run build:integration
         env:
           VITE_SUPABASE_URL: https://dvfjorbapyxsitbvnoww.supabase.co

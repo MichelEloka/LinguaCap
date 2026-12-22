@@ -44,6 +44,30 @@ final class CourseRules {
 
     private CourseRules() {}
 
+    /** Séance vue pour sa numérotation : numéro enregistré (unique dans l'inscription) et validité. */
+    record NumberedSession(UUID id, int position, boolean live) {}
+
+    /**
+     * Numéro affiché des séances d'une inscription (EVO-131) : 1, 2, 3… sans trou. Une séance compte si elle est
+     * terminée ou si elle appartient au planning en vigueur ; les séances écartées par une replanification (non
+     * terminées) gardent en base leur numéro enregistré, que la contrainte d'unicité interdit de réutiliser : chaque
+     * nouvelle révision numérote donc après elles (« séance 36 »). Le numéro affiché est le rang de la séance parmi celles
+     * qui comptent, dans l'ordre des numéros enregistrés : les séances terminées d'abord (elles précèdent toujours la
+     * révision en cours), puis celles de la révision en cours. Une séance écartée prend le numéro qu'aurait eu la
+     * suivante (rang des séances qui comptent avant elle, plus un) : elle n'est jamais listée, seulement relue par un lien.
+     */
+    static Map<UUID, Integer> displayNumbers(List<NumberedSession> sessions) {
+        List<NumberedSession> ordered = new ArrayList<>(sessions);
+        ordered.sort(java.util.Comparator.comparingInt(NumberedSession::position));
+        Map<UUID, Integer> numbers = new HashMap<>();
+        int live = 0;
+        for (NumberedSession session : ordered) {
+            if (session.live()) numbers.put(session.id(), ++live);
+            else numbers.put(session.id(), live + 1);
+        }
+        return numbers;
+    }
+
     /** État affiché : terminée, en retard, en cours ou à venir. */
     static String sessionStatus(OffsetDateTime startedAt, OffsetDateTime completedAt, OffsetDateTime dueAt,
                                 OffsetDateTime now) {
@@ -147,10 +171,19 @@ final class CourseRules {
         List<String> checklist = new ArrayList<>();
         for (JsonNode item : mission.path("checklist")) checklist.add(item.asText());
         return new MissionDefinition(content.path("lesson").path("description").asText(""),
-                oral.isObject() ? new MissionOral(oral.path("prompt").asText(""), oral.path("maxSeconds").asInt(120)) : null,
+                oral.isObject() ? new MissionOral(oral.path("prompt").asText(""), oral.path("maxSeconds").asInt(120),
+                        german(oral.path("promptDe"))) : null,
                 written.isObject() ? new MissionWritten(written.path("prompt").asText(""),
-                        written.path("maxChars").asInt(1500), written.path("minWords").asInt(0)) : null,
-                List.copyOf(checklist), missionCriteria(mission.path("criteria")));
+                        written.path("maxChars").asInt(1500), written.path("minWords").asInt(0),
+                        german(written.path("promptDe"))) : null,
+                List.copyOf(checklist), missionCriteria(mission.path("criteria")),
+                german(content.path("lesson").path("descriptionDe")));
+    }
+
+    /** Version allemande d'une consigne servie par le Catalogue (EVO-128) : texte, ou null si absente ou vide. */
+    static String german(JsonNode value) {
+        String text = value == null || !value.isTextual() ? "" : value.asText().strip();
+        return text.isEmpty() ? null : text;
     }
 
     /** Critères d'une grille : identifiant, libellé et points, sans doublon d'identifiant (6 au plus). */

@@ -97,7 +97,34 @@ export interface TeacherResource {
   archivedAt: string | null;
   /** Adresse signée (GET /learning/resources/{id}) ; null dans la liste ou sans fichier. */
   file?: ResourceFile | null;
+  /**
+   * Ressources d'école (EVO-126) : école qui la partage (null : personnelle), auteur, dernier à l'avoir modifiée, version
+   * à renvoyer au PUT (409 si un collègue l'a modifiée entre-temps) et droits de l'appelant. Absents d'un service
+   * antérieur : ressource personnelle de son auteur.
+   */
+  schoolId?: string | null;
+  shared?: boolean;
+  author?: { id: string; name: string } | null;
+  updatedBy?: { id: string; name: string } | null;
+  version?: number;
+  canEdit?: boolean;
+  canArchive?: boolean;
+  canShare?: boolean;
 }
+/** Entrée de l'historique d'une ressource (GET /learning/resources/{id}/history). */
+export interface ResourceRevision {
+  version: number; editedAt: string; editor: { id: string; name: string };
+  change: 'created' | 'edited' | 'shared' | 'unshared' | 'archived' | 'duplicated';
+  fields: ('title' | 'instructions' | 'url' | 'fileId' | 'levelCode' | 'estimatedMinutes')[];
+}
+export interface ResourceHistory { revisions: ResourceRevision[] }
+export const revisionLabels: Record<ResourceRevision['change'], string> = {
+  created: 'a créé la ressource', edited: 'a modifié la ressource', shared: 'l’a partagée avec l’école',
+  unshared: 'l’a retirée du partage', archived: 'l’a archivée', duplicated: 'l’a créée par copie',
+};
+export const revisionFieldLabels: Record<ResourceRevision['fields'][number], string> = {
+  title: 'titre', instructions: 'consigne', url: 'lien', fileId: 'fichier', levelCode: 'niveau', estimatedMinutes: 'durée',
+};
 /** Ressource vue dans une séance ou une proposition (ActivityDetail.resource) : sans propriétaire ni dates. */
 export type TeacherResourceView = Pick<TeacherResource, 'id' | 'kind' | 'title' | 'instructions' | 'url' | 'estimatedMinutes'> & {
   file?: ResourceFile | null;
@@ -111,6 +138,10 @@ export interface ResourceList { resources: TeacherResource[] }
 export interface ResourceRequest {
   kind: ResourceKind; title: string; instructions: string; url?: string; fileId?: string;
   estimatedMinutes: number; languageId: string; levelCode?: LevelCode | null;
+  /** Création (EVO-126) : partagée avec l'école (vrai par défaut pour un professeur d'école). */
+  shareWithSchool?: boolean;
+  /** Modification (EVO-126) : version lue, exigée pour une ressource d'école. */
+  version?: number;
 }
 
 /**

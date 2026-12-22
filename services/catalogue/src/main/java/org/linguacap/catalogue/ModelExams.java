@@ -136,6 +136,8 @@ final class ModelExams {
     static ExamPart part(Activity activity) {
         String section = activity.practice().section();
         String instructions = activity.lesson() == null ? "" : VersionDocument.text(activity.lesson().description());
+        // Consigne allemande (EVO-128) : paragraphes de tête de la description, qui remplacent ceux du français.
+        String instructionsDe = activity.lesson() == null ? null : VersionDocument.german(activity.lesson().descriptionDe());
         List<Placement> placements = VersionDocument.nonNull(activity.placements()).stream()
                 .map(placement -> new Placement(placement.assetId(), placement.assetVersion(), placement.usage(),
                         placement.alt(), placement.caption(), "hidden", placement.decorative(), placement.questionId(),
@@ -147,19 +149,31 @@ final class ModelExams {
                     || mission.written() != null && "schreiben".equals(section));
             String prompt = mission == null ? "" : VersionDocument.text(written
                     ? mission.written().prompt() : mission.oral() == null ? null : mission.oral().prompt());
+            String promptDe = mission == null ? null : VersionDocument.german(written
+                    ? mission.written().promptDe() : mission.oral() == null ? null : mission.oral().promptDe());
             if (!prompt.isEmpty() && !instructions.contains(prompt)) {
+                // La consigne de la mission suit la description : en allemand aussi, si toute la description l'est.
+                boolean whole = instructionsDe != null && paragraphs(instructionsDe) == paragraphs(instructions);
+                if (promptDe != null && (instructions.isEmpty() || whole)) {
+                    instructionsDe = instructions.isEmpty() ? promptDe : instructionsDe + "\n\n" + promptDe;
+                }
                 instructions = instructions.isEmpty() ? prompt : instructions + "\n\n" + prompt;
             }
             return new ExamPart(activity.id(), section, activity.practice().teil(), activity.practice().maxPoints(),
                     written ? "expression-ecrite" : "expression-orale", written ? VersionDocument.WRITTEN : VersionDocument.ORAL,
                     VersionDocument.text(activity.title()), instructions, List.of(),
-                    mission == null ? List.of() : mission.criteria(), placements, section, null);
+                    mission == null ? List.of() : mission.criteria(), placements, section, null, instructionsDe);
         }
         String competence = VersionDocument.nonNull(activity.competences()).stream()
                 .filter(VersionDocument.COMPETENCES::contains).findFirst()
                 .orElse("hoeren".equals(section) ? "ecoute" : "lecture");
         return new ExamPart(activity.id(), section, activity.practice().teil(), activity.practice().maxPoints(), competence,
                 VersionDocument.CLOSED, VersionDocument.text(activity.title()), instructions,
-                VersionDocument.nonNull(activity.questions()), List.of(), placements, section, null);
+                VersionDocument.nonNull(activity.questions()), List.of(), placements, section, null, instructionsDe);
+    }
+
+    /** Nombre de paragraphes d'un texte (séparés par une ligne vide). */
+    private static int paragraphs(String text) {
+        return text.isBlank() ? 0 : text.strip().split("\n[ \t]*\n").length;
     }
 }

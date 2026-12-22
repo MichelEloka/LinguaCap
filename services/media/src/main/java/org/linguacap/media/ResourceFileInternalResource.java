@@ -72,6 +72,28 @@ public class ResourceFileInternalResource {
         return urls;
     }
 
+    /**
+     * École des fichiers d'une ressource (EVO-126) { fileIds (50 au plus), schoolId | null } → { updated } : Apprentissage
+     * l'appelle au partage, au retrait du partage, à la création et à la modification d'une ressource d'école. Un fichier
+     * d'école reste lisible par les professeurs de l'école et n'est plus effacé avec son auteur.
+     */
+    @POST
+    @Path("/school")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public SchoolMarked school(SchoolFiles request) {
+        actor.id();
+        if (request == null || request.fileIds() == null || request.fileIds().size() > MAX_READS
+                || request.fileIds().contains(null)) {
+            throw HttpError.badRequest("Liste de fichiers invalide.");
+        }
+        return new SchoolMarked(store.markSchool(List.copyOf(new LinkedHashSet<>(request.fileIds())), request.schoolId()));
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record SchoolFiles(List<UUID> fileIds, UUID schoolId) {}
+
+    public record SchoolMarked(int updated) {}
+
     private static InternalFile internal(ResourceFileStore.TeacherFile file) {
         boolean available = "available".equals(file.status());
         return new InternalFile(file.id(), file.ownerId(), file.kind(), file.status(), file.servedMime(), file.size(),

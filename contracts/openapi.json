@@ -8255,10 +8255,13 @@
     "/learning/resources": {
       "get": {
         "operationId": "listTeacherResources",
-        "summary": "Ressources du professeur (propriétaire ; administration avec ownerId)",
+        "summary": "Ressources du professeur : les miennes ou celles de mon école (administration avec ownerId)",
         "parameters": [
           {
             "$ref": "#/components/parameters/OwnerIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ResourceScopeQuery"
           }
         ],
         "responses": {
@@ -11477,6 +11480,38 @@
         }
       }
     },
+    "/tests/features/{featureId}/results": {
+      "get": {
+        "operationId": "getTestFeatureResults",
+        "summary": "Qui a marqué quoi sur une fonctionnalité : verdict de chaque testeur et historique (administration, EVO-133)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FeatureIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verdicts et historique",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestFeatureResults"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/tests/module-reviews/{reviewId}/handle": {
       "post": {
         "operationId": "handleModuleReview",
@@ -13948,7 +13983,7 @@
       "get": {
         "operationId": "listPeerThreads",
         "summary": "Conversations de l’élève avec d’autres élèves de son école (EVO-100)",
-        "description": "Élèves seulement (403) ; 409 pour un élève de moins de 15 ans. Relu sur le signal temps réel « peers ».",
+        "description": "Élèves seulement (403) ; les élèves de moins de 15 ans comme les autres depuis le 22/12/2026 (EVO-129). Relu sur le signal temps réel « peers ».",
         "responses": {
           "200": {
             "description": "Conversations",
@@ -14018,7 +14053,7 @@
       "post": {
         "operationId": "sendPeerMessage",
         "summary": "Écrire à un autre élève de son école",
-        "description": "Seulement entre élèves actifs d’une même école active, si l’école ouvre les messages entre élèves, jamais si l’un des deux a moins de 15 ans (409 explicite) ; 20 messages par 10 minutes.",
+        "description": "Seulement entre élèves actifs d’une même école active, si l’école ouvre les messages entre élèves (409 explicite sinon), à tout âge depuis le 22/12/2026 ; 20 messages par 10 minutes.",
         "parameters": [
           {
             "$ref": "#/components/parameters/LearnerIdPath"
@@ -15915,6 +15950,1561 @@
         }
       }
     },
+    "/learning/instruction-language": {
+      "get": {
+        "operationId": "readInstructionLanguage",
+        "summary": "Langue des consignes de l’élève",
+        "description": "EVO-128.",
+        "responses": {
+          "200": {
+            "description": "Réglage général et choix par cours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructionLanguages"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "chooseInstructionLanguage",
+        "summary": "Choisir la langue des consignes (réglage général ou cours)",
+        "description": "EVO-128. 400 pour une portée ou une langue inconnue.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructionLanguageChoice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Langue des consignes à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructionLanguages"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/typing": {
+      "post": {
+        "operationId": "sendTyping",
+        "summary": "Signaler « en train d’écrire » dans une conversation ouverte (EVO-129)",
+        "description": "Signal éphémère (Supabase Realtime, genre typing) aux autres participants, au plus un toutes les 2,5 s par auteur et par conversation ; rien n’est enregistré. 403 si l’appelant ne peut pas écrire dans la conversation.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TypingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Signal envoyé ou retenu (trop rapproché)"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/{messageId}/reaction": {
+      "put": {
+        "operationId": "reactToMessage",
+        "summary": "Réagir à un message par un émoji, ou retirer sa réaction (EVO-129)",
+        "description": "Une réaction par personne et par message : un autre émoji la remplace, null la retire. Il faut pouvoir écrire dans la conversation ; un message supprimé ou masqué n’en reçoit pas (404).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Réactions du message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReactionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/{messageId}/delete": {
+      "post": {
+        "operationId": "deleteMessage",
+        "summary": "Supprimer son message (EVO-129)",
+        "description": "Par son auteur seulement (404 sinon) : « Message supprimé » pour tous, citations comprises ; texte vidé, réactions et pièces jointes effacées. Rejouée, sans effet.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Message supprimé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageDeleted"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups": {
+      "get": {
+        "operationId": "listGroups",
+        "summary": "Mes groupes de discussion (EVO-129)",
+        "description": "Groupes dont l’appelant est membre, non-lus d’abord puis les plus récents ; vide pour l’administration et un suiveur.",
+        "responses": {
+          "200": {
+            "description": "Groupes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createGroup",
+        "summary": "Créer un groupe de discussion (EVO-129)",
+        "description": "Groupe libre avec des personnes à qui l’on peut déjà écrire (403 sinon), ou groupe de son école (principal, professeurs) avec des membres de l’école. 60 membres au plus, 20 groupes créés par jour (409). Rejouée avec le même clientId, renvoie le même groupe. L’administration et un suiveur : 403 ; kind class : 400 (groupe tenu par la classe).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Groupe créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/contacts": {
+      "get": {
+        "operationId": "listGroupContacts",
+        "summary": "Personnes que l’on peut ajouter à un groupe (EVO-129)",
+        "description": "Professeur : ses élèves, les élèves qu’il corrige, les membres de son école ; élève : son professeur ou son correcteur, les professeurs de son école et ses camarades si l’école ouvre les messages entre élèves.",
+        "responses": {
+          "200": {
+            "description": "Contacts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupContactList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}": {
+      "get": {
+        "operationId": "getGroup",
+        "summary": "Groupe et ses membres (EVO-129)",
+        "description": "404 pour un non-membre.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "renameGroup",
+        "summary": "Renommer un groupe (propriétaire, administrateurs)",
+        "description": "Événement « renamed » ; 409 pour un groupe tenu ou fermé.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupRenameRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/photo": {
+      "put": {
+        "operationId": "setGroupPhoto",
+        "summary": "Image d’un groupe (propriétaire, administrateurs)",
+        "description": "Photo déposée comme une photo de profil (sans devenir celle du compte), attribuée au groupe par Médias ; null la retire.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupPhotoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/members": {
+      "post": {
+        "operationId": "addGroupMembers",
+        "summary": "Ajouter des membres (propriétaire, administrateurs)",
+        "description": "Contacts de l’appelant, ou membres de l’école pour un groupe d’école (403 sinon) ; événement « added » par membre ; 60 membres au plus (409).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupMembersRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/members/{memberId}": {
+      "put": {
+        "operationId": "setGroupMemberRole",
+        "summary": "Rôle d’un membre (propriétaire)",
+        "description": "admin, member, ou owner (transmission : l’ancien propriétaire devient administrateur).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/GroupMemberIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupRoleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/members/{memberId}/remove": {
+      "post": {
+        "operationId": "removeGroupMember",
+        "summary": "Retirer un membre",
+        "description": "Le propriétaire retire tout membre, un administrateur des membres seulement ; jamais le propriétaire (409). Événement « removed ».",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/GroupMemberIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/leave": {
+      "post": {
+        "operationId": "leaveGroup",
+        "summary": "Quitter un groupe",
+        "description": "Événement « left » (« Nora a quitté le groupe ») ; un propriétaire qui part transmet son rôle à l’administrateur, sinon au membre le plus ancien ; le dernier ferme le groupe. 409 pour un groupe tenu par sa classe ou son école.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe quitté",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupLeaveResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/messages": {
+      "get": {
+        "operationId": "getGroupMessages",
+        "summary": "Page d’un groupe (messages et événements)",
+        "description": "Du plus ancien au plus récent ; nextBefore : page plus ancienne.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/BeforeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PageLimitQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "sendGroupMessage",
+        "summary": "Écrire dans un groupe",
+        "description": "Membre qui peut écrire (403 avec la raison sinon : groupe fermé, école quittée, plus en lien avec le propriétaire). 20 messages par 10 minutes (409). 200 et le même message si clientId est rejoué.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Envoi déjà reçu (même clientId)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupMessage"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Message envoyé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupMessage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/read": {
+      "post": {
+        "operationId": "readGroup",
+        "summary": "Accusé de lecture d’un groupe jusqu’à un message",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Non-lus restants du groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadReadResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/attachments": {
+      "post": {
+        "operationId": "reserveAttachment",
+        "summary": "Réserver le dépôt d’une pièce jointe (EVO-129)",
+        "description": "Images (JPEG, PNG, WebP, GIF), PDF, sons (MP3, WAV, OGG, M4A, WebM), documents Word, Excel, PowerPoint, OpenDocument et texte ; 10 Mo au plus. Espace privé chez Médias, jamais public ; 60 dépôts par 24 h (409).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dépôt réservé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentUpload"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/attachments/{attachmentId}/finalize": {
+      "post": {
+        "operationId": "finalizeAttachment",
+        "summary": "Contrôler la pièce jointe déposée (EVO-129)",
+        "description": "Type réel lu dans les octets, taille, fin d’un PDF ; 422 avec la raison si le fichier est refusé (il est effacé).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttachmentIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pièce jointe prête",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageAttachment"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/attachments/links": {
+      "post": {
+        "operationId": "getAttachmentLinks",
+        "summary": "Adresses de lecture des pièces jointes (EVO-129)",
+        "description": "Adresses signées de 5 minutes, pour les pièces jointes des messages que l’appelant lit (fils et groupes) ; les autres sont omises.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentLinksRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Adresses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentLinks"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes": {
+      "get": {
+        "operationId": "listClasses",
+        "summary": "Mes classes, ou celles d’une école (EVO-120)",
+        "description": "Élève : ses classes actives ; professeur : ses classes (archivées avec archived=true) ; schoolId : classes de l’école pour ses professeurs et l’administration (403 sinon, 409 école suspendue).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassSchoolQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ClassArchivedQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Classes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createClass",
+        "summary": "Créer une classe (professeur)",
+        "description": "Classe de l’école du professeur s’il en est membre actif, sinon classe personnelle. Élèves : élèves actifs de l’école, ou élèves suivis par le professeur seul ; co-professeurs : professeurs de l’école. Plafonds : 60 élèves, 5 professeurs, 10 classes par élève, 30 par responsable, 200 par école (409). Rejouée avec le même clientId : 200 et la même classe.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe retrouvée (clientId rejoué)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Classe créée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/candidates": {
+      "get": {
+        "operationId": "listClassCandidates",
+        "summary": "Élèves proposés pour une classe, avec leurs niveaux (professeur)",
+        "description": "Périmètre school (élèves actifs de l’école) ou teacher (élèves suivis) ; matches : même niveau visé (target) ou même niveau atteint (reached), ceux qui correspondent d’abord ; niveaux lus chez Apprentissage (null s’il ne répond pas).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassModeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ClassLevelQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ClassCandidateClassQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Élèves possibles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassCandidates"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ClassIdPath"
+        }
+      ],
+      "get": {
+        "operationId": "getClass",
+        "summary": "Fiche d’une classe",
+        "description": "Membres de la classe, principal et professeurs de l’école pour une classe d’école, administration ; une classe archivée disparaît pour ses élèves (404).",
+        "responses": {
+          "200": {
+            "description": "Classe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateClass",
+        "summary": "Renommer, décrire, changer le niveau ou le responsable d’une classe",
+        "description": "Professeurs de la classe, principal, administration. 409 : nom pris, classe archivée, « Le niveau de cette classe suit celui de ses élèves. ».",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe modifiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/members": {
+      "post": {
+        "operationId": "addClassMembers",
+        "summary": "Ajouter des élèves ou des professeurs à une classe (idempotent)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassMembersRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/members/{memberId}/remove": {
+      "post": {
+        "operationId": "removeClassMember",
+        "summary": "Retirer un membre d’une classe (jamais le responsable)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ClassMemberIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/archive": {
+      "post": {
+        "operationId": "archiveClass",
+        "summary": "Archiver une classe (ses membres restent)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe archivée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/restore": {
+      "post": {
+        "operationId": "restoreClass",
+        "summary": "Rétablir une classe archivée",
+        "description": "409 : école supprimée, responsable effacé, nom repris, plafond dépassé.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe rétablie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/classmates": {
+      "get": {
+        "operationId": "getClassClassmates",
+        "summary": "Élèves d’une classe et leur progression (Suivi)",
+        "description": "Un élève voit ses camarades en « Prénom I. », sans ceux qui se sont retirés du classement ; le personnel voit tous les élèves, les retirés marqués hidden.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Camarades",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassClassmates"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/ranking": {
+      "get": {
+        "operationId": "getClassRanking",
+        "summary": "Classement d’une classe : progression ou points de la semaine (Suivi)",
+        "description": "Sans filtre de niveau ; ex æquo au même rang ; élèves retirés absents (soi toujours présent) ; 409 si l’école a désactivé son classement.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/RankingPeriodQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Classement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassRanking"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/resources/{resourceId}/share": {
+      "post": {
+        "operationId": "shareTeacherResource",
+        "summary": "Partager une ressource avec mon école (auteur, EVO-126)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ressource partagée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/resources/{resourceId}/unshare": {
+      "post": {
+        "operationId": "unshareTeacherResource",
+        "summary": "Retirer une ressource du partage (auteur ou principal)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ressource personnelle de son auteur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/resources/{resourceId}/duplicate": {
+      "post": {
+        "operationId": "duplicateTeacherResource",
+        "summary": "Copie personnelle d’une ressource lisible",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Copie créée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/resources/{resourceId}/history": {
+      "get": {
+        "operationId": "getTeacherResourceHistory",
+        "summary": "Historique d’une ressource : versions, auteurs, champs modifiés",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historique",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceHistory"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/learning/games": {
       "get": {
         "operationId": "getGames",
@@ -16932,6 +18522,15 @@
         },
         "example": "a1-hallo"
       },
+      "FeatureIdPath": {
+        "name": "featureId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/FeatureId"
+        },
+        "example": "learner.planning.vue-ensemble"
+      },
       "FilmIdPath": {
         "name": "filmId",
         "in": "path",
@@ -17780,6 +19379,128 @@
         },
         "example": "learner-cards"
       },
+      "MessageIdPath": {
+        "name": "messageId",
+        "in": "path",
+        "required": true,
+        "description": "Message d’un fil ou d’un groupe (EVO-129).",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "3c9e2a41-7b5d-4e8f-9a01-2b3c4d5e6f70"
+      },
+      "GroupIdPath": {
+        "name": "groupId",
+        "in": "path",
+        "required": true,
+        "description": "Groupe de discussion (EVO-129).",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+      },
+      "GroupMemberIdPath": {
+        "name": "memberId",
+        "in": "path",
+        "required": true,
+        "description": "Membre d’un groupe de discussion (compte).",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c5d"
+      },
+      "AttachmentIdPath": {
+        "name": "attachmentId",
+        "in": "path",
+        "required": true,
+        "description": "Pièce jointe (fichier tenu par Médias, EVO-129).",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
+      },
+      "ClassIdPath": {
+        "name": "classId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "c1a55000-0000-4000-8000-0000000000a1",
+        "description": "Classe (EVO-120)."
+      },
+      "ClassMemberIdPath": {
+        "name": "memberId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "7d4c0a52-3f0e-4c35-9a59-2a0a1c7e6b10",
+        "description": "Membre de la classe (élève ou professeur)."
+      },
+      "ClassSchoolQuery": {
+        "name": "schoolId",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "description": "Classes de cette école (ses professeurs et l’administration) ; absent : mes classes."
+      },
+      "ClassArchivedQuery": {
+        "name": "archived",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "true",
+            "false"
+          ]
+        },
+        "description": "true : avec les classes archivées (jamais pour un élève)."
+      },
+      "ClassModeQuery": {
+        "name": "mode",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ClassMode"
+        },
+        "description": "target (même niveau visé) ou reached (même niveau atteint)."
+      },
+      "ClassLevelQuery": {
+        "name": "level",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/LevelCode"
+        },
+        "description": "Niveau du critère."
+      },
+      "ClassCandidateClassQuery": {
+        "name": "classId",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "description": "Classe existante (réglages) : ses membres sont écartés et son périmètre s’applique."
+      },
+      "ResourceScopeQuery": {
+        "name": "scope",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "mine",
+            "school"
+          ]
+        },
+        "description": "EVO-126 : mine (par défaut, mes ressources personnelles et celles que j’ai partagées dans mon école actuelle) ou school (ressources de mon école, professeurs actifs de l’école ; 403 sinon)."
+      },
       "GameKindPath": {
         "name": "game",
         "in": "path",
@@ -18138,6 +19859,11 @@
               }
             ],
             "description": "Qualification du professeur (1.37.0, EVO-109) ; absent pour les autres rôles."
+          },
+          "classCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "EVO-120 : classes actives de l’élève ou du professeur (0 sinon) ; « Mes classes » de l’élève dès la première."
           }
         }
       },
@@ -18403,6 +20129,13 @@
             "items": {
               "$ref": "#/components/schemas/Option"
             }
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -19821,7 +21554,8 @@
           },
           "position": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "Numéro affiché de la séance (EVO-131) : 1, 2, 3… sans trou dans l’inscription, séances terminées puis séances du planning en vigueur. Les séances écartées par une replanification ne comptent pas ; lue seule, une séance écartée prend le numéro de la suivante."
           },
           "moduleId": {
             "$ref": "#/components/schemas/Slug"
@@ -20132,6 +21866,13 @@
                   },
                   "description": {
                     "type": "string"
+                  },
+                  "descriptionDe": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "EVO-128 : paragraphes de tête de la description (consigne), qui remplacent en allemand les paragraphes de même rang en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
                   }
                 }
               },
@@ -20254,6 +21995,13 @@
             ],
             "pattern": "^[a-z]{2,20}$",
             "description": "Activité mock : famille du format d’examen blanc (1.16.0) ; null sinon."
+          },
+          "titleDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : titre de l’activité en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -20874,6 +22622,14 @@
                 "type": "null"
               }
             ]
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "EVO-128 : énoncé (prompt reste le français) en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -20966,6 +22722,14 @@
               "string",
               "null"
             ]
+          },
+          "descriptionDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000,
+            "description": "EVO-128 : paragraphes de tête de la description (consigne d’un exercice ou d’une mission), qui remplacent en allemand les paragraphes de même rang en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -21058,6 +22822,14 @@
               }
             ],
             "description": "Versions practice et certification seulement : étiquettes, difficulté, épreuve et partie."
+          },
+          "titleDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120,
+            "description": "EVO-128 : titre en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -21260,6 +23032,14 @@
             "items": {
               "$ref": "#/components/schemas/DraftPlacement"
             }
+          },
+          "instructionsDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000,
+            "description": "EVO-128 : paragraphes de tête de la consigne, qui remplacent en allemand les paragraphes de même rang en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -24173,6 +25953,13 @@
                       }
                     }
                   }
+                },
+                "promptDe": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
                 }
               }
             }
@@ -24247,6 +26034,13 @@
           },
           "selfPractice": {
             "type": "boolean"
+          },
+          "instructionsDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : paragraphes de tête de la consigne en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -24941,6 +26735,25 @@
                   "language_unavailable",
                   "placement_unavailable",
                   "no_target_available"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reachedLevel": {
+            "description": "EVO-118 : plus haut niveau atteint par un parcours terminé de l’élève (objectif validé), null sans parcours terminé. Un nouveau contrat (POST /learning/paths) peut partir de ce niveau sans repasser le test.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2"
                 ]
               },
               {
@@ -26764,6 +28577,13 @@
             "items": {
               "$ref": "#/components/schemas/QuestionItem"
             }
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -26817,9 +28637,23 @@
                     "string",
                     "null"
                   ]
+                },
+                "hintDe": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "EVO-128 : indice du trou en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
                 }
               }
             }
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -26851,6 +28685,13 @@
               "$ref": "#/components/schemas/QuestionItem"
             },
             "description": "Jetons (k + 6 caractères hexadécimaux), dans un ordre déterministe qui n’est jamais une solution."
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -26888,6 +28729,13 @@
             "items": {
               "$ref": "#/components/schemas/QuestionItem"
             }
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -26919,6 +28767,13 @@
               "null"
             ],
             "minimum": 1
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         },
         "description": "Le son de la dictée est un support de la question (questionId)."
@@ -26953,6 +28808,13 @@
             "type": "integer",
             "minimum": 50,
             "maximum": 100
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -27421,6 +29283,13 @@
                 "type": "null"
               }
             ]
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : énoncé en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         }
       },
@@ -27747,6 +29616,14 @@
             "type": "integer",
             "minimum": 30,
             "maximum": 300
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "description": "EVO-128 : consigne orale en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         },
         "description": "Enregistrement de 30 à 300 s. Fourchettes par niveau (contrôle des contenus) : A1-A2 30 à 120, B1 90 à 180, B2 120 à 300."
@@ -27773,6 +29650,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 400
+          },
+          "promptDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "description": "EVO-128 : consigne écrite en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         },
         "description": "Fourchettes par niveau (contrôle des contenus) : A1-A2 200 à 1 500 caractères et 0 à 200 mots, B1 1 000 à 1 500 et 40 à 120, B2 1 500 à 3 000 et 100 à 220."
@@ -27902,6 +29787,20 @@
             },
             "maxItems": 6,
             "description": "Grille figée dans la remise ([] sans grille) ; servie aussi avec l’activité, avant la remise."
+          },
+          "descriptionDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : paragraphes de tête de la situation en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
+          },
+          "titleDe": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "EVO-128 : titre de la mission en allemand ; absent ou null sans version allemande (le champ français est alors montré seul, sans bouton « Traduire »)."
           }
         },
         "description": "Définition figée dans la remise, avec la consigne."
@@ -28584,6 +30483,14 @@
                     "null"
                   ],
                   "maxLength": 120
+                },
+                "hintDe": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 120,
+                  "description": "EVO-128 : indice du trou en allemand ; absent ou null sans version allemande."
                 }
               }
             },
@@ -30422,6 +32329,36 @@
               "null"
             ],
             "description": "EVO-099 : école du professeur auteur, membre de l’école de l’élève, figée à l’envoi ; l’interface affiche « Prénom Nom · École ». Null sinon (absent avant : null)."
+          },
+          "replyTo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReplyPreview"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EVO-129 : citation du message auquel celui-ci répond (null sinon ; absent avant : null)."
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageReaction"
+            },
+            "description": "EVO-129 : réactions par émoji (absent avant : aucune)."
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "EVO-129 : supprimé par son auteur ; texte vide, l’interface affiche « Message supprimé » (absent avant : faux)."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/MessageAttachment"
+            },
+            "description": "EVO-129 : pièces jointes (absent avant : aucune)."
           }
         }
       },
@@ -30476,9 +32413,8 @@
         "properties": {
           "text": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 2000,
-            "description": "Texte seul, sans caractère de contrôle (hors saut de ligne et tabulation)."
+            "description": "Texte seul, sans caractère de contrôle (hors saut de ligne et tabulation) ; vide seulement avec des pièces jointes (EVO-129)."
           },
           "clientId": {
             "$ref": "#/components/schemas/Uuid",
@@ -30494,6 +32430,22 @@
               }
             ],
             "description": "Professeur référent, canal teacher : alerte à laquelle répond l’encouragement."
+          },
+          "replyTo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "EVO-129 : message du même fil auquel on répond (404 s’il n’existe plus ou est masqué)."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "description": "EVO-129 : pièces jointes déposées et contrôlées (POST /messages/attachments puis finalize) ; le texte peut alors être vide."
           }
         }
       },
@@ -30950,9 +32902,10 @@
           "reminder",
           "feedback",
           "school",
+          "class",
           "game"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif). game_* (lot B, EVO-121) : game_challenge_received (destinataires d’un défi), game_challenge_beaten (auteur), game_challenge_reminder (24 heures avant l’échéance), game_challenge_closed (auteur et participants)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif). class_* (EVO-120) : class_added (nouveau membre d’une classe), class_level_changed (membres : niveau de la classe changé), class_archived (élèves) ; jamais à l’auteur, aucun avis à un retrait. game_* (lot B, EVO-121) : game_challenge_received (destinataires d’un défi), game_challenge_beaten (auteur), game_challenge_reminder (24 heures avant l’échéance), game_challenge_closed (auteur et participants)."
       },
       "Notification": {
         "type": "object",
@@ -33585,6 +35538,73 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "schoolId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EVO-126 : école qui partage la ressource ; null : ressource personnelle."
+          },
+          "shared": {
+            "type": "boolean"
+          },
+          "author": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "description": "Auteur ; « Compte supprimé » après l’effacement de son compte."
+          },
+          "updatedBy": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "À renvoyer au PUT d’une ressource d’école (409 si elle est dépassée)."
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "canArchive": {
+            "type": "boolean"
+          },
+          "canShare": {
+            "type": "boolean",
+            "description": "L’appelant peut partager la ressource ou la retirer du partage."
           }
         }
       },
@@ -33638,6 +35658,15 @@
                 "type": "null"
               }
             ]
+          },
+          "shareWithSchool": {
+            "type": "boolean",
+            "description": "Création (EVO-126) : partagée avec l’école de l’auteur ; vrai par défaut pour un professeur membre d’une école."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Modification : version lue, exigée pour une ressource d’école (400 sans elle, 409 si elle est dépassée)."
           }
         },
         "description": "200 ressources actives et 30 créations par jour au plus (409)."
@@ -34259,7 +36288,8 @@
           "screen",
           "feature",
           "peer_message",
-          "wall_post"
+          "wall_post",
+          "group_message"
         ]
       },
       "ReportContext": {
@@ -34372,6 +36402,14 @@
               }
             ],
             "description": "wall_post : publication du fil de son école (404 sinon)."
+          },
+          "groupMessageId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "group_message : message d’un groupe dont l’appelant est membre (404 sinon ; 1.38.0)."
           }
         }
       },
@@ -34586,6 +36624,17 @@
             ],
             "maxLength": 2000,
             "description": "EVO-100 : texte entier du message entre élèves ou de la publication signalés, pour l’administration seule (null sinon)."
+          },
+          "groupMessageId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EVO-129 : message de groupe signalé (null ailleurs ; absent avant : null)."
           }
         }
       },
@@ -35051,7 +37100,7 @@
             "items": {
               "type": "object"
             },
-            "description": "Parties d’évaluation (forme AssessmentPart) avec section, teil et maxPoints ; questions à choix seulement."
+            "description": "Parties d’évaluation (forme AssessmentPart) avec section, teil et maxPoints ; questions à choix seulement. EVO-128 : instructionsDe (paragraphes de tête de la consigne en allemand) et promptDe des questions, absents sans version allemande."
           },
           "format": {
             "oneOf": [
@@ -38445,6 +40494,85 @@
         },
         "description": "Synthèse de la recette (administration) : verdicts par fonctionnalité, activité par testeur (noms : /admin/users), notes des modules."
       },
+      "TestFeatureResults": {
+        "type": "object",
+        "description": "EVO-133 : verdict courant de chaque testeur (plus récents d’abord) et historique des marques et changements d’état (200 lignes au plus, plus récentes d’abord).",
+        "required": [
+          "featureId",
+          "results",
+          "history"
+        ],
+        "properties": {
+          "featureId": {
+            "$ref": "#/components/schemas/FeatureId"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TesterVerdict"
+            }
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/TestVerdictChange"
+            }
+          }
+        }
+      },
+      "TesterVerdict": {
+        "type": "object",
+        "required": [
+          "tester",
+          "verdict",
+          "updatedAt"
+        ],
+        "properties": {
+          "tester": {
+            "$ref": "#/components/schemas/ReportPerson"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/TestVerdict"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TestVerdictChange": {
+        "type": "object",
+        "description": "Marque du testeur (« ok », « ko ») ou changement d’état (« retest » : l’administrateur qui a clos le retour comme corrigé). changedBy : null si l’auteur a été effacé ou n’est pas connu (verdicts antérieurs à l’historique).",
+        "required": [
+          "tester",
+          "verdict",
+          "at",
+          "changedBy"
+        ],
+        "properties": {
+          "tester": {
+            "$ref": "#/components/schemas/ReportPerson"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/TestVerdict"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changedBy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "StreakCelebration": {
         "type": "object",
         "additionalProperties": false,
@@ -40424,7 +42552,7 @@
           },
           "peerMessages": {
             "type": "boolean",
-            "description": "Messages entre élèves de l’école permis (jamais avant 15 ans)."
+            "description": "Messages entre élèves de l’école permis (à tout âge depuis le 22/12/2026)."
           },
           "rankingEnabled": {
             "type": "boolean",
@@ -41837,7 +43965,7 @@
               "string",
               "null"
             ],
-            "description": "Pourquoi la conversation est en lecture seule (école quittée, messages désactivés, élève de moins de 15 ans…)."
+            "description": "Pourquoi la conversation est en lecture seule (école quittée, messages désactivés…)."
           }
         }
       },
@@ -44286,6 +46414,1865 @@
           "awaitingApproval": {
             "type": "boolean",
             "description": "EVO-134 : le compte attend la validation de l’administration."
+          }
+        }
+      },
+      "InstructionLanguages": {
+        "type": "object",
+        "required": [
+          "general",
+          "scopes"
+        ],
+        "additionalProperties": false,
+        "description": "EVO-128 : langue des consignes de l’élève, sur tous ses appareils.",
+        "properties": {
+          "general": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "de",
+              "fr"
+            ],
+            "description": "Réglage général du profil : auto (selon le niveau : A1 en français, A2 et plus en allemand), de ou fr."
+          },
+          "scopes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "de",
+                "fr"
+              ]
+            },
+            "description": "Choix faits au début d’un cours (identifiant du module, a1-hallo) ou d’un examen (exam-<niveau>, mock-<niveau>)."
+          }
+        }
+      },
+      "InstructionLanguageChoice": {
+        "type": "object",
+        "required": [
+          "language"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 80,
+            "pattern": "^([a-z0-9]+(-[a-z0-9]+)*)?$",
+            "description": "Absent, null ou vide : réglage général ; sinon identifiant du module ou de l’examen."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "de",
+              "fr"
+            ],
+            "description": "auto retire le choix d’un cours (il suit à nouveau le réglage général)."
+          }
+        }
+      },
+      "TypingRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "EVO-129 : conversation où l’appelant écrit. Fil à deux : learnerId, channel (et followerId pour le canal follower) ; groupe : groupId seul.",
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "reviewer",
+              "team",
+              "follower"
+            ]
+          },
+          "followerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "groupId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "MessageReaction": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "emoji",
+          "count",
+          "mine",
+          "people"
+        ],
+        "description": "EVO-129 : réaction par émoji sur un message (une par personne).",
+        "properties": {
+          "emoji": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "L’appelant a réagi avec cet émoji."
+          },
+          "people": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string"
+            },
+            "description": "Noms des autres personnes qui ont réagi ainsi (12 au plus) ; un élève lit les autres élèves « Prénom N. » et l’administration « L’équipe »."
+          }
+        }
+      },
+      "ReactionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "emoji"
+        ],
+        "properties": {
+          "emoji": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Un seul émoji (composé admis) ; null retire sa réaction."
+          }
+        }
+      },
+      "ReactionList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "messageId",
+          "reactions"
+        ],
+        "properties": {
+          "messageId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageReaction"
+            }
+          }
+        }
+      },
+      "MessageDeleted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "deleted"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "deleted": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "EmptyRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "ReplyPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "authorName",
+          "preview",
+          "deleted"
+        ],
+        "description": "EVO-129 : citation du message auquel un message répond.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "authorName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null si le message cité n’existe plus."
+          },
+          "preview": {
+            "type": "string",
+            "maxLength": 140,
+            "description": "Extrait tel que le lecteur le lirait (masqué : texte de la modération)."
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "Le message cité a été supprimé ou n’existe plus : « Message supprimé »."
+          }
+        }
+      },
+      "GroupKind": {
+        "type": "string",
+        "enum": [
+          "group",
+          "school",
+          "class"
+        ],
+        "description": "group : groupe libre ; school : groupe d’une école ; class : groupe d’une classe (tenu par le service des classes)."
+      },
+      "GroupRole": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "admin",
+          "member"
+        ],
+        "description": "owner : propriétaire (un seul) ; admin : administrateur du groupe ; member : membre."
+      },
+      "GroupContact": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "photoUrl",
+          "role",
+          "relation",
+          "schoolId"
+        ],
+        "description": "Personne que l’appelant peut ajouter à un groupe (à qui il peut déjà écrire).",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "teacher",
+              "staff"
+            ]
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "reviewer",
+              "learner",
+              "reviewed",
+              "school"
+            ],
+            "description": "teacher : votre professeur ; reviewer : votre correcteur ; learner : votre élève ; reviewed : élève que vous corrigez ; school : membre de votre école."
+          },
+          "schoolId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GroupContactList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contacts"
+        ],
+        "properties": {
+          "contacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupContact"
+            }
+          }
+        }
+      },
+      "GroupLastMessage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "event",
+          "authorName",
+          "subjectName",
+          "preview",
+          "sentAt",
+          "mine"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "event"
+            ]
+          },
+          "event": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "authorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjectName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preview": {
+            "type": "string",
+            "maxLength": 140,
+            "description": "Texte : aperçu ; événement : vide."
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mine": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GroupSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "photoUrl",
+          "refId",
+          "managed",
+          "closed",
+          "role",
+          "memberCount",
+          "lastMessage",
+          "unread",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GroupKind"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "refId": {
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            ],
+            "description": "École ou classe du groupe (null pour un groupe libre)."
+          },
+          "managed": {
+            "type": "boolean",
+            "description": "Tenu par sa classe ou son école : ni ajout, ni retrait, ni nom, ni départ par l’interface."
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Fermé : lecture seule, messages gardés."
+          },
+          "role": {
+            "$ref": "#/components/schemas/GroupRole"
+          },
+          "memberCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lastMessage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupLastMessage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GroupList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "groups"
+        ],
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupSummary"
+            }
+          }
+        }
+      },
+      "GroupMember": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "photoUrl",
+          "role",
+          "accountRole",
+          "me",
+          "joinedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Un élève lit les autres élèves « Prénom N. »."
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/GroupRole"
+          },
+          "accountRole": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GroupDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group",
+          "members",
+          "canManage",
+          "canChangeRoles",
+          "canWrite",
+          "readOnlyReason"
+        ],
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/GroupSummary"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupMember"
+            }
+          },
+          "canManage": {
+            "type": "boolean",
+            "description": "Ajouter, retirer, renommer, changer l’image (propriétaire, administrateurs)."
+          },
+          "canChangeRoles": {
+            "type": "boolean",
+            "description": "Changer les rôles, transmettre la propriété (propriétaire)."
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "readOnlyReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "GroupMessage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "event",
+          "authorId",
+          "authorName",
+          "authorRole",
+          "subjectId",
+          "subjectName",
+          "text",
+          "sentAt",
+          "mine",
+          "hidden",
+          "deleted",
+          "replyTo",
+          "reactions",
+          "readBy",
+          "readers",
+          "attachments"
+        ],
+        "description": "Message (kind text) ou événement (kind event) d’un groupe.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "event"
+            ]
+          },
+          "event": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "created",
+                  "added",
+                  "removed",
+                  "left",
+                  "renamed",
+                  "role",
+                  "photo",
+                  "closed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authorId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authorName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null pour un changement venu de la classe ou de l’école."
+          },
+          "authorRole": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjectId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subjectName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Texte ; événement renamed : nouveau nom ; role : nouveau rôle ; photo : changed ou removed."
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "replyTo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReplyPreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageReaction"
+            }
+          },
+          "readBy": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Ses messages : nombre d’autres membres qui l’ont lu."
+          },
+          "readers": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string"
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/MessageAttachment"
+            },
+            "description": "EVO-129 : pièces jointes (absent avant : aucune)."
+          }
+        }
+      },
+      "GroupPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group",
+          "messages",
+          "nextBefore"
+        ],
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/GroupSummary"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupMessage"
+            }
+          },
+          "nextBefore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "GroupCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "memberIds",
+          "clientId"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "group",
+              "school"
+            ],
+            "description": "group par défaut ; school : principal et professeurs de l’école."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "refId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "school : l’école de l’appelant (facultatif)."
+          },
+          "memberIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 59,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "GroupRenameRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      },
+      "GroupPhotoRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photoId"
+        ],
+        "properties": {
+          "photoId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Photo déposée par POST /media/profile-photo puis finalisée ; null retire l’image."
+          }
+        }
+      },
+      "GroupMembersRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "memberIds"
+        ],
+        "properties": {
+          "memberIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 59,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          }
+        }
+      },
+      "GroupRoleRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/GroupRole"
+          }
+        }
+      },
+      "GroupMessageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "clientId"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "replyTo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "Message du groupe auquel on répond."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "description": "EVO-129 : pièces jointes déposées et contrôlées (POST /messages/attachments puis finalize) ; le texte peut alors être vide."
+          }
+        }
+      },
+      "GroupLeaveResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "left"
+        ],
+        "properties": {
+          "left": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MessageAttachment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "mimeType",
+          "size",
+          "kind"
+        ],
+        "description": "EVO-129 : pièce jointe d’un message (fichier privé, lu par une adresse signée de 5 minutes).",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "mimeType": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "pdf",
+              "audio",
+              "document"
+            ]
+          }
+        }
+      },
+      "AttachmentUploadRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fileName",
+          "mimeType",
+          "size"
+        ],
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "mimeType": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          }
+        }
+      },
+      "AttachmentUpload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "uploadUrl",
+          "maxBytes",
+          "mimeType",
+          "expiresAt"
+        ],
+        "description": "Dépôt réservé : le navigateur envoie le fichier à uploadUrl (POST, jeton de session), puis finalise.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "uploadUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "maxBytes": {
+            "type": "integer"
+          },
+          "mimeType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "AttachmentLinksRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          }
+        }
+      },
+      "AttachmentLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "url",
+          "expiresAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "url": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "AttachmentLinks": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "links"
+        ],
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttachmentLink"
+            }
+          }
+        }
+      },
+      "ClassMode": {
+        "type": "string",
+        "enum": [
+          "target",
+          "reached"
+        ],
+        "description": "target : même niveau visé, niveau fixe ; reached : la classe suit le niveau atteint par la majorité stricte de ses élèves."
+      },
+      "ClassArchiveReason": {
+        "type": "string",
+        "enum": [
+          "manual",
+          "owner_erased",
+          "owner_left",
+          "school_deleted"
+        ]
+      },
+      "ClassSchool": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ClassPerson": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ClassMe": {
+        "type": "object",
+        "required": [
+          "role",
+          "canManage"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "learner",
+              "principal",
+              "school_teacher",
+              "admin"
+            ],
+            "description": "teacher, learner : membres ; principal, school_teacher : principal ou professeur de l’école hors de la classe ; admin."
+          },
+          "canManage": {
+            "type": "boolean",
+            "description": "Professeurs de la classe, principal de l’école, administration."
+          }
+        }
+      },
+      "ClassMember": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "photoUrl",
+          "role",
+          "addedAt"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Un élève voit « Prénom I. » de ses camarades ; le personnel voit le nom complet ; un professeur est toujours nommé en entier."
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "learner"
+            ]
+          },
+          "addedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ClassCandidate": {
+        "type": "object",
+        "required": [
+          "id",
+          "displayName",
+          "photoUrl",
+          "targetLevel",
+          "currentLevel",
+          "matches",
+          "classCount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetLevel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currentLevel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "matches": {
+            "type": "boolean",
+            "description": "L’élève correspond au critère (même niveau visé ou même niveau atteint)."
+          },
+          "classCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Classes actives de l’élève (10 au plus)."
+          }
+        }
+      },
+      "ClassSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "description",
+          "mode",
+          "levelCode",
+          "school",
+          "owner",
+          "learnerCount",
+          "teacherCount",
+          "me",
+          "createdAt",
+          "archivedAt",
+          "archiveReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ClassMode"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "school": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClassSchool"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner": {
+            "$ref": "#/components/schemas/ClassPerson"
+          },
+          "learnerCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "teacherCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "me": {
+            "$ref": "#/components/schemas/ClassMe"
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "archiveReason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClassArchiveReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ClassList": {
+        "type": "object",
+        "required": [
+          "classes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassSummary"
+            }
+          }
+        }
+      },
+      "ClassDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "description",
+          "mode",
+          "levelCode",
+          "levelSince",
+          "languageId",
+          "school",
+          "owner",
+          "teachers",
+          "learners",
+          "me",
+          "suggestions",
+          "createdAt",
+          "archivedAt",
+          "archiveReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ClassMode"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "levelSince": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "languageId": {
+            "$ref": "#/components/schemas/LanguageId"
+          },
+          "school": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClassSchool"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner": {
+            "$ref": "#/components/schemas/ClassPerson"
+          },
+          "teachers": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/ClassMember"
+            }
+          },
+          "learners": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "$ref": "#/components/schemas/ClassMember"
+            }
+          },
+          "me": {
+            "$ref": "#/components/schemas/ClassMe"
+          },
+          "suggestions": {
+            "oneOf": [
+              {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "$ref": "#/components/schemas/ClassCandidate"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Élèves qui correspondent au critère, hors de la classe (gestionnaires d’une classe active) ; null sinon."
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "archiveReason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClassArchiveReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ClassCandidates": {
+        "type": "object",
+        "required": [
+          "scope",
+          "learners",
+          "teachers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "object",
+            "required": [
+              "kind",
+              "schoolId"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "school",
+                  "teacher"
+                ]
+              },
+              "schoolId": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "learners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassCandidate"
+            }
+          },
+          "teachers": {
+            "type": "array",
+            "description": "Professeurs de l’école qui peuvent devenir co-professeurs (vide pour une classe personnelle).",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "displayName",
+                "photoUrl"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClassCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode",
+          "levelCode",
+          "clientId"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60,
+            "description": "Absent : « B1 · objectif » ou « Niveau A2 »."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ClassMode"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "learnerIds": {
+            "type": "array",
+            "maxItems": 60,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          "teacherIds": {
+            "type": "array",
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "description": "Co-professeurs, professeurs de l’école (classe d’école seulement)."
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "ClassUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode",
+            "description": "Classe « par objectif » seulement (409 pour une classe qui suit ses élèves)."
+          },
+          "ownerId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Nouveau responsable : professeur de la classe ou de l’école."
+          }
+        }
+      },
+      "ClassMembersRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "learnerIds": {
+            "type": "array",
+            "maxItems": 60,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          "teacherIds": {
+            "type": "array",
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          }
+        }
+      },
+      "ClassClassmate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "learnerId",
+          "name",
+          "photoUrl",
+          "currentLevel",
+          "targetLevel",
+          "progressPercent",
+          "sessionsDone",
+          "sessionsPlanned",
+          "weekPoints",
+          "me",
+          "hidden"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "« Prénom I. » pour un élève (son propre nom en entier) ; nom complet pour le personnel."
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currentLevel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetLevel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progressPercent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "sessionsDone": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessionsPlanned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "weekPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Élève retiré du classement (vu par le personnel seulement ; les autres élèves ne le voient pas)."
+          }
+        }
+      },
+      "ClassClassmates": {
+        "type": "object",
+        "required": [
+          "classId",
+          "levelCode",
+          "weekStart",
+          "classmates",
+          "teachers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "classId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "classmates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassClassmate"
+            }
+          },
+          "teachers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "photoUrl"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClassRanking": {
+        "type": "object",
+        "required": [
+          "classId",
+          "level",
+          "period",
+          "levels",
+          "weekStart",
+          "hidden",
+          "rows"
+        ],
+        "properties": {
+          "classId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "level": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "progress",
+              "week"
+            ]
+          },
+          "levels": {
+            "type": "array",
+            "maxItems": 0,
+            "items": {
+              "$ref": "#/components/schemas/LevelCode"
+            },
+            "description": "Toujours vide : la classe n’a pas de filtre de niveau."
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankingRow"
+            }
+          }
+        }
+      },
+      "ResourceRevision": {
+        "type": "object",
+        "required": [
+          "version",
+          "editedAt",
+          "editor",
+          "change",
+          "fields"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "editedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "editor": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "created",
+              "edited",
+              "shared",
+              "unshared",
+              "archived",
+              "duplicated"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "title",
+                "instructions",
+                "url",
+                "fileId",
+                "levelCode",
+                "estimatedMinutes"
+              ]
+            }
+          }
+        }
+      },
+      "ResourceHistory": {
+        "type": "object",
+        "required": [
+          "revisions"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "revisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceRevision"
+            }
           }
         }
       },

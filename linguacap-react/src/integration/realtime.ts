@@ -17,7 +17,9 @@ import { isMockMode, supabase } from './api';
 /** Genres de données signalés par la base (contracts/README.md, « Temps réel »). */
 export const realtimeKinds = ['notifications', 'messages', 'questions', 'learner', 'alerts', 'contracts', 'path',
   'recommendations', 'streak', 'reports', 'tests', 'signups', 'deletions', 'accounts', 'assignments', 'directory',
-  'followers', 'cards', 'results', 'catalogue', 'resources', 'presence', 'feedback', 'school', 'peers',
+  'followers', 'cards', 'results', 'catalogue', 'resources', 'presence', 'feedback', 'school', 'peers', 'typing', 'groups',
+  // Lot A (EVO-120) : classes et leurs membres.
+  'classes',
   // Lot B (EVO-121) : manches, records et défis du joueur, de l'auteur d'un défi et de ses participants.
   'games'] as const;
 export type RealtimeKind = (typeof realtimeKinds)[number];
@@ -28,6 +30,12 @@ export interface RealtimeSignal {
   learner?: string;
   /** Types d'événements métier (genre `learner`), par exemple `learning.session_completed`. */
   types?: string[];
+  /**
+   * « En train d'écrire » (genre `typing`, EVO-129) : conversation (`<élève>/<canal>`, `<élève>/follower/<suiveur>` ou
+   * `group:<groupe>`) et personne qui écrit. Aucun texte ni nom.
+   */
+  conversation?: string;
+  user?: string;
 }
 
 export type RealtimeStatus = 'off' | 'connecting' | 'live' | 'offline';
@@ -76,13 +84,20 @@ export function onRealtimeSignal(listener: (signal: RealtimeSignal) => void): ()
 /** Valide un signal reçu (forme du contrat) et le distribue ; tout autre contenu est ignoré. */
 export function deliverSignal(payload: unknown): void {
   if (typeof payload !== 'object' || payload === null) return;
-  const { kind, learner, types } = payload as Record<string, unknown>;
+  const { kind, learner, types, conversation, user } = payload as Record<string, unknown>;
   if (typeof kind !== 'string' || !(realtimeKinds as readonly string[]).includes(kind)) return;
   const signal: RealtimeSignal = { kind: kind as RealtimeKind };
   if (typeof learner === 'string' && uuid.test(learner)) signal.learner = learner;
   if (Array.isArray(types)) {
     const valid = types.filter((type): type is string => typeof type === 'string' && /^[a-z]+\.[a-z_]+$/.test(type));
     if (valid.length) signal.types = valid.slice(0, 20);
+  }
+  if (kind === 'typing') {
+    const id = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+    const shape = new RegExp(`^(${id}/(teacher|reviewer|team)|${id}/follower/${id}|group:${id})$`);
+    if (typeof conversation !== 'string' || !shape.test(conversation) || typeof user !== 'string' || !uuid.test(user)) return;
+    signal.conversation = conversation;
+    signal.user = user;
   }
   signalListeners.forEach((listener) => {
     try {

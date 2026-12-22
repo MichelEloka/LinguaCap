@@ -47,6 +47,7 @@
  *   (mock-directory.ts) suivent la même règle ; les deux derniers passent avant `mock-exchanges` dont ils complètent les réponses. Chaque équivalence porte `format` (goethe, telc,
  *   osd, testdaf), déduit de l'organisme comme au catalogue si l'éditeur ne le donne pas.
  */
+import { germanFields, germanLead, germanText, promptFields } from './mock-consignes';
 import type {
   Addition, AdditionCreated, AdditionRemoved, CompetenceScore, Contract, ContractProposer, ContractStatus, ContractTerms,
   CurrentProfileV2, Day, Difficulty, DifficultyBand, DifficultyCode, Estimate, ExamKind, Language, LevelCode, LevelSpan, Library,
@@ -1168,6 +1169,13 @@ function decorate(path: PathRec, proposal: PathProposal, actor: UserRec | null):
 const openPath = (learnerId: string) => state().paths.find((path) => path.learnerId === learnerId && (path.status === 'draft' || path.status === 'active'));
 const latestPath = (learnerId: string) => openPath(learnerId)
   ?? state().paths.filter((path) => path.learnerId === learnerId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+/**
+ * Plus haut départ permis (EVO-118, comme PathRules.startCeiling) : résultat du test, ou niveau atteint par un parcours
+ * terminé de l'élève s'il est plus haut ; un nouveau contrat part ainsi du niveau atteint sans repasser le test.
+ */
+const startCeiling = (learnerId: string, placed: string) => state().paths
+  .filter((path) => path.learnerId === learnerId && path.status === 'completed')
+  .reduce((ceiling, path) => (rankOf(path.targetLevel) > rankOf(ceiling) ? path.targetLevel : ceiling), placed);
 function findPath(id: string, actor: UserRec) {
   const path = state().paths.find((item) => item.id === id);
   if (!path) throw notFound('Parcours introuvable.');
@@ -1241,8 +1249,9 @@ function createPath(actor: UserRec, body: Json) {
   if (typeof body.placementAttemptId !== 'string') throw invalid('Le résultat du test de niveau est attendu.');
   const placement = findPlacement(body.placementAttemptId);
   if (placement.learnerId !== actor.id || placement.status !== 'completed' || !placement.placedLevel) throw conflict('Terminez d’abord le test de niveau.');
-  const startLevel = (body.startLevel ?? placement.placedLevel) as StartLevel;
-  if (rankOf(startLevel) < 0 || rankOf(startLevel) > rankOf(placement.placedLevel)) throw conflict('Vous pouvez partir d’un niveau plus bas que votre résultat, pas plus haut.');
+  const ceiling = startCeiling(actor.id, placement.placedLevel);
+  const startLevel = (body.startLevel ?? ceiling) as StartLevel;
+  if (rankOf(startLevel) < 0 || rankOf(startLevel) > rankOf(ceiling)) throw conflict('Vous pouvez partir d’un niveau plus bas que votre résultat, pas plus haut.');
   if (!isDate(body.startDate) || body.startDate < today()) throw invalid('La date de début ne peut pas être passée.');
   const result = estimateFor(actor, { ...body, startLevel });
   if (result.difficulty.code === 'unrealistic') throw conflict('Ce rythme n’est pas tenable : choisissez une date visée plus lointaine.');
@@ -1261,7 +1270,7 @@ function createPath(actor: UserRec, body: Json) {
 
 function changeObjective(actor: UserRec, path: PathRec, body: Json) {
   if (path.status !== 'draft' || actor.id !== path.learnerId) throw conflict('L’objectif se change par un avenant au contrat une fois le parcours démarré.');
-  const placed = path.placementAttemptId ? findPlacement(path.placementAttemptId).placedLevel ?? 'A0' : 'A0';
+  const placed = startCeiling(path.learnerId, path.placementAttemptId ? findPlacement(path.placementAttemptId).placedLevel ?? 'A0' : 'A0');
   const startLevel = (body.startLevel ?? path.startLevel) as StartLevel;
   if (rankOf(startLevel) < 0 || rankOf(startLevel) > rankOf(placed)) throw conflict('Vous pouvez partir d’un niveau plus bas que votre résultat, pas plus haut.');
   const result = estimateFor(learnerById(path.learnerId), { ...body, startLevel });
@@ -1567,6 +1576,7 @@ function onboarding(actor: UserRec): OnboardingState {
     placement: placement ? { attemptId: placement.id, status: placement.status, placedLevel: placement.placedLevel, completedAt: placement.completedAt } : null,
     path: path && path.status !== 'withdrawn' ? { id: path.id, status: path.status as 'draft' | 'active' | 'completed', validatedRevision: path.validatedRevision } : null,
     steps, completed: started, blockedReason,
+    reachedLevel: (() => { const reached = startCeiling(actor.id, 'A0'); return reached === 'A0' ? null : reached as LevelCode; })(),
   };
 }
 
@@ -1752,13 +1762,28 @@ function activityContent(level: MockLevelContent, activityId: string) {
   return {
     module: found.module, level, id, kind, title, minutes, competences, questions,
     // Comme Apprentissage : la grille est toujours servie avec la mission ([] sans grille).
-    mission: source?.mission ? { description: source.lesson?.description ?? '', ...source.mission, criteria: missionCriteriaOf(source.mission) } : null,
+    mission: source?.mission ? germanMission({ description: source.lesson?.description ?? '', ...source.mission, criteria: missionCriteriaOf(source.mission) }) : null,
     lesson: source?.lesson ?? detail?.lesson ?? (kind === 'lesson' ? { title, description: summary } : null),
     // Comme l'import : sans transcription rédigée, celles des sons de la leçon, séparées par une ligne vide.
     transcript: source?.transcript ?? detail?.transcript ?? (LESSON_SOUNDS[id]?.map((sound) => sound.transcript).join('\n\n') || null),
   };
 }
 type MockContent = NonNullable<ReturnType<typeof activityContent>>;
+/** Leçon d'un exercice ou d'une mission avec le paragraphe de tête de sa consigne en allemand (EVO-128), s'il existe. */
+function germanLesson<T extends { description: string }>(kind: string, lesson: T): T & { descriptionDe?: string } {
+  const german = kind === 'exercise' || kind === 'mission' ? germanLead(lesson.description) : null;
+  return german ? { ...lesson, descriptionDe: german } : lesson;
+}
+/** Mission servie avec ses consignes allemandes (orale, écrite, situation), comme Apprentissage (EVO-128). */
+function germanMission<T extends { description: string; oral: { prompt: string } | null; written: { prompt: string } | null }>(mission: T): T {
+  const part = <P extends { prompt: string } | null>(value: P): P => {
+    if (!value) return value;
+    const { fr, de } = germanFields(value.prompt);
+    return (de ? { ...value, prompt: fr, promptDe: de } : value) as P;
+  };
+  const lead = germanLead(mission.description);
+  return { ...mission, oral: part(mission.oral), written: part(mission.written), ...(lead ? { descriptionDe: lead } : {}) };
+}
 const lessonIdOf = (activityId: string) => `lecon-${activityId}`;
 /** Activité du catalogue d'une leçon : « lecon-<activité> », aussi pour un cours ajouté (« ajout-xxxxxx-<activité> »). */
 function contentOfLesson(lessonId: string): MockContent | undefined {
@@ -1794,12 +1819,14 @@ function matchItems(lessonId: string, question: DraftQuestionV4) {
 }
 /** Vue d'une question sans corrigé (forme servie par le catalogue). */
 function questionView(lessonId: string, question: DraftQuestionV4): QuestionView {
-  const base = { id: question.id, prompt: question.prompt };
+  // Comme l'import (EVO-128) : énoncé français et, s'il y en a une, sa version allemande.
+  const base = { id: question.id, ...promptFields(question.prompt, (question as { promptDe?: string | null }).promptDe) };
   switch (question.type ?? 'choice') {
     case 'fill': {
       const spec = question.spec as FillSpec;
       return { ...base, type: 'fill', text: spec.text, blanks: spec.blanks.map(({ id, accept, size, hint }) => ({
-        id, size: size ?? Math.max(4, ...accept.map((value) => value.length + 2)), hint: hint ?? null })) };
+        id, size: size ?? Math.max(4, ...accept.map((value) => value.length + 2)), hint: hint ?? null,
+        ...(germanText(hint) ? { hintDe: germanText(hint) } : {}) })) };
     }
     case 'order': return { ...base, type: 'order', tokens: orderTokens(lessonId, question) };
     case 'match': {
@@ -2573,9 +2600,11 @@ function libraryActivity(actor: UserRec, versionId: string, activityId: string):
   if (!content) throw notFound('Activité introuvable.');
   return {
     id: content.id, position: content.module.activities.findIndex(([id]) => id === content.id) + 1, kind: content.kind, title: content.title,
+    ...(germanText(content.title) ? { titleDe: germanText(content.title) } : {}),
     estimatedMinutes: content.minutes, competences: content.competences, status: 'todo', state: {}, completedAt: null, attemptId: null,
     // Comme l'API : la transcription d'un exercice attend la réponse (elle contient souvent la solution).
-    lesson: content.lesson ? { id: lessonIdOf(content.id), ...content.lesson } : null, transcript: content.kind === 'exercise' ? null : content.transcript,
+    lesson: content.lesson ? germanLesson(content.kind, { id: lessonIdOf(content.id), ...content.lesson }) : null,
+    transcript: content.kind === 'exercise' ? null : content.transcript,
     questions: content.questions.map((question) => questionView(lessonIdOf(content.id), question)),
     placements: activityPlacements(content, false), trackVersionId: versionId, levelCode: level.code,
     moduleId: content.module.id, moduleTitle: content.module.title, mission: content.mission,
@@ -2615,8 +2644,9 @@ function sessionDetail(actor: UserRec, sessionId: string) {
       const status = activityStatus(path, session.levelCode, item.id);
       return {
         id: item.id, position: index + 1, kind: item.kind, title: item.title, estimatedMinutes: item.minutes, competences: content?.competences ?? [],
+        ...(germanText(item.title) ? { titleDe: germanText(item.title) } : {}),
         status, state: progress?.state ?? {}, completedAt: progress?.completedAt ?? null, attemptId: progress?.attemptId ?? null,
-        lesson: content?.lesson ? { id: lessonIdOf(content.id), ...content.lesson }
+        lesson: content?.lesson ? germanLesson(content.kind, { id: lessonIdOf(content.id), ...content.lesson })
           : item.kind === 'review' ? { id: `lecon-${item.id}`, title: item.title, description: 'Reprenez le vocabulaire et les phrases clés du module, puis refaites les exercices où vous avez hésité.' } : null,
         transcript: content?.kind === 'exercise' && status !== 'completed' ? null : content?.transcript ?? null,
         questions: content ? content.questions.map((question) => questionView(lessonIdOf(content.id), question)) : [],
@@ -3821,14 +3851,21 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')),
     load('mock-feedback', import('./mock-feedback')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-schools', import('./mock-schools')),
+    // EVO-129 : groupes de discussion (avant mock-reports, dont il prend les signalements `group_message`, et avant
+    // mock-exchanges, dont il complète la cloche par `next()`).
+    load('mock-groups', import('./mock-groups')),
+    // Lot A (EVO-120) : classes, avant mock-profile (il complète GET /me : classCount).
+    load('mock-classes', import('./mock-classes')),
     load('mock-reports', import('./mock-reports')),
     load('mock-followers', import('./mock-followers')), load('mock-exams', import('./mock-exams')),
     load('mock-blancs', import('./mock-blancs')), load('mock-reviews', import('./mock-reviews')), load('mock-directory', import('./mock-directory')),
-    load('mock-exchanges', import('./mock-exchanges')), load('mock-practice', import('./mock-practice')),
+    load('mock-exchanges', import('./mock-exchanges')), load('mock-messaging', import('./mock-messaging')),
+    load('mock-practice', import('./mock-practice')),
     load('mock-cards', import('./mock-cards')), load('mock-profile', import('./mock-profile')),
     load('mock-streak', import('./mock-streak')), load('mock-presence', import('./mock-presence')),
     // EVO-119 : aide contextuelle (routes propres) ; EVO-130 : statistiques de l'élève (routes propres).
     load('mock-help', import('./mock-help')), load('mock-stats', import('./mock-stats')),
+    load('mock-instructions', import('./mock-instructions')),
     // Lot B (EVO-121, EVO-123) : jeux, défis, mot du jour, classements (après mock-cards, dont il lit les sources).
     load('mock-games', import('./mock-games')),
   ]).then((lists) => lists.flat());
@@ -3911,7 +3948,7 @@ async function dispatch(method: Method, path: string, token: string | undefined,
  * changées), comme si chaque compte concerné les recevait. realtime.ts les distribue (canal simulé).
  */
 const signalKinds: [RegExp, string[]][] = [
-  [/^\/messages\//, ['messages']], [/^\/encouragements/, ['messages', 'alerts']], [/^\/notifications/, ['notifications']],
+  [/^\/messages\/(?!typing$)/, ['messages', 'groups']], [/^\/groups(\/|$)/, ['groups', 'notifications']], [/^\/encouragements/, ['messages', 'alerts']], [/^\/notifications/, ['notifications']],
   [/^\/questions/, ['questions', 'notifications']],
   [/^\/learning\/(contracts|paths\/[^/]+\/contracts)/, ['contracts', 'path']], [/^\/learning\/paths?(\/|$)/, ['path', 'learner']],
   [/^\/learning\/(sessions|enrollment|activities|attempts|missions)/, ['learner', 'path', 'streak']],
@@ -3942,6 +3979,8 @@ const signalKinds: [RegExp, string[]][] = [
   // EVO-108 à EVO-111 : certificats déposés, vérifiés, refusés ou retirés ; demandes pour devenir professeur.
   [/^\/(me\/language-certificates|admin\/language-certificates|admin\/certificates\/)/, ['accounts', 'directory', 'notifications']],
   [/^\/(me\/teacher-application|admin\/teacher-applications)/, ['signups', 'accounts', 'notifications']],
+  // Lot A (EVO-120) : classes et membres ; ressources d'école partagées (EVO-126, genre « resources » déjà émis).
+  [/^\/classes/, ['classes', 'accounts', 'notifications']],
 ];
 function signalChange(pathname: string) {
   if (typeof window === 'undefined') return;

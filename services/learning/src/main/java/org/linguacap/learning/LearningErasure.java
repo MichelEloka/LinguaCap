@@ -29,15 +29,18 @@ import org.linguacap.common.HttpError;
  * (secret interne, jamais exposées par la passerelle). Sort des données d'Apprentissage :
  * <ul>
  *   <li>Élève — E : ancien objectif (goal_plans), carnet (learner_words), cartes et leur historique (review_cards,
- *   review_logs, card_settings), félicitations de série déjà montrées (streak_celebrations, EVO-066), propositions
+ *   review_logs, card_settings), félicitations de série déjà montrées (streak_celebrations, EVO-066), langue des
+ *   consignes (instruction_languages, EVO-128), propositions
  *   reçues (film_recommendations, practice_recommendations,
  *   course_recommendations) ; A : état des activités (activity_progress.state remis à {}), notes des contrats
  *   (note, decision_note à null), date de session d'examen (paths et contracts.certificate_exam_date à null, EVO-021),
  *   notes des ajouts (note à null) et des modifications (note vidée) ; G : inscriptions,
  *   séances, parcours, niveaux, plannings et événements (niveaux, dates, durées, états, identifiants).</li>
- *   <li>Personnel — E : ses ressources (teacher_resources) ; les ajouts, activités de séance et propositions qui les
- *   citent restent, intitulés « Ressource retirée » ; G : ses ajouts, modifications, notes et propositions faites aux
- *   élèves (adressées à l'élève), sous son identifiant devenu orphelin.</li>
+ *   <li>Personnel — E : ses ressources personnelles (teacher_resources) et leur historique ; les ajouts, activités de
+ *   séance et propositions qui les citent restent, intitulés « Ressource retirée » ; G : ses ajouts, modifications,
+ *   notes et propositions faites aux élèves (adressées à l'élève), sous son identifiant devenu orphelin ; ses
+ *   ressources partagées avec une école et l'historique des ressources d'école (EVO-126), noms figés « Compte
+ *   supprimé » (A).</li>
  * </ul>
  * Les deux parts s'appliquent quel que soit le rôle annoncé (un compte sans ligne d'un genre n'y est pas touché). Une
  * seule transaction sous un verrou consultatif du compte ; rejouée, elle ne trouve plus rien et renvoie des zéros. Le
@@ -100,6 +103,8 @@ public class LearningErasure {
         counts.put("card_settings", update(connection, "delete from learning.card_settings where learner_id = ?", userId));
         counts.put("streak_celebrations",
                 update(connection, "delete from learning.streak_celebrations where learner_id = ?", userId));
+        counts.put("instruction_languages",
+                update(connection, "delete from learning.instruction_languages where learner_id = ?", userId));
         counts.put("learner_words", update(connection, "delete from learning.learner_words where learner_id = ?", userId));
         counts.put("goal_plans", update(connection, "delete from learning.goal_plans where learner_id = ?", userId));
         counts.put("film_recommendations",
@@ -133,9 +138,12 @@ public class LearningErasure {
                 update learning.path_adjustments set note = ''
                 where path_id in (select id from learning.paths where learner_id = ?) and note is not null and note <> ''
                 """, userId));
-        // --- Personnel : ressources effacées, citations renommées « Ressource retirée ».
+        // --- Personnel : ressources personnelles effacées, citations renommées « Ressource retirée » ; ressources d'une
+        // école gardées (EVO-126), noms figés de l'auteur « Compte supprimé ».
+        counts.putAll(SchoolResourceErasure.anonymize(connection, userId));
         List<UUID> resources = new ArrayList<>();
-        try (var query = connection.prepareStatement("select id from learning.teacher_resources where owner_id = ?")) {
+        try (var query = connection.prepareStatement(
+                "select id from learning.teacher_resources where owner_id = ? and school_id is null")) {
             query.setObject(1, userId);
             try (var rows = query.executeQuery()) {
                 while (rows.next()) resources.add(rows.getObject(1, UUID.class));
@@ -155,8 +163,12 @@ public class LearningErasure {
                     """, REMOVED, ids, REMOVED);
         }
         counts.put("resource_citations", renamed);
+        counts.put("teacher_resource_revisions", update(connection, """
+                delete from learning.teacher_resource_revisions
+                where resource_id in (select id from learning.teacher_resources where owner_id = ? and school_id is null)
+                """, userId));
         counts.put("teacher_resources",
-                update(connection, "delete from learning.teacher_resources where owner_id = ?", userId));
+                update(connection, "delete from learning.teacher_resources where owner_id = ? and school_id is null", userId));
         return counts;
     }
 
@@ -194,6 +206,8 @@ public class LearningErasure {
                 "select * from learning.review_logs where learner_id = ? order by reviewed_at desc", userId);
         section(connection, data, truncated, "streakCelebrations",
                 "select * from learning.streak_celebrations where learner_id = ? order by celebrated_at desc", userId);
+        section(connection, data, truncated, "instructionLanguages",
+                "select * from learning.instruction_languages where learner_id = ? order by scope", userId);
         section(connection, data, truncated, "filmRecommendations",
                 "select * from learning.film_recommendations where learner_id = ? order by created_at desc", userId);
         section(connection, data, truncated, "practiceRecommendations",
@@ -202,6 +216,9 @@ public class LearningErasure {
                 "select * from learning.course_recommendations where learner_id = ? order by created_at desc", userId);
         section(connection, data, truncated, "teacherResources",
                 "select * from learning.teacher_resources where owner_id = ? order by created_at desc", userId);
+        // EVO-126 : modifications faites par la personne (ressources personnelles et d'école).
+        section(connection, data, truncated, "teacherResourceRevisions",
+                "select * from learning.teacher_resource_revisions where edited_by = ? order by edited_at desc", userId);
         // Lot B (EVO-121, EVO-123) : manches (sans corrigé), records, défis lancés et reçus, mot mystère personnel.
         for (var entry : GameStore.EXPORTS.entrySet()) section(connection, data, truncated, entry.getKey(), entry.getValue(), userId);
         data.set("truncated", truncated);

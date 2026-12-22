@@ -30,6 +30,8 @@ class StorageSigner {
     static final String RESOURCES_BUCKET = "linguacap-resources";
     /** Espace privé des pièces d'identité des suiveurs (EVO-102). */
     static final String IDENTITY_BUCKET = "linguacap-identity-documents";
+    /** Espace privé des pièces jointes de la messagerie (EVO-129). */
+    static final String MESSAGE_FILES_BUCKET = "linguacap-message-files";
     /** Durée de validité d'une adresse signée, en secondes. */
     static final int SIGNED_SECONDS = 300;
 

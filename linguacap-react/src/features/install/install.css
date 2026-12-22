@@ -33,8 +33,12 @@
   background: var(--surface-2); color: var(--ink); font-weight: 600; white-space: nowrap; vertical-align: baseline; }
 .ins-key svg { position: relative; top: -.02em; }
 .ins-note { color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
-.ins-desktop { display: flex; align-items: flex-start; gap: .5rem; }
-.ins-desktop svg { flex: none; margin-top: .15rem; }
+/* Ordinateur (EVO-115) : carte sur toute la largeur, un bloc par navigateur (Chrome et Edge, Safari sur Mac). */
+.ins-platform.is-wide { grid-column: 1 / -1; }
+.ins-browsers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .9rem 1.5rem; }
+.ins-browser { display: grid; align-content: start; gap: .6rem; min-width: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
+.ins-browser h4 { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; font-size: var(--text-base); }
+.ins-browser h4 .ins-current { margin-left: 0; }
 
 /* Page publique */
 .ins-page { padding: clamp(2.5rem, 5vw, 4rem) 0 4.5rem; background: var(--paper); }
@@ -61,6 +65,9 @@
 .ins-banner-text strong { color: var(--ink); font-size: var(--text-sm); line-height: 1.3; }
 .ins-banner-text span { color: var(--muted); font-size: var(--text-xs); line-height: 1.35; }
 .ins-banner-actions { display: flex; align-items: center; gap: .25rem; }
+/* Ordinateur (EVO-115) : aligné sur le contenu de l'espace (mêmes marges et même largeur maximale que .ws-content). */
+.ins-banner.is-desktop { --ins-gutter: clamp(1rem, 3vw, 2.5rem);
+  margin: clamp(1rem, 2vw, 1.5rem) max(var(--ins-gutter), calc((100% - 1440px) / 2 + var(--ins-gutter))) 0; }
 @media (max-width: 420px) {
   .ins-banner { grid-template-columns: auto minmax(0, 1fr); }
   .ins-banner-actions { grid-column: 1 / -1; justify-content: flex-end; }

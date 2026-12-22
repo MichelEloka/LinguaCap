@@ -198,7 +198,10 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
         <div className="ws-brand-row">
           <Link to={home} className="ws-brand" aria-label="LinguaKlar, page principale" onClick={() => setMoreAt(null)}>
             <Logo className="ws-logo" size={26} />
-            <LogoMark className="ws-logo-mark" size={30} />
+            {/* Barre repliée (ordinateur) : la miniature est le logo de l'école d'un membre actif (EVO-116), sinon celle de LinguaKlar. */}
+            {schoolLogo
+              ? <span className="ws-logo-mark ws-school-mark" title={schoolLogo.name}><img src={schoolLogo.url} alt="" /></span>
+              : <LogoMark className="ws-logo-mark" size={30} />}
           </Link>
           {schoolLogo && <img className="ws-school-logo" src={schoolLogo.url} alt={schoolLogo.name} title={schoolLogo.name} />}
           <strong className="ws-sheet-title">Plus</strong>

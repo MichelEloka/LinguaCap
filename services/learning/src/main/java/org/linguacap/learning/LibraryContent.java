@@ -250,10 +250,11 @@ class LibraryContent {
                 activity.path("kind").asText(), activity.path("title").asText(), activity.path("estimatedMinutes").asInt(),
                 List.copyOf(competences), "todo", mapper.createObjectNode(), null, null,
                 lesson.isObject() ? new LibraryLesson(lesson.path("id").asText(), lesson.path("title").asText(),
-                        lesson.path("description").asText()) : null,
+                        lesson.path("description").asText(), CourseRules.german(lesson.path("descriptionDe"))) : null,
                 transcriptAllowed && lesson.isObject() ? nullable(lesson.path("transcript")) : null,
                 questions, withFiles(callerId, placements), versionId, track.path("levelCode").asText(),
-                module.path("id").asText(), module.path("title").asText(), CourseRules.missionDefinition(content));
+                module.path("id").asText(), module.path("title").asText(), CourseRules.missionDefinition(content),
+                CourseRules.german(activity.path("titleDe")));
     }
 
     /**

@@ -147,7 +147,7 @@ public class TrackResource {
         }
         Map<String, Integer> counts = questionCounts(connection, versionId);
         try (var query = connection.prepareStatement("""
-                select module_id, id, position, kind, title, estimated_minutes, competences, lesson_id,
+                select module_id, id, position, kind, title, title_de, estimated_minutes, competences, lesson_id,
                        practice::text as practice
                 from catalogue.activities where version_id = ? order by position
                 """)) {
@@ -195,7 +195,7 @@ public class TrackResource {
             String moduleId;
             Mission mission;
             try (var query = connection.prepareStatement("""
-                    select module_id, id, position, kind, title, estimated_minutes, competences, lesson_id,
+                    select module_id, id, position, kind, title, title_de, estimated_minutes, competences, lesson_id,
                            mission::text as mission, practice::text as practice
                     from catalogue.activities where version_id = ? and id = ?
                     """)) {
@@ -213,12 +213,13 @@ public class TrackResource {
             List<View> questions = List.of();
             if (activity.lessonId() != null) {
                 try (var query = connection.prepareStatement(
-                        "select id, title, description, transcript from catalogue.lessons where id = ?")) {
+                        "select id, title, description, transcript, description_de from catalogue.lessons where id = ?")) {
                     query.setString(1, activity.lessonId());
                     try (var rows = query.executeQuery()) {
                         if (rows.next()) {
                             lesson = new LessonContent(rows.getString("id"), rows.getString("title"),
-                                    rows.getString("description"), rows.getString("transcript"));
+                                    rows.getString("description"), rows.getString("transcript"),
+                                    rows.getString("description_de"));
                         }
                     }
                 }
@@ -724,7 +725,7 @@ public class TrackResource {
         return new TrackActivity(rows.getString("id"), rows.getInt("position"), kind,
                 rows.getString("title"), rows.getInt("estimated_minutes"), texts(rows.getArray("competences")),
                 lessonId, tree(json, rows.getString("practice")),
-                graded && lessonId != null ? counts.getOrDefault(lessonId, 0) : 0);
+                graded && lessonId != null ? counts.getOrDefault(lessonId, 0) : 0, rows.getString("title_de"));
     }
 
     /** Métadonnées d'entraînement enregistrées (jsonb), ou null pour un cours. */
@@ -779,9 +780,25 @@ public class TrackResource {
      * cours ; questionCount : nombre de questions d'un exercice ou d'une évaluation (0 sinon).
      */
     public record TrackActivity(String id, int position, String kind, String title, int estimatedMinutes,
-                                List<String> competences, String lessonId, JsonNode practice, int questionCount) {}
+                                List<String> competences, String lessonId, JsonNode practice, int questionCount,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) String titleDe) {
+        /** Activité sans titre allemand (EVO-128). */
+        public TrackActivity(String id, int position, String kind, String title, int estimatedMinutes,
+                             List<String> competences, String lessonId, JsonNode practice, int questionCount) {
+            this(id, position, kind, title, estimatedMinutes, competences, lessonId, practice, questionCount, null);
+        }
+    }
 
-    public record LessonContent(String id, String title, String description, String transcript) {}
+    /**
+     * Leçon d'une activité ; descriptionDe (EVO-128) : paragraphes de tête de la description en allemand (consigne d'un
+     * exercice ou d'une mission), absent sans version allemande.
+     */
+    public record LessonContent(String id, String title, String description, String transcript,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) String descriptionDe) {
+        public LessonContent(String id, String title, String description, String transcript) {
+            this(id, title, description, transcript, null);
+        }
+    }
 
     /** Support d'une activité : il illustre l'activité, une question (questionId) ou un choix de réponse (optionId). */
     public record Placement(int position, String assetId, int assetVersion, String usage, String alt, String caption,

@@ -17,7 +17,7 @@ interface StaffWorkspaceLink {
  * Navigation du personnel. Les quatre premiers liens forment la barre du bas sur mobile (les suivants passent sous
  * « Plus ») : ils ne changent pas avec la vague 3 (professeur et administration : Accueil, élèves, Messages, Questions ;
  * équipe : Accueil puis ses sections). Les entrées nouvelles se placent donc après eux :
- * - « Mes ressources » (« Ressources » pour l'administration, EVO-014) après « Corrections » ;
+ * - « Ressources » (EVO-014 ; « Mes ressources » avant EVO-126) après « Corrections », puis « Mes classes » (EVO-120) juste avant ;
  * - « Signalements » (EVO-048) pour qui traite la file : l'administration et les comptes avec la permission Catalogue
  *   (signalements de contenu, Q7), après la médiathèque. Les autres comptes retrouvent leurs signalements par le menu
  *   du compte (« Mes signalements ») ;
@@ -57,7 +57,8 @@ export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
   }
   // Bibliothèque personnelle du professeur (documents, images, sons, liens, consignes), réutilisable pour ses élèves.
   if (educator) {
-    items.push({ path: '/espace/ressources', label: admin ? 'Ressources' : 'Mes ressources', short: 'Ressources', icon: LibraryBig });
+    // EVO-126 : « Ressources » pour tous (les miennes et celles de l'école, en onglets).
+    items.push({ path: '/espace/ressources', label: 'Ressources', icon: LibraryBig });
   }
   if (canEditCatalogue(profile)) {
     items.push(

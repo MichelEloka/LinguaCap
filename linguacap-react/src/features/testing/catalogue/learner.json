@@ -108,6 +108,10 @@
     {
       "id": "jeux",
       "title": "Jeux"
+    },
+    {
+      "id": "classes",
+      "title": "Mes classes"
     }
   ],
   "features": [
@@ -674,6 +678,19 @@
       "condition": "Parcours terminé"
     },
     {
+      "id": "learner.planning.numeros-apres-replanification",
+      "area": "planning",
+      "title": "Numéros des séances après une replanification",
+      "where": "/espace/planning",
+      "steps": [
+        "Terminer deux ou trois séances.",
+        "Changer ses jours d’étude, puis valider la nouvelle proposition de planning.",
+        "Lire « Séance … sur … » sur « Aujourd’hui », puis les numéros dans « Mon planning » et dans une séance ouverte."
+      ],
+      "expected": "Les séances restent numérotées 1, 2, 3… sans trou : les séances terminées gardent leur numéro et la suivante porte le numéro d’après (par exemple « Séance 4 sur 30 », jamais « Séance 36 »).",
+      "condition": "Au moins une séance terminée"
+    },
+    {
       "id": "learner.bibliotheque.niveaux",
       "area": "bibliotheque",
       "title": "Choisir un niveau dans la bibliothèque",
@@ -1000,6 +1017,99 @@
       ],
       "expected": "Ses messages sont signés « Prénom Nom · École » ; un professeur hors de l’école de l’élève signe de son seul nom.",
       "condition": "Élève membre d’une école"
+    },
+    {
+      "id": "learner.messages.en-train-d-ecrire",
+      "area": "messages",
+      "title": "Voir que mon interlocuteur est en train d’écrire",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir une conversation avec votre professeur (ou un groupe).",
+        "Lui demander d’écrire un message sans l’envoyer tout de suite."
+      ],
+      "expected": "Sous les messages, une ligne discrète « Marie est en train d’écrire… » apparaît pendant qu’il écrit et disparaît quelques secondes après sa dernière frappe, ou dès que son message arrive."
+    },
+    {
+      "id": "learner.messages.emojis",
+      "area": "messages",
+      "title": "Insérer un émoji dans un message",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir une conversation.",
+        "Écrire quelques mots, placer le curseur au milieu.",
+        "Cliquer « Émojis », choisir une catégorie puis un émoji."
+      ],
+      "expected": "L’émoji s’insère à l’endroit du curseur ; Échap ferme le choix ; vos derniers émojis apparaissent dans « Récents »."
+    },
+    {
+      "id": "learner.messages.reactions",
+      "area": "messages",
+      "title": "Réagir à un message par un émoji",
+      "where": "/espace/messages",
+      "steps": [
+        "Survoler un message (ou appuyer longuement dessus sur téléphone).",
+        "Ouvrir « ⋯ » et choisir un émoji, ou « Autre émoji ».",
+        "Survoler la réaction (appui long sur téléphone)."
+      ],
+      "expected": "La réaction s’affiche sous le message avec son nombre ; un autre émoji remplace la vôtre, le même la retire ; on voit qui a réagi."
+    },
+    {
+      "id": "learner.messages.repondre-message",
+      "area": "messages",
+      "title": "Répondre à un message précis",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « ⋯ » sur un message, puis « Répondre ».",
+        "Écrire la réponse et l’envoyer.",
+        "Cliquer sur la citation au-dessus de votre réponse."
+      ],
+      "expected": "Votre réponse montre le message cité ; un clic ramène au message d’origine, même ancien ; si l’original a été supprimé, la citation affiche « Message supprimé »."
+    },
+    {
+      "id": "learner.messages.supprimer",
+      "area": "messages",
+      "title": "Supprimer un de mes messages",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « ⋯ » sur un de vos messages.",
+        "Choisir « Supprimer le message » et confirmer."
+      ],
+      "expected": "Le message est remplacé par « Message supprimé » pour tous, avec ses réactions et ses pièces jointes."
+    },
+    {
+      "id": "learner.messages.piece-jointe",
+      "area": "messages",
+      "title": "Envoyer une photo ou un fichier",
+      "where": "/espace/messages",
+      "steps": [
+        "Dans une conversation, cliquer « Joindre un fichier ».",
+        "Choisir une photo, un PDF, un son ou un document (10 Mo au plus).",
+        "Envoyer, avec ou sans texte."
+      ],
+      "expected": "La progression s’affiche, puis « Prêt » ; le message montre l’aperçu de la photo, ou le fichier à télécharger ou à écouter ; un fichier trop lourd ou d’un type non accepté est refusé avec une raison claire."
+    },
+    {
+      "id": "learner.messages.groupe-creer",
+      "area": "messages",
+      "title": "Créer un groupe de discussion",
+      "where": "/espace/messages",
+      "steps": [
+        "Dans « Mes messages », cliquer « Nouveau groupe ».",
+        "Donner un nom, choisir des personnes (votre professeur, vos camarades d’école).",
+        "Cliquer « Créer le groupe »."
+      ],
+      "expected": "Le groupe s’ouvre ; seules les personnes à qui vous pouvez déjà écrire sont proposées ; chacun reçoit les messages du groupe et les non-lus comptent dans la cloche."
+    },
+    {
+      "id": "learner.messages.groupe-quitter",
+      "area": "messages",
+      "title": "Quitter un groupe",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir un groupe, puis « Infos du groupe ».",
+        "Cliquer « Quitter le groupe » et confirmer."
+      ],
+      "expected": "Le groupe disparaît de votre liste ; les autres membres lisent « Prénom N. a quitté le groupe »."
     },
     {
       "id": "learner.exercices.niveau",
@@ -1674,6 +1784,32 @@
       "only": "autonome"
     },
     {
+      "id": "learner.contrat.termine-nouveau",
+      "area": "contrat",
+      "title": "Contrat terminé : créer un nouveau contrat",
+      "where": "/espace/contrat",
+      "steps": [
+        "Terminer son parcours (examen de fin du dernier niveau réussi).",
+        "Lire l’accueil « Aujourd’hui », puis ouvrir « Mon contrat ».",
+        "Cliquer « Créer un nouveau contrat »."
+      ],
+      "expected": "L’accueil annonce « Objectif atteint : votre contrat est terminé » avec « Créer mon nouveau contrat » ; « Mon contrat » affiche « Fixez votre prochain objectif » et le dernier contrat marqué « Terminé », sans avenant possible. Le bouton ouvre l’étape « Nouveau contrat · objectif et durée ».",
+      "condition": "Parcours terminé"
+    },
+    {
+      "id": "learner.contrat.nouveau-jusquau-bout",
+      "area": "contrat",
+      "title": "Nouveau contrat créé jusqu’au bout, depuis le niveau atteint",
+      "where": "/espace/accueil/objectif",
+      "steps": [
+        "Depuis « Créer un nouveau contrat », vérifier le point de départ proposé.",
+        "Choisir le niveau visé et la durée, puis « Valider mon objectif ».",
+        "Régler ses jours, « Voir mon planning », puis « Valider mon planning » et « Aller à mon accueil »."
+      ],
+      "expected": "Le point de départ est le niveau atteint (« Votre parcours terminé vous a mené au niveau … »), sans repasser le test ; on peut repartir plus bas, pas plus haut. Après validation, l’accueil montre « Séance 1 sur … » du nouveau niveau et « Mon contrat » le contrat n° 1 (à valider par le professeur pour un élève suivi).",
+      "condition": "Parcours terminé"
+    },
+    {
       "id": "learner.professeurs.menu",
       "area": "professeurs",
       "title": "Voir l’entrée « Professeurs » dans le menu",
@@ -1995,10 +2131,10 @@
       "title": "Messages entre élèves avant 15 ans",
       "where": "/espace/ecole?onglet=messages",
       "steps": [
-        "Ouvrir l’onglet « Messages ».",
-        "Ouvrir l’onglet « Camarades »."
+        "Ouvrir l’onglet « Camarades », puis cliquer sur « Écrire » à côté d’un camarade.",
+        "Envoyer un message, puis ouvrir l’onglet « Messages »."
       ],
-      "expected": "L’onglet « Messages » affiche « Les messages privés entre élèves ne sont pas ouverts aux élèves de moins de 15 ans. » ; aucun bouton « Écrire » n’apparaît, et vos camarades ne peuvent pas vous écrire.",
+      "expected": "Comme pour un élève de 15 ans ou plus : le bouton « Écrire » apparaît à côté des camarades, le message part et la conversation figure dans l’onglet « Messages » ; vos camarades peuvent vous répondre (mêmes droits à tout âge depuis le 22/12/2026).",
       "condition": "Élève de moins de 15 ans membre d’une école"
     },
     {
@@ -4638,6 +4774,102 @@
       "condition": "Aucune"
     },
     {
+      "id": "learner.seance.consignes-choix",
+      "area": "seance",
+      "title": "Choisir la langue des consignes au début d’un cours",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une séance d’un module jamais commencé.",
+        "Lire le bandeau « Dans quelle langue voulez-vous les consignes de ce cours ? » (A1 : en français par défaut ; A2 et plus : en allemand).",
+        "Cliquer « Consignes en allemand », puis ouvrir une autre séance du même module."
+      ],
+      "expected": "Les énoncés, les titres et les consignes des exercices passent en allemand ; le choix est gardé pour ce module (bandeau discret « Consignes de ce cours »), aussi sur un autre appareil.",
+      "condition": "Élève avec un parcours"
+    },
+    {
+      "id": "learner.seance.consignes-traduire",
+      "area": "seance",
+      "title": "Faire traduire une consigne en allemand",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Dans une séance aux consignes en allemand, ouvrir un exercice.",
+        "Sous un énoncé, cliquer « Traduire », puis le recliquer.",
+        "Cliquer « Consignes en français » en haut de la séance."
+      ],
+      "expected": "La version française s’affiche sous l’énoncé allemand, sans quitter l’exercice, puis se replie. En français, les consignes sont affichées en français, sans bouton « Traduire ». Une consigne sans version allemande reste en français.",
+      "condition": "Séance avec un exercice"
+    },
+    {
+      "id": "learner.exercices.consignes",
+      "area": "exercices",
+      "title": "Consignes en allemand dans l’entraînement et les examens",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir une série d’entraînement, un examen blanc ou un examen de passage.",
+        "Choisir « Consignes en allemand » dans le bandeau.",
+        "Cliquer « Traduire » sous une consigne de partie ou un énoncé."
+      ],
+      "expected": "Les consignes s’affichent en allemand avec « Traduire » ; les énoncés déjà en allemand (format du certificat) ne sont pas doublés ; les textes à lire restent tels quels.",
+      "condition": "Niveau avec des séries ou des examens"
+    },
+    {
+      "id": "learner.profil.consignes",
+      "area": "profil",
+      "title": "Régler la langue des consignes dans le profil",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir « Mon profil », onglet des préférences.",
+        "Dans « Langue des consignes », choisir « Toujours en allemand ».",
+        "Ouvrir une séance d’un module où vous n’avez rien choisi."
+      ],
+      "expected": "Le réglage est enregistré ; les cours sans choix propre suivent ce réglage (« Selon le niveau » : A1 en français, A2 et plus en allemand). « Appliquer ce réglage à tous les cours » efface les choix propres."
+    },
+    {
+      "id": "learner.classes.liste",
+      "area": "classes",
+      "title": "Retrouver mes classes",
+      "where": "/espace/classes",
+      "steps": [
+        "Ouvrir « Mes classes » (dans « Plus » sur téléphone), ou le lien « Mes classes » de l’onglet « Camarades » de « Mon école »."
+      ],
+      "expected": "Chaque classe montre son nom, son niveau, son critère et son nombre d’élèves. L’entrée « Mes classes » n’apparaît qu’à partir de la première classe.",
+      "condition": "Élève membre d’au moins une classe"
+    },
+    {
+      "id": "learner.classes.camarades",
+      "area": "classes",
+      "title": "Voir la progression de mes camarades",
+      "where": "/espace/classes",
+      "steps": [
+        "Ouvrir une classe, onglet « Élèves et progression »."
+      ],
+      "expected": "Les camarades apparaissent en « Prénom I. » avec leur niveau en cours, leur progression et leurs points de la semaine ; vous vous voyez « (vous) ». Un camarade retiré du classement n’apparaît pas.",
+      "condition": "Élève membre d’au moins une classe"
+    },
+    {
+      "id": "learner.classes.classement",
+      "area": "classes",
+      "title": "Classement de la classe",
+      "where": "/espace/classes",
+      "steps": [
+        "Ouvrir l’onglet « Classement » d’une classe.",
+        "Passer de « Progression » à « Cette semaine »."
+      ],
+      "expected": "Les élèves sont classés, ex æquo au même rang ; vous vous y voyez toujours, même retiré du classement (Mon profil › Préférences).",
+      "condition": "Élève membre d’au moins une classe"
+    },
+    {
+      "id": "learner.classes.avis",
+      "area": "classes",
+      "title": "Être prévenu d’une nouvelle classe",
+      "where": "/espace/notifications",
+      "steps": [
+        "Se faire ajouter à une classe par un professeur, puis ouvrir la cloche."
+      ],
+      "expected": "L’avis « Vous faites partie de la classe « … » » ouvre la page de la classe ; la catégorie « Classes » se masque dans les réglages des avis.",
+      "condition": "Élève d’un professeur qui crée une classe"
+    },
+    {
       "id": "learner.jeux.accueil",
       "area": "jeux",
       "title": "Ouvrir les jeux et voir mes records",
@@ -4724,14 +4956,14 @@
     {
       "id": "learner.jeux.defi-lancer",
       "area": "jeux",
-      "title": "Lancer un défi à un camarade",
+      "title": "Lancer un défi à un camarade ou à sa classe",
       "where": "/espace/jeux/defis",
       "steps": [
         "À la fin d’une partie, cliquer « Défier un camarade ».",
-        "Choisir le camarade et l’échéance, puis « Lancer le défi ».",
+        "Choisir un camarade (école ou classe) ou « Ma classe », l’échéance, puis « Lancer le défi ».",
         "Annuler le défi dans « Envoyés » avant que quelqu’un joue."
       ],
-      "expected": "« Défi lancé. » ; le défi apparaît dans « Envoyés » ; l’annulation n’est possible que tant que personne n’a joué."
+      "expected": "« Défi lancé. » ; le défi apparaît dans « Envoyés » ; deux classes au plus par jour ; l’annulation n’est possible que tant que personne n’a joué."
     },
     {
       "id": "learner.jeux.classements",
@@ -4739,7 +4971,7 @@
       "title": "Voir les classements des jeux",
       "where": "/espace/jeux/classements",
       "steps": [
-        "Choisir un jeu et une période (cette semaine, depuis toujours, aujourd’hui pour le mot mystère).",
+        "Choisir l’école ou une de vos classes, un jeu et une période (cette semaine, depuis toujours, aujourd’hui pour le mot mystère).",
         "Se retirer du classement dans Mon profil › Préférences, puis revenir."
       ],
       "expected": "Les ex æquo ont le même rang ; retiré, vous vous voyez encore mais pas les autres élèves."

@@ -43,6 +43,9 @@ const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ 
 const AdSettingsPage = lazy(() => import('../ads/AdSettingsPage').then((module) => ({ default: module.AdSettingsPage })));
 // « Mon école » (EVO-098 à EVO-101) : professeurs, avec ou sans école.
 const SchoolPage = lazy(() => import('../school/SchoolPage').then((module) => ({ default: module.SchoolPage })));
+// Lot A (EVO-120) : « Mes classes » et page d'une classe.
+const ClassesPage = lazy(() => import('../classes/ClassesPage').then((module) => ({ default: module.ClassesPage })));
+const ClassPage = lazy(() => import('../classes/ClassPage').then((module) => ({ default: module.ClassPage })));
 // Lot B (EVO-121) : défis lancés à une classe ou à l'école, classements des jeux (professeur).
 const ChallengesPage = lazy(() => import('../games/ChallengesPage').then((module) => ({ default: module.ChallengesPage })));
 const BoardsPage = lazy(() => import('../games/BoardsPage').then((module) => ({ default: module.BoardsPage })));
@@ -164,13 +167,16 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {allowed('catalogue') && <Route path="catalogue/*" element={<StaffSection title="Catalogue" description="Niveaux d’allemand, versions des parcours et films du Ciné-club."><CataloguePanel token={token} /></StaffSection>} />}
         {allowed('mediatheque') && <Route path="mediatheque" element={<StaffSection title="Médiathèque" description="Images et sons à associer aux activités ; les parcours conservent les versions publiées."><MediaLibraryPanel token={token} /></StaffSection>} />}
         {allowed('corrections') && <Route path="corrections/*" element={<StaffSection title="Corrections" description="Copies d’évaluation, missions et répétitions orales remises, les plus anciennes d’abord."><GradingPanel token={token} role={profile.role} /></StaffSection>} />}
-        {allowed('messages') && <Route path="messages" element={lazyPage(<MessagesPage token={token} side="staff" />)} />}
+        {allowed('messages') && <Route path="messages" element={lazyPage(<MessagesPage token={token} side="staff" groups={!admin} />)} />}
         {allowed('questions') && <Route path="questions" element={lazyPage(<QuestionsPage token={token} side="staff" />)} />}
         {allowed('ressources') && <Route path="ressources/*" element={lazyPage(<ResourcesPage token={token} profile={profile} />)} />}
         {/* File des signalements pour l'administration et la permission Catalogue ; « Mes signalements » pour les autres. */}
         <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side={handlesReports(profile) ? 'staff' : 'reporter'} />)} />
         <Route path="notifications" element={lazyPage(<NotificationsPage token={token} learner={false} />)} />
         {profile.role === 'teacher' && <Route path="ecole" element={lazyPage(<SchoolPage token={token} profile={profile} />)} />}
+        {/* Lot A (EVO-120) : classes du professeur ; une classe s'ouvre aussi pour l'administration (lien d'une école). */}
+        {profile.role === 'teacher' && <Route path="classes" element={lazyPage(<ClassesPage token={token} profile={profile} />)} />}
+        {educator && <Route path="classes/:classId" element={lazyPage(<ClassPage token={token} profile={profile} />)} />}
         {/* Lot B (EVO-121) : défis et classements des jeux, atteints depuis « Mon école » et la page d'une classe. */}
         {profile.role === 'teacher' && <Route path="jeux/defis" element={lazyPage(<ChallengesPage token={token} teacher />)} />}
         {profile.role === 'teacher' && <Route path="jeux/classements" element={lazyPage(<BoardsPage token={token} teacher />)} />}

@@ -11,6 +11,7 @@ import type {
   ActivityKind, ExerciseAnswer, ExerciseState, Lexicon, MissionDefinition, MissionView, QuestionItem, QuestionView, ReviewItem,
 } from '../../integration/v4';
 import { LessonContent } from './LessonContent';
+import { ConsigneChoice, ConsigneLanguageProvider, ConsigneText, useConsigneScope, useConsigneText } from './consignes';
 import { MediaSequence, Transcript } from './study-media';
 import { useActivityFollow } from './study-follow';
 import { activityPlacements, ExerciseActivity } from './study-exercise';
@@ -95,7 +96,9 @@ export interface ActivityDetail {
   /** Exercice : `{answers, roundId}` (ancienne forme `{answers: {q1: 'b'}}` relue comme un choix). */
   state: { answers?: Record<string, string | ExerciseAnswer>; roundId?: string };
   attemptId: string | null;
-  lesson: { id: string; title: string; description: string } | null;
+  lesson: { id: string; title: string; description: string; descriptionDe?: string | null } | null;
+  /** EVO-128 : titre en allemand (absent sans version allemande) ; la description porte aussi `descriptionDe`. */
+  titleDe?: string | null;
   transcript: string | null;
   questions: Question[];
   placements: Placement[];
@@ -291,6 +294,7 @@ function StudyRail({ activities, view, finished, onGo }: {
     }
   }, [view]);
   const done = activities.filter((activity) => activity.status === 'completed').length;
+  const consigne = useConsigneText();
   return (
     <nav className="study-rail" aria-label="Activités de la séance">
       <div className="study-rail-head"><h2>Au programme</h2><span>{done}/{activities.length}</span></div>
@@ -303,7 +307,7 @@ function StudyRail({ activities, view, finished, onGo }: {
               <button type="button" className={`study-step is-${state}`} aria-current={activity.id === view ? 'step' : undefined} onClick={() => onGo(activity.id)}>
                 <span className="study-step-mark" aria-hidden="true">{state === 'done' ? <Check size={15} strokeWidth={3} /> : index + 1}</span>
                 <span className="study-step-text">
-                  <strong>{activity.title}</strong>
+                  <strong>{consigne(activity.title, activity.titleDe)}</strong>
                   <small><Icon size={13} aria-hidden="true" /> {label} · {activity.estimatedMinutes} min{activity.added ? ' · ajoutée' : ''}</small>
                 </span>
                 <span className="sr-only">, {stepLabel[state]}</span>
@@ -420,6 +424,8 @@ function SessionReader({ sessionId, token }: { sessionId: string; token: string 
   const stage = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
   const id = encodeURIComponent(sessionId);
+  // Langue des consignes du cours (EVO-128) : choix du module de la séance, sinon réglage du profil ou défaut du niveau.
+  const consigne = useConsigneScope(token, detail ? sessionScope(detail) : null, detail?.levelCode);
 
   useEffect(() => {
     let active = true;
@@ -637,8 +643,10 @@ function SessionReader({ sessionId, token }: { sessionId: string; token: string 
             </div>
           )}
         </div>
+        {total > 0 && <ConsigneChoice state={consigne} />}
       </header>
 
+      <ConsigneLanguageProvider language={consigne.language}>
       {total === 0 ? (
         <section className="study-error"><p>Cette séance ne contient pas encore d’activité.</p></section>
       ) : (
@@ -687,8 +695,14 @@ function SessionReader({ sessionId, token }: { sessionId: string; token: string 
           </div>
         </div>
       )}
+      </ConsigneLanguageProvider>
     </div>
   );
+}
+
+/** Portée du choix de langue d'une séance : son module, sinon son niveau (séance d'évaluation). */
+function sessionScope(detail: SessionDetail) {
+  return detail.session.moduleId || `niveau-${detail.levelCode.toLowerCase()}`;
 }
 
 function ActivityView({ activity, index, total, detail, grades, token, busy, onRenew, onComplete, onSaveState, onGraded, onMissionSubmitted }: {
@@ -699,6 +713,7 @@ function ActivityView({ activity, index, total, detail, grades, token, busy, onR
 }) {
   const grade = activity.attemptId ? grades.find((item) => item.id === activity.attemptId) ?? null : null;
   const { icon: Icon, label } = activityKind(activity.kind);
+  const consigne = useConsigneText();
   // Questions sur le cours (EVO-013) : activité du catalogue (identifiant stable) ; la révision et les évaluations n'en ont pas.
   const anchored = activity.contentVersionId && activity.contentActivityId && activity.kind !== 'assessment'
     ? { trackVersionId: activity.contentVersionId, activityId: activity.contentActivityId, title: activity.title } : null;
@@ -711,7 +726,9 @@ function ActivityView({ activity, index, total, detail, grades, token, busy, onR
         <span className={`study-kind is-${activity.kind}`} aria-hidden="true"><Icon size={22} /></span>
         <div className="study-activity-titles">
           <p>{label} · {activity.estimatedMinutes} min<span className="study-activity-rank"> · Activité {index + 1} sur {total}</span></p>
-          <h2 id={`activity-${activity.id}`} tabIndex={-1} data-study-focus>{activity.title}</h2>
+          <h2 id={`activity-${activity.id}`} tabIndex={-1} data-study-focus lang={consigne(activity.title, activity.titleDe) !== activity.title ? 'de' : undefined}>
+            {consigne(activity.title, activity.titleDe)}
+          </h2>
           {activity.added && <span className="ls-added"><Badge tone="violet">Ajoutée par votre professeur</Badge></span>}
         </div>
         {activity.status === 'completed' && <span className="study-activity-done"><Badge tone="green"><Check size={13} strokeWidth={3} aria-hidden="true" /> Terminée</Badge></span>}
@@ -735,7 +752,7 @@ function ActivityView({ activity, index, total, detail, grades, token, busy, onR
         : activity.kind === 'assessment' && activity.questions.length === 0
           ? (
             <div className="study-body">
-              {activity.lesson?.description && <LessonContent text={activity.lesson.description} />}
+              {activity.lesson?.description && <ConsigneText fr={activity.lesson.description} de={activity.lesson.descriptionDe} />}
               <div className="study-finish"><AssessmentLink activity={activity} enrollmentId={detail.enrollmentId} /></div>
             </div>
           )

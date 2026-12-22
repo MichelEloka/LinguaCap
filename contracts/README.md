@@ -308,6 +308,8 @@ Supabase Realtime (déjà fourni par Supabase, aucun serveur ni dépendance nouv
 | `resources` (EVO-080) | ressource d’un professeur | le professeur, l’administration |
 | `presence` (EVO-081) | un contact passe en ligne ou hors ligne (jamais à chaque battement) | ses contacts, l’administration |
 | `feedback` (EVO-091) | avis, réponse ou « traité », note, note de recommandation | l’auteur et l’administration |
+| `groups` (EVO-129) | message, lecture, réaction, membre, nom ou image d’un groupe de discussion | les membres du groupe |
+| `typing` (EVO-129) | « en train d’écrire » (`conversation`, `user`), envoyé par Suivi, sans écriture métier | les autres participants de la conversation |
 
 EVO-080 : l’administration reçoit aussi `messages` pour les fils professeur, correcteur et suiveur qu’elle consulte ; un lien de suiveur changé envoie aussi `learner` à l’équipe de l’élève. Migration `20261218000300` (fonctions et déclencheurs du schéma `lingua_realtime`, aucune table ni droit nouveau).
 
@@ -458,7 +460,7 @@ Services : Identités (écoles, adhésions, référents, logo, accord), Apprenti
 - **Écoles (EVO-098)** : `/schools/search`, `POST /schools`, `/schools/mine`, demandes (`/schools/{id}/requests`, accepter, refuser, annuler), `POST /schools/join` (code), retrait, départ, `PUT /schools/{id}` (nom, description, couleur parmi 8), `/settings`, `/code`, `/principal`, référent d’un élève, `PUT /schools/{id}/logo` `{ photoId }` (image déposée par la route de la photo de profil ; null la retire) ; sans session : `/public/schools?q=` et `/public/schools/code/{code}` ; administration (droit délégable `schools.manage`) : `/admin/schools…` (suspendre, réactiver, supprimer, principal, retrait du logo). `CurrentProfile.school` : `MySchool { id, name, role, status, color, logoUrl }`. Inscription : `school` (`create`, `join`, `code`). Tous les professeurs de l’école suivent, conseillent et corrigent ses élèves ; seul le référent décide du parcours et du contrat (403 explicite sinon).
 - **Auteur des événements** : l’enveloppe porte `actor: { id }` (absent pour un traitement planifié) ; nouveau genre de sujet `school`.
 - **Journal « qui a fait quoi » (EVO-099)** : `GET /schools/{id}/journal`, `GET /admin/journal`, `GET /learners/{id}/history` (`JournalPage { entries, nextCursor }`) ; jamais le supra administrateur ; gardé 12 mois (purge par le traitement des notifications de Suivi) ; « Compte supprimé » à l’effacement.
-- **Camarades, fil, messages entre élèves (EVO-100)** : `/schools/{id}/classmates`, `/schools/{id}/wall` (publier, masquer), `/peers/threads`, `/peers/{learnerId}/messages`, `/peers/{learnerId}/read` ; jamais de message privé pour un élève de moins de 15 ans (409) ; signalement des cibles `wall_post` et `peer_message`. `ThreadMessage.authorSchoolName`. Temps réel : genres `school` et `peers`.
+- **Camarades, fil, messages entre élèves (EVO-100)** : `/schools/{id}/classmates`, `/schools/{id}/wall` (publier, masquer), `/peers/threads`, `/peers/{learnerId}/messages`, `/peers/{learnerId}/read` ; messages privés ouverts aux élèves de moins de 15 ans comme aux autres depuis le 22/12/2026 (EVO-129) ; signalement des cibles `wall_post` et `peer_message`. `ThreadMessage.authorSchoolName`. Temps réel : genres `school` et `peers`.
 - **Classement (EVO-101)** : `/schools/{id}/ranking?level=&period=progress|week` ; `GET|PUT /me/ranking { hidden }` (élève).
 - **Accord à l’analyse d’utilisation** : `CurrentProfile.analyticsConsent { granted, decidedAt }`, `PUT /me/analytics-consent { granted }`, `analyticsConsent` facultatif dans `PublicSignupRequest` et `SignupCompletionRequest` (faux par défaut). Sans accord, le compte est écarté des indicateurs de l’administration comme un compte de test (`testAccountsExcluded` compte désormais les deux) ; accord et date dans l’export.
 
@@ -562,6 +564,37 @@ Services : Apprentissage (manches, notation, records, défis, mot mystère, cart
 
 **Mise en production** : migrations `20270102000500` (jeux, défis, mot du jour, événements sans élève, temps réel `games`) et `20270102000600` (mémoire FSRS et réglages des cartes), puis `infra/pilot/db-grants.sql` ; Apprentissage avant Suivi (route interne des records, clôture des défis) et avant la passerelle et l’interface. Aucun secret ni tâche Cloud Scheduler nouveaux : `jobs/sync` (toutes les 15 minutes) clôt les défis. Retour arrière des cartes : variable `LINGUA_CARDS_SCHEDULER=sm2` d’Apprentissage (réglage `lingua.cards.scheduler`). Annoncer aux élèves le changement de mémorisation (texte dans le panneau « Réglages » des cartes et dans la carte « Nouveau » de « Mes cartes »).
 
+## Consignes en allemand, traduisibles (EVO-128)
+
+Services : Catalogue (stockage et vues), Apprentissage (séances, bibliothèque, langue des consignes), Évaluations (missions, modèles, corrigés), passerelle. Décisions du responsable produit du 22/12/2026 : choix au début de chaque cours (module), A1 en français et A2 à B2 en allemand par défaut, changeable à tout moment.
+
+- **Forme d’une consigne bilingue** : le champ existant garde le français ; sa version allemande est un champ voisin suffixé `De`, absent (ou `null`) quand il n’y en a pas : `prompt`/`promptDe` (questions de toutes les vues, `QuestionReview`, `DraftQuestion`, parties d’examen et de modèle), `hint`/`hintDe` (trous, vue et clé), `title`/`titleDe` (`DraftActivity`, `ActivityDetail`, `LibraryActivity`, définition de mission), `mission.oral|written.prompt`/`promptDe`, `description`/`descriptionDe` (leçon d’un exercice ou d’une mission, définition de mission) et `instructions`/`instructionsDe` (parties de bilan, d’examen de passage, d’examen blanc et de modèle). Pour un texte long (`descriptionDe`, `instructionsDe`), la version allemande ne porte que les paragraphes de tête (la consigne) : en allemand, ils remplacent les paragraphes de même rang du français, la suite (document à lire, rappel) est commune. Les explications et corrigés restent en français (ou bilingues dans leur texte aux niveaux B).
+- **Import** (`infra/content/import-content.mjs`, `consignes-lib.mjs`) : la convention des sources des niveaux B (« allemand [fr] français », « [fr?] ») est séparée en champ français et champ allemand ; les consignes françaises A1, A2 et des banques reçoivent leur allemand du dictionnaire `content/i18n/consignes-de/*.json`. Le Catalogue lit ces champs strictement : **il doit être déployé avant la prochaine importation** (un Catalogue antérieur refuse les champs `…De`).
+- **Langue des consignes** (Apprentissage) : `GET /learning/instruction-language` → `InstructionLanguages { general: auto|de|fr, scopes: { <module ou examen>: de|fr } }` ; `PUT /learning/instruction-language` `{ scope, language }` (scope vide : réglage général du profil ; identifiant d’un module, `exam-<niveau>` ou `mock-<niveau>` : choix propre, `auto` le retire). Défaut `auto` : A1 en français, A2 et plus en allemand.
+- **Effacement et export** : `learning.instruction_languages` **E** (supprimé avec le compte), exporté sous `instructionLanguages`.
+
+**Mise en production** : migrations `20261231000100` (Catalogue : `questions.prompt_de`, `activities.title_de`, `lessons.description_de`, nullables) et `20261231000200` (Apprentissage : `learning.instruction_languages`) ; déployer le Catalogue, Apprentissage et Évaluations avant de relancer l’import des contenus (`.travail/IMPORTER-TOUT.cmd`).
+
+## Messagerie complétée et groupes (EVO-129)
+
+Service : Suivi (messages, réactions, groupes), Médias (fichiers), passerelle. Mêmes routes pour les fils à deux (`/messages/threads/…`) et les groupes ; un message est désigné par son seul identifiant.
+
+- **« En train d’écrire »** : `POST /messages/typing` `{ learnerId, channel, followerId? }` (fil) ou `{ groupId }` (groupe) → 204, si l’appelant peut écrire (403 sinon). Signal temps réel `typing` `{ kind: "typing", conversation, user }` (conversation `<élève>/<canal>`, `<élève>/follower/<suiveur>` ou `group:<groupe>`) aux autres participants, au plus un toutes les 2,5 s par auteur (mémoire du service) ; aucune table, l’interface efface la mention 6 s après le dernier signal. Fonction `lingua_realtime.typing(uuid[], boolean, text, uuid)` (migration `20261229000100`).
+- **Réactions** : `PUT /messages/{messageId}/reaction` `{ emoji | null }` → `ReactionList { messageId, reactions: MessageReaction[] }` ; une par personne et par message (un autre émoji la remplace, null la retire), un seul émoji (400 sinon) ; il faut pouvoir écrire dans la conversation ; jamais sur un message supprimé ou masqué (404). `MessageReaction { emoji, count, mine, people }` (`people` : 12 noms au plus, l’appelant exclu ; un élève lit les autres élèves « Prénom N. » et l’administration « L’équipe »). Table `tracking.message_reactions` ; signal `messages` (fils) ou `groups`.
+- **Réponse à un message** : `replyTo` à l’envoi (message du même fil ou groupe, ni supprimé ni masqué, 404 sinon) ; `ThreadMessage.replyTo` et `GroupMessage.replyTo` : `ReplyPreview { id, authorName, preview, deleted }` (`deleted` : l’original n’existe plus, « Message supprimé »).
+- **Suppression** : `POST /messages/{messageId}/delete` `{}` → `{ id, deleted: true }`, par son auteur seulement (404 sinon), rejouable ; texte vidé (`deleted: true`), réactions et pièces jointes effacées, la ligne reste (accusés, indicateurs).
+- **Pièces jointes** : `POST /messages/attachments` `{ fileName, mimeType, size }` → 201 `AttachmentUpload { id, uploadUrl, maxBytes, mimeType, expiresAt }` (images JPEG, PNG, WebP, GIF ; PDF ; sons MP3, WAV, OGG, M4A, WebM ; documents Word, Excel, PowerPoint, OpenDocument, texte ; 10 Mo au plus ; 60 dépôts par 24 h) ; le navigateur dépose le fichier à `uploadUrl` (espace privé `linguacap-message-files`, jeton de session) ; `POST /messages/attachments/{attachmentId}/finalize` `{}` → `MessageAttachment { id, name, mimeType, size, kind: image|pdf|audio|document }` (type réel lu dans les octets, fin d’un PDF ; 422 avec la raison, fichier effacé) ; puis `attachments: [id]` (5 au plus) à l’envoi d’un message, le texte peut alors être vide. Lecture : `POST /messages/attachments/links` `{ ids }` → `{ links: [{ id, url, expiresAt }] }`, adresses signées de 5 minutes pour les pièces jointes des messages que l’appelant lit (les autres sont omises). Routes internes de Médias appelées par Suivi : `POST /v1/internal/media/message-files` (réservation), `/{id}/finalize`, `/attach` `{ ownerId, ids, ref }` (ref : identifiant d’envoi du message), `/read-urls` `{ ids }`, `/remove` `{ ownerId, ids }`.
+- **Groupes** (modèle générique, réutilisé par les classes d’EVO-120) : un groupe a un type (`group` libre ; `school` d’une école ; `class` d’une classe, seulement par la route interne), un nom (1 à 80 caractères), une image facultative (`photoUrl`), une référence facultative (`refId` : école ou classe), des membres avec un rôle (`owner` un seul, `admin`, `member` ; 60 au plus) ; un groupe tenu (`managed`) suit sa classe ou son école (ni ajout, ni retrait, ni nom, ni départ par l’interface, 409). Règles : on n’ajoute que ses contacts (`GET /groups/contacts`) — professeur : ses élèves référents, les élèves qu’il corrige, les membres actifs de son école ; élève : son professeur ou son correcteur, les professeurs de son école et ses camarades si l’école ouvre les messages entre élèves ; `school` : principal et professeurs de l’école, membres de l’école seulement ; jamais l’administration (elle lit un message signalé) ni un suiveur ; moins de 15 ans comme les autres. Dans un groupe libre, un membre qui n’est plus en lien avec le propriétaire lit sans écrire ; dans un groupe d’école, un membre sorti de l’école aussi.
+  - `GET /groups` → `GroupList { groups: GroupSummary[] }` (non-lus d’abord) ; `GroupSummary { id, kind, name, photoUrl, refId, managed, closed, role, memberCount, lastMessage, unread, createdAt }`.
+  - `POST /groups` `{ kind?: group|school, name, refId?, memberIds (1 à 59), clientId }` → 201 `GroupDetail` (rejoué : même groupe ; 20 créations par jour, 409) ; `GET /groups/{groupId}` → `GroupDetail { group, members: GroupMember[], canManage, canChangeRoles, canWrite, readOnlyReason }` (404 pour un non-membre).
+  - `PUT /groups/{groupId}` `{ name }` ; `PUT /groups/{groupId}/photo` `{ photoId | null }` (photo déposée par `POST /media/profile-photo`, attribuée au groupe par Médias, `PUT /v1/internal/media/profile-photos/group-images/{groupId}`) ; `POST /groups/{groupId}/members` `{ memberIds }` ; `POST /groups/{groupId}/members/{memberId}/remove` `{}` (propriétaire : tout membre ; administrateur : des membres) ; `PUT /groups/{groupId}/members/{memberId}` `{ role: admin|member|owner }` (propriétaire ; `owner` transmet la propriété) → `GroupDetail` ; `POST /groups/{groupId}/leave` `{}` → `{ left: true }` (un propriétaire qui part transmet son rôle à l’administrateur, sinon au membre le plus ancien ; le dernier ferme le groupe).
+  - `GET /groups/{groupId}/messages?before=&limit=` → `GroupPage { group, messages: GroupMessage[], nextBefore }` ; `POST /groups/{groupId}/messages` `{ text, clientId, replyTo?, attachments? }` → 201 `GroupMessage` (200 au rejeu ; 20 messages par 10 minutes) ; `POST /groups/{groupId}/read` `{ upTo }` → `{ unread }`. `GroupMessage { id, kind: text|event, event, authorId, authorName, authorRole, subjectId, subjectName, text, sentAt, mine, hidden, deleted, replyTo, reactions, readBy, readers, attachments }` ; événements `created`, `added`, `removed`, `left`, `renamed` (text : nouveau nom), `role` (text : nouveau rôle), `photo` (text : `changed` ou `removed`), `closed` ; `authorName` null pour un changement venu de la classe ou de l’école ; `readBy`, `readers` sur ses propres messages.
+  - **Route interne** (secret interne, jamais par la passerelle) : `PUT /v1/internal/tracking/groups/{kind}/{refId}` `{ name, ownerId, members: [{ id, role?, name?, accountRole?, photoUrl? }] }` → `{ groupId, created, added, removed }` : crée le groupe tenu (`kind` : `class` ou `school`) ou le renomme et le rouvre, remplace ses membres par la liste (événements `added` et `removed` sans auteur), `ownerId` propriétaire ; noms donnés retenus pour l’affichage ; rejouable. `POST /v1/internal/tracking/groups/{kind}/{refId}/close` `{}` → `{ closed }` (lecture seule, messages gardés). Java (dans Suivi) : `GroupStore.sync(kind, refId, name, ownerId, List<Wanted>)` et `GroupStore.close(kind, refId)`.
+- **Cloche, temps réel, signalement** : non-lus des groupes dans « Messages non lus » ; signal `groups` aux membres (messages, lectures, réactions, membres, nom, image) ; signalement `target.kind: group_message` `{ groupMessageId }` (membre du groupe, pas son propre message ; l’administration lit le texte entier et masque le message comme un message de fil). Pas de notification push pour un groupe dans cette version.
+- **Données et effacement** : `tracking.chat_groups`, `chat_group_members`, `chat_group_messages`, `message_reactions`, `message_attachments` ; `tracking.encouragements.reply_to_id`, `deleted_at`, `attachment_count` ; `tracking.reports.group_message_id` ; `media.message_files`, `message_file_grants`. Effacement d’un compte : réactions, pièces jointes, messages de groupe et adhésions **E** ; événements de groupe **A** (« Compte supprimé ») ; fichiers de `linguacap-message-files` **E** (listés par Médias, effacés par Identités). Export : `groups`, `groupMessages`.
+
+**Mise en production** : migrations `20261229000100` à `20261229000500`, puis `infra/pilot/db-grants.sql` ; déploiement Médias, Identités (espace ajouté à l’effacement), Suivi, passerelle, interface. **Nouvel appel Suivi → Médias** (pièces jointes, image d’un groupe) : poser `MEDIA_URL` sur `linguacap-tracking` et lui donner `roles/run.invoker` sur `linguacap-media` avant de publier Suivi.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.
@@ -569,3 +602,69 @@ Services : Apprentissage (manches, notation, records, défis, mot mystère, cart
 - La passerelle génère un `X-Request-Id` pour chaque appel relayé, le transmet aux services appelés et le renvoie au client.
 - Une évolution incompatible crée une nouvelle version de route ou de schéma. L'ancienne reste servie pendant le déploiement.
 - Toute nouvelle table déclare, dans le commentaire de sa migration, son sort à la suppression d'un compte (EVO-049) : **E** effacer la ligne (ou le fichier), **A** anonymiser (garder la ligne, vider les champs nommés), **G** garder tel quel (identifiants seulement, devenus orphelins). La route interne `POST /v1/internal/<service>/erasure` du service l'applique, et `GET /v1/internal/<service>/personal-data` l'exporte si la table porte des données de la personne. Elle reçoit aussi ses droits dans `infra/pilot/db-grants.sql` (avec `DELETE` si son sort est E).
+
+## Lot A : classes et ressources d'école partagées (EVO-120, EVO-126)
+
+Services : Identités (classes, membres, invariants avec les écoles, routes internes des cercles), Suivi (projection des
+classes, camarades et classement d'une classe, avis, journal), Apprentissage (ressources d'école, `currentLevel`),
+Médias (fichiers des ressources d'école), passerelle (`ClassRoutes`). Référence : `.travail/plan-classes-jeux.md` (hors
+dépôt), §1.3 et §2. Nom affiché : LinguaKlar ; les identifiants techniques (`linguacap-*`) ne changent pas.
+
+- **Classes (EVO-120)** : `GET /classes[?schoolId=&archived=true]` → `ClassList` ; `GET /classes/candidates?mode=target|reached&level=[&classId=]`
+  → `ClassCandidates { scope: { kind: school|teacher, schoolId }, learners, teachers }` (niveaux lus chez Apprentissage ;
+  `matches` : même niveau visé ou même niveau atteint) ; `POST /classes { name?, description?, mode, levelCode, learnerIds,
+  teacherIds?, clientId }` → 201 `ClassDetail` (200 et la même classe si `clientId` est rejoué) ; `GET|PUT /classes/{classId}`
+  (`{ name?, description?, levelCode?, ownerId? }`, 409 « Le niveau de cette classe suit celui de ses élèves. ») ;
+  `POST /classes/{classId}/members { learnerIds?, teacherIds? }` (idempotent), `…/members/{memberId}/remove {}` (jamais
+  le responsable), `…/archive {}`, `…/restore {}`. Un professeur membre actif d'une école active ne crée que des classes
+  de l'école (élèves : élèves actifs de l'école ; co-professeurs : ses professeurs) ; un professeur seul crée des classes
+  personnelles (ses élèves). Gestion : professeurs de la classe, principal de l'école, administration ; lecture : aussi les
+  professeurs de l'école. Plafonds (409) : 60 élèves, 5 professeurs, 10 classes actives par élève, 30 par responsable, 200
+  par école. Classe « par niveau atteint » : majorité stricte des élèves (`currentLevel`), recalculée à chaque ajout ou
+  retrait et par le traitement quotidien d'Identités (`classLevelsChanged`). `CurrentProfile.classCount`.
+- **Invariants** (Identités) : qui quitte l'école quitte ses classes d'école (`left_school`), le principal reprend celles
+  dont il était responsable (`owner_left`) ; un professeur seul qui crée ou rejoint une école y range ses classes
+  personnelles (`school_joined`, nom suffixé « (2) » s'il est pris) ; une école supprimée archive ses classes
+  (`school_deleted`, non rétablissables) ; la fin de l'accompagnement retire l'élève des classes personnelles de son ancien
+  professeur (`accompaniment_ended`).
+- **Pages d'une classe** (Suivi) : `GET /classes/{classId}/classmates` → `ClassClassmates` (un élève voit ses camarades en
+  « Prénom I. », sans ceux qui se sont retirés du classement ; le personnel voit tout, `hidden` marqué) ;
+  `GET /classes/{classId}/ranking?period=progress|week` → `ClassRanking` (forme du classement d'une école, `levels` vide ;
+  409 si l'école a désactivé son classement).
+- **Ressources d'école (EVO-126)** : `GET /learning/resources?scope=mine|school[&ownerId=]` ; `TeacherResource` gagne
+  `schoolId`, `shared`, `author`, `updatedBy`, `version`, `canEdit`, `canArchive`, `canShare` ; `POST /learning/resources`
+  accepte `shareWithSchool` (vrai par défaut pour un professeur membre d'une école ; rien n'est partagé d'office par la
+  migration) ; `PUT` exige `version` pour une ressource d'école (400 sans elle, 409 « Un autre professeur vient de modifier
+  cette ressource : rechargez-la avant de l’enregistrer. ») ; `POST …/{resourceId}/share {}`, `/unshare {}` (auteur ou
+  principal), `/duplicate {}` (copie personnelle, 201) ; `GET …/{resourceId}/history` → `ResourceHistory`. Tout professeur
+  actif de l'école lit, modifie, ajoute à un parcours et propose une ressource de l'école ; l'auteur qui a quitté l'école
+  n'y a plus accès. Les élèves lisent comme avant.
+- **Routes internes** (secret interne, non exposées) : Identités `GET /v1/internal/identity/circles/{userId}` →
+  `{ userId, role, school: { id, name, role, status } | null, classes: [{ id, name, schoolId, role, levelCode, mode }] }` ;
+  `POST /v1/internal/identity/circles/members { viewerId, scope: { kind: class|school, id } }` →
+  `{ scope: { kind, id, name, schoolId, levelCode }, viewerRole, members: [{ id, role, shortName, displayName, photoUrl }] }`
+  (403 non-membre, l'administration lit tout ; 404 périmètre inconnu ou classe archivée ; 409 école suspendue ; 2 000 au
+  plus) ; `POST /v1/internal/identity/circles/check { viewerId, otherIds ≤ 200 }` → `{ shared: [{ id, school, classIds }] }`
+  (seuls les comptes qui partagent l'école ou une classe active). Apprentissage : `POST /v1/internal/learning/progress`
+  ajoute `currentLevel`. Médias : `POST /v1/internal/media/resource-files/school { fileIds, schoolId | null }` → `{ updated }`.
+- **Événements** (Identités, sujet `class`, `data.by` ; `learner_id` : l'élève concerné) : `identity.class_created`,
+  `identity.class_updated { fields, ownerId?, reason? }`, `identity.class_member_added { memberId, role, schoolId,
+  className }`, `identity.class_member_removed { memberId, role, reason: removed|left_school|accompaniment_ended|account_erased }`,
+  `identity.class_level_changed { from, to, mode, memberIds }`, `identity.class_archived { reason, learnerIds }`,
+  `identity.class_restored`. Avis de Suivi, catégorie masquable `class` (13 masquées au plus) : `class_added`,
+  `class_level_changed`, `class_archived` ; jamais à l'auteur, aucun avis à un retrait. Journal : création, ajout, retrait,
+  niveau, responsable, archivage, rétablissement.
+- **Temps réel** : genre `classes` (`identity.classes`, `identity.class_members`, `tracking.classes`,
+  `tracking.class_members`) ; `lingua_realtime.class_audience(uuid)` (membres d'une classe) pour les autres lots ;
+  ressources : genre `resources` aussi aux professeurs de l'école d'une ressource partagée.
+- **Effacement et export** : `identity.class_members` et `tracking.class_members` **E** ; `identity.classes` et
+  `tracking.classes` **G** (classe d'école reprise par le principal, classe personnelle archivée `owner_erased`,
+  description vidée) ; `learning.teacher_resource_revisions` **E** avec une ressource personnelle, **G** pour une ressource
+  d'école, noms figés « Compte supprimé » (**A**) ; ressource d'école et son fichier (`media.teacher_files.school_id`)
+  **G**. Export : `classes` (Identités), `teacherResourceRevisions` (Apprentissage).
+
+**Mise en production** : migrations `20270101000100` (classes d'Identités), `20270101000200` (projection de Suivi et
+`class_audience`), `20270101000300` (ressources d'école : colonnes, historique amorcé, temps réel) et `20270101000400`
+(fichiers d'école), puis `infra/pilot/db-grants.sql` ; déploiement Apprentissage et Médias, Identités, Suivi, puis
+passerelle et interface. Aucun secret ni tâche Cloud Scheduler nouveaux (le traitement quotidien existant d'Identités
+recalcule les niveaux).

@@ -193,7 +193,10 @@ final class JournalRules {
                 && actor.equals(learnerId)) {
             return false;
         }
-        // Départ d'une école à l'effacement du compte : traitement, pas une action de la personne.
+        // Départ d'une école ou d'une classe (EVO-120) à l'effacement du compte : traitement, pas une action de la personne.
+        if ("identity.class_member_removed".equals(type) && "account_erased".equals(data.path("reason").asText())) return false;
+        // Le responsable entre dans la classe qu'il crée : la création suffit au journal.
+        if ("identity.class_member_added".equals(type) && actor.equals(uuid(data, "memberId"))) return false;
         return !("identity.school_member_left".equals(type) && "account_deleted".equals(data.path("reason").asText()));
     }
 
@@ -254,6 +257,37 @@ final class JournalRules {
             case "identity.account_activated" -> {
                 return self ? "a activé son compte" : "a validé une inscription";
             }
+            // EVO-120 : classes (nom de la classe entre guillemets, jamais d'autre texte saisi).
+            case "identity.class_created" -> {
+                return "a créé la classe " + ClassNotices.label(data);
+            }
+            case "identity.class_member_added" -> {
+                return ("teacher".equals(data.path("role").asText()) ? "a ajouté un professeur à la classe "
+                        : "a ajouté un élève à la classe ") + ClassNotices.label(data);
+            }
+            case "identity.class_member_removed" -> {
+                String reason = data.path("reason").asText();
+                String label = ClassNotices.label(data);
+                if ("left_school".equals(reason)) return "a retiré un membre parti de l’école de la classe " + label;
+                if ("accompaniment_ended".equals(reason)) return "a retiré de la classe " + label + " un élève qu’il ne suit plus";
+                return "a retiré un membre de la classe " + label;
+            }
+            case "identity.class_updated" -> {
+                String reason = data.path("reason").asText();
+                if ("school_joined".equals(reason)) return "a rattaché la classe " + ClassNotices.label(data) + " à l’école";
+                boolean owner = data.path("fields").isArray() && data.path("fields").toString().contains("\"ownerId\"");
+                return owner ? "a confié la classe " + ClassNotices.label(data) + " à un autre professeur"
+                        : "a modifié la classe " + ClassNotices.label(data);
+            }
+            case "identity.class_level_changed" -> {
+                return "a changé le niveau de la classe " + ClassNotices.label(data) + " : " + data.path("to").asText("");
+            }
+            case "identity.class_archived" -> {
+                return "a archivé la classe " + ClassNotices.label(data);
+            }
+            case "identity.class_restored" -> {
+                return "a rétabli la classe " + ClassNotices.label(data);
+            }
             // EVO-111 : effets de l'approbation d'une demande « Devenir professeur ».
             case "identity.role_changed" -> {
                 return "teacher_application".equals(data.path("cause").asText())
@@ -294,6 +328,11 @@ final class JournalRules {
             case "identity.school_member_joined", "identity.school_member_left", "identity.school_request_created",
                  "identity.school_request_refused", "identity.school_request_cancelled" -> uuid(data, "memberId");
             case "identity.school_principal_changed" -> uuid(data, "to");
+            // EVO-120 : membre d'une classe ajouté ou retiré, nouveau responsable.
+            case "identity.class_member_added", "identity.class_member_removed" -> uuid(data, "memberId");
+            case "identity.class_updated" -> uuid(data, "ownerId");
+            case "identity.class_created", "identity.class_level_changed", "identity.class_archived",
+                 "identity.class_restored" -> null;
             // EVO-104 : le compte concerné est le professeur invité (null tant que son compte n'est pas ouvert).
             case "identity.school_teacher_invitation_created", "identity.school_teacher_invitation_resent",
                  "identity.school_teacher_invitation_cancelled", "identity.school_teacher_invitation_accepted",
@@ -312,10 +351,11 @@ final class JournalRules {
         return target != null && target.equals(learnerId) ? null : target;
     }
 
-    /** Élève concerné : celui de l'enveloppe, sinon le membre élève d'un événement d'école. */
+    /** Élève concerné : celui de l'enveloppe, sinon le membre élève d'un événement d'école ou de classe. */
     static UUID learner(String type, JsonNode data, UUID learnerId) {
         if (learnerId != null) return learnerId;
-        if (type.startsWith("identity.school_") && "learner".equals(data.path("role").asText())) return uuid(data, "memberId");
+        if ((type.startsWith("identity.school_") || type.startsWith("identity.class_member_"))
+                && "learner".equals(data.path("role").asText())) return uuid(data, "memberId");
         return null;
     }
 

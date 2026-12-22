@@ -286,6 +286,8 @@ class TrackingSync {
     void apply(Connection connection, Event event) throws SQLException {
         JsonNode data = event.data();
         SchoolStore.apply(connection, event);
+        // EVO-120 : classes projetées (membres, niveau, état), après les écoles.
+        ClassStore.apply(connection, event);
         if (event.type().startsWith("identity.")) return;
         UUID enrollmentId = data.hasNonNull("enrollmentId") ? UUID.fromString(data.path("enrollmentId").asText()) : null;
         if (enrollmentId == null || event.learnerId() == null) return;

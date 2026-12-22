@@ -3,6 +3,7 @@ package org.linguacap.identity;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -36,6 +37,42 @@ class LearnerPaths {
         }
         JsonNode body = result.body();
         return new Levels(level(body.path("currentLevel")), level(body.path("targetLevel")));
+    }
+
+    /**
+     * Niveaux en cours et visés des élèves qui ont un parcours en cours (EVO-120 : propositions des classes et niveau
+     * qui suit la majorité), par la route interne POST /v1/internal/learning/progress, par lots de 500 ; un élève sans
+     * parcours en cours est absent. null si Apprentissage ne répond pas (les classes gardent leur niveau).
+     */
+    Map<UUID, Levels> progress(UUID actorId, java.util.Collection<UUID> learnerIds, String requestId) {
+        List<UUID> ids = List.copyOf(new java.util.LinkedHashSet<>(learnerIds));
+        Map<UUID, Levels> found = new java.util.HashMap<>();
+        for (int from = 0; from < ids.size(); from += 500) {
+            List<String> batch = ids.subList(from, Math.min(ids.size(), from + 500)).stream().map(UUID::toString).toList();
+            ServiceClient.Result result;
+            try {
+                result = services.exchange(learning, "/v1/internal/learning/progress", "POST", actorId,
+                        Map.of("learnerIds", batch), "", "", false, requestId);
+            } catch (RuntimeException error) {
+                LOG.warnf("Learning progress unavailable (%s)", error.getClass().getSimpleName());
+                return null;
+            }
+            JsonNode body = result.body();
+            JsonNode items = body == null ? null : body.isArray() ? body : body.path("items");
+            if (result.status() != 200 || items == null || !items.isArray()) {
+                LOG.warnf("Learning progress returned HTTP %d", result.status());
+                return null;
+            }
+            for (JsonNode item : items) {
+                try {
+                    found.put(UUID.fromString(item.path("learnerId").asText()),
+                            new Levels(level(item.path("currentLevel")), level(item.path("targetLevel"))));
+                } catch (IllegalArgumentException ignored) {
+                    // Entrée illisible : ignorée.
+                }
+            }
+        }
+        return found;
     }
 
     /** Clôt les parcours ouverts d'un élève devenu professeur ; faux si Apprentissage ne répond pas (rejoué ensuite). */

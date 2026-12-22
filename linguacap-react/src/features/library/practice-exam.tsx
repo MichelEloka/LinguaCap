@@ -16,6 +16,7 @@ import { requestApi } from '../../integration/api';
 import type { PracticeExamReview, PracticeViewReview } from '../../integration/practice';
 import { competenceLabels, examKindLabels, type PracticePart, type PracticeView } from '../../integration/v2';
 import { BilingualText, germanOf } from '../pilot/bilingual';
+import { ConsigneChoice, ConsigneLanguageProvider, ConsigneText, useConsigneScope } from '../pilot/consignes';
 import { LessonContent } from '../pilot/LessonContent';
 import { QuestionCard } from '../pilot/study-question';
 import { ReviewCard } from '../pilot/study-review';
@@ -118,6 +119,8 @@ export function PracticeExamPage({ token }: { token: string }) {
   const timer = useRef<number | undefined>(undefined);
   const submitKey = useRef<string | null>(null);
   const id = encodeURIComponent(attemptId);
+  // Langue des consignes (EVO-128) : choix propre aux bilans d'entraînement du niveau, sinon profil ou défaut du niveau.
+  const consigne = useConsigneScope(token, exam ? `bilan-${exam.levelCode.toLowerCase()}` : null, exam?.levelCode);
 
   useEffect(() => {
     let active = true;
@@ -241,7 +244,9 @@ export function PracticeExamPage({ token }: { token: string }) {
           ]} />
         </div>
       </header>
+      {exam.status === 'in_progress' && <ConsigneChoice state={consigne} label="cet entraînement" />}
 
+      <ConsigneLanguageProvider language={consigne.language}>
       {result ? (
         <div className="px-result">
           {errorBox}
@@ -338,12 +343,16 @@ export function PracticeExamPage({ token }: { token: string }) {
                     ? <Badge tone={done === part.questions.length ? 'green' : 'neutral'}>{done === part.questions.length ? <><Check size={13} strokeWidth={2.25} aria-hidden="true" /> Complète</> : `${done}/${part.questions.length}`}</Badge>
                     : <Badge tone="violet">Auto-entraînement</Badge>}
                 </header>
-                {part.instructions && <div className="px-instructions"><LessonContent text={part.instructions} compact /></div>}
+                {part.instructions && (
+                  <div className="px-instructions">
+                    <ConsigneText fr={part.instructions} de={part.instructionsDe} render={(text) => <LessonContent text={text} compact />} />
+                  </div>
+                )}
                 <PartMedia part={part} exam={exam} />
                 {graded ? (
                   <div className="px-questions">
                     {part.questions.map((question, position) => (
-                      <QuestionCard key={question.id} index={position} prompt={question.prompt} name={`${part.id}-${question.id}`}
+                      <QuestionCard key={question.id} index={position} prompt={question.prompt} promptDe={question.promptDe} name={`${part.id}-${question.id}`}
                         options={question.options.map((option) => ({ id: option.id, text: option.label }))}
                         value={exam.answers[part.id]?.[question.id]} missing={missing.includes(`${part.id}/${question.id}`)}
                         onChoose={(optionId) => answer(part, question.id, optionId)} />
@@ -392,6 +401,7 @@ export function PracticeExamPage({ token }: { token: string }) {
         </Dialog>
       )}
       {exam.status === 'submitted' && !result && <Callout tone="success" title="Entraînement remis"><CheckCircle2 size={14} aria-hidden="true" /> Le score sera bientôt disponible.</Callout>}
+      </ConsigneLanguageProvider>
     </div>
   );
 }

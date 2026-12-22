@@ -227,7 +227,8 @@ const learnerToken = await followInvitation(email);
   // Refus : compte effacé aussitôt, invitation retirée de la liste du professeur, décision émise pour son avis.
   const refusedEmail = `eleve-refuse-${suffix}@example.org`;
   const refusedInvite = await post('/invitations', teacher.token, { email: refusedEmail, displayName: 'Élève refusé', role: 'learner' }, 201);
-  await followInvitation(refusedEmail);
+  // Le compte invité naît à sa première ouverture de l'appli (comme pour l'élève validé ci-dessus) : /me d'abord.
+  await api('/me', await followInvitation(refusedEmail));
   const refusedReview = await invitedSignup(refusedEmail);
   assert.ok(refusedReview, 'Second compte invité dans les demandes');
   await post(`/admin/signups/${refusedReview.id}/reject`, admin.token, {}, 400);
@@ -1058,6 +1059,13 @@ console.log('Recette des évaluations réussie · bilan corrigé immédiatement,
 // --- Suivi : événements, alertes, relance, reprise et clôture (incrément 7) -------------------------------
 const trackingJobs = process.env.LINGUACAP_SMOKE_TRACKING ?? 'http://127.0.0.1:8086';
 const internalSecret = readFileSync(join(tmpdir(), 'linguacap-recette-secret'), 'utf8').trim();
+/** EVO-129 : un tiers ne lit ni n'écrit dans un groupe (404, sans rien révéler, ou 403). */
+const expectRefused129 = async (raw, path, token) => {
+  const read = await raw(path, token);
+  assert.ok([403, 404].includes(read.status), `GET ${path} refusé (${read.status})`);
+  const write = await raw(path, token, { method: 'POST', body: { text: 'Bonjour', clientId: randomUUID() } });
+  assert.ok([403, 404].includes(write.status), `POST ${path} refusé (${write.status})`);
+};
 const runJob = async (kind = 'sync', { allowErrors = false } = {}) => {
   const result = await json(`${trackingJobs}/v1/internal/tracking/jobs/${kind}`, {
     method: 'POST', headers: { 'X-Linguacap-Internal': internalSecret } });
@@ -1302,6 +1310,9 @@ console.log('Recette des comptes réussie · premier admin, invitations, réémi
 // --- Contenus A1, A2, B1 (et B2) : import, publication, parcours intensif accompagné et parcours autonome (incrément 9) ---
 const { importContent } = await import('../content/import-content.mjs');
 const { availableLevels, loadLevel, loadPlacement } = await import('../content/content-lib.mjs');
+// EVO-128 : forme importée d'une consigne (français dans prompt, allemand dans promptDe).
+const { consigneFields } = await import('../content/consignes-lib.mjs');
+const importedPrompt = (source) => consigneFields('prompt', source.prompt);
 // Cours B, phase 2 : dès que content/de/b2 est construit (génération G2), le B2 est importé et publié comme les autres
 // niveaux ; avant, il reste au catalogue en brouillon et les attentes « B2 non publié » s'appliquent.
 const hasB2 = availableLevels().includes('b2');
@@ -1365,8 +1376,12 @@ for (const activity of b1Missions) {
   assert.ok([4, 5].includes(criteria.length) && criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0) === 20,
     `Mission ${activity.id} : grille de 4 ou 5 critères sur 20 points`);
 }
+// EVO-128 : la convention « allemand [fr] français » des sources est séparée à l'import (prompt français, promptDe allemand).
 for (const activity of b1Document.modules.flatMap((module) => module.activities).filter((item) => item.kind === 'exercise')) {
-  for (const question of activity.questions) assert.ok(question.prompt.includes(' [fr] '), `${activity.id}/${question.id} : énoncé bilingue au catalogue`);
+  for (const question of activity.questions) {
+    assert.ok(question.promptDe && !question.prompt.includes('[fr]') && !question.promptDe.includes('[fr'),
+      `${activity.id}/${question.id} : énoncé bilingue au catalogue (prompt et promptDe, sans marqueur)`);
+  }
 }
 // B2 au format 5 (phase 2) : position 4 après le B1 prérequis, consignes en allemand avec aide française repliée ([fr?],
 // jamais [fr]), missions plus longues (écrit de 1 500 à 3 000 caractères, oral de 120 à 300 s) notées sur grille.
@@ -1395,9 +1410,9 @@ if (hasB2) {
     if (oral) assert.ok(oral.maxSeconds >= 120 && oral.maxSeconds <= 300, `Mission ${activity.id} : oral B2 de ${oral.maxSeconds} s`);
   }
   for (const activity of b2Document.modules.flatMap((module) => module.activities).filter((item) => item.kind === 'exercise')) {
-    for (const question of activity.questions) if (question.prompt.includes(' [fr?] ')) b2FoldedPrompts++;
+    for (const question of activity.questions) if (question.promptDe && !question.prompt.includes('[fr?]')) b2FoldedPrompts++;
   }
-  assert.ok(b2FoldedPrompts > 0, 'Des énoncés B2 portent l’aide française repliée [fr?]');
+  assert.ok(b2FoldedPrompts > 0, 'Des énoncés B2 portent leur version allemande (promptDe), aide française séparée (EVO-128)');
   assert.deepEqual(loadPlacement().tiers.map((tier) => tier.code), ['A1', 'A2', 'B1', 'B2'],
     'Le test de niveau livré avec le B2 a son palier B2 (content/de/placement/placement.json)');
 }
@@ -1502,7 +1517,23 @@ const a1Replanned = await post(goalPath(a1Course.id, 'proposal/validate'), teach
 assert.ok(a1Replanned.supersededSessions >= 1 && !a1Replanned.sessions.some((session) => session.id === a1Late.id),
   'La séance en retard est replanifiée');
 assert.equal(a1Replanned.sessions.filter((session) => session.status === 'completed').length, 2, 'Les séances faites restent acquises');
-const a1Sheet = await api(`/tracking/learners/${a1Learner.id}`, teacher.token);
+// Numéros des séances après une replanification (EVO-131) : en base, la révision en cours reste numérotée après les
+// séances écartées ; l'élève et son référent voient pourtant 1, 2, 3… sans trou (planning, accueil, séance lue seule).
+{
+  const numbers = (sessions) => sessions.map((session) => session.position).sort((a, b) => a - b);
+  const expected = a1Replanned.sessions.map((_, index) => index + 1);
+  assert.deepEqual(numbers(a1Replanned.sessions), expected, 'Planning validé : séances numérotées sans trou');
+  assert.deepEqual(numbers((await api('/learning/enrollment', a1Learner.token)).sessions), expected, 'Accueil de l’élève : 1 à N');
+  assert.ok(Number(localQuery(local.container, `select max(position) from learning.sessions
+    where enrollment_id = '${a1Course.id}' and superseded_at is null;`)) > expected.length, 'En base, le numéro enregistré saute les séances écartées');
+  const next = [...a1Replanned.sessions].sort((a, b) => a.position - b.position).find((session) => session.status !== 'completed');
+  assert.equal(next.position, 3, 'Après deux séances faites, la suivante est la séance 3');
+  assert.equal((await api(`/learning/sessions/${next.id}`, a1Learner.token)).session.position, 3, 'Séance lue seule : même numéro');
+  assert.equal((await api(`/learning/sessions/${next.id}`, teacher.token)).session.position, 3, 'Le référent voit le même numéro');
+  console.log('Recette « numéros des séances » (EVO-131) réussie · 1 à N sans trou après une replanification, accueil, '
+    + 'séance lue seule, référent.');
+}
+const a1Sheet =await api(`/tracking/learners/${a1Learner.id}`, teacher.token);
 assert.ok(a1Sheet.results.filter((grade) => grade.kind !== 'diagnostic').length >= 1, 'Les résultats apparaissent dans la fiche');
 
 // A2 autonome : prérequis par le diagnostic, planning validé par l'élève, séance, bilan puis examen blanc corrigés.
@@ -2041,7 +2072,8 @@ console.log('Recette V4 réussie · corrigé par question sans fuite, quiz refus
 // existe (phase 2, section suivante), sinon il reste au catalogue en brouillon ; le niveau de démonstration C1 de la
 // recette a été retiré à la fin de la section des évaluations.
 const codesOf = (levels) => levels.map((level) => level.code);
-const glossedB1 = (prompt) => prompt.includes(' [fr] ') && !prompt.includes('[fr?]');
+// EVO-128 : énoncé B1 servi en français (prompt) avec sa version allemande (promptDe), sans marqueur.
+const glossedB1 = (question) => Boolean(question.promptDe) && !question.prompt.includes('[fr') && !question.promptDe.includes('[fr');
 
 // 1. Route publique : sans session, niveaux publiés seulement, dans l'ordre des positions, mise en cache cinq minutes.
 const publicResponse = await fetch(`${gateway}/api/v1/public/languages`, { signal: AbortSignal.timeout(12_000) });
@@ -2122,8 +2154,9 @@ for (const module of readerB1.modules) {
     assertNoLeak([served], `Bibliothèque B1 (${item.id})`);
     const source = contentActivities.get(item.id);
     for (const question of served.questions) {
-      assert.equal(question.prompt, source.questions.find((entry) => entry.id === question.id).prompt, `${item.id}/${question.id} : énoncé transmis tel quel`);
-      assert.ok(glossedB1(question.prompt), `${item.id}/${question.id} : consigne allemande et traduction [fr]`);
+      const expected = importedPrompt(source.questions.find((entry) => entry.id === question.id));
+      assert.deepEqual([question.prompt, question.promptDe], [expected.prompt, expected.promptDe], `${item.id}/${question.id} : énoncé transmis tel qu'importé`);
+      assert.ok(glossedB1(question), `${item.id}/${question.id} : consigne allemande et traduction française`);
       glossedPrompts++;
     }
     if (served.kind === 'mission') {
@@ -2175,7 +2208,7 @@ for (const session of b1Plan.sessions) {
   const before = await api(`/learning/sessions/${session.id}`, b1Learner.token);
   if (before.activities.some((activity) => activity.kind === 'assessment')) continue;
   for (const activity of before.activities) {
-    for (const question of activity.questions ?? []) assert.ok(glossedB1(question.prompt), `Séance B1 : ${activity.id}/${question.id} bilingue`);
+    for (const question of activity.questions ?? []) assert.ok(glossedB1(question), `Séance B1 : ${activity.id}/${question.id} bilingue`);
   }
   const worked = await workSession(session.id, b1Learner.token);
   assert.equal(worked.session.status, 'completed', `Séance B1 ${session.id} terminée`);
@@ -2335,10 +2368,11 @@ if (hasB2) {
       assertNoLeak([served], `Bibliothèque B2 (${item.id})`);
       const source = contentActivities.get(item.id);
       for (const question of served.questions) {
-        assert.equal(question.prompt, source.questions.find((entry) => entry.id === question.id).prompt, `${item.id}/${question.id} : énoncé transmis tel quel`);
-        assert.ok(noBesideGloss(question.prompt), `${item.id}/${question.id} : au B2, aide repliée [fr?] et jamais [fr]`);
+        const expected = importedPrompt(source.questions.find((entry) => entry.id === question.id));
+        assert.deepEqual([question.prompt, question.promptDe], [expected.prompt, expected.promptDe], `${item.id}/${question.id} : énoncé transmis tel qu'importé`);
+        assert.ok(noBesideGloss(question.prompt), `${item.id}/${question.id} : au B2, jamais [fr]`);
         servedB2++;
-        if (question.prompt.includes(' [fr?] ')) foldedB2++;
+        if (question.promptDe) foldedB2++;
       }
       if (served.kind === 'mission') {
         const grid = served.mission?.criteria ?? [];
@@ -5019,6 +5053,22 @@ const v4AssertResult = (attempt, format) => {
   await api('/tests/overview', tester.token, { status: 403 });
   assert.ok(todoCount(await bell(admin.token), 'tests') >= 1, 'Compte « tests » dans la cloche de l’administration');
 
+  // EVO-133 : qui a marqué quoi. Verdict courant du testeur nommé et daté ; historique : « Ne marche pas » du testeur
+  // puis « à retester » signé de l'administrateur qui a corrigé ; réservé à l'administration ; fonctionnalité hors motif refusée par la passerelle (404).
+  {
+    const marks = await api(`/tests/features/${encodeURIComponent(feature)}/results`, admin.token);
+    const current = marks.results.find((item) => item.tester.id === tester.id);
+    assert.deepEqual([marks.featureId, current?.verdict, Boolean(current?.tester.name), Boolean(Date.parse(current?.updatedAt))],
+      [feature, 'retest', true, true], 'Verdict courant nommé et daté');
+    const changes = marks.history.filter((item) => item.tester.id === tester.id).map((item) => [item.verdict, item.changedBy?.id ?? null]);
+    assert.deepEqual(changes.slice(0, 2), [['retest', admin.id], ['ko', tester.id]], 'Historique : à retester par l’administrateur, marque du testeur');
+    assert.ok((await api(`/tests/features/${encodeURIComponent(working)}/results`, admin.token)).history
+      .some((item) => item.tester.id === tester.id && item.verdict === 'ok'), '« Ça marche » dans l’historique');
+    await api(`/tests/features/${encodeURIComponent(feature)}/results`, tester.token, { status: 403 });
+    await api('/tests/features/vitrine.langues/results', admin.token, { status: 404 });
+    console.log('Recette « qui a marqué quoi » (EVO-133) réussie · verdict nommé et daté, historique avec l’auteur du « à retester ».');
+  }
+
   // 8. Invitation d'un professeur testeur : compte de test et testeur ; inviteur non testeur : vrai compte.
   const testerTeacher = await createStaff('v5-prof-testeur', 'teacher');
   await put('/me/teacher-profile', testerTeacher.token, { languages: ['de'], levels: ['A1', 'A2'], gradingDelayHours: 48, maxLearners: 10,
@@ -5386,10 +5436,11 @@ const v4AssertResult = (attempt, format) => {
   await done(`/learners/${young.id}/under-15`, colleague.token, { under15: true, parentalConsent: true }, 'PUT');
   const school = `/schools/${schoolId}`;
 
-  // 2. Camarades : membres seulement ; « Prénom I. » ; l'élève de moins de 15 ans est un camarade sans message privé.
+  // 2. Camarades : membres seulement ; « Prénom I. » ; l'élève de moins de 15 ans est un camarade comme les autres, à qui
+  // l'on écrit (décision du 22/12/2026, EVO-129 : mêmes droits sociaux).
   const classmates = await eventually(async () => {
     const list = (await api(`${school}/classmates`, lea.token)).classmates;
-    assert.equal(list.find((item) => item.learnerId === young.id)?.canMessage, false, 'Moins de 15 ans projeté');
+    assert.equal(list.find((item) => item.learnerId === young.id)?.canMessage, true, 'Moins de 15 ans : message privé ouvert');
     return list;
   });
   assert.deepEqual(new Set(classmates.map((item) => item.learnerId)), new Set([lea.id, nora.id, young.id]));
@@ -5429,7 +5480,8 @@ const v4AssertResult = (attempt, format) => {
   assert.equal((await api(`${school}/wall`, principal.token)).posts.find((item) => item.id === wallPost.id)?.text, wallBody.text,
     'Les professeurs de l’école lisent la publication masquée');
 
-  // 5. Messages entre élèves : deux élèves de 15 ans ou plus ; 409 explicite si l'un des deux a moins de 15 ans.
+  // 5. Messages entre élèves : deux élèves de 15 ans ou plus, puis avec l'élève de moins de 15 ans (mêmes droits depuis le
+  // 22/12/2026, EVO-129).
   const peerBody = { text: 'On révise ensemble samedi ?', clientId: randomUUID() };
   const peerMessage = await post(`/peers/${nora.id}/messages`, lea.token, peerBody, 201);
   assert.equal((await post(`/peers/${nora.id}/messages`, lea.token, peerBody, 200)).id, peerMessage.id, 'Message rejoué');
@@ -5439,12 +5491,12 @@ const v4AssertResult = (attempt, format) => {
   assert.equal((await api(`/peers/${lea.id}/messages`, nora.token)).messages.at(-1)?.text, peerBody.text);
   const toYoung = await raw(`/peers/${young.id}/messages`, lea.token, { method: 'POST',
     body: { text: 'Salut', clientId: randomUUID() } });
-  assert.deepEqual([toYoung.status, toYoung.body?.message], [409,
-    'Cet élève a moins de 15 ans : les messages privés ne lui sont pas ouverts.']);
+  assert.equal(toYoung.status, 201, 'Message à un élève de moins de 15 ans');
   const fromYoung = await raw(`/peers/${lea.id}/messages`, young.token, { method: 'POST',
     body: { text: 'Salut', clientId: randomUUID() } });
-  assert.deepEqual([fromYoung.status, fromYoung.body?.message], [409,
-    'Les messages privés entre élèves ne sont pas ouverts aux élèves de moins de 15 ans.']);
+  assert.equal(fromYoung.status, 201, 'Message d’un élève de moins de 15 ans');
+  assert.ok((await api('/peers/threads', young.token)).threads.some((item) => item.learnerId === lea.id && item.canWrite),
+    'Conversation ouverte pour l’élève de moins de 15 ans');
   await expectStatus(`/peers/${outsider.id}/messages`, lea.token, 403, { method: 'POST',
     body: { text: 'Salut', clientId: randomUUID() } });
   await expectStatus('/peers/threads', colleague.token, 403);
@@ -5495,7 +5547,7 @@ const v4AssertResult = (attempt, format) => {
       'Supra administrateur absent du journal');
   }
   console.log('Recette des écoles (Suivi) réussie · camarades et classement réservés aux membres (retrait du classement), fil '
-    + '(rejeu, masquage), messages entre élèves (409 pour un élève de moins de 15 ans, signalement lu par l’administration), '
+    + '(rejeu, masquage), messages entre élèves (ouverts aux moins de 15 ans, signalement lu par l’administration), '
     + 'message d’un professeur de l’école signé de l’école, journal de l’école, historique et journal de l’administration, '
     + 'supra administrateur absent.');
 }
@@ -5871,7 +5923,8 @@ const v6School = async (principal, label) => {
     update tracking.presence set active_at = null where user_id = '${admin.id}';`);
   const pushEmail = `eleve-push-${suffix}@example.org`;
   await post('/invitations', teacher.token, { email: pushEmail, displayName: 'Élève push', role: 'learner' }, 201);
-  await followInvitation(pushEmail);
+  // Le compte invité naît à sa première ouverture de l'appli : /me d'abord, puis l'annonce de la demande.
+  await api('/me', await followInvitation(pushEmail));
   await runJob('notifications');
   const announced = Number(localQuery(local.container, `select
     (select count(*) from tracking.push_queue where recipient_id = '${admin.id}' and kind = 'todo_signups')
@@ -6408,12 +6461,370 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'référent et administration, refus d’un tiers, contrôles.');
 }
 
+// --- Consignes en allemand, traduisibles (EVO-128) ----------------------------------------------------------------------
+// Langue des consignes de l'élève (réglage général, choix par cours, refus) ; consignes A1 importées avec leur version
+// allemande (dictionnaire content/i18n/consignes-de) au catalogue et dans la bibliothèque ; titres et consignes d'exercice.
+{
+  const reader = await createAccount('consignes', 'learner', teacher.id);
+  localSql(local.container, `update identity.profiles set language_id = 'de' where id = '${reader.id}';`);
+  const route = '/learning/instruction-language';
+  assert.deepEqual(await api(route, reader.token), { general: 'auto', scopes: {} }, 'Langue des consignes : selon le niveau par défaut');
+  assert.deepEqual(await put(route, reader.token, { language: 'de' }), { general: 'de', scopes: {} }, 'Réglage général : allemand');
+  assert.deepEqual(await put(route, reader.token, { scope: 'a1-hallo', language: 'fr' }), { general: 'de', scopes: { 'a1-hallo': 'fr' } },
+    'Choix propre au cours a1-hallo');
+  assert.deepEqual(await put(route, reader.token, { scope: 'exam-a2', language: 'de' }),
+    { general: 'de', scopes: { 'a1-hallo': 'fr', 'exam-a2': 'de' } }, 'Choix propre aux examens A2');
+  assert.deepEqual(await put(route, reader.token, { scope: 'a1-hallo', language: 'auto' }), { general: 'de', scopes: { 'exam-a2': 'de' } },
+    'auto retire le choix du cours');
+  await put(route, reader.token, { scope: 'A1 Hallo', language: 'de' }, 400);
+  await put(route, reader.token, { language: 'en' }, 400);
+  assert.deepEqual(await api(route, reader.token), { general: 'de', scopes: { 'exam-a2': 'de' } }, 'Choix relus sur un autre appareil');
+
+  const a1Document = await api(`/catalogue/versions/${trackA1.versionId}`, staffToken);
+  const a1Activities = a1Document.modules.flatMap((module) => module.activities);
+  const a1Questions = a1Activities.filter((activity) => activity.kind === 'exercise').flatMap((activity) => activity.questions);
+  const germanPrompts = a1Questions.filter((question) => question.promptDe);
+  assert.ok(germanPrompts.length >= a1Questions.length / 2, `Énoncés A1 en allemand : ${germanPrompts.length} sur ${a1Questions.length}`);
+  assert.ok(germanPrompts.every((question) => !question.promptDe.includes('[fr') && question.promptDe !== question.prompt),
+    'Version allemande distincte, sans marqueur');
+  assert.ok(a1Activities.filter((activity) => activity.titleDe).length >= a1Activities.length / 2, 'Titres A1 en allemand');
+  assert.ok(a1Activities.filter((activity) => activity.lesson?.descriptionDe).length >= 50, 'Consignes d’exercices et de missions A1 en allemand');
+  const source = contentA1.modules.flatMap((module) => module.activities)
+    .find((activity) => activity.kind === 'exercise' && activity.questions?.some((question) => importedPrompt(question).promptDe));
+  const served = await api(`/learning/library/${trackA1.versionId}/activities/${source.id}`, reader.token);
+  assertNoLeak([served], `Bibliothèque A1 (${source.id})`);
+  for (const question of served.questions) {
+    const expected = importedPrompt(source.questions.find((entry) => entry.id === question.id));
+    assert.deepEqual([question.prompt, question.promptDe], [expected.prompt, expected.promptDe], `${source.id}/${question.id} : énoncé et version allemande`);
+  }
+  assert.ok(served.titleDe && served.lesson?.descriptionDe, `${source.id} : titre et consigne en allemand dans la bibliothèque`);
+  console.log(`Recette des consignes en allemand réussie · langue des consignes (selon le niveau, réglage général, choix par cours, `
+    + `retrait, refus), ${germanPrompts.length} énoncés A1 en allemand au catalogue, titres et consignes d’exercices, bibliothèque.`);
+}
+
+// --- Contrat terminé, nouveau contrat (EVO-118) --------------------------------------------------------------------------
+// Parcours d'un élève débutant (test « débutant déclaré ») terminé en base, objectif A1 atteint : l'accueil annonce le
+// niveau atteint ; un nouveau contrat part de A1 sans repasser le test (A2 refusé : au-dessus du niveau atteint) ; le
+// nouveau brouillon devient le parcours de l'élève.
+{
+  const learner = await v4Learner('v8-nouveau-contrat');
+  await api('/me', learner.token);
+  const first = await v7Path(learner, 'A1');
+  // Parcours seul passé « terminé » (ses niveaux, sans inscription, restent prévus) : c'est son état qui compte ici.
+  localSql(local.container, `update learning.paths set status = 'completed', ended_at = now() where id = '${first.id}';`);
+  const onboarding = await api('/learning/onboarding', learner.token);
+  assert.deepEqual([onboarding.reachedLevel, onboarding.completed, onboarding.path?.status], ['A1', true, 'completed'],
+    'Niveau atteint annoncé par l’accueil');
+  const body = { placementAttemptId: first.placementAttemptId, targetLevel: 'A2', startDate: inDays(1), targetDate: inDays(200) };
+  await post('/learning/paths', learner.token, { ...body, startLevel: 'A2', targetLevel: 'B1' }, 409);
+  const renewed = await post('/learning/paths', learner.token, { ...body, startLevel: 'A1' }, 201);
+  assert.deepEqual([renewed.status, renewed.startLevel, renewed.targetLevel], ['draft', 'A1', 'A2'], 'Nouveau contrat depuis le niveau atteint');
+  assert.equal((await api('/learning/path', learner.token)).id, renewed.id, 'Le nouveau brouillon est le parcours de l’élève');
+  assert.equal((await api('/learning/onboarding', learner.token)).completed, false, 'Accueil repris aux jours et au planning');
+  console.log('Recette « nouveau contrat » (EVO-118) réussie · niveau atteint annoncé, départ du niveau atteint sans nouveau '
+    + 'test, départ plus haut refusé, nouveau brouillon.');
+}
+
+// --- Messagerie complétée (EVO-129) : « en train d'écrire », réactions, réponses, suppression, groupes, pièces jointes --
+// Un professeur et deux élèves dont il est le référent, un élève tiers. Fil « teacher » : signal « en train d'écrire »,
+// réponse citée, réaction par émoji, suppression (« Message supprimé », citation comprise). Groupe : contacts, création,
+// non-lus et cloche, rôle, départ (« a quitté »), refus d'un tiers, groupe tenu par la route interne (classes). Pièce
+// jointe privée : dépôt direct, contrôle du type réel, lecture par une adresse signée de 5 minutes, refus des tiers.
+{
+  const raw129 = async (path, token, { method = 'GET', body } = {}) => {
+    const response = await fetch(gateway + '/api/v1' + path, {
+      method, headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000),
+    });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  const coach = await createStaff('prof-messagerie', 'teacher');
+  const ana = await v4Learner('messagerie-ana', coach.id);
+  const ben = await v4Learner('messagerie-ben', coach.id);
+  const stranger = await v4Learner('messagerie-tiers');
+  const thread = `/messages/threads/${ana.id}/teacher`;
+
+  // 1. « En train d'écrire » : 204 pour qui écrit dans le fil, 403 pour un tiers ; rien n'est enregistré.
+  assert.equal((await raw129('/messages/typing', ana.token, { method: 'POST', body: { learnerId: ana.id, channel: 'teacher' } })).status, 204);
+  assert.equal((await raw129('/messages/typing', stranger.token, { method: 'POST', body: { learnerId: ana.id, channel: 'teacher' } })).status, 403);
+
+  // 2. Réponse citée, réaction, suppression.
+  const question = await post(thread, ana.token, { text: 'Je peux réviser le parfait ce soir ?', clientId: randomUUID() }, 201);
+  const answer = await post(thread, coach.token, { text: 'Oui, commence par le module 4.', clientId: randomUUID(), replyTo: question.id }, 201);
+  assert.deepEqual([answer.replyTo?.id, answer.replyTo?.deleted, answer.replyTo?.preview],
+    [question.id, false, 'Je peux réviser le parfait ce soir ?']);
+  assert.equal((await raw129(thread, coach.token, { method: 'POST', body: { text: 'x', clientId: randomUUID(), replyTo: randomUUID() } })).status,
+    404, 'Réponse à un message absent du fil');
+  const reacted = await put(`/messages/${question.id}/reaction`, coach.token, { emoji: '👍' });
+  assert.deepEqual(reacted.reactions.map((item) => [item.emoji, item.count, item.mine]), [['👍', 1, true]]);
+  await put(`/messages/${question.id}/reaction`, coach.token, { emoji: 'super' }, 400);
+  assert.ok([403, 404].includes((await raw129(`/messages/${question.id}/reaction`, stranger.token, { method: 'PUT', body: { emoji: '👍' } })).status),
+    'Un tiers ne réagit pas');
+  const seen = (await api(thread, ana.token)).messages.find((item) => item.id === question.id);
+  assert.deepEqual(seen.reactions.map((item) => [item.emoji, item.mine, item.people.length]), [['👍', false, 1]]);
+  await post(`/messages/${question.id}/delete`, coach.token, {}, 404);
+  assert.deepEqual(await post(`/messages/${question.id}/delete`, ana.token, {}), { id: question.id, deleted: true });
+  const afterDelete = (await api(thread, coach.token)).messages;
+  assert.deepEqual([afterDelete.find((item) => item.id === question.id)?.deleted, afterDelete.find((item) => item.id === question.id)?.text],
+    [true, '']);
+  assert.equal(afterDelete.find((item) => item.id === answer.id)?.replyTo?.deleted, true, 'Citation « Message supprimé »');
+
+  // 3. Groupes : contacts du professeur, création, non-lus, rôle, départ ; jamais un tiers.
+  const contacts = (await api('/groups/contacts', coach.token)).contacts.map((item) => item.id);
+  assert.ok(contacts.includes(ana.id) && contacts.includes(ben.id) && !contacts.includes(stranger.id), 'Contacts : ses élèves seulement');
+  assert.equal((await raw129('/groups', coach.token, { method: 'POST',
+    body: { name: 'Groupe refusé', memberIds: [stranger.id], clientId: randomUUID() } })).status, 403);
+  await post('/groups', admin.token, { name: 'Administration', memberIds: [ana.id], clientId: randomUUID() }, 403);
+  const groupClient = randomUUID();
+  const group = await post('/groups', coach.token, { name: 'Révisions du jeudi', memberIds: [ana.id, ben.id], clientId: groupClient }, 201);
+  assert.deepEqual([group.group.kind, group.group.role, group.members.length, group.canManage],
+    ['group', 'owner', 3, true]);
+  assert.equal((await post('/groups', coach.token, { name: 'Révisions du jeudi', memberIds: [ana.id, ben.id], clientId: groupClient }, 201))
+    .group.id, group.group.id, 'Création rejouée');
+  const groupPath = `/groups/${group.group.id}`;
+  const hello = await post(`${groupPath}/messages`, coach.token, { text: 'Bienvenue dans le groupe !', clientId: randomUUID() }, 201);
+  const benGroups = (await api('/groups', ben.token)).groups;
+  assert.deepEqual(benGroups.map((item) => [item.id, item.unread]), [[group.group.id, 1]]);
+  const benSummary = await api('/notifications/summary', ben.token);
+  assert.ok((benSummary.todo.find((item) => item.kind === 'messages')?.count ?? 0) >= 1, 'Non-lus du groupe dans la cloche');
+  assert.equal((await post(`${groupPath}/read`, ben.token, { upTo: hello.id })).unread, 0);
+  await expectRefused129(raw129, `${groupPath}/messages`, stranger.token);
+  await put(`${groupPath}/members/${ana.id}`, coach.token, { role: 'admin' });
+  await post(`${groupPath}/leave`, ben.token, {});
+  const events = (await api(`${groupPath}/messages`, coach.token)).messages.filter((item) => item.kind === 'event').map((item) => item.event);
+  assert.deepEqual(events, ['created', 'role', 'left']);
+  assert.equal((await raw129(groupPath, ben.token)).status, 404, 'Plus membre : groupe introuvable');
+
+  // 4. Groupe tenu par la route interne (classes, EVO-120) : membres remplacés, ni ajout ni départ par l'interface.
+  const classId = randomUUID();
+  const synced = await json(`${trackingJobs}/v1/internal/tracking/groups/class/${classId}`, { method: 'PUT',
+    headers: { 'X-Linguacap-Internal': internalSecret, 'X-Linguacap-Actor': coach.id },
+    body: { name: 'Classe A2 de recette', ownerId: coach.id, members: [{ id: ana.id, role: 'member' }, { id: ben.id, role: 'member' }] } });
+  assert.deepEqual([synced.created, synced.added], [true, 3]);
+  const resynced = await json(`${trackingJobs}/v1/internal/tracking/groups/class/${classId}`, { method: 'PUT',
+    headers: { 'X-Linguacap-Internal': internalSecret, 'X-Linguacap-Actor': coach.id },
+    body: { name: 'Classe A2 de recette', ownerId: coach.id, members: [{ id: ana.id, role: 'member' }] } });
+  assert.deepEqual([resynced.groupId, resynced.created, resynced.added, resynced.removed], [synced.groupId, false, 0, 1]);
+  assert.equal((await raw129(`/groups/${synced.groupId}/leave`, ana.token, { method: 'POST', body: {} })).status, 409);
+  await post('/groups', coach.token, { kind: 'class', name: 'Classe', memberIds: [ana.id], clientId: randomUUID() }, 400);
+
+  // 5. Pièce jointe : dépôt direct dans l'espace privé, contrôle du type réel, adresse signée, refus des tiers.
+  const reservation = await post('/messages/attachments', ana.token, { fileName: 'tableau.png', mimeType: 'image/png',
+    size: firstPicture.length }, 201);
+  assert.equal(new URL(reservation.uploadUrl).origin, local.api);
+  assert.ok(!(await sendFile(reservation, firstPicture, 'image/png', ben.token)).ok, 'Un autre compte ne dépose pas au chemin réservé');
+  assert.ok((await sendFile(reservation, firstPicture, 'image/png', ana.token)).ok);
+  const attachment = await post(`/messages/attachments/${reservation.id}/finalize`, ana.token, {});
+  assert.deepEqual([attachment.kind, attachment.name, attachment.size], ['image', 'tableau.png', firstPicture.length]);
+  const fake = await post('/messages/attachments', ana.token, { fileName: 'faux.pdf', mimeType: 'application/pdf', size: 12 }, 201);
+  assert.ok((await sendFile(fake, Buffer.from('pas un PDF !'), 'application/pdf', ana.token)).ok);
+  assert.equal((await raw129(`/messages/attachments/${fake.id}/finalize`, ana.token, { method: 'POST', body: {} })).status, 422,
+    'Type réel contrôlé');
+  await post('/messages/attachments', ana.token, { fileName: 'gros.pdf', mimeType: 'application/pdf', size: 11 * 1024 * 1024 }, 400);
+  const withFile = await post(thread, ana.token, { text: '', clientId: randomUUID(), attachments: [attachment.id] }, 201);
+  assert.deepEqual(withFile.attachments.map((item) => item.id), [attachment.id]);
+  const links = (await post('/messages/attachments/links', coach.token, { ids: [attachment.id] })).links;
+  assert.equal(links.length, 1, 'Le professeur du fil lit la pièce jointe');
+  const download = await fetch(links[0].url, { signal: AbortSignal.timeout(12_000) });
+  assert.equal(download.status, 200);
+  assert.equal(Buffer.from(await download.arrayBuffer()).length, firstPicture.length);
+  assert.deepEqual((await post('/messages/attachments/links', stranger.token, { ids: [attachment.id] })).links, [], 'Jamais pour un tiers');
+  await post(`/messages/${withFile.id}/delete`, ana.token, {});
+  assert.deepEqual((await post('/messages/attachments/links', coach.token, { ids: [attachment.id] })).links, [], 'Retirée avec son message');
+  assert.equal(localQuery(local.container, `select status from media.message_files where id = '${attachment.id}';`), 'removed');
+  console.log('Recette de la messagerie complétée (EVO-129) réussie · « en train d’écrire », réponse citée, réaction, suppression, '
+    + 'groupes (contacts, non-lus, rôle, départ, groupe tenu par la route interne), pièce jointe privée contrôlée et retirée.');
+}
+
+// --- Lot A : classes (EVO-120) et ressources d'école partagées (EVO-126) ------------------------------------------
+// Professeur seul et ses deux élèves (classe personnelle par objectif) ; école avec une classe « par niveau atteint » dont
+// le niveau suit la progression simulée ; départ d'un élève de l'école ; avis ; ressource d'école modifiée par un
+// collègue (version, 409, historique), auteur parti puis effacé ; routes internes des cercles (secret, statuts).
+{
+  const raw = async (path, token, { method = 'GET', body } = {}) => {
+    const response = await fetch(gateway + '/api/v1' + path, {
+      method, headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000),
+    });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  const done = async (path, token, body = {}, method = 'POST') => {
+    const result = await raw(path, token, { method, body });
+    assert.ok([200, 201, 204].includes(result.status), `${method} ${path} : ${result.status} ${result.body?.message ?? ''}`);
+    return result.body;
+  };
+  const eventually = async (check) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await check();
+      } catch (error) {
+        if (attempt >= 20) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+    }
+  };
+  const expectStatus = async (path, token, status, options) => {
+    const result = await raw(path, token, options);
+    assert.equal(result.status, status, `${options?.method ?? 'GET'} ${path} · ${result.body?.message ?? ''}`);
+    return result.body;
+  };
+  const circles = `${identityJobs}/v1/internal/identity/circles`;
+  const internal = (actorId) => ({ 'X-Linguacap-Internal': internalSecret, 'X-Linguacap-Actor': actorId });
+
+  // 1. Professeur seul et deux élèves : classe personnelle par objectif B1, lue de ses seuls membres.
+  const solo = await createStaff('classe-solo', 'teacher');
+  const pupilA = await v4Learner('classe-alpha', solo.id);
+  const pupilB = await v4Learner('classe-beta', solo.id);
+  const stranger = await v4Learner('classe-tiers');
+  const offered = await api('/classes/candidates?mode=target&level=B1', solo.token);
+  assert.equal(offered.scope.kind, 'teacher', 'Professeur seul : ses élèves');
+  assert.deepEqual(new Set(offered.learners.map((item) => item.id)), new Set([pupilA.id, pupilB.id]));
+  await expectStatus('/classes/candidates?mode=target&level=B1', pupilA.token, 403);
+  await expectStatus('/classes/candidates?mode=random&level=B1', solo.token, 400);
+  const clientId = randomUUID();
+  const personal = await post('/classes', solo.token, { mode: 'target', levelCode: 'B1', learnerIds: [pupilA.id, pupilB.id], clientId }, 201);
+  assert.deepEqual([personal.name, personal.school, personal.learners.length, personal.me.role, personal.me.canManage],
+    ['B1 · objectif', null, 2, 'teacher', true], 'Classe personnelle, nom proposé');
+  assert.equal((await post('/classes', solo.token, { mode: 'target', levelCode: 'B1', learnerIds: [], clientId }, 200)).id, personal.id,
+    'clientId rejoué : la même classe');
+  await post('/classes', solo.token, { mode: 'target', levelCode: 'B1', learnerIds: [stranger.id], clientId: randomUUID(), name: 'Autre' }, 409);
+  await post('/classes', solo.token, { mode: 'target', levelCode: 'B1', learnerIds: [], clientId: randomUUID(), name: 'b1 · OBJECTIF' }, 409);
+  const seenByA = await api(`/classes/${personal.id}`, pupilA.token);
+  assert.equal(seenByA.me.role, 'learner');
+  assert.equal(seenByA.learners.find((item) => item.id === pupilB.id)?.name, 'Recette C.', 'Camarade en « Prénom I. »');
+  assert.equal(seenByA.suggestions, null, 'Propositions réservées aux professeurs');
+  await expectStatus(`/classes/${personal.id}`, stranger.token, 403);
+  assert.equal((await api('/me', pupilA.token)).classCount, 1, 'classCount de l’élève');
+  const mates = await eventually(async () => {
+    const list = await api(`/classes/${personal.id}/classmates`, pupilA.token);
+    assert.equal(list.classmates.length, 2, 'Classe projetée dans Suivi');
+    return list;
+  });
+  await expectStatus(`/classes/${personal.id}/classmates`, stranger.token, 403);
+  assert.equal(mates.classmates.find((item) => item.me)?.learnerId, pupilA.id);
+  const weekRanking = await api(`/classes/${personal.id}/ranking?period=week`, pupilB.token);
+  assert.deepEqual([weekRanking.classId, weekRanking.period, weekRanking.levels], [personal.id, 'week', []]);
+  await expectStatus(`/classes/${personal.id}/ranking?period=month`, pupilB.token, 400);
+  // Avis class_added aux élèves, jamais au professeur qui crée.
+  await runJob('notifications');
+  assert.ok((await v3Notices(pupilA.token)).some((item) => item.kind === 'class_added' && item.link === `/espace/classes/${personal.id}`),
+    'Avis « Vous faites partie de la classe »');
+  assert.ok(!(await v3Notices(solo.token)).some((item) => item.kind === 'class_added'), 'Jamais à l’auteur');
+
+  // Routes internes des cercles : secret exigé, statuts 403, 404 ; formes du plan §1.3.
+  const circleA = await json(`${circles}/${pupilA.id}`, { headers: internal(solo.id) });
+  assert.deepEqual([circleA.userId, circleA.role, circleA.school], [pupilA.id, 'learner', null]);
+  assert.deepEqual(circleA.classes.map((item) => [item.id, item.role, item.levelCode, item.mode, item.schoolId]),
+    [[personal.id, 'learner', 'B1', 'target', null]]);
+  await json(`${circles}/${pupilA.id}`, { status: 403 });
+  await json(`${circles}/${randomUUID()}`, { headers: internal(solo.id), status: 404 });
+  const members = await json(`${circles}/members`, { method: 'POST', headers: internal(solo.id),
+    body: { viewerId: pupilA.id, scope: { kind: 'class', id: personal.id } } });
+  assert.deepEqual([members.scope.kind, members.scope.id, members.scope.levelCode, members.viewerRole, members.members.length],
+    ['class', personal.id, 'B1', 'learner', 3]);
+  assert.equal(members.members.find((item) => item.id === pupilB.id)?.shortName, 'Recette C.');
+  await json(`${circles}/members`, { method: 'POST', headers: internal(solo.id), status: 403,
+    body: { viewerId: stranger.id, scope: { kind: 'class', id: personal.id } } });
+  await json(`${circles}/members`, { method: 'POST', headers: internal(solo.id), status: 404,
+    body: { viewerId: pupilA.id, scope: { kind: 'class', id: randomUUID() } } });
+  const shared = await json(`${circles}/check`, { method: 'POST', headers: internal(solo.id),
+    body: { viewerId: pupilA.id, otherIds: [pupilB.id, stranger.id] } });
+  assert.deepEqual(shared.shared, [{ id: pupilB.id, school: false, classIds: [personal.id] }], 'Seuls les cercles partagés');
+
+  // 2. École : classe « par niveau atteint » ; le niveau suit la majorité stricte après la progression simulée.
+  const principal = await createStaff('classe-principal', 'teacher');
+  const colleague = await createStaff('classe-collegue', 'teacher');
+  const learners = [await v4Learner('classe-un'), await v4Learner('classe-deux'), await v4Learner('classe-trois')];
+  const created = await done('/schools', principal.token, { name: `École des classes ${suffix}` });
+  const schoolId = created.id;
+  await done(`/schools/${schoolId}/requests`, colleague.token, {});
+  await done(`/schools/${schoolId}/requests/${colleague.id}/accept`, principal.token, {});
+  for (const learner of learners) {
+    await done(`/schools/${schoolId}/requests`, learner.token, {});
+    await done(`/schools/${schoolId}/requests/${learner.id}/accept`, colleague.token, {});
+  }
+  const schoolOffer = await api('/classes/candidates?mode=reached&level=A1', colleague.token);
+  assert.deepEqual([schoolOffer.scope.kind, schoolOffer.scope.schoolId], ['school', schoolId]);
+  assert.ok(schoolOffer.teachers.some((item) => item.id === principal.id), 'Co-professeurs : professeurs de l’école');
+  const reached = await post('/classes', colleague.token, { mode: 'reached', levelCode: 'A1', learnerIds: learners.map((item) => item.id),
+    clientId: randomUUID() }, 201);
+  assert.deepEqual([reached.name, reached.school?.id, reached.levelCode], ['Niveau A1', schoolId, 'A1'], 'Classe de l’école');
+  await put(`/classes/${reached.id}`, colleague.token, { levelCode: 'B1' }, 409);
+  await put(`/classes/${reached.id}`, principal.token, { description: 'Groupe du soir.' }, 200);
+  for (const learner of learners.slice(0, 2)) {
+    localSql(local.container, `with path as (insert into learning.paths (learner_id, status, start_level, target_level, start_date,
+        target_date, initial_target_date, created_by)
+      values ('${learner.id}', 'active', 'A1', 'B1', current_date, current_date + 300, current_date + 300, '${learner.id}') returning id)
+      insert into learning.path_steps (path_id, rank, level_code, track_version_id, track_version_number)
+      select id, 1, 'A2', gen_random_uuid(), 1 from path;`);
+  }
+  const progress = await json(`${learningInternal}/v1/internal/learning/progress`, { method: 'POST', headers: internal(colleague.id),
+    body: { learnerIds: learners.map((item) => item.id) } });
+  assert.deepEqual(progress.map((item) => item.currentLevel), ['A2', 'A2'], 'currentLevel de la progression interne');
+  await runDaily();
+  assert.equal((await api(`/classes/${reached.id}`, colleague.token)).levelCode, 'A2', 'Majorité stricte (2 sur 3) : A2');
+  assert.equal(localQuery(local.container, `select count(*) from identity.outbox_events
+    where type = 'identity.class_level_changed' and subject_id = '${reached.id}';`), '1');
+  await runJob('notifications');
+  assert.ok((await v3Notices(learners[2].token)).some((item) => item.kind === 'class_level_changed'), 'Avis du niveau');
+  const schoolCircle = await json(`${circles}/${learners[0].id}`, { headers: internal(colleague.id) });
+  assert.deepEqual([schoolCircle.school?.id, schoolCircle.school?.role, schoolCircle.school?.status], [schoolId, 'learner', 'active']);
+  const schoolMembers = await json(`${circles}/members`, { method: 'POST', headers: internal(colleague.id),
+    body: { viewerId: principal.id, scope: { kind: 'school', id: schoolId } } });
+  assert.equal(schoolMembers.viewerRole, 'principal');
+  assert.equal(schoolMembers.members.length, 5, 'Principal, professeur et trois élèves');
+
+  // 3. Un élève qui quitte l'école sort de la classe.
+  await done(`/schools/${schoolId}/members/${learners[2].id}/remove`, principal.token, {});
+  assert.ok(!(await api(`/classes/${reached.id}`, colleague.token)).learners.some((item) => item.id === learners[2].id),
+    'Élève parti de l’école : hors de la classe');
+  assert.equal(localQuery(local.container, `select data->>'reason' from identity.outbox_events
+    where type = 'identity.class_member_removed' and subject_id = '${reached.id}' and learner_id = '${learners[2].id}';`), 'left_school');
+
+  // 5. Ressource d'école : partagée par défaut, modifiée par un collègue (version, 409, historique), auteur parti puis effacé.
+  const resource = await post('/learning/resources', colleague.token, { kind: 'instruction', title: 'Consigne de l’école',
+    instructions: 'Présentez votre ville en trois phrases.', estimatedMinutes: 10, languageId: 'de' }, 201);
+  assert.deepEqual([resource.shared, resource.schoolId, resource.version, resource.canEdit], [true, schoolId, 1, true]);
+  assert.ok((await api('/learning/resources?scope=school', principal.token)).resources.some((item) => item.id === resource.id));
+  await expectStatus('/learning/resources?scope=school', solo.token, 403);
+  const edit = { kind: 'instruction', title: 'Consigne de l’école (revue)', instructions: 'Présentez votre ville en quatre phrases.',
+    estimatedMinutes: 12, languageId: 'de' };
+  await put(`/learning/resources/${resource.id}`, principal.token, edit, 400);
+  const edited = await put(`/learning/resources/${resource.id}`, principal.token, { ...edit, version: 1 });
+  assert.deepEqual([edited.version, edited.updatedBy?.id], [2, principal.id]);
+  const stale = await raw(`/learning/resources/${resource.id}`, colleague.token, { method: 'PUT', body: { ...edit, version: 1 } });
+  assert.equal(stale.status, 409);
+  assert.equal(stale.body.message, 'Un autre professeur vient de modifier cette ressource : rechargez-la avant de l’enregistrer.');
+  const history = await api(`/learning/resources/${resource.id}/history`, colleague.token);
+  assert.deepEqual(history.revisions.map((item) => item.change), ['edited', 'created']);
+  assert.ok(history.revisions[0].fields.includes('title'));
+  await expectStatus(`/learning/resources/${resource.id}/history`, solo.token, 403);
+  const copy = await post(`/learning/resources/${resource.id}/duplicate`, colleague.token, {}, 201);
+  assert.deepEqual([copy.shared, copy.ownerId], [false, colleague.id], 'Copie personnelle');
+  // L'auteur quitte l'école : il perd l'accès ; le principal reprend sa classe (owner_left).
+  await done(`/schools/${schoolId}/leave`, colleague.token, {});
+  await expectStatus(`/learning/resources/${resource.id}`, colleague.token, 403);
+  const handed = await api(`/classes/${reached.id}`, principal.token);
+  assert.equal(handed.owner.id, principal.id, 'Le principal reprend la classe du professeur parti');
+  // Effacé, l'auteur signe « Compte supprimé » ; la ressource et son fichier restent pour l'école.
+  await post(`/admin/users/${colleague.id}/deletion`, admin.token, { when: 'now', reason: 'Demande du professeur (recette).' }, 201);
+  await runDaily();
+  const kept = await api(`/learning/resources/${resource.id}`, principal.token);
+  assert.equal(kept.author.name, 'Compte supprimé', 'Ressource d’école gardée, auteur « Compte supprimé »');
+  assert.equal(localQuery(local.container, `select count(*) from learning.teacher_resources where id = '${copy.id}';`), '0',
+    'Copie personnelle effacée avec son auteur');
+  console.log('Recette des classes et des ressources d’école réussie · classe personnelle par objectif, propositions, rejeu, '
+    + '403 pour un tiers, « Prénom I. », camarades et classement dans Suivi, avis, cercles internes ; classe d’école qui suit '
+    + 'la majorité (A2), élève parti de l’école ; ressource partagée, version et 409, historique, copie, auteur parti puis '
+    + 'effacé (« Compte supprimé »).');
+}
+
 // --- Jeux, records, classements, défis et cartes FSRS (EVO-121, EVO-123, EVO-124) ---------------------------------------
 // Plan des classes et des jeux §3.7. Une école de recette (un principal, trois élèves) ; les élèves reçoivent en SQL les
 // cartes de deux modules A1 publiés (comme des modules commencés) : Paires, Der/die/das, Phrase en désordre et le mot du
 // jour tirent leurs éléments de ces cartes. Le corrigé d'une manche (learning.game_rounds.items) n'est jamais servi : la
 // recette le lit en base pour jouer juste. Les camarades, les classes et les défis entre élèves passent par les cercles
-// d'Identités (lot A) : avant sa fusion, ils sont vérifiés par leur refus.
+// d'Identités et les classes projetées dans Suivi (lot A, EVO-120).
 {
   const raw = async (path, token, { method = 'GET', body } = {}) => {
     const response = await fetch(gateway + '/api/v1' + path, {
@@ -6665,52 +7076,48 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   await noticed(principal.token, 'game_challenge_closed', challenge.id);
   await start(max, 'memory', { challengeId: challenge.id }, 409);
 
-  // Défi entre élèves : vers un camarade (même école, cercles d'Identités) ; avant le lot A, refusé.
+  // Défi entre élèves : vers un camarade de l'école (cercles d'Identités, lot A) ; score à battre : celui d'une manche.
   const recipients = await api('/learning/challenges/recipients', kim.token);
   assert.equal(recipients.role, 'learner');
+  assert.deepEqual(new Set(recipients.classmates.map((item) => item.id)), new Set([max.id, zoe.id]), 'Camarades de l’école');
   const toMax = { game: 'articles', roundId: articles.id, to: { kind: 'learner', id: max.id }, dueInDays: 1, clientId: randomUUID() };
-  const circlesReady = recipients.classmates.some((item) => item.id === max.id);
-  if (circlesReady) {
-    const duel = await post('/learning/challenges', kim.token, toMax, 201);
-    assert.deepEqual([duel.targetScore, duel.scope.kind, duel.author.name], [45, 'learner', 'Recette J.'], 'Score à battre : celui de la manche');
-    await noticed(max.token, 'game_challenge_received', duel.id);
-    const replyStart = Date.now();
-    const reply = await start(max, 'articles', { challengeId: duel.id });
-    const replyKey = keyOf(reply.id);
-    const replied = await finish(max, reply, replyKey.slice(0, 5).map((noun, index) => ({ itemId: noun.id, answer: noun.article,
-      atMs: 400 * (index + 1) })), replyStart);
-    assert.deepEqual([replied.score, replied.challenge.beaten], [50, true]);
-    await noticed(kim.token, 'game_challenge_beaten', duel.id);
-    await start(zoe, 'articles', { challengeId: duel.id }, 404);
-  } else {
-    await post('/learning/challenges', kim.token, toMax, 403);
-  }
+  const duel = await post('/learning/challenges', kim.token, toMax, 201);
+  assert.deepEqual([duel.targetScore, duel.scope.kind, duel.author.name], [45, 'learner', 'Recette J.'], 'Score à battre : celui de la manche');
+  await noticed(max.token, 'game_challenge_received', duel.id);
+  const replyStart = Date.now();
+  const reply = await start(max, 'articles', { challengeId: duel.id });
+  const replyKey = keyOf(reply.id);
+  const replied = await finish(max, reply, replyKey.slice(0, 5).map((noun, index) => ({ itemId: noun.id, answer: noun.article,
+    atMs: 400 * (index + 1) })), replyStart);
+  assert.deepEqual([replied.score, replied.challenge.beaten], [50, true]);
+  await noticed(kim.token, 'game_challenge_beaten', duel.id);
+  await start(zoe, 'articles', { challengeId: duel.id }, 404);
   await post('/learning/challenges', kim.token, { ...toMax, clientId: randomUUID(), to: { kind: 'learner', id: outsider.id } }, 403);
   await post('/learning/challenges', kim.token, { ...toMax, clientId: randomUUID(), to: { kind: 'school', id: schoolId } }, 403);
   await post('/learning/challenges', kim.token, { ...toMax, clientId: randomUUID(), roundId: hasty.id, game: 'memory' }, 409);
 
-  // 5. Défi vers une classe et classement de la classe (lot A : POST /classes) ; avant sa fusion, classe inconnue.
-  const classes = await raw('/classes', principal.token);
-  if (classes.status === 200) {
-    const klass = await done('/classes', principal.token, { name: `Classe des jeux ${suffix}`, mode: 'target', levelCode: 'A1',
-      learnerIds: [kim.id, max.id], clientId: randomUUID() });
-    const classBoard = await eventually(async () => {
-      const result = await api(`/classes/${klass.id}/leaderboards?game=memory&period=all`, max.token);
-      assert.deepEqual(new Set(result.rows.map((row) => row.learnerId)), new Set([kim.id, max.id]), 'Membres de la classe');
-      return result;
-    });
-    assert.equal(classBoard.scope.kind, 'class');
-    await refused(`/classes/${klass.id}/leaderboards?game=memory`, zoe.token, 403);
-    const toClass = await post('/learning/challenges', kim.token, { game: 'memory', to: { kind: 'class', id: klass.id },
-      dueInDays: 2, clientId: randomUUID() }, 201);
-    assert.deepEqual([toClass.scope.kind, toClass.targetScore], ['class', null]);
-    await noticed(max.token, 'game_challenge_received', toClass.id);
-    await start(zoe, 'memory', { challengeId: toClass.id }, 404);
-  } else {
-    await post('/learning/challenges', kim.token, { game: 'memory', to: { kind: 'class', id: randomUUID() }, dueInDays: 2,
-      clientId: randomUUID() }, 403);
-    await refused(`/classes/${randomUUID()}/leaderboards?game=memory`, kim.token, 404);
-  }
+  // 5. Classe de l'école (lot A) : classement de la classe (membres seulement), défi d'un élève à sa classe.
+  const klass = await post('/classes', principal.token, { name: `Classe des jeux ${suffix}`, mode: 'reached', levelCode: 'A1',
+    learnerIds: [kim.id, max.id], clientId: randomUUID() }, 201);
+  const classBoard = await eventually(async () => {
+    const result = await api(`/classes/${klass.id}/leaderboards?game=memory&period=all`, max.token);
+    assert.deepEqual(new Set(result.rows.map((row) => row.learnerId)), new Set([kim.id, max.id]), 'Membres de la classe');
+    return result;
+  });
+  assert.deepEqual([classBoard.scope.kind, classBoard.scope.id], ['class', klass.id]);
+  assert.ok((await api('/games/scopes', kim.token)).scopes.some((scope) => scope.kind === 'class' && scope.id === klass.id));
+  await refused(`/classes/${klass.id}/leaderboards?game=memory`, zoe.token, 403);
+  assert.equal((await api(`/classes/${klass.id}/leaderboards?game=memory`, principal.token)).rows.length, 2,
+    'Le professeur de la classe lit son classement');
+  await refused(`/classes/${randomUUID()}/leaderboards?game=memory`, kim.token, 404);
+  const toClass = await post('/learning/challenges', kim.token, { game: 'memory', to: { kind: 'class', id: klass.id },
+    dueInDays: 2, clientId: randomUUID() }, 201);
+  assert.deepEqual([toClass.scope.kind, toClass.targetScore], ['class', null]);
+  await noticed(max.token, 'game_challenge_received', toClass.id);
+  assert.equal((await notices(kim.token, 'game_challenge_received', toClass.id)).length, 0, 'Jamais à l’auteur');
+  await start(zoe, 'memory', { challengeId: toClass.id }, 404);
+  await post('/learning/challenges', zoe.token, { game: 'memory', to: { kind: 'class', id: klass.id }, dueInDays: 2,
+    clientId: randomUUID() }, 403);
 
   // 6. Mot mystère du jour : le même pour l'école, fixé une fois ; solution servie à la fin seulement.
   const kimWord = await api('/learning/games/mystery/today', kim.token);
@@ -6776,9 +7183,8 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.deepEqual(defaults.cardsReminder, { enabled: true, hour: 18 }, 'Rappel par défaut : 18 h');
   console.log('Recette des jeux, défis et cartes FSRS réussie · Paires, Der/die/das, Phrase en désordre (scores recalculés, '
     + 'score envoyé refusé, trop rapide hors record, manche échue), records, classement de l’école (retrait), défi de '
-    + `l’école battu et clos par la route interne, avis, défi entre élèves ${circlesReady ? 'battu' : 'refusé sans les cercles'}, `
-    + `classe ${classes.status === 200 ? 'défiée' : 'inconnue avant le lot A'}, mot du jour de l’école, réglages des cartes, `
-    + 'conversion SM-2 → FSRS, heure du rappel.');
+    + 'l’école battu et clos par la route interne, avis, défi entre camarades battu, classement et défi d’une classe, mot du '
+    + 'jour de l’école, réglages des cartes, conversion SM-2 → FSRS, heure du rappel.');
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------

@@ -14,7 +14,7 @@ import { countWord, levelRange, levelSeries, usePublicLanguages, usePublicOffer 
 import { levelLabel, type PublicLanguageLevel } from '../../integration/v2';
 import { useToast } from '../../design/kit';
 import { usePageHead } from '../../seo/head';
-import { promptInstall, useInstall } from '../install/install';
+import { installedMessage, promptInstall, useInstall } from '../install/install';
 import { weekdayInitials } from '../../i18n/locale';
 import { featuredGuides } from './featured-guides';
 import { homeFaq, homeHead } from './home-seo';
@@ -185,22 +185,22 @@ function LegalLinks() {
   );
 }
 
-/** Application mobile : installation depuis le navigateur (Android et iPhone), guide complet sur /application. */
+/** Application : installation depuis le navigateur (Android, iPhone, PC et Mac : EVO-115), guide complet sur /application. */
 function MobileAppSection() {
   const install = useInstall();
   const toast = useToast();
   const direct = install.canPrompt && !install.installed;
   async function installNow() {
-    if (await promptInstall() === 'accepted') toast('LinguaKlar est installée : retrouvez-la sur votre écran d’accueil.');
+    if (await promptInstall() === 'accepted') toast(installedMessage(install.device));
   }
   return (
     <section className="home-section home-app" id="application" aria-labelledby="home-app-title">
       <div className="container home-split">
-        <SectionHead eyebrow="Application mobile" title="LinguaKlar dans votre poche, sur Android et iPhone." id="home-app-title" />
+        <SectionHead eyebrow="Application" title="LinguaKlar dans votre poche et sur votre ordinateur." id="home-app-title" />
         <div className="home-app-body">
           <div className="home-app-copy">
-            <p className="home-app-intro">Installez l’application depuis votre navigateur, en quelques secondes : une icône sur l’écran d’accueil,
-              le plein écran, et une progression qui vous suit du téléphone à l’ordinateur.</p>
+            <p className="home-app-intro">Installez l’application depuis votre navigateur, en quelques secondes : une icône sur l’écran d’accueil
+              ou dans le Dock, sa propre fenêtre, et une progression qui vous suit du téléphone à l’ordinateur.</p>
             <div className="home-actions">
               {direct && <button type="button" className="btn btn-primary btn-lg" onClick={() => void installNow()}><Download size={18} aria-hidden="true" /> Installer l’application</button>}
               <Link className={`btn btn-lg ${direct ? 'btn-secondary' : 'btn-primary'}`} to="/application"><Smartphone size={18} aria-hidden="true" /> Comment l’installer</Link>
@@ -208,6 +208,7 @@ function MobileAppSection() {
             <ul className="home-app-platforms">
               <li><Check size={16} aria-hidden="true" /> Android : Chrome, Samsung Internet, Edge</li>
               <li><Check size={16} aria-hidden="true" /> iPhone et iPad : Safari</li>
+              <li><Check size={16} aria-hidden="true" /> PC et Mac : Chrome, Edge, Safari (Mac)</li>
             </ul>
           </div>
           <div className="home-app-icon" aria-hidden="true">

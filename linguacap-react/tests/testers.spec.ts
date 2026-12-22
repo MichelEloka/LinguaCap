@@ -116,7 +116,9 @@ test('administration : réponse et « Corrigé, à retester », le testeur retro
   await page.getByRole('button', { name: new RegExp(`^${target.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) }).first().click();
   const summary = page.getByRole('dialog', { name: target.title });
   await expect(summary.getByText('La page se recharge sans fin.')).toBeVisible();
-  await expect(summary.getByText('Awa Diallo')).toBeVisible();
+  await expect(summary.locator('.ts-fb-author', { hasText: 'Awa Diallo' })).toBeVisible();
+  // Qui a marqué quoi (EVO-133) : Awa, « Ne marche pas ».
+  await expect(summary.getByRole('list', { name: 'Verdicts des testeurs' }).getByRole('listitem').filter({ hasText: 'Awa Diallo' })).toContainText('Ne marche pas');
   await summary.getByRole('button', { name: 'Ouvrir le retour' }).first().click();
 
   await expect(page.getByRole('tab', { name: /^Retours/ })).toHaveAttribute('aria-selected', 'true');

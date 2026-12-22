@@ -200,7 +200,9 @@ export interface PlacementAnswersRequest { tier: LevelCode; answers: Record<stri
 export type ExamKind = 'midterm' | 'final';
 export interface PracticePart {
   id: string; competence: string; mode: 'closed' | 'written' | 'oral'; title: string; instructions: string;
-  questions: { id: string; prompt: string; options: { id: string; label: string }[] }[];
+  /** EVO-128 : paragraphes de tête de la consigne en allemand ; `promptDe` : énoncé en allemand. */
+  instructionsDe?: string | null;
+  questions: { id: string; prompt: string; promptDe?: string | null; options: { id: string; label: string }[] }[];
   placements: { position: number; assetId: string; assetVersion: number; usage: 'audio' | 'illustration'; alt: string | null; caption: string | null }[];
   criteria: { id: string; label: string; maxPoints: number }[]; selfPractice: boolean;
 }
@@ -315,6 +317,8 @@ export interface OnboardingState {
   path: { id: string; status: 'draft' | 'active' | 'completed'; validatedRevision: number } | null;
   steps: OnboardingStep[]; completed: boolean;
   blockedReason: null | OnboardingBlockedReason;
+  /** EVO-118 : plus haut niveau atteint par un parcours terminé (départ d'un nouveau contrat) ; absent d'un service antérieur. */
+  reachedLevel?: LevelCode | null;
 }
 
 /**
@@ -543,8 +547,10 @@ export interface LibraryPlacement {
  */
 export interface LibraryActivity {
   id: string; position: number; kind: ActivityKind; title: string; estimatedMinutes: number;
+  /** EVO-128 : titre et paragraphes de tête de la description en allemand (absents sans version allemande). */
+  titleDe?: string | null;
   competences: string[]; status: 'todo'; state: Record<string, never>; completedAt: null; attemptId: null;
-  lesson: { id: string; title: string; description: string } | null;
+  lesson: { id: string; title: string; description: string; descriptionDe?: string | null } | null;
   transcript: string | null;
   questions: QuestionView[];
   placements: LibraryPlacement[];

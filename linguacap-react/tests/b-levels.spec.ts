@@ -1,7 +1,8 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 
-// Niveaux B (lot F1) sur le simulateur : consignes bilingues (` [fr] ` affiché sous l'allemand, ` [fr?] ` replié puis
-// ouvert, aucun marqueur visible), missions sur grille (grille avant la remise, correction refusée tant qu'un critère
+// Niveaux B (lot F1) sur le simulateur : consignes bilingues (EVO-128 : consigne allemande par défaut dès le B1, avec
+// « Traduire » ; textes de leçon encore marqués ` [fr] ` affichés sous l'allemand, ` [fr?] ` replié puis ouvert ; aucun
+// marqueur visible), missions sur grille (grille avant la remise, correction refusée tant qu'un critère
 // manque, score après le retour, auto-évaluation sans correcteur) et moyenne par critère dans la fiche élève.
 // Simulateur : `npm run dev:mock`, port 5191 ; module B1 détaillé « b1-arbeit » et son atelier.
 test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
@@ -37,7 +38,7 @@ async function sendApplication(page: Page, button: RegExp) {
 test('B1 : consigne allemande avec sa traduction dessous, texte gardé comme document, aucun marqueur visible, corrigé bilingue', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(library('b1-arbeit-lesen', 'eleve-suivi'));
-  await expect(page.getByRole('heading', { name: 'Comprendre : une offre d’emploi', level: 1 })).toBeVisible();
+  await expect(page.locator('#library-activity-title')).toHaveText('Comprendre : une offre d’emploi');
 
   // Consigne de l'activité : l'allemand, puis le français sous lui (une consigne, jamais un « Texte »).
   const instruction = page.locator('.lc-instruction').first();
@@ -51,11 +52,13 @@ test('B1 : consigne allemande avec sa traduction dessous, texte gardé comme doc
   await expect(page.locator('figure.lc-doc')).toContainText('Biomarkt am Lindenplatz');
   await expect(page.locator('figure.lc-doc')).not.toContainText('Lesen Sie');
 
-  // Énoncés des questions : allemand puis français, sans marqueur.
+  // Énoncés des questions (EVO-128, B1 : consignes en allemand par défaut) : allemand, français sous « Traduire ».
   const first = page.getByRole('group', { name: /^Question 1/ });
   await expect(first.locator('.study-question-prompt [lang="de"]')).toHaveText('Was sucht der Biomarkt?');
-  await expect(first.locator('.study-question-prompt .bi-fr')).toHaveText('Que cherche le magasin bio ?');
-  await expect(first.locator('.study-question-prompt .bi-fr')).toBeVisible();
+  await expect(first.locator('.study-question-prompt .cs-fr')).toBeHidden();
+  await first.getByRole('button', { name: 'Traduire' }).click();
+  await expect(first.locator('.study-question-prompt .cs-fr')).toHaveText('Que cherche le magasin bio ?');
+  await expect(first.locator('.study-question-prompt .cs-fr')).toBeVisible();
   await expect(page.locator('body')).not.toContainText('[fr]');
   await noOverflow(page);
 
@@ -67,7 +70,8 @@ test('B1 : consigne allemande avec sa traduction dessous, texte gardé comme doc
   for (let index = 0; index < await lefts.count(); index++) { await lefts.nth(index).click(); await rights.nth(index).click(); }
   await page.getByRole('button', { name: 'Valider mes réponses' }).click();
   const review = page.getByRole('article', { name: /^Was sucht der Biomarkt\?/ });
-  await expect(review.locator('.bi-fr')).toHaveText('Que cherche le magasin bio ?');
+  await review.getByRole('button', { name: 'Traduire' }).click();
+  await expect(review.locator('.cs-fr')).toHaveText('Que cherche le magasin bio ?');
   await expect(page.locator('body')).not.toContainText('[fr]');
   await noOverflow(page);
 });
@@ -123,8 +127,10 @@ test('mission B1 : grille avant la remise, correction refusée tant qu’un crit
   await expect(grid.getByRole('listitem').first()).toContainText('Tâche');
   await expect(grid.getByRole('listitem').first()).toContainText('5 pts');
   await expect(page.getByRole('list', { name: 'Ce que demande la mission' })).toContainText('Grille sur 20 points');
-  // Consigne de l'écrit bilingue, sans marqueur.
-  await expect(page.locator('.ms-step-prompt .bi-fr').first()).toHaveText('Écrivez votre candidature par courriel (120 à 150 mots).');
+  // Consigne de l'écrit en allemand (B1, EVO-128), traduction sous « Traduire », sans marqueur.
+  const writtenPrompt = page.locator('.ms-step-prompt').filter({ has: page.getByRole('button', { name: 'Traduire' }) }).first();
+  await writtenPrompt.getByRole('button', { name: 'Traduire' }).click();
+  await expect(writtenPrompt.locator('.cs-fr')).toHaveText('Écrivez votre candidature par courriel (120 à 150 mots).');
   await expect(page.locator('body')).not.toContainText('[fr]');
   await sendApplication(page, /^Envoyer à mon professeur/);
   await expect(page.getByRole('heading', { name: 'Mission envoyée à votre professeur' })).toBeVisible();

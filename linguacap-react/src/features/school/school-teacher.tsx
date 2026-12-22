@@ -658,7 +658,7 @@ type Toggle = Exclude<keyof SchoolSettings, 'learnerApproval'>;
 const toggles: { key: Toggle; title: string; hint: string }[] = [
   { key: 'codeEnabled', title: 'Code d’invitation', hint: 'Les élèves entrent avec le code de l’école. Le désactiver l’efface ; le réactiver en crée un nouveau.' },
   { key: 'wallEnabled', title: 'Fil de l’école', hint: 'Les membres y publient des nouvelles ; les professeurs le modèrent.' },
-  { key: 'peerMessages', title: 'Messages entre élèves', hint: 'Les élèves de 15 ans et plus s’écrivent en privé. Jamais pour les moins de 15 ans.' },
+  { key: 'peerMessages', title: 'Messages entre élèves', hint: 'Les élèves de l’école s’écrivent en privé, à tout âge.' },
   { key: 'rankingEnabled', title: 'Classement', hint: 'Classement par niveau visé : progression du parcours et points de la semaine.' },
   { key: 'listed', title: 'École visible dans la recherche',
     hint: 'Élèves et professeurs la trouvent par son nom, dans LinguaKlar et à l’inscription. Masquée, elle reste joignable par son code et par invitation.' },

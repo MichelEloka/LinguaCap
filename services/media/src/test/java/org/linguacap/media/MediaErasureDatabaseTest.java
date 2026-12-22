@@ -220,6 +220,23 @@ class MediaErasureDatabaseTest {
     }
 
     @Test
+    void unFichierDUneRessourceDEcoleSurvitALEffacementDeSonAuteur() throws Exception {
+        // EVO-126 : le fichier d'une ressource partagée reste lisible par les professeurs de l'école (sort G).
+        ResourceFileStore.TeacherFile shared = available(TEACHER, "application/pdf", MB);
+        ResourceFileStore.TeacherFile personal = available(TEACHER, "application/pdf", MB);
+        execute("update media.teacher_files set school_id = ? where id = ?", UUID.randomUUID(), shared.id());
+        MediaErasure.Erasure erasure = MediaErasure.mark(connection, TEACHER);
+        assertEquals(1, erasure.counts().get("teacherFiles"));
+        List<String> paths = erasure.objects().stream().map(MediaErasure.StorageObject::path).toList();
+        assertTrue(paths.contains(personal.objectPath()));
+        assertFalse(paths.contains(shared.objectPath()), "l'objet du fichier d'école n'est pas effacé");
+        assertEquals("available", ResourceFileStore.find(connection, shared.id()).status());
+        MediaErasure.confirm(connection, TEACHER);
+        assertEquals(1, count("select count(*) from media.teacher_files where id = ?", shared.id()));
+        assertEquals(0, count("select count(*) from media.teacher_files where id = ?", personal.id()));
+    }
+
+    @Test
     void lesProductionsDeLEleveSontListeesSousSonDossierPuisSupprimees() throws Exception {
         UUID available = production(LEARNER, "available");
         UUID rejected = production(LEARNER, "rejected");

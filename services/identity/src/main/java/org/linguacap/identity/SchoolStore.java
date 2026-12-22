@@ -1055,6 +1055,8 @@ class SchoolStore {
                 data.put("schoolName", schoolName);
                 event("identity.school_learners_attached", schoolId, null, data);
             }
+            // EVO-120 : ses classes personnelles deviennent classes de l'école (après l'entrée de ses élèves).
+            ClassStore.joinedSchool(connection, db, schoolId, teacherId, by, requestId);
             return count;
         }
 
@@ -1194,6 +1196,8 @@ class SchoolStore {
         void deleteMember(UUID schoolId, UUID profileId) throws SQLException {
             FollowerStore.execute(connection, "delete from identity.school_members where school_id = ? and profile_id = ?",
                     schoolId, profileId);
+            // EVO-120 : qui quitte l'école quitte ses classes d'école (le principal reprend celles dont il était responsable).
+            ClassStore.leftSchool(connection, db, schoolId, profileId, requestId);
         }
 
         /** Référent changé (null : autonome) ; ses demandes de suivi en attente retirées quand il en reçoit un. */
@@ -1288,6 +1292,8 @@ class SchoolStore {
          */
         void deleteSchool(Roster roster, UUID by, String reason, UUID leaverId, boolean erasure) throws SQLException {
             UUID schoolId = roster.school().id();
+            // EVO-120 : ses classes sont archivées (school_deleted) avant la fin des adhésions.
+            ClassStore.schoolDeleted(connection, db, schoolId, by, requestId);
             for (Member member : roster.members()) {
                 deleteMember(schoolId, member.profileId());
                 if (member.pending()) {

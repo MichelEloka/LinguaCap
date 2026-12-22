@@ -89,6 +89,8 @@ GRANT DELETE ON media.productions, media.profile_photos TO lingua_media;
 -- EVO-102 (20261224000200) : pièces d'identité des suiveurs (espace privé) et autorisations de lecture de 60 secondes
 -- de l'administration, effacées avec le suiveur (sort E).
 GRANT SELECT, INSERT, UPDATE, DELETE ON media.identity_documents, media.identity_document_grants TO lingua_media;
+-- EVO-129 (20261229000400) : pièces jointes de la messagerie et leurs autorisations de lecture (effacement : sort E).
+GRANT SELECT, INSERT, UPDATE, DELETE ON media.message_files, media.message_file_grants TO lingua_media;
 -- EVO-108 (20261226000200) : usage d'une pièce privée (« identity » ou « certificate ») : colonne de
 -- media.identity_documents, déjà modifiable.
 
@@ -146,6 +148,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.follower_message_reads, trackin
 -- EVO-058 (20261212000200) : verdicts des testeurs et avis sur les modules (effacement : sort E) ; retours « feature »
 -- dans tracking.reports et colonnes testeur d'identity.profiles et identity.invitations : droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.test_results, tracking.module_reviews TO lingua_tracking;
+-- EVO-133 (20261227000100) : historique des verdicts des testeurs, qui a marqué quoi (effacement : sort E, auteur A).
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.test_result_events TO lingua_tracking;
 -- EVO-062 (20261214000100) : vérifications du jour des rappels automatiques (effacement : sort E) ; avis « reminder_* »
 -- dans tracking.notifications : droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.reminder_checks TO lingua_tracking;
@@ -178,6 +182,28 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.schools, tracking.school_member
     TO lingua_tracking;
 -- EVO-119 (20261230000100) : aide contextuelle, réglage et choix de chaque compte (effacement : lignes supprimées).
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.help_settings, tracking.help_choices TO lingua_tracking;
+-- EVO-128 (20261231000200) : langue des consignes (réglage général et choix par cours ; effacement : sort E).
+-- Les colonnes allemandes du catalogue (20261231000100) gardent les droits de leurs tables.
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.instruction_languages TO lingua_learning;
+-- EVO-129 (20261229000100, 20261229000200) : « en train d'écrire » (signal éphémère, aucune table), réactions par émoji
+-- (effacement : sort E) ; encouragements.reply_to_id et deleted_at : droits existants.
+GRANT EXECUTE ON FUNCTION lingua_realtime.typing(uuid[], boolean, text, uuid) TO lingua_tracking;
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.message_reactions TO lingua_tracking;
+-- EVO-129 (20261229000300) : groupes de discussion, membres et messages (effacement : messages et adhésions E,
+-- événements A) ; cible group_message de tracking.reports : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.chat_groups, tracking.chat_group_members, tracking.chat_group_messages
+    TO lingua_tracking;
+-- EVO-129 (20261229000500) : pièces jointes des messages (effacement : sort E) ; encouragements.attachment_count :
+-- droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.message_attachments TO lingua_tracking;
+-- Lot A, EVO-120 et EVO-126 (20270101000100 à 20270101000400) : classes d'Identités (gardées à l'effacement, sort G)
+-- et leurs membres (sort E) ; classes projetées dans Suivi (sort G) et leurs membres (sort E).
+GRANT SELECT, INSERT, UPDATE ON identity.classes TO lingua_identity;
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.class_members TO lingua_identity;
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.classes, tracking.class_members TO lingua_tracking;
+-- EVO-126 : historique des ressources (ressource personnelle effacée avec elle, sort E ; ressource d'école gardée, sort G,
+-- noms figés anonymisés) ; colonnes nouvelles de learning.teacher_resources et media.teacher_files : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.teacher_resource_revisions TO lingua_learning;
 -- Lot B, EVO-121 et EVO-123 (20270102000500) : manches de jeu, meilleurs scores, défis et leurs participations, mot
 -- mystère du jour (effacement : sort E, mot d'une école G) ; outbox_events.learner_id facultatif et sujet challenge :
 -- droits existants. EVO-124 (20270102000600) : colonnes de mémorisation et réglages des cartes, droits existants.

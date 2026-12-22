@@ -40,9 +40,13 @@ import org.linguacap.common.HttpError;
  *   suiveur) et les synthèses hebdomadaires envoyées ({@code follower_digests}, élève ou suiveur) ; les vérifications
  *   du jour de ses rappels ({@code reminder_checks}, EVO-062) ; ses appareils abonnés aux notifications push
  *   ({@code push_subscriptions}, EVO-063) et les envois en attente qui la concernent ({@code push_queue}, EVO-078) ;
- *   sa présence « En ligne » ({@code presence}, EVO-081) ;
+ *   sa présence « En ligne » ({@code presence}, EVO-081) ; ses réactions par émoji et celles posées sur ses
+ *   messages effacés ({@code message_reactions}, EVO-129), ses pièces jointes et celles des messages effacés
+ *   ({@code message_attachments}, EVO-129 ; fichiers effacés par Médias), ses groupes de discussion (messages, adhésions ;
+ *   événements anonymisés) ;
  *   ses verdicts et ses
- *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ; ses avis et leurs réponses
+ *   avis de testeur ({@code test_results} et leur historique {@code test_result_events}, EVO-133 ; {@code module_reviews},
+ *   EVO-058 ; l'auteur d'un « à retester » qu'elle a posé est anonymisé) ; ses avis et leurs réponses
  *   ({@code feedback}, {@code feedback_replies}, EVO-091, avis liés à ses notes et à sa recommandation compris), ses
  *   invitations à noter montrées ({@code feedback_prompts}) et son état ({@code feedback_states}) ; son réglage et ses
  *   choix d'aide contextuelle ({@code help_settings}, {@code help_choices}, EVO-119) ;</li>
@@ -164,6 +168,16 @@ public class TrackingErasure {
                     or message_id in (select id from tracking.encouragements where learner_id = ? or author_id = ?)
                     or notification_id in (select id from tracking.notifications where recipient_id = ? or learner_id = ?)
                 """, userId, userId, userId, userId, userId));
+        // Pièces jointes (EVO-129) : celles de la personne et celles des messages effacés avec elle (fils de l'élève).
+        counts.put("tracking.message_attachments", update(connection, """
+                delete from tracking.message_attachments
+                where owner_id = ? or message_id in (select id from tracking.encouragements where learner_id = ?)
+                """, userId, userId));
+        // Réactions (EVO-129) : celles de la personne et celles posées sur les messages effacés avec elle.
+        counts.put("tracking.message_reactions", update(connection, """
+                delete from tracking.message_reactions
+                where user_id = ? or message_id in (select id from tracking.encouragements where learner_id = ?)
+                """, userId, userId));
         counts.put("tracking.encouragements", update(connection,
                 "delete from tracking.encouragements where learner_id = ?", userId));
         counts.put("tracking.course_question_messages", update(connection, """
@@ -199,6 +213,11 @@ public class TrackingErasure {
                 "update tracking.report_events set author_id = null where author_id = ?", userId));
         counts.put("tracking.test_results", update(connection,
                 "delete from tracking.test_results where tester_id = ?", userId));
+        // Historique des verdicts (EVO-133) : ceux du testeur effacés, l'auteur d'un « à retester » anonymisé.
+        int verdictEvents = update(connection, "delete from tracking.test_result_events where tester_id = ?", userId);
+        verdictEvents += update(connection,
+                "update tracking.test_result_events set changed_by = null where changed_by = ?", userId);
+        counts.put("tracking.test_result_events", verdictEvents);
         int reviews = update(connection, "delete from tracking.module_reviews where reviewer_id = ?", userId);
         reviews += update(connection,
                 "update tracking.module_reviews set handled_by = null where handled_by = ?", userId);
@@ -231,7 +250,50 @@ public class TrackingErasure {
         counts.put("tracking.help_choices", update(connection,
                 "delete from tracking.help_choices where user_id = ?", userId));
         eraseSchools(connection, userId, counts);
+        eraseGroups(connection, userId, counts);
         return counts;
+    }
+
+    /**
+     * Groupes de discussion (EVO-129) : ses messages **effacés** (E, avec leurs réactions, l'extrait d'un signalement qui
+     * les citait vidé) ; les événements qu'elle a faits ou subis (« a rejoint », « a quitté ») gardés sans identifiant (A :
+     * « Compte supprimé ») ; ses adhésions effacées, un propriétaire remplacé par l'administrateur ou le membre le plus
+     * ancien, un groupe vide fermé ; created_by mis à null.
+     */
+    private static void eraseGroups(Connection connection, UUID userId, Map<String, Integer> counts) throws SQLException {
+        counts.merge("tracking.reports.excerpt", update(connection, """
+                update tracking.reports set excerpt = '', updated_at = now()
+                where excerpt <> '' and group_message_id in (
+                    select id from tracking.chat_group_messages where author_id = ? and kind = 'text')
+                """, userId), Integer::sum);
+        counts.merge("tracking.message_reactions", update(connection, """
+                delete from tracking.message_reactions
+                where message_id in (select id from tracking.chat_group_messages where author_id = ? and kind = 'text')
+                """, userId), Integer::sum);
+        counts.merge("tracking.message_attachments", update(connection, """
+                delete from tracking.message_attachments
+                where message_id in (select id from tracking.chat_group_messages where author_id = ? and kind = 'text')
+                """, userId), Integer::sum);
+        int messages = update(connection,
+                "delete from tracking.chat_group_messages where author_id = ? and kind = 'text'", userId);
+        messages += update(connection,
+                "update tracking.chat_group_messages set author_id = null where author_id = ?", userId);
+        messages += update(connection,
+                "update tracking.chat_group_messages set subject_id = null where subject_id = ?", userId);
+        counts.put("tracking.chat_group_messages", messages);
+        java.util.List<UUID> owned = new java.util.ArrayList<>();
+        try (var query = connection.prepareStatement(
+                "select group_id from tracking.chat_group_members where member_id = ? and role = 'owner'")) {
+            query.setObject(1, userId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) owned.add(rows.getObject(1, UUID.class));
+            }
+        }
+        counts.put("tracking.chat_group_members", update(connection,
+                "delete from tracking.chat_group_members where member_id = ?", userId));
+        for (UUID group : owned) GroupStore.handOver(connection, group);
+        counts.put("tracking.chat_groups", update(connection,
+                "update tracking.chat_groups set created_by = null where created_by = ?", userId));
     }
 
     /**
@@ -261,6 +323,8 @@ public class TrackingErasure {
                 "delete from tracking.account_flags where account_id = ?", userId));
         counts.put("tracking.ranking_settings", update(connection,
                 "delete from tracking.ranking_settings where learner_id = ?", userId));
+        // EVO-120 : adhésions projetées aux classes (E) ; les classes projetées restent (G).
+        counts.put("tracking.class_members", ClassStore.erase(connection, userId));
     }
 
     /**
@@ -584,6 +648,36 @@ public class TrackingErasure {
                     peers.addObject().put("mine", rows.getBoolean("mine")).put("text", rows.getString("text"))
                             .put("sentAt", instant(rows.getObject("sent_at", OffsetDateTime.class)))
                             .put("hidden", rows.getBoolean("hidden"));
+                }
+            }
+        }
+        // Groupes de discussion (EVO-129) : ses groupes (nom, rôle) et ses messages, sans les autres membres.
+        ArrayNode groups = data.putArray("groups");
+        try (var query = connection.prepareStatement("""
+                select g.name, g.kind, m.role, m.joined_at from tracking.chat_group_members m
+                join tracking.chat_groups g on g.id = m.group_id where m.member_id = ? order by m.joined_at limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    groups.addObject().put("name", rows.getString("name")).put("kind", rows.getString("kind"))
+                            .put("role", rows.getString("role"))
+                            .put("joinedAt", instant(rows.getObject("joined_at", OffsetDateTime.class)));
+                }
+            }
+        }
+        ArrayNode groupMessages = data.putArray("groupMessages");
+        try (var query = connection.prepareStatement("""
+                select g.name, c.text, c.sent_at, c.hidden_at is not null as hidden, c.deleted_at is not null as deleted
+                from tracking.chat_group_messages c join tracking.chat_groups g on g.id = c.group_id
+                where c.author_id = ? and c.kind = 'text' order by c.sent_at, c.id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    groupMessages.addObject().put("group", rows.getString("name")).put("text", rows.getString("text"))
+                            .put("sentAt", instant(rows.getObject("sent_at", OffsetDateTime.class)))
+                            .put("hidden", rows.getBoolean("hidden")).put("deleted", rows.getBoolean("deleted"));
                 }
             }
         }

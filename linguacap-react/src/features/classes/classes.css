@@ -1,0 +1,93 @@
+/*
+ * Classes (EVO-120, lot A), charte « Cahier » : fiches blanches à filet, une seule couleur d'accent, jetons seulement
+ * (thème sombre compris). Reprend les listes de personnes, camarades et classements de « Mon école » (school.css) ;
+ * une colonne sous ~760 px, grille de fiches sur bureau, aucune barre de défilement horizontale (tableau replié en cartes).
+ */
+
+.cl-page { display: grid; align-content: start; gap: var(--s-5); min-width: 0; }
+.cl-page > .page-heading { margin-bottom: 0; }
+.cl-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
+.cl-hint { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+
+/* ---------- Liste des classes ---------- */
+.cl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-3); margin: 0; padding: 0;
+  list-style: none; }
+.cl-card { display: grid; gap: .65rem; height: 100%; padding: 1rem 1.1rem; color: inherit; text-decoration: none; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-lg); transition: border-color var(--t-fast) var(--ease); }
+.cl-card:hover { border-color: var(--ink-2); }
+.cl-card:focus-visible { outline: none; box-shadow: var(--ring); }
+.cl-card.is-archived { background: var(--surface-2); border-style: dashed; }
+.cl-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; min-width: 0; }
+.cl-card-head strong { min-width: 0; color: var(--ink); font-size: var(--text-md); font-weight: 600; overflow-wrap: anywhere; }
+.cl-card p { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.45; overflow-wrap: anywhere; }
+.cl-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .45rem; }
+.cl-level { min-width: 2rem; padding: .1rem .45rem; color: var(--ink-2); font-size: var(--text-xs); font-weight: 600; text-align: center;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-sm); }
+.cl-facts { display: flex; flex-wrap: wrap; gap: .25rem 1rem; color: var(--ink-2); font-size: var(--text-sm); }
+.cl-facts span { display: inline-flex; align-items: center; gap: .3rem; }
+
+/* ---------- Création guidée ---------- */
+.cl-wizard { display: grid; gap: 1rem; min-width: 0; }
+.cl-wizard .kit-steps { margin: 0; }
+.cl-step-title { margin: 0; color: var(--ink); font-size: var(--text-md); font-weight: 600; }
+.cl-choices { display: grid; gap: .6rem; margin: 0; padding: 0; border: 0; }
+.cl-choice { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .75rem; align-items: start; padding: .85rem 1rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); cursor: pointer; }
+.cl-choice:hover { border-color: var(--ink-2); }
+.cl-choice:has(input:checked) { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.cl-choice:has(input:focus-visible) { box-shadow: var(--ring); }
+.cl-choice input { grid-row: span 2; margin-top: .2rem; }
+.cl-choice strong { color: var(--ink); font-weight: 600; }
+.cl-choice small { color: var(--muted); font-size: var(--text-sm); line-height: 1.45; }
+.cl-levels { display: flex; flex-wrap: wrap; gap: .45rem; }
+.cl-picks { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.cl-pick { display: flex; align-items: center; gap: .7rem; min-width: 0; padding: .6rem .2rem; cursor: pointer; }
+.cl-pick + .cl-pick { border-top: 1px solid var(--line); }
+.cl-pick input { flex-shrink: 0; }
+.cl-pick > span { display: grid; flex: 1; gap: .1rem; min-width: 0; }
+.cl-pick strong { overflow: hidden; color: var(--ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cl-pick small { color: var(--muted); font-size: var(--text-sm); }
+.cl-pick.is-disabled { cursor: not-allowed; opacity: .6; }
+.cl-more { padding: .2rem 0; }
+.cl-more > summary { padding: .4rem 0; color: var(--ink-2); font-weight: 600; cursor: pointer; }
+.cl-form { display: grid; gap: .85rem; }
+.cl-form label { display: grid; gap: .35rem; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
+.cl-count { justify-self: end; margin-top: -.5rem; color: var(--subtle); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.cl-recap { display: grid; gap: .5rem; margin: 0; padding: .85rem 1rem; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--r-lg); }
+.cl-recap div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
+.cl-recap dt { color: var(--muted); font-size: var(--text-sm); }
+.cl-recap dd { margin: 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.cl-wizard-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; width: 100%; }
+
+/* ---------- Page d'une classe ---------- */
+.cl-head-facts { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.cl-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.cl-table th { padding: .55rem .6rem; color: var(--muted); font-size: var(--text-xs); font-weight: 600; text-align: left; border-bottom: 1px solid var(--line); }
+.cl-table td { padding: .65rem .6rem; color: var(--ink-2); border-bottom: 1px solid var(--line); vertical-align: middle; }
+.cl-table tr:last-child td { border-bottom: 0; }
+.cl-table td.cl-name { min-width: 10rem; }
+.cl-table .cl-person { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.cl-table .cl-person strong { overflow: hidden; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.cl-progress { display: grid; gap: .3rem; min-width: 7rem; }
+.cl-cell-label { display: none; }
+.cl-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--s-3); }
+.cl-member-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-left: auto; }
+.cl-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+.cl-settings > .kit-card:first-child { grid-column: 1 / -1; }
+
+@media (max-width: 900px) {
+  .cl-settings { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  /* Tableau des élèves replié en fiches : une par élève, sans défilement horizontal. */
+  .cl-table thead { display: none; }
+  .cl-table, .cl-table tbody, .cl-table tr, .cl-table td { display: block; width: 100%; }
+  .cl-table tr { padding: .6rem 0; border-bottom: 1px solid var(--line); }
+  .cl-table tr:last-child { border-bottom: 0; }
+  .cl-table td { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .25rem 0; border-bottom: 0; }
+  .cl-table .cl-cell-label { display: inline; color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+  .cl-progress { min-width: 0; flex: 1; max-width: 60%; }
+  .cl-wizard-foot .btn { flex: 1 1 auto; }
+}

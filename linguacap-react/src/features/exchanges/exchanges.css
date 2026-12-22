@@ -82,8 +82,9 @@
 .ex-day-label::before, .ex-day-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
 /* Bulles : l'interlocuteur à gauche (blanc et filet), soi à droite (vert sapin très clair), sans ombre ni dégradé. */
+/* Arrivée sans état final gardé (backwards) : la bulle ne reste pas un bloc conteneur pour ses menus (EVO-129). */
 .ex-msg { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: end; gap: .6rem; max-width: min(80%, 640px);
-  animation: ex-arrive var(--t-slow) var(--ease) both; }
+  animation: ex-arrive var(--t-slow) var(--ease) backwards; }
 @keyframes ex-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .ex-msg.is-own { grid-template-columns: minmax(0, 1fr); align-self: flex-end; justify-self: end; justify-items: end; }
 .ex-msg.is-own { animation-name: ex-arrive-own; }
