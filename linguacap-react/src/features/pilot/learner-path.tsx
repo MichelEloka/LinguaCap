@@ -34,6 +34,7 @@ import { JourneyRail, pathProgress, stationState, type JourneyStation } from './
 import { PathSessionsByWeek } from './learner-views';
 import { longDay, passageSections, sectionNames, type ExamSummary, type ExamView } from './exams-shared';
 import './learner-path.css';
+import { PlanningMeetingsCard } from '../meetings/MeetingPages';
 import { useLiveTick } from '../../integration/live';
 
 /** Frise des niveaux du parcours : le chemin du départ au niveau visé, le « L » à la position de l'élève. */
@@ -273,6 +274,8 @@ export function LearnerPath({ token, path, onChanged }: { token: string; path: P
       </section>
 
       {error && <div role="alert"><Callout tone="warning" title="Une action n’a pas abouti">{error}</Callout></div>}
+      {/* EVO-137 : rencontres en visio avec le professeur, dans le planning de l'élève accompagné. */}
+      <PlanningMeetingsCard token={token} />
 
       {path.paused && (
         <Callout tone="info" title={`Parcours en pause${path.resumeDate ? ` jusqu’au ${longDate(path.resumeDate)}` : ''}`}>

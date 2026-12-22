@@ -24,6 +24,7 @@
  */
 import type { Context, Route, UserRec } from './mock-api';
 import { streakSummary } from './mock-streak';
+import { followerMeetings } from './mock-meetings';
 import { conflict, extensionState, fixedId, forbidden, IDS, invalid, mockAccounts, newId, notFound, now, parentalConsentRequired, state, userById, UUID } from './mock-api';
 import type { ExchangeRole, NotificationSummary, Thread, ThreadMessage } from './exchanges';
 import { FORMER_FOLLOWER, messageLimits } from './exchanges';
@@ -461,6 +462,8 @@ async function followerView({ actor, params, request }: Context): Promise<Follow
     thread: { unread: unreadFor(actor.id, learner.id, actor.id, messages), lastMessageAt: messages.at(-1)?.sentAt ?? null },
     freshness: { syncedAt: hoursAgo(1) },
     streak: streakSummary(learner.id),
+    // EVO-137 : rencontres en ligne, pour le suiveur d'un élève de moins de 15 ans seulement.
+    meetings: under15(learner.id) ? followerMeetings(learner.id) : null,
   };
 }
 

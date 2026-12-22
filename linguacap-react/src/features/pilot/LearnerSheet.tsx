@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Activity, AlarmClock, AlertTriangle, ArrowLeft, ArrowRight, BarChart3, Bell, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronRight,
   ClipboardCheck, Clock, Compass, Dumbbell, Eye, FileSignature, Flag, HelpCircle, History, Hourglass, Layers, ListChecks, MessageCircle, MessagesSquare, Mic, Minus,
-  ChartLine, PauseCircle, Play, RefreshCw, Route, ShieldCheck, Target, Timer, Trophy, UserMinus,
+  ChartLine, PauseCircle, Play, RefreshCw, Route, ShieldCheck, Target, Timer, Trophy, UserMinus, Video,
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState, ProgressBar, StatCard, type BadgeTone } from '../../components/ui';
 import {
@@ -44,6 +44,7 @@ import { LearnerSheetPrompt } from '../feedback/prompts';
 import { LearnerHistoryTab } from '../journal/LearnerHistoryTab';
 // EVO-130 : statistiques de l'élève, la même vue que la sienne, en lecture seule.
 import { LearnerStatsView } from '../stats/StatsPage';
+import { MeetingsPanel } from '../meetings/MeetingsPanel';
 
 interface Sheet {
   profile: { id: string; displayName: string };
@@ -77,7 +78,7 @@ const sessionFilters: { value: SessionFilter; label: string }[] = [
   { value: 'toutes', label: 'Toutes' }, { value: 'a-faire', label: 'À faire' }, { value: 'retard', label: 'En retard' }, { value: 'terminees', label: 'Terminées' },
 ];
 /** « Historique » (EVO-099) : qui a fait quoi sur l'élève, pour son référent, les professeurs de son école et l'administration. */
-const tabIds = ['seances', 'parcours', 'resultats', 'statistiques', 'entrainement', 'cine', 'questions', 'messages', 'historique'] as const;
+const tabIds = ['seances', 'parcours', 'rencontres', 'resultats', 'statistiques', 'entrainement', 'cine', 'questions', 'messages', 'historique'] as const;
 type SheetTab = typeof tabIds[number];
 /** Anciennes adresses : « Objectif et planning » est devenu « Parcours » ; « Ciné-club et mots », « Mots et cartes ». */
 const tabAliases: Record<string, SheetTab> = { objectif: 'parcours', cartes: 'cine', mots: 'cine' };
@@ -737,6 +738,7 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false, canRele
           <Tabs label="Sections de la fiche" idPrefix="fiche" value={tab} onChange={openTab} tabs={[
             { id: 'seances', label: 'Séances', icon: <CalendarDays size={17} aria-hidden="true" />, count: sessions.length },
             { id: 'parcours', label: 'Parcours', icon: <Route size={17} aria-hidden="true" /> },
+            { id: 'rencontres', label: 'Rencontres', icon: <Video size={17} aria-hidden="true" /> },
             { id: 'resultats', label: 'Résultats', icon: <BarChart3 size={17} aria-hidden="true" />, count: sheet.results.length },
             { id: 'statistiques', label: 'Statistiques', icon: <ChartLine size={17} aria-hidden="true" /> },
             { id: 'entrainement', label: 'Entraînement', icon: <Dumbbell size={17} aria-hidden="true" /> },
@@ -752,6 +754,8 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false, canRele
                 onChanged={() => { refresh(); pending.reload(); }}
                 legacy={enrollment ? <GoalPanel enrollment={enrollment} token={token} viewer="staff" onChanged={refresh} /> : undefined} />
             )}
+            {/* EVO-137 : rencontres en visio (référent : proposer, noter ; école et administration : lecture). */}
+            {tab === 'rencontres' && <div className="staff-page-body"><MeetingsPanel token={token} learnerId={learnerId} learnerName={sheet.profile.displayName} /></div>}
             {tab === 'resultats' && <ResultsTab sheet={sheet} learnerId={learnerId} token={token} />}
             {tab === 'statistiques' && <div className="staff-page-body"><LearnerStatsView token={token} learnerId={learnerId} /></div>}
             {tab === 'entrainement' && <StaffPracticeTab token={token} learnerId={learnerId} learnerName={sheet.profile.displayName} />}

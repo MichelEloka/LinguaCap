@@ -116,6 +116,10 @@
     {
       "id": "quiz",
       "title": "Quiz en direct"
+    },
+    {
+      "id": "rencontres",
+      "title": "Mes rencontres"
     }
   ],
   "features": [
@@ -5057,6 +5061,155 @@
         "Dans « Réglages », section « Rappels », choisir une heure (7 h à 21 h) ou décocher « Me rappeler de réviser »."
       ],
       "expected": "Le rappel des cartes arrive dans les trois heures qui suivent l’heure choisie, et plus du tout s’il est décoché."
+    },
+    {
+      "id": "learner.rencontres.invitation",
+      "area": "rencontres",
+      "title": "Être invité à fixer une première rencontre en visio après le contrat",
+      "where": "/espace",
+      "steps": [
+        "Avec un contrat accepté et aucune rencontre, ouvrir « Aujourd’hui ».",
+        "Lire l’encadré « Fixez votre première rencontre avec … ».",
+        "Cliquer « Proposer une première rencontre »."
+      ],
+      "expected": "L’encadré rappelle « Recommandé : au moins une rencontre par semaine » et que c’est facultatif ; la fenêtre de proposition s’ouvre.",
+      "condition": "élève suivi par un professeur, contrat accepté, aucune rencontre",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.rencontres.plus-tard",
+      "area": "rencontres",
+      "title": "Remettre l’invitation aux rencontres à plus tard",
+      "where": "/espace",
+      "steps": [
+        "Sur l’encadré « Fixez votre première rencontre », cliquer « Plus tard ».",
+        "Recharger la page."
+      ],
+      "expected": "L’encadré disparaît de l’accueil (sept jours sur cet appareil) ; « Mes rencontres » permet toujours de proposer une rencontre.",
+      "condition": "élève suivi par un professeur, contrat accepté, aucune rencontre",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.rencontres.proposer",
+      "area": "rencontres",
+      "title": "Proposer une première rencontre et un rythme",
+      "where": "/espace/rencontres",
+      "steps": [
+        "Ouvrir « Mes rencontres » dans le menu.",
+        "Cliquer « Proposer une première rencontre ».",
+        "Choisir le jour, l’heure (heure de Paris) et la durée (30, 45 ou 60 min).",
+        "Dans « Et ensuite ? », choisir « Chaque semaine » (recommandé), « Toutes les deux semaines », « Chaque mois » ou « Une seule rencontre pour l’instant », puis le jour et l’heure.",
+        "Cliquer « Envoyer la proposition »."
+      ],
+      "expected": "La carte « Proposition envoyée » indique « En attente de la réponse de … » ; le professeur reçoit un avis dans sa cloche.",
+      "condition": "élève suivi par un professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.rencontres.repondre",
+      "area": "rencontres",
+      "title": "Répondre à une proposition de rencontres du professeur",
+      "where": "/espace/rencontres",
+      "steps": [
+        "Quand le professeur propose des rencontres, ouvrir l’avis de la cloche ou « Mes rencontres ».",
+        "Lire la proposition (première rencontre, rythme, durée).",
+        "Cliquer « Accepter », ou « Proposer un autre moment » pour envoyer une contre-proposition."
+      ],
+      "expected": "Acceptée : les rencontres apparaissent dans « Prochaines rencontres », le planning et « Ma semaine » ; sinon, le professeur reçoit votre contre-proposition.",
+      "condition": "élève suivi par un professeur, proposition du professeur en attente",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.rencontres.rejoindre",
+      "area": "rencontres",
+      "title": "Rejoindre une rencontre en visio",
+      "where": "/espace",
+      "steps": [
+        "Le jour de la rencontre, ouvrir « Aujourd’hui » (carte « Prochaine rencontre en visio ») ou « Mes rencontres ».",
+        "Cliquer « Rejoindre la rencontre »."
+      ],
+      "expected": "La visio (Google Meet, Zoom, Microsoft Teams…) s’ouvre dans un nouvel onglet ou dans son application ; LinguaKlar reste ouvert. Sans lien, le texte « Le lien de la visio sera ajouté par votre professeur » s’affiche.",
+      "condition": "élève suivi par un professeur, rencontre prévue avec un lien",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.rencontres.deplacer-annuler",
+      "area": "rencontres",
+      "title": "Déplacer ou annuler une rencontre, avec un motif",
+      "where": "/espace/rencontres",
+      "steps": [
+        "Dans « Prochaines rencontres », cliquer « Déplacer » : choisir un autre jour ou une autre heure, un motif si vous le souhaitez, puis « Déplacer ».",
+        "Sur une autre rencontre, cliquer « Annuler » puis « Annuler la rencontre »."
+      ],
+      "expected": "La rencontre déplacée porte « Déplacée », l’annulée « Annulée » avec son motif ; le professeur est prévenu ; les rencontres suivantes restent prévues.",
+      "condition": "élève suivi par un professeur, rencontres prévues",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.rencontres.suspendre-arreter",
+      "area": "rencontres",
+      "title": "Suspendre, reprendre ou arrêter les rencontres",
+      "where": "/espace/rencontres",
+      "steps": [
+        "Dans la carte « Rencontres en visio », cliquer « Suspendre » puis confirmer.",
+        "Cliquer « Reprendre ».",
+        "Cliquer « Arrêter les rencontres » puis confirmer."
+      ],
+      "expected": "Suspendues : plus aucune rencontre à venir ; reprises : elles reviennent au prochain jour prévu ; arrêtées : l’invitation à proposer de nouvelles rencontres réapparaît. Le professeur est prévenu à chaque fois.",
+      "condition": "élève suivi par un professeur, rencontres en cours",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.rencontres.compte-rendu",
+      "area": "rencontres",
+      "title": "Lire le compte rendu d’une rencontre",
+      "where": "/espace/rencontres",
+      "steps": [
+        "Après une rencontre notée par le professeur, ouvrir l’avis « Compte rendu de votre rencontre » ou « Mes rencontres ».",
+        "Lire « Rencontres passées »."
+      ],
+      "expected": "Chaque rencontre passée indique « A eu lieu », « Annulée » ou « Élève absent » et, s’il existe, le compte rendu du professeur (points travaillés, à revoir) ; la régularité est affichée au-dessus.",
+      "condition": "élève suivi par un professeur, rencontre passée notée",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.rencontres.planning",
+      "area": "rencontres",
+      "title": "Voir mes rencontres dans le planning et la semaine",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir « Mon planning » : lire la carte « Mes rencontres en visio ».",
+        "Ouvrir « Aujourd’hui » : lire « Ma semaine »."
+      ],
+      "expected": "Les trois prochaines rencontres sont listées avec « Rejoindre la rencontre » ; dans « Ma semaine », chaque rencontre apparaît le bon jour (« Rencontre en visio », heure et durée) avec sa légende.",
+      "condition": "élève suivi par un professeur, rencontres prévues",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.rencontres.rappels",
+      "area": "rencontres",
+      "title": "Recevoir les rappels d’une rencontre",
+      "where": "/espace/notifications",
+      "steps": [
+        "Avoir une rencontre prévue le lendemain.",
+        "La veille au soir (à partir de 18 h), puis 15 minutes avant, lire la cloche (ou la notification de l’appareil si vous n’êtes pas connecté)."
+      ],
+      "expected": "Avis « Rencontre en visio demain à … » la veille, puis « Votre rencontre commence dans 15 minutes » ; ils mènent à « Mes rencontres ». La catégorie « Rencontres en visio » peut être masquée dans les réglages des notifications.",
+      "condition": "élève suivi par un professeur, rencontre prévue",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.rencontres.statistiques",
+      "area": "rencontres",
+      "title": "Voir la régularité de mes rencontres dans mes statistiques",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Ouvrir « Mes statistiques ».",
+        "Lire la carte « Rencontres en visio »."
+      ],
+      "expected": "La carte indique les semaines avec une rencontre sur les huit dernières, le nombre de rencontres tenues, la dernière et la prochaine rencontre.",
+      "condition": "élève suivi par un professeur, au moins une rencontre",
+      "only": "suivi"
     }
   ]
 }

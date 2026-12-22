@@ -45,6 +45,8 @@ const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ 
 const SchoolPage = lazy(() => import('../school/SchoolPage').then((module) => ({ default: module.SchoolPage })));
 // « Mes statistiques » (EVO-130) : temps de travail, régularité, réussite, progression, examens et cartes.
 const StatsPage = lazy(() => import('../stats/StatsPage').then((module) => ({ default: module.StatsPage })));
+// EVO-137 : « Mes rencontres » (rencontres en visio avec le professeur référent).
+const LearnerMeetingsPage = lazy(() => import('../meetings/MeetingPages').then((module) => ({ default: module.LearnerMeetingsPage })));
 // Lot A (EVO-120) : « Mes classes » et page d'une classe.
 const ClassesPage = lazy(() => import('../classes/ClassesPage').then((module) => ({ default: module.ClassesPage })));
 const ClassPage = lazy(() => import('../classes/ClassPage').then((module) => ({ default: module.ClassPage })));
@@ -115,7 +117,7 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
   // EVO-080 : accueil terminé sur un autre appareil, parcours validé par le professeur : relu en direct.
   useLiveSignal(['learner', 'path', 'contracts', 'assignments'], () => { void reload(); }, { minGapMs: 2000 });
 
-  // Tant que l'accueil n'est pas terminé, l'accueil du jour, le planning et le contrat mènent à l'accueil en étapes ;
+  // Tant que l'accueil n'est pas terminé, l'accueil du jour, le planning, le contrat et les rencontres mènent à l'accueil en étapes ;
   // la bibliothèque (Ciné-club compris), le carnet de mots, les exercices, les cartes, les résultats, les messages, les
   // questions, les signalements, les notifications, l'annuaire des professeurs et le profil restent ouverts.
   const guarded = (element: ReactNode) => {
@@ -145,6 +147,7 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       <Route path="mots" element={lazyPage(<WordsPage token={token} />)} />
       <Route path="resultats" element={<LearnerDashboard token={token} name={name} view="results" profile={profile} />} />
       <Route path="statistiques" element={lazyPage(<StatsPage token={token} />)} />
+      <Route path="rencontres" element={guarded(lazyPage(<LearnerMeetingsPage token={token} />))} />
       {/* Lot C (EVO-122) : quiz en direct (rejoindre, jouer). */}
       <Route path="quiz/rejoindre" element={lazyPage(<LiveJoinPage token={token} />)} />
       <Route path="quiz/jouer/:gameId" element={lazyPage(<LivePlayerScreen token={token} />)} />

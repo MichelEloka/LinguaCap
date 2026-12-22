@@ -47,7 +47,8 @@ public class FollowerResource {
             throw HttpError.notFound("Élève introuvable.");
         }
         OffsetDateTime now = OffsetDateTime.now();
-        return FollowerRules.view(link, followSummary(caller.id(), learnerId), store.facts(learnerId, caller.id(), now), now);
+        return FollowerRules.view(link, followSummary(caller.id(), learnerId), store.facts(learnerId, caller.id(), now), now,
+                store.underFifteen(learnerId));
     }
 
     /** Synthèse d'Apprentissage, ou null si elle est indisponible (la vue se dégrade sans échouer). */
@@ -65,12 +66,19 @@ public class FollowerResource {
 
     /**
      * Synthèse servie au suiveur (contrat 1.16.0), liste blanche : élève, objectif, niveau, semaine, 4 semaines, retard,
-     * prochaine échéance, compétences, examens blancs, jalons, professeur, fil du suiveur, fraîcheur, série (EVO-066).
+     * prochaine échéance, compétences, examens blancs, jalons, professeur, fil du suiveur, fraîcheur, série (EVO-066),
+     * rencontres en ligne (EVO-137, élève de moins de 15 ans).
      */
     public record FollowerView(LearnerCard learner, Objective objective, Level level, Week week, List<WeekMinutes> weeks,
                                int lateSessions, String nextDueDate, List<Competence> competences, MockExams mockExams,
                                List<Milestone> milestones, Teacher teacher, ThreadInfo thread, Freshness freshness,
-                               PlanStreak streak) {}
+                               PlanStreak streak, Meetings meetings) {}
+
+    /**
+     * Rencontres en ligne avec le professeur (EVO-137), pour le suiveur d'un élève de moins de 15 ans seulement (null
+     * sinon) : rencontres tenues, date de la dernière, dernier compte rendu et sa date.
+     */
+    public record Meetings(int held, String lastHeldAt, String lastReport, String lastReportAt) {}
 
     /** Série de jours prévus tenus d'affilée et meilleure série (EVO-066) ; null si Apprentissage ne répond pas. */
     public record PlanStreak(int current, int best) {}

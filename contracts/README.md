@@ -683,3 +683,69 @@ dépôt), §1.3 et §2. Nom affiché : LinguaKlar ; les identifiants techniques 
 (fichiers d'école), puis `infra/pilot/db-grants.sql` ; déploiement Apprentissage et Médias, Identités, Suivi, puis
 passerelle et interface. Aucun secret ni tâche Cloud Scheduler nouveaux (le traitement quotidien existant d'Identités
 recalcule les niveaux).
+
+## Rencontres en ligne prof-élève (EVO-137)
+
+Service propriétaire : Apprentissage (`MeetingResource`, `MeetingRules`, `MeetingStore`), à côté du contrat et du
+planning ; avis produits par Suivi comme les autres (`MeetingNotices`). Les rencontres en visio sont **recommandées**
+(au moins une par semaine de préférence), **jamais obligatoires**. Parties : l'élève accompagné et son professeur
+référent ; un professeur de l'école de l'élève et l'administration lisent seulement (`viewerParty: null`). Élèves de
+moins de 15 ans : aucune règle particulière. Heures servies en ISO (UTC), saisies et montrées à l'heure de Paris.
+
+- **Lectures** : `GET /learning/meetings[?learnerId=]` → `LearnerMeetings { learnerId, teacherId, teacherName, accompanied,
+  canPropose, viewerParty, series, upcoming, past (20 au plus), stats, now }` ; `GET /learning/meetings/agenda` (professeur,
+  403 sinon) → `MeetingAgenda { learners: [{ learnerId, learnerName, series, upcoming (8 semaines), toReport (30 jours) }] }`.
+  `MeetingSeries { status: proposed|active|paused|stopped, terms, link, service, proposal { terms, proposedBy, canAccept,
+  mine, note }, stopCause: learner|teacher|withdrawn|teacher_changed|account_erased, canPropose, canManage, canEditLink }` ;
+  `Meeting { startsAt, endsAt, durationMinutes, status: planned|cancelled|held|absent, link, service, ownLink, movedFrom,
+  moveReason, cancelReason, report, canMove, canCancel, canReport, canEditLink }` ; `MeetingStats { held, absent, cancelled,
+  lastHeldAt, weeks, weeksWithMeeting }` (régularité : semaines avec une rencontre tenue sur les huit dernières).
+- **Série** : `POST /learning/meetings/series` `{ learnerId? (professeur), firstDate?, firstTime?, frequency:
+  once|weekly|biweekly|monthly, weekday?, time?, durationMinutes: 30|45|60, link? (professeur), note? }` : proposition,
+  contre-proposition (remplace celle en attente) ou changement d'une série en vigueur (gardée jusqu'à l'acceptation) ;
+  `POST …/series/{seriesId}/accept { link? }` (l'autre partie ; le professeur peut joindre le lien), `…/withdraw`
+  (l'auteur), `…/pause { reason? }`, `…/resume`, `…/stop { reason? }` (aussi : décliner une première proposition) ;
+  `PUT …/series/{seriesId}/link { link }` (professeur). Rencontres régulières : la première a lieu le jour choisi de la
+  semaine qui suit la première rencontre (deuxième ou quatrième semaine), puis tous les 7, 14 ou 28 jours (« chaque mois »
+  = toutes les quatre semaines, le même jour) ; créées huit semaines à l'avance. Heure de 6 h à 23 h par pas de 5 minutes
+  (l'interface propose les quarts d'heure).
+- **Une rencontre** : `POST /learning/meetings/{meetingId}/move { date, time, durationMinutes?, reason? }` et
+  `…/cancel { reason? }` (l'une ou l'autre partie, rencontre prévue pas encore commencée, 409 sinon) ;
+  `PUT …/{meetingId}/link { link }` (professeur ; null : lien de la série) ; `POST …/{meetingId}/report { attendance:
+  held|cancelled|absent, report? (1 000 caractères) }` (professeur de la rencontre, dès son début ; rejouable).
+- **Lien de visio** : collé par le professeur ; https d'un service connu reconnu par son domaine (Google Meet, Zoom,
+  Microsoft Teams, Whereby, Jitsi — meet.jit.si, 8x8.vc ou une machine « jitsi » —, Webex), sans identifiant ni port, 500
+  caractères au plus (`service` : meet, zoom, teams, whereby, jitsi, webex). Bouton « Créer une réunion Google Meet »
+  (`https://meet.google.com/new`, nouvel onglet). « Rejoindre la rencontre » ouvre le lien dans un nouvel onglet : rien
+  n'est intégré à la page, aucun agenda Google, aucun appel aux services de visio. Affichage aux couleurs de LinguaKlar :
+  aucun logo de marque, pictogramme de l'application (`Video`) et nom du service en texte (« Autre lien » à défaut).
+- **Avis** (catégorie `meeting`, masquable, jamais à l'auteur ; push par la file commune des avis, EVO-078 et EVO-135) :
+  événements `learning.meeting_proposed`, `meeting_series_accepted|withdrawn|paused|resumed|stopped`, `meeting_moved`,
+  `meeting_cancelled`, `meeting_link_changed`, `meeting_reported`, `meeting_reminder` (sujet `meeting` ; données :
+  identifiants, dates, états, jamais de texte : « Motif indiqué dans vos rencontres » renvoie à l'écran). Liens :
+  `/espace/rencontres` (élève), `/espace/eleves/{id}?onglet=rencontres` (professeur). Série arrêtée par un changement de
+  professeur ou un effacement : aucun avis (celui de l'accompagnement suffit).
+- **Rappels** : `POST /v1/internal/learning/meetings/remind-due` (secret interne, non exposé), appelé par `jobs/sync` de
+  Suivi (toutes les 15 minutes) avant l'import : rencontres régulières complétées, puis un événement
+  `learning.meeting_reminder` par rencontre et par rappel — la veille à partir de 18 h (jusqu'à une heure avant) et dans
+  les 20 minutes avant le début (« dans 15 minutes » pour une rencontre au quart d'heure) ; avis à l'élève et au
+  professeur, sauf si l'élève a changé de professeur depuis. Pas de courriel : les avis n'en envoient pas aujourd'hui.
+- **Changement de professeur, fin de l'accompagnement** : la série en vigueur s'arrête (`teacher_changed`) à la lecture
+  suivante (le référent lu chez Identités n'est plus celui de la série), rencontres à venir effacées.
+- **Suiveur** (`GET /tracking/followed/{learnerId}`) : `meetings { held, lastHeldAt, lastReport, lastReportAt }` pour un
+  élève de moins de 15 ans seulement (`tracking.account_flags.under_15`), null sinon ; lu dans la synthèse interne
+  d'Apprentissage (`follow-summary` → `meetings`). « Mes statistiques » et l'onglet « Rencontres » de la fiche montrent la
+  régularité (`stats`).
+- **Temps réel** : genre `meetings` (`learning.meeting_series`, `learning.meetings`) à l'élève et au professeur de la série.
+- **Journal** : proposition, acceptation, retrait, suspension, reprise, arrêt, déplacement, annulation, lien, rencontre
+  notée (les rappels, techniques, n'y figurent pas).
+- **Effacement et export** : élève — `learning.meeting_series` et `learning.meetings` **E** ; professeur — séries
+  arrêtées, rencontres à venir **E**, liens et motifs **A**, rencontres passées et comptes rendus **G** pour l'élève
+  (identifiant devenu orphelin). Export : `meetingSeries`, `meetings` (élève ou professeur, comptes rendus compris).
+
+**Mise en production** : migration `20270104000100` (Apprentissage : séries, rencontres, sujet `meeting` des événements,
+temps réel), puis `infra/pilot/db-grants.sql` ; déploiement Apprentissage, Suivi, passerelle et interface (une interface
+en avance reçoit 404 sur `/learning/meetings` : les cartes des rencontres ne s'affichent pas). Aucun secret ni tâche
+Cloud Scheduler nouveaux (le traitement `jobs/sync` existant appelle la route interne). Textes juridiques à compléter
+(données traitées, destinataires, service de visio tiers choisi par le professeur, conservation des comptes rendus) :
+à faire valider avant la mise en production.

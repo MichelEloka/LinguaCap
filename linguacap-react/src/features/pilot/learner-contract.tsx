@@ -36,6 +36,7 @@ import { daysFromToday, localDate } from './learner-calendar';
 import { EmptyScene } from './learner-common';
 import './learner-path.css';
 import { OnlineBadge } from '../presence/OnlineBadge';
+import { MeetingHomeCard } from '../meetings/MeetingPages';
 
 const statusIcons = { accepted: <Check size={14} />, rejected: <CircleX size={14} />, pending_teacher: <CalendarClock size={14} />,
   pending_learner: <CalendarClock size={14} />, superseded: <Undo2 size={14} />, withdrawn: <Undo2 size={14} /> };
@@ -478,6 +479,9 @@ export function LearnerContractPage({ token, profile, onProfileChange }: {
               <TermsGrid terms={pending.terms} compare={current?.terms ?? null} />
             </Card>
           )}
+
+          {/* EVO-137 : une fois le contrat signé, l'élève accompagné est invité à fixer une première rencontre en visio. */}
+          {path.accompanied && !ended && <MeetingHomeCard token={token} contractSigned={Boolean(current)} />}
 
           {/* Contrat terminé (EVO-118) : parcours terminé, objectif atteint ; l'élève crée son nouveau contrat. */}
           {ended && (

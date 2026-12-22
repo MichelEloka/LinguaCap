@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   AlarmClock, ArrowRight, Award, Bell, BellOff, FileBadge, GraduationCap, ShieldOff, ShieldX, TimerOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
-  FlaskConical, History, Hourglass, IdCard, LogOut, MailPlus, MessageCircle, MessageSquareHeart, MessageSquareReply, Route as RouteIcon, School, Settings2, ShieldCheck, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
+  FlaskConical, History, Hourglass, IdCard, LogOut, MailPlus, MessageCircle, MessageSquareHeart, MessageSquareReply, Route as RouteIcon, School, Settings2, ShieldCheck, UserPlus, UserRoundCheck, UserRoundX, UsersRound, Video, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
@@ -82,6 +82,8 @@ const noticeIcons: Record<string, LucideIcon> = {
   class: UsersRound,
   // EVO-108 à EVO-111 : certificat LinguaKlar délivré ou retiré ; certificat du professeur, demande pour devenir professeur.
   certificate: Award, teacher: GraduationCap,
+  // EVO-137 : rencontres en visio (pictogramme de l'application, jamais un logo de marque).
+  meeting: Video,
 };
 /** Avis des certificats dont l'icône précise le genre (refus, échéance, retrait). */
 const certificateNoticeIcons: Record<string, LucideIcon> = {

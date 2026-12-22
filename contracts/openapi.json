@@ -19100,6 +19100,631 @@
           }
         }
       }
+    },
+    "/learning/meetings": {
+      "get": {
+        "operationId": "getLearnerMeetings",
+        "tags": [
+          "Rencontres"
+        ],
+        "summary": "Rencontres en ligne d’un élève : série, rencontres à venir et passées, régularité (EVO-137)",
+        "description": "L’élève (sans learnerId) ; son professeur référent, un professeur de son école ou l’administration avec learnerId (lecture seule hors référent : viewerParty null, aucun droit d’action). Un changement de professeur ou la fin de l’accompagnement arrête la série en vigueur à la lecture suivante. Heures servies en ISO (UTC) ; l’interface les montre à l’heure de Paris.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/agenda": {
+      "get": {
+        "operationId": "getMeetingAgenda",
+        "tags": [
+          "Rencontres"
+        ],
+        "summary": "Agenda des rencontres du professeur : ses élèves, leur série, rencontres à venir et à compléter (EVO-137)",
+        "description": "Réservé aux professeurs (403 sinon). Chaque élève dont l’appelant est le référent, avec sa série en vigueur (ou null), ses rencontres des huit semaines à venir et ses rencontres passées des 30 derniers jours dont la présence n’est pas notée (toReport).",
+        "responses": {
+          "200": {
+            "description": "Agenda",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingAgenda"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/series": {
+      "post": {
+        "operationId": "proposeMeetings",
+        "tags": [
+          "Rencontres"
+        ],
+        "summary": "Proposer des rencontres en visio (première rencontre et fréquence), contre-proposer ou changer la série (EVO-137)",
+        "description": "L’élève accompagné ou son professeur référent (learnerId pour le professeur). Une proposition en attente est remplacée ; une série en vigueur garde ses termes jusqu’à l’acceptation de l’autre partie. Jour et heure de Paris ; heure entre 6 h et 23 h par pas de 5 minutes ; durée 30, 45 ou 60 min ; link (professeur seulement) : lien https d’un service de visio connu (Google Meet, Zoom, Microsoft Teams, Whereby, Jitsi, Webex).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingProposalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/series/{seriesId}/accept": {
+      "post": {
+        "operationId": "acceptMeetingSeries",
+        "tags": [
+          "Rencontres"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingSeriesIdPath"
+          }
+        ],
+        "summary": "Accepter la proposition de l’autre partie (le professeur peut y joindre le lien) (EVO-137)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingLinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/series/{seriesId}/withdraw": {
+      "post": {
+        "operationId": "withdrawMeetingSeries",
+        "tags": [
+          "Rencontres"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingSeriesIdPath"
+          }
+        ],
+        "summary": "Retirer sa propre proposition (EVO-137)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingReasonRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/series/{seriesId}/pause": {
+      "post": {
+        "operationId": "pauseMeetingSeries",
+        "tags": [
+          "Rencontres"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingSeriesIdPath"
+          }
+        ],
+        "summary": "Suspendre la série (rencontres à venir effacées, motif facultatif) (EVO-137)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingReasonRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/series/{seriesId}/resume": {
+      "post": {
+        "operationId": "resumeMeetingSeries",
+        "tags": [
+          "Rencontres"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingSeriesIdPath"
+          }
+        ],
+        "summary": "Reprendre une série suspendue au prochain jour prévu (EVO-137)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingReasonRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/series/{seriesId}/stop": {
+      "post": {
+        "operationId": "stopMeetingSeries",
+        "tags": [
+          "Rencontres"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingSeriesIdPath"
+          }
+        ],
+        "summary": "Arrêter la série, ou décliner une première proposition (motif facultatif) (EVO-137)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingReasonRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/series/{seriesId}/link": {
+      "put": {
+        "operationId": "setMeetingSeriesLink",
+        "tags": [
+          "Rencontres"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingSeriesIdPath"
+          }
+        ],
+        "summary": "Lien de visio de la série, par le professeur référent (null : retiré) (EVO-137)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingLinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/{meetingId}/move": {
+      "post": {
+        "operationId": "moveMeeting",
+        "tags": [
+          "Rencontres"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingIdPath"
+          }
+        ],
+        "summary": "Déplacer une rencontre prévue, pas encore commencée (motif facultatif) (EVO-137)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingMoveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/{meetingId}/cancel": {
+      "post": {
+        "operationId": "cancelMeeting",
+        "tags": [
+          "Rencontres"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingIdPath"
+          }
+        ],
+        "summary": "Annuler une rencontre prévue, pas encore commencée (motif facultatif) (EVO-137)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingReasonRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/{meetingId}/link": {
+      "put": {
+        "operationId": "setMeetingLink",
+        "tags": [
+          "Rencontres"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingIdPath"
+          }
+        ],
+        "summary": "Lien propre à une rencontre, par le professeur référent (null : celui de la série) (EVO-137)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingLinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/meetings/{meetingId}/report": {
+      "post": {
+        "operationId": "reportMeeting",
+        "tags": [
+          "Rencontres"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingIdPath"
+          }
+        ],
+        "summary": "Présence et court compte rendu d’une rencontre commencée, par son professeur (EVO-137)",
+        "description": "attendance : held (a eu lieu), cancelled (annulée), absent (élève absent) ; report : 1 000 caractères au plus, visible de l’élève et du suiveur d’un élève de moins de 15 ans. Rejouable pour corriger.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rencontres de l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerMeetings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -20560,6 +21185,26 @@
           ],
           "default": "open"
         }
+      },
+      "MeetingSeriesIdPath": {
+        "name": "seriesId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "5c3e1a7b-9d2f-4e6a-8b1c-3d4e5f6a7b8c",
+        "description": "Série de rencontres en ligne (EVO-137)."
+      },
+      "MeetingIdPath": {
+        "name": "meetingId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "6d4f2b8c-0e3a-4f7b-9c2d-4e5f6a7b8c9d",
+        "description": "Rencontre en ligne (EVO-137)."
       }
     },
     "responses": {
@@ -33872,9 +34517,10 @@
           "feedback",
           "school",
           "class",
-          "game"
+          "game",
+          "meeting"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif). class_* (EVO-120) : class_added (nouveau membre d’une classe), class_level_changed (membres : niveau de la classe changé), class_archived (élèves) ; jamais à l’auteur, aucun avis à un retrait. game_* (lot B, EVO-121) : game_challenge_received (destinataires d’un défi), game_challenge_beaten (auteur), game_challenge_reminder (24 heures avant l’échéance), game_challenge_closed (auteur et participants)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif). class_* (EVO-120) : class_added (nouveau membre d’une classe), class_level_changed (membres : niveau de la classe changé), class_archived (élèves) ; jamais à l’auteur, aucun avis à un retrait. game_* (lot B, EVO-121) : game_challenge_received (destinataires d’un défi), game_challenge_beaten (auteur), game_challenge_reminder (24 heures avant l’échéance), game_challenge_closed (auteur et participants). meeting_* (EVO-137) : meeting_proposed (autre partie), meeting_accepted (auteur de la proposition), meeting_withdrawn, meeting_paused, meeting_resumed, meeting_stopped, meeting_moved, meeting_cancelled (autre partie), meeting_reported et meeting_link (élève), meeting_reminder_day (la veille) et meeting_reminder_soon (15 minutes avant) : élève et professeur."
       },
       "Notification": {
         "type": "object",
@@ -34000,7 +34646,7 @@
           "muted": {
             "type": "array",
             "uniqueItems": true,
-            "maxItems": 13,
+            "maxItems": 14,
             "items": {
               "$ref": "#/components/schemas/NotificationCategory"
             },
@@ -40369,6 +41015,61 @@
               }
             ],
             "description": "Série de jours prévus tenus d’affilée et meilleure série (depuis 1.20.0) ; null si Apprentissage ne répond pas"
+          },
+          "meetings": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "held",
+                  "lastHeldAt",
+                  "lastReport",
+                  "lastReportAt"
+                ],
+                "description": "EVO-137 : rencontres en ligne avec le professeur, pour le suiveur d’un élève de moins de 15 ans seulement (null sinon).",
+                "properties": {
+                  "held": {
+                    "type": "integer"
+                  },
+                  "lastHeldAt": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "lastReport": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "lastReportAt": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "description": "Synthèse servie au suiveur (1.16.0), filtrée par une liste blanche : jamais réponses, corrigés, copies, textes, enregistrements, notes des professeurs, autres fils, contrats, adresse ni autres suiveurs."
@@ -52483,6 +53184,833 @@
                 }
               }
             }
+          }
+        }
+      },
+      "MeetingFrequency": {
+        "type": "string",
+        "enum": [
+          "once",
+          "weekly",
+          "biweekly",
+          "monthly"
+        ],
+        "description": "once : une seule rencontre ; weekly (recommandé) ; biweekly ; monthly : toutes les quatre semaines, le même jour."
+      },
+      "MeetingService": {
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "meet",
+              "zoom",
+              "teams",
+              "whereby",
+              "jitsi",
+              "webex"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Service de visio reconnu d’après le domaine du lien (aucun logo de marque n’est affiché)."
+      },
+      "MeetingProposalRequest": {
+        "type": "object",
+        "required": [
+          "frequency",
+          "durationMinutes"
+        ],
+        "properties": {
+          "learnerId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "firstDate": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "description": "Jour de Paris, AAAA-MM-JJ."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "firstTime": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Heure de Paris, HH:MM."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/MeetingFrequency"
+          },
+          "weekday": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7,
+                "description": "1 = lundi … 7 = dimanche."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Heure de Paris, HH:MM."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "enum": [
+              30,
+              45,
+              60
+            ]
+          },
+          "link": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "MeetingLinkRequest": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "MeetingReasonRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "MeetingMoveRequest": {
+        "type": "object",
+        "required": [
+          "date",
+          "time"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Jour de Paris, AAAA-MM-JJ."
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Heure de Paris, HH:MM."
+          },
+          "durationMinutes": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  30,
+                  45,
+                  60
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "MeetingReportRequest": {
+        "type": "object",
+        "required": [
+          "attendance"
+        ],
+        "properties": {
+          "attendance": {
+            "type": "string",
+            "enum": [
+              "held",
+              "cancelled",
+              "absent"
+            ]
+          },
+          "report": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "MeetingTerms": {
+        "type": "object",
+        "required": [
+          "firstAt",
+          "frequency",
+          "weekday",
+          "time",
+          "durationMinutes",
+          "link",
+          "service"
+        ],
+        "properties": {
+          "firstAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/MeetingFrequency"
+          },
+          "weekday": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Heure de Paris, HH:MM."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "enum": [
+              30,
+              45,
+              60
+            ]
+          },
+          "link": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "service": {
+            "$ref": "#/components/schemas/MeetingService"
+          }
+        }
+      },
+      "MeetingProposal": {
+        "type": "object",
+        "required": [
+          "terms",
+          "proposedBy",
+          "proposedAt",
+          "note",
+          "canAccept",
+          "mine"
+        ],
+        "properties": {
+          "terms": {
+            "$ref": "#/components/schemas/MeetingTerms"
+          },
+          "proposedBy": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "teacher"
+            ]
+          },
+          "proposedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canAccept": {
+            "type": "boolean"
+          },
+          "mine": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MeetingSeries": {
+        "type": "object",
+        "required": [
+          "id",
+          "learnerId",
+          "teacherId",
+          "status",
+          "terms",
+          "link",
+          "service",
+          "proposal",
+          "pausedAt",
+          "pauseReason",
+          "stoppedAt",
+          "stopCause",
+          "stopReason",
+          "createdAt",
+          "canPropose",
+          "canManage",
+          "canEditLink"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "teacherId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "active",
+              "paused",
+              "stopped"
+            ]
+          },
+          "terms": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MeetingTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "link": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "service": {
+            "$ref": "#/components/schemas/MeetingService"
+          },
+          "proposal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MeetingProposal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pausedAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pauseReason": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stoppedAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stopCause": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "learner",
+                  "teacher",
+                  "withdrawn",
+                  "teacher_changed",
+                  "account_erased"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stopReason": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canPropose": {
+            "type": "boolean"
+          },
+          "canManage": {
+            "type": "boolean"
+          },
+          "canEditLink": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Meeting": {
+        "type": "object",
+        "required": [
+          "id",
+          "seriesId",
+          "sequence",
+          "startsAt",
+          "endsAt",
+          "durationMinutes",
+          "status",
+          "link",
+          "service",
+          "ownLink",
+          "movedFrom",
+          "moveReason",
+          "cancelReason",
+          "report",
+          "reportedAt",
+          "canMove",
+          "canCancel",
+          "canReport",
+          "canEditLink"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "seriesId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "enum": [
+              30,
+              45,
+              60
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "cancelled",
+              "held",
+              "absent"
+            ]
+          },
+          "link": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Lien de la rencontre, sinon de la série ; servi tant qu’elle est prévue. Ouvert dans un nouvel onglet."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "service": {
+            "$ref": "#/components/schemas/MeetingService"
+          },
+          "ownLink": {
+            "type": "boolean"
+          },
+          "movedFrom": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moveReason": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancelReason": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reportedAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canMove": {
+            "type": "boolean"
+          },
+          "canCancel": {
+            "type": "boolean"
+          },
+          "canReport": {
+            "type": "boolean"
+          },
+          "canEditLink": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MeetingStats": {
+        "type": "object",
+        "required": [
+          "held",
+          "absent",
+          "cancelled",
+          "lastHeldAt",
+          "weeks",
+          "weeksWithMeeting"
+        ],
+        "properties": {
+          "held": {
+            "type": "integer"
+          },
+          "absent": {
+            "type": "integer"
+          },
+          "cancelled": {
+            "type": "integer"
+          },
+          "lastHeldAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weeks": {
+            "type": "integer",
+            "description": "Semaines observées (huit dernières au plus, depuis la première rencontre)."
+          },
+          "weeksWithMeeting": {
+            "type": "integer",
+            "description": "Semaines avec au moins une rencontre tenue."
+          }
+        }
+      },
+      "LearnerMeetings": {
+        "type": "object",
+        "required": [
+          "learnerId",
+          "teacherId",
+          "teacherName",
+          "accompanied",
+          "canPropose",
+          "viewerParty",
+          "series",
+          "upcoming",
+          "past",
+          "stats",
+          "now"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "teacherId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "teacherName": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accompanied": {
+            "type": "boolean"
+          },
+          "canPropose": {
+            "type": "boolean"
+          },
+          "viewerParty": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "learner",
+                  "teacher"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MeetingSeries"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "upcoming": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Meeting"
+            }
+          },
+          "past": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Meeting"
+            }
+          },
+          "stats": {
+            "$ref": "#/components/schemas/MeetingStats"
+          },
+          "now": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MeetingAgenda": {
+        "type": "object",
+        "required": [
+          "learners",
+          "now"
+        ],
+        "properties": {
+          "learners": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "learnerId",
+                "learnerName",
+                "series",
+                "upcoming",
+                "toReport"
+              ],
+              "properties": {
+                "learnerId": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "learnerName": {
+                  "type": "string"
+                },
+                "series": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/MeetingSeries"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "upcoming": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Meeting"
+                  }
+                },
+                "toReport": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Meeting"
+                  }
+                }
+              }
+            }
+          },
+          "now": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }

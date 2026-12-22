@@ -30,6 +30,7 @@ button.lx-event:hover { background: var(--surface-2); border-color: var(--line-s
 .lx-event.is-todo { --tone: var(--line-strong); }
 .lx-event.is-late { --tone: var(--warning); background: var(--warning-50); border-color: transparent; }
 .lx-event.is-plan { --tone: var(--ink-2); }
+.lx-event.is-meeting { --tone: var(--violet); background: var(--violet-50); border-color: transparent; }
 .lx-event-text { display: grid; gap: .1rem; min-width: 0; }
 .lx-event-text strong { display: -webkit-box; overflow: hidden; color: var(--ink); font-weight: 600; overflow-wrap: anywhere;
   -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
@@ -47,6 +48,7 @@ button.lx-event:hover { background: var(--surface-2); border-color: var(--line-s
 .lx-legend-dot.is-todo { box-shadow: inset 0 0 0 1.5px var(--ink-2); }
 .lx-legend-dot.is-late { background: var(--warning); }
 .lx-legend-dot.is-plan { background: var(--ink-2); }
+.lx-legend-dot.is-meeting { background: var(--violet); }
 .lx-pager { display: inline-flex; align-items: center; gap: .25rem; min-width: 0; }
 .lx-pager-button { width: 32px; height: 32px; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); }
 .lx-pager-label { display: grid; min-width: 0; padding-inline: .4rem; text-align: center; color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.2; white-space: nowrap; }

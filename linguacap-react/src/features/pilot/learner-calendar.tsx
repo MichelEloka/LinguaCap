@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import './learner-calendar.css';
 
-export type EventTone = 'done' | 'current' | 'todo' | 'late' | 'plan';
+export type EventTone = 'done' | 'current' | 'todo' | 'late' | 'plan' | 'meeting';
 
 export interface CalendarEvent {
   key: string;

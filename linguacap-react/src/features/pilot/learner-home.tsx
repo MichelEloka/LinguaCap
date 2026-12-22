@@ -42,6 +42,9 @@ import { StreakCard } from '../streak/streak-ui';
 import '../exchanges/home.css';
 import { OnlineBadge } from '../presence/OnlineBadge';
 import { AdSlot } from '../ads/ads';
+import { MeetingHomeCard } from '../meetings/MeetingPages';
+import { useLearnerMeetings } from '../meetings/meeting-parts';
+import { meetingClock, type Meeting } from '../../integration/meetings';
 
 function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment | null; next?: SessionSummary; path: PathView | null }) {
   const sessions = enrollment?.sessions ?? [];
@@ -196,7 +199,7 @@ function GoalCard({ enrollment, path }: { enrollment: PlannedEnrollment | null; 
 
 const weekNames: Record<number, string> = { [-1]: 'Semaine dernière', 0: 'Cette semaine', 1: 'Semaine prochaine' };
 
-function WeekCard({ sessions }: { sessions: SessionSummary[] }) {
+function WeekCard({ sessions, meetings = [] }: { sessions: SessionSummary[]; meetings?: Meeting[] }) {
   const [offset, setOffset] = useState(0);
   const start = addDays(startOfWeek(new Date()), offset * 7);
   const end = addDays(start, 6);
@@ -204,14 +207,22 @@ function WeekCard({ sessions }: { sessions: SessionSummary[] }) {
     const date = addDays(start, index);
     return {
       date,
-      events: byDate(sessions.filter((session) => sameDay(new Date(session.dueAt), date)), (session) => session.dueAt).map((session) => ({
-        key: session.id, title: session.title, meta: `${session.estimatedMinutes} min`, tone: statusTone[session.status],
-        label: sessionStatus[session.status].label,
-      })),
+      events: [
+        ...byDate(sessions.filter((session) => sameDay(new Date(session.dueAt), date)), (session) => session.dueAt).map((session) => ({
+          key: session.id, title: session.title, meta: `${session.estimatedMinutes} min`, tone: statusTone[session.status],
+          label: sessionStatus[session.status].label,
+        })),
+        // EVO-137 : rencontres en visio prévues ce jour-là (heure de Paris).
+        ...meetings.filter((meeting) => meeting.status === 'planned' && sameDay(new Date(meeting.startsAt), date)).map((meeting) => ({
+          key: meeting.id, title: 'Rencontre en visio', meta: `${meetingClock(meeting.startsAt)} · ${meeting.durationMinutes} min`,
+          tone: 'meeting' as const, label: 'rencontre avec votre professeur',
+        })),
+      ],
     };
   });
-  const count = days.reduce((sum, day) => sum + day.events.length, 0);
+  const count = days.reduce((sum, day) => sum + day.events.filter((event) => event.tone !== 'meeting').length, 0);
   const done = days.reduce((sum, day) => sum + day.events.filter((event) => event.tone === 'done').length, 0);
+  const meetingCount = days.reduce((sum, day) => sum + day.events.filter((event) => event.tone === 'meeting').length, 0);
   return (
     <Card className="ld-area-week ld-week" title="Ma semaine" icon={<CalendarDays size={19} />}
       description={count ? `${plural(count, 'séance')} · ${done} terminée${done > 1 ? 's' : ''}` : offset ? 'Aucune séance cette semaine-là' : 'Aucune séance cette semaine'}
@@ -221,7 +232,8 @@ function WeekCard({ sessions }: { sessions: SessionSummary[] }) {
         <WeekPager label={weekNames[offset] ?? `Semaine du ${formatMonthDay(start)}`} position={`${formatMonthDay(start)} – ${formatMonthDay(end)}`}
           onPrevious={() => setOffset((value) => value - 1)} onNext={() => setOffset((value) => value + 1)}
           onToday={offset ? () => setOffset(0) : undefined} />
-        <CalendarLegend items={[{ tone: 'done', label: 'Terminée' }, { tone: 'current', label: 'En cours' }, { tone: 'todo', label: 'À venir' }, { tone: 'late', label: 'En retard' }]} />
+        <CalendarLegend items={[{ tone: 'done', label: 'Terminée' }, { tone: 'current', label: 'En cours' }, { tone: 'todo', label: 'À venir' }, { tone: 'late', label: 'En retard' },
+          ...(meetingCount ? [{ tone: 'meeting' as const, label: 'Rencontre en visio' }] : [])]} />
       </div>
       <WeekGrid days={days} variant="strip" label={`Séances du ${formatMonthDay(start)} au ${formatMonthDay(end)}`} />
     </Card>
@@ -407,11 +419,15 @@ export function HomeView({ token, enrollment, results, threads, path = null, pro
   const sessions = enrollment?.sessions ?? [];
   const next = sessions.find((session) => session.status !== 'completed');
   const goal = enrollment?.goal;
+  // EVO-137 : rencontres en visio de l'élève accompagné, dans « Ma semaine » (lecture partagée avec la carte des rencontres).
+  const meetings = useLearnerMeetings(token, undefined, Boolean(profile?.teacherId ?? path?.accompanied)).data?.upcoming ?? [];
   // Un débutant (départ A0) n'a pas de diagnostic : son parcours est déjà adapté (EVO-038).
   const diagnosticPending = Boolean(goal && diagnosticOffered(goal, path?.startLevel) && !goal.diagnosticAttemptId);
   return (
     <div className="ld-home">
       {path && <ContractBanner path={path} />}
+      {/* EVO-137 : rencontres en visio (invitation après le contrat, proposition, prochaine rencontre et « Rejoindre »). */}
+      <MeetingHomeCard token={token} contractSigned={Boolean(path?.contract.current)} />
       {/* Élève autonome : un professeur de sa langue peut l'accompagner (EVO-023, rien pour un élève suivi). */}
       <FindTeacherCard token={token} profile={profile} />
       <JoinSchoolHint profile={profile} />
@@ -431,7 +447,7 @@ export function HomeView({ token, enrollment, results, threads, path = null, pro
         {sessions.length > 0 && <StreakCard token={token} />}
         <TodoCard sessions={sessions} />
         <ResultsPreview results={results} sessions={sessions} />
-        <WeekCard sessions={sessions} />
+        <WeekCard sessions={sessions} meetings={meetings} />
         {/* Cartes du jour (EVO-047) et recommandation d'exercices (EVO-045) : la zone disparaît si les deux sont vides. */}
         <div className="ld-area-extras ld-home-extras">
           <div className="ld-home-extra"><CardsTodayCard token={token} /></div>
