@@ -130,6 +130,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-151 | Profil d’un camarade avec ses statistiques ; défi depuis son profil, en différé (tout jeu) ou en direct (partie rapide privée à deux, 2 minutes pour accepter), camarade notifié | P0 · (en cours) | M | EVO-121, EVO-141 |
 | EVO-152 | « Statistiques » et « Mes résultats » regroupés en une page dans l’espace élève | P0 · (en cours) | S | — |
 | EVO-153 | Calendrier façon agenda (jour, semaine, mois) : planning, rencontres en visio, quiz LinguaKlar, défis, examens blancs | P0 · (en cours) | M | EVO-137, EVO-140 |
+| EVO-154 | Tous les jeux en direct : partie rapide par jeu (matchmaking de 2 à 4 élèves du même niveau, invitations progressives, parcours enregistré) et défi en direct d’un camarade sur n’importe quel jeu (2 minutes pour accepter), progression des adversaires en temps réel | P0 · (en cours) | L | EVO-141, EVO-151 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
