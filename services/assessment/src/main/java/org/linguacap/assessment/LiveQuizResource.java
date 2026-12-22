@@ -134,7 +134,7 @@ public class LiveQuizResource {
             fields = new ArrayList<>(fields);
             fields.add("shared");
         }
-        if (content != null && fields.isEmpty() && !shareChanged) return detail(current, caller);
+        if (fields.isEmpty() && !shareChanged) return detail(current, caller);
         String change = !shareChanged ? "edited" : fields.size() > 1 ? "edited" : schoolId == null ? "unshared" : "shared";
         Quiz quiz = store.update(id, viewer.id(), version, content, schoolId, shareChanged, change, List.copyOf(fields));
         // Partage retiré par le principal : le quiz redevient personnel à son auteur et sort de la vue du principal.
