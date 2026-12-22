@@ -914,13 +914,22 @@ class ForwardingTest {
         authorized().when().get("/api/v1/learning/meetings?learnerId=" + USER_ID).then().statusCode(200);
         assertEquals("learnerId=" + USER_ID, Stub.HEADERS.get("/v1/learning/meetings").get(":query"));
         assertNull(Stub.HEADERS.get("/v1/learning/meetings").get("authorization"));
-        for (String plain : new String[] {"/learning/meetings", "/learning/meetings/agenda", "/learning/meetings/to-plan"}) {
+        for (String plain : new String[] {"/learning/meetings", "/learning/meetings/agenda", "/learning/meetings/to-plan",
+                "/learning/meetings/calendar"}) {
             Stub.HEADERS.clear();
             authorized().when().get("/api/v1" + plain).then().statusCode(200);
             assertTrue(Stub.HEADERS.containsKey("/v1" + plain), plain);
         }
+        // EVO-153 : calendrier, période relayée telle quelle (Apprentissage en vérifie l'ordre et la longueur).
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/learning/meetings/calendar?from=2026-11-30&to=2027-01-10").then().statusCode(200);
+        assertEquals(Set.of("from=2026-11-30", "to=2027-01-10"),
+                Set.of(Stub.HEADERS.get("/v1/learning/meetings/calendar").get(":query").split("&")));
+        assertNull(Stub.HEADERS.get("/v1/learning/meetings/calendar").get("authorization"));
         for (String refused : new String[] {"/learning/meetings?learnerId=abc", "/learning/meetings?teacherId=" + USER_ID,
-                "/learning/meetings/agenda?learnerId=" + USER_ID, "/learning/meetings/to-plan?learnerId=" + USER_ID}) {
+                "/learning/meetings/agenda?learnerId=" + USER_ID, "/learning/meetings/to-plan?learnerId=" + USER_ID,
+                "/learning/meetings/calendar?from=2026-12-1&to=2027-01-10", "/learning/meetings/calendar?from=2026-12-01&to=demain",
+                "/learning/meetings/calendar?from=2026-12-01&from=2026-12-02", "/learning/meetings/calendar?learnerId=" + USER_ID}) {
             Stub.HEADERS.clear();
             authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused).then().statusCode(400);
             nothingRelayed(refused);
@@ -942,6 +951,7 @@ class ForwardingTest {
         authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + series + "/delete").then().statusCode(404);
         authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/learning/meetings/agenda").then().statusCode(404);
         authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/learning/meetings/to-plan").then().statusCode(404);
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/learning/meetings/calendar").then().statusCode(404);
     }
 
     /** Lot A (EVO-120, EVO-126) : classes, pages d'une classe, ressources d'école ; filtres relayés, jamais le jeton. */

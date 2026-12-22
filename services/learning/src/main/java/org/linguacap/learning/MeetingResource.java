@@ -16,6 +16,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -129,6 +130,85 @@ public class MeetingResource {
                 names.keySet(), now.minusHours(1), now.plusDays(MeetingRules.HORIZON_DAYS + 7L)));
         return new MeetingsToPlan(toPlan(names, series, meetings, now), names.size(), MeetingRules.PLAN_AHEAD_DAYS,
                 MeetingRules.planHorizon(now).toString(), now.toString());
+    }
+
+    /**
+     * EVO-153 : rencontres d'une période pour le calendrier (jours de Paris, from et to inclus, 62 jours au plus), tous
+     * états confondus : celles de l'élève (toutes ses séries), ou celles du professeur avec chaque élève dont il est le
+     * référent (même règle que l'agenda). Les rencontres régulières d'une série en cours qui ne sont pas encore créées
+     * (au-delà des huit semaines) sont annoncées à part (projected), sans lien ni action. Réservé aux élèves et aux
+     * professeurs (403 sinon) ; 400 pour une période illisible, à l'envers ou trop longue.
+     */
+    @GET
+    @Path("/meetings/calendar")
+    public MeetingCalendar calendar(@QueryParam("from") String from, @QueryParam("to") String to) {
+        UUID callerId = actor.id();
+        String role = access.role(callerId);
+        if (!"learner".equals(role) && !"teacher".equals(role)) {
+            throw HttpError.forbidden("Le calendrier des rencontres est réservé aux élèves et aux professeurs.");
+        }
+        MeetingRules.CalendarRange range = MeetingRules.checkCalendarRange(from, to);
+        OffsetDateTime now = OffsetDateTime.now();
+        return "teacher".equals(role) ? teacherCalendar(callerId, range, now) : learnerCalendar(callerId, range, now);
+    }
+
+    /** Calendrier de l'élève : ses rencontres de la période ; le nom de son professeur référent actuel. */
+    private MeetingCalendar learnerCalendar(UUID callerId, MeetingRules.CalendarRange range, OffsetDateTime now) {
+        Viewer viewer = access.viewer(callerId, callerId);
+        reconcile(viewer, now);
+        Party party = partyOrNull(viewer);
+        record Read(SeriesRow series, List<MeetingRow> meetings) {}
+        Read read = store.read("meeting calendar", connection -> new Read(MeetingStore.live(connection, callerId),
+                MeetingStore.ofLearner(connection, callerId, range.start())));
+        SeriesRow live = read.series();
+        String teacherName = viewer.teacherId() == null ? null : staffNames.resolver(viewer).name(viewer.teacherId());
+        List<CalendarMeeting> meetings = new ArrayList<>();
+        for (MeetingRow meeting : read.meetings()) {
+            if (!range.contains(meeting.startsAt())) continue;
+            SeriesRow of = live != null && live.id().equals(meeting.seriesId()) ? live : null;
+            String name = meeting.teacherId().equals(viewer.teacherId()) ? teacherName : null;
+            meetings.add(new CalendarMeeting(meeting.learnerId(), meeting.teacherId(), name, meetingView(meeting, of, party, now)));
+        }
+        List<ProjectedMeeting> projected = live != null && live.teacherId().equals(viewer.teacherId())
+                ? projections(live, teacherName, range, now) : List.of();
+        return new MeetingCalendar(range.from().toString(), range.to().toString(), MeetingRules.ZONE.getId(), meetings,
+                projected, now.toString());
+    }
+
+    /** Calendrier du professeur : ses rencontres de la période avec chaque élève dont il est le référent, avec son nom. */
+    private MeetingCalendar teacherCalendar(UUID callerId, MeetingRules.CalendarRange range, OffsetDateTime now) {
+        Map<UUID, String> names = referred(callerId);
+        Map<UUID, SeriesRow> series = liveSeries(callerId, names, now, "meeting calendar");
+        List<MeetingRow> rows = store.read("meeting calendar", connection -> MeetingStore.ofTeacher(connection, callerId,
+                names.keySet(), range.start(), range.end()));
+        Map<UUID, SeriesRow> byId = new LinkedHashMap<>();
+        for (SeriesRow row : series.values()) byId.put(row.id(), row);
+        List<CalendarMeeting> meetings = new ArrayList<>();
+        for (MeetingRow meeting : rows) {
+            meetings.add(new CalendarMeeting(meeting.learnerId(), meeting.teacherId(), names.get(meeting.learnerId()),
+                    meetingView(meeting, byId.get(meeting.seriesId()), Party.TEACHER, now)));
+        }
+        List<ProjectedMeeting> projected = new ArrayList<>();
+        for (SeriesRow row : series.values()) projected.addAll(projections(row, names.get(row.learnerId()), range, now));
+        projected.sort(Comparator.comparing(item -> OffsetDateTime.parse(item.startsAt()).toInstant()));
+        return new MeetingCalendar(range.from().toString(), range.to().toString(), MeetingRules.ZONE.getId(), meetings,
+                projected, now.toString());
+    }
+
+    /** Rencontres régulières pas encore créées d'une série en cours (règle de {@link MeetingRules#projected}). */
+    static List<ProjectedMeeting> projections(SeriesRow row, String withName, MeetingRules.CalendarRange range,
+                                              OffsetDateTime now) {
+        if (row == null || !MeetingRules.ACTIVE.equals(row.status()) || row.terms() == null || !row.terms().recurring()) {
+            return List.of();
+        }
+        List<ProjectedMeeting> items = new ArrayList<>();
+        int duration = row.terms().durationMinutes();
+        for (OffsetDateTime start : MeetingRules.projected(row.nextDate(), row.terms().time(), row.terms().frequency(), range, now)) {
+            OffsetDateTime utc = start.withOffsetSameInstant(ZoneOffset.UTC);
+            items.add(new ProjectedMeeting(row.id(), row.learnerId(), row.teacherId(), withName, utc.toString(),
+                    utc.plusMinutes(duration).toString(), duration));
+        }
+        return items;
     }
 
     /** Élèves sans rencontre prévue dans les sept jours, dans l'ordre des noms (règles de {@link MeetingRules}). */
@@ -720,4 +800,18 @@ public class MeetingResource {
      * fenêtre) et heure du serveur.
      */
     public record MeetingsToPlan(List<ToPlanItem> learners, int accompanied, int days, String until, String now) {}
+
+    /**
+     * EVO-153 : rencontre du calendrier ; withName : nom de l'autre partie (le professeur référent actuel pour l'élève,
+     * null pour un ancien professeur ; l'élève pour le professeur).
+     */
+    public record CalendarMeeting(UUID learnerId, UUID teacherId, String withName, MeetingView meeting) {}
+
+    /** EVO-153 : rencontre régulière à venir d'une série en cours, pas encore créée (sans lien ni action). */
+    public record ProjectedMeeting(UUID seriesId, UUID learnerId, UUID teacherId, String withName, String startsAt,
+                                   String endsAt, int durationMinutes) {}
+
+    /** EVO-153 : période lue (jours de Paris inclus), fuseau des jours, rencontres et rencontres régulières annoncées. */
+    public record MeetingCalendar(String from, String to, String zone, List<CalendarMeeting> meetings,
+                                  List<ProjectedMeeting> projected, String now) {}
 }
