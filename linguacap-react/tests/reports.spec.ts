@@ -163,6 +163,10 @@ test('message : « Signaler ce message », masquage par l’administration, fil 
   await page.getByRole('button', { name: /^Léa Durand/ }).click();
   const staffThread = page.getByRole('region', { name: 'Conversation avec Léa Durand' });
   await expect(staffThread.getByText('Message masqué par la modération')).toBeVisible();
+  // EVO-145 : l'auteur (le professeur) en est averti, sans le texte du message.
+  await page.goto('/espace/notifications?as=professeur');
+  await expect(page.getByText('Votre message a été masqué').first()).toBeVisible();
+  await expect(page.getByText('La modération l’a retiré de la conversation à la suite d’un signalement', { exact: false }).first()).toBeVisible();
 });
 
 test('examen : signalement permis pendant l’épreuve, servi à l’administration et jamais à la permission Catalogue', async ({ page }) => {

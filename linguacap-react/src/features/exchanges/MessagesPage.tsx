@@ -207,7 +207,8 @@ export function MessagesPage({ token, side, groups: withGroups = side !== 'follo
   const schoolLive = useLive<SchoolDetail | null>(schoolMember && profile ? `school:mine:${profile.id}` : null, () => fetchMySchool(token),
     { kinds: ['school', 'accounts'] });
   const school = schoolLive.data && schoolLive.data.me?.status === 'active' ? schoolLive.data : null;
-  const schoolPending = schoolMember && schoolLive.data === undefined && !schoolLive.error;
+  // Compte ou école encore en lecture : ni conversation ouverte d'office, ni lien `?eleve=` écarté entre-temps.
+  const schoolPending = profile === undefined || (schoolMember && schoolLive.data === undefined && !schoolLive.error);
   const wallOn = Boolean(school?.settings?.wallEnabled);
   const peersOn = side === 'learner' && Boolean(school);
   const peersLive = useLive<PeerThread[]>(peersOn ? 'peers:threads' : null, () => fetchPeerThreads(token), { kinds: ['peers'] });
@@ -225,7 +226,7 @@ export function MessagesPage({ token, side, groups: withGroups = side !== 'follo
   const [writing, setWriting] = useState(false);
   const selected = parseThreadKey(params.get('fil'));
   const peerParam = params.get('eleve');
-  const selectedPeer = peersOn && peerParam && uuid.test(peerParam) ? peerParam : null;
+  const selectedPeer = (peersOn || (side === 'learner' && schoolPending)) && peerParam && uuid.test(peerParam) ? peerParam : null;
   const selectedGroup = withGroups ? params.get('groupe') : null;
   const classConversation = /^class:([0-9a-f-]{36})$/i.exec(params.get('conversation') ?? '')?.[1] ?? null;
   const hasFollowerThreads = Boolean(threads?.some((thread) => thread.channel === 'follower'));
@@ -253,9 +254,11 @@ export function MessagesPage({ token, side, groups: withGroups = side !== 'follo
     for (const peer of peers ?? []) {
       list.push({ kind: 'peer', key: `peer:${peer.learnerId}`, peer, at: peer.lastMessage?.sentAt ?? '', unread: peer.unread, search: peer.name.toLocaleLowerCase('fr') });
     }
-    // Même ordre que le service pour les fils : non lus d'abord, puis les plus récents ; à égalité, l'ordre reçu.
+    // Non lus d'abord ; sinon l'ordre du service pour les fils (professeur, correcteur, équipe, suiveurs), puis les
+    // camarades, les plus récents d'abord.
     return list.map((item, index) => ({ item, index })).sort((a, b) => Number(b.item.unread > 0) - Number(a.item.unread > 0)
-      || b.item.at.localeCompare(a.item.at) || a.index - b.index).map(({ item }) => item);
+      || (a.item.kind === 'peer' && b.item.kind === 'peer' ? b.item.at.localeCompare(a.item.at) : 0) || a.index - b.index)
+      .map(({ item }) => item);
   }, [threads, peers]);
 
   // Un message reçu efface aussitôt la mention « en train d'écrire » de sa conversation.
@@ -315,13 +318,13 @@ export function MessagesPage({ token, side, groups: withGroups = side !== 'follo
 
   // Sur bureau, la première conversation de l'onglet s'ouvre d'emblée (non lus d'abord) ; sur mobile, la liste d'abord.
   useEffect(() => {
-    if (compact || !tabResolved) return;
+    if (compact || !tabResolved || !ready) return;
     if (tab === 'personnes' && !selected && !selectedPeer && items?.length) {
       const first = items[0];
       if (first.kind === 'thread') open(first.thread, true); else openPeer(first.peer.learnerId, true);
     }
     if (tab === 'groupes' && !selectedGroup && !classConversation && groupList?.length) openGroup(groupList[0].id, true);
-  }, [compact, tabResolved, tab, selected, selectedPeer, selectedGroup, classConversation, items, groupList, open, openPeer, openGroup]);
+  }, [compact, tabResolved, ready, tab, selected, selectedPeer, selectedGroup, classConversation, items, groupList, open, openPeer, openGroup]);
 
   const updateGroup = useCallback((next: GroupSummary) => {
     groupsLive.mutate((list) => (list ?? []).map((item) => item.id === next.id ? next : item));

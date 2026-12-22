@@ -28,9 +28,14 @@ test('groupe d’exemple : événements, messages, réponse et « Lu par »', as
   await group.getByRole('button', { name: 'Envoyer' }).click();
   await expect(bubble(group, 'Rendez-vous jeudi à 17 h.').locator('time')).toBeVisible();
 
-  // Nora : non-lu dans la cloche et dans la liste, puis réponse au message de Marie Weber.
+  // Nora : non-lu dans la cloche et dans la liste, puis réponse au message de Marie Weber. EVO-145 : les groupes sont dans
+  // l'onglet « Groupes », qui compte ses non-lus.
   await page.goto('/espace/messages?as=eleve-parcours');
-  const row = groupsList(page).getByRole('button', { name: /^Groupe Groupe du jeudi, 1 message non lu/ });
+  const groupsTab = page.getByRole('tablist', { name: 'Conversations' }).getByRole('tab', { name: /Groupes/ });
+  await expect(groupsTab).toHaveText(/Groupes\s*1/);
+  await groupsTab.click();
+  await expect(page).toHaveURL(/onglet=groupes/);
+  const row =groupsList(page).getByRole('button', { name: /^Groupe Groupe du jeudi, 1 message non lu/ });
   await expect(row).toBeVisible();
   await row.click();
   const learnerGroup = groupRegion(page, 'Groupe du jeudi');
@@ -51,7 +56,7 @@ test('groupe d’exemple : événements, messages, réponse et « Lu par »', as
 });
 
 test('création : seulement des contacts, puis non-lus dans la cloche de l’élève', async ({ page }) => {
-  await page.goto('/espace/messages?as=professeur&reset=1');
+  await page.goto('/espace/messages?as=professeur&reset=1&onglet=groupes');
   await page.getByRole('button', { name: 'Nouveau groupe' }).click();
   const drawer = page.getByRole('dialog', { name: 'Nouveau groupe' });
   await drawer.getByLabel('Nom du groupe').fill('Révisions du parfait');
@@ -71,7 +76,11 @@ test('création : seulement des contacts, puis non-lus dans la cloche de l’él
   await bell(page).click();
   const todo = page.getByRole('dialog', { name: 'Notifications' }).getByRole('list', { name: 'À traiter' });
   await expect(todo.getByRole('link', { name: /Messages non lus/ })).toBeVisible();
-  await page.goto('/espace/messages?as=eleve-suivi');
+  // EVO-145 : avis d'ajout au groupe, jamais au créateur.
+  await page.goto('/espace/notifications?as=eleve-suivi');
+  await expect(page.getByText('Ajout au groupe « Révisions du parfait »').first()).toBeVisible();
+  await expect(page.getByText('Marie Weber a ajouté votre compte au groupe : ouvrez-le pour lire et écrire.').first()).toBeVisible();
+  await page.goto('/espace/messages?as=eleve-suivi&onglet=groupes');
   await groupsList(page).getByRole('button', { name: /^Groupe Révisions du parfait, 1 message non lu/ }).click();
   await expect(groupRegion(page, 'Révisions du parfait').getByText('Marie Weber a ajouté Léa Durand').or(
     groupRegion(page, 'Révisions du parfait').getByText('Marie Weber a créé le groupe « Révisions du parfait »'))).toBeVisible();
@@ -99,10 +108,12 @@ test('membres : administrateur nommé, retrait, départ « … a quitté le grou
   await expect(group.getByText('Vous avez retiré Léa Durand')).toBeVisible();
   await expect(group.getByText('Nora Lefèvre est désormais administrateur du groupe')).toBeVisible();
 
-  // Léa ne voit plus le groupe ; Nora le quitte.
-  await page.goto('/espace/messages?as=eleve-suivi');
-  await expect(page.getByRole('heading', { name: 'Conversations' })).toBeVisible();
+  // Léa ne voit plus le groupe (avis de retrait, EVO-145) ; Nora le quitte.
+  await page.goto('/espace/messages?as=eleve-suivi&onglet=groupes');
+  await expect(page.getByText('Pas encore de groupe')).toBeVisible();
   await expect(groupsList(page)).toHaveCount(0);
+  await page.goto('/espace/notifications?as=eleve-suivi');
+  await expect(page.getByText('Retrait du groupe « Groupe du jeudi »').first()).toBeVisible();
   await page.goto(`/espace/messages?as=eleve-parcours&groupe=${GROUP}`);
   await groupRegion(page, 'Groupe du jeudi').getByRole('button', { name: 'Infos du groupe' }).click();
   await page.getByRole('dialog', { name: 'Infos du groupe' }).getByRole('button', { name: 'Quitter le groupe' }).click();
@@ -148,7 +159,7 @@ test('en train d’écrire dans un groupe, signalement et masquage d’un messag
 
 test('groupe à 390 px : liste, conversation plein écran, infos, sans débordement', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/espace/messages?as=eleve-parcours&reset=1');
+  await page.goto('/espace/messages?as=eleve-parcours&reset=1&onglet=groupes');
   await groupsList(page).getByRole('button', { name: /^Groupe Groupe du jeudi/ }).click();
   const group = groupRegion(page, 'Groupe du jeudi');
   await expect(group.getByRole('textbox', { name: 'Message' })).toBeInViewport();
