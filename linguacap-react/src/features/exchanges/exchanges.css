@@ -361,6 +361,14 @@
   .ex-msg { max-width: 92%; }
   .ex-send span { display: none; }
   .ex-send { width: 42px; padding: 0; justify-content: center; }
+  /* Barre de message agrandie sur téléphone : champ haut et large, texte en 16 px (pas de zoom sur iPhone), boutons resserrés
+     (zones tactiles de 44 px gardées), bouton Envoyer à la hauteur du champ. */
+  .ex-thread-compose { padding-inline: .45rem; }
+  .ex-composer-box { gap: .2rem; }
+  .ex-composer-box .ex-tool { height: 50px; }
+  .ex-composer-field { margin-left: .2rem; }
+  .ex-composer-field textarea { min-height: 50px; padding: .75rem 1rem; font-size: 16px; line-height: 1.4; border-radius: 25px; }
+  .ex-composer-box .ex-send { width: 50px; min-height: 50px; border-radius: 50%; }
   .ex-composer-hint { display: none; }
   .ex-ask-banner { bottom: calc(4.6rem + env(safe-area-inset-bottom)); gap: .6rem; }
   .ex-ask-banner > span.ex-ask-banner-icon { display: none; }
