@@ -17,6 +17,7 @@ import { HomeView } from './learner-home';
 import { LearnerPath } from './learner-path';
 import { ResultsView, SessionsByWeek } from './learner-views';
 import { CineRecommendationBanner } from '../cine/cine-banner';
+import { PlanningMeetingsCard } from '../meetings/MeetingPages';
 import './learner-dashboard.css';
 
 /** `threads` : fils de messagerie de l'élève (EVO-012), null si la messagerie ne répond pas. */
@@ -127,6 +128,8 @@ export function LearnerDashboard({ token, name, view, profile }: { token: string
             ? <GoalPanel enrollment={enrollment} token={token} viewer="learner" onChanged={refresh} />
             : <Card><EmptyScene art="calendar" title="Aucun parcours pour le moment" description="Votre planning apparaîtra ici dès que votre parcours sera construit."
                 action={<Link className="btn btn-primary" to="/espace/accueil">Construire mon parcours</Link>} /></Card>}
+          {/* EVO-137 : rencontres en visio avec le professeur (élève accompagné). */}
+          <PlanningMeetingsCard token={token} />
           <SessionsByWeek sessions={sessions} />
         </div>
       )}
