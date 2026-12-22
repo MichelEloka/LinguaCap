@@ -202,6 +202,28 @@ test('téléphone, thème sombre : vignette en haut de l’écran, cibles de 44 
   await page.screenshot({ path: test.info().outputPath('vignette-telephone-sombre.png') });
 });
 
+test('téléphone : une seule vignette, la plus récente ; « N autres notifications » ouvre la cloche, fermer montre la suivante', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, '/espace?as=eleve-parcours&reset=1');
+  await addAvis(page, [1, 2, 3].map((n) => ({ ...classAvis, title: `Avis numéro ${n}` })));
+  await expect(vignette(page, 'Avis numéro 3')).toBeVisible();
+  await expect(region(page).getByRole('article')).toHaveCount(1);
+  const pile = region(page).getByRole('button', { name: /2 autres notifications/ });
+  await expect(pile).toBeVisible();
+  // Discrète : la vignette et sa ligne tiennent en haut de l'écran, sous 160 px.
+  const bottom = await pile.boundingBox();
+  expect(bottom!.y + bottom!.height).toBeLessThan(160);
+  expect(bottom!.height).toBeGreaterThanOrEqual(44);
+  await page.screenshot({ path: test.info().outputPath('vignette-telephone-une.png') });
+  // Fermer la plus récente montre la suivante ; la ligne compte une notification de moins.
+  await vignette(page, 'Avis numéro 3').getByRole('button', { name: 'Fermer la notification' }).click();
+  await expect(vignette(page, 'Avis numéro 2')).toBeVisible();
+  await expect(region(page).getByRole('button', { name: /1 autre notification/ })).toBeVisible();
+  await region(page).getByRole('button', { name: /1 autre notification/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
+  await expect(region(page).getByRole('button', { name: /autres? notifications?/ })).toHaveCount(0);
+});
+
 test('deux onglets ouverts : un seul montre la vignette', async ({ context }) => {
   const first = await context.newPage();
   const second = await context.newPage();

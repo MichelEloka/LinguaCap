@@ -29,12 +29,15 @@ import type { GroupList } from '../../integration/groups';
 import { fetchPeerThreads } from '../../integration/schools';
 import { notifyAttentionChanged, useAttention } from './attention';
 import { focusLabels, useCurrentFocus, type FocusKind } from './focus';
+import { useMediaQuery } from '../journey/motion';
 import { noticeIconOf, openBell, ringBell, todoPresentation } from './NotificationBell';
 import './toasts.css';
 
 /** Durée d'une vignette qui part seule ; « À traiter » et messages restent jusqu'à leur fermeture. */
 export const VIGNETTE_MS = 6_000;
 const MAX_SHOWN = 3;
+/** Téléphone : une seule vignette à la fois (la plus récente), les autres résumées dessous (« N autres notifications »). */
+const PHONE_QUERY = '(max-width: 620px)';
 /** Invitations qui ont déjà leur bandeau à l'écran (JoinPage.tsx). */
 const BANNER_KINDS = new Set(['game_match_invite', 'game_linguaklar']);
 /** Messages comptés à part (conversation relue) : jamais en vignette « À traiter ». */
@@ -253,6 +256,7 @@ export function NotificationToasts({ token, role, paused = false }: { token: str
   const location = useLocation();
   const navigate = useNavigate();
   const focus = useCurrentFocus();
+  const phone = useMediaQuery(PHONE_QUERY);
   const [items, setItems] = useState<Vignette[]>([]);
   const [hover, setHover] = useState(false);
   /** Premier résumé reçu : la référence est posée, les arrivées suivantes s'annoncent. */
@@ -373,6 +377,12 @@ export function NotificationToasts({ token, role, paused = false }: { token: str
     });
   }, []);
 
+  // Téléphone : la ligne « N autres notifications » ouvre la cloche et retire les vignettes qu'elle résume.
+  const openPile = useCallback(() => {
+    setItems((list) => list.slice(-1));
+    openBell();
+  }, []);
+
   const open = useCallback((item: Vignette) => {
     close(item);
     if (item.avisId) {
@@ -384,8 +394,13 @@ export function NotificationToasts({ token, role, paused = false }: { token: str
   }, [close, navigate, token]);
 
   // Au plus 3 : au-delà, les 2 plus récentes et une vignette groupée pour les autres. Écran concentré : aucune.
+  // Téléphone : la plus récente seule ; fermée, la suivante prend sa place.
   let shown = focus ? [] : items;
-  if (!focus && items.length > MAX_SHOWN) {
+  let pile = 0;
+  if (!focus && phone && items.length > 1) {
+    pile = items.slice(0, -1).reduce((sum, item) => sum + (item.count ?? 1), 0);
+    shown = items.slice(-1);
+  } else if (!focus && items.length > MAX_SHOWN) {
     const hidden = items.slice(0, items.length - (MAX_SHOWN - 1));
     const count = hidden.reduce((sum, item) => sum + (item.count ?? 1), 0);
     shown = [groupedVignette('overflow', `${count} nouvelles notifications`, count, hidden.some((item) => item.sticky)),
@@ -399,6 +414,13 @@ export function NotificationToasts({ token, role, paused = false }: { token: str
       onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
       onFocus={() => setHover(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHover(false); }}>
       {shown.map((item) => <VignetteCard key={item.key} item={item} paused={hover} onOpen={open} onClose={close} />)}
+      {pile > 0 && (
+        <button type="button" className="nt-pile" onClick={openPile}>
+          <Bell size={14} aria-hidden="true" />
+          <span>{pile > 1 ? `${pile} autres notifications` : '1 autre notification'}</span>
+          <span className="nt-pile-hint">Ouvrir la cloche</span>
+        </button>
+      )}
     </div>,
     document.body,
   );

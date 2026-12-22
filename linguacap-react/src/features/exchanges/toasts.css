@@ -34,13 +34,30 @@ body:has(.nt-region .nt-toast) .kit-toasts { bottom: auto; top: 4.5rem; }
   .ws-bell.is-ringing > svg, .nt-toast { animation: none !important; }
 }
 
-/* Téléphone : en haut de l'écran, la plus récente en premier, cibles de 44 px. */
+/* Ligne « N autres notifications » (téléphone) : sous la vignette, comme le bord d'une pile. */
+.nt-pile { display: none; }
+
+/* Téléphone : en haut de l'écran, une seule vignette compacte (la plus récente), cibles de 44 px. Toute la vignette
+   ouvre la notification (« Voir » s'étend sous elle, libellé gardé pour les lecteurs d'écran) ; la croix reste à part. */
 @media (max-width: 620px) {
-  .nt-region { top: calc(env(safe-area-inset-top, 0px) + .5rem); bottom: auto; left: .5rem; right: .5rem; width: auto; flex-direction: column-reverse; }
-  .nt-toast { grid-template-columns: auto minmax(0, 1fr); gap: .15rem .7rem; padding: .7rem .6rem .35rem .8rem; }
-  .nt-actions { grid-column: 1 / -1; justify-content: flex-end; }
-  .nt-open { min-height: 44px; padding-inline: 1rem; }
-  .nt-close { width: 44px; height: 44px; }
+  .nt-region { top: calc(env(safe-area-inset-top, 0px) + .5rem); bottom: auto; left: .5rem; right: .5rem; width: auto; gap: 0; }
+  .nt-toast { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .55rem .25rem .55rem .7rem; }
+  .nt-toast.is-sticky { padding-left: calc(.7rem - 2px); }
+  .nt-icon { width: 30px; height: 30px; }
+  .nt-text strong { font-size: var(--text-sm, .875rem); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .nt-text small { font-size: var(--text-xs, .75rem); }
+  .nt-actions { align-self: stretch; }
+  .nt-open { position: absolute; inset: 0; z-index: 0; min-height: 44px; padding: 0; color: transparent; background: transparent;
+    border: 0; border-radius: inherit; overflow: hidden; }
+  .nt-open:focus-visible { outline-offset: -2px; }
+  .nt-close { position: relative; z-index: 1; width: 44px; height: 44px; align-self: center; }
+  .nt-icon, .nt-text { position: relative; z-index: 0; pointer-events: none; }
+  .nt-pile { position: relative; display: flex; align-items: center; gap: .45rem; min-height: 44px; margin: -.4rem .55rem 0;
+    padding: .7rem .85rem .35rem; color: var(--ink-2); font: inherit; font-size: var(--text-xs, .75rem); font-weight: 600; text-align: left;
+    background: var(--sunken, var(--surface)); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r-lg) var(--r-lg);
+    box-shadow: var(--shadow-md, var(--shadow-lg)); cursor: pointer; pointer-events: auto; z-index: -1; }
+  .nt-pile-hint { margin-left: auto; color: var(--brand-700); }
+  .nt-pile:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   body:has(.nt-region .nt-toast) .kit-toasts { top: auto; bottom: 5.2rem; }
 }
 
