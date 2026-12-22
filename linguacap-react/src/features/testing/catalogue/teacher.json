@@ -2093,6 +2093,20 @@
       "condition": "Notifications activées sur l’appareil"
     },
     {
+      "id": "teacher.notifications.push-a-traiter",
+      "area": "notifications",
+      "title": "Être prévenu de chaque nouvel élément à traiter",
+      "where": "/espace/corrections",
+      "steps": [
+        "Activer les notifications sur cet appareil, puis fermer LinguaKlar.",
+        "Depuis un compte d’élève suivi, remettre une copie, une mission ou une répétition orale à corriger, puis proposer un contrat ; écrire aussi dans un groupe dont le professeur est membre.",
+        "Principal d’une école : depuis un autre compte, demander à rejoindre l’école.",
+        "Toucher chaque notification, puis rouvrir LinguaKlar et regarder la cloche."
+      ],
+      "expected": "En moins d’une minute : « Nouvelle remise à corriger » (ou « N nouvelles remises à corriger ») ouvre les corrections ; « Contrat proposé par <élève> » ouvre les contrats ; « Nouveau message dans « <groupe> » » ouvre le groupe ; le principal reçoit « Un élève demande à rejoindre votre école », qui ouvre l’onglet « Demandes ». Chaque élément n’est annoncé qu’une fois ; ce que la cloche a déjà montré n’est pas annoncé ; rien pendant que l’on utilise LinguaKlar.",
+      "condition": "Notifications activées sur l’appareil"
+    },
+    {
       "id": "teacher.notifications.push-desactiver",
       "area": "notifications",
       "title": "Désactiver les notifications de l’appareil",

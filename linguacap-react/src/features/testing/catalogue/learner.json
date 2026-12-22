@@ -4054,6 +4054,46 @@
       "condition": "Notifications activées sur l’appareil"
     },
     {
+      "id": "learner.notifications.push-groupe",
+      "area": "notifications",
+      "title": "Être prévenu d’un message dans un groupe",
+      "where": "/espace/messages",
+      "steps": [
+        "Activer les notifications sur cet appareil, puis fermer LinguaKlar (ou ne plus y toucher pendant 2 minutes).",
+        "Depuis un autre compte membre du même groupe de discussion (ou de la conversation d’une classe), écrire un message dans le groupe, puis un deuxième aussitôt.",
+        "Toucher la notification reçue."
+      ],
+      "expected": "« Nouveau message dans « <groupe> » » arrive avec le nom de l’auteur, jamais le texte du message ; deux messages rapprochés ne font qu’une notification « 2 nouveaux messages » qui ouvre ce groupe. Rien pour l’auteur, rien pour un message masqué par la modération ni pour un groupe déjà lu ; rien pendant que l’on utilise LinguaKlar.",
+      "condition": "Notifications activées sur l’appareil ; membre d’un groupe"
+    },
+    {
+      "id": "learner.notifications.push-quiz-en-direct",
+      "area": "notifications",
+      "title": "Être prévenu qu’un quiz en direct commence",
+      "where": "/espace/quiz/rejoindre",
+      "steps": [
+        "Activer les notifications sur cet appareil, puis fermer LinguaKlar.",
+        "Demander au professeur de la classe (ou de l’école) d’ouvrir une partie de quiz en direct.",
+        "Toucher la notification ; puis masquer « Jeux et défis » dans « Mon profil › Notifications » et faire ouvrir une autre partie."
+      ],
+      "expected": "« Un quiz commence : <titre> » arrive avec la classe ou l’école ; la notification ouvre « Rejoindre » avec le code déjà rempli. Avec « Jeux et défis » masqué, rien n’arrive. Une notification restée sans réponse disparaît du service d’envoi au bout de 30 minutes.",
+      "condition": "Notifications activées sur l’appareil ; élève d’une classe ou d’une école"
+    },
+    {
+      "id": "learner.notifications.push-contrat-propositions",
+      "area": "notifications",
+      "title": "Être prévenu d’un contrat à accepter ou d’une proposition du professeur",
+      "where": "/espace/contrat",
+      "steps": [
+        "Activer les notifications sur cet appareil, puis fermer LinguaKlar.",
+        "Demander à son professeur de proposer un contrat, puis une série d’exercices ou une séquence du Ciné-club.",
+        "Toucher chaque notification."
+      ],
+      "expected": "« Un contrat attend votre réponse » ouvre « Mon contrat » ; « Votre professeur vous propose une série d’exercices » ouvre l’espace exercices du niveau ; « … une séquence du Ciné-club » ouvre la séquence. Les propositions suivent la catégorie « Parcours » (masquée : rien) ; le contrat à accepter arrive toujours.",
+      "condition": "Notifications activées sur l’appareil",
+      "only": "suivi"
+    },
+    {
       "id": "learner.notifications.push-desactiver",
       "area": "notifications",
       "title": "Désactiver les notifications de l’appareil",

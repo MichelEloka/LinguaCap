@@ -39,14 +39,40 @@ export const audienceTitles: Record<ReleaseAudience, string> = {
 };
 
 export const releaseNotes: ReleaseNote[] = [
+  // Prochaine mise en production (EVO-138, EVO-139) : étiquette et date à confirmer le jour de la mise en production.
+  {
+    version: 'v2026.12.23.1',
+    date: '2026-12-23',
+    title: 'Notifications de tout ce qui vous attend, nouveautés à chaque mise à jour',
+    notes: {
+      all: [
+        'Ce qui s’affiche dans LinguaKlar arrive aussi en notification sur votre appareil quand vous n’êtes pas sur l’appli, regroupé pour ne pas vous déranger.',
+        'Chaque mise à jour présente ses nouveautés selon votre profil ; retrouvez-les toutes dans « Nouveautés ».',
+      ],
+      learner: [
+        'En notification aussi : les messages de vos groupes, le début d’un quiz en direct dans votre classe ou votre école, un contrat à accepter et les exercices ou séquences du Ciné-club proposés par votre professeur.',
+        'Masquez « Jeux et défis » dans vos réglages de notifications pour ne plus être prévenu des défis ni des quiz en direct.',
+      ],
+      teacher: [
+        'En notification aussi : les copies et productions à corriger, les contrats à décider et les messages de vos groupes.',
+      ],
+      school: [
+        'Le principal est prévenu de chaque nouvelle demande pour rejoindre l’école.',
+      ],
+      admin: [
+        'Chaque nouvel élément à traiter arrive en notification, selon vos droits : inscriptions, signalements, retours des testeurs, avis, pièces d’identité, certificats de langue, copies d’examen de passage, demandes pour devenir professeur, suppressions de compte, élèves de moins de 15 ans sans suiveur.',
+      ],
+      tester: [
+        'Nouvelles fiches de test : notifications sur l’appareil et nouveautés de chaque mise à jour.',
+      ],
+    },
+  },
   {
     version: 'v2026.12.22.3',
     date: '2026-12-22',
     title: 'Messagerie complète, classes, jeux et quiz en direct',
     notes: {
       all: [
-        'Ce qui s’affiche dans LinguaKlar arrive aussi en notification sur votre appareil quand vous n’êtes pas sur l’appli : avis, messages de groupe, demandes à traiter, début d’un quiz en direct.',
-        'Chaque mise à jour présente ses nouveautés selon votre profil ; retrouvez-les toutes dans « Nouveautés ».',
         'Textes juridiques du 23 décembre 2026 (classes, groupes, pièces jointes, jeux, classements, défis et quiz en direct), à accepter une fois.',
       ],
       learner: [
@@ -71,13 +97,12 @@ export const releaseNotes: ReleaseNote[] = [
       ],
       admin: [
         'Message de groupe signalé : lisez-le et modérez-le depuis les signalements.',
-        'Les demandes à traiter (inscriptions, signalements, retours des testeurs, pièces d’identité, certificats, corrections…) arrivent en notification sur votre appareil, selon vos droits.',
       ],
       follower: [
         'Messages avec l’élève suivi : émojis, réactions et fichiers.',
       ],
       tester: [
-        'Nouvelles fiches de test : messagerie, classes, jeux, défis, quiz en direct, cartes et nouveautés.',
+        'Nouvelles fiches de test : messagerie, classes, jeux, défis, quiz en direct et cartes.',
       ],
     },
   },
