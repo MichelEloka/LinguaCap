@@ -9,6 +9,10 @@
  *   « adresse à confirmer » : le simulateur n'envoie aucun courriel.
  * - Compte en attente de validation (`?as=inscription-attente`, Camille Martin, élève d'allemand) : `GET /me` →
  *   `pending_approval` ; `POST /me/signup/withdraw` efface le compte.
+ * - EVO-149 : inscription sans langue ni présentation (choisies à la construction du profil) ; comptes ouverts par l'accès
+ *   immédiat et encore à valider : `?as=inscription-ouverte` (Léon Petit, élève sans langue, accueil à faire) et
+ *   `?as=professeur-a-valider` (Mathis Roche, questionnaire à faire) ; `GET /me` → `pendingValidation`. La validation
+ *   prévient le compte (avis `account_approved`), le refus le supprime.
  * - Suppression programmée (`?as=suppression-programmee`, Théo Garnier, à sa demande, dans 9 jours) : `GET /me` →
  *   `deletion_scheduled` ; `GET|POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export` (3 par jour).
  * - Administration : `GET /admin/signups[?status=]`, `GET /admin/signups/{id}`, `POST …/approve` `{ teacherId?, note? }`
@@ -32,6 +36,7 @@ import {
   type Context, type Json, type Route, type UserRec,
 } from './mock-api';
 import { schoolData, TILLEULS_ID } from './mock-school-data';
+import { notify } from './mock-exchanges';
 
 /** Jeton anti-robot accepté par le simulateur (celui du widget simulé, `MOCK_CAPTCHA_TOKEN` de Turnstile.tsx). */
 const MOCK_CAPTCHA = 'simulateur-anti-robot';
@@ -85,6 +90,8 @@ const ACCOUNT_IDS = {
   deletionTheo: fixedId(0xa21), deletionDone: fixedId(0xa22),
   /** EVO-134 : Inès Bernard, élève invitée par Marie Weber dans l'École des Tilleuls ; Sophie Durand, suiveuse invitée par Nora. */
   ines: fixedId(0xa05), sophie: fixedId(0xa06), reviewInes: fixedId(0xa15), reviewSophie: fixedId(0xa16),
+  /** EVO-149 : Léon Petit (élève) et Mathis Roche (professeur), comptes ouverts par l'accès immédiat, à valider. */
+  leon: fixedId(0xa07), mathis: fixedId(0xa08), signupLeon: fixedId(0xa17), signupMathis: fixedId(0xa18),
 };
 /** Professeure et élève du scénario commun (mock-api.ts) qui ont invité les comptes à valider (EVO-134). */
 const WEBER = IDS.weber;
@@ -136,6 +143,14 @@ function seedAccounts(): AccountData {
         emailVerifiedAt: ago(0, 5), decidedBy: null, decidedAt: null, decisionNote: null, createdAt: ago(0, 5), source: 'invitation',
         invitedBy: { id: NORA, name: 'Nora Lefèvre', role: 'learner', kind: 'follower', schoolName: null, learnerName: 'Nora Lefèvre',
           text: 'Invité par l’élève Nora Lefèvre' }, plannedTeacherId: null },
+      // EVO-149 : inscriptions à accès immédiat (comptes déjà ouverts), sans langue ni présentation, à valider.
+      { id: ACCOUNT_IDS.signupLeon, email: 'leon.petit@exemple.fr', displayName: 'Léon Petit', role: 'learner', languageId: null, languages: [],
+        motivation: '', link: null, ...accepted, acceptedAt: ago(0, 6), status: 'awaiting_approval', userId: ACCOUNT_IDS.leon,
+        emailVerifiedAt: ago(0, 5), decidedBy: null, decidedAt: null, decisionNote: null, createdAt: ago(0, 6), accessOpened: true, source: 'email' },
+      { id: ACCOUNT_IDS.signupMathis, email: 'mathis.roche@exemple.fr', displayName: 'Mathis Roche', role: 'teacher', languageId: null, languages: [],
+        motivation: '', link: 'https://www.exemple.fr/mathis-roche', ...accepted, acceptedAt: ago(1, 4), status: 'awaiting_approval',
+        userId: ACCOUNT_IDS.mathis, emailVerifiedAt: ago(1, 3), decidedBy: null, decidedAt: null, decisionNote: null, createdAt: ago(1, 4),
+        accessOpened: true, source: 'email' },
     ],
     deletions: [
       { id: ACCOUNT_IDS.deletionTheo, userId: ACCOUNT_IDS.theo, displayName: 'Théo Garnier', role: 'learner', requestedBy: 'self', requestedByName: null,
@@ -167,10 +182,17 @@ function ensureAccounts() {
   if (account.pending.includes(ACCOUNT_IDS.ines)) add(newUser(ACCOUNT_IDS.ines, 'Inès Bernard', 'learner', { languageId: 'de', createdAt: ago(1, 2) }));
   if (account.pending.includes(ACCOUNT_IDS.sophie)) add(newUser(ACCOUNT_IDS.sophie, 'Sophie Durand', 'follower' as UserRec['role'], { createdAt: ago(0, 5) }));
   add(newUser(ACCOUNT_IDS.theo, 'Théo Garnier', 'learner', { languageId: 'de', createdAt: ago(40) }));
+  // EVO-149 : comptes ouverts par l'accès immédiat (langue et présentation à donner à la construction du profil).
+  add(newUser(ACCOUNT_IDS.leon, 'Léon Petit', 'learner', { createdAt: ago(0, 5) }));
+  add(newUser(ACCOUNT_IDS.mathis, 'Mathis Roche', 'teacher', { createdAt: ago(1, 3), teacherProfile: {
+    languages: [], levels: [], maxLearners: null, gradingDelayHours: null, bio: '', onboardedAt: null, acceptingNewStudents: null, courseCreationMode: null,
+  } }));
   add(newUser(ACCOUNT_IDS.erased, 'Compte supprimé', 'learner', { status: 'disabled', createdAt: ago(60) }));
   mockAccounts['inscription-attente'] = ACCOUNT_IDS.camille;
   mockAccounts['invitation-attente'] = ACCOUNT_IDS.ines;
   mockAccounts['suppression-programmee'] = ACCOUNT_IDS.theo;
+  mockAccounts['inscription-ouverte'] = ACCOUNT_IDS.leon;
+  mockAccounts['professeur-a-valider'] = ACCOUNT_IDS.mathis;
   if (account.google && userById(account.google)) mockAccounts['google-nouveau'] = account.google;
   // Adresse Auth simulée des deux comptes (affichée par GET /me et la page d'état), sauf si elle a été changée.
   if (typeof window !== 'undefined') {
@@ -178,6 +200,8 @@ function ensureAccounts() {
     if (!accounts['inscription-attente']?.email) saveMockAuthAccount('inscription-attente', { ...accounts['inscription-attente'], email: 'camille.martin@exemple.fr' });
     if (!accounts['invitation-attente']?.email) saveMockAuthAccount('invitation-attente', { ...mockAuthAccounts()['invitation-attente'], email: 'ines.bernard@exemple.fr' });
     if (!accounts['suppression-programmee']?.email) saveMockAuthAccount('suppression-programmee', { ...mockAuthAccounts()['suppression-programmee'], email: 'theo.garnier@exemple.fr' });
+    if (!accounts['inscription-ouverte']?.email) saveMockAuthAccount('inscription-ouverte', { ...mockAuthAccounts()['inscription-ouverte'], email: 'leon.petit@exemple.fr' });
+    if (!accounts['professeur-a-valider']?.email) saveMockAuthAccount('professeur-a-valider', { ...mockAuthAccounts()['professeur-a-valider'], email: 'mathis.roche@exemple.fr' });
   }
 }
 
@@ -258,6 +282,12 @@ function accessOf(user: UserRec) {
   }
   return { state: 'open', signup: null, deletion: null };
 }
+/** EVO-149 : compte ouvert par l'accès immédiat dont l'inscription attend encore l'examen de l'équipe (null sinon). */
+function pendingValidationOf(user: UserRec) {
+  if (data().pending.includes(user.id) || (user.role !== 'learner' && user.role !== 'teacher')) return null;
+  const signup = data().signups.find((item) => item.userId === user.id && item.status === 'awaiting_approval' && item.accessOpened);
+  return signup ? { submittedAt: signup.createdAt, source: signup.source === 'google' ? 'google' : 'email' } : null;
+}
 /** La personne annule sa propre demande ; une suppression programmée par l'administration s'annule par l'administration. */
 const cancellableBySelf = (deletion: DeletionRec) => deletion.requestedBy === 'self' && (deletion.status === 'scheduled' || deletion.status === 'waiting');
 
@@ -320,16 +350,24 @@ async function signupFields(body: Json, request: Context['request'], session: bo
   let languages: string[] = [];
   let motivation = '';
   let link: string | null = null;
+  // EVO-149 : langue (élève), langues enseignées et présentation (professeur) facultatives, demandées à la construction
+  // du profil ; encore contrôlées quand une ancienne interface les envoie.
   if (role === 'learner') {
-    if (typeof body.languageId !== 'string' || !open.includes(body.languageId)) throw invalid('Choisissez une langue ouverte.');
-    languageId = body.languageId;
+    if (body.languages !== undefined || body.motivation !== undefined || body.link !== undefined) {
+      throw invalid('La présentation et les langues enseignées concernent les professeurs.');
+    }
+    if (body.languageId !== undefined && body.languageId !== null) {
+      if (typeof body.languageId !== 'string' || !open.includes(body.languageId)) throw invalid('Choisissez une langue ouverte.');
+      languageId = body.languageId;
+    }
   } else {
+    if (body.languageId !== undefined && body.languageId !== null) throw invalid('Un professeur indique les langues qu’il enseigne.');
     const list = Array.isArray(body.languages) ? body.languages : [];
-    if (!list.length || list.length > 5 || new Set(list).size !== list.length || !list.every((id) => typeof id === 'string' && open.includes(id))) {
+    if (list.length > 5 || new Set(list).size !== list.length || !list.every((id) => typeof id === 'string' && open.includes(id))) {
       throw invalid('Choisissez de une à cinq langues ouvertes.');
     }
     languages = list as string[];
-    motivation = text(body.motivation, 'motivation', 30, 1000);
+    if (body.motivation !== undefined && body.motivation !== null) motivation = text(body.motivation, 'motivation', 0, 1000);
     if (body.link !== undefined) {
       if (typeof body.link !== 'string' || !/^https:\/\/[^\s]{4,300}$/.test(body.link)) throw invalid('Lien invalide : https:// attendu.');
       link = body.link;
@@ -474,7 +512,14 @@ async function approve({ actor, params, body, request }: Context) {
   signup.decidedBy = { id: actor.id, name: actor.displayName };
   signup.decidedAt = now();
   signup.decisionNote = typeof body.note === 'string' && body.note.trim() ? body.note.trim() : null;
+  const opened = data().pending.includes(user.id);
   data().pending = data().pending.filter((id) => id !== user.id);
+  // EVO-149 : le titulaire apprend la validation (avis, vignette et notification sur l'appareil), comme Suivi.
+  if (signup.source !== 'invitation') {
+    notify(user.id, 'account_approved', 'Votre compte est validé', opened
+      ? 'Bienvenue sur LinguaKlar : votre espace est ouvert.'
+      : 'L’équipe LinguaKlar a vérifié votre inscription : votre compte est définitivement ouvert.', '/espace', null);
+  }
   return request(`/admin/users/${user.id}`);
 }
 
@@ -597,7 +642,8 @@ export function routes(): Route[] {
     ['GET', /^\/me$/, async ({ actor, next }) => {
       runDue();
       const profile = await next() as Json;
-      return { ...profile, access: accessOf(actor), termsPending: termsPendingOf(actor) };
+      const review = pendingValidationOf(actor);
+      return { ...profile, access: accessOf(actor), termsPending: termsPendingOf(actor), ...(review ? { pendingValidation: review } : {}) };
     }],
     ['POST', /^\/me\/signup\/withdraw$/, withdraw],
     // EVO-117 : invitation qui a ouvert le compte (page d'activation à l'image de l'école, permise en état restreint).

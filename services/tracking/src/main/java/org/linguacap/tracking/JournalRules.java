@@ -106,6 +106,8 @@ final class JournalRules {
             Map.entry("identity.rights_changed", "a modifié les droits d’un compte"),
             Map.entry("identity.admin_rank_changed", "a changé le rang d’un administrateur"),
             Map.entry("identity.signup_rejected", "a refusé une demande d’inscription"),
+            // EVO-149 : inscription à accès immédiat dont l'examen est clos (compte déjà ouvert).
+            Map.entry("identity.signup_approved", "a validé une inscription"),
             Map.entry("identity.deletion_requested", "a demandé la suppression d’un compte"),
             Map.entry("identity.deletion_cancelled", "a annulé la suppression d’un compte"),
             Map.entry("identity.follower_invited", "a invité un suiveur"),
@@ -217,6 +219,8 @@ final class JournalRules {
         if ("identity.class_member_removed".equals(type) && "account_erased".equals(data.path("reason").asText())) return false;
         // Le responsable entre dans la classe qu'il crée : la création suffit au journal.
         if ("identity.class_member_added".equals(type) && actor.equals(uuid(data, "memberId"))) return false;
+        // EVO-149 : validation qui ouvre le compte, déjà au journal (« a validé une inscription », account_activated).
+        if ("identity.signup_approved".equals(type) && data.path("opened").asBoolean(false)) return false;
         return !("identity.school_member_left".equals(type) && "account_deleted".equals(data.path("reason").asText()));
     }
 

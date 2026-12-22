@@ -242,6 +242,26 @@ class SignupStore {
         });
     }
 
+    /**
+     * Inscription à accès immédiat encore à examiner (EVO-149) : le compte s'utilise déjà, mais l'équipe peut encore le
+     * refuser (il est alors supprimé avec ses données). Date et origine de la demande, ou null.
+     */
+    IdentityResource.PendingValidation underReview(UUID userId) {
+        return db.read("read signup under review", connection -> {
+            try (PreparedStatement query = connection.prepareStatement("""
+                    select created_at, source from identity.signup_requests
+                    where user_id = ? and status = 'awaiting_approval' and access_opened_at is not null
+                    order by created_at desc limit 1
+                    """)) {
+                query.setObject(1, userId);
+                try (ResultSet rows = query.executeQuery()) {
+                    return rows.next() ? new IdentityResource.PendingValidation(
+                            IdentityStore.text(rows.getObject(1, OffsetDateTime.class)), rows.getString(2)) : null;
+                }
+            }
+        });
+    }
+
     /** Lien d'activation envoyé : l'invitation garde l'utilisateur Auth créé par Supabase. */
     void delivered(Prepared prepared, UUID userId, String requestId) {
         invitations.markSent(prepared.invitationId(), userId, null, false, requestId, true);
@@ -519,6 +539,7 @@ class SignupStore {
             if (!profile.pending() || profile.deletion() != null) {
                 throw HttpError.conflict("Ce compte n’attend plus de validation.");
             }
+            String languageId = profile.languageId();
             if (teacherId != null) {
                 if (!profile.is("learner")) {
                     throw HttpError.badRequest("Le rattachement à un professeur concerne les élèves.");
@@ -528,17 +549,22 @@ class SignupStore {
                     throw HttpError.badRequest("Le professeur sélectionné est introuvable ou désactivé.");
                 }
                 List<String> taught = identities.teacherLanguages(connection, teacherId);
-                if (!taught.isEmpty() && !taught.contains(profile.languageId())) {
+                // EVO-149 : élève inscrit sans langue (choisie à l'accueil) : il reçoit la première langue de son
+                // professeur, comme un élève invité sans langue.
+                if (languageId == null && !taught.isEmpty()) languageId = taught.get(0);
+                if (!taught.isEmpty() && !taught.contains(languageId)) {
                     throw HttpError.conflict("Le professeur référent n’enseigne pas cette langue.");
                 }
             }
             CertificateStore.requireAcceptsNewLearners(connection, teacherId, null, false);
             db.setActor(connection, adminId);
             try (PreparedStatement update = connection.prepareStatement("""
-                    update identity.profiles set status = 'active', teacher_id = ?, updated_at = now() where id = ?
+                    update identity.profiles set status = 'active', teacher_id = ?, language_id = ?, updated_at = now()
+                    where id = ?
                     """)) {
                 update.setObject(1, teacherId);
-                update.setObject(2, profile.id());
+                update.setString(2, languageId);
+                update.setObject(3, profile.id());
                 update.executeUpdate();
             }
             if (profile.is("teacher")) teacherProfile(connection, profile.id(), request.languages());
@@ -548,11 +574,12 @@ class SignupStore {
             data.put("invitationId", request.invitationId() == null ? null : request.invitationId().toString());
             data.put("role", profile.role());
             data.put("teacherId", teacherId == null ? null : teacherId.toString());
-            data.put("languageId", profile.languageId());
+            data.put("languageId", languageId);
             data.put("source", "signup");
             data.put("by", adminId.toString());
             db.record(connection, "identity.account_activated", "account", profile.id(),
                     profile.is("learner") ? profile.id() : null, requestId, data);
+            approved(connection, db, profile, true, adminId, requestId);
             // EVO-142 : l'élève rattaché à un professeur sans titre est prévenu (« Professeur en attente de certificat »).
             if (teacherId != null && profile.is("learner")) {
                 CertificateStore.noticePendingTitle(connection, db, profile.id(), teacherId, requestId);
@@ -587,7 +614,28 @@ class SignupStore {
             }
         }
         decide(connection, id, "approved", adminId, decisionNote);
+        db.setActor(connection, adminId);
+        approved(connection, db, profile, false, adminId, requestId);
         return new Decision(profile.id(), profile.email(), profile.role(), false);
+    }
+
+    /** Type de l'événement d'une inscription validée (avis « Votre compte est validé » au titulaire, EVO-149). */
+    static final String APPROVED = "identity.signup_approved";
+
+    /**
+     * Inscription validée par l'administration (EVO-149, demande du 22/12/2026) : l'événement prévient le titulaire
+     * (avis dans l'appli, vignette et notification sur l'appareil). opened : la validation vient d'ouvrir le compte
+     * (faux : compte déjà ouvert par l'accès immédiat, que la validation rend définitif). Aucun nom, aucune note.
+     */
+    static void approved(Connection connection, Database db, Account profile, boolean opened, UUID adminId,
+                         String requestId) throws SQLException {
+        Map<String, Object> data = new HashMap<>();
+        data.put("userId", profile.id().toString());
+        data.put("role", profile.role());
+        data.put("opened", opened);
+        data.put("by", adminId.toString());
+        db.record(connection, APPROVED, "account", profile.id(), profile.is("learner") ? profile.id() : null,
+                requestId, data);
     }
 
     /**
