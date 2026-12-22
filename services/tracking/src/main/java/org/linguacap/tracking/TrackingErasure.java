@@ -252,6 +252,8 @@ public class TrackingErasure {
                 "delete from tracking.account_flags where account_id = ?", userId));
         counts.put("tracking.ranking_settings", update(connection,
                 "delete from tracking.ranking_settings where learner_id = ?", userId));
+        // EVO-120 : adhésions projetées aux classes (E) ; les classes projetées restent (G).
+        counts.put("tracking.class_members", ClassStore.erase(connection, userId));
     }
 
     /**

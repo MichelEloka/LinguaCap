@@ -76,10 +76,11 @@ final class ExchangeRules {
      * {@code <catégorie>_<précision>} : planning_updated, path_course_added, contract_accepted, grading_mission,
      * report_answered… Rappels automatiques (EVO-062) : reminder_session, reminder_milestone, reminder_cards,
      * reminder_daily. Avis et notes (EVO-091) : feedback_answered, feedback_handled. Écoles (EVO-106) :
-     * school_joined_with_teacher, school_learners_attached, school_teacher_invitation…
+     * school_joined_with_teacher, school_learners_attached, school_teacher_invitation… Classes (EVO-120) : class_added,
+     * class_level_changed, class_archived.
      */
     static final List<String> AVIS_KINDS = List.of("planning", "path", "contract", "grading", "assignment", "report",
-            "follow", "directory", "reminder", "feedback", "school");
+            "follow", "directory", "reminder", "feedback", "school", "class");
 
     static final Set<String> CONTEXTS = Set.of("session", "library", "practice");
     /** Contexte d'examen : les questions sur le cours y sont fermées (409), le signalement reste permis (EVO-048). */
@@ -496,7 +497,7 @@ final class ExchangeRules {
         if (values.size() > AVIS_KINDS.size() || values.stream().anyMatch(kind -> !AVIS_KINDS.contains(kind))
                 || values.stream().distinct().count() != values.size()) {
             throw HttpError.badRequest("Catégories d’avis inconnues : planning, path, contract, grading, assignment, report,"
-                    + " follow, directory, reminder, feedback ou school.");
+                    + " follow, directory, reminder, feedback, school ou class.");
         }
         return AVIS_KINDS.stream().filter(values::contains).toList();
     }

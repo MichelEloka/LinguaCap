@@ -674,6 +674,10 @@ class ClassStore {
         data.put("reason", reason);
         data.put("className", clazz.name());
         data.put("schoolId", clazz.schoolId() == null ? null : clazz.schoolId().toString());
+        // Destinataires de l'avis class_archived (Suivi ne lit pas la base pour le rédiger).
+        data.put("learnerIds", ids(connection, """
+                select profile_id from identity.class_members where class_id = ? and role = 'learner' order by profile_id
+                """, clazz.id()).stream().map(UUID::toString).toList());
         event(connection, db, "identity.class_archived", clazz.id(), null, data, requestId);
     }
 
@@ -720,8 +724,12 @@ class ClassStore {
         Map<String, Object> data = data(clazz.id(), by);
         data.put("from", clazz.levelCode());
         data.put("to", to);
+        data.put("mode", clazz.mode());
         data.put("className", name);
         data.put("schoolId", clazz.schoolId() == null ? null : clazz.schoolId().toString());
+        // Destinataires de l'avis class_level_changed : membres du moment.
+        data.put("memberIds", ids(connection, "select profile_id from identity.class_members where class_id = ? order by profile_id",
+                clazz.id()).stream().map(UUID::toString).toList());
         event(connection, db, "identity.class_level_changed", clazz.id(), null, data, requestId);
     }
 
