@@ -24,8 +24,13 @@ import org.linguacap.common.HttpError;
 public class FollowInternalResource {
     @Inject Actor actor;
     @Inject FollowerStore followers;
+    @Inject CertificateStore certificates;
 
-    /** Lien le plus pertinent du couple (ouvert d'abord, sinon le plus récent) ; 404 sans aucun lien. */
+    /**
+     * Lien le plus pertinent du couple (ouvert d'abord, sinon le plus récent) ; 404 sans aucun lien.
+     * teacherCertificatePending (EVO-142) : le professeur de l'élève n'a pas encore son titre (mention « Professeur en
+     * attente de certificat » dans la synthèse du suiveur).
+     */
     @GET
     @Path("/follow")
     public FollowLink follow(@QueryParam("followerId") String followerId, @QueryParam("learnerId") String learnerId) {
@@ -34,7 +39,7 @@ public class FollowInternalResource {
         UUID learner = id(learnerId, "learnerId");
         FollowerStore.LinkRow link = followers.latest(follower, learner);
         if (link == null) throw HttpError.notFound("Aucun lien de suivi.");
-        return link.internal();
+        return link.internal().withTeacherCertificatePending(certificates.teacherTitlePending(learner));
     }
 
     /** Liens de tous états d'un élève ou d'un suiveur (exactement un des deux paramètres), du plus récent au plus ancien. */
@@ -65,10 +70,24 @@ public class FollowInternalResource {
      * n'est plus actif) ; « active » seul ouvre la synthèse et le fil au suiveur. followerId est null tant que
      * l'invitation n'a pas ouvert de compte (un suiveur qui a déjà un compte est connu dès l'invitation). since :
      * passage à l'état actif, à défaut création du lien. followerName : nom du compte, à défaut celui de l'invitation.
+     * teacherCertificatePending : servi par {@code /follow} seulement (faux dans {@code /follow-links}).
      */
     public record FollowLink(UUID linkId, UUID learnerId, UUID followerId, String status, String relation,
                              boolean imposed, String since, String endedAt, String learnerName, String learnerPhotoUrl,
-                             String learnerLanguageId, String followerName, String followerPhotoUrl) {}
+                             String learnerLanguageId, String followerName, String followerPhotoUrl,
+                             boolean teacherCertificatePending) {
+        FollowLink(UUID linkId, UUID learnerId, UUID followerId, String status, String relation, boolean imposed,
+                   String since, String endedAt, String learnerName, String learnerPhotoUrl, String learnerLanguageId,
+                   String followerName, String followerPhotoUrl) {
+            this(linkId, learnerId, followerId, status, relation, imposed, since, endedAt, learnerName, learnerPhotoUrl,
+                    learnerLanguageId, followerName, followerPhotoUrl, false);
+        }
+
+        FollowLink withTeacherCertificatePending(boolean pending) {
+            return new FollowLink(linkId, learnerId, followerId, status, relation, imposed, since, endedAt, learnerName,
+                    learnerPhotoUrl, learnerLanguageId, followerName, followerPhotoUrl, pending);
+        }
+    }
 
     public record FollowLinks(List<FollowLink> links) {}
 }

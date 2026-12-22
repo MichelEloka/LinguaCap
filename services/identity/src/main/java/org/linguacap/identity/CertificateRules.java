@@ -295,19 +295,73 @@ final class CertificateRules {
     static final String OTHERS_MESSAGE = "Ce professeur n’a pas encore de certificat de langue vérifié : il ne peut pas "
             + "accueillir de nouvel élève.";
 
+    // ---- Exemption du certificat (EVO-142) ----
+
+    /** Niveaux qu'une exemption peut ouvrir : de A1 jusqu'au niveau choisi, au plus B2 (LinguaKlar s'arrête au B2). */
+    static final List<String> EXEMPTION_LEVELS = List.of("A1", "A2", "B1", "B2");
+    static final String EXEMPT_FORBIDDEN = "Seul le chef ou le supra administrateur peut retirer une exemption du "
+            + "certificat.";
+
+    /** Niveau maximal d'une exemption : A1 à B2 (400 sinon). */
+    static String exemptionLevel(String levelCode) {
+        String level = levelCode == null ? "" : levelCode.strip().toUpperCase(Locale.ROOT);
+        if (!EXEMPTION_LEVELS.contains(level)) {
+            throw HttpError.badRequest("Choisissez le niveau le plus haut que ce professeur peut enseigner, de A1 à B2.");
+        }
+        return level;
+    }
+
+    /** Niveaux ouverts par une exemption : de A1 jusqu'au niveau choisi inclus (B1 → A1, A2, B1). */
+    static List<String> teachableUpToIncluded(String upTo) {
+        int rank = Cefr.rank(upTo);
+        if (rank < 1) return List.of();
+        int highest = Math.min(rank, Cefr.rank(HIGHEST_TEACHABLE));
+        List<String> levels = new ArrayList<>();
+        for (int index = 1; index <= highest; index++) levels.add(Cefr.levelOfRank(index));
+        return List.copyOf(levels);
+    }
+
+    /** « Votre exemption du certificat vous permet d’enseigner jusqu’au niveau B1. » */
+    static String exemptionMessage(String upTo) {
+        return upTo == null ? null : "Votre exemption du certificat vous permet d’enseigner jusqu’au niveau " + upTo + ".";
+    }
+
+    /**
+     * Qui peut être exempté : un professeur (409 sinon), dont le compte n'est ni effacé ni en attente de validation, sans
+     * exemption en cours (409 : seul le chef ou le supra administrateur la retire).
+     */
+    static void checkExemptable(Account target, boolean exempted) {
+        if (target == null || target.erased()) throw HttpError.notFound("Compte introuvable.");
+        if (!target.is("teacher")) throw HttpError.conflict("Seul un professeur peut être exempté du certificat de langue.");
+        if (target.pending()) {
+            throw HttpError.conflict("Ce professeur attend encore la validation de son inscription.");
+        }
+        if (exempted) {
+            throw HttpError.conflict("Ce professeur est déjà exempté du certificat : seul le chef ou le supra "
+                    + "administrateur peut retirer l’exemption.");
+        }
+    }
+
     /**
      * Qualification d'un compte. Pour un professeur : level et source (linguaklar ou external) de son meilleur
-     * certificat, status qualified (certificat B1 au moins valide ou vérifié), pending (certificat externe à vérifier),
-     * expired (délai des professeurs déjà inscrits passé) ou missing ; deadline : fin du délai, ou null ;
-     * teachableLevels : niveaux strictement inférieurs au certificat (qualified), tous pendant le délai (il enseigne
-     * comme avant), aucun sinon ; restricted : limité à teachableLevels (qualified seulement : ses élèves actuels
-     * restent suivis sans limite pendant le délai ou après) ; acceptsNewLearners : qualified, ou délai pas encore
-     * passé. Un autre rôle n'est jamais limité (status null).
+     * certificat, status qualified (certificat B1 au moins valide ou vérifié, ou exemption en cours), pending (certificat
+     * externe à vérifier), expired (délai des professeurs déjà inscrits passé) ou missing ; deadline : fin du délai, ou
+     * null ; teachableLevels : niveaux strictement inférieurs au certificat, ou de A1 au niveau de l'exemption inclus,
+     * les plus étendus des deux (qualified), tous pendant le délai (il enseigne comme avant), aucun sinon ; restricted :
+     * limité à teachableLevels (qualified seulement : ses élèves actuels restent suivis sans limite pendant le délai ou
+     * après) ; acceptsNewLearners : qualified, ou délai pas encore passé ; exemptUpTo : niveau maximal de l'exemption en
+     * cours (EVO-142), ou null. Un autre rôle n'est jamais limité (status null).
      */
     record Qualification(String role, String level, String source, List<String> teachableLevels, String status,
-                         OffsetDateTime deadline, boolean restricted, boolean acceptsNewLearners) {
+                         OffsetDateTime deadline, boolean restricted, boolean acceptsNewLearners, String exemptUpTo) {
         Qualification {
             teachableLevels = teachableLevels == null ? List.of() : List.copyOf(teachableLevels);
+        }
+
+        /** Sans exemption (comptes et certificats seuls). */
+        Qualification(String role, String level, String source, List<String> teachableLevels, String status,
+                      OffsetDateTime deadline, boolean restricted, boolean acceptsNewLearners) {
+            this(role, level, source, teachableLevels, status, deadline, restricted, acceptsNewLearners, null);
         }
 
         boolean teacher() {
@@ -318,13 +372,29 @@ final class CertificateRules {
             return "qualified".equals(status);
         }
 
+        /**
+         * Titre de professeur pas encore acquis (EVO-142) : professeur sans certificat vérifié ni exemption. Ses élèves
+         * voient « Professeur en attente de certificat ».
+         */
+        boolean titlePending() {
+            return teacher() && !qualified();
+        }
+
+        /** L'exemption donne la qualification la plus favorable : elle ouvre plus de niveaux que le certificat. */
+        boolean exemptionWins() {
+            if (exemptUpTo == null) return false;
+            String byCertificate = teachableUpTo(level);
+            return byCertificate == null || Cefr.rank(exemptUpTo) > Cefr.rank(byCertificate);
+        }
+
         /** Le niveau (A1 à C2) est permis : pas de limite, ou niveau enseignable. */
         boolean teaches(String levelCode) {
             return !restricted || levelCode == null || !Cefr.isLevel(levelCode) || teachableLevels.contains(levelCode);
         }
 
         String levelMessage() {
-            return restricted ? CertificateRules.levelMessage(level) : null;
+            if (!restricted) return null;
+            return exemptionWins() ? exemptionMessage(exemptUpTo) : CertificateRules.levelMessage(level);
         }
 
         /** Pourquoi il ne prend pas de nouvel élève (adressé au professeur), ou null. */
@@ -337,21 +407,37 @@ final class CertificateRules {
             };
         }
 
-        /** Vue du professeur ; le délai n'est plus servi une fois qualifié (il ne le concerne plus). */
+        /**
+         * Vue du professeur ; le délai n'est plus servi une fois qualifié (il ne le concerne plus) ; exemptUpTo : niveau
+         * maximal de son exemption en cours (EVO-142), ou null.
+         */
         IdentityResource.TeachingQualification view() {
             return teacher() ? new IdentityResource.TeachingQualification(level, source, teachableLevels, status,
-                    qualified() ? null : IdentityStore.text(deadline)) : null;
+                    qualified() ? null : IdentityStore.text(deadline), exemptUpTo) : null;
         }
     }
 
     /**
      * Qualification calculée : linguaklarLevel (meilleur certificat LinguaKlar valide) et externalLevel (meilleur
      * certificat externe vérifié), pending (un certificat externe attend la vérification), deadline (délai des
-     * professeurs déjà inscrits), à l'instant now.
+     * professeurs déjà inscrits), à l'instant now ; sans exemption.
      */
     static Qualification qualification(String role, String linguaklarLevel, String externalLevel, boolean pending,
                                        OffsetDateTime deadline, OffsetDateTime now) {
+        return qualification(role, linguaklarLevel, externalLevel, pending, deadline, now, null);
+    }
+
+    /**
+     * Qualification calculée avec l'exemption en cours (EVO-142, exemptUpTo : A1 à B2, ou null). Exemption et certificat
+     * vérifié : la qualification la plus favorable des deux s'applique (les niveaux enseignables sont les plus étendus,
+     * de A1 au plus haut des deux plafonds) ; level et source restent ceux du certificat (« Certifié B2 · telc » sur la
+     * fiche), l'exemption est gardée à part : si le certificat est retiré, l'exemption suffit encore ; si l'exemption
+     * est retirée, le certificat suffit encore.
+     */
+    static Qualification qualification(String role, String linguaklarLevel, String externalLevel, boolean pending,
+                                       OffsetDateTime deadline, OffsetDateTime now, String exemptUpTo) {
         if (!"teacher".equals(role)) return new Qualification(role, null, null, Cefr.LEVELS, null, null, false, true);
+        String exempt = exemptUpTo != null && EXEMPTION_LEVELS.contains(exemptUpTo) ? exemptUpTo : null;
         String level = null;
         String source = null;
         if (teachingLevel(linguaklarLevel)) {
@@ -362,8 +448,11 @@ final class CertificateRules {
             level = externalLevel;
             source = EXTERNAL;
         }
-        if (level != null) {
-            return new Qualification(role, level, source, teachableBelow(level), "qualified", deadline, true, true);
+        if (level != null || exempt != null) {
+            List<String> byCertificate = level == null ? List.of() : teachableBelow(level);
+            List<String> byExemption = exempt == null ? List.of() : teachableUpToIncluded(exempt);
+            List<String> teachable = byExemption.size() > byCertificate.size() ? byExemption : byCertificate;
+            return new Qualification(role, level, source, teachable, "qualified", deadline, true, true, exempt);
         }
         boolean grace = deadline != null && deadline.isAfter(now);
         String status = pending ? "pending" : deadline != null && !grace ? "expired" : "missing";

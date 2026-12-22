@@ -105,14 +105,17 @@ class CertificateStore {
                  where c.user_id = %2$s and c.kind = 'external' and c.status = 'verified') as cq_external,
                 exists (select 1 from identity.language_certificates c
                         where c.user_id = %2$s and c.status = 'pending') as cq_pending,
+                (select e.level_code from identity.certificate_exemptions e
+                 where e.teacher_id = %2$s and e.revoked_at is null) as cq_exempt,
                 %3$s.certificate_deadline_at as cq_deadline, now() as cq_now""".formatted(LEVELS, id, profile);
     }
 
-    /** Qualification lue dans une ligne qui porte les colonnes {@link #qualificationColumns}. */
+    /** Qualification lue dans une ligne qui porte les colonnes {@link #qualificationColumns}, exemption comprise. */
     static CertificateRules.Qualification qualification(ResultSet rows, String role) throws SQLException {
         return CertificateRules.qualification(role, levelOfRank(rows.getObject("cq_linguaklar", Integer.class)),
                 levelOfRank(rows.getObject("cq_external", Integer.class)), rows.getBoolean("cq_pending"),
-                rows.getObject("cq_deadline", OffsetDateTime.class), rows.getObject("cq_now", OffsetDateTime.class));
+                rows.getObject("cq_deadline", OffsetDateTime.class), rows.getObject("cq_now", OffsetDateTime.class),
+                rows.getString("cq_exempt"));
     }
 
     private static String levelOfRank(Integer rank) {
@@ -144,6 +147,274 @@ class CertificateStore {
         CertificateRules.Qualification qualification = qualification(connection, teacherId);
         if (qualification == null || !qualification.teacher() || qualification.acceptsNewLearners()) return;
         throw HttpError.conflict(self ? qualification.newLearnerMessage() : CertificateRules.OTHERS_MESSAGE);
+    }
+
+    // ---- Exemption du certificat et titre de professeur (EVO-142) ----
+
+    private static final String EXEMPTION_SELECT = """
+            select e.id, e.teacher_id, e.level_code, e.reason, e.granted_at, e.revoked_at, e.revoked_reason,
+                   case when g.admin_rank = 'super' then 'L’équipe LinguaKlar' else g.display_name end as granted_by_name,
+                   case when r.admin_rank = 'super' then 'L’équipe LinguaKlar' else r.display_name end as revoked_by_name
+            from identity.certificate_exemptions e
+            left join identity.profiles g on g.id = e.granted_by and g.status <> 'erased'
+            left join identity.profiles r on r.id = e.revoked_by and r.status <> 'erased'
+            """;
+    /** Élèves avertis du titre d'un professeur par passage du traitement quotidien. */
+    static final int TITLE_NOTICE_BATCH = 500;
+
+    /**
+     * Exemption du certificat d'un professeur : niveau maximal (A1 à B2), motif, auteur (« L’équipe LinguaKlar » pour le
+     * supra administrateur, null s'il a été effacé), date ; retrait (date, auteur, motif) s'il y en a eu un.
+     */
+    record Exemption(UUID id, UUID teacherId, String levelCode, String reason, OffsetDateTime grantedAt,
+                     String grantedByName, OffsetDateTime revokedAt, String revokedByName, String revokedReason) {
+        boolean current() {
+            return revokedAt == null;
+        }
+
+        CertificateResource.ExemptionView view() {
+            return new CertificateResource.ExemptionView(id, levelCode, CertificateRules.teachableUpToIncluded(levelCode),
+                    reason, IdentityStore.text(grantedAt), grantedByName, IdentityStore.text(revokedAt), revokedByName,
+                    revokedReason);
+        }
+    }
+
+    /** Exemptions d'un professeur : celle en cours d'abord, puis les plus récentes (la première est en cours si revokedAt est null). */
+    List<Exemption> exemptions(UUID teacherId) {
+        return db.read("read certificate exemptions", connection -> exemptions(connection, teacherId));
+    }
+
+    private static List<Exemption> exemptions(Connection connection, UUID teacherId) throws SQLException {
+        try (PreparedStatement query = connection.prepareStatement(EXEMPTION_SELECT
+                + " where e.teacher_id = ? order by (e.revoked_at is null) desc, e.granted_at desc, e.revoked_at desc, e.id")) {
+            query.setObject(1, teacherId);
+            try (ResultSet rows = query.executeQuery()) {
+                List<Exemption> list = new ArrayList<>();
+                while (rows.next()) {
+                    list.add(new Exemption(rows.getObject("id", UUID.class), rows.getObject("teacher_id", UUID.class),
+                            rows.getString("level_code"), rows.getString("reason"),
+                            rows.getObject("granted_at", OffsetDateTime.class), rows.getString("granted_by_name"),
+                            rows.getObject("revoked_at", OffsetDateTime.class), rows.getString("revoked_by_name"),
+                            rows.getString("revoked_reason")));
+                }
+                return list;
+            }
+        }
+    }
+
+    /**
+     * Exempte un professeur du certificat (droit certificates.exempt vérifié par l'appelant, professeur contrôlé par
+     * {@link CertificateRules#checkExemptable}) : son titre est acquis, il enseigne de A1 jusqu'au niveau choisi.
+     * Événement identity.teacher_certificate_exempted (avis au professeur, journal avec le motif) ; si le titre vient
+     * d'être acquis, chaque élève actuel est prévenu (identity.teacher_title_acquired). 409 si une exemption est déjà en
+     * cours.
+     */
+    Exemption exempt(Account teacher, UUID adminId, String levelCode, String reason, String requestId) {
+        return db.transaction("exempt teacher from certificate", connection -> {
+            lock(connection, "identity.certificate_exemptions:" + teacher.id());
+            List<Exemption> existing = exemptions(connection, teacher.id());
+            CertificateRules.checkExemptable(teacher, !existing.isEmpty() && existing.get(0).current());
+            CertificateRules.Qualification before = qualification(connection, teacher.id());
+            UUID id = UUID.randomUUID();
+            FollowerStore.execute(connection, """
+                    insert into identity.certificate_exemptions (id, teacher_id, level_code, reason, granted_by)
+                    values (?, ?, ?, ?, ?)
+                    """, id, teacher.id(), levelCode, reason, adminId);
+            CertificateRules.Qualification after = qualification(connection, teacher.id());
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("exemptionId", id.toString());
+            data.put("teacherId", teacher.id().toString());
+            data.put("levelCode", levelCode);
+            data.put("teachableUpTo", after == null || after.teachableLevels().isEmpty() ? levelCode
+                    : after.teachableLevels().get(after.teachableLevels().size() - 1));
+            data.put("reason", reason);
+            data.put("by", adminId.toString());
+            db.record(connection, "identity.teacher_certificate_exempted", "account", teacher.id(), null, requestId, data);
+            titleChanged(connection, db, teacher.id(), before, after, "exemption", requestId);
+            return exemptions(connection, teacher.id()).get(0);
+        });
+    }
+
+    /**
+     * Retire l'exemption en cours (chef ou supra administrateur, vérifié par l'appelant) avec un motif : le professeur
+     * repasse au statut de ses certificats et de son délai ; ses élèves le gardent (règles du statut obtenu). Événement
+     * identity.teacher_certificate_exemption_revoked (avis au professeur, journal avec le motif). Les élèves actuels ne
+     * reçoivent pas d'avis (décision du 22/12/2026 : avis au rattachement et à l'obtention du titre seulement) ; ils
+     * sont notés comme avertis, pour que le traitement quotidien ne les prévienne pas après coup. 409 sans exemption en
+     * cours.
+     */
+    Exemption revokeExemption(UUID teacherId, UUID adminId, String reason, String requestId) {
+        return db.transaction("revoke certificate exemption", connection -> {
+            lock(connection, "identity.certificate_exemptions:" + teacherId);
+            List<Exemption> existing = exemptions(connection, teacherId);
+            if (existing.isEmpty() || !existing.get(0).current()) {
+                throw HttpError.conflict("Ce professeur n’est pas exempté du certificat.");
+            }
+            Exemption current = existing.get(0);
+            FollowerStore.execute(connection, """
+                    update identity.certificate_exemptions set revoked_at = now(), revoked_by = ?, revoked_reason = ?
+                    where id = ? and revoked_at is null
+                    """, adminId, reason, current.id());
+            CertificateRules.Qualification after = qualification(connection, teacherId);
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("exemptionId", current.id().toString());
+            data.put("teacherId", teacherId.toString());
+            data.put("levelCode", current.levelCode());
+            data.put("reason", reason);
+            data.put("status", after == null ? null : after.status());
+            data.put("titlePending", after != null && after.titlePending());
+            data.put("by", adminId.toString());
+            db.record(connection, "identity.teacher_certificate_exemption_revoked", "account", teacherId, null,
+                    requestId, data);
+            if (after != null && after.titlePending()) {
+                FollowerStore.execute(connection, """
+                        insert into identity.teacher_title_notices (learner_id, teacher_id)
+                        select id, teacher_id from identity.profiles
+                        where teacher_id = ? and role = 'learner' and status <> 'erased'
+                        on conflict do nothing
+                        """, teacherId);
+            }
+            return exemptions(connection, teacherId).stream().filter(item -> item.id().equals(current.id())).findFirst()
+                    .orElseThrow();
+        });
+    }
+
+    /**
+     * Titre de professeur acquis (certificat vérifié, certificat LinguaKlar ou exemption, cause certificate ou
+     * exemption) alors qu'il ne l'était pas : chaque élève actuel du professeur reçoit l'avis
+     * identity.teacher_title_acquired, dans la transaction de l'appelant, et il est noté comme averti du titre.
+     */
+    static void titleChanged(Connection connection, Database db, UUID teacherId, CertificateRules.Qualification before,
+                             CertificateRules.Qualification after, String cause, String requestId) throws SQLException {
+        if (before == null || after == null || !before.titlePending() || after.titlePending()) return;
+        List<UUID> learners = new ArrayList<>();
+        try (PreparedStatement query = connection.prepareStatement("""
+                select id from identity.profiles where teacher_id = ? and role = 'learner' and status = 'active'
+                order by id
+                """)) {
+            query.setObject(1, teacherId);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) learners.add(rows.getObject(1, UUID.class));
+            }
+        }
+        for (UUID learnerId : learners) {
+            FollowerStore.execute(connection, """
+                    insert into identity.teacher_title_notices (learner_id, teacher_id) values (?, ?)
+                    on conflict do nothing
+                    """, learnerId, teacherId);
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("learnerId", learnerId.toString());
+            data.put("teacherId", teacherId.toString());
+            data.put("cause", cause);
+            db.record(connection, "identity.teacher_title_acquired", "account", learnerId, learnerId, requestId, data);
+        }
+    }
+
+    /**
+     * Avis « Votre professeur est en attente de certificat » (identity.teacher_title_pending) à un élève rattaché à un
+     * professeur dont le titre n'est pas acquis, une fois par couple élève–professeur (identity.teacher_title_notices),
+     * dans la transaction de l'appelant. Faux s'il n'y a rien à envoyer (titre acquis, autre rôle, déjà averti).
+     */
+    static boolean noticePendingTitle(Connection connection, Database db, UUID learnerId, UUID teacherId,
+                                      String requestId) throws SQLException {
+        if (learnerId == null || teacherId == null) return false;
+        CertificateRules.Qualification qualification = qualification(connection, teacherId);
+        return qualification != null && qualification.titlePending()
+                && noticePendingTitle(connection, db, learnerId, teacherId, qualification, requestId);
+    }
+
+    private static boolean noticePendingTitle(Connection connection, Database db, UUID learnerId, UUID teacherId,
+                                              CertificateRules.Qualification qualification, String requestId)
+            throws SQLException {
+        try (PreparedStatement insert = connection.prepareStatement("""
+                insert into identity.teacher_title_notices (learner_id, teacher_id) values (?, ?)
+                on conflict do nothing
+                """)) {
+            insert.setObject(1, learnerId);
+            insert.setObject(2, teacherId);
+            if (insert.executeUpdate() != 1) return false;
+        }
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("learnerId", learnerId.toString());
+        data.put("teacherId", teacherId.toString());
+        data.put("status", qualification.status());
+        data.put("deadline", qualification.acceptsNewLearners() ? CertificateRules.deadlineDay(qualification.deadline())
+                : null);
+        db.record(connection, "identity.teacher_title_pending", "account", learnerId, learnerId, requestId, data);
+        return true;
+    }
+
+    /**
+     * Traitement quotidien : élèves actifs rattachés à un professeur dont le titre n'est pas acquis et pas encore
+     * avertis, prévenus une fois (les élèves déjà rattachés à la mise en production, puis tout rattachement manqué).
+     * Rejoué, rien ne repart ; au plus {@link #TITLE_NOTICE_BATCH} avis par passage, le suivant reprend les autres.
+     */
+    int noticePendingTitles(String requestId) {
+        return db.transaction("notice learners of teachers without title", connection -> {
+            Map<UUID, CertificateRules.Qualification> pending = new LinkedHashMap<>();
+            try (PreparedStatement query = connection.prepareStatement("select p.id, p.role, "
+                    + qualificationColumns("p.id", "p") + """
+                     from identity.profiles p
+                    where p.role = 'teacher' and p.status <> 'erased'
+                      and exists (select 1 from identity.profiles l
+                                  where l.teacher_id = p.id and l.role = 'learner' and l.status = 'active')
+                    order by p.id
+                    """)) {
+                try (ResultSet rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        CertificateRules.Qualification qualification = qualification(rows, rows.getString("role"));
+                        if (qualification.titlePending()) pending.put(rows.getObject("id", UUID.class), qualification);
+                    }
+                }
+            }
+            int sent = 0;
+            for (Map.Entry<UUID, CertificateRules.Qualification> teacher : pending.entrySet()) {
+                List<UUID> learners = new ArrayList<>();
+                try (PreparedStatement query = connection.prepareStatement("""
+                        select l.id from identity.profiles l
+                        where l.teacher_id = ? and l.role = 'learner' and l.status = 'active'
+                          and not exists (select 1 from identity.teacher_title_notices n
+                                          where n.learner_id = l.id and n.teacher_id = l.teacher_id)
+                        order by l.id limit ?
+                        """)) {
+                    query.setObject(1, teacher.getKey());
+                    query.setInt(2, TITLE_NOTICE_BATCH - sent);
+                    try (ResultSet rows = query.executeQuery()) {
+                        while (rows.next()) learners.add(rows.getObject(1, UUID.class));
+                    }
+                }
+                for (UUID learnerId : learners) {
+                    if (noticePendingTitle(connection, db, learnerId, teacher.getKey(), teacher.getValue(), requestId)) {
+                        sent++;
+                    }
+                }
+                if (sent >= TITLE_NOTICE_BATCH) break;
+            }
+            return sent;
+        });
+    }
+
+    /**
+     * Le professeur de l'élève n'a pas encore son titre (EVO-142) : mention « Professeur en attente de certificat » pour
+     * le suiveur de l'élève. Faux sans professeur.
+     */
+    boolean teacherTitlePending(UUID learnerId) {
+        return db.read("read teacher title of learner", connection -> teacherTitlePending(connection, learnerId));
+    }
+
+    static boolean teacherTitlePending(Connection connection, UUID learnerId) throws SQLException {
+        UUID teacherId = null;
+        try (PreparedStatement query = connection.prepareStatement("""
+                select teacher_id from identity.profiles where id = ? and role = 'learner' and status <> 'erased'
+                """)) {
+            query.setObject(1, learnerId);
+            try (ResultSet rows = query.executeQuery()) {
+                if (rows.next()) teacherId = rows.getObject(1, UUID.class);
+            }
+        }
+        if (teacherId == null) return false;
+        CertificateRules.Qualification qualification = qualification(connection, teacherId);
+        return qualification != null && qualification.titlePending();
     }
 
     // ---- Certificats LinguaKlar ----
@@ -187,6 +458,7 @@ class CertificateStore {
                     teacherId = rows.getObject("teacher_id", UUID.class);
                 }
             }
+            CertificateRules.Qualification before = qualification(connection, learnerId);
             UUID id = UUID.randomUUID();
             String code = null;
             for (int attempt = 0; attempt < 8 && code == null; attempt++) {
@@ -211,6 +483,8 @@ class CertificateStore {
             data.put("teacherId", teacherId == null ? null : teacherId.toString());
             data.put("examAttemptId", attemptId.toString());
             db.record(connection, "identity.certificate_issued", "certificate", id, learnerId, requestId, data);
+            titleChanged(connection, db, learnerId, before, qualification(connection, learnerId), "certificate",
+                    requestId);
             return new Issued(find(connection, id), true, email);
         });
     }
@@ -424,6 +698,7 @@ class CertificateStore {
             if (!"pending".equals(certificate.status())) {
                 throw HttpError.conflict("Ce certificat a déjà été traité ou retiré.");
             }
+            CertificateRules.Qualification before = qualification(connection, certificate.userId());
             FollowerStore.execute(connection, """
                     update identity.language_certificates
                     set status = ?, decided_at = now(), decided_by = ?, refusal_reason = ?
@@ -442,6 +717,10 @@ class CertificateStore {
             else data.put("reason", reason);
             db.record(connection, verified ? "identity.language_certificate_verified"
                     : "identity.language_certificate_refused", "certificate", id, learnerOf(certificate), requestId, data);
+            if (verified) {
+                titleChanged(connection, db, certificate.userId(), before,
+                        qualification(connection, certificate.userId()), "certificate", requestId);
+            }
             return find(connection, id);
         });
     }
@@ -601,12 +880,35 @@ class CertificateStore {
     // ---- Effacement et export ----
 
     /**
-     * Effacement d'un compte (EVO-049) : ses certificats (E, la page publique ne trouve plus le code), ses rappels (E) ;
-     * l'auteur d'une décision ou d'un retrait est vidé (A). Renvoie les documents de Médias des scans encore présents
-     * (retirés par le moteur d'effacement de Médias avec les autres pièces du compte).
+     * Effacement d'un compte (EVO-049) : ses certificats (E, la page publique ne trouve plus le code), ses rappels (E),
+     * ses exemptions du certificat (E, EVO-142) et les avis du titre de professeur qui le concernent, comme élève ou
+     * comme professeur (E) ; l'auteur d'une décision, d'un retrait, d'une exemption ou du retrait d'une exemption est
+     * vidé (A). Renvoie les documents de Médias des scans encore présents (retirés par le moteur d'effacement de Médias
+     * avec les autres pièces du compte).
      */
     static Map<String, Object> erase(Connection connection, UUID userId) throws SQLException {
         Map<String, Object> counts = new LinkedHashMap<>();
+        try (PreparedStatement update = connection.prepareStatement(
+                "update identity.certificate_exemptions set granted_by = null where granted_by = ?")) {
+            update.setObject(1, userId);
+            counts.put("certificateExemptionsGrantedBy", update.executeUpdate());
+        }
+        try (PreparedStatement update = connection.prepareStatement(
+                "update identity.certificate_exemptions set revoked_by = null where revoked_by = ?")) {
+            update.setObject(1, userId);
+            counts.put("certificateExemptionsRevokedBy", update.executeUpdate());
+        }
+        try (PreparedStatement delete = connection.prepareStatement(
+                "delete from identity.certificate_exemptions where teacher_id = ?")) {
+            delete.setObject(1, userId);
+            counts.put("certificateExemptions", delete.executeUpdate());
+        }
+        try (PreparedStatement delete = connection.prepareStatement(
+                "delete from identity.teacher_title_notices where learner_id = ? or teacher_id = ?")) {
+            delete.setObject(1, userId);
+            delete.setObject(2, userId);
+            counts.put("teacherTitleNotices", delete.executeUpdate());
+        }
         try (PreparedStatement update = connection.prepareStatement(
                 "update identity.language_certificates set decided_by = null where decided_by = ?")) {
             update.setObject(1, userId);

@@ -553,6 +553,10 @@ class SignupStore {
             data.put("by", adminId.toString());
             db.record(connection, "identity.account_activated", "account", profile.id(),
                     profile.is("learner") ? profile.id() : null, requestId, data);
+            // EVO-142 : l'élève rattaché à un professeur sans titre est prévenu (« Professeur en attente de certificat »).
+            if (teacherId != null && profile.is("learner")) {
+                CertificateStore.noticePendingTitle(connection, db, profile.id(), teacherId, requestId);
+            }
             // Intention d'école de l'inscription (EVO-098), appliquée à l'ouverture du compte par la validation.
             SchoolStore.applyIntent(connection, db, identities, id, profile.id(), requestId);
             // EVO-103 : élève rattaché à un professeur d'une école, qui y entre avec lui.

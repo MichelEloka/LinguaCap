@@ -247,6 +247,10 @@ class IdentityStore {
         }
         // EVO-110 : un professeur arrivé sans certificat reçoit aussitôt le rappel « Ajoutez votre certificat ».
         if ("teacher".equals(role)) CertificateStore.welcomeTeacher(connection, db, id, requestId);
+        // EVO-142 : l'élève rattaché à un professeur sans titre est prévenu (« Professeur en attente de certificat »).
+        if ("learner".equals(role) && teacherId != null) {
+            CertificateStore.noticePendingTitle(connection, db, id, teacherId, requestId);
+        }
         // Invité d'un testeur (EVO-058) : compte de test et testeur dès l'activation, avec l'avis « Vous êtes testeur ».
         if (invited.testAccount()) {
             db.record(connection, "identity.tester_granted", "account", id, null, requestId, Map.of("by", "invitation"));
@@ -849,6 +853,14 @@ class IdentityStore {
             SchoolStore.followReferent(connection, db, this, learnerId, learner.teacherId(), teacherId, callerId, requestId);
             // EVO-120 : l'élève quitte les classes personnelles de son ancien professeur seul.
             ClassStore.followReferent(connection, db, learnerId, learner.teacherId(), teacherId, callerId, requestId);
+            // EVO-142 : avis du titre de l'ancien professeur oublié (un retour chez lui prévient de nouveau), avis
+            // « Professeur en attente de certificat » si le nouveau n'a pas encore son titre.
+            if (learner.teacherId() != null) {
+                FollowerStore.execute(connection,
+                        "delete from identity.teacher_title_notices where learner_id = ? and teacher_id = ?",
+                        learnerId, learner.teacherId());
+            }
+            if (teacherId != null) CertificateStore.noticePendingTitle(connection, db, learnerId, teacherId, requestId);
         }
         return true;
     }

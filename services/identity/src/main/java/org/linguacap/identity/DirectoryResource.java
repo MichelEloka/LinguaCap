@@ -102,13 +102,15 @@ public class DirectoryResource {
      * au dixième (null sans avis) et nombre des avis visibles de ses élèves (EVO-073) ; schoolName : nom de l'école
      * active dont il est membre (EVO-098), ou null, gardé pour la compatibilité ; school : cette école avec son logo et
      * sa couleur (EVO-105), ou null ; levels : niveaux enseignés, limités aux niveaux enseignables du certificat
-     * (EVO-109) ; certification : certificat vérifié du professeur (niveau, source linguaklar ou external), ou null.
+     * (EVO-109) ; certification : certificat vérifié du professeur (niveau, source linguaklar ou external), ou null ;
+     * certificatePending (EVO-142) : titre de professeur pas encore acquis (ni certificat vérifié ni exemption), la fiche
+     * porte « Professeur en attente de certificat » à la place du badge « Certifié ».
      */
     public record DirectoryTeacher(UUID id, String displayName, String photoUrl, String bio, List<String> languages,
                                    List<String> levels, Integer gradingDelayHours, String courseCreationMode,
                                    String availability, String since, boolean testAccount, int learners,
                                    BigDecimal average, int reviewCount, String schoolName, DirectorySchool school,
-                                   DirectoryCertification certification) {}
+                                   DirectoryCertification certification, boolean certificatePending) {}
 
     /** Certificat d'un professeur de l'annuaire (EVO-109) : level B1 à C2, source linguaklar ou external. */
     public record DirectoryCertification(String level, String source) {}

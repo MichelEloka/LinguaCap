@@ -57,6 +57,12 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON identity.school_teacher_invitations TO l
 -- « certificates.grade » : valeurs de identity.account_rights.
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.language_certificates, identity.teacher_applications TO lingua_identity;
 GRANT SELECT, INSERT, DELETE ON identity.certificate_reminders TO lingua_identity;
+-- EVO-142 (20270107000100) : exemptions du certificat des professeurs (effacées avec le professeur, sort E ; auteur de
+-- l'exemption et du retrait vidés à leur effacement, sort A) et avis « professeur en attente de certificat » déjà envoyés
+-- aux élèves (jamais modifiés, effacés avec l'élève ou le professeur, sort E). Droit « certificates.exempt » : valeur de
+-- identity.account_rights.
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.certificate_exemptions TO lingua_identity;
+GRANT SELECT, INSERT, DELETE ON identity.teacher_title_notices TO lingua_identity;
 -- EVO-134 (20261228000100) : comptes invités validés par l'administration (effacés avec le compte invité, sort E ;
 -- invitant et décideur vidés à leur effacement, sort A ; demandes closes purgées à 30 jours).
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.invitation_reviews TO lingua_identity;

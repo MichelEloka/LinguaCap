@@ -59,16 +59,22 @@ final class AdminRights {
      * Corriger l'expression écrite et orale des examens de passage comme correcteur indépendant (EVO-108). Délégable.
      */
     static final String CERTIFICATES_GRADE = "certificates.grade";
+    /**
+     * Exempter un professeur du certificat de langue (EVO-142) : son titre de professeur est acquis, il enseigne de A1
+     * jusqu'au niveau choisi. Délégable ; seul le chef ou le supra administrateur retire une exemption.
+     */
+    static final String CERTIFICATES_EXEMPT = "certificates.exempt";
 
     /** Tous les droits, dans l'ordre de présentation. */
     static final List<String> ALL = List.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE, ACCOUNTS_DISABLE,
             ACCOUNTS_DELETE, SIGNUPS_DECIDE, ADMINS_APPOINT, ADMINS_DISABLE, ADMINS_DELETE, RIGHTS_MANAGE, ADS_MANAGE,
-            SIGNUPS_OPEN, SIGNUPS_IMMEDIATE, SCHOOLS_MANAGE, IDENTITIES_VERIFY, CERTIFICATES_VERIFY, CERTIFICATES_GRADE);
+            SIGNUPS_OPEN, SIGNUPS_IMMEDIATE, SCHOOLS_MANAGE, IDENTITIES_VERIFY, CERTIFICATES_VERIFY, CERTIFICATES_GRADE,
+            CERTIFICATES_EXEMPT);
     /**
      * Droits d'un administrateur sans rang : tout, sauf agir sur les autres administrateurs, sur les droits, sur les
      * publicités, sur l'ouverture des inscriptions, sur leur accès immédiat, sur les écoles, sur les pièces d'identité
-     * des suiveurs, sur les certificats de langue et sur la correction des examens de passage (que le supra ou le chef
-     * administrateur peut lui donner).
+     * des suiveurs, sur les certificats de langue, sur la correction des examens de passage et sur l'exemption du
+     * certificat des professeurs (que le supra ou le chef administrateur peut lui donner).
      */
     static final Set<String> ADMIN_DEFAULTS = Set.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE,
             ACCOUNTS_DISABLE, ACCOUNTS_DELETE, SIGNUPS_DECIDE);
@@ -83,6 +89,11 @@ final class AdminRights {
 
     static boolean chief(Account account) {
         return account.is("admin") && CHIEF.equals(account.adminRank());
+    }
+
+    /** Le chef ou le supra administrateur, actif : seul à retirer une exemption du certificat (EVO-142). */
+    static boolean chiefOrSuper(Account account) {
+        return account.active() && (superAdmin(account) || chief(account));
     }
 
     /** Droits par défaut d'un compte, selon son rôle et son rang. */
@@ -143,6 +154,7 @@ final class AdminRights {
             case IDENTITIES_VERIFY -> "Vous n’avez pas le droit de vérifier les pièces d’identité.";
             case CERTIFICATES_VERIFY -> "Vous n’avez pas le droit de vérifier les certificats de langue.";
             case CERTIFICATES_GRADE -> "Vous n’avez pas le droit de corriger les examens de passage.";
+            case CERTIFICATES_EXEMPT -> "Vous n’avez pas le droit d’exempter un professeur du certificat de langue.";
             default -> "Vous n’avez pas le droit de modifier ce compte.";
         };
     }

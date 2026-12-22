@@ -93,10 +93,21 @@ final class TeacherRequestRules {
             return levels.stream().filter(qualification::teaches).toList();
         }
 
-        /** Certificat montré sur la fiche (niveau et source), ou null sans certificat vérifié. */
+        /**
+         * Certificat montré sur la fiche (niveau et source), ou null sans certificat vérifié (un professeur exempté du
+         * certificat sans certificat n'a pas de badge « Certifié », EVO-142).
+         */
         DirectoryResource.DirectoryCertification certification() {
-            if (qualification == null || !qualification.qualified()) return null;
+            if (qualification == null || !qualification.qualified() || qualification.level() == null) return null;
             return new DirectoryResource.DirectoryCertification(qualification.level(), qualification.source());
+        }
+
+        /**
+         * Titre de professeur pas encore acquis (EVO-142) : la fiche porte « Professeur en attente de certificat » à la
+         * place du badge « Certifié », pendant les 30 jours où il peut encore accueillir des élèves.
+         */
+        boolean certificatePending() {
+            return qualification != null && qualification.titlePending();
         }
 
         /** Professeur sans avis. */
@@ -173,7 +184,7 @@ final class TeacherRequestRules {
                 teacher.gradingDelayHours(), teacher.courseCreationMode(), availability(teacher),
                 IdentityStore.text(teacher.createdAt()), teacher.testAccount(), teacher.activeLearners(),
                 ReviewRules.average(teacher.reviewTotal(), teacher.reviewCount()), teacher.reviewCount(),
-                teacher.schoolName(), teacher.school(), teacher.certification());
+                teacher.schoolName(), teacher.school(), teacher.certification(), teacher.certificatePending());
     }
 
     /**
