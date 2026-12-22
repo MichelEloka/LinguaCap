@@ -7,7 +7,6 @@ import { encodeQr, qrPath } from '../certificates/qr';
 import { secondsLeft } from '../../integration/live-quiz-channel';
 import type { LiveOption } from '../../integration/live-quiz';
 
-export const shapeNames = ['triangle', 'losange', 'rond', 'carré'] as const;
 
 /** Forme d'une réponse (a : triangle, b : losange, c : rond, d : carré). */
 export function Shape({ index, size = 28 }: { index: number; size?: number }) {

@@ -88,6 +88,10 @@
     {
       "id": "notes",
       "title": "Noter les cours et les outils"
+    },
+    {
+      "id": "quiz",
+      "title": "Quiz en direct"
     }
   ],
   "features": [
@@ -2145,6 +2149,80 @@
       ],
       "expected": "La même vue que « Mes statistiques » de l’élève (temps de travail, comparaison, régularité, réussite, progression, examens, cartes), sans action à sa place. La fiche d’un élève qui n’est pas le sien reste refusée.",
       "condition": "Professeur référent de l’élève"
+    },
+    {
+      "id": "teacher.quiz.bibliotheque",
+      "area": "quiz",
+      "title": "Retrouver ses quiz et ceux de l’école",
+      "where": "/espace/quiz",
+      "steps": [
+        "Ouvrir « Quiz en direct » dans le menu.",
+        "Parcourir les onglets « Mes quiz », « Quiz de l’école » et « Parties passées ».",
+        "Ouvrir « Historique » d’un quiz de l’école."
+      ],
+      "expected": "Chaque quiz affiche son niveau, son nombre de questions et sa durée ; un quiz partagé porte « Partagé avec l’école », son auteur et « Modifié par … le … » ; l’historique liste les versions avec leur auteur et ce qui a changé.",
+      "condition": "Professeur ; « Quiz de l’école » : membre d’une école"
+    },
+    {
+      "id": "teacher.quiz.editeur",
+      "area": "quiz",
+      "title": "Écrire un quiz",
+      "where": "/espace/quiz/nouveau",
+      "steps": [
+        "Cliquer sur « Nouveau quiz ».",
+        "Saisir un titre, choisir le niveau et le temps par question.",
+        "Écrire une question à choix (2 à 4 réponses, bonne réponse cochée) et une question « Vrai ou faux ».",
+        "Cocher « Points doubles » sur une question, puis « Enregistrer »."
+      ],
+      "expected": "Une question incomplète est signalée avec son numéro ; le quiz enregistré s’ouvre dans l’éditeur (version 1) et figure dans « Mes quiz »."
+    },
+    {
+      "id": "teacher.quiz.generation",
+      "area": "quiz",
+      "title": "Générer un quiz avec LinguaKlar",
+      "where": "/espace/quiz",
+      "steps": [
+        "Cliquer sur « Générer avec LinguaKlar ».",
+        "Choisir le niveau, le nombre et les genres de questions, puis « Proposer des questions ».",
+        "Décocher une question, puis « Ajouter … questions » et « Enregistrer »."
+      ],
+      "expected": "Les questions viennent du cours publié du niveau (vocabulaire, traduction, der/die/das, exercices), sans rien qui renvoie à un son ou à un texte ; rien n’est enregistré avant « Enregistrer » ; « Autres questions » propose un autre tirage."
+    },
+    {
+      "id": "teacher.quiz.ecole",
+      "area": "quiz",
+      "title": "Modifier un quiz de l’école en même temps qu’un collègue",
+      "where": "/espace/quiz",
+      "steps": [
+        "Ouvrir un quiz de l’école ; un collègue l’ouvre aussi et l’enregistre.",
+        "Modifier le quiz puis « Enregistrer »."
+      ],
+      "expected": "Le message « Un autre professeur vient de modifier ce quiz : rechargez-le avant de l’enregistrer. » s’affiche avec « Recharger le quiz » ; rien n’est écrasé. L’auteur ou le principal peut archiver le quiz ou retirer son partage.",
+      "condition": "Deux professeurs de la même école"
+    },
+    {
+      "id": "teacher.quiz.lancer",
+      "area": "quiz",
+      "title": "Lancer une partie pour une classe ou l’école",
+      "where": "/espace/quiz",
+      "steps": [
+        "Cliquer sur « Lancer » à côté d’un quiz.",
+        "Choisir la classe ou « Toute l’école », puis « Lancer la partie »."
+      ],
+      "expected": "La salle d’attente affiche le code à 6 chiffres en grand, le QR code de la page « Rejoindre » et les élèves qui arrivent (« Prénom I. ») ; « Retirer » enlève un élève ; « Commencer la partie » attend au moins un élève.",
+      "condition": "Professeur d’une classe ou d’une école"
+    },
+    {
+      "id": "teacher.quiz.animer",
+      "area": "quiz",
+      "title": "Animer la partie au vidéoprojecteur",
+      "where": "/espace/quiz/partie",
+      "steps": [
+        "Cliquer sur « Plein écran ».",
+        "Commencer la partie, laisser les élèves répondre ou cliquer sur « Passer ».",
+        "Afficher le classement, enchaîner les questions jusqu’au podium, puis « Voir les résultats »."
+      ],
+      "expected": "Le compte à rebours suit l’horloge du serveur ; le nombre de réponses monte en direct ; la réponse s’affiche seule à la fin du temps ou quand tous ont répondu, avec la répartition ; les tuiles se distinguent par la couleur et par la forme ; les résultats listent les élèves et chaque question."
     }
   ]
 }

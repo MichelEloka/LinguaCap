@@ -108,6 +108,10 @@
     {
       "id": "jeux",
       "title": "Jeux"
+    },
+    {
+      "id": "quiz",
+      "title": "Quiz en direct"
     }
   ],
   "features": [
@@ -4687,6 +4691,51 @@
         "Ouvrir une séance d’un module où vous n’avez rien choisi."
       ],
       "expected": "Le réglage est enregistré ; les cours sans choix propre suivent ce réglage (« Selon le niveau » : A1 en français, A2 et plus en allemand). « Appliquer ce réglage à tous les cours » efface les choix propres."
+    },
+    {
+      "id": "learner.quiz.rejoindre",
+      "area": "quiz",
+      "title": "Rejoindre un quiz par son code",
+      "where": "/espace/quiz/rejoindre",
+      "steps": [
+        "Ouvrir la page « Rejoindre un quiz » (bandeau, QR code ou adresse).",
+        "Saisir un code inconnu, puis le code affiché par le professeur."
+      ],
+      "expected": "Un code inconnu (ou d’une autre classe) répond « Aucune partie en cours ne porte ce code. » ; le bon code ouvre la partie avec le nom « Prénom I. ». Sur le simulateur, le code 482913 ouvre une partie d’essai qui avance seule."
+    },
+    {
+      "id": "learner.quiz.bandeau",
+      "area": "quiz",
+      "title": "Bandeau « Quiz en direct »",
+      "where": "/espace",
+      "steps": [
+        "Pendant qu’un professeur lance une partie pour sa classe ou son école, regarder l’espace.",
+        "Cliquer sur « Rejoindre »."
+      ],
+      "expected": "Un bandeau « Quiz en direct · … » apparaît sans recharger la page ; « Rejoindre » ouvre la partie, « Reprendre » si elle est déjà rejointe.",
+      "condition": "Élève d’une classe ou d’une école où une partie est lancée"
+    },
+    {
+      "id": "learner.quiz.jouer",
+      "area": "quiz",
+      "title": "Jouer sur téléphone",
+      "where": "/espace/quiz/jouer",
+      "steps": [
+        "Rejoindre une partie sur un téléphone.",
+        "Répondre à chaque question en touchant une tuile (ou avec les touches 1 à 4 sur ordinateur)."
+      ],
+      "expected": "Les grandes tuiles portent une forme et un texte ; « Réponse envoyée » ne dit pas si c’est juste ; à la révélation : « Juste ! » avec les points, « Faux » ou « Pas de réponse », la bonne réponse et le rang ; lisible en thème sombre, sans défilement horizontal."
+    },
+    {
+      "id": "learner.quiz.fin",
+      "area": "quiz",
+      "title": "Fin de partie et réponses",
+      "where": "/espace/quiz/jouer",
+      "steps": [
+        "Aller jusqu’au bout de la partie.",
+        "Ouvrir « Revoir mes réponses »."
+      ],
+      "expected": "Le rang final, le podium et la demande facultative « Ce jeu vous a-t-il plu ? » s’affichent ; chaque question montre la bonne réponse, la vôtre et les points gagnés."
     }
   ]
 }
