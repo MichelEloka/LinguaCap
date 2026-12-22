@@ -175,4 +175,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.schools, tracking.school_member
 GRANT SELECT, INSERT, UPDATE ON identity.classes TO lingua_identity;
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.class_members TO lingua_identity;
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.classes, tracking.class_members TO lingua_tracking;
+-- EVO-126 : historique des ressources (ressource personnelle effacée avec elle, sort E ; ressource d'école gardée, sort G,
+-- noms figés anonymisés) ; colonnes nouvelles de learning.teacher_resources et media.teacher_files : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.teacher_resource_revisions TO lingua_learning;
 COMMIT;

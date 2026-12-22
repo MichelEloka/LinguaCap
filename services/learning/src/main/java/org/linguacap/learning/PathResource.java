@@ -485,8 +485,9 @@ public class PathResource {
             UUID resourceId = parseId(request.resourceId(), "Ressource introuvable.");
             ResourceStore.ResourceRow row = resources.row(resourceId);
             if (row == null) throw HttpError.notFound("Ressource introuvable.");
-            if (!row.ownerId().equals(callerId) && !viewer.admin()) {
-                throw HttpError.forbidden("Vous n’ajoutez que vos propres ressources.");
+            // EVO-126 : la sienne, ou une ressource de son école actuelle.
+            if (!viewer.admin() && !resources.usableBy(callerId, row)) {
+                throw HttpError.forbidden("Vous n’ajoutez que vos ressources et celles de votre école.");
             }
             if (row.archived()) throw HttpError.conflict("Cette ressource est archivée.");
             // Un professeur certifié n'ajoute de cours qu'aux niveaux qu'il peut enseigner (EVO-109).

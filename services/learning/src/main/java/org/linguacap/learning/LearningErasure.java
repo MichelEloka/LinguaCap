@@ -35,9 +35,11 @@ import org.linguacap.common.HttpError;
  *   (note, decision_note à null), date de session d'examen (paths et contracts.certificate_exam_date à null, EVO-021),
  *   notes des ajouts (note à null) et des modifications (note vidée) ; G : inscriptions,
  *   séances, parcours, niveaux, plannings et événements (niveaux, dates, durées, états, identifiants).</li>
- *   <li>Personnel — E : ses ressources (teacher_resources) ; les ajouts, activités de séance et propositions qui les
- *   citent restent, intitulés « Ressource retirée » ; G : ses ajouts, modifications, notes et propositions faites aux
- *   élèves (adressées à l'élève), sous son identifiant devenu orphelin.</li>
+ *   <li>Personnel — E : ses ressources personnelles (teacher_resources) et leur historique ; les ajouts, activités de
+ *   séance et propositions qui les citent restent, intitulés « Ressource retirée » ; G : ses ajouts, modifications,
+ *   notes et propositions faites aux élèves (adressées à l'élève), sous son identifiant devenu orphelin ; ses
+ *   ressources partagées avec une école et l'historique des ressources d'école (EVO-126), noms figés « Compte
+ *   supprimé » (A).</li>
  * </ul>
  * Les deux parts s'appliquent quel que soit le rôle annoncé (un compte sans ligne d'un genre n'y est pas touché). Une
  * seule transaction sous un verrou consultatif du compte ; rejouée, elle ne trouve plus rien et renvoie des zéros. Le
@@ -131,9 +133,12 @@ public class LearningErasure {
                 update learning.path_adjustments set note = ''
                 where path_id in (select id from learning.paths where learner_id = ?) and note is not null and note <> ''
                 """, userId));
-        // --- Personnel : ressources effacées, citations renommées « Ressource retirée ».
+        // --- Personnel : ressources personnelles effacées, citations renommées « Ressource retirée » ; ressources d'une
+        // école gardées (EVO-126), noms figés de l'auteur « Compte supprimé ».
+        counts.putAll(SchoolResourceErasure.anonymize(connection, userId));
         List<UUID> resources = new ArrayList<>();
-        try (var query = connection.prepareStatement("select id from learning.teacher_resources where owner_id = ?")) {
+        try (var query = connection.prepareStatement(
+                "select id from learning.teacher_resources where owner_id = ? and school_id is null")) {
             query.setObject(1, userId);
             try (var rows = query.executeQuery()) {
                 while (rows.next()) resources.add(rows.getObject(1, UUID.class));
@@ -153,8 +158,12 @@ public class LearningErasure {
                     """, REMOVED, ids, REMOVED);
         }
         counts.put("resource_citations", renamed);
+        counts.put("teacher_resource_revisions", update(connection, """
+                delete from learning.teacher_resource_revisions
+                where resource_id in (select id from learning.teacher_resources where owner_id = ? and school_id is null)
+                """, userId));
         counts.put("teacher_resources",
-                update(connection, "delete from learning.teacher_resources where owner_id = ?", userId));
+                update(connection, "delete from learning.teacher_resources where owner_id = ? and school_id is null", userId));
         return counts;
     }
 
@@ -200,6 +209,9 @@ public class LearningErasure {
                 "select * from learning.course_recommendations where learner_id = ? order by created_at desc", userId);
         section(connection, data, truncated, "teacherResources",
                 "select * from learning.teacher_resources where owner_id = ? order by created_at desc", userId);
+        // EVO-126 : modifications faites par la personne (ressources personnelles et d'école).
+        section(connection, data, truncated, "teacherResourceRevisions",
+                "select * from learning.teacher_resource_revisions where edited_by = ? order by edited_at desc", userId);
         data.set("truncated", truncated);
         return data;
     }
