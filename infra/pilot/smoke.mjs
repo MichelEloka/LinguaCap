@@ -988,6 +988,13 @@ console.log('Recette des évaluations réussie · bilan corrigé immédiatement,
 // --- Suivi : événements, alertes, relance, reprise et clôture (incrément 7) -------------------------------
 const trackingJobs = process.env.LINGUACAP_SMOKE_TRACKING ?? 'http://127.0.0.1:8086';
 const internalSecret = readFileSync(join(tmpdir(), 'linguacap-recette-secret'), 'utf8').trim();
+/** EVO-129 : un tiers ne lit ni n'écrit dans un groupe (404, sans rien révéler, ou 403). */
+const expectRefused129 = async (raw, path, token) => {
+  const read = await raw(path, token);
+  assert.ok([403, 404].includes(read.status), `GET ${path} refusé (${read.status})`);
+  const write = await raw(path, token, { method: 'POST', body: { text: 'Bonjour', clientId: randomUUID() } });
+  assert.ok([403, 404].includes(write.status), `POST ${path} refusé (${write.status})`);
+};
 const runJob = async (kind = 'sync', { allowErrors = false } = {}) => {
   const result = await json(`${trackingJobs}/v1/internal/tracking/jobs/${kind}`, {
     method: 'POST', headers: { 'X-Linguacap-Internal': internalSecret } });
@@ -6154,6 +6161,117 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   console.log('Recette « Devenir professeur » réussie · certificat LinguaKarl B1 exigé, élève majeur, contrôles, une demande à la '
     + 'fois, « À traiter », refus avec motif, nouvelle demande, approbation : professeur B1 (A1, A2), référent, suiveur et '
     + 'parcours d’élève clos, certificats gardés, avis.');
+}
+
+// --- Messagerie complétée (EVO-129) : « en train d'écrire », réactions, réponses, suppression, groupes, pièces jointes --
+// Un professeur et deux élèves dont il est le référent, un élève tiers. Fil « teacher » : signal « en train d'écrire »,
+// réponse citée, réaction par émoji, suppression (« Message supprimé », citation comprise). Groupe : contacts, création,
+// non-lus et cloche, rôle, départ (« a quitté »), refus d'un tiers, groupe tenu par la route interne (classes). Pièce
+// jointe privée : dépôt direct, contrôle du type réel, lecture par une adresse signée de 5 minutes, refus des tiers.
+{
+  const raw129 = async (path, token, { method = 'GET', body } = {}) => {
+    const response = await fetch(gateway + '/api/v1' + path, {
+      method, headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000),
+    });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  const coach = await createStaff('prof-messagerie', 'teacher');
+  const ana = await v4Learner('messagerie-ana', coach.id);
+  const ben = await v4Learner('messagerie-ben', coach.id);
+  const stranger = await v4Learner('messagerie-tiers');
+  const thread = `/messages/threads/${ana.id}/teacher`;
+
+  // 1. « En train d'écrire » : 204 pour qui écrit dans le fil, 403 pour un tiers ; rien n'est enregistré.
+  assert.equal((await raw129('/messages/typing', ana.token, { method: 'POST', body: { learnerId: ana.id, channel: 'teacher' } })).status, 204);
+  assert.equal((await raw129('/messages/typing', stranger.token, { method: 'POST', body: { learnerId: ana.id, channel: 'teacher' } })).status, 403);
+
+  // 2. Réponse citée, réaction, suppression.
+  const question = await post(thread, ana.token, { text: 'Je peux réviser le parfait ce soir ?', clientId: randomUUID() }, 201);
+  const answer = await post(thread, coach.token, { text: 'Oui, commence par le module 4.', clientId: randomUUID(), replyTo: question.id }, 201);
+  assert.deepEqual([answer.replyTo?.id, answer.replyTo?.deleted, answer.replyTo?.preview],
+    [question.id, false, 'Je peux réviser le parfait ce soir ?']);
+  assert.equal((await raw129(thread, coach.token, { method: 'POST', body: { text: 'x', clientId: randomUUID(), replyTo: randomUUID() } })).status,
+    404, 'Réponse à un message absent du fil');
+  const reacted = await put(`/messages/${question.id}/reaction`, coach.token, { emoji: '👍' });
+  assert.deepEqual(reacted.reactions.map((item) => [item.emoji, item.count, item.mine]), [['👍', 1, true]]);
+  await put(`/messages/${question.id}/reaction`, coach.token, { emoji: 'super' }, 400);
+  assert.ok([403, 404].includes((await raw129(`/messages/${question.id}/reaction`, stranger.token, { method: 'PUT', body: { emoji: '👍' } })).status),
+    'Un tiers ne réagit pas');
+  const seen = (await api(thread, ana.token)).messages.find((item) => item.id === question.id);
+  assert.deepEqual(seen.reactions.map((item) => [item.emoji, item.mine, item.people.length]), [['👍', false, 1]]);
+  await post(`/messages/${question.id}/delete`, coach.token, {}, 404);
+  assert.deepEqual(await post(`/messages/${question.id}/delete`, ana.token, {}), { id: question.id, deleted: true });
+  const afterDelete = (await api(thread, coach.token)).messages;
+  assert.deepEqual([afterDelete.find((item) => item.id === question.id)?.deleted, afterDelete.find((item) => item.id === question.id)?.text],
+    [true, '']);
+  assert.equal(afterDelete.find((item) => item.id === answer.id)?.replyTo?.deleted, true, 'Citation « Message supprimé »');
+
+  // 3. Groupes : contacts du professeur, création, non-lus, rôle, départ ; jamais un tiers.
+  const contacts = (await api('/groups/contacts', coach.token)).contacts.map((item) => item.id);
+  assert.ok(contacts.includes(ana.id) && contacts.includes(ben.id) && !contacts.includes(stranger.id), 'Contacts : ses élèves seulement');
+  assert.equal((await raw129('/groups', coach.token, { method: 'POST',
+    body: { name: 'Groupe refusé', memberIds: [stranger.id], clientId: randomUUID() } })).status, 403);
+  await post('/groups', admin.token, { name: 'Administration', memberIds: [ana.id], clientId: randomUUID() }, 403);
+  const groupClient = randomUUID();
+  const group = await post('/groups', coach.token, { name: 'Révisions du jeudi', memberIds: [ana.id, ben.id], clientId: groupClient }, 201);
+  assert.deepEqual([group.group.kind, group.group.role, group.members.length, group.canManage],
+    ['group', 'owner', 3, true]);
+  assert.equal((await post('/groups', coach.token, { name: 'Révisions du jeudi', memberIds: [ana.id, ben.id], clientId: groupClient }, 201))
+    .group.id, group.group.id, 'Création rejouée');
+  const groupPath = `/groups/${group.group.id}`;
+  const hello = await post(`${groupPath}/messages`, coach.token, { text: 'Bienvenue dans le groupe !', clientId: randomUUID() }, 201);
+  const benGroups = (await api('/groups', ben.token)).groups;
+  assert.deepEqual(benGroups.map((item) => [item.id, item.unread]), [[group.group.id, 1]]);
+  const benSummary = await api('/notifications/summary', ben.token);
+  assert.ok((benSummary.todo.find((item) => item.kind === 'messages')?.count ?? 0) >= 1, 'Non-lus du groupe dans la cloche');
+  assert.equal((await post(`${groupPath}/read`, ben.token, { upTo: hello.id })).unread, 0);
+  await expectRefused129(raw129, `${groupPath}/messages`, stranger.token);
+  await put(`${groupPath}/members/${ana.id}`, coach.token, { role: 'admin' });
+  await post(`${groupPath}/leave`, ben.token, {});
+  const events = (await api(`${groupPath}/messages`, coach.token)).messages.filter((item) => item.kind === 'event').map((item) => item.event);
+  assert.deepEqual(events, ['created', 'role', 'left']);
+  assert.equal((await raw129(groupPath, ben.token)).status, 404, 'Plus membre : groupe introuvable');
+
+  // 4. Groupe tenu par la route interne (classes, EVO-120) : membres remplacés, ni ajout ni départ par l'interface.
+  const classId = randomUUID();
+  const synced = await json(`${trackingJobs}/v1/internal/tracking/groups/class/${classId}`, { method: 'PUT',
+    headers: { 'X-Linguacap-Internal': internalSecret, 'X-Linguacap-Actor': coach.id },
+    body: { name: 'Classe A2 de recette', ownerId: coach.id, members: [{ id: ana.id, role: 'member' }, { id: ben.id, role: 'member' }] } });
+  assert.deepEqual([synced.created, synced.added], [true, 3]);
+  const resynced = await json(`${trackingJobs}/v1/internal/tracking/groups/class/${classId}`, { method: 'PUT',
+    headers: { 'X-Linguacap-Internal': internalSecret, 'X-Linguacap-Actor': coach.id },
+    body: { name: 'Classe A2 de recette', ownerId: coach.id, members: [{ id: ana.id, role: 'member' }] } });
+  assert.deepEqual([resynced.groupId, resynced.created, resynced.added, resynced.removed], [synced.groupId, false, 0, 1]);
+  assert.equal((await raw129(`/groups/${synced.groupId}/leave`, ana.token, { method: 'POST', body: {} })).status, 409);
+  await post('/groups', coach.token, { kind: 'class', name: 'Classe', memberIds: [ana.id], clientId: randomUUID() }, 400);
+
+  // 5. Pièce jointe : dépôt direct dans l'espace privé, contrôle du type réel, adresse signée, refus des tiers.
+  const reservation = await post('/messages/attachments', ana.token, { fileName: 'tableau.png', mimeType: 'image/png',
+    size: firstPicture.length }, 201);
+  assert.equal(new URL(reservation.uploadUrl).origin, local.api);
+  assert.ok(!(await sendFile(reservation, firstPicture, 'image/png', ben.token)).ok, 'Un autre compte ne dépose pas au chemin réservé');
+  assert.ok((await sendFile(reservation, firstPicture, 'image/png', ana.token)).ok);
+  const attachment = await post(`/messages/attachments/${reservation.id}/finalize`, ana.token, {});
+  assert.deepEqual([attachment.kind, attachment.name, attachment.size], ['image', 'tableau.png', firstPicture.length]);
+  const fake = await post('/messages/attachments', ana.token, { fileName: 'faux.pdf', mimeType: 'application/pdf', size: 12 }, 201);
+  assert.ok((await sendFile(fake, Buffer.from('pas un PDF !'), 'application/pdf', ana.token)).ok);
+  assert.equal((await raw129(`/messages/attachments/${fake.id}/finalize`, ana.token, { method: 'POST', body: {} })).status, 422,
+    'Type réel contrôlé');
+  await post('/messages/attachments', ana.token, { fileName: 'gros.pdf', mimeType: 'application/pdf', size: 11 * 1024 * 1024 }, 400);
+  const withFile = await post(thread, ana.token, { text: '', clientId: randomUUID(), attachments: [attachment.id] }, 201);
+  assert.deepEqual(withFile.attachments.map((item) => item.id), [attachment.id]);
+  const links = (await post('/messages/attachments/links', coach.token, { ids: [attachment.id] })).links;
+  assert.equal(links.length, 1, 'Le professeur du fil lit la pièce jointe');
+  const download = await fetch(links[0].url, { signal: AbortSignal.timeout(12_000) });
+  assert.equal(download.status, 200);
+  assert.equal(Buffer.from(await download.arrayBuffer()).length, firstPicture.length);
+  assert.deepEqual((await post('/messages/attachments/links', stranger.token, { ids: [attachment.id] })).links, [], 'Jamais pour un tiers');
+  await post(`/messages/${withFile.id}/delete`, ana.token, {});
+  assert.deepEqual((await post('/messages/attachments/links', coach.token, { ids: [attachment.id] })).links, [], 'Retirée avec son message');
+  assert.equal(localQuery(local.container, `select status from media.message_files where id = '${attachment.id}';`), 'removed');
+  console.log('Recette de la messagerie complétée (EVO-129) réussie · « en train d’écrire », réponse citée, réaction, suppression, '
+    + 'groupes (contacts, non-lus, rôle, départ, groupe tenu par la route interne), pièce jointe privée contrôlée et retirée.');
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
