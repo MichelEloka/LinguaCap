@@ -96,16 +96,16 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-117 | Invitation d’une école à son image : logo de l’école « avec LinguaKlar », thème de l’école (LinguaKlar par défaut) | P0 · ✅ livré | S | EVO-104 |
 | EVO-118 | Contrat terminé : un nouveau contrat est proposé à l’élève | P0 · ✅ livré | S | EVO-054 |
 | EVO-119 | Aide contextuelle de temps en temps : où trouver une fonctionnalité ; « Revoir plus tard », « Je maîtrise déjà » | P0 · ✅ livré | M | — |
-| EVO-120 | Classes du professeur et de l’école (par niveau visé ou par niveau atteint) : élèves qui se voient, discutent et suivent leurs progrès ; toute l’école se voit | P0 · ✅ fait, à déployer | L | EVO-098 |
-| EVO-121 | Jeux : scores, classements, meilleurs scores et défis en différé, en classe et dans toute l’école | P0 · ✅ fait, à déployer | L | EVO-120 |
-| EVO-122 | Quiz en direct façon Kahoot : créé par LinguaKlar depuis les cours ou par le professeur, code de partie | P0 · ✅ fait, à déployer | L | EVO-120 |
-| EVO-123 | Nouveaux jeux de mémoire : Paires, Der/die/das chrono, Mot mystère du jour, Phrase en désordre | P0 · ✅ fait, à déployer | M | EVO-121 |
-| EVO-124 | Cartes : réglages personnels (durée…) et mémorisation plus intelligente | P0 · ✅ fait, à déployer | M | EVO-067 |
+| EVO-120 | Classes du professeur et de l’école (par niveau visé ou par niveau atteint) : élèves qui se voient, discutent et suivent leurs progrès ; toute l’école se voit | P0 · ✅ livré | L | EVO-098 |
+| EVO-121 | Jeux : scores, classements, meilleurs scores et défis en différé, en classe et dans toute l’école | P0 · ✅ livré | L | EVO-120 |
+| EVO-122 | Quiz en direct façon Kahoot : créé par LinguaKlar depuis les cours ou par le professeur, code de partie | P0 · ✅ livré | L | EVO-120 |
+| EVO-123 | Nouveaux jeux de mémoire : Paires, Der/die/das chrono, Mot mystère du jour, Phrase en désordre | P0 · ✅ livré | M | EVO-121 |
+| EVO-124 | Cartes : réglages personnels (durée…) et mémorisation plus intelligente | P0 · ✅ livré | M | EVO-067 |
 | EVO-125 | Mise à jour de l’appli annoncée avec son numéro de version | P0 · ✅ livré | S | — |
-| EVO-126 | Ressources et modifications de cours partagées entre les professeurs d’une école | P0 · ✅ fait, à déployer | M | EVO-098 |
+| EVO-126 | Ressources et modifications de cours partagées entre les professeurs d’une école | P0 · ✅ livré | M | EVO-098 |
 | EVO-127 | Avis facultatifs : fin de module, fin de séance ou de jeu (une fois par jour au plus), première utilisation d’une fonctionnalité | P0 · ✅ livré | S | EVO-091 |
 | EVO-128 | Consignes des exercices en allemand avec « Traduire » ; langue choisie au début de chaque cours (A1 en français, A2 et plus en allemand par défaut) | P0 · ✅ livré | L | — |
-| EVO-129 | Messagerie : « en train d’écrire », émojis, réponse à un message, groupes, fichiers | P0 · ✅ fait, à déployer | L | EVO-022 |
+| EVO-129 | Messagerie : « en train d’écrire », émojis, réponse à un message, groupes, fichiers | P0 · ✅ livré | L | EVO-022 |
 | EVO-130 | Statistiques et performances de l’élève (temps de travail, réussite, progression) | P0 · ✅ livré | M | — |
 | EVO-131 | Correctif : numéros des séances qui repartent de 36 après une replanification | P0 · ✅ livré | S | — |
 | EVO-132 | « Tirer pour actualiser » dans le navigateur ; bloqué seulement dans l’appli installée | P0 · ✅ livré | S | EVO-076 |
@@ -821,7 +821,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   lien Zoom, Teams…), Google Meet ne pouvant pas s’afficher dans l’appli ; LinguaKlar gère le planning, les rappels,
   « Rejoindre », le déplacement et l’annulation ; après chaque rencontre, présence et court compte rendu du professeur,
   visibles de l’élève (et du suiveur d’un mineur) ; élèves de moins de 15 ans : comme les autres.
-- **EVO-115 à EVO-135.** *Livrés le 22/12/2026 (v2026.12.22.2) : EVO-115 à 119, 125, 127, 128, 130 à 135 ; faits, à déployer : EVO-120 à 124, 126, 129.* Demandes et retours d’utilisateurs du 21-22/12/2026 ; décisions du responsable
+- **EVO-115 à EVO-135.** *Livrés le 22/12/2026 : EVO-115 à 119, 125, 127, 128, 130 à 135 (v2026.12.22.2) ; EVO-120 à 124, 126, 129 (v2026.12.22.3).* Demandes et retours d’utilisateurs du 21-22/12/2026 ; décisions du responsable
   produit du 22/12/2026 : tous les comptes invités (élèves invités par un professeur ou une école, professeurs d’école,
   suiveurs, testeurs) attendent la validation d’un administrateur ; les élèves de moins de 15 ans ont tout le social
   (classes, classements, défis, discussions) ; jeux de mémoire ajoutés : Paires, Der/die/das chrono, Mot mystère du
@@ -1073,6 +1073,9 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 21. ✅ **« LinguaKlar »** : EVO-136 (nom définitif), EVO-113 (domaine linguaklar.emichfer.org), EVO-108 à EVO-111
     (certificats et professeurs certifiés), EVO-115 à EVO-119, EVO-125, EVO-127, EVO-128, EVO-130 à EVO-135 ; livrés en
     production le 22/12/2026 (version v2026.12.22.2).
+22. ✅ **« Messagerie, classes, jeux et quiz »** : EVO-129 (messagerie complète), EVO-120 (classes), EVO-126 (ressources
+    d’école partagées), EVO-121, EVO-123, EVO-124 (jeux, défis, cartes FSRS), EVO-122 (quiz en direct) ; livrés en
+    production le 22/12/2026 (version v2026.12.22.3).
 
 ## Questions encore ouvertes
 

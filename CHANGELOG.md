@@ -34,6 +34,18 @@ c’est en écrire une nouvelle.
 
 ## Versions
 
+## v2026.12.22.3 — Messagerie, classes, jeux et quiz en direct
+
+Mise en production du 22/12/2026 · commit `250bc14` · contrat 1.37.0
+
+- **EVO-129** · Messagerie complète : « en train d’écrire », émojis et réactions, réponse à un message, groupes de discussion, pièces jointes privées (10 Mo) ; messages privés ouverts aux élèves de moins de 15 ans
+- **EVO-120** · Classes du professeur et de l’école (par niveau visé ou atteint) : membres qui se voient, progression, classement, conversation de classe ; **EVO-126** · ressources et quiz partagés entre les professeurs d’une école, avec historique
+- **EVO-121** · Jeux : scores, meilleurs scores, classements de classe et d’école, défis en différé ; **EVO-123** · nouveaux jeux : Paires, Der/die/das chrono, Mot mystère du jour, Phrase en désordre ; **EVO-124** · cartes : mémorisation FSRS et réglages personnels
+- **EVO-122** · Quiz en direct façon Kahoot : créé par LinguaKlar depuis les cours ou par le professeur, code de partie, écran de l’animateur et des joueurs
+- Textes juridiques du 23/12/2026 (classes, groupes, jeux, quiz ; moins de 15 ans : tout le social), à accepter une fois
+
+Migrations ajoutées : `20261231000300` à `000700` (messagerie), `20270101000100` à `000400` (classes, ressources d’école), `20270102000500` et `000600` (jeux, cartes FSRS), `20270103000700` et `000800` (quiz en direct)
+
 ## v2026.12.22.2 — LinguaKlar, nouveau domaine, certificats
 
 Mise en production du 22/12/2026 · commit `da9a2d4` · contrat 1.37.0
