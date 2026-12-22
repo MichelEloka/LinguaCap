@@ -13820,5 +13820,7 @@
  "La présentation doit tenir en 1000 caractères.": "The introduction must fit in 1000 characters.",
  "Saisissez-la de nouveau, sans la coller.": "Type it again, without pasting it.",
  "L’adresse ne correspond pas à celle de votre compte.": "This address doesn’t match your account’s.",
- "Adresse confirmée.": "Address confirmed."
+ "Adresse confirmée.": "Address confirmed.",
+ "Déplacement…": "Moving…",
+ "Visible de l’élève (et du suiveur d’un élève de moins de 15 ans).": "Visible to the learner (and to the follower of a learner under 15)."
 }

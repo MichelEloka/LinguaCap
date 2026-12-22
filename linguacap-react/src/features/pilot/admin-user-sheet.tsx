@@ -7,11 +7,12 @@
  * EVO-102 : échéance du suiveur d'un élève de moins de 15 ans (`minor`) et pièce d'identité d'un suiveur (`identityCheck`).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRightLeft, Award, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, Gamepad2, GraduationCap, HeartHandshake, History, Hourglass, IdCard, KeyRound, Megaphone, PenLine, Power, Quote, School, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
+import { ArrowRightLeft, Award, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, Gamepad2, GraduationCap, HeartHandshake, History, Hourglass, IdCard, KeyRound, Mail, Megaphone, PenLine, Power, Quote, School, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge, Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Callout, Drawer, Facts, Segmented, SkeletonCard, Timeline, useToast } from '../../design/kit';
+import { SelectField, TextField } from '../../design/kit-form';
 import { languageName } from '../../domain/languages';
 import { parseMinorStatus, profileChangedEvent, requestApi, roleNames, type AccountRole, type Permission, type Profile } from '../../integration/api';
 import {
@@ -111,12 +112,8 @@ function AssignmentField({ label, value, options, emptyLabel, actionLabel, busy,
   }
   return (
     <form className="admin-assign" onSubmit={submit}>
-      <label>{label}
-        <select value={choice} onChange={(event) => setChoice(event.target.value)}>
-          <option value="">{emptyLabel}</option>
-          {options.map((option) => <option key={option.id} value={option.id}>{option.displayName}</option>)}
-        </select>
-      </label>
+      <SelectField label={label} value={choice} onChange={(event) => setChoice(event.target.value)}
+        options={[{ value: '', label: emptyLabel }, ...options.map((option) => ({ value: option.id, label: option.displayName }))]} />
       <button type="submit" className="btn btn-soft" disabled={busy || choice === value}>{actionLabel}</button>
     </form>
   );
@@ -555,11 +552,8 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
           <form className="admin-confirm" onSubmit={(event) => void transfer(event)}>
             <p><strong>{user.displayName}</strong> deviendra supra administrateur : invisible des autres comptes, avec tous les droits.
               Vous deviendrez chef administrateur, et seul le nouveau supra administrateur pourra vous rendre ce rôle.</p>
-            <div className="field">
-              <label htmlFor="admin-transfer-email">Votre adresse électronique, pour confirmer</label>
-              <input id="admin-transfer-email" type="email" autoComplete="email" required value={transferEmail}
-                onChange={(event) => setTransferEmail(event.target.value)} />
-            </div>
+            <TextField id="admin-transfer-email" label="Votre adresse électronique, pour confirmer" type="email" autoComplete="email" inputMode="email"
+              required value={transferEmail} icon={<Mail size={17} />} onChange={(event) => setTransferEmail(event.target.value)} />
             <div className="admin-confirm-actions">
               <button type="button" className="btn btn-outline" onClick={() => setTransferring(false)}>Annuler</button>
               <button type="submit" className="btn btn-danger" disabled={busy || !transferEmail.trim()}>

@@ -306,7 +306,7 @@ test('administration : suppression programmée depuis la fiche, liste « Suppres
   await theo.getByRole('button', { name: 'Supprimer définitivement maintenant' }).click();
   const confirm = page.getByRole('dialog', { name: 'Supprimer définitivement maintenant ?' });
   await expect(confirm.getByText('Cette action est définitive', { exact: false })).toBeVisible();
-  await confirm.getByLabel('Motif interne (facultatif)').fill('Demande confirmée par écrit.');
+  await confirm.getByLabel('Motif interne').fill('Demande confirmée par écrit.');
   await confirm.getByRole('button', { name: 'Supprimer définitivement' }).click();
   await expect(page.getByText('Suppression définitive du compte de Théo Garnier lancée.')).toBeVisible();
   // La fiche s'ouvre dans l'onglet « Comptes » : retour à la liste des suppressions.

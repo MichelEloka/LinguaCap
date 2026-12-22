@@ -3,10 +3,11 @@
  * suspendre ou arrêter). Aucun logo de marque : le pictogramme « Video » de l'application, aux couleurs du thème, et le nom
  * du service écrit en texte (« Google Meet », « Zoom », « Microsoft Teams »… ou « Autre lien »), reconnu d'après le domaine.
  */
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
-import { CalendarClock, ExternalLink, LoaderCircle, Video } from 'lucide-react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { CalendarClock, CalendarDays, Clock, ExternalLink, Link2, Video } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { Segmented } from '../../design/kit';
+import { Checkbox, DateField, SelectField, SubmitButton, TextAreaField, TextField } from '../../design/kit-form';
 import { useLive } from '../../integration/live';
 import {
   addParisDays, attendanceLabels, checkMeetingLink, DURATIONS, frequencyLabels, GOOGLE_MEET_NEW, meetingClock, meetingDay, meetingMoment,
@@ -69,12 +70,14 @@ const clockLabel = (time: string) => `${Number(time.slice(0, 2))} h${time.slice(
 function TimeSelect({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   const options = QUARTERS.includes(value) ? QUARTERS : [...QUARTERS, value].sort();
   return (
-    <label>{label}
-      <select value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map((time) => <option key={time} value={time}>{clockLabel(time)}</option>)}
-      </select>
-    </label>
+    <SelectField label={label} value={value} icon={<Clock size={17} />} onChange={(event) => onChange(event.target.value)}
+      options={options.map((time) => ({ value: time, label: clockLabel(time) }))} />
   );
+}
+
+/** Motif ou message facultatif d'une rencontre (500 caractères). */
+function NoteField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  return <TextAreaField label={label} optional rows={2} maxRows={6} maxLength={500} value={value} showCount onChange={(event) => onChange(event.target.value)} />;
 }
 
 function DurationChoice({ value, onChange }: { value: number; onChange: (value: number) => void }) {
@@ -88,18 +91,16 @@ function DurationChoice({ value, onChange }: { value: number; onChange: (value: 
 }
 
 /** Champ du lien de visio (professeur) avec « Créer une réunion Google Meet » (nouvel onglet) et le service reconnu. */
-export function LinkField({ value, onChange, error, label = 'Lien de la visio (facultatif)' }: {
-  value: string; onChange: (value: string) => void; error?: string | null; label?: string;
+export function LinkField({ value, onChange, error, label = 'Lien de la visio', optional = true }: {
+  value: string; onChange: (value: string) => void; error?: string | null; label?: string; optional?: boolean;
 }) {
-  const hint = useId();
   const checked = checkMeetingLink(value);
   return (
     <div className="mt-link-field">
-      <label>{label}
-        <input type="url" inputMode="url" autoComplete="off" spellCheck={false} placeholder="https://meet.google.com/…" value={value}
-          aria-describedby={hint} aria-invalid={Boolean(error)} onChange={(event) => onChange(event.target.value)} />
-      </label>
-      <p className="mt-hint" id={hint}>Créez la réunion, puis collez son lien ici. Les liens Google Meet, Zoom, Microsoft Teams, Whereby, Jitsi et Webex sont acceptés ; « Rejoindre la rencontre » les ouvre dans un nouvel onglet.</p>
+      <TextField label={label} optional={optional} type="url" inputMode="url" autoComplete="off" spellCheck={false}
+        placeholder="https://meet.google.com/…" value={value} icon={<Link2 size={17} />} aria-invalid={error ? true : undefined}
+        hint="Créez la réunion, puis collez son lien ici. Les liens Google Meet, Zoom, Microsoft Teams, Whereby, Jitsi et Webex sont acceptés ; « Rejoindre la rencontre » les ouvre dans un nouvel onglet."
+        onChange={(event) => onChange(event.target.value)} />
       <div className="mt-link-tools">
         <a className="btn btn-outline btn-sm" href={GOOGLE_MEET_NEW} target="_blank" rel="noopener noreferrer">
           <Video size={15} aria-hidden="true" /> Créer une réunion Google Meet <ExternalLink size={13} aria-hidden="true" /><span className="sr-only"> (nouvel onglet)</span>
@@ -115,9 +116,6 @@ function Actions({ children }: { children: ReactNode }) {
   return <div className="mt-dialog-actions">{children}</div>;
 }
 
-function Busy({ busy, icon, children }: { busy: boolean; icon?: ReactNode; children: ReactNode }) {
-  return <>{busy ? <LoaderCircle size={16} className="ld-spin" aria-hidden="true" /> : icon}{children}</>;
-}
 
 // --- Proposer ----------------------------------------------------------------------------------------------------------------
 
@@ -186,14 +184,11 @@ export function MeetingPlanner({ token, party, learnerId, otherName, title, init
         <p className="mt-text">Une visio courte et régulière avec {otherName} pour faire le point. Recommandé : au moins une rencontre par semaine ; jamais obligatoire. Heures de Paris.</p>
         <fieldset className="mt-fieldset">
           <legend>Première rencontre</legend>
-          {recurring && (
-            <label className="mt-check"><input type="checkbox" checked={withFirst} onChange={(event) => setWithFirst(event.target.checked)} />
-              Fixer une première rencontre</label>
-          )}
+          {recurring && <Checkbox label="Fixer une première rencontre" checked={withFirst} onChange={setWithFirst} />}
           {first && (
             <div className="mt-row">
-              <label>Jour<input type="date" required min={today} max={addParisDays(today, 365)} value={firstDate}
-                onChange={(event) => setFirstDate(event.target.value)} /></label>
+              <DateField label="Jour" required min={today} max={addParisDays(today, 365)} value={firstDate}
+                onChange={(event) => setFirstDate(event.target.value)} />
               <TimeSelect label="Heure (Paris)" value={firstTime} onChange={setFirstTime} />
             </div>
           )}
@@ -212,22 +207,20 @@ export function MeetingPlanner({ token, party, learnerId, otherName, title, init
           </div>
           {recurring && (
             <div className="mt-row">
-              <label>Jour
-                <select value={weekday} onChange={(event) => { setSynced(false); setWeekday(Number(event.target.value)); }}>
-                  {weekdayNames.map((name, index) => <option key={name} value={index + 1}>{name.charAt(0).toUpperCase() + name.slice(1)}</option>)}
-                </select>
-              </label>
+              <SelectField label="Jour" value={weekday} icon={<CalendarDays size={17} />}
+                onChange={(event) => { setSynced(false); setWeekday(Number(event.target.value)); }}
+                options={weekdayNames.map((name, index) => ({ value: String(index + 1), label: name.charAt(0).toUpperCase() + name.slice(1) }))} />
               <TimeSelect label="Heure (Paris)" value={time} onChange={(value) => { setSynced(false); setTime(value); }} />
             </div>
           )}
           {recurring && frequency === 'monthly' && <p className="mt-hint">Chaque mois : toutes les quatre semaines, le même jour.</p>}
         </fieldset>
         {party === 'teacher' && <LinkField value={link} onChange={(value) => { setLink(value); setLinkError(null); }} error={linkError} />}
-        <label>Message (facultatif)<textarea rows={2} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} /></label>
+        <NoteField label="Message" value={note} onChange={setNote} />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
         <Actions>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}><Busy busy={busy} icon={<CalendarClock size={16} aria-hidden="true" />}>Envoyer la proposition</Busy></button>
+          <SubmitButton busy={busy} busyLabel="Envoi…" icon={<CalendarClock size={16} aria-hidden="true" />}>Envoyer la proposition</SubmitButton>
         </Actions>
       </form>
     </Dialog>
@@ -262,15 +255,15 @@ export function MoveDialog({ token, meeting, onClose, onDone }: { token: string;
       <form className="mt-dialog" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         <p className="mt-text">Prévue le {meetingMoment(meeting.startsAt)}. L’autre personne sera prévenue.</p>
         <div className="mt-row">
-          <label>Nouveau jour<input type="date" required min={today} max={addParisDays(today, 365)} value={date} onChange={(event) => setDate(event.target.value)} /></label>
+          <DateField label="Nouveau jour" required min={today} max={addParisDays(today, 365)} value={date} onChange={(event) => setDate(event.target.value)} />
           <TimeSelect label="Heure (Paris)" value={time} onChange={setTime} />
         </div>
         <DurationChoice value={duration} onChange={setDuration} />
-        <label>Motif (facultatif)<textarea rows={2} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} /></label>
+        <NoteField label="Motif" value={reason} onChange={setReason} />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
         <Actions>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}><Busy busy={busy}>Déplacer</Busy></button>
+          <SubmitButton busy={busy} busyLabel="Déplacement…">Déplacer</SubmitButton>
         </Actions>
       </form>
     </Dialog>
@@ -298,11 +291,11 @@ export function ReasonDialog({ title, text, confirm, danger = false, onClose, on
     <Dialog title={title} onClose={onClose}>
       <form className="mt-dialog" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         <p className="mt-text">{text}</p>
-        <label>Motif (facultatif)<textarea rows={2} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} /></label>
+        <NoteField label="Motif" value={reason} onChange={setReason} />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
         <Actions>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Retour</button>
-          <button type="submit" className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} disabled={busy}><Busy busy={busy}>{confirm}</Busy></button>
+          <SubmitButton variant={danger ? 'danger' : 'primary'} busy={busy} busyLabel={confirm}>{confirm}</SubmitButton>
         </Actions>
       </form>
     </Dialog>
@@ -332,10 +325,10 @@ export function LinkDialog({ title, text, initial, onClose, onSave }: {
     <Dialog title={title} onClose={onClose}>
       <form className="mt-dialog" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         <p className="mt-text">{text}</p>
-        <LinkField value={link} onChange={(value) => { setLink(value); setError(null); }} error={error} label="Lien de la visio" />
+        <LinkField value={link} onChange={(value) => { setLink(value); setError(null); }} error={error} optional={false} />
         <Actions>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}><Busy busy={busy}>Enregistrer le lien</Busy></button>
+          <SubmitButton busy={busy}>Enregistrer le lien</SubmitButton>
         </Actions>
       </form>
     </Dialog>
@@ -350,7 +343,6 @@ export function ReportDialog({ token, meeting, learnerName, onClose, onDone }: {
   const [report, setReport] = useState(meeting.report ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const counter = useId();
   async function submit() {
     setBusy(true);
     setError('');
@@ -377,15 +369,13 @@ export function ReportDialog({ token, meeting, learnerName, onClose, onDone }: {
             ))}
           </div>
         </fieldset>
-        <label>Compte rendu (facultatif)
-          <textarea rows={5} maxLength={1000} value={report} aria-describedby={counter} placeholder="Points travaillés, points à revoir…"
-            onChange={(event) => setReport(event.target.value)} />
-        </label>
-        <p className="mt-hint" id={counter}>{report.length} / 1 000 caractères · visible de l’élève (et du suiveur d’un élève de moins de 15 ans).</p>
+        <TextAreaField label="Compte rendu" optional rows={5} maxRows={12} maxLength={1000} value={report} placeholder="Points travaillés, points à revoir…"
+          counter={{ value: report.length, max: 1000 }} hint="Visible de l’élève (et du suiveur d’un élève de moins de 15 ans)."
+          onChange={(event) => setReport(event.target.value)} />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
         <Actions>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}><Busy busy={busy}>Enregistrer</Busy></button>
+          <SubmitButton busy={busy}>Enregistrer</SubmitButton>
         </Actions>
       </form>
     </Dialog>
