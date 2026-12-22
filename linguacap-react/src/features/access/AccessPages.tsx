@@ -25,6 +25,7 @@ import { setLiveScope, useLiveSignal } from '../../integration/live';
 import { staffWorkspaceLinks } from '../pilot/staff-navigation';
 import { withDirectoryLink } from '../directory/directory-navigation';
 import { withSchoolLink } from '../school/school-navigation';
+import { withGamesLink } from '../games/games-navigation';
 import { withTestsLink } from '../testing/testing-navigation';
 import { TesterProvider } from '../testing/tester-context';
 import { AdsProvider } from '../ads/ads';
@@ -580,7 +581,7 @@ export function ConnectedPage() {
     // Trois embranchements : élève, suiveur (jamais StaffPilot ni ses liens), personnel. « Tests » (EVO-058) ferme la
     // liste pour un testeur ou l'administration, après les quatre liens de la barre du bas.
     const links = withTestsLink(withSchoolLink(profile.role === 'learner'
-      ? withDirectoryLink(learnerLinks, profile)
+      ? withGamesLink(withDirectoryLink(learnerLinks, profile), profile)
       : profile.role === 'follower' ? followerLinks
       : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' })), profile), profile);
     // Logo de l'école (EVO-098), pour un membre actif seulement.

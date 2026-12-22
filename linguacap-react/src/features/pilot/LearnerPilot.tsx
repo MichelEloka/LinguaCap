@@ -27,6 +27,11 @@ const QuestionsPage = lazy(() => import('../exchanges/QuestionsPage').then((modu
 const NotificationsPage = lazy(() => import('../exchanges/NotificationBell').then((module) => ({ default: module.NotificationsPage })));
 const PracticePage = lazy(() => import('../practice/PracticePage').then((module) => ({ default: module.PracticePage })));
 const CardsPage = lazy(() => import('../cards/CardsPage').then((module) => ({ default: module.CardsPage })));
+// Lot B (EVO-121, EVO-123) : jeux, défis, classements.
+const GamesPage = lazy(() => import('../games/GamesPage').then((module) => ({ default: module.GamesPage })));
+const GamePlayPage = lazy(() => import('../games/GamePlayPage').then((module) => ({ default: module.GamePlayPage })));
+const ChallengesPage = lazy(() => import('../games/ChallengesPage').then((module) => ({ default: module.ChallengesPage })));
+const BoardsPage = lazy(() => import('../games/BoardsPage').then((module) => ({ default: module.BoardsPage })));
 const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) => ({ default: module.ProfilePage })));
 // Vague 3 : « Mes signalements » (EVO-048, lot F7), ouvert depuis le menu du compte et les avis de réponse.
 const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
@@ -141,6 +146,11 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       <Route path="mes-retours" element={lazyPage(<MyFeedbackPage token={token} role="learner" />)} />
       <Route path="exercices/*" element={lazyPage(<PracticePage token={token} />)} />
       <Route path="cartes" element={lazyPage(<CardsPage token={token} />)} />
+      {/* Lot B (EVO-121, EVO-123) : accueil des jeux, défis, classements, écran d'un jeu (paires, der-die-das, phrase, mot-mystere). */}
+      <Route path="jeux" element={lazyPage(<GamesPage token={token} />)} />
+      <Route path="jeux/defis" element={lazyPage(<ChallengesPage token={token} />)} />
+      <Route path="jeux/classements" element={lazyPage(<BoardsPage token={token} />)} />
+      <Route path="jeux/:slug" element={lazyPage(<GamePlayPage token={token} />)} />
       {/* Annuaire : ouvert dès la langue choisie (l'écran le demande sinon) ; un élève accompagné y lit son professeur. */}
       <Route path="professeurs" element={lazyPage(<DirectoryPage token={token} profile={profile} onProfileChange={onProfileChange} />)} />
       {profile && <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />}

@@ -3,8 +3,10 @@
  * du jour (GET /learning/cards?context=deck) et chaque réponse compte comme une révision (POST …/review) : juste → « Bien »,
  * presque (faute de frappe, majuscule, article oublié) → « Difficile », faux → « À revoir ».
  *
+ * Lot B (EVO-121) : chaque partie est aussi une manche notée par le serveur (score, record, classement, défi).
+ *
  * Un jeu ne révise que les faces qu'il exerce vraiment ; les autres restent pour le jeu « Cartes » :
- * - Paires : sens et rappel (associer le mot allemand et sa traduction) ;
+ * - Associer (clé « pairs », l'ancien « Paires » d'EVO-068) : sens et rappel (associer le mot allemand et sa traduction) ;
  * - Écrire le mot : sens, rappel et genre (écrire le mot allemand, avec son article pour un nom) ;
  * - Écoute : sens et prononciation (entendre le mot, reconnaître sa traduction) ;
  * - Contre-la-montre : sens et rappel (vrai ou faux, en 60 secondes).
@@ -128,12 +130,19 @@ export function listeningChoices(card: ReviewCard, pool: readonly ReviewCard[], 
   return shuffle([card.translation, ...ranked.slice(0, count - 1).map((item) => item.translation)], random);
 }
 
-/** Paire du contre-la-montre : la vraie traduction une fois sur deux, sinon celle d'un autre mot de sens différent. */
-export function speedPrompt(card: ReviewCard, pool: readonly ReviewCard[], random: () => number = Math.random): { translation: string; truth: boolean } {
+/**
+ * Paire du contre-la-montre : la vraie traduction une fois sur deux, sinon celle d'un autre mot de sens différent ;
+ * `cardId` : carte dont la traduction est montrée (le serveur recalcule la bonne réponse à partir d'elle).
+ */
+export function speedPrompt(card: ReviewCard, pool: readonly ReviewCard[], random: () => number = Math.random): { translation: string; truth: boolean; cardId: string } {
   const decoys = pool.filter((item) => translationKey(item) !== translationKey(card));
-  if (!decoys.length || random() < .5) return { translation: card.translation, truth: true };
-  return { translation: decoys[Math.floor(random() * decoys.length)].translation, truth: false };
+  if (!decoys.length || random() < .5) return { translation: card.translation, truth: true, cardId: card.id };
+  const decoy = decoys[Math.floor(random() * decoys.length)];
+  return { translation: decoy.translation, truth: false, cardId: decoy.id };
 }
+
+/** Jeu de « Mes cartes » → jeu noté du serveur (lot B). */
+export const roundGameOf = { pairs: 'match', typing: 'typing', listening: 'listening', speed: 'speed' } as const;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Écrire le mot

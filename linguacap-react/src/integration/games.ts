@@ -27,10 +27,13 @@ export interface GamesOverview {
 }
 
 export interface GameToken { id: string; text: string }
-/** Élément vu par le joueur : jamais le corrigé (article d'un nom à deviner, ordre d'une phrase, paire d'une tuile). */
+/**
+ * Élément vu par le joueur : jamais le corrigé (article d'un nom à deviner, ordre d'une phrase). `pair` (Paires) : les deux
+ * tuiles d'un mot portent la même ; le serveur rejoue lui-même les retournements.
+ */
 export interface GameItem {
   id: string; word: string | null; article: 'der' | 'die' | 'das' | null; translation: string | null; translationEn: string | null;
-  lang: 'de' | 'fr' | null; tokens: GameToken[] | null;
+  lang: 'de' | 'fr' | null; pair: string | null; tokens: GameToken[] | null;
 }
 export interface GameRules { maxScore: number; perCorrect: number; perWrong: number; attempts: number | null; timeLimitSeconds: number | null }
 export interface GameRound {

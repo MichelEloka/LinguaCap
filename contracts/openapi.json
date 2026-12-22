@@ -44500,9 +44500,10 @@
           "translation",
           "translationEn",
           "lang",
+          "pair",
           "tokens"
         ],
-        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase, ni la paire d’une tuile).",
+        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements).",
         "properties": {
           "id": {
             "type": "string"
@@ -44560,6 +44561,16 @@
                   "de",
                   "fr"
                 ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pair": {
+            "oneOf": [
+              {
+                "type": "string"
               },
               {
                 "type": "null"

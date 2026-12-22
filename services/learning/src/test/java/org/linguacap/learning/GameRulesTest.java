@@ -230,7 +230,8 @@ class GameRulesTest {
         assertEquals(List.of("k0", "k1", "k2", "k3"), view.tokens().stream().map(GameRules.Token::id).toList());
         assertNull(view.article());
         assertTrue(GameStore.write(view).indexOf("Das Haus ist groß.") < 0, "la phrase juste n'est jamais servie");
-        assertTrue(GameStore.write(GameRules.view(GameRules.MEMORY, tile)).indexOf("p1") < 0, "ni la paire d'une tuile");
+        assertEquals("p1", GameRules.view(GameRules.MEMORY, tile).pair(), "paire servie : le serveur rejoue les retournements");
+        assertNull(GameRules.view(GameRules.ARTICLES, noun).pair());
     }
 
     @Test

@@ -3,11 +3,13 @@
  * premier classement de l'élève (école, puis classe), issue du défi relevé, corrections, puis « Rejouer », « Défier un
  * camarade » et « Classements ».
  *
- * Point d'accroche de l'avis de fin de jeu (EVO-127, livré par un autre lot) : `GameOverFeedbackSlot`, rendu tout en bas
- * de l'écran avec `{ token, game, result }`. Il ne rend rien aujourd'hui ; l'invitation à donner son avis (une fois par
- * jour au plus) se branche dans ce seul composant, sans toucher au reste de l'écran.
+ * Avis de fin de jeu (EVO-127) : `GameOverFeedbackSlot`, rendu tout en bas de l'écran avec `{ token, game, result }`,
+ * seul point d'accroche : il pose `GameEndPrompt` (une fois par jour au plus, « Ne plus demander pour ceci » par jeu).
+ * Les écrans de jeu vivent sous `/espace/jeux` et `/espace/cartes`, déjà comptés comme activité par l'aide contextuelle
+ * (`features/help/calm.ts`) : aucune bulle d'aide pendant une partie.
  */
 import { useEffect, useState, type ReactNode } from 'react';
+import { GameEndPrompt } from '../feedback/prompts';
 import { Link } from 'react-router-dom';
 import { Medal, RotateCcw, Swords, Trophy } from 'lucide-react';
 import {
@@ -15,10 +17,10 @@ import {
 } from '../../integration/games';
 import { ChallengeDialog } from './ChallengeDialog';
 
-/** EVO-127 : invitation à donner son avis après un jeu. Point d'accroche documenté, vide dans ce lot. */
-export function GameOverFeedbackSlot(props: { token: string; game: GameId; result: GameResult }): ReactNode {
-  void props;
-  return null;
+/** EVO-127 : invitation à donner son avis après un jeu (jamais après une partie trop rapide). */
+export function GameOverFeedbackSlot({ token, game, result }: { token: string; game: GameId; result: GameResult }): ReactNode {
+  if (result.flags.includes('too_fast')) return null;
+  return <GameEndPrompt token={token} game={game} title={gameLabels[game].label} />;
 }
 
 /** Rang de l'élève dans son premier classement (cette semaine), ou null. */

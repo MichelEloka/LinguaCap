@@ -6,7 +6,7 @@
  * au retour sur l'onglet et après chaque séance.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   BookOpen, Brain, CalendarCheck, CheckCircle2, Ear, Flame, Languages, Layers, LibraryBig, NotebookPen, Play, Plus, RotateCcw, Shapes,
   SlidersHorizontal, Target, Trophy,
@@ -15,7 +15,7 @@ import { PageHeading, StatCard } from '../../components/ui';
 import { Callout, Card, SkeletonCard } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import {
-  cardLimits, facetLabels, readableDeck, retentionPercent, type CardFacet, type CardsDeck, type CardsOverview, type CardsSummary, type CardSettings,
+  cardLimits, facetLabels, memoryNotice, readableDeck, retentionPercent, type CardFacet, type CardsDeck, type CardsOverview, type CardsSummary, type CardSettings,
 } from '../../integration/cards';
 import { EmptyScene } from '../pilot/learner-common';
 import { canHear, CardGameSession, GamePicker, gameInfo } from './CardGames';
@@ -120,6 +120,20 @@ function LevelsCard({ overview }: { overview: CardsOverview | null }) {
   );
 }
 
+/** Annonce du changement de mémorisation (EVO-124), jusqu'à « J'ai compris » (gardé dans ce navigateur). */
+const NOTICE_KEY = 'linguacap.cards.memory-notice';
+function MemoryNotice() {
+  const [seen, setSeen] = useState(() => { try { return window.localStorage.getItem(NOTICE_KEY) === '1'; } catch { return false; } });
+  if (seen) return null;
+  const close = () => { setSeen(true); try { window.localStorage.setItem(NOTICE_KEY, '1'); } catch { /* navigation privée */ } };
+  return (
+    <Callout tone="info" title={memoryNotice.title}>
+      <p>{memoryNotice.text}</p>
+      <button type="button" className="btn btn-soft btn-sm" onClick={close}>J’ai compris</button>
+    </Callout>
+  );
+}
+
 function HowCard({ settings, onSettings }: { settings: CardSettings | null; onSettings: () => void }) {
   return (
     <Card title="Comment fonctionnent vos cartes" icon={<Brain size={18} />}
@@ -128,7 +142,7 @@ function HowCard({ settings, onSettings }: { settings: CardSettings | null; onSe
         <li><span aria-hidden="true">1</span><p><strong>Vos mots deviennent des cartes.</strong> Ceux du lexique de chaque module commencé, et ceux de votre carnet qui ont une traduction.</p></li>
         <li><span aria-hidden="true">2</span><p><strong>Notez-vous franchement.</strong> « À revoir » fait revenir la carte dans quelques minutes, « Facile » l’éloigne de plusieurs jours.</p></li>
         <li><span aria-hidden="true">3</span><p><strong>Chaque carte revient au bon moment</strong>, juste avant l’oubli : quelques minutes par jour suffisent.</p></li>
-        <li><span aria-hidden="true">4</span><p><strong>Variez les jeux.</strong> Paires, Écrire le mot, Écoute et Contre-la-montre révisent aussi vos cartes : une bonne réponse vaut « Bien », une erreur fait revenir la carte.</p></li>
+        <li><span aria-hidden="true">4</span><p><strong>Variez les jeux.</strong> Associer, Écrire le mot, Écoute et Contre-la-montre révisent aussi vos cartes : une bonne réponse vaut « Bien », une erreur fait revenir la carte. Chaque partie a son score et son record.</p></li>
       </ol>
       {settings && (
         <div className="rc-active-facets">
@@ -165,7 +179,11 @@ export function CardsPage({ token }: { token: string }) {
   const [failure, setFailure] = useState('');
   const [tick, setTick] = useState(0);
   const [mode, setMode] = useState<'overview' | 'session'>('overview');
-  const [game, setGame] = useState<CardGame>(readGame);
+  // Lot B : « ?jeu=pairs|typing|listening|speed » choisit le jeu (accueil des jeux), « ?defi= » relève un défi.
+  const [search] = useSearchParams();
+  const asked = search.get('jeu') as CardGame | null;
+  const challengeId = search.get('defi');
+  const [game, setGame] = useState<CardGame>(() => (asked && ['pairs', 'typing', 'listening', 'speed'].includes(asked) ? asked : readGame()));
   const chooseGame = (value: CardGame) => { setGame(value); saveGame(value); };
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<CardSettings | null>(null);
@@ -173,8 +191,11 @@ export function CardsPage({ token }: { token: string }) {
   const reload = useCallback(() => setTick((value) => value + 1), []);
   useLiveRefresh(reload, mode === 'overview');
 
-  // Cartes dont le contenu a disparu (mot et traduction vides) sautées : jamais de carte cassée.
-  const fetchDeck = useCallback(() => requestApi<CardsDeck>(`/learning/cards?context=deck&limit=${cardLimits.deckLimit}`, token).then(readableDeck), [token]);
+  // Cartes dont le contenu a disparu (mot et traduction vides) sautées : jamais de carte cassée. EVO-124 : avec une durée
+  // de séance réglée, la file est demandée sans limit (le service compte les cartes d'après votre rythme).
+  const timed = Boolean(settings?.sessionMinutes);
+  const fetchDeck = useCallback(() => requestApi<CardsDeck>(timed ? '/learning/cards?context=deck'
+    : `/learning/cards?context=deck&limit=${cardLimits.deckLimit}`, token).then(readableDeck), [timed, token]);
 
   useEffect(() => {
     if (mode !== 'overview') return;
@@ -203,8 +224,9 @@ export function CardsPage({ token }: { token: string }) {
           <h1>{game === 'classic' ? 'Séance du jour' : gameInfo[game].label}</h1>
         </div>
         {game === 'classic'
-          ? <CardSession token={token} context="deck" deck={deck} loadMore={fetchDeck} onClose={close} />
-          : <CardGameSession game={game} token={token} deck={deck} loadMore={fetchDeck} onClose={close} />}
+          ? <CardSession token={token} context="deck" deck={deck} loadMore={fetchDeck} onClose={close}
+            autoplayAudio={settings?.autoplayAudio ?? true} showExamples={settings?.showExamples ?? true} />
+          : <CardGameSession game={game} token={token} deck={deck} loadMore={fetchDeck} onClose={close} challengeId={challengeId} />}
       </div>
     );
   }
@@ -233,6 +255,7 @@ export function CardsPage({ token }: { token: string }) {
           </span>} /></Card>
       ) : (
         <>
+          <MemoryNotice />
           <TodayHero deck={deck} game={game} onGame={chooseGame} onStart={() => setMode('session')} onSettings={openSettings} />
           <Stats summary={deck.summary} overview={overviewState.overview} />
           <div className="rc-grid">

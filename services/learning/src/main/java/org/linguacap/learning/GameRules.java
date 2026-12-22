@@ -107,11 +107,12 @@ final class GameRules {
     public record Token(String id, String text) {}
 
     /**
-     * Élément vu par le joueur : jamais l'article d'un nom de Der/die/das, ni l'ordre d'une phrase, ni la paire d'une
-     * tuile.
+     * Élément vu par le joueur : jamais l'article d'un nom de Der/die/das, ni l'ordre d'une phrase. La paire d'une tuile
+     * de Paires est servie (l'interface montre la paire trouvée) : le serveur rejoue lui-même le journal des
+     * retournements et le temps.
      */
     public record ItemView(String id, String word, String article, String translation, String translationEn, String lang,
-                           List<Token> tokens) {}
+                           String pair, List<Token> tokens) {}
 
     /**
      * Réponse reçue à la fin : itemId (carte, nom, tuile retournée), answer (traduction ou carte choisie, mot écrit,
@@ -172,18 +173,18 @@ final class GameRules {
     static ItemView view(String game, Item item) {
         return switch (game) {
             case MEMORY -> new ItemView(item.id(), item.word(), "de".equals(item.lang()) ? item.article() : null, null,
-                    "fr".equals(item.lang()) ? item.translationEn() : null, item.lang(), null);
-            case ARTICLES -> new ItemView(item.id(), item.word(), null, item.translation(), item.translationEn(), null, null);
+                    "fr".equals(item.lang()) ? item.translationEn() : null, item.lang(), item.pair(), null);
+            case ARTICLES -> new ItemView(item.id(), item.word(), null, item.translation(), item.translationEn(), null, null, null);
             case SENTENCE -> {
                 List<Token> tokens = new ArrayList<>();
                 List<String> texts = item.tokens() == null ? List.of() : item.tokens();
                 for (int index = 0; index < texts.size(); index++) tokens.add(new Token("k" + index, texts.get(index)));
-                yield new ItemView(item.id(), item.word(), null, item.translation(), item.translationEn(), null,
+                yield new ItemView(item.id(), item.word(), null, item.translation(), item.translationEn(), null, null,
                         List.copyOf(tokens));
             }
-            case MYSTERY -> new ItemView(item.id(), null, null, null, null, null, null);
+            case MYSTERY -> new ItemView(item.id(), null, null, null, null, null, null, null);
             default -> new ItemView(item.id(), item.word(), item.article(), item.translation(), item.translationEn(), null,
-                    null);
+                    null, null);
         };
     }
 

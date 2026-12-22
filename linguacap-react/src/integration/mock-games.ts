@@ -29,7 +29,7 @@ import { gameLabels } from './games';
 // Données
 // ---------------------------------------------------------------------------------------------------------------------
 
-interface ItemRec extends GameItem { pair?: string; sentence?: string; facet?: string; partOfSpeech?: string | null; answer?: string }
+interface ItemRec extends Omit<GameItem, 'pair'> { pair?: string; sentence?: string; facet?: string; partOfSpeech?: string | null; answer?: string }
 interface RoundRec {
   id: string; learnerId: string; game: GameId; items: ItemRec[]; status: GameRound['status']; startedAt: string; expiresAt: string;
   finishedAt: string | null; result: GameResult | null; challengeId: string | null; clientId: string; attempts: Record<string, { correct: boolean; atMs: number }[]>;
@@ -200,8 +200,8 @@ function sentenceItems(entries: Entry[], next: () => number): ItemRec[] | null {
 /** Vue du joueur : jamais le corrigé (article à deviner, phrase juste, paire). */
 function itemView(game: GameId, item: ItemRec): GameItem {
   const { id, word, article, translation, translationEn, lang, tokens } = item;
-  if (game === 'memory') return { id, word, article: lang === 'de' ? article : null, translation: null, translationEn: lang === 'fr' ? translationEn : null, lang, tokens: null };
-  return { id, word, article: game === 'articles' || game === 'sentence' ? null : article, translation, translationEn, lang: null, tokens };
+  if (game === 'memory') return { id, word, article: lang === 'de' ? article : null, translation: null, translationEn: lang === 'fr' ? translationEn : null, lang, pair: item.pair ?? null, tokens: null };
+  return { id, word, article: game === 'articles' || game === 'sentence' ? null : article, translation, translationEn, lang: null, pair: null, tokens };
 }
 const timed = (game: GameId) => game === 'speed' || game === 'articles';
 function rulesOf(game: GameId, count: number) {
