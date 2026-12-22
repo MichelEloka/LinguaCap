@@ -585,8 +585,8 @@ export function tokenOwner(token: string): string | null {
   return tokenSubject(token) ?? (isMockMode && token.startsWith('mock-') ? token : null);
 }
 
-/** Lectures jamais gardées sur l'appareil (exports de données, gros volumes ponctuels). */
-const unkeptReads = /\/export(\b|\/|\?)|\/me\/data/;
+/** Lectures jamais gardées sur l'appareil (exports de données, gros volumes ponctuels, parties de quiz en direct). */
+const unkeptReads = /\/export(\b|\/|\?)|\/me\/data|^\/live\/games/;
 
 /**
  * Appel de la passerelle. Hors ligne (EVO-067) : une lecture déjà faite sur cet appareil est resservie depuis sa

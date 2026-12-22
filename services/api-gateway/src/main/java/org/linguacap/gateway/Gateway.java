@@ -192,7 +192,9 @@ public class Gateway {
             Map.entry("admin/identity-checks", Map.of("status", "pending|verified|refused|withdrawn|expired|all")),
             // EVO-108 à EVO-111 : certificats externes à vérifier et demandes « Devenir professeur » (administration).
             Map.entry("admin/language-certificates", Map.of("status", "pending|verified|refused|withdrawn|all")),
-            Map.entry("admin/teacher-applications", Map.of("status", "pending|approved|refused|all")));
+            Map.entry("admin/teacher-applications", Map.of("status", "pending|approved|refused|all")),
+            // Lot C (EVO-122, EVO-126) : bibliothèque des quiz (mes quiz, quiz de l'école), parties passées.
+            Map.entry("live/quizzes", LiveRoutes.QUIZ_FILTERS), Map.entry("live/games", LiveRoutes.GAME_FILTERS));
     private static final UUID HEALTH_ACTOR = new UUID(0, 0);
     /** Acteur anonyme des lectures publiques (aucune session) : le service appelé ne lit jamais d'identité. */
     private static final UUID PUBLIC_ACTOR = new UUID(0, 0);
@@ -507,6 +509,7 @@ public class Gateway {
 
     private String destination(String path, String method) {
         { String lotA = ClassRoutes.target(method, path, identity, learning, tracking); if (lotA != null) return lotA; }
+        if (LiveRoutes.target(path, method) != null) return assessment; // Lot C : quiz en direct (EVO-122, EVO-126).
         if (method.equals("GET")) {
             if (path.equals("me") || path.equals("learners") || path.matches("learners/" + UUID_PATH)) return identity;
             if (path.equals("invitations") || path.equals("admin/users") || path.matches("admin/users/" + UUID_PATH)

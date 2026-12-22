@@ -46,6 +46,8 @@ const SchoolPage = lazy(() => import('../school/SchoolPage').then((module) => ({
 // Lot A (EVO-120) : « Mes classes » et page d'une classe.
 const ClassesPage = lazy(() => import('../classes/ClassesPage').then((module) => ({ default: module.ClassesPage })));
 const ClassPage = lazy(() => import('../classes/ClassPage').then((module) => ({ default: module.ClassPage })));
+// Lot C (EVO-122, EVO-126) : quiz en direct du professeur (bibliothèque, éditeur, écran de l'animateur).
+const LiveQuizRoutes = lazy(() => import('../live-quiz/LiveQuizPage').then((module) => ({ default: module.LiveQuizRoutes })));
 
 export type { TrackingAlert, TrackingSummary } from './staff-kit';
 export { goalStatusNames } from './staff-kit';
@@ -174,6 +176,8 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {/* Lot A (EVO-120) : classes du professeur ; une classe s'ouvre aussi pour l'administration (lien d'une école). */}
         {profile.role === 'teacher' && <Route path="classes" element={lazyPage(<ClassesPage token={token} profile={profile} />)} />}
         {educator && <Route path="classes/:classId" element={lazyPage(<ClassPage token={token} profile={profile} />)} />}
+        {/* Lot C (EVO-122, EVO-126) : quiz en direct et quiz partagés de l'école. */}
+        {profile.role === 'teacher' && <Route path="quiz/*" element={lazyPage(<LiveQuizRoutes token={token} profile={profile} />)} />}
         <Route path="mes-retours" element={lazyPage(<MyFeedbackPage token={token} role={profile.role} />)} />
         {admin && <Route path="avis" element={lazyPage(<FeedbackAdminPage token={token} />)} />}
         <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />

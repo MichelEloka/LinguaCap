@@ -26,6 +26,7 @@ import { staffWorkspaceLinks } from '../pilot/staff-navigation';
 import { withDirectoryLink } from '../directory/directory-navigation';
 import { withSchoolLink } from '../school/school-navigation';
 import { withClassesLink } from '../classes/classes-navigation';
+import { withLiveQuizLink } from '../live-quiz/live-quiz-navigation';
 import { withTestsLink } from '../testing/testing-navigation';
 import { TesterProvider } from '../testing/tester-context';
 import { AdsProvider } from '../ads/ads';
@@ -87,6 +88,8 @@ const FeedbackDialog = lazy(() => import('../feedback/FeedbackDialog').then((mod
 const ContextualHelp = lazy(() => import('../help/ContextualHelp').then((module) => ({ default: module.ContextualHelp })));
 // Demandes d'avis facultatives (EVO-127) : première utilisation d'une fonctionnalité, demandes remises à plus tard.
 const FeedbackAsk = lazy(() => import('../feedback/FeedbackAsk').then((module) => ({ default: module.FeedbackAsk })));
+// Quiz en direct (lot C, EVO-122) : bandeau « Quiz en direct dans votre classe : Rejoindre » de l'élève.
+const LiveQuizBanner = lazy(() => import('../live-quiz/JoinPage').then((module) => ({ default: module.LiveQuizBanner })));
 
 /** Champ de mot de passe avec bouton d'affichage (placé hors du libellé pour garder un nom accessible exact). */
 function PasswordField({ label, value, onChange, autoComplete, minLength }: {
@@ -583,10 +586,10 @@ export function ConnectedPage() {
     const termsDue = Boolean(profile.termsPending) && legalTextsValidated();
     // Trois embranchements : élève, suiveur (jamais StaffPilot ni ses liens), personnel. « Tests » (EVO-058) ferme la
     // liste pour un testeur ou l'administration, après les quatre liens de la barre du bas.
-    const links = withTestsLink(withClassesLink(withSchoolLink(profile.role === 'learner'
+    const links = withTestsLink(withLiveQuizLink(withClassesLink(withSchoolLink(profile.role === 'learner'
       ? withDirectoryLink(learnerLinks, profile)
       : profile.role === 'follower' ? followerLinks
-      : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' })), profile), profile), profile);
+      : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' })), profile), profile), profile), profile);
     // Logo de l'école (EVO-098), pour un membre actif seulement.
     const school = profile.school?.status === 'active' ? profile.school : null;
     // « Signalements » est une entrée de la navigation pour qui traite la file ; les autres retrouvent les leurs par le menu.
@@ -607,6 +610,8 @@ export function ConnectedPage() {
           <RealtimeIndicator />
           {/* Élève de moins de 15 ans sans suiveur accepté (EVO-102) : échéance et invitation, sans rien bloquer. */}
           {profile.role === 'learner' && !termsDue && <MinorDeadlineBanner token={token} minor={profile.minor} />}
+          {/* Quiz en direct dans une classe ou l'école de l'élève (lot C, EVO-122) : rejoindre en un geste. */}
+          {profile.role === 'learner' && !termsDue && <Suspense fallback={null}><LiveQuizBanner token={token} /></Suspense>}
           {/* Palier de série atteint (EVO-066) : confettis et félicitations à l'ouverture de l'espace de l'élève. */}
           {profile.role === 'learner' && (
             <Suspense fallback={null}>

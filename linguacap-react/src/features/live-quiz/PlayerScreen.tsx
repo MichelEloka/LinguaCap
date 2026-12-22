@@ -1,0 +1,203 @@
+/**
+ * Écran du joueur (EVO-122), `/espace/quiz/jouer/:gameId`, pensé d'abord pour un téléphone (390 px), thème sombre
+ * compris : attente, 2 à 4 grands boutons (forme ET texte, touches 1 à 4 ou A à D), « Réponse envoyée », juste ou faux
+ * avec les points et le rang, classement, rang final et podium. Tout vient de l'état public (canal « live: » ou lecture
+ * de secours) : la réponse envoyée ne dit jamais si elle est juste avant la révélation.
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Check, Clock, X } from 'lucide-react';
+import { SkeletonCard } from '../../design/kit';
+import { Badge } from '../../components/ui';
+import { useBusyActivity } from '../help/calm';
+import { errorText, newClientId } from '../exchanges/common';
+import { GameEndPrompt } from '../feedback/prompts';
+import { useLiveGame } from '../../integration/live-quiz-channel';
+import { answerLiveGame, liveGameResults, type LivePlayerView, type LiveResults } from '../../integration/live-quiz';
+import { Countdown, Podium, Shape, pointsText, rankText, tileClass, useCountdown } from './live-ui';
+import './live-quiz.css';
+
+export function PlayerScreen({ token }: { token: string }) {
+  const { gameId = '' } = useParams();
+  useBusyActivity();
+  const { view, error, offset } = useLiveGame<LivePlayerView>(token, gameId, false);
+  const state = view?.state;
+  const me = view?.me;
+  const [sent, setSent] = useState<{ index: number; optionId: string } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState('');
+  const [results, setResults] = useState<LiveResults | null>(null);
+  const seconds = useCountdown(state?.status === 'question' ? state.deadline : null, offset);
+
+  // Réponse déjà donnée (retour sur la page, autre appareil) : lue dans la vue du joueur.
+  useEffect(() => {
+    if (me?.answered && state && me.answered.questionIndex === state.index) {
+      setSent({ index: me.answered.questionIndex, optionId: me.answered.optionId });
+    }
+  }, [me?.answered, state?.index]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setProblem(''); }, [state?.index, state?.status]);
+
+  const answer = useCallback(async (optionId: string) => {
+    if (!state || state.status !== 'question' || sending || (sent && sent.index === state.index)) return;
+    setSending(true);
+    setProblem('');
+    const index = state.index;
+    setSent({ index, optionId });
+    try {
+      await answerLiveGame(token, gameId, index, optionId, newClientId());
+    } catch (failure) {
+      const status = (failure as { status?: number }).status;
+      // Déjà répondu (autre onglet) : la réponse compte ; sinon elle est refusée.
+      if (status !== 409 || !errorText(failure).includes('déjà répondu')) {
+        setSent(null);
+        setProblem(errorText(failure));
+      }
+    } finally {
+      setSending(false);
+    }
+  }, [state, sending, sent, token, gameId]);
+
+  // Clavier : 1 à 4 ou A à D.
+  useEffect(() => {
+    const options = state?.status === 'question' ? state.question?.options ?? [] : [];
+    if (!options.length) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.metaKey || event.ctrlKey) return;
+      const index = '1234'.indexOf(event.key) >= 0 ? '1234'.indexOf(event.key) : 'abcd'.indexOf(event.key.toLowerCase());
+      if (index >= 0 && options[index]) {
+        event.preventDefault();
+        void answer(options[index].id);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [state?.status, state?.question, answer]);
+
+  useEffect(() => {
+    if (view?.status !== 'finished') return;
+    liveGameResults(token, gameId).then(setResults, () => undefined);
+  }, [view?.status, token, gameId]);
+
+  if (!view || !state || !me) {
+    return (
+      <div className="lq-player">
+        {error ? <p className="inline-message warning" role="alert">{errorText(error)}</p> : <SkeletonCard lines={4} label="Connexion à la partie…" />}
+        <Link className="text-link" to="/espace/quiz/rejoindre"><ArrowLeft size={16} aria-hidden="true" /> Rejoindre un quiz</Link>
+      </div>
+    );
+  }
+
+  const mine = state.results?.[me.playerId];
+  const total = mine ? mine[1] : me.score;
+  const rank = mine ? mine[2] : me.rank;
+  const answeredNow = sent && sent.index === state.index ? sent : null;
+  const question = state.question;
+
+  return (
+    <div className="lq-player" data-status={state.status}>
+      <header className="lq-player-head">
+        <span className="lq-player-name">{me.name}</span>
+        {state.index >= 0 && state.status !== 'finished' && state.status !== 'cancelled'
+          && <span className="lq-player-step">Question {state.index + 1} / {state.count}</span>}
+        <span className="lq-player-score" aria-label={`Total : ${pointsText(total)}`}>{total.toLocaleString('fr-FR')}</span>
+      </header>
+      {problem && <p className="inline-message warning" role="alert">{problem}</p>}
+
+      {me.removed ? (
+        <section className="lq-player-card"><h1>Vous avez été retiré de cette partie</h1>
+          <p className="muted">L’animateur vous a retiré de la partie : vos réponses ne comptent plus.</p>
+          <Link className="btn btn-outline" to="/espace">Retour à l’accueil</Link></section>
+      ) : state.status === 'lobby' ? (
+        <section className="lq-player-card" aria-live="polite">
+          <h1>Vous êtes dans la partie !</h1>
+          <p className="lq-player-title">{view.title}</p>
+          <p className="muted">{view.scope.kind === 'class' ? 'Classe' : 'École'} {view.scope.name}</p>
+          <p className="lq-wait"><Clock size={18} aria-hidden="true" /> En attente du début de la partie…</p>
+        </section>
+      ) : state.status === 'question' && question ? (
+        answeredNow ? (
+          <section className="lq-player-card" aria-live="polite">
+            <h1>Réponse envoyée</h1>
+            <SentAnswer options={question.options} optionId={answeredNow.optionId} />
+            <p className="muted">Attendez la fin de la question…</p>
+            <Countdown seconds={seconds} total={state.seconds} />
+          </section>
+        ) : (
+          <section className="lq-question" aria-labelledby="lq-player-prompt">
+            <Countdown seconds={seconds} total={state.seconds} />
+            {question.points === 'double' && <Badge tone="amber">Points doubles</Badge>}
+            <h1 id="lq-player-prompt" className="lq-player-prompt">{question.prompt}</h1>
+            <div className={`lq-buttons lq-buttons-${question.options.length}`}>
+              {question.options.map((option, index) => (
+                <button key={option.id} type="button" className={tileClass(index)} disabled={sending || seconds === 0 && Date.now() + offset > Date.parse(state.deadline ?? '') + 1500}
+                  onClick={() => answer(option.id)} aria-keyshortcuts={String(index + 1)}>
+                  <Shape index={index} /><span className="lq-tile-label">{option.label}</span>
+                  <span className="lq-key" aria-hidden="true">{index + 1}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )
+      ) : state.status === 'reveal' ? (
+        <section className={`lq-player-card lq-outcome ${mine?.[3] ? 'is-right' : 'is-wrong'}`} aria-live="assertive">
+          {mine?.[3] ? <Check size={40} aria-hidden="true" /> : <X size={40} aria-hidden="true" />}
+          <h1>{mine?.[3] ? 'Juste !' : answeredNow ? 'Faux' : 'Pas de réponse'}</h1>
+          {mine?.[3] ? <p className="lq-points">+{pointsText(mine[0])}</p> : null}
+          {question && state.reveal && (
+            <p>Bonne réponse : <strong>{question.options.filter((option) => state.reveal?.correctIds.includes(option.id)).map((option) => option.label).join(' ou ')}</strong></p>
+          )}
+          {state.reveal?.explanation && <p className="muted">{state.reveal.explanation}</p>}
+          <p className="lq-rank">Vous êtes {rankText(rank)} sur {state.players}</p>
+        </section>
+      ) : state.status === 'leaderboard' ? (
+        <section className="lq-player-card" aria-live="polite">
+          <h1>Vous êtes {rankText(rank)}</h1>
+          <p className="lq-points">{pointsText(total)}</p>
+          <ol className="lq-board lq-board-small">
+            {state.top.map((row) => (
+              <li key={row.playerId} className={row.playerId === me.playerId ? 'is-me' : ''}>
+                <span className="lq-board-rank">{rankText(row.rank)}</span><span className="lq-board-name">{row.name}</span>
+                <span className="lq-board-score">{row.score.toLocaleString('fr-FR')}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : state.status === 'finished' ? (
+        <section className="lq-player-card" aria-live="polite">
+          <h1>Partie terminée</h1>
+          <p className="lq-rank">Vous finissez {rankText(rank)} sur {state.players} · {pointsText(total)}</p>
+          <Podium top={state.top} />
+          <GameEndPrompt token={token} game="quiz-en-direct" title="Quiz en direct" />
+          {results && results.questions.length > 0 && (
+            <details className="lq-mine">
+              <summary>Revoir mes réponses</summary>
+              <ol>
+                {results.questions.map((item) => (
+                  <li key={item.index} className={item.myCorrect ? 'is-right' : 'is-wrong'}>
+                    <strong>{item.prompt}</strong>
+                    <span>Bonne réponse : {item.options.filter((option) => item.correctIds.includes(option.id)).map((option) => option.label).join(' ou ')}</span>
+                    <span>{item.myOptionId ? `Votre réponse : ${item.options.find((option) => option.id === item.myOptionId)?.label ?? ''}` : 'Pas de réponse'}
+                      {item.myCorrect ? ` · +${pointsText(item.myPoints ?? 0)}` : ''}</span>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+          <Link className="btn btn-outline" to="/espace">Retour à l’accueil</Link>
+        </section>
+      ) : (
+        <section className="lq-player-card">
+          <h1>Partie annulée</h1>
+          <p className="muted">L’animateur a arrêté la partie.</p>
+          <Link className="btn btn-outline" to="/espace">Retour à l’accueil</Link>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function SentAnswer({ options, optionId }: { options: { id: string; label: string }[]; optionId: string }) {
+  const index = options.findIndex((option) => option.id === optionId);
+  if (index < 0) return null;
+  return <p className={`${tileClass(index)} lq-sent`}><Shape index={index} /><span className="lq-tile-label">{options[index].label}</span></p>;
+}

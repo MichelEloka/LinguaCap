@@ -204,4 +204,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.classes, tracking.class_members
 -- EVO-126 : historique des ressources (ressource personnelle effacée avec elle, sort E ; ressource d'école gardée, sort G,
 -- noms figés anonymisés) ; colonnes nouvelles de learning.teacher_resources et media.teacher_files : droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON learning.teacher_resource_revisions TO lingua_learning;
+-- Lot C · EVO-122 et EVO-126 (20270103000700) : quiz en direct, quiz partagés de l'école, parties, joueurs et réponses
+-- (effacement : quiz personnels, joueurs et réponses supprimés ; quiz d'école et parties animées gardés, sort G).
+-- 20270103000800 : canaux « live: » et « live-host: » (déclencheurs et politique, aucun droit de table nouveau).
+GRANT SELECT, INSERT, UPDATE, DELETE ON assessment.live_quizzes, assessment.live_quiz_questions,
+    assessment.live_quiz_revisions, assessment.live_games, assessment.live_players, assessment.live_answers
+    TO lingua_assessment;
 COMMIT;

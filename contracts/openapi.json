@@ -17504,6 +17504,902 @@
           }
         }
       }
+    },
+    "/live/quizzes": {
+      "get": {
+        "operationId": "listLiveQuizzes",
+        "summary": "Mes quiz ou les quiz de mon école (EVO-122, EVO-126)",
+        "description": "Professeur (l’administration lit ses propres listes, vides). scope=school : quiz partagés de l’école du professeur, membre actif d’une école active ; liste vide sans école.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveQuizScopeQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Quiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveQuizList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createLiveQuiz",
+        "summary": "Enregistrer un quiz (EVO-122)",
+        "description": "Professeur seulement. Partagé avec l’école par défaut pour un membre actif d’une école (shareWithSchool). 201 ; 200 si clientId est rejoué. 409 pour un partage sans école.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveQuizCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Quiz déjà créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveQuizDetail"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Quiz créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveQuizDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/quizzes/generate": {
+      "post": {
+        "operationId": "generateLiveQuiz",
+        "summary": "Quiz proposé par LinguaKlar à partir d’un cours publié (EVO-122)",
+        "description": "Professeur. Vocabulaire, traduction, genre et questions à choix des exercices du cours du niveau (modules choisis, sinon tout le cours) ; brouillon jamais enregistré. 409 sans cours publié ou sans contenu suffisant.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Brouillon",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveGenerated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/quizzes/{quizId}": {
+      "get": {
+        "operationId": "getLiveQuiz",
+        "summary": "Quiz avec son corrigé (éditeur)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveQuizIdPath"
+          }
+        ],
+        "description": "Auteur d’un quiz personnel, professeurs actifs de l’école d’un quiz partagé, administration ; 404 sinon.",
+        "responses": {
+          "200": {
+            "description": "Quiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveQuizDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateLiveQuiz",
+        "summary": "Modifier un quiz, le partager ou retirer son partage (EVO-126)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveQuizIdPath"
+          }
+        ],
+        "description": "Auteur d’un quiz personnel ou tout professeur actif de l’école d’un quiz partagé ; version exigée (409 « Un autre professeur vient de modifier ce quiz : rechargez-le avant de l’enregistrer. »). Partage : l’auteur membre d’une école ; retrait : l’auteur ou le principal.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveQuizUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Quiz",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveQuizDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/quizzes/{quizId}/archive": {
+      "post": {
+        "operationId": "archiveLiveQuiz",
+        "summary": "Archiver un quiz",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveQuizIdPath"
+          }
+        ],
+        "description": "Auteur, et pour un quiz d’école aussi le principal. Rejouable.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Quiz archivé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveQuizDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/quizzes/{quizId}/duplicate": {
+      "post": {
+        "operationId": "duplicateLiveQuiz",
+        "summary": "Copie personnelle d’un quiz",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveQuizIdPath"
+          }
+        ],
+        "description": "Tout professeur qui lit le quiz ; la copie n’est pas partagée. 201 ; 200 si clientId est rejoué.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientId": {
+                    "$ref": "#/components/schemas/Uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Copie déjà faite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveQuizDetail"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Copie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveQuizDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/quizzes/{quizId}/history": {
+      "get": {
+        "operationId": "getLiveQuizHistory",
+        "summary": "Historique des versions d’un quiz (EVO-126)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveQuizIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historique",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveQuizHistory"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/games": {
+      "get": {
+        "operationId": "listLiveGames",
+        "summary": "Parties animées ou de mes classes et de mon école",
+        "description": "Professeur : parties qu’il anime et celles des classes où il enseigne et de son école ; administration : toutes. code : seulement pour l’animateur d’une partie en cours.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveScopeKindQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LiveScopeIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LiveGameStatusQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Parties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveGameList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createLiveGame",
+        "summary": "Lancer une partie de quiz en direct (EVO-122)",
+        "description": "Professeur de la classe, ou professeur ou principal de l’école (cercles d’Identités). Questions figées, liste des élèves du périmètre (« Prénom I. »), code à 6 chiffres. Une partie active par animateur (409). 201 ; 200 si clientId est rejoué.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveGameCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Partie déjà lancée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveHostView"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Partie lancée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveHostView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/games/current": {
+      "get": {
+        "operationId": "getCurrentLiveGames",
+        "summary": "Parties en cours de mes classes et de mon école (bandeau)",
+        "description": "Élève : parties non terminées dont il est sur la liste (code compris) ; liste vide pour un autre compte. Relue au signal « live » du canal du compte.",
+        "responses": {
+          "200": {
+            "description": "Parties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveCurrentGames"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/games/scopes": {
+      "get": {
+        "operationId": "getLiveGameScopes",
+        "summary": "Classes et école où je peux lancer une partie",
+        "responses": {
+          "200": {
+            "description": "Périmètres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveScopeList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/games/join": {
+      "post": {
+        "operationId": "joinLiveGame",
+        "summary": "Rejoindre une partie par son code",
+        "description": "Élève de la liste ; 404 « Aucune partie en cours ne porte ce code. » aussi pour un compte hors du périmètre. Arrivée tardive permise jusqu’à l’ouverture de la dernière question (409 ensuite) ; 60 joueurs au plus (409) ; joueur retiré : 403. Rejouable.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveJoinRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vue du joueur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivePlayerView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/games/{gameId}": {
+      "get": {
+        "operationId": "getLiveGame",
+        "summary": "Partie vue par l’animateur ou par le joueur",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveGameIdPath"
+          }
+        ],
+        "description": "Secours sans canal Realtime (toutes les 1,5 s pendant une partie). Animateur, professeurs du périmètre et administration : LiveHostView ; joueur inscrit : LivePlayerView ; 404 sinon. Échéances appliquées à la lecture.",
+        "responses": {
+          "200": {
+            "description": "Partie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveGameView"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/games/{gameId}/start": {
+      "post": {
+        "operationId": "startLiveGame",
+        "summary": "Commencer la partie (première question)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveGameIdPath"
+          }
+        ],
+        "description": "Animateur seulement (403). 409 sans joueur.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vue de l’animateur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveHostView"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/games/{gameId}/next": {
+      "post": {
+        "operationId": "nextLiveGame",
+        "summary": "Étape suivante : révélation, classement, question suivante ou podium",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveGameIdPath"
+          }
+        ],
+        "description": "Animateur seulement (403). De la question à la révélation : après l’échéance ou quand tous ont répondu, sinon force (« Passer »), 409.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveNextRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vue de l’animateur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveHostView"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/games/{gameId}/cancel": {
+      "post": {
+        "operationId": "cancelLiveGame",
+        "summary": "Annuler la partie",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveGameIdPath"
+          }
+        ],
+        "description": "Animateur seulement (403). Rejouable.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vue de l’animateur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveHostView"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/games/{gameId}/answers": {
+      "post": {
+        "operationId": "answerLiveGame",
+        "summary": "Répondre à la question en cours",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveGameIdPath"
+          }
+        ],
+        "description": "Joueur inscrit non retiré ; question ouverte de ce numéro ; reçue au plus tard 1,5 s après l’échéance (horloge du serveur) ; une réponse par question (409, la même si clientId est rejoué). Ne dit jamais si la réponse est juste.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveAnswerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Réponse reçue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveAnswerReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/games/{gameId}/players/{playerId}/remove": {
+      "post": {
+        "operationId": "removeLivePlayer",
+        "summary": "Retirer un joueur de la partie",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveGameIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/LivePlayerIdPath"
+          }
+        ],
+        "description": "Animateur seulement. Ses réponses suivantes sont refusées ; il sort du classement.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vue de l’animateur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveHostView"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/live/games/{gameId}/results": {
+      "get": {
+        "operationId": "getLiveGameResults",
+        "summary": "Résultats d’une partie",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveGameIdPath"
+          }
+        ],
+        "description": "Animateur, professeurs du périmètre, administration : à tout moment ; joueur : à la fin (409 avant).",
+        "responses": {
+          "200": {
+            "description": "Résultats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveResults"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -18800,6 +19696,79 @@
           ]
         },
         "description": "EVO-126 : mine (par défaut, mes ressources personnelles et celles que j’ai partagées dans mon école actuelle) ou school (ressources de mon école, professeurs actifs de l’école ; 403 sinon)."
+      },
+      "LiveQuizIdPath": {
+        "name": "quizId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b"
+      },
+      "LiveGameIdPath": {
+        "name": "gameId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "7b2d3f4a-5c6e-4f70-9b8c-0d1e2f3a4b5c"
+      },
+      "LivePlayerIdPath": {
+        "name": "playerId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "8c3e4a5b-6d7f-4a81-8c9d-1e2f3a4b5c6d"
+      },
+      "LiveQuizScopeQuery": {
+        "name": "scope",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "mine",
+            "school"
+          ]
+        },
+        "description": "mine (défaut) : mes quiz, personnels et ceux que j’ai partagés ; school : quiz de mon école."
+      },
+      "LiveScopeKindQuery": {
+        "name": "scopeKind",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "class",
+            "school"
+          ]
+        }
+      },
+      "LiveScopeIdQuery": {
+        "name": "scopeId",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "LiveGameStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "active",
+            "finished",
+            "cancelled"
+          ]
+        }
       }
     },
     "responses": {
@@ -47385,6 +48354,1699 @@
             "items": {
               "$ref": "#/components/schemas/ResourceRevision"
             }
+          }
+        }
+      },
+      "LiveOption": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{1,8}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      },
+      "LiveQuestion": {
+        "type": "object",
+        "required": [
+          "kind",
+          "prompt",
+          "options",
+          "correctIds",
+          "seconds",
+          "points",
+          "explanation",
+          "sourceRef"
+        ],
+        "description": "Question d’un quiz, corrigé compris (éditeur du professeur seulement ; jamais servie à un joueur). Réponses a, b, c, d dans l’ordre ; vrai-faux : a « Vrai », b « Faux ». seconds null : durée du quiz.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "choice",
+              "true_false"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/LiveOption"
+            }
+          },
+          "correctIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "string"
+            }
+          },
+          "seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 5,
+            "maximum": 120
+          },
+          "points": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "double"
+            ]
+          },
+          "explanation": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "sourceRef": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "Origine d’une question proposée par LinguaKlar : vocabulary:, translation:, gender: (module/entrée du lexique) ou question: (leçon/question du cours)."
+          }
+        }
+      },
+      "LiveQuestionInput": {
+        "type": "object",
+        "required": [
+          "prompt",
+          "correctIds"
+        ],
+        "description": "Question envoyée par l’éditeur : identifiants de réponse libres (renumérotés a, b, c, d) ; options ignorées pour un vrai-faux (deux réponses : la première « Vrai »).",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "choice",
+              "true_false"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "options": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/LiveOption"
+            }
+          },
+          "correctIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "string"
+            }
+          },
+          "seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 5,
+            "maximum": 120
+          },
+          "points": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "double"
+            ]
+          },
+          "explanation": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "sourceRef": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          }
+        }
+      },
+      "LivePerson": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Nom complet ; « Ancien membre de l’école » pour un auteur parti ou effacé."
+          }
+        }
+      },
+      "LiveQuizSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "levelCode",
+          "source",
+          "questionCount",
+          "questionSeconds",
+          "shared",
+          "schoolId",
+          "author",
+          "updatedBy",
+          "createdAt",
+          "updatedAt",
+          "version",
+          "canEdit",
+          "canArchive",
+          "archivedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "generated"
+            ]
+          },
+          "questionCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "questionSeconds": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 120
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "Partagé avec l’école (EVO-126)."
+          },
+          "schoolId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/LivePerson"
+          },
+          "updatedBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LivePerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "canArchive": {
+            "type": "boolean"
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "LiveQuizDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "levelCode",
+          "source",
+          "questionCount",
+          "questionSeconds",
+          "shared",
+          "schoolId",
+          "author",
+          "updatedBy",
+          "createdAt",
+          "updatedAt",
+          "version",
+          "canEdit",
+          "canArchive",
+          "archivedAt",
+          "questions",
+          "released"
+        ],
+        "description": "Quiz avec ses questions et leur corrigé : auteur d’un quiz personnel, professeurs actifs de l’école d’un quiz partagé, administration (lecture seule). released : partage retiré par le principal, le quiz quitte sa vue.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "generated"
+            ]
+          },
+          "questionCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "questionSeconds": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 120
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "Partagé avec l’école (EVO-126)."
+          },
+          "schoolId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/LivePerson"
+          },
+          "updatedBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LivePerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "canArchive": {
+            "type": "boolean"
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "questions": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/LiveQuestion"
+            }
+          },
+          "released": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LiveQuizList": {
+        "type": "object",
+        "required": [
+          "scope",
+          "school",
+          "quizzes"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "mine",
+              "school"
+            ]
+          },
+          "school": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quizzes": {
+            "type": "array",
+            "maxItems": 300,
+            "items": {
+              "$ref": "#/components/schemas/LiveQuizSummary"
+            }
+          }
+        }
+      },
+      "LiveQuizCreate": {
+        "type": "object",
+        "required": [
+          "title",
+          "levelCode",
+          "questions"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "questionSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 5,
+            "maximum": 120
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/LiveQuestionInput"
+            }
+          },
+          "shareWithSchool": {
+            "type": "boolean",
+            "description": "Vrai par défaut pour un professeur membre actif d’une école."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "generated"
+            ]
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "LiveQuizUpdate": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version lue ; 409 si un autre professeur l’a modifiée depuis."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "questionSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 5,
+            "maximum": 120
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/LiveQuestionInput"
+            }
+          },
+          "shareWithSchool": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LiveQuizHistory": {
+        "type": "object",
+        "required": [
+          "quizId",
+          "revisions"
+        ],
+        "properties": {
+          "quizId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "revisions": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "required": [
+                "version",
+                "editedAt",
+                "editor",
+                "change",
+                "fields"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer"
+                },
+                "editedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "editor": {
+                  "$ref": "#/components/schemas/LivePerson"
+                },
+                "change": {
+                  "type": "string",
+                  "enum": [
+                    "created",
+                    "edited",
+                    "shared",
+                    "unshared",
+                    "archived",
+                    "restored",
+                    "duplicated"
+                  ]
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "title",
+                      "levelCode",
+                      "questionSeconds",
+                      "questions",
+                      "shared"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "LiveGenerateRequest": {
+        "type": "object",
+        "required": [
+          "levelCode"
+        ],
+        "properties": {
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "moduleIds": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            }
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 20,
+            "default": 10
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "vocabulary",
+                "translation",
+                "gender",
+                "grammar"
+              ]
+            }
+          },
+          "seed": {
+            "type": "integer",
+            "description": "Graine du tirage (même graine, même brouillon)."
+          }
+        }
+      },
+      "LiveGenerated": {
+        "type": "object",
+        "required": [
+          "questions",
+          "sources"
+        ],
+        "description": "Brouillon proposé par LinguaKlar, jamais enregistré d’office.",
+        "properties": {
+          "questions": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/LiveQuestion"
+            }
+          },
+          "sources": {
+            "type": "object",
+            "required": [
+              "versionId",
+              "levelCode",
+              "modules",
+              "counts",
+              "seed",
+              "requested",
+              "produced"
+            ],
+            "properties": {
+              "versionId": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "levelCode": {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              "modules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "title"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "counts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              },
+              "seed": {
+                "type": "integer"
+              },
+              "requested": {
+                "type": "integer"
+              },
+              "produced": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "LiveScope": {
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "levelCode"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "class",
+              "school"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "levelCode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "LiveScopeList": {
+        "type": "object",
+        "required": [
+          "scopes"
+        ],
+        "properties": {
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LiveScope"
+            }
+          }
+        }
+      },
+      "LiveGameCreate": {
+        "type": "object",
+        "required": [
+          "scope"
+        ],
+        "description": "quizId (quiz lisible et non archivé) ou questions (brouillon non enregistré, avec title et levelCode).",
+        "properties": {
+          "quizId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/LiveQuestionInput"
+            }
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "scope": {
+            "type": "object",
+            "required": [
+              "kind",
+              "id"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "class",
+                  "school"
+                ]
+              },
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            }
+          },
+          "questionSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 5,
+            "maximum": 120
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "LiveState": {
+        "type": "object",
+        "required": [
+          "seq",
+          "status",
+          "index",
+          "count",
+          "title",
+          "openedAt",
+          "deadline",
+          "serverTime",
+          "seconds",
+          "question",
+          "players",
+          "reveal",
+          "top",
+          "results"
+        ],
+        "description": "État public d’une partie (canal Realtime « live:<gameId> », événement « state », et vues de cette API) : jamais de corrigé avant la révélation. question : pendant la question et la révélation ; reveal : pendant la révélation ; top : 5 au classement, 3 au podium ; results : [points de la question, total, rang, juste (1/0)] par joueur, à partir de la révélation.",
+        "properties": {
+          "seq": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "question",
+              "reveal",
+              "leaderboard",
+              "finished",
+              "cancelled"
+            ]
+          },
+          "index": {
+            "type": "integer",
+            "minimum": -1
+          },
+          "count": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "openedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "seconds": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "prompt",
+                  "kind",
+                  "options",
+                  "points"
+                ],
+                "properties": {
+                  "prompt": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "choice",
+                      "true_false"
+                    ]
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/LiveOption"
+                    }
+                  },
+                  "points": {
+                    "type": "string",
+                    "enum": [
+                      "standard",
+                      "double"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "players": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reveal": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "correctIds",
+                  "distribution",
+                  "explanation",
+                  "answered"
+                ],
+                "properties": {
+                  "correctIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "distribution": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  },
+                  "explanation": {
+                    "type": "string"
+                  },
+                  "answered": {
+                    "type": "integer"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "top": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "required": [
+                "playerId",
+                "name",
+                "score",
+                "rank"
+              ],
+              "properties": {
+                "playerId": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "integer"
+                },
+                "rank": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "results": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "LivePlayerRow": {
+        "type": "object",
+        "required": [
+          "playerId",
+          "name",
+          "score",
+          "correct",
+          "rank",
+          "removed",
+          "joinedAt"
+        ],
+        "properties": {
+          "playerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "« Prénom I. » imposé."
+          },
+          "score": {
+            "type": "integer"
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "rank": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "removed": {
+            "type": "boolean"
+          },
+          "joinedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "LiveGameScope": {
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "class",
+              "school"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "levelCode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "LiveHostView": {
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "code",
+          "joinPath",
+          "title",
+          "levelCode",
+          "status",
+          "scope",
+          "questionCount",
+          "state",
+          "players",
+          "answered",
+          "activePlayers",
+          "maxPlayers",
+          "canControl",
+          "createdAt",
+          "startedAt",
+          "finishedAt",
+          "expiresAt"
+        ],
+        "description": "Vue de l’animateur (role host, canal « live-host:<gameId> » pour le nombre de réponses) ou d’un professeur du périmètre et de l’administration (role observer, lecture seule).",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "host",
+              "observer"
+            ]
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{6}$"
+          },
+          "joinPath": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse relative de la page « Rejoindre » avec le code (QR code)."
+          },
+          "title": {
+            "type": "string"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "question",
+              "reveal",
+              "leaderboard",
+              "finished",
+              "cancelled"
+            ]
+          },
+          "scope": {
+            "$ref": "#/components/schemas/LiveGameScope"
+          },
+          "questionCount": {
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/LiveState"
+          },
+          "players": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/LivePlayerRow"
+            }
+          },
+          "answered": {
+            "type": "integer",
+            "description": "Réponses reçues à la question en cours."
+          },
+          "activePlayers": {
+            "type": "integer"
+          },
+          "maxPlayers": {
+            "type": "integer"
+          },
+          "canControl": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LivePlayerView": {
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "title",
+          "levelCode",
+          "status",
+          "scope",
+          "questionCount",
+          "state",
+          "me"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "player"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "question",
+              "reveal",
+              "leaderboard",
+              "finished",
+              "cancelled"
+            ]
+          },
+          "scope": {
+            "$ref": "#/components/schemas/LiveGameScope"
+          },
+          "questionCount": {
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/LiveState"
+          },
+          "me": {
+            "type": "object",
+            "required": [
+              "playerId",
+              "name",
+              "score",
+              "correct",
+              "rank",
+              "removed",
+              "answered"
+            ],
+            "properties": {
+              "playerId": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "score": {
+                "type": "integer",
+                "description": "Points comptés jusqu’à la dernière révélation."
+              },
+              "correct": {
+                "type": "integer"
+              },
+              "rank": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "removed": {
+                "type": "boolean"
+              },
+              "answered": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "questionIndex",
+                      "optionId",
+                      "answeredAt"
+                    ],
+                    "properties": {
+                      "questionIndex": {
+                        "type": "integer"
+                      },
+                      "optionId": {
+                        "type": "string"
+                      },
+                      "answeredAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "LiveGameView": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/LiveHostView"
+          },
+          {
+            "$ref": "#/components/schemas/LivePlayerView"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "role"
+        }
+      },
+      "LiveCurrentGames": {
+        "type": "object",
+        "required": [
+          "games"
+        ],
+        "properties": {
+          "games": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title",
+                "levelCode",
+                "scopeKind",
+                "scopeName",
+                "status",
+                "code",
+                "joined",
+                "createdAt"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "levelCode": {
+                  "$ref": "#/components/schemas/LevelCode"
+                },
+                "scopeKind": {
+                  "type": "string",
+                  "enum": [
+                    "class",
+                    "school"
+                  ]
+                },
+                "scopeName": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "pattern": "^[0-9]{6}$"
+                },
+                "joined": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "LiveGameList": {
+        "type": "object",
+        "required": [
+          "games"
+        ],
+        "properties": {
+          "games": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title",
+                "levelCode",
+                "status",
+                "scope",
+                "code",
+                "mine",
+                "players",
+                "questionCount",
+                "createdAt",
+                "startedAt",
+                "finishedAt"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "levelCode": {
+                  "$ref": "#/components/schemas/LevelCode"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "scope": {
+                  "$ref": "#/components/schemas/LiveGameScope"
+                },
+                "code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "players": {
+                  "type": "integer"
+                },
+                "questionCount": {
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "startedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "finishedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "LiveJoinRequest": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 12
+          }
+        }
+      },
+      "LiveNextRequest": {
+        "type": "object",
+        "properties": {
+          "force": {
+            "type": "boolean",
+            "description": "« Passer » avant l’échéance."
+          }
+        }
+      },
+      "LiveAnswerRequest": {
+        "type": "object",
+        "required": [
+          "questionIndex",
+          "optionId"
+        ],
+        "properties": {
+          "questionIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 49
+          },
+          "optionId": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "LiveAnswerReceipt": {
+        "type": "object",
+        "required": [
+          "accepted",
+          "questionIndex",
+          "optionId",
+          "answeredAt"
+        ],
+        "description": "Réponse reçue, sans dire si elle est juste.",
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "questionIndex": {
+            "type": "integer"
+          },
+          "optionId": {
+            "type": "string"
+          },
+          "answeredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LiveResults": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "levelCode",
+          "status",
+          "scope",
+          "questionCount",
+          "createdAt",
+          "finishedAt",
+          "viewer",
+          "podium",
+          "players",
+          "questions",
+          "me"
+        ],
+        "description": "Animateur, professeurs du périmètre, administration : tous les joueurs et la répartition des réponses ; joueur (partie terminée) : son résultat, le podium et le corrigé avec sa réponse.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "status": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/LiveGameScope"
+          },
+          "questionCount": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "viewer": {
+            "type": "string",
+            "enum": [
+              "host",
+              "observer",
+              "player"
+            ]
+          },
+          "podium": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LivePlayerRow"
+            }
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LivePlayerRow"
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "index",
+                "prompt",
+                "kind",
+                "options",
+                "correctIds"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer"
+                },
+                "prompt": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "points": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LiveOption"
+                  }
+                },
+                "correctIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "distribution": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "answered": {
+                  "type": "integer"
+                },
+                "correct": {
+                  "type": "integer"
+                },
+                "myOptionId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "myPoints": {
+                  "type": "integer"
+                },
+                "myCorrect": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "me": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "score",
+                  "correct",
+                  "rank",
+                  "players",
+                  "removed"
+                ],
+                "properties": {
+                  "score": {
+                    "type": "integer"
+                  },
+                  "correct": {
+                    "type": "integer"
+                  },
+                  "rank": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "players": {
+                    "type": "integer"
+                  },
+                  "removed": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       }

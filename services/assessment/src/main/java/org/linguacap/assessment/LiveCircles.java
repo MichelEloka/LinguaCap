@@ -1,0 +1,51 @@
+package org.linguacap.assessment;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.linguacap.common.HttpError;
+import org.linguacap.common.ServiceClient;
+
+/**
+ * Appels du quiz en direct vers les autres services (sens déjà autorisés : Évaluations → Identités, Catalogue) :
+ * cercles du compte et membres d'une classe ou d'une école (routes internes d'Identités livrées par le lot A, §1.3),
+ * versions publiées et réserve de questions d'un cours (Catalogue, {@code QuizPoolResource}).
+ */
+@ApplicationScoped
+class LiveCircles {
+    @Inject ServiceClient services;
+    @ConfigProperty(name = "lingua.services.identity") String identityUrl;
+    @ConfigProperty(name = "lingua.services.catalogue") String catalogueUrl;
+
+    /** {@code { userId, role, school | null, classes: [...] }} : adhésions actives seulement. */
+    JsonNode circles(UUID userId) {
+        return services.request(identityUrl, "/v1/internal/identity/circles/" + userId, "GET", userId, null);
+    }
+
+    /** Membres d'une classe ou d'une école vus par le compte (403 non-membre, 404 inconnu, 409 école suspendue). */
+    JsonNode members(UUID viewerId, String kind, UUID id) {
+        return services.request(identityUrl, "/v1/internal/identity/circles/members", "POST", viewerId,
+                Map.of("viewerId", viewerId.toString(), "scope", Map.of("kind", kind, "id", id.toString())));
+    }
+
+    /** Version publiée (cours) d'un niveau d'allemand, ou 409. */
+    UUID publishedVersion(UUID actorId, String levelCode, String languageId) {
+        for (JsonNode track : services.request(catalogueUrl, "/v1/tracks", "GET", actorId, null)) {
+            if (levelCode.equals(track.path("levelCode").asText()) && languageId.equals(track.path("languageId").asText(languageId))) {
+                UUID id = LiveRules.uuid(track.path("versionId").asText(null));
+                if (id != null) return id;
+            }
+        }
+        throw HttpError.conflict("Aucun cours " + levelCode + " n’est publié : LinguaKlar ne peut pas encore proposer de quiz à ce niveau.");
+    }
+
+    /** Réserve de questions d'une version, limitée aux modules choisis (identifiants déjà vérifiés). */
+    JsonNode pool(UUID actorId, UUID versionId, java.util.List<String> modules) {
+        String query = modules.isEmpty() ? "" : "?modules=" + String.join(",", modules).toLowerCase(Locale.ROOT);
+        return services.request(catalogueUrl, "/v1/internal/tracks/" + versionId + "/quiz-pool" + query, "GET", actorId, null);
+    }
+}

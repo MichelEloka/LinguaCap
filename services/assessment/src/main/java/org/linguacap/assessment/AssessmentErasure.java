@@ -152,6 +152,8 @@ public class AssessmentErasure {
         counts.put("assessment.exam_certificates", update(connection, """
                 delete from assessment.exam_certificates where learner_id = ?
                 """, userId));
+        // Quiz en direct (EVO-122, EVO-126) : quiz personnels, joueur et réponses (E) ; quiz d'école et parties (G).
+        counts.putAll(LiveStore.erase(connection, userId));
         return counts;
     }
 
@@ -211,6 +213,8 @@ public class AssessmentErasure {
                 select self_assess, set_by_role, set_at
                 from assessment.practice_grading_settings where learner_id = ? limit ?
                 """, userId, List.of()));
+        // Quiz en direct (EVO-122) : quiz écrits, parties jouées (points, rang, réponses) et animées.
+        LiveStore.export(connection, json, userId, data);
         return data;
     }
 
