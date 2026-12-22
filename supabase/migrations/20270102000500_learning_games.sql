@@ -63,11 +63,13 @@ revoke all on learning.game_bests from public, anon, authenticated;
 -- Défi en différé : battre un score (target_score, celui de la manche de l'auteur ou un score choisi ; null : faire de
 -- son mieux) dans un jeu avant due_at (14 jours au plus). Élève : vers un camarade (scope learner) ou sa classe ;
 -- professeur : vers sa classe ou son école. Pas de texte libre. author_role : learner ou teacher (principal compris).
+-- author_name, scope_name et learner_name (participations) : noms figés au lancement (« Prénom I. » pour un élève).
 -- Sort à l'effacement : E pour l'auteur (ses défis et leurs participations).
 create table learning.challenges (
     id uuid primary key default gen_random_uuid(),
     author_id uuid not null,
     author_role text not null check (author_role in ('learner', 'teacher')),
+    author_name text not null default '' check (length(author_name) <= 160),
     game text not null check (game in ('match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence')),
     target_score integer check (target_score is null or target_score >= 0),
     author_round_id uuid,
@@ -96,6 +98,7 @@ revoke all on learning.challenges from public, anon, authenticated;
 create table learning.challenge_entries (
     challenge_id uuid not null references learning.challenges(id) on delete cascade,
     learner_id uuid not null,
+    learner_name text not null default '' check (length(learner_name) <= 160),
     status text not null default 'pending' check (status in ('pending', 'played', 'won', 'declined', 'expired')),
     best_score integer check (best_score >= 0),
     best_round_id uuid,

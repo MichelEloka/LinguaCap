@@ -1,0 +1,586 @@
+package org.linguacap.learning;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import java.security.SecureRandom;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+import org.jboss.logging.Logger;
+import org.linguacap.common.Actor;
+import org.linguacap.common.HttpError;
+import org.linguacap.common.IdentityClient;
+import org.linguacap.learning.CardRules.Content;
+import org.linguacap.learning.GameRules.Item;
+import org.linguacap.learning.GameStore.BestRow;
+import org.linguacap.learning.GameStore.ChallengeRow;
+import org.linguacap.learning.GameStore.DailyWord;
+import org.linguacap.learning.GameStore.EntryRow;
+import org.linguacap.learning.GameStore.RoundRow;
+
+/**
+ * Jeux de l'élève (EVO-121, EVO-123) : accueil des jeux, manches (ouverture, vérification d'une phrase, fin recalculée
+ * par le serveur, abandon), historique, mot mystère du jour. Le client n'envoie que ses réponses ; le score, les
+ * records et les défis sont décidés ici. Élèves seulement (403 sinon) ; contenu tiré des cours déjà vus (sources du jeu
+ * de cartes). Une manche trop rapide est gardée mais n'entre ni dans les records ni dans les défis.
+ */
+@Path("/v1/learning/games")
+@Produces(MediaType.APPLICATION_JSON)
+public class GameResource {
+    private static final Logger LOG = Logger.getLogger(GameResource.class);
+    static final String LEARNERS_ONLY = "Les jeux se jouent avec un compte élève.";
+    static final String ROUND_NOT_FOUND = "Manche introuvable.";
+    static final String EXPIRED = "Le temps de cette manche est écoulé : relancez une partie.";
+    private static final SecureRandom SEEDS = new SecureRandom();
+
+    @Inject Actor actor;
+    @Inject IdentityClient identities;
+    @Inject CardDeck decks;
+    @Inject GameStore store;
+    @Inject Circles circles;
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Accueil
+
+    /** Jeux, records (depuis toujours et de la semaine), parties du jour, mot mystère et défis en cours. */
+    @GET
+    public GamesOverview overview() {
+        UUID learnerId = actor.id();
+        JsonNode me = learner(learnerId);
+        String languageId = language(me);
+        Instant now = Instant.now();
+        Collection<Content> contents = contents(learnerId, languageId, now);
+        boolean memory = GameContent.memoryItems(contents, new Random(0)) != null;
+        boolean articles = GameContent.articleItems(contents, new Random(0)) != null;
+        boolean sentences = GameContent.sentenceItems(contents, new Random(0)) != null;
+        Circles.School school = Circles.fromProfile(learnerId, me).school();
+        UUID schoolId = school != null && school.active() && "learner".equals(school.role()) ? school.id() : null;
+        return store.read("read games", connection -> {
+            Map<String, BestRow> all = GameStore.bests(connection, learnerId, "all", GameRules.ALL_TIME);
+            Map<String, BestRow> week = GameStore.bests(connection, learnerId, "week", GameRules.periodStart("week", now));
+            Map<String, Integer> today = GameStore.playedToday(connection, learnerId, now);
+            boolean cards = GameContent.cardGamesOpen(GameStore.activeCards(connection, learnerId));
+            List<GameSummary> games = new ArrayList<>();
+            for (String game : GameRules.GAMES) {
+                boolean available = switch (game) {
+                    case GameRules.MEMORY -> memory;
+                    case GameRules.ARTICLES -> articles;
+                    case GameRules.SENTENCE -> sentences;
+                    case GameRules.MYSTERY -> true;
+                    default -> cards;
+                };
+                games.add(new GameSummary(game, available, available ? null : GameRules.LOCKED, best(all.get(game)),
+                        best(week.get(game)), today.getOrDefault(game, 0)));
+            }
+            RoundRow mystery = GameStore.mysteryToday(connection, learnerId, now);
+            int tries = mystery == null ? 0 : guesses(mystery).size();
+            boolean solved = mystery != null && mystery.finished() && mystery.score() != null && mystery.score() > 0;
+            return new GamesOverview(games, new MysterySummary(true, mystery != null && mystery.finished(), solved, tries),
+                    new ChallengeCounts(GameStore.receivedOpen(connection, learnerId, schoolId, now),
+                            GameStore.sentOpen(connection, learnerId, now)));
+        });
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Manches
+
+    /**
+     * Ouvre une manche (201 ; 200 et la même manche si clientId est rejoué). Jeux de cartes : cardIds, 2 à 50 cartes de
+     * l'élève. challengeId : défi relevé (ouvert, adressé à l'élève, même jeu). 409 si le contenu ne suffit pas.
+     */
+    @POST
+    @Path("/{game}/rounds")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response start(@PathParam("game") String gameValue, StartRequest request) {
+        UUID learnerId = actor.id();
+        String game = GameRules.roundGame(gameValue);
+        if (request == null) throw HttpError.badRequest("Indiquez clientId.");
+        UUID clientId = required(request.clientId(), "clientId invalide.");
+        JsonNode me = learner(learnerId);
+        String languageId = language(me);
+        Instant now = Instant.now();
+        RoundRow existing = store.read("read round", connection -> GameStore.roundByClient(connection, learnerId, clientId));
+        if (existing != null) {
+            if (!existing.game().equals(game)) throw HttpError.conflict("Cet identifiant de manche a déjà servi pour un autre jeu.");
+            return Response.ok(view(existing, now)).build();
+        }
+        UUID challengeId = request.challengeId() == null ? null : required(request.challengeId(), ChallengeRules.NOT_FOUND);
+        if (challengeId != null) {
+            store.read("read challenge", connection -> playable(connection, learnerId, me, challengeId, game, now));
+        }
+        long seed = SEEDS.nextLong();
+        List<Item> items = items(learnerId, languageId, game, request.cardIds(), seed, now);
+        boolean[] created = {false};
+        RoundRow round = store.transaction("start round", connection -> {
+            GameStore.lock(connection, learnerId);
+            RoundRow again = GameStore.roundByClient(connection, learnerId, clientId);
+            if (again != null) return again;
+            GameStore.purge(connection, learnerId, now);
+            created[0] = true;
+            return GameStore.insertRound(connection, learnerId, game, languageId, challengeId, null, seed, items, now,
+                    GameRules.expiresAt(game, now), clientId);
+        });
+        return Response.status(created[0] ? Response.Status.CREATED : Response.Status.OK).entity(view(round, now)).build();
+    }
+
+    /** Phrase en désordre : vérifie une phrase (2 essais) ; solution donnée après le second essai manqué. */
+    @POST
+    @Path("/rounds/{roundId}/answers")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public SentenceCheck answer(@PathParam("roundId") String roundValue, SentenceAnswer request) {
+        UUID learnerId = actor.id();
+        UUID roundId = required(roundValue, ROUND_NOT_FOUND);
+        if (request == null || request.itemId() == null) throw HttpError.badRequest("Indiquez la phrase (itemId) et l’ordre des mots.");
+        Instant now = Instant.now();
+        Object[] outcome = store.transaction("check sentence", connection -> {
+            RoundRow round = mine(connection, roundId, learnerId);
+            if (!GameRules.SENTENCE.equals(round.game())) throw HttpError.conflict("Cette manche ne se vérifie pas phrase par phrase.");
+            if (!round.open()) throw HttpError.conflict("Cette manche est terminée.");
+            if (now.isAfter(round.expiresAt().toInstant())) {
+                GameStore.setStatus(connection, roundId, "void", now);
+                return new Object[] {null};
+            }
+            Item item = round.items().stream().filter(candidate -> candidate.id().equals(request.itemId())).findFirst()
+                    .orElseThrow(() -> HttpError.notFound("Phrase introuvable."));
+            ObjectNode answers = round.answers() != null && round.answers().isObject() ? (ObjectNode) round.answers().deepCopy()
+                    : GameStore.JSON.createObjectNode();
+            ObjectNode attempts = answers.has("attempts") && answers.get("attempts").isObject()
+                    ? (ObjectNode) answers.get("attempts") : answers.putObject("attempts");
+            ArrayNode list = attempts.has(item.id()) && attempts.get(item.id()).isArray()
+                    ? (ArrayNode) attempts.get(item.id()) : attempts.putArray(item.id());
+            boolean solved = false;
+            for (JsonNode attempt : list) solved |= attempt.path("correct").asBoolean(false);
+            if (solved || list.size() >= GameRules.SENTENCE_ATTEMPTS) throw HttpError.conflict("Cette phrase est déjà corrigée.");
+            boolean correct = GameRules.sentenceCorrect(item, request.order());
+            list.addObject().put("correct", correct).put("atMs", Duration.between(round.startedAt().toInstant(), now).toMillis());
+            GameStore.saveAnswers(connection, roundId, answers);
+            int left = correct ? 0 : GameRules.SENTENCE_ATTEMPTS - list.size();
+            return new Object[] {new SentenceCheck(correct, left, !correct && left == 0 ? item.sentence() : null)};
+        });
+        if (outcome[0] == null) throw HttpError.conflict(EXPIRED);
+        return (SentenceCheck) outcome[0];
+    }
+
+    /**
+     * Fin d'une manche : score recalculé à partir des réponses (jamais d'un score envoyé), records, défi. Rejouable : la
+     * même réponse revient. 409 pour une manche abandonnée ou échue.
+     */
+    @POST
+    @Path("/rounds/{roundId}/finish")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public GameResult finish(@PathParam("roundId") String roundValue, FinishRequest request) {
+        UUID learnerId = actor.id();
+        UUID roundId = required(roundValue, ROUND_NOT_FOUND);
+        if (request == null) throw HttpError.badRequest("Indiquez vos réponses (answers).");
+        if (request.clientId() != null) required(request.clientId(), "clientId invalide.");
+        String name = Circles.shortName(learner(learnerId).path("displayName").asText(""));
+        Instant now = Instant.now();
+        GameResult[] result = store.transaction("finish round", connection -> {
+            RoundRow round = mine(connection, roundId, learnerId);
+            if (round.finished()) return new GameResult[] {stored(round)};
+            if (!round.open()) throw HttpError.conflict("Cette manche a été abandonnée.");
+            if (GameRules.MYSTERY.equals(round.game())) throw HttpError.conflict("Le mot mystère se termine tout seul.");
+            if (now.isAfter(round.expiresAt().toInstant())) {
+                GameStore.setStatus(connection, roundId, "void", now);
+                return new GameResult[] {null};
+            }
+            long elapsed = Duration.between(round.startedAt().toInstant(), now).toMillis();
+            GameRules.Outcome outcome = GameRules.SENTENCE.equals(round.game())
+                    ? GameRules.sentenceOutcome(round.items(), round.answers(), request.durationMs(), elapsed)
+                    : GameRules.score(round.game(), round.items(), request.answers(), request.durationMs(), elapsed);
+            JsonNode answers = GameRules.SENTENCE.equals(round.game()) ? round.answers()
+                    : GameStore.JSON.valueToTree(request.answers() == null ? List.of() : request.answers());
+            return new GameResult[] {complete(connection, round, outcome, answers, name, now)};
+        });
+        if (result[0] == null) throw HttpError.conflict(EXPIRED);
+        return result[0];
+    }
+
+    /** Abandon d'une manche ouverte (sans effet sur une manche close). */
+    @POST
+    @Path("/rounds/{roundId}/abandon")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response abandon(@PathParam("roundId") String roundValue, JsonNode body) {
+        UUID learnerId = actor.id();
+        UUID roundId = required(roundValue, ROUND_NOT_FOUND);
+        Instant now = Instant.now();
+        store.transaction("abandon round", connection -> {
+            RoundRow round = mine(connection, roundId, learnerId);
+            if (round.open()) GameStore.setStatus(connection, roundId, "abandoned", now);
+            return null;
+        });
+        return Response.noContent().build();
+    }
+
+    /** Dernières manches terminées (20 par défaut, 50 au plus), d'un jeu ou de tous. */
+    @GET
+    @Path("/history")
+    public GameHistory history(@QueryParam("game") String gameValue, @QueryParam("limit") String limitValue) {
+        UUID learnerId = actor.id();
+        learner(learnerId);
+        String game = gameValue == null || gameValue.isBlank() ? null : GameRules.game(gameValue);
+        int limit = CardRules.limit(limitValue, false);
+        List<RoundRow> rounds = store.read("read game history", connection -> GameStore.history(connection, learnerId, game, limit));
+        return new GameHistory(rounds.stream().map(round -> new PlayedRound(round.id(), round.game(), round.score(),
+                round.maxScore(), round.correct(), round.total(), round.durationMs(), text(round.finishedAt()), round.flags(),
+                round.challengeId())).toList());
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Mot mystère du jour
+
+    /** Mot du jour de l'élève (celui de son école, sinon le sien) : la manche se crée seule ; solution à la fin. */
+    @GET
+    @Path("/mystery/today")
+    public MysteryState mystery() {
+        UUID learnerId = actor.id();
+        JsonNode me = learner(learnerId);
+        Today today = today(learnerId, language(me), Instant.now());
+        return state(today.round(), today.word());
+    }
+
+    /** Un essai, vérifié par le serveur ; 400 pour une longueur ou des caractères refusés ; 409 si le jour est joué. */
+    @POST
+    @Path("/mystery/guesses")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public MysteryState guess(GuessRequest request) {
+        UUID learnerId = actor.id();
+        JsonNode me = learner(learnerId);
+        if (request == null || request.guess() == null) throw HttpError.badRequest("Proposez un mot (guess).");
+        Instant now = Instant.now();
+        Today today = today(learnerId, language(me), now);
+        DailyWord word = today.word();
+        String guess = MysteryRules.guess(request.guess(), word.length());
+        String name = Circles.shortName(me.path("displayName").asText(""));
+        RoundRow round = store.transaction("guess mystery", connection -> {
+            RoundRow current = mine(connection, today.round().id(), learnerId);
+            if (!current.open()) throw HttpError.conflict("Le mot du jour est déjà joué : revenez demain.");
+            List<String> guesses = new ArrayList<>(guesses(current));
+            guesses.add(guess);
+            ObjectNode answers = GameStore.JSON.createObjectNode();
+            ArrayNode list = answers.putArray("guesses");
+            guesses.forEach(list::add);
+            boolean solved = guess.equals(word.word());
+            if (!solved && guesses.size() < MysteryRules.MAX_TRIES) {
+                GameStore.saveAnswers(connection, current.id(), answers);
+            } else {
+                long elapsed = Duration.between(current.startedAt().toInstant(), now).toMillis();
+                int score = MysteryRules.score(guesses.size(), solved);
+                GameRules.Outcome outcome = new GameRules.Outcome(score, 600, solved ? 1 : 0, 1,
+                        Math.min(GameRules.MAX_DURATION_MS, Math.max(0, elapsed)), List.of(),
+                        List.of(new GameRules.Detail("w", solved, solved ? null : word.word())));
+                complete(connection, current, outcome, answers, name, now);
+            }
+            return GameStore.lockRound(connection, current.id());
+        });
+        return state(round, word);
+    }
+
+    private record Today(DailyWord word, RoundRow round) {}
+
+    /** Mot du jour du périmètre de l'élève (fixé à la première demande) et sa manche (créée au premier passage). */
+    private Today today(UUID learnerId, String languageId, Instant now) {
+        LocalDate day = CardRules.day(now);
+        Circles.Circle circle = circles.circle(learnerId);
+        Circles.School school = circle.school();
+        boolean inSchool = school != null && school.active() && "learner".equals(school.role());
+        String scopeKind = inSchool ? "school" : "learner";
+        UUID scopeId = inSchool ? school.id() : learnerId;
+        DailyWord word = store.read("read daily word", connection -> GameStore.dailyWord(connection, scopeKind, scopeId, day));
+        if (word == null) {
+            MysteryRules.Candidate candidate = choose(learnerId, languageId, inSchool ? school.id() : null, scopeId, day, now);
+            word = store.transaction("fix daily word",
+                    connection -> GameStore.fixDailyWord(connection, scopeKind, scopeId, day, languageId, candidate));
+        }
+        DailyWord fixed = word;
+        RoundRow round = store.transaction("open mystery", connection -> {
+            GameStore.lock(connection, learnerId);
+            RoundRow existing = GameStore.mysteryRound(connection, learnerId, fixed.id());
+            if (existing != null) return existing;
+            Instant midnight = CardRules.dayStart(day.plusDays(1)).toInstant();
+            return GameStore.insertRound(connection, learnerId, GameRules.MYSTERY, languageId, null, fixed.id(), 0,
+                    List.of(new Item("w", fixed.word(), fixed.article(), fixed.translation(), null, null, null, null, null,
+                            null, null)), now, midnight.isAfter(now) ? midnight : now.plusSeconds(60), UUID.randomUUID());
+        });
+        return new Today(fixed, round);
+    }
+
+    /**
+     * Tirage du mot : école, entrées présentes chez au moins la moitié de ses élèves ; élève sans école, ses propres
+     * mots ; repli, premiers modules A1 publiés puis la liste fixe.
+     */
+    private MysteryRules.Candidate choose(UUID learnerId, String languageId, UUID schoolId, UUID scopeId, LocalDate day,
+                                          Instant now) {
+        List<MysteryRules.Candidate> candidates = new ArrayList<>();
+        try {
+            if (schoolId != null) {
+                List<UUID> learners = circles.schoolMembersOrEmpty(learnerId, schoolId).stream()
+                        .filter(member -> "learner".equals(member.role())).map(Circles.Member::id).toList();
+                Map<String, Integer> counts = store.read("read school words",
+                        connection -> GameStore.lexiconCounts(connection, learners, languageId));
+                List<String> pool = MysteryRules.schoolPool(counts, learners.size());
+                if (!pool.isEmpty()) decks.lexicon(learnerId, languageId, pool).values().forEach(content -> candidates.add(candidate(content)));
+            } else {
+                contents(learnerId, languageId, now).forEach(content -> candidates.add(candidate(content)));
+            }
+            MysteryRules.Candidate picked = MysteryRules.pick(candidates, scopeId, day);
+            if (picked != null) return picked;
+            List<MysteryRules.Candidate> first = decks.firstModules(learnerId, languageId, "A1", 3).stream()
+                    .map(GameResource::candidate).toList();
+            picked = MysteryRules.pick(first, scopeId, day);
+            if (picked != null) return picked;
+        } catch (WebApplicationException error) {
+            LOG.warnf("Mystery word sources unavailable (HTTP %d): fallback list", error.getResponse().getStatus());
+        }
+        return MysteryRules.pick(MysteryRules.FALLBACK, scopeId, day);
+    }
+
+    private static MysteryRules.Candidate candidate(Content content) {
+        return new MysteryRules.Candidate(content.kind() + ":" + content.ref(), content.word(), content.article(),
+                content.translation());
+    }
+
+    private MysteryState state(RoundRow round, DailyWord word) {
+        List<MysteryRules.Guess> guesses = new ArrayList<>();
+        boolean solved = false;
+        for (String guess : guesses(round)) {
+            guesses.add(new MysteryRules.Guess(guess, MysteryRules.feedback(guess, word.word())));
+            solved |= guess.equals(word.word());
+        }
+        boolean finished = !round.open();
+        return new MysteryState(word.day().toString(), word.scopeKind(), word.length(), MysteryRules.MAX_TRIES, guesses,
+                solved, finished, finished ? word.word() : null, finished ? word.article() : null,
+                finished ? word.translation() : null, finished ? round.score() : null, round.id());
+    }
+
+    private static List<String> guesses(RoundRow round) {
+        List<String> list = new ArrayList<>();
+        if (round.answers() != null) round.answers().path("guesses").forEach(node -> list.add(node.asText()));
+        return list;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Commun
+
+    /**
+     * Fin commune : manche enregistrée, records (manche ni trop rapide ni annulée : depuis toujours, semaine, jour),
+     * participation au défi et événement « défi battu » la première fois que le score dépasse l'objectif.
+     */
+    static GameResult complete(Connection connection, RoundRow round, GameRules.Outcome outcome, JsonNode answers,
+                               String learnerName, Instant now) throws SQLException {
+        boolean counted = !outcome.flags().contains(GameRules.TOO_FAST);
+        UUID learnerId = round.learnerId();
+        BestRow previous = GameStore.best(connection, learnerId, round.game(), "all", GameRules.ALL_TIME);
+        boolean personalBest = false;
+        Integer weekBest;
+        if (counted) {
+            BestRow all = GameStore.offer(connection, learnerId, round.game(), "all", GameRules.ALL_TIME, outcome.score(),
+                    outcome.durationMs(), round.id(), now);
+            personalBest = all.roundId().equals(round.id());
+            weekBest = GameStore.offer(connection, learnerId, round.game(), "week", GameRules.periodStart("week", now),
+                    outcome.score(), outcome.durationMs(), round.id(), now).score();
+            GameStore.offer(connection, learnerId, round.game(), "day", GameRules.periodStart("day", now), outcome.score(),
+                    outcome.durationMs(), round.id(), now);
+        } else {
+            BestRow week = GameStore.best(connection, learnerId, round.game(), "week", GameRules.periodStart("week", now));
+            weekBest = week == null ? null : week.score();
+        }
+        ChallengeOutcome challenge = null;
+        if (round.challengeId() != null) {
+            ChallengeRow row = GameStore.challenge(connection, round.challengeId(), true);
+            if (row != null) {
+                EntryRow before = GameStore.entry(connection, row.id(), learnerId, true);
+                String status = before == null ? ChallengeRules.PENDING : before.status();
+                if (counted && ChallengeRules.open(row.status(), row.dueAt(), now)
+                        && (before == null || !ChallengeRules.DECLINED.equals(before.status()))) {
+                    EntryRow after = GameStore.play(connection, row, learnerId, learnerName, outcome.score(), round.id(), now);
+                    status = after.status();
+                    if (ChallengeRules.WON.equals(after.status()) && (before == null || !ChallengeRules.WON.equals(before.status()))) {
+                        ObjectNode data = GameStore.JSON.createObjectNode().put("game", row.game())
+                                .put("authorId", row.authorId().toString()).put("learnerName", learnerName)
+                                .put("score", outcome.score());
+                        if (row.targetScore() != null) data.put("targetScore", row.targetScore());
+                        GameStore.emit(connection, "learning.challenge_beaten", row.id(), learnerId, data);
+                    }
+                }
+                challenge = new ChallengeOutcome(row.id(), status, row.targetScore(),
+                        counted && row.targetScore() != null && outcome.score() > row.targetScore());
+            }
+        }
+        GameResult result = new GameResult(round.id(), round.game(), outcome.score(), outcome.maxScore(), outcome.correct(),
+                outcome.total(), outcome.durationMs(), outcome.flags(), personalBest,
+                previous == null ? null : previous.score(), weekBest, outcome.details(), challenge);
+        GameStore.finish(connection, round.id(), outcome, answers, GameStore.JSON.valueToTree(result), now);
+        return result;
+    }
+
+    private static GameResult stored(RoundRow round) {
+        try {
+            return GameStore.JSON.treeToValue(round.result(), GameResult.class);
+        } catch (JsonProcessingException | IllegalArgumentException error) {
+            throw HttpError.unavailable("Les jeux sont temporairement indisponibles.");
+        }
+    }
+
+    /** Défi jouable par l'élève : ouvert, même jeu, adressé à lui (ou à son école) et pas refusé ; 404 sinon. */
+    private Void playable(Connection connection, UUID learnerId, JsonNode me, UUID challengeId, String game, Instant now)
+            throws SQLException {
+        ChallengeRow challenge = GameStore.challenge(connection, challengeId, false);
+        if (challenge == null) throw HttpError.notFound(ChallengeRules.NOT_FOUND);
+        if (challenge.authorId().equals(learnerId)) {
+            throw HttpError.conflict("Vous avez lancé ce défi : ce sont vos camarades qui le relèvent.");
+        }
+        EntryRow entry = GameStore.entry(connection, challengeId, learnerId, false);
+        Circles.School school = Circles.fromProfile(learnerId, me).school();
+        boolean schoolWide = ChallengeRules.SCHOOL.equals(challenge.scopeKind()) && school != null
+                && school.id().equals(challenge.schoolId()) && "learner".equals(school.role());
+        if (entry == null && !schoolWide) throw HttpError.notFound(ChallengeRules.NOT_FOUND);
+        if (!ChallengeRules.open(challenge.status(), challenge.dueAt(), now)) throw HttpError.conflict(ChallengeRules.CLOSED);
+        if (entry != null && ChallengeRules.DECLINED.equals(entry.status())) {
+            throw HttpError.conflict(ChallengeRules.DECLINED_ALREADY);
+        }
+        if (!challenge.game().equals(game)) throw HttpError.conflict("Ce défi se joue à un autre jeu.");
+        return null;
+    }
+
+    /** Éléments d'une manche tirés des cours vus (409 si le contenu ne suffit pas). */
+    private List<Item> items(UUID learnerId, String languageId, String game, List<String> cardIds, long seed, Instant now) {
+        Random random = new Random(seed);
+        if (GameRules.CARD_GAMES.contains(game)) {
+            CardDeck.Deck deck = decks.deck(learnerId, languageId, now, false);
+            return GameContent.cardItems(game, cardIds, deck.cards(), deck.contents());
+        }
+        if (cardIds != null && !cardIds.isEmpty()) throw HttpError.badRequest("cardIds ne sert qu’aux jeux de cartes.");
+        Collection<Content> contents = contents(learnerId, languageId, now);
+        List<Item> items = switch (game) {
+            case GameRules.MEMORY -> GameContent.memoryItems(contents, random);
+            case GameRules.ARTICLES -> GameContent.articleItems(contents, random);
+            default -> GameContent.sentenceItems(contents, random);
+        };
+        if (items == null) throw HttpError.conflict(GameRules.LOCKED);
+        return items;
+    }
+
+    /** Sources du jeu de cartes de l'élève (lexique des modules commencés, mots du carnet) ; vide sans catalogue. */
+    private Collection<Content> contents(UUID learnerId, String languageId, Instant now) {
+        CardDeck.Deck deck = decks.deck(learnerId, languageId, now, false);
+        return deck.contents() == null ? List.of() : deck.contents().values();
+    }
+
+    private GameRound view(RoundRow round, Instant now) {
+        RoundChallenge challenge = null;
+        if (round.challengeId() != null) {
+            ChallengeRow row = store.read("read challenge", connection -> GameStore.challenge(connection, round.challengeId(), false));
+            if (row != null) challenge = new RoundChallenge(row.id(), row.targetScore());
+        }
+        return new GameRound(round.id(), round.game(), round.status(), text(round.startedAt()), text(round.expiresAt()),
+                GameRules.timeLimitSeconds(round.game()), CardRules.utc(now).toString(),
+                round.items().stream().map(item -> GameRules.view(round.game(), item)).toList(),
+                GameRules.rules(round.game(), round.items().size()), challenge);
+    }
+
+    private static RoundRow mine(Connection connection, UUID roundId, UUID learnerId) throws SQLException {
+        RoundRow round = GameStore.lockRound(connection, roundId);
+        if (round == null || !round.learnerId().equals(learnerId)) throw HttpError.notFound(ROUND_NOT_FOUND);
+        return round;
+    }
+
+    private JsonNode learner(UUID learnerId) {
+        JsonNode me = identities.current(learnerId);
+        if (!"learner".equals(me.path("role").asText())) throw HttpError.forbidden(LEARNERS_ONLY);
+        return me;
+    }
+
+    private static String language(JsonNode me) {
+        String languageId = LibraryContent.nullable(me.path("languageId"));
+        return languageId == null ? LibraryContent.LEGACY_LANGUAGE : languageId;
+    }
+
+    private static Best best(BestRow row) {
+        return row == null ? null : new Best(row.score(), text(row.achievedAt()));
+    }
+
+    static UUID required(String value, String message) {
+        UUID id = ChallengeRules.uuid(value);
+        if (id == null) throw HttpError.badRequest(message);
+        return id;
+    }
+
+    private static String text(java.time.OffsetDateTime value) {
+        return value == null ? null : value.toString();
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Formes
+
+    public record Best(int score, String at) {}
+
+    /** reason : pourquoi le jeu n'est pas encore ouvert (null s'il l'est) ; todayPlayed : parties terminées aujourd'hui. */
+    public record GameSummary(String game, boolean available, String reason, Best best, Best weekBest, int todayPlayed) {}
+
+    public record MysterySummary(boolean available, boolean done, boolean solved, int tries) {}
+
+    /** received : défis à relever ; sent : défis lancés encore ouverts. */
+    public record ChallengeCounts(int received, int sent) {}
+
+    public record GamesOverview(List<GameSummary> games, MysterySummary mystery, ChallengeCounts challenges) {}
+
+    public record StartRequest(String clientId, String challengeId, List<String> cardIds) {}
+
+    public record RoundChallenge(UUID challengeId, Integer targetScore) {}
+
+    /** Manche ouverte : éléments vus par le joueur (jamais le corrigé), règles, heure du serveur. */
+    public record GameRound(UUID id, String game, String status, String startedAt, String expiresAt,
+                            Integer timeLimitSeconds, String serverTime, List<GameRules.ItemView> items,
+                            GameRules.RulesView rules, RoundChallenge challenge) {}
+
+    public record SentenceAnswer(String itemId, List<String> order) {}
+
+    public record SentenceCheck(boolean correct, int attemptsLeft, String solution) {}
+
+    public record FinishRequest(List<GameRules.Answer> answers, Long durationMs, String clientId) {}
+
+    /** status : état de la participation (pending, played, won…) ; beaten : ce score bat l'objectif. */
+    public record ChallengeOutcome(UUID challengeId, String status, Integer targetScore, boolean beaten) {}
+
+    /**
+     * Résultat recalculé : personalBest (nouveau record depuis toujours), previousBest (record d'avant), weekBest
+     * (record de la semaine après la manche), flags (too_fast, late, clock), correction par élément.
+     */
+    public record GameResult(UUID roundId, String game, int score, int maxScore, int correct, int total, long durationMs,
+                             List<String> flags, boolean personalBest, Integer previousBest, Integer weekBest,
+                             List<GameRules.Detail> details, ChallengeOutcome challenge) {}
+
+    public record PlayedRound(UUID id, String game, Integer score, Integer maxScore, Integer correct, Integer total,
+                              Integer durationMs, String finishedAt, List<String> flags, UUID challengeId) {}
+
+    public record GameHistory(List<PlayedRound> rounds) {}
+
+    public record GuessRequest(String guess) {}
+
+    /** Mot mystère : solution, article, traduction et score servis seulement à la fin (finished). */
+    public record MysteryState(String day, String scope, int length, int maxTries, List<MysteryRules.Guess> guesses,
+                               boolean solved, boolean finished, String solution, String article, String translation,
+                               Integer score, UUID roundId) {}
+}

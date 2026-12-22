@@ -164,6 +164,60 @@ class CardDeck {
                 CardRules.streak(snapshot.days(), CardRules.day(now)));
     }
 
+    /**
+     * Contenus du lexique des références données (« A1/module/entrée »), lus dans les versions publiées de la langue
+     * (mot mystère d'une école, EVO-123) ; une référence absente du catalogue est ignorée.
+     */
+    Map<String, Content> lexicon(UUID callerId, String languageId, Collection<String> refs) {
+        Map<String, List<UUID>> candidates = candidates(services.request(catalogueUrl, "/v1/tracks", "GET", callerId, null),
+                languageId, List.of());
+        Set<ModuleKey> keys = new LinkedHashSet<>();
+        for (String ref : refs) {
+            String[] parts = ref.split("/");
+            if (parts.length == 3) keys.add(new ModuleKey(parts[0], parts[1]));
+        }
+        List<Located> located = new ArrayList<>();
+        for (ModuleKey key : keys) {
+            Located place = locate(callerId, key, candidates.getOrDefault(key.levelCode(), List.of()));
+            if (place != null) located.add(place);
+        }
+        Set<String> wanted = Set.copyOf(refs);
+        Map<String, Content> contents = new LinkedHashMap<>();
+        for (Content content : contents(callerId, located)) {
+            if (wanted.contains(content.ref())) contents.put(content.ref(), content);
+        }
+        return contents;
+    }
+
+    /** Lexique des premiers modules d'un niveau publié de la langue (repli du mot mystère), dans l'ordre du cours. */
+    List<Content> firstModules(UUID callerId, String languageId, String levelCode, int count) {
+        Map<String, List<UUID>> candidates = candidates(services.request(catalogueUrl, "/v1/tracks", "GET", callerId, null),
+                languageId, List.of());
+        List<UUID> versions = candidates.getOrDefault(levelCode, List.of());
+        if (versions.isEmpty()) return List.of();
+        JsonNode structure = structure(callerId, versions.get(0));
+        if (structure == null) return List.of();
+        List<JsonNode> modules = new ArrayList<>();
+        structure.path("modules").forEach(modules::add);
+        modules.sort(java.util.Comparator.comparingInt(module -> module.path("position").asInt()));
+        List<Located> located = new ArrayList<>();
+        for (JsonNode module : modules.subList(0, Math.min(count, modules.size()))) {
+            located.add(new Located(versions.get(0), levelCode, module.path("id").asText(), module.path("position").asInt(),
+                    module.path("title").asText("")));
+        }
+        return contents(callerId, located);
+    }
+
+    private List<Content> contents(UUID callerId, List<Located> located) {
+        Map<String, JsonNode> vocabularies = lexicons.vocabularies(callerId, located.stream()
+                .map(place -> new ModuleRef(place.versionId(), place.moduleId())).toList());
+        List<Content> contents = new ArrayList<>();
+        for (Located place : located) {
+            contents.addAll(lexiconContents(place, vocabularies.get(new ModuleRef(place.versionId(), place.moduleId()).key())));
+        }
+        return contents;
+    }
+
     /** Réglages de l'élève ; sans ligne, les réglages par défaut de son niveau le plus avancé. */
     static Settings effective(CardStore.Snapshot snapshot) {
         if (snapshot.settings() != null) return snapshot.settings();

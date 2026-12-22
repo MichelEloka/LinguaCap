@@ -1,0 +1,308 @@
+package org.linguacap.learning;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.BooleanNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
+import jakarta.ws.rs.WebApplicationException;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.linguacap.learning.CardRules.Content;
+import org.linguacap.learning.GameRules.Answer;
+import org.linguacap.learning.GameRules.Item;
+import org.linguacap.learning.GameRules.Outcome;
+
+/**
+ * Notation recalculée des jeux (EVO-121, EVO-123) : chaque formule, bornes de temps, réponses tardives et doublons,
+ * manche trop rapide, rejeu de Paires, tolérance de frappe sur les cas partagés avec l'interface
+ * (contracts/typing-tolerance.json), contenus des manches et vue du joueur sans corrigé.
+ */
+class GameRulesTest {
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private static List<Item> cards(int count) {
+        List<Item> items = new ArrayList<>();
+        for (int index = 0; index < count; index++) {
+            items.add(Item.card("c" + index, "Wort" + index, index % 2 == 0 ? "das" : null, "mot " + index, "word " + index,
+                    index % 2 == 0 ? "noun" : "verb", "meaning"));
+        }
+        return items;
+    }
+
+    private static Answer answer(String itemId, JsonNode value, long atMs) {
+        return new Answer(itemId, value, null, atMs);
+    }
+
+    private static int status(org.junit.jupiter.api.function.Executable action) {
+        return assertThrows(WebApplicationException.class, action).getResponse().getStatus();
+    }
+
+    @Test
+    void associerEtEcouteDonnentDixPointsParBonneReponse() {
+        List<Item> items = cards(4);
+        List<Answer> answers = List.of(answer("c0", TextNode.valueOf("c0"), 1000), answer("c1", TextNode.valueOf("c2"), 2000),
+                answer("c2", TextNode.valueOf("c2"), 3000));
+        Outcome match = GameRules.score(GameRules.MATCH, items, answers, 4000L, 5000);
+        assertEquals(20, match.score());
+        assertEquals(40, match.maxScore());
+        assertEquals(2, match.correct());
+        assertEquals(4, match.total());
+        assertEquals("mot 3", match.details().get(3).expected(), "élément sans réponse : faux, avec sa réponse");
+        Outcome listening = GameRules.score(GameRules.LISTENING, items, List.of(answer("c0", TextNode.valueOf(" Mot 0 "), 900),
+                answer("c1", TextNode.valueOf("word 1"), 1900), answer("c2", TextNode.valueOf("mot 3"), 2900)), 3000L, 3000);
+        assertEquals(20, listening.score(), "traduction française ou anglaise (EVO-070), casse et espaces ignorés");
+    }
+
+    @Test
+    void ecrireLeMotDonneDixPourExactEtCinqPourPresque() {
+        List<Item> items = List.of(Item.card("k", "Kopf", "der", "la tête", null, "noun", "meaning"),
+                Item.card("m", "Mädchen", "das", "la fille", null, "noun", "recall"),
+                Item.card("g", "gehen", null, "aller", null, "verb", "meaning"));
+        Outcome outcome = GameRules.score(GameRules.TYPING, items, List.of(answer("k", TextNode.valueOf("der Kopf"), 3000),
+                answer("m", TextNode.valueOf("das Maedchen"), 6000), answer("g", TextNode.valueOf("laufen"), 9000)), 9000L, 9000);
+        assertEquals(15, outcome.score());
+        assertEquals(30, outcome.maxScore());
+        assertEquals(2, outcome.correct());
+        assertEquals("gehen", outcome.details().get(2).expected());
+    }
+
+    @Test
+    void contreLaMontreEtDerDieDasRetirentCinqPointsParErreurSansPasserSousZero() {
+        List<Item> items = cards(4);
+        List<Answer> speed = List.of(new Answer("c0", BooleanNode.TRUE, "c0", 1000L), new Answer("c1", BooleanNode.FALSE, "c2", 2000L),
+                new Answer("c2", BooleanNode.TRUE, "c1", 3000L), new Answer("c3", BooleanNode.TRUE, "inconnue", 4000L));
+        Outcome outcome = GameRules.score(GameRules.SPEED, items, speed, 5000L, 5000);
+        assertEquals(10, outcome.score(), "2 justes (+20), 2 fausses (−10)");
+        assertEquals(4, outcome.total(), "seuls les éléments montrés comptent");
+        Outcome zero = GameRules.score(GameRules.SPEED, items, List.of(new Answer("c0", BooleanNode.FALSE, "c0", 1000L)), 2000L, 2000);
+        assertEquals(0, zero.score(), "jamais sous zéro");
+        List<Item> nouns = List.of(new Item("n1", "Haus", "das", "maison", null, "noun", null, null, null, null, null),
+                new Item("n2", "Katze", "die", "chat", null, "noun", null, null, null, null, null),
+                new Item("n3", "Hund", "der", "chien", null, "noun", null, null, null, null, null));
+        Outcome articles = GameRules.score(GameRules.ARTICLES, nouns, List.of(answer("n1", TextNode.valueOf("das"), 800),
+                answer("n2", TextNode.valueOf("Die"), 1600), answer("n3", TextNode.valueOf("die"), 2400)), 3000L, 3000);
+        assertEquals(15, articles.score());
+        assertEquals(30, articles.maxScore());
+        assertEquals("der", articles.details().get(2).expected());
+    }
+
+    @Test
+    void lesReponsesTardivesLesDoublonsEtLeTempsDeclareSontBornes() {
+        List<Item> items = cards(3);
+        List<Answer> answers = List.of(new Answer("c0", BooleanNode.TRUE, "c0", 1000L),
+                new Answer("c0", BooleanNode.FALSE, "c0", 2000L), new Answer("c1", BooleanNode.TRUE, "c1", 61_000L),
+                new Answer("inconnu", BooleanNode.TRUE, "c0", 3000L));
+        Outcome outcome = GameRules.score(GameRules.SPEED, items, answers, 120_000L, 62_000);
+        assertEquals(10, outcome.score(), "doublon : la première réponse compte ; au-delà de 60,5 s : ignorée");
+        assertTrue(outcome.flags().contains(GameRules.LATE));
+        assertTrue(outcome.flags().contains(GameRules.CLOCK), "temps déclaré au-delà de l'horloge + 2 s");
+        assertEquals(60_000, outcome.durationMs(), "un jeu chronométré compte 60 s au plus");
+        Set<String> flags = new HashSet<>();
+        assertEquals(12_000, GameRules.duration(GameRules.MEMORY, 12_000L, 10_500, flags), "dans la marge de 2 s");
+        assertTrue(flags.isEmpty());
+        assertEquals(400, status(() -> GameRules.duration(GameRules.MEMORY, -1L, 1000, new HashSet<>())));
+        List<Answer> many = new ArrayList<>();
+        for (int index = 0; index < 401; index++) many.add(answer("c0", TextNode.valueOf("c0"), index * 1000L));
+        assertEquals(400, status(() -> GameRules.score(GameRules.MATCH, items, many, 1000L, 1000)));
+    }
+
+    @Test
+    void uneReponseEnMoinsDe250MsMarqueLaMancheTropRapide() {
+        List<Item> items = cards(3);
+        Outcome fast = GameRules.score(GameRules.MATCH, items, List.of(answer("c0", TextNode.valueOf("c0"), 400),
+                answer("c1", TextNode.valueOf("c1"), 500), answer("c2", TextNode.valueOf("c2"), 1200)), 1500L, 1500);
+        assertTrue(fast.flags().contains(GameRules.TOO_FAST));
+        assertEquals(30, fast.score(), "le résultat est gardé");
+        Outcome first = GameRules.score(GameRules.MATCH, items, List.of(answer("c0", TextNode.valueOf("c0"), 100)), 500L, 500);
+        assertTrue(first.flags().contains(GameRules.TOO_FAST), "première réponse en moins de 250 ms");
+        Outcome human = GameRules.score(GameRules.MATCH, items, List.of(answer("c0", TextNode.valueOf("c0"), 800),
+                answer("c1", TextNode.valueOf("c1"), 1600)), 2000L, 2000);
+        assertFalse(human.flags().contains(GameRules.TOO_FAST));
+        Outcome missing = GameRules.score(GameRules.MATCH, items, List.of(new Answer("c0", TextNode.valueOf("c0"), null, null)),
+                500L, 500);
+        assertTrue(missing.flags().contains(GameRules.TOO_FAST), "instant absent : compté comme immédiat");
+    }
+
+    private static List<Item> tiles() {
+        List<Item> tiles = new ArrayList<>();
+        for (int pair = 1; pair <= 6; pair++) {
+            tiles.add(new Item("d" + pair, "Wort" + pair, null, null, null, null, null, "de", "p" + pair, null, null));
+            tiles.add(new Item("f" + pair, "mot" + pair, null, null, null, null, null, "fr", "p" + pair, null, null));
+        }
+        return tiles;
+    }
+
+    private static List<Answer> flips(String... ids) {
+        List<Answer> flips = new ArrayList<>();
+        for (int index = 0; index < ids.length; index++) flips.add(new Answer(ids[index], null, null, 1000L * (index + 1)));
+        return flips;
+    }
+
+    @Test
+    void pairesRejoueLeJournalDesRetournements() {
+        Outcome perfect = GameRules.score(GameRules.MEMORY, tiles(), flips("d1", "f1", "d2", "f2", "d3", "f3", "d4", "f4",
+                "d5", "f5", "d6", "f6"), 12_000L, 13_000);
+        assertEquals(600 - 6, perfect.score(), "100·6 − 10·0 − ⌊12/2⌋");
+        assertEquals(600, perfect.maxScore());
+        assertEquals(6, perfect.correct());
+        Outcome misses = GameRules.score(GameRules.MEMORY, tiles(), flips("d1", "f2", "d1", "f1", "f1", "d2", "d2", "f2",
+                "d2", "d3", "f3"), 30_000L, 31_000);
+        // Coups : (d1,f2) raté, (d1,f1) trouvé, f1 déjà trouvée ignorée, (d2,d2) même tuile ignorée puis (d2,f2) trouvé,
+        // d2 trouvée ignorée, (d3,f3) trouvé : 3 paires en 4 coups, 30 s.
+        assertEquals(300 - 10 - 15, misses.score());
+        assertEquals(3, misses.correct());
+        Outcome none = GameRules.score(GameRules.MEMORY, tiles(), flips("d1", "f2", "d1", "f3"), 600_000L, 600_000);
+        assertEquals(0, none.score(), "jamais sous zéro");
+        assertFalse(none.details().get(0).correct());
+        Outcome fast = GameRules.score(GameRules.MEMORY, tiles(), List.of(new Answer("d1", null, null, 50L),
+                new Answer("f1", null, null, 100L)), 1000L, 1000);
+        assertTrue(fast.flags().contains(GameRules.TOO_FAST));
+    }
+
+    @Test
+    void phraseEnDesordreDonneVingtPuisDixPoints() {
+        Item item = new Item("s1", "das Haus", "das", "la maison", null, null, null, null, null,
+                List.of("groß.", "Das", "ist", "Haus"), "Das Haus ist groß.");
+        assertTrue(GameRules.sentenceCorrect(item, List.of("k1", "k3", "k2", "k0")));
+        assertFalse(GameRules.sentenceCorrect(item, List.of("k3", "k1", "k2", "k0")));
+        assertEquals(400, status(() -> GameRules.sentenceCorrect(item, List.of("k1", "k3", "k2"))));
+        assertEquals(400, status(() -> GameRules.sentenceCorrect(item, List.of("k1", "k1", "k2", "k0"))));
+        assertEquals(400, status(() -> GameRules.sentenceCorrect(item, List.of("k1", "k3", "k2", "k9"))));
+        Item twin = new Item("s2", "", null, "", null, null, null, null, null, List.of("die", "Katze", "die"),
+                "die Katze die");
+        assertTrue(GameRules.sentenceCorrect(twin, List.of("k2", "k1", "k0")), "deux mots identiques s'échangent");
+        ObjectNode answers = JSON.createObjectNode();
+        ObjectNode attempts = answers.putObject("attempts");
+        attempts.putArray("s1").addObject().put("correct", true).put("atMs", 4000);
+        attempts.putArray("s2").add(JSON.createObjectNode().put("correct", false).put("atMs", 9000))
+                .add(JSON.createObjectNode().put("correct", true).put("atMs", 14000));
+        Item third = new Item("s3", "", null, "", null, null, null, null, null, List.of("b", "a"), "a b");
+        Outcome outcome = GameRules.sentenceOutcome(List.of(item, twin, third), answers, 20_000L, 20_000);
+        assertEquals(30, outcome.score());
+        assertEquals(60, outcome.maxScore());
+        assertEquals(2, outcome.correct());
+        assertEquals("a b", outcome.details().get(2).expected());
+        assertFalse(outcome.flags().contains(GameRules.TOO_FAST));
+        assertEquals(20, GameRules.sentencePoints(1, true));
+        assertEquals(10, GameRules.sentencePoints(2, true));
+        assertEquals(0, GameRules.sentencePoints(2, false));
+    }
+
+    @Test
+    void laToleranceDeFrappeSuitLesCasPartagesAvecLInterface() throws IOException {
+        JsonNode cases = JSON.readTree(Path.of("..", "..", "contracts", "typing-tolerance.json").toFile()).path("cases");
+        assertTrue(cases.size() >= 20);
+        for (JsonNode item : cases) {
+            GameRules.Verdict verdict = GameRules.typed(item.path("word").asText(), item.path("article").isNull() ? null
+                    : item.path("article").asText(), item.path("partOfSpeech").asText(), item.path("facet").asText(),
+                    item.path("input").asText());
+            assertEquals(item.path("verdict").asText(), verdict.name().toLowerCase(java.util.Locale.ROOT), item.toString());
+        }
+        assertEquals(1, GameRules.editDistance("kopf", "kpof"), "inversion de deux lettres voisines");
+    }
+
+    @Test
+    void laVueDuJoueurNeDonneJamaisLeCorrige() {
+        Item noun = new Item("n1", "Haus", "das", "la maison", "the house", "noun", null, null, null, null, null);
+        assertNull(GameRules.view(GameRules.ARTICLES, noun).article());
+        Item tile = new Item("t1", "Haus", "das", "la maison", null, null, null, "de", "p1", null, null);
+        assertEquals("das", GameRules.view(GameRules.MEMORY, tile).article(), "article d'une tuile allemande (aide)");
+        Item sentence = new Item("s1", "das Haus", "das", "la maison", null, null, null, null, null,
+                List.of("groß.", "Das", "ist", "Haus"), "Das Haus ist groß.");
+        GameRules.ItemView view = GameRules.view(GameRules.SENTENCE, sentence);
+        assertEquals(List.of("k0", "k1", "k2", "k3"), view.tokens().stream().map(GameRules.Token::id).toList());
+        assertNull(view.article());
+        assertTrue(GameStore.write(view).indexOf("Das Haus ist groß.") < 0, "la phrase juste n'est jamais servie");
+        assertTrue(GameStore.write(GameRules.view(GameRules.MEMORY, tile)).indexOf("p1") < 0, "ni la paire d'une tuile");
+    }
+
+    @Test
+    void bornesDesManchesEtDesPeriodes() {
+        Instant start = Instant.parse("2026-12-21T10:00:00Z");
+        assertEquals(start.plusSeconds(75), GameRules.expiresAt(GameRules.SPEED, start), "60 s + 15 s");
+        assertEquals(start.plusSeconds(1800), GameRules.expiresAt(GameRules.MEMORY, start), "30 min sans chrono");
+        assertEquals(LocalDate.of(2026, 12, 21), GameRules.periodStart("week", Instant.parse("2026-12-27T22:30:00Z")),
+                "dimanche 23 h 30 à Paris : semaine du lundi 21");
+        assertEquals(LocalDate.of(2026, 12, 28), GameRules.periodStart("week", Instant.parse("2026-12-27T23:30:00Z")),
+                "lundi 0 h 30 à Paris : nouvelle semaine");
+        assertEquals(GameRules.ALL_TIME, GameRules.periodStart("all", start));
+        assertTrue(GameRules.beats(50, 9000, 40, 1000L));
+        assertTrue(GameRules.beats(50, 9000, 50, 10_000L), "même score, plus rapide");
+        assertFalse(GameRules.beats(50, 9000, 50, 9000L));
+        assertTrue(GameRules.beats(0, 9000, null, null), "premier record");
+        assertEquals(400, status(() -> GameRules.roundGame(GameRules.MYSTERY)));
+        assertEquals(400, status(() -> GameRules.roundGame("cards")));
+        assertEquals(400, status(() -> GameRules.period("month")));
+    }
+
+    private static Content content(String ref, String word, String article, String translation, String example, long order) {
+        return new Content(CardRules.LEXICON, ref, "A1", "a1-m", "Module", ref.substring(ref.lastIndexOf('/') + 1), null,
+                word, article, null, article == null ? "verb" : "noun", translation, example, null, order, null);
+    }
+
+    @Test
+    void lesManchesSontTireesDesCoursVusDeFaconReproductible() {
+        List<Content> contents = new ArrayList<>();
+        String[] words = {"Haus", "Katze", "Hund", "Tisch", "Buch", "Apfel", "Brot", "Wasser", "Schule", "Stadt", "Milch"};
+        String[] articles = {"das", "die", "der", "der", "das", "der", "das", "das", "die", "die", "die"};
+        for (int index = 0; index < words.length; index++) {
+            contents.add(content("A1/a1-m/w" + index, words[index], articles[index], "mot " + index,
+                    "Das ist ein schönes " + words[index] + " hier.", index));
+        }
+        contents.add(content("A1/a1-m/gehen", "gehen", null, "aller", "Ich gehe.", 50));
+        List<Item> memory = GameContent.memoryItems(contents, new Random(7));
+        assertEquals(12, memory.size());
+        assertEquals(memory, GameContent.memoryItems(contents, new Random(7)), "même graine, même manche");
+        assertEquals(6, memory.stream().map(Item::pair).distinct().count());
+        List<Item> articles2 = GameContent.articleItems(contents, new Random(3));
+        assertEquals(11, articles2.size(), "tous les noms (40 au plus)");
+        assertNull(GameContent.articleItems(contents.subList(0, 9), new Random(3)), "10 noms au moins");
+        List<Item> sentences = GameContent.sentenceItems(contents, new Random(5));
+        assertEquals(5, sentences.size());
+        for (Item sentence : sentences) {
+            assertNotEquals(List.of(sentence.sentence().split(" ")), sentence.tokens(), "jamais dans l'ordre");
+            assertEquals(6, sentence.tokens().size());
+        }
+        assertNull(GameContent.sentenceItems(contents.subList(0, 2), new Random(5)), "3 phrases au moins");
+        assertNull(GameContent.memoryItems(contents.subList(0, 5), new Random(5)), "6 paires au moins");
+    }
+
+    @Test
+    void lesCartesDUnJeuSontCellesDeLEleve() {
+        UUID mine = UUID.randomUUID();
+        CardRules.CardRow card = new CardRules.CardRow(mine, "de", CardRules.LEXICON, "A1/a1-m/w0", "meaning", CardRules.REVIEW,
+                null, 0, 3, 250, 2, 0, null, null, null);
+        UUID other = UUID.randomUUID();
+        CardRules.CardRow second = new CardRules.CardRow(other, "de", CardRules.LEXICON, "A1/a1-m/w1", "recall", CardRules.NEW,
+                null, 0, 0, 250, 0, 0, null, null, null);
+        java.util.Map<String, Content> contents = java.util.Map.of("lexicon|A1/a1-m/w0",
+                content("A1/a1-m/w0", "Haus", "das", "maison", null, 1), "lexicon|A1/a1-m/w1",
+                content("A1/a1-m/w1", "Katze", "die", "chat", null, 2));
+        List<Item> items = GameContent.cardItems(GameRules.TYPING, List.of(mine.toString(), other.toString()),
+                List.of(card, second), contents);
+        assertEquals(List.of("Haus", "Katze"), items.stream().map(Item::word).toList());
+        assertEquals("recall", items.get(1).facet());
+        assertEquals(404, status(() -> GameContent.cardItems(GameRules.TYPING, List.of(mine.toString(),
+                UUID.randomUUID().toString()), List.of(card, second), contents)));
+        assertEquals(400, status(() -> GameContent.cardItems(GameRules.TYPING, List.of(mine.toString()), List.of(card), contents)));
+        assertEquals(400, status(() -> GameContent.cardItems(GameRules.MATCH, List.of(mine.toString(), other.toString()),
+                List.of(card, second), contents)), "Associer : 3 cartes au moins");
+    }
+}
