@@ -738,9 +738,10 @@ public class Gateway {
                     || path.matches(SCHOOL + "/teacher-invitations/" + UUID_PATH + "/(cancel|resend)")
                     || path.matches("me/school-invitations/" + UUID_PATH + "/(accept|decline)")
                     || path.matches(ADMIN_SCHOOL + "/members/" + UUID_PATH + "/remove")) return identity;
-            // EVO-100 (Suivi) : publication et masquage sur le fil d'une école, message à un autre élève et accusé de lecture.
+            // EVO-100 (Suivi) : publication et masquage sur le fil d'une école, message à un autre élève et accusé de lecture ;
+            // EVO-145 : lecture du fil de l'école (non-lus de l'onglet « École »).
             if (path.matches(SCHOOL + "/wall") || path.matches(SCHOOL + "/wall/" + UUID_PATH + "/hide")
-                    || path.matches(PEER + "/(messages|read)")) return tracking;
+                    || path.matches(SCHOOL + "/wall/read") || path.matches(PEER + "/(messages|read)")) return tracking;
             // EVO-102 : dépôt de la pièce d'identité d'un suiveur (réservation, finalisation) ; décision de l'administration.
             if (path.equals("me/identity-document") || path.matches("me/identity-document/" + UUID_PATH + "/finalize")
                     || path.matches(IDENTITY_CHECK + "/(verify|refuse)")) return identity;

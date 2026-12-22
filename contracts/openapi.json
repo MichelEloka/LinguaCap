@@ -6011,7 +6011,7 @@
     "/messages/threads": {
       "get": {
         "operationId": "listMessageThreads",
-        "summary": "Fils de messages : ceux de l’élève, ou la boîte de réception du personnel (référent, correcteur, équipe)",
+        "summary": "Fils de messages : ceux de l’élève, ou la boîte de réception du personnel (référent, correcteur, équipe) ; EVO-144 : le fil de l’équipe d’un professeur, d’un suiveur ou du personnel (dès qu’il a un message), et pour l’administration ceux de tous les comptes (learnerId : tout compte)",
         "parameters": [
           {
             "$ref": "#/components/parameters/LearnerIdQuery"
@@ -13756,6 +13756,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WallPost"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/schools/{schoolId}/wall/read": {
+      "post": {
+        "operationId": "readSchoolWall",
+        "summary": "Lu jusqu’à une publication du fil de l’école (EVO-145, membres ; sans effet pour l’administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SchoolIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Publications non lues restantes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadReadResult"
                 }
               }
             }
@@ -34572,9 +34620,11 @@
           "teacher",
           "reviewer",
           "admin",
-          "follower"
+          "follower",
+          "account",
+          "staff"
         ],
-        "description": "Rôle de l’auteur dans l’échange."
+        "description": "Rôle de l’auteur dans l’échange. account (EVO-144) : titulaire d’un fil de l’équipe qui n’est pas élève (professeur, principal, suiveur, personnel), dans sa conversation avec l’équipe. Rôle d’un interlocuteur (ThreadCounterpart) : aussi teacher, staff ou follower pour le titulaire d’un fil de l’équipe vu par l’administration."
       },
       "ThreadCounterpart": {
         "type": "object",
@@ -34610,7 +34660,7 @@
             "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
           }
         },
-        "description": "Interlocuteur de l’élève dans ce fil (professeur référent, correcteur désigné, équipe ou suiveur)."
+        "description": "Interlocuteur de l’appelant dans ce fil : pour l’élève (ou le titulaire d’un fil de l’équipe), son professeur référent, son correcteur désigné, l’équipe (id null, rôle admin) ou son suiveur ; pour l’équipe, le titulaire du fil (élève, ou professeur, principal, suiveur, personnel avec leur rôle, EVO-144)."
       },
       "ThreadLastMessage": {
         "type": "object",
@@ -34653,10 +34703,12 @@
         ],
         "properties": {
           "learnerId": {
-            "$ref": "#/components/schemas/Uuid"
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Titulaire du fil : l’élève, ou (EVO-144, canal team) tout compte qui n’est pas administrateur."
           },
           "learnerName": {
-            "type": "string"
+            "type": "string",
+            "description": "Nom du titulaire du fil (élève ou compte, EVO-144)."
           },
           "learnerPhotoUrl": {
             "type": [
@@ -43238,9 +43290,10 @@
           "certificates.verify",
           "certificates.grade",
           "certificates.exempt",
-          "quizzes.linguaklar"
+          "quizzes.linguaklar",
+          "messages.team"
         ],
-        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles. identities.verify (EVO-102) : vérifier les pièces d’identité des suiveurs (adresse signée, validation, refus avec motif) ; supra et chef administrateur par défaut, délégable. certificates.verify (1.37.0, EVO-110) : vérifier les certificats de langue externes (scan, validation, refus avec motif) et retirer un certificat LinguaKlar ; certificates.grade (1.37.0, EVO-109) : corriger l’expression écrite et orale des examens de passage comme correcteur indépendant ; supra et chef administrateur par défaut, délégables. certificates.exempt (EVO-142) : exempter un professeur du certificat de langue (niveau maximal et motif) ; supra et chef administrateur par défaut, délégable ; le retrait d’une exemption reste au chef et au supra. quizzes.linguaklar (EVO-140) : programmer et annuler les quiz LinguaKlar ouverts à tout un niveau, au nom de LinguaKlar ; supra et chef administrateur par défaut, délégable."
+        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). signups.open : ouvrir ou fermer les inscriptions des élèves et des professeurs (EVO-092, 1.32.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage, ni signups.open) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite. signups.immediate (1.33.0, EVO-095) : régler l’accès immédiat à l’inscription (supra et chef administrateur par défaut). schools.manage (EVO-098) : gérer les écoles (nom et description, suspension, réactivation, suppression, principal) ; supra et chef administrateur par défaut, délégable ; toute l’administration lit les écoles. identities.verify (EVO-102) : vérifier les pièces d’identité des suiveurs (adresse signée, validation, refus avec motif) ; supra et chef administrateur par défaut, délégable. certificates.verify (1.37.0, EVO-110) : vérifier les certificats de langue externes (scan, validation, refus avec motif) et retirer un certificat LinguaKlar ; certificates.grade (1.37.0, EVO-109) : corriger l’expression écrite et orale des examens de passage comme correcteur indépendant ; supra et chef administrateur par défaut, délégables. certificates.exempt (EVO-142) : exempter un professeur du certificat de langue (niveau maximal et motif) ; supra et chef administrateur par défaut, délégable ; le retrait d’une exemption reste au chef et au supra. quizzes.linguaklar (EVO-140) : programmer et annuler les quiz LinguaKlar ouverts à tout un niveau, au nom de LinguaKlar ; supra et chef administrateur par défaut, délégable. messages.team (EVO-144) : écrire aux utilisateurs au nom de l’équipe LinguaKlar (n’importe quel compte qui n’est pas administrateur, dans sa conversation « L’équipe LinguaKlar ») et y répondre ; supra et chef administrateur par défaut, délégable ; sans lui, un administrateur lit ces conversations sans y écrire (403 à l’envoi)."
       },
       "RightsChange": {
         "type": "object",
@@ -46384,6 +46437,11 @@
           },
           "canModerate": {
             "type": "boolean"
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "EVO-145 : publications d’autres membres non lues par l’appelant (14 derniers jours, depuis son arrivée dans l’école ou sa dernière lecture) ; 0 pour l’administration. Absent d’un serveur plus ancien."
           }
         }
       },
@@ -49008,7 +49066,7 @@
       "TypingRequest": {
         "type": "object",
         "additionalProperties": false,
-        "description": "EVO-129 : conversation où l’appelant écrit. Fil à deux : learnerId, channel (et followerId pour le canal follower) ; groupe : groupId seul.",
+        "description": "EVO-129 : conversation où l’appelant écrit. Fil à deux : learnerId, channel (et followerId pour le canal follower) ; groupe : groupId seul ; conversation entre deux élèves d’une école (EVO-145) : peerId seul, l’autre élève (signal « peer:<auteur> » chez lui).",
         "properties": {
           "learnerId": {
             "$ref": "#/components/schemas/Uuid"
@@ -49026,6 +49084,9 @@
             "$ref": "#/components/schemas/Uuid"
           },
           "groupId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "peerId": {
             "$ref": "#/components/schemas/Uuid"
           }
         }
