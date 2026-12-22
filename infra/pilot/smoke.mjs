@@ -6458,6 +6458,178 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + `retrait, refus), ${germanPrompts.length} énoncés A1 en allemand au catalogue, titres et consignes d’exercices, bibliothèque.`);
 }
 
+// --- Quiz en direct (lot C, EVO-122) et quiz partagés de l'école (EVO-126) ------------------------------------------
+// Une école (principal, professeur, trois élèves) ; quiz partagé modifié par un collègue (version, 409, historique) ;
+// quiz proposé par LinguaKlar sur l'A1 publié ; partie de l'école : deux élèves rejoignent par le code, un tiers reçoit
+// 404 ; état sans corrigé avant la révélation ; réponse tardive refusée (attente réelle), doublon 409 ; points, série,
+// classement, fin et résultats ; politique et fonction de contrôle des canaux « live: » ; partie d'une classe (lot A).
+{
+  const raw = async (path, token, { method = 'GET', body } = {}) => {
+    const response = await fetch(gateway + '/api/v1' + path, {
+      method, headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000),
+    });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  const done = async (path, token, body = {}, method = 'POST') => {
+    const result = await raw(path, token, { method, body });
+    assert.ok([200, 201, 204].includes(result.status), `${method} ${path} : ${result.status} ${result.body?.message ?? ''}`);
+    return result.body;
+  };
+  const refused = async (path, token, status, message, options = { method: 'POST', body: {} }) => {
+    const result = await raw(path, token, options);
+    assert.equal(result.status, status, `${options.method} ${path} · ${result.body?.message ?? ''}`);
+    if (message) assert.equal(result.body?.message, message);
+    return result.body;
+  };
+  const NO_GAME = 'Aucune partie en cours ne porte ce code.';
+
+  // École : principal, professeur, trois élèves ; un élève et un professeur hors de l'école.
+  const principal = await createStaff('quiz-principal', 'teacher');
+  const colleague = await createStaff('quiz-prof', 'teacher');
+  const lea = await v4Learner('quiz-lea');
+  const nora = await v4Learner('quiz-nora');
+  const tom = await v4Learner('quiz-tom');
+  const outsider = await v4Learner('quiz-dehors');
+  const created = await done('/schools', principal.token, { name: `École des quiz ${suffix}`, description: 'École de la recette des quiz.' });
+  const schoolId = created.id ?? created.school?.id;
+  await done(`/schools/${schoolId}/requests`, colleague.token, {});
+  await done(`/schools/${schoolId}/requests/${colleague.id}/accept`, principal.token, {});
+  for (const learner of [lea, nora, tom]) {
+    await done(`/schools/${schoolId}/requests`, learner.token, {});
+    await done(`/schools/${schoolId}/requests/${learner.id}/accept`, principal.token, {});
+  }
+
+  // 1. Quiz partagé avec l'école (par défaut), rejoué, modifié par un collègue, version dépassée, historique.
+  const quizBody = {
+    title: `Les nombres ${suffix}`, levelCode: 'A1', questionSeconds: 10, clientId: randomUUID(),
+    questions: [
+      { kind: 'choice', prompt: 'Comment dit-on « douze » ?', options: [{ id: 'x', label: 'zwölf' }, { id: 'y', label: 'zwanzig' },
+        { id: 'z', label: 'zwei' }], correctIds: ['x'] },
+      { kind: 'true_false', prompt: '« dreizehn » vaut 13.', correctIds: ['a'], points: 'double', seconds: 20, explanation: 'drei + zehn' },
+    ],
+  };
+  const quiz = await post('/live/quizzes', principal.token, quizBody, 201);
+  assert.deepEqual([quiz.shared, quiz.version, quiz.questions[0].correctIds, quiz.questions[1].options.map((option) => option.label)],
+    [true, 1, ['a'], ['Vrai', 'Faux']], 'Quiz partagé, réponses renumérotées');
+  assert.equal((await post('/live/quizzes', principal.token, quizBody, 200)).id, quiz.id, 'Création rejouée');
+  assert.ok((await api('/live/quizzes?scope=school', colleague.token)).quizzes.some((item) => item.id === quiz.id), 'Bibliothèque de l’école');
+  const edited = await put(`/live/quizzes/${quiz.id}`, colleague.token, { version: 1, title: `Les nombres de 1 à 20 ${suffix}` });
+  assert.deepEqual([edited.version, edited.updatedBy?.id], [2, colleague.id], 'Modifié par le collègue');
+  await refused(`/live/quizzes/${quiz.id}`, principal.token, 409,
+    'Un autre professeur vient de modifier ce quiz : rechargez-le avant de l’enregistrer.', { method: 'PUT', body: { version: 1, title: 'Autre titre' } });
+  const history = await api(`/live/quizzes/${quiz.id}/history`, principal.token);
+  assert.deepEqual(history.revisions.map((revision) => [revision.version, revision.change, revision.editor.id]),
+    [[2, 'edited', colleague.id], [1, 'created', principal.id]], 'Historique des versions');
+  await refused(`/live/quizzes/${quiz.id}`, otherTeacher.token, 404, 'Quiz introuvable.', { method: 'GET' });
+  await refused('/live/quizzes', lea.token, 403, null, { method: 'GET' });
+
+  // 2. Quiz proposé par LinguaKlar sur l'A1 publié : tirage déterministe, corrigé parmi les réponses, jamais enregistré.
+  const generateBody = { levelCode: 'A1', count: 8, kinds: ['vocabulary', 'gender', 'grammar'], seed: 42 };
+  const generated = await post('/live/quizzes/generate', principal.token, generateBody);
+  assert.ok(generated.questions.length >= 5 && generated.questions.length <= 8, `Questions proposées : ${generated.questions.length}`);
+  assert.ok(generated.questions.every((question) => question.correctIds.length === 1
+    && question.options.some((option) => option.id === question.correctIds[0]) && question.prompt.length <= 200));
+  assert.deepEqual((await post('/live/quizzes/generate', principal.token, generateBody)).questions, generated.questions, 'Même graine, même quiz');
+  assert.equal(generated.sources.levelCode, 'A1');
+
+  // 3. Partie de l'école : code, liste des membres ; un tiers et un code inconnu reçoivent la même réponse 404.
+  assert.ok((await api('/live/games/scopes', principal.token)).scopes.some((scope) => scope.kind === 'school' && scope.id === schoolId));
+  const game = await post('/live/games', principal.token, { quizId: quiz.id, scope: { kind: 'school', id: schoolId }, clientId: randomUUID() }, 201);
+  assert.match(game.code, /^\d{6}$/);
+  assert.equal(game.status, 'lobby');
+  await refused('/live/games', principal.token, 409, 'Une partie est déjà en cours : terminez-la ou annulez-la avant d’en lancer une autre.',
+    { method: 'POST', body: { quizId: quiz.id, scope: { kind: 'school', id: schoolId }, clientId: randomUUID() } });
+  assert.ok((await api('/live/games/current', lea.token)).games.some((item) => item.id === game.id && item.code === game.code), 'Bandeau');
+  const leaView = await post('/live/games/join', lea.token, { code: game.code });
+  assert.deepEqual([leaView.id, leaView.me.name], [game.id, 'Recette Q.'], '« Prénom I. » imposé');
+  await post('/live/games/join', nora.token, { code: game.code });
+  await refused('/live/games/join', outsider.token, 404, NO_GAME, { method: 'POST', body: { code: game.code } });
+  await refused('/live/games/join', lea.token, 404, NO_GAME, { method: 'POST', body: { code: game.code === '000000' ? '000001' : '000000' } });
+  await refused(`/live/games/${game.id}`, outsider.token, 404, 'Partie introuvable.', { method: 'GET' });
+
+  // 4. Première question : l'état servi au joueur n'a ni corrigé ni point avant la révélation.
+  const started = await post(`/live/games/${game.id}/start`, principal.token, {});
+  assert.equal(started.state.status, 'question');
+  const asked = await api(`/live/games/${game.id}`, lea.token);
+  assert.equal(asked.role, 'player');
+  assert.ok(!JSON.stringify(asked.state).includes('correctIds') && asked.state.reveal === null && asked.state.results === null,
+    'Aucun corrigé avant la révélation');
+  assert.equal(asked.state.question.prompt, 'Comment dit-on « douze » ?');
+
+  // 5. Réponses : juste (Léa), fausse (Nora), doublon 409 ; arrivée tardive de Tom puis réponse après l'échéance + 1,5 s : 409.
+  const leaAnswer = await post(`/live/games/${game.id}/answers`, lea.token, { questionIndex: 0, optionId: 'a', clientId: randomUUID() });
+  assert.deepEqual(Object.keys(leaAnswer).sort(), ['accepted', 'answeredAt', 'optionId', 'questionIndex'], 'Jamais juste ou faux');
+  await post(`/live/games/${game.id}/answers`, nora.token, { questionIndex: 0, optionId: 'b', clientId: randomUUID() });
+  await refused(`/live/games/${game.id}/answers`, lea.token, 409, 'Vous avez déjà répondu à cette question.',
+    { method: 'POST', body: { questionIndex: 0, optionId: 'b', clientId: randomUUID() } });
+  await post('/live/games/join', tom.token, { code: game.code });
+  await new Promise((resolve) => setTimeout(resolve, Math.max(0, Date.parse(started.state.deadline) - Date.now()) + 1800));
+  await refused(`/live/games/${game.id}/answers`, tom.token, 409, 'Trop tard : le temps de cette question est écoulé.',
+    { method: 'POST', body: { questionIndex: 0, optionId: 'a', clientId: randomUUID() } });
+
+  // 6. Révélation, points (base décroissante), classement, série sur la question double, fin, résultats.
+  const revealed = await post(`/live/games/${game.id}/next`, principal.token, {});
+  assert.deepEqual([revealed.state.status, revealed.state.reveal.correctIds, revealed.state.reveal.distribution],
+    ['reveal', ['a'], { a: 1, b: 1, c: 0 }]);
+  const first = revealed.state.results[lea.id];
+  assert.ok(first[0] >= 500 && first[0] <= 1000 && first[3] === 1, `Points de Léa : ${first[0]}`);
+  assert.deepEqual(revealed.state.results[nora.id].slice(0, 2), [0, 0]);
+  assert.equal((await post(`/live/games/${game.id}/next`, principal.token, {})).state.top[0].playerId, lea.id, 'Classement');
+  await refused(`/live/games/${game.id}/results`, lea.token, 409, 'Les résultats seront prêts à la fin de la partie.', { method: 'GET' });
+  const second = await post(`/live/games/${game.id}/next`, principal.token, {});
+  assert.deepEqual([second.state.status, second.state.index, second.state.question.points], ['question', 1, 'double']);
+  await post(`/live/games/${game.id}/answers`, lea.token, { questionIndex: 1, optionId: 'a', clientId: randomUUID() });
+  await post(`/live/games/${game.id}/players/${tom.id}/remove`, principal.token, {});
+  await refused(`/live/games/${game.id}/answers`, tom.token, 403, 'Vous avez été retiré de cette partie par l’animateur.',
+    { method: 'POST', body: { questionIndex: 1, optionId: 'a', clientId: randomUUID() } });
+  await refused(`/live/games/${game.id}/next`, principal.token, 409, 'Le temps n’est pas écoulé : attendez la fin ou passez la question.');
+  const doubled = (await post(`/live/games/${game.id}/next`, principal.token, { force: true })).state.results[lea.id];
+  assert.ok(doubled[0] >= 1100 && doubled[0] <= 2100, `Question double avec série : ${doubled[0]}`);
+  assert.equal(doubled[1], first[0] + doubled[0], 'Total cumulé');
+  await post(`/live/games/${game.id}/next`, principal.token, {});
+  const finished = await post(`/live/games/${game.id}/next`, principal.token, {});
+  assert.deepEqual([finished.status, finished.code, finished.state.top[0].playerId], ['finished', null, lea.id], 'Podium');
+  const hostResults = await api(`/live/games/${game.id}/results`, principal.token);
+  assert.deepEqual(hostResults.players.map((player) => [player.playerId, player.removed]).sort(),
+    [[lea.id, false], [nora.id, false], [tom.id, true]].sort());
+  assert.equal(hostResults.questions[0].distribution.a, 1);
+  assert.equal((await api(`/live/games/${game.id}/results`, colleague.token)).viewer, 'observer', 'Professeur de l’école : résultats');
+  const leaResults = await api(`/live/games/${game.id}/results`, lea.token);
+  assert.deepEqual([leaResults.viewer, leaResults.me.rank, leaResults.me.score, leaResults.players.length], ['player', 1, doubled[1], 0]);
+  assert.equal(localQuery(local.container, `select jsonb_array_length(roster) from assessment.live_games where id = '${game.id}';`), '0',
+    'Liste vidée à la fin');
+  assert.equal((await api('/live/games/current', lea.token)).games.length, 0, 'Plus de bandeau après la fin');
+
+  // 7. Canaux « live: » : politique posée et fonction de contrôle (animateur, joueur, tiers).
+  if (localQuery(local.container, "select to_regclass('realtime.messages') is not null;") === 't') {
+    localQuery(local.container, 'select lingua_realtime.ensure();');
+    assert.equal(localQuery(local.container, `select count(*) from pg_policies where schemaname = 'realtime'
+      and tablename = 'messages' and policyname = 'linguacap_live_topic';`), '1', 'Politique linguacap_live_topic');
+  }
+  const canListen = (user, topic) => localQuery(local.container, `with claims as (
+      select set_config('request.jwt.claims', '{"sub":"${user}","role":"authenticated"}', true))
+    select lingua_realtime_policy.can_listen('${topic}') from claims;`);
+  assert.deepEqual([canListen(lea.id, `live:${game.id}`), canListen(lea.id, `live-host:${game.id}`),
+    canListen(principal.id, `live-host:${game.id}`), canListen(outsider.id, `live:${game.id}`), canListen(tom.id, `live:${game.id}`)],
+  ['t', 'f', 't', 'f', 'f'], 'Écoute : joueur et animateur seulement, joueur retiré exclu');
+
+  // 8. Partie d'une classe (classes du lot A) : seuls les élèves de la classe la rejoignent.
+  const classDetail = await done('/classes', principal.token, { name: `Quiz A1 ${suffix}`, mode: 'target', levelCode: 'A1',
+    learnerIds: [lea.id, nora.id], clientId: randomUUID() });
+  const classGame = await post('/live/games', principal.token, { title: 'Quiz de la classe', levelCode: 'A1',
+    scope: { kind: 'class', id: classDetail.id }, clientId: randomUUID(),
+    questions: [{ kind: 'true_false', prompt: '« Hallo » veut dire « bonjour ».', correctIds: ['a'] }] }, 201);
+  await post('/live/games/join', nora.token, { code: classGame.code });
+  await refused('/live/games/join', tom.token, 404, NO_GAME, { method: 'POST', body: { code: classGame.code } });
+  await refused('/live/games', colleague.token, 403, 'Seul un professeur de cette classe ou de cette école anime une partie.',
+    { method: 'POST', body: { quizId: quiz.id, scope: { kind: 'class', id: classDetail.id }, clientId: randomUUID() } });
+  assert.equal((await post(`/live/games/${classGame.id}/cancel`, principal.token, {})).status, 'cancelled');
+  console.log('Recette du quiz en direct réussie · quiz d’école (version, 409, historique), quiz proposé par LinguaKlar, partie '
+    + 'par code (membres seulement, 404 pour un tiers), aucun corrigé avant la révélation, réponse tardive et doublon refusés, '
+    + 'points et série, podium et résultats, politique des canaux « live: », partie de classe.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {
