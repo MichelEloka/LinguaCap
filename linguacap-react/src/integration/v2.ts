@@ -143,7 +143,11 @@ export interface TeacherOnboardingStats {
   trend: { date: string; responses: number; accepting: number; notAccepting: number; self: number; linguacap: number }[];
 }
 /** GET /me/teacher (ou `null` pour un élève autonome). */
-export interface TeacherCard { id: string; displayName: string; bio: string; gradingDelayHours: number | null; languages: string[] }
+export interface TeacherCard {
+  id: string; displayName: string; bio: string; gradingDelayHours: number | null; languages: string[];
+  /** EVO-142 : titre de professeur pas encore acquis (« Professeur en attente de certificat »). */
+  certificatePending?: boolean;
+}
 /** Ajouts de l'incrément aux lignes de GET /learners, /learners/{id} et GET/POST /invitations. */
 export interface LanguageIdField { languageId: string | null }
 /** Ajout au corps de POST /invitations. */

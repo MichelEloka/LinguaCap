@@ -89,6 +89,9 @@ const noticeIcons: Record<string, LucideIcon> = {
 const certificateNoticeIcons: Record<string, LucideIcon> = {
   certificate_revoked: ShieldOff, teacher_certificate_required: AlarmClock, teacher_certificate_verified: ShieldCheck,
   teacher_certificate_refused: ShieldX, teacher_certificate_expired: TimerOff, teacher_application_refused: ShieldX,
+  // EVO-142 : exemption du certificat (professeur) et titre du professeur (élève).
+  teacher_certificate_exempted: ShieldCheck, teacher_certificate_exemption_revoked: ShieldOff,
+  teacher_title_pending: Hourglass, teacher_title_acquired: ShieldCheck,
 };
 /** Avis de l'école dont l'icône précise le genre (invitations, départs, arrivées). */
 const schoolNoticeIcons: Record<string, LucideIcon> = {

@@ -25,6 +25,7 @@ import { useLiveSignal } from '../../integration/live';
 import { FindTeacherCard } from '../directory/FindTeacherCard';
 import { LeaveTeacherButton } from '../directory/LeaveTeacher';
 import { MyTeacherReview } from '../directory/teacher-reviews';
+import { TitlePendingMention } from '../certificates/teacher-title';
 import {
   contractProposerLabels, contractStatusTones, formatMinutes, gradingDelayLabels,
   type Contract, type ContractTerms, type Estimate, type GradingDelayHours, type LevelCode, type PathView, type TargetCertificate, type TeacherCard,
@@ -545,6 +546,7 @@ export function LearnerContractPage({ token, profile, onProfileChange }: {
               <div className="lct-teacher-row">
                 <Avatar name={teacher.displayName} size={44} />
                 <div><strong>{teacher.displayName}</strong> <OnlineBadge id={teacher.id} />
+                  {teacher.certificatePending && <TitlePendingMention className="lct-title-pending" />}
                   {teacher.gradingDelayHours && <small>Corrige {(gradingDelayLabels[teacher.gradingDelayHours as GradingDelayHours] ?? '').toLowerCase()}</small>}</div>
               </div>
               {teacher.bio && <p className="lct-text" translate="no">{teacher.bio}</p>}

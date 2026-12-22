@@ -10,12 +10,13 @@
 export type AdminRank = 'super' | 'chief';
 export type AdminRight = 'invite' | 'invite.revoke' | 'accounts.edit' | 'accounts.role' | 'accounts.disable' | 'accounts.delete'
   | 'signups.decide' | 'admins.appoint' | 'admins.disable' | 'admins.delete' | 'rights.manage' | 'ads.manage' | 'signups.open'
-  | 'signups.immediate' | 'schools.manage' | 'identities.verify' | 'certificates.verify' | 'certificates.grade';
+  | 'signups.immediate' | 'schools.manage' | 'identities.verify' | 'certificates.verify' | 'certificates.grade'
+  | 'certificates.exempt';
 
 /** Tous les droits, dans l'ordre de présentation. */
 export const adminRights: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage', 'ads.manage', 'signups.open',
-  'signups.immediate', 'schools.manage', 'identities.verify', 'certificates.verify', 'certificates.grade'];
+  'signups.immediate', 'schools.manage', 'identities.verify', 'certificates.verify', 'certificates.grade', 'certificates.exempt'];
 const ADMIN_DEFAULTS: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide'];
 const INVITING_ROLES = new Set(['admin', 'teacher', 'learner']);
@@ -51,6 +52,9 @@ export const rightDetails: Record<AdminRight, { title: string; description: stri
   // l'un d'eux les lui donne.
   'certificates.verify': { title: 'Vérifier les certificats de langue', description: 'Examiner les certificats déposés, les vérifier ou les refuser avec un motif, retirer un certificat LinguaKlar', group: 'certificates' },
   'certificates.grade': { title: 'Corriger les examens de passage', description: 'Corriger en correcteur indépendant l’écrit et l’oral des examens qui délivrent le certificat LinguaKlar', group: 'certificates' },
+  // EVO-142 (décision du 22/12/2026) : supra et chef administrateur par défaut, délégable ; le retrait d'une exemption
+  // reste au chef et au supra.
+  'certificates.exempt': { title: 'Exempter un professeur du certificat', description: 'Donner le titre de professeur sans certificat, jusqu’à un niveau choisi, avec un motif', group: 'certificates' },
 };
 
 export interface RightsHolder {

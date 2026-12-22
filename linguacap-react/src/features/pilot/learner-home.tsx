@@ -45,6 +45,7 @@ import { AdSlot } from '../ads/ads';
 import { MeetingHomeCard } from '../meetings/MeetingPages';
 import { useLearnerMeetings } from '../meetings/meeting-parts';
 import { meetingClock, type Meeting } from '../../integration/meetings';
+import { threadTitlePending, TitlePendingMention, useMyTeacherTitle, type MyTeacherTitle } from '../certificates/teacher-title';
 
 function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment | null; next?: SessionSummary; path: PathView | null }) {
   const sessions = enrollment?.sessions ?? [];
@@ -316,7 +317,7 @@ function ResultsPreview({ results, sessions }: { results: Grade[]; sessions: Ses
 }
 
 /** Derniers messages de chaque fil (professeur, correcteur, équipe) et « Répondre ». */
-function MessagePreview({ threads }: { threads: Thread[] | null }) {
+function MessagePreview({ threads, teacherTitle }: { threads: Thread[] | null; teacherTitle: MyTeacherTitle }) {
   const active = (threads ?? []).filter((thread) => thread.lastMessage)
     .sort((a, b) => (b.lastMessage?.sentAt ?? '').localeCompare(a.lastMessage?.sentAt ?? ''));
   const unread = active.reduce((sum, thread) => sum + thread.unread, 0);
@@ -334,6 +335,7 @@ function MessagePreview({ threads }: { threads: Thread[] | null }) {
                 <ThreadAvatar thread={thread} side="learner" size={36} />
                 <div className="ld-thread-preview">
                   <span className="ld-thread-preview-top"><strong>{thread.title}</strong><OnlineBadge id={threadPersonId(thread, 'learner')} /><time dateTime={last.sentAt}>{shortMoment(last.sentAt)}</time></span>
+                  {threadTitlePending(thread, teacherTitle) && <TitlePendingMention className="ld-thread-title-pending" />}
                   <p>{own ? 'Vous : ' : ''}{last.preview}</p>
                   <Link className="ld-thread-reply" to={threadHref(thread.learnerId, thread.channel, thread.followerId)} aria-label={`Répondre à ${thread.title}`}>
                     <Reply size={14} aria-hidden="true" /> Répondre</Link>
@@ -411,6 +413,20 @@ function JoinSchoolHint({ profile }: { profile?: Profile }) {
   );
 }
 
+/**
+ * Professeur référent sans titre (EVO-142) : une ligne sobre sous l'en-tête de l'accueil, « Votre professeur : … » suivi
+ * de « Professeur en attente de certificat ». Rien une fois le titre acquis.
+ */
+function TeacherTitleLine({ title }: { title: MyTeacherTitle }) {
+  if (!title.pending) return null;
+  return (
+    <div className="ld-teacher-title lc-enter" role="note">
+      <span><strong>Votre professeur{title.displayName ? ` : ${title.displayName}` : ''}</strong> <TitlePendingMention /></span>
+      <small>Il vous accompagne en attendant d’obtenir son titre de professeur ; vous serez prévenu dès qu’il l’aura.</small>
+    </div>
+  );
+}
+
 export function HomeView({ token, enrollment, results, threads, path = null, profile }: {
   token: string; enrollment: PlannedEnrollment | null; results: Grade[]; threads: Thread[] | null; path?: PathView | null;
   /** Profil transmis par l'espace ; sans lui, la carte « Être accompagné » lit `/me`. */
@@ -423,9 +439,12 @@ export function HomeView({ token, enrollment, results, threads, path = null, pro
   const meetings = useLearnerMeetings(token, undefined, Boolean(profile?.teacherId ?? path?.accompanied)).data?.upcoming ?? [];
   // Un débutant (départ A0) n'a pas de diagnostic : son parcours est déjà adapté (EVO-038).
   const diagnosticPending = Boolean(goal && diagnosticOffered(goal, path?.startLevel) && !goal.diagnosticAttemptId);
+  // EVO-142 : titre du professeur référent (« Professeur en attente de certificat »).
+  const teacherTitle = useMyTeacherTitle(token, Boolean(profile ? profile.role === 'learner' && profile.teacherId : path?.accompanied));
   return (
     <div className="ld-home">
       {path && <ContractBanner path={path} />}
+      <TeacherTitleLine title={teacherTitle} />
       {/* EVO-137 : rencontres en visio (invitation après le contrat, proposition, prochaine rencontre et « Rejoindre »). */}
       <MeetingHomeCard token={token} contractSigned={Boolean(path?.contract.current)} />
       {/* Élève autonome : un professeur de sa langue peut l'accompagner (EVO-023, rien pour un élève suivi). */}
@@ -454,7 +473,7 @@ export function HomeView({ token, enrollment, results, threads, path = null, pro
           <div className="ld-home-extra"><PracticeRecoCard token={token} /></div>
           <div className="ld-home-extra"><CourseRecoCard token={token} /></div>
         </div>
-        <MessagePreview threads={threads} />
+        <MessagePreview threads={threads} teacherTitle={teacherTitle} />
         <LibraryCard path={path} />
       </div>
       {/* Note de recommandation (EVO-091), environ tous les trois mois. */}

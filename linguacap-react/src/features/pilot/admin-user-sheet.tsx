@@ -27,6 +27,7 @@ import { formatPhone, parseDeletion, type AccountDeletion } from '../../integrat
 import { DeletionSection } from '../account/DeletionsPanel';
 import { DirectoryAdminPanel } from '../directory/DirectoryAdminPanel';
 import { UserCertificates } from '../certificates/UserCertificates';
+import { TeacherExemptionPanel } from '../certificates/TeacherExemptionPanel';
 import { AdminTeacherReviews } from '../directory/teacher-reviews';
 import { FollowersManager } from '../follower/FollowersManager';
 import { FollowedLinks } from '../follower/FollowedLinks';
@@ -368,6 +369,13 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
                   : 'Ce que tout le monde voit sur son profil : certificats LinguaKlar et certificats d’autres organismes vérifiés.'}>
                 <UserCertificates token={token} userId={user.id} name={user.displayName} canRevoke={hasRight(caller, 'certificates.verify')}
                   empty="Aucun certificat pour le moment." />
+              </SheetSection>
+            )}
+            {user.role === 'teacher' && user.status !== 'pending' && (
+              <SheetSection icon={<ShieldCheck size={18} />} title="Exemption du certificat"
+                description="Donner le titre de professeur sans certificat de langue, jusqu’à un niveau choisi. Tant que le titre n’est pas acquis, ses élèves voient « Professeur en attente de certificat ».">
+                <TeacherExemptionPanel token={token} teacherId={user.id} name={user.displayName}
+                  hasExemptRight={hasRight(caller, 'certificates.exempt')} />
               </SheetSection>
             )}
             {user.role === 'teacher' && (

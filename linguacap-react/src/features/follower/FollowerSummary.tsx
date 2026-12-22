@@ -29,6 +29,7 @@ import { errorText, firstNameOf, plural, sinceMoment } from '../exchanges/common
 import { dayText } from './follower-parts';
 import './follower.css';
 import { OnlineBadge } from '../presence/OnlineBadge';
+import { TitlePendingMention } from '../certificates/teacher-title';
 
 const weekdayShort = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
 const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
@@ -206,7 +207,8 @@ function SummaryHero({ view, relation, since, actions }: { view: FollowerView; r
             {objective?.targetLevel && (
               <li><Target size={15} aria-hidden="true" /><span>Niveau visé <strong>{objective.targetLevel}</strong>{objective.targetDate && <> d’ici le {dayText(objective.targetDate)}</>}</span></li>
             )}
-            <li><GraduationCap size={15} aria-hidden="true" /><span>{view.teacher ? <>Professeur : {view.teacher.displayName}</> : 'Apprend en autonomie'}</span></li>
+            <li><GraduationCap size={15} aria-hidden="true" /><span>{view.teacher ? <>Professeur : {view.teacher.displayName}
+              {view.teacher.certificatePending && <> <TitlePendingMention /></>}</> : 'Apprend en autonomie'}</span></li>
           </ul>
           {/* Certificat visé : seulement celui de la synthèse (Suivi), en lecture seule ; aucune route d'Apprentissage. */}
           <CertificateGoalLine certificate={objective?.targetCertificate as TargetCertificate | null | undefined} examDate={objective?.examDate ?? null}

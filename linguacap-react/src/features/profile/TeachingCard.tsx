@@ -13,7 +13,7 @@ import {
 import { ChoiceGrid } from '../journey';
 import { DirectoryPreview } from '../directory/DirectoryPreview';
 import { profileErrorText } from './profile-model';
-import { teachingSentence } from '../../integration/language-certificates';
+import { qualificationSentence } from '../../integration/language-certificates';
 
 /** Préférences d'enseignement modifiables à tout moment (mêmes champs que le questionnaire d'accueil du professeur). */
 export interface TeachingDraft {
@@ -58,7 +58,7 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
   const beyond = teachable ? draft.levels.filter((level) => !teachable.includes(level)) : [];
   const problem = !draft.languages.length ? 'Choisissez au moins une langue.'
     : !draft.levels.length ? 'Choisissez au moins un niveau.'
-    : beyond.length ? `${teachingSentence(profile.teaching?.level)} Retirez ${beyond.join(', ')} de vos niveaux.`
+    : beyond.length ? `${qualificationSentence(profile.teaching)} Retirez ${beyond.join(', ')} de vos niveaux.`
     : draft.acceptingNewStudents === null ? 'Indiquez si vous accueillez de nouveaux élèves.'
     : draft.courseCreationMode === null ? 'Indiquez qui construit vos cours.' : '';
 
@@ -113,7 +113,7 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
             };
           })} />
         <p className="pf-levels-hint">
-          {teachable ? `${teachingSentence(profile.teaching?.level)} ` : 'Une fois votre certificat vérifié, vos niveaux se limitent à ceux qu’il permet d’enseigner. '}
+          {teachable ? `${qualificationSentence(profile.teaching)} ` : 'Une fois votre certificat vérifié, vos niveaux se limitent à ceux qu’il permet d’enseigner. '}
           <Link to="/espace/profil?onglet=certificats">{teachable ? 'Voir mes certificats' : 'Déposer un certificat'}</Link>
         </p>
 

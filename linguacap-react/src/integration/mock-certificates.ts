@@ -38,17 +38,29 @@
  * - Cloche : « À traiter » `language_certificates`, `certification_grading`, `teacher_applications` ; avis
  *   `certificate_issued`, `certificate_revoked`, `teacher_certificate_required|verified|refused|expired`,
  *   `teacher_application_approved|refused`.
+ * - Exemption du certificat (EVO-142, décisions du 22/12/2026) : `GET|POST /admin/teachers/{id}/certificate-exemption`
+ *   (lecture : toute l'administration ; exemption : droit `certificates.exempt`, niveau A1 à B2 et motif obligatoires),
+ *   `POST …/revoke` `{ reason }` (chef ou supra administrateur seulement). L'exemption donne le titre (`qualified`) et les
+ *   niveaux A1 au niveau choisi inclus ; avec un certificat, le plus favorable des deux (`exemptUpTo` dans `teaching`).
+ *   Retirée, le professeur revient au statut de ses certificats et de son échéance ; ses élèves restent. Journal (motif
+ *   compris, jamais le supra) ; avis `teacher_certificate_exempted|exemption_revoked` au professeur.
+ * - Titre en attente (`certificatePending`) : `GET /me/teacher`, fiches de `GET /teachers`, vue du suiveur
+ *   (`GET /tracking/followed/{id}`). Avis `teacher_title_pending` à l'élève rattaché à un professeur sans titre (une fois
+ *   par couple : réaffectation par l'administration, demande de suivi acceptée ; oublié quand l'élève quitte ce
+ *   professeur) et `teacher_title_acquired` à ses élèves actuels quand le titre est acquis (exemption, certificat).
  */
 import {
   conflict, extensionState, fixedId, forbidden, HttpError, IDS, invalid, mockAccounts, newId, notFound, now, state, userById, UUID,
   type Context, type Json, type Route, type UserRec,
 } from './mock-api';
 import type { AdminRight } from './admin-rights';
-import { activeRightsOf } from './mock-admins';
+import { activeRightsOf, adminRankOf } from './mock-admins';
 import { notify } from './mock-exchanges';
 import { learnerUnder15 } from './mock-followers';
+import { recordJournal } from './mock-journal';
 import { activeSchoolOf, isTeacherRole } from './mock-school-data';
 import { CERTIFICATE_ALPHABET } from './certificates';
+import { certificateDate } from './language-certificates';
 import type { TeacherProfile } from './v2';
 
 const DAY = 86_400_000;
@@ -101,6 +113,13 @@ interface CertificatesData {
   /** Échéance des 30 jours d'un professeur sans certificat vérifié. */
   deadlines: Record<string, string>;
   seededNotices: boolean;
+  /** EVO-142 (facultatifs : absents d'un état enregistré avant) : exemptions, avis « en attente » par couple élève–professeur. */
+  exemptions?: ExemptionRec[];
+  titleNotices?: Record<string, string>;
+}
+interface ExemptionRec {
+  id: string; teacherId: string; levelCode: string; reason: string; grantedBy: string | null; grantedAt: string;
+  revokedAt: string | null; revokedBy: string | null; revokedReason: string | null;
 }
 
 /** Codes fixes des certificats d'exemple (page publique, recettes). */
@@ -184,9 +203,13 @@ function seed(): CertificatesData {
     applications: [],
     deadlines: { [CERT_IDS.olivier]: ahead(9), [CERT_IDS.elodie]: ahead(6), [CERT_IDS.bruno]: ago(2), [IDS.braun]: ahead(GRACE_DAYS) },
     seededNotices: false,
+    exemptions: [],
+    titleNotices: {},
   };
 }
 const data = () => extensionState<CertificatesData>('certificates', seed);
+const exemptions = () => (data().exemptions ??= []);
+const titleNotices = () => (data().titleNotices ??= {});
 /** Scans déposés pendant la visite (adresses `blob:`), par dépôt. */
 const files = new Map<string, string>();
 
@@ -199,13 +222,25 @@ const teachingSentence = (level: string) => {
   const levels = teachableOf(level);
   return `Votre certificat ${level} vous permet d’enseigner jusqu’au niveau ${levels[levels.length - 1]}.`;
 };
+/** Phrase de la limite des niveaux : celle de l'exemption quand elle ouvre le plus de niveaux (EVO-142), celle du certificat sinon. */
+const limitSentence = (qualification: { level: string | null; exemptUpTo: string | null }) => (qualification.exemptUpTo
+  && exemptLevelsOf(qualification.exemptUpTo).length > teachableOf(qualification.level).length
+  ? `Votre exemption du certificat vous permet d’enseigner jusqu’au niveau ${qualification.exemptUpTo}.`
+  : teachingSentence(qualification.level ?? ''));
 const isTeacher = (user: UserRec | undefined) => user?.role === 'teacher';
 const hasRight = (actor: UserRec, right: AdminRight) => actor.role === 'admin' && activeRightsOf(actor.id).includes(right);
 
 interface Qualification {
   level: string | null; source: 'linguaklar' | 'external' | null; teachableLevels: string[]; status: 'qualified' | 'pending' | 'missing' | 'expired';
   deadline: string | null;
+  /** EVO-142 : niveau maximal de l'exemption en cours, ou null. */
+  exemptUpTo: string | null;
 }
+
+/** Exemption en cours d'un professeur (EVO-142), ou null. */
+const currentExemption = (userId: string) => exemptions().find((item) => item.teacherId === userId && !item.revokedAt) ?? null;
+/** Niveaux ouverts par une exemption : de A1 au niveau choisi inclus. */
+const exemptLevelsOf = (upTo: string) => COURSE_LEVELS.filter((item) => rank(item) <= rank(upTo));
 
 /** Meilleur certificat (B1 ou plus) d'un compte : LinguaKlar valide ou externe vérifié. */
 function bestCertificate(userId: string): { level: string; source: 'linguaklar' | 'external'; organizationLabel: string | null } | null {
@@ -229,11 +264,23 @@ function deadlineOf(userId: string): string {
 }
 export function qualificationOf(userId: string): Qualification {
   const best = bestCertificate(userId);
-  if (best) return { level: best.level, source: best.source, teachableLevels: teachableOf(best.level), status: 'qualified', deadline: null };
+  // EVO-142 : une exemption en cours donne aussi le titre ; avec un certificat, le plus favorable des deux (le niveau et la
+  // source restent ceux du certificat, pour la mention « Certifié »).
+  const exemptUpTo = currentExemption(userId)?.levelCode ?? null;
+  if (best || exemptUpTo) {
+    const certified = best ? teachableOf(best.level) : [];
+    const exempted = exemptUpTo ? exemptLevelsOf(exemptUpTo) : [];
+    return { level: best?.level ?? null, source: best?.source ?? null, teachableLevels: exempted.length > certified.length ? exempted : certified,
+      status: 'qualified', deadline: null, exemptUpTo };
+  }
   const deadline = deadlineOf(userId);
   const pending = data().external.some((item) => item.userId === userId && item.status === 'pending');
   const status = pending ? 'pending' : Date.parse(deadline) <= Date.now() ? 'expired' : 'missing';
-  return { level: null, source: null, teachableLevels: [], status, deadline };
+  return { level: null, source: null, teachableLevels: [], status, deadline, exemptUpTo: null };
+}
+/** EVO-142 : professeur dont le titre n'est pas acquis (ni certificat vérifié, ni exemption) : « Professeur en attente de certificat ». */
+function titlePending(userId: string | null | undefined): boolean {
+  return Boolean(userId && isTeacher(userById(userId)) && qualificationOf(userId).status !== 'qualified');
 }
 /** Un professeur prend de nouveaux élèves : certifié, ou dans ses 30 jours. */
 function acceptsNewLearners(userId: string) {
@@ -498,7 +545,9 @@ async function decide({ actor, params, body }: Context, verified: boolean) {
   }
   const record = findExternal(params[0]);
   if (record.status !== 'pending') throw conflict(record.status === 'withdrawn' ? 'Ce certificat a été retiré par son titulaire.' : 'Ce certificat a déjà été examiné.');
+  const pendingBefore = titlePending(record.userId);
   Object.assign(record, { status: verified ? 'verified' : 'refused', decidedAt: now(), decidedBy: actor.id, refusalReason: reason, fileErased: true });
+  if (verified) titleChanged(record.userId, pendingBefore);
   if (record.documentId) {
     const url = files.get(record.documentId);
     if (url) URL.revokeObjectURL(url);
@@ -693,7 +742,9 @@ function issue(attempt: AttemptShape) {
     skills: (['lecture', 'ecoute', 'ecrit', 'oral'] as const).filter((skill) => scores.has(skill)).map((skill) => ({ skill, score: scores.get(skill) ?? 0 })),
     revokedAt: null, revokedReason: null, revokedBy: null,
   };
+  const pendingBefore = titlePending(learner.id);
   store.linguaklar.push(record);
+  titleChanged(learner.id, pendingBefore);
   notify(learner.id, 'certificate_issued', `Votre certificat LinguaKlar ${record.levelCode} est délivré`,
     `Bravo : vous avez réussi l’examen de passage ${record.levelCode}. Votre certificat est vérifiable par tous avec le code ${record.code}.`,
     '/espace/profil?onglet=certificats', learner.id);
@@ -750,15 +801,17 @@ function guardTeacherProfile(context: Context) {
   const { actor, body } = context;
   if (actor.role === 'teacher' && Array.isArray(body.levels)) {
     const qualification = qualificationOf(actor.id);
-    if (qualification.status === 'qualified' && qualification.level) {
+    if (qualification.status === 'qualified') {
       const beyond = (body.levels as unknown[]).filter((level): level is string => typeof level === 'string' && !qualification.teachableLevels.includes(level));
-      if (beyond.length) throw invalid(`${teachingSentence(qualification.level)} Retirez ${beyond.join(', ')} de vos niveaux.`);
+      if (beyond.length) throw invalid(`${limitSentence(qualification)} Retirez ${beyond.join(', ')} de vos niveaux.`);
     }
   }
   return withTeaching(context);
 }
 
-const withCertification = (card: Json): Json => (typeof card?.id === 'string' ? { ...card, certification: certificationOf(card.id) } : card);
+/** Certificat de la fiche et, pendant les 30 jours, « Professeur en attente de certificat » à sa place (EVO-142). */
+const withCertification = (card: Json): Json => (typeof card?.id === 'string'
+  ? { ...card, certification: certificationOf(card.id), certificatePending: titlePending(card.id) } : card);
 function listedTeachers(context: Context) {
   return mapNext<{ teachers?: Json[] }>(context, (list) => (Array.isArray(list.teachers)
     ? { ...list, teachers: list.teachers.filter((card) => typeof card.id !== 'string' || acceptsNewLearners(card.id)).map(withCertification) } : list));
@@ -782,15 +835,20 @@ async function guardAccept(context: Context) {
   if (actor.role === 'teacher') {
     if (!acceptsNewLearners(actor.id)) throw conflict(NO_NEW_LEARNERS);
     const qualification = qualificationOf(actor.id);
-    if (qualification.status === 'qualified' && qualification.level) {
+    if (qualification.status === 'qualified') {
       const asked = await request<{ summary?: { targetLevel?: string | null; currentLevel?: string | null } | null }>(`/teacher-requests/${params[0]}`).catch(() => null);
       const level = asked?.summary?.targetLevel ?? null;
       if (level && (COURSE_LEVELS as readonly string[]).includes(level) && !qualification.teachableLevels.includes(level)) {
-        throw conflict(teachingSentence(qualification.level));
+        throw conflict(limitSentence(qualification));
       }
     }
   }
-  return context.next();
+  const result = await context.next();
+  // EVO-142 : l'élève accepté par un professeur sans titre est prévenu (une fois pour ce professeur).
+  const learner = result && typeof result === 'object' ? (result as Json).learner : null;
+  const learnerId = learner && typeof learner === 'object' ? (learner as Json).id : null;
+  if (typeof learnerId === 'string') noticePendingTitle(learnerId, actor.id);
+  return result;
 }
 function guardInvitation(context: Context) {
   const { actor, body } = context;
@@ -798,7 +856,152 @@ function guardInvitation(context: Context) {
   return context.next();
 }
 
-interface SummaryShape { total: number; todo: { kind: string; count: number; link: string; detail?: Record<string, number> | null }[] }
+// ---------------------------------------------------------------------------------------------------------------------
+// Exemption du certificat et titre de professeur (EVO-142)
+// ---------------------------------------------------------------------------------------------------------------------
+
+const CERTIFICATES_LINK = '/espace/profil?onglet=certificats';
+const TITLE_LINK = '/espace/contrat';
+const span = (upTo: string) => (upTo === 'A1' ? 'le niveau A1' : `les niveaux A1 à ${upTo}`);
+const noticeKey = (learnerId: string, teacherId: string) => `${learnerId}:${teacherId}`;
+const activeLearnersOf = (teacherId: string) => state().users.filter((user) => user.role === 'learner' && user.status === 'active' && user.teacherId === teacherId);
+
+/** Avis « Votre professeur est en attente de certificat », une fois par couple élève–professeur (comme Identités). */
+function noticePendingTitle(learnerId: string | null | undefined, teacherId: string | null | undefined) {
+  if (!learnerId || !teacherId || userById(learnerId)?.role !== 'learner' || !titlePending(teacherId)) return;
+  const key = noticeKey(learnerId, teacherId);
+  if (titleNotices()[key]) return;
+  titleNotices()[key] = now();
+  const qualification = qualificationOf(teacherId);
+  const day = acceptsNewLearners(teacherId) && qualification.deadline ? `, prévue d’ici le ${certificateDate(qualification.deadline)}` : '';
+  notify(learnerId, 'teacher_title_pending', 'Votre professeur est en attente de certificat',
+    `${nameOf(teacherId)} vous accompagne en attendant la vérification de son certificat de langue${day}. Vous serez prévenu dès qu’il aura obtenu son titre de professeur.`,
+    TITLE_LINK, learnerId);
+}
+/** L'élève quitte ce professeur : l'avis repartira s'il y revient. */
+function forgetTitleNotice(learnerId: string, teacherId: string | null | undefined) {
+  if (teacherId) delete titleNotices()[noticeKey(learnerId, teacherId)];
+}
+/** Titre acquis (exemption, certificat vérifié ou délivré) : chaque élève actuel est prévenu. */
+function titleChanged(teacherId: string, pendingBefore: boolean) {
+  if (!pendingBefore || titlePending(teacherId)) return;
+  for (const learner of activeLearnersOf(teacherId)) {
+    titleNotices()[noticeKey(learner.id, teacherId)] ??= now();
+    notify(learner.id, 'teacher_title_acquired', 'Votre professeur a obtenu son titre',
+      `${nameOf(teacherId)} a désormais son titre de professeur LinguaKlar : la mention « Professeur en attente de certificat » disparaît.`,
+      TITLE_LINK, learner.id);
+  }
+}
+
+/** Auteur affiché : « L’équipe LinguaKlar » pour le supra administrateur. */
+const authorName = (id: string | null) => (!id ? null : adminRankOf(id) === 'super' ? 'L’équipe LinguaKlar' : userById(id)?.displayName ?? null);
+const exemptionView = (item: ExemptionRec) => ({
+  id: item.id, levelCode: item.levelCode, teachableLevels: exemptLevelsOf(item.levelCode), reason: item.reason, grantedAt: item.grantedAt,
+  grantedByName: authorName(item.grantedBy), revokedAt: item.revokedAt, revokedByName: item.revokedAt ? authorName(item.revokedBy) : null,
+  revokedReason: item.revokedReason,
+});
+const chiefOrSuper = (actor: UserRec) => actor.role === 'admin' && actor.status === 'active'
+  && (adminRankOf(actor.id) === 'super' || adminRankOf(actor.id) === 'chief');
+
+function exemptionTarget(actor: UserRec, teacherId: string) {
+  if (actor.role !== 'admin') throw forbidden('Cette action est réservée à l’administration.');
+  const target = userById(teacherId);
+  if (!target || (adminRankOf(target.id) === 'super' && target.id !== actor.id)) throw notFound('Compte introuvable.');
+  if (target.role !== 'teacher') throw conflict('Seul un professeur peut être exempté du certificat de langue.');
+  return target;
+}
+function teacherExemption(actor: UserRec, teacher: UserRec) {
+  const history = exemptions().filter((item) => item.teacherId === teacher.id)
+    .sort((a, b) => Number(Boolean(a.revokedAt)) - Number(Boolean(b.revokedAt)) || b.grantedAt.localeCompare(a.grantedAt));
+  const current = currentExemption(teacher.id);
+  return {
+    teacherId: teacher.id, teacherName: teacher.displayName, teaching: qualificationOf(teacher.id), exemption: current ? exemptionView(current) : null,
+    history: history.map(exemptionView), canExempt: !current && hasRight(actor, 'certificates.exempt'), canRevoke: Boolean(current) && chiefOrSuper(actor),
+  };
+}
+function exemptionReason(value: unknown, missing: string) {
+  const reason = typeof value === 'string' ? value.trim() : '';
+  if (!reason) throw invalid(missing);
+  if (reason.length > REASON_MAX) throw invalid('Le motif compte 500 caractères au plus.');
+  return reason;
+}
+const journalReason = (reason: string) => {
+  const text = reason.replace(/\s+/g, ' ');
+  return `, motif : « ${text.length > 110 ? `${text.slice(0, 109)}…` : text} »`;
+};
+
+function exempt({ actor, params, body }: Context) {
+  if (actor.role !== 'admin') throw forbidden('Cette action est réservée à l’administration.');
+  if (!hasRight(actor, 'certificates.exempt')) throw forbidden('Vous n’avez pas le droit d’exempter un professeur du certificat de langue.');
+  const teacher = exemptionTarget(actor, params[0]);
+  const level = typeof body.levelCode === 'string' ? body.levelCode.trim().toUpperCase() : '';
+  if (!(COURSE_LEVELS as readonly string[]).includes(level)) throw invalid('Choisissez le niveau le plus haut que ce professeur peut enseigner, de A1 à B2.');
+  const reason = exemptionReason(body.reason, 'Indiquez le motif de l’exemption.');
+  if (currentExemption(teacher.id)) {
+    throw conflict('Ce professeur est déjà exempté du certificat : seul le chef ou le supra administrateur peut retirer l’exemption.');
+  }
+  const pendingBefore = titlePending(teacher.id);
+  exemptions().push({ id: newId(), teacherId: teacher.id, levelCode: level, reason, grantedBy: actor.id, grantedAt: now(),
+    revokedAt: null, revokedBy: null, revokedReason: null });
+  recordJournal(actor.id, 'identity.teacher_certificate_exempted',
+    `a exempté un professeur du certificat de langue (${level === 'A1' ? 'niveau A1' : `niveaux A1 à ${level}`})${journalReason(reason)}`, { target: teacher.id });
+  notify(teacher.id, 'teacher_certificate_exempted', 'Vous êtes exempté du certificat de langue',
+    `L’équipe LinguaKlar vous a exempté du certificat : votre titre de professeur est acquis et vous pouvez enseigner ${span(level)}.`, CERTIFICATES_LINK, null);
+  titleChanged(teacher.id, pendingBefore);
+  return teacherExemption(actor, teacher);
+}
+
+function revokeExemption({ actor, params, body }: Context) {
+  if (actor.role !== 'admin') throw forbidden('Cette action est réservée à l’administration.');
+  if (!chiefOrSuper(actor)) throw forbidden('Seul le chef ou le supra administrateur peut retirer une exemption du certificat.');
+  const teacher = exemptionTarget(actor, params[0]);
+  const reason = exemptionReason(body.reason, 'Indiquez le motif du retrait de l’exemption.');
+  const current = currentExemption(teacher.id);
+  if (!current) throw conflict('Ce professeur n’est pas exempté du certificat.');
+  Object.assign(current, { revokedAt: now(), revokedBy: actor.id, revokedReason: reason });
+  recordJournal(actor.id, 'identity.teacher_certificate_exemption_revoked',
+    `a retiré l’exemption du certificat d’un professeur${journalReason(reason)}`, { target: teacher.id });
+  // Ses élèves restent, sans avis : la mention revient, le traitement quotidien ne les prévient pas après coup.
+  const pending = titlePending(teacher.id);
+  if (pending) for (const learner of activeLearnersOf(teacher.id)) titleNotices()[noticeKey(learner.id, teacher.id)] ??= now();
+  const qualification = qualificationOf(teacher.id);
+  const day = pending && acceptsNewLearners(teacher.id) && qualification.deadline ? certificateDate(qualification.deadline) : '';
+  const text = !pending ? 'Votre certificat vérifié vous permet toujours d’enseigner.'
+    : day ? `Ajoutez un certificat de niveau B1 au moins vérifié d’ici le ${day} : vous gardez vos élèves actuels, qui voient « Professeur en attente de certificat ».`
+      : 'Ajoutez un certificat de niveau B1 au moins vérifié : vous gardez vos élèves actuels, qui voient « Professeur en attente de certificat ».';
+  notify(teacher.id, 'teacher_certificate_exemption_revoked', 'Votre exemption du certificat de langue a été retirée',
+    `${text} Écrivez à l’équipe depuis vos messages pour toute question.`, CERTIFICATES_LINK, null);
+  return teacherExemption(actor, teacher);
+}
+
+/** PUT /admin/users/{id}/teacher : l'élève réaffecté à un professeur sans titre est prévenu. */
+async function teacherAssigned(context: Context) {
+  const previous = userById(context.params[0])?.teacherId ?? null;
+  const result = await context.next();
+  const learner = userById(context.params[0]);
+  if (learner?.role === 'learner' && learner.teacherId !== previous) {
+    forgetTitleNotice(learner.id, previous);
+    noticePendingTitle(learner.id, learner.teacherId);
+  }
+  return result;
+}
+/** L'élève quitte son professeur, ou le professeur le laisse : l'avis est oublié pour ce couple. */
+async function teacherLeft(context: Context, learnerId: string) {
+  const previous = userById(learnerId)?.teacherId ?? null;
+  const result = await context.next();
+  if (userById(learnerId)?.teacherId !== previous) forgetTitleNotice(learnerId, previous);
+  return result;
+}
+/** Carte du professeur de l'élève et vue du suiveur : titre en attente. */
+const withTitle = (context: Context) => mapNext<Json>(context, (card) => (typeof card?.id === 'string'
+  ? { ...card, certificatePending: titlePending(card.id) } : card));
+const followedWithTitle = (context: Context) => mapNext<Json>(context, (view) => {
+  const teacher = view.teacher as Json | null | undefined;
+  const teacherId = userById(context.params[0])?.teacherId ?? null;
+  return teacher && typeof teacher === 'object' ? { ...view, teacher: { ...teacher, certificatePending: titlePending(teacherId) } } : view;
+});
+
+interface SummaryShape { total: number; todo:{ kind: string; count: number; link: string; detail?: Record<string, number> | null }[] }
 async function withTodos(context: Context) {
   seedNotices();
   const summary = await context.next() as SummaryShape;
@@ -872,6 +1075,15 @@ export const routes: Route[] = [
   ['POST', /^\/teacher-requests$/, guardRequest],
   ['POST', new RegExp(`^/teacher-requests/${UUID}/accept$`), guardAccept],
   ['POST', /^\/invitations$/, guardInvitation],
+  // Exemption du certificat, titre en attente visible des élèves et des suiveurs (EVO-142)
+  ['GET', new RegExp(`^/admin/teachers/${UUID}/certificate-exemption$`), ({ actor, params }) => teacherExemption(actor, exemptionTarget(actor, params[0]))],
+  ['POST', new RegExp(`^/admin/teachers/${UUID}/certificate-exemption$`), exempt],
+  ['POST', new RegExp(`^/admin/teachers/${UUID}/certificate-exemption/revoke$`), revokeExemption],
+  ['PUT', new RegExp(`^/admin/users/${UUID}/teacher$`), teacherAssigned],
+  ['POST', /^\/me\/teacher\/leave$/, (context) => teacherLeft(context, context.actor.id)],
+  ['POST', new RegExp(`^/learners/${UUID}/release$`), (context) => teacherLeft(context, context.params[0])],
+  ['GET', /^\/me\/teacher$/, withTitle],
+  ['GET', new RegExp(`^/tracking/followed/${UUID}$`), followedWithTitle],
   // Cloche
   ['GET', /^\/notifications\/summary$/, withTodos],
   ['GET', /^\/notifications$/, (context) => { seedNotices(); return context.next(); }],

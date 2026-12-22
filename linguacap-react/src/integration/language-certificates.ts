@@ -17,6 +17,9 @@
  *   /admin/certificates/{code}/revoke` `{ reason }` (certificat LinguaKlar).
  * - Devenir professeur : `GET|POST /me/teacher-application` ; administration (droit `signups.decide`), avec les demandes
  *   d'inscription : `GET /admin/teacher-applications?status=` et `POST /admin/teacher-applications/{id}/approve|refuse`.
+ * - Exemption du certificat (EVO-142) : `GET /admin/teachers/{teacherId}/certificate-exemption` → `TeacherExemption` ;
+ *   `POST …` `{ levelCode, reason }` (droit `certificates.exempt`) ; `POST …/revoke` `{ reason }` (chef ou supra
+ *   administrateur). Exempté jusqu'au niveau X, le professeur enseigne de A1 à X inclus.
  * Règle d'enseignement : un professeur n'enseigne que des niveaux strictement inférieurs au sien (B1 → A1 et A2 ; B2 → A1
  * à B1 ; C1 ou C2 → A1 à B2, LinguaKlar s'arrêtant au B2).
  */
@@ -37,6 +40,9 @@ export const teachingLevels = ['B1', 'B2', 'C1', 'C2'] as const;
 export type TeachingLevel = (typeof teachingLevels)[number];
 /** Niveaux du parcours LinguaKlar (enseignés par un professeur). */
 const courseLevels = ['A1', 'A2', 'B1', 'B2'] as const;
+/** EVO-142 : niveaux maximaux d'une exemption du certificat (A1 à B2, LinguaKlar s'arrêtant au B2). */
+export const exemptionLevels = courseLevels;
+export type ExemptionLevel = (typeof exemptionLevels)[number];
 
 export type ExternalStatus = 'pending' | 'verified' | 'refused' | 'withdrawn';
 export const externalStatuses: readonly ExternalStatus[] = ['pending', 'verified', 'refused', 'withdrawn'];
@@ -68,6 +74,8 @@ export interface TeachingQualification {
   teachableLevels: string[];
   status: QualificationStatus;
   deadline: string | null;
+  /** EVO-142 : niveau maximal de l'exemption du certificat en cours (A1 à X inclus), ou null. */
+  exemptUpTo?: ExemptionLevel | null;
 }
 export interface MyCertificates { certificates: MyCertificate[]; teaching: TeachingQualification | null }
 
@@ -238,6 +246,8 @@ const externalStatusOf = (value: unknown): ExternalStatus => (externalStatuses.i
 const mimeOf = (value: unknown): CertificateMimeType =>
   (certificateMimeTypes.includes(value as CertificateMimeType) ? value as CertificateMimeType : 'application/pdf');
 const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : 0);
+const exemptionLevelOf = (value: unknown): ExemptionLevel | null =>
+  ((exemptionLevels as readonly string[]).includes(value as string) ? value as ExemptionLevel : null);
 
 export function parseExternalCertificate(raw: unknown): ExternalCertificate | null {
   if (!isObject(raw) || typeof raw.id !== 'string') return null;
@@ -273,6 +283,7 @@ export function parseTeachingQualification(raw: unknown): TeachingQualification 
     // Service muet sur les niveaux : la règle « strictement inférieurs » les déduit du niveau certifié.
     teachableLevels: Array.isArray(raw.teachableLevels) ? served : status === 'qualified' ? teachableLevelsOf(level) : [],
     status, deadline: textOrNull(raw.deadline),
+    exemptUpTo: exemptionLevelOf(raw.exemptUpTo),
   };
 }
 
@@ -520,6 +531,89 @@ export async function revokeLinguaKlarCertificate(token: string, code: string, r
 // ---------------------------------------------------------------------------------------------------------------------
 // Devenir professeur
 // ---------------------------------------------------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Exemption du certificat d'un professeur (EVO-142)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Exemption (en cours si `revokedAt` est null) ; auteur « L’équipe LinguaKlar » pour le supra administrateur. */
+export interface CertificateExemption {
+  id: string;
+  levelCode: ExemptionLevel;
+  teachableLevels: string[];
+  reason: string;
+  grantedAt: string;
+  grantedByName: string | null;
+  revokedAt: string | null;
+  revokedByName: string | null;
+  revokedReason: string | null;
+}
+/** Exemption d'un professeur vue par l'administration. */
+export interface TeacherExemption {
+  teacherId: string;
+  teacherName: string;
+  teaching: TeachingQualification | null;
+  exemption: CertificateExemption | null;
+  history: CertificateExemption[];
+  canExempt: boolean;
+  canRevoke: boolean;
+}
+
+/** Niveaux ouverts par une exemption : de A1 jusqu'au niveau choisi inclus (B1 → A1, A2, B1). */
+export function exemptionLevelsUpTo(level: string | null | undefined): string[] {
+  const index = (exemptionLevels as readonly string[]).indexOf(level ?? '');
+  return index < 0 ? [] : exemptionLevels.slice(0, index + 1);
+}
+/** « A1 à B1 », ou « A1 » pour une exemption jusqu'au A1. */
+export function exemptionSpan(level: string): string {
+  return level === 'A1' ? 'A1' : `A1 à ${level}`;
+}
+/**
+ * Phrase des niveaux permis au professeur : celle de l'exemption quand elle ouvre plus de niveaux que son certificat
+ * (« Votre exemption du certificat vous permet d’enseigner jusqu’au niveau B1. »), celle du certificat sinon.
+ */
+export function qualificationSentence(teaching: Pick<TeachingQualification, 'level' | 'exemptUpTo'> | null | undefined): string {
+  const upTo = teaching?.exemptUpTo ?? null;
+  if (upTo && exemptionLevelsUpTo(upTo).length > teachableLevelsOf(teaching?.level).length) {
+    return `Votre exemption du certificat vous permet d’enseigner jusqu’au niveau ${upTo}.`;
+  }
+  return teachingSentence(teaching?.level);
+}
+
+export function parseCertificateExemption(raw: unknown): CertificateExemption | null {
+  if (!isObject(raw) || typeof raw.id !== 'string') return null;
+  const level = exemptionLevelOf(raw.levelCode);
+  if (!level) return null;
+  const served = strings(raw.teachableLevels).filter((item) => (courseLevels as readonly string[]).includes(item));
+  return {
+    id: raw.id, levelCode: level, teachableLevels: served.length ? served : exemptionLevelsUpTo(level), reason: text(raw.reason),
+    grantedAt: text(raw.grantedAt), grantedByName: textOrNull(raw.grantedByName), revokedAt: textOrNull(raw.revokedAt),
+    revokedByName: textOrNull(raw.revokedByName), revokedReason: textOrNull(raw.revokedReason),
+  };
+}
+
+export function parseTeacherExemption(raw: unknown): TeacherExemption {
+  const data = isObject(raw) ? raw : {};
+  const history = list(data.history).map(parseCertificateExemption).filter((item): item is CertificateExemption => item !== null);
+  const exemption = parseCertificateExemption(data.exemption);
+  return {
+    teacherId: text(data.teacherId), teacherName: text(data.teacherName), teaching: parseTeachingQualification(data.teaching),
+    exemption: exemption && !exemption.revokedAt ? exemption : null, history, canExempt: data.canExempt === true,
+    canRevoke: data.canRevoke === true,
+  };
+}
+
+export async function fetchTeacherExemption(token: string, teacherId: string): Promise<TeacherExemption> {
+  return parseTeacherExemption(await requestApi(`/admin/teachers/${encodeURIComponent(teacherId)}/certificate-exemption`, token));
+}
+export async function exemptTeacher(token: string, teacherId: string, levelCode: ExemptionLevel, reason: string): Promise<TeacherExemption> {
+  return parseTeacherExemption(await requestApi(`/admin/teachers/${encodeURIComponent(teacherId)}/certificate-exemption`, token,
+    { method: 'POST', body: { levelCode, reason } }));
+}
+export async function revokeTeacherExemption(token: string, teacherId: string, reason: string): Promise<TeacherExemption> {
+  return parseTeacherExemption(await requestApi(`/admin/teachers/${encodeURIComponent(teacherId)}/certificate-exemption/revoke`,
+    token, { method: 'POST', body: { reason } }));
+}
 
 export async function fetchTeacherApplication(token: string): Promise<TeacherApplication> {
   try {
