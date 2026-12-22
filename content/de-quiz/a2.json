@@ -1,0 +1,4352 @@
+{
+  "format": 1,
+  "levelId": "a2",
+  "title": "Quiz LinguaKlar · A2",
+  "description": "Questions du soir pour les élèves A2 : voyages, santé, logement, démarches, travail, ville et achats. Grammaire du niveau : parfait, prétérit, datif, prépositions, subordonnées, comparatifs et terminaisons des adjectifs.",
+  "courseShare": 20,
+  "note": "",
+  "questions": [
+    {
+      "id": "a2-voc-001",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « die Reise » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le voyage",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "la valise",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le billet",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la frontière",
+          "correct": false
+        }
+      ],
+      "explanation": "die Reise : le voyage ; der Koffer : la valise ; die Grenze : la frontière.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-002",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Comment dit-on « le billet de train » en allemand ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Fahrkarte",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "der Bahnsteig",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Abfahrt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "die Verspätung",
+          "correct": false
+        }
+      ],
+      "explanation": "die Fahrkarte : le billet ; die Abfahrt : le départ ; der Bahnsteig : le quai.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-003",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Verspätung » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le retard",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "la correspondance",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "l’arrivée",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le départ",
+          "correct": false
+        }
+      ],
+      "explanation": "die Verspätung : le retard. « Der Zug hat zehn Minuten Verspätung. »",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-004",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "À la gare, que veut dire « der Anschluss » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la correspondance",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "le guichet",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le contrôleur",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la consigne",
+          "correct": false
+        }
+      ],
+      "explanation": "der Anschluss : la correspondance, le train suivant. « Ich habe meinen Anschluss verpasst. » : j’ai raté ma correspondance.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-005",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Unterkunft » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la réservation",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le séjour",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le trajet",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "l’hébergement",
+          "correct": true
+        }
+      ],
+      "explanation": "die Unterkunft : l’hébergement (hôtel, auberge…) ; der Aufenthalt : le séjour ; die Buchung : la réservation.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-006",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« der Flughafen » veut dire « le port ».",
+      "answer": false,
+      "explanation": "der Hafen : le port ; der Flughafen : l’aéroport (der Flug : le vol).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-007",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Chez le médecin, que veut dire « das Rezept » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la douleur",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le rendez-vous",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "l’ordonnance",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "la pharmacie",
+          "correct": false
+        }
+      ],
+      "explanation": "das Rezept : l’ordonnance (en cuisine : la recette). Le médecin écrit un Rezept, la pharmacie donne le médicament.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-008",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Comment dit-on « J’ai mal à la tête » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ich habe Kopfschmerzen.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Ich habe Bauchschmerzen.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Ich habe Halsschmerzen.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ich habe Zahnschmerzen.",
+          "correct": false
+        }
+      ],
+      "explanation": "der Kopf : la tête ; der Bauch : le ventre ; der Hals : la gorge ; der Zahn : la dent.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-009",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Krankenkasse » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la salle d’attente",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "l’arrêt maladie",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "l’assurance maladie",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "l’hôpital",
+          "correct": false
+        }
+      ],
+      "explanation": "die Krankenkasse : la caisse d’assurance maladie ; das Krankenhaus : l’hôpital.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-010",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Où achète-t-on ses médicaments ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "in der Apotheke",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "in der Bibliothek",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "in der Bäckerei",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "in der Metzgerei",
+          "correct": false
+        }
+      ],
+      "explanation": "die Apotheke : la pharmacie ; die Bäckerei : la boulangerie ; die Metzgerei : la boucherie.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-011",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« das Wartezimmer » est la salle d’attente du cabinet médical.",
+      "answer": true,
+      "explanation": "warten : attendre ; das Zimmer : la pièce. das Wartezimmer : la salle d’attente.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-012",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Was passt? « Ich möchte einen ___ beim Zahnarzt. »",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ausweis",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Termin",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Zettel",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Schalter",
+          "correct": false
+        }
+      ],
+      "explanation": "einen Termin (beim Arzt) : un rendez-vous ; der Zettel : le bout de papier ; der Schalter : le guichet.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-013",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « sich erkälten » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "prendre froid",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "se reposer",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "se soigner",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "se blesser",
+          "correct": false
+        }
+      ],
+      "explanation": "sich erkälten : prendre froid ; die Erkältung : le rhume. sich ausruhen : se reposer ; sich verletzen : se blesser.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-014",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « die Miete » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la facture",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la caution",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le salaire",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le loyer",
+          "correct": true
+        }
+      ],
+      "explanation": "die Miete : le loyer ; die Rechnung : la facture ; die Kaution : la caution.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-015",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « der Vermieter » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le voisin",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le déménageur",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le locataire",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le propriétaire",
+          "correct": true
+        }
+      ],
+      "explanation": "der Vermieter : celui qui loue le logement (le propriétaire) ; der Mieter : le locataire.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-016",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Nebenkosten » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "les charges",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "les impôts",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "les travaux",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "les meubles",
+          "correct": false
+        }
+      ],
+      "explanation": "die Nebenkosten : les charges (eau, chauffage, ordures…), payées en plus du loyer.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-017",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « umziehen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "ranger",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "déménager",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "emménager",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "louer",
+          "correct": false
+        }
+      ],
+      "explanation": "umziehen : déménager ; einziehen : emménager ; mieten : louer. Avec « sich » : sich umziehen, se changer.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-018",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "« die WG » (Wohngemeinschaft) est un logement partagé entre colocataires.",
+      "answer": true,
+      "explanation": "die Wohngemeinschaft (WG) : la colocation. Chacun a sa chambre, on partage la cuisine et la salle de bains.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-019",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « ein Formular ausfüllen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "envoyer un formulaire",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "signer un formulaire",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "imprimer un formulaire",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "remplir un formulaire",
+          "correct": true
+        }
+      ],
+      "explanation": "ausfüllen : remplir ; unterschreiben : signer ; schicken : envoyer ; ausdrucken : imprimer.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-020",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "En Allemagne, que veut dire « sich anmelden » à la mairie ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "déclarer son adresse",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "changer de nom",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "demander un visa",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "payer une amende",
+          "correct": false
+        }
+      ],
+      "explanation": "Après un déménagement, on déclare sa nouvelle adresse au Bürgeramt : sich anmelden, die Anmeldung.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-021",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « der Personalausweis » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "l’acte de naissance",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le passeport",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le permis de conduire",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la carte d’identité",
+          "correct": true
+        }
+      ],
+      "explanation": "der Personalausweis : la carte d’identité ; der Führerschein : le permis ; der Reisepass : le passeport.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-022",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Behörde » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "l’entreprise",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "l’association",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "l’université",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "l’administration",
+          "correct": true
+        }
+      ],
+      "explanation": "die Behörde : l’administration, un service public (Bürgeramt, Ausländerbehörde…).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-023",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « einen Antrag stellen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "faire la queue au guichet",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "faire une demande officielle",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "recevoir une réponse officielle",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "prendre un rendez-vous",
+          "correct": false
+        }
+      ],
+      "explanation": "der Antrag : la demande officielle, souvent sur formulaire ; stellen : ici, déposer.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-024",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "« die Frist » désigne le guichet d’une administration.",
+      "answer": false,
+      "explanation": "die Frist : le délai (« innerhalb von zwei Wochen ») ; le guichet se dit der Schalter.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-025",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « kaputt » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "cassé, en panne",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "neuf",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "fermé à clé",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "sale",
+          "correct": false
+        }
+      ],
+      "explanation": "kaputt : cassé, en panne. « Die Waschmaschine ist kaputt. »",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-026",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« Die Heizung funktioniert nicht. » Qu’est-ce qui ne marche pas ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la sonnette",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le chauffage",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "la lumière",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le frigo",
+          "correct": false
+        }
+      ],
+      "explanation": "die Heizung : le chauffage ; das Licht : la lumière ; der Kühlschrank : le frigo ; die Klingel : la sonnette.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-027",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « Der Wasserhahn tropft. » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "La fenêtre est cassée.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "La douche est froide.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Le robinet goutte.",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "L’évier est bouché.",
+          "correct": false
+        }
+      ],
+      "explanation": "der Wasserhahn : le robinet ; tropfen : goutter (der Tropfen : la goutte).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-028",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « der Handwerker » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le facteur",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "l’artisan",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "le gardien",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le livreur",
+          "correct": false
+        }
+      ],
+      "explanation": "der Handwerker : l’artisan (plombier, électricien…) ; der Briefträger : le facteur.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-029",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "« Das Waschbecken ist verstopft. » veut dire que le lavabo est bouché.",
+      "answer": true,
+      "explanation": "verstopft : bouché ; das Waschbecken : le lavabo. On appelle alors le Hausmeister ou un Klempner (plombier).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-030",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « der Arbeitgeber » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le salarié",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "l’employeur",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "le collègue",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le client",
+          "correct": false
+        }
+      ],
+      "explanation": "der Arbeitgeber : l’employeur (celui qui donne le travail) ; der Arbeitnehmer : le salarié.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-031",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « das Gehalt » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le salaire",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "l’impôt",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le congé",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le loyer",
+          "correct": false
+        }
+      ],
+      "explanation": "das Gehalt : le salaire (mensuel) ; die Miete : le loyer ; die Steuer : l’impôt.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-032",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « sich um eine Stelle bewerben » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "postuler à un poste",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "quitter un poste",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "créer un poste",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "refuser un poste",
+          "correct": false
+        }
+      ],
+      "explanation": "sich bewerben (um) : postuler ; die Bewerbung : la candidature ; die Stelle : le poste.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-033",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « Überstunden machen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "travailler à mi-temps",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "faire des heures supplémentaires",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "prendre des jours de congé",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "changer d’horaires",
+          "correct": false
+        }
+      ],
+      "explanation": "die Überstunde : l’heure supplémentaire (über : au-dessus, en plus).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-034",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« der Urlaub » désigne les congés, les vacances d’un salarié.",
+      "answer": true,
+      "explanation": "der Urlaub : les congés. « Ich habe zwei Wochen Urlaub. » Les vacances scolaires : die Ferien.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-035",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « in Teilzeit arbeiten » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "travailler le week-end",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "travailler à temps partiel",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "travailler à temps plein",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "travailler de nuit",
+          "correct": false
+        }
+      ],
+      "explanation": "die Teilzeit : le temps partiel ; die Vollzeit : le temps plein.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-036",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « der Nachbar » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le collègue",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le voisin",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "le cousin",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le copain",
+          "correct": false
+        }
+      ],
+      "explanation": "der Nachbar, die Nachbarin : le voisin, la voisine ; der Kollege : le collègue.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-037",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « sich verlieben » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "tomber amoureux",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "se séparer",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "se disputer",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "se marier",
+          "correct": false
+        }
+      ],
+      "explanation": "sich verlieben (in + acc.) : tomber amoureux ; heiraten : se marier ; sich trennen : se séparer.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-038",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "« sich streiten » veut dire « se réconcilier ».",
+      "answer": false,
+      "explanation": "sich streiten : se disputer ; se réconcilier se dit sich versöhnen.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-039",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Ausstellung » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la sortie",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le concert",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le spectacle",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "l’exposition",
+          "correct": true
+        }
+      ],
+      "explanation": "die Ausstellung : l’exposition (au musée) ; der Ausgang : la sortie ; das Konzert : le concert.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-040",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « Das Konzert ist ausverkauft. » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Il est reporté.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Il est complet.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Il est gratuit.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Il est annulé.",
+          "correct": false
+        }
+      ],
+      "explanation": "ausverkauft : tous les billets sont vendus, c’est complet. Annulé : abgesagt ; gratuit : kostenlos.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-041",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« An der Ampel links, bitte. » Où faut-il tourner ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "à l’église",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "au feu",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "au pont",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "au parking",
+          "correct": false
+        }
+      ],
+      "explanation": "die Ampel : le feu de circulation. An der Ampel links : au feu, à gauche. die Brücke : le pont ; die Kirche : l’église ; der Parkplatz : le parking.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-042",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « Die Post ist gegenüber vom Bahnhof. » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "La poste est derrière la gare.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "La poste est loin de la gare.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "La poste est à côté de la gare.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "La poste est en face de la gare.",
+          "correct": true
+        }
+      ],
+      "explanation": "gegenüber (von + datif) : en face de. hinter : derrière ; weit weg von : loin de ; neben : à côté de.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-043",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « die Sehenswürdigkeit » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le site touristique",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "le plan de la ville",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "l’office du tourisme",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la visite guidée",
+          "correct": false
+        }
+      ],
+      "explanation": "die Sehenswürdigkeit : ce qui mérite d’être vu (sehen + würdig) : monument, site.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-044",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "À Berlin, « die U-Bahn » est le métro.",
+      "answer": true,
+      "explanation": "die U-Bahn (Untergrundbahn) : le métro ; die S-Bahn : le train de banlieue rapide.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-045",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « die Jacke » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la veste",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "la jupe",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la ceinture",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la chemise",
+          "correct": false
+        }
+      ],
+      "explanation": "die Jacke : la veste ; der Rock : la jupe ; das Hemd : la chemise ; der Gürtel : la ceinture.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-046",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Was passt? « Kann ich die Hose ___? »",
+      "options": [
+        {
+          "id": "a",
+          "label": "anprobieren",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "anrufen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "ankommen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "anfangen",
+          "correct": false
+        }
+      ],
+      "explanation": "anprobieren : essayer (un vêtement) ; anrufen : téléphoner ; anfangen : commencer ; ankommen : arriver.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-047",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Umkleidekabine » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la file d’attente",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la cabine d’essayage",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "la vitrine du magasin",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le rayon des vêtements",
+          "correct": false
+        }
+      ],
+      "explanation": "die Umkleidekabine : la cabine d’essayage (sich umziehen : se changer).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-voc-048",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « umtauschen » au magasin ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "faire la queue",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "rendre la monnaie",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "payer par carte",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "échanger un article",
+          "correct": true
+        }
+      ],
+      "explanation": "umtauschen : échanger un article acheté, souvent avec le ticket de caisse (der Kassenbon).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-001",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Quel est l’article de « Wohnung » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "das",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "der",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die",
+          "correct": true
+        }
+      ],
+      "explanation": "Les noms en -ung sont féminins : die Wohnung, die Rechnung, die Heizung.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-002",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel est l’article de « Termin » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "der",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "die",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "das",
+          "correct": false
+        }
+      ],
+      "explanation": "der Termin, pluriel die Termine. « Ich habe morgen einen Termin. »",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-003",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel est le pluriel de « der Arzt » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Arzts",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die Arzte",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Ärzte",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "die Ärzten",
+          "correct": false
+        }
+      ],
+      "explanation": "der Arzt, die Ärzte : pluriel en -e avec inflexion (Umlaut).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-004",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Quel est le pluriel de « das Haus » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Hause",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die Hausen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Häuser",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "die Hauses",
+          "correct": false
+        }
+      ],
+      "explanation": "das Haus, die Häuser : pluriel en -er avec Umlaut, comme das Buch, die Bücher.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-005",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel est l’article de « Krankheit » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "das",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "der",
+          "correct": false
+        }
+      ],
+      "explanation": "Les noms en -heit et -keit sont féminins : die Krankheit, die Gesundheit, die Möglichkeit.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-006",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel est l’article de « Museum » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "das",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "der",
+          "correct": false
+        }
+      ],
+      "explanation": "Les noms en -um venus du latin sont en général neutres : das Museum, das Zentrum, das Datum.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-007",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 3,
+      "prompt": "Quel est le pluriel de « das Museum » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Museen",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "die Museumen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Musea",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "die Museums",
+          "correct": false
+        }
+      ],
+      "explanation": "das Museum, die Museen ; de même das Zentrum, die Zentren.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-008",
+      "kind": "true_false",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "« Fahrrad » est féminin : on dit « die Fahrrad ».",
+      "answer": false,
+      "explanation": "Fahrrad est neutre : das Fahrrad, pluriel die Fahrräder.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-009",
+      "kind": "true_false",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Les noms formés avec « -ung », « -heit » ou « -keit » sont féminins.",
+      "answer": true,
+      "explanation": "die Zeitung, die Freiheit, die Möglichkeit : ces suffixes donnent des noms féminins.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-010",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Ich wohne in ___ Wohnung im dritten Stock.",
+      "options": [
+        {
+          "id": "a",
+          "label": "einen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "einer",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "eine",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "einem",
+          "correct": false
+        }
+      ],
+      "explanation": "Wo ? → datif. Wohnung est féminin : in einer Wohnung.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-011",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Ich suche ___ Schlüssel. Hast du ihn gesehen?",
+      "options": [
+        {
+          "id": "a",
+          "label": "meiner",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "meinen",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "meinem",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "meine",
+          "correct": false
+        }
+      ],
+      "explanation": "suchen + accusatif ; der Schlüssel est masculin (ihn) : meinen Schlüssel.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-012",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Ich gebe ___ Kind ein Glas Milch.",
+      "options": [
+        {
+          "id": "a",
+          "label": "dem",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "den",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "das",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "der",
+          "correct": false
+        }
+      ],
+      "explanation": "Avec geben, la personne qui reçoit est au datif : das Kind → dem Kind.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-013",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 3,
+      "prompt": "Quel est le pluriel de « der Schlüssel » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Schlüssels",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die Schlüsseln",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Schlüssel",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "die Schlüssele",
+          "correct": false
+        }
+      ],
+      "explanation": "Les masculins en -el, -er, -en ne prennent souvent rien au pluriel : der Schlüssel, die Schlüssel.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-014",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "« Bahnhof » vient de « die Bahn » et « der Hof ». Quel est son article ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "der",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "die",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "das",
+          "correct": false
+        }
+      ],
+      "explanation": "Dans un mot composé, le dernier mot donne le genre : der Hof → der Bahnhof.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-015",
+      "kind": "true_false",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "« Mädchen » est neutre, comme les noms en « -chen ».",
+      "answer": true,
+      "explanation": "Le suffixe -chen (diminutif) donne toujours un neutre : das Mädchen, das Brötchen.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-016",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Quel est l’article de « Hose » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "das",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "der",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die",
+          "correct": true
+        }
+      ],
+      "explanation": "die Hose, die Hosen. Attention : en français, « le pantalon » est masculin.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-017",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 3,
+      "prompt": "Wir wohnen seit drei ___ in Berlin.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Jahr",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Jahres",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Jahre",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Jahren",
+          "correct": true
+        }
+      ],
+      "explanation": "seit + datif ; au datif pluriel, le nom prend -n : seit drei Jahren.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-018",
+      "kind": "true_false",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Le pluriel de « das Zimmer » est « die Zimmer ».",
+      "answer": true,
+      "explanation": "Les neutres en -er restent souvent invariables au pluriel : das Zimmer, die Zimmer ; das Fenster, die Fenster.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gen-019",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel est le pluriel de « die Stadt » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Städte",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "die Stadts",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Städten",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "die Stadte",
+          "correct": false
+        }
+      ],
+      "explanation": "die Stadt, die Städte : pluriel en -e avec Umlaut.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-001",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Ich warte ___ den Bus.",
+      "options": [
+        {
+          "id": "a",
+          "label": "an",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "für",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "auf",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "über",
+          "correct": false
+        }
+      ],
+      "explanation": "warten auf + accusatif : Ich warte auf den Bus.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-002",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Was passt? Ich interessiere mich ___ Musik.",
+      "options": [
+        {
+          "id": "a",
+          "label": "für",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "mit",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "an",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "auf",
+          "correct": false
+        }
+      ],
+      "explanation": "sich interessieren für + accusatif : s’intéresser à.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-003",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich freue mich schon ___ die Ferien nächste Woche.",
+      "options": [
+        {
+          "id": "a",
+          "label": "für",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "an",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "über",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "auf",
+          "correct": true
+        }
+      ],
+      "explanation": "sich freuen auf : se réjouir d’une chose à venir. Pour une chose présente ou passée : sich freuen über.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-004",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Danke! Ich freue mich sehr ___ dein Geschenk.",
+      "options": [
+        {
+          "id": "a",
+          "label": "auf",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "für",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "über",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "an",
+          "correct": false
+        }
+      ],
+      "explanation": "Le cadeau est déjà reçu : sich freuen über (+ acc.). sich freuen auf : pour ce qui va venir.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-005",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich denke oft ___ meine Großeltern.",
+      "options": [
+        {
+          "id": "a",
+          "label": "für",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "mit",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "an",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "auf",
+          "correct": false
+        }
+      ],
+      "explanation": "denken an + accusatif : penser à. « Ich denke an dich. »",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-006",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "« Ich warte auf dem Zug. » est correct pour dire « j’attends le train ».",
+      "answer": false,
+      "explanation": "warten auf se construit avec l’accusatif : Ich warte auf den Zug.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-007",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich helfe ___ Mutter in der Küche.",
+      "options": [
+        {
+          "id": "a",
+          "label": "meine",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "mein",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "meiner",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "meinen",
+          "correct": false
+        }
+      ],
+      "explanation": "helfen + datif ; die Mutter est féminin : meiner Mutter.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-008",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Das Fahrrad gehört ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "ich",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "mich",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "mein",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "mir",
+          "correct": true
+        }
+      ],
+      "explanation": "gehören + datif : Das gehört mir (c’est à moi).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-009",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Gefällt ___ die neue Wohnung?",
+      "options": [
+        {
+          "id": "a",
+          "label": "dir",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "du",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "dein",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "dich",
+          "correct": false
+        }
+      ],
+      "explanation": "gefallen + datif : Gefällt dir … ? (Est-ce que … te plaît ?)",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-010",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich schenke meinem Bruder ein Buch. → Ich schenke ___ ein Buch.",
+      "options": [
+        {
+          "id": "a",
+          "label": "ihm",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "ihr",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "ihnen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "ihn",
+          "correct": false
+        }
+      ],
+      "explanation": "meinem Bruder est au datif masculin : le pronom est ihm.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-011",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "« Ich helfe dich. » est correct.",
+      "answer": false,
+      "explanation": "helfen se construit avec le datif : Ich helfe dir.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-012",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Das Buch liegt ___ Tisch.",
+      "options": [
+        {
+          "id": "a",
+          "label": "auf der",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "auf den",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "auf dem",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "auf das",
+          "correct": false
+        }
+      ],
+      "explanation": "Wo ? (où l’on est) → datif : auf dem Tisch.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-013",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich lege das Buch auf ___ Tisch.",
+      "options": [
+        {
+          "id": "a",
+          "label": "dem",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "der",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "den",
+          "correct": true
+        }
+      ],
+      "explanation": "Wohin ? (mouvement vers) → accusatif : auf den Tisch.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-014",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich stelle das Fahrrad in ___ Garage.",
+      "options": [
+        {
+          "id": "a",
+          "label": "die",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "den",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "dem",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "der",
+          "correct": false
+        }
+      ],
+      "explanation": "stellen : mouvement vers un lieu (Wohin ?) → accusatif ; die Garage est féminin : in die Garage. Sans mouvement (Wo ?) : Das Fahrrad steht in der Garage.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-015",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Die Vase ___ auf dem Regal.",
+      "options": [
+        {
+          "id": "a",
+          "label": "legt",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "setzt",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "stellt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "steht",
+          "correct": true
+        }
+      ],
+      "explanation": "Position (Wo ?) : stehen + datif. stellen, legen, setzen : action de poser (Wohin ? + accusatif).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-016",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Ich ___ das Handy auf den Schreibtisch.",
+      "options": [
+        {
+          "id": "a",
+          "label": "liegt",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "liege",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "lege",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "stehe",
+          "correct": false
+        }
+      ],
+      "explanation": "legen (poser à plat) + accusatif : c’est une action. liegen (être posé à plat) n’a pas de complément d’objet.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-017",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Pour dire où l’on est, « Ich bin in die Küche. » est correct.",
+      "answer": false,
+      "explanation": "Wo ? → datif : Ich bin in der Küche. Wohin ? → accusatif : Ich gehe in die Küche.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-018",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Avec « weil », quelle phrase est correcte ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ich komme nicht, weil ich bin krank.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Ich komme nicht, weil ich krank bin.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Ich komme nicht, weil bin ich krank.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ich komme nicht, weil krank ich bin.",
+          "correct": false
+        }
+      ],
+      "explanation": "Dans une subordonnée avec weil, le verbe conjugué va à la fin.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-019",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich frage die Verkäuferin, ___ es die Jacke auch in Blau gibt.",
+      "options": [
+        {
+          "id": "a",
+          "label": "wenn",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "denn",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "ob",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "dass",
+          "correct": false
+        }
+      ],
+      "explanation": "Question indirecte à laquelle on répond par oui ou non : ob (si). Le verbe va à la fin.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-020",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "___ das Wetter morgen schön ist, machen wir ein Picknick.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ob",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Denn",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Dass",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Wenn",
+          "correct": true
+        }
+      ],
+      "explanation": "wenn : si (condition). ob : si (question indirecte), après fragen, wissen…",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-021",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Avec « wenn » en tête, quelle phrase est correcte ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Wenn habe ich Zeit, ich rufe dich an.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Wenn ich habe Zeit, rufe ich dich an.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Wenn ich Zeit habe, ich rufe dich an.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Wenn ich Zeit habe, rufe ich dich an.",
+          "correct": true
+        }
+      ],
+      "explanation": "Verbe à la fin de la subordonnée ; la principale commence alors par son verbe : …, rufe ich dich an.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-022",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Er sagt, dass er morgen nicht ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "kommen kann",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "kommt können",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "kann kommen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "können kommt",
+          "correct": false
+        }
+      ],
+      "explanation": "Dans la subordonnée, le verbe conjugué (ici le modal kann) se place tout à la fin, après l’infinitif.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-023",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Dans une subordonnée avec « dass », le verbe conjugué se place à la fin.",
+      "answer": true,
+      "explanation": "« Ich weiß, dass du heute arbeitest. » Le verbe arbeitest est à la fin.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-024",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich bin sehr müde, ___ gehe ich früh ins Bett.",
+      "options": [
+        {
+          "id": "a",
+          "label": "weil",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "deshalb",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "obwohl",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "denn",
+          "correct": false
+        }
+      ],
+      "explanation": "deshalb (c’est pourquoi) est suivi directement du verbe : deshalb gehe ich…",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-025",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Es regnet. ___ gehen wir spazieren.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Obwohl",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Weil",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Denn",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Trotzdem",
+          "correct": true
+        }
+      ],
+      "explanation": "trotzdem : quand même. Il est suivi du verbe : Trotzdem gehen wir spazieren.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-026",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Ich lerne Deutsch, ___ ich möchte in Wien arbeiten.",
+      "options": [
+        {
+          "id": "a",
+          "label": "deshalb",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "denn",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "weil",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "dass",
+          "correct": false
+        }
+      ],
+      "explanation": "denn (car) ne change pas l’ordre des mots : sujet + verbe. Avec weil : …, weil ich in Wien arbeiten möchte.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-027",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Dein Deutsch ist ___ als meins.",
+      "options": [
+        {
+          "id": "a",
+          "label": "besser",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "am besten",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "guter",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "mehr gut",
+          "correct": false
+        }
+      ],
+      "explanation": "gut, besser, am besten : comparatif irrégulier, suivi de als.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-028",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Complétez la série : « gern, lieber, ___ »",
+      "options": [
+        {
+          "id": "a",
+          "label": "am meisten",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "am lieberen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "am gernsten",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "am liebsten",
+          "correct": true
+        }
+      ],
+      "explanation": "gern, lieber, am liebsten : « Am liebsten trinke ich Tee. »",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-029",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Die Zugspitze ist der ___ Berg Deutschlands.",
+      "options": [
+        {
+          "id": "a",
+          "label": "hoher",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "höchsten",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "höchste",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "hohste",
+          "correct": false
+        }
+      ],
+      "explanation": "hoch, höher, am höchsten ; devant un nom, après der au nominatif : der höchste Berg.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-030",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Le superlatif de « viel » est « am vielsten ».",
+      "answer": false,
+      "explanation": "viel, mehr, am meisten : « Wer hat am meisten gelesen? »",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-031",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Wir suchen eine ___ Wohnung mit Balkon.",
+      "options": [
+        {
+          "id": "a",
+          "label": "kleines",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "kleiner",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "kleinen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "kleine",
+          "correct": true
+        }
+      ],
+      "explanation": "Après eine (féminin, accusatif ou nominatif), l’adjectif prend -e : eine kleine Wohnung.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-032",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Ich nehme den ___ Pullover, bitte.",
+      "options": [
+        {
+          "id": "a",
+          "label": "blauer",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "blauen",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "blaues",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "blaue",
+          "correct": false
+        }
+      ],
+      "explanation": "Accusatif masculin après den : l’adjectif prend -en : den blauen Pullover.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-033",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Dans « Das ist ein großer Garten. », la terminaison « -er » de l’adjectif est correcte.",
+      "answer": true,
+      "explanation": "Après ein au nominatif masculin, l’adjectif prend -er : ein großer Garten.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-034",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich bin ___ drei Tagen in Köln angekommen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "für",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "vor",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "seit",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "ab",
+          "correct": false
+        }
+      ],
+      "explanation": "vor + datif : il y a (moment passé). seit : depuis ; für : pour (durée).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-gram-035",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Wir fahren im Juli ___ eine Woche nach Italien.",
+      "options": [
+        {
+          "id": "a",
+          "label": "vor",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "für",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "seit",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "nach",
+          "correct": false
+        }
+      ],
+      "explanation": "für + accusatif : durée prévue (pour une semaine). seit, vor et nach demandent le datif (seit einer Woche).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-001",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Ich ___ gestern nach Hamburg gefahren.",
+      "options": [
+        {
+          "id": "a",
+          "label": "bin",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "habe",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "ist",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "hatte",
+          "correct": false
+        }
+      ],
+      "explanation": "fahren (déplacement) : parfait avec sein : Ich bin gefahren.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-002",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Quel est le participe passé de « kaufen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "gekaufen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "kaufte",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "gekauf",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "gekauft",
+          "correct": true
+        }
+      ],
+      "explanation": "Verbe régulier : ge- + radical + -t : gekauft.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-003",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Quel est le participe passé de « trinken » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "getrunken",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "getrankt",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "getrinkt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "getrunkt",
+          "correct": false
+        }
+      ],
+      "explanation": "Verbe irrégulier : trinken, trank, getrunken.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-004",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Quel est le participe passé de « einkaufen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "eingekaufen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "eingekauft",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "einkaufte",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "geeinkauft",
+          "correct": false
+        }
+      ],
+      "explanation": "Verbe séparable : ge- se place entre la particule et le radical : ein-ge-kauft.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-005",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Quel est le participe passé de « telefonieren » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "getelefoniert",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "telefonierte",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "getelefonieren",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "telefoniert",
+          "correct": true
+        }
+      ],
+      "explanation": "Les verbes en -ieren n’ont pas de ge- : telefoniert, studiert, repariert.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-006",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Quel est le participe passé de « verstehen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "verstehen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "geverstanden",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "gestanden",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "verstanden",
+          "correct": true
+        }
+      ],
+      "explanation": "Préfixe inséparable ver- : pas de ge-. verstehen, verstand, verstanden.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-007",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Wir ___ den ganzen Tag im Park geblieben.",
+      "options": [
+        {
+          "id": "a",
+          "label": "haben",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "werden",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "hatten",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "sind",
+          "correct": true
+        }
+      ],
+      "explanation": "bleiben se conjugue avec sein au parfait : Wir sind geblieben.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-008",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "« Ich habe um sieben Uhr aufgestanden. » est correct.",
+      "answer": false,
+      "explanation": "aufstehen se conjugue avec sein : Ich bin um sieben Uhr aufgestanden.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-009",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "On dit « Was ist passiert? » avec l’auxiliaire « sein ».",
+      "answer": true,
+      "explanation": "passieren (se passer, arriver) se conjugue avec sein : Was ist passiert?",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-010",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Der Zug ist pünktlich ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "angekommt",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "ankommt",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "geankommen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "angekommen",
+          "correct": true
+        }
+      ],
+      "explanation": "ankommen : séparable et irrégulier, parfait avec sein : Der Zug ist angekommen.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-011",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Quel est le participe passé de « bringen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "gebringt",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "gebrungen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "gebrachen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "gebracht",
+          "correct": true
+        }
+      ],
+      "explanation": "bringen est un verbe mixte : bringen, brachte, gebracht (comme denken, gedacht).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-012",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Gestern ___ ich krank und bin zu Hause geblieben.",
+      "options": [
+        {
+          "id": "a",
+          "label": "habe",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "war",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "bin",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "hatte",
+          "correct": false
+        }
+      ],
+      "explanation": "Prétérit de sein : ich war, du warst, er war, wir waren.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-013",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Als Kind ___ ich nicht gut schwimmen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "konnten",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "konnte",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "kann",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "könnte",
+          "correct": false
+        }
+      ],
+      "explanation": "Prétérit de können : ich konnte (sans Umlaut). könnte est le subjonctif.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-014",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Wir ___ ins Kino gehen, aber es war schon zu spät.",
+      "options": [
+        {
+          "id": "a",
+          "label": "wolltet",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "wollten",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "willst",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "wollen",
+          "correct": false
+        }
+      ],
+      "explanation": "Prétérit de wollen : wir wollten. Le récit au passé demande le prétérit du modal.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-015",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Le prétérit de « ich habe » est « ich habte ».",
+      "answer": false,
+      "explanation": "haben au prétérit : ich hatte, du hattest, er hatte, wir hatten.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-016",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Früher ___ man im Zug rauchen.",
+      "options": [
+        {
+          "id": "a",
+          "label": "durfte",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "dürfte",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "darf",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "durften",
+          "correct": false
+        }
+      ],
+      "explanation": "Prétérit de dürfen : man durfte (sans Umlaut). Früher (autrefois) demande le passé.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-017",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Wir treffen ___ um acht Uhr vor dem Kino.",
+      "options": [
+        {
+          "id": "a",
+          "label": "wir",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "sich",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "unser",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "uns",
+          "correct": true
+        }
+      ],
+      "explanation": "sich treffen : se retrouver. Avec wir, le pronom réfléchi est uns : wir treffen uns, ihr trefft euch.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-018",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Du musst ___ beeilen, der Bus kommt!",
+      "options": [
+        {
+          "id": "a",
+          "label": "dich",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "sich",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "dir",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "du",
+          "correct": false
+        }
+      ],
+      "explanation": "sich beeilen : se dépêcher. Avec du, le pronom réfléchi à l’accusatif est dich.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-019",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Dans « Er freut sich auf das Wochenende. », « sich » est le pronom réfléchi de « er ».",
+      "answer": true,
+      "explanation": "Pronoms réfléchis : mich, dich, sich, uns, euch, sich. À la 3e personne : sich.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-020",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Impératif de « kommen » avec « du » : « ___ bitte pünktlich! »",
+      "options": [
+        {
+          "id": "a",
+          "label": "Kommen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Kommst",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Kommt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Komm",
+          "correct": true
+        }
+      ],
+      "explanation": "Impératif avec du : sans -st et sans le pronom : Komm! Kommt est la forme de ihr.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-021",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Impératif de « nehmen » avec « du » : « ___ den Schirm mit! »",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nehmt",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Nimmst",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Nimm",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Nimmt",
+          "correct": false
+        }
+      ],
+      "explanation": "nehmen change e en i : du nimmst → Nimm! (sans -st). Nehmt : impératif avec ihr ; nimmt : présent avec er. On entend parfois « Nehm! » à l’oral, mais la forme correcte est Nimm!",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-022",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Quel est l’impératif de « aufräumen » avec « ihr » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Räumen auf!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Räumt auf!",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Aufräumt!",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Räum ihr auf!",
+          "correct": false
+        }
+      ],
+      "explanation": "Impératif avec ihr : forme du présent sans ihr ; la particule va à la fin : Räumt euer Zimmer auf!",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-023",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Vous proposez à un ami : « Allons au cinéma ! » Quelle phrase est correcte ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Lass wir ins Kino gehen!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Lässt uns ins Kino gehen!",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Lass uns ins Kino gehen!",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Lassen uns ins Kino gehen!",
+          "correct": false
+        }
+      ],
+      "explanation": "Lass uns + infinitif : proposer de faire quelque chose ensemble (lass : impératif de lassen avec du). On peut aussi dire : Gehen wir ins Kino!",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-024",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "À l’impératif avec « du », « sein » donne « Sei ruhig! ».",
+      "answer": true,
+      "explanation": "sein à l’impératif : sei (du), seid (ihr), seien Sie.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-025",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Mein Bruder studiert Medizin. Er ___ Arzt.",
+      "options": [
+        {
+          "id": "a",
+          "label": "wird",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "werden",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "werdet",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "wirst",
+          "correct": false
+        }
+      ],
+      "explanation": "werden (devenir) : ich werde, du wirst, er wird, wir werden, ihr werdet.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-conj-026",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Sie ist nach dem Studium Lehrerin ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "gewirdet",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "geworden",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "gewordet",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "gewerden",
+          "correct": false
+        }
+      ],
+      "explanation": "werden : parfait avec sein et participe geworden : Sie ist Lehrerin geworden.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-001",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Que veut dire « Ich fühle mich nicht wohl. » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Je ne suis pas pressé.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Je ne trouve pas la salle.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Je ne suis pas d’accord.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Je ne me sens pas bien.",
+          "correct": true
+        }
+      ],
+      "explanation": "sich wohlfühlen : se sentir bien. « Ich fühle mich nicht wohl, ich habe Fieber. » : je ne me sens pas bien, j’ai de la fièvre.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-002",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Au café, comment commander poliment ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Einen Kaffee, aber schnell!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Gib mir einen Kaffee!",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Ich hätte gern einen Kaffee.",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Ich will einen Kaffee.",
+          "correct": false
+        }
+      ],
+      "explanation": "Ich hätte gern … : je voudrais … (forme polie). Ich will … est trop direct.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-003",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "À la caisse, vous voulez payer par carte bancaire. Que demandez-vous ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Kann ich die Hose umtauschen?",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Haben Sie eine Tüte?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Kann ich mit Karte zahlen?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Wo ist die Umkleidekabine?",
+          "correct": false
+        }
+      ],
+      "explanation": "mit Karte zahlen : payer par carte ; bar zahlen : payer en espèces. die Tüte : le sac.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-004",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Au téléphone, votre collègue est absent. Que demandez-vous ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Haben Sie das auch in Größe 40?",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Kann ich bitte die Rechnung haben?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Können Sie mir den Weg zeigen?",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Kann ich eine Nachricht hinterlassen?",
+          "correct": true
+        }
+      ],
+      "explanation": "eine Nachricht hinterlassen : laisser un message. Réponse possible : « Ja, gern. Ich sage es ihm. »",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-005",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Chez le médecin, que veut dire « Was fehlt Ihnen? » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Qu’est-ce qui ne va pas ?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Avez-vous votre carte ?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Comment vous appelez-vous ?",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Où habitez-vous ?",
+          "correct": false
+        }
+      ],
+      "explanation": "Was fehlt Ihnen? : qu’est-ce qui ne va pas, de quoi souffrez-vous ? Ici, fehlen ne veut pas dire « manquer ». Réponse possible : « Ich habe Fieber. »",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-006",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Comment demander un rendez-vous chez le médecin ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ich möchte mich krankmelden.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Ich möchte einen Termin vereinbaren.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Ich möchte ein Rezept abholen.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ich möchte einen Termin absagen.",
+          "correct": false
+        }
+      ],
+      "explanation": "einen Termin vereinbaren : fixer un rendez-vous ; absagen : annuler ; abholen : aller chercher.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-007",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Le 31 décembre à minuit, que se souhaite-t-on ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Frohe Ostern!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Guten Appetit!",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Frohe Weihnachten!",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Frohes neues Jahr!",
+          "correct": true
+        }
+      ],
+      "explanation": "Frohes neues Jahr! : bonne année ! Avant minuit, on dit plutôt « Guten Rutsch! » (bon passage à la nouvelle année).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-008",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Au magasin : « Kann ich Ihnen helfen? » Vous voulez seulement regarder. Que répondez-vous ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nein, das ist zu teuer.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Ja, ich nehme alles.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Danke, ich schaue nur.",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Ja, die Kasse ist dort.",
+          "correct": false
+        }
+      ],
+      "explanation": "Danke, ich schaue nur : merci, je regarde seulement.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-009",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Comment demander le chemin de la gare ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ist der Platz noch frei?",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Wann kommt der Zug an?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Wie komme ich zum Bahnhof?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Wie viel kostet die Fahrt?",
+          "correct": false
+        }
+      ],
+      "explanation": "Wie komme ich zum (zu + dem) Bahnhof? : comment aller à la gare ?",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-010",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "Au Bürgeramt : « Ziehen Sie bitte eine Nummer. » Que faut-il faire ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "donner son numéro de téléphone",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "écrire son numéro",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "appeler un numéro",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "prendre un ticket d’attente",
+          "correct": true
+        }
+      ],
+      "explanation": "eine Nummer ziehen : prendre un ticket numéroté, puis attendre qu’on appelle son numéro.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-011",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Quelle formule termine un e-mail formel ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tschüss und bis morgen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Bis bald, dein Max",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Hallo zusammen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Mit freundlichen Grüßen",
+          "correct": true
+        }
+      ],
+      "explanation": "Mit freundlichen Grüßen : salutations distinguées. Entre amis : Liebe Grüße ou Viele Grüße.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-012",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Comment refuser poliment une invitation ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Super, ich bringe gern einen Kuchen mit!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Das ist nett, aber ich kann leider nicht.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Toll, ich freue mich schon darauf!",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Klar, um wie viel Uhr soll ich kommen?",
+          "correct": false
+        }
+      ],
+      "explanation": "leider : malheureusement. « Das ist nett, aber … » adoucit le refus.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-013",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Que veut dire « Das ist mir egal. » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ça me plaît beaucoup.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Ça me fait mal.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Ça m’est égal.",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Ça me fait peur.",
+          "correct": false
+        }
+      ],
+      "explanation": "egal : indifférent. Das ist mir egal : ça m’est égal (mir est au datif).",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-014",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "Que veut dire « Ich drücke dir die Daumen! » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Je te tiens au courant !",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Je te serre la main !",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Je croise les doigts pour toi !",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Je te donne un coup de main !",
+          "correct": false
+        }
+      ],
+      "explanation": "die Daumen drücken (serrer les pouces) : souhaiter bonne chance, comme « croiser les doigts ».",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-015",
+      "kind": "true_false",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "« Die Jacke steht dir gut. » veut dire que la veste te va bien.",
+      "answer": true,
+      "explanation": "stehen + datif : aller bien, avantager. « Das steht dir! » : ça te va bien !",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-016",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "Que veut dire « Die Hose passt mir nicht. » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Le pantalon est déjà vendu.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Le pantalon est trop cher.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Le pantalon ne me plaît pas.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Le pantalon n’est pas à ma taille.",
+          "correct": true
+        }
+      ],
+      "explanation": "passen : être à la bonne taille ; gefallen : plaire. « Die Hose gefällt mir, aber sie passt mir nicht. »",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-017",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Vous appelez un restaurant pour avoir une table ce soir. Que dites-vous ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ich möchte einen Tisch für zwei Personen reservieren.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Ich möchte zwei Fahrkarten nach Bonn kaufen.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Ich möchte meine Adresse ändern.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ich möchte ein Formular ausfüllen.",
+          "correct": false
+        }
+      ],
+      "explanation": "einen Tisch reservieren : réserver une table. On vous demandera peut-être : « Um wie viel Uhr? » – « Um 20 Uhr, bitte. »",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-018",
+      "kind": "true_false",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "À table, « Ich bin satt. » veut dire « j’ai encore faim ».",
+      "answer": false,
+      "explanation": "satt : rassasié. Ich bin satt : je n’ai plus faim. « J’ai encore faim » se dit : Ich habe noch Hunger.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-019",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Votre voisin fait du bruit à 23 h. Quelle phrase est polie ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sie sind aber wirklich sehr laut!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Das ist ja unmöglich laut hier!",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Seien Sie jetzt sofort ruhig!",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Könnten Sie bitte etwas leiser sein?",
+          "correct": true
+        }
+      ],
+      "explanation": "Könnten Sie bitte … ? (subjonctif) : formule très polie pour demander quelque chose.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-020",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "« Wie war die Prüfung? » – « Na ja, es geht. » Que veut dire la réponse ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "C’était vraiment excellent.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "L’examen n’a pas eu lieu.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "L’examen commence bientôt.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ça s’est passé moyennement.",
+          "correct": true
+        }
+      ],
+      "explanation": "Es geht : ça va à peu près, moyennement. Na ja marque une hésitation.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-021",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Un appareil est en panne. Que demandez-vous à l’artisan ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Können Sie das bitte bezahlen?",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Können Sie das bitte einpacken?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Können Sie das bitte reparieren?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Können Sie das bitte buchstabieren?",
+          "correct": false
+        }
+      ],
+      "explanation": "reparieren : réparer ; einpacken : emballer ; buchstabieren : épeler.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-exp-022",
+      "kind": "true_false",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "« Ich habe keine Lust. » veut dire « je n’ai pas le temps ».",
+      "answer": false,
+      "explanation": "Lust haben : avoir envie. Ich habe keine Lust : je n’ai pas envie. « Je n’ai pas le temps » se dit : Ich habe keine Zeit.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-cult-001",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 1,
+      "prompt": "Quel monument se trouve à Berlin ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le château de Neuschwanstein",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la porte de Brandebourg",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "la cathédrale de Cologne",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la Frauenkirche de Dresde",
+          "correct": false
+        }
+      ],
+      "explanation": "das Brandenburger Tor, au centre de Berlin, est le symbole de la ville et de la réunification. Le Kölner Dom est à Cologne ; Neuschwanstein, en Bavière.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-cult-002",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 1,
+      "prompt": "Dans quelle ville a lieu la célèbre Oktoberfest ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hambourg",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Cologne",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Berlin",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Munich",
+          "correct": true
+        }
+      ],
+      "explanation": "L’Oktoberfest (die Wiesn) a lieu chaque année à Munich (München), en Bavière. Elle commence en septembre et se termine début octobre.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-cult-003",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "Que fête-t-on en Allemagne le 3 octobre ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la fête des Rois",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la fête du Travail",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la Saint-Nicolas",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le Jour de l’unité allemande",
+          "correct": true
+        }
+      ],
+      "explanation": "Der Tag der Deutschen Einheit (3 octobre) célèbre la réunification de 1990. C’est un jour férié national.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-cult-004",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 1,
+      "prompt": "Qu’est-ce qu’un « Weihnachtsmarkt » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "un marché aux puces",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "un marché de Noël",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "un marché de producteurs",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "un marché aux poissons",
+          "correct": false
+        }
+      ],
+      "explanation": "der Weihnachtsmarkt : le marché de Noël, pendant l’Avent, avec du Glühwein (vin chaud). der Flohmarkt : le marché aux puces.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-cult-005",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 3,
+      "prompt": "Dans quelle ville siègent le gouvernement et le parlement suisses ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Berne",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Genève",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Zurich",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Bâle",
+          "correct": false
+        }
+      ],
+      "explanation": "Berne (Bern) est la « ville fédérale » de la Suisse : le gouvernement et le parlement y siègent. Zurich est la plus grande ville du pays.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-cult-006",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "En quelle année le mur de Berlin est-il tombé ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "1990",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "1989",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "1961",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "1975",
+          "correct": false
+        }
+      ],
+      "explanation": "Le mur de Berlin (die Berliner Mauer) est tombé le 9 novembre 1989, après 28 ans. Il avait été construit en 1961.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-cult-007",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "En Allemagne, quand prend-on traditionnellement « Kaffee und Kuchen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "à midi",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "au petit-déjeuner",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "vers minuit",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "l’après-midi",
+          "correct": true
+        }
+      ],
+      "explanation": "Kaffee und Kuchen : café et gâteau l’après-midi, surtout le dimanche, en famille ou entre amis.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-cult-008",
+      "kind": "true_false",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "Le Rhin traverse Berlin.",
+      "answer": false,
+      "explanation": "Berlin est traversée par la Spree ; le Rhin passe par Cologne, Bonn et Düsseldorf.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-cult-009",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 3,
+      "prompt": "Quel pays n’a pas de frontière avec l’Allemagne ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la Pologne",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "l’Autriche",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le Danemark",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "l’Italie",
+          "correct": true
+        }
+      ],
+      "explanation": "L’Allemagne a neuf voisins, dont l’Autriche, la Pologne et le Danemark ; l’Italie n’en fait pas partie.",
+      "points": "standard"
+    },
+    {
+      "id": "a2-cult-010",
+      "kind": "true_false",
+      "theme": "culture",
+      "difficulty": 1,
+      "prompt": "En Allemagne, on trie ses déchets (papier, verre, emballages…) : c’est la « Mülltrennung ».",
+      "answer": true,
+      "explanation": "die Mülltrennung : le tri des déchets. Le verre se trie souvent par couleur (blanc, brun, vert).",
+      "points": "standard"
+    }
+  ]
+}
