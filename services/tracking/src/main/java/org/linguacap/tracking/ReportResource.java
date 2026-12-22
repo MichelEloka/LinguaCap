@@ -270,10 +270,12 @@ public class ReportResource {
             ExchangeRules.followerThread(caller, message.learnerId(), message.followerId(), link != null && link.active(),
                     null);
         } else {
-            if (caller.follower()) {
+            // EVO-144 : un suiveur lit son propre fil avec l'équipe, aucun autre.
+            boolean ownTeam = caller.id().equals(message.learnerId()) && ExchangeRules.TEAM.equals(message.channel());
+            if (caller.follower() && !ownTeam) {
                 throw HttpError.forbidden("Un suiveur n’accède qu’aux échanges avec les élèves qu’il suit.");
             }
-            Learner learner = directory.learner(message.learnerId());
+            Learner learner = directory.owner(message.learnerId(), message.channel());
             ExchangeRules.thread(caller, learner.team(), message.channel());
         }
         if (message.hiddenAt() != null && !caller.admin()) throw HttpError.notFound("Ce message est introuvable.");

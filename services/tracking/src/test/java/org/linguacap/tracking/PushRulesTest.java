@@ -79,6 +79,23 @@ class PushRulesTest {
     }
 
     @Test
+    void unMessageOuvreSaConversation() {
+        UUID owner = UUID.fromString("7d1f3c5a-2b4e-4f60-8a1b-9c0d2e3f4a5b");
+        UUID follower = UUID.fromString("51111111-2222-4333-8444-555555555555");
+        assertEquals("/espace/messages?fil=" + owner + "/team", PushRules.threadLink(owner, "team", null),
+                "Message de l’équipe à un professeur, un suiveur ou un élève (EVO-144)");
+        assertEquals("/espace/messages?fil=" + owner + "/follower/" + follower,
+                PushRules.threadLink(owner, "follower", follower));
+        assertEquals("/espace/messages", PushRules.threadLink(owner, "follower", null), "Suiveur inconnu : la liste");
+        assertEquals("/espace/messages", PushRules.threadLink(null, "team", null));
+        Item fromTeam = PushRules.message(A, "team", true, "Admin Martin", PushRules.threadLink(owner, "team", null));
+        assertEquals("Nouveau message de l’équipe LinguaKlar", fromTeam.title(), "Jamais le nom de l’administrateur");
+        assertEquals("/espace/messages?fil=" + owner + "/team", fromTeam.link());
+        assertEquals("Nouveau message de Mme Weber", PushRules.message(A, "team", false, "Mme Weber", null).title(),
+                "Un professeur répond à l’équipe : son nom aux administrateurs");
+    }
+
+    @Test
     void leContenuEstUnJsonCourt() throws Exception {
         Payload payload = new Payload("Titre « é »", "Corps", "/espace/messages", "lc-summary", true);
         JsonNode json = new ObjectMapper().readTree(PushRules.json(payload));

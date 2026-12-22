@@ -396,7 +396,8 @@ final class ReportRules {
     // --- Avis au signaleur (catégorie « report ») ------------------------------------------------------------------
 
     /** Écran de l'école (EVO-100) : messages entre élèves ou fil. */
-    static final String PEERS_LINK = "/espace/ecole?onglet=messages";
+    /** Messages entre élèves (EVO-145) : onglet « Personnes » des conversations (ancien onglet de « Mon école »). */
+    static final String PEERS_LINK = "/espace/messages?onglet=personnes";
     static final String WALL_LINK = "/espace/ecole?onglet=fil";
 
     static String link(UUID reportId) {

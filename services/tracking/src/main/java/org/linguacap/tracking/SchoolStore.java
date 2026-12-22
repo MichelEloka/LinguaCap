@@ -48,6 +48,8 @@ class SchoolStore {
 
     /** Supra administrateurs déjà projetés par l'instance (évite une écriture à chaque requête). */
     private final Set<UUID> supers = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Droit messages.team déjà projeté par ce processus (EVO-144) : compte → valeur. */
+    private final Map<UUID, Boolean> teamWriters = new java.util.concurrent.ConcurrentHashMap<>();
 
     @FunctionalInterface
     interface Work<T> {
@@ -182,13 +184,35 @@ class SchoolStore {
                 }
             }
             case "identity.super_admin_claimed" -> {
-                if (event.subjectId() != null) superAdmin(connection, event.subjectId(), true);
+                if (event.subjectId() != null) {
+                    superAdmin(connection, event.subjectId(), true);
+                    teamWriter(connection, event.subjectId(), true);
+                }
             }
             case "identity.super_admin_transferred" -> {
                 UUID from = JournalRules.uuid(data, "from");
                 UUID to = JournalRules.uuid(data, "to");
                 if (from != null) superAdmin(connection, from, false);
                 if (to != null) superAdmin(connection, to, true);
+                // L'ancien supra devient chef : tous deux gardent le droit d'écrire au nom de l'équipe (EVO-144).
+                if (from != null) teamWriter(connection, from, true);
+                if (to != null) teamWriter(connection, to, true);
+            }
+            // EVO-144 : droit messages.team projeté (droits effectifs ; rang : chef et supra l'ont d'office).
+            case "identity.rights_changed" -> {
+                if (event.subjectId() == null || !data.path("rights").isArray()) return;
+                boolean granted = false;
+                for (JsonNode right : data.path("rights")) granted |= ExchangeRules.TEAM_RIGHT.equals(right.asText());
+                teamWriter(connection, event.subjectId(), granted);
+            }
+            case "identity.admin_rank_changed" -> {
+                if (event.subjectId() == null) return;
+                String to = data.path("to").asText("");
+                teamWriter(connection, event.subjectId(), "chief".equals(to) || "super".equals(to));
+            }
+            case "identity.role_changed" -> {
+                // Un nouveau rôle repart des droits par défaut : un administrateur simple n'a pas messages.team.
+                if (event.subjectId() != null) teamWriter(connection, event.subjectId(), false);
             }
             case "identity.account_erased" -> {
                 UUID account = event.subjectId();
@@ -537,6 +561,32 @@ class SchoolStore {
         }
     }
 
+    /**
+     * Droit messages.team d'un administrateur vu à sa requête (/v1/me rights, EVO-144) : projeté aussitôt pour les envois
+     * push des messages écrits à l'équipe ; écrit seulement quand la valeur change pour ce processus.
+     */
+    void markTeamWriter(UUID account, boolean value) {
+        if (Boolean.valueOf(value).equals(teamWriters.get(account))) return;
+        try {
+            transaction("mark team writer", connection -> {
+                teamWriter(connection, account, value);
+                return null;
+            });
+            if (teamWriters.size() > 10_000) teamWriters.clear();
+            teamWriters.put(account, value);
+        } catch (RuntimeException error) {
+            LOG.warn("Team writer flag not recorded");
+        }
+    }
+
+    static void teamWriter(Connection connection, UUID account, boolean value) throws SQLException {
+        execute(connection, """
+                insert into tracking.account_flags (account_id, team_writer) values (?, ?)
+                on conflict (account_id) do update set team_writer = excluded.team_writer, updated_at = now()
+                where account_flags.team_writer <> excluded.team_writer
+                """, account, value);
+    }
+
     /** Supra administrateur vu à sa connexion (/v1/me adminRank super) : rang projeté aussitôt (journal). */
     void markSuper(UUID account) {
         if (supers.contains(account)) return;
@@ -711,6 +761,53 @@ class SchoolStore {
             }
         }
         return posts;
+    }
+
+    /** Fenêtre des non-lus du fil de l'école (EVO-145) : une publication plus ancienne n'est plus « nouvelle ». */
+    static final int WALL_UNREAD_DAYS = 14;
+
+    int wallUnread(UUID school, UUID reader) {
+        return read("count wall unread", connection -> wallUnread(connection, school, reader));
+    }
+
+    /**
+     * Publications du fil non lues par ce membre (EVO-145) : d'autres auteurs, visibles, publiées après sa dernière
+     * lecture, ou depuis son arrivée dans l'école s'il n'a jamais lu le fil, dans les 14 derniers jours.
+     */
+    static int wallUnread(Connection connection, UUID school, UUID reader) throws SQLException {
+        try (var query = connection.prepareStatement("""
+                select count(*) from tracking.wall_posts w
+                left join tracking.school_wall_reads r on r.school_id = w.school_id and r.reader_id = ?
+                left join tracking.school_members m on m.school_id = w.school_id and m.profile_id = ?
+                where w.school_id = ? and w.author_id <> ? and w.hidden_at is null
+                  and w.created_at > greatest(coalesce(r.read_until, m.since, '-infinity'::timestamptz),
+                                              now() - make_interval(days => ?))
+                """)) {
+            bind(query, reader, reader, school, reader, WALL_UNREAD_DAYS);
+            try (var rows = query.executeQuery()) {
+                rows.next();
+                return rows.getInt(1);
+            }
+        }
+    }
+
+    int markWallRead(UUID school, UUID reader, UUID upTo) {
+        return transaction("mark wall read", connection -> markWallRead(connection, school, reader, upTo));
+    }
+
+    /**
+     * Lu jusqu'à une publication du fil de cette école (404 sinon) : la borne ne recule jamais ; renvoie les non-lus
+     * restants (EVO-145).
+     */
+    static int markWallRead(Connection connection, UUID school, UUID reader, UUID upTo) throws SQLException {
+        WallRow row = wallPost(connection, upTo);
+        if (row == null || !row.schoolId().equals(school)) throw HttpError.notFound("Publication introuvable.");
+        execute(connection, """
+                insert into tracking.school_wall_reads (school_id, reader_id, read_until) values (?, ?, ?)
+                on conflict (school_id, reader_id) do update
+                    set read_until = greatest(school_wall_reads.read_until, excluded.read_until), updated_at = now()
+                """, school, reader, row.createdAt());
+        return wallUnread(connection, school, reader);
     }
 
     WallRow hideWall(UUID school, UUID post, UUID actor) {

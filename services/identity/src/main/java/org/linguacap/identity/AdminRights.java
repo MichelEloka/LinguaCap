@@ -69,17 +69,24 @@ final class AdminRights {
      * nom de l'administrateur). Délégable.
      */
     static final String QUIZZES_LINGUAKLAR = "quizzes.linguaklar";
+    /**
+     * Écrire aux utilisateurs au nom de l'équipe (EVO-144) : écrire à n'importe quel compte (élève, professeur, école,
+     * suiveur, équipe) dans sa conversation « L'équipe LinguaKlar » et y répondre. Sans ce droit, un administrateur lit
+     * ces conversations sans y écrire. Délégable.
+     */
+    static final String MESSAGES_TEAM = "messages.team";
 
     /** Tous les droits, dans l'ordre de présentation. */
     static final List<String> ALL = List.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE, ACCOUNTS_DISABLE,
             ACCOUNTS_DELETE, SIGNUPS_DECIDE, ADMINS_APPOINT, ADMINS_DISABLE, ADMINS_DELETE, RIGHTS_MANAGE, ADS_MANAGE,
             SIGNUPS_OPEN, SIGNUPS_IMMEDIATE, SCHOOLS_MANAGE, IDENTITIES_VERIFY, CERTIFICATES_VERIFY, CERTIFICATES_GRADE,
-            CERTIFICATES_EXEMPT, QUIZZES_LINGUAKLAR);
+            CERTIFICATES_EXEMPT, QUIZZES_LINGUAKLAR, MESSAGES_TEAM);
     /**
      * Droits d'un administrateur sans rang : tout, sauf agir sur les autres administrateurs, sur les droits, sur les
      * publicités, sur l'ouverture des inscriptions, sur leur accès immédiat, sur les écoles, sur les pièces d'identité
      * des suiveurs, sur les certificats de langue, sur la correction des examens de passage, sur l'exemption du
-     * certificat des professeurs et sur les quiz LinguaKlar (que le supra ou le chef administrateur peut lui donner).
+     * certificat des professeurs, sur les quiz LinguaKlar et sur les messages au nom de l'équipe (que le supra ou le chef
+     * administrateur peut lui donner).
      */
     static final Set<String> ADMIN_DEFAULTS = Set.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE,
             ACCOUNTS_DISABLE, ACCOUNTS_DELETE, SIGNUPS_DECIDE);
@@ -160,6 +167,7 @@ final class AdminRights {
             case CERTIFICATES_VERIFY -> "Vous n’avez pas le droit de vérifier les certificats de langue.";
             case CERTIFICATES_GRADE -> "Vous n’avez pas le droit de corriger les examens de passage.";
             case CERTIFICATES_EXEMPT -> "Vous n’avez pas le droit d’exempter un professeur du certificat de langue.";
+            case MESSAGES_TEAM -> "Vous n’avez pas le droit d’écrire aux utilisateurs au nom de l’équipe LinguaKlar.";
             default -> "Vous n’avez pas le droit de modifier ce compte.";
         };
     }

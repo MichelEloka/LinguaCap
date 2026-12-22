@@ -302,8 +302,17 @@ class SchoolDatabaseTest {
             var more = SchoolStore.wallPage(connection, world.school(), new JournalRules.Cursor(page.get(4).createdAt(),
                     page.get(4).id()), 50);
             assertEquals(15, more.size());
+            // EVO-145 : non-lus du fil (onglet « École ») depuis l'arrivée dans l'école, sans ses propres publications.
+            SchoolStore.execute(connection, "update tracking.school_members set since = now() - interval '1 day'"
+                    + " where profile_id = ?", world.nora());
+            assertEquals(20, SchoolStore.wallUnread(connection, world.school(), world.nora()));
+            assertEquals(0, SchoolStore.wallUnread(connection, world.school(), world.lea()));
             var hidden = SchoolStore.hideWall(connection, world.school(), posted.row().id(), world.teacher());
             assertTrue(hidden.hidden());
+            assertEquals(19, SchoolStore.wallUnread(connection, world.school(), world.nora()), "Masquée : plus comptée");
+            assertEquals(0, SchoolStore.markWallRead(connection, world.school(), world.nora(), page.get(0).id()));
+            assertEquals(404, status(() -> SchoolStore.markWallRead(connection, UUID.randomUUID(), world.nora(),
+                    page.get(0).id())), "Publication d’une autre école");
             assertEquals(404, status(() -> SchoolStore.hideWall(connection, UUID.randomUUID(), posted.row().id(), world.teacher())));
             assertEquals(1, count(connection, "select count(*) from tracking.activity_log where action = 'tracking.wall_hidden'"
                     + " and actor_id = ? and target_id = ?", world.teacher(), world.lea()));
@@ -446,12 +455,16 @@ class SchoolDatabaseTest {
     void lEffacementAnonymiseLeJournalEtEffaceLeFilEtLesMessagesEntreÉlèves() throws Exception {
         rolledBack(connection -> {
             World world = world(connection);
+            var post = SchoolStore.postWall(connection, world.school(), world.nora(), "learner", "Bonjour à tous",
+                    UUID.randomUUID());
             SchoolStore.postWall(connection, world.school(), world.lea(), "learner", "Bonjour à tous", UUID.randomUUID());
+            SchoolStore.markWallRead(connection, world.school(), world.lea(), post.row().id());
             SchoolStore.sendPeer(connection, world.school(), world.nora(), world.lea(), "Salut Léa", UUID.randomUUID());
             SchoolStore.setHidden(connection, world.lea(), true);
             Map<String, Integer> counts = TrackingErasure.erase(connection, world.lea());
             assertTrue(counts.get("tracking.activity_log") >= 2, "Ses actions et celles qui la concernent");
             assertEquals(1, counts.get("tracking.wall_posts"));
+            assertEquals(1, counts.get("tracking.school_wall_reads"), "Jusqu’où elle a lu le fil (EVO-145)");
             assertEquals(1, counts.get("tracking.peer_messages"), "Messages reçus aussi");
             assertEquals(1, counts.get("tracking.school_members"));
             assertEquals(1, counts.get("tracking.ranking_settings"));

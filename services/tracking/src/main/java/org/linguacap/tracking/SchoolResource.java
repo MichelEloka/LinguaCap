@@ -114,8 +114,26 @@ public class SchoolResource {
         List<WallPost> posts = new ArrayList<>();
         for (WallRow row : page) posts.add(post(caller, view, row, people));
         WallRow last = page.isEmpty() ? null : page.get(page.size() - 1);
+        // EVO-145 : non-lus du membre (onglet « École » des conversations) ; l'administration ne participe pas.
+        int unread = view.admin() ? 0 : schools.wallUnread(view.school().id(), caller.id());
         return new WallPage(posts, more ? new Cursor(last.createdAt(), last.id()).encode() : null,
-                SchoolRules.canPost(view), SchoolRules.canModerate(view));
+                SchoolRules.canPost(view), SchoolRules.canModerate(view), unread);
+    }
+
+    /**
+     * Lu jusqu'à une publication du fil (EVO-145, membres de l'école) : renvoie les non-lus restants ; sans effet pour
+     * l'administration (0).
+     */
+    @POST
+    @Path("/wall/read")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public MessageResource.ReadResult wallRead(@PathParam("schoolId") String schoolValue,
+                                               MessageResource.ReadRequest request) {
+        View view = view(schoolValue);
+        SchoolRules.requireWall(view);
+        UUID upTo = ExchangeRules.uuid(request == null ? null : request.upTo(), "Indiquez la dernière publication lue (upTo).");
+        if (view.admin()) return new MessageResource.ReadResult(0);
+        return new MessageResource.ReadResult(schools.markWallRead(view.school().id(), directory.caller().id(), upTo));
     }
 
     /** Publication sur le fil (membres actifs) : 201, ou 200 et la publication enregistrée si clientId est rejoué. */
@@ -283,5 +301,10 @@ public class SchoolResource {
                            String authorPhotoUrl, String text, String createdAt, boolean hidden, boolean mine,
                            boolean canHide) {}
 
-    public record WallPage(List<WallPost> posts, String nextCursor, boolean canPost, boolean canModerate) {}
+    /** unread (EVO-145, ajout compatible) : publications d'autres membres non lues par l'appelant (0 pour l'administration). */
+    public record WallPage(List<WallPost> posts, String nextCursor, boolean canPost, boolean canModerate, int unread) {
+        public WallPage(List<WallPost> posts, String nextCursor, boolean canPost, boolean canModerate) {
+            this(posts, nextCursor, canPost, canModerate, 0);
+        }
+    }
 }

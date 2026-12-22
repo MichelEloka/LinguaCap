@@ -159,6 +159,30 @@ class AdminRightsTest {
     }
 
     @Test
+    void teamMessagesRightIsForSupraAndChiefAndDelegable() {
+        // EVO-144 : écrire aux utilisateurs au nom de l'équipe LinguaKlar.
+        assertTrue(AdminRights.ALL.contains("messages.team"));
+        assertFalse(AdminRights.can(admin(), AdminRights.MESSAGES_TEAM), "Un administrateur simple ne l’a pas d’office");
+        assertTrue(AdminRights.can(chief(), AdminRights.MESSAGES_TEAM));
+        assertTrue(AdminRights.can(supra(), AdminRights.MESSAGES_TEAM));
+        assertTrue(AdminRights.can(account("admin", null, Map.of("messages.team", true)), AdminRights.MESSAGES_TEAM));
+        assertFalse(AdminRights.can(account("teacher", null, Map.of("messages.team", true)), AdminRights.MESSAGES_TEAM));
+        assertFalse(AdminRights.adjustable("learner").contains("messages.team"));
+        assertEquals(403, status(() -> AdminRights.require(admin(), AdminRights.MESSAGES_TEAM)));
+        // Le chef le donne à un administrateur (écart gardé), puis le retire (retour aux droits par défaut).
+        Account plain = admin();
+        List<String> defaults = List.copyOf(AdminRights.ADMIN_DEFAULTS);
+        List<String> withTeam = new java.util.ArrayList<>(defaults);
+        withTeam.add("messages.team");
+        assertEquals(Map.of("messages.team", true), AdminRights.checkRightsChange(chief(), plain, withTeam));
+        Account delegated = account("admin", null, Map.of("messages.team", true));
+        assertEquals(Map.of(), AdminRights.checkRightsChange(chief(), delegated, defaults));
+        // Un administrateur qui ne l'a pas ne le donne pas.
+        Account manager = account("admin", null, Map.of("rights.manage", true));
+        assertEquals(403, status(() -> AdminRights.checkRightsChange(manager, plain, withTeam)));
+    }
+
+    @Test
     void rankAndTransfer() {
         Account supra = supra();
         Account admin = admin();

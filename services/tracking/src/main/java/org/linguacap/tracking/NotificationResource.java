@@ -381,25 +381,31 @@ public class NotificationResource {
         return counts;
     }
 
-    /** Suiveur : messages non lus des élèves qu'il suit, liens actifs seulement (lus chez Identités, sans cache). */
+    /**
+     * Suiveur : messages non lus des élèves qu'il suit, liens actifs seulement (lus chez Identités, sans cache), et ceux
+     * de l'équipe dans son propre fil (EVO-144).
+     */
     private Map<String, Integer> followerCounts(Caller caller) {
         Set<UUID> followed = new LinkedHashSet<>();
         for (ExchangeDirectory.FollowLink link : directory.followLinksOfFollower(caller.id())) {
             if (link.active() && caller.id().equals(link.followerId())) followed.add(link.learnerId());
         }
         Map<String, Integer> counts = new LinkedHashMap<>();
-        counts.put("messages", store.followerUnread(followed, caller.id(), caller.id(), false));
+        counts.put("messages", store.followerUnread(followed, caller.id(), caller.id(), false)
+                + store.unread(List.of(caller.id()), ExchangeRules.TEAM, caller.id(), true));
         return counts;
     }
 
     /**
      * Personnel : messages des élèves non lus dans ses fils (professeur référent : fils « teacher » de ses élèves ;
-     * correcteur désigné : fils « reviewer » ; administration : fils de l'équipe) et questions ouvertes auxquelles il
-     * répond (administration : élèves autonomes sans correcteur, Q8).
+     * correcteur désigné : fils « reviewer » ; administration : fils de l'équipe, avec le droit messages.team seulement,
+     * EVO-144) et questions ouvertes auxquelles il répond (administration : élèves autonomes sans correcteur, Q8). Un
+     * professeur ou un membre du personnel compte aussi les messages de l'équipe dans son propre fil (EVO-144).
      */
     private Map<String, Integer> staffCounts(Caller caller) {
         int messages = 0;
         int questions = 0;
+        if (!caller.admin()) messages += store.unread(List.of(caller.id()), ExchangeRules.TEAM, caller.id(), true);
         if (caller.teacher()) {
             Set<UUID> learners = directory.roster().keySet();
             messages += store.unread(learners, ExchangeRules.TEACHER, caller.id(), false);
@@ -411,7 +417,7 @@ public class NotificationResource {
             questions += store.openQuestions(reviewed);
         }
         if (caller.admin()) {
-            messages += store.unread(null, ExchangeRules.TEAM, caller.id(), false);
+            if (caller.teamWriter()) messages += store.unread(null, ExchangeRules.TEAM, caller.id(), false);
             List<UUID> asking = store.learnersWithOpenQuestions();
             List<UUID> orphans = new ArrayList<>();
             for (Learner learner : directory.learners(asking).values()) {

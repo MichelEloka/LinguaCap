@@ -235,4 +235,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_attention TO lingua_tracki
 -- « quizzes.linguaklar » : valeur de identity.account_rights.
 GRANT SELECT, INSERT, UPDATE, DELETE ON assessment.live_matches, assessment.live_match_players TO lingua_assessment;
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.game_invitations TO lingua_tracking;
+-- EVO-144 et EVO-145 (20270110000100, 20270110000200) : droit « messages.team » (valeur de identity.account_rights),
+-- fil de l'équipe de tout compte (rôle d'auteur « account ») et droit projeté (account_flags.team_writer) : droits
+-- existants ; lecture du fil de l'école par chaque membre (effacement : sort E).
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.school_wall_reads TO lingua_tracking;
 COMMIT;

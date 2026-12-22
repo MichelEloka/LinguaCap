@@ -44,6 +44,7 @@ public class PeerResource {
     @Inject SchoolStore schools;
     @Inject ExchangeStore exchanges;
     @Inject TrackingSync sync;
+    @Inject MessageExtras extras;
 
     /** Conversations de l'élève ayant au moins un message, les plus récentes d'abord. */
     @GET
@@ -124,6 +125,19 @@ public class PeerResource {
         Context context = context(otherValue);
         UUID upTo = ExchangeRules.uuid(request == null ? null : request.upTo(), "Indiquez le dernier message lu (upTo).");
         return new MessageResource.ReadResult(schools.markPeerRead(context.me(), context.other(), upTo));
+    }
+
+    /**
+     * « … est en train d'écrire » dans une conversation entre élèves (EVO-145, POST /v1/messages/typing, peerId) : à
+     * l'autre élève seulement, conversation « peer:<auteur> », si l'appelant peut lui écrire (403 sinon).
+     */
+    void typing(String otherValue) {
+        Context context = context(otherValue);
+        if (!context.access().write()) {
+            throw HttpError.forbidden(context.access().readOnlyReason() == null ? "Vous ne pouvez pas écrire à cet élève."
+                    : context.access().readOnlyReason());
+        }
+        extras.typing(List.of(context.other()), false, "peer:" + context.me(), context.me());
     }
 
     // --- Accès ------------------------------------------------------------------------------------------------------

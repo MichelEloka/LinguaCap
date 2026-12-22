@@ -40,7 +40,12 @@ import org.linguacap.tracking.ExchangeStore.ThreadRow;
  *
  * <p>Canal follower (EVO-022) : un fil par élève et par suiveur, désigné par le paramètre {@code followerId}, obligatoire
  * pour ce canal et refusé ailleurs (aucun chemin nouveau). Le lien de suivi est lu chez Identités à chaque appel ; un
- * suiveur n'accède à aucun autre canal (403 avant tout appel à Identités).
+ * suiveur n'accède à aucun autre canal (403 avant tout appel à Identités), hors son propre fil avec l'équipe.
+ *
+ * <p>« L'équipe LinguaKlar » (EVO-144) : le fil {@code team} de tout compte qui n'est pas administrateur, désigné par
+ * l'identifiant de son titulaire à la place de learnerId (professeur, principal, suiveur, personnel compris). Le
+ * titulaire le voit dans ses fils dès qu'il a un message ; l'administration le trouve dans sa boîte et dans la fiche du
+ * compte ({@code ?learnerId=}), et n'y écrit qu'avec le droit messages.team.
  */
 @Path("/v1/messages/threads")
 @Produces(MediaType.APPLICATION_JSON)
@@ -70,13 +75,16 @@ public class MessageResource {
             return new ThreadList(threads);
         }
         if (caller.follower()) {
-            return new ThreadList(followerInbox(caller, requestedLearnerId == null ? null : learnerId(requestedLearnerId)));
+            List<Thread> threads = new ArrayList<>(followerInbox(caller,
+                    requestedLearnerId == null ? null : learnerId(requestedLearnerId)));
+            if (requestedLearnerId == null) threads.addAll(ownTeamThread(caller));
+            return new ThreadList(threads);
         }
         if (!caller.staff()) throw HttpError.forbidden("Votre compte n’a accès à aucun fil.");
         if (requestedLearnerId != null) {
-            Learner learner = directory.learner(learnerId(requestedLearnerId));
+            Learner learner = directory.owner(learnerId(requestedLearnerId), ExchangeRules.TEAM);
             List<Thread> threads = new ArrayList<>(staffThreads(caller, learner));
-            if (caller.admin()) threads.addAll(adminFollowerThreads(caller, learner));
+            if (caller.admin() && !learner.account()) threads.addAll(adminFollowerThreads(caller, learner));
             return new ThreadList(threads);
         }
         return new ThreadList(inbox(caller));
@@ -94,8 +102,7 @@ public class MessageResource {
         OffsetDateTime before = ExchangeRules.before(beforeValue);
         int limit = ExchangeRules.limit(limitValue == null ? PAGE : limitValue);
         if (followerId != null) return followerPage(caller, learnerId(learnerIdValue), followerId, before, limit);
-        refuseFollower(caller);
-        Learner learner = learnerFor(caller, learnerId(learnerIdValue));
+        Learner learner = ownerFor(caller, learnerId(learnerIdValue), channel);
         Access access = ExchangeRules.thread(caller, learner.team(), channel);
         boolean learnerView = caller.id().equals(learner.id());
         ThreadRow row = first(store.threads(List.of(learner.id()), List.of(channel), caller.id(), learnerView));
@@ -134,8 +141,7 @@ public class MessageResource {
         String channel = ExchangeRules.channel(channelValue);
         UUID followerId = ExchangeRules.followerParam(channel, followerIdValue);
         if (followerId != null) return followerSend(caller, learnerId(learnerIdValue), followerId, request);
-        refuseFollower(caller);
-        Learner learner = learnerFor(caller, learnerId(learnerIdValue));
+        Learner learner = ownerFor(caller, learnerId(learnerIdValue), channel);
         Access access = ExchangeRules.thread(caller, learner.team(), channel);
         ExchangeRules.requireWrite(access);
         if (request == null) throw HttpError.badRequest("Écrivez un message avant de l’envoyer.");
@@ -180,8 +186,7 @@ public class MessageResource {
             return new ReadResult(store.markFollowerRead(context.learner().id(), followerId, caller.id(), upTo,
                     context.learnerView()));
         }
-        refuseFollower(caller);
-        Learner learner = learnerFor(caller, learnerId(learnerIdValue));
+        Learner learner = ownerFor(caller, learnerId(learnerIdValue), channel);
         Access access = ExchangeRules.thread(caller, learner.team(), channel);
         UUID upTo = ExchangeRules.uuid(request == null ? null : request.upTo(), "Indiquez le dernier message lu (upTo).");
         if (!access.participant()) return new ReadResult(0);
@@ -219,7 +224,9 @@ public class MessageResource {
                 continue;
             }
             if (!access.write() && !rows.containsKey(channel)) continue;
-            threads.add(thread(caller, learner, channel, access, rows.get(channel), asCounterpart(learner)));
+            // Le titulaire d'un fil de l'équipe qui n'est pas élève (EVO-144) y voit l'équipe, les autres le titulaire.
+            Counterpart shown = caller.id().equals(learner.id()) ? counterpart(learner, channel) : asCounterpart(learner);
+            threads.add(thread(caller, learner, channel, access, rows.get(channel), shown));
         }
         if (threads.isEmpty() && !caller.admin() && !learner.canGrade()) {
             throw HttpError.forbidden("Vous n’avez accès à aucun fil de cet élève.");
@@ -228,7 +235,7 @@ public class MessageResource {
     }
 
     private List<Thread> inbox(Caller caller) {
-        List<Thread> threads = new ArrayList<>();
+        List<Thread> threads = new ArrayList<>(ownTeamThread(caller));
         Set<String> seen = new HashSet<>();
         if (caller.teacher()) {
             Map<UUID, Learner> roster = directory.roster();
@@ -244,11 +251,15 @@ public class MessageResource {
             if (!team.isEmpty()) {
                 Map<UUID, Learner> all = directory.roster();
                 Map<UUID, Learner> withMessages = new HashMap<>();
+                List<UUID> others = new ArrayList<>();
                 for (ThreadRow row : team) {
                     Learner learner = all.get(row.learnerId());
                     if (learner != null) withMessages.put(learner.id(), learner);
+                    else others.add(row.learnerId());
                 }
                 addInbox(threads, seen, caller, withMessages, ExchangeRules.TEAM, false);
+                // EVO-144 : fils de l'équipe des comptes qui ne sont pas élèves, nommés d'après tracking.people.
+                addInbox(threads, seen, caller, accounts(others), ExchangeRules.TEAM, false);
             }
         }
         threads.sort(Comparator.comparing((Thread thread) -> thread.unread() == 0)
@@ -276,6 +287,34 @@ public class MessageResource {
             if (!seen.add(learner.id() + "/" + channel)) continue;
             threads.add(thread(caller, learner, channel, access, row, asCounterpart(learner)));
         }
+    }
+
+    /**
+     * Fil de l'équipe de l'appelant qui n'est ni élève ni administrateur (EVO-144) : professeur, principal, suiveur,
+     * personnel ; seulement quand il a un message (l'équipe écrit la première, le titulaire répond).
+     */
+    private List<Thread> ownTeamThread(Caller caller) {
+        if (caller.learner() || caller.admin()) return List.of();
+        ThreadRow row = first(store.threads(List.of(caller.id()), List.of(ExchangeRules.TEAM), caller.id(), true));
+        if (row == null) return List.of();
+        Learner self = directory.owner(caller.id(), ExchangeRules.TEAM);
+        Access access = ExchangeRules.thread(caller, self.team(), ExchangeRules.TEAM);
+        return List.of(thread(caller, self, ExchangeRules.TEAM, access, row, counterpart(self, ExchangeRules.TEAM)));
+    }
+
+    /**
+     * Titulaires des fils de l'équipe qui ne sont pas élèves (EVO-144), d'après les noms, photos et rôles retenus par
+     * Suivi ; un administrateur (compte promu depuis) ou un compte inconnu est ignoré.
+     */
+    private Map<UUID, Learner> accounts(List<UUID> ids) {
+        Map<UUID, Learner> accounts = new LinkedHashMap<>();
+        if (ids.isEmpty()) return accounts;
+        for (Person person : store.people(ids).values()) {
+            if (ExchangeDirectory.ACCOUNT_ROLES.contains(person.role())) {
+                accounts.put(person.id(), Learner.account(person.id(), person.name(), person.photoUrl(), person.role()));
+            }
+        }
+        return accounts;
     }
 
     // --- Canal follower (EVO-022) -------------------------------------------------------------------------------
@@ -601,8 +640,9 @@ public class MessageResource {
         }
     }
 
+    /** Titulaire du fil vu par l'équipe : l'élève, ou le compte qui n'est pas élève avec son rôle (EVO-144). */
     private static Counterpart asCounterpart(Learner learner) {
-        return new Counterpart(learner.id(), learner.name(), ExchangeRules.LEARNER, learner.photoUrl());
+        return new Counterpart(learner.id(), learner.name(), learner.role(), learner.photoUrl());
     }
 
     /** Noms des auteurs : l'élève d'après Identités, le personnel d'après tracking.people. */
@@ -663,12 +703,17 @@ public class MessageResource {
         return false;
     }
 
-    /** Élève d'un fil : l'élève lui-même (un autre élève : 403), ou l'élève demandé par le personnel (404 inconnu). */
-    private Learner learnerFor(Caller caller, UUID learnerId) {
-        if (caller.learner() && !caller.id().equals(learnerId)) {
+    /**
+     * Titulaire d'un fil : l'élève lui-même (un autre élève : 403), l'élève demandé par le personnel (404 inconnu), ou
+     * (EVO-144) le compte qui n'est pas élève dans son fil de l'équipe : lui-même, ou tout compte pour l'administration.
+     * Un suiveur n'accède qu'à son propre fil de l'équipe (403 avant tout appel à Identités pour un autre canal).
+     */
+    private Learner ownerFor(Caller caller, UUID ownerId, String channel) {
+        if (!(caller.id().equals(ownerId) && ExchangeRules.TEAM.equals(channel))) refuseFollower(caller);
+        if (caller.learner() && !caller.id().equals(ownerId)) {
             throw HttpError.forbidden("Ces messages appartiennent à un autre élève.");
         }
-        return directory.learner(learnerId);
+        return directory.owner(ownerId, channel);
     }
 
     private static ThreadRow first(List<ThreadRow> rows) {

@@ -217,7 +217,7 @@ class ExchangeStore {
                         select distinct on (learner_id, channel) * from scope order by learner_id, channel, sent_at desc, id desc
                     ), counts as (
                         select s.learner_id, s.channel, count(*) as total,
-                               count(*) filter (where (s.author_role = 'learner') <> ? and s.deleted_at is null
+                               count(*) filter (where (s.author_role in ('learner', 'account')) <> ? and s.deleted_at is null
                                                   and s.sent_at > coalesce(r.read_until, '-infinity'::timestamptz)) as unread
                         from scope s
                         left join tracking.message_reads r
@@ -425,9 +425,25 @@ class ExchangeStore {
             }
         }
         MessageExtras.saveAttachments(connection, sent.message().id(), authorId, attachments);
-        // Journal « qui a fait quoi » (EVO-099) : l'envoi, jamais le texte.
-        SchoolStore.own(connection, authorId, JournalRules.MESSAGE_SENT, learnerId, followerId, null, false);
+        // Journal « qui a fait quoi » (EVO-099) : l'envoi, jamais le texte. Fil de l'équipe d'un compte qui n'est pas
+        // élève (EVO-144) : même règle, ce compte en est la cible (aucun élève concerné).
+        if (accountThread(connection, learnerId, channel)) {
+            SchoolStore.own(connection, authorId, JournalRules.MESSAGE_SENT, null, learnerId, null, false);
+        } else {
+            SchoolStore.own(connection, authorId, JournalRules.MESSAGE_SENT, learnerId, followerId, null, false);
+        }
         return sent;
+    }
+
+    /** Fil de l'équipe dont le titulaire n'est pas élève (EVO-144), d'après le rôle retenu par Suivi. */
+    static boolean accountThread(Connection connection, UUID ownerId, String channel) throws SQLException {
+        if (!ExchangeRules.TEAM.equals(channel)) return false;
+        try (var query = connection.prepareStatement("select role from tracking.people where id = ?")) {
+            query.setObject(1, ownerId);
+            try (var rows = query.executeQuery()) {
+                return rows.next() && !ExchangeRules.LEARNER.equals(rows.getString(1));
+            }
+        }
     }
 
     /** Message d'un fil d'après son identifiant (null s'il n'existe pas), supprimé compris. */
@@ -541,7 +557,8 @@ class ExchangeStore {
                 left join tracking.message_reads r on r.learner_id = e.learner_id and r.channel = e.channel and r.reader_id = ?
                 where (?::uuid[] is null or e.learner_id = any(?::uuid[])) and (?::text is null or e.channel = ?::text)
                   and e.channel <> 'follower' and e.deleted_at is null
-                  and (e.author_role = 'learner') <> ? and e.sent_at > coalesce(r.read_until, '-infinity'::timestamptz)
+                  and (e.author_role in ('learner', 'account')) <> ?
+                  and e.sent_at > coalesce(r.read_until, '-infinity'::timestamptz)
                 """)) {
             Array ids = learnerIds == null ? null : connection.createArrayOf("uuid", learnerIds.toArray());
             query.setObject(1, readerId);

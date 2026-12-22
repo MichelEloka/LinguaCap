@@ -2,6 +2,7 @@ package org.linguacap.tracking;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.Connection;
@@ -127,6 +128,8 @@ class PushDatabaseTest {
                     insert into tracking.people (id, display_name, role)
                     values (?, 'Léa Martin', 'learner'), (?, 'Mme Weber', 'teacher'), (?, 'Admin', 'admin')
                     """, lea, teacher, admin);
+            // EVO-144 : seuls les administrateurs qui écrivent aux utilisateurs reçoivent les messages écrits à l'équipe.
+            execute(connection, "insert into tracking.account_flags (account_id, team_writer) values (?, true)", admin);
             execute(connection, "insert into tracking.learner_contacts (learner_id, teacher_id) values (?, ?), (?, ?)",
                     lea, teacher, other, teacher);
             execute(connection, "insert into tracking.notification_settings (user_id, muted) values (?, '{path}')", lea);
@@ -172,6 +175,36 @@ class PushDatabaseTest {
             UUID next = avis(connection, lea, "reminder_weekly", now, false);
             assertEquals(List.of(next), Pushes.collect(connection, now).batch().items().get(lea).stream()
                     .map(Item::id).toList(), "Passage suivant : le nouvel avis seulement");
+        });
+    }
+
+    @Test
+    void lÉquipeÉcritÀUnProfesseurQuiRépondAuxAdministrateursQuiOntLeDroit() throws Exception {
+        rolledBack(connection -> {
+            OffsetDateTime now = OffsetDateTime.now();
+            UUID teacher = UUID.randomUUID();
+            UUID writer = UUID.randomUUID();
+            UUID reader = UUID.randomUUID();
+            for (UUID user : List.of(teacher, writer, reader)) device(connection, user);
+            execute(connection, """
+                    insert into tracking.people (id, display_name, role)
+                    values (?, 'Mme Weber', 'teacher'), (?, 'Chef', 'admin'), (?, 'Admin', 'admin')
+                    """, teacher, writer, reader);
+            execute(connection, "insert into tracking.account_flags (account_id, team_writer) values (?, true), (?, false)",
+                    writer, reader);
+            UUID toTeacher = message(connection, teacher, writer, "admin", "team", now.minusSeconds(20));
+            UUID reply = message(connection, teacher, teacher, "account", "team", now.minusSeconds(10));
+            Pushes.Batch batch = Pushes.collect(connection, now).batch();
+            assertEquals(List.of(toTeacher), batch.items().get(teacher).stream().map(Item::id).toList());
+            assertEquals("Nouveau message de l’équipe LinguaKlar", batch.items().get(teacher).get(0).title(),
+                    "Jamais le nom de l’administrateur au titulaire");
+            assertEquals("/espace/messages?fil=" + teacher + "/team", batch.items().get(teacher).get(0).link());
+            assertEquals(List.of(reply), batch.items().get(writer).stream().map(Item::id).toList(),
+                    "La réponse du professeur part chez qui a le droit messages.team");
+            assertEquals("Nouveau message de Mme Weber", batch.items().get(writer).get(0).title());
+            assertFalse(batch.items().containsKey(reader), "Sans le droit : rien sur l’appareil");
+            assertThrows(SQLException.class, () -> message(connection, teacher, teacher, "account", "teacher", now),
+                    "Le rôle account n’existe que dans le fil de l’équipe");
         });
     }
 
@@ -280,7 +313,7 @@ class PushDatabaseTest {
             assertEquals(List.of("Réponse à votre question", "Nouveau message de Nora"),
                     batch.items().get(lea).stream().map(Item::title).toList());
             assertEquals("/espace/questions", batch.items().get(lea).get(0).link());
-            assertEquals("/espace/ecole?onglet=messages", batch.items().get(lea).get(1).link());
+            assertEquals("/espace/messages?onglet=personnes&eleve=" + nora, batch.items().get(lea).get(1).link());
             assertTrue(batch.items().get(admin).stream().anyMatch(item -> item.title().equals("Nouveau compte invité à valider")),
                     "« À traiter » de l’administration");
             assertFalse(batch.items().containsKey(nora), "Jamais à l’auteur");
