@@ -36,7 +36,8 @@ export const reportCategories: readonly ReportCategory[] = ['bug', 'content', 'm
  * `feature` (EVO-058) : fonctionnalité du catalogue des testeurs (`featureId`), retour « ne marche pas » ou idée d'un
  * testeur, traité par l'administration seule ; exclu de « Mes signalements » et de la file sans le filtre `target=feature`.
  */
-export type ReportTargetKind = 'activity' | 'message' | 'question_message' | 'screen' | 'feature' | 'peer_message' | 'wall_post';
+export type ReportTargetKind = 'activity' | 'message' | 'question_message' | 'screen' | 'feature' | 'peer_message' | 'wall_post'
+  | 'group_message';
 /** Où se trouvait l'élément signalé ; un signalement `exam` n'est servi qu'à l'administration. */
 export type ReportContext = 'session' | 'library' | 'practice' | 'cine' | 'exam' | 'screen';
 export type ReportStatus = 'new' | 'in_progress' | 'resolved' | 'rejected';
@@ -70,6 +71,8 @@ export interface ReportTargetRequest {
   /** `peer_message` : message entre élèves ; `wall_post` : publication du fil d'une école (EVO-100, contrat 1.34.0). */
   peerMessageId?: string;
   wallPostId?: string;
+  /** `group_message` : message d'un groupe dont l'appelant est membre (EVO-129, contrat 1.38.0). */
+  groupMessageId?: string;
 }
 export interface CreateReportRequest {
   category: ReportCategory;
@@ -107,6 +110,8 @@ export interface ReportTargetView {
   /** Message entre élèves ou publication du fil d'une école signalés (EVO-100) ; null ailleurs. */
   peerMessageId?: string | null;
   wallPostId?: string | null;
+  /** Message d'un groupe signalé (EVO-129) ; null ailleurs. */
+  groupMessageId?: string | null;
   /** Texte entier du message ou de la publication signalés, pour l'administration seule (null sinon). */
   messageText?: string | null;
 }
@@ -200,7 +205,7 @@ export const reportResolutionLabels: Record<ReportResolution, string> = {
 
 export const reportTargetLabels: Record<ReportTargetKind, string> = {
   activity: 'Activité', message: 'Message', question_message: 'Réponse à une question', screen: 'Écran', feature: 'Fonctionnalité',
-  peer_message: 'Message entre élèves', wall_post: 'Publication du fil de l’école',
+  peer_message: 'Message entre élèves', wall_post: 'Publication du fil de l’école', group_message: 'Message d’un groupe',
 };
 
 /**

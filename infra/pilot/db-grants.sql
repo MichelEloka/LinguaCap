@@ -174,4 +174,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.schools, tracking.school_member
 -- (effacement : sort E) ; encouragements.reply_to_id et deleted_at : droits existants.
 GRANT EXECUTE ON FUNCTION lingua_realtime.typing(uuid[], boolean, text, uuid) TO lingua_tracking;
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.message_reactions TO lingua_tracking;
+-- EVO-129 (20261229000300) : groupes de discussion, membres et messages (effacement : messages et adhésions E,
+-- événements A) ; cible group_message de tracking.reports : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.chat_groups, tracking.chat_group_members, tracking.chat_group_messages
+    TO lingua_tracking;
 COMMIT;

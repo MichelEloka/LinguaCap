@@ -51,6 +51,7 @@ public class ReportResource {
     @Inject ReportStore store;
     @Inject ExchangeStore exchanges;
     @Inject SchoolStore schools;
+    @Inject GroupService groups;
     @Inject ServiceClient services;
     @Inject ObjectMapper json;
 
@@ -86,6 +87,7 @@ public class ReportResource {
                     ReportRules.featureId(target.featureId()), screen, technical, text, clientId);
             case ReportRules.PEER_MESSAGE -> peerMessage(caller, category, target, screen, technical, text, clientId);
             case ReportRules.WALL_POST -> wallPost(caller, category, target, screen, technical, text, clientId);
+            case ReportRules.GROUP_MESSAGE -> groupMessage(caller, category, target, screen, technical, text, clientId);
             default -> screen(caller, me, category, target, screen, technical, text, clientId);
         };
         ReportStore.Created created = store.create(report, OffsetDateTime.now());
@@ -317,6 +319,22 @@ public class ReportResource {
     }
 
     /**
+     * Message d'un groupe de discussion (EVO-129) : un membre du groupe seulement (404 sinon, sans rien révéler) ; jamais
+     * son propre message ; un message masqué ou supprimé n'est plus signalable.
+     */
+    private ReportStore.NewReport groupMessage(Caller caller, String category, TargetInput target, String screen,
+                                               String technical, String text, UUID clientId) {
+        UUID messageId = ExchangeRules.uuid(target.groupMessageId(), "Message signalé invalide.");
+        GroupStore.MessageRow message = groups.readableMessage(caller, messageId);
+        if (message == null || message.hidden() || message.deleted()) throw HttpError.notFound("Ce message est introuvable.");
+        if (caller.id().equals(message.authorId())) {
+            throw HttpError.badRequest("Vous ne pouvez pas signaler votre propre message.");
+        }
+        return ReportStore.NewReport.groupMessage(caller.id(), caller.role(), category, messageId,
+                ExchangeRules.clip(message.text(), ReportRules.EXCERPT_MAX), screen, technical, text, clientId);
+    }
+
+    /**
      * Publication du fil d'une école (EVO-100) : un membre actif de l'école (404 sinon) ; jamais la sienne ; une
      * publication masquée n'est plus signalable (hors administration).
      */
@@ -422,11 +440,12 @@ public class ReportResource {
                 : new AnchorView(anchor.kind(), anchor.ref(), anchor.index(), excerpt);
         // Message entre élèves ou publication du fil (EVO-100) : l'administration lit le texte entier du message signalé.
         String messageText = viewer.admin() && (ReportRules.PEER_MESSAGE.equals(row.targetKind())
-                || ReportRules.WALL_POST.equals(row.targetKind())) ? row.targetText() : null;
+                || ReportRules.WALL_POST.equals(row.targetKind()) || ReportRules.GROUP_MESSAGE.equals(row.targetKind()))
+                ? row.targetText() : null;
         Target target = new Target(row.targetKind(), row.languageId(), row.levelCode(), row.trackVersionId(),
                 row.activityId(), row.activityTitle(), anchorView, excerpt, row.context(), row.sessionId(), row.messageId(),
                 row.questionMessageId(), hidden, link(viewer, row, mine), row.featureId(), row.peerMessageId(),
-                row.wallPostId(), messageText);
+                row.wallPostId(), messageText, row.groupMessageId());
         PersonView reporter = staff ? person(row.reporterId(), row.reporterRole(), people) : null;
         PersonView assignee = staff && row.assigneeId() != null ? person(row.assigneeId(), null, people) : null;
         List<Event> views = new ArrayList<>();
@@ -468,6 +487,7 @@ public class ReportResource {
             case ReportRules.QUESTION_MESSAGE -> "/espace/questions";
             case ReportRules.PEER_MESSAGE -> mine ? ReportRules.PEERS_LINK : null;
             case ReportRules.WALL_POST -> mine ? ReportRules.WALL_LINK : null;
+            case ReportRules.GROUP_MESSAGE -> mine ? ReportRules.GROUPS_LINK : null;
             default -> null;
         };
     }
@@ -502,7 +522,7 @@ public class ReportResource {
      */
     public record TargetInput(String kind, String trackVersionId, String activityId, AnchorInput anchor, String context,
                               String sessionId, String messageId, String questionMessageId, String screen,
-                              String featureId, String peerMessageId, String wallPostId) {}
+                              String featureId, String peerMessageId, String wallPostId, String groupMessageId) {}
 
     public record CreateRequest(String category, TargetInput target, String screen, JsonNode technical, String text,
                                 String clientId) {}
@@ -525,7 +545,7 @@ public class ReportResource {
     public record Target(String kind, String languageId, String levelCode, UUID trackVersionId, String activityId,
                          String activityTitle, AnchorView anchor, String excerpt, String context, UUID sessionId,
                          UUID messageId, UUID questionMessageId, boolean messageHidden, String link, String featureId,
-                         UUID peerMessageId, UUID wallPostId, String messageText) {}
+                         UUID peerMessageId, UUID wallPostId, String messageText, UUID groupMessageId) {}
 
     /** Personne citée : null id pour un compte supprimé (« Compte supprimé »). */
     public record PersonView(UUID id, String name, String role) {}

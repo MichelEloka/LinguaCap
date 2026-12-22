@@ -19,6 +19,7 @@ export function targetTitle(report: Report) {
   if (target.kind === 'screen') return report.screen ?? 'Écran';
   if (target.kind === 'peer_message') return 'Message entre élèves';
   if (target.kind === 'wall_post') return 'Publication du fil de l’école';
+  if (target.kind === 'group_message') return 'Message d’un groupe';
   return target.kind === 'message' ? 'Message d’un fil' : 'Réponse à une question';
 }
 
@@ -34,6 +35,7 @@ export function targetMeta(report: Report) {
   if (target.kind === 'message') return 'Fil de messages';
   if (target.kind === 'peer_message') return 'Messages entre élèves';
   if (target.kind === 'wall_post') return 'Fil de l’école';
+  if (target.kind === 'group_message') return 'Groupe de discussion';
   return ['Question sur le cours', target.levelCode, target.activityTitle].filter(Boolean).join(' · ');
 }
 
@@ -90,7 +92,7 @@ export function ReportQuote({ report, compact = false }: { report: Report; compa
   }
   const caption = target.kind === 'activity'
     ? target.anchor && target.anchor.kind !== 'activity' ? anchorKindLabels[target.anchor.kind] : 'Toute l’activité'
-    : target.kind === 'message' || target.kind === 'peer_message' ? 'Message cité' : target.kind === 'wall_post' ? 'Publication citée' : 'Réponse citée';
+    : target.kind === 'message' || target.kind === 'peer_message' || target.kind === 'group_message' ? 'Message cité' : target.kind === 'wall_post' ? 'Publication citée' : 'Réponse citée';
   return (
     <figure className={className}>
       <figcaption>{caption}{target.messageHidden && <span className="rp-hidden-chip"> · masqué</span>}</figcaption>

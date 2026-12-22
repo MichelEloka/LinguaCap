@@ -204,14 +204,16 @@ export interface BubbleMessage {
  * bulle : le menu.
  */
 export function MessageBubble({ token, message, own, grouped = false, avatar, author, canWrite, onReact, onReply, onDelete, onJump,
-  report = true, saving = false, children }: {
+  report = true, reportKind = 'message', saving = false, children }: {
   token: string; message: BubbleMessage; own: boolean; grouped?: boolean; avatar?: ReactNode; author?: ReactNode; canWrite: boolean;
   /** Réaction en cours d'enregistrement (réactions `aria-busy`). */
   saving?: boolean;
   onReact: (message: BubbleMessage, emoji: string) => void; onReply: (message: BubbleMessage) => void;
   onDelete: (message: BubbleMessage) => Promise<void>; onJump: (id: string) => void;
   /** Faux : pas de « Signaler » (administration en lecture). */
-  report?: boolean; children?: ReactNode;
+  report?: boolean;
+  /** Cible du signalement : message d'un fil (`message`) ou d'un groupe (`group_message`, EVO-129). */
+  reportKind?: 'message' | 'group_message'; children?: ReactNode;
 }) {
   const { openRef, handlers } = useLongPress();
   const hidden = message.hidden === true;
@@ -241,7 +243,9 @@ export function MessageBubble({ token, message, own, grouped = false, avatar, au
           onReact={canWrite ? (emoji) => onReact(message, emoji) : undefined}
           onReply={canWrite ? () => onReply(message) : undefined}
           onDelete={message.mine ? () => onDelete(message) : undefined}
-          report={reportable ? { kind: 'message', messageId: message.id, excerpt: message.text, authorName: message.authorName } : null} />
+          report={!reportable ? null : reportKind === 'group_message'
+            ? { kind: 'group_message', groupMessageId: message.id, excerpt: message.text, authorName: message.authorName }
+            : { kind: 'message', messageId: message.id, excerpt: message.text, authorName: message.authorName }} />
       )}
     </article>
   );

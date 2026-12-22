@@ -161,7 +161,7 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {allowed('catalogue') && <Route path="catalogue/*" element={<StaffSection title="Catalogue" description="Niveaux d’allemand, versions des parcours et films du Ciné-club."><CataloguePanel token={token} /></StaffSection>} />}
         {allowed('mediatheque') && <Route path="mediatheque" element={<StaffSection title="Médiathèque" description="Images et sons à associer aux activités ; les parcours conservent les versions publiées."><MediaLibraryPanel token={token} /></StaffSection>} />}
         {allowed('corrections') && <Route path="corrections/*" element={<StaffSection title="Corrections" description="Copies d’évaluation, missions et répétitions orales remises, les plus anciennes d’abord."><GradingPanel token={token} role={profile.role} /></StaffSection>} />}
-        {allowed('messages') && <Route path="messages" element={lazyPage(<MessagesPage token={token} side="staff" />)} />}
+        {allowed('messages') && <Route path="messages" element={lazyPage(<MessagesPage token={token} side="staff" groups={!admin} />)} />}
         {allowed('questions') && <Route path="questions" element={lazyPage(<QuestionsPage token={token} side="staff" />)} />}
         {allowed('ressources') && <Route path="ressources/*" element={lazyPage(<ResourcesPage token={token} profile={profile} />)} />}
         {/* File des signalements pour l'administration et la permission Catalogue ; « Mes signalements » pour les autres. */}

@@ -71,6 +71,8 @@ final class ExchangeRules {
     static final String HIDDEN_TEXT = "Message masqué par la modération.";
     /** Personne dont le compte a été effacé, dans les réactions et les groupes (EVO-129). */
     static final String FORMER_MEMBER = "Compte supprimé";
+    /** Aperçu d'un message fait seulement de pièces jointes (EVO-129). */
+    static final String ATTACHMENT_TEXT = "Pièce jointe";
     /** Aperçu d'un message supprimé par son auteur (EVO-129). */
     static final String DELETED_TEXT = "Message supprimé";
     /** Réponse à un message qui n'existe plus, ou masqué (EVO-129). */

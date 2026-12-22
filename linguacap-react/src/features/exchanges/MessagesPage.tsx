@@ -4,10 +4,12 @@
  * Suiveur : un fil par élève suivi. Professeur, correcteur et administration : boîte de réception (non-lus d'abord,
  * « Tous / Non lus », recherche par nom). Le fil choisi est dans l'adresse (`?fil=<élève>/<canal>`, ou
  * `?fil=<élève>/follower/<suiveur>` pour un fil élève–suiveur).
+ * EVO-129 : groupes de discussion sous les fils (`?groupe=<id>`), « Nouveau groupe » (élèves et personnel enseignant ;
+ * jamais l'administration ni un suiveur).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { HelpCircle, Inbox, MessagesSquare, RotateCcw } from 'lucide-react';
+import { HelpCircle, Inbox, MessagesSquare, RotateCcw, UsersRound } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { Callout, SearchField, Segmented, SkeletonCard, SplitView } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -15,6 +17,9 @@ import { useLive, useLiveTick } from '../../integration/live';
 import { realtimeStatus } from '../../integration/realtime';
 import { parseThreadKey, sameThread, threadKeyOf, type Thread, type ThreadList, type ThreadRef } from '../../integration/exchanges';
 import { relationLabels, relationOf, type FollowedList, type FollowerLinkList } from '../../integration/followers';
+import { groupPreview, type GroupList, type GroupSummary } from '../../integration/groups';
+import { GroupRow, GroupThread } from './GroupThread';
+import { CreateGroup } from './GroupPanels';
 import { useAttention } from './attention';
 import { errorText, plural, shortMoment } from './common';
 import { ThreadAvatar, ThreadView, threadPersonId, threadRole, type ThreadSide } from './ThreadView';
@@ -96,7 +101,8 @@ const headings: Record<Side, { title: string; description: string; list: string;
     empty: 'Le fil avec un élève s’ouvre dès que vous suivez ses progrès.', placeholder: 'Choisissez un élève pour lui écrire.' },
 };
 
-export function MessagesPage({ token, side }: { token: string; side: Side }) {
+/** `groups` : groupes de discussion (EVO-129) affichés ; faux pour l'administration et le suiveur. */
+export function MessagesPage({ token, side, groups: withGroups = side !== 'follower' }: { token: string; side: Side; groups?: boolean }) {
   const [params, setParams] = useSearchParams();
   const compact = useCompact();
   const attention = useAttention();
@@ -112,6 +118,11 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const selected = parseThreadKey(params.get('fil'));
+  const selectedGroup = withGroups ? params.get('groupe') : null;
+  const groupsLive = useLive<GroupSummary[]>(withGroups ? 'message-groups' : null,
+    () => requestApi<GroupList>('/groups', token).then((list) => list.groups), { kinds: ['groups'] });
+  const groupList = groupsLive.data ?? null;
+  const [creating, setCreating] = useState(false);
   const hasFollowerThreads = Boolean(threads?.some((thread) => thread.channel === 'follower'));
   const relationOfThread = useRelations(token, side, hasFollowerThreads);
   const text = headings[side];
@@ -127,12 +138,20 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
   const open = useCallback((thread: ThreadRef | null, replace = false) => {
     setParams(thread ? { fil: threadKeyOf(thread) } : {}, { replace });
   }, [setParams]);
+  const openGroup = useCallback((id: string | null, replace = false) => {
+    setParams(id ? { groupe: id } : {}, { replace });
+  }, [setParams]);
 
-  // Sur bureau, le premier fil s'ouvre d'emblée (non lus d'abord) ; sur mobile, la liste d'abord.
+  // Sur bureau, le premier fil s'ouvre d'emblée (non lus d'abord), sinon le premier groupe ; sur mobile, la liste d'abord.
   useEffect(() => {
-    if (compact || selected || !threads?.length) return;
-    open(threads[0], true);
-  }, [compact, selected, threads, open]);
+    if (compact || selected || selectedGroup) return;
+    if (threads?.length) open(threads[0], true);
+    else if (threads && groupList?.length) openGroup(groupList[0].id, true);
+  }, [compact, selected, selectedGroup, threads, groupList, open, openGroup]);
+
+  const updateGroup = useCallback((next: GroupSummary) => {
+    groupsLive.mutate((list) => (list ?? []).map((item) => item.id === next.id ? next : item));
+  }, [groupsLive.mutate]);
 
   const update = useCallback((next: Thread) => {
     mutate((list) => (list ?? []).map((item) => sameThread(item, next) ? next : item));
@@ -143,8 +162,13 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
     return (threads ?? []).filter((thread) => (filter === 'all' || thread.unread > 0)
       && (!query || `${thread.learnerName} ${thread.title}`.toLocaleLowerCase('fr').includes(query)));
   }, [threads, filter, search]);
-  const unread = (threads ?? []).reduce((sum, thread) => sum + thread.unread, 0);
+  const unread = (threads ?? []).reduce((sum, thread) => sum + thread.unread, 0)
+    + (groupList ?? []).reduce((sum, group) => sum + group.unread, 0);
   const current = selected && threads?.find((thread) => sameThread(thread, selected));
+  const shownGroups = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase('fr');
+    return (groupList ?? []).filter((group) => (filter === 'all' || group.unread > 0) && (!query || group.name.toLocaleLowerCase('fr').includes(query)));
+  }, [groupList, filter, search]);
 
   const list = (
     <section className="kit-card is-flush ex-list" aria-labelledby="ex-list-title">
@@ -170,24 +194,46 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
         </div>
       ) : !threads ? (
         <div className="ex-list-state"><SkeletonCard lines={4} label="Chargement des conversations…" /></div>
-      ) : shown.length === 0 ? (
+      ) : shown.length === 0 && !shownGroups.length ? (
         <div className="ex-list-empty">
           <span aria-hidden="true"><Inbox size={22} /></span>
           <strong>{filter === 'unread' ? 'Aucun message non lu' : search ? 'Aucun élève trouvé' : 'Aucune conversation'}</strong>
           <p>{filter === 'unread' ? 'Vous êtes à jour.' : search ? 'Vérifiez l’orthographe du nom.' : text.empty}</p>
         </div>
-      ) : (
+      ) : shown.length > 0 ? (
         <ul className="ex-rows lc-stagger" aria-label="Conversations">
           {shown.map((thread) => (
             <ThreadRow key={threadKeyOf(thread)} thread={thread} side={side} relation={relationOfThread(thread)}
               current={Boolean(selected && sameThread(thread, selected))} onOpen={() => open(thread)} />
           ))}
         </ul>
+      ) : null}
+      {withGroups && (
+        <div className="ex-groups">
+          <header className="ex-groups-head">
+            <h3 id="ex-groups-title"><UsersRound size={16} aria-hidden="true" /> Groupes</h3>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setCreating(true)}>Nouveau groupe</button>
+          </header>
+          {groupList === null ? (groupsLive.error ? <p className="ex-muted ex-groups-empty">{errorText(groupsLive.error)}</p> : null)
+            : shownGroups.length === 0 ? (
+              <p className="ex-muted ex-groups-empty">{groupList.length ? 'Aucun groupe ne correspond.' : 'Réunissez votre professeur, vos élèves ou vos camarades dans une même conversation.'}</p>
+            ) : (
+              <ul className="ex-rows" aria-labelledby="ex-groups-title">
+                {shownGroups.map((group) => (
+                  <GroupRow key={group.id} group={group} current={selectedGroup === group.id} onOpen={() => openGroup(group.id)}
+                    preview={groupPreview(group.lastMessage, null)} />
+                ))}
+              </ul>
+            )}
+        </div>
       )}
     </section>
   );
 
-  const detail = selected && (current || threads === null || side === 'staff') ? (
+  const detail = selectedGroup ? (
+    <GroupThread key={selectedGroup} token={token} groupId={selectedGroup} onBack={compact ? () => openGroup(null) : undefined}
+      onChange={updateGroup} onLeft={() => { openGroup(null); void groupsLive.reload(); }} />
+  ) : selected && (current || threads === null || side === 'staff') ? (
     <ThreadView key={threadKeyOf(selected)} token={token} learnerId={selected.learnerId} channel={selected.channel} followerId={selected.followerId ?? null}
       relation={relationOfThread({ channel: selected.channel, learnerId: selected.learnerId, followerId: selected.followerId ?? null })} side={side}
       onBack={compact ? () => open(null) : undefined} onChange={update} />
@@ -202,10 +248,14 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
   const description = side === 'learner' && hasFollowerThreads
     ? 'Vos échanges avec votre professeur, l’équipe LinguaKarl et vos suiveurs.' : text.description;
   return (
-    <div className={`ex-page ex-messages-page${selected ? ' has-thread' : ''}`}>
+    <div className={`ex-page ex-messages-page${selected || selectedGroup ? ' has-thread' : ''}`}>
       <PageHeading title={text.title} description={description}
         action={side === 'learner' ? <Link className="btn btn-outline" to="/espace/questions"><HelpCircle size={17} aria-hidden="true" /> Mes questions sur le cours</Link> : undefined} />
-      <SplitView hasDetail={Boolean(selected)} list={list} detail={detail} />
+      <SplitView hasDetail={Boolean(selected || selectedGroup)} list={list} detail={detail} />
+      {creating && (
+        <CreateGroup token={token} staff={side === 'staff'} onClose={() => setCreating(false)}
+          onCreated={(created) => { setCreating(false); groupsLive.mutate((list) => [created.group, ...(list ?? []).filter((item) => item.id !== created.group.id)]); openGroup(created.group.id); }} />
+      )}
     </div>
   );
 }

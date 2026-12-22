@@ -15790,6 +15790,570 @@
           }
         }
       }
+    },
+    "/groups": {
+      "get": {
+        "operationId": "listGroups",
+        "summary": "Mes groupes de discussion (EVO-129)",
+        "description": "Groupes dont l’appelant est membre, non-lus d’abord puis les plus récents ; vide pour l’administration et un suiveur.",
+        "responses": {
+          "200": {
+            "description": "Groupes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createGroup",
+        "summary": "Créer un groupe de discussion (EVO-129)",
+        "description": "Groupe libre avec des personnes à qui l’on peut déjà écrire (403 sinon), ou groupe de son école (principal, professeurs) avec des membres de l’école. 60 membres au plus, 20 groupes créés par jour (409). Rejouée avec le même clientId, renvoie le même groupe. L’administration et un suiveur : 403 ; kind class : 400 (groupe tenu par la classe).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Groupe créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/contacts": {
+      "get": {
+        "operationId": "listGroupContacts",
+        "summary": "Personnes que l’on peut ajouter à un groupe (EVO-129)",
+        "description": "Professeur : ses élèves, les élèves qu’il corrige, les membres de son école ; élève : son professeur ou son correcteur, les professeurs de son école et ses camarades si l’école ouvre les messages entre élèves.",
+        "responses": {
+          "200": {
+            "description": "Contacts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupContactList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}": {
+      "get": {
+        "operationId": "getGroup",
+        "summary": "Groupe et ses membres (EVO-129)",
+        "description": "404 pour un non-membre.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "renameGroup",
+        "summary": "Renommer un groupe (propriétaire, administrateurs)",
+        "description": "Événement « renamed » ; 409 pour un groupe tenu ou fermé.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupRenameRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/photo": {
+      "put": {
+        "operationId": "setGroupPhoto",
+        "summary": "Image d’un groupe (propriétaire, administrateurs)",
+        "description": "Photo déposée comme une photo de profil (sans devenir celle du compte), attribuée au groupe par Médias ; null la retire.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupPhotoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/members": {
+      "post": {
+        "operationId": "addGroupMembers",
+        "summary": "Ajouter des membres (propriétaire, administrateurs)",
+        "description": "Contacts de l’appelant, ou membres de l’école pour un groupe d’école (403 sinon) ; événement « added » par membre ; 60 membres au plus (409).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupMembersRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/members/{memberId}": {
+      "put": {
+        "operationId": "setGroupMemberRole",
+        "summary": "Rôle d’un membre (propriétaire)",
+        "description": "admin, member, ou owner (transmission : l’ancien propriétaire devient administrateur).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/GroupMemberIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupRoleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/members/{memberId}/remove": {
+      "post": {
+        "operationId": "removeGroupMember",
+        "summary": "Retirer un membre",
+        "description": "Le propriétaire retire tout membre, un administrateur des membres seulement ; jamais le propriétaire (409). Événement « removed ».",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/GroupMemberIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/leave": {
+      "post": {
+        "operationId": "leaveGroup",
+        "summary": "Quitter un groupe",
+        "description": "Événement « left » (« Nora a quitté le groupe ») ; un propriétaire qui part transmet son rôle à l’administrateur, sinon au membre le plus ancien ; le dernier ferme le groupe. 409 pour un groupe tenu par sa classe ou son école.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Groupe quitté",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupLeaveResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/messages": {
+      "get": {
+        "operationId": "getGroupMessages",
+        "summary": "Page d’un groupe (messages et événements)",
+        "description": "Du plus ancien au plus récent ; nextBefore : page plus ancienne.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/BeforeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PageLimitQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "sendGroupMessage",
+        "summary": "Écrire dans un groupe",
+        "description": "Membre qui peut écrire (403 avec la raison sinon : groupe fermé, école quittée, plus en lien avec le propriétaire). 20 messages par 10 minutes (409). 200 et le même message si clientId est rejoué.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Envoi déjà reçu (même clientId)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupMessage"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Message envoyé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupMessage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/read": {
+      "post": {
+        "operationId": "readGroup",
+        "summary": "Accusé de lecture d’un groupe jusqu’à un message",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GroupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Non-lus restants du groupe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadReadResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -16954,6 +17518,26 @@
           "$ref": "#/components/schemas/Uuid"
         },
         "example": "3c9e2a41-7b5d-4e8f-9a01-2b3c4d5e6f70"
+      },
+      "GroupIdPath": {
+        "name": "groupId",
+        "in": "path",
+        "required": true,
+        "description": "Groupe de discussion (EVO-129).",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+      },
+      "GroupMemberIdPath": {
+        "name": "memberId",
+        "in": "path",
+        "required": true,
+        "description": "Membre d’un groupe de discussion (compte).",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c5d"
       }
     },
     "responses": {
@@ -33229,7 +33813,8 @@
           "screen",
           "feature",
           "peer_message",
-          "wall_post"
+          "wall_post",
+          "group_message"
         ]
       },
       "ReportContext": {
@@ -33342,6 +33927,14 @@
               }
             ],
             "description": "wall_post : publication du fil de son école (404 sinon)."
+          },
+          "groupMessageId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "group_message : message d’un groupe dont l’appelant est membre (404 sinon ; 1.38.0)."
           }
         }
       },
@@ -33556,6 +34149,17 @@
             ],
             "maxLength": 2000,
             "description": "EVO-100 : texte entier du message entre élèves ou de la publication signalés, pour l’administration seule (null sinon)."
+          },
+          "groupMessageId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EVO-129 : message de groupe signalé (null ailleurs ; absent avant : null)."
           }
         }
       },
@@ -42723,6 +43327,645 @@
           "deleted": {
             "type": "boolean",
             "description": "Le message cité a été supprimé ou n’existe plus : « Message supprimé »."
+          }
+        }
+      },
+      "GroupKind": {
+        "type": "string",
+        "enum": [
+          "group",
+          "school",
+          "class"
+        ],
+        "description": "group : groupe libre ; school : groupe d’une école ; class : groupe d’une classe (tenu par le service des classes)."
+      },
+      "GroupRole": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "admin",
+          "member"
+        ],
+        "description": "owner : propriétaire (un seul) ; admin : administrateur du groupe ; member : membre."
+      },
+      "GroupContact": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "photoUrl",
+          "role",
+          "relation",
+          "schoolId"
+        ],
+        "description": "Personne que l’appelant peut ajouter à un groupe (à qui il peut déjà écrire).",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "teacher",
+              "staff"
+            ]
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "reviewer",
+              "learner",
+              "reviewed",
+              "school"
+            ],
+            "description": "teacher : votre professeur ; reviewer : votre correcteur ; learner : votre élève ; reviewed : élève que vous corrigez ; school : membre de votre école."
+          },
+          "schoolId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GroupContactList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contacts"
+        ],
+        "properties": {
+          "contacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupContact"
+            }
+          }
+        }
+      },
+      "GroupLastMessage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "event",
+          "authorName",
+          "subjectName",
+          "preview",
+          "sentAt",
+          "mine"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "event"
+            ]
+          },
+          "event": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "authorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjectName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preview": {
+            "type": "string",
+            "maxLength": 140,
+            "description": "Texte : aperçu ; événement : vide."
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mine": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GroupSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "photoUrl",
+          "refId",
+          "managed",
+          "closed",
+          "role",
+          "memberCount",
+          "lastMessage",
+          "unread",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GroupKind"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "refId": {
+            "allOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            ],
+            "description": "École ou classe du groupe (null pour un groupe libre)."
+          },
+          "managed": {
+            "type": "boolean",
+            "description": "Tenu par sa classe ou son école : ni ajout, ni retrait, ni nom, ni départ par l’interface."
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Fermé : lecture seule, messages gardés."
+          },
+          "role": {
+            "$ref": "#/components/schemas/GroupRole"
+          },
+          "memberCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lastMessage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupLastMessage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GroupList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "groups"
+        ],
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupSummary"
+            }
+          }
+        }
+      },
+      "GroupMember": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "photoUrl",
+          "role",
+          "accountRole",
+          "me",
+          "joinedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Un élève lit les autres élèves « Prénom N. »."
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/GroupRole"
+          },
+          "accountRole": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GroupDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group",
+          "members",
+          "canManage",
+          "canChangeRoles",
+          "canWrite",
+          "readOnlyReason"
+        ],
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/GroupSummary"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupMember"
+            }
+          },
+          "canManage": {
+            "type": "boolean",
+            "description": "Ajouter, retirer, renommer, changer l’image (propriétaire, administrateurs)."
+          },
+          "canChangeRoles": {
+            "type": "boolean",
+            "description": "Changer les rôles, transmettre la propriété (propriétaire)."
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "readOnlyReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "GroupMessage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "event",
+          "authorId",
+          "authorName",
+          "authorRole",
+          "subjectId",
+          "subjectName",
+          "text",
+          "sentAt",
+          "mine",
+          "hidden",
+          "deleted",
+          "replyTo",
+          "reactions",
+          "readBy",
+          "readers"
+        ],
+        "description": "Message (kind text) ou événement (kind event) d’un groupe.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "event"
+            ]
+          },
+          "event": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "created",
+                  "added",
+                  "removed",
+                  "left",
+                  "renamed",
+                  "role",
+                  "photo",
+                  "closed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authorId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authorName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null pour un changement venu de la classe ou de l’école."
+          },
+          "authorRole": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjectId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subjectName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Texte ; événement renamed : nouveau nom ; role : nouveau rôle ; photo : changed ou removed."
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "replyTo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReplyPreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageReaction"
+            }
+          },
+          "readBy": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Ses messages : nombre d’autres membres qui l’ont lu."
+          },
+          "readers": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "GroupPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group",
+          "messages",
+          "nextBefore"
+        ],
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/GroupSummary"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupMessage"
+            }
+          },
+          "nextBefore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "GroupCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "memberIds",
+          "clientId"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "group",
+              "school"
+            ],
+            "description": "group par défaut ; school : principal et professeurs de l’école."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "refId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "school : l’école de l’appelant (facultatif)."
+          },
+          "memberIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 59,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "GroupRenameRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      },
+      "GroupPhotoRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photoId"
+        ],
+        "properties": {
+          "photoId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Photo déposée par POST /media/profile-photo puis finalisée ; null retire l’image."
+          }
+        }
+      },
+      "GroupMembersRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "memberIds"
+        ],
+        "properties": {
+          "memberIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 59,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          }
+        }
+      },
+      "GroupRoleRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/GroupRole"
+          }
+        }
+      },
+      "GroupMessageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "clientId"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "replyTo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              }
+            ],
+            "description": "Message du groupe auquel on répond."
+          }
+        }
+      },
+      "GroupLeaveResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "left"
+        ],
+        "properties": {
+          "left": {
+            "type": "boolean"
           }
         }
       }

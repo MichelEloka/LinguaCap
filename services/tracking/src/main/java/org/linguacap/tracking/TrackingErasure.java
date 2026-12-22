@@ -228,7 +228,46 @@ public class TrackingErasure {
         counts.put("tracking.feedback_states", update(connection,
                 "delete from tracking.feedback_states where user_id = ?", userId));
         eraseSchools(connection, userId, counts);
+        eraseGroups(connection, userId, counts);
         return counts;
+    }
+
+    /**
+     * Groupes de discussion (EVO-129) : ses messages **effacés** (E, avec leurs réactions, l'extrait d'un signalement qui
+     * les citait vidé) ; les événements qu'elle a faits ou subis (« a rejoint », « a quitté ») gardés sans identifiant (A :
+     * « Compte supprimé ») ; ses adhésions effacées, un propriétaire remplacé par l'administrateur ou le membre le plus
+     * ancien, un groupe vide fermé ; created_by mis à null.
+     */
+    private static void eraseGroups(Connection connection, UUID userId, Map<String, Integer> counts) throws SQLException {
+        counts.merge("tracking.reports.excerpt", update(connection, """
+                update tracking.reports set excerpt = '', updated_at = now()
+                where excerpt <> '' and group_message_id in (
+                    select id from tracking.chat_group_messages where author_id = ? and kind = 'text')
+                """, userId), Integer::sum);
+        counts.merge("tracking.message_reactions", update(connection, """
+                delete from tracking.message_reactions
+                where message_id in (select id from tracking.chat_group_messages where author_id = ? and kind = 'text')
+                """, userId), Integer::sum);
+        int messages = update(connection,
+                "delete from tracking.chat_group_messages where author_id = ? and kind = 'text'", userId);
+        messages += update(connection,
+                "update tracking.chat_group_messages set author_id = null where author_id = ?", userId);
+        messages += update(connection,
+                "update tracking.chat_group_messages set subject_id = null where subject_id = ?", userId);
+        counts.put("tracking.chat_group_messages", messages);
+        java.util.List<UUID> owned = new java.util.ArrayList<>();
+        try (var query = connection.prepareStatement(
+                "select group_id from tracking.chat_group_members where member_id = ? and role = 'owner'")) {
+            query.setObject(1, userId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) owned.add(rows.getObject(1, UUID.class));
+            }
+        }
+        counts.put("tracking.chat_group_members", update(connection,
+                "delete from tracking.chat_group_members where member_id = ?", userId));
+        for (UUID group : owned) GroupStore.handOver(connection, group);
+        counts.put("tracking.chat_groups", update(connection,
+                "update tracking.chat_groups set created_by = null where created_by = ?", userId));
     }
 
     /**
@@ -567,6 +606,36 @@ public class TrackingErasure {
                     peers.addObject().put("mine", rows.getBoolean("mine")).put("text", rows.getString("text"))
                             .put("sentAt", instant(rows.getObject("sent_at", OffsetDateTime.class)))
                             .put("hidden", rows.getBoolean("hidden"));
+                }
+            }
+        }
+        // Groupes de discussion (EVO-129) : ses groupes (nom, rôle) et ses messages, sans les autres membres.
+        ArrayNode groups = data.putArray("groups");
+        try (var query = connection.prepareStatement("""
+                select g.name, g.kind, m.role, m.joined_at from tracking.chat_group_members m
+                join tracking.chat_groups g on g.id = m.group_id where m.member_id = ? order by m.joined_at limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    groups.addObject().put("name", rows.getString("name")).put("kind", rows.getString("kind"))
+                            .put("role", rows.getString("role"))
+                            .put("joinedAt", instant(rows.getObject("joined_at", OffsetDateTime.class)));
+                }
+            }
+        }
+        ArrayNode groupMessages = data.putArray("groupMessages");
+        try (var query = connection.prepareStatement("""
+                select g.name, c.text, c.sent_at, c.hidden_at is not null as hidden, c.deleted_at is not null as deleted
+                from tracking.chat_group_messages c join tracking.chat_groups g on g.id = c.group_id
+                where c.author_id = ? and c.kind = 'text' order by c.sent_at, c.id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    groupMessages.addObject().put("group", rows.getString("name")).put("text", rows.getString("text"))
+                            .put("sentAt", instant(rows.getObject("sent_at", OffsetDateTime.class)))
+                            .put("hidden", rows.getBoolean("hidden")).put("deleted", rows.getBoolean("deleted"));
                 }
             }
         }
