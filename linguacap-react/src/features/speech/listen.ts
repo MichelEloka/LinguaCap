@@ -24,6 +24,7 @@
  * La comparaison tolérante (`speech-match.ts`, même règle au serveur) compense le reste à la notation.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusMode } from '../exchanges/focus';
 import {
   openVoiceCapture, rememberTrackFails, rememberTrackWorks, shouldCaptureForRecognition, trackKnowledge, type VoiceCapture,
 } from './capture';
@@ -208,6 +209,8 @@ interface Run { stop(): void; cancel(): void }
 export function useListening() {
   const supported = useRef(speechRecognition() !== null).current;
   const [phase, setPhase] = useState<ListenPhase>('idle');
+  // EVO-146 : exercice au micro, écran concentré tant que le micro écoute.
+  useFocusMode('micro', phase !== 'idle');
   const [text, setText] = useState('');
   const [level, setLevel] = useState(0);
   const run = useRef<Run | null>(null);

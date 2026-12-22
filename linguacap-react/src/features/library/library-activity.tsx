@@ -18,6 +18,7 @@ import { errorText } from '../onboarding/onboarding-kit';
 import { activityHref, scorePercent } from './LibraryPage';
 import { QuestionAnchorsProvider, QuestionModeButton } from '../exchanges/QuestionAnchors';
 import { ConsigneChoice, ConsigneLanguageProvider, useConsigneScope } from '../pilot/consignes';
+import { useFocusMode } from '../exchanges/focus';
 import '../pilot/learner-session.css';
 import './library.css';
 
@@ -51,6 +52,8 @@ export function LibraryReader({ token, versionId, activityId, context = 'library
   const [missionSent, setMissionSent] = useState(false);
   // Langue des consignes (EVO-128) : choix du module (cours ou série), sinon réglage du profil ou défaut du niveau.
   const consigne = useConsigneScope(token, activity?.moduleId ?? null, activity?.levelCode);
+  // EVO-146 : activité en cours (jusqu'à sa remise), écran concentré.
+  useFocusMode('exercice', activity !== null && !grade && !lessonDone && !missionSent);
 
   useEffect(() => {
     let active = true;

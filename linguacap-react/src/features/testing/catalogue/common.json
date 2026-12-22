@@ -1240,6 +1240,64 @@
       "condition": "Notifications autorisées sur l’appareil ; envoi configuré"
     },
     {
+      "id": "common.notifications.vignette",
+      "area": "notifications",
+      "title": "Vignette d’une nouvelle notification",
+      "where": "/espace",
+      "steps": [
+        "Garder LinguaKlar ouvert et faire envoyer à ce compte un avis (classe, planning, correction, publication du fil de l’école…).",
+        "Regarder le coin de l’écran sans toucher à rien, puis recommencer en gardant la souris sur la vignette.",
+        "Recommencer et cliquer « Voir »."
+      ],
+      "expected": "Une vignette apparaît en bas à droite sur ordinateur, en haut de l’écran sur téléphone : icône de la catégorie, catégorie, titre, une ligne de texte, « Voir » et une croix. La cloche s’anime une fois (pas avec le mouvement réduit). La vignette part seule après 6 secondes, sauf tant que la souris ou le clavier est dessus. « Voir » ouvre la bonne page et marque l’avis lu. La vignette ne vole jamais le focus et suit le thème sombre."
+    },
+    {
+      "id": "common.notifications.vignettes-groupees",
+      "area": "notifications",
+      "title": "Au plus trois vignettes à la fois",
+      "where": "/espace",
+      "steps": [
+        "Faire envoyer à ce compte quatre avis ou plus en quelques secondes.",
+        "Cliquer « Voir » sur la vignette « N nouvelles notifications »."
+      ],
+      "expected": "Jamais plus de trois vignettes : les deux plus récentes et « N nouvelles notifications », qui ouvre la cloche."
+    },
+    {
+      "id": "common.notifications.vignette-a-traiter-message",
+      "area": "notifications",
+      "title": "Vignettes « À traiter » et messages, gardées jusqu’à leur fermeture",
+      "where": "/espace",
+      "steps": [
+        "Faire envoyer à ce compte un message, puis un élément à traiter (contrat, demande d’adhésion, correction…).",
+        "Attendre plus de 6 secondes, changer de section, puis cliquer « Voir » sur la vignette du message.",
+        "La conversation ouverte, se faire envoyer un autre message."
+      ],
+      "expected": "« Nouveau message de … » (sans le texte du message) et la vignette « À traiter » restent jusqu’à leur fermeture, même en changeant de section. « Voir » ouvre la conversation ou l’écran à traiter. Aucune vignette pour un message de la conversation déjà ouverte."
+    },
+    {
+      "id": "common.notifications.ecran-concentre",
+      "area": "notifications",
+      "title": "Rien pendant une séance, un exercice, un examen, une partie ou un quiz",
+      "where": "/espace/jeux",
+      "steps": [
+        "Commencer une partie (ou une séance, un exercice, un examen, un exercice au micro, un quiz en direct, une séquence du Ciné-club).",
+        "Se faire envoyer deux avis pendant ce temps.",
+        "Quitter l’écran."
+      ],
+      "expected": "Aucune vignette ni animation de la cloche pendant l’écran (le nombre de la cloche se met à jour). À la sortie, une seule vignette « Pendant votre partie : 2 notifications » ouvre la cloche."
+    },
+    {
+      "id": "common.notifications.vignette-un-onglet",
+      "area": "notifications",
+      "title": "Une seule vignette pour plusieurs onglets",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir LinguaKlar dans deux onglets du même navigateur.",
+        "Se faire envoyer un avis."
+      ],
+      "expected": "La vignette s’affiche dans un seul onglet, celui qui est visible ; un onglet en arrière-plan n’en montre aucune."
+    },
+    {
       "id": "common.profil.page-et-onglets",
       "area": "profil",
       "title": "Page « Mon profil » : carte d’identité et onglets",

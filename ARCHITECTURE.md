@@ -81,6 +81,10 @@ L’API publique versionnée distingue les parcours utilisateur et les actions d
 
 Les comptes, séances et tentatives enregistrent leurs événements métier avec leur transaction, dans une table de sortie appartenant à chaque service. Suivi les récupère par lots depuis les services propriétaires et les applique à ses tables de synthèse. Il déduplique par identifiant d’événement et confirme le traitement après enregistrement. Un lot interrompu peut être repris. Les événements portent les identifiants, les états et les horodatages utiles. Les copies, enregistrements et mots de passe restent hors des événements.
 
+### Notifications
+
+Suivi transforme ces événements en avis : la cloche et la page Notifications de l’appli, une vignette si la personne est connectée, une notification sur son appareil sinon. Les « À traiter » sont comptés en direct. L’inventaire de chaque événement se trouve dans [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md) : son genre, sa catégorie, sa vignette, son lien et le texte poussé. Le document fixe aussi la règle à suivre pour une nouvelle fonctionnalité, et la CI vérifie qu’il suit le code (Inventaire des notifications à jour : chaque genre du code figure dans docs/NOTIFICATIONS.md.).
+
 ## Modèle de données et règles métier
 
 | Domaine | Entités et relations principales | Règles à garantir en base ou dans le service propriétaire |

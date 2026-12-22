@@ -2213,6 +2213,18 @@
       "only": "autonome"
     },
     {
+      "id": "learner.ecole.publication-annoncee",
+      "area": "ecole",
+      "title": "Nouvelle publication du fil de l’école annoncée",
+      "where": "/espace",
+      "steps": [
+        "Être membre actif d’une école dont le fil est ouvert.",
+        "Faire publier un message dans le fil par un autre membre.",
+        "Ouvrir l’avis."
+      ],
+      "expected": "Un avis « Nouvelle publication dans <école> » arrive (vignette si LinguaKlar est ouvert, sur l’appareil sinon), sans le texte de la publication ; il ouvre le fil de l’école. Rien pour l’auteur de la publication ; l’avis disparaît si la publication est masquée avant d’être lue."
+    },
+    {
       "id": "learner.resultats.synthese",
       "area": "resultats",
       "title": "Lire la synthèse de mes résultats",

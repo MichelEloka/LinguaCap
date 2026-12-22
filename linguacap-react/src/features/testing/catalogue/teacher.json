@@ -1651,6 +1651,18 @@
       "condition": "Être principal d’une école ; envoi des courriels configuré"
     },
     {
+      "id": "teacher.ecole.demande-vignette",
+      "area": "ecole",
+      "title": "Principal : demande d’adhésion annoncée",
+      "where": "/espace",
+      "steps": [
+        "Être principal d’une école et garder LinguaKlar ouvert.",
+        "Faire demander à un élève ou un professeur de rejoindre l’école.",
+        "Cliquer « Voir » sur la vignette."
+      ],
+      "expected": "Une vignette « À traiter » « Demandes d’adhésion » (« N en attente ») reste jusqu’à sa fermeture ; « Voir » ouvre l’onglet « Demandes » de « Mon école ». La cloche compte les demandes dans « À traiter ». Hors connexion, « Un élève demande à rejoindre votre école » arrive sur l’appareil."
+    },
+    {
       "id": "teacher.ressources.liste",
       "area": "ressources",
       "title": "Parcourir et filtrer ses ressources",

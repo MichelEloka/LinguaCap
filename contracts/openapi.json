@@ -35313,7 +35313,8 @@
           "school_invitations",
           "language_certificates",
           "certification_grading",
-          "teacher_applications"
+          "teacher_applications",
+          "school_requests"
         ]
       },
       "AttentionItem": {
@@ -35347,7 +35348,7 @@
             "description": "corrections : { copies, missions, oral } ; signups : { overdue } (demandes vérifiées sans décision depuis plus de 14 jours, facultatif) ; teacher_requests : { overdue } (demandes de suivi de plus de 5 jours, facultatif, 1.16.0) ; null ailleurs. ; tests : { feedback, reviews } (retours des testeurs et avis sur les modules à lire, administration, 1.17.0)."
           }
         },
-        "description": "EVO-102 (administration) : minors, élèves de moins de 15 ans sans suiveur accepté à moins de 7 jours de l’échéance (/espace/utilisateurs?onglet=mineurs) ; identity_checks, pièces d’identité des suiveurs à vérifier, pour l’administrateur qui a le droit identities.verify (/espace/utilisateurs?onglet=identites). EVO-106 (professeur) : school_invitations, invitations d’école reçues en attente (/espace/ecole). 1.37.0 (EVO-109 à EVO-111) : language_certificates, certificats de langue externes à vérifier, pour qui a le droit certificates.verify (/espace/utilisateurs?onglet=certificats) ; certification_grading, copies d’examen de passage qui attendent le correcteur indépendant (/espace/corrections?onglet=certification) ; teacher_applications, demandes « Devenir professeur », pour qui a le droit signups.decide (/espace/utilisateurs?onglet=demandes)."
+        "description": "EVO-102 (administration) : minors, élèves de moins de 15 ans sans suiveur accepté à moins de 7 jours de l’échéance (/espace/utilisateurs?onglet=mineurs) ; identity_checks, pièces d’identité des suiveurs à vérifier, pour l’administrateur qui a le droit identities.verify (/espace/utilisateurs?onglet=identites). EVO-106 (professeur) : school_invitations, invitations d’école reçues en attente (/espace/ecole). 1.37.0 (EVO-109 à EVO-111) : language_certificates, certificats de langue externes à vérifier, pour qui a le droit certificates.verify (/espace/utilisateurs?onglet=certificats) ; certification_grading, copies d’examen de passage qui attendent le correcteur indépendant (/espace/corrections?onglet=certification) ; teacher_applications, demandes « Devenir professeur », pour qui a le droit signups.decide (/espace/utilisateurs?onglet=demandes). EVO-146 (principal) : school_requests, demandes d’adhésion en attente dans l’école dont il est le principal (/espace/ecole?onglet=demandes)."
       },
       "NotificationSummary": {
         "type": "object",

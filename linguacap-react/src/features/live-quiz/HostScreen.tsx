@@ -19,6 +19,7 @@ import {
   type LiveResults,
 } from '../../integration/live-quiz';
 import { AnswerTile, Countdown, JoinQr, Podium, Shape, pointsText, rankText, useCountdown } from './live-ui';
+import { useFocusMode } from '../exchanges/focus';
 import './live-quiz.css';
 
 const spaced = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
@@ -51,6 +52,8 @@ export function HostScreen({ token }: { token: string }) {
   }, [replace]);
 
   const state = view?.state;
+  // EVO-146 : le professeur anime un quiz en direct, écran concentré (hors salle d'attente et fin).
+  useFocusMode('quiz', state?.status === 'question' || state?.status === 'reveal' || state?.status === 'leaderboard');
   const seconds = useCountdown(state?.status === 'question' ? state.deadline : null, offset);
   const answered = counts && state && counts.index === state.index ? counts.answered : view?.answered ?? 0;
   const players = counts?.players ?? view?.activePlayers ?? 0;

@@ -132,27 +132,43 @@ class PushEverythingTest {
 
     @Test
     void exercicesEtCineClubProposesArriventALEleve() {
+        // EVO-146 : un avis dans la cloche (vignette, appareil) au lieu d'une annonce sur l'appareil seulement.
+        NotificationFeed.Lookup none = new NotificationFeed.Lookup() {
+            @Override
+            public String name(UUID id) {
+                return null;
+            }
+
+            @Override
+            public String title(UUID versionId, String activityId) {
+                return null;
+            }
+        };
         ObjectNode practice = JSON.createObjectNode().put("levelCode", "B1").put("activityId", "b1-m3")
                 .put("recommendedByRole", "teacher").put("actorId", TEACHER.toString());
-        Todo series = PushRules.todo(event("learning.practice_recommended", LEARNER, practice), NotificationFeed.Contacts.NONE,
-                null).get(0);
-        assertEquals(LEARNER, series.recipient());
-        assertEquals("path_recommended", series.kind(), "Catégorie « Parcours », masquable");
+        assertTrue(PushRules.todo(event("learning.practice_recommended", LEARNER, practice), NotificationFeed.Contacts.NONE,
+                null).isEmpty(), "Plus d’annonce sans avis");
+        NotificationFeed.Avis series = NotificationFeed.avis(event("learning.practice_recommended", LEARNER, practice),
+                NotificationFeed.Contacts.NONE, none).get(0);
+        assertEquals(LEARNER, series.recipientId());
+        assertEquals("path_practice_proposed", series.kind(), "Catégorie « Parcours », masquable");
         assertEquals("Votre professeur vous propose une série d’exercices", series.title());
         assertEquals("/espace/exercices/b1", series.link());
 
         ObjectNode film = JSON.createObjectNode().put("filmId", "das-boot").put("sequenceId", "s1")
                 .put("recommendedByRole", "admin");
-        Todo cine = PushRules.todo(event("learning.film_recommended", LEARNER, film), NotificationFeed.Contacts.NONE, null).get(0);
+        NotificationFeed.Avis cine = NotificationFeed.avis(event("learning.film_recommended", LEARNER, film),
+                NotificationFeed.Contacts.NONE, none).get(0);
+        assertEquals("path_film_proposed", cine.kind());
         assertEquals("L’équipe LinguaKlar vous propose une séquence du Ciné-club", cine.title());
         assertEquals("/espace/cine/das-boot/s1", cine.link());
         ObjectNode odd = film.deepCopy().put("filmId", "../x?");
-        assertEquals("/espace/bibliotheque?vue=cine", PushRules.todo(event("learning.film_recommended", LEARNER, odd),
-                NotificationFeed.Contacts.NONE, null).get(0).link());
+        assertEquals("/espace/bibliotheque?vue=cine", NotificationFeed.avis(event("learning.film_recommended", LEARNER, odd),
+                NotificationFeed.Contacts.NONE, none).get(0).link());
 
         ObjectNode self = practice.deepCopy().put("actorId", LEARNER.toString());
-        assertTrue(PushRules.todo(event("learning.practice_recommended", LEARNER, self), NotificationFeed.Contacts.NONE, null)
-                .isEmpty(), "Jamais à l’auteur");
+        assertTrue(NotificationFeed.avis(event("learning.practice_recommended", LEARNER, self), NotificationFeed.Contacts.NONE,
+                none).isEmpty(), "Jamais à l’auteur");
     }
 
     @Test

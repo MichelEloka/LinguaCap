@@ -57,6 +57,8 @@ interface QuestionRecord {
 interface NotificationRecord {
   id: string; recipientId: string; kind: string; title: string; body: string; link: string | null; learnerId: string | null;
   createdAt: string; readAt: string | null;
+  /** Donnée à l'origine de l'avis (publication du fil…), pour le retirer avec elle (EVO-146). */
+  sourceId?: string;
 }
 interface ExchangeData {
   messages: MessageRecord[]; reads: ReadRecord[]; questions: QuestionRecord[]; notifications: NotificationRecord[];
@@ -503,9 +505,16 @@ function readQuestion(actor: UserRec, id: string) {
 // Notifications
 // ---------------------------------------------------------------------------------------------------------------------
 
-export function notify(recipientId: string | null | undefined, kind: string, title: string, body: string, link: string | null, learnerId: string | null) {
+export function notify(recipientId: string | null | undefined, kind: string, title: string, body: string, link: string | null, learnerId: string | null,
+  sourceId?: string) {
   if (!recipientId) return;
-  data().notifications.push({ id: newId(), recipientId, kind, title: title.slice(0, 120), body: body.slice(0, 300), link, learnerId, createdAt: now(), readAt: null });
+  data().notifications.push({ id: newId(), recipientId, kind, title: title.slice(0, 120), body: body.slice(0, 300), link, learnerId, createdAt: now(), readAt: null,
+    ...(sourceId ? { sourceId } : {}) });
+}
+/** Retire les avis encore non lus d'un genre nés d'une donnée retirée (publication masquée du fil, EVO-146). */
+export function retractNotices(kind: string, sourceId: string) {
+  const store = data();
+  store.notifications = store.notifications.filter((item) => !(item.kind === kind && item.sourceId === sourceId && !item.readAt));
 }
 const mutedOf = (userId: string) => data().muted[userId] ?? [];
 const visibleNotifications = (actor: UserRec) => {

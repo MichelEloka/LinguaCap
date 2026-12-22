@@ -21,6 +21,7 @@ import { useLiveGame } from '../../integration/live-quiz-channel';
 import { answerLiveGame, liveGameResults, type LivePlayerView, type LiveResults, type LiveState } from '../../integration/live-quiz';
 import { levelQuizPath, parisHour, remainingText } from '../../integration/live-linguaklar';
 import { Countdown, Podium, Shape, pointsText, rankText, tileClass, useCountdown } from './live-ui';
+import { useFocusMode } from '../exchanges/focus';
 import './live-quiz.css';
 
 export function PlayerScreen({ token }: { token: string }) {
@@ -37,6 +38,8 @@ export function PlayerScreen({ token }: { token: string }) {
   const [problem, setProblem] = useState('');
   const [results, setResults] = useState<LiveResults | null>(null);
   const seconds = useCountdown(state?.status === 'question' ? state.deadline : null, offset);
+  // EVO-146 : partie en cours (questions, réponses, classement), écran concentré ; salle d'attente et fin, non.
+  useFocusMode('quiz', state?.status === 'question' || state?.status === 'reveal' || state?.status === 'leaderboard');
 
   // Réponse déjà donnée (retour sur la page, autre appareil) : lue dans la vue du joueur.
   useEffect(() => {

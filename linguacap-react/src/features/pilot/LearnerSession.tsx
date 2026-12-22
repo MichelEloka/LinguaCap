@@ -18,6 +18,7 @@ import { activityPlacements, ExerciseActivity } from './study-exercise';
 import { LexiconButton } from './study-lexicon';
 import { MissionActivity } from './study-mission';
 import { QuestionAnchorsProvider, QuestionModeButton } from '../exchanges/QuestionAnchors';
+import { useFocusMode } from '../exchanges/focus';
 import { ReviewCardsStep } from '../cards/ReviewCardsStep';
 import { ResourceView } from '../sessions/ResourceView';
 import type { TeacherNote, TeacherResourceView } from '../../integration/sessions';
@@ -426,6 +427,8 @@ function SessionReader({ sessionId, token }: { sessionId: string; token: string 
   const id = encodeURIComponent(sessionId);
   // Langue des consignes du cours (EVO-128) : choix du module de la séance, sinon réglage du profil ou défaut du niveau.
   const consigne = useConsigneScope(token, detail ? sessionScope(detail) : null, detail?.levelCode);
+  // EVO-146 : séance en cours, écran concentré (aucune vignette ; ce qui arrive est annoncé à la fin).
+  useFocusMode('seance', detail !== null && detail.session.status !== 'completed');
 
   useEffect(() => {
     let active = true;

@@ -280,7 +280,8 @@ class PushDatabaseTest {
             assertEquals(List.of("Réponse à votre question", "Nouveau message de Nora"),
                     batch.items().get(lea).stream().map(Item::title).toList());
             assertEquals("/espace/questions", batch.items().get(lea).get(0).link());
-            assertEquals("/espace/ecole?onglet=messages", batch.items().get(lea).get(1).link());
+            assertEquals("/espace/messages?onglet=personnes&eleve=" + nora, batch.items().get(lea).get(1).link(),
+                    "EVO-146 : la conversation avec l’expéditeur");
             assertTrue(batch.items().get(admin).stream().anyMatch(item -> item.title().equals("Nouveau compte invité à valider")),
                     "« À traiter » de l’administration");
             assertFalse(batch.items().containsKey(nora), "Jamais à l’auteur");

@@ -34,6 +34,7 @@ import { TesterProvider } from '../testing/tester-context';
 import { AdsProvider } from '../ads/ads';
 import { PageSkeleton, WorkspaceFrame, WorkspaceSkeleton } from '../workspace/WorkspaceFrame';
 import { NotificationBell } from '../exchanges/NotificationBell';
+import { NotificationToasts } from '../exchanges/NotificationToasts';
 import { RealtimeIndicator } from '../workspace/RealtimeIndicator';
 import { MinorDeadlineBanner } from '../minors/MinorDeadlineBanner';
 import { AccessGate } from '../account/AccessGate';
@@ -640,6 +641,9 @@ export function ConnectedPage() {
                   : <StaffPilot key={profile.id} profile={profile} token={token} onProfileChange={setProfile} />}
           </Suspense>
         </WorkspaceFrame>
+        {/* Vignettes de notification (EVO-146) : ce qui arrive pendant qu’on est connecté. Hors du contenu de l’espace
+            (remonté à chaque section) : une vignette reste à l’écran quand on change de section. */}
+        <NotificationToasts key={profile.id} token={token} role={profile.role} paused={termsDue || lock.locked || journeyOpen} />
         </AdsProvider>
         </TesterProvider>
         {/* Une seule fenêtre d'office à la fois, par priorité : verrou, textes à accepter, accueil plein écran, appareil. */}

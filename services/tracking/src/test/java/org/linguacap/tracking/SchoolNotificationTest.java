@@ -87,9 +87,13 @@ class SchoolNotificationTest {
         assertEquals("Vous faites partie de « École Goethe »", avis.get(0).title());
         assertTrue(avis.get(0).body().contains("Marie Weber"));
         assertEquals("/espace/ecole", avis.get(0).link());
-        // Entrée par une demande ou un code : pas d'avis d'école (les avis existants suffisent).
-        assertTrue(avis("identity.school_member_joined", LEARNER,
-                data(PRINCIPAL).put("memberId", LEARNER.toString()).put("role", "learner").put("via", "request")).isEmpty());
+        // EVO-146 : demande acceptée, le demandeur est prévenu (jamais l'auteur de la décision).
+        List<Avis> accepted = avis("identity.school_member_joined", LEARNER,
+                data(PRINCIPAL).put("memberId", LEARNER.toString()).put("role", "learner").put("via", "request"));
+        assertEquals(1, accepted.size());
+        assertEquals(LEARNER, accepted.get(0).recipientId());
+        assertEquals("school_request_accepted", accepted.get(0).kind());
+        assertEquals("Votre demande pour rejoindre « École Goethe » est acceptée", accepted.get(0).title());
 
         // Synthèse : le professeur et le principal ; jamais l'auteur (ici le principal qui a accepté le professeur).
         ObjectNode attached = data(PRINCIPAL).put("teacherId", TEACHER.toString()).put("count", 3);
@@ -188,9 +192,12 @@ class SchoolNotificationTest {
         // Professeur inscrit qui accepte : le principal seul.
         assertEquals(1, avis("identity.school_teacher_invitation_accepted", null,
                 data(TEACHER).put("kind", "existing_teacher").put("teacherId", TEACHER.toString())).size());
-        // Annulation par le principal : aucun avis.
-        assertTrue(avis("identity.school_teacher_invitation_cancelled", null,
-                data(PRINCIPAL).put("kind", "existing_teacher").put("teacherId", TEACHER.toString())).isEmpty());
+        // Annulation par le principal (EVO-146) : le professeur invité est prévenu.
+        List<Avis> cancelled = avis("identity.school_teacher_invitation_cancelled", null,
+                data(PRINCIPAL).put("kind", "existing_teacher").put("teacherId", TEACHER.toString()));
+        assertEquals(List.of(TEACHER), cancelled.stream().map(Avis::recipientId).toList());
+        assertEquals("school_teacher_invitation_cancelled", cancelled.get(0).kind());
+        assertEquals("« École Goethe » a retiré son invitation", cancelled.get(0).title());
 
         // Rappel au principal des demandes d'adhésion en attente.
         List<Avis> requests = avis("identity.school_requests_reminder", null, data(null).put("pending", 4).put("late", 2));

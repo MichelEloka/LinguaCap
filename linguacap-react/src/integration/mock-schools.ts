@@ -47,7 +47,7 @@
 import type { Context, Json, Route, UserRec } from './mock-api';
 import { conflict, extensionState, fixedId, forbidden, HttpError, IDS, invalid, newId, notFound, now, state, userById, UUID } from './mock-api';
 import { activeRightsOf } from './mock-admins';
-import { notify } from './mock-exchanges';
+import { notify, retractNotices } from './mock-exchanges';
 import { mockAvailablePhoto, mockPhotoOf } from './mock-profile';
 import { createSchoolReport } from './mock-reports';
 import { schoolById as adminSchoolById, schoolData as adminSchoolData } from './mock-school-data';
@@ -986,6 +986,13 @@ function publish({ actor, body, params }: Context) {
   }
   const post: WallRec = { id: newId(), schoolId: school.id, authorId: actor.id, text, createdAt: now(), hidden: false, clientId };
   data().wall.push(post);
+  // EVO-146 (WallNotices) : chaque membre actif sauf l'auteur, sans le texte de la publication.
+  for (const member of new Set([school.principalId, ...school.members.filter((item) => item.status === 'active').map((item) => item.id)])) {
+    if (member === actor.id) continue;
+    const learner = school.members.find((item) => item.id === member)?.role === 'learner' ? member : null;
+    notify(member, 'school_post', `Nouvelle publication dans « ${school.name} »`, `${nameOf(actor.id)} a publié dans le fil de l’école.`,
+      '/espace/messages?onglet=ecole', learner, post.id);
+  }
   return { status: 201, body: postView(actor, school, post, role === 'teacher') };
 }
 
@@ -995,6 +1002,12 @@ function hidePost({ actor, params }: Context) {
   const post = data().wall.find((item) => item.id === params[1] && item.schoolId === school.id);
   if (!post) throw notFound('Publication introuvable.');
   post.hidden = true;
+  // EVO-146 : ses avis non lus disparaissent ; l'auteur est prévenu si un autre l'a masquée.
+  retractNotices('school_post', post.id);
+  if (post.authorId !== actor.id) {
+    notify(post.authorId, 'school_post_hidden', 'Votre publication a été masquée',
+      'La modération de l’école l’a retirée du fil : elle n’est plus visible des élèves.', '/espace/messages?onglet=ecole', null);
+  }
   return postView(actor, school, post, true);
 }
 
@@ -1151,6 +1164,16 @@ const withPeers = (context: Context) => mapNext<Json>(context, (summary) => {
   return { ...summary, total: Number(summary.total ?? 0) + count, todo: [...todo, { kind: 'peers', count, link: '/espace/ecole?onglet=messages', detail: null }] };
 });
 
+/** EVO-146 : cloche du principal, demandes d'adhésion en attente dans son école (`school_requests`). */
+const withSchoolRequests = (context: Context) => mapNext<Json>(context, (summary) => {
+  if (context.actor.role !== 'teacher') return;
+  const count = data().schools.filter((school) => school.principalId === context.actor.id)
+    .reduce((sum, school) => sum + school.members.filter((member) => member.status === 'pending').length, 0);
+  if (!count) return;
+  const todo = Array.isArray(summary.todo) ? summary.todo : [];
+  return { ...summary, total: Number(summary.total ?? 0) + count, todo: [...todo, { kind: 'school_requests', count, link: '/espace/ecole?onglet=demandes', detail: null }] };
+});
+
 /** Cloche du professeur sans école : invitations d'école en attente (`school_invitations`, lien vers « Mon école »). */
 const withSchoolInvitations = (context: Context) => mapNext<Json>(context, (summary) => {
   if (context.actor.role !== 'teacher' || membershipOf(context.actor.id)?.member.status === 'active') return;
@@ -1288,6 +1311,7 @@ export const routes: Route[] = [
   ['GET', /^\/invitations$/, withInvitationSchools],
   ['GET', /^\/notifications\/summary$/, withPeers],
   ['GET', /^\/notifications\/summary$/, withSchoolInvitations],
+  ['GET', /^\/notifications\/summary$/, withSchoolRequests],
   ['POST', /^\/reports$/, reportSchoolContent],
   ['POST', /^\/me\/teacher\/leave$/, learnerLeavesTeacher],
   ['POST', new RegExp(`^/learners/${UUID}/release$`), teacherChanged],
