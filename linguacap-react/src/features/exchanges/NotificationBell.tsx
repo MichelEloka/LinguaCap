@@ -78,6 +78,8 @@ const noticeIcons: Record<string, LucideIcon> = {
   account: ShieldCheck,
   // EVO-106 : avis de l'école (rattachement des élèves, professeur changé, départs, invitations de professeurs).
   school: School,
+  // EVO-120 : classes (ajout, niveau, archivage).
+  class: UsersRound,
   // EVO-108 à EVO-111 : certificat LinguaKarl délivré ou retiré ; certificat du professeur, demande pour devenir professeur.
   certificate: Award, teacher: GraduationCap,
 };

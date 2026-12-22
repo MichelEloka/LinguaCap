@@ -26,6 +26,7 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
     reminder: 'Votre séance du jour, vos bilans à venir, une relance si vous décrochez, les messages non lus et le bilan du lundi ; le soir, vos cartes et votre contrat.',
     feedback: 'L’équipe LinguaKarl répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
     school: 'Vous rejoignez l’école de votre professeur, ou un autre professeur de l’école vous accompagne désormais.',
+    class: 'Un professeur vous ajoute à une classe, le niveau d’une de vos classes change ou une classe est archivée.',
   },
   teacher: {
     planning: 'Un élève modifie son planning, se met en pause ou reprend.',
@@ -35,6 +36,7 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
     reminder: 'Un élève qui passe en alerte ; en semaine, votre point du jour (corrections, contrats, demandes, élèves à relancer, questions, messages) ; le lundi, votre fiche d’annuaire.',
     feedback: 'L’équipe LinguaKarl répond à l’un de vos avis ou vous dit ce qu’elle en a fait.',
     school: 'Une école vous invite ; des élèves rejoignent ou quittent l’école ; un professeur répond à votre invitation.',
+    class: 'Un collègue vous ajoute à une classe, ou le niveau d’une de vos classes change.',
   },
   staff: {
     assignment: 'Un élève autonome vous est confié pour la correction.',

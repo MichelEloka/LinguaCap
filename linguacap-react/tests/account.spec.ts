@@ -332,7 +332,7 @@ test('navigation : quatre raccourcis mobiles par rôle, « Ressources » et « S
   const teacher = await shortcuts('professeur');
   expect(clean(teacher.links)).toEqual(['Accueil', 'Élèves', 'Messages', 'Questions']);
   await teacher.bar.getByRole('button', { name: 'Plus' }).click();
-  await expect(page.locator('#workspace-navigation').getByRole('link', { name: 'Mes ressources' })).toBeVisible();
+  await expect(page.locator('#workspace-navigation').getByRole('link', { name: 'Ressources', exact: true })).toBeVisible();
 
   const admin = await shortcuts('admin');
   expect(clean(admin.links)).toEqual(['Accueil', 'Élèves', 'Messages', 'Questions']);

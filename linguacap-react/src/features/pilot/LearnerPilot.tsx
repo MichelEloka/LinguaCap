@@ -38,6 +38,9 @@ const DirectoryPage = lazy(() => import('../directory/DirectoryPage').then((modu
 const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ default: module.TestsPage })));
 // « Mon école » (EVO-098 à EVO-101) : camarades, classement, fil et messages entre élèves, ou rejoindre une école.
 const SchoolPage = lazy(() => import('../school/SchoolPage').then((module) => ({ default: module.SchoolPage })));
+// Lot A (EVO-120) : « Mes classes » et page d'une classe.
+const ClassesPage = lazy(() => import('../classes/ClassesPage').then((module) => ({ default: module.ClassesPage })));
+const ClassPage = lazy(() => import('../classes/ClassPage').then((module) => ({ default: module.ClassPage })));
 
 /** `unavailable` : la route d'accueil ne répond pas (service antérieur à l'incrément) ; l'espace reste alors ouvert. */
 type Onboarding = OnboardingState | 'unavailable' | null;
@@ -142,6 +145,9 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       <Route path="professeurs" element={lazyPage(<DirectoryPage token={token} profile={profile} onProfileChange={onProfileChange} />)} />
       {profile && <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />}
       {profile && <Route path="ecole" element={lazyPage(<SchoolPage token={token} profile={profile} />)} />}
+      {/* Lot A (EVO-120) : classes de l'élève. */}
+      {profile && <Route path="classes" element={lazyPage(<ClassesPage token={token} profile={profile} />)} />}
+      {profile && <Route path="classes/:classId" element={lazyPage(<ClassPage token={token} profile={profile} />)} />}
       {profile && seesTests(profile) && <Route path="tests" element={lazyPage(<TestsPage token={token} profile={profile} />)} />}
       <Route path="seance/:sessionId" element={<SessionPage token={token} />} />
       <Route path="diagnostic" element={<DiagnosticPage token={token} />} />

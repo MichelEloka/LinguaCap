@@ -13,8 +13,10 @@
  * l'élève dont le professeur enseigne dans l'école la quitte par « Mon contrat ».
  */
 import { useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { BookOpenText, Inbox, MessagesSquare, Megaphone, NotebookTabs, School, Settings2, Trophy, UsersRound } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { BookOpenText, Inbox, MessagesSquare, Megaphone, NotebookTabs, School, Settings2, Trophy, Users, UsersRound } from 'lucide-react';
+import { SchoolClassesPanel } from '../classes/class-parts';
+import '../classes/classes.css';
 import { PageHeading } from '../../components/ui';
 import { Callout, Card, SkeletonCard, TabPanel, Tabs, type TabItem } from '../../design/kit';
 import type { Profile } from '../../integration/api';
@@ -93,7 +95,7 @@ function SchoolInfo({ token, school, viewer, onChange }: {
   );
 }
 
-type TabId = 'presentation' | 'membres' | 'demandes' | 'reglages' | 'camarades' | 'classement' | 'fil' | 'messages' | 'journal';
+type TabId = 'presentation' | 'membres' | 'demandes' | 'reglages' | 'camarades' | 'classement' | 'fil' | 'messages' | 'journal' | 'classes';
 
 export function SchoolPage({ token, profile }: { token: string; profile: Profile }) {
   const live = useLive<SchoolDetail | null>(`school:mine:${profile.id}`, () => fetchMySchool(token), { kinds: ['school', 'accounts'] });
@@ -139,6 +141,8 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
   const tabs: TabItem[] = teacher ? [
     { id: 'presentation', label: 'Présentation', icon: <School size={16} aria-hidden="true" /> },
     { id: 'membres', label: 'Membres', icon: <UsersRound size={16} aria-hidden="true" /> },
+    // Lot A (EVO-120) : classes de l'école.
+    { id: 'classes', label: 'Classes', icon: <Users size={16} aria-hidden="true" /> },
     { id: 'demandes', label: 'Demandes', icon: <Inbox size={16} aria-hidden="true" />, count: school.requests?.length || undefined },
     ...(settings?.wallEnabled ? [{ id: 'fil', label: 'Fil de l’école', icon: <Megaphone size={16} aria-hidden="true" /> }] : []),
     ...(settings?.rankingEnabled ? [{ id: 'classement', label: 'Classement', icon: <Trophy size={16} aria-hidden="true" /> }] : []),
@@ -185,6 +189,7 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
           <>
             {tab === 'presentation' && <TeacherPresentation token={token} school={school} viewer={profile} onChange={change} />}
             {tab === 'membres' && <TeacherMembers token={token} school={school} onChange={change} />}
+            {tab === 'classes' && <SchoolClassesPanel token={token} schoolId={school.id} />}
             {tab === 'demandes' && <TeacherRequests token={token} school={school} onChange={change} />}
             {tab === 'reglages' && <TeacherSettings token={token} school={school} onChange={change} />}
             {tab === 'fil' && <WallPanel token={token} school={school} />}
@@ -193,6 +198,9 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
           </>
         ) : (
           <>
+            {tab === 'camarades' && (profile.classCount ?? 0) > 0 && (
+              <p className="cl-hint"><Link className="text-link" to="/espace/classes">Mes classes</Link> : vos camarades de classe et le classement de chaque classe.</p>
+            )}
             {tab === 'camarades' && <ClassmatesPanel token={token} school={school} onWrite={(learnerId) => choose('messages', { eleve: learnerId })} />}
             {tab === 'classement' && <RankingPanel token={token} school={school} learner />}
             {tab === 'fil' && <WallPanel token={token} school={school} />}

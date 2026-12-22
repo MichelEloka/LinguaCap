@@ -17,7 +17,9 @@ import { isMockMode, supabase } from './api';
 /** Genres de données signalés par la base (contracts/README.md, « Temps réel »). */
 export const realtimeKinds = ['notifications', 'messages', 'questions', 'learner', 'alerts', 'contracts', 'path',
   'recommendations', 'streak', 'reports', 'tests', 'signups', 'deletions', 'accounts', 'assignments', 'directory',
-  'followers', 'cards', 'results', 'catalogue', 'resources', 'presence', 'feedback', 'school', 'peers'] as const;
+  'followers', 'cards', 'results', 'catalogue', 'resources', 'presence', 'feedback', 'school', 'peers',
+  // Lot A (EVO-120) : classes et leurs membres.
+  'classes'] as const;
 export type RealtimeKind = (typeof realtimeKinds)[number];
 
 export interface RealtimeSignal {

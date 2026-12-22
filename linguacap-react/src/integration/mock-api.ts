@@ -3821,6 +3821,8 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')),
     load('mock-feedback', import('./mock-feedback')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-schools', import('./mock-schools')),
+    // Lot A (EVO-120) : classes, avant mock-profile (il complète GET /me : classCount).
+    load('mock-classes', import('./mock-classes')),
     load('mock-reports', import('./mock-reports')),
     load('mock-followers', import('./mock-followers')), load('mock-exams', import('./mock-exams')),
     load('mock-blancs', import('./mock-blancs')), load('mock-reviews', import('./mock-reviews')), load('mock-directory', import('./mock-directory')),
@@ -3938,6 +3940,8 @@ const signalKinds: [RegExp, string[]][] = [
   // EVO-108 à EVO-111 : certificats déposés, vérifiés, refusés ou retirés ; demandes pour devenir professeur.
   [/^\/(me\/language-certificates|admin\/language-certificates|admin\/certificates\/)/, ['accounts', 'directory', 'notifications']],
   [/^\/(me\/teacher-application|admin\/teacher-applications)/, ['signups', 'accounts', 'notifications']],
+  // Lot A (EVO-120) : classes et membres ; ressources d'école partagées (EVO-126, genre « resources » déjà émis).
+  [/^\/classes/, ['classes', 'accounts', 'notifications']],
 ];
 function signalChange(pathname: string) {
   if (typeof window === 'undefined') return;

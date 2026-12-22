@@ -28,6 +28,7 @@ import {
   publishedLevels, readable, state, today, userById, UUID, VERSIONS, versionLevel, type Context, type Json, type LiveSession,
   type PathRec, type Route, type UserRec,
 } from './mock-api';
+import { SCHOOL_ID, SCHOOL_PEOPLE, teachingPlaceOf } from './mock-schools';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // État du module
@@ -577,7 +578,8 @@ function extraView(path: PathRec, addition: ExtraAdditionRec): Addition {
 function resourceFor(actor: UserRec, id: unknown, languageId: string): ResourceRec {
   if (!isUuid(id)) throw invalid('Identifiant de ressource invalide.');
   const resource = data().resources.find((item) => item.id === id);
-  if (!resource || (resource.ownerId !== actor.id && actor.role !== 'admin')) throw notFound('Ressource introuvable.');
+  // EVO-126 : la sienne (personnelle), ou une ressource de son école.
+  if (!resource || (actor.role !== 'admin' && !readsResource(staffOf(actor), resource))) throw notFound('Ressource introuvable.');
   if (resource.archivedAt) throw conflict('Cette ressource est archivée : rétablissez-la ou choisissez-en une autre.');
   if (resource.languageId !== languageId) throw conflict('Cette ressource n’est pas dans la langue étudiée par l’élève.');
   return resource;
@@ -663,9 +665,171 @@ function fileUrl(file: FileRec): string {
 }
 const signed = (file: FileRec) => ({ url: fileUrl(file), mimeType: file.mimeType, size: file.size, expiresAt: new Date(Date.now() + 300_000).toISOString() });
 
-function resourceView(resource: ResourceRec, withFile: boolean): TeacherResource {
+function resourceView(resource: ResourceRec, withFile: boolean, viewer?: Staff): TeacherResource {
   const file = withFile && resource.fileId ? data().files.find((item) => item.id === resource.fileId) : undefined;
-  return { ...resource, file: file ? signed(file) : null };
+  // EVO-126 : école, auteur, version et droits de l'appelant (même règle que SchoolResourceRules).
+  const schoolId = resource.schoolId ?? null;
+  const reader = viewer ? readsResource(viewer, resource) : false;
+  const toggles = viewer && !resource.archivedAt && (schoolId
+    ? viewer.admin || (viewer.schoolId === schoolId && (resource.ownerId === viewer.id || viewer.principal))
+    : viewer.role === 'teacher' && Boolean(viewer.schoolId) && resource.ownerId === viewer.id);
+  return {
+    ...resource, file: file ? signed(file) : null, schoolId, shared: Boolean(schoolId),
+    author: resource.author ?? { id: resource.ownerId, name: userById(resource.ownerId)?.displayName ?? 'Professeur de l’école' },
+    updatedBy: resource.updatedBy ?? null, version: resource.version ?? 1,
+    canEdit: Boolean(reader && !resource.archivedAt),
+    canArchive: Boolean(viewer && !resource.archivedAt && (viewer.admin || (schoolId
+      ? viewer.schoolId === schoolId && (resource.ownerId === viewer.id || viewer.principal) : resource.ownerId === viewer.id))),
+    canShare: Boolean(toggles),
+  };
+}
+
+/** Appelant du personnel (EVO-126) : rôle, école où il enseigne (adhésion active) et principal. */
+interface Staff { id: string; role: string; admin: boolean; schoolId: string | null; principal: boolean }
+function staffOf(actor: UserRec): Staff {
+  const place = actor.role === 'teacher' ? teachingPlaceOf(actor.id) : null;
+  return { id: actor.id, role: actor.role, admin: actor.role === 'admin', schoolId: place?.schoolId ?? null, principal: place?.principal ?? false };
+}
+/** Lecture par le personnel : administration ; ressource personnelle, son auteur ; ressource d'école, ses professeurs actifs. */
+function readsResource(staff: Staff, resource: ResourceRec) {
+  if (staff.admin) return true;
+  if (!resource.schoolId) return resource.ownerId === staff.id;
+  return staff.role === 'teacher' && staff.schoolId === resource.schoolId;
+}
+/** Historique des ressources (EVO-126), absent d'un état enregistré avant : créé à la première lecture. */
+interface RevisionRec { resourceId: string; version: number; editedAt: string; editor: { id: string; name: string }; change: string; fields: string[] }
+function revisions(): RevisionRec[] {
+  const store = data() as SessionsData & { revisions?: RevisionRec[] };
+  store.revisions ??= [];
+  return store.revisions;
+}
+function revise(resource: ResourceRec, actor: UserRec, change: string, fields: string[] = []) {
+  resource.version = (resource.version ?? 1) + (change === 'created' || change === 'duplicated' ? 0 : 1);
+  revisions().push({ resourceId: resource.id, version: resource.version, editedAt: now(), editor: { id: actor.id, name: actor.displayName }, change, fields });
+}
+const STALE = 'Un autre professeur vient de modifier cette ressource : rechargez-la avant de l’enregistrer.';
+const SCHOOL_ONLY = 'Les ressources de l’école sont réservées à ses professeurs.';
+
+function resourceRoutes(): Route[] {
+  const find = (id: string) => {
+    const resource = data().resources.find((item) => item.id === id);
+    if (!resource) throw notFound('Ressource introuvable.');
+    return resource;
+  };
+  const readable = (actor: UserRec, resource: ResourceRec) => {
+    if (!readsResource(staffOf(actor), resource)) throw forbidden(resource.schoolId ? SCHOOL_ONLY : 'Cette ressource n’est pas partagée avec vous.');
+  };
+  return [
+    ['GET', /^\/learning\/resources$/, ({ actor, query }) => {
+      requireTeacher(actor);
+      const staff = staffOf(actor);
+      const scope = query.get('scope') ?? 'mine';
+      if (scope !== 'mine' && scope !== 'school') throw invalid('Portée inconnue : mine (les miennes) ou school (celles de l’école).');
+      const ownerId = query.get('ownerId');
+      let list: ResourceRec[];
+      if (ownerId && actor.role === 'admin') list = data().resources.filter((item) => item.ownerId === ownerId);
+      else if (scope === 'school') {
+        if (!staff.schoolId) {
+          if (staff.admin) return { resources: [] };
+          throw forbidden(SCHOOL_ONLY);
+        }
+        list = data().resources.filter((item) => item.schoolId === staff.schoolId);
+      } else {
+        list = data().resources.filter((item) => item.ownerId === actor.id && (!item.schoolId || item.schoolId === staff.schoolId));
+      }
+      return { resources: list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((item) => resourceView(item, false, staff)) };
+    }],
+    ['POST', /^\/learning\/resources$/, ({ actor, body }) => createResource(actor, body)],
+    ['GET', new RegExp(`^/learning/resources/${UUID}$`), ({ actor, params }) => {
+      const resource = find(params[0]);
+      const staff = staffOf(actor);
+      if (!(actor.role !== 'learner' && readsResource(staff, resource)) && !learnerMayRead(actor, resource)) {
+        throw forbidden('Cette ressource ne vous est pas destinée.');
+      }
+      return resourceView(resource, true, staff);
+    }],
+    ['PUT', new RegExp(`^/learning/resources/${UUID}$`), ({ actor, params, body }) => {
+      requireTeacher(actor);
+      const resource = find(params[0]);
+      readable(actor, resource);
+      if (resource.archivedAt) throw conflict('Cette ressource est archivée.');
+      const version = body.version;
+      if (version === undefined || version === null) {
+        if (resource.schoolId) throw invalid('Indiquez la version de la ressource que vous modifiez.');
+      } else if (version !== (resource.version ?? 1)) throw conflict(STALE);
+      const { version: _version, shareWithSchool: _share, ...content } = body;
+      const before = { ...resource };
+      Object.assign(resource, resourceFields(actor, content, resource), { updatedAt: now() });
+      const fields = (['title', 'instructions', 'url', 'fileId', 'levelCode', 'estimatedMinutes'] as const).filter((key) => before[key] !== resource[key]);
+      if (actor.id !== resource.ownerId) resource.updatedBy = { id: actor.id, name: actor.displayName };
+      revise(resource, actor, 'edited', fields);
+      return resourceView(resource, true, staffOf(actor));
+    }],
+    ['POST', new RegExp(`^/learning/resources/${UUID}/archive$`), ({ actor, params }) => {
+      requireTeacher(actor);
+      const resource = find(params[0]);
+      const staff = staffOf(actor);
+      readable(actor, resource);
+      if (!resource.archivedAt) {
+        if (!resourceView(resource, false, staff).canArchive) throw forbidden('Seuls l’auteur et le principal archivent une ressource de l’école.');
+        resource.archivedAt = now();
+        resource.updatedAt = now();
+        revise(resource, actor, 'archived');
+      }
+      return resourceView(resource, false, staff);
+    }],
+    ['POST', new RegExp(`^/learning/resources/${UUID}/share$`), ({ actor, params }) => {
+      requireTeacher(actor);
+      const resource = find(params[0]);
+      const staff = staffOf(actor);
+      if (!resource.schoolId) {
+        if (resource.ownerId !== actor.id) throw forbidden('Seul l’auteur partage sa ressource avec son école.');
+        if (!staff.schoolId) throw conflict('Rejoignez une école pour partager vos ressources avec ses professeurs.');
+        if (resource.archivedAt) throw conflict('Cette ressource est archivée.');
+        resource.schoolId = staff.schoolId;
+        resource.updatedAt = now();
+        revise(resource, actor, 'shared');
+      } else readable(actor, resource);
+      return resourceView(resource, false, staff);
+    }],
+    ['POST', new RegExp(`^/learning/resources/${UUID}/unshare$`), ({ actor, params }) => {
+      requireTeacher(actor);
+      const resource = find(params[0]);
+      const staff = staffOf(actor);
+      if (resource.schoolId) {
+        const allowed = staff.admin || (staff.schoolId === resource.schoolId && (resource.ownerId === actor.id || staff.principal));
+        if (!allowed) throw forbidden('Seuls l’auteur et le principal retirent une ressource du partage.');
+        resource.schoolId = null;
+        resource.updatedAt = now();
+        revise(resource, actor, 'unshared');
+      } else readable(actor, resource);
+      return resourceView(resource, false, staff);
+    }],
+    ['POST', new RegExp(`^/learning/resources/${UUID}/duplicate$`), ({ actor, params }) => {
+      requireTeacher(actor);
+      const source = find(params[0]);
+      readable(actor, source);
+      const stamp = now();
+      const copy: ResourceRec = {
+        ...source, id: newId(), ownerId: actor.id, title: `${source.title.slice(0, 113)} (copie)`, schoolId: null, createdAt: stamp, updatedAt: stamp,
+        archivedAt: null, version: 1, author: { id: actor.id, name: actor.displayName }, updatedBy: null,
+      };
+      data().resources.push(copy);
+      revise(copy, actor, 'duplicated');
+      return { status: 201, body: resourceView(copy, false, staffOf(actor)) };
+    }],
+    ['GET', new RegExp(`^/learning/resources/${UUID}/history$`), ({ actor, params }) => {
+      requireTeacher(actor);
+      const resource = find(params[0]);
+      readable(actor, resource);
+      const list = revisions().filter((item) => item.resourceId === resource.id).sort((a, b) => b.version - a.version);
+      const created = list.some((item) => item.change === 'created' || item.change === 'duplicated') ? [] : [{
+        version: 1, editedAt: resource.createdAt, editor: resource.author ?? { id: resource.ownerId, name: userById(resource.ownerId)?.displayName ?? '' },
+        change: 'created', fields: [],
+      }];
+      return { revisions: [...list.map(({ resourceId: _id, ...item }) => item), ...created] };
+    }],
+  ];
 }
 function servedResource(resource: ResourceRec | undefined): TeacherResourceView | null {
   if (!resource) return null;
@@ -727,9 +891,17 @@ function createResource(actor: UserRec, body: Json) {
     throw conflict('Trente ressources créées aujourd’hui : la suite demain.');
   }
   const stamp = now();
-  const resource: ResourceRec = { id: newId(), ownerId: actor.id, ...resourceFields(actor, body), createdAt: stamp, updatedAt: stamp, archivedAt: null };
+  // EVO-126 : partagée avec l'école par défaut pour un professeur membre d'une école (shareWithSchool faux : personnelle).
+  const staff = staffOf(actor);
+  const schoolId = staff.role === 'teacher' && staff.schoolId && body.shareWithSchool !== false ? staff.schoolId : null;
+  const { shareWithSchool: _share, version: _version, ...content } = body;
+  const resource: ResourceRec = {
+    id: newId(), ownerId: actor.id, ...resourceFields(actor, content), createdAt: stamp, updatedAt: stamp, archivedAt: null, schoolId,
+    version: 1, author: { id: actor.id, name: actor.displayName }, updatedBy: null,
+  };
   store.resources.push(resource);
-  return { status: 201, body: resourceView(resource, true) };
+  revise(resource, actor, 'created');
+  return { status: 201, body: resourceView(resource, true, staff) };
 }
 
 function reserveFile(actor: UserRec, body: Json) {
@@ -1002,33 +1174,8 @@ export const routes: Route[] = [
     return summary;
   }],
 
-  // Ressources du professeur
-  ['GET', /^\/learning\/resources$/, ({ actor, query }) => {
-    requireTeacher(actor);
-    const owner = actor.role === 'admin' && query.get('ownerId') ? query.get('ownerId') : actor.id;
-    return { resources: data().resources.filter((item) => item.ownerId === owner)
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((item) => resourceView(item, false)) };
-  }],
-  ['POST', /^\/learning\/resources$/, ({ actor, body }) => createResource(actor, body)],
-  ['GET', new RegExp(`^/learning/resources/${UUID}$`), ({ actor, params }) => {
-    const resource = data().resources.find((item) => item.id === params[0]);
-    if (!resource) throw notFound('Ressource introuvable.');
-    if (resource.ownerId !== actor.id && actor.role !== 'admin' && !learnerMayRead(actor, resource)) throw forbidden('Cette ressource ne vous est pas destinée.');
-    return resourceView(resource, true);
-  }],
-  ['PUT', new RegExp(`^/learning/resources/${UUID}$`), ({ actor, params, body }) => {
-    requireTeacher(actor);
-    const resource = ownResource(actor, params[0]);
-    Object.assign(resource, resourceFields(actor, body, resource), { updatedAt: now() });
-    return resourceView(resource, true);
-  }],
-  ['POST', new RegExp(`^/learning/resources/${UUID}/archive$`), ({ actor, params }) => {
-    requireTeacher(actor);
-    const resource = ownResource(actor, params[0]);
-    resource.archivedAt ??= now();
-    resource.updatedAt = now();
-    return resourceView(resource, false);
-  }],
+  // Ressources du professeur ; EVO-126 : ressources de l'école (portée, partage, version, copie, historique).
+  ...resourceRoutes(),
 
   // Fichiers des ressources (Médias)
   ['POST', /^\/media\/resource-files$/, ({ actor, body }) => reserveFile(actor, body)],
@@ -1084,6 +1231,11 @@ function seed(): SessionsData {
         instructions: 'Écrivez cinq phrases au passé composé (Perfekt) sur votre week-end.\n\n- Utilisez au moins deux verbes avec « sein » : « Ich bin … gefahren ».\n- Commencez une phrase par « Am Samstag ».\n- Relisez la place du verbe : il est toujours en deuxième position.' }, 2),
       resource('d6000000-0000-4000-8000-000000000006', 'instruction', 'Ancienne consigne : l’heure', { levelCode: 'A1', estimatedMinutes: 10,
         instructions: 'Dites l’heure de cinq horloges.', archivedAt: created(20) }, 30),
+      // EVO-126 : ressource partagée par Sophie Klein avec l'École des Tilleuls, modifiée ensuite par Marie Weber.
+      resource('d6000000-0000-4000-8000-000000000007', 'link', 'Podcast : une journée à Berlin', { ownerId: SCHOOL_PEOPLE.klein, schoolId: SCHOOL_ID,
+        url: 'https://www.exemple.fr/allemand/podcast-berlin', levelCode: 'B1', estimatedMinutes: 20, version: 2,
+        author: { id: SCHOOL_PEOPLE.klein, name: 'Sophie Klein' }, updatedBy: { id: IDS.weber, name: 'Marie Weber' },
+        instructions: 'Écoutez l’épisode et notez trois lieux de Berlin avec ce qu’on y fait.' }, 3),
     ],
   };
 }

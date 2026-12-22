@@ -329,6 +329,8 @@ export const notificationCategories: { kind: string; label: string; hint: string
   { kind: 'feedback', label: 'Réponses à vos avis', hint: 'Réponse de l’équipe LinguaKarl, avis traité' },
   // Écoles, vague 2 (EVO-106, contrat 1.36.0) : rattachement des élèves, professeur changé, invitations de professeurs.
   { kind: 'school', label: 'École', hint: 'Arrivées et départs d’élèves, nouveau professeur, invitations de professeurs' },
+  // Classes (EVO-120, lot A) : ajout à une classe, niveau de la classe changé, classe archivée.
+  { kind: 'class', label: 'Classes', hint: 'Ajout à une classe, niveau de la classe changé, classe archivée' },
 ];
 
 /**
