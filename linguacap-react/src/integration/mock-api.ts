@@ -3851,10 +3851,13 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')),
     load('mock-feedback', import('./mock-feedback')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-schools', import('./mock-schools')),
-    load('mock-reports', import('./mock-reports')),
+    // EVO-129 : groupes de discussion (avant mock-reports, dont il prend les signalements `group_message`, et avant
+    // mock-exchanges, dont il complète la cloche par `next()`).
+    load('mock-groups', import('./mock-groups')), load('mock-reports', import('./mock-reports')),
     load('mock-followers', import('./mock-followers')), load('mock-exams', import('./mock-exams')),
     load('mock-blancs', import('./mock-blancs')), load('mock-reviews', import('./mock-reviews')), load('mock-directory', import('./mock-directory')),
-    load('mock-exchanges', import('./mock-exchanges')), load('mock-practice', import('./mock-practice')),
+    load('mock-exchanges', import('./mock-exchanges')), load('mock-messaging', import('./mock-messaging')),
+    load('mock-practice', import('./mock-practice')),
     load('mock-cards', import('./mock-cards')), load('mock-profile', import('./mock-profile')),
     load('mock-streak', import('./mock-streak')), load('mock-presence', import('./mock-presence')),
     // EVO-119 : aide contextuelle (routes propres) ; EVO-130 : statistiques de l'élève (routes propres).
@@ -3940,7 +3943,7 @@ async function dispatch(method: Method, path: string, token: string | undefined,
  * changées), comme si chaque compte concerné les recevait. realtime.ts les distribue (canal simulé).
  */
 const signalKinds: [RegExp, string[]][] = [
-  [/^\/messages\//, ['messages']], [/^\/encouragements/, ['messages', 'alerts']], [/^\/notifications/, ['notifications']],
+  [/^\/messages\/(?!typing$)/, ['messages', 'groups']], [/^\/groups(\/|$)/, ['groups', 'notifications']], [/^\/encouragements/, ['messages', 'alerts']], [/^\/notifications/, ['notifications']],
   [/^\/questions/, ['questions', 'notifications']],
   [/^\/learning\/(contracts|paths\/[^/]+\/contracts)/, ['contracts', 'path']], [/^\/learning\/paths?(\/|$)/, ['path', 'learner']],
   [/^\/learning\/(sessions|enrollment|activities|attempts|missions)/, ['learner', 'path', 'streak']],

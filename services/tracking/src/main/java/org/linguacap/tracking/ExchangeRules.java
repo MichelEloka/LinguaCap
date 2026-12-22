@@ -69,6 +69,16 @@ final class ExchangeRules {
     static final String FORMER_FOLLOWER = "Ancien suiveur";
     /** Texte servi à la place d'un message masqué par la modération (EVO-048), hors administration. */
     static final String HIDDEN_TEXT = "Message masqué par la modération.";
+    /** Personne dont le compte a été effacé, dans les réactions et les groupes (EVO-129). */
+    static final String FORMER_MEMBER = "Compte supprimé";
+    /** Aperçu d'un message fait seulement de pièces jointes (EVO-129). */
+    static final String ATTACHMENT_TEXT = "Pièce jointe";
+    /** Aperçu d'un message supprimé par son auteur (EVO-129). */
+    static final String DELETED_TEXT = "Message supprimé";
+    /** Réponse à un message qui n'existe plus, ou masqué (EVO-129). */
+    static final String REPLY_GONE = "Le message auquel vous répondez n’existe plus.";
+    /** Réactions (EVO-129) : un émoji par personne et par message ; 16 unités de texte au plus (émoji composé). */
+    static final int EMOJI_MAX = 16;
     static final ZoneId PILOT_ZONE = ZoneId.of("Europe/Paris");
 
     /**
@@ -303,6 +313,27 @@ final class ExchangeRules {
         return text;
     }
 
+    /**
+     * Texte d'un message qui porte des pièces jointes (EVO-129) : vide permis, sinon les règles de {@link #text} ; sans
+     * pièce jointe, {@link #text}.
+     */
+    static String text(String raw, int max, String what, boolean withAttachments) {
+        if (withAttachments && (raw == null || raw.strip().isEmpty())) return "";
+        return text(raw, max, what);
+    }
+
+    /** Pièces jointes d'un envoi : 5 identifiants de fichiers au plus, sans doublon (400 sinon). */
+    static List<UUID> attachments(List<String> values) {
+        if (values == null || values.isEmpty()) return List.of();
+        if (values.size() > MessageFiles.PER_MESSAGE) throw HttpError.badRequest("Un message porte 5 pièces jointes au plus.");
+        List<UUID> ids = new java.util.ArrayList<>();
+        for (String value : values) {
+            UUID id = uuid(value, "Pièce jointe invalide.");
+            if (!ids.contains(id)) ids.add(id);
+        }
+        return ids;
+    }
+
     private static String thousands(int value) {
         return value >= 1000 ? value / 1000 + " " + String.format("%03d", value % 1000) : Integer.toString(value);
     }
@@ -355,6 +386,33 @@ final class ExchangeRules {
         } catch (IllegalArgumentException error) {
             return null;
         }
+    }
+
+    /**
+     * Émoji d'une réaction (EVO-129) : un seul pictogramme, éventuellement composé (teinte de peau, assemblage par
+     * U+200D, sélecteur de variante, drapeau, touche) ; jamais du texte. 400 sinon.
+     */
+    static String emoji(String value) {
+        if (value == null || value.isEmpty() || value.length() > EMOJI_MAX) {
+            throw HttpError.badRequest("Choisissez un émoji pour réagir.");
+        }
+        boolean pictogram = false;
+        int regional = 0;
+        for (int index = 0; index < value.length(); ) {
+            int code = value.codePointAt(index);
+            index += Character.charCount(code);
+            boolean flag = code >= 0x1F1E6 && code <= 0x1F1FF;
+            if (flag) regional++;
+            if (Character.isExtendedPictographic(code) || flag) pictogram = true;
+            boolean part = code == 0x200D || code == 0xFE0F || code == 0x20E3 || flag || Character.isEmoji(code)
+                    || Character.isEmojiComponent(code) || Character.isEmojiModifier(code)
+                    || code >= 0xE0020 && code <= 0xE007F;
+            if (!part) throw HttpError.badRequest("Choisissez un émoji pour réagir.");
+        }
+        if (!pictogram && !value.contains("\u20E3") || regional % 2 != 0) {
+            throw HttpError.badRequest("Choisissez un émoji pour réagir.");
+        }
+        return value;
     }
 
     /** Débit dépassé : 409 avec un message explicite. */

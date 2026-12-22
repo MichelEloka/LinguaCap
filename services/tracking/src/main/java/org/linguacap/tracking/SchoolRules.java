@@ -43,8 +43,6 @@ final class SchoolRules {
     static final String RANKING_OFF = "Le classement est désactivé dans cette école.";
     static final String MODERATORS = "Seuls les professeurs de l’école et l’administration masquent une publication.";
     static final String PEERS_LEARNERS = "Les messages entre élèves sont réservés aux élèves.";
-    static final String PEERS_UNDER_15 = "Les messages privés entre élèves ne sont pas ouverts aux élèves de moins de 15 ans.";
-    static final String PEER_UNDER_15 = "Cet élève a moins de 15 ans : les messages privés ne lui sont pas ouverts.";
     static final String PEERS_NO_SCHOOL = "Rejoignez une école pour écrire à vos camarades.";
     static final String PEERS_OTHER_SCHOOL = "Vous ne pouvez écrire qu’aux élèves de votre école.";
     static final String PEERS_OFF = "Les messages entre élèves sont désactivés dans cette école.";
@@ -165,13 +163,13 @@ final class SchoolRules {
     record PeerAccess(boolean write, String readOnlyReason) {}
 
     /**
-     * Écrire à un autre élève : seulement entre élèves actifs d'une même école active, réglage peer_messages, jamais si
-     * l'un des deux a moins de 15 ans. 403 hors de l'école ou pour un compte qui n'est pas élève ; 409 (raison
-     * explicite) pour une école suspendue, des messages coupés ou un élève de moins de 15 ans ; 400 pour soi-même.
+     * Écrire à un autre élève : seulement entre élèves actifs d'une même école active, réglage peer_messages. Les élèves
+     * de moins de 15 ans ont les mêmes droits que les autres (décision du 22/12/2026) : leur mention ne change rien ici.
+     * 403 hors de l'école ou pour un compte qui n'est pas élève ; 409 (raison explicite) pour une école suspendue ou des
+     * messages coupés ; 400 pour soi-même.
      */
     static void checkPeer(Caller caller, PeerSide me, PeerSide other, SchoolRow school) {
         if (!caller.learner()) throw HttpError.forbidden(PEERS_LEARNERS);
-        if (me.under15()) throw HttpError.conflict(PEERS_UNDER_15);
         if (me.id().equals(other.id())) throw HttpError.badRequest(PEERS_SELF);
         MemberRow mine = me.membership();
         if (mine == null || !mine.active() || !mine.learner()) throw HttpError.forbidden(PEERS_NO_SCHOOL);
@@ -182,17 +180,15 @@ final class SchoolRules {
         }
         if (school.suspended()) throw HttpError.conflict(SUSPENDED);
         if (!school.peerMessages()) throw HttpError.conflict(PEERS_OFF);
-        if (other.under15()) throw HttpError.conflict(PEER_UNDER_15);
     }
 
     /**
      * Accès à une conversation déjà commencée : écriture si {@link #checkPeer} l'accepte ; sinon lecture seule (raison
-     * donnée) si elle garde des messages ; sinon le refus de {@link #checkPeer}. L'élève de moins de 15 ans n'y accède
+     * donnée) si elle garde des messages ; sinon le refus de {@link #checkPeer}. Un compte qui n'est pas élève n'y accède
      * jamais (409), ni un compte qui n'est pas élève (403).
      */
     static PeerAccess peerAccess(Caller caller, PeerSide me, PeerSide other, SchoolRow school, boolean hasMessages) {
         if (!caller.learner()) throw HttpError.forbidden(PEERS_LEARNERS);
-        if (me.under15()) throw HttpError.conflict(PEERS_UNDER_15);
         try {
             checkPeer(caller, me, other, school);
             return new PeerAccess(true, null);

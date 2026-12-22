@@ -1,6 +1,6 @@
 /**
  * Messages entre élèves de l'école (EVO-100) : conversations, plus récentes d'abord, et fil d'une conversation, du plus
- * ancien au plus récent. Jamais pour un élève de moins de 15 ans (le service répond 409 avec un message clair) ; une
+ * ancien au plus récent. Les élèves de moins de 15 ans comme les autres (décision du 22/12/2026) ; une
  * conversation dont l'écriture n'est plus permise (réglage de l'école, camarade parti…) reste lisible, en lecture seule.
  */
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';

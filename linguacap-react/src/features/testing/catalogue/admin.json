@@ -973,6 +973,17 @@
       "condition": "Un message masqué après signalement"
     },
     {
+      "id": "admin.messages.groupe-signale",
+      "area": "messages",
+      "title": "Modérer un message de groupe signalé",
+      "where": "/espace/signalements",
+      "steps": [
+        "Dans « Signalements », filtrer sur « Message d’un groupe ».",
+        "Ouvrir le signalement, lire le message, puis « Masquer le message »."
+      ],
+      "expected": "Les membres du groupe lisent « Message masqué par la modération » ; l’administration ne crée ni ne lit de groupe en dehors des messages signalés."
+    },
+    {
       "id": "admin.questions.liste",
       "area": "questions",
       "title": "Consulter les questions des élèves",

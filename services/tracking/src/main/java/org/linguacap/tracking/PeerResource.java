@@ -30,7 +30,8 @@ import org.linguacap.tracking.SchoolStore.PeerThreadRow;
 /**
  * Messages privés entre deux élèves d'une même école (EVO-100, plan §5) : conversations, page d'une conversation,
  * envoi (clientId, 20 messages par 10 minutes), accusé de lecture. Seulement entre élèves actifs d'une même école
- * active, réglage peer_messages de l'école, JAMAIS si l'un des deux a moins de 15 ans (409 explicite). Une conversation
+ * active, réglage peer_messages de l'école ; les élèves de moins de 15 ans comme les autres (décision du 22/12/2026,
+ * la restriction d'EVO-100 est levée). Une conversation
  * dont les conditions ne tiennent plus reste lisible, sans écriture. L'administration ne lit un message qu'à son
  * signalement (cible peer_message).
  */
@@ -55,8 +56,6 @@ public class PeerResource {
         Set<UUID> ids = new HashSet<>();
         ids.add(caller.id());
         rows.forEach(row -> ids.add(row.otherId()));
-        Set<UUID> minors = schools.under15(ids);
-        if (under15(directory, schools, caller, minors.contains(caller.id()))) throw HttpError.conflict(SchoolRules.PEERS_UNDER_15);
         Map<UUID, MemberRow> memberships = schools.memberships(ids);
         MemberRow mine = memberships.get(caller.id());
         SchoolRow school = mine == null ? null : schools.school(mine.schoolId());
@@ -64,7 +63,7 @@ public class PeerResource {
         Map<UUID, Person> people = exchanges.people(ids);
         List<PeerThread> threads = new ArrayList<>();
         for (PeerThreadRow row : rows) {
-            PeerSide other = new PeerSide(row.otherId(), memberships.get(row.otherId()), minors.contains(row.otherId()));
+            PeerSide other = new PeerSide(row.otherId(), memberships.get(row.otherId()), false);
             PeerAccess access = SchoolRules.peerAccess(caller, me, other, school, true);
             threads.add(thread(caller, row.otherId(), people.get(row.otherId()), row.last(), row.unread(), access));
         }
@@ -137,27 +136,13 @@ public class PeerResource {
         if (!caller.learner()) throw HttpError.forbidden(SchoolRules.PEERS_LEARNERS);
         UUID other = MessageResource.learnerId(otherValue);
         sync.catchUp();
-        Set<UUID> minors = schools.under15(List.of(caller.id(), other));
-        if (under15(directory, schools, caller, minors.contains(caller.id()))) throw HttpError.conflict(SchoolRules.PEERS_UNDER_15);
         Map<UUID, MemberRow> memberships = schools.memberships(List.of(caller.id(), other));
         MemberRow mine = memberships.get(caller.id());
         SchoolRow school = mine == null ? null : schools.school(mine.schoolId());
         boolean hasMessages = !caller.id().equals(other) && schools.hasPeerMessages(caller.id(), other);
         PeerAccess access = SchoolRules.peerAccess(caller, new PeerSide(caller.id(), mine, false),
-                new PeerSide(other, memberships.get(other), minors.contains(other)), school, hasMessages);
+                new PeerSide(other, memberships.get(other), false), school, hasMessages);
         return new Context(caller.id(), other, school, access);
-    }
-
-    /**
-     * Mention « moins de 15 ans » de l'appelant : projetée par Suivi ou lue sur son profil chez Identités (/v1/me,
-     * ads.child) ; une différence corrige la projection (Identités fait foi pour l'appelant).
-     */
-    static boolean under15(ExchangeDirectory directory, SchoolStore schools, Caller caller, boolean projected) {
-        var ads = directory.me().path("ads");
-        if (!ads.path("child").isBoolean()) return projected;
-        boolean child = ads.path("child").booleanValue();
-        if (child != projected) schools.heal(caller.id(), child, false);
-        return child;
     }
 
     // --- Formes -----------------------------------------------------------------------------------------------------

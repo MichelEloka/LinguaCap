@@ -97,6 +97,10 @@ public class Gateway {
     private static final String SCHOOL_CODE = "[A-Za-z0-9]{1,16}";
     /** Conversation entre deux élèves d'une école (EVO-100), désignée par l'autre élève. */
     private static final String PEER = "peers/" + UUID_PATH;
+    /** Message d'un fil ou d'un groupe désigné par son identifiant (EVO-129) : réaction, suppression. */
+    private static final String MESSAGE = "messages/" + UUID_PATH;
+    /** Groupe de discussion (EVO-129). */
+    private static final String GROUP = "groups/" + UUID_PATH;
     /** Curseur d'une page du journal ou du fil d'une école : « <microsecondes>_<uuid> », relayé tel quel. */
     private static final String SCHOOL_CURSOR = "\\d{1,19}_[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}";
     private static final String DAY = "\\d{4}-\\d{2}-\\d{2}";
@@ -495,6 +499,8 @@ public class Gateway {
         if (path.matches(SCHOOL + "/ranking")) return RANKING_FILTERS;
         if (path.matches(SCHOOL + "/wall") || path.matches("learners/" + UUID_PATH + "/history")) return CURSOR_FILTERS;
         if (path.matches(PEER + "/messages")) return PAGE_FILTERS;
+        // EVO-129 : page d'un groupe de discussion.
+        if (path.matches(GROUP + "/messages")) return PAGE_FILTERS;
         return path.matches(THREAD) ? PAGE_FILTERS : null;
     }
 
@@ -548,6 +554,9 @@ public class Gateway {
                     || path.equals("notifications/push")) return tracking;
             // EVO-081 : contacts en ligne.
             if (path.equals("presence")) return tracking;
+            // EVO-129 : groupes de discussion (liste, contacts, détail, page de messages).
+            if (path.equals("groups") || path.equals("groups/contacts") || path.matches(GROUP)
+                    || path.matches(GROUP + "/messages")) return tracking;
             if (path.equals("learning/practice") || path.equals("learning/practice-recommendations")
                     || path.equals("learning/cards") || path.equals("learning/cards/summary")
                     || path.equals("learning/cards/settings") || path.equals("learning/streak")) return learning;
@@ -644,6 +653,14 @@ public class Gateway {
                 return tracking;
             }
             if (path.equals(PROFILE_PHOTO) || path.matches(PROFILE_PHOTO + "/" + UUID_PATH + "/finalize")) return media;
+            // EVO-129 : « en train d'écrire », suppression d'un message par son auteur (fils et groupes) ; groupes
+            // (création, membres, retrait, départ, messages, accusé de lecture).
+            if (path.equals("messages/typing") || path.matches(MESSAGE + "/delete")) return tracking;
+            // EVO-129 : pièces jointes (réservation, contrôle, adresses de lecture), tenues par Médias pour Suivi.
+            if (path.equals("messages/attachments") || path.matches("messages/attachments/" + UUID_PATH + "/finalize")
+                    || path.equals("messages/attachments/links")) return tracking;
+            if (path.equals("groups") || path.matches(GROUP + "/(members|leave|messages|read)")
+                    || path.matches(GROUP + "/members/" + UUID_PATH + "/remove")) return tracking;
             // EVO-066 : félicitation d'un palier de la série montrée à l'élève.
             if (path.equals("learning/streak/celebrations")) return learning;
             if (path.equals("learning/practice-recommendations")
@@ -777,6 +794,10 @@ public class Gateway {
             if (path.equals("me/ranking")) return tracking;
             // EVO-119 (Suivi) : choix pour une aide contextuelle, aide activée ou coupée.
             if (path.matches(HELP_TIP) || path.equals("help/settings")) return tracking;
+            // EVO-129 : réaction par émoji sur un message (fils et groupes) ; nom, image et rôle d'un membre d'un groupe.
+            if (path.matches(MESSAGE + "/reaction")) return tracking;
+            if (path.matches(GROUP) || path.matches(GROUP + "/photo")
+                    || path.matches(GROUP + "/members/" + UUID_PATH)) return tracking;
         }
         if ((method.equals("PATCH") || method.equals("DELETE")) && path.matches("learning/words/" + UUID_PATH)) return learning;
         // P2 : retrait d'une photo de profil par l'administration (modération).
@@ -824,6 +845,12 @@ public class Gateway {
                 || method.equals("GET") && path.matches("/v1/" + IDENTITY_CHECK + "/file")
                 || method.equals("POST") && path.matches("/v1/" + MY_CERTIFICATE + "/finalize")
                 || method.equals("GET") && path.matches("/v1/" + ADMIN_CERTIFICATE + "/file")
+                // EVO-129 : image d'un groupe (Médias l'attribue et efface la précédente avec le jeton de l'auteur) ; pièces
+                // jointes : dépôt, contrôle et effacement avec le jeton de leur auteur, adresses signées avec celui du lecteur.
+                || method.equals("PUT") && path.matches("/v1/" + GROUP + "/photo")
+                || method.equals("POST") && (path.equals("/v1/messages/attachments") || path.equals("/v1/messages/attachments/links")
+                        || path.matches("/v1/messages/attachments/" + UUID_PATH + "/finalize")
+                        || path.matches("/v1/" + MESSAGE + "/delete"))
                 ? user.token() : "";
         // L'adresse vérifiée ne part qu'avec le profil et avec l'inscription à terminer (EVO-097), qui en a besoin.
         String email = path.equals("/v1/me") || method.equals("POST") && path.equals("/v1/" + SIGNUP_COMPLETION)

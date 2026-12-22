@@ -89,6 +89,8 @@ GRANT DELETE ON media.productions, media.profile_photos TO lingua_media;
 -- EVO-102 (20261224000200) : pièces d'identité des suiveurs (espace privé) et autorisations de lecture de 60 secondes
 -- de l'administration, effacées avec le suiveur (sort E).
 GRANT SELECT, INSERT, UPDATE, DELETE ON media.identity_documents, media.identity_document_grants TO lingua_media;
+-- EVO-129 (20261229000400) : pièces jointes de la messagerie et leurs autorisations de lecture (effacement : sort E).
+GRANT SELECT, INSERT, UPDATE, DELETE ON media.message_files, media.message_file_grants TO lingua_media;
 -- EVO-108 (20261226000200) : usage d'une pièce privée (« identity » ou « certificate ») : colonne de
 -- media.identity_documents, déjà modifiable.
 
@@ -183,4 +185,15 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.help_settings, tracking.help_ch
 -- EVO-128 (20261231000200) : langue des consignes (réglage général et choix par cours ; effacement : sort E).
 -- Les colonnes allemandes du catalogue (20261231000100) gardent les droits de leurs tables.
 GRANT SELECT, INSERT, UPDATE, DELETE ON learning.instruction_languages TO lingua_learning;
+-- EVO-129 (20261229000100, 20261229000200) : « en train d'écrire » (signal éphémère, aucune table), réactions par émoji
+-- (effacement : sort E) ; encouragements.reply_to_id et deleted_at : droits existants.
+GRANT EXECUTE ON FUNCTION lingua_realtime.typing(uuid[], boolean, text, uuid) TO lingua_tracking;
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.message_reactions TO lingua_tracking;
+-- EVO-129 (20261229000300) : groupes de discussion, membres et messages (effacement : messages et adhésions E,
+-- événements A) ; cible group_message de tracking.reports : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.chat_groups, tracking.chat_group_members, tracking.chat_group_messages
+    TO lingua_tracking;
+-- EVO-129 (20261229000500) : pièces jointes des messages (effacement : sort E) ; encouragements.attachment_count :
+-- droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.message_attachments TO lingua_tracking;
 COMMIT;

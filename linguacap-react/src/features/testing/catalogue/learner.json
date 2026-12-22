@@ -1015,6 +1015,99 @@
       "condition": "Élève membre d’une école"
     },
     {
+      "id": "learner.messages.en-train-d-ecrire",
+      "area": "messages",
+      "title": "Voir que mon interlocuteur est en train d’écrire",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir une conversation avec votre professeur (ou un groupe).",
+        "Lui demander d’écrire un message sans l’envoyer tout de suite."
+      ],
+      "expected": "Sous les messages, une ligne discrète « Marie est en train d’écrire… » apparaît pendant qu’il écrit et disparaît quelques secondes après sa dernière frappe, ou dès que son message arrive."
+    },
+    {
+      "id": "learner.messages.emojis",
+      "area": "messages",
+      "title": "Insérer un émoji dans un message",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir une conversation.",
+        "Écrire quelques mots, placer le curseur au milieu.",
+        "Cliquer « Émojis », choisir une catégorie puis un émoji."
+      ],
+      "expected": "L’émoji s’insère à l’endroit du curseur ; Échap ferme le choix ; vos derniers émojis apparaissent dans « Récents »."
+    },
+    {
+      "id": "learner.messages.reactions",
+      "area": "messages",
+      "title": "Réagir à un message par un émoji",
+      "where": "/espace/messages",
+      "steps": [
+        "Survoler un message (ou appuyer longuement dessus sur téléphone).",
+        "Ouvrir « ⋯ » et choisir un émoji, ou « Autre émoji ».",
+        "Survoler la réaction (appui long sur téléphone)."
+      ],
+      "expected": "La réaction s’affiche sous le message avec son nombre ; un autre émoji remplace la vôtre, le même la retire ; on voit qui a réagi."
+    },
+    {
+      "id": "learner.messages.repondre-message",
+      "area": "messages",
+      "title": "Répondre à un message précis",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « ⋯ » sur un message, puis « Répondre ».",
+        "Écrire la réponse et l’envoyer.",
+        "Cliquer sur la citation au-dessus de votre réponse."
+      ],
+      "expected": "Votre réponse montre le message cité ; un clic ramène au message d’origine, même ancien ; si l’original a été supprimé, la citation affiche « Message supprimé »."
+    },
+    {
+      "id": "learner.messages.supprimer",
+      "area": "messages",
+      "title": "Supprimer un de mes messages",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « ⋯ » sur un de vos messages.",
+        "Choisir « Supprimer le message » et confirmer."
+      ],
+      "expected": "Le message est remplacé par « Message supprimé » pour tous, avec ses réactions et ses pièces jointes."
+    },
+    {
+      "id": "learner.messages.piece-jointe",
+      "area": "messages",
+      "title": "Envoyer une photo ou un fichier",
+      "where": "/espace/messages",
+      "steps": [
+        "Dans une conversation, cliquer « Joindre un fichier ».",
+        "Choisir une photo, un PDF, un son ou un document (10 Mo au plus).",
+        "Envoyer, avec ou sans texte."
+      ],
+      "expected": "La progression s’affiche, puis « Prêt » ; le message montre l’aperçu de la photo, ou le fichier à télécharger ou à écouter ; un fichier trop lourd ou d’un type non accepté est refusé avec une raison claire."
+    },
+    {
+      "id": "learner.messages.groupe-creer",
+      "area": "messages",
+      "title": "Créer un groupe de discussion",
+      "where": "/espace/messages",
+      "steps": [
+        "Dans « Mes messages », cliquer « Nouveau groupe ».",
+        "Donner un nom, choisir des personnes (votre professeur, vos camarades d’école).",
+        "Cliquer « Créer le groupe »."
+      ],
+      "expected": "Le groupe s’ouvre ; seules les personnes à qui vous pouvez déjà écrire sont proposées ; chacun reçoit les messages du groupe et les non-lus comptent dans la cloche."
+    },
+    {
+      "id": "learner.messages.groupe-quitter",
+      "area": "messages",
+      "title": "Quitter un groupe",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir un groupe, puis « Infos du groupe ».",
+        "Cliquer « Quitter le groupe » et confirmer."
+      ],
+      "expected": "Le groupe disparaît de votre liste ; les autres membres lisent « Prénom N. a quitté le groupe »."
+    },
+    {
       "id": "learner.exercices.niveau",
       "area": "exercices",
       "title": "Choisir le niveau dans l’espace exercices",
@@ -2034,10 +2127,10 @@
       "title": "Messages entre élèves avant 15 ans",
       "where": "/espace/ecole?onglet=messages",
       "steps": [
-        "Ouvrir l’onglet « Messages ».",
-        "Ouvrir l’onglet « Camarades »."
+        "Ouvrir l’onglet « Camarades », puis cliquer sur « Écrire » à côté d’un camarade.",
+        "Envoyer un message, puis ouvrir l’onglet « Messages »."
       ],
-      "expected": "L’onglet « Messages » affiche « Les messages privés entre élèves ne sont pas ouverts aux élèves de moins de 15 ans. » ; aucun bouton « Écrire » n’apparaît, et vos camarades ne peuvent pas vous écrire.",
+      "expected": "Comme pour un élève de 15 ans ou plus : le bouton « Écrire » apparaît à côté des camarades, le message part et la conversation figure dans l’onglet « Messages » ; vos camarades peuvent vous répondre (mêmes droits à tout âge depuis le 22/12/2026).",
       "condition": "Élève de moins de 15 ans membre d’une école"
     },
     {

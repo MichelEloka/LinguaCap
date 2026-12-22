@@ -27,7 +27,7 @@ final class ReportRules {
     static final List<String> CATEGORIES = List.of("bug", "content", "media", "inappropriate", "other", "idea");
     /** peer_message, wall_post (EVO-100) : message entre élèves, publication du fil d'une école (administration seule). */
     static final List<String> TARGET_KINDS = List.of("activity", "message", "question_message", "screen", "feature",
-            "peer_message", "wall_post");
+            "peer_message", "wall_post", "group_message");
     static final List<String> STATUSES = List.of("new", "in_progress", "resolved", "rejected");
     /** Résolutions choisies par l'équipe ; « moderated » est posée par le masquage du message. */
     static final List<String> RESOLUTIONS = List.of("fixed", "duplicate", "not_reproducible", "not_an_issue", "other");
@@ -43,6 +43,10 @@ final class ReportRules {
     static final String PEER_MESSAGE = "peer_message";
     /** Publication du fil d'une école (EVO-100). */
     static final String WALL_POST = "wall_post";
+    /** Message d'un groupe de discussion (EVO-129) : l'administration le lit alors en entier. */
+    static final String GROUP_MESSAGE = "group_message";
+    /** Écran des groupes : la messagerie. */
+    static final String GROUPS_LINK = "/espace/messages";
     static final String BUG = "bug";
     /** Proposition d'amélioration d'un testeur : cible feature seulement. */
     static final String IDEA = "idea";
@@ -386,7 +390,7 @@ final class ReportRules {
     /** Cible masquable : un message (fil, question, entre élèves) ou une publication du fil d'une école. */
     static boolean messageKind(String targetKind) {
         return MESSAGE.equals(targetKind) || QUESTION_MESSAGE.equals(targetKind) || PEER_MESSAGE.equals(targetKind)
-                || WALL_POST.equals(targetKind);
+                || WALL_POST.equals(targetKind) || GROUP_MESSAGE.equals(targetKind);
     }
 
     // --- Avis au signaleur (catégorie « report ») ------------------------------------------------------------------

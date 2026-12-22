@@ -21,6 +21,14 @@
  * avec messages) ; pour le suiveur, un fil par élève suivi ; pour l'administration avec `?learnerId=`, les fils suiveur en
  * lecture seule. Le professeur ne lit jamais ces fils.
  *
+ * EVO-129 (contrat 1.38.0) : réponse à un message précis (`replyTo` à l'envoi, citation `ThreadMessage.replyTo`), réactions
+ * par émoji (`PUT /messages/{messageId}/reaction` `{ emoji | null }` → `ReactionList`), suppression par son auteur
+ * (`POST /messages/{messageId}/delete` `{}` → `{ id, deleted }`), « en train d'écrire » (`POST /messages/typing`
+ * `TypingRequest` → 204, signal temps réel `typing`). Mêmes routes pour les messages des groupes (groups.ts).
+ * Pièces jointes (EVO-129) : `POST /messages/attachments` `{ fileName, mimeType, size }` → 201 `AttachmentUpload` (dépôt
+ * direct dans l'espace privé), `POST /messages/attachments/{id}/finalize` `{}` → `MessageAttachment` (422 : refusé),
+ * puis `attachments: [id]` à l'envoi ; `POST /messages/attachments/links` `{ ids }` → `{ links }` (adresses de 5 minutes).
+ *
  * Ce module ne contient que des types et de petites aides (bornes, libellés, extraits des ancres) : aucun appel réseau.
  */
 
@@ -65,6 +73,67 @@ export interface Thread {
   readOnlyReason: string | null;
 }
 
+/**
+ * Réaction par émoji (EVO-129) : une par personne et par message ; `people` : noms des autres personnes qui ont réagi
+ * ainsi (12 au plus), `mine` : l'appelant aussi.
+ */
+export interface MessageReaction { emoji: string; count: number; mine: boolean; people: string[] }
+/** Citation d'une réponse (EVO-129) ; `deleted` : le message cité n'existe plus (« Message supprimé »). */
+export interface ReplyPreview { id: string; authorName: string | null; preview: string; deleted: boolean }
+export interface ReactionList { messageId: string; reactions: MessageReaction[] }
+/** Conversation où l'on écrit (« en train d'écrire ») : un fil (`learnerId`, `channel`, `followerId`) ou un groupe. */
+export type TypingRequest = { learnerId: string; channel: MessageChannel; followerId?: string } | { groupId: string };
+
+/** Pièce jointe d'un message (EVO-129) : fichier privé, lu par une adresse signée de courte durée. */
+export type AttachmentKind = 'image' | 'pdf' | 'audio' | 'document';
+export interface MessageAttachment { id: string; name: string; mimeType: string; size: number; kind: AttachmentKind }
+export interface AttachmentUpload { id: string; uploadUrl: string | null; maxBytes: number; mimeType: string | null; expiresAt: string | null }
+export interface AttachmentLink { id: string; url: string; expiresAt: string | null }
+
+/** 10 Mo par fichier, 5 fichiers par message. */
+export const attachmentLimits = { maxBytes: 10 * 1024 * 1024, perMessage: 5 } as const;
+/** Types proposés par le choix de fichier (le service contrôle le type réel lu dans les octets). */
+export const attachmentAccept = [
+  'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4',
+  'audio/x-m4a', 'audio/webm', 'text/plain', '.txt', '.csv', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.odt', '.ods', '.odp',
+].join(',');
+const mimeByExtension: Record<string, string> = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', pdf: 'application/pdf',
+  mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', weba: 'audio/webm', txt: 'text/plain', csv: 'text/plain',
+  doc: 'application/msword', xls: 'application/vnd.ms-excel', ppt: 'application/vnd.ms-powerpoint',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  odt: 'application/vnd.oasis.opendocument.text', ods: 'application/vnd.oasis.opendocument.spreadsheet',
+  odp: 'application/vnd.oasis.opendocument.presentation',
+};
+/** Type annoncé d'un fichier choisi : celui du navigateur, sinon d'après son extension (documents Office sous Windows). */
+export function attachmentMime(file: Pick<File, 'name' | 'type'>): string | null {
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const known = new Set(Object.values(mimeByExtension));
+  if (file.type && known.has(file.type)) return file.type;
+  if (file.type === 'audio/x-m4a' || file.type === 'audio/m4a') return 'audio/mp4';
+  return mimeByExtension[extension] ?? null;
+}
+/** Raison du refus d'un fichier avant l'envoi (type, taille), ou null. */
+export function attachmentProblem(file: Pick<File, 'name' | 'type' | 'size'>): string | null {
+  if (!attachmentMime(file)) return `« ${file.name} » : formats acceptés : images, PDF, sons et documents courants.`;
+  if (file.size <= 0) return `« ${file.name} » est vide.`;
+  if (file.size > attachmentLimits.maxBytes) return `« ${file.name} » dépasse 10 Mo.`;
+  return null;
+}
+/** Taille lisible : « 850 o », « 12 Ko », « 3,4 Mo ». */
+export function fileSizeLabel(size: number): string {
+  if (size < 1024) return `${size} o`;
+  if (size < 1024 * 1024) return `${Math.round(size / 1024)} Ko`;
+  return `${(size / (1024 * 1024)).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo`;
+}
+
+/** Réactions proposées d'un geste sous chaque message (les autres émojis passent par le choix complet). */
+export const quickReactions = ['👍', '❤️', '😂', '😮', '😢', '🙏'] as const;
+/** Une frappe n'envoie « en train d'écrire » qu'une fois toutes les 3 s ; la mention s'efface 6 s après le dernier signal. */
+export const typingTiming = { sendEveryMs: 3_000, showForMs: 6_000 } as const;
+
 /** Message d'un fil ; `readByOther` : l'autre partie a lu jusqu'à ce message (affiché « Lu » sous le dernier des miens). */
 export interface ThreadMessage {
   id: string;
@@ -81,13 +150,21 @@ export interface ThreadMessage {
    * l'interface affiche « Prénom Nom · École ». Null ou absent sinon.
    */
   authorSchoolName?: string | null;
+  /** EVO-129 : citation du message auquel celui-ci répond (null ou absent sinon). */
+  replyTo?: ReplyPreview | null;
+  /** EVO-129 : réactions par émoji (absent : aucune). */
+  reactions?: MessageReaction[];
+  /** EVO-129 : supprimé par son auteur (texte vide, « Message supprimé »). */
+  deleted?: boolean;
+  /** EVO-129 : pièces jointes (absent : aucune). */
+  attachments?: MessageAttachment[];
 }
 
 export interface ThreadList { threads: Thread[] }
 /** Page d'un fil, du plus ancien au plus récent ; `nextBefore` : curseur des messages plus anciens (null : début du fil). */
 export interface ThreadPage { thread: Thread; messages: ThreadMessage[]; nextBefore: string | null }
 /** `alertId` : professeur référent seulement, canal `teacher` (encouragement en réponse à une alerte). */
-export interface SendMessageRequest { text: string; clientId: string; alertId?: string }
+export interface SendMessageRequest { text: string; clientId: string; alertId?: string; replyTo?: string; attachments?: string[] }
 export interface ReadMessagesRequest { upTo: string }
 export interface ReadMessagesResult { unread: number }
 

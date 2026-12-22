@@ -560,6 +560,16 @@
       "condition": "L’administration a masqué un message du fil"
     },
     {
+      "id": "follower.messages.emojis-fichiers",
+      "area": "messages",
+      "title": "Émojis, réactions et fichiers avec l’élève suivi",
+      "where": "/espace/messages",
+      "steps": [
+        "Dans le fil avec l’élève, insérer un émoji, réagir à un de ses messages et joindre une photo."
+      ],
+      "expected": "L’élève reçoit le message avec l’émoji, voit la réaction et l’aperçu de la photo."
+    },
+    {
       "id": "follower.notifications.a-traiter-messages",
       "area": "notifications",
       "title": "« À traiter » : seulement les messages non lus",

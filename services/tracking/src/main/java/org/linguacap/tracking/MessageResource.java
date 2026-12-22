@@ -49,6 +49,8 @@ public class MessageResource {
 
     @Inject ExchangeDirectory directory;
     @Inject ExchangeStore store;
+    @Inject MessageExtras extras;
+    @Inject MessageFiles files;
 
     /**
      * Fils de l'élève (professeur s'il est accompagné, correcteur s'il en a un, équipe toujours, et les fils fermés qui
@@ -102,9 +104,19 @@ public class MessageResource {
         boolean more = rows.size() > limit;
         List<MessageRow> page = more ? rows.subList(1, rows.size()) : rows;
         Map<UUID, OffsetDateTime> reads = store.reads(learner.id(), channel);
-        Names names = names(learner, page.stream().map(MessageRow::authorId).toList());
+        Map<UUID, MessageRow> cited = cited(page, cite -> cite.learnerId().equals(learner.id()) && cite.channel().equals(channel));
+        List<UUID> authors = new ArrayList<>(page.stream().map(MessageRow::authorId).toList());
+        cited.values().forEach(cite -> authors.add(cite.authorId()));
+        Names names = names(learner, authors);
+        Map<UUID, List<MessageExtras.Reaction>> reactions = reactions(caller, page);
+        Map<UUID, List<MessageFiles.Attachment>> attachments = attachments(caller, page);
         List<ThreadMessage> messages = new ArrayList<>();
-        for (MessageRow message : page) messages.add(message(caller, learner, message, reads, names));
+        for (MessageRow message : page) {
+            MessageRow quoted = message.replyToId() == null ? null : cited.get(message.replyToId());
+            messages.add(withAttachments(message(caller, learner, message, reads, names, reply(message.replyToId(), quoted,
+                    quoted == null ? null : message(caller, learner, quoted, reads, names, null, List.of())),
+                    reactions.getOrDefault(message.id(), List.of())), attachments.getOrDefault(message.id(), List.of())));
+        }
         Thread thread = thread(caller, learner, channel, access, row, learnerView ? counterpart(learner, channel) : asCounterpart(learner));
         return new ThreadPage(thread, messages, more && !page.isEmpty() ? instant(page.get(0).sentAt()) : null);
     }
@@ -127,7 +139,8 @@ public class MessageResource {
         Access access = ExchangeRules.thread(caller, learner.team(), channel);
         ExchangeRules.requireWrite(access);
         if (request == null) throw HttpError.badRequest("Écrivez un message avant de l’envoyer.");
-        String text = ExchangeRules.text(request.text(), ExchangeRules.MESSAGE_MAX, "Le message");
+        List<UUID> fileIds = ExchangeRules.attachments(request.attachments());
+        String text = ExchangeRules.text(request.text(), ExchangeRules.MESSAGE_MAX, "Le message", !fileIds.isEmpty());
         UUID clientId = ExchangeRules.clientId(request.clientId());
         UUID alertId = null;
         if (request.alertId() != null) {
@@ -136,10 +149,18 @@ public class MessageResource {
             }
             alertId = ExchangeRules.uuid(request.alertId(), "Alerte invalide.");
         }
+        UUID replyTo = replyTo(request.replyTo());
+        List<MessageFiles.Attachment> joined = files.attach(caller.id(), fileIds, clientId);
         ExchangeStore.Sent sent = store.send(learner.id(), channel, null, caller.id(), access.authorRole(), text, clientId,
-                alertId);
-        Names names = names(learner, List.of(caller.id()));
-        ThreadMessage message = message(caller, learner, sent.message(), Map.of(), names);
+                alertId, replyTo, joined);
+        MessageRow quoted = sent.message().replyToId() == null ? null : store.message(sent.message().replyToId());
+        List<UUID> authors = new ArrayList<>(List.of(caller.id()));
+        if (quoted != null) authors.add(quoted.authorId());
+        Names names = names(learner, authors);
+        ThreadMessage message = withAttachments(message(caller, learner, sent.message(), Map.of(), names,
+                reply(sent.message().replyToId(), quoted,
+                        quoted == null ? null : message(caller, learner, quoted, Map.of(), names, null, List.of())),
+                List.of()), attachments(caller, List.of(sent.message())).getOrDefault(sent.message().id(), List.of()));
         return Response.status(sent.replay() ? Response.Status.OK : Response.Status.CREATED).entity(message).build();
     }
 
@@ -310,8 +331,17 @@ public class MessageResource {
         boolean more = rows.size() > limit;
         List<MessageRow> page = more ? rows.subList(1, rows.size()) : rows;
         Map<UUID, OffsetDateTime> reads = store.followerReads(learnerId, followerId);
+        Map<UUID, MessageRow> cited = cited(page, cite -> cite.learnerId().equals(learnerId)
+                && ExchangeRules.FOLLOWER.equals(cite.channel()) && followerId.equals(cite.followerId()));
+        Map<UUID, List<MessageExtras.Reaction>> reactions = reactions(caller, page);
+        Map<UUID, List<MessageFiles.Attachment>> attachments = attachments(caller, page);
         List<ThreadMessage> messages = new ArrayList<>();
-        for (MessageRow message : page) messages.add(followerMessage(caller, context, message, reads));
+        for (MessageRow message : page) {
+            MessageRow quoted = message.replyToId() == null ? null : cited.get(message.replyToId());
+            messages.add(withAttachments(followerMessage(caller, context, message, reads, reply(message.replyToId(), quoted,
+                    quoted == null ? null : followerMessage(caller, context, quoted, reads, null, List.of())),
+                    reactions.getOrDefault(message.id(), List.of())), attachments.getOrDefault(message.id(), List.of())));
+        }
         return new ThreadPage(followerThreadView(caller, context, row), messages,
                 more && !page.isEmpty() ? instant(page.get(0).sentAt()) : null);
     }
@@ -320,14 +350,20 @@ public class MessageResource {
         FollowerThread context = followerContext(caller, learnerId, followerId);
         ExchangeRules.requireWrite(context.access());
         if (request == null) throw HttpError.badRequest("Écrivez un message avant de l’envoyer.");
-        String text = ExchangeRules.text(request.text(), ExchangeRules.MESSAGE_MAX, "Le message");
+        List<UUID> fileIds = ExchangeRules.attachments(request.attachments());
+        String text = ExchangeRules.text(request.text(), ExchangeRules.MESSAGE_MAX, "Le message", !fileIds.isEmpty());
         UUID clientId = ExchangeRules.clientId(request.clientId());
         if (request.alertId() != null) {
             throw HttpError.badRequest("Seul le professeur référent répond à une alerte, dans le fil professeur.");
         }
+        List<MessageFiles.Attachment> joined = files.attach(caller.id(), fileIds, clientId);
         ExchangeStore.Sent sent = store.send(learnerId, ExchangeRules.FOLLOWER, followerId, caller.id(),
-                context.access().authorRole(), text, clientId, null);
-        ThreadMessage message = followerMessage(caller, context, sent.message(), Map.of());
+                context.access().authorRole(), text, clientId, null, replyTo(request.replyTo()), joined);
+        MessageRow quoted = sent.message().replyToId() == null ? null : store.message(sent.message().replyToId());
+        ThreadMessage message = withAttachments(followerMessage(caller, context, sent.message(), Map.of(),
+                reply(sent.message().replyToId(), quoted,
+                        quoted == null ? null : followerMessage(caller, context, quoted, Map.of(), null, List.of())),
+                List.of()), attachments(caller, List.of(sent.message())).getOrDefault(sent.message().id(), List.of()));
         return Response.status(sent.replay() ? Response.Status.OK : Response.Status.CREATED).entity(message).build();
     }
 
@@ -455,7 +491,7 @@ public class MessageResource {
             counterpart = follower;
         }
         LastMessage last = row == null ? null : new LastMessage(row.last().id(), row.last().authorRole(),
-                ExchangeRules.preview(visibleText(caller, row.last())), instant(row.last().sentAt()));
+                lastPreview(caller, row.last()), instant(row.last().sentAt()));
         Access access = context.access();
         return new Thread(learner.id(), learner.name(), learner.photoUrl(), ExchangeRules.FOLLOWER, title, counterpart, last,
                 row == null || !access.participant() ? 0 : row.unread(), access.write(), access.readOnlyReason(),
@@ -464,13 +500,69 @@ public class MessageResource {
 
     /** Message d'un fil follower : l'élève, ou le suiveur (« Ancien suiveur » s'il a été effacé). */
     private ThreadMessage followerMessage(Caller caller, FollowerThread context, MessageRow row,
-                                          Map<UUID, OffsetDateTime> reads) {
+                                          Map<UUID, OffsetDateTime> reads, ReplyPreview replyTo,
+                                          List<MessageExtras.Reaction> reactions) {
         Learner learner = context.learner();
         String authorName = ExchangeRules.learnerSide(row.authorRole()) ? learner.name()
                 : context.followerName() == null ? ExchangeRules.FORMER_FOLLOWER : context.followerName();
         return new ThreadMessage(row.id(), row.authorId(), row.authorRole(), authorName, visibleText(caller, row),
                 instant(row.sentAt()), null, row.authorId().equals(caller.id()), readByOther(learner, row, reads),
-                row.hidden(), null);
+                row.hidden(), null, replyTo, reactions, row.deleted());
+    }
+
+    // --- Réponses et réactions (EVO-129) --------------------------------------------------------------------------
+
+    /** Messages cités par les réponses de la page, s'ils sont de ce fil ({@code sameThread}). */
+    private Map<UUID, MessageRow> cited(List<MessageRow> page, java.util.function.Predicate<MessageRow> sameThread) {
+        Set<UUID> ids = new LinkedHashSet<>();
+        for (MessageRow row : page) if (row.replyToId() != null) ids.add(row.replyToId());
+        Map<UUID, MessageRow> found = new HashMap<>();
+        for (MessageRow row : store.messages(ids).values()) if (sameThread.test(row)) found.put(row.id(), row);
+        return found;
+    }
+
+    /** Réactions des messages non supprimés de la page, vues par l'appelant. */
+    private Map<UUID, List<MessageExtras.Reaction>> reactions(Caller caller, List<MessageRow> page) {
+        List<UUID> ids = page.stream().filter(row -> !row.deleted()).map(MessageRow::id).toList();
+        return extras.reactions(ids, caller.id(), caller.learner() || caller.follower());
+    }
+
+    /**
+     * Citation d'une réponse : auteur et extrait du message cité, tel que l'appelant le lirait (masqué : texte de la
+     * modération) ; « supprimé » s'il n'existe plus ou a été supprimé par son auteur. Null sans citation.
+     */
+    static ReplyPreview reply(UUID replyToId, MessageRow quoted, ThreadMessage shown) {
+        if (replyToId == null) return null;
+        if (quoted == null || quoted.deleted() || shown == null) return new ReplyPreview(replyToId, null, "", true);
+        return new ReplyPreview(replyToId, shown.authorName(), ExchangeRules.preview(shown.text()), false);
+    }
+
+    /**
+     * Aperçu du dernier message d'un fil : « Message supprimé » pour un message supprimé par son auteur, « Pièce jointe »
+     * pour un message fait seulement de fichiers.
+     */
+    static String lastPreview(Caller caller, MessageRow row) {
+        if (row.deleted()) return ExchangeRules.DELETED_TEXT;
+        String text = visibleText(caller, row);
+        return text.isBlank() && row.attachmentCount() > 0 ? ExchangeRules.ATTACHMENT_TEXT : ExchangeRules.preview(text);
+    }
+
+    /** Pièces jointes des messages de la page (ni supprimés ni masqués, hors administration). */
+    private Map<UUID, List<MessageFiles.Attachment>> attachments(Caller caller, List<MessageRow> page) {
+        List<UUID> ids = page.stream().filter(row -> row.attachmentCount() > 0 && !row.deleted() && (!row.hidden() || caller.admin()))
+                .map(MessageRow::id).toList();
+        return extras.attachments(ids);
+    }
+
+    private static ThreadMessage withAttachments(ThreadMessage message, List<MessageFiles.Attachment> attachments) {
+        return new ThreadMessage(message.id(), message.authorId(), message.authorRole(), message.authorName(), message.text(),
+                message.sentAt(), message.alertId(), message.mine(), message.readByOther(), message.hidden(),
+                message.authorSchoolName(), message.replyTo(), message.reactions(), message.deleted(), attachments);
+    }
+
+    /** Identifiant du message cité par une réponse, facultatif (400 s'il est mal formé). */
+    static UUID replyTo(String value) {
+        return value == null || value.isBlank() ? null : ExchangeRules.uuid(value, "Message cité invalide.");
     }
 
     // --- Formes -------------------------------------------------------------------------------------------------
@@ -479,7 +571,7 @@ public class MessageResource {
                          Counterpart counterpart) {
         boolean learnerView = caller.id().equals(learner.id());
         LastMessage last = row == null ? null : new LastMessage(row.last().id(), row.last().authorRole(),
-                ExchangeRules.preview(visibleText(caller, row.last())), instant(row.last().sentAt()));
+                lastPreview(caller, row.last()), instant(row.last().sentAt()));
         return new Thread(learner.id(), learner.name(), learner.photoUrl(), channel,
                 ExchangeRules.title(channel, learnerView), counterpart, last,
                 row == null || !access.participant() ? 0 : row.unread(), access.write(), access.readOnlyReason(), null);
@@ -520,7 +612,8 @@ public class MessageResource {
         return new Names(store.people(authors.stream().filter(id -> !id.equals(learner.id())).distinct().toList()));
     }
 
-    private ThreadMessage message(Caller caller, Learner learner, MessageRow row, Map<UUID, OffsetDateTime> reads, Names names) {
+    private ThreadMessage message(Caller caller, Learner learner, MessageRow row, Map<UUID, OffsetDateTime> reads, Names names,
+                                  ReplyPreview replyTo, List<MessageExtras.Reaction> reactions) {
         boolean learnerView = caller.id().equals(learner.id());
         String authorName;
         if (ExchangeRules.learnerSide(row.authorRole())) {
@@ -536,11 +629,15 @@ public class MessageResource {
         String school = ExchangeRules.TEACHER.equals(row.authorRole()) ? row.authorSchoolName() : null;
         return new ThreadMessage(row.id(), row.authorId(), row.authorRole(), authorName, visibleText(caller, row),
                 instant(row.sentAt()), row.alertId(), row.authorId().equals(caller.id()), readByOther(learner, row, reads),
-                row.hidden(), school);
+                row.hidden(), school, replyTo, reactions, row.deleted());
     }
 
-    /** Texte servi : un message masqué par la modération (EVO-048) n'est lu en clair que par l'administration. */
+    /**
+     * Texte servi : un message masqué par la modération (EVO-048) n'est lu en clair que par l'administration ; un message
+     * supprimé par son auteur (EVO-129) n'a plus de texte.
+     */
     static String visibleText(Caller caller, MessageRow row) {
+        if (row.deleted()) return "";
         return row.hidden() && !caller.admin() ? ExchangeRules.HIDDEN_TEXT : row.text();
     }
 
@@ -587,7 +684,15 @@ public class MessageResource {
         return value == null ? null : value.withOffsetSameInstant(ZoneOffset.UTC).toInstant().toString();
     }
 
-    public record SendRequest(String text, String clientId, String alertId) {}
+    /**
+     * replyTo (EVO-129, facultatif) : message du même fil auquel on répond ; attachments : fichiers déposés et contrôlés
+     * (5 au plus), le texte peut alors être vide.
+     */
+    public record SendRequest(String text, String clientId, String alertId, String replyTo, List<String> attachments) {
+        public SendRequest(String text, String clientId, String alertId) {
+            this(text, clientId, alertId, null, null);
+        }
+    }
 
     public record ReadRequest(String upTo) {}
 
@@ -611,6 +716,25 @@ public class MessageResource {
      * authorSchoolName (EVO-099, ajout compatible) : école du professeur auteur, membre de l'école de l'élève, figée à
      * l'envoi (« Prénom Nom · École »), null sinon.
      */
+    /**
+     * replyTo, reactions, deleted (EVO-129, ajouts compatibles) : citation du message auquel celui-ci répond (null
+     * sinon), réactions par émoji, supprimé par son auteur (texte vide).
+     */
     public record ThreadMessage(UUID id, UUID authorId, String authorRole, String authorName, String text, String sentAt,
-                                UUID alertId, boolean mine, boolean readByOther, boolean hidden, String authorSchoolName) {}
+                                UUID alertId, boolean mine, boolean readByOther, boolean hidden, String authorSchoolName,
+                                ReplyPreview replyTo, List<MessageExtras.Reaction> reactions, boolean deleted,
+                                List<MessageFiles.Attachment> attachments) {
+        public ThreadMessage(UUID id, UUID authorId, String authorRole, String authorName, String text, String sentAt,
+                             UUID alertId, boolean mine, boolean readByOther, boolean hidden, String authorSchoolName,
+                             ReplyPreview replyTo, List<MessageExtras.Reaction> reactions, boolean deleted) {
+            this(id, authorId, authorRole, authorName, text, sentAt, alertId, mine, readByOther, hidden, authorSchoolName,
+                    replyTo, reactions, deleted, List.of());
+        }
+    }
+
+    /**
+     * Citation d'une réponse (EVO-129) : message cité, son auteur et un extrait (140 caractères) ; deleted : il n'existe
+     * plus (supprimé par son auteur, compte effacé), authorName est alors null.
+     */
+    public record ReplyPreview(UUID id, String authorName, String preview, boolean deleted) {}
 }

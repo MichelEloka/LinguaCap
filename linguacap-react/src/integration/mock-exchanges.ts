@@ -26,11 +26,12 @@ import { sharedSchoolName } from './mock-school-data';
 import { recordJournal } from './mock-journal';
 import type { ReviewQueueItem } from './v4';
 import type {
-  AnchorKind, CourseQuestion, ExchangeRole, MessageChannel, NotificationItem, NotificationSummary, QuestionAnchor, QuestionContext,
+  AnchorKind, CourseQuestion, ExchangeRole, MessageAttachment, MessageChannel, NotificationItem, NotificationSummary, QuestionAnchor, QuestionContext,
   QuestionStatus, Thread, ThreadMessage, TodoItem, TodoKind,
 } from './exchanges';
 import { messageLimits, normalizeExcerpt, questionLimits } from './exchanges';
 import { pilotToday } from './pilot-day';
+import { attachFiles, dropReactions, reactionsOf, registerMessageSource, removeFiles } from './mock-messaging';
 
 type Json = Record<string, unknown>;
 
@@ -39,6 +40,12 @@ interface MessageRecord {
   clientId: string | null; alertId: string | null;
   /** EVO-099 : école du professeur auteur, membre de l'école de l'élève, figée à l'envoi (« Prénom Nom · École »). */
   authorSchoolName?: string | null;
+  /** EVO-129 : message cité (même fil) et suppression par son auteur. */
+  replyToId?: string | null;
+  deletedAt?: string | null;
+  attachments?: MessageAttachment[];
+  /** Canal follower : suiveur du fil (fils tenus par mock-followers dans la même liste). */
+  followerId?: string | null;
 }
 interface ReadRecord { learnerId: string; channel: MessageChannel; readerId: string; readUntil: string }
 interface QuestionMessageRecord { id: string; authorId: string; authorRole: ExchangeRole; text: string; clientId: string | null; createdAt: string }
@@ -115,6 +122,7 @@ function threadMessages(learnerId: string, channel: MessageChannel): MessageReco
   const legacy: MessageRecord[] = channel === 'teacher' ? state().messages.filter((message) => message.learnerId === learnerId).map((message) => ({
     id: message.id, learnerId, channel, authorId: message.authorId, authorRole: roleOfAuthor(userById(message.authorId)), text: message.text,
     sentAt: message.sentAt, clientId: null, alertId: (message as { alertId?: string | null }).alertId ?? null,
+    deletedAt: (message as { deletedAt?: string | null }).deletedAt ?? null,
   })) : [];
   const own = data().messages.filter((message) => message.learnerId === learnerId && message.channel === channel);
   return [...legacy, ...own].sort((a, b) => a.sentAt.localeCompare(b.sentAt) || a.id.localeCompare(b.id));
@@ -125,7 +133,8 @@ const readUntil = (learnerId: string, channel: MessageChannel, readerId: string)
 function unreadFor(actor: UserRec, learner: UserRec, channel: MessageChannel, messages = threadMessages(learner.id, channel)) {
   const until = readUntil(learner.id, channel, actor.id);
   const learnerSide = actor.id === learner.id;
-  return messages.filter((message) => (learnerSide ? message.authorRole !== 'learner' : message.authorRole === 'learner') && message.sentAt > until).length;
+  return messages.filter((message) => (learnerSide ? message.authorRole !== 'learner' : message.authorRole === 'learner') && message.sentAt > until
+    && !message.deletedAt).length;
 }
 /** L'autre partie a lu jusqu'à `sentAt` : l'élève pour un message du personnel ; un membre du personnel du canal sinon. */
 function readByOther(message: MessageRecord, learner: UserRec) {
@@ -137,11 +146,26 @@ function authorName(message: MessageRecord, viewerIsLearner: boolean) {
   if (message.authorRole === 'admin' && viewerIsLearner) return TEAM;
   return userById(message.authorId)?.displayName ?? (message.authorRole === 'admin' ? TEAM : 'Ancien membre');
 }
-function messageView(message: MessageRecord, actor: UserRec, learner: UserRec): ThreadMessage {
+const hiddenIds = () => (state().extensions?.reports as { hidden?: Record<string, unknown> } | undefined)?.hidden ?? {};
+/** Citation d'une réponse (EVO-129) : le message cité du même fil, « supprimé » s'il n'existe plus. */
+export function replyPreview(replyToId: string | null | undefined, thread: MessageRecord[], name: (message: MessageRecord) => string, actor: UserRec) {
+  if (!replyToId) return null;
+  const cited = thread.find((message) => message.id === replyToId);
+  if (!cited || cited.deletedAt) return { id: replyToId, authorName: null, preview: '', deleted: true };
+  const hidden = Boolean(hiddenIds()[cited.id]) && !isAdmin(actor);
+  const text = hidden ? 'Message masqué par la modération.' : cited.text.replace(/\s+/g, ' ').trim();
+  return { id: replyToId, authorName: name(cited), preview: text.length > 140 ? `${text.slice(0, 139)}…` : text, deleted: false };
+}
+function messageView(message: MessageRecord, actor: UserRec, learner: UserRec, thread?: MessageRecord[]): ThreadMessage {
+  const deleted = Boolean(message.deletedAt);
+  const all = thread ?? threadMessages(learner.id, message.channel);
   return {
     id: message.id, authorId: message.authorId, authorRole: message.authorRole, authorName: authorName(message, actor.id === learner.id),
-    text: message.text, sentAt: message.sentAt, alertId: message.alertId, mine: message.authorId === actor.id, readByOther: readByOther(message, learner),
+    text: deleted ? '' : message.text, sentAt: message.sentAt, alertId: message.alertId, mine: message.authorId === actor.id, readByOther: readByOther(message, learner),
     authorSchoolName: message.authorSchoolName ?? null,
+    replyTo: replyPreview(message.replyToId, all, (cited) => authorName(cited, actor.id === learner.id), actor),
+    reactions: deleted ? [] : reactionsOf(message.id, actor), deleted,
+    attachments: deleted || (hiddenIds()[message.id] && !isAdmin(actor)) ? [] : message.attachments ?? [],
   };
 }
 function counterpartOf(actor: UserRec, learner: UserRec, channel: MessageChannel): Thread['counterpart'] {
@@ -159,7 +183,9 @@ function threadView(actor: UserRec, learner: UserRec, channel: MessageChannel, m
   const write = canWrite(actor, learner, channel);
   return {
     learnerId: learner.id, learnerName: learner.displayName, learnerPhotoUrl: photoOf(learner), channel, title, counterpart,
-    lastMessage: last ? { id: last.id, authorRole: last.authorRole, preview: last.text.replace(/\s+/g, ' ').slice(0, messageLimits.preview), sentAt: last.sentAt } : null,
+    lastMessage: last ? { id: last.id, authorRole: last.authorRole, sentAt: last.sentAt,
+      preview: last.deletedAt ? 'Message supprimé' : !last.text && last.attachments?.length ? 'Pièce jointe'
+        : last.text.replace(/\s+/g, ' ').slice(0, messageLimits.preview) } : null,
     unread: unreadFor(actor, learner, channel, messages), canWrite: write.ok, readOnlyReason: write.reason,
   };
 }
@@ -198,7 +224,7 @@ function threadPage(actor: UserRec, learnerId: string, channel: string, query: U
   const page = older.slice(-limit);
   return {
     thread: threadView(actor, target.learner, target.channel, all),
-    messages: page.map((message) => messageView(message, actor, target.learner)),
+    messages: page.map((message) => messageView(message, actor, target.learner, all)),
     nextBefore: older.length > page.length ? page[0]?.sentAt ?? null : null,
   };
 }
@@ -222,7 +248,16 @@ function sendMessage(actor: UserRec, learnerId: string, channel: string, body: J
   if (!isUuid(body.clientId)) throw invalid('Identifiant d’envoi (clientId) attendu.');
   const replay = data().messages.find((message) => message.authorId === actor.id && message.clientId === body.clientId);
   if (replay) return { status: 200, body: messageView(replay, actor, learner) };
-  const text = checkText(body.text, messageLimits.max, 'Le message');
+  const withFiles = Array.isArray(body.attachments) && body.attachments.length > 0;
+  const text = withFiles && (typeof body.text !== 'string' || !body.text.trim()) ? '' : checkText(body.text, messageLimits.max, 'Le message');
+  // EVO-129 : réponse à un message du même fil, ni supprimé ni masqué.
+  let replyToId: string | null = null;
+  if (body.replyTo !== undefined && body.replyTo !== null) {
+    if (!isUuid(body.replyTo)) throw invalid('Message cité invalide.');
+    const cited = threadMessages(learner.id, target.channel).find((message) => message.id === body.replyTo);
+    if (!cited || cited.deletedAt || hiddenIds()[cited.id]) throw notFound('Le message auquel vous répondez n’existe plus.');
+    replyToId = body.replyTo;
+  }
   let alertId: string | null = null;
   if (body.alertId !== undefined && body.alertId !== null) {
     if (target.channel !== 'teacher' || actor.role !== 'teacher') throw invalid('Seul le professeur référent rattache un message à une alerte.');
@@ -234,7 +269,7 @@ function sendMessage(actor: UserRec, learnerId: string, channel: string, body: J
   const message: MessageRecord = {
     id: newId(), learnerId: learner.id, channel: target.channel, authorId: actor.id,
     authorRole: actor.id === learner.id ? 'learner' : target.channel === 'team' ? 'admin' : target.channel === 'reviewer' ? 'reviewer' : 'teacher',
-    text, sentAt: now(), clientId: body.clientId, alertId,
+    text, sentAt: now(), clientId: body.clientId, alertId, replyToId, attachments: attachFiles(actor, body.attachments, body.clientId),
     authorSchoolName: actor.id === learner.id ? null : sharedSchoolName(actor.id, learner.id),
   };
   data().messages.push(message);
@@ -261,8 +296,32 @@ function readThread(actor: UserRec, learnerId: string, channel: string, body: Js
 
 /** Compatibilité : messages du personnel du canal `teacher` (forme historique). */
 function staffTeacherMessages(learnerId: string) {
-  return threadMessages(learnerId, 'teacher').filter((message) => message.authorRole !== 'learner');
+  return threadMessages(learnerId, 'teacher').filter((message) => message.authorRole !== 'learner' && !message.deletedAt);
 }
+
+// EVO-129 : messages des fils (et des fils suiveur, tenus dans la même liste par mock-followers) pour les réactions et la
+// suppression ; encouragements historiques compris.
+registerMessageSource((id, actor) => {
+  const record = data().messages.find((message) => message.id === id);
+  const legacy = record ? undefined : state().messages.find((message) => message.id === id);
+  if (!record && !legacy) return null;
+  const learner = userById(record?.learnerId ?? legacy?.learnerId ?? '');
+  if (!learner) return null;
+  const channel = record?.channel ?? 'teacher';
+  let writable: boolean;
+  if (channel === 'follower') {
+    if (actor.id !== learner.id && actor.id !== record?.followerId && !isAdmin(actor)) return null;
+    writable = actor.id === learner.id || actor.id === record?.followerId;
+  } else {
+    if (!readerRole(actor, learner, channel)) return null;
+    writable = canWrite(actor, learner, channel).ok;
+  }
+  const item = (record ?? legacy) as { authorId: string; deletedAt?: string | null; text: string; attachments?: MessageAttachment[] };
+  return {
+    authorId: item.authorId, deleted: Boolean(item.deletedAt), hidden: Boolean(hiddenIds()[id]), canWrite: writable,
+    remove: () => { item.deletedAt = now(); item.text = ''; dropReactions(id); removeFiles(item.attachments); item.attachments = []; },
+  };
+});
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Questions

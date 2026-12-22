@@ -172,6 +172,8 @@ class ForwardingTest {
                     // EVO-099 à EVO-101 : pages d'une école, journal, historique, messages entre élèves, classement.
                     + "|admin/journal|learners/[0-9a-f-]{36}/history"
                     + "|peers|me/ranking"
+                    // EVO-129 : groupes de discussion.
+                    + "|groups"
                     // EVO-102 : pièce d'identité d'un suiveur, pièces à vérifier, mineurs sans suiveur.
                     + "|me/identity-(document|check)|admin/(identity-checks|minors)"
                     // EVO-104 : invitations d'école reçues par le professeur.

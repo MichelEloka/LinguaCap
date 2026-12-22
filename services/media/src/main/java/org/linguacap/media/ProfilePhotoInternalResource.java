@@ -77,6 +77,26 @@ public class ProfilePhotoInternalResource {
         return new CurrentPhoto(change.current() == null ? null : internal(change.current()));
     }
 
+    /**
+     * Image d'un groupe de discussion (EVO-129), demandée par Suivi après ses contrôles (propriétaire ou administrateur du
+     * groupe) : même règle que le logo d'une école (la photo déposée devient celle du groupe, l'ancienne est retirée et
+     * ses fichiers effacés avec le jeton relayé). photoId null : le groupe n'a plus d'image.
+     */
+    @PUT
+    @Path("/group-images/{groupId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public CurrentPhoto groupImage(@PathParam("groupId") UUID groupId, CurrentRequest request) {
+        actor.id();
+        if (request == null || request.ownerId() == null) throw HttpError.badRequest("Auteur de l’image requis.");
+        ProfilePhotoStore.Change change = store.setSchoolLogo(request.ownerId(), groupId, request.photoId());
+        String token = actor.token();
+        if (!token.isEmpty()) {
+            files.erase(change.removed(), token);
+            files.purge(token);
+        }
+        return new CurrentPhoto(change.current() == null ? null : internal(change.current()));
+    }
+
     private InternalPhoto internal(ProfilePhotoStore.Photo photo) {
         return new InternalPhoto(photo.id(), photo.ownerId(), photo.status(), photo.attached(), files.url(photo));
     }

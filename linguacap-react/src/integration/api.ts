@@ -771,6 +771,13 @@ export async function mockCertificateFileUpload(id: string, file: Blob): Promise
   await mockUploadCertificateFile(id, file);
 }
 
+/** Simulateur seulement : dépôt d'une pièce jointe de la messagerie réservée sans adresse de stockage (EVO-129). */
+export async function mockMessageFileUpload(id: string, file: Blob): Promise<void> {
+  if (!isMockMode) return;
+  const { mockUploadMessageFile } = await import('./mock-messaging');
+  await mockUploadMessageFile(id, file);
+}
+
 /** Simulateur seulement : dépôt d'une pièce d'identité réservée sans adresse de stockage (EVO-102), même règle. */
 export async function mockIdentityDocumentUpload(id: string, file: Blob): Promise<void> {
   if (!isMockMode) return;
