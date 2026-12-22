@@ -8255,10 +8255,13 @@
     "/learning/resources": {
       "get": {
         "operationId": "listTeacherResources",
-        "summary": "Ressources du professeur (propriétaire ; administration avec ownerId)",
+        "summary": "Ressources du professeur : les miennes ou celles de mon école (administration avec ownerId)",
         "parameters": [
           {
             "$ref": "#/components/parameters/OwnerIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ResourceScopeQuery"
           }
         ],
         "responses": {
@@ -15655,6 +15658,673 @@
           }
         }
       }
+    },
+    "/classes": {
+      "get": {
+        "operationId": "listClasses",
+        "summary": "Mes classes, ou celles d’une école (EVO-120)",
+        "description": "Élève : ses classes actives ; professeur : ses classes (archivées avec archived=true) ; schoolId : classes de l’école pour ses professeurs et l’administration (403 sinon, 409 école suspendue).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassSchoolQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ClassArchivedQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Classes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createClass",
+        "summary": "Créer une classe (professeur)",
+        "description": "Classe de l’école du professeur s’il en est membre actif, sinon classe personnelle. Élèves : élèves actifs de l’école, ou élèves suivis par le professeur seul ; co-professeurs : professeurs de l’école. Plafonds : 60 élèves, 5 professeurs, 10 classes par élève, 30 par responsable, 200 par école (409). Rejouée avec le même clientId : 200 et la même classe.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe retrouvée (clientId rejoué)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Classe créée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/candidates": {
+      "get": {
+        "operationId": "listClassCandidates",
+        "summary": "Élèves proposés pour une classe, avec leurs niveaux (professeur)",
+        "description": "Périmètre school (élèves actifs de l’école) ou teacher (élèves suivis) ; matches : même niveau visé (target) ou même niveau atteint (reached), ceux qui correspondent d’abord ; niveaux lus chez Apprentissage (null s’il ne répond pas).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassModeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ClassLevelQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ClassCandidateClassQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Élèves possibles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassCandidates"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ClassIdPath"
+        }
+      ],
+      "get": {
+        "operationId": "getClass",
+        "summary": "Fiche d’une classe",
+        "description": "Membres de la classe, principal et professeurs de l’école pour une classe d’école, administration ; une classe archivée disparaît pour ses élèves (404).",
+        "responses": {
+          "200": {
+            "description": "Classe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateClass",
+        "summary": "Renommer, décrire, changer le niveau ou le responsable d’une classe",
+        "description": "Professeurs de la classe, principal, administration. 409 : nom pris, classe archivée, « Le niveau de cette classe suit celui de ses élèves. ».",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe modifiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/members": {
+      "post": {
+        "operationId": "addClassMembers",
+        "summary": "Ajouter des élèves ou des professeurs à une classe (idempotent)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassMembersRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/members/{memberId}/remove": {
+      "post": {
+        "operationId": "removeClassMember",
+        "summary": "Retirer un membre d’une classe (jamais le responsable)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ClassMemberIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/archive": {
+      "post": {
+        "operationId": "archiveClass",
+        "summary": "Archiver une classe (ses membres restent)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe archivée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/restore": {
+      "post": {
+        "operationId": "restoreClass",
+        "summary": "Rétablir une classe archivée",
+        "description": "409 : école supprimée, responsable effacé, nom repris, plafond dépassé.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Classe rétablie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/classmates": {
+      "get": {
+        "operationId": "getClassClassmates",
+        "summary": "Élèves d’une classe et leur progression (Suivi)",
+        "description": "Un élève voit ses camarades en « Prénom I. », sans ceux qui se sont retirés du classement ; le personnel voit tous les élèves, les retirés marqués hidden.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Camarades",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassClassmates"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/classes/{classId}/ranking": {
+      "get": {
+        "operationId": "getClassRanking",
+        "summary": "Classement d’une classe : progression ou points de la semaine (Suivi)",
+        "description": "Sans filtre de niveau ; ex æquo au même rang ; élèves retirés absents (soi toujours présent) ; 409 si l’école a désactivé son classement.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ClassIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/RankingPeriodQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Classement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassRanking"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/resources/{resourceId}/share": {
+      "post": {
+        "operationId": "shareTeacherResource",
+        "summary": "Partager une ressource avec mon école (auteur, EVO-126)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ressource partagée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/resources/{resourceId}/unshare": {
+      "post": {
+        "operationId": "unshareTeacherResource",
+        "summary": "Retirer une ressource du partage (auteur ou principal)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ressource personnelle de son auteur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/resources/{resourceId}/duplicate": {
+      "post": {
+        "operationId": "duplicateTeacherResource",
+        "summary": "Copie personnelle d’une ressource lisible",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Copie créée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/resources/{resourceId}/history": {
+      "get": {
+        "operationId": "getTeacherResourceHistory",
+        "summary": "Historique d’une ressource : versions, auteurs, champs modifiés",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historique",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceHistory"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -16809,6 +17479,88 @@
           ]
         },
         "description": "pending par défaut (les plus anciennes d’abord) ; un autre état ou all : les plus récentes d’abord. 200 demandes au plus."
+      },
+      "ClassIdPath": {
+        "name": "classId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "c1a55000-0000-4000-8000-0000000000a1",
+        "description": "Classe (EVO-120)."
+      },
+      "ClassMemberIdPath": {
+        "name": "memberId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "7d4c0a52-3f0e-4c35-9a59-2a0a1c7e6b10",
+        "description": "Membre de la classe (élève ou professeur)."
+      },
+      "ClassSchoolQuery": {
+        "name": "schoolId",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "description": "Classes de cette école (ses professeurs et l’administration) ; absent : mes classes."
+      },
+      "ClassArchivedQuery": {
+        "name": "archived",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "true",
+            "false"
+          ]
+        },
+        "description": "true : avec les classes archivées (jamais pour un élève)."
+      },
+      "ClassModeQuery": {
+        "name": "mode",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ClassMode"
+        },
+        "description": "target (même niveau visé) ou reached (même niveau atteint)."
+      },
+      "ClassLevelQuery": {
+        "name": "level",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/LevelCode"
+        },
+        "description": "Niveau du critère."
+      },
+      "ClassCandidateClassQuery": {
+        "name": "classId",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "description": "Classe existante (réglages) : ses membres sont écartés et son périmètre s’applique."
+      },
+      "ResourceScopeQuery": {
+        "name": "scope",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "mine",
+            "school"
+          ]
+        },
+        "description": "EVO-126 : mine (par défaut, mes ressources personnelles et celles que j’ai partagées dans mon école actuelle) ou school (ressources de mon école, professeurs actifs de l’école ; 403 sinon)."
       }
     },
     "responses": {
@@ -17077,6 +17829,11 @@
               }
             ],
             "description": "Qualification du professeur (1.37.0, EVO-109) ; absent pour les autres rôles."
+          },
+          "classCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "EVO-120 : classes actives de l’élève ou du professeur (0 sinon) ; « Mes classes » de l’élève dès la première."
           }
         }
       },
@@ -29886,9 +30643,10 @@
           "directory",
           "reminder",
           "feedback",
-          "school"
+          "school",
+          "class"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif). class_* (EVO-120) : class_added (nouveau membre d’une classe), class_level_changed (membres : niveau de la classe changé), class_archived (élèves) ; jamais à l’auteur, aucun avis à un retrait."
       },
       "Notification": {
         "type": "object",
@@ -30014,7 +30772,7 @@
           "muted": {
             "type": "array",
             "uniqueItems": true,
-            "maxItems": 11,
+            "maxItems": 13,
             "items": {
               "$ref": "#/components/schemas/NotificationCategory"
             },
@@ -32380,6 +33138,73 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "schoolId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "EVO-126 : école qui partage la ressource ; null : ressource personnelle."
+          },
+          "shared": {
+            "type": "boolean"
+          },
+          "author": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "description": "Auteur ; « Compte supprimé » après l’effacement de son compte."
+          },
+          "updatedBy": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "À renvoyer au PUT d’une ressource d’école (409 si elle est dépassée)."
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "canArchive": {
+            "type": "boolean"
+          },
+          "canShare": {
+            "type": "boolean",
+            "description": "L’appelant peut partager la ressource ou la retirer du partage."
           }
         }
       },
@@ -32433,6 +33258,15 @@
                 "type": "null"
               }
             ]
+          },
+          "shareWithSchool": {
+            "type": "boolean",
+            "description": "Création (EVO-126) : partagée avec l’école de l’auteur ; vrai par défaut pour un professeur membre d’une école."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Modification : version lue, exigée pour une ressource d’école (400 sans elle, 409 si elle est dépassée)."
           }
         },
         "description": "200 ressources actives et 30 créations par jour au plus (409)."
@@ -42396,6 +43230,840 @@
           }
         },
         "description": "Certificat vérifié d’un professeur de l’annuaire (EVO-109)."
+      },
+      "ClassMode": {
+        "type": "string",
+        "enum": [
+          "target",
+          "reached"
+        ],
+        "description": "target : même niveau visé, niveau fixe ; reached : la classe suit le niveau atteint par la majorité stricte de ses élèves."
+      },
+      "ClassArchiveReason": {
+        "type": "string",
+        "enum": [
+          "manual",
+          "owner_erased",
+          "owner_left",
+          "school_deleted"
+        ]
+      },
+      "ClassSchool": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ClassPerson": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ClassMe": {
+        "type": "object",
+        "required": [
+          "role",
+          "canManage"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "learner",
+              "principal",
+              "school_teacher",
+              "admin"
+            ],
+            "description": "teacher, learner : membres ; principal, school_teacher : principal ou professeur de l’école hors de la classe ; admin."
+          },
+          "canManage": {
+            "type": "boolean",
+            "description": "Professeurs de la classe, principal de l’école, administration."
+          }
+        }
+      },
+      "ClassMember": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "photoUrl",
+          "role",
+          "addedAt"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Un élève voit « Prénom I. » de ses camarades ; le personnel voit le nom complet ; un professeur est toujours nommé en entier."
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "learner"
+            ]
+          },
+          "addedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ClassCandidate": {
+        "type": "object",
+        "required": [
+          "id",
+          "displayName",
+          "photoUrl",
+          "targetLevel",
+          "currentLevel",
+          "matches",
+          "classCount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetLevel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currentLevel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "matches": {
+            "type": "boolean",
+            "description": "L’élève correspond au critère (même niveau visé ou même niveau atteint)."
+          },
+          "classCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Classes actives de l’élève (10 au plus)."
+          }
+        }
+      },
+      "ClassSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "description",
+          "mode",
+          "levelCode",
+          "school",
+          "owner",
+          "learnerCount",
+          "teacherCount",
+          "me",
+          "createdAt",
+          "archivedAt",
+          "archiveReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ClassMode"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "school": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClassSchool"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner": {
+            "$ref": "#/components/schemas/ClassPerson"
+          },
+          "learnerCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "teacherCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "me": {
+            "$ref": "#/components/schemas/ClassMe"
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "archiveReason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClassArchiveReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ClassList": {
+        "type": "object",
+        "required": [
+          "classes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassSummary"
+            }
+          }
+        }
+      },
+      "ClassDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "description",
+          "mode",
+          "levelCode",
+          "levelSince",
+          "languageId",
+          "school",
+          "owner",
+          "teachers",
+          "learners",
+          "me",
+          "suggestions",
+          "createdAt",
+          "archivedAt",
+          "archiveReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ClassMode"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "levelSince": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "languageId": {
+            "$ref": "#/components/schemas/LanguageId"
+          },
+          "school": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClassSchool"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner": {
+            "$ref": "#/components/schemas/ClassPerson"
+          },
+          "teachers": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/ClassMember"
+            }
+          },
+          "learners": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "$ref": "#/components/schemas/ClassMember"
+            }
+          },
+          "me": {
+            "$ref": "#/components/schemas/ClassMe"
+          },
+          "suggestions": {
+            "oneOf": [
+              {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "$ref": "#/components/schemas/ClassCandidate"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Élèves qui correspondent au critère, hors de la classe (gestionnaires d’une classe active) ; null sinon."
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "archiveReason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClassArchiveReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ClassCandidates": {
+        "type": "object",
+        "required": [
+          "scope",
+          "learners",
+          "teachers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "object",
+            "required": [
+              "kind",
+              "schoolId"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "school",
+                  "teacher"
+                ]
+              },
+              "schoolId": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "learners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassCandidate"
+            }
+          },
+          "teachers": {
+            "type": "array",
+            "description": "Professeurs de l’école qui peuvent devenir co-professeurs (vide pour une classe personnelle).",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "displayName",
+                "photoUrl"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClassCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode",
+          "levelCode",
+          "clientId"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60,
+            "description": "Absent : « B1 · objectif » ou « Niveau A2 »."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ClassMode"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "learnerIds": {
+            "type": "array",
+            "maxItems": 60,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          "teacherIds": {
+            "type": "array",
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "description": "Co-professeurs, professeurs de l’école (classe d’école seulement)."
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "ClassUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode",
+            "description": "Classe « par objectif » seulement (409 pour une classe qui suit ses élèves)."
+          },
+          "ownerId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Nouveau responsable : professeur de la classe ou de l’école."
+          }
+        }
+      },
+      "ClassMembersRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "learnerIds": {
+            "type": "array",
+            "maxItems": 60,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          "teacherIds": {
+            "type": "array",
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          }
+        }
+      },
+      "ClassClassmate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "learnerId",
+          "name",
+          "photoUrl",
+          "currentLevel",
+          "targetLevel",
+          "progressPercent",
+          "sessionsDone",
+          "sessionsPlanned",
+          "weekPoints",
+          "me",
+          "hidden"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "« Prénom I. » pour un élève (son propre nom en entier) ; nom complet pour le personnel."
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currentLevel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetLevel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progressPercent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "sessionsDone": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessionsPlanned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "weekPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Élève retiré du classement (vu par le personnel seulement ; les autres élèves ne le voient pas)."
+          }
+        }
+      },
+      "ClassClassmates": {
+        "type": "object",
+        "required": [
+          "classId",
+          "levelCode",
+          "weekStart",
+          "classmates",
+          "teachers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "classId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "classmates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassClassmate"
+            }
+          },
+          "teachers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "photoUrl"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClassRanking": {
+        "type": "object",
+        "required": [
+          "classId",
+          "level",
+          "period",
+          "levels",
+          "weekStart",
+          "hidden",
+          "rows"
+        ],
+        "properties": {
+          "classId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "level": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "progress",
+              "week"
+            ]
+          },
+          "levels": {
+            "type": "array",
+            "maxItems": 0,
+            "items": {
+              "$ref": "#/components/schemas/LevelCode"
+            },
+            "description": "Toujours vide : la classe n’a pas de filtre de niveau."
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankingRow"
+            }
+          }
+        }
+      },
+      "ResourceRevision": {
+        "type": "object",
+        "required": [
+          "version",
+          "editedAt",
+          "editor",
+          "change",
+          "fields"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "editedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "editor": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "created",
+              "edited",
+              "shared",
+              "unshared",
+              "archived",
+              "duplicated"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "title",
+                "instructions",
+                "url",
+                "fileId",
+                "levelCode",
+                "estimatedMinutes"
+              ]
+            }
+          }
+        }
+      },
+      "ResourceHistory": {
+        "type": "object",
+        "required": [
+          "revisions"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "revisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceRevision"
+            }
+          }
+        }
       }
     }
   }

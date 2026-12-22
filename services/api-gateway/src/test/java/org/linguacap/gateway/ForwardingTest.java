@@ -178,7 +178,9 @@ class ForwardingTest {
                     + "|me/school-invitations"
                     // EVO-108 à EVO-111 : certificats, qualification, demandes « Devenir professeur ».
                     + "|me/(certificates|language-certificates|teacher-application)|users/[0-9a-f-]{36}/certificates"
-                    + "|admin/(language-certificates|certificates|teacher-applications)).*")) {
+                    + "|admin/(language-certificates|certificates|teacher-applications)"
+                    // Lot A (EVO-120, EVO-126) : classes (Identités, Suivi).
+                    + "|classes).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -841,6 +843,57 @@ class ForwardingTest {
         assertTrue(Stub.HEADERS.containsKey("/v1/me/ranking"));
         authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/schools/" + RESOURCE_ID + "/classmates")
                 .then().statusCode(404);
+    }
+
+    /** Lot A (EVO-120, EVO-126) : classes, pages d'une classe, ressources d'école ; filtres relayés, jamais le jeton. */
+    @Test
+    void lesRoutesDesClassesSontRelayeesAvecLeursFiltres() {
+        String clazz = "/classes/" + RESOURCE_ID;
+        String resource = "/learning/resources/" + RESOURCE_ID;
+        Map<String, String> relayed = Map.of(
+                "/classes?schoolId=" + SCHOOL_ID + "&archived=true", "/v1/classes",
+                "/classes/candidates?mode=reached&level=B1&classId=" + RESOURCE_ID, "/v1/classes/candidates",
+                clazz + "/ranking?period=week", "/v1" + clazz + "/ranking",
+                "/learning/resources?scope=school", "/v1/learning/resources",
+                "/learning/resources?ownerId=" + USER_ID + "&scope=mine", "/v1/learning/resources");
+        relayed.forEach((url, path) -> {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + url).then().statusCode(200).header("Cache-Control", "no-store");
+            assertEquals(Set.of(url.substring(url.indexOf('?') + 1).split("&")),
+                    Set.of(Stub.HEADERS.get(path).get(":query").split("&")), url);
+            assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
+        });
+        for (String plain : new String[] {"/classes", clazz, clazz + "/classmates", resource + "/history"}) {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + plain).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + plain), plain);
+            assertNull(Stub.HEADERS.get("/v1" + plain).get("authorization"), "aucun jeton vers " + plain);
+        }
+        for (String refused : new String[] {"/classes?archived=yes", "/classes?schoolId=abc",
+                "/classes/candidates?mode=random&level=B1", "/classes/candidates?mode=target&level=b1",
+                clazz + "/ranking?period=month", clazz + "/ranking?level=B1", "/learning/resources?scope=all",
+                clazz + "?learnerId=" + USER_ID, clazz + "/classmates?period=week"}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+            nothingRelayed(refused);
+        }
+        for (String written : new String[] {"/classes", clazz + "/members", clazz + "/members/" + USER_ID + "/remove",
+                clazz + "/archive", clazz + "/restore", resource + "/share", resource + "/unshare", resource + "/duplicate"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + written).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + written), written);
+            assertNull(Stub.HEADERS.get("/v1" + written).get("authorization"), "aucun jeton vers " + written);
+        }
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body("{\"name\":\"Groupe du soir\"}").when().put("/api/v1" + clazz)
+                .then().statusCode(200);
+        assertEquals("PUT", Stub.HEADERS.get("/v1" + clazz).get(":method"));
+        for (String unknown : new String[] {clazz + "/members", clazz + "/archive"}) {
+            authorized().when().get("/api/v1" + unknown).then().statusCode(404);
+        }
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + clazz).then().statusCode(404);
+        authorized().contentType(ContentType.JSON).body("{}").when().put("/api/v1" + clazz + "/ranking").then().statusCode(404);
     }
 
     @Test
