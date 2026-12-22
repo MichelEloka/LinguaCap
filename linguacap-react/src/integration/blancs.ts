@@ -116,7 +116,7 @@ export interface MockSectionState {
   extraMinutes: number; maxPoints?: number | null; passPercent?: number | null; preparationMinutes: number;
 }
 export interface MockOption { id: string; label: string }
-export interface MockQuestion { id: string; prompt: string; options: MockOption[] }
+export interface MockQuestion { id: string; prompt: string; options: MockOption[]; /** EVO-128 : énoncé en allemand. */ promptDe?: string | null }
 export interface MockPlacement {
   assetId: string; assetVersion: number; usage: 'illustration' | 'audio'; alt: string | null; caption: string | null; decorative: boolean;
   questionId: string | null; optionId: string | null;
@@ -125,6 +125,8 @@ export interface MockPlacement {
 export interface MockPart {
   id: string; section: CertificationSection; teil: number; skill?: string; competence: string; mode: 'closed' | 'written' | 'oral';
   title: string; instructions: string; maxPoints: number; questions: MockQuestion[];
+  /** EVO-128 : paragraphes de tête de la consigne en allemand (absents sans version allemande). */
+  instructionsDe?: string | null;
   criteria: { id: string; label: string; maxPoints: number }[]; placements: MockPlacement[];
   /** Sprachbausteine : liste commune (15 mots au plus) ; les questions de la partie y choisissent leur réponse. */
   sharedOptions?: MockOption[];

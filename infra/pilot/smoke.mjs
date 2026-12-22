@@ -1232,6 +1232,9 @@ console.log('Recette des comptes réussie · premier admin, invitations, réémi
 // --- Contenus A1, A2, B1 (et B2) : import, publication, parcours intensif accompagné et parcours autonome (incrément 9) ---
 const { importContent } = await import('../content/import-content.mjs');
 const { availableLevels, loadLevel, loadPlacement } = await import('../content/content-lib.mjs');
+// EVO-128 : forme importée d'une consigne (français dans prompt, allemand dans promptDe).
+const { consigneFields } = await import('../content/consignes-lib.mjs');
+const importedPrompt = (source) => consigneFields('prompt', source.prompt);
 // Cours B, phase 2 : dès que content/de/b2 est construit (génération G2), le B2 est importé et publié comme les autres
 // niveaux ; avant, il reste au catalogue en brouillon et les attentes « B2 non publié » s'appliquent.
 const hasB2 = availableLevels().includes('b2');
@@ -1295,8 +1298,12 @@ for (const activity of b1Missions) {
   assert.ok([4, 5].includes(criteria.length) && criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0) === 20,
     `Mission ${activity.id} : grille de 4 ou 5 critères sur 20 points`);
 }
+// EVO-128 : la convention « allemand [fr] français » des sources est séparée à l'import (prompt français, promptDe allemand).
 for (const activity of b1Document.modules.flatMap((module) => module.activities).filter((item) => item.kind === 'exercise')) {
-  for (const question of activity.questions) assert.ok(question.prompt.includes(' [fr] '), `${activity.id}/${question.id} : énoncé bilingue au catalogue`);
+  for (const question of activity.questions) {
+    assert.ok(question.promptDe && !question.prompt.includes('[fr]') && !question.promptDe.includes('[fr'),
+      `${activity.id}/${question.id} : énoncé bilingue au catalogue (prompt et promptDe, sans marqueur)`);
+  }
 }
 // B2 au format 5 (phase 2) : position 4 après le B1 prérequis, consignes en allemand avec aide française repliée ([fr?],
 // jamais [fr]), missions plus longues (écrit de 1 500 à 3 000 caractères, oral de 120 à 300 s) notées sur grille.
@@ -1325,9 +1332,9 @@ if (hasB2) {
     if (oral) assert.ok(oral.maxSeconds >= 120 && oral.maxSeconds <= 300, `Mission ${activity.id} : oral B2 de ${oral.maxSeconds} s`);
   }
   for (const activity of b2Document.modules.flatMap((module) => module.activities).filter((item) => item.kind === 'exercise')) {
-    for (const question of activity.questions) if (question.prompt.includes(' [fr?] ')) b2FoldedPrompts++;
+    for (const question of activity.questions) if (question.promptDe && !question.prompt.includes('[fr?]')) b2FoldedPrompts++;
   }
-  assert.ok(b2FoldedPrompts > 0, 'Des énoncés B2 portent l’aide française repliée [fr?]');
+  assert.ok(b2FoldedPrompts > 0, 'Des énoncés B2 portent leur version allemande (promptDe), aide française séparée (EVO-128)');
   assert.deepEqual(loadPlacement().tiers.map((tier) => tier.code), ['A1', 'A2', 'B1', 'B2'],
     'Le test de niveau livré avec le B2 a son palier B2 (content/de/placement/placement.json)');
 }
@@ -1971,7 +1978,8 @@ console.log('Recette V4 réussie · corrigé par question sans fuite, quiz refus
 // existe (phase 2, section suivante), sinon il reste au catalogue en brouillon ; le niveau de démonstration C1 de la
 // recette a été retiré à la fin de la section des évaluations.
 const codesOf = (levels) => levels.map((level) => level.code);
-const glossedB1 = (prompt) => prompt.includes(' [fr] ') && !prompt.includes('[fr?]');
+// EVO-128 : énoncé B1 servi en français (prompt) avec sa version allemande (promptDe), sans marqueur.
+const glossedB1 = (question) => Boolean(question.promptDe) && !question.prompt.includes('[fr') && !question.promptDe.includes('[fr');
 
 // 1. Route publique : sans session, niveaux publiés seulement, dans l'ordre des positions, mise en cache cinq minutes.
 const publicResponse = await fetch(`${gateway}/api/v1/public/languages`, { signal: AbortSignal.timeout(12_000) });
@@ -2052,8 +2060,9 @@ for (const module of readerB1.modules) {
     assertNoLeak([served], `Bibliothèque B1 (${item.id})`);
     const source = contentActivities.get(item.id);
     for (const question of served.questions) {
-      assert.equal(question.prompt, source.questions.find((entry) => entry.id === question.id).prompt, `${item.id}/${question.id} : énoncé transmis tel quel`);
-      assert.ok(glossedB1(question.prompt), `${item.id}/${question.id} : consigne allemande et traduction [fr]`);
+      const expected = importedPrompt(source.questions.find((entry) => entry.id === question.id));
+      assert.deepEqual([question.prompt, question.promptDe], [expected.prompt, expected.promptDe], `${item.id}/${question.id} : énoncé transmis tel qu'importé`);
+      assert.ok(glossedB1(question), `${item.id}/${question.id} : consigne allemande et traduction française`);
       glossedPrompts++;
     }
     if (served.kind === 'mission') {
@@ -2105,7 +2114,7 @@ for (const session of b1Plan.sessions) {
   const before = await api(`/learning/sessions/${session.id}`, b1Learner.token);
   if (before.activities.some((activity) => activity.kind === 'assessment')) continue;
   for (const activity of before.activities) {
-    for (const question of activity.questions ?? []) assert.ok(glossedB1(question.prompt), `Séance B1 : ${activity.id}/${question.id} bilingue`);
+    for (const question of activity.questions ?? []) assert.ok(glossedB1(question), `Séance B1 : ${activity.id}/${question.id} bilingue`);
   }
   const worked = await workSession(session.id, b1Learner.token);
   assert.equal(worked.session.status, 'completed', `Séance B1 ${session.id} terminée`);
@@ -2265,10 +2274,11 @@ if (hasB2) {
       assertNoLeak([served], `Bibliothèque B2 (${item.id})`);
       const source = contentActivities.get(item.id);
       for (const question of served.questions) {
-        assert.equal(question.prompt, source.questions.find((entry) => entry.id === question.id).prompt, `${item.id}/${question.id} : énoncé transmis tel quel`);
-        assert.ok(noBesideGloss(question.prompt), `${item.id}/${question.id} : au B2, aide repliée [fr?] et jamais [fr]`);
+        const expected = importedPrompt(source.questions.find((entry) => entry.id === question.id));
+        assert.deepEqual([question.prompt, question.promptDe], [expected.prompt, expected.promptDe], `${item.id}/${question.id} : énoncé transmis tel qu'importé`);
+        assert.ok(noBesideGloss(question.prompt), `${item.id}/${question.id} : au B2, jamais [fr]`);
         servedB2++;
-        if (question.prompt.includes(' [fr?] ')) foldedB2++;
+        if (question.promptDe) foldedB2++;
       }
       if (served.kind === 'mission') {
         const grid = served.mission?.criteria ?? [];
@@ -6152,6 +6162,47 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   console.log('Recette « Devenir professeur » réussie · certificat LinguaKarl B1 exigé, élève majeur, contrôles, une demande à la '
     + 'fois, « À traiter », refus avec motif, nouvelle demande, approbation : professeur B1 (A1, A2), référent, suiveur et '
     + 'parcours d’élève clos, certificats gardés, avis.');
+}
+
+// --- Consignes en allemand, traduisibles (EVO-128) ----------------------------------------------------------------------
+// Langue des consignes de l'élève (réglage général, choix par cours, refus) ; consignes A1 importées avec leur version
+// allemande (dictionnaire content/i18n/consignes-de) au catalogue et dans la bibliothèque ; titres et consignes d'exercice.
+{
+  const reader = await createAccount('consignes', 'learner', teacher.id);
+  localSql(local.container, `update identity.profiles set language_id = 'de' where id = '${reader.id}';`);
+  const route = '/learning/instruction-language';
+  assert.deepEqual(await api(route, reader.token), { general: 'auto', scopes: {} }, 'Langue des consignes : selon le niveau par défaut');
+  assert.deepEqual(await put(route, reader.token, { language: 'de' }), { general: 'de', scopes: {} }, 'Réglage général : allemand');
+  assert.deepEqual(await put(route, reader.token, { scope: 'a1-hallo', language: 'fr' }), { general: 'de', scopes: { 'a1-hallo': 'fr' } },
+    'Choix propre au cours a1-hallo');
+  assert.deepEqual(await put(route, reader.token, { scope: 'exam-a2', language: 'de' }),
+    { general: 'de', scopes: { 'a1-hallo': 'fr', 'exam-a2': 'de' } }, 'Choix propre aux examens A2');
+  assert.deepEqual(await put(route, reader.token, { scope: 'a1-hallo', language: 'auto' }), { general: 'de', scopes: { 'exam-a2': 'de' } },
+    'auto retire le choix du cours');
+  await put(route, reader.token, { scope: 'A1 Hallo', language: 'de' }, 400);
+  await put(route, reader.token, { language: 'en' }, 400);
+  assert.deepEqual(await api(route, reader.token), { general: 'de', scopes: { 'exam-a2': 'de' } }, 'Choix relus sur un autre appareil');
+
+  const a1Document = await api(`/catalogue/versions/${trackA1.versionId}`, staffToken);
+  const a1Activities = a1Document.modules.flatMap((module) => module.activities);
+  const a1Questions = a1Activities.filter((activity) => activity.kind === 'exercise').flatMap((activity) => activity.questions);
+  const germanPrompts = a1Questions.filter((question) => question.promptDe);
+  assert.ok(germanPrompts.length >= a1Questions.length / 2, `Énoncés A1 en allemand : ${germanPrompts.length} sur ${a1Questions.length}`);
+  assert.ok(germanPrompts.every((question) => !question.promptDe.includes('[fr') && question.promptDe !== question.prompt),
+    'Version allemande distincte, sans marqueur');
+  assert.ok(a1Activities.filter((activity) => activity.titleDe).length >= a1Activities.length / 2, 'Titres A1 en allemand');
+  assert.ok(a1Activities.filter((activity) => activity.lesson?.descriptionDe).length >= 50, 'Consignes d’exercices et de missions A1 en allemand');
+  const source = contentA1.modules.flatMap((module) => module.activities)
+    .find((activity) => activity.kind === 'exercise' && activity.questions?.some((question) => importedPrompt(question).promptDe));
+  const served = await api(`/learning/library/${trackA1.versionId}/activities/${source.id}`, reader.token);
+  assertNoLeak([served], `Bibliothèque A1 (${source.id})`);
+  for (const question of served.questions) {
+    const expected = importedPrompt(source.questions.find((entry) => entry.id === question.id));
+    assert.deepEqual([question.prompt, question.promptDe], [expected.prompt, expected.promptDe], `${source.id}/${question.id} : énoncé et version allemande`);
+  }
+  assert.ok(served.titleDe && served.lesson?.descriptionDe, `${source.id} : titre et consigne en allemand dans la bibliothèque`);
+  console.log(`Recette des consignes en allemand réussie · langue des consignes (selon le niveau, réglage général, choix par cours, `
+    + `retrait, refus), ${germanPrompts.length} énoncés A1 en allemand au catalogue, titres et consignes d’exercices, bibliothèque.`);
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------

@@ -16,6 +16,7 @@ import {
   type ExerciseState, type ExerciseSubmitRequest, type QuestionView,
 } from '../../integration/v4';
 import { FrenchHelpSwitch, hasFoldedHelp } from './bilingual';
+import { ConsigneText } from './consignes';
 import { LessonContent } from './LessonContent';
 import type { ActivityDetail, Grade } from './LearnerSession';
 import { MediaPlacement, MediaSequence, Transcript } from './study-media';
@@ -225,7 +226,7 @@ export function ExerciseActivity({ activity, sessionId, token, grade, onRenew, o
   function renderQuestion(question: QuestionView, index: number) {
     const answer = answers[question.id];
     const frame = {
-      index, prompt: question.prompt, answered: isAnswered(question, answer), locked: completed,
+      index, prompt: question.prompt, promptDe: question.promptDe, answered: isAnswered(question, answer), locked: completed,
       missing: missing.includes(question.id), missingText: missingTexts[question.type],
       cardRef: (node: HTMLFieldSetElement | null) => { cards.current[question.id] = node; },
       tag: questionTypeLabels[question.type], media: media(question.id),
@@ -233,7 +234,7 @@ export function ExerciseActivity({ activity, sessionId, token, grade, onRenew, o
     switch (question.type) {
       case 'choice':
         return (
-          <QuestionCard key={question.id} index={index} prompt={question.prompt} name={question.id} options={question.options}
+          <QuestionCard key={question.id} index={index} prompt={question.prompt} promptDe={question.promptDe} name={question.id} options={question.options}
             value={answer && 'choice' in answer ? answer.choice : undefined} onChoose={(optionId) => update(question.id, { choice: optionId })}
             locked={completed} missing={frame.missing} cardRef={frame.cardRef} media={frame.media}
             extras={(optionId) => {
@@ -285,7 +286,9 @@ export function ExerciseActivity({ activity, sessionId, token, grade, onRenew, o
   const reviewReady = Boolean(result);
   return (
     <form className="study-body sx-exercise" onSubmit={submit} noValidate>
-      {activity.lesson?.description && <LessonContent text={activity.lesson.description} anchors />}
+      {activity.lesson?.description && (
+        <ConsigneText fr={activity.lesson.description} de={activity.lesson.descriptionDe} render={(text) => <LessonContent text={text} anchors />} />
+      )}
       {helpSwitch && <FrenchHelpSwitch />}
       <MediaSequence placements={activityPlacements(activity)} onRenew={onRenew} renderAudio={follow.renderAudio}
         after={!showResult && activity.transcript && !follow.transcript ? <Transcript text={activity.transcript} /> : undefined} />

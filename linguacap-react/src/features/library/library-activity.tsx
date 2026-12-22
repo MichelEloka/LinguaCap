@@ -17,6 +17,7 @@ import { ExerciseActivity, LessonActivity, MissionActivity, type ActivityDetail,
 import { errorText } from '../onboarding/onboarding-kit';
 import { activityHref, scorePercent } from './LibraryPage';
 import { QuestionAnchorsProvider, QuestionModeButton } from '../exchanges/QuestionAnchors';
+import { ConsigneChoice, ConsigneLanguageProvider, useConsigneScope } from '../pilot/consignes';
 import '../pilot/learner-session.css';
 import './library.css';
 
@@ -48,6 +49,8 @@ export function LibraryReader({ token, versionId, activityId, context = 'library
   const [round, setRound] = useState(0);
   const [lessonDone, setLessonDone] = useState(false);
   const [missionSent, setMissionSent] = useState(false);
+  // Langue des consignes (EVO-128) : choix du module (cours ou série), sinon réglage du profil ou défaut du niveau.
+  const consigne = useConsigneScope(token, activity?.moduleId ?? null, activity?.levelCode);
 
   useEffect(() => {
     let active = true;
@@ -99,7 +102,7 @@ export function LibraryReader({ token, versionId, activityId, context = 'library
   const mission = activity.kind === 'mission';
   const exercise = !mission && activity.kind !== 'lesson' && activity.kind !== 'review' && activity.questions.length > 0;
   const detail: ActivityDetail = {
-    id: activity.id, kind: activity.kind, title: activity.title, estimatedMinutes: activity.estimatedMinutes,
+    id: activity.id, kind: activity.kind, title: activity.title, titleDe: activity.titleDe ?? null, estimatedMinutes: activity.estimatedMinutes,
     status: (exercise && grade) || (!exercise && !mission && lessonDone) || (mission && missionSent) ? 'completed' : 'todo', state: {}, attemptId: null,
     lesson: activity.lesson, transcript: activity.transcript, questions: activity.questions, placements: activity.placements,
     mission: activity.mission ?? null, contentVersionId: activity.trackVersionId, contentActivityId: activity.id,
@@ -133,12 +136,16 @@ export function LibraryReader({ token, versionId, activityId, context = 'library
               {last && <Badge tone={scorePercent(last) >= 70 ? 'green' : 'amber'}>Dernier score {last.correct}/{last.total}</Badge>}
               {toReview && <Badge tone="violet"><Flag size={12} aria-hidden="true" /> À revoir</Badge>}
             </div>
-            <h1 id="library-activity-title">{activity.title}</h1>
+            {consigne.language === 'de' && activity.titleDe
+              ? <h1 id="library-activity-title" lang="de">{activity.titleDe}</h1>
+              : <h1 id="library-activity-title">{activity.title}</h1>}
             <p className="study-head-due"><BookOpen size={15} aria-hidden="true" /> {activity.moduleTitle} · {kindName(activity.kind)} · environ {activity.estimatedMinutes} min</p>
           </div>
         </div>
+        <ConsigneChoice state={consigne} label={practice ? 'cette série' : 'ce cours'} />
       </header>
 
+      <ConsigneLanguageProvider language={consigne.language}>
       <div className="study-layout">
         {module ? (
           <nav className="study-rail" aria-label="Activités du module">
@@ -207,6 +214,7 @@ export function LibraryReader({ token, versionId, activityId, context = 'library
           </nav>}
         </div>
       </div>
+      </ConsigneLanguageProvider>
     </div>
     </QuestionAnchorsProvider>
   );

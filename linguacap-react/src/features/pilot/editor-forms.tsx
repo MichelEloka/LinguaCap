@@ -40,14 +40,18 @@ export interface DraftOption { id: string; label: string; correct: boolean; feed
 export interface DraftQuestion {
   id: string; prompt: string; moduleRef: string | null; options: DraftOption[];
   type?: QuestionType | null; explanation?: string | null; spec?: QuestionSpec | null;
+  /** EVO-128 : consigne en allemand, montrée avec « Traduire » quand l'élève a choisi l'allemand (absente : français seul). */
+  promptDe?: string | null;
 }
 export interface DraftPlacement {
   assetId: string; assetVersion: number; usage: 'illustration' | 'audio'; alt: string | null; caption: string | null;
   transcriptVisibility: 'on_demand' | 'after_answer' | 'hidden'; decorative: boolean; questionId: string | null; optionId: string | null;
 }
-export interface DraftLesson { title: string; description: string; transcript: string | null }
+export interface DraftLesson { title: string; description: string; transcript: string | null; descriptionDe?: string | null }
 export interface DraftActivity {
   id: string; kind: Kind; title: string; estimatedMinutes: number; competences: Competence[];
+  /** EVO-128 : titre en allemand (facultatif). */
+  titleDe?: string | null;
   lesson: DraftLesson | null; questions: DraftQuestion[]; placements: DraftPlacement[];
   /** V4 : définition de la mission (null hors mission). */
   mission?: MissionDefinition | null;
@@ -667,6 +671,9 @@ export function QuestionsEditor({ questions, onChange, moduleRefs, path, typed =
                 placeholder={type === 'choice' ? undefined : type === 'fill' ? 'Complétez avec le connecteur qui convient.' : type === 'order' ? 'Remettez les mots dans l’ordre.'
                   : type === 'match' ? 'Associez chaque verbe à sa construction.' : type === 'dictation' ? 'Écoutez et écrivez la phrase.' : 'Écoutez, puis répétez à voix haute.'}
                 onChange={(event) => update({ prompt: event.target.value })} /><MarkerHelp value={question.prompt} /></label>
+              <label data-path={`${at}.promptDe`}>Consigne en allemand <small className="ed-help">facultatif : montrée avec « Traduire » quand l’élève choisit l’allemand</small>
+                <textarea rows={2} maxLength={500} lang="de" value={question.promptDe ?? ''}
+                  onChange={(event) => update({ promptDe: event.target.value.trim() ? event.target.value : null })} /></label>
               {moduleRefs && (
                 <label data-path={`${at}.moduleRef`}>Module évalué<select value={question.moduleRef ?? ''} onChange={(event) => update({ moduleRef: event.target.value || null })}>
                   <option value="">À choisir</option>

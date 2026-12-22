@@ -4480,6 +4480,57 @@
       ],
       "expected": "La carte affiche « Merci pour votre réponse ! » ; « Pas cette fois » la retire sans rien enregistrer. Dans les deux cas, elle ne revient pas avant trois mois.",
       "condition": "Compte ouvert depuis plus de 14 jours, pas de réponse depuis 90 jours"
+    },
+    {
+      "id": "learner.seance.consignes-choix",
+      "area": "seance",
+      "title": "Choisir la langue des consignes au début d’un cours",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une séance d’un module jamais commencé.",
+        "Lire le bandeau « Dans quelle langue voulez-vous les consignes de ce cours ? » (A1 : en français par défaut ; A2 et plus : en allemand).",
+        "Cliquer « Consignes en allemand », puis ouvrir une autre séance du même module."
+      ],
+      "expected": "Les énoncés, les titres et les consignes des exercices passent en allemand ; le choix est gardé pour ce module (bandeau discret « Consignes de ce cours »), aussi sur un autre appareil.",
+      "condition": "Élève avec un parcours"
+    },
+    {
+      "id": "learner.seance.consignes-traduire",
+      "area": "seance",
+      "title": "Faire traduire une consigne en allemand",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Dans une séance aux consignes en allemand, ouvrir un exercice.",
+        "Sous un énoncé, cliquer « Traduire », puis le recliquer.",
+        "Cliquer « Consignes en français » en haut de la séance."
+      ],
+      "expected": "La version française s’affiche sous l’énoncé allemand, sans quitter l’exercice, puis se replie. En français, les consignes sont affichées en français, sans bouton « Traduire ». Une consigne sans version allemande reste en français.",
+      "condition": "Séance avec un exercice"
+    },
+    {
+      "id": "learner.exercices.consignes",
+      "area": "exercices",
+      "title": "Consignes en allemand dans l’entraînement et les examens",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir une série d’entraînement, un examen blanc ou un examen de passage.",
+        "Choisir « Consignes en allemand » dans le bandeau.",
+        "Cliquer « Traduire » sous une consigne de partie ou un énoncé."
+      ],
+      "expected": "Les consignes s’affichent en allemand avec « Traduire » ; les énoncés déjà en allemand (format du certificat) ne sont pas doublés ; les textes à lire restent tels quels.",
+      "condition": "Niveau avec des séries ou des examens"
+    },
+    {
+      "id": "learner.profil.consignes",
+      "area": "profil",
+      "title": "Régler la langue des consignes dans le profil",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir « Mon profil », onglet des préférences.",
+        "Dans « Langue des consignes », choisir « Toujours en allemand ».",
+        "Ouvrir une séance d’un module où vous n’avez rien choisi."
+      ],
+      "expected": "Le réglage est enregistré ; les cours sans choix propre suivent ce réglage (« Selon le niveau » : A1 en français, A2 et plus en allemand). « Appliquer ce réglage à tous les cours » efface les choix propres."
     }
   ]
 }

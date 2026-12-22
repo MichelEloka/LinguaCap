@@ -26,6 +26,7 @@ import type { QuestionReview } from '../../integration/v4';
 import { LessonContent } from '../pilot/LessonContent';
 import { CriterionControl } from '../pilot/exams-grading';
 import { clock, TimedSectionRunner, useCountdown } from '../pilot/exams-passage';
+import { ConsigneChoice, ConsigneLanguageProvider, useConsigneScope } from '../pilot/consignes';
 import { countWords, ProductionText, passageSections, type ExamView } from '../pilot/exams-shared';
 import { ReviewCard } from '../pilot/study-review';
 import { EmptyScene } from '../pilot/learner-common';
@@ -532,6 +533,8 @@ export function MockExamPage({ token }: { token: string }) {
   const shownId = useRef<string | null>(null);
   const readVersion = useRef(0);
   shownId.current = mock?.id ?? null;
+  // Langue des consignes (EVO-128) : choix propre aux examens blancs du niveau, sinon profil ou défaut du niveau.
+  const consigne = useConsigneScope(token, level ? `mock-${level.toLowerCase()}` : null, level);
 
   useEffect(() => {
     if (!attemptId) { setMock(null); return undefined; }
@@ -661,9 +664,14 @@ export function MockExamPage({ token }: { token: string }) {
         {preparing ? (
           <PrepScreen mock={mock} section={running} onReady={() => { try { window.sessionStorage.setItem(prepKey(mock.id), '1'); } catch { /* stockage indisponible */ } setPrepReady(true); }} />
         ) : section ? (
-          <TimedSectionRunner key={`${running.section}-${running.deadline}`} token={token} exam={examView} section={section} mock
-            examLabel={`${MOCK_NAME} ${chip}`} onExam={onExam} onClosed={onClosed} onReload={reload}
-            asideExtra={<button type="button" className="btn btn-ghost btn-sm mk-abandon" onClick={() => setAbandoning(true)}><LogOut size={15} aria-hidden="true" /> Abandonner l’examen blanc</button>} />
+          <>
+            <ConsigneChoice state={consigne} label="cet examen blanc" />
+            <ConsigneLanguageProvider language={consigne.language}>
+              <TimedSectionRunner key={`${running.section}-${running.deadline}`} token={token} exam={examView} section={section} mock
+                examLabel={`${MOCK_NAME} ${chip}`} onExam={onExam} onClosed={onClosed} onReload={reload}
+                asideExtra={<button type="button" className="btn btn-ghost btn-sm mk-abandon" onClick={() => setAbandoning(true)}><LogOut size={15} aria-hidden="true" /> Abandonner l’examen blanc</button>} />
+            </ConsigneLanguageProvider>
+          </>
         ) : null}
         <MockMention format={format} />
         {abandoning && <AbandonDialog busy={busy} onConfirm={() => void abandon()} onClose={() => setAbandoning(false)} />}

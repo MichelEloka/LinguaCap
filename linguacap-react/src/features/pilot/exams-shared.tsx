@@ -19,15 +19,18 @@ import { Badge, EmptyState, type BadgeTone } from '../../components/ui';
 import { AudioPlayer, Card, ProgressRing, Timeline, type TimelineEntry } from '../../design/kit';
 import { CertificateEquivalences } from '../../components/CertificateEquivalences';
 import type { LevelCertificate } from '../../integration/languages';
-import { BilingualText } from './bilingual';
+import { Consigne } from './consignes';
 
 export type ExamKind = 'midterm' | 'final';
 export type Mode = 'closed' | 'written' | 'oral';
 export interface ExamOption { id: string; label: string }
-export interface ExamQuestion { id: string; prompt: string; options: ExamOption[] }
+/** promptDe (EVO-128) : énoncé en allemand, absent sans version allemande. */
+export interface ExamQuestion { id: string; prompt: string; promptDe?: string | null; options: ExamOption[] }
 export interface ExamPlacement { assetId: string; assetVersion: number; usage: 'illustration' | 'audio'; alt: string | null; caption: string | null; decorative: boolean; questionId: string | null; optionId: string | null }
 export interface ExamPart {
   id: string; competence: string; mode: Mode; title: string; instructions: string;
+  /** EVO-128 : paragraphes de tête de la consigne en allemand (absents sans version allemande). */
+  instructionsDe?: string | null;
   questions: ExamQuestion[]; criteria: { id: string; label: string; maxPoints: number }[]; placements: ExamPlacement[];
   /** Examen de passage : épreuve, numéro de partie (« Teil 2 ») et points de la partie. */
   section?: CertificationSection; teil?: number; maxPoints?: number;
@@ -286,7 +289,7 @@ export function QuestionCard({ part, exam, index, onAnswer, media }: {
   return (
     <div className={`ev-question${chosen ? ' is-answered' : ''}`}>
       <fieldset>
-        <legend><span className="ev-q-head"><span className="ev-q-num">{index + 1}</span><span className="ev-q-prompt"><BilingualText text={question.prompt} /></span></span></legend>
+        <legend><span className="ev-q-head"><span className="ev-q-num">{index + 1}</span><span className="ev-q-prompt"><Consigne fr={question.prompt} de={question.promptDe} /></span></span></legend>
         {media ? media(question.id) : <ExamMedia part={part} exam={exam} questionId={question.id} />}
         <div className="ev-choices">
           {question.options.map((option, position) => {
@@ -338,7 +341,7 @@ export function WordBankPart({ part, exam, onAnswer }: { part: ExamPart; exam: E
           const id = `${part.id}-${question.id}`;
           return (
             <li key={question.id} className={`ev-gap${value ? ' is-answered' : ''}`}>
-              <label htmlFor={id}><span className="ev-q-num">{index + 1}</span><span className="ev-gap-prompt"><BilingualText text={question.prompt} /></span></label>
+              <label htmlFor={id}><span className="ev-q-num">{index + 1}</span><span className="ev-gap-prompt"><Consigne fr={question.prompt} de={question.promptDe} /></span></label>
               <select id={id} lang="de" value={value} onChange={(event) => onAnswer(question.id, event.target.value)}>
                 <option value="">Choisir un mot…</option>
                 {options.map((option, position) => {
@@ -405,7 +408,7 @@ export function ClosedAnswers({ part, exam }: { part: ExamPart; exam: ExamView }
         return (
           <li key={question.id}>
             <span className="ev-q-num" aria-hidden="true">{index + 1}</span>
-            <div><p><BilingualText text={question.prompt} /></p>{chosen ? <strong>{chosen.label}</strong> : <em>Sans réponse</em>}</div>
+            <div><p><Consigne fr={question.prompt} de={question.promptDe} /></p>{chosen ? <strong>{chosen.label}</strong> : <em>Sans réponse</em>}</div>
           </li>
         );
       })}

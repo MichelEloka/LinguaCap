@@ -35,23 +35,28 @@ export function questionTypeOf(question: { type?: string | null }): QuestionType
 /** Élément affiché d'une question : choix, jeton (`order`) ou élément à associer (`match`). Ids opaques. */
 export interface QuestionItem { id: string; text: string }
 
+/**
+ * Consigne en allemand (EVO-128) : `promptDe` (énoncé), absent sans version allemande ; `prompt` reste le français.
+ * Affichée selon la langue des consignes du cours (consignes.tsx).
+ */
+export interface GermanPrompt { promptDe?: string | null }
 /** Choix unique (clé `text` conservée). */
-export interface ChoiceQuestionView { id: string; type: 'choice'; prompt: string; options: QuestionItem[] }
-/** Trou d'un texte à compléter : `size` = largeur conseillée en caractères. */
-export interface FillBlankView { id: string; size: number; hint: string | null }
+export interface ChoiceQuestionView extends GermanPrompt { id: string; type: 'choice'; prompt: string; options: QuestionItem[] }
+/** Trou d'un texte à compléter : `size` = largeur conseillée en caractères ; `hintDe` : indice en allemand (EVO-128). */
+export interface FillBlankView { id: string; size: number; hint: string | null; hintDe?: string | null }
 /** Texte à trous : chaque trou apparaît dans `text` sous la forme `[[id]]` (voir `fillSegments`). */
-export interface FillQuestionView { id: string; type: 'fill'; prompt: string; text: string; blanks: FillBlankView[] }
+export interface FillQuestionView extends GermanPrompt { id: string; type: 'fill'; prompt: string; text: string; blanks: FillBlankView[] }
 /**
  * Phrase à remettre en ordre. Jetons d'id opaque (`k` + 6 caractères hexadécimaux), dans un ordre déterministe qui
  * n'est jamais une solution.
  */
-export interface OrderQuestionView { id: string; type: 'order'; prompt: string; tokens: QuestionItem[] }
+export interface OrderQuestionView extends GermanPrompt { id: string; type: 'order'; prompt: string; tokens: QuestionItem[] }
 /** Associer chaque élément de gauche à un élément de droite (ids opaques, `right` jamais dans l'ordre de la solution). */
-export interface MatchQuestionView { id: string; type: 'match'; prompt: string; left: QuestionItem[]; right: QuestionItem[] }
+export interface MatchQuestionView extends GermanPrompt { id: string; type: 'match'; prompt: string; left: QuestionItem[]; right: QuestionItem[] }
 /** Dictée : le son est un support de la question (`questionId`) ; `wordCount` seulement si le contenu l'affiche. */
-export interface DictationQuestionView { id: string; type: 'dictation'; prompt: string; wordCount: number | null }
+export interface DictationQuestionView extends GermanPrompt { id: string; type: 'dictation'; prompt: string; wordCount: number | null }
 /** Répétition orale : phrase modèle (son de question disponible à la demande) et seuil de réussite (50 à 100). */
-export interface SpeakQuestionView { id: string; type: 'speak'; prompt: string; text: string; threshold: number }
+export interface SpeakQuestionView extends GermanPrompt { id: string; type: 'speak'; prompt: string; text: string; threshold: number }
 
 /** Question telle que la voit l'élève (séance, bibliothèque, aperçu). */
 export type QuestionView =
@@ -280,12 +285,12 @@ export const speechFallbackLabel = 'Enregistrer pour mon professeur';
  * Partie orale : enregistrement de 30 à 300 secondes (arrêt automatique côté navigateur). Fourchettes conseillées par
  * niveau (contrôle des contenus) : A1-A2 30 à 120 s, B1 90 à 180 s, B2 120 à 300 s.
  */
-export interface MissionOral { prompt: string; maxSeconds: number }
+export interface MissionOral { prompt: string; maxSeconds: number; /** Consigne en allemand (EVO-128). */ promptDe?: string | null }
 /**
  * Partie écrite : `maxChars` de 200 à 3 000, `minWords` de 0 à 400. Fourchettes conseillées par niveau : A1-A2
  * 200 à 1 500 caractères et 0 à 200 mots, B1 1 000 à 1 500 et 40 à 120, B2 1 500 à 3 000 et 100 à 220.
  */
-export interface MissionWritten { prompt: string; maxChars: number; minWords: number }
+export interface MissionWritten { prompt: string; maxChars: number; minWords: number; /** Consigne en allemand (EVO-128). */ promptDe?: string | null }
 /**
  * Critère de la grille d'une mission, noté par le correcteur de 0 à `maxPoints` : identifiant unique au format `ID`
  * (`aufgabe`, `kohaerenz`…), libellé de 3 à 200 caractères (peut porter ` [fr] ` ou ` [fr?] `), `maxPoints` de 1 à 20.
@@ -305,12 +310,16 @@ export interface MissionDefinition {
   criteria?: MissionCriterion[];
 }
 /** Définition figée dans une remise : la consigne (`description`) en plus, et la grille telle qu'à l'ouverture. */
-export interface MissionSnapshot extends MissionDefinition { description: string }
+export interface MissionSnapshot extends MissionDefinition {
+  description: string;
+  /** EVO-128 : paragraphes de tête de la situation et titre, en allemand (absents sans version allemande). */
+  descriptionDe?: string | null; titleDe?: string | null;
+}
 /**
  * Définition servie avec l'activité (`ActivityDetail.mission`, `LibraryActivity.mission`) : Apprentissage y joint la
  * consigne (`description`, aussi dans `lesson.description`) et recopie la grille, visible avant la remise.
  */
-export interface ServedMission extends MissionDefinition { description?: string }
+export interface ServedMission extends MissionDefinition { description?: string; descriptionDe?: string | null }
 
 export type MissionStatus = 'draft' | 'submitted' | 'sent' | 'reviewed';
 export type MissionDecision = 'validated' | 'to_redo';

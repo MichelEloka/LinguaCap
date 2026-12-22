@@ -24,6 +24,7 @@ import { IdentityPanel } from '../minors/IdentityPanel';
 import { MyCertificatesPanel } from '../certificates/MyCertificatesPanel';
 import { TeacherReviewsPanel } from '../directory/teacher-reviews';
 import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCard';
+import { InstructionLanguageCard } from '../pilot/consignes';
 import './profile.css';
 import { useLiveSignal } from '../../integration/live';
 import { RankingPreference } from '../school/RankingPreference';
@@ -357,6 +358,7 @@ function PreferencesPanel({ me, token, onChange }: { me: ProfileV2; token: strin
         <LocalePicker value={language} busy={saving} onChange={(locale) => void chooseLanguage(locale)} />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
       </Card>
+      {me.role === 'learner' && <InstructionLanguageCard token={token} />}
       <Card title="Apparence" icon={<Palette size={18} />}
         description="Thème clair ou sombre. « Comme l’appareil » suit le réglage de votre téléphone ou de votre ordinateur ; le choix vaut pour ce navigateur.">
         <ThemePicker />

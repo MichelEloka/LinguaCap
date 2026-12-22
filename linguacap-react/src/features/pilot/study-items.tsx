@@ -11,6 +11,7 @@ import {
   countWords, exerciseLimits, fillSegments, type DictationAnswer, type DictationQuestionView, type ExerciseAnswer, type FillAnswer,
   type FillQuestionView, type MatchAnswer, type MatchQuestionView, type OrderAnswer, type OrderQuestionView, type QuestionView,
 } from '../../integration/v4';
+import { useConsigneText } from './consignes';
 import { GermanKeyboardScope } from './german-keys';
 import './study-exercise.css';
 
@@ -96,6 +97,8 @@ export function FillField({ question, value, onChange, locked = false }: {
   const specs = useMemo(() => new Map(question.blanks.map((blank) => [blank.id, blank])), [question.blanks]);
   const order = segments.flatMap((segment) => (segment.kind === 'blank' ? [segment.id] : []));
   const values = value?.blanks ?? {};
+  // Indice dans la langue des consignes du cours (EVO-128) : l'allemand s'il existe et que l'élève l'a choisi.
+  const consigne = useConsigneText();
   return (
     <GermanKeyboardScope disabled={locked} className="sx-fill-scope">
       <p className="sx-fill" lang="de">
@@ -109,15 +112,16 @@ export function FillField({ question, value, onChange, locked = false }: {
           const number = order.indexOf(segment.id) + 1;
           const text = values[segment.id] ?? '';
           const width = Math.max(Math.min(Math.max(spec?.size ?? 6, 3), 18), text.length);
+          const hint = spec?.hint ? consigne(spec.hint, spec.hintDe) : null;
           return (
             <span key={index} className={`sx-blank${text.trim() ? ' is-filled' : ''}`}>
               <input type="text" className="sx-blank-input" value={text} disabled={locked} maxLength={exerciseLimits.blankChars}
-                aria-label={`Trou ${number}${order.length > 1 ? ` sur ${order.length}` : ''}${spec?.hint ? `, indice : ${spec.hint}` : ''}`}
+                aria-label={`Trou ${number}${order.length > 1 ? ` sur ${order.length}` : ''}${hint ? `, indice : ${hint}` : ''}`}
                 style={{ width: `calc(${width}ch + 1.4rem)` }}
                 autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} enterKeyHint={number < order.length ? 'next' : 'done'}
                 onChange={(event) => onChange({ blanks: { ...values, [segment.id]: event.target.value } })}
                 onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); focusNextField(event.currentTarget); } }} />
-              {spec?.hint && <span className="sx-blank-hint" aria-hidden="true">{spec.hint}</span>}
+              {hint && <span className="sx-blank-hint" aria-hidden="true" title={hint !== spec?.hint ? spec?.hint ?? undefined : undefined}>{hint}</span>}
             </span>
           );
         })}
