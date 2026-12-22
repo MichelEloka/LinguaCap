@@ -227,7 +227,8 @@ const learnerToken = await followInvitation(email);
   // Refus : compte effacé aussitôt, invitation retirée de la liste du professeur, décision émise pour son avis.
   const refusedEmail = `eleve-refuse-${suffix}@example.org`;
   const refusedInvite = await post('/invitations', teacher.token, { email: refusedEmail, displayName: 'Élève refusé', role: 'learner' }, 201);
-  await followInvitation(refusedEmail);
+  // Le compte invité naît à sa première ouverture de l'appli (comme pour l'élève validé ci-dessus) : /me d'abord.
+  await api('/me', await followInvitation(refusedEmail));
   const refusedReview = await invitedSignup(refusedEmail);
   assert.ok(refusedReview, 'Second compte invité dans les demandes');
   await post(`/admin/signups/${refusedReview.id}/reject`, admin.token, {}, 400);
@@ -5912,7 +5913,8 @@ const v6School = async (principal, label) => {
     update tracking.presence set active_at = null where user_id = '${admin.id}';`);
   const pushEmail = `eleve-push-${suffix}@example.org`;
   await post('/invitations', teacher.token, { email: pushEmail, displayName: 'Élève push', role: 'learner' }, 201);
-  await followInvitation(pushEmail);
+  // Le compte invité naît à sa première ouverture de l'appli : /me d'abord, puis l'annonce de la demande.
+  await api('/me', await followInvitation(pushEmail));
   await runJob('notifications');
   const announced = Number(localQuery(local.container, `select
     (select count(*) from tracking.push_queue where recipient_id = '${admin.id}' and kind = 'todo_signups')
