@@ -13827,5 +13827,9 @@
  "Choisir un fichier audio": "Choose an audio file",
  "MP3, OGG, WAV, WebM ou M4A · 750 Ko au plus.": "MP3, OGG, WAV, WebM or M4A · 750 KB at most.",
  "JPEG, PNG ou WebP · 750 Ko au plus.": "JPEG, PNG or WebP · 750 KB at most.",
- "Lu par les lecteurs d’écran à la place de l’image.": "Read by screen readers instead of the image."
+ "Lu par les lecteurs d’écran à la place de l’image.": "Read by screen readers instead of the image.",
+ "Réservé à l’équipe.": "Team only.",
+ "Un mot pour {0}": "A word for {0}",
+ "Le commentaire ne doit pas dépasser {0} caractères.": "The comment must not exceed {0} characters.",
+ "Gardé par l’administration.": "Kept by the administration."
 }

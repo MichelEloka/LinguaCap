@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState, PageHeading, type BadgeTone } from '../../components/ui';
 import { Avatar, Callout, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
+import { RadioList, SubmitButton, TextAreaField } from '../../design/kit-form';
 import { languageName } from '../../domain/languages';
 import { requestApi } from '../../integration/api';
 import {
@@ -161,29 +162,17 @@ function DeclineDrawer({ request, onClose, onDone, token }: { request: TeacherRe
     <Drawer title="Refuser la demande" description={`De ${name} : le motif lui sera communiqué.`} onClose={onClose}
       footer={<div className="dir-sheet-foot">
         <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>Annuler</button>
-        <button type="button" className="btn btn-danger" onClick={() => void submit()} disabled={busy || tooLong}>{busy ? 'Envoi…' : 'Refuser la demande'}</button>
+        <SubmitButton type="button" variant="danger" onClick={() => void submit()} busy={busy} busyLabel="Envoi…" disabled={tooLong}>Refuser la demande</SubmitButton>
       </div>}>
       <div className="dir-form">
-        <fieldset className="dir-reasons">
-          <legend>Motif</legend>
-          {(Object.keys(declineReasonLabels) as DeclineReason[]).map((value) => (
-            <label key={value} className="dir-reason">
-              <input type="radio" name="decline-reason" value={value} checked={reason === value} onChange={() => { setReason(value); setError(''); }} />
-              {declineReasonLabels[value]}
-            </label>
-          ))}
-        </fieldset>
-        <div className="dir-field">
-          <label htmlFor={messageId}>Un mot pour {name} <span className="dir-optional">facultatif</span></label>
-          <textarea id={messageId} rows={4} value={message} maxLength={directoryLimits.declineMessage + 50} onChange={(event) => setMessage(event.target.value)}
-            aria-invalid={tooLong} placeholder="Par exemple : je serai de nouveau disponible en février." />
-          <div className="dir-field-foot">
-            <small className={tooLong ? 'pf-field-error' : undefined}>
-              {tooLong ? `Le message ne doit pas dépasser ${directoryLimits.declineMessage} caractères.` : 'L’élève pourra ensuite choisir un autre professeur.'}
-            </small>
-            <span className={`dir-counter${length > directoryLimits.declineMessage - 30 ? ' is-near' : ''}`} aria-hidden="true">{length} / {directoryLimits.declineMessage}</span>
-          </div>
-        </div>
+        <RadioList legend="Motif" name="decline-reason" value={reason}
+          options={(Object.keys(declineReasonLabels) as DeclineReason[]).map((value) => ({ value, label: declineReasonLabels[value] }))}
+          onChange={(value) => { setReason(value); setError(''); }} />
+        <TextAreaField label={`Un mot pour ${name}`} optional id={messageId} rows={4} value={message} maxLength={directoryLimits.declineMessage + 50}
+          onChange={(event) => setMessage(event.target.value)} counter={{ value: length, max: directoryLimits.declineMessage }}
+          error={tooLong ? `Le message ne doit pas dépasser ${directoryLimits.declineMessage} caractères.` : undefined}
+          hint={tooLong ? undefined : 'L’élève pourra ensuite choisir un autre professeur.'}
+          placeholder="Par exemple : je serai de nouveau disponible en février." />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
       </div>
     </Drawer>

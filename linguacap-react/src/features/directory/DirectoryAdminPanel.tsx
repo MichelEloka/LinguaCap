@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { Eye, EyeOff, Inbox, ShieldAlert, TriangleAlert, Users } from 'lucide-react';
 import { Badge } from '../../components/ui';
 import { Callout, Skeleton, useToast } from '../../design/kit';
+import { SubmitButton, TextAreaField } from '../../design/kit-form';
 import { requestApi } from '../../integration/api';
 import {
   directoryLimits, directoryReasonLabels, parseDirectoryCard, parseRequestList, type DirectoryCardView, type DirectoryHideRequest,
@@ -99,17 +100,15 @@ export function DirectoryAdminPanel({ token, teacherId }: { token: string; teach
           )}
           {hiding ? (
             <div className="dir-admin-form">
-              <div className="dir-field">
-                <label htmlFor={reasonId}>Motif du masquage <span className="dir-optional">facultatif, réservé à l’équipe</span></label>
-                <textarea id={reasonId} rows={3} value={reason} maxLength={directoryLimits.hideReason + 50} onChange={(event) => setReason(event.target.value)}
-                  placeholder="Par exemple : présentation à reprendre, coordonnées personnelles dans le texte…" />
-              </div>
+              <TextAreaField label="Motif du masquage" optional hint="Réservé à l’équipe." id={reasonId} rows={3} value={reason}
+                maxLength={directoryLimits.hideReason + 50} counter={{ value: [...reason.trim()].length, max: directoryLimits.hideReason }}
+                onChange={(event) => setReason(event.target.value)}
+                placeholder="Par exemple : présentation à reprendre, coordonnées personnelles dans le texte…" />
               {error && <p className="inline-message warning" role="alert">{error}</p>}
               <div className="dir-admin-actions">
                 <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => { setHiding(false); setError(''); }}>Annuler</button>
-                <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void save(true)}>
-                  <EyeOff size={17} aria-hidden="true" /> {busy ? 'Masquage…' : 'Masquer la fiche'}
-                </button>
+                <SubmitButton type="button" variant="danger" busy={busy} busyLabel="Masquage…" onClick={() => void save(true)}
+                  icon={<EyeOff size={17} aria-hidden="true" />}>Masquer la fiche</SubmitButton>
               </div>
             </div>
           ) : (
