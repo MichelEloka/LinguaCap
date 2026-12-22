@@ -18,6 +18,9 @@ const adminNote = (entry = newestFor('admin')) => entry.notes.admin![0];
 const followerNote = (entry = newestFor('follower')) => entry.notes.follower![0];
 /** Mise en production la plus récente qui a des nouveautés pour les suiveurs (toutes n'en ont pas). */
 const withFollower = sortedReleases().find((entry) => (entry.notes.follower?.length ?? 0) > 0)!;
+/** Première nouveauté d'une entrée pour ces profils (null si elle n'en a aucune). */
+const firstNote = (entry: (typeof releaseNotes)[number], audiences: ('all' | 'learner' | 'follower' | 'admin')[]) =>
+  notesFor(entry, audiences)[0]?.items[0] ?? null;
 
 /**
  * Ouvre l'espace de `persona` sur un appareil qui a déjà ouvert une version précédente et vu les notes jusqu'à `seen`
@@ -81,23 +84,29 @@ test('mise à jour : nouveautés publiées depuis la dernière vue, filtrées pa
   const dialog = page.getByRole('dialog', { name: announced });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Vous utilisez maintenant la version dev.');
-  // Les deux mises en production publiées depuis la dernière vue, chacune avec sa version et son titre.
+  // Les deux mises en production publiées depuis la dernière vue ; celles qui ont des nouveautés pour l'élève (ou pour
+  // tous) sont montrées, chacune avec sa version et son titre.
   const notes = dialog.getByRole('region', { name: 'Nouveautés de cette mise à jour' });
-  await expect(notes.getByRole('article')).toHaveCount(2);
-  await expect(notes.getByRole('article', { name: latest.version })).toContainText(latest.title);
-  await expect(notes.getByRole('article', { name: previous.version })).toContainText(previous.title);
+  const unseen = [latest, previous];
+  const mine = unseen.filter((entry) => firstNote(entry, ['all', 'learner']) !== null);
+  await expect(notes.getByRole('article')).toHaveCount(mine.length);
+  for (const entry of mine) {
+    await expect(notes.getByRole('article', { name: entry.version })).toContainText(entry.title);
+    await expect(notes.getByText(firstNote(entry, ['all', 'learner'])!, { exact: true })).toBeVisible();
+  }
   await expect(notes.getByRole('article', { name: oldest.version })).toHaveCount(0);
-  await expect(notes.getByText(learnerNote(), { exact: true })).toBeVisible();
-  await expect(notes.getByText(newestFor('all').notes.all![0], { exact: true })).toBeVisible();
-  await expect(notes.getByText(teacherNote(), { exact: true })).toHaveCount(0);
+  // Une nouveauté réservée à un autre profil (professeur, administration) n'est pas montrée.
+  const other = unseen.flatMap((entry) => [...(entry.notes.teacher ?? []), ...(entry.notes.admin ?? [])])[0];
+  if (other) await expect(notes.getByText(other, { exact: true })).toHaveCount(0);
   await expect(notes.getByRole('heading', { name: 'Administration' })).toHaveCount(0);
 
-  // « Voir toutes les nouveautés » : tous les profils.
+  // « Voir toutes les nouveautés » : tous les profils, les deux mises en production.
   await dialog.getByRole('button', { name: 'Voir toutes les nouveautés' }).click();
-  await expect(notes.getByText(teacherNote(), { exact: true })).toBeVisible();
-  await expect(notes.getByText(adminNote(), { exact: true })).toBeAttached();
+  await expect(notes.getByRole('article')).toHaveCount(2);
+  for (const entry of unseen) await expect(notes.getByRole('article', { name: entry.version })).toContainText(entry.title);
+  if (other) await expect(notes.getByText(other, { exact: true })).toBeAttached();
   await dialog.getByRole('button', { name: 'Seulement pour mon profil' }).click();
-  await expect(notes.getByText(teacherNote(), { exact: true })).toHaveCount(0);
+  if (other) await expect(notes.getByText(other, { exact: true })).toHaveCount(0);
 
   // Téléphone : la fenêtre tient dans l'écran, la liste défile, sans défilement de côté.
   await page.setViewportSize({ width: 390, height: 844 });
@@ -121,11 +130,20 @@ test('mise à jour sur un appareil qui n’a vu aucune note : seulement la plus 
   const dialog = page.getByRole('dialog', { name: announced });
   await expect(dialog).toBeVisible();
   const notes = dialog.getByRole('region', { name: 'Nouveautés de cette mise à jour' });
+  // Suiveur : ses nouveautés et celles de tout le monde, pas celles des élèves ; rien pour lui : il est prévenu.
+  const forFollower = firstNote(latest, ['all', 'follower']);
+  if (forFollower) {
+    await expect(notes.getByRole('article')).toHaveCount(1);
+    await expect(notes.getByRole('article', { name: latest.version })).toBeVisible();
+    await expect(notes.getByText(forFollower, { exact: true })).toBeVisible();
+  } else {
+    await expect(notes.getByText('Rien de nouveau pour votre profil dans cette mise à jour.')).toBeVisible();
+  }
+  await expect(notes.getByText(learnerNote(), { exact: true })).toHaveCount(0);
+  // Toutes les nouveautés : seulement la plus récente.
+  await dialog.getByRole('button', { name: 'Voir toutes les nouveautés' }).click();
   await expect(notes.getByRole('article')).toHaveCount(1);
   await expect(notes.getByRole('article', { name: latest.version })).toBeVisible();
-  // Suiveur : ses nouveautés et celles de tout le monde, pas celles des élèves.
-  await expect(notes.getByText(latest.notes.follower?.[0] ?? latest.notes.all?.[0] ?? newestFor('all').notes.all![0], { exact: true })).toBeVisible();
-  await expect(notes.getByText(learnerNote(), { exact: true })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Continuer' }).click();
   await expect(dialog).toHaveCount(0);
 
@@ -148,12 +166,13 @@ test('page « Nouveautés » de l’espace : son profil par défaut, « Toutes �
   await expect(page.getByText('Version dev', { exact: true })).toBeVisible();
   const filter = page.getByRole('group', { name: 'Nouveautés à afficher' });
   await expect(filter.getByRole('button', { name: 'Pour moi' })).toHaveAttribute('aria-pressed', 'true');
-  // Toutes les mises en production, la plus récente d'abord, avec version et date.
+  // Les mises en production qui ont des nouveautés pour l'élève ou pour tous, la plus récente d'abord, avec version et date.
   const articles = page.getByRole('article');
-  await expect(articles).toHaveCount(releaseNotes.length);
-  await expect(articles.first()).toHaveAttribute('aria-label', latest.version);
-  await expect(articles.first()).toContainText(releaseDate(latest));
-  await expect(page.getByText(learnerNote(oldest), { exact: true })).toBeVisible();
+  const forLearner = sortedReleases().filter((entry) => firstNote(entry, ['all', 'learner']) !== null);
+  await expect(articles).toHaveCount(forLearner.length);
+  await expect(articles.first()).toHaveAttribute('aria-label', forLearner[0].version);
+  await expect(articles.first()).toContainText(releaseDate(forLearner[0]));
+  await expect(page.getByText(learnerNote(), { exact: true })).toBeVisible();
   await expect(page.getByText(teacherNote(), { exact: true })).toHaveCount(0);
 
   await filter.getByRole('button', { name: 'Toutes' }).click();
