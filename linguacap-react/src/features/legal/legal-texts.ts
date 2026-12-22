@@ -14,12 +14,15 @@
  * 22/12/2026 : LinguaCap devient LinguaKlar, seul le nom change (la version du 21/12/2026 annonçait, par erreur, le nom
  * brièvement « LinguaKarl »). Version du 23/12/2026 : classes, conversations de groupe et pièces jointes, jeux,
  * classements, défis et quiz en direct ; les élèves de moins de 15 ans ont tout le social (décision du 22/12/2026).
- * Version du 24/12/2026 : rencontres en visio facultatives entre l'élève et son professeur (EVO-137).
+ * Version du 24/12/2026 : rencontres en visio facultatives entre l'élève et son professeur (EVO-137). Version du
+ * 25/12/2026, validée par le responsable produit le 22/12/2026 : quiz LinguaKlar ouverts à tout un niveau et parties
+ * rapides avec des élèves du même niveau, parcours rejoués anonymes, invitations (EVO-140, EVO-141) ; professeurs et
+ * certificats, exemption et mention « Professeur en attente de certificat » (EVO-142).
  */
-export const TERMS_VERSION = '2026-12-24';
-export const PRIVACY_VERSION = '2026-12-24';
+export const TERMS_VERSION = '2026-12-25';
+export const PRIVACY_VERSION = '2026-12-25';
 /** Ce qui change dans la version en vigueur, montré dans la fenêtre d'acceptation (vide : rien à signaler). */
-export const TERMS_CHANGES = 'Nouveauté : les rencontres en visio facultatives entre l’élève et son professeur (lien de visio donné par le professeur, rappels, présence et compte rendu).';
+export const TERMS_CHANGES = 'Nouveautés : les quiz LinguaKlar ouverts à tous les élèves d’un niveau, les parties rapides avec des élèves du même niveau (avec un parcours anonyme si personne n’est disponible), et la mention « Professeur en attente de certificat ».';
 /** Passe à `true` quand le responsable produit a validé les deux textes (et seulement alors). */
 export const LEGAL_TEXTS_VALIDATED = true;
 
@@ -81,6 +84,9 @@ export const termsDocument: LegalDocument = {
     { id: 'jeux', title: 'Jeux, défis et quiz', blocks: [
       'Les jeux enregistrent vos scores. Votre meilleur score et votre rang apparaissent dans les classements de vos classes et de votre école (prénom et initiale du nom), sauf si vous vous retirez du classement dans « Mon profil ». Un défi montre votre score à la personne ou à la classe défiée.',
       'Dans un quiz en direct, vous jouez sous un pseudonyme ; les résultats d’une partie sont gardés 12 mois.',
+      'Quiz LinguaKlar : le lundi, le mercredi et le vendredi à 19 h (heure de Paris), et lors de quiz programmés par l’équipe LinguaKlar, un quiz en direct est ouvert à tous les élèves d’un même niveau. Les autres joueurs voient votre prénom et l’initiale de votre nom, votre score et votre rang. Si vous avez manqué le direct, vous pouvez le rejouer seul pendant 7 jours, dans un classement séparé.',
+      'Parties rapides : vous pouvez lancer une partie de quiz avec un à trois élèves du même niveau, que vous ne connaissez pas forcément. Les joueurs se voient sous la forme « Prénom I. » ; la partie n’ouvre aucune messagerie entre eux. Si personne n’est disponible, vous pouvez jouer contre le parcours enregistré d’une partie déjà jouée par un autre élève du même niveau (mêmes réponses, mêmes temps), toujours anonyme (« Un joueur du niveau A1 ») ; seules les parties terminées depuis moins de 60 jours sont utilisées.',
+      'Invitations : quand un quiz LinguaKlar de votre niveau ouvre, ou qu’un élève de votre niveau lance une partie rapide, vous pouvez recevoir un avis dans l’application et, si vous les avez activées, une notification sur votre appareil (pour les parties rapides : deux par jour au plus, aucune entre 21 h et 8 h, heure de Paris). Vous pouvez les couper dans « Mon profil › Notifications » (« Jeux et défis »).',
     ] },
     { id: 'messages', title: 'Messages et pièces jointes', blocks: [
       'Vous pouvez joindre des fichiers à vos messages (images, documents, sons ; 10 Mo au plus). Ils ne sont visibles que des participants de la conversation ; tout message peut être signalé à l’équipe.',
@@ -88,6 +94,9 @@ export const termsDocument: LegalDocument = {
     { id: 'rencontres', title: 'Rencontres en visio', blocks: [
       'Le professeur et l’élève peuvent se retrouver en visio, de façon facultative, au rythme qu’ils choisissent ensemble. La visio se fait sur le service choisi par le professeur (Google Meet, Zoom, Microsoft Teams, Whereby, Jitsi ou Webex), ouvert dans un nouvel onglet : LinguaKlar ne transmet aucune donnée à ce service, qui traite la visio selon ses propres conditions.',
       'Après chaque rencontre, le professeur note la présence et peut rédiger un court compte rendu, que l’élève peut lire.',
+    ] },
+    { id: 'professeurs', title: 'Professeurs et certificats', blocks: [
+      'Un professeur fait vérifier un certificat de langue de niveau B1 au moins ; il n’enseigne que les niveaux inférieurs au sien. L’équipe LinguaKlar peut, à titre exceptionnel et avec un motif, l’exempter du certificat jusqu’à un niveau qu’elle choisit. Tant que son titre n’est pas acquis, ses élèves et leurs suiveurs voient la mention « Professeur en attente de certificat ».',
     ] },
     { id: 'usage', title: 'Utilisation acceptable', blocks: [
       'En utilisant LinguaKlar, vous vous engagez à :',
@@ -152,8 +161,9 @@ export const privacyDocument: LegalDocument = {
         'Échanges : messages (avec leurs réactions, réponses et pièces jointes), groupes de discussion et leurs membres, questions sur le cours, signalements et notifications ; dans une école, messages du fil de l’école et messages privés entre élèves.',
         'École : école rejointe, rôle (professeur principal, professeur, élève), demandes d’adhésion, professeur référent dans l’école ; pour l’école elle-même, nom, présentation, logo, couleur et réglages. Camarades et classement : votre progression, vos points de la semaine et votre choix de ne pas figurer au classement.',
         'Classes : classes dont vous êtes membre, leur niveau, leurs membres et leur conversation.',
-        'Jeux : parties jouées, scores et meilleurs scores, défis lancés et reçus ; quiz en direct : pseudonyme, réponses et points d’une partie.',
+        'Jeux : parties jouées, scores et meilleurs scores, défis lancés et reçus ; quiz en direct : pseudonyme, réponses et points d’une partie ; quiz LinguaKlar et parties rapides : places dans les salles d’attente, invitations reçues, réponses et temps d’une partie (qui peuvent être rejoués de façon anonyme).',
         'Rencontres en visio : dates, heures et durée, propositions, déplacements et annulations (avec leur motif facultatif), lien de visio donné par le professeur, présence et compte rendu de chaque rencontre.',
+        'Professeurs : certificats de langue déposés (organisme, niveau, numéro, date ; le scan est effacé dès la décision) et, le cas échéant, exemption du certificat (niveau, motif, dates, auteurs, retrait).',
         'Préférences : langue des consignes, aides déjà vues, réglages des cartes ; présence dans l’application (dernière activité), pour n’envoyer une notification sur vos appareils que si vous n’êtes pas dans l’application.',
         'Journal des actions : l’auteur d’une action (professeur ou administrateur), sa date, son type et le compte concerné, sans le contenu des messages.',
         'Suiveur : confirmation d’être majeur et, si vous choisissez de l’envoyer, une pièce d’identité (passeport ou carte d’identité), le temps de sa vérification, puis seulement la mention « identité vérifiée » avec sa date et la personne qui l’a vérifiée.',
@@ -204,12 +214,13 @@ export const privacyDocument: LegalDocument = {
         'pièce d’identité d’un suiveur : effacée dès la décision de l’administration, au plus tard 30 jours après son envoi ; la mention « identité vérifiée », sa date et son auteur restent tant que le compte existe ;',
         'compte d’un élève de moins de 15 ans sans suiveur : supprimé 30 jours après son ouverture ;',
         'rencontres en visio et comptes rendus : tant que le compte de l’élève existe ; si le compte du professeur est supprimé, les rencontres à venir sont effacées et les comptes rendus passés restent pour l’élève ;',
+        'salles d’attente des parties rapides et invitations aux jeux : 7 jours ; parties et résultats des quiz : 12 mois ;',
         'journaux techniques des services : 30 jours au plus.',
       ] },
     ] },
     { id: 'suppression', title: 'Ce que devient votre compte supprimé', blocks: [
       'Sont effacés : votre profil (nom, adresse, téléphone, photo, présentation), votre compte d’authentification, vos messages et vos questions, vos messages dans le fil de votre école et vos messages privés à d’autres élèves, vos réponses, vos textes et vos enregistrements, votre carnet de mots, vos cartes, les fichiers que vous avez déposés, ainsi que le texte de vos avis, les motifs choisis, les réponses de l’équipe et les invitations à noter déjà montrées.',
-      'Sont aussi effacés : vos messages et pièces jointes dans les groupes, vos parties, scores et défis, vos réponses aux quiz en direct. Les ressources et les quiz que vous avez partagés avec votre école y restent, sans votre nom.',
+      'Sont aussi effacés : vos messages et pièces jointes dans les groupes, vos parties, scores et défis, vos réponses aux quiz en direct, vos places dans les salles de parties rapides et vos invitations ; un parcours de partie déjà rejoué n’est plus relié à votre compte. Les ressources et les quiz que vous avez partagés avec votre école y restent, sans votre nom.',
       'Restent, sans lien avec vous : les chiffres (séances faites, scores, notes données aux contenus, dates), rattachés à un identifiant qui ne renvoie plus à personne. Un signalement garde son texte, qui décrit un contenu, mais plus son auteur. Dans le journal des actions, votre nom est remplacé par « Compte supprimé ». Le logo d’une école reste à l’école.',
     ] },
     { id: 'droits', title: 'Vos droits', blocks: [

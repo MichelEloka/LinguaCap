@@ -4977,6 +4977,80 @@
       "expected": "Le rang final, le podium et la demande facultative « Ce jeu vous a-t-il plu ? » s’affichent ; chaque question montre la bonne réponse, la vôtre et les points gagnés."
     },
     {
+      "id": "learner.quiz.linguaklar-direct",
+      "area": "quiz",
+      "title": "Jouer un quiz LinguaKlar avec tout son niveau",
+      "where": "/espace/jeux/quiz-linguaklar",
+      "steps": [
+        "Un lundi, mercredi ou vendredi entre 18 h 45 et 19 h (heure de Paris), ouvrir l’avis « Quiz LinguaKlar à 19 h » ou la page Jeux › « Voir les quiz ».",
+        "Cliquer « Rejoindre » dans « Maintenant », puis attendre le début sans rien toucher.",
+        "Répondre aux questions jusqu’à la fin, puis cliquer « Voir les classements »."
+      ],
+      "expected": "La partie est « Animée par LinguaKlar » (pictogramme de LinguaKlar, aucun professeur) ; elle commence seule à 19 h et chaque question passe seule à la suivante (« Suite dans … s ») ; les autres joueurs apparaissent en « Prénom I. » ; le classement « Direct » vous montre avec « (vous) ».",
+      "condition": "Élève qui a un parcours en cours (niveau connu)"
+    },
+    {
+      "id": "learner.quiz.linguaklar-rejeu",
+      "area": "quiz",
+      "title": "Rejouer seul un quiz LinguaKlar manqué",
+      "where": "/espace/jeux/quiz-linguaklar",
+      "steps": [
+        "Dans « Quiz des 7 derniers jours », choisir un quiz que vous n’avez pas joué en direct et cliquer « Rejouer seul ».",
+        "Jouer jusqu’au bout, revenir sur la page et ouvrir « Classements ».",
+        "Essayer de rejouer le même quiz une seconde fois."
+      ],
+      "expected": "Le rejeu indique « Rejeu en solo : votre score rejoint le classement des rejeux. » ; votre score figure dans « Rejeux », jamais dans « Direct » ; un quiz joué en direct ou déjà rejoué ne se rejoue pas (message clair) ; au-delà de 7 jours, le quiz disparaît de la liste."
+    },
+    {
+      "id": "learner.quiz.partie-rapide",
+      "area": "quiz",
+      "title": "Partie rapide contre des élèves du même niveau",
+      "where": "/espace/jeux/partie-rapide",
+      "steps": [
+        "Avec deux comptes élèves du même niveau, cliquer « Lancer une partie rapide » sur le premier.",
+        "Sur le second, ouvrir l’invitation reçue (bandeau « Partie rapide : un élève vous attend » ou avis de la cloche) et cliquer « Rejoindre la partie ».",
+        "Jouer les 10 questions."
+      ],
+      "expected": "La salle affiche les joueurs présents et les places libres ; la partie commence seule une dizaine de secondes après l’arrivée du deuxième joueur (tout de suite à quatre) ; 10 questions de 15 secondes, sans professeur.",
+      "condition": "Deux comptes élèves du même niveau"
+    },
+    {
+      "id": "learner.quiz.partie-rapide-seul",
+      "area": "quiz",
+      "title": "Partie rapide seul : invitations, joueur enregistré ou annulation",
+      "where": "/espace/jeux/partie-rapide",
+      "steps": [
+        "Lancer une partie rapide quand aucun autre élève du niveau n’est disponible et garder l’écran ouvert.",
+        "Observer les étapes pendant 2 minutes.",
+        "Cliquer « Jouer contre un joueur enregistré » ; recommencer et cliquer « Annuler »."
+      ],
+      "expected": "Étapes : « Élèves connectés du niveau invités » tout de suite, notifications aux autres élèves au bout de 30 secondes, puis « Personne n’est disponible pour l’instant » à 2 minutes ; le joueur enregistré s’appelle « Un joueur du niveau … » (jamais le nom de l’élève) ; « Annuler » affiche « Partie rapide annulée. »."
+    },
+    {
+      "id": "learner.quiz.invitation-perimee",
+      "area": "quiz",
+      "title": "Invitation à une partie rapide déjà complète ou terminée",
+      "where": "/espace/jeux/partie-rapide",
+      "steps": [
+        "Recevoir une invitation à une partie rapide et attendre que la partie commence sans vous.",
+        "Ouvrir ensuite l’invitation (avis de la cloche ou notification)."
+      ],
+      "expected": "« Partie terminée » (ou « Partie complète ») avec une phrase claire et le bouton « Lancer une partie rapide » ; aucune partie vide ne s’ouvre.",
+      "condition": "Deux comptes élèves du même niveau"
+    },
+    {
+      "id": "learner.quiz.invitations-reglages",
+      "area": "quiz",
+      "title": "Couper les invitations aux jeux",
+      "where": "/espace/profil",
+      "steps": [
+        "Dans « Mon profil › Notifications », masquer « Jeux et défis ».",
+        "Faire lancer une partie rapide par un autre élève du même niveau, puis attendre l’heure d’un quiz LinguaKlar."
+      ],
+      "expected": "Aucune invitation (ni avis, ni notification sur l’appareil) ; pas plus de 2 notifications de partie rapide par jour et aucune entre 21 h et 8 h.",
+      "condition": "Deux comptes élèves du même niveau"
+    },
+    {
       "id": "learner.cartes.reglages",
       "area": "cartes",
       "title": "Régler mes cartes (séance, nouvelles cartes, révisions, faces, affichage)",

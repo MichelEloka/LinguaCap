@@ -3594,7 +3594,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
 {
   const signup = (body, status = 202) => json(gateway + '/api/v1/public/signup', { method: 'POST', body, status });
   const request = (label, extra = {}) => ({ role: 'learner', displayName: `Inscription ${label}`, email: `v3-${label}-${suffix}@example.org`,
-    languageId: 'de', termsVersion: '2026-12-24', privacyVersion: '2026-12-24', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', ...extra });
+    languageId: 'de', termsVersion: '2026-12-25', privacyVersion: '2026-12-25', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', ...extra });
   const signupOf = async (email, status = 'awaiting_approval') => (await api(`/admin/signups?status=${status}`, admin.token)).signups
     .find((item) => item.email === email);
   const loginFails = v3LoginFails;
@@ -3611,12 +3611,12 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const pendingMe = await api('/me', pendingToken);
   assert.deepEqual([pendingMe.access.state, pendingMe.access.signup?.role], ['pending_approval', 'learner']);
   await assertRestricted(pendingToken, 'pending_approval');
-  const termsRefused = await post('/me/terms', pendingToken, { termsVersion: '2026-12-24', privacyVersion: '2026-12-24' }, 403);
+  const termsRefused = await post('/me/terms', pendingToken, { termsVersion: '2026-12-25', privacyVersion: '2026-12-25' }, 403);
   assert.equal(termsRefused.code, 'ACCOUNT_RESTRICTED', 'Textes juridiques : route non permise en état restreint');
   const awaiting = await signupOf(learnerRequest.email);
   assert.deepEqual([awaiting.status, awaiting.emailVerified], ['awaiting_approval', true]);
   const detail = await api(`/admin/signups/${awaiting.id}`, admin.token);
-  assert.deepEqual([detail.termsVersion, detail.privacyVersion, detail.userId], ['2026-12-24', '2026-12-24', pendingMe.id]);
+  assert.deepEqual([detail.termsVersion, detail.privacyVersion, detail.userId], ['2026-12-25', '2026-12-25', pendingMe.id]);
   await api('/admin/signups', teacher.token, { status: 403 });
   const userIds = async (status) => (await api(`/admin/users${status ? `?status=${status}` : ''}`, admin.token)).map((user) => user.id);
   assert.ok((await userIds('pending')).includes(pendingMe.id) && !(await userIds()).includes(pendingMe.id),
@@ -3720,9 +3720,9 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   assert.deepEqual([newTeacher.role, newTeacher.access.state, newTeacher.permissions], ['teacher', 'open', []],
     'Professeur validé : aucune permission par défaut');
   // §7.6 : textes juridiques acceptés par un compte existant (versions courantes seulement), compte resté ouvert.
-  await post('/me/terms', teacher.token, { termsVersion: '2020-01', privacyVersion: '2026-12-24' }, 400);
-  await post('/me/terms', teacher.token, { termsVersion: '2026-12-24', privacyVersion: '2026-12-24', accepted: true }, 400);
-  assert.equal((await post('/me/terms', teacher.token, { termsVersion: '2026-12-24', privacyVersion: '2026-12-24' })).termsPending, false);
+  await post('/me/terms', teacher.token, { termsVersion: '2020-01', privacyVersion: '2026-12-25' }, 400);
+  await post('/me/terms', teacher.token, { termsVersion: '2026-12-25', privacyVersion: '2026-12-25', accepted: true }, 400);
+  assert.equal((await post('/me/terms', teacher.token, { termsVersion: '2026-12-25', privacyVersion: '2026-12-25' })).termsPending, false);
   const accepted = await api('/me', teacher.token);
   assert.deepEqual([accepted.access.state, accepted.termsPending], ['open', false], 'Textes acceptés, compte ouvert');
 
@@ -3783,8 +3783,8 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const sessionToken = await login(sessionEmail);
   assert.equal((await api('/me', sessionToken, { status: 403 })).code, 'SIGNUP_REQUIRED', 'Session sans compte : inscription à terminer');
   assert.equal((await api('/learners', sessionToken, { status: 403 })).code, 'SIGNUP_REQUIRED', 'Aucune autre route sans compte');
-  const completion = { role: 'learner', displayName: 'Session Google', languageId: 'de', termsVersion: '2026-12-24',
-    privacyVersion: '2026-12-24', adult: true };
+  const completion = { role: 'learner', displayName: 'Session Google', languageId: 'de', termsVersion: '2026-12-25',
+    privacyVersion: '2026-12-25', adult: true };
   // Professeur avec un lien professionnel (échec en base corrigé le 16/12/2026) : une autre session sans compte.
   const teacherSessionEmail = `v3-session-prof-${suffix}@example.org`;
   await auth('/admin/users', { method: 'POST', headers: { apikey: local.secret,
@@ -3793,7 +3793,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const teacherSession = await login(teacherSessionEmail);
   await post('/signup/completion', teacherSession, { role: 'teacher', displayName: 'Session Google professeur', languages: ['de'],
     motivation: 'Professeur d’allemand depuis huit ans, en lycée et auprès d’adultes.', link: 'https://www.example.org/prof',
-    termsVersion: '2026-12-24', privacyVersion: '2026-12-24', adult: true }, 204);
+    termsVersion: '2026-12-25', privacyVersion: '2026-12-25', adult: true }, 204);
   assert.deepEqual([(await api('/me', teacherSession)).role, (await signupOf(teacherSessionEmail)).source], ['teacher', 'google'],
     'Professeur inscrit avec Google, lien compris');
   await post('/signup/completion', sessionToken, { ...completion, email: 'autre@example.org' }, 400);
@@ -5824,8 +5824,8 @@ const v6School = async (principal, label) => {
   assert.ok(!(await api(`/schools/search${search}`, byCode.token)).some((item) => item.id === school.id), 'Absente de la recherche');
   assert.deepEqual(await api(`/public/schools/code/${school.inviteCode}`), { id: school.id, name: school.name }, 'Son code vaut');
   const refused = await json(gateway + '/api/v1/public/signup', { method: 'POST', status: 409, body: { role: 'learner',
-    displayName: 'Inscription v6', email: `v6-ecole-cachee-${suffix}@example.org`, languageId: 'de', termsVersion: '2026-12-24',
-    privacyVersion: '2026-12-24', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', school: { action: 'join', schoolId: school.id } } });
+    displayName: 'Inscription v6', email: `v6-ecole-cachee-${suffix}@example.org`, languageId: 'de', termsVersion: '2026-12-25',
+    privacyVersion: '2026-12-25', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', school: { action: 'join', schoolId: school.id } } });
   assert.equal(refused.message, 'Cette école ne figure pas dans la recherche : rejoignez-la avec son code d’invitation.');
   assert.equal((await post('/schools/join', byCode.token, { code: school.inviteCode })).me.role, 'learner', 'Entrée par le code');
   assert.equal((await put(`/schools/${school.id}/settings`, teacherOfSchool.token, { listed: true })).settings.listed, true);
@@ -7723,6 +7723,201 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'début d’un quiz en direct aux élèves de l’école, nouveau signalement annoncé une fois à l’administrateur hors connexion.');
 }
 
+// --- Quiz LinguaKlar du niveau (EVO-140) et parties rapides entre élèves (EVO-141) -------------------------------------
+// Trois élèves A1 (parcours ouvert, objectif suivi). Partie rapide : salle lancée (201, rejouée 200), avis dans l'appli à
+// l'élève connecté (jamais au lanceur), push au bout de 30 s seul à l'élève hors connexion qui a un appareil (sauf de 21 h
+// à 8 h), invitation lue puis salle rejointe, départ après l'attente de remplissage, invitation périmée (« terminée », 409),
+// partie jouée jusqu'au bout. Quiz LinguaKlar : droit (403 sans, chef d'office), aperçu, programmation (rejouée), salle
+// ouverte 15 minutes avant et annoncée aux élèves du niveau, annulation annoncée, partie sans animateur jusqu'au bout,
+// rejeu solitaire et classements séparés, joueur enregistré anonyme. Export. Les heures sont avancées en base.
+{
+  const raw140 = async (path, token, { method = 'GET', body } = {}) => {
+    const response = await fetch(gateway + '/api/v1' + path, {
+      method, headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000),
+    });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  const learner140 = async (label) => {
+    const account = await v4Learner(label);
+    await v7Path(account, 'A2');
+    localSql(local.container, `insert into tracking.goals (enrollment_id, learner_id, level_code, last_activity_at)
+      values (gen_random_uuid(), '${account.id}', 'A1', now());`);
+    return account;
+  };
+  /** Partie sans animateur jouée jusqu'au bout : chaque joueur répond, les révélations et classements sont avancés en base. */
+  const play140 = async (gameId, players) => {
+    for (let step = 0; step < 150; step++) {
+      const view = await api(`/live/games/${gameId}`, players[0].token);
+      if (view.status === 'finished') return view;
+      if (view.status === 'question') {
+        for (const player of players) {
+          const answer = await raw140(`/live/games/${gameId}/answers`, player.token, { method: 'POST',
+            body: { questionIndex: view.state.index, optionId: view.state.question.options[0].id, clientId: randomUUID() } });
+          assert.ok([200, 201, 409].includes(answer.status), `Réponse : ${answer.status} ${answer.body?.message ?? ''}`);
+        }
+      } else if (view.status === 'lobby') {
+        localSql(local.container, `update assessment.live_games set starts_at = now() - interval '1 second' where id = '${gameId}';`);
+      } else {
+        localSql(local.container, `update assessment.live_games set step_until = now() - interval '1 second'
+          where id = '${gameId}' and step_until is not null;`);
+      }
+    }
+    assert.fail(`Partie ${gameId} restée inachevée`);
+  };
+  const shortName140 = /^\S+ [A-ZÀ-Ý]\.$/;
+  const parisHour140 = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' })
+    .format(new Date()));
+  const quiet140 = parisHour140 >= 21 || parisHour140 < 8;
+
+  const ana = await learner140('lk-140-ana');
+  const ben = await learner140('lk-140-ben');
+  const cleo = await learner140('lk-140-cleo');
+  localSql(local.container, `insert into tracking.push_subscriptions (user_id, endpoint, p256dh, auth)
+    values ('${ben.id}', 'https://fcm.googleapis.com/fcm/send/recette-140-ben-${suffix}', 'B${'A'.repeat(86)}', '${'A'.repeat(22)}'),
+      ('${cleo.id}', 'https://fcm.googleapis.com/fcm/send/recette-140-cleo-${suffix}', 'B${'A'.repeat(86)}', '${'A'.repeat(22)}')
+    on conflict (endpoint) do nothing;
+    update assessment.live_matches set status = 'expired', ended_at = now() where status = 'waiting' and level_code = 'A1';`);
+  await put('/presence', cleo.token, { online: true, active: true }, 204);
+
+  // 1. Partie rapide : lancée seule, invitations progressives.
+  const launchBody = { clientId: randomUUID() };
+  const room = await post('/live/matches', ana.token, launchBody, 201);
+  assert.deepEqual([room.status, room.stage, room.present, room.invited, room.maxPlayers, room.questionCount, room.questionSeconds],
+    ['waiting', 'online', 1, 'online', 4, 10, 15], 'Salle lancée, élèves connectés invités');
+  assert.equal((await post('/live/matches', ana.token, launchBody, 200)).id, room.id, 'Lancement rejoué sans doublon');
+  assert.ok(shortName140.test(room.players[0].name) && room.players[0].me, `Nom « Prénom I. » (${room.players[0].name})`);
+  await post('/live/matches', teacher.token, { clientId: randomUUID() }, 403);
+  await runJob('notifications');
+  const matchLink = `/espace/jeux/partie-rapide?invitation=${room.id}`;
+  assert.ok((await v3Notices(cleo.token)).some((item) => item.kind === 'game_match_invite' && item.link === matchLink),
+    'Avis « Partie rapide » à l’élève connecté du niveau');
+  assert.ok(!(await v3Notices(ana.token)).some((item) => item.link === matchLink), 'Jamais au lanceur');
+  assert.ok(!(await v3Notices(ben.token)).some((item) => item.link === matchLink), 'Pas d’avis à l’élève hors connexion');
+  await post(`/live/matches/${room.id}/ghost`, ana.token, {}, 409);
+
+  // Cléo quitte l'appli : elle a un appareil, mais elle est déjà invitée pour cette salle (jamais deux fois).
+  localSql(local.container, `update tracking.presence set online = false, active_at = null where user_id = '${cleo.id}';
+    update assessment.live_matches set created_at = now() - interval '40 seconds' where id = '${room.id}';`);
+  const alone = await post(`/live/matches/${room.id}/wait`, ana.token, {});
+  assert.deepEqual([alone.stage, alone.invited], ['offline', 'offline'], 'Au bout de 30 s seul : invitations sur les appareils');
+  await runJob('notifications');
+  const pushed140 = (user) => Number(localQuery(local.container, `select
+    (select count(*) from tracking.push_queue where recipient_id = '${user}' and kind = 'game_match')
+    + (select count(*) from tracking.push_bursts where user_id = '${user}' and 'Partie rapide en attente' = any(titles));`));
+  if (quiet140) assert.equal(pushed140(ben.id), 0, 'Heures calmes (21 h à 8 h) : aucune notification de partie rapide');
+  else assert.ok(pushed140(ben.id) >= 1, 'Notification de partie rapide à l’élève hors connexion qui a un appareil');
+  assert.equal(pushed140(cleo.id), 0, 'Jamais deux fois la même personne pour la même salle');
+
+  // 2. Invitation lue, salle rejointe, départ ; invitation périmée.
+  await post(`/live/matches/${room.id}/wait`, ana.token, {});
+  const invitation = await api(`/live/matches/${room.id}/invitation`, cleo.token);
+  assert.deepEqual([invitation.state, invitation.present, invitation.maxPlayers], ['open', 1, 4], 'Invitation encore ouverte');
+  const joined = await post(`/live/matches/${room.id}/join`, cleo.token, {});
+  assert.deepEqual([joined.stage, joined.present, Boolean(joined.startsAt)], ['filling', 2, true], 'Deux joueurs : départ annoncé');
+  localSql(local.container, `update assessment.live_matches set filled_at = now() - interval '15 seconds' where id = '${room.id}';`);
+  const started = await post(`/live/matches/${room.id}/wait`, ana.token, {});
+  assert.ok(started.status === 'started' && started.gameId, 'La partie commence seule après l’attente de remplissage');
+  const stale = await api(`/live/matches/${room.id}/invitation`, ben.token);
+  assert.deepEqual([stale.state, stale.gameId], ['ended', null], 'Invitation périmée : partie terminée, sans partie fantôme');
+  const late = await post(`/live/matches/${room.id}/join`, ben.token, {}, 409);
+  assert.equal(late.message, 'Cette partie rapide est terminée : lancez-en une autre.');
+  const matchView = await api(`/live/games/${started.gameId}`, cleo.token);
+  assert.deepEqual([matchView.state.auto, matchView.state.host, matchView.state.kind], [true, 'linguaklar', 'match'],
+    'Partie rapide animée par LinguaKlar');
+  assert.ok(matchView.questionCount >= 5 && matchView.questionCount <= 10, `Questions du cours : ${matchView.questionCount}`);
+  assert.equal((await play140(started.gameId, [ana, cleo])).status, 'finished', 'Partie rapide jouée jusqu’au bout');
+
+  // 3. Quiz LinguaKlar : droit, aperçu, programmation.
+  const overview = await api('/live/linguaklar', ana.token);
+  assert.deepEqual([overview.levelCode, overview.schedule.days, overview.schedule.time, overview.schedule.opensMinutesBefore,
+    overview.schedule.replayDays], ['A1', ['monday', 'wednesday', 'friday'], '19:00', 15, 7], 'Calendrier du niveau de l’élève');
+  await api('/live/linguaklar', teacher.token, { status: 403 });
+  const plain140 = await createStaff('lk-140-admin', 'admin');
+  assert.equal((await api('/live/linguaklar/admin', plain140.token, { status: 403 })).message,
+    'Programmer les quiz LinguaKlar demande le droit « Quiz LinguaKlar ».');
+  assert.ok((await api('/live/linguaklar/admin', chief.token)).levels.includes('A1'), 'Chef administrateur : droit d’office');
+  await put(`/admin/users/${plain140.id}/rights`, chief.token, { rights: [...adminDefaults, 'quizzes.linguaklar'] });
+  assert.ok(Array.isArray((await api('/live/linguaklar/admin', plain140.token)).games), 'Droit « Quiz LinguaKlar » délégué');
+  await put(`/admin/users/${plain140.id}/rights`, chief.token, { rights: adminDefaults });
+  await api('/live/linguaklar/admin', plain140.token, { status: 403 });
+  const preview = await post('/live/linguaklar/admin/preview', chief.token, { levelCode: 'A1', questionCount: 5, questionSeconds: 10 });
+  assert.equal(preview.questions.length, 5, 'Questions proposées à partir du cours publié');
+  await post('/live/linguaklar/admin/preview', chief.token, { levelCode: 'A1', questionCount: 4 }, 400);
+  assert.equal((await post('/live/linguaklar/admin', chief.token, { levelCode: 'A1',
+    startsAt: new Date(Date.now() + 60_000).toISOString() }, 400)).message, 'Choisissez un début dans 2 minutes au moins.');
+  const quizBody = { levelCode: 'A1', startsAt: new Date(Date.now() + 10 * 60_000).toISOString(), title: `Quiz du soir ${suffix}`,
+    questionSeconds: 10, questions: preview.questions, clientId: randomUUID() };
+  const quiz = await post('/live/linguaklar/admin', chief.token, quizBody, 201);
+  assert.equal((await post('/live/linguaklar/admin', chief.token, quizBody, 200)).id, quiz.id, 'Programmation rejouée');
+  const doomed = await post('/live/linguaklar/admin', chief.token, { levelCode: 'A1', questionCount: 5,
+    startsAt: new Date(Date.now() + 12 * 60_000).toISOString(), clientId: randomUUID() }, 201);
+
+  // Salle ouverte 15 minutes avant : annoncée aux élèves du niveau ; annulation annoncée aux invités.
+  const listed = (await api('/live/linguaklar', ana.token)).games;
+  const mine = listed.find((game) => game.id === quiz.id);
+  assert.deepEqual([mine?.status, mine?.canJoin, mine?.questionCount, mine?.scheduled], ['open', true, 5, false], 'Salle ouverte');
+  await runJob('notifications');
+  const quizLink = `/espace/jeux/quiz-linguaklar?partie=${quiz.id}`;
+  for (const learner of [ana, ben, cleo]) {
+    assert.ok((await v3Notices(learner.token)).some((item) => item.kind === 'game_linguaklar' && item.link === quizLink),
+      'Invitation au quiz LinguaKlar du niveau');
+  }
+  assert.equal((await post(`/live/linguaklar/admin/${doomed.id}/cancel`, chief.token, {})).status, 'cancelled');
+  await runJob('notifications');
+  assert.ok((await v3Notices(ben.token)).some((item) => item.kind === 'game_linguaklar_cancelled'), 'Annulation annoncée');
+  assert.ok((await api('/live/games/current', ana.token)).games.some((game) => game.id === quiz.id && game.host === 'linguaklar'
+    && game.code === null), 'Bandeau « Quiz LinguaKlar » de l’élève');
+
+  // Direct : sans animateur jusqu'au bout ; rejeu solitaire après la fin ; classements séparés.
+  const live = await post(`/live/linguaklar/${quiz.id}/join`, ana.token, {});
+  assert.deepEqual([live.status, live.state.auto, live.state.kind, live.scope.kind], ['lobby', true, 'level', 'level']);
+  await post(`/live/linguaklar/${quiz.id}/join`, teacher.token, {}, 403);
+  assert.equal((await post(`/live/linguaklar/${quiz.id}/replay`, ben.token, {}, 409)).message, 'Ce quiz se rejoue une fois terminé.');
+  assert.equal((await play140(quiz.id, [ana])).status, 'finished', 'Quiz LinguaKlar joué jusqu’au bout');
+  assert.equal((await post(`/live/linguaklar/admin/${quiz.id}/cancel`, chief.token, {}, 409)).message,
+    'Ce quiz a commencé : il ne s’annule plus.');
+  assert.equal((await post(`/live/linguaklar/${quiz.id}/replay`, ana.token, {}, 409)).message,
+    'Vous avez joué ce quiz en direct : votre résultat compte au classement du direct.');
+  const replay = await post(`/live/linguaklar/${quiz.id}/replay`, ben.token, {}, 201);
+  assert.ok(replay.id !== quiz.id && replay.state.replay === true, 'Rejeu : partie à part');
+  assert.equal((await play140(replay.id, [ben])).status, 'finished', 'Rejeu joué jusqu’au bout');
+  const boards = await api(`/live/linguaklar/${quiz.id}/rankings`, ben.token);
+  assert.deepEqual([boards.live.players, boards.replays.players, boards.live.me, boards.replays.me?.rank],
+    [1, 1, null, 1], 'Classement du direct et classement des rejeux, jamais mêlés');
+  assert.ok(shortName140.test(boards.live.top[0].name), 'Classement en « Prénom I. »');
+
+  // 4. Joueur enregistré : après 2 minutes seul, parcours d'un vrai joueur du niveau, anonyme.
+  const solo = await post('/live/matches', ben.token, { clientId: randomUUID() }, 201);
+  localSql(local.container, `update assessment.live_matches set created_at = now() - interval '3 minutes' where id = '${solo.id}';`);
+  assert.equal((await post(`/live/matches/${solo.id}/wait`, ben.token, {})).stage, 'ghost', 'Proposé après 2 minutes');
+  const ghost = await post(`/live/matches/${solo.id}/ghost`, ben.token, {});
+  assert.ok(ghost.status === 'started' && ghost.againstRecordedRun && ghost.gameId, 'Partie contre un joueur enregistré');
+  assert.equal(localQuery(local.container, `select string_agg(display_name, ',') from assessment.live_players
+    where game_id = '${ghost.gameId}' and ghost;`), 'Un joueur du niveau A1', 'Joueur enregistré anonyme');
+
+  // 5. Export : salles de partie rapide (Évaluations), invitations reçues (Suivi).
+  const exported140 = async (token) => {
+    const download = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(20_000) });
+    assert.equal(download.status, 200);
+    return download.json();
+  };
+  const anaExport = JSON.stringify(await exported140(ana.token));
+  assert.ok(anaExport.includes('"liveMatches"') && anaExport.includes('"launched":true'), 'Export : partie rapide lancée');
+  const cleoExport = JSON.stringify(await exported140(cleo.token));
+  assert.ok(cleoExport.includes('"gameInvitations"') && cleoExport.includes('"channel":"app"'), 'Export : invitation reçue');
+  const chiefExport = JSON.stringify(await exported140(chief.token));
+  assert.ok(chiefExport.includes(`Quiz du soir ${suffix}`), 'Export : quiz LinguaKlar programmés par le compte');
+
+  localSql(local.container, `delete from tracking.push_subscriptions where endpoint like 'https://fcm.googleapis.com/fcm/send/recette-140-%';
+    delete from tracking.push_queue where recipient_id in ('${ana.id}', '${ben.id}', '${cleo.id}');`);
+  console.log('Recette des quiz LinguaKlar et des parties rapides (EVO-140, EVO-141) réussie · salle lancée et rejouée, avis à '
+    + `l’élève connecté (jamais au lanceur), ${quiet140 ? 'heures calmes respectées' : 'notification à 30 s hors connexion'}, `
+    + 'invitation rejointe, départ seul, invitation périmée, partie jusqu’au bout ; droit, aperçu, programmation, salle ouverte '
+    + 'et annoncée, annulation annoncée, direct sans animateur, rejeu et classements séparés, joueur enregistré anonyme, export.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {
@@ -7895,7 +8090,7 @@ if (process.argv.includes('--browser')) {
   localSql(local.container, `update identity.profiles set native_language = 'fr' where native_language is null;`);
   // Et ils ont accepté les textes juridiques en vigueur (sinon leur fenêtre d'acceptation recouvre l'espace).
   localSql(local.container, `insert into identity.terms_acceptances (user_id, document, version)
-    select p.id, d.document, '2026-12-24' from identity.profiles p cross join (values ('terms'), ('privacy')) as d (document)
+    select p.id, d.document, '2026-12-25' from identity.profiles p cross join (values ('terms'), ('privacy')) as d (document)
     where p.status = 'active' on conflict do nothing;`);
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });

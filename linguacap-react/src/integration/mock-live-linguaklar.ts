@@ -1,0 +1,622 @@
+/**
+ * Simulateur · quiz « LinguaKlar » d'un niveau (EVO-140) et parties rapides entre élèves (EVO-141), aux formes de
+ * live-linguaklar.ts et aux règles d'Évaluations (LiveSchedule, LiveAuto, MatchRules). Les parties se jouent ensuite par
+ * les routes du quiz en direct (mock-live-quiz.ts), sans animateur.
+ *
+ * - Quiz du niveau de l'élève (niveau en cours de son parcours) : le prochain créneau (lundi, mercredi, vendredi à 19 h),
+ *   un quiz terminé avant-hier (rejouable, classement du direct avec des élèves fictifs, un rejeu fictif) et, si
+ *   `localStorage['linguacap-mock-linguaklar'] = 'open'`, un quiz dont la salle est ouverte (début dans 90 s).
+ * - Partie rapide : un élève fictif (« Emma B. ») rejoint la salle 4 s après le lancement, sauf si
+ *   `localStorage['linguacap-mock-match'] = 'alone'` (personne ne vient : invitations, puis parcours enregistré). Si
+ *   `localStorage['linguacap-mock-match-invite']` vaut `open`, `full` ou `ended`, une salle lancée par « Hugo P. » attend
+ *   l'élève, avec l'avis « Partie rapide : un élève vous attend » dans la cloche.
+ * Délais divisés par `localStorage['linguacap-live-speed']` (tests : 10), comme le quiz en direct.
+ */
+import type { Context, Route, UserRec } from './mock-api';
+import { conflict, forbidden, invalid, newId, notFound, state, UUID } from './mock-api';
+import { activeRightsOf } from './mock-admins';
+import { notify } from './mock-exchanges';
+import {
+  active, addPlayer, choice, ended, games, iso, newGame, playerView, ranked, shortName, speed, trueFalse, type GameRec, type PlayerRec,
+} from './mock-live-quiz';
+import type { LiveCurrentGame, LiveQuestion } from './live-quiz';
+import type {
+  LevelAdminGame, LevelGame, LevelQuizStatus, LevelRankings, LevelSchedule, LiveMatch, LiveMatchInvitation, Ranking,
+} from './live-linguaklar';
+
+const DAY = 86_400_000;
+const OPEN_BEFORE = 15 * 60_000;
+const REPLAY_DAYS = 7;
+const SCHEDULE: LevelSchedule = {
+  days: ['monday', 'wednesday', 'friday'], time: '19:00', zone: 'Europe/Paris', questionCount: 10, questionSeconds: 20,
+  opensMinutesBefore: 15, replayDays: REPLAY_DAYS,
+};
+const PUBLISHED = ['A1', 'A2', 'B1', 'B2'];
+const FAKES = ['Emma B.', 'Lucas M.', 'Inès K.', 'Hugo P.', 'Zoé R.', 'Nathan D.'];
+const LEARNERS_ONLY = 'Les quiz LinguaKlar et les parties rapides sont réservés aux élèves.';
+const NO_LEVEL = 'Commencez un parcours pour jouer avec les élèves de votre niveau.';
+const QUIZ_NOT_FOUND = 'Ce quiz LinguaKlar est introuvable.';
+const MATCH_NOT_FOUND = 'Cette partie rapide est introuvable.';
+const RIGHT = 'Programmer les quiz LinguaKlar demande le droit « Quiz LinguaKlar ».';
+
+const flag = (key: string) => {
+  try { return window.localStorage.getItem(key); } catch { return null; }
+};
+const scaled = (ms: number) => ms / speed();
+
+/** Questions d'exemple (rédigées pour le simulateur) : vocabulaire, genre, phrases du quotidien. */
+const POOL: LiveQuestion[] = [
+  choice('Que veut dire « der Bahnhof » ?', ['la gare', 'la banque', 'le jardin', 'la boulangerie']),
+  choice('Quel est l’article de « Fenster » ?', ['der', 'die', 'das'], 2, { explanation: 'das Fenster : la fenêtre' }),
+  choice('Que veut dire « müde » ?', ['fatigué', 'content', 'pressé', 'malade']),
+  trueFalse('« Guten Abend » se dit le soir.', true),
+  choice('Ich ___ aus Lyon.', ['komme', 'kommst', 'kommt'], 0, { explanation: 'ich komme' }),
+  choice('Que veut dire « die Rechnung » ?', ['l’addition', 'la recette', 'la réponse', 'la règle']),
+  choice('Quel est l’article de « Löffel » ?', ['der', 'die', 'das'], 0, { explanation: 'der Löffel : la cuillère' }),
+  trueFalse('« Morgen » veut dire « hier ».', false, 'morgen : demain ; gestern : hier'),
+  choice('Que veut dire « schnell » ?', ['vite', 'lentement', 'souvent', 'tard']),
+  choice('Wir ___ Kaffee.', ['trinken', 'trinkt', 'trinke'], 0, { explanation: 'wir trinken' }),
+  choice('Que veut dire « der Schlüssel » ?', ['la clé', 'la porte', 'la serrure', 'le sac']),
+  choice('Quel est l’article de « Zeitung » ?', ['der', 'die', 'das'], 1, { explanation: 'die Zeitung : le journal' }),
+];
+
+// ——— Niveau de l'élève ———
+
+/** Niveau en cours : étape active du parcours, sinon niveau de départ ou du test (A0 compte comme A1) ; null sans parcours. */
+function levelOf(actor: UserRec): string | null {
+  const path = [...state().paths].reverse().find((item) => item.learnerId === actor.id && item.status !== 'withdrawn');
+  const placement = [...state().placements].reverse().find((item) => item.learnerId === actor.id && item.placedLevel);
+  const level = path?.steps.find((step) => step.status === 'active')?.levelCode ?? path?.startLevel ?? placement?.placedLevel ?? null;
+  if (!level) return null;
+  return level === 'A0' ? 'A1' : level;
+}
+function learnerOf(actor: UserRec) {
+  if (actor.role !== 'learner') throw forbidden(LEARNERS_ONLY);
+  return { id: actor.id, name: shortName(actor.displayName), level: levelOf(actor) };
+}
+function placed(actor: UserRec) {
+  const learner = learnerOf(actor);
+  if (!learner.level) throw conflict(NO_LEVEL);
+  return learner as { id: string; name: string; level: string };
+}
+const organizer = (actor: UserRec) => actor.role === 'admin' && activeRightsOf(actor.id).includes('quizzes.linguaklar');
+
+// ——— Calendrier (heure de Paris) ———
+
+function parisParts(time: number) {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' }).formatToParts(new Date(time));
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return { year: Number(get('year')), month: Number(get('month')), day: Number(get('day')), weekday: get('weekday'),
+    hour: Number(get('hour')), minute: Number(get('minute')) };
+}
+/** 19 h à Paris le jour (de Paris) de `time`, en millisecondes. */
+function sevenPm(time: number): number {
+  const { year, month, day } = parisParts(time);
+  const guess = Date.UTC(year, month - 1, day, 19, 0);
+  const offsetHours = parisParts(guess).hour - 19;
+  return guess - offsetHours * 3_600_000;
+}
+function nextSlot(time: number): number {
+  for (let offset = 0; offset < 8; offset++) {
+    const day = time + offset * DAY;
+    if (!['Mon', 'Wed', 'Fri'].includes(parisParts(day).weekday)) continue;
+    const slot = sevenPm(day);
+    if (time < slot + 20 * 60_000) return slot;
+  }
+  return sevenPm(time + DAY);
+}
+/** Créneau passé du calendrier, la veille au plus tôt (lundi, mercredi ou vendredi à 19 h). */
+function previousSlot(time: number): number {
+  for (let offset = 1; offset < 8; offset++) {
+    const day = time - offset * DAY;
+    if (['Mon', 'Wed', 'Fri'].includes(parisParts(day).weekday)) return sevenPm(day);
+  }
+  return sevenPm(time - 2 * DAY);
+}
+
+// ——— Quiz LinguaKlar ———
+
+interface QuizRec {
+  id: string; levelCode: string; title: string; startsAt: number; questions: LiveQuestion[]; seconds: number; scheduled: boolean;
+  cancelledAt: number | null; createdBy: string | null; clientId: string | null; createdAt: number;
+}
+const quizzes = new Map<string, QuizRec>();
+/** Rejeux : quiz d'origine → parties solitaires (une par élève) ; rejeux fictifs (classement des rejeux). */
+const replays = new Map<string, string[]>();
+const fakeReplays = new Map<string, PlayerRec[]>();
+const seeded = new Set<string>();
+
+const titleOf = (level: string) => `Quiz LinguaKlar · ${level}`;
+const pick = (count: number, shift = 0) => Array.from({ length: count }, (_, index) => structuredClone(POOL[(index + shift) % POOL.length]));
+
+function seedLevel(level: string) {
+  if (seeded.has(level)) return;
+  seeded.add(level);
+  const created = Date.now();
+  // Quiz du dernier créneau passé (rejouable 7 jours), joué par quatre élèves fictifs.
+  const past = previousSlot(created);
+  const finished: QuizRec = { id: newId(), levelCode: level, title: titleOf(level), startsAt: past, questions: pick(10, 2), seconds: 20,
+    scheduled: true, cancelledAt: null, createdBy: null, clientId: null, createdAt: past - OPEN_BEFORE };
+  quizzes.set(finished.id, finished);
+  const game = materialize(finished, true);
+  game.status = 'finished';
+  game.index = game.questions.length - 1;
+  game.startedAt = past;
+  game.finishedAt = past + 5 * 60_000;
+  game.timers.forEach((timer) => window.clearTimeout(timer));
+  game.players = FAKES.slice(0, 4).map((name, index) => ({ id: newId(), name, joinedAt: new Date(past - 60_000 + index).toISOString(),
+    score: [8120, 7340, 5210, 3900][index], correct: [9, 8, 6, 5][index], streak: 0, rank: null, removed: false, fake: true }));
+  ranked(game);
+  fakeReplays.set(finished.id, [{ id: newId(), name: 'Lucas M.', joinedAt: new Date(past + DAY).toISOString(), score: 6480, correct: 7,
+    streak: 0, rank: null, removed: false, fake: true }]);
+  // Prochain créneau du calendrier.
+  const slot = nextSlot(created);
+  const upcoming: QuizRec = { id: newId(), levelCode: level, title: titleOf(level), startsAt: slot, questions: pick(10), seconds: 20,
+    scheduled: true, cancelledAt: null, createdBy: null, clientId: null, createdAt: created };
+  quizzes.set(upcoming.id, upcoming);
+  // « Il est 18 h 50 » : une salle ouverte, début dans 90 s (délai du simulateur), des élèves fictifs arrivent.
+  if (flag('linguacap-mock-linguaklar') === 'open') {
+    const open: QuizRec = { id: newId(), levelCode: level, title: titleOf(level), startsAt: created + scaled(90_000), questions: pick(10, 5),
+      seconds: 20, scheduled: true, cancelledAt: null, createdBy: null, clientId: null, createdAt: created };
+    quizzes.set(open.id, open);
+    const room = materialize(open);
+    FAKES.slice(0, 3).forEach((name, index) => room.timers.push(window.setTimeout(() => {
+      if (room.status === 'lobby') addPlayer(room, newId(), name, true);
+    }, scaled(1500 + index * 2000))));
+  }
+}
+
+/** Partie du quiz (créée à l'ouverture de la salle, 15 minutes avant). */
+function materialize(quiz: QuizRec, quiet = false): GameRec {
+  const existing = games.get(quiz.id);
+  if (existing) return existing;
+  const game = newGame({ id: quiz.id, hostId: `linguaklar-${quiz.id}`, hostName: 'LinguaKlar', quizId: null,
+    scope: { kind: 'level', id: quiz.id, name: `Niveau ${quiz.levelCode}` }, title: quiz.title, levelCode: quiz.levelCode,
+    questions: quiz.questions, fallback: quiz.seconds, roster: [], code: '', clientId: null, auto: true,
+    linguaklar: { kind: 'level', startsAt: quiz.startsAt, stepUntil: null, replayOf: null } });
+  if (quiet) game.timers.forEach((timer) => window.clearTimeout(timer));
+  return game;
+}
+
+function statusOf(quiz: QuizRec): LevelQuizStatus {
+  if (quiz.cancelledAt !== null) return 'cancelled';
+  const game = games.get(quiz.id);
+  if (!game) {
+    if (Date.now() < quiz.startsAt - OPEN_BEFORE) return 'scheduled';
+    return statusOfGame(materialize(quiz));
+  }
+  return statusOfGame(game);
+}
+const statusOfGame = (game: GameRec): LevelQuizStatus => (game.status === 'lobby' ? 'open' : game.status === 'finished' ? 'finished'
+  : game.status === 'cancelled' ? 'cancelled' : 'running');
+
+function replayOf(quiz: QuizRec, learnerId: string): GameRec | undefined {
+  return (replays.get(quiz.id) ?? []).map((id) => games.get(id)).find((game) => game?.players.some((player) => player.id === learnerId));
+}
+
+function levelGameView(quiz: QuizRec, learnerId: string): LevelGame {
+  const status = statusOf(quiz);
+  const game = games.get(quiz.id);
+  const joined = Boolean(game?.players.some((player) => player.id === learnerId));
+  const finishedAt = game?.finishedAt ?? null;
+  const replay = replayOf(quiz, learnerId);
+  const open = status === 'finished' && finishedAt !== null && Date.now() < finishedAt + REPLAY_DAYS * DAY;
+  const late = game ? game.status !== 'lobby' && game.index >= game.questions.length - 1 : false;
+  return {
+    id: quiz.id, title: quiz.title, levelCode: quiz.levelCode, status, startsAt: iso(quiz.startsAt)!, opensAt: iso(quiz.startsAt - OPEN_BEFORE)!,
+    finishedAt: iso(finishedAt), questionCount: quiz.questions.length, players: game ? active(game).length : 0, scheduled: quiz.scheduled,
+    joined, canJoin: (status === 'open' || status === 'running') && (joined || !late),
+    replay: {
+      available: open && !joined && (!replay || replay.status !== 'finished'),
+      until: finishedAt !== null ? iso(finishedAt + REPLAY_DAYS * DAY) : null,
+      gameId: replay?.id ?? null, status: replay ? (replay.status === 'finished' ? 'finished' : 'playing') : null,
+    },
+  };
+}
+
+function levelQuizzes(level: string) {
+  seedLevel(level);
+  return [...quizzes.values()].filter((quiz) => quiz.levelCode === level && (quiz.cancelledAt === null || Date.now() < quiz.startsAt)
+    && (statusOf(quiz) !== 'finished' || Date.now() < (games.get(quiz.id)?.finishedAt ?? 0) + REPLAY_DAYS * DAY));
+}
+const order: Record<LevelQuizStatus, number> = { running: 0, open: 1, scheduled: 2, finished: 3, cancelled: 4 };
+
+function overview({ actor }: Context) {
+  const learner = learnerOf(actor);
+  const next = nextSlot(Date.now());
+  if (!learner.level) return { levelCode: null, schedule: SCHEDULE, nextSlotAt: null, nextOpensAt: null, games: [] };
+  const list = levelQuizzes(learner.level).map((quiz) => levelGameView(quiz, learner.id))
+    .sort((a, b) => order[a.status] - order[b.status] || (a.status === 'finished' ? b.startsAt.localeCompare(a.startsAt) : a.startsAt.localeCompare(b.startsAt)))
+    .slice(0, 20);
+  return { levelCode: learner.level, schedule: SCHEDULE, nextSlotAt: iso(next), nextOpensAt: iso(next - OPEN_BEFORE), games: list };
+}
+
+function quizFor(actor: UserRec, id: string, learner: { level: string }): QuizRec {
+  const quiz = quizzes.get(id);
+  if (!quiz || quiz.levelCode !== learner.level) {
+    if (quiz) throw forbidden(`Ce quiz LinguaKlar est réservé aux élèves du niveau ${quiz.levelCode}.`);
+    throw notFound(QUIZ_NOT_FOUND);
+  }
+  void actor;
+  return quiz;
+}
+
+function join({ actor, params }: Context) {
+  const learner = placed(actor);
+  const quiz = quizFor(actor, params[0], learner);
+  const status = statusOf(quiz);
+  if (status === 'cancelled') throw conflict('Ce quiz LinguaKlar a été annulé.');
+  if (status === 'scheduled') throw conflict('La salle ouvre 15 minutes avant le début du quiz.');
+  const game = materialize(quiz);
+  const existing = game.players.find((player) => player.id === learner.id);
+  if (existing) return playerView(game, existing);
+  if (ended(game)) throw conflict('Ce quiz LinguaKlar est terminé : rejouez-le depuis la page des quiz.');
+  if (game.status !== 'lobby' && game.index >= game.questions.length - 1) throw conflict('La dernière question a commencé : rejouez ce quiz après la fin.');
+  addPlayer(game, learner.id, learner.name, false);
+  return playerView(game, game.players.find((player) => player.id === learner.id)!);
+}
+
+function replay({ actor, params }: Context) {
+  const learner = placed(actor);
+  const quiz = quizFor(actor, params[0], learner);
+  const source = games.get(quiz.id);
+  if (!source || statusOf(quiz) !== 'finished' || source.finishedAt === null) throw conflict('Ce quiz se rejoue une fois terminé.');
+  if (source.players.some((player) => player.id === learner.id)) throw conflict('Vous avez joué ce quiz en direct : votre résultat compte au classement du direct.');
+  if (Date.now() >= source.finishedAt + REPLAY_DAYS * DAY) throw conflict('Ce quiz se rejouait pendant 7 jours : attendez le prochain quiz LinguaKlar.');
+  const mine = replayOf(quiz, learner.id);
+  if (mine) {
+    if (mine.status === 'finished') throw conflict('Vous avez déjà rejoué ce quiz : votre résultat est au classement des rejeux.');
+    return { status: 200, body: playerView(mine, mine.players.find((player) => player.id === learner.id)!) };
+  }
+  const game = newGame({ hostId: `linguaklar-${newId()}`, hostName: 'LinguaKlar', quizId: null,
+    scope: { kind: 'level', id: quiz.id, name: `Niveau ${quiz.levelCode}` }, title: quiz.title, levelCode: quiz.levelCode,
+    questions: quiz.questions, fallback: quiz.seconds, roster: [{ id: learner.id, name: learner.name }], code: '', clientId: null, auto: true,
+    linguaklar: { kind: 'level', startsAt: Date.now() + scaled(5000), stepUntil: null, replayOf: quiz.id } });
+  addPlayer(game, learner.id, learner.name, false);
+  replays.set(quiz.id, [...(replays.get(quiz.id) ?? []), game.id]);
+  return { status: 201, body: playerView(game, game.players[0]) };
+}
+
+function rankingOf(players: PlayerRec[], viewerId: string): Ranking {
+  const list = players.filter((player) => !player.removed).map((player) => ({ ...player }))
+    .sort((a, b) => b.score - a.score || a.joinedAt.localeCompare(b.joinedAt));
+  list.forEach((player, index) => { player.rank = index > 0 && list[index - 1].score === player.score ? list[index - 1].rank : index + 1; });
+  const row = (player: PlayerRec) => ({ rank: player.rank ?? 0, name: player.name, score: player.score, correct: player.correct, me: player.id === viewerId });
+  const me = list.find((player) => player.id === viewerId);
+  return { players: list.length, top: list.slice(0, 10).map(row), me: me ? row(me) : null };
+}
+
+function rankings({ actor, params }: Context): LevelRankings {
+  const quiz = quizzes.get(params[0]);
+  if (!quiz) throw notFound(QUIZ_NOT_FOUND);
+  if (!organizer(actor)) {
+    const learner = learnerOf(actor);
+    if (learner.level !== quiz.levelCode) throw notFound(QUIZ_NOT_FOUND);
+  }
+  const game = games.get(quiz.id);
+  const replayed = (replays.get(quiz.id) ?? []).map((id) => games.get(id)).filter((item): item is GameRec => item?.status === 'finished')
+    .flatMap((item) => item.players);
+  return {
+    id: quiz.id, title: quiz.title, levelCode: quiz.levelCode, status: statusOf(quiz), startsAt: iso(quiz.startsAt)!,
+    finishedAt: iso(game?.finishedAt ?? null), live: rankingOf(game?.players ?? [], actor.id),
+    replays: rankingOf([...(fakeReplays.get(quiz.id) ?? []), ...replayed], actor.id),
+  };
+}
+
+// ——— Administration ———
+
+function requireOrganizer(actor: UserRec) {
+  if (!organizer(actor)) throw forbidden(RIGHT);
+}
+function adminView(quiz: QuizRec): LevelAdminGame {
+  const status = statusOf(quiz);
+  const game = games.get(quiz.id);
+  const replayCount = (replays.get(quiz.id) ?? []).filter((id) => games.get(id)?.status === 'finished').length + (fakeReplays.get(quiz.id)?.length ?? 0);
+  return {
+    id: quiz.id, title: quiz.title, levelCode: quiz.levelCode, status, startsAt: iso(quiz.startsAt)!, scheduled: quiz.scheduled,
+    questionCount: quiz.questions.length, questionSeconds: quiz.seconds, players: game ? active(game).length : 0, replays: replayCount,
+    canCancel: (status === 'scheduled' || status === 'open') && Date.now() < quiz.startsAt,
+  };
+}
+function admin({ actor }: Context) {
+  requireOrganizer(actor);
+  PUBLISHED.forEach(seedLevel);
+  const list = [...quizzes.values()].filter((quiz) => quiz.startsAt > Date.now() - 30 * DAY).sort((a, b) => b.startsAt - a.startsAt);
+  return { levels: PUBLISHED, schedule: SCHEDULE, nextSlotAt: iso(nextSlot(Date.now())), games: list.slice(0, 100).map(adminView) };
+}
+function counts(body: Context['body']) {
+  const count = body.questionCount === undefined || body.questionCount === null ? 10 : Number(body.questionCount);
+  const seconds = body.questionSeconds === undefined || body.questionSeconds === null ? 20 : Number(body.questionSeconds);
+  if (!Number.isInteger(count) || count < 5 || count > 20) throw invalid('Un quiz LinguaKlar compte de 5 à 20 questions.');
+  if (!Number.isInteger(seconds) || seconds < 10 || seconds > 60) throw invalid('Chaque question dure de 10 à 60 secondes.');
+  return { count, seconds };
+}
+function levelCode(value: unknown): string {
+  const level = typeof value === 'string' ? value.toUpperCase() : '';
+  if (!PUBLISHED.includes(level)) throw conflict('Ce cours n’a pas encore assez de contenu pour un quiz LinguaKlar.');
+  return level;
+}
+function preview({ actor, body }: Context) {
+  requireOrganizer(actor);
+  const level = levelCode(body.levelCode);
+  const { count } = counts(body);
+  return { questions: pick(count, PUBLISHED.indexOf(level)) };
+}
+function schedule({ actor, body }: Context) {
+  requireOrganizer(actor);
+  const clientId = typeof body.clientId === 'string' ? body.clientId : null;
+  const again = clientId ? [...quizzes.values()].find((quiz) => quiz.clientId === clientId) : undefined;
+  if (again) return { status: 200, body: adminView(again) };
+  const level = levelCode(body.levelCode);
+  const { count, seconds } = counts(body);
+  if (typeof body.startsAt !== 'string' || !body.startsAt) throw invalid('Indiquez la date et l’heure du quiz.');
+  const startsAt = Date.parse(body.startsAt);
+  if (!Number.isFinite(startsAt)) throw invalid('Date du quiz illisible.');
+  if (startsAt < Date.now() + 2 * 60_000) throw invalid('Choisissez un début dans 2 minutes au moins.');
+  if (startsAt > Date.now() + 60 * DAY) throw invalid('Choisissez un début dans les 60 prochains jours.');
+  const given = Array.isArray(body.questions) ? body.questions as unknown as LiveQuestion[] : null;
+  if (given && given.length === 0) throw invalid('Ajoutez au moins une question.');
+  const title = typeof body.title === 'string' && body.title.trim() ? body.title.trim().slice(0, 80) : titleOf(level);
+  const quiz: QuizRec = { id: newId(), levelCode: level, title, startsAt: Math.floor(startsAt / 1000) * 1000,
+    questions: given ? structuredClone(given) : pick(count, 3), seconds, scheduled: false, cancelledAt: null, createdBy: actor.id, clientId,
+    createdAt: Date.now() };
+  seedLevel(level);
+  quizzes.set(quiz.id, quiz);
+  return { status: 201, body: adminView(quiz) };
+}
+function cancel({ actor, params }: Context) {
+  requireOrganizer(actor);
+  const quiz = quizzes.get(params[0]);
+  if (!quiz) throw notFound(QUIZ_NOT_FOUND);
+  const status = statusOf(quiz);
+  if (status === 'cancelled') return adminView(quiz);
+  if ((status !== 'scheduled' && status !== 'open') || Date.now() >= quiz.startsAt) throw conflict('Ce quiz a commencé : il ne s’annule plus.');
+  quiz.cancelledAt = Date.now();
+  const game = games.get(quiz.id);
+  if (game) {
+    game.timers.forEach((timer) => window.clearTimeout(timer));
+    game.status = 'cancelled';
+    game.finishedAt = Date.now();
+  }
+  return adminView(quiz);
+}
+
+// ——— Parties rapides ———
+
+interface Seat { id: string; name: string; joinedAt: number; seenAt: number; leftAt: number | null; fake: boolean; invited: boolean }
+interface MatchRec {
+  id: string; levelCode: string; launcherId: string; status: LiveMatch['status']; createdAt: number; filledAt: number | null;
+  invitedOnlineAt: number | null; invitedOfflineAt: number | null; gameId: string | null; ghost: boolean; seats: Seat[];
+  clientId: string | null; timers: number[]; invited: 'online' | 'offline' | null;
+  /** Salle d'invitation du simulateur (élèves fictifs seuls) : gardée ouverte, complète figée. */
+  seeded?: 'open' | 'full';
+}
+const matches = new Map<string, MatchRec>();
+const MIN_PLAYERS = 2;
+const MAX_PLAYERS = 4;
+const SEEN_TTL = 20_000;
+const MAX_WAIT = 10 * 60_000;
+const fillWait = () => scaled(10_000);
+const offlineAfter = () => scaled(30_000);
+const ghostAfter = () => scaled(120_000);
+
+const present = (match: MatchRec, time = Date.now()) => match.seats.filter((seat) => seat.leftAt === null && (seat.fake || seat.seenAt >= time - SEEN_TTL));
+
+function settleMatch(match: MatchRec) {
+  if (match.status !== 'waiting' || match.seeded === 'full') return;
+  const time = Date.now();
+  const here = present(match, time);
+  match.filledAt = here.length >= MIN_PLAYERS ? match.filledAt ?? time : null;
+  if (!match.seeded && !here.some((seat) => !seat.fake)) { close(match, 'cancelled'); return; }
+  if (time >= match.createdAt + MAX_WAIT) { close(match, 'expired'); return; }
+  if (here.length >= MAX_PLAYERS || (here.length >= MIN_PLAYERS && match.filledAt !== null && time >= match.filledAt + fillWait())) {
+    start(match, here, false);
+    return;
+  }
+  if (here.length === 1 && match.invitedOfflineAt === null && time >= match.createdAt + offlineAfter()) {
+    match.invitedOfflineAt = time;
+    match.invited = 'offline';
+  }
+}
+function close(match: MatchRec, status: 'cancelled' | 'expired') {
+  match.status = status;
+  match.timers.forEach((timer) => window.clearTimeout(timer));
+}
+function start(match: MatchRec, seats: Seat[], ghost: boolean) {
+  match.timers.forEach((timer) => window.clearTimeout(timer));
+  const players = ghost ? [...seats, { id: newId(), name: `Un joueur du niveau ${match.levelCode}`, fake: true }] : seats;
+  const game = newGame({ hostId: `linguaklar-${match.id}`, hostName: 'LinguaKlar', quizId: null,
+    scope: { kind: 'match', id: match.id, name: 'Partie rapide' }, title: 'Partie rapide', levelCode: match.levelCode,
+    questions: pick(10, Math.floor(Math.random() * POOL.length)), fallback: 15, roster: players.map((seat) => ({ id: seat.id, name: seat.name })),
+    code: '', clientId: null, auto: true, linguaklar: { kind: 'match', startsAt: Date.now() + scaled(5000), stepUntil: null, replayOf: null } });
+  players.forEach((seat) => addPlayer(game, seat.id, seat.name, seat.fake));
+  match.status = 'started';
+  match.gameId = game.id;
+  match.ghost = ghost;
+}
+
+function matchView(match: MatchRec, viewerId: string): LiveMatch {
+  const time = Date.now();
+  const here = present(match, time);
+  const waiting = match.status === 'waiting';
+  const stage: LiveMatch['stage'] = !waiting ? match.status as LiveMatch['stage'] : here.length >= MIN_PLAYERS ? 'filling'
+    : here.length === 1 && time >= match.createdAt + ghostAfter() ? 'ghost' : match.invitedOfflineAt !== null ? 'offline'
+      : match.invitedOnlineAt !== null ? 'online' : 'searching';
+  const invited = match.invited;
+  match.invited = null;
+  return {
+    id: match.id, levelCode: match.levelCode, status: match.status, stage,
+    players: (waiting ? here : match.seats.filter((seat) => seat.leftAt === null)).map((seat) => ({ name: seat.name, me: seat.id === viewerId })),
+    present: here.length, minPlayers: MIN_PLAYERS, maxPlayers: MAX_PLAYERS, questionCount: 10, questionSeconds: 15,
+    createdAt: iso(match.createdAt)!, serverTime: iso(time)!,
+    startsAt: waiting && here.length >= MIN_PLAYERS && match.filledAt !== null ? iso(match.filledAt + fillWait()) : null,
+    offlineInvitesAt: waiting ? iso(match.createdAt + offlineAfter()) : null, ghostAt: waiting ? iso(match.createdAt + ghostAfter()) : null,
+    ghostAvailable: waiting && here.length === 1 && time >= match.createdAt + ghostAfter(), gameId: match.gameId,
+    againstRecordedRun: match.ghost, invited, presenceSeconds: SEEN_TTL / 1000,
+  };
+}
+
+function memberMatch(actor: UserRec, id: string): MatchRec {
+  const match = matches.get(id);
+  if (!match || !match.seats.some((seat) => seat.id === actor.id)) throw notFound(MATCH_NOT_FOUND);
+  return match;
+}
+
+function launch({ actor, body }: Context) {
+  const learner = placed(actor);
+  const clientId = typeof body.clientId === 'string' ? body.clientId : null;
+  const replayed = clientId ? [...matches.values()].find((match) => match.launcherId === learner.id && match.clientId === clientId) : undefined;
+  if (replayed) { settleMatch(replayed); return { status: 200, body: matchView(replayed, learner.id) }; }
+  [...matches.values()].forEach(settleMatch);
+  const seated = [...matches.values()].find((match) => match.status === 'waiting'
+    && match.seats.some((seat) => seat.id === learner.id && seat.leftAt === null));
+  if (seated) return { status: 200, body: matchView(seated, learner.id) };
+  // Salle d'un autre élève du niveau qui attend : elle est rejointe.
+  const open = [...matches.values()].filter((match) => match.status === 'waiting' && match.levelCode === learner.level
+    && present(match).length < MAX_PLAYERS).sort((a, b) => a.createdAt - b.createdAt)[0];
+  if (open) {
+    open.seats.push({ id: learner.id, name: learner.name, joinedAt: Date.now(), seenAt: Date.now(), leftAt: null, fake: false, invited: false });
+    settleMatch(open);
+    return { status: 200, body: matchView(open, learner.id) };
+  }
+  const time = Date.now();
+  const match: MatchRec = { id: newId(), levelCode: learner.level, launcherId: learner.id, status: 'waiting', createdAt: time, filledAt: null,
+    invitedOnlineAt: time, invitedOfflineAt: null, gameId: null, ghost: false, clientId, timers: [], invited: 'online',
+    seats: [{ id: learner.id, name: learner.name, joinedAt: time, seenAt: time, leftAt: null, fake: false, invited: false }] };
+  matches.set(match.id, match);
+  if (flag('linguacap-mock-match') !== 'alone') {
+    match.timers.push(window.setTimeout(() => {
+      if (match.status !== 'waiting') return;
+      match.seats.push({ id: newId(), name: FAKES[0], joinedAt: Date.now(), seenAt: Date.now(), leftAt: null, fake: true, invited: true });
+      settleMatch(match);
+    }, scaled(4000)));
+  }
+  return { status: 201, body: matchView(match, learner.id) };
+}
+
+function wait({ actor, params }: Context) {
+  const match = memberMatch(actor, params[0]);
+  const seat = match.seats.find((item) => item.id === actor.id)!;
+  if (seat.leftAt === null) seat.seenAt = Date.now();
+  settleMatch(match);
+  return matchView(match, actor.id);
+}
+
+function readMatch({ actor, params }: Context) {
+  const match = memberMatch(actor, params[0]);
+  settleMatch(match);
+  return matchView(match, actor.id);
+}
+
+function leave({ actor, params }: Context) {
+  const match = memberMatch(actor, params[0]);
+  const seat = match.seats.find((item) => item.id === actor.id)!;
+  if (match.status === 'waiting' && seat.leftAt === null) {
+    seat.leftAt = Date.now();
+    if (!present(match).some((item) => !item.fake)) close(match, 'cancelled');
+  }
+  return matchView(match, actor.id);
+}
+
+function ghost({ actor, params }: Context) {
+  const match = memberMatch(actor, params[0]);
+  settleMatch(match);
+  const here = present(match);
+  if (match.status !== 'waiting' || here.length !== 1 || Date.now() < match.createdAt + ghostAfter()) {
+    throw conflict('La partie contre un joueur enregistré se propose après 2 minutes d’attente seul.');
+  }
+  start(match, here, true);
+  return matchView(match, actor.id);
+}
+
+function invitationState(match: MatchRec, viewerId: string): LiveMatchInvitation['state'] {
+  const seat = match.seats.find((item) => item.id === viewerId);
+  if (seat && seat.leftAt === null && (match.status === 'waiting' || match.status === 'started')) return 'joined';
+  if (match.status !== 'waiting') return 'ended';
+  return present(match).length >= MAX_PLAYERS ? 'full' : 'open';
+}
+
+function invitation({ actor, params }: Context): LiveMatchInvitation {
+  const learner = placed(actor);
+  const match = matches.get(params[0]);
+  if (!match || match.levelCode !== learner.level) throw notFound(MATCH_NOT_FOUND);
+  settleMatch(match);
+  return { id: match.id, levelCode: match.levelCode, state: invitationState(match, learner.id), present: present(match).length,
+    maxPlayers: MAX_PLAYERS, gameId: invitationState(match, learner.id) === 'joined' ? match.gameId : null };
+}
+
+function joinRoom({ actor, params }: Context) {
+  const learner = placed(actor);
+  const match = matches.get(params[0]);
+  if (!match) throw notFound(MATCH_NOT_FOUND);
+  settleMatch(match);
+  const seat = match.seats.find((item) => item.id === learner.id);
+  if (seat && seat.leftAt === null && match.status !== 'cancelled' && match.status !== 'expired') return matchView(match, learner.id);
+  if (match.status !== 'waiting') throw conflict('Cette partie rapide est terminée : lancez-en une autre.');
+  if (match.levelCode !== learner.level) throw conflict(`Cette partie rapide est réservée aux élèves du niveau ${match.levelCode}.`);
+  if (present(match).length >= MAX_PLAYERS) throw conflict('Cette partie rapide est complète : lancez-en une autre.');
+  match.seats.push({ id: learner.id, name: learner.name, joinedAt: Date.now(), seenAt: Date.now(), leftAt: null, fake: false, invited: true });
+  settleMatch(match);
+  return matchView(match, learner.id);
+}
+
+/** Salle lancée par « Hugo P. » (élève fictif du même niveau) et son avis dans la cloche, une fois par session simulée. */
+let invitedSeeded = false;
+function seedInvitation(actor: UserRec) {
+  const mode = flag('linguacap-mock-match-invite');
+  if (invitedSeeded || !mode || actor.role !== 'learner') return;
+  const level = levelOf(actor);
+  if (!level) return;
+  invitedSeeded = true;
+  const time = Date.now();
+  const fakeSeat = (name: string, index: number): Seat => ({ id: newId(), name, joinedAt: time - index, seenAt: time, leftAt: null, fake: true, invited: index > 0 });
+  const seats = mode === 'full' ? FAKES.slice(0, 4).map(fakeSeat) : [fakeSeat('Hugo P.', 0)];
+  const match: MatchRec = { id: newId(), levelCode: level, launcherId: seats[0].id, status: mode === 'ended' ? 'cancelled' : 'waiting',
+    createdAt: time, filledAt: mode === 'full' ? time : null, invitedOnlineAt: time, invitedOfflineAt: null, gameId: null, ghost: false,
+    seats, clientId: null, timers: [], invited: null, seeded: mode === 'ended' ? undefined : mode === 'full' ? 'full' : 'open' };
+  matches.set(match.id, match);
+  notify(actor.id, 'game_match_invite', 'Partie rapide : un élève vous attend',
+    `Un élève du niveau ${level} lance une partie rapide de quiz : rejoignez-le maintenant.`, `/espace/jeux/partie-rapide?invitation=${match.id}`, actor.id);
+}
+
+/** Quiz du niveau dont la salle est ouverte ou qui a commencé : ils s'ajoutent aux parties en cours de l'élève. */
+async function current(context: Context) {
+  const base = await Promise.resolve(context.next()) as { games: LiveCurrentGame[] };
+  const { actor } = context;
+  if (actor.role !== 'learner') return base;
+  const level = levelOf(actor);
+  if (!level) return base;
+  const known = new Set(base.games.map((game) => game.id));
+  const extra: LiveCurrentGame[] = levelQuizzes(level).filter((quiz) => !known.has(quiz.id))
+    .map((quiz) => ({ quiz, status: statusOf(quiz) }))
+    .filter(({ status }) => status === 'open' || status === 'running')
+    .map(({ quiz }) => {
+      const game = materialize(quiz);
+      return { id: quiz.id, title: quiz.title, levelCode: quiz.levelCode, scopeKind: 'level' as const, scopeName: `Niveau ${quiz.levelCode}`,
+        status: game.status, code: null, joined: game.players.some((player) => player.id === actor.id), createdAt: iso(game.createdAt)!,
+        host: 'linguaklar' as const, startsAt: iso(quiz.startsAt) };
+    })
+    .filter((game) => game.joined || game.status === 'lobby' || (games.get(game.id)?.index ?? 0) < (games.get(game.id)?.questions.length ?? 0) - 1);
+  return { games: [...base.games, ...extra].slice(0, 10) };
+}
+
+export const routes: Route[] = [
+  ['GET', /^\/notifications\/summary$/, (context) => { seedInvitation(context.actor); return context.next(); }],
+  ['GET', /^\/live\/games\/current$/, current],
+  ['GET', /^\/live\/linguaklar$/, overview],
+  ['GET', /^\/live\/linguaklar\/admin$/, admin],
+  ['POST', /^\/live\/linguaklar\/admin$/, schedule],
+  ['POST', /^\/live\/linguaklar\/admin\/preview$/, preview],
+  ['POST', new RegExp(`^/live/linguaklar/admin/${UUID}/cancel$`), cancel],
+  ['POST', new RegExp(`^/live/linguaklar/${UUID}/join$`), join],
+  ['POST', new RegExp(`^/live/linguaklar/${UUID}/replay$`), replay],
+  ['GET', new RegExp(`^/live/linguaklar/${UUID}/rankings$`), rankings],
+  ['POST', /^\/live\/matches$/, launch],
+  ['GET', new RegExp(`^/live/matches/${UUID}$`), readMatch],
+  ['POST', new RegExp(`^/live/matches/${UUID}/wait$`), wait],
+  ['POST', new RegExp(`^/live/matches/${UUID}/join$`), joinRoom],
+  ['POST', new RegExp(`^/live/matches/${UUID}/leave$`), leave],
+  ['POST', new RegExp(`^/live/matches/${UUID}/ghost$`), ghost],
+  ['GET', new RegExp(`^/live/matches/${UUID}/invitation$`), invitation],
+];

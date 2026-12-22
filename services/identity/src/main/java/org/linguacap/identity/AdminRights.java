@@ -64,17 +64,22 @@ final class AdminRights {
      * jusqu'au niveau choisi. Délégable ; seul le chef ou le supra administrateur retire une exemption.
      */
     static final String CERTIFICATES_EXEMPT = "certificates.exempt";
+    /**
+     * Programmer et annuler les quiz « LinguaKlar » ouverts à tout un niveau (EVO-140), au nom de LinguaKlar (jamais au
+     * nom de l'administrateur). Délégable.
+     */
+    static final String QUIZZES_LINGUAKLAR = "quizzes.linguaklar";
 
     /** Tous les droits, dans l'ordre de présentation. */
     static final List<String> ALL = List.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE, ACCOUNTS_DISABLE,
             ACCOUNTS_DELETE, SIGNUPS_DECIDE, ADMINS_APPOINT, ADMINS_DISABLE, ADMINS_DELETE, RIGHTS_MANAGE, ADS_MANAGE,
             SIGNUPS_OPEN, SIGNUPS_IMMEDIATE, SCHOOLS_MANAGE, IDENTITIES_VERIFY, CERTIFICATES_VERIFY, CERTIFICATES_GRADE,
-            CERTIFICATES_EXEMPT);
+            CERTIFICATES_EXEMPT, QUIZZES_LINGUAKLAR);
     /**
      * Droits d'un administrateur sans rang : tout, sauf agir sur les autres administrateurs, sur les droits, sur les
      * publicités, sur l'ouverture des inscriptions, sur leur accès immédiat, sur les écoles, sur les pièces d'identité
-     * des suiveurs, sur les certificats de langue, sur la correction des examens de passage et sur l'exemption du
-     * certificat des professeurs (que le supra ou le chef administrateur peut lui donner).
+     * des suiveurs, sur les certificats de langue, sur la correction des examens de passage, sur l'exemption du
+     * certificat des professeurs et sur les quiz LinguaKlar (que le supra ou le chef administrateur peut lui donner).
      */
     static final Set<String> ADMIN_DEFAULTS = Set.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE,
             ACCOUNTS_DISABLE, ACCOUNTS_DELETE, SIGNUPS_DECIDE);

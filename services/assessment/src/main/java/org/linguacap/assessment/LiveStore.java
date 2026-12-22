@@ -454,7 +454,7 @@ class LiveStore {
     /** Parties animées par le compte ou d'un de ses périmètres, les plus récentes d'abord. */
     List<Game> gamesFor(UUID hostId, List<LiveRules.Scope> scopes, String scopeKind, UUID scopeId, String status, boolean all) {
         return read("list live games", connection -> {
-            StringBuilder sql = new StringBuilder("select * from assessment.live_games where true");
+            StringBuilder sql = new StringBuilder("select * from assessment.live_games where mode = 'hosted'");
             List<Object> params = new ArrayList<>();
             if (!all) {
                 sql.append(" and (host_id = ?");
@@ -645,6 +645,8 @@ class LiveStore {
             Game game = game(connection, gameId, false);
             if (game == null) throw HttpError.notFound("Partie introuvable.");
             if (game.ended()) return game;
+            // EVO-140/141 : partie sans animateur, étapes échues rattrapées par cette lecture.
+            if (game.automatic()) return advance(connection, game, now);
             if (LiveRules.expiry(game, now) != null) {
                 Game locked = gameWhere(connection, "id = ? and ?::uuid is null", gameId, null, true);
                 String ended = LiveRules.expiry(locked, now);
@@ -653,6 +655,242 @@ class LiveStore {
             if (game.hostId().equals(viewerId)) touch(connection, gameId, now);
             return game;
         });
+    }
+
+    // ——— Parties sans animateur (EVO-140, EVO-141) ———
+
+    /** Après une réponse : étapes échues d'une partie sans animateur (révélation dès la dernière réponse attendue). */
+    void settleAuto(UUID gameId, OffsetDateTime now) {
+        transaction("settle automatic live game", connection -> {
+            Game game = game(connection, gameId, false);
+            return game == null || !game.automatic() || game.ended() ? game : advance(connection, game, now);
+        });
+    }
+
+    /** Partie sans animateur à créer : quiz LinguaKlar, rejeu ou partie rapide (liste des joueurs pour ces deux derniers). */
+    record AutoGame(UUID id, String scopeKind, UUID scopeId, String scopeName, String title, String levelCode,
+                    List<Question> questions, List<Member> roster, int maxPlayers, OffsetDateTime startsAt,
+                    OffsetDateTime slotAt, boolean announced, UUID replayOf, UUID ghostGameId, UUID ghostPlayerId,
+                    UUID createdBy) {}
+
+    /** Créneau du calendrier déjà pris par un autre passage (quiz déjà créé pour ce niveau). */
+    static final class SlotTaken extends RuntimeException {
+        SlotTaken() {
+            super(null, null, false, false);
+        }
+    }
+
+    /**
+     * Nouvelle partie sans animateur dans la transaction en cours : animateur technique propre à la partie, salle
+     * d'attente jusqu'au début prévu, échéance à la fin prévue plus 15 minutes ; code tiré de nouveau s'il est pris.
+     */
+    Game insertAuto(Connection connection, AutoGame spec, OffsetDateTime now) throws SQLException {
+        UUID id = spec.id() == null ? UUID.randomUUID() : spec.id();
+        UUID host = LiveAuto.hostId(id);
+        OffsetDateTime expires = LiveAuto.expiresAt(spec.startsAt(), spec.questions(), LiveRules.DEFAULT_SECONDS);
+        LiveRules.Auto auto = new LiveRules.Auto(spec.startsAt(), null, spec.slotAt(), spec.announced() ? now : null,
+                spec.replayOf(), spec.ghostGameId(), spec.ghostPlayerId(), spec.createdBy());
+        ArrayNode roster = json.createArrayNode();
+        spec.roster().forEach(member -> roster.addObject().put("id", member.id().toString()).put("name", member.name()));
+        for (int attempt = 0; ; attempt++) {
+            String code = LiveRules.code(RANDOM);
+            Game draft = new Game(id, null, host, spec.scopeKind(), spec.scopeId(), spec.scopeName(), null, spec.title(),
+                    spec.levelCode(), code, LiveRules.LOBBY, -1, null, null, spec.questions(), spec.roster(), 1,
+                    spec.maxPlayers(), LiveRules.DEFAULT_SECONDS, now, null, null, expires, expires, null, auto);
+            ObjectNode state = LiveAuto.decorate(LiveRules.publicState(json, draft, 1, LiveRules.LOBBY, -1, null, null,
+                    List.of(), Map.of(), now), draft);
+            var savepoint = connection.setSavepoint();
+            try (var insert = connection.prepareStatement("""
+                    insert into assessment.live_games (id, host_id, scope_kind, scope_id, scope_name, title, level_code, code,
+                        status, questions, roster, public_state, seq, max_players, created_at, expires_at, host_seen_at, mode,
+                        starts_at, slot_at, announced_at, replay_of, ghost_game_id, ghost_player_id, created_by)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, 'lobby', ?::jsonb, ?::jsonb, ?::jsonb, 1, ?, ?, ?, ?, 'auto', ?, ?, ?, ?, ?,
+                        ?, ?)
+                    """)) {
+                insert.setObject(1, id);
+                insert.setObject(2, host);
+                insert.setString(3, spec.scopeKind());
+                insert.setObject(4, spec.scopeId());
+                insert.setString(5, truncate(spec.scopeName(), 160));
+                insert.setString(6, truncate(spec.title(), 80));
+                insert.setString(7, spec.levelCode());
+                insert.setString(8, code);
+                insert.setString(9, LiveRules.questionsJson(json, spec.questions(), true).toString());
+                insert.setString(10, roster.toString());
+                insert.setString(11, state.toString());
+                insert.setInt(12, spec.maxPlayers());
+                insert.setObject(13, now);
+                insert.setObject(14, expires);
+                // Animateur technique : sa « présence » vaut l'échéance (aucune version ne close la partie faute d'animateur).
+                insert.setObject(15, expires);
+                insert.setObject(16, spec.startsAt());
+                insert.setObject(17, spec.slotAt());
+                insert.setObject(18, spec.announced() ? now : null);
+                insert.setObject(19, spec.replayOf());
+                insert.setObject(20, spec.ghostGameId());
+                insert.setObject(21, spec.ghostPlayerId());
+                insert.setObject(22, spec.createdBy());
+                insert.executeUpdate();
+                connection.releaseSavepoint(savepoint);
+            } catch (SQLException error) {
+                connection.rollback(savepoint);
+                String message = String.valueOf(error.getMessage());
+                if ("23505".equals(error.getSQLState()) && message.contains("live_games_open_code_idx") && attempt < 8) continue;
+                if ("23505".equals(error.getSQLState()) && message.contains("live_games_slot_idx")) throw new SlotTaken();
+                throw error;
+            }
+            return game(connection, id, false);
+        }
+    }
+
+    /** Joueur inscrit dans la transaction en cours (fantôme d'un parcours enregistré compris). */
+    static void addPlayer(Connection connection, UUID gameId, UUID playerId, String name, boolean ghost, OffsetDateTime now)
+            throws SQLException {
+        try (var insert = connection.prepareStatement("""
+                insert into assessment.live_players (game_id, player_id, display_name, joined_at, ghost)
+                values (?, ?, ?, ?, ?) on conflict do nothing
+                """)) {
+            insert.setObject(1, gameId);
+            insert.setObject(2, playerId);
+            insert.setString(3, truncate(name, 80));
+            insert.setObject(4, now);
+            insert.setBoolean(5, ghost);
+            insert.executeUpdate();
+        }
+    }
+
+    /**
+     * Étapes échues d'une partie sans animateur, sur la ligne verrouillée ; une lecture concurrente qui tient déjà le
+     * verrou fait le travail (verrou sauté : cette lecture rend l'état qu'elle a lu, le canal envoie le suivant).
+     */
+    Game advance(Connection connection, Game snapshot, OffsetDateTime now) throws SQLException {
+        if (!due(connection, snapshot, now)) return snapshot;
+        Game locked = gameWhere(connection, "id = ? and ?::uuid is null", snapshot.id(), null, true, " for update skip locked");
+        if (locked == null) return snapshot;
+        return run(connection, locked, now);
+    }
+
+    /** Une étape (ou l'échéance) est-elle échue ? Lecture simple, sans verrou. */
+    private boolean due(Connection connection, Game game, OffsetDateTime now) throws SQLException {
+        if (game.ended()) return false;
+        if (LiveRules.expiry(game, now) != null) return true;
+        if (!LiveRules.QUESTION.equals(game.status())) return LiveAuto.due(game, 0, 0, 2, now) != null;
+        if (!now.isBefore(game.deadline().plus(LiveRules.GRACE))) return true;
+        Count count = count(connection, game);
+        return LiveAuto.due(game, count.humans(), count.answered(), count.humans(), now) != null;
+    }
+
+    private record Count(int humans, int answered) {}
+
+    private static Count count(Connection connection, Game game) throws SQLException {
+        try (var query = connection.prepareStatement("""
+                select count(*) filter (where not p.ghost) as humans,
+                       count(a.player_id) filter (where not p.ghost) as answered
+                from assessment.live_players p
+                left join assessment.live_answers a on a.game_id = p.game_id and a.player_id = p.player_id
+                     and a.question_index = ?
+                where p.game_id = ? and p.removed_at is null
+                """)) {
+            query.setInt(1, game.index());
+            query.setObject(2, game.id());
+            try (var rows = query.executeQuery()) {
+                rows.next();
+                return new Count(rows.getInt("humans"), rows.getInt("answered"));
+            }
+        }
+    }
+
+    /** Rattrapage sur la ligne verrouillée : toutes les étapes échues, points comptés à chaque révélation, une écriture. */
+    private Game run(Connection connection, Game game, OffsetDateTime now) throws SQLException {
+        String ended = LiveRules.expiry(game, now);
+        if (ended != null) return finish(connection, game, ended, now);
+        List<Player> before = players(connection, game.id());
+        List<Player> players = before;
+        UUID ghost = game.auto().ghostGameId() != null ? LiveAuto.ghostId(game.id()) : null;
+        Map<UUID, Answer> answers = game.index() >= 0 ? answers(connection, game.id(), game.index()) : Map.of();
+        Game current = game;
+        boolean moved = false;
+        for (int guard = 0; guard < LiveAuto.MAX_STEPS; guard++) {
+            List<Player> active = players.stream().filter(player -> !player.removed()).toList();
+            int humans = (int) active.stream().filter(player -> !player.id().equals(ghost)).count();
+            Map<UUID, Answer> given = answers;
+            int answered = LiveRules.QUESTION.equals(current.status())
+                    ? (int) active.stream().filter(player -> !player.id().equals(ghost) && given.containsKey(player.id())).count()
+                    : 0;
+            LiveAuto.Next next = LiveAuto.due(current, humans, answered, active.size(), now);
+            if (next == null) break;
+            moved = true;
+            if (LiveRules.REVEAL.equals(next.status())) {
+                if (ghost != null) answers = withGhost(connection, current, ghost, players, answers);
+                players = LiveRules.reveal(players, answers);
+            }
+            if (LiveRules.FINISHED.equals(next.status())) {
+                savePlayers(connection, game.id(), before, players);
+                return finish(connection, current, LiveRules.FINISHED, now);
+            }
+            if (LiveRules.QUESTION.equals(next.status())) answers = Map.of();
+            current = LiveAuto.advanced(current, next);
+        }
+        if (!moved) return game;
+        savePlayers(connection, game.id(), before, players);
+        int seq = game.seq() + 1;
+        ObjectNode state = LiveAuto.decorate(LiveRules.publicState(json, current, seq, current.status(), current.index(),
+                current.openedAt(), current.deadline(), players, answers, now), current);
+        try (var update = connection.prepareStatement("""
+                update assessment.live_games set status = ?, question_index = ?, question_opened_at = ?,
+                    question_deadline = ?, step_until = ?, seq = ?, public_state = ?::jsonb,
+                    started_at = coalesce(started_at, ?)
+                where id = ?
+                """)) {
+            update.setString(1, current.status());
+            update.setInt(2, current.index());
+            update.setObject(3, current.openedAt());
+            update.setObject(4, current.deadline());
+            update.setObject(5, current.auto().stepUntil());
+            update.setInt(6, seq);
+            update.setString(7, state.toString());
+            update.setObject(8, current.startedAt());
+            update.setObject(9, game.id());
+            update.executeUpdate();
+        }
+        return game(connection, game.id(), false);
+    }
+
+    /**
+     * Réponse du parcours enregistré à la question qui se révèle : même réponse et même temps que le joueur d'origine,
+     * points recalculés avec la série du fantôme (sans réponse d'origine : pas de réponse).
+     */
+    private Map<UUID, Answer> withGhost(Connection connection, Game game, UUID ghost, List<Player> players,
+                                        Map<UUID, Answer> answers) throws SQLException {
+        LiveRules.Auto auto = game.auto();
+        Player phantom = players.stream().filter(player -> player.id().equals(ghost)).findFirst().orElse(null);
+        if (phantom == null || phantom.removed() || answers.containsKey(ghost) || auto.ghostPlayerId() == null) return answers;
+        Answer source = answers(connection, auto.ghostGameId(), game.index()).get(auto.ghostPlayerId());
+        if (source == null) return answers;
+        Question question = game.current();
+        if (question.options().stream().noneMatch(option -> option.id().equals(source.optionId()))) return answers;
+        long elapsed = Math.min(source.elapsedMs(), question.duration(game.defaultSeconds()) * 1000L);
+        boolean correct = question.correctIds().contains(source.optionId());
+        LiveRules.Score score = LiveRules.score(correct, question, game.defaultSeconds(), elapsed, phantom.streak());
+        OffsetDateTime at = game.openedAt().plusNanos(elapsed * 1_000_000L);
+        try (var insert = connection.prepareStatement("""
+                insert into assessment.live_answers (game_id, question_index, player_id, option_id, answered_at, elapsed_ms,
+                    correct, points)
+                values (?, ?, ?, ?, ?, ?, ?, ?) on conflict do nothing
+                """)) {
+            insert.setObject(1, game.id());
+            insert.setInt(2, game.index());
+            insert.setObject(3, ghost);
+            insert.setString(4, source.optionId());
+            insert.setObject(5, at);
+            insert.setInt(6, (int) elapsed);
+            insert.setBoolean(7, correct);
+            insert.setInt(8, score.points());
+            insert.executeUpdate();
+        }
+        Map<UUID, Answer> merged = new LinkedHashMap<>(answers);
+        merged.put(ghost, new Answer(ghost, source.optionId(), at, elapsed, correct, score.points()));
+        return merged;
     }
 
     private void touch(Connection connection, UUID gameId, OffsetDateTime now) throws SQLException {
@@ -673,8 +911,8 @@ class LiveStore {
         Map<UUID, Answer> answers = game.index() >= 0 && !LiveRules.QUESTION.equals(game.status())
                 ? answers(connection, game.id(), game.index()) : Map.of();
         int seq = game.seq() + 1;
-        ObjectNode state = LiveRules.publicState(json, game, seq, status, game.index(), game.openedAt(), game.deadline(),
-                players, answers, now);
+        ObjectNode state = LiveAuto.decorate(LiveRules.publicState(json, game, seq, status, game.index(), game.openedAt(),
+                game.deadline(), players, answers, now), game);
         try (var update = connection.prepareStatement("""
                 update assessment.live_games set status = ?, seq = ?, public_state = ?::jsonb, finished_at = ?,
                     roster = '[]'::jsonb, host_seen_at = ? where id = ?
@@ -743,7 +981,7 @@ class LiveStore {
         }
     }
 
-    private static List<Player> players(Connection connection, UUID gameId) throws SQLException {
+    static List<Player> players(Connection connection, UUID gameId) throws SQLException {
         List<Player> players = new ArrayList<>();
         try (var query = connection.prepareStatement("""
                 select player_id, display_name, joined_at, score, correct, streak, rank, removed_at
@@ -763,7 +1001,7 @@ class LiveStore {
         return players;
     }
 
-    private static Map<UUID, Answer> answers(Connection connection, UUID gameId, int index) throws SQLException {
+    static Map<UUID, Answer> answers(Connection connection, UUID gameId, int index) throws SQLException {
         Map<UUID, Answer> answers = new LinkedHashMap<>();
         try (var query = connection.prepareStatement("""
                 select player_id, option_id, answered_at, elapsed_ms, correct, points from assessment.live_answers
@@ -806,7 +1044,7 @@ class LiveStore {
         });
     }
 
-    private Game game(Connection connection, UUID id, boolean lock) throws SQLException {
+    Game game(Connection connection, UUID id, boolean lock) throws SQLException {
         return gameWhere(connection, "id = ? and ?::uuid is null", id, null, lock);
     }
 
@@ -815,7 +1053,7 @@ class LiveStore {
         return gameWhere(connection, where, first, second, lock, " for update");
     }
 
-    private Game gameWhere(Connection connection, String where, Object first, Object second, boolean lock, String mode)
+    Game gameWhere(Connection connection, String where, Object first, Object second, boolean lock, String mode)
             throws SQLException {
         String sql = "select * from assessment.live_games where " + where + " limit 1" + (lock || mode.equals(" for share") ? mode : "");
         try (var query = connection.prepareStatement(sql)) {
@@ -838,7 +1076,7 @@ class LiveStore {
         return games;
     }
 
-    private Game game(ResultSet rows) throws SQLException {
+    Game game(ResultSet rows) throws SQLException {
         JsonNode questions = node(rows.getString("questions"));
         List<Member> roster = new ArrayList<>();
         for (JsonNode item : node(rows.getString("roster"))) {
@@ -854,7 +1092,17 @@ class LiveStore {
                 List.copyOf(roster), rows.getInt("seq"), rows.getInt("max_players"), LiveRules.DEFAULT_SECONDS,
                 rows.getObject("created_at", OffsetDateTime.class), rows.getObject("started_at", OffsetDateTime.class),
                 rows.getObject("finished_at", OffsetDateTime.class), rows.getObject("expires_at", OffsetDateTime.class),
-                rows.getObject("host_seen_at", OffsetDateTime.class), node(rows.getString("public_state")));
+                rows.getObject("host_seen_at", OffsetDateTime.class), node(rows.getString("public_state")), auto(rows));
+    }
+
+    /** Déroulé d'une partie sans animateur (EVO-140/141), null pour une partie animée. */
+    private static LiveRules.Auto auto(ResultSet rows) throws SQLException {
+        if (!"auto".equals(rows.getString("mode"))) return null;
+        return new LiveRules.Auto(rows.getObject("starts_at", OffsetDateTime.class),
+                rows.getObject("step_until", OffsetDateTime.class), rows.getObject("slot_at", OffsetDateTime.class),
+                rows.getObject("announced_at", OffsetDateTime.class), rows.getObject("replay_of", UUID.class),
+                rows.getObject("ghost_game_id", UUID.class), rows.getObject("ghost_player_id", UUID.class),
+                rows.getObject("created_by", UUID.class));
     }
 
     // ——— Effacement et export ———
@@ -903,6 +1151,16 @@ class LiveStore {
             update.setString(6, id);
             counts.put("assessment.live_games.players", update.executeUpdate());
         }
+        // EVO-140/141 : salles des parties rapides (lancées : E ; places : E) ; auteur d'un quiz LinguaKlar programmé et
+        // parcours rejoué d'un joueur effacé : A (le fantôme ne répond plus).
+        counts.put("assessment.live_matches", update(connection,
+                "delete from assessment.live_matches where launcher_id = ?", userId));
+        counts.put("assessment.live_match_players", update(connection,
+                "delete from assessment.live_match_players where player_id = ?", userId));
+        counts.put("assessment.live_games.created_by", update(connection,
+                "update assessment.live_games set created_by = null where created_by = ?", userId));
+        counts.put("assessment.live_games.ghost_player_id", update(connection,
+                "update assessment.live_games set ghost_player_id = null where ghost_player_id = ?", userId));
         return counts;
     }
 
@@ -951,6 +1209,40 @@ class LiveStore {
                     int rank = rows.getInt("rank");
                     if (rows.wasNull()) item.putNull("rank"); else item.put("rank", rank);
                     item.set("answers", tree(json, rows.getString("answers")));
+                }
+            }
+        }
+        // EVO-141 : salles d'attente des parties rapides où le compte est entré (lancées ou rejointes).
+        ArrayNode matches = data.putArray("liveMatches");
+        try (var query = connection.prepareStatement("""
+                select m.level_code, m.status, m.created_at, m.ended_at, m.ghost, m.launcher_id = p.player_id as launched,
+                       p.display_name, p.joined_at, p.left_at, p.invited
+                from assessment.live_match_players p join assessment.live_matches m on m.id = p.match_id
+                where p.player_id = ? order by p.joined_at limit 2000
+                """)) {
+            query.setObject(1, userId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    matches.addObject().put("levelCode", rows.getString("level_code")).put("status", rows.getString("status"))
+                            .put("launched", rows.getBoolean("launched")).put("invited", rows.getBoolean("invited"))
+                            .put("againstRecordedRun", rows.getBoolean("ghost")).put("name", rows.getString("display_name"))
+                            .put("createdAt", rows.getString("created_at")).put("joinedAt", rows.getString("joined_at"))
+                            .put("leftAt", rows.getString("left_at")).put("endedAt", rows.getString("ended_at"));
+                }
+            }
+        }
+        // EVO-140 : quiz LinguaKlar programmés par le compte (administration).
+        ArrayNode scheduled = data.putArray("liveLinguaKlarScheduled");
+        try (var query = connection.prepareStatement("""
+                select title, level_code, status, starts_at, created_at from assessment.live_games
+                where created_by = ? order by created_at limit 2000
+                """)) {
+            query.setObject(1, userId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    scheduled.addObject().put("title", rows.getString("title")).put("levelCode", rows.getString("level_code"))
+                            .put("status", rows.getString("status")).put("startsAt", rows.getString("starts_at"))
+                            .put("createdAt", rows.getString("created_at"));
                 }
             }
         }
@@ -1006,7 +1298,7 @@ class LiveStore {
         }
     }
 
-    private static String truncate(String value, int length) {
+    static String truncate(String value, int length) {
         if (value == null) return "";
         return value.length() > length ? value.substring(0, length) : value;
     }
@@ -1024,7 +1316,7 @@ class LiveStore {
         }
     }
 
-    private <T> T read(String operation, Work<T> work) {
+    <T> T read(String operation, Work<T> work) {
         try (Connection connection = dataSource.getConnection()) {
             return work.run(connection);
         } catch (SQLException error) {
@@ -1032,7 +1324,7 @@ class LiveStore {
         }
     }
 
-    private <T> T transaction(String operation, Work<T> work) {
+    <T> T transaction(String operation, Work<T> work) {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
             try {

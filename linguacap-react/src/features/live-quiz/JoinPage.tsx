@@ -2,22 +2,39 @@
  * « Rejoindre un quiz » (EVO-122), `/espace/quiz/rejoindre[?code=]` : code à 6 chiffres (le lien du QR code le remplit et
  * rejoint aussitôt), et parties en cours des classes et de l'école de l'élève. Bandeau global « Quiz en direct »
  * (`LiveQuizBanner`) et carte « Rejoindre un quiz » de la page des jeux (`JoinQuizCard`, placée à l'intégration du lot B).
+ *
+ * EVO-140/141 : les quiz LinguaKlar du niveau (salle ouverte 15 minutes avant) et les parties rapides en cours s'y
+ * ajoutent, sans code : un quiz du niveau se rejoint d'un geste, une partie rapide se reprend. Bandeau « Partie rapide »
+ * (`MatchInviteBanner`) : invitation d'un élève du niveau reçue dans l'application (avis `game_match_invite`), le temps
+ * qu'elle reste utile (3 minutes).
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { requestApi } from '../../integration/api';
+import type { NotificationItem, NotificationPage } from '../../integration/exchanges';
+import { useAttention } from '../exchanges/attention';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Radio, Zap } from 'lucide-react';
+import { ArrowRight, Radio, UsersRound, X, Zap } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { Card } from '../../design/kit';
 import { isMockMode } from '../../integration/api';
 import { useLive } from '../../integration/live';
 import { cleanCode, currentLiveGames, joinLiveGame, type LiveCurrentGame } from '../../integration/live-quiz';
+import { joinLinguaKlarQuiz, levelQuizPath, parisHour } from '../../integration/live-linguaklar';
+import { LogoMark } from '../../components/Logo';
 import { errorText } from '../exchanges/common';
 import './live-quiz.css';
 
 const useCurrentGames = (token: string, enabled = true) =>
-  useLive(enabled ? 'live-quiz-current' : null, () => currentLiveGames(token), { kinds: ['live'] });
+  useLive(enabled ? 'live-quiz-current' : null, () => currentLiveGames(token), { kinds: ['live', 'notifications'] });
 
-const scopeText = (game: LiveCurrentGame) => (game.scopeKind === 'class' ? `Classe ${game.scopeName}` : game.scopeName);
+/** « Quiz en direct · Classe B », « Quiz LinguaKlar · Niveau A2 », « Partie rapide ». */
+const kindText = (game: LiveCurrentGame) => (game.scopeKind === 'class' ? `Quiz en direct · Classe ${game.scopeName}`
+  : game.scopeKind === 'level' ? `Quiz LinguaKlar · ${game.scopeName}` : game.scopeKind === 'match' ? 'Partie rapide'
+    : `Quiz en direct · ${game.scopeName}`);
+
+/** Lien d'une partie : écran du joueur (déjà rejointe), code de la classe ou page des quiz LinguaKlar du niveau. */
+const gameLink = (game: LiveCurrentGame) => (game.joined || (!game.code && game.scopeKind === 'match') ? `/espace/quiz/jouer/${game.id}`
+  : game.code ? `/espace/quiz/rejoindre?code=${game.code}` : levelQuizPath(game.id));
 
 export function JoinPage({ token }: { token: string }) {
   const navigate = useNavigate();
@@ -29,12 +46,12 @@ export function JoinPage({ token }: { token: string }) {
   const current = useCurrentGames(token);
   const auto = useRef(false);
 
-  async function join(value: string) {
-    if (value.length !== 6) { setProblem('Le code d’une partie compte 6 chiffres.'); return; }
+  async function join(value: string, levelGame?: string) {
+    if (!levelGame && value.length !== 6) { setProblem('Le code d’une partie compte 6 chiffres.'); return; }
     setBusy(true);
     setProblem('');
     try {
-      const view = await joinLiveGame(token, value);
+      const view = levelGame ? await joinLinguaKlarQuiz(token, levelGame) : await joinLiveGame(token, value);
       navigate(`/espace/quiz/jouer/${view.id}`);
     } catch (failure) {
       setProblem(errorText(failure));
@@ -75,10 +92,11 @@ export function JoinPage({ token }: { token: string }) {
           <ul className="lq-current">
             {games.map((game) => (
               <li key={game.id}>
-                <span><strong>{game.title}</strong><small className="muted">Quiz en direct · {scopeText(game)}</small></span>
-                {game.joined
+                <span><strong>{game.title}</strong><small className="muted">{kindText(game)}</small></span>
+                {game.joined || (!game.code && game.scopeKind !== 'level')
                   ? <Link className="btn btn-outline btn-sm" to={`/espace/quiz/jouer/${game.id}`}>Reprendre</Link>
-                  : <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => join(game.code)}>Rejoindre</button>}
+                  : <button type="button" className="btn btn-primary btn-sm" disabled={busy}
+                    onClick={() => join(game.code ?? '', game.code ? undefined : game.id)}>Rejoindre</button>}
               </li>
             ))}
           </ul>
@@ -93,13 +111,17 @@ export function LiveQuizBanner({ token }: { token: string }) {
   const { pathname } = useLocation();
   const onQuiz = pathname.startsWith('/espace/quiz');
   const current = useCurrentGames(token, !onQuiz);
-  const game = current.data?.games[0];
+  // Page des quiz LinguaKlar : la salle du niveau y est déjà en tête (« Maintenant »).
+  const game = current.data?.games.find((item) => !(item.scopeKind === 'level' && pathname.startsWith('/espace/jeux/quiz-linguaklar')));
   if (onQuiz || !game) return null;
   return (
     <div className="lq-banner" role="status">
-      <Zap size={18} aria-hidden="true" />
-      <span>Quiz en direct · {scopeText(game)} : <strong>{game.title}</strong></span>
-      <Link className="btn btn-primary btn-sm" to={game.joined ? `/espace/quiz/jouer/${game.id}` : `/espace/quiz/rejoindre?code=${game.code}`}>
+      {game.scopeKind === 'level' ? <LogoMark size={20} /> : <Zap size={18} aria-hidden="true" />}
+      {game.scopeKind === 'level'
+        ? <span><strong>{`Quiz LinguaKlar du niveau ${game.levelCode}`}</strong> · {game.status === 'lobby' && game.startsAt
+          ? `début à ${parisHour(game.startsAt)}` : 'la partie a commencé'}</span>
+        : <span>{kindText(game)} : <strong>{game.title}</strong></span>}
+      <Link className="btn btn-primary btn-sm" to={gameLink(game)}>
         {game.joined ? 'Reprendre' : 'Rejoindre'} <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </div>
@@ -113,9 +135,57 @@ export function JoinQuizCard({ token }: { token: string }) {
   return (
     <Card title="Quiz en direct" icon={<Zap size={18} aria-hidden="true" />} className="lq-card">
       <p className="muted">{game ? `Une partie vous attend : ${game.title}.` : 'Votre professeur lance un quiz ? Entrez son code pour jouer avec la classe.'}</p>
-      <Link className="btn btn-primary" to={game ? (game.joined ? `/espace/quiz/jouer/${game.id}` : `/espace/quiz/rejoindre?code=${game.code}`) : '/espace/quiz/rejoindre'}>
+      <Link className="btn btn-primary" to={game ? gameLink(game) : '/espace/quiz/rejoindre'}>
         {game ? (game.joined ? 'Reprendre' : 'Rejoindre') : 'Rejoindre un quiz'}
       </Link>
     </Card>
+  );
+}
+
+/** Invitation à une partie rapide gardée à l'écran : 3 minutes après l'avis (au-delà, la salle a avancé ou fermé). */
+const MATCH_INVITE_TTL_MS = 3 * 60_000;
+
+/**
+ * Bandeau « Partie rapide » (EVO-141) : un élève du niveau attend des joueurs et l'élève, connecté, a reçu l'avis
+ * `game_match_invite`. Lu quand le nombre d'avis non lus augmente (résumé de la cloche, temps réel) ; masqué sur les
+ * écrans du quiz et de la partie rapide, après « Plus tard » ou au bout de 3 minutes. Le lien ouvre l'invitation :
+ * complète ou terminée, l'écran le dit et propose d'en lancer une.
+ */
+export function MatchInviteBanner({ token }: { token: string }) {
+  const { pathname } = useLocation();
+  const unread = useAttention().summary?.unreadUpdates ?? 0;
+  const seen = useRef(0);
+  const dismissed = useRef(new Set<string>());
+  const [invite, setInvite] = useState<NotificationItem | null>(null);
+
+  useEffect(() => {
+    // Nombre retenu seulement après une lecture menée à terme (un effet relancé avant la réponse relit).
+    if (unread <= seen.current) { seen.current = unread; return undefined; }
+    let alive = true;
+    requestApi<NotificationPage>('/notifications?limit=5', token).then((page) => {
+      if (!alive) return;
+      seen.current = unread;
+      const fresh = page.items.find((item) => item.kind === 'game_match_invite' && !item.readAt && item.link
+        && !dismissed.current.has(item.id) && Date.now() - Date.parse(item.createdAt) < MATCH_INVITE_TTL_MS);
+      if (fresh) setInvite(fresh);
+    }, () => undefined);
+    return () => { alive = false; };
+  }, [unread, token]);
+
+  useEffect(() => {
+    if (!invite) return undefined;
+    const timer = window.setTimeout(() => setInvite(null), Math.max(0, Date.parse(invite.createdAt) + MATCH_INVITE_TTL_MS - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [invite]);
+
+  if (!invite || !invite.link || pathname.startsWith('/espace/quiz') || pathname.startsWith('/espace/jeux/partie-rapide')) return null;
+  const close = () => { dismissed.current.add(invite.id); setInvite(null); };
+  return (
+    <div className="lq-banner lq-match-banner" role="status">
+      <UsersRound size={18} aria-hidden="true" />
+      <span><strong>{invite.title}</strong> {invite.body}</span>
+      <Link className="btn btn-primary btn-sm" to={invite.link} onClick={close}>Rejoindre <ArrowRight size={16} aria-hidden="true" /></Link>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={close}><X size={16} aria-hidden="true" /> Plus tard</button>
+    </div>
   );
 }

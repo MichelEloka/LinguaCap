@@ -422,6 +422,13 @@ class NotificationFeed {
         } catch (SQLException error) {
             LOG.warnf("Journal purge failed (SQLSTATE %s)", error.getSQLState());
         }
+        // EVO-141 : invitations aux parties rapides gardées 7 jours.
+        try (Connection connection = dataSource.getConnection()) {
+            int purged = LiveInvites.purge(connection, OffsetDateTime.now());
+            if (purged > 0) LOG.infof("Purged %d game invitations older than 7 days", purged);
+        } catch (SQLException error) {
+            LOG.warnf("Game invitation purge failed (SQLSTATE %s)", error.getSQLState());
+        }
     }
 
     /** Entrées du journal de plus de 12 mois. */
@@ -533,6 +540,8 @@ class NotificationFeed {
                     Contacts contacts = contacts(connection, event.learnerId());
                     List<Avis> avis = avis(event, contacts, lookup);
                     created += insert(connection, event.id(), avis);
+                    // EVO-140/141 : invitations aux quiz LinguaKlar et aux parties rapides (avis, push sans avis).
+                    if ("assessment".equals(producer)) created += invitations(connection, event);
                     // EVO-135 : « À traiter » sans avis (inscription, compte invité, demande de suivi) annoncé sur l'appareil ;
                     // EVO-138 : contrat à décider, demande pour rejoindre une école, exercices ou Ciné-club proposés.
                     if (event.occurredAt().isAfter(OffsetDateTime.now().minus(PushRules.WINDOW))) {
@@ -583,6 +592,24 @@ class NotificationFeed {
 
     /** Lot lu chez un producteur, ou l'erreur de sa lecture (traitée à son tour, comme si elle venait d'arriver). */
     private record Fetched(JsonNode page, RuntimeException error) {}
+
+    /**
+     * Invitations aux quiz LinguaKlar et aux parties rapides (EVO-140/141), au mieux : une erreur n'arrête jamais
+     * l'import (point de sauvegarde annulé, événement passé ; les avis des autres événements partent).
+     */
+    private static int invitations(Connection connection, Event event) throws SQLException {
+        if (!LiveInviteRules.handles(event.type())) return 0;
+        var savepoint = connection.setSavepoint();
+        try {
+            int created = LiveInvites.apply(connection, event, OffsetDateTime.now());
+            connection.releaseSavepoint(savepoint);
+            return created;
+        } catch (SQLException | RuntimeException error) {
+            connection.rollback(savepoint);
+            LOG.warnf("Game invitations skipped for %s: %s", event.type(), error.getClass().getSimpleName());
+            return 0;
+        }
+    }
 
     static Event event(JsonNode envelope) {
         UUID id = UUID.fromString(envelope.path("eventId").asText());

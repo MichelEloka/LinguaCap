@@ -114,6 +114,10 @@
       "title": "Publicités"
     },
     {
+      "id": "quiz-linguaklar",
+      "title": "Quiz LinguaKlar"
+    },
+    {
       "id": "telephone",
       "title": "Sur téléphone"
     },
@@ -2658,6 +2662,55 @@
         "Couper « Fiches gratuites », puis rouvrir /apprendre dans la fenêtre privée."
       ],
       "expected": "Le visiteur voit une seule annonce discrète sous la mention « Publicité » : en bas de la liste, ou après l’exercice d’une fiche ; un compte connecté n’en voit aucune sur les fiches. Coupé, plus aucune annonce sur les fiches. (Les annonces ne s’affichent que sur linguaklar.emichfer.org.)"
+    },
+    {
+      "id": "admin.quiz-linguaklar.programmer",
+      "area": "quiz-linguaklar",
+      "title": "Programmer un quiz LinguaKlar pour tout un niveau",
+      "where": "/espace/quiz-linguaklar",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Ouvrir « Quiz LinguaKlar » dans le menu.",
+        "Choisir un niveau, une date et une heure (heure de Paris) dans moins d’une heure, puis « Voir les questions proposées ».",
+        "Cliquer « Programmer le quiz », puis se connecter avec un élève de ce niveau 15 minutes avant le début."
+      ],
+      "expected": "« Quiz programmé : … » s’affiche et le quiz apparaît « Programmé à la main » ; les questions jouées sont celles de l’aperçu ; l’élève reçoit l’invitation et voit la salle ouverte 15 minutes avant."
+    },
+    {
+      "id": "admin.quiz-linguaklar.annuler",
+      "area": "quiz-linguaklar",
+      "title": "Annuler un quiz avant son début",
+      "where": "/espace/quiz-linguaklar",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Cliquer « Annuler » sur un quiz programmé, puis « Annuler le quiz ».",
+        "Ouvrir la page des quiz LinguaKlar avec un élève de ce niveau."
+      ],
+      "expected": "Le quiz passe « Annulé » ; l’élève le voit annulé (et reçoit l’avis « Quiz LinguaKlar annulé » s’il avait été invité) ; un quiz commencé ne s’annule plus."
+    },
+    {
+      "id": "admin.quiz-linguaklar.calendrier",
+      "area": "quiz-linguaklar",
+      "title": "Calendrier automatique et classements",
+      "where": "/espace/quiz-linguaklar",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Un lundi, mercredi ou vendredi après 19 h 20, ouvrir « Quiz LinguaKlar ».",
+        "Ouvrir « Classements » sur le quiz du soir."
+      ],
+      "expected": "Chaque niveau publié a son quiz « calendrier » de 19 h, avec le nombre de joueurs en direct et de rejeux ; les classements « Direct » et « Rejeux » sont séparés."
+    },
+    {
+      "id": "admin.quiz-linguaklar.droit",
+      "area": "quiz-linguaklar",
+      "title": "Droit « Quiz LinguaKlar » donné ou retiré",
+      "where": "/espace/utilisateurs",
+      "condition": "Supra ou chef administrateur, et un autre administrateur",
+      "steps": [
+        "Ouvrir la fiche d’un administrateur › « Droits », groupe « Jeux ».",
+        "Lui donner « Quiz LinguaKlar », puis se connecter avec lui ; le lui retirer."
+      ],
+      "expected": "Avec le droit, « Quiz LinguaKlar » apparaît dans son menu ; sans, ni le lien ni la page (retour à la vue d’ensemble) ; l’action apparaît au journal, sauf si elle vient du supra administrateur."
     },
     {
       "id": "admin.telephone.barre-du-bas",

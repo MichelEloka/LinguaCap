@@ -50,6 +50,9 @@ public class LiveGameResource {
     @Inject LiveCircles circles;
     @Inject LiveStore store;
     @Inject LiveAccess access;
+    @Inject LiveViews views;
+    @Inject LiveLearners learners;
+    @Inject LiveLinguaKlarStore linguaklar;
     @Inject ObjectMapper json;
     @ConfigProperty(name = "lingua.live.max-players", defaultValue = "60") int maxPlayers;
 
@@ -113,9 +116,34 @@ public class LiveGameResource {
             boolean late = !LiveRules.LOBBY.equals(game.status()) && game.index() >= game.count() - 1;
             if (late && !joined) continue;
             games.add(new CurrentGame(game.id(), game.title(), game.levelCode(), game.scopeKind(), game.scopeName(),
-                    game.status(), game.code(), joined, game.createdAt().toString()));
+                    game.status(), game.automatic() ? null : game.code(), joined, game.createdAt().toString(),
+                    game.automatic() ? LiveAuto.HOST : null, startsAt(game)));
+        }
+        // EVO-140 : quiz LinguaKlar du niveau de l'élève dont la salle est ouverte (15 minutes avant) ou qui se joue.
+        String level = null;
+        try {
+            level = learners.level(learnerId);
+        } catch (WebApplicationException unavailable) {
+            // Apprentissage indisponible : les quiz de la classe et de l'école restent affichés.
+        }
+        if (level != null) {
+            List<Game> open = linguaklar.levelGames(level, now).stream()
+                    .filter(game -> !game.ended() && game.auto().announcedAt() != null).toList();
+            java.util.Set<UUID> played = linguaklar.mine(open.stream().map(Game::id).toList(), learnerId).played();
+            for (Game game : open) {
+                if (LiveRules.expiry(game, now) != null) continue;
+                boolean joined = played.contains(game.id());
+                boolean late = !LiveRules.LOBBY.equals(game.status()) && game.index() >= game.count() - 1;
+                if (late && !joined) continue;
+                games.add(new CurrentGame(game.id(), game.title(), game.levelCode(), game.scopeKind(), game.scopeName(),
+                        game.status(), null, joined, game.createdAt().toString(), LiveAuto.HOST, startsAt(game)));
+            }
         }
         return new CurrentGames(games);
+    }
+
+    private static String startsAt(Game game) {
+        return game.automatic() && game.auto().startsAt() != null ? game.auto().startsAt().toString() : null;
     }
 
     /** Parties animées par le compte ou de ses classes et de son école ; toutes pour l'administration. */
@@ -225,6 +253,8 @@ public class LiveGameResource {
         if (index < 0 || index >= LiveRules.MAX_QUESTIONS) throw HttpError.badRequest("Question inconnue.");
         Answer answer = store.answer(id, playerId, index, body.path("optionId").asText(),
                 LiveRules.uuid(body.path("clientId").asText(null)), now());
+        // EVO-140/141 : sans animateur, la dernière réponse attendue révèle la question tout de suite.
+        store.settleAuto(id, now());
         return new AnswerReceipt(true, index, answer.optionId(), answer.answeredAt().toString());
     }
 
@@ -311,16 +341,14 @@ public class LiveGameResource {
                 player.joinedAt() == null ? null : player.joinedAt().toString());
     }
 
-    private static ScopeView scope(Game game) {
-        return new ScopeView(game.scopeKind(), game.scopeId(), game.scopeName(), null);
+    /** Périmètre affiché ; niveau en plus pour un quiz LinguaKlar et une partie rapide (EVO-140/141). */
+    static ScopeView scope(Game game) {
+        return new ScopeView(game.scopeKind(), game.scopeId(), game.scopeName(), game.automatic() ? game.levelCode() : null);
     }
 
     /** État public relu, avec l'heure du serveur de cette réponse (décalage d'horloge du client). */
     private JsonNode state(Game game, OffsetDateTime now) {
-        ObjectNode state = game.publicState() != null && game.publicState().isObject()
-                ? ((ObjectNode) game.publicState()).deepCopy() : json.createObjectNode();
-        state.put("serverTime", now.toString());
-        return state;
+        return views.state(game, now);
     }
 
     HostView hostView(Game game, UUID viewerId, boolean control, OffsetDateTime now) {
@@ -339,22 +367,16 @@ public class LiveGameResource {
     }
 
     PlayerView playerView(Game game, Player player, OffsetDateTime now) {
-        MyAnswer answered = null;
-        if (game.index() >= 0 && (LiveRules.QUESTION.equals(game.status()) || LiveRules.REVEAL.equals(game.status()))) {
-            Answer answer = store.answers(game.id(), game.index()).get(player.id());
-            if (answer != null) answered = new MyAnswer(game.index(), answer.optionId(), answer.answeredAt().toString());
-        }
-        return new PlayerView(game.id(), "player", game.title(), game.levelCode(), game.status(), scope(game), game.count(),
-                state(game, now), new Me(player.id(), player.name(), player.score(), player.correct(), player.rank(),
-                player.removed(), answered));
+        return views.player(game, player, now);
     }
 
     public record ScopeView(String kind, UUID id, String name, String levelCode) {}
 
     public record ScopeList(List<ScopeView> scopes) {}
 
+    /** host : « linguaklar » pour une partie sans animateur (EVO-140/141), null sinon ; startsAt : début prévu. */
     public record CurrentGame(UUID id, String title, String levelCode, String scopeKind, String scopeName, String status,
-                              String code, boolean joined, String createdAt) {}
+                              String code, boolean joined, String createdAt, String host, String startsAt) {}
 
     public record CurrentGames(List<CurrentGame> games) {}
 

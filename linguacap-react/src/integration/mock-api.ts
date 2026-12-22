@@ -3851,6 +3851,9 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')),
     load('mock-feedback', import('./mock-feedback')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-schools', import('./mock-schools')),
+    // EVO-140/141 : quiz LinguaKlar et parties rapides (avant mock-groups et mock-exchanges, dont il complète la cloche,
+    // et avant mock-live-quiz, dont il complète les parties en cours, par `next()`).
+    load('mock-live-linguaklar', import('./mock-live-linguaklar')),
     // EVO-129 : groupes de discussion (avant mock-reports, dont il prend les signalements `group_message`, et avant
     // mock-exchanges, dont il complète la cloche par `next()`).
     load('mock-groups', import('./mock-groups')),

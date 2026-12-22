@@ -147,6 +147,18 @@ class AdminRightsTest {
     }
 
     @Test
+    void linguaKlarQuizRightIsForSupraAndChiefAndDelegable() {
+        // EVO-140 : programmer et annuler les quiz LinguaKlar ouverts à tout un niveau.
+        assertTrue(AdminRights.ALL.contains("quizzes.linguaklar"));
+        assertFalse(AdminRights.can(admin(), AdminRights.QUIZZES_LINGUAKLAR));
+        assertTrue(AdminRights.can(chief(), AdminRights.QUIZZES_LINGUAKLAR));
+        assertTrue(AdminRights.can(supra(), AdminRights.QUIZZES_LINGUAKLAR));
+        assertTrue(AdminRights.can(account("admin", null, Map.of("quizzes.linguaklar", true)), AdminRights.QUIZZES_LINGUAKLAR));
+        assertFalse(AdminRights.can(account("teacher", null, Map.of("quizzes.linguaklar", true)), AdminRights.QUIZZES_LINGUAKLAR));
+        assertFalse(AdminRights.adjustable("learner").contains("quizzes.linguaklar"));
+    }
+
+    @Test
     void rankAndTransfer() {
         Account supra = supra();
         Account admin = admin();

@@ -69,7 +69,9 @@ final class JournalRules {
             "identity.teacher_certificate_expired",
             // EVO-142 : avis du titre du professeur à ses élèves (effets du rattachement, de l'exemption ou du certificat,
             // déjà au journal, ou du traitement quotidien).
-            "identity.teacher_title_pending", "identity.teacher_title_acquired");
+            "identity.teacher_title_pending", "identity.teacher_title_acquired",
+            // EVO-140/141 : annonce d'un quiz LinguaKlar (traitement, 15 minutes avant) et attente d'une partie rapide.
+            "assessment.live_level_opened", "assessment.live_match_waiting");
     /** Motif cité dans le journal (exemption du certificat et son retrait, EVO-142), au plus. */
     static final int REASON_MAX = 110;
 
@@ -175,6 +177,8 @@ final class JournalRules {
             Map.entry("assessment.attempt_graded", "a corrigé le bilan"),
             Map.entry("assessment.mock_submitted", "a remis un examen blanc"),
             Map.entry("assessment.mock_graded", "a corrigé l’examen blanc"),
+            Map.entry("assessment.live_level_scheduled", "a programmé un quiz LinguaKlar"),
+            Map.entry("assessment.live_level_cancelled", "a annulé un quiz LinguaKlar"),
             // Suivi.
             Map.entry(MESSAGE_SENT, "a envoyé un message"),
             Map.entry(QUESTION_ASKED, "a posé une question sur le cours"),

@@ -1,5 +1,5 @@
 import {
-  Bell, BookOpen, Video, ClipboardCheck, FileSignature, Flag, FolderOpen, HelpCircle, History, LayoutGrid, LibraryBig, Mail, Megaphone, MessageSquareHeart, MessagesSquare, School, TrendingUp, UserRoundCog, Users,
+  Bell, BookOpen, CalendarClock, Video, ClipboardCheck, FileSignature, Flag, FolderOpen, HelpCircle, History, LayoutGrid, LibraryBig, Mail, Megaphone, MessageSquareHeart, MessagesSquare, School, TrendingUp, UserRoundCog, Users,
   type LucideIcon,
 } from 'lucide-react';
 import { canEditCatalogue, type Profile } from '../../integration/api';
@@ -28,7 +28,9 @@ interface StaffWorkspaceLink {
  * - « Écoles » (EVO-098) pour l'administration, après « Utilisateurs » : toute l'administration consulte, le droit
  *   « Gérer les écoles » permet de modifier, suspendre, réactiver, supprimer une école ou d'en changer le principal ;
  * - « Journal » (EVO-099) pour l'administration, après « Écoles » : qui a fait quoi, filtres par auteur, élève, école,
- *   type et dates.
+ *   type et dates ;
+ * - « Quiz LinguaKlar » (EVO-140) pour l'administrateur qui a le droit « Quiz LinguaKlar » (supra et chef d'office,
+ *   délégable), en dernier : calendrier automatique, quiz programmés à la main pour tout un niveau, annulation.
  */
 export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
   const admin = profile.role === 'admin';
@@ -78,6 +80,7 @@ export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
       { path: '/espace/avis', label: 'Avis', icon: MessageSquareHeart },
     );
     if (hasRight(profile, 'ads.manage')) items.push({ path: '/espace/publicites', label: 'Publicités', icon: Megaphone });
+    if (hasRight(profile, 'quizzes.linguaklar')) items.push({ path: '/espace/quiz-linguaklar', label: 'Quiz LinguaKlar', short: 'Quiz', icon: CalendarClock });
   }
   return items;
 }

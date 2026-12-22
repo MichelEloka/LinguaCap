@@ -31,6 +31,7 @@ public class TrackingJobs {
     @Inject ObjectMapper json;
     @Inject LearningGames games;
     @Inject LearningMeetings meetings;
+    @Inject AssessmentLive live;
 
     @ConfigProperty(name = "lingua.internal-secret") Optional<String> secret;
     @ConfigProperty(name = "lingua.cloud-run") boolean cloudRun;
@@ -48,6 +49,8 @@ public class TrackingJobs {
         // EVO-143 : le lundi dès 9 h (Paris, rattrapage jusqu'au dimanche), avis aux professeurs dont des élèves n'ont aucune
         // rencontre prévue dans les sept jours ; il part sur l'appareil avec les autres avis de ce passage.
         meetings.weekly(java.time.OffsetDateTime.now());
+        // EVO-140 : quiz LinguaKlar du créneau créés et annoncés, invitations importées ensuite par ce passage.
+        live.scheduled();
         return sync.sync();
     }
 

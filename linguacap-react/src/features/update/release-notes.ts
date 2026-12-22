@@ -40,6 +40,24 @@ export const audienceTitles: Record<ReleaseAudience, string> = {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 'v2026.12.22.8',
+    date: '2026-12-22',
+    title: 'Quiz LinguaKlar et parties rapides',
+    notes: {
+      all: [
+        'Textes juridiques du 25 décembre 2026 (quiz LinguaKlar, parties rapides, professeurs et certificats), à accepter une fois.',
+      ],
+      learner: [
+        'Quiz LinguaKlar en direct le lundi, le mercredi et le vendredi à 19 h, avec tous les élèves de votre niveau ; manqué, il se rejoue pendant 7 jours dans un classement à part.',
+        'Parties rapides : jouez un quiz avec un à trois élèves de votre niveau ; si personne n’est disponible, affrontez le parcours anonyme d’un autre joueur.',
+        'Invitations aux quiz et aux parties sur votre appareil : deux par jour au plus, jamais entre 21 h et 8 h, à couper dans « Jeux et défis ».',
+      ],
+      admin: [
+        'Nouveau droit « Quiz LinguaKlar » : programmer un quiz ouvert à tout un niveau au nom de LinguaKlar, ou l’annuler ; les quiz des trois soirs de la semaine se créent tout seuls.',
+      ],
+    },
+  },
+  {
     version: 'v2026.12.22.7',
     date: '2026-12-22',
     title: 'Rappel des rencontres à programmer',
