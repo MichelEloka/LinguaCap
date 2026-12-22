@@ -8,7 +8,8 @@
  *
  * Données d'exemple : Yanis Benali a des rencontres chaque semaine avec M. Weber (trois passées, dont une avec compte
  * rendu et une absence ; les suivantes à venir, lien Google Meet de la série) ; Awa Diallo propose des rencontres à
- * M. Weber (en attente de sa réponse) ; Nora Lefèvre, contrat signé, n'a encore aucune rencontre (invitation).
+ * M. Weber (en attente de sa réponse) ; Nora Lefèvre, contrat signé, n'a encore aucune rencontre (invitation). Bandeau du
+ * professeur (EVO-143) : Awa, Léa et Nora n'ont aucune rencontre prévue dans les sept jours.
  */
 import {
   conflict, extensionState, forbidden, IDS, invalid, newId, notFound, readable, state as mockState, userById, UUID,
@@ -17,8 +18,8 @@ import {
 import { notify } from './mock-exchanges';
 import {
   addParisDays, checkMeetingLink, LINK_REFUSAL, meetingMoment, meetingServiceOf, parisInstant, parisParts, parisToday,
-  rhythmText, type LearnerMeetings, type Meeting, type MeetingAgenda, type MeetingFrequency, type MeetingParty, type MeetingSeries,
-  type MeetingStatus, type MeetingTerms,
+  rhythmText, type LearnerMeetings, type Meeting, type MeetingAgenda, type MeetingFrequency, type MeetingParty, type MeetingPlanState,
+  type MeetingSeries, type MeetingsToPlan, type MeetingStatus, type MeetingTerms, type MeetingToPlan,
 } from './meetings';
 
 interface TermsRec { firstAt: string | null; frequency: MeetingFrequency; weekday: number | null; time: string | null; durationMinutes: number }
@@ -37,6 +38,7 @@ interface MeetingRec {
 interface Data { series: SeriesRec[]; meetings: MeetingRec[] }
 
 const HORIZON_DAYS = 56;
+const PLAN_AHEAD_DAYS = 7;
 const DAY = 86_400_000;
 const STEPS: Record<MeetingFrequency, number> = { once: 0, weekly: 7, biweekly: 14, monthly: 28 };
 const nowMs = () => Date.now();
@@ -358,6 +360,37 @@ function agenda({ actor }: Context): MeetingAgenda {
   };
 }
 
+/**
+ * EVO-143 : élèves du professeur sans rencontre prévue (planned, pas encore finie) d'ici la même heure de Paris dans
+ * sept jours, dans l'ordre des noms, avec l'état de leurs rencontres (MeetingRules.planState). L'avis du lundi 9 h est
+ * créé par le traitement de Suivi : il n'est pas simulé ici, comme les rappels de la veille.
+ */
+function toPlan({ actor }: Context): MeetingsToPlan {
+  if (actor.role !== 'teacher') throw forbidden('Le rappel des rencontres est réservé aux professeurs.');
+  const state = data();
+  const referred = mockState().users.filter((user) => user.role === 'learner' && user.teacherId === actor.id)
+    .sort((a, b) => a.displayName.localeCompare(b.displayName, 'fr'));
+  for (const series of state.series.filter((item) => item.teacherId === actor.id && item.status !== 'stopped')) {
+    const learner = userById(series.learnerId);
+    if (learner) reconcile(state, learner);
+  }
+  const now = nowMs();
+  const today = parisParts(new Date(now));
+  const until = new Date(at(addParisDays(today.day, PLAN_AHEAD_DAYS), today.time)).getTime() + (now % 60_000);
+  const learners: MeetingToPlan[] = [];
+  for (const learner of referred) {
+    const planned = state.meetings.filter((meeting) => meeting.learnerId === learner.id && meeting.teacherId === actor.id
+      && meeting.status === 'planned' && endOf(meeting) > now);
+    if (planned.some((meeting) => new Date(meeting.startsAt).getTime() <= until)) continue;
+    const live = liveOf(state, learner.id);
+    const series = live && live.teacherId === actor.id ? live : undefined;
+    const planState: MeetingPlanState = !series ? 'none' : series.proposal ? `${series.proposal.proposedBy}_proposal`
+      : series.status === 'paused' ? 'paused' : 'active';
+    const next = planned.map((meeting) => meeting.startsAt).filter((start) => new Date(start).getTime() > now).sort()[0] ?? null;
+    learners.push({ learnerId: learner.id, learnerName: learner.displayName, state: planState, nextAt: next });
+  }
+  return { learners, accompanied: referred.length, days: PLAN_AHEAD_DAYS, until: iso(until), now: iso(now) };
+}
 
 function propose({ actor, body }: Context) {
   const learnerId = typeof body.learnerId === 'string' && body.learnerId ? body.learnerId : actor.id;
@@ -538,6 +571,7 @@ export function followerMeetings(learnerId: string) {
 export const routes: Route[] = [
   ['GET', /^\/learning\/meetings$/, read],
   ['GET', /^\/learning\/meetings\/agenda$/, agenda],
+  ['GET', /^\/learning\/meetings\/to-plan$/, toPlan],
   ['POST', /^\/learning\/meetings\/series$/, propose],
   ['POST', new RegExp(`^/learning/meetings/series/${UUID}/accept$`), accept],
   ['POST', new RegExp(`^/learning/meetings/series/${UUID}/withdraw$`), withdraw],

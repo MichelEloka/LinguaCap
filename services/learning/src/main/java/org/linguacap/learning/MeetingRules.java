@@ -70,6 +70,11 @@ final class MeetingRules {
     static final int REGULARITY_WEEKS = 8;
     /** Rencontres passées sans présence notée, montrées au professeur (« À compléter ») pendant 30 jours. */
     static final int REPORT_DAYS = 30;
+    /**
+     * EVO-143 : un élève accompagné sans rencontre prévue dans les sept prochains jours est rappelé à son professeur
+     * (bandeau de l'accueil, avis du lundi).
+     */
+    static final int PLAN_AHEAD_DAYS = 7;
     private static final Pattern TIME = Pattern.compile("([01][0-9]|2[0-3]):[0-5][0-9]");
     private static final Pattern DATE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
@@ -297,6 +302,57 @@ final class MeetingRules {
     /** Rappel « dans 15 minutes » : dans les 20 minutes avant le début. */
     static boolean soonReminderDue(OffsetDateTime start, OffsetDateTime now) {
         return now.isBefore(start) && !now.isBefore(start.minus(SOON));
+    }
+
+    // --- Élèves sans rencontre prévue (EVO-143) ---------------------------------------------------------------------------
+
+    /**
+     * Fin de la fenêtre des sept prochains jours : le même moment sept jours plus tard, à l'heure de Paris (un changement
+     * d'heure ne décale pas une rencontre hebdomadaire hors de la fenêtre).
+     */
+    static OffsetDateTime planHorizon(OffsetDateTime now) {
+        return now.atZoneSameInstant(ZONE).plusDays(PLAN_AHEAD_DAYS).toOffsetDateTime();
+    }
+
+    /**
+     * Rencontre qui compte comme prévue pour le rappel au professeur : état planned (une rencontre annulée ou notée ne
+     * compte pas), pas encore terminée (une rencontre en cours compte) et qui commence au plus tard dans sept jours.
+     */
+    static boolean plannedSoon(String status, OffsetDateTime start, int durationMinutes, OffsetDateTime now) {
+        return PLANNED.equals(status) && start.plusMinutes(durationMinutes).isAfter(now) && !start.isAfter(planHorizon(now));
+    }
+
+    /** Rencontre lue pour le rappel : début, durée, état. */
+    record Slot(OffsetDateTime startsAt, int durationMinutes, String status) {}
+
+    /** L'élève n'a aucune rencontre prévue dans les sept prochains jours (rencontres de son professeur référent). */
+    static boolean needsMeeting(List<Slot> meetings, OffsetDateTime now) {
+        return meetings.stream().noneMatch(slot -> plannedSoon(slot.status(), slot.startsAt(), slot.durationMinutes(), now));
+    }
+
+    /**
+     * Prochaine rencontre prévue au-delà des sept jours (série toutes les deux semaines, rencontre déplacée plus loin), ou
+     * null.
+     */
+    static OffsetDateTime nextPlanned(List<Slot> meetings, OffsetDateTime now) {
+        OffsetDateTime next = null;
+        for (Slot slot : meetings) {
+            if (!PLANNED.equals(slot.status()) || !slot.startsAt().isAfter(now)) continue;
+            if (next == null || slot.startsAt().isBefore(next)) next = slot.startsAt();
+        }
+        return next;
+    }
+
+    /**
+     * Où en sont les rencontres d'un élève sans rencontre prévue, vu de son professeur : none (aucune série en vigueur),
+     * learner_proposal (proposition de l'élève à examiner), teacher_proposal (sa proposition attend l'élève), paused
+     * (suspendues), active (série en cours sans rencontre dans les sept jours).
+     */
+    static String planState(String seriesStatus, String proposedBy) {
+        if (seriesStatus == null || STOPPED.equals(seriesStatus)) return "none";
+        if (Party.LEARNER.code.equals(proposedBy)) return "learner_proposal";
+        if (Party.TEACHER.code.equals(proposedBy)) return "teacher_proposal";
+        return PAUSED.equals(seriesStatus) ? "paused" : "active";
     }
 
     // --- Droits -----------------------------------------------------------------------------------------------------------

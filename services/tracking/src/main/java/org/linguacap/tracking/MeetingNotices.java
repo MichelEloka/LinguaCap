@@ -1,6 +1,10 @@
 package org.linguacap.tracking;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.nio.charset.StandardCharsets;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -29,11 +33,21 @@ import org.linguacap.tracking.TrackingSync.Event;
  * </ul>
  * Liens : {@code /espace/rencontres} pour l'élève, la fiche de l'élève (onglet « Rencontres ») pour le professeur.
  * Aucun texte libre : ni motif, ni compte rendu, ni lien de visio (« Motif indiqué » renvoie à l'écran des rencontres).
+ * <p>
+ * EVO-143 : avis hebdomadaire au professeur dont des élèves n'ont aucune rencontre prévue dans les sept prochains jours
+ * (meeting_week, voir {@link #weekOf} et {@link #weekly}), créé par le traitement ({@link LearningMeetings#weekly}).
  */
 final class MeetingNotices {
     static final String PREFIX = "learning.meeting_";
     static final String CATEGORY = "meeting";
     static final String LEARNER_LINK = "/espace/rencontres";
+    /** EVO-143 : avis du lundi au professeur (catégorie meeting, masquable comme les autres avis des rencontres). */
+    static final String WEEKLY_KIND = "meeting_week";
+    /** Moment de l'avis hebdomadaire : le lundi à partir de 9 h, heure de Paris. */
+    static final DayOfWeek WEEKLY_DAY = DayOfWeek.MONDAY;
+    static final LocalTime WEEKLY_FROM = LocalTime.of(9, 0);
+    /** Agenda des rencontres du professeur. */
+    static final String TEACHER_AGENDA = "/espace/rencontres";
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH);
     private static final String[] WEEKDAYS = {"lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"};
 
@@ -159,6 +173,42 @@ final class MeetingNotices {
         }
         if (actor != null) avis.removeIf(item -> actor.equals(item.recipientId()));
         return avis;
+    }
+
+    // --- EVO-143 : élèves sans rencontre prévue, avis du lundi au professeur ------------------------------------------
+
+    /**
+     * Semaine de l'avis hebdomadaire due à ce moment : le lundi (heure de Paris) de la semaine en cours, à partir du lundi
+     * 9 h et jusqu'au dimanche soir (rattrapage d'un passage manqué) ; null le lundi avant 9 h (l'avis de la semaine
+     * précédente n'est plus envoyé, celui de la semaine part à 9 h).
+     */
+    static LocalDate weekOf(OffsetDateTime now) {
+        ZonedDateTime paris = now.atZoneSameInstant(SchoolRules.ZONE);
+        LocalDate monday = paris.toLocalDate().with(WEEKLY_DAY);
+        return paris.isBefore(monday.atTime(WEEKLY_FROM).atZone(SchoolRules.ZONE)) ? null : monday;
+    }
+
+    /**
+     * Identifiant de source de l'avis d'un professeur pour une semaine : le même à chaque passage (un avis au plus par
+     * professeur et par semaine, même rejoué).
+     */
+    static UUID weeklySource(UUID teacher, LocalDate monday) {
+        return UUID.nameUUIDFromBytes(("meeting-week:" + teacher + ":" + monday).getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Avis hebdomadaire : « N élèves sans rencontre prévue cette semaine », lien vers l'agenda des rencontres ; aucun nom
+     * d'élève (le texte part aussi en notification push), ton encourageant, jamais d'obligation. null sans élève concerné.
+     */
+    static Avis weekly(UUID teacher, int count) {
+        if (teacher == null || count <= 0) return null;
+        String title = count == 1 ? "1 élève sans rencontre prévue cette semaine"
+                : count + " élèves sans rencontre prévue cette semaine";
+        // Deux phrases entières (pas de morceau variable) : le dictionnaire anglais les traduit telles quelles.
+        String body = count == 1
+                ? "Une courte visio chaque semaine aide votre élève à garder le rythme. Recommandée, jamais obligatoire : programmez-la depuis vos rencontres."
+                : "Une courte visio chaque semaine aide vos élèves à garder le rythme. Recommandée, jamais obligatoire : programmez-la depuis vos rencontres.";
+        return new Avis(teacher, WEEKLY_KIND, title, body, TEACHER_AGENDA, null);
     }
 
     /** Avis à l'autre partie de l'auteur : l'élève si le professeur agit, le professeur sinon. */
