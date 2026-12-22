@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { hasRight } from '../../integration/admin-rights';
 import { useSearchParams } from 'react-router-dom';
-import { Award, Bell, Camera, ChartColumn, ChartNoAxesColumn, Eye, Hourglass, IdCard, ImagePlus, Languages, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Smartphone, Star, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
+import { Award, Bell, Camera, ChartColumn, ChartNoAxesColumn, Check, Eye, Hourglass, IdCard, ImagePlus, Languages, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Smartphone, Star, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
 import { Dialog, PageHeading } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Card, TabPanel, Tabs, useToast } from '../../design/kit';
+import { SubmitButton, TextAreaField, TextField } from '../../design/kit-form';
 import { DevicePermissionList } from '../device/DeviceSetup';
 import { ThemePicker } from '../../design/ThemePicker';
 import { LocalePicker } from '../../i18n/LocaleSwitch';
@@ -263,36 +264,25 @@ function ProfileTab({ me, token, onChange, onPhoto }: { me: ProfileV2; token: st
 
         <Card title="Identité" icon={<IdCard size={18} />} description={visibilityText(me.role, 'identity')}>
           <form className="pf-form" onSubmit={submit} noValidate>
-            <div className="pf-field">
-              <label htmlFor={nameId}>Nom affiché</label>
-              <input id={nameId} value={name} maxLength={NAME_MAX + 20} autoComplete="name" onChange={(event) => setName(event.target.value)}
-                onBlur={() => setTouched(true)} aria-invalid={Boolean(touched && nameError)} aria-describedby={`${nameId}-help`} />
-              <small id={`${nameId}-help`} className={touched && nameError ? 'pf-field-error' : undefined}>
-                {touched && nameError ? nameError : 'Votre prénom et votre nom, tels que les autres les verront.'}
-              </small>
-            </div>
-            <div className="pf-field">
-              <label htmlFor={bioId}>Présentation <span className="pf-optional">facultative</span></label>
-              <textarea id={bioId} rows={me.role === 'learner' ? 4 : 6} value={bio} maxLength={limit + 50}
-                onChange={(event) => setBio(event.target.value)} aria-invalid={Boolean(bioError)} aria-describedby={`${bioId}-help`}
-                placeholder={me.role === 'learner'
-                  ? 'Pourquoi apprenez-vous l’allemand ? Un projet, un voyage, une famille…'
-                  : me.role === 'follower' ? 'Quelques mots pour l’élève que vous suivez…'
-                  : 'Votre parcours, votre façon d’enseigner, ce qui vous plaît dans la langue…'} />
-              <span className={`pf-counter${[...bio.trim()].length > limit - 30 ? ' is-near' : ''}${bioError ? ' is-over' : ''}`} aria-hidden="true">
-                {[...bio.trim()].length} / {limit}
-              </span>
-              <small id={`${bioId}-help`} className={bioError ? 'pf-field-error' : undefined}>
-                {bioError || (me.role === 'learner' ? 'Quelques mots pour que votre professeur et votre correcteur vous connaissent mieux.'
-                  : me.role === 'teacher' ? 'Elle figure sur votre carte de professeur, vue par vos élèves.'
-                  : me.role === 'follower' ? 'Visible par les élèves que vous suivez.' : 'Quelques mots sur votre rôle dans l’équipe.')}
-              </small>
-            </div>
+            <TextField id={nameId} label="Nom affiché" value={name} maxLength={NAME_MAX + 20} autoComplete="name" icon={<UserRound size={17} />}
+              onChange={(event) => setName(event.target.value)} onBlur={() => setTouched(true)}
+              error={touched && nameError ? nameError : undefined}
+              hint={touched && nameError ? undefined : 'Votre prénom et votre nom, tels que les autres les verront.'} />
+            <TextAreaField id={bioId} label="Présentation" optional rows={me.role === 'learner' ? 4 : 6} maxRows={14} value={bio} maxLength={limit + 50}
+              onChange={(event) => setBio(event.target.value)} error={bioError || undefined}
+              counter={{ value: [...bio.trim()].length, max: limit }}
+              placeholder={me.role === 'learner'
+                ? 'Pourquoi apprenez-vous l’allemand ? Un projet, un voyage, une famille…'
+                : me.role === 'follower' ? 'Quelques mots pour l’élève que vous suivez…'
+                : 'Votre parcours, votre façon d’enseigner, ce qui vous plaît dans la langue…'}
+              hint={bioError ? undefined : me.role === 'learner' ? 'Quelques mots pour que votre professeur et votre correcteur vous connaissent mieux.'
+                : me.role === 'teacher' ? 'Elle figure sur votre carte de professeur, vue par vos élèves.'
+                : me.role === 'follower' ? 'Visible par les élèves que vous suivez.' : 'Quelques mots sur votre rôle dans l’équipe.'} />
             {error && <p className="inline-message warning" role="alert">{error}</p>}
             <div className="pf-form-actions">
               {dirty && <button type="button" className="btn btn-ghost" disabled={busy}
                 onClick={() => { setName(me.displayName); setBio(savedBio); setTouched(false); setError(''); }}>Annuler les modifications</button>}
-              <button type="submit" className="btn btn-primary" disabled={!dirty || busy}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
+              <SubmitButton busy={busy} disabled={!dirty} icon={<Check size={17} aria-hidden="true" />}>Enregistrer</SubmitButton>
             </div>
           </form>
         </Card>

@@ -684,10 +684,10 @@
       "where": "/inscription",
       "steps": [
         "Sans être connecté, ouvrir /inscription et choisir « S’inscrire avec Google ».",
-        "Choisir son compte Google, puis remplir « Terminez votre inscription » : profil, langue, nom, accords.",
+        "Choisir son compte Google, puis remplir « Terminez votre inscription » : profil, nom, accords (aucune langue ni présentation n’est demandée).",
         "Choisir « Terminer mon inscription »."
       ],
-      "expected": "L’adresse du compte Google est affichée et vérifiée. Avec l’accès immédiat, l’espace s’ouvre aussitôt ; sinon la page « Votre demande est entre les mains de l’équipe » s’affiche. L’administration voit la demande marquée « Google ».",
+      "expected": "L’adresse du compte Google est affichée et vérifiée. Avec l’accès immédiat, l’espace s’ouvre aussitôt, avec le bandeau « Votre compte doit encore être validé par l’équipe LinguaKlar » ; sinon la page « Votre demande est entre les mains de l’équipe » s’affiche. L’administration voit la demande marquée « Google ».",
       "condition": "Inscription avec Google ouverte dans Supabase (« Allow new users to sign up »)"
     },
     {
@@ -729,15 +729,15 @@
     {
       "id": "common.inscription.compte-eleve",
       "area": "inscription",
-      "title": "Créer un compte élève en quatre étapes",
+      "title": "Créer un compte élève en trois étapes",
       "where": "/inscription",
       "steps": [
         "Cliquer « Créer un compte » (accueil ou connexion).",
         "Choisir « J’apprends une langue », puis « Continuer ».",
-        "Choisir la langue, puis remplir « Nom affiché » et « Adresse e-mail ».",
-        "Cocher les trois accords, attendre la vérification anti-robot et cliquer « Envoyer ma demande »."
+        "Remplir « Nom affiché » et « Adresse e-mail », puis « Continuer ».",
+        "Cocher les trois accords, lire l’encadré « Votre compte sera ensuite validé par l’équipe LinguaKlar », attendre la vérification anti-robot et cliquer « Envoyer ma demande »."
       ],
-      "expected": "« Vérifiez votre boîte mail » s’affiche avec l’adresse saisie et les étapes suivantes (lien valable 7 jours, mot de passe, validation par l’équipe).",
+      "expected": "Les étapes « Votre profil », « Vos coordonnées » et « Vérification et envoi » s’enchaînent ; aucune langue n’est demandée (elle se choisit à l’accueil de l’élève). « Vérifiez votre boîte mail » s’affiche avec l’adresse saisie et les étapes suivantes (lien valable 7 jours, mot de passe, validation par l’équipe, compte supprimé s’il n’est pas validé).",
       "condition": "Inscriptions ouvertes"
     },
     {
@@ -747,11 +747,10 @@
       "where": "/inscription",
       "steps": [
         "Choisir « J’enseigne », puis « Continuer ».",
-        "Choisir une à cinq langues enseignées.",
-        "Remplir « Présentation » (30 caractères au moins) et, si besoin, « Lien professionnel (facultatif) ».",
+        "Remplir « Nom affiché », « Adresse e-mail » et, si besoin, « Lien professionnel » (facultatif).",
         "Terminer les accords et envoyer la demande."
       ],
-      "expected": "Le compteur indique les caractères manquants ; un lien qui ne commence pas par https:// est refusé ; l’envoi aboutit à « Vérifiez votre boîte mail ».",
+      "expected": "Ni langues enseignées ni présentation ne sont demandées : une phrase dit qu’elles se donnent une seule fois, dans le questionnaire du professeur. Un lien qui ne commence pas par https:// est refusé ; l’envoi aboutit à « Vérifiez votre boîte mail ».",
       "condition": "Inscriptions ouvertes"
     },
     {
@@ -761,7 +760,7 @@
       "where": "/inscription",
       "steps": [
         "Cliquer « Continuer » sans rien choisir.",
-        "Avancer jusqu’à l’étape 4, cliquer « Modifier » sur une ligne, puis revenir.",
+        "Avancer jusqu’à l’étape 3, cliquer « Modifier » sur une ligne, puis revenir.",
         "Cliquer « Envoyer ma demande » sans cocher les accords."
       ],
       "expected": "Chaque étape affiche son erreur (« Choisissez votre profil. »…) ; « Modifier » et « Retour » gardent les réponses ; sans accords, « Acceptez les conditions d’utilisation pour continuer. » et les deux autres messages s’affichent.",
@@ -776,8 +775,22 @@
         "Activer le compte depuis l’e-mail reçu après l’inscription.",
         "Se connecter, puis saisir une autre adresse de l’espace (ex. /espace/planning)."
       ],
-      "expected": "Seule la page « Votre demande est entre les mains de l’équipe » s’affiche (profil, langue, adresse, date, « Délai indicatif : quelques jours ouvrés. »), sans barre latérale ni cloche, quelle que soit l’adresse.",
+      "expected": "Seule la page « Votre demande est entre les mains de l’équipe » s’affiche (profil, adresse, date, « Délai indicatif : quelques jours ouvrés. »), sans barre latérale ni cloche, quelle que soit l’adresse. Un encadré « Votre demande doit être validée par l’équipe LinguaKlar » dit que, sans validation, le compte sera supprimé avec ses données et qu’un e-mail le dira.",
       "condition": "Inscriptions ouvertes, demande non encore validée"
+    },
+    {
+      "id": "common.inscription.compte-ouvert-a-valider",
+      "area": "inscription",
+      "title": "Compte ouvert, encore à valider par l’équipe LinguaKlar",
+      "where": "/espace",
+      "steps": [
+        "S’inscrire avec l’accès immédiat, confirmer son adresse et se connecter pour la première fois.",
+        "Lire l’encadré de l’accueil (élève : étape de la langue ; professeur : écran « Bienvenue … ! »).",
+        "Terminer l’accueil, puis lire le bandeau en tête de l’accueil de l’espace et de « Mon profil ».",
+        "Faire valider le compte par l’administration, sans recharger la page."
+      ],
+      "expected": "Encadré et bandeau disent « Votre compte doit encore être validé par l’équipe LinguaKlar » et « S’il n’est pas validé, il sera supprimé avec ses données. », sans date limite ; le bandeau donne la date d’inscription (et « avec Google » le cas échéant). À la validation, le bandeau disparaît de lui-même et l’avis « Votre compte est validé » arrive (cloche, message à l’écran, notification de l’appareil).",
+      "condition": "Accès immédiat activé, inscription pas encore validée par l’équipe"
     },
     {
       "id": "common.inscription.retirer-demande",

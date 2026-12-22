@@ -98,6 +98,11 @@ export function Field({ label, id: given, hint, error, success, optional, requir
   );
 }
 
+/** Props du champ posées sur le contrôle, en gardant la description donnée par l'appelant (règles d'un mot de passe…). */
+function link(control: ControlProps, own: { 'aria-describedby'?: string }): ControlProps {
+  return { ...control, 'aria-describedby': [own['aria-describedby'], control['aria-describedby']].filter(Boolean).join(' ') || undefined };
+}
+
 type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'size'>;
 
 /** Champ texte ; `icon` à gauche, `suffix` (unité) ou `trailing` (bouton) à droite. */
@@ -107,7 +112,7 @@ export function TextField({ label, id, hint, error, success, optional, required,
     <Field {...{ label, id, hint, error, success, optional, required, hideLabel, action, counter, className }}>
       {(control) => (
         <InputShell icon={icon} suffix={suffix} trailing={trailing}>
-          <input {...input} {...control} className={`kit-control ${inputClassName}`.trim()} />
+          <input {...input} {...link(control, input)} className={`kit-control ${inputClassName}`.trim()} />
         </InputShell>
       )}
     </Field>
@@ -157,7 +162,7 @@ export function NumberField({ value, onValue, min, max, step = 1, suffix, label,
             <Minus size={17} aria-hidden="true" />
           </button>
           <InputShell suffix={suffix}>
-            <input {...omitField(rest)} {...control} className="kit-control" type="number" inputMode="numeric" min={min} max={max} step={step}
+            <input {...omitField(rest)} {...link(control, rest)} className="kit-control" type="number" inputMode="numeric" min={min} max={max} step={step}
               value={value ?? ''} onChange={(event) => onValue(event.target.value === '' ? null : clamp(Number(event.target.value)))} />
           </InputShell>
           <button type="button" className="kit-number-step" onClick={() => onValue(clamp((value ?? (min ?? 0) - step) + step))}
@@ -207,7 +212,7 @@ export function TextAreaField({ label, id, hint, error, success, optional, requi
   const count = counter ?? (showCount ? { value: text.trim().length, max: area.maxLength, min: area.minLength } : undefined);
   return (
     <Field {...{ label, id, hint, error, success, optional, required, hideLabel, action, className }} counter={count}>
-      {(control) => <textarea ref={ref} rows={rows} {...area} {...control} className="kit-control kit-textarea" />}
+      {(control) => <textarea ref={ref} rows={rows} {...area} {...link(control, area)} className="kit-control kit-textarea" />}
     </Field>
   );
 }
@@ -223,7 +228,7 @@ export function SelectField({ label, id, hint, error, success, optional, require
     <Field {...{ label, id, hint, error, success, optional, required, hideLabel, action, className }}>
       {(control) => (
         <InputShell icon={icon}>
-          <select {...select} {...control} className="kit-control">
+          <select {...select} {...link(control, select)} className="kit-control">
             {placeholder !== undefined && <option value="" disabled={required}>{placeholder}</option>}
             {options?.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
             {children}

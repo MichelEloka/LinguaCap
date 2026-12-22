@@ -2390,7 +2390,7 @@
         "Sur l’étape « Langue », regarder les langues proposées.",
         "Cliquer « Choisir cette langue » sous l’allemand."
       ],
-      "expected": "L’étape « Test » s’ouvre ; les autres langues portent « Bientôt » et ne se choisissent pas.",
+      "expected": "L’étape « Test » s’ouvre ; les autres langues portent « Bientôt » et ne se choisissent pas. La langue n’a pas été demandée à l’inscription : c’est ici qu’elle se choisit, une seule fois. Un compte encore à valider voit au-dessus l’encadré « Votre compte doit encore être validé par l’équipe LinguaKlar ».",
       "condition": "Élève autonome, nouveau compte",
       "only": "autonome"
     },

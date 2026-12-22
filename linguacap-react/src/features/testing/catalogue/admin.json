@@ -2185,7 +2185,7 @@
         "Basculer entre « À valider », « Adresse à confirmer » et « Traitées ».",
         "Chercher une personne, puis cliquer « Actualiser les demandes »."
       ],
-      "expected": "Chaque demande montre le rôle, les langues et « Adresse vérifiée » ou « Adresse non confirmée » ; une demande ancienne indique « En attente depuis N jours ».",
+      "expected": "Chaque demande montre le rôle, la ou les langues quand elles ont été données (anciennes demandes) et « Adresse vérifiée » ou « Adresse non confirmée » ; une demande ancienne indique « En attente depuis N jours ».",
       "condition": "Une inscription publique envoyée"
     },
     {
@@ -2195,9 +2195,9 @@
       "where": "/espace/utilisateurs?onglet=demandes",
       "steps": [
         "Onglet « Demandes d’inscription », cliquer une demande.",
-        "Lire « Demande envoyée », « Adresse », « Âge », la présentation et « Textes acceptés »."
+        "Lire « Demande envoyée », « Adresse », « Âge », le « Lien professionnel » d’un professeur et « Textes acceptés »."
       ],
-      "expected": "Le panneau « Demande de {nom} » montre ces informations (et le « Lien professionnel » d’un professeur), avec les versions des textes acceptés.",
+      "expected": "Le panneau « Demande de {nom} » montre ces informations, avec les versions des textes acceptés. Langue et présentation n’y figurent que pour une demande ancienne ; sinon une note dit où les lire (accueil de l’élève ; « Réponses d’accueil du professeur » dans la fiche du compte).",
       "condition": "Une inscription publique envoyée"
     },
     {
@@ -2208,7 +2208,7 @@
       "steps": [
         "Ouvrir une demande d’élève « À valider ».",
         "Choisir « Élève autonome » ou « Avec un professeur » et son « Professeur référent ».",
-        "Écrire au besoin une « Note interne (facultative) ».",
+        "Écrire au besoin une « Note interne » (facultative).",
         "Cliquer « Valider l’inscription »."
       ],
       "expected": "« Inscription de … validée : le compte est ouvert. » s’affiche ; la demande passe dans « Traitées » et le compte apparaît dans « Comptes ».",
@@ -2221,10 +2221,10 @@
       "where": "/espace/utilisateurs?onglet=demandes",
       "steps": [
         "Ouvrir une demande de professeur « À valider ».",
-        "Lire la présentation et le « Lien professionnel ».",
+        "Lire le « Lien professionnel » (langues et présentation viendront de son questionnaire).",
         "Cliquer « Valider l’inscription »."
       ],
-      "expected": "Le compte professeur est ouvert et la demande passe dans « Traitées ».",
+      "expected": "Le compte professeur est ouvert ; son accueil lui demande ses langues et sa présentation. La demande passe dans « Traitées ».",
       "condition": "Demande de professeur à valider, adresse confirmée"
     },
     {
@@ -2234,7 +2234,7 @@
       "where": "/espace/utilisateurs?onglet=demandes",
       "steps": [
         "Ouvrir une demande et cliquer « Refuser ».",
-        "Remplir le « Motif interne » et, au besoin, le « Message à la personne (facultatif) ».",
+        "Remplir le « Motif interne » et, au besoin, le « Message à la personne » (facultatif).",
         "Cliquer « Refuser la demande » et confirmer « Refuser »."
       ],
       "expected": "« Demande de … refusée. » s’affiche ; la demande passe dans « Traitées » avec la décision.",
@@ -2287,7 +2287,7 @@
         "Ouvrir la demande marquée « Compte déjà ouvert ».",
         "Lire le cadre en tête de la fiche, puis « Valider l’inscription »."
       ],
-      "expected": "La fiche explique que la personne utilise déjà LinguaKlar ; valider clôt l’examen sans prévenir la personne (la demande passe « Validée »). Refuser supprimerait le compte avec ce qu’elle y a fait."
+      "expected": "La fiche explique que la personne utilise déjà LinguaKlar, avec un bandeau « compte à valider ». Valider clôt l’examen (la demande passe « Validée »), retire son bandeau et lui envoie l’avis « Votre compte est validé ». Refuser supprime le compte avec ce qu’elle y a fait et lui envoie un e-mail de refus."
     },
     {
       "id": "admin.inscriptions.telephone-obligatoire",

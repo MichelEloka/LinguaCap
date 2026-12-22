@@ -240,6 +240,17 @@ a .stat-card:hover, a.stat-card:hover { border-color: var(--ink-2); }
 :where(input[type="checkbox"]:not([class*="switch"], [role="switch"]), input[type="radio"]):where([aria-invalid="true"]):not(:checked) { border-color: var(--danger); }
 :where(input[type="checkbox"], input[type="radio"]):disabled { cursor: not-allowed; opacity: .45; }
 :where(fieldset) { min-width: 0; }
+/*
+ * Interrupteurs propres aux écrans (annuaire, suiveurs, administration, profil, école) : même dessin que l'interrupteur
+ * du kit (piste de 42 px, pastille ombrée, halo au survol, anneau de focus). `html` passe devant les feuilles des écrans.
+ */
+html :is(.dir-switch, .fl-switch, .admin-switch, .pf-switch, .sc-switch) { width: 42px; cursor: pointer;
+  transition: background-color var(--t-base) var(--ease), box-shadow var(--t-fast) ease; }
+html :is(.dir-switch, .fl-switch, .admin-switch, .pf-switch, .sc-switch)::before { box-shadow: 0 1px 2px rgb(20 18 12 / 25%);
+  transition: transform var(--t-base) var(--ease); }
+html :is(.dir-switch, .fl-switch, .admin-switch, .pf-switch, .sc-switch):checked::before { transform: translateX(18px); }
+html :is(.dir-switch, .fl-switch, .admin-switch, .pf-switch, .sc-switch):hover:not(:disabled) { box-shadow: 0 0 0 4px var(--sunken); }
+html :is(.dir-switch, .fl-switch, .admin-switch, .pf-switch, .sc-switch):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; box-shadow: none; }
 
 /* ---------- Messages ---------- */
 .inline-message {

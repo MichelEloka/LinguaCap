@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpenCheck, GraduationCap, PencilLine, UserPlus, Users } from 'lucide-react';
 import { LanguagePicker } from '../../components/LanguagePicker';
 import { Card, Segmented, useToast } from '../../design/kit';
+import { NumberField, SubmitButton } from '../../design/kit-form';
 import { languages as staticLanguages } from '../../domain/languages';
 import { parseProfile, requestApi, type ProfileV2 } from '../../integration/api';
 import { publishedCodes, useLanguages } from '../../integration/languages';
@@ -134,13 +135,9 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
 
         <div className="pf-two">
           <div className="pf-field">
-            <label htmlFor={learnersId}>Nombre d’élèves envisagé</label>
             <div className="pf-learners">
-              <input id={learnersId} type="number" inputMode="numeric" min={1} max={500} value={draft.maxLearners ?? ''} placeholder="À préciser"
-                onChange={(event) => {
-                  const value = Math.round(Number(event.target.value));
-                  set({ maxLearners: event.target.value === '' ? null : Math.min(500, Math.max(1, value || 1)) });
-                }} />
+              <NumberField id={learnersId} label="Nombre d’élèves envisagé" min={1} max={500} value={draft.maxLearners} placeholder="À préciser"
+                suffix="élèves" onValue={(value) => set({ maxLearners: value === null ? null : Math.min(500, Math.max(1, Math.round(value) || 1)) })} />
               <div className="pf-chips" role="group" aria-label="Nombres suggérés">
                 {learnerPresets.map((count) => (
                   <button key={count} type="button" className="kit-chip" aria-pressed={draft.maxLearners === count} onClick={() => set({ maxLearners: count })}>{count}</button>
@@ -161,7 +158,7 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
         {error && <p className="inline-message warning" role="alert">{error}</p>}
         <div className="pf-form-actions">
           {dirty && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => { onDraft(saved); setError(''); }}>Annuler les modifications</button>}
-          <button type="submit" className="btn btn-primary" disabled={!dirty || busy}>{busy ? 'Enregistrement…' : 'Enregistrer mes préférences'}</button>
+          <SubmitButton busy={busy} disabled={!dirty}>Enregistrer mes préférences</SubmitButton>
         </div>
       </form>
     </Card>

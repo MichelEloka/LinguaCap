@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BadgeCheck, LogOut, MessageSquareText, PencilLine, RotateCcw, Smartphone } from 'lucide-react';
 import { Callout, Card, useToast } from '../../design/kit';
+import { Field, SubmitButton, TextField } from '../../design/kit-form';
 import type { AccountPhone, ProfileV2 } from '../../integration/api';
 import { failureStatus, formatPhone, requestPhoneCode, verifyPhoneCode } from '../../integration/account';
 import { AccessHead, AccessLayout } from '../access/access-layout';
@@ -69,14 +70,14 @@ export function PhoneForm({ token, phone, onVerified, onCancel }: {
         <p className="acct-hint" role="status">
           Un code vient d’être envoyé par SMS au {sentTo?.startsWith('+') ? formatPhone(sentTo) : sentTo}. Il est valable 10 minutes.
         </p>
-        <label className="field">Code reçu par SMS
-          <input ref={codeField} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={12} value={code}
-            onChange={(event) => setCode(event.target.value)} placeholder="123456" aria-invalid={Boolean(error)} />
-        </label>
+        <Field label="Code reçu par SMS">
+          {(control) => (
+            <input ref={codeField} {...control} className="kit-control ph-code" name="code" inputMode="numeric" autoComplete="one-time-code"
+              maxLength={12} value={code} onChange={(event) => setCode(event.target.value)} placeholder="123456" aria-invalid={Boolean(error) || undefined} />
+          )}
+        </Field>
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
-        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>
-          <BadgeCheck size={18} aria-hidden="true" /> {busy ? 'Vérification…' : 'Valider le code'}
-        </button>
+        <SubmitButton size="lg" block busy={busy} busyLabel="Vérification…" icon={<BadgeCheck size={18} aria-hidden="true" />}>Valider le code</SubmitButton>
         <div className="ph-links">
           <button type="button" className="text-link" onClick={() => void send()} disabled={busy}>
             <RotateCcw size={15} aria-hidden="true" /> Renvoyer un code
@@ -92,16 +93,11 @@ export function PhoneForm({ token, phone, onVerified, onCancel }: {
 
   return (
     <form className="acc-fields ph-form" onSubmit={send} noValidate>
-      <label className="field">Numéro de téléphone mobile
-        <input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} value={number}
-          onChange={(event) => setNumber(event.target.value)} placeholder="+33 6 12 34 56 78" aria-invalid={Boolean(error)}
-          aria-describedby="ph-number-hint" />
-        <small id="ph-number-hint" className="acct-hint">Avec l’indicatif du pays : +33 pour la France, +237 pour le Cameroun…</small>
-      </label>
+      <TextField label="Numéro de téléphone mobile" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} value={number}
+        icon={<Smartphone size={17} />} onChange={(event) => setNumber(event.target.value)} placeholder="+33 6 12 34 56 78"
+        aria-invalid={Boolean(error) || undefined} hint="Avec l’indicatif du pays : +33 pour la France, +237 pour le Cameroun…" />
       {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
-      <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>
-        <MessageSquareText size={18} aria-hidden="true" /> {busy ? 'Envoi…' : 'Recevoir un code par SMS'}
-      </button>
+      <SubmitButton size="lg" block busy={busy} busyLabel="Envoi…" icon={<MessageSquareText size={18} aria-hidden="true" />}>Recevoir un code par SMS</SubmitButton>
       {onCancel && <div className="ph-links"><button type="button" className="text-link" onClick={onCancel} disabled={busy}>Annuler</button></div>}
     </form>
   );

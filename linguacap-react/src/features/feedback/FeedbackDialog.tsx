@@ -5,8 +5,9 @@
  */
 import { useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Flag } from 'lucide-react';
+import { CheckCircle2, Flag, Send } from 'lucide-react';
 import { Drawer, Segmented } from '../../design/kit';
+import { Checkbox, SelectField, SubmitButton, TextAreaField } from '../../design/kit-form';
 import type { AccountRole } from '../../integration/api';
 import {
   feedbackAreasFor, feedbackLimits, feedbackTextProblem, featureTarget, ratingBody, saveRating, sendFeedback,
@@ -87,7 +88,7 @@ export function FeedbackDialog({ token, role, screen, onClose, onReportProblem }
     <Drawer title="Votre avis sur LinguaKlar" description="Ce qui vous plaît, ce qui vous manque, ce qui pourrait être plus simple." onClose={onClose}
       footer={<>
         <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>Annuler</button>
-        <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>{busy ? 'Envoi…' : 'Envoyer mon avis'}</button>
+        <SubmitButton form={formId} busy={busy} busyLabel="Envoi…" icon={<Send size={17} aria-hidden="true" />}>Envoyer mon avis</SubmitButton>
       </>}>
       <form id={formId} className="fb-dialog" onSubmit={(event) => { event.preventDefault(); void submit(); }} noValidate>
         <Segmented<Scope> label="Sujet de l’avis" value={scope} onChange={(value) => { setScope(value); setError(''); }}
@@ -95,14 +96,9 @@ export function FeedbackDialog({ token, role, screen, onClose, onReportProblem }
 
         {scope === 'feature' && (
           <>
-            <div className="field">
-              <label htmlFor={areaId}>Fonctionnalité</label>
-              <select id={areaId} value={area} onChange={(event) => { setArea(event.target.value); setError(''); }}
-                aria-invalid={Boolean(error) && !area || undefined}>
-                <option value="">Choisir…</option>
-                {areas.map((option) => <option key={option.id} value={option.id}>{option.title}</option>)}
-              </select>
-            </div>
+            <SelectField id={areaId} label="Fonctionnalité" value={area} onChange={(event) => { setArea(event.target.value); setError(''); }}
+              aria-invalid={Boolean(error) && !area || undefined} placeholder="Choisir…"
+              options={areas.map((option) => ({ value: option.id, label: option.title }))} />
             <div className="fb-dialog-stars">
               <p className="fb-label">Votre note <span>(facultative)</span></p>
               <StarPicker value={stars} onChange={setStars} label="Votre note de la fonctionnalité" compact />
@@ -111,19 +107,14 @@ export function FeedbackDialog({ token, role, screen, onClose, onReportProblem }
           </>
         )}
 
-        <div className="field">
-          <label htmlFor={textId}>Votre avis{scope === 'feature' && stars !== null && <span className="fb-optional"> (facultatif)</span>}</label>
-          <textarea id={textId} rows={5} maxLength={feedbackLimits.text} value={text} onChange={(event) => { setText(event.target.value); setError(''); }}
-            placeholder={scope === 'app' ? 'Par exemple : j’aimerais pouvoir réviser mes mots hors connexion.' : 'Ce qui marche bien, ce qui vous gêne, ce que vous aimeriez.'}
-            aria-invalid={Boolean(error) && !text.trim() || undefined} />
-          <small className="ex-field-hint fb-count" aria-hidden="true">{[...text].length.toLocaleString('fr-FR')} / {feedbackLimits.text.toLocaleString('fr-FR')}</small>
-        </div>
+        <TextAreaField id={textId} label="Votre avis" optional={scope === 'feature' && stars !== null} rows={5} maxRows={12}
+          maxLength={feedbackLimits.text} value={text} onChange={(event) => { setText(event.target.value); setError(''); }}
+          placeholder={scope === 'app' ? 'Par exemple : j’aimerais pouvoir réviser mes mots hors connexion.' : 'Ce qui marche bien, ce qui vous gêne, ce que vous aimeriez.'}
+          aria-invalid={Boolean(error) && !text.trim() || undefined} counter={{ value: [...text].length, max: feedbackLimits.text }} />
 
         {!(scope === 'feature' && stars !== null) && (
-          <label className="fb-check">
-            <input type="checkbox" checked={joinScreen} onChange={(event) => setJoinScreen(event.target.checked)} />
-            <span>Joindre l’écran actuel <code className="fb-path">{pattern}</code></span>
-          </label>
+          <Checkbox checked={joinScreen} onChange={setJoinScreen}
+            label={<>Joindre l’écran actuel <code className="fb-path">{pattern}</code></>} />
         )}
 
         {error && <p className="inline-message warning" role="alert">{error}</p>}
