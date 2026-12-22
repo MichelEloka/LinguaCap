@@ -84,7 +84,7 @@ final class PushRules {
     static Item direct(long queueId, String kind, String title, String body, String link) {
         return new Item(UUID.nameUUIDFromBytes(("push-" + queueId).getBytes(java.nio.charset.StandardCharsets.UTF_8)),
                 title, body == null ? "" : body, link == null ? "/espace/notifications" : link,
-                kind != null && MESSAGE_KINDS.contains(kind), true, LIVE_GAME.equals(kind) ? LIVE_TTL : null);
+                kind != null && MESSAGE_KINDS.contains(kind), true, ttl(kind));
     }
 
     /**
@@ -417,7 +417,17 @@ final class PushRules {
     /** Avis de la cloche : priorité haute, sauf pour les rappels (catégorie « reminder »). */
     static Item notification(UUID id, String kind, String title, String body, String link) {
         boolean reminder = kind != null && kind.startsWith("reminder");
-        return new Item(id, title, body, link, false, !reminder);
+        return new Item(id, title, body, link, false, !reminder, ttl(kind));
+    }
+
+    /**
+     * Garde courte d'un élément de la file (EVO-138, EVO-140/141) : début d'un quiz en direct et invitation à un quiz
+     * LinguaKlar, 30 minutes ; invitation à une partie rapide, 3 minutes ; null (12 heures) sinon.
+     */
+    static Duration ttl(String kind) {
+        if (LIVE_GAME.equals(kind) || LiveInviteRules.KIND_LEVEL.equals(kind)) return LIVE_TTL;
+        if (LiveInviteRules.KIND_MATCH_PUSH.equals(kind)) return LiveInviteRules.MATCH_PUSH_TTL;
+        return null;
     }
 
     /**

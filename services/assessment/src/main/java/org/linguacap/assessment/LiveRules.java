@@ -48,6 +48,8 @@ final class LiveRules {
     /** Joueurs au plus par défaut ({@code lingua.live.max-players}), et plafond du réglage. */
     static final int DEFAULT_MAX_PLAYERS = 60;
     static final int MAX_PLAYERS_CAP = 200;
+    /** Quiz LinguaKlar d'un niveau (EVO-140) : 500 joueurs au plus (état public de taille raisonnable). */
+    static final int MAX_PLAYERS_LEVEL = 500;
     /** Questions au plus d'un quiz ou d'une partie. */
     static final int MAX_QUESTIONS = 50;
     static final int DEFAULT_SECONDS = 20;
@@ -315,6 +317,24 @@ final class LiveRules {
 
     // ——— Partie ———
 
+    /**
+     * Déroulé d'une partie sans animateur (EVO-140/141) : début prévu, fin de l'étape de révélation ou de classement en
+     * cours, créneau du calendrier (quiz LinguaKlar programmé par le système), annonce faite, partie rejouée (rejeu), et
+     * pour une partie contre un parcours enregistré : partie et joueur d'origine (jamais servis).
+     */
+    record Auto(OffsetDateTime startsAt, OffsetDateTime stepUntil, OffsetDateTime slotAt, OffsetDateTime announcedAt,
+                UUID replayOf, UUID ghostGameId, UUID ghostPlayerId, UUID createdBy) {}
+
+    /** « Prénom I. » : premier mot et initiale du dernier (même règle que ClassRules.shortName d'Identités). */
+    static String shortName(String displayName) {
+        if (displayName == null || displayName.isBlank()) return "Élève";
+        String[] words = displayName.strip().split("\\s+");
+        String first = words[0].length() > 40 ? words[0].substring(0, 40) : words[0];
+        if (words.length == 1) return first;
+        String last = words[words.length - 1];
+        return first + " " + last.substring(0, last.offsetByCodePoints(0, 1)).toUpperCase(java.util.Locale.FRENCH) + ".";
+    }
+
     /** Joueur inscrit ; rank null avant la première révélation. */
     record Player(UUID id, String name, OffsetDateTime joinedAt, int score, int correct, int streak, Integer rank,
                   boolean removed) {}
@@ -327,7 +347,23 @@ final class LiveRules {
                 String title, String levelCode, String code, String status, int index, OffsetDateTime openedAt,
                 OffsetDateTime deadline, List<Question> questions, List<Member> roster, int seq, int maxPlayers,
                 int defaultSeconds, OffsetDateTime createdAt, OffsetDateTime startedAt, OffsetDateTime finishedAt,
-                OffsetDateTime expiresAt, OffsetDateTime hostSeenAt, JsonNode publicState) {
+                OffsetDateTime expiresAt, OffsetDateTime hostSeenAt, JsonNode publicState, Auto auto) {
+        /** Partie animée par un professeur (EVO-122) : sans déroulé automatique. */
+        Game(UUID id, UUID quizId, UUID hostId, String scopeKind, UUID scopeId, String scopeName, UUID schoolId,
+             String title, String levelCode, String code, String status, int index, OffsetDateTime openedAt,
+             OffsetDateTime deadline, List<Question> questions, List<Member> roster, int seq, int maxPlayers,
+             int defaultSeconds, OffsetDateTime createdAt, OffsetDateTime startedAt, OffsetDateTime finishedAt,
+             OffsetDateTime expiresAt, OffsetDateTime hostSeenAt, JsonNode publicState) {
+            this(id, quizId, hostId, scopeKind, scopeId, scopeName, schoolId, title, levelCode, code, status, index, openedAt,
+                    deadline, questions, roster, seq, maxPlayers, defaultSeconds, createdAt, startedAt, finishedAt, expiresAt,
+                    hostSeenAt, publicState, null);
+        }
+
+        /** EVO-140/141 : partie sans animateur (quiz LinguaKlar, rejeu, partie rapide), étapes minutées. */
+        boolean automatic() {
+            return auto != null;
+        }
+
         boolean ended() {
             return FINISHED.equals(status) || CANCELLED.equals(status);
         }
@@ -410,10 +446,14 @@ final class LiveRules {
     record Step(String status, int index, OffsetDateTime openedAt, OffsetDateTime deadline, List<Player> players,
                 OffsetDateTime expiresAt) {}
 
-    /** Échéance dépassée à cet instant : état final (cancelled pour une salle d'attente, finished sinon), ou null. */
+    /**
+     * Échéance dépassée à cet instant : état final (cancelled pour une salle d'attente, finished sinon), ou null. Une
+     * partie sans animateur (EVO-140/141) n'a que son échéance : aucune absence d'animateur ne la clôt.
+     */
     static String expiry(Game game, OffsetDateTime now) {
         if (game.ended()) return null;
         if (now.isAfter(game.expiresAt())) return LOBBY.equals(game.status()) ? CANCELLED : FINISHED;
+        if (game.automatic()) return null;
         if (!LOBBY.equals(game.status()) && game.hostSeenAt() != null && now.isAfter(game.hostSeenAt().plus(HOST_IDLE))) {
             return FINISHED;
         }

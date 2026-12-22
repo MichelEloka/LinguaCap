@@ -1635,6 +1635,24 @@ class ForwardingTest {
         routes.put("POST " + game + "/answers", "{\"questionIndex\":0,\"optionId\":\"a\"}");
         routes.put("POST " + game + "/players/" + USER_ID + "/remove", "{}");
         routes.put("GET " + game + "/results", "");
+        // EVO-140 : quiz LinguaKlar d'un niveau ; EVO-141 : parties rapides.
+        String linguaklar = "/live/linguaklar/" + MISSION_ID;
+        String match = "/live/matches/" + RESOURCE_ID;
+        routes.put("GET /live/linguaklar", "");
+        routes.put("POST " + linguaklar + "/join", "{}");
+        routes.put("POST " + linguaklar + "/replay", "{}");
+        routes.put("GET " + linguaklar + "/rankings", "");
+        routes.put("GET /live/linguaklar/admin", "");
+        routes.put("POST /live/linguaklar/admin/preview", "{\"levelCode\":\"A2\"}");
+        routes.put("POST /live/linguaklar/admin", "{\"levelCode\":\"A2\"}");
+        routes.put("POST /live/linguaklar/admin/" + MISSION_ID + "/cancel", "{}");
+        routes.put("POST /live/matches", "{\"clientId\":\"" + RESOURCE_ID + "\"}");
+        routes.put("GET " + match, "");
+        routes.put("POST " + match + "/wait", "{}");
+        routes.put("POST " + match + "/join", "{}");
+        routes.put("POST " + match + "/leave", "{}");
+        routes.put("POST " + match + "/ghost", "{}");
+        routes.put("GET " + match + "/invitation", "");
         routes.forEach((route, body) -> {
             Stub.HEADERS.clear();
             String method = route.substring(0, route.indexOf(' '));
@@ -1654,13 +1672,16 @@ class ForwardingTest {
         authorized().when().get("/api/v1/live/games?scopeKind=class&scopeId=" + SCHOOL_ID + "&status=finished").then().statusCode(200);
         assertTrue(Stub.HEADERS.get("/v1/live/games").get(":query").contains("status=finished"));
         for (String refused : new String[] {"/live/quizzes?scope=all", "/live/games?status=lobby",
-                "/live/games?scopeId=abc", "/live/games/current?learnerId=" + USER_ID}) {
+                "/live/games?scopeId=abc", "/live/games/current?learnerId=" + USER_ID, "/live/linguaklar?level=A1",
+                "/live/matches/" + RESOURCE_ID + "?as=" + USER_ID}) {
             Stub.HEADERS.clear();
             authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused).then().statusCode(400);
             nothingRelayed(refused);
         }
         for (String unknown : new String[] {"DELETE " + quiz, "PUT " + game, "GET /live/games/join", "POST " + quiz,
-                "GET /live/quizzes/generate", "POST " + game + "/players/" + USER_ID}) {
+                "GET /live/quizzes/generate", "POST " + game + "/players/" + USER_ID, "POST /live/linguaklar",
+                "GET /live/matches", "DELETE /live/matches/" + RESOURCE_ID, "GET /live/linguaklar/" + MISSION_ID,
+                "POST /live/linguaklar/admin/" + MISSION_ID}) {
             Stub.HEADERS.clear();
             String method = unknown.substring(0, unknown.indexOf(' '));
             var request = authorized();

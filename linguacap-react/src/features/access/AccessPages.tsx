@@ -94,6 +94,8 @@ const ContextualHelp = lazy(() => import('../help/ContextualHelp').then((module)
 const FeedbackAsk = lazy(() => import('../feedback/FeedbackAsk').then((module) => ({ default: module.FeedbackAsk })));
 // Quiz en direct (lot C, EVO-122) : bandeau « Quiz en direct dans votre classe : Rejoindre » de l'élève.
 const LiveQuizBanner = lazy(() => import('../live-quiz/JoinPage').then((module) => ({ default: module.LiveQuizBanner })));
+// Partie rapide (EVO-141) : invitation d'un élève du même niveau reçue dans l'application.
+const MatchInviteBanner = lazy(() => import('../live-quiz/JoinPage').then((module) => ({ default: module.MatchInviteBanner })));
 
 /** Champ de mot de passe avec bouton d'affichage (placé hors du libellé pour garder un nom accessible exact). */
 function PasswordField({ label, value, onChange, autoComplete, minLength }: {
@@ -617,6 +619,7 @@ export function ConnectedPage() {
           {profile.role === 'learner' && !termsDue && <MinorDeadlineBanner token={token} minor={profile.minor} />}
           {/* Quiz en direct dans une classe ou l'école de l'élève (lot C, EVO-122) : rejoindre en un geste. */}
           {profile.role === 'learner' && !termsDue && <Suspense fallback={null}><LiveQuizBanner token={token} /></Suspense>}
+          {profile.role === 'learner' && !termsDue && <Suspense fallback={null}><MatchInviteBanner token={token} /></Suspense>}
           {/* Palier de série atteint (EVO-066) : confettis et félicitations à l'ouverture de l'espace de l'élève. */}
           {profile.role === 'learner' && (
             <Suspense fallback={null}>

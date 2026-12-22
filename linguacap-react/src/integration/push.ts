@@ -283,8 +283,10 @@ let dispatchToken: string | null = null;
 
 /** Écritures qui ne créent jamais d'avis ni de message (lectures, réglages des notifications, présence « En ligne »). */
 function silentWrite(path: string): boolean {
-  // EVO-129 : « en train d'écrire » n'entraîne jamais de notification.
-  return path.startsWith('/notifications/') || path === '/presence' || path === '/messages/typing' || /\/read(\?|$)/.test(path);
+  // EVO-129 : « en train d'écrire » n'entraîne jamais de notification. EVO-141 : le battement de la salle d'attente d'une
+  // partie rapide non plus (toutes les 3 s) ; l'écran demande l'envoi quand l'appel a déclenché les invitations push.
+  return path.startsWith('/notifications/') || path === '/presence' || path === '/messages/typing' || /\/read(\?|$)/.test(path)
+    || /^\/live\/matches\/[^/]+\/wait$/.test(path);
 }
 
 /**

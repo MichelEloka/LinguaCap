@@ -3,26 +3,35 @@
  * compris : attente, 2 à 4 grands boutons (forme ET texte, touches 1 à 4 ou A à D), « Réponse envoyée », juste ou faux
  * avec les points et le rang, classement, rang final et podium. Tout vient de l'état public (canal « live: » ou lecture
  * de secours) : la réponse envoyée ne dit jamais si elle est juste avant la révélation.
+ *
+ * EVO-140/141 : partie sans animateur (quiz LinguaKlar d'un niveau, rejeu, partie rapide), au nom de LinguaKlar
+ * (pictogramme de la marque) : compte à rebours de la salle jusqu'au début prévu, étapes minutées ; chaque écran relit la
+ * partie à la fin de l'étape en cours (avec un léger décalage), ce qui fait avancer la partie côté serveur.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Clock, X } from 'lucide-react';
+import { ArrowLeft, Check, Clock, ListOrdered, RotateCcw, X } from 'lucide-react';
+import { LogoMark } from '../../components/Logo';
 import { SkeletonCard } from '../../design/kit';
 import { Badge } from '../../components/ui';
 import { useBusyActivity } from '../help/calm';
 import { errorText, newClientId } from '../exchanges/common';
 import { GameEndPrompt } from '../feedback/prompts';
 import { useLiveGame } from '../../integration/live-quiz-channel';
-import { answerLiveGame, liveGameResults, type LivePlayerView, type LiveResults } from '../../integration/live-quiz';
+import { answerLiveGame, liveGameResults, type LivePlayerView, type LiveResults, type LiveState } from '../../integration/live-quiz';
+import { levelQuizPath, parisHour, remainingText } from '../../integration/live-linguaklar';
 import { Countdown, Podium, Shape, pointsText, rankText, tileClass, useCountdown } from './live-ui';
 import './live-quiz.css';
 
 export function PlayerScreen({ token }: { token: string }) {
   const { gameId = '' } = useParams();
   useBusyActivity();
-  const { view, error, offset } = useLiveGame<LivePlayerView>(token, gameId, false);
+  const { view, error, offset, reload } = useLiveGame<LivePlayerView>(token, gameId, false);
   const state = view?.state;
   const me = view?.me;
+  const auto = state?.auto === true;
+  useAutoSteps(auto ? state ?? null : null, offset, reload);
+  const lobbyLeft = useRemaining(auto && state?.status === 'lobby' ? state.startsAt ?? null : null, offset);
   const [sent, setSent] = useState<{ index: number; optionId: string } | null>(null);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState('');
@@ -82,7 +91,7 @@ export function PlayerScreen({ token }: { token: string }) {
     return (
       <div className="lq-player">
         {error ? <p className="inline-message warning" role="alert">{errorText(error)}</p> : <SkeletonCard lines={4} label="Connexion à la partie…" />}
-        <Link className="text-link" to="/espace/quiz/rejoindre"><ArrowLeft size={16} aria-hidden="true" /> Rejoindre un quiz</Link>
+        <Link className="text-link" to="/espace/jeux"><ArrowLeft size={16} aria-hidden="true" /> Retour aux jeux</Link>
       </div>
     );
   }
@@ -92,10 +101,15 @@ export function PlayerScreen({ token }: { token: string }) {
   const rank = mine ? mine[2] : me.rank;
   const answeredNow = sent && sent.index === state.index ? sent : null;
   const question = state.question;
+  const scopeText = view.scope.kind === 'class' ? `Classe ${view.scope.name}` : view.scope.kind === 'school' ? `École ${view.scope.name}`
+    : view.scope.kind === 'match' ? 'Partie rapide entre élèves du même niveau' : `Quiz du niveau ${view.levelCode}`;
+  // Quiz LinguaKlar : classements du direct et des rejeux (l'identifiant du quiz est celui du périmètre).
+  const rankingsPath = view.scope.kind === 'level' ? `${levelQuizPath()}?classements=${view.scope.id}` : null;
 
   return (
     <div className="lq-player" data-status={state.status}>
       <header className="lq-player-head">
+        {auto && <span className="lq-brand-host" title="Partie animée par LinguaKlar"><LogoMark size={22} /><span className="sr-only">LinguaKlar</span></span>}
         <span className="lq-player-name">{me.name}</span>
         {state.index >= 0 && state.status !== 'finished' && state.status !== 'cancelled'
           && <span className="lq-player-step">Question {state.index + 1} / {state.count}</span>}
@@ -111,8 +125,17 @@ export function PlayerScreen({ token }: { token: string }) {
         <section className="lq-player-card" aria-live="polite">
           <h1>Vous êtes dans la partie !</h1>
           <p className="lq-player-title">{view.title}</p>
-          <p className="muted">{view.scope.kind === 'class' ? 'Classe' : 'École'} {view.scope.name}</p>
-          <p className="lq-wait"><Clock size={18} aria-hidden="true" /> En attente du début de la partie…</p>
+          <p className="muted">{scopeText}</p>
+          {auto ? (
+            <>
+              <p className="lq-host-line"><LogoMark size={20} /> {`Animé par LinguaKlar · ${state.count} questions`}</p>
+              {lobbyLeft !== null && lobbyLeft > 0 ? (
+                <p className="lq-wait" role="timer"><Clock size={18} aria-hidden="true" />
+                  {lobbyLeft > 120_000 && state.startsAt ? `Début à ${parisHour(state.startsAt)}` : `Début dans ${remainingText(lobbyLeft)}`}</p>
+              ) : <p className="lq-wait"><Clock size={18} aria-hidden="true" /> La partie commence…</p>}
+              {state.replay && <p className="muted">Rejeu en solo : votre score rejoint le classement des rejeux.</p>}
+            </>
+          ) : <p className="lq-wait"><Clock size={18} aria-hidden="true" /> En attente du début de la partie…</p>}
         </section>
       ) : state.status === 'question' && question ? (
         answeredNow ? (
@@ -167,7 +190,13 @@ export function PlayerScreen({ token }: { token: string }) {
           <h1>Partie terminée</h1>
           <p className="lq-rank">Vous finissez {rankText(rank)} sur {state.players} · {pointsText(total)}</p>
           <Podium top={state.top} />
-          <GameEndPrompt token={token} game="quiz-en-direct" title="Quiz en direct" />
+          {auto && (
+            <div className="lq-end-actions">
+              {rankingsPath && <Link className="btn btn-primary" to={rankingsPath}><ListOrdered size={16} aria-hidden="true" /> Voir les classements</Link>}
+              {view.scope.kind === 'match' && <Link className="btn btn-primary" to="/espace/jeux/partie-rapide"><RotateCcw size={16} aria-hidden="true" /> Nouvelle partie rapide</Link>}
+            </div>
+          )}
+          <GameEndPrompt token={token} game="quiz-en-direct" title={auto ? (view.scope.kind === 'match' ? 'Partie rapide' : 'Quiz LinguaKlar') : 'Quiz en direct'} />
           {results && results.questions.length > 0 && (
             <details className="lq-mine">
               <summary>Revoir mes réponses</summary>
@@ -183,17 +212,65 @@ export function PlayerScreen({ token }: { token: string }) {
               </ol>
             </details>
           )}
-          <Link className="btn btn-outline" to="/espace">Retour à l’accueil</Link>
+          <Link className="btn btn-outline" to={auto ? '/espace/jeux' : '/espace'}>{auto ? 'Retour aux jeux' : 'Retour à l’accueil'}</Link>
         </section>
       ) : (
         <section className="lq-player-card">
           <h1>Partie annulée</h1>
-          <p className="muted">L’animateur a arrêté la partie.</p>
-          <Link className="btn btn-outline" to="/espace">Retour à l’accueil</Link>
+          <p className="muted">{auto ? 'Cette partie n’a pas eu lieu : un autre quiz LinguaKlar vous attend bientôt.' : 'L’animateur a arrêté la partie.'}</p>
+          <Link className="btn btn-outline" to={auto ? '/espace/jeux' : '/espace'}>{auto ? 'Retour aux jeux' : 'Retour à l’accueil'}</Link>
         </section>
       )}
+      {auto && (state.status === 'reveal' || state.status === 'leaderboard') && <StepLeft until={state.stepUntil ?? null} offset={offset} />}
     </div>
   );
+}
+
+/** Millisecondes restantes avant une heure du serveur (relu 4 fois par seconde), null sans heure. */
+function useRemaining(at: string | null, offset: number): number | null {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!at) return undefined;
+    const timer = window.setInterval(() => setTick((tick) => tick + 1), 250);
+    return () => window.clearInterval(timer);
+  }, [at]);
+  if (!at) return null;
+  return Date.parse(at) - (Date.now() + offset);
+}
+
+/** Fin de l'étape en cours d'une partie sans animateur : début prévu, échéance (plus 1,5 s de grâce), fin de l'étape. */
+function boundaryOf(state: LiveState): number | null {
+  const at = state.status === 'lobby' ? state.startsAt : state.status === 'question' ? state.deadline
+    : state.status === 'reveal' || state.status === 'leaderboard' ? state.stepUntil : null;
+  if (!at) return null;
+  return Date.parse(at) + (state.status === 'question' ? 1500 : 0);
+}
+
+/**
+ * Partie sans animateur : relecture à la fin de chaque étape, décalée de 150 à 650 ms (les joueurs ne lisent pas tous à
+ * la même milliseconde), puis toutes les 2 s tant que l'étape n'a pas changé.
+ */
+function useAutoSteps(state: LiveState | null, offset: number, reload: () => Promise<void>) {
+  const jitter = useRef(150 + Math.random() * 500);
+  const lastRead = useRef(0);
+  const boundary = state && state.status !== 'finished' && state.status !== 'cancelled' ? boundaryOf(state) : null;
+  useEffect(() => {
+    if (boundary === null) return undefined;
+    const tick = () => {
+      const now = Date.now();
+      if (now + offset < boundary + jitter.current || now - lastRead.current < 2000) return;
+      lastRead.current = now;
+      void reload();
+    };
+    const timer = window.setInterval(tick, 250);
+    return () => window.clearInterval(timer);
+  }, [boundary, offset, reload]);
+}
+
+function StepLeft({ until, offset }: { until: string | null; offset: number }) {
+  const left = useRemaining(until, offset);
+  if (left === null || left <= 0) return null;
+  return <p className="lq-step-left muted" aria-live="off">{`Suite dans ${Math.ceil(left / 1000)} s`}</p>;
 }
 
 function SentAnswer({ options, optionId }: { options: { id: string; label: string }[]; optionId: string }) {

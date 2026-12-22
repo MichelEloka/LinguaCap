@@ -43,6 +43,19 @@ class LiveCircles {
         throw HttpError.conflict("Aucun cours " + levelCode + " n’est publié : LinguaKlar ne peut pas encore proposer de quiz à ce niveau.");
     }
 
+    /** Niveaux d'allemand dont un cours est publié, et leur version (quiz LinguaKlar du calendrier, EVO-140). */
+    java.util.Map<String, UUID> publishedLevels(UUID actorId) {
+        java.util.Map<String, UUID> levels = new java.util.TreeMap<>();
+        for (JsonNode track : services.request(catalogueUrl, "/v1/tracks", "GET", actorId, null)) {
+            String level = track.path("levelCode").asText("");
+            UUID id = LiveRules.uuid(track.path("versionId").asText(null));
+            if (id != null && LiveLearners.LEVEL_SET.contains(level) && "de".equals(track.path("languageId").asText("de"))) {
+                levels.putIfAbsent(level, id);
+            }
+        }
+        return levels;
+    }
+
     /** Réserve de questions d'une version, limitée aux modules choisis (identifiants déjà vérifiés). */
     JsonNode pool(UUID actorId, UUID versionId, java.util.List<String> modules) {
         String query = modules.isEmpty() ? "" : "?modules=" + String.join(",", modules).toLowerCase(Locale.ROOT);
