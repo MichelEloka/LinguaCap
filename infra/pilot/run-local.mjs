@@ -35,9 +35,13 @@ const env = {
   RESEND_API_KEY: '',
   // Avis et notes (EVO-091) : « Recommanderiez-vous LinguaKlar ? » dès la première visite (14 jours en production).
   FEEDBACK_NPS_FIRST_DAYS: '0',
+  // Banques de quiz LinguaKlar (EVO-156) : clé de contenu propre à la recette, tirée au hasard à chaque démarrage.
+  LINGUACAP_CONTENT_KEY: randomBytes(32).toString('hex'),
 };
 // La recette lance le traitement périodique de Suivi avec ce secret, à la place de Cloud Scheduler.
 writeFileSync(join(tmpdir(), 'linguacap-recette-secret'), env.LINGUACAP_INTERNAL_SECRET, { mode: 0o600 });
+// Et importe une banque de quiz avec cette clé de contenu (EVO-156).
+writeFileSync(join(tmpdir(), 'linguacap-recette-content-key'), env.LINGUACAP_CONTENT_KEY, { mode: 0o600 });
 const passwords = businessServices.map(() => randomBytes(32).toString('hex'));
 const roles = businessServices.map((service, index) => `
   DO $$ BEGIN CREATE ROLE lingua_${service} LOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $$;

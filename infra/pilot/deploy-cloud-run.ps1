@@ -136,6 +136,14 @@ if (@($pushPairs | Where-Object { $_[1] -in $secretBaseNames }).Count -eq $pushP
         $trackingSecrets += "$variable=$($secretName):latest"
     }
 }
+# EVO-156 : clé de contenu des banques de quiz LinguaKlar (import sans compte, POST /catalogue/quiz-banks/import avec
+# « Authorization: ContentKey … »). Créée par le responsable dans Secret Manager (voir content/quiz/README.md), jamais
+# ici ; sans elle, Catalogue refuse l'import par clé et l'import reste possible avec un compte administrateur.
+$catalogueSecrets = @()
+if ('linguacap-content-key' -in $secretBaseNames) {
+    Grant-Secret 'linguacap-content-key' $roles['catalogue']
+    $catalogueSecrets += 'LINGUACAP_CONTENT_KEY=linguacap-content-key:latest'
+}
 # Inscription publique fermée tant que les textes juridiques ne sont pas validés (SIGNUP_OPEN=true pour l'ouvrir).
 $signupOpen = if ($env:SIGNUP_OPEN -eq 'true') { 'true' } else { 'false' }
 # Version des textes juridiques et expéditeur des courriels : valeurs par défaut d'Identités (2026-12-24, no-reply@…) sauf
@@ -223,6 +231,7 @@ foreach ($module in $modules) {
     }
     if ($module -in @('identity', 'tracking')) { $variables += "LINGUACAP_SCHEDULER_ACCOUNT=$schedulerAccount" }
     if ($module -eq 'tracking') { $secrets += $trackingSecrets }
+    if ($module -eq 'catalogue') { $secrets += $catalogueSecrets }
     $invocation = '--no-allow-unauthenticated'
     # Traitement quotidien d'Identités : jusqu'à 50 suppressions par passage, chacune appelant quatre services (démarrage à
     # froid compris) ; synchronisation de Suivi (toutes les 15 minutes) : 120 s ; les autres services : 60 s, au-delà des

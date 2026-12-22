@@ -27,6 +27,9 @@ content/
     source/<niveau>/         _level.mjs (structure imposée), variante-<n>.mjs (une variante par fichier)
     source/_essai/a1/        examens d’essai de la recette (une partie par épreuve)
     essai/                   examens d’essai construits
+  quiz/                      banques de quiz LinguaKlar (EVO-156) : lib.mjs, README.md (guide et format)
+    source/<niveau>.mjs      une banque par niveau (questions originales)
+  de-quiz/                   sortie : banques de quiz au format 1, un document d’import par niveau
   de-entrainement/           sortie : banques d’entraînement (versions de genre practice), même organisation que de/
   de-certification/          sortie : modèles d’épreuves de type certification (genre certification)
   de-examens/                sortie : examens de passage (genre exam), level.json et variante-<n>.json par niveau
@@ -369,6 +372,17 @@ node infra/content/import-content.mjs --api … --supabase … --publishable-key
 - **Construction** (`--kind blanc`) : structure confrontée au profil de son format (`level-profiles.mjs`, `MOCK_FORMATS`) ; identifiants `<niveau>-m<n>-<compétence>-<teil>`, clé `<niveau>-m<n>`, libellé « Sujet n » ; descripteur de format (`format`, 4 Ko au plus) et présentation avec la mention ; sortie `level.json` (`kind: "mock"`, bloc `mock`) et `subject-<n>.json`.
 - **Contrôle** (`check-content.mjs --content content/de-blancs`) : structures des formats et sujets conformes, listes partagées, mention et libellé, aucun logo ni nom d’organisme dans les parties et les médias, voix Kerstin et Thorsten, transcriptions masquées, parité entre sujets d’un même format ; **fuites** de 8 mots contre `content/de`, `de-entrainement`, `de-certification`, `de-examens` et les autres sujets (et, en retour, `de-blancs` entre dans le contrôle des examens de passage) ; crédits ; taille du document.
 - **Import** (`--bank blancs`) : brouillon de genre `mock` par niveau, document `{ kind: "mock", settings, diagnostic: null, modules: [], assessments: [], variants }`, chaque sujet avec `format`, chaque partie avec `skill` et, s’il y a lieu, `sharedOptions`. Les examens blancs d’essai (`blancs/essai`, `essai: true`) ne s’importent que sur une pile locale.
+
+## Banques de quiz LinguaKlar (EVO-156)
+
+Les quiz LinguaKlar du soir et les parties rapides tirent leurs questions d’une banque versionnée par niveau (brouillon, version publiée, historique, retour à une version), complétée par des questions construites à partir des cours. Les sources s’écrivent dans `quiz/source/<niveau>.mjs` et se construisent dans `content/de-quiz` (guide, format du document et clé de contenu : [`quiz/README.md`](quiz/README.md)) :
+
+```bash
+node infra/content/build-quiz.mjs [--level a1] [--check]                                           # 1. de-quiz, répartition, conseils
+node infra/content/import-content.mjs --dry-run --quiz                                             # 2. contrôle local, document < 2 Mo
+node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --quiz [--level a1] [--server-dry-run] [--publish] [--replace-draft]
+node infra/content/import-content.mjs --api … --quiz --content-key [--publish]                     #    sans compte (LINGUACAP_CONTENT_KEY)
+```
 
 ## Vérifier et importer
 

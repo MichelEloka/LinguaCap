@@ -187,6 +187,15 @@ Traitements : le traitement quotidien d’Identités expire en plus les invitati
 
 Recette locale : la partie « Vague 4 » de `smoke.mjs` importe la banque d’essai `content/blancs/essai/de-blancs` (`--bank blancs`) et appelle Apprentissage en direct pour rejouer une passation (`LINGUACAP_SMOKE_LEARNING`, `http://127.0.0.1:8084` par défaut, secret interne).
 
+### Banques de quiz LinguaKlar (EVO-156) : migration et clé de contenu
+
+1. Migration `20270117000100_catalogue_quiz_banks.sql`, puis `db-grants.sql` (table `catalogue.quiz_banks`, lue et écrite par `lingua_catalogue`).
+2. Services : Catalogue, puis Évaluations (qui tire la banque publiée, et les cours si aucune banque n’est publiée), puis passerelle et interface.
+3. Import des banques : `node infra/content/import-content.mjs … --quiz --server-dry-run`, puis `--quiz --publish` (guide : [`content/quiz/README.md`](../../content/quiz/README.md)).
+4. Facultatif, import sans compte : le responsable crée le secret `linguacap-content-key` (commande dans le guide, jamais affichée ni écrite dans un fichier) ; `deploy-cloud-run.ps1` le lie alors à Catalogue (`LINGUACAP_CONTENT_KEY`, lecture accordée à `linguacap-catalogue`). Sans secret, l’import par clé répond 403.
+
+Recette locale : `run-local.mjs` tire une clé de contenu à chaque démarrage ; la partie « EVO-156 » de `smoke.mjs` importe la banque A1 du dépôt par l’administration puis par la clé, l’édite, la publie et revient à une version.
+
 ## Exploitation du pilote
 
 ### Journaux corrélés et erreurs
