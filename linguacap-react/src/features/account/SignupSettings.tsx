@@ -68,7 +68,8 @@ export function SignupSettingsCard({ token, caller }: { token: string; caller: P
         <div>
           <h2 id="acct-opening-title">Ouverture des inscriptions</h2>
           <p>Fermer un profil refuse ses nouvelles demandes ; les demandes déjà reçues restent à valider ou refuser. Les comptes
-            s’ouvrent aussitôt ou après votre validation, selon l’accès immédiat.</p>
+            s’ouvrent aussitôt ou après votre validation, selon l’accès immédiat.{' '}
+            <span>Les comptes invités par un professeur, une école, un élève ou un testeur attendent toujours votre validation.</span></p>
         </div>
       </header>
       {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
