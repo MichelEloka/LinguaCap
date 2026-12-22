@@ -172,6 +172,9 @@ public class TrackingErasure {
         // EVO-138 : « À traiter » déjà vus par la personne (point de départ des annonces sur ses appareils).
         counts.put("tracking.push_attention", update(connection,
                 "delete from tracking.push_attention where user_id = ?", userId));
+        // EVO-141 : invitations aux parties rapides reçues (E).
+        counts.put("tracking.game_invitations", update(connection,
+                "delete from tracking.game_invitations where recipient_id = ?", userId));
         // Pièces jointes (EVO-129) : celles de la personne et celles des messages effacés avec elle (fils de l'élève).
         counts.put("tracking.message_attachments", update(connection, """
                 delete from tracking.message_attachments
@@ -627,6 +630,20 @@ public class TrackingErasure {
      * leur nom : « mine » distingue les siens), son retrait du classement.
      */
     private static void exportSchools(Connection connection, ObjectNode data, UUID userId) throws SQLException {
+        // EVO-141 : invitations reçues aux parties rapides (niveau, canal, date ; jamais le joueur qui attendait).
+        ArrayNode invitations = data.putArray("gameInvitations");
+        try (var query = connection.prepareStatement("""
+                select level_code, channel, invited_at from tracking.game_invitations
+                where recipient_id = ? order by invited_at limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    invitations.addObject().put("levelCode", rows.getString("level_code")).put("channel", rows.getString("channel"))
+                            .put("invitedAt", instant(rows.getObject("invited_at", OffsetDateTime.class)));
+                }
+            }
+        }
         ArrayNode wall = data.putArray("wallPosts");
         try (var query = connection.prepareStatement("""
                 select text, created_at, hidden_at is not null as hidden from tracking.wall_posts

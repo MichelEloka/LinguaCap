@@ -31,6 +31,7 @@ public class TrackingJobs {
     @Inject ObjectMapper json;
     @Inject LearningGames games;
     @Inject LearningMeetings meetings;
+    @Inject AssessmentLive live;
 
     @ConfigProperty(name = "lingua.internal-secret") Optional<String> secret;
     @ConfigProperty(name = "lingua.cloud-run") boolean cloudRun;
@@ -45,6 +46,8 @@ public class TrackingJobs {
         games.closeDue();
         // EVO-137 : rencontres régulières à venir et rappels (veille, 15 minutes avant), importés comme avis ensuite.
         meetings.remindDue();
+        // EVO-140 : quiz LinguaKlar du créneau créés et annoncés, invitations importées ensuite par ce passage.
+        live.scheduled();
         return sync.sync();
     }
 

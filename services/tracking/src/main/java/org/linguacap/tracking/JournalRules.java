@@ -66,7 +66,9 @@ final class JournalRules {
             // EVO-108 à EVO-111 : certificat délivré par la correction (déjà au journal : « a corrigé le bilan »), rappels
             // et échéance du certificat des professeurs (traitements quotidiens).
             "identity.certificate_issued", "identity.teacher_certificate_required",
-            "identity.teacher_certificate_expired");
+            "identity.teacher_certificate_expired",
+            // EVO-140/141 : annonce d'un quiz LinguaKlar (traitement, 15 minutes avant) et attente d'une partie rapide.
+            "assessment.live_level_opened", "assessment.live_match_waiting");
 
     /** Phrase par type, quand elle ne dépend ni de l'auteur ni des données. */
     static final Map<String, String> SUMMARIES = Map.ofEntries(
@@ -170,6 +172,8 @@ final class JournalRules {
             Map.entry("assessment.attempt_graded", "a corrigé le bilan"),
             Map.entry("assessment.mock_submitted", "a remis un examen blanc"),
             Map.entry("assessment.mock_graded", "a corrigé l’examen blanc"),
+            Map.entry("assessment.live_level_scheduled", "a programmé un quiz LinguaKlar"),
+            Map.entry("assessment.live_level_cancelled", "a annulé un quiz LinguaKlar"),
             // Suivi.
             Map.entry(MESSAGE_SENT, "a envoyé un message"),
             Map.entry(QUESTION_ASKED, "a posé une question sur le cours"),

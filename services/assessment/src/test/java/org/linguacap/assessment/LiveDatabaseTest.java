@@ -24,8 +24,9 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 /**
  * Quiz en direct (EVO-122, EVO-126) contre une vraie base (toutes les migrations appliquées), dans une transaction annulée
  * à la fin : contraintes, historique, code unique parmi les parties en cours, une partie active par animateur, effacement,
- * export, fonction de contrôle et politique des canaux « live: ». Lancé seulement si LINGUACAP_TEST_JDBC_URL désigne une
- * base jetable.
+ * export, fonction de contrôle et politique des canaux « live: » ; quiz LinguaKlar (un par niveau et par créneau, sans
+ * push du déclencheur des classes), déroulé sans animateur, salles des parties rapides (EVO-140/141). Lancé seulement si
+ * LINGUACAP_TEST_JDBC_URL désigne une base jetable.
  */
 @EnabledIfEnvironmentVariable(named = "LINGUACAP_TEST_JDBC_URL", matches = "jdbc:postgresql://.+")
 class LiveDatabaseTest {
@@ -169,5 +170,101 @@ class LiveDatabaseTest {
                 select exists (select 1 from pg_trigger where tgname = 'realtime_live_state'
                                and tgrelid = 'assessment.live_games'::regclass)
                 """));
+    }
+
+    private List<LiveRules.Question> questions() {
+        return LiveRulesTest.quiz().stream().map(question -> new LiveRules.Question(question.kind(), question.prompt(),
+                question.options(), question.correctIds(), question.duration(20), question.points(), question.explanation(),
+                question.sourceRef())).toList();
+    }
+
+    @Test
+    void unQuizLinguaKlarParNiveauEtParCreneauSansPushDuDeclencheurDesClasses() throws SQLException {
+        OffsetDateTime slot = NOW.plusMinutes(10).withNano(0);
+        LiveRules.Game game = store.insertAuto(connection, LiveLinguaKlarStore.levelGame("A1", LiveSchedule.title("A1"),
+                questions(), slot, slot, null), NOW);
+        assertTrue(game.automatic());
+        assertEquals("level", game.scopeKind());
+        assertEquals(LiveRules.MAX_PLAYERS_LEVEL, game.maxPlayers());
+        assertEquals(slot, game.auto().startsAt().withOffsetSameInstant(ZoneOffset.UTC));
+        assertEquals("auto", one("select mode from assessment.live_games where id = ?", game.id()));
+        assertEquals("true", one("select public_state ->> 'auto' from assessment.live_games where id = ?", game.id()));
+        assertThrows(LiveStore.SlotTaken.class, () -> store.insertAuto(connection, LiveLinguaKlarStore.levelGame("A1",
+                LiveSchedule.title("A1"), questions(), slot, slot, null), NOW), "un quiz par niveau et par créneau");
+        assertTrue(store.insertAuto(connection, LiveLinguaKlarStore.levelGame("A2", LiveSchedule.title("A2"), questions(), slot,
+                slot, null), NOW).automatic(), "autre niveau");
+
+        // Partie rapide : le déclencheur des parties de classe n'envoie rien (les invitations passent par Suivi).
+        UUID pupil = UUID.randomUUID();
+        try (var insert = connection.prepareStatement("""
+                insert into tracking.push_subscriptions (user_id, endpoint, p256dh, auth) values (?, ?, ?, ?)
+                """)) {
+            insert.setObject(1, pupil);
+            insert.setString(2, "https://push.example.org/" + pupil);
+            insert.setString(3, "B".repeat(87));
+            insert.setString(4, "A".repeat(22));
+            insert.executeUpdate();
+        }
+        LiveRules.Game match = store.insertAuto(connection, new LiveStore.AutoGame(null, "match", UUID.randomUUID(),
+                "Partie rapide · A1", "Partie rapide · A1", "A1", questions(), List.of(new LiveRules.Member(pupil, "Léa D.")),
+                4, NOW.plusSeconds(5), null, true, null, null, null, null), NOW);
+        assertEquals("0", one("select count(*) from tracking.push_queue where ref_id = ?", match.id()));
+    }
+
+    @Test
+    void unePartieSansAnimateurAvanceSeuleEtRattrapeSesEtapes() throws SQLException {
+        UUID lea = UUID.randomUUID();
+        UUID nora = UUID.randomUUID();
+        LiveRules.Game game = store.insertAuto(connection, new LiveStore.AutoGame(null, "match", UUID.randomUUID(),
+                "Partie rapide · A1", "Partie rapide · A1", "A1", questions(),
+                List.of(new LiveRules.Member(lea, "Léa D."), new LiveRules.Member(nora, "Nora L.")), 4, NOW.plusSeconds(5),
+                null, true, null, null, null, null), NOW);
+        LiveStore.addPlayer(connection, game.id(), lea, "Léa D.", false, NOW);
+        LiveStore.addPlayer(connection, game.id(), nora, "Nora L.", false, NOW);
+        assertEquals(LiveRules.LOBBY, store.advance(connection, game, NOW.plusSeconds(4)).status(), "avant le début");
+        LiveRules.Game first = store.advance(connection, game, NOW.plusSeconds(5));
+        assertEquals(LiveRules.QUESTION, first.status());
+        assertEquals(0, first.index());
+        LiveRules.Game finished = store.advance(connection, first, NOW.plusMinutes(5));
+        assertEquals(LiveRules.FINISHED, finished.status(), "lecture tardive : tout rattrapé");
+        assertEquals("finished", one("select status from assessment.live_games where id = ?", game.id()));
+    }
+
+    @Test
+    void lesSallesDesPartiesRapidesSontUniquesParLancementEtEffacees() throws SQLException {
+        UUID launcher = UUID.randomUUID();
+        UUID guest = UUID.randomUUID();
+        UUID client = UUID.randomUUID();
+        String room = one("""
+                insert into assessment.live_matches (level_code, launcher_id, questions, client_id) values ('A1', ?, '[]'::jsonb, ?)
+                returning id
+                """, launcher, client);
+        try (var insert = connection.prepareStatement("""
+                insert into assessment.live_match_players (match_id, player_id, display_name, seen_at, invited)
+                values (?::uuid, ?, 'Léa D.', now(), false), (?::uuid, ?, 'Nora L.', now(), true)
+                """)) {
+            insert.setString(1, room);
+            insert.setObject(2, launcher);
+            insert.setString(3, room);
+            insert.setObject(4, guest);
+            insert.executeUpdate();
+        }
+        var savepoint = connection.setSavepoint();
+        SQLException twice = assertThrows(SQLException.class, () -> one("""
+                insert into assessment.live_matches (level_code, launcher_id, questions, client_id) values ('A1', ?, '[]'::jsonb, ?)
+                returning id
+                """, launcher, client));
+        assertEquals("23505", twice.getSQLState(), "lancement rejoué");
+        connection.rollback(savepoint);
+
+        ObjectNode data = JSON.createObjectNode();
+        LiveStore.export(connection, JSON, guest, data);
+        assertEquals(1, data.path("liveMatches").size());
+        assertTrue(data.path("liveMatches").get(0).path("invited").asBoolean());
+        Map<String, Integer> counts = LiveStore.erase(connection, launcher);
+        assertEquals(1, counts.get("assessment.live_matches"), "salle lancée supprimée");
+        assertEquals("0", one("select count(*) from assessment.live_match_players where match_id = ?::uuid", room));
+        assertEquals("t", one("select is_nullable = 'YES' from information_schema.columns where table_schema = 'assessment' "
+                + "and table_name = 'outbox_events' and column_name = 'learner_id'"), "événements de partie sans élève");
     }
 }

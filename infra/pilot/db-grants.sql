@@ -222,4 +222,11 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON learning.meeting_series, learning.meetin
 -- appareils (effacement : ligne du compte supprimée) ; push_queue.ref_id : droits existants ; déclencheur des parties
 -- de quiz en direct (fonction SECURITY DEFINER) : aucun droit de plus pour lingua_assessment.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_attention TO lingua_tracking;
+-- EVO-140 et EVO-141 (20270106000100) : salles d'attente des parties rapides et leurs joueurs (effacement : salle lancée
+-- et joueur E) ; colonnes nouvelles de assessment.live_games et live_players, sujet live des événements : droits
+-- existants. 20270106000200 : invitations aux parties rapides (effacement : E), déclencheur des parties de quiz en
+-- direct réservé aux classes et aux écoles (fonction SECURITY DEFINER, aucun droit de plus). 20270106000300 : droit
+-- « quizzes.linguaklar » : valeur de identity.account_rights.
+GRANT SELECT, INSERT, UPDATE, DELETE ON assessment.live_matches, assessment.live_match_players TO lingua_assessment;
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.game_invitations TO lingua_tracking;
 COMMIT;

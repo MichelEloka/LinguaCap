@@ -52,6 +52,8 @@ class Pushes {
     static final Duration TOKEN_REUSE = Duration.ofHours(1);
     /** Pages de la file vidées au plus par passage. */
     static final int MAX_ROUNDS = 5;
+    /** Vagues d'envois au plus par page de la file (EVO-140), de PushRules.MAX_SENDS appareils chacune. */
+    static final int SEND_WAVES = 4;
 
     @Inject AgroalDataSource dataSource;
     @ConfigProperty(name = "lingua.push.public-key") Optional<String> publicKeyText;
@@ -302,12 +304,13 @@ class Pushes {
             take.setInt(1, PushRules.QUEUE_PAGE);
             try (var rows = take.executeQuery()) {
                 OffsetDateTime earliest = now.minus(PushRules.WINDOW);
-                // EVO-138 : début d'un quiz en direct, sans intérêt au-delà de 30 minutes.
-                OffsetDateTime liveEarliest = now.minus(PushRules.LIVE_TTL);
+                // EVO-138 : début d'un quiz en direct, sans intérêt au-delà de 30 minutes (PushRules.ttl).
                 while (rows.next()) {
                     OffsetDateTime queuedAt = rows.getObject("queued_at", OffsetDateTime.class);
                     String kind = rows.getString("kind");
-                    if (queuedAt.isBefore(earliest) || PushRules.LIVE_GAME.equals(kind) && queuedAt.isBefore(liveEarliest)) {
+                    // EVO-141 : invitation à une partie rapide, sans objet au-delà de 3 minutes.
+                    Duration brief = PushRules.ttl(kind);
+                    if (queuedAt.isBefore(earliest) || brief != null && queuedAt.isBefore(now.minus(brief))) {
                         queued.add(new Queued(rows.getLong("id"), null, null, null, false, null, null, null));
                         continue;
                     }
@@ -348,6 +351,7 @@ class Pushes {
             try (var query = connection.prepareStatement("""
                     select n.id, n.kind, n.title, n.body, n.link from tracking.notifications n
                     where n.id = any(?) and n.read_at is null
+                      and (n.kind <> 'game_linguaklar' or n.created_at > now() - interval '30 minutes')
                       and not exists (select 1 from tracking.notification_settings t where t.user_id = n.recipient_id
                                       and split_part(n.kind, '_', 1) = any(t.muted))
                     """)) {
@@ -578,28 +582,36 @@ class Pushes {
         return devices;
     }
 
+    /** Envoi prêt : appareil, contenu chiffrable, priorité et garde. */
+    private record Send(Device device, byte[] content, Payload payload) {}
+
     private int send(WebPush.Keys current, Batch batch) {
-        List<CompletableFuture<Outcome>> calls = new ArrayList<>();
-        int skipped = 0;
+        // EVO-140 : envois par vagues de MAX_SENDS appareils (SEND_WAVES vagues au plus), chaque vague attendue avant la
+        // suivante : une invitation à tout un niveau ne fait plus sauter les autres envois de la page.
+        List<Send> sends = new ArrayList<>();
         for (Map.Entry<UUID, List<Item>> entry : batch.items().entrySet()) {
             Payload payload = batch.payloads().get(entry.getKey());
             if (payload == null) continue;
             byte[] content = PushRules.json(payload);
-            for (Device device : batch.devices().getOrDefault(entry.getKey(), List.of())) {
-                if (calls.size() >= PushRules.MAX_SENDS) {
-                    skipped++;
-                    continue;
-                }
-                calls.add(sendOne(current, device, content, payload.urgent(), payload.keep()));
-            }
+            for (Device device : batch.devices().getOrDefault(entry.getKey(), List.of())) sends.add(new Send(device, content, payload));
         }
-        if (skipped > 0) LOG.warnf("Push budget reached: %d devices skipped this pass", skipped);
-        try {
-            CompletableFuture.allOf(calls.toArray(CompletableFuture[]::new)).get(SEND_WAIT.toMillis(), TimeUnit.MILLISECONDS);
-        } catch (InterruptedException error) {
-            Thread.currentThread().interrupt();
-        } catch (ExecutionException | TimeoutException error) {
-            // Les envois terminés sont comptés ; les autres restent sans suite (au mieux).
+        int budget = PushRules.MAX_SENDS * SEND_WAVES;
+        if (sends.size() > budget) LOG.warnf("Push budget reached: %d devices skipped this pass", sends.size() - budget);
+        List<CompletableFuture<Outcome>> calls = new ArrayList<>();
+        for (int from = 0; from < Math.min(budget, sends.size()); from += PushRules.MAX_SENDS) {
+            List<CompletableFuture<Outcome>> wave = new ArrayList<>();
+            for (Send send : sends.subList(from, Math.min(Math.min(budget, sends.size()), from + PushRules.MAX_SENDS))) {
+                wave.add(sendOne(current, send.device(), send.content(), send.payload().urgent(), send.payload().keep()));
+            }
+            calls.addAll(wave);
+            try {
+                CompletableFuture.allOf(wave.toArray(CompletableFuture[]::new)).get(SEND_WAIT.toMillis(), TimeUnit.MILLISECONDS);
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+                break;
+            } catch (ExecutionException | TimeoutException error) {
+                // Les envois terminés sont comptés ; les autres restent sans suite (au mieux).
+            }
         }
         List<Outcome> outcomes = new ArrayList<>();
         for (CompletableFuture<Outcome> call : calls) if (call.isDone() && !call.isCompletedExceptionally()) outcomes.add(call.join());
