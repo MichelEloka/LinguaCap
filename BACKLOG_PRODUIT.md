@@ -116,6 +116,8 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-137 | Rencontres en ligne prof-élève : première rencontre proposée après le contrat, fréquence (chaque semaine recommandé), lien de visio du professeur, rappels, présence et compte rendu | P0 · ✅ fait, à déployer | M | EVO-054 |
 | EVO-138 | Tout ce qui s’affiche dans l’appli arrive aussi en notification push hors connexion : messages de groupe, tous les « À traiter », début d’un quiz en direct… | P0 · ✅ fait, à déployer | M | EVO-135 |
 | EVO-139 | Mise à jour annoncée avec ses nouveautés (selon le profil) et page « Nouveautés » | P0 · ✅ fait, à déployer | S | EVO-125 |
+| EVO-140 | Quiz « LinguaKlar » : créés par l’administration ou automatiquement (lundi, mercredi, vendredi à 19 h, un par niveau), invitation dans l’appli et en push, rejouables 7 jours | P0 · (en cours) | M | EVO-122, EVO-138 |
+| EVO-141 | Partie rapide par matchmaking (2 à 4 élèves du même niveau) ; invitations progressives aux connectés puis en push (2 par jour au plus, pas de 21 h à 8 h) ; parcours enregistré d’un vrai joueur après 2 minutes | P0 · (en cours) | M | EVO-122, EVO-138 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
