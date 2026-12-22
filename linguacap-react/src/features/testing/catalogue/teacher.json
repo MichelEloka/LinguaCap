@@ -104,6 +104,10 @@
     {
       "id": "jeux",
       "title": "Jeux et défis"
+    },
+    {
+      "id": "rencontres",
+      "title": "Rencontres"
     }
   ],
   "features": [
@@ -2456,6 +2460,114 @@
         "Depuis une classe, onglet « Jeux », ouvrir « Classements des jeux »."
       ],
       "expected": "Les meilleurs scores des élèves (de l’école ou de la classe) s’affichent, sans les élèves retirés du classement ; les professeurs n’y figurent pas."
+    },
+    {
+      "id": "teacher.rencontres.agenda",
+      "area": "rencontres",
+      "title": "Consulter l’agenda de mes rencontres",
+      "where": "/espace/rencontres",
+      "steps": [
+        "Ouvrir « Rencontres » dans le menu."
+      ],
+      "expected": "La page liste « À compléter » (rencontres passées à noter), « Propositions », « Prochaines rencontres » par jour (heures de Paris, service de visio en toutes lettres, « Rejoindre la rencontre ») et « Sans rencontre prévue »."
+    },
+    {
+      "id": "teacher.rencontres.proposer",
+      "area": "rencontres",
+      "title": "Proposer des rencontres à un élève",
+      "where": "/espace/rencontres",
+      "steps": [
+        "Dans « Sans rencontre prévue », cliquer « Proposer » pour un élève (ou, dans sa fiche, onglet « Rencontres », « Proposer une première rencontre »).",
+        "Choisir la première rencontre, le rythme, la durée, coller éventuellement le lien de la visio et cliquer « Envoyer la proposition »."
+      ],
+      "expected": "L’élève est prévenu ; la proposition passe dans « Propositions » avec « En attente de l’élève »."
+    },
+    {
+      "id": "teacher.rencontres.accepter-lien",
+      "area": "rencontres",
+      "title": "Accepter la proposition d’un élève avec un lien Google Meet",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir la fiche de l’élève, onglet « Rencontres » (ou « Répondre » dans l’agenda).",
+        "Cliquer « Créer une réunion Google Meet » : la réunion s’ouvre dans un nouvel onglet ; copier son lien.",
+        "Coller le lien dans « Lien de la visio (facultatif) » puis cliquer « Accepter »."
+      ],
+      "expected": "« Lien reconnu : Google Meet » s’affiche (pictogramme de l’application et nom du service, aucun logo) ; les rencontres apparaissent avec « Rejoindre la rencontre » ; l’élève est prévenu.",
+      "condition": "élève ayant proposé des rencontres"
+    },
+    {
+      "id": "teacher.rencontres.lien",
+      "area": "rencontres",
+      "title": "Changer le lien de la visio de la série ou d’une rencontre",
+      "where": "/espace/eleves",
+      "steps": [
+        "Dans l’onglet « Rencontres » de la fiche, cliquer « Ajouter le lien de la visio » (ou « Changer le lien de la visio »).",
+        "Essayer un lien d’un site inconnu, puis un lien Zoom ou Microsoft Teams, et enregistrer.",
+        "Sur une rencontre, cliquer « Lien » pour lui donner un lien propre."
+      ],
+      "expected": "Un lien inconnu est refusé avec la liste des services acceptés ; un lien connu est enregistré et le service s’affiche en toutes lettres ; le lien propre ne vaut que pour cette rencontre.",
+      "condition": "rencontres en cours"
+    },
+    {
+      "id": "teacher.rencontres.noter",
+      "area": "rencontres",
+      "title": "Noter la présence et écrire un compte rendu",
+      "where": "/espace/rencontres",
+      "steps": [
+        "Après une rencontre, cliquer « Noter la rencontre » (agenda, « À compléter », ou fiche de l’élève).",
+        "Choisir « A eu lieu », « Annulée » ou « Élève absent ».",
+        "Écrire un court compte rendu (points travaillés, à revoir ; 1 000 caractères au plus) puis « Enregistrer »."
+      ],
+      "expected": "La rencontre passe dans « Rencontres passées » avec sa présence et son compte rendu ; l’élève est prévenu ; « Modifier le compte rendu » permet de corriger.",
+      "condition": "rencontre commencée ou passée"
+    },
+    {
+      "id": "teacher.rencontres.deplacer-annuler",
+      "area": "rencontres",
+      "title": "Déplacer ou annuler une rencontre",
+      "where": "/espace/eleves",
+      "steps": [
+        "Dans l’onglet « Rencontres » de la fiche, cliquer « Déplacer » sur une rencontre, choisir un autre moment et un motif facultatif.",
+        "Sur une autre, cliquer « Annuler » puis « Annuler la rencontre »."
+      ],
+      "expected": "« Déplacée » ou « Annulée » s’affiche avec le motif ; l’élève est prévenu.",
+      "condition": "rencontres prévues"
+    },
+    {
+      "id": "teacher.rencontres.suspendre-arreter",
+      "area": "rencontres",
+      "title": "Suspendre, reprendre, changer le rythme ou arrêter les rencontres",
+      "where": "/espace/eleves",
+      "steps": [
+        "Dans la carte « Rencontres en visio » de la fiche, cliquer « Changer le rythme » et envoyer une nouvelle proposition.",
+        "Cliquer « Suspendre », puis « Reprendre ».",
+        "Cliquer « Arrêter les rencontres »."
+      ],
+      "expected": "Le changement attend la réponse de l’élève (les rencontres en vigueur restent) ; suspendues, les rencontres à venir disparaissent ; reprises, elles reviennent ; arrêtées, les comptes rendus restent. L’élève est prévenu.",
+      "condition": "rencontres en cours"
+    },
+    {
+      "id": "teacher.rencontres.fiche",
+      "area": "rencontres",
+      "title": "Suivre la régularité des rencontres d’un élève",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir la fiche d’un élève, onglet « Rencontres ».",
+        "Lire « Rencontres passées » et l’onglet « Statistiques »."
+      ],
+      "expected": "La régularité (semaines avec une rencontre sur les huit dernières), le nombre de rencontres tenues, la dernière rencontre et les absences s’affichent ; un professeur de l’école qui n’est pas le référent lit sans pouvoir agir."
+    },
+    {
+      "id": "teacher.rencontres.rappels",
+      "area": "rencontres",
+      "title": "Recevoir les rappels de mes rencontres",
+      "where": "/espace/notifications",
+      "steps": [
+        "Avoir une rencontre prévue le lendemain.",
+        "Lire la cloche la veille au soir, puis 15 minutes avant (ou la notification de l’appareil)."
+      ],
+      "expected": "Avis « Rencontre en visio demain à … » puis « Votre rencontre commence dans 15 minutes », avec le nom de l’élève ; sans lien, « Ajoutez le lien de la visio ».",
+      "condition": "rencontre prévue"
     }
   ]
 }

@@ -752,6 +752,18 @@
       ],
       "expected": "La carte affiche « Merci pour votre réponse ! » ; le commentaire devient un avis lu par l’administration, visible dans « Mes retours ».",
       "condition": "Compte ouvert depuis plus de 14 jours, pas de réponse depuis 90 jours"
+    },
+    {
+      "id": "follower.synthese.rencontres",
+      "area": "synthese",
+      "title": "Lire les rencontres en visio d’un élève de moins de 15 ans",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir la synthèse d’un élève de moins de 15 ans qui a eu au moins une rencontre avec son professeur.",
+        "Lire la carte « Rencontres »."
+      ],
+      "expected": "La carte indique le nombre de rencontres tenues, la date de la dernière et le dernier compte rendu du professeur ; elle n’apparaît pas pour un élève de 15 ans ou plus.",
+      "condition": "suiveur d’un élève de moins de 15 ans"
     }
   ]
 }

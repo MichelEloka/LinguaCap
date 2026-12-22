@@ -7371,6 +7371,104 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'jour de l’école, réglages des cartes, conversion SM-2 → FSRS, heure du rappel.');
 }
 
+// --- Rencontres en ligne prof-élève (EVO-137) ----------------------------------------------------------------------------
+// Un élève suivi par le professeur de recette propose une première rencontre et un rythme ; le professeur accepte avec un
+// lien Google Meet (un lien inconnu est refusé) ; agenda ; déplacement (élève), annulation (professeur), lien propre ;
+// présence et compte rendu après le début ; suspension, reprise ; rappel « dans 15 minutes » par le traitement de Suivi
+// (avis aux deux) ; arrêt ; export. Refus : élève sans professeur, professeur tiers, auteur qui accepte sa proposition.
+{
+  const learner = await v4Learner('v9-rencontres', teacher.id);
+  const alone = await v4Learner('v9-rencontres-seul');
+  const tomorrow = inDays(1);
+  const weekday = ((new Date(`${tomorrow}T12:00:00Z`).getUTCDay() + 6) % 7) + 1;
+  const empty = await api('/learning/meetings', learner.token);
+  assert.deepEqual([empty.accompanied, empty.canPropose, empty.viewerParty, empty.series, empty.upcoming.length],
+    [true, true, 'learner', null, 0], 'Aucune rencontre au départ');
+  const proposal = { firstDate: tomorrow, firstTime: '18:00', frequency: 'weekly', weekday, time: '18:00', durationMinutes: 45,
+    note: 'Le soir, après les cours.' };
+  await post('/learning/meetings/series', learner.token, { ...proposal, frequency: 'daily' }, 400);
+  await post('/learning/meetings/series', learner.token, { ...proposal, durationMinutes: 20 }, 400);
+  await post('/learning/meetings/series', alone.token, proposal, 409);
+  let view = await post('/learning/meetings/series', learner.token, proposal);
+  const seriesId = view.series.id;
+  assert.deepEqual([view.series.status, view.series.proposal.proposedBy, view.series.proposal.mine, view.series.proposal.canAccept],
+    ['proposed', 'learner', true, false], 'Proposition de l’élève en attente du professeur');
+  await post(`/learning/meetings/series/${seriesId}/accept`, learner.token, {}, 403);
+  await api(`/learning/meetings?learnerId=${learner.id}`, otherTeacher.token, { status: 403 });
+  const staffView = await api(`/learning/meetings?learnerId=${learner.id}`, teacher.token);
+  assert.deepEqual([staffView.viewerParty, staffView.series.proposal.canAccept], ['teacher', true], 'Le référent répond');
+  assert.equal((await api(`/learning/meetings?learnerId=${learner.id}`, admin.token)).viewerParty, null, 'Administration : lecture seule');
+  await post(`/learning/meetings/series/${seriesId}/accept`, teacher.token, { link: 'https://exemple.fr/visio' }, 400);
+  view = await post(`/learning/meetings/series/${seriesId}/accept`, teacher.token, { link: 'https://meet.google.com/abc-defg-hij' });
+  assert.deepEqual([view.series.status, view.series.service, view.series.terms.frequency], ['active', 'meet', 'weekly']);
+  assert.ok(view.upcoming.length >= 8, `Première rencontre et rencontres régulières sur huit semaines (${view.upcoming.length})`);
+  const firstMeeting = view.upcoming[0];
+  assert.equal(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' })
+    .format(new Date(firstMeeting.startsAt)), '18:00', 'Heure de Paris');
+  assert.equal(firstMeeting.link, 'https://meet.google.com/abc-defg-hij', 'Lien de la série servi à la rencontre');
+  const agenda = await api('/learning/meetings/agenda', teacher.token);
+  assert.ok(agenda.learners.find((item) => item.learnerId === learner.id)?.upcoming.length >= 8, 'Agenda du professeur');
+  await api('/learning/meetings/agenda', learner.token, { status: 403 });
+
+  // Déplacer (élève), annuler (professeur), lien propre à une rencontre (professeur seulement).
+  const [first, second] = view.upcoming;
+  view = await post(`/learning/meetings/${first.id}/move`, learner.token, { date: inDays(2), time: '19:30', reason: 'Entraînement' });
+  const moved = view.upcoming.find((meeting) => meeting.id === first.id);
+  assert.deepEqual([moved.movedFrom, moved.moveReason], [first.startsAt, 'Entraînement'], 'Rencontre déplacée avec son motif');
+  view = await post(`/learning/meetings/${second.id}/cancel`, teacher.token, { reason: 'Conseil de classe' });
+  assert.deepEqual([view.upcoming.find((meeting) => meeting.id === second.id).status, view.upcoming.find((meeting) => meeting.id === second.id).cancelReason],
+    ['cancelled', 'Conseil de classe']);
+  await post(`/learning/meetings/${second.id}/move`, learner.token, { date: inDays(3), time: '18:00' }, 409);
+  view = await put(`/learning/meetings/${first.id}/link`, teacher.token, { link: 'https://us02web.zoom.us/j/123456789' });
+  const own = view.upcoming.find((meeting) => meeting.id === first.id);
+  assert.deepEqual([own.ownLink, own.service], [true, 'zoom'], 'Lien propre à la rencontre');
+  await put(`/learning/meetings/${first.id}/link`, learner.token, { link: 'https://meet.google.com/aaa-bbbb-ccc' }, 403);
+
+  // Présence et compte rendu : pas avant le début ; rencontre avancée dans le passé en base.
+  await post(`/learning/meetings/${first.id}/report`, teacher.token, { attendance: 'held' }, 409);
+  localSql(local.container, `update learning.meetings set starts_at = now() - interval '2 hours' where id = '${first.id}';`);
+  await post(`/learning/meetings/${first.id}/report`, learner.token, { attendance: 'held' }, 403);
+  view = await post(`/learning/meetings/${first.id}/report`, teacher.token, { attendance: 'held', report: 'Points travaillés : le datif.' });
+  assert.equal(view.past.find((meeting) => meeting.id === first.id)?.report, 'Points travaillés : le datif.', 'Compte rendu');
+  assert.equal(view.stats.held, 1, 'Une rencontre tenue');
+  const learnerView = await api('/learning/meetings', learner.token);
+  assert.equal(learnerView.past[0].report, 'Points travaillés : le datif.', 'Compte rendu visible de l’élève');
+
+  // Suspendre, reprendre.
+  view = await post(`/learning/meetings/series/${seriesId}/pause`, learner.token, { reason: 'Vacances' });
+  const planned = (list) => list.filter((meeting) => meeting.status === 'planned');
+  assert.deepEqual([view.series.status, planned(view.upcoming).length], ['paused', 0], 'Suspendue : plus de rencontre prévue');
+  view = await post(`/learning/meetings/series/${seriesId}/resume`, teacher.token, {});
+  assert.ok(view.series.status === 'active' && planned(view.upcoming).length > 0, 'Reprise au prochain jour prévu');
+
+  // Rappel « dans 15 minutes » : traitement de Suivi (route interne d'Apprentissage), avis à l'élève et au professeur.
+  const soon = planned(view.upcoming)[0];
+  localSql(local.container, `update learning.meetings set starts_at = now() + interval '10 minutes', reminded_day_at = null, reminded_soon_at = null where id = '${soon.id}';`);
+  await runJob('sync', { allowErrors: true });
+  const learnerNotices = await v3Notices(learner.token);
+  const teacherNotices = await v3Notices(teacher.token);
+  assert.ok(learnerNotices.some((item) => item.kind === 'meeting_reminder_soon'), 'Rappel « dans 15 minutes » : élève');
+  assert.ok(teacherNotices.some((item) => item.kind === 'meeting_reminder_soon' && item.learnerId === learner.id), 'Rappel : professeur');
+  assert.ok(teacherNotices.some((item) => item.kind === 'meeting_proposed' && item.learnerId === learner.id), 'Avis de la proposition');
+  assert.ok(learnerNotices.some((item) => item.kind === 'meeting_reported' && item.link === '/espace/rencontres'), 'Avis du compte rendu');
+  assert.ok(!learnerNotices.some((item) => item.kind === 'meeting_moved'), 'Jamais d’avis à l’auteur de l’action');
+  await runJob('sync', { allowErrors: true });
+  assert.equal((await v3Notices(learner.token)).filter((item) => item.kind === 'meeting_reminder_soon').length, 1, 'Un seul rappel');
+
+  // Arrêt : rencontres à venir retirées, comptes rendus gardés ; export des données.
+  view = await post(`/learning/meetings/series/${seriesId}/stop`, learner.token, { reason: 'Plus besoin pour le moment' });
+  assert.deepEqual([view.series.status, view.series.stopCause, planned(view.upcoming).length], ['stopped', 'learner', 0], 'Série arrêtée');
+  assert.ok(view.past.some((meeting) => meeting.report === 'Points travaillés : le datif.'), 'Compte rendu gardé');
+  const download = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${learner.token}` },
+    signal: AbortSignal.timeout(20_000) });
+  assert.equal(download.status, 200);
+  const exported = JSON.stringify(await download.json());
+  assert.ok(exported.includes('"meetingSeries"') && exported.includes('Points travaillés : le datif.'), 'Export : rencontres et compte rendu');
+  console.log('Recette des rencontres en ligne (EVO-137) réussie · proposition, refus (élève sans professeur, tiers, auteur), '
+    + 'acceptation avec lien Google Meet, lien inconnu refusé, agenda, déplacement, annulation, lien propre, compte rendu après '
+    + 'le début, suspension et reprise, rappel 15 minutes avant (élève et professeur, une seule fois), arrêt, export.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {
