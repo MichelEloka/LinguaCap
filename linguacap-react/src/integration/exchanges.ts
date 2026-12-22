@@ -344,7 +344,7 @@ export function sameAnchor(stored: QuestionAnchor, element: QuestionAnchor): 'ex
 /** `peers` (EVO-100, élève) : messages non lus de ses camarades d'école (lien vers l'onglet « Messages » de l'école). */
 /** `school_invitations` (EVO-106, professeur) : invitations d'école en attente de sa réponse (lien vers « Mon école »). */
 export type TodoKind = 'contracts' | 'corrections' | 'questions' | 'answers' | 'messages' | 'reports' | 'teacher_requests' | 'tests' | 'feedback'
-  | 'peers' | 'school_invitations';
+  | 'peers' | 'school_invitations' | 'school_requests';
 export interface TodoItem { kind: TodoKind; count: number; link: string; detail?: Record<string, number> | null }
 /** `unavailable` : sources injoignables (jamais comptées 0) ; `unreadUpdates` : avis non lus. */
 export interface NotificationSummary {
@@ -382,32 +382,34 @@ export const todoLabels: Record<TodoKind, { one: string; many: string; staff?: s
   feedback: { one: 'avis à traiter', many: 'avis à traiter' },
   peers: { one: 'message d’un camarade', many: 'messages de camarades' },
   school_invitations: { one: 'invitation d’école', many: 'invitations d’école' },
+  // EVO-146 : demandes d'adhésion en attente dans l'école dont l'appelant est le principal.
+  school_requests: { one: 'demande d’adhésion', many: 'demandes d’adhésion' },
 };
 export const unavailableLabels: Record<TodoKind, string> = {
   contracts: 'Contrats', corrections: 'Corrections', questions: 'Questions', answers: 'Réponses', messages: 'Messages', reports: 'Signalements',
   teacher_requests: 'Demandes de suivi', tests: 'Retours des testeurs', feedback: 'Avis des utilisateurs', peers: 'Messages entre élèves',
-  school_invitations: 'Invitations d’école',
+  school_invitations: 'Invitations d’école', school_requests: 'Demandes d’adhésion',
 };
 
 /** Catégories d'avis que l'élève ou le personnel peut masquer (les « À traiter » ne se masquent pas). */
 export const notificationCategories: { kind: string; label: string; hint: string }[] = [
-  { kind: 'planning', label: 'Planning et pauses', hint: 'Planning mis à jour, pause, reprise' },
-  { kind: 'path', label: 'Parcours', hint: 'Cours ou ressource ajoutés, cours proposé par le professeur' },
+  { kind: 'planning', label: 'Planning et pauses', hint: 'Planning mis à jour, pause, reprise, séance rétablie' },
+  { kind: 'path', label: 'Parcours', hint: 'Cours ou ressource ajoutés ou retirés ; cours, exercices ou séquence du Ciné-club proposés' },
   { kind: 'contract', label: 'Contrats', hint: 'Proposition acceptée, refusée ou retirée' },
-  { kind: 'grading', label: 'Corrections', hint: 'Mission ou copie corrigée' },
+  { kind: 'grading', label: 'Corrections', hint: 'Mission, copie ou répétition orale corrigée, épreuve rouverte' },
   { kind: 'assignment', label: 'Accompagnement', hint: 'Nouveau professeur ou correcteur' },
   { kind: 'report', label: 'Signalements', hint: 'Réponse de l’équipe à un de vos signalements' },
   // Vague 4 (contrat 1.16.0) : suiveurs (EVO-022) et annuaire des professeurs (EVO-023).
   { kind: 'follow', label: 'Suiveurs', hint: 'Nouveau suiveur, suivi arrêté, jalons et synthèse du lundi' },
-  { kind: 'directory', label: 'Annuaire des professeurs', hint: 'Demande de suivi acceptée, refusée ou expirée' },
+  { kind: 'directory', label: 'Annuaire des professeurs', hint: 'Demande de suivi acceptée, refusée ou expirée, avis sur un professeur masqué' },
   // Rappels automatiques (EVO-062 et EVO-064, contrat 1.18.0) : créés par le traitement de Suivi, aux heures de Paris.
   { kind: 'reminder', label: 'Rappels', hint: 'Séance du jour, série en jeu, relances, bilans, cartes, élèves en alerte, point du jour' },
   // Avis et notes (EVO-091, contrat 1.31.0) : réponse de l'équipe à un avis, avis traité.
   { kind: 'feedback', label: 'Réponses à vos avis', hint: 'Réponse de l’équipe LinguaKlar, avis traité' },
   // Écoles, vague 2 (EVO-106, contrat 1.36.0) : rattachement des élèves, professeur changé, invitations de professeurs.
-  { kind: 'school', label: 'École', hint: 'Arrivées et départs d’élèves, nouveau professeur, invitations de professeurs' },
+  { kind: 'school', label: 'École', hint: 'Publications du fil, demandes d’adhésion, arrivées et départs, nouveau principal, invitations de professeurs' },
   // Classes (EVO-120, lot A) : ajout à une classe, niveau de la classe changé, classe archivée.
-  { kind: 'class', label: 'Classes', hint: 'Ajout à une classe, niveau de la classe changé, classe archivée' },
+  { kind: 'class', label: 'Classes', hint: 'Ajout à une classe ou retrait, niveau de la classe changé, classe archivée' },
   // Lot B (EVO-121) : défis reçus, battus, rappelés et terminés ; EVO-140/141 : quiz LinguaKlar et parties rapides.
   { kind: 'game', label: 'Jeux et défis', hint: 'Défi reçu, défi battu, plus que 24 heures, défi terminé, quiz LinguaKlar du niveau, invitations aux parties rapides' },
   // EVO-137 : rencontres en visio avec le professeur.
@@ -431,6 +433,19 @@ export const schoolNoticeLabels: Record<string, string> = {
   school_teacher_invitation_declined: 'Invitation refusée',
   school_teacher_invited: 'Professeur invité par un principal',
   school_requests_reminder: 'Demandes d’adhésion en attente',
+  // EVO-146 : fil de l'école, adhésions, départs, école suspendue ou fermée, nouveau principal.
+  school_post: 'Fil de l’école',
+  school_post_hidden: 'Fil de l’école',
+  school_request_accepted: 'Demande d’adhésion',
+  school_request_refused: 'Demande d’adhésion',
+  school_member_joined: 'Arrivée dans l’école',
+  school_member_left: 'Départ de l’école',
+  school_removed: 'Départ de l’école',
+  school_closed: 'École fermée',
+  school_suspended: 'École suspendue',
+  school_reactivated: 'École rouverte',
+  school_principal_changed: 'Nouveau principal',
+  school_teacher_invitation_cancelled: 'Invitation retirée',
 };
 /** Catégorie d'un avis d'après son genre (`planning_updated` → `planning`). */
 export const notificationCategory = (kind: string) => kind.split('_')[0];

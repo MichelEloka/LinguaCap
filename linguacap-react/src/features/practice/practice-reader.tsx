@@ -25,6 +25,7 @@ import '../pilot/learner-session.css';
 import '../library/library.css';
 import { exerciseTarget } from '../../integration/feedback';
 import { RatingPrompt } from '../feedback/ratings';
+import { useFocusMode } from '../exchanges/focus';
 
 const clock = (seconds: number) => {
   const value = Math.abs(Math.round(seconds));
@@ -165,6 +166,8 @@ function ActivityStage({ token, versionId, activityId, back, kicker, badges, til
   const [round, setRound] = useState(0);
   const [sent, setSent] = useState(false);
   const [lessonDone, setLessonDone] = useState(false);
+  // EVO-146 : série ou partie d'épreuve en cours (jusqu'à sa remise), écran concentré.
+  useFocusMode('exercice', activity !== null && !grade && !sent && !lessonDone);
 
   useEffect(() => {
     let active = true;

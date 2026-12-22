@@ -9,7 +9,8 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   AlarmClock, ArrowRight, Award, Bell, BellOff, FileBadge, GraduationCap, ShieldOff, ShieldX, TimerOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
-  FlaskConical, History, Hourglass, IdCard, LogOut, MailPlus, MessageCircle, MessageSquareHeart, MessageSquareReply, Route as RouteIcon, School, Settings2, ShieldCheck, UserPlus, UserRoundCheck, UserRoundX, UsersRound, Video, type LucideIcon,
+  FlaskConical, History, Hourglass, IdCard, LogOut, MailPlus, MessageCircle, MessageSquareHeart, MessageSquareReply, Route as RouteIcon, School, Settings2, ShieldCheck, UserPlus, UserRoundCheck, UserRoundX, UsersRound, Video,
+  Ban, Clapperboard, Crown, DoorClosed, Dumbbell, Eye, EyeOff, Gamepad2, Inbox, KeyRound, Mic, Newspaper, RotateCcw, Undo2, UserCog, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
@@ -54,6 +55,8 @@ const todoIcons: Record<BellKind, LucideIcon> = {
   signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus, tests: FlaskConical, feedback: MessageSquareHeart, peers: UsersRound,
   minors: Hourglass, identity_checks: IdCard, school_invitations: MailPlus,
   language_certificates: FileBadge, certification_grading: Award, teacher_applications: GraduationCap,
+  // EVO-146 : demandes d'adhésion en attente dans l'école du principal.
+  school_requests: Inbox,
 };
 /**
  * Traitement neutre pour chaque genre (charte « Cahier ») ; seule une demande d'inscription en attente depuis plus de
@@ -84,6 +87,19 @@ const noticeIcons: Record<string, LucideIcon> = {
   certificate: Award, teacher: GraduationCap,
   // EVO-137 : rencontres en visio (pictogramme de l'application, jamais un logo de marque).
   meeting: Video,
+  // EVO-121, EVO-140/141 : défis, quiz LinguaKlar et parties rapides.
+  game: Gamepad2,
+};
+/** EVO-146 : avis des événements inventoriés (docs/NOTIFICATIONS.md) dont l'icône précise le genre. */
+const eventNoticeIcons: Record<string, LucideIcon> = {
+  school_post: Newspaper, school_post_hidden: EyeOff, school_request_accepted: UserRoundCheck, school_request_refused: UserRoundX,
+  school_member_joined: UserPlus, school_member_left: LogOut, school_removed: LogOut, school_closed: DoorClosed,
+  school_suspended: Ban, school_reactivated: School, school_principal_changed: Crown, school_teacher_invitation_cancelled: MailPlus,
+  class_removed: LogOut, directory_review_hidden: EyeOff, directory_review_shown: Eye,
+  account_rank_changed: Crown, account_rights_changed: KeyRound, account_permissions_changed: KeyRound, account_role_changed: UserCog,
+  account_enabled: UserRoundCheck, account_deletion_scheduled: CalendarClock, account_deletion_cancelled: Undo2,
+  path_practice_proposed: Dumbbell, path_film_proposed: Clapperboard, path_course_removed: RouteIcon, planning_session_restored: RotateCcw,
+  grading_speech: Mic, grading_section_reopened: RotateCcw,
 };
 /** Avis des certificats dont l'icône précise le genre (refus, échéance, retrait). */
 const certificateNoticeIcons: Record<string, LucideIcon> = {
@@ -100,7 +116,9 @@ const schoolNoticeIcons: Record<string, LucideIcon> = {
   school_learners_attached: UsersRound, school_joined_with_teacher: School, school_referent_changed: UserRoundCheck, school_learner_left: LogOut,
   school_requests_reminder: Hourglass,
 };
-const noticeIconOf = (kind: string) => schoolNoticeIcons[kind] ?? certificateNoticeIcons[kind] ?? noticeIcons[notificationCategory(kind)] ?? Bell;
+/** Icône d'un avis : celle de son genre, sinon celle de sa catégorie, sinon la cloche. */
+export const noticeIconOf = (kind: string): LucideIcon => eventNoticeIcons[kind] ?? schoolNoticeIcons[kind] ?? certificateNoticeIcons[kind]
+  ?? noticeIcons[notificationCategory(kind)] ?? Bell;
 
 const detailNames: Record<string, [string, string]> = {
   copies: ['copie', 'copies'], missions: ['mission', 'missions'], oral: ['répétition', 'répétitions'],
@@ -137,12 +155,25 @@ const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: 
   language_certificates: { title: 'Certificats de langue à vérifier', hint: 'Déposés par des professeurs, à contrôler sur le site de l’organisme' },
   certification_grading: { title: 'Examens de passage à corriger', hint: 'Écrit et oral, en correcteur indépendant' },
   teacher_applications: { title: 'Demandes pour devenir professeur', hint: 'Élèves titulaires d’un certificat LinguaKlar B1 ou plus' },
+  school_requests: { title: 'Demandes d’adhésion', hint: 'Des élèves ou des professeurs demandent à rejoindre votre école' },
 };
 // Un genre inconnu de cette version de l'interface (ajout du service) reste affiché, sous un libellé neutre.
 const textsOf = (item: TodoItem) => todoTexts[item.kind] ?? { title: 'À consulter', hint: '' };
 const todoTitle = (item: TodoItem, viewer: BellViewer) => (viewer === 'learner' && textsOf(item).learnerTitle) || textsOf(item).title;
 const todoHint = (item: TodoItem, viewer: BellViewer) => detailText(item)
   ?? ((viewer === 'learner' && textsOf(item).learnerHint) || (viewer === 'follower' && textsOf(item).followerHint) || textsOf(item).hint) ?? null;
+
+/** Libellé, précision, icône et lien d'un « À traiter » tels que la cloche les montre (vignettes, EVO-146). */
+export function todoPresentation(item: TodoItem, role: AccountRole) {
+  const viewer = bellViewerOf(role);
+  return { title: todoTitle(item, viewer), hint: todoHint(item, viewer), icon: todoIcons[item.kind] ?? Bell, link: linkOf(item) };
+}
+
+/** EVO-146 : la cloche s'anime brièvement (arrivée d'une notification) ; son panneau s'ouvre (vignette groupée). */
+export const bellRingEvent = 'linguacap:bell-ring';
+export const bellOpenEvent = 'linguacap:bell-open';
+export const ringBell = () => window.dispatchEvent(new Event(bellRingEvent));
+export const openBell = () => window.dispatchEvent(new Event(bellOpenEvent));
 
 /** Lignes « À traiter » : icône, libellé, détail, nombre et lien ; une source injoignable est signalée (jamais 0). */
 export function TodoList({ summary, learner = false, role, onNavigate }: {
@@ -305,13 +336,32 @@ export function NotificationBell({ token, role }: { token: string; role: Account
   useAttentionPolling(token, pathname);
   const attention = useAttention();
   const [open, setOpen] = useState(false);
+  // EVO-146 : brève animation à l'arrivée d'une notification (une fois ; mouvement réduit : aucune).
+  const [ringing, setRinging] = useState(false);
   const total = attention.summary?.total ?? 0;
   useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    let timer = 0;
+    // Une seule animation à la fois : une arrivée pendant l'animation ne la relance pas.
+    const ring = () => {
+      if (timer) return;
+      setRinging(true);
+      timer = window.setTimeout(() => { timer = 0; setRinging(false); }, 1_000);
+    };
+    const show = () => setOpen(true);
+    window.addEventListener(bellRingEvent, ring);
+    window.addEventListener(bellOpenEvent, show);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener(bellRingEvent, ring);
+      window.removeEventListener(bellOpenEvent, show);
+    };
+  }, []);
   const label = total ? `Notifications, ${total} nouvelle${total > 1 ? 's' : ''}` : 'Notifications';
   return (
     <>
-      <button type="button" className={`ws-icon-button ws-bell${total ? ' has-count' : ''}`} onClick={() => setOpen(true)} aria-label={label}
-        aria-haspopup="dialog" aria-expanded={open} title="Notifications">
+      <button type="button" className={`ws-icon-button ws-bell${total ? ' has-count' : ''}${ringing ? ' is-ringing' : ''}`} onClick={() => setOpen(true)}
+        aria-label={label} aria-haspopup="dialog" aria-expanded={open} title="Notifications">
         <Bell size={20} aria-hidden="true" />
         {total > 0 && <b className="ws-bell-count" key={total} aria-hidden="true">{total > 9 ? '9+' : total}</b>}
       </button>

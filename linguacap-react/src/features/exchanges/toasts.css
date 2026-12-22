@@ -1,0 +1,47 @@
+/* Vignettes de notification (EVO-146) : en bas à droite sur ordinateur, en haut de l'écran sur téléphone (zone sûre). */
+.nt-region { position: fixed; z-index: 85; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: .5rem;
+  width: min(380px, calc(100vw - 2rem)); pointer-events: none; }
+.nt-toast { pointer-events: auto; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: .7rem;
+  padding: .8rem .8rem .8rem .9rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg); cursor: pointer; animation: lc-fade-up var(--t-base) var(--ease) both; }
+.nt-toast:hover { border-color: var(--line-strong); }
+.nt-toast.is-sticky { border-left: 3px solid var(--brand); padding-left: calc(.9rem - 2px); }
+.nt-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-md); color: var(--brand-700); background: var(--brand-50); }
+.nt-text { display: grid; gap: .1rem; min-width: 0; }
+.nt-eyebrow { font-size: var(--text-xs, .75rem); font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.nt-text strong { font-size: var(--text-md, .95rem); line-height: 1.3; overflow-wrap: anywhere; }
+.nt-text small { color: var(--ink-2); font-size: var(--text-sm, .85rem); line-height: 1.35; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nt-actions { display: flex; align-items: center; gap: .25rem; align-self: center; }
+.nt-open { white-space: nowrap; }
+.nt-close { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); color: var(--muted); }
+.nt-close:hover { color: var(--ink); background: var(--sunken); }
+.nt-close:focus-visible, .nt-open:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* Les confirmations d'action (kit-toasts) cèdent le coin aux vignettes de notification. */
+body:has(.nt-region .nt-toast) .kit-toasts { bottom: auto; top: 4.5rem; }
+
+/* La cloche s'anime une fois à l'arrivée d'une notification ; jamais avec le mouvement réduit. */
+.ws-bell.is-ringing > svg { transform-origin: 50% 10%; animation: nt-ring 900ms var(--ease) 1; }
+@keyframes nt-ring {
+  0%, 100% { transform: none; }
+  15% { transform: rotate(14deg); }
+  30% { transform: rotate(-12deg); }
+  45% { transform: rotate(9deg); }
+  60% { transform: rotate(-6deg); }
+  75% { transform: rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-bell.is-ringing > svg, .nt-toast { animation: none !important; }
+}
+
+/* Téléphone : en haut de l'écran, la plus récente en premier, cibles de 44 px. */
+@media (max-width: 620px) {
+  .nt-region { top: calc(env(safe-area-inset-top, 0px) + .5rem); bottom: auto; left: .5rem; right: .5rem; width: auto; flex-direction: column-reverse; }
+  .nt-toast { grid-template-columns: auto minmax(0, 1fr); gap: .15rem .7rem; padding: .7rem .6rem .35rem .8rem; }
+  .nt-actions { grid-column: 1 / -1; justify-content: flex-end; }
+  .nt-open { min-height: 44px; padding-inline: 1rem; }
+  .nt-close { width: 44px; height: 44px; }
+  body:has(.nt-region .nt-toast) .kit-toasts { top: auto; bottom: 5.2rem; }
+}
+
+@media print { .nt-region { display: none; } }

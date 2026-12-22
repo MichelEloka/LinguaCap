@@ -7921,6 +7921,108 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'et annoncée, annulation annoncée, direct sans animateur, rejeu et classements séparés, joueur enregistré anonyme, export.');
 }
 
+// --- Notifications complètes (EVO-146) ------------------------------------------------------------------------------------
+// Une école neuve : demande d'adhésion dans les « À traiter » du principal, puis avis de la demande acceptée à l'élève.
+// Publication du fil : avis à chaque autre membre (jamais à l'auteur, jamais le texte), retiré s'il est masqué avant
+// d'être lu, et l'auteur prévenu du masquage. Message entre élèves : la notification poussée ouvre la conversation.
+// Départ d'un élève : le principal prévenu. L'inventaire de tous les genres est contrôlé par la CI
+// (infra/ci/check-notifications.mjs, docs/NOTIFICATIONS.md).
+{
+  const raw146 = async (path, token, { method = 'GET', body } = {}) => {
+    const response = await fetch(gateway + '/api/v1' + path, {
+      method, headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000),
+    });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  const done146 = async (path, token, body = {}) => {
+    const result = await raw146(path, token, { method: 'POST', body });
+    assert.ok([200, 201, 204].includes(result.status), `POST ${path} : ${result.status} ${result.body?.message ?? ''}`);
+    return result.body;
+  };
+  /** Réessaie le temps que Suivi rattrape les événements d'Identités (relevé lancé à chaque essai). */
+  const eventually146 = async (check) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await check();
+      } catch (error) {
+        if (attempt >= 15) throw error;
+        await runJob('sync', { allowErrors: true });
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+    }
+  };
+  const notices146 = async (token, kind) => (await api('/notifications?limit=50', token)).items.filter((item) => item.kind === kind);
+
+  const head = await createStaff('notif-146-principal', 'teacher');
+  const ana = await v4Learner('notif-146-ana');
+  const ben = await v4Learner('notif-146-ben');
+  const schoolName = `École des vignettes ${suffix}`;
+  const created = await done146('/schools', head.token, { name: schoolName, description: 'École de la recette des notifications.' });
+  const schoolId = created.id ?? created.school?.id;
+  await runJob('sync');
+
+  // 1. Demande d'adhésion : « À traiter » du principal (lien vers les demandes), avis de la demande acceptée à l'élève.
+  await done146(`/schools/${schoolId}/requests`, ana.token, {});
+  await eventually146(async () => {
+    const todo = (await api('/notifications/summary', head.token)).todo.find((item) => item.kind === 'school_requests');
+    assert.deepEqual([todo?.count, todo?.link], [1, '/espace/ecole?onglet=demandes'], 'Demande d’adhésion à traiter');
+  });
+  await done146(`/schools/${schoolId}/requests/${ana.id}/accept`, head.token, {});
+  await done146(`/schools/${schoolId}/requests`, ben.token, {});
+  await done146(`/schools/${schoolId}/requests/${ben.id}/accept`, head.token, {});
+  await eventually146(async () => {
+    const accepted = await notices146(ana.token, 'school_request_accepted');
+    assert.equal(accepted[0]?.title, `Votre demande pour rejoindre ${schoolName} est acceptée`, 'Demande acceptée annoncée');
+    assert.equal(accepted[0]?.link, '/espace/ecole');
+    assert.equal((await api('/notifications/summary', head.token)).todo.some((item) => item.kind === 'school_requests'), false,
+      'Plus rien à traiter');
+  });
+
+  // 2. Fil de l'école : chaque autre membre, sans le texte ; retiré au masquage s'il n'est pas lu ; l'auteur prévenu.
+  const secret = `Révision du Perfekt samedi (recette 146 ${suffix})`;
+  const wallPost = await post(`/schools/${schoolId}/wall`, ana.token, { text: secret, clientId: randomUUID() }, 201);
+  for (const member of [ben, head]) {
+    const [notice] = await notices146(member.token, 'school_post');
+    assert.equal(notice?.link, '/espace/messages?onglet=ecole', 'Publication annoncée, lien vers le fil');
+    assert.ok(!`${notice.title} ${notice.body}`.includes('Perfekt'), 'Jamais le texte de la publication');
+  }
+  assert.equal((await notices146(ana.token, 'school_post')).length, 0, 'Jamais à l’auteur');
+  await done146(`/schools/${schoolId}/wall/${wallPost.id}/hide`, head.token, {});
+  assert.equal((await notices146(ben.token, 'school_post')).length, 0, 'Avis non lu retiré avec la publication masquée');
+  assert.equal((await notices146(ana.token, 'school_post_hidden'))[0]?.title, 'Votre publication a été masquée',
+    'L’auteur prévenu du masquage');
+
+  // 3. Message entre élèves : la notification poussée ouvre la conversation avec l'expéditeur, sans le texte.
+  localSql(local.container, `insert into tracking.push_subscriptions (user_id, endpoint, p256dh, auth)
+    values ('${ben.id}', 'https://fcm.googleapis.com/fcm/send/recette-146-ben-${suffix}', 'B${'A'.repeat(86)}', '${'A'.repeat(22)}')
+    on conflict (endpoint) do nothing;`);
+  await eventually146(async () => {
+    const sent = await raw146(`/peers/${ben.id}/messages`, ana.token, { method: 'POST',
+      body: { text: 'Secret de la recette 146', clientId: `00000000-0000-4146-8000-${suffix}` } });
+    assert.ok([200, 201].includes(sent.status), `Message entre élèves : ${sent.status} ${sent.body?.message ?? ''}`);
+  });
+  const peerPush = localQuery(local.container, `select coalesce(max(link || '|' || body), '') from tracking.push_queue
+    where recipient_id = '${ben.id}' and kind = 'peer_message';`);
+  if (peerPush) {
+    assert.equal(peerPush, `/espace/messages?onglet=personnes&eleve=${ana.id}|Ouvrez la conversation pour le lire et répondre.`,
+      'La notification ouvre la conversation, sans le texte');
+  }
+
+  // 4. Départ d'un élève : le principal prévenu.
+  await done146(`/schools/${schoolId}/leave`, ben.token, {});
+  await eventually146(async () => {
+    const [left] = await notices146(head.token, 'school_member_left');
+    assert.match(left?.title ?? '', / a quitté l’école$/, 'Départ annoncé au principal');
+  });
+
+  localSql(local.container, `delete from tracking.push_subscriptions where endpoint like 'https://fcm.googleapis.com/fcm/send/recette-146-%';
+    delete from tracking.push_queue where recipient_id in ('${head.id}', '${ana.id}', '${ben.id}');`);
+  console.log('Recette EVO-146 réussie · demande d’adhésion à traiter puis acceptée, publication du fil annoncée aux autres '
+    + 'membres sans son texte et retirée au masquage, auteur prévenu, message entre élèves ouvrant la conversation, départ '
+    + 'annoncé au principal.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {

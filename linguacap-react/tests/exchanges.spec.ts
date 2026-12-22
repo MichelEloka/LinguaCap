@@ -21,26 +21,28 @@ const horizontalOverflow = (page: Page) => page.evaluate(() => document.document
 
 test('cloche du professeur : compteur, « À traiter » détaillé, activité récente lue, lien vers l’écran concerné', async ({ page }) => {
   await page.goto('/espace?as=professeur&reset=1');
-  await expect(bell(page)).toHaveAccessibleName('Notifications, 6 nouvelles');
-  await expect(bell(page).locator('.ws-bell-count')).toHaveText('6');
+  // Principale de l'École des Tilleuls : ses deux demandes d'adhésion en attente comptent aussi (EVO-146).
+  await expect(bell(page)).toHaveAccessibleName('Notifications, 8 nouvelles');
+  await expect(bell(page).locator('.ws-bell-count')).toHaveText('8');
   await expect(navBadge(page, 'Messages')).toContainText('1');
   await expect(navBadge(page, 'Questions')).toContainText('1');
 
   await bell(page).click();
   const panel = page.getByRole('dialog', { name: 'Notifications' });
   const todo = panel.getByRole('list', { name: 'À traiter' });
-  await expect(todo.getByRole('link')).toHaveCount(4);
+  await expect(todo.getByRole('link')).toHaveCount(5);
   await expect(todo.getByRole('link', { name: /Contrats à décider/ })).toContainText('1');
   await expect(todo.getByRole('link', { name: /Remises à corriger/ })).toContainText('1 mission · 1 répétition');
   await expect(todo.getByRole('link', { name: /Questions d’élèves/ })).toBeVisible();
   await expect(todo.getByRole('link', { name: /Messages non lus/ })).toBeVisible();
+  await expect(todo.getByRole('link', { name: /Demandes d’adhésion/ })).toHaveAttribute('href', '/espace/ecole?onglet=demandes');
   const recent = panel.getByRole('list', { name: 'Activité récente' });
   await expect(recent.getByText('Awa Diallo a modifié son planning')).toBeVisible();
   await expect(recent.getByRole('img', { name: 'Non lu' })).toHaveCount(1);
 
   await panel.getByRole('button', { name: 'Tout marquer comme lu' }).click();
   await expect(recent.getByRole('img', { name: 'Non lu' })).toHaveCount(0);
-  await expect(bell(page)).toHaveAccessibleName('Notifications, 5 nouvelles');
+  await expect(bell(page)).toHaveAccessibleName('Notifications, 7 nouvelles');
 
   await todo.getByRole('link', { name: /Messages non lus/ }).click();
   await expect(page).toHaveURL(/\/espace\/messages/);

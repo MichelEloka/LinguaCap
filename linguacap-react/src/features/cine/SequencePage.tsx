@@ -23,6 +23,7 @@ import { CineStepper, FilmCredit, KeywordCard, keywordHeadword, keywordNote, Tim
 import { errorText, SequenceNotebook, sameEntry, useLearnerWords } from './word-notebook';
 import { YoutubePlayer } from './youtube-player';
 import '../pilot/learner-session.css';
+import { useFocusMode } from '../exchanges/focus';
 import '../pilot/study-lexicon.css';
 import '../library/library.css';
 import './cine.css';
@@ -51,6 +52,8 @@ function SequenceReader({ token, filmId, sequenceId }: { token: string; filmId: 
   const [fresh, setFresh] = useState(false);
   const [watched, setWatched] = useState(false);
   const notebook = useLearnerWords(token);
+  // EVO-146 : lecteur du Ciné-club, écran concentré (jusqu'aux résultats de ses questions).
+  useFocusMode('cine', !grade);
 
   const requested = params.get('etape');
   const step: Step = steps.find((item) => item === requested) ?? 'avant';

@@ -3977,6 +3977,8 @@ const signalKinds: [RegExp, string[]][] = [
   // EVO-098 à EVO-101 : écoles (adhésions, réglages, fil, classement), messages entre élèves.
   [/^\/(schools|me\/ranking)/, ['school']], [/^\/schools(\/[^/]+)?\/(requests|join|members|leave|principal|learners)/, ['accounts', 'notifications']],
   [/^\/peers\//, ['peers', 'notifications']],
+  // EVO-146 : une publication du fil de l'école donne un avis à chaque membre (WallNotices).
+  [/^\/schools\/[^/]+\/wall/, ['notifications']],
   // EVO-103 à EVO-106 : invitations de professeurs, rattachement des élèves, fin d'accompagnement, retrait par l'administration.
   [/^\/schools(\/[^/]+)?\/teacher-invitations/, ['school', 'notifications']],
   [/^\/me\/school-invitations/, ['school', 'accounts', 'notifications']],

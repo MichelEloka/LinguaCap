@@ -28,6 +28,7 @@ import {
 } from './exams-shared';
 import './exams.css';
 import { useLiveSignal } from '../../integration/live';
+import { useFocusMode } from '../exchanges/focus';
 import { AdSlot } from '../ads/ads';
 import { correctionSavedEvent, examTarget, featureTarget } from '../../integration/feedback';
 import { useEventFlag } from '../feedback/prompts';
@@ -191,6 +192,8 @@ function ExamPage({ token }: { token: string }) {
   // EVO-080 : copie corrigée ou tentative commencée ailleurs : relue en direct (jamais pendant que l'élève compose).
   useLiveSignal(['learner', 'results'], () => setRefresh((value) => value + 1),
     { enabled: exam?.status !== 'in_progress', minGapMs: 1500 });
+  // EVO-146 : épreuve en cours, écran concentré (aucune vignette ; ce qui arrive est annoncé à la remise).
+  useFocusMode('examen', exam?.status === 'in_progress');
 
   useEffect(() => {
     let active = true;

@@ -14,6 +14,7 @@ import { LessonContent } from './LessonContent';
 import { diagnosticOffered, type PlannedEnrollment } from './GoalPanel';
 import type { Grade } from './LearnerSession';
 import { QuestionCard } from './study-question';
+import { useFocusMode } from '../exchanges/focus';
 import './learner-session.css';
 
 function errorText(error: unknown) {
@@ -64,6 +65,8 @@ export function DiagnosticPage({ token }: { token: string }) {
   const [skipped, setSkipped] = useState<'beginner' | 'adapted' | null>(null);
   const key = useRef<string | null>(null);
   const advance = useRef<number | undefined>(undefined);
+  // EVO-146 : test de positionnement en cours, écran concentré.
+  useFocusMode('test', step === 'quiz');
 
   useEffect(() => {
     let active = true;

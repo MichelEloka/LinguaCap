@@ -26,6 +26,7 @@ import '../practice/practice.css';
 import { AdSlot } from '../ads/ads';
 import { examTarget } from '../../integration/feedback';
 import { RatingPrompt } from '../feedback/ratings';
+import { useFocusMode } from '../exchanges/focus';
 
 type SaveStatus = 'idle' | 'pending' | 'saving' | 'saved' | 'error';
 const partIcons: Record<string, typeof BookOpen> = { lecture: BookOpen, ecoute: Headphones, 'expression-ecrite': PenLine, 'expression-orale': Mic };
@@ -121,6 +122,8 @@ export function PracticeExamPage({ token }: { token: string }) {
   const id = encodeURIComponent(attemptId);
   // Langue des consignes (EVO-128) : choix propre aux bilans d'entraînement du niveau, sinon profil ou défaut du niveau.
   const consigne = useConsigneScope(token, exam ? `bilan-${exam.levelCode.toLowerCase()}` : null, exam?.levelCode);
+  // EVO-146 : bilan d'entraînement en cours, écran concentré.
+  useFocusMode('examen', exam?.status === 'in_progress');
 
   useEffect(() => {
     let active = true;

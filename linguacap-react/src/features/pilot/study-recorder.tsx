@@ -4,6 +4,7 @@
  * envoi en trois temps fournis par l'écran appelant : réservation du dépôt, envoi du fichier, finalisation.
  */
 import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { useFocusMode } from '../exchanges/focus';
 import { CheckCircle2, FileAudio, Mic, Send, Square, Trash2, Upload as UploadIcon } from 'lucide-react';
 import { ProgressBar } from '../../components/ui';
 import { AudioPlayer } from '../../design/kit';
@@ -66,6 +67,8 @@ export function AudioCapture({ maxSeconds, disabled = false, saved = null, reser
   compact?: boolean;
 }) {
   const [recording, setRecording] = useState(false);
+  // EVO-146 : enregistrement au micro, écran concentré.
+  useFocusMode('micro', recording);
   const [clip, setClip] = useState<Clip | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);

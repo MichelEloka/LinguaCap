@@ -17,6 +17,7 @@ import {
 import { GameOver } from './GameOver';
 import { GameShell, useRoundClock, useTicker } from './GameShell';
 import { MysteryGame } from './MysteryGame';
+import { useFocusMode } from '../exchanges/focus';
 import './games.css';
 
 type RoundGame = 'memory' | 'articles' | 'sentence';
@@ -46,6 +47,8 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
   const [failure, setFailure] = useState('');
   const finishing = useRef(false);
   const clock = useRoundClock(round);
+  // EVO-146 : partie en cours, écran concentré (avant et après la partie, non).
+  useFocusMode('partie', phase === 'playing' || phase === 'finishing');
   const Icon = intro[game].icon;
 
   async function begin() {

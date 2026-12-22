@@ -15,6 +15,7 @@
  * `error` pour l'affichage. `listen`, `stop` et `abort` sont stables.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusMode } from '../exchanges/focus';
 import { canCaptureVoice, openVoiceCapture, type VoiceCapture } from '../speech/capture';
 import { SpeechCheckError, useListening } from '../speech/listen';
 
@@ -98,6 +99,8 @@ function micError(failure: unknown): SpeechCheckError {
 export function useVoiceCheck() {
   const supported = useRef(canCaptureVoice()).current;
   const [listening, setListening] = useState(false);
+  // EVO-146 : exercice au micro, écran concentré tant que le micro écoute.
+  useFocusMode('micro', listening);
   const [level, setLevel] = useState(0);
   const [error, setError] = useState<SpeechCheckError | null>(null);
   const run = useRun();

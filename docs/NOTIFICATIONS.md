@@ -323,7 +323,7 @@ Ce qui arrive pendant ce temps s’annonce à la sortie en une seule vignette : 
 - un message dont la conversation est ouverte ;
 - une catégorie masquée ;
 - une invitation qui a son bandeau (`game_match_invite`, `game_linguaklar`) ;
-- ce qui arrive pendant que la page Notifications est ouverte ;
+- un avis ou un « À traiter » qui arrive pendant que la page Notifications est ouverte, puisqu’elle l’affiche déjà ;
 - ce qui arrive pendant les textes juridiques à accepter, le verrou de l’appareil ou l’accueil plein écran.
 
 **Un seul onglet.** Seul l’onglet visible montre la vignette : le premier qui la réclame dans `localStorage` l’emporte. Un onglet masqué ne montre rien.
