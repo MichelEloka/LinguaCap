@@ -62,7 +62,7 @@ class ForwardingTest {
     static final String OPEN_PROFILE = profile("{\"state\":\"open\"}");
     /** Routes permises à un compte restreint (§2.1 du plan de la vague 3), telles que le contrat les déclare. */
     static final Set<String> PERMITTED = Set.of("GET /me", "GET /me/deletion", "POST /me/deletion", "POST /me/deletion/cancel",
-            "GET /me/export", "POST /me/signup/withdraw", "POST /me/reactivation");
+            "GET /me/export", "POST /me/signup/withdraw", "POST /me/reactivation", "GET /me/invitation");
     static final String LANGUAGES = """
             [{"id":"de","name":"Allemand","nativeName":"Deutsch","position":1,"levels":[
               {"code":"A1","title":"Allemand A1","position":1,"moduleCount":23,"plannedMinutes":2596},

@@ -13,7 +13,7 @@ import {
   invitedByLabel, withdrawSignup, type AccountDeletion,
 } from '../../integration/account';
 import { activeLocale, locales, localeNames, type Locale } from '../../i18n/locale';
-import { AccessHead, AccessLayout } from '../access/access-layout';
+import { AccessHead, AccessLayout, useInvitationOrigin } from '../access/access-layout';
 import { PhoneGate } from './PhoneVerification';
 import './account.css';
 
@@ -135,6 +135,8 @@ function PendingApproval({ profile, token, onSignOut, signingOut }: { profile: P
   const role = signup?.role ?? (profile.role === 'teacher' ? 'teacher' : profile.role === 'follower' ? 'follower' : 'learner');
   // Compte ouvert par une invitation (EVO-134) : la page dit qui a invité et ce qui s'ouvrira.
   const invitedBy = signup?.invitedBy ?? null;
+  // EVO-117 : compte invité par une école, page à son image (logo, nom, couleur).
+  const school = useInvitationOrigin(invitedBy?.kind === 'school' ? token : null)?.school ?? null;
   const languages = role === 'learner'
     ? (profile.languageId ? [profile.languageId] : [])
     : role === 'teacher' ? profile.teacherProfile?.languages ?? [] : [];
@@ -164,7 +166,7 @@ function PendingApproval({ profile, token, onSignOut, signingOut }: { profile: P
   }
 
   return (
-    <AccessLayout languageSwitch={false} pitch={(
+    <AccessLayout languageSwitch={false} school={school} pitch={(
       <>
         <h2>Bienvenue chez LinguaKarl, {profile.displayName.split(' ')[0]}.</h2>
         <ol className="acct-pitch-steps">

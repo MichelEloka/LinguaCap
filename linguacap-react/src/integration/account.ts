@@ -11,6 +11,7 @@ import {
   type AnalyticsConsent, type InvitedBy, type NativeLanguage, type ProfileV2,
 } from './api';
 import type { SchoolIntent } from './public-schools';
+import { isSchoolColor, type SchoolColor } from '../design/palette';
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -288,6 +289,35 @@ export interface SignupRequest {
   source: 'email' | 'google' | 'invitation';
   /** Qui a invité (EVO-134, source `invitation`) ; null pour une inscription. */
   invitedBy: InvitedBy | null;
+}
+
+/** École d'une invitation (EVO-117) : la page d'activation et la page d'attente s'affichent à son image. */
+export interface InvitationSchool { id: string; name: string; logoUrl: string | null; color: SchoolColor }
+
+/** Invitation qui a ouvert le compte (`GET /me/invitation`, EVO-117) : rôle, auteur, école éventuelle, attente (EVO-134). */
+export interface InvitationOrigin {
+  role: string;
+  inviterName: string | null;
+  school: InvitationSchool | null;
+  awaitingApproval: boolean;
+}
+
+/**
+ * Invitation du compte connecté, au mieux : null si le compte n'a pas été ouvert par une invitation (404), si le service
+ * ne la connaît pas encore ou si la réponse est mal formée (la page garde alors l'image de LinguaKlar).
+ */
+export async function fetchMyInvitation(token: string): Promise<InvitationOrigin | null> {
+  try {
+    const raw = await requestApi<unknown>('/me/invitation', token);
+    if (!isObject(raw) || typeof raw.role !== 'string') return null;
+    const school = isObject(raw.school) && typeof raw.school.id === 'string' && typeof raw.school.name === 'string' && raw.school.name.trim()
+      ? { id: raw.school.id, name: raw.school.name, logoUrl: textOrNull(raw.school.logoUrl),
+        color: isSchoolColor(raw.school.color) ? raw.school.color : 'sapin' as SchoolColor }
+      : null;
+    return { role: raw.role, inviterName: textOrNull(raw.inviterName), school, awaitingApproval: raw.awaitingApproval === true };
+  } catch {
+    return null;
+  }
 }
 
 /** Qui a invité un compte en attente de validation (EVO-134), en une phrase (liste de l'administration, page d'attente). */

@@ -106,6 +106,39 @@ class InvitationStore {
         return db.read("read invitation", connection -> find(connection, "i.id = ?", id, false));
     }
 
+    /**
+     * Invitation acceptée qui a ouvert ce compte (EVO-117), avec l'école de l'invitation si elle existe encore (ni
+     * supprimée ni suspendue) ; null pour un compte qui n'a pas été ouvert par une invitation (inscription comprise).
+     */
+    IdentityResource.InvitationOrigin originOf(UUID userId) {
+        return db.read("read invitation origin", connection -> {
+            try (PreparedStatement query = connection.prepareStatement("""
+                    select i.role, case when ib.admin_rank = 'super' then 'L’équipe LinguaKlar' else ib.display_name end
+                               as inviter_name,
+                           s.id as school_id, s.name as school_name, s.logo_url, s.color,
+                           exists (select 1 from identity.invitation_reviews r where r.invitation_id = i.id
+                                   and r.status = 'awaiting_approval') as awaiting_approval
+                    from identity.invitations i
+                    left join identity.profiles ib on ib.id = i.invited_by
+                    left join identity.schools s on s.id = i.school_id and s.deleted_at is null and s.status = 'active'
+                    where i.invited_user_id = ? and i.accepted_at is not null and i.signup_request_id is null
+                    order by i.accepted_at desc limit 1
+                    """)) {
+                query.setObject(1, userId);
+                try (ResultSet rows = query.executeQuery()) {
+                    if (!rows.next()) return null;
+                    UUID schoolId = rows.getObject("school_id", UUID.class);
+                    String logo = rows.getString("logo_url");
+                    IdentityResource.InvitationSchool school = schoolId == null ? null
+                            : new IdentityResource.InvitationSchool(schoolId, rows.getString("school_name"),
+                                    AccountRules.validPhotoUrl(logo) ? logo : null, rows.getString("color"));
+                    return new IdentityResource.InvitationOrigin(rows.getString("role"), rows.getString("inviter_name"),
+                            school, rows.getBoolean("awaiting_approval"));
+                }
+            }
+        });
+    }
+
     /** Statut de l'invitation liée à une adresse, pour expliquer un refus d'activation. */
     Status statusFor(String email) {
         return db.read("read invitation status", connection -> {

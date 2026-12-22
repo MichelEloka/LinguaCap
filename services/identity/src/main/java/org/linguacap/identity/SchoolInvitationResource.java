@@ -161,17 +161,30 @@ public class SchoolInvitationResource {
      */
     private SchoolTeacherInvitation deliver(Account caller, Invitation invitation, String schoolName,
                                             InvitationStore.Row activation, boolean resent) {
+        // EVO-117 : message à l'image de l'école (nom, logo, couleur) ; sans elle, le nom suffit.
+        Map<String, String> brand = brand(invitation.schoolId(), schoolName);
         if (activation != null) {
             UUID userId = supabase.sendSchoolTeacher(activation.email(), activation.displayName(),
-                    activation.invitedUserId(), schoolName);
+                    activation.invitedUserId(), brand);
             invitations.markSent(activation.id(), userId, caller.id(), resent, accounts.requestId());
         } else if (invitation.teacherId() != null) {
-            Map<String, String> params = new LinkedHashMap<>();
+            Map<String, String> params = new LinkedHashMap<>(brand);
             params.put("school", schoolName == null ? "" : schoolName);
             params.put("principal", caller.displayName() == null ? "" : caller.displayName());
             mailer.send(Mailer.Kind.SCHOOL_TEACHER_INVITATION, invitation.teacherId(),
                     store.email(invitation.teacherId()), params, true);
         }
         return store.sent(invitation.id()).view(OffsetDateTime.now());
+    }
+
+    /** Nom, logo et couleur de l'école (EVO-117) ; à défaut (école illisible), son nom seul. */
+    private Map<String, String> brand(UUID schoolId, String schoolName) {
+        try {
+            Roster roster = schoolId == null || schools == null ? null : schools.roster(schoolId);
+            if (roster != null) return roster.school().brand();
+        } catch (RuntimeException unreadable) {
+            // Le message part quand même, avec le nom de l'école.
+        }
+        return Map.of("school", schoolName == null ? "" : schoolName);
     }
 }

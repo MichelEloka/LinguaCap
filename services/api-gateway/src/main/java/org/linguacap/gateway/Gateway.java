@@ -107,7 +107,7 @@ public class Gateway {
      * être relayée. Liste fermée, appelée à s'étendre avec de nouveaux états (EVO-050) sans changer la garde.
      */
     static final Set<String> RESTRICTED_ROUTES = Set.of("GET me", "GET me/deletion", "POST me/deletion", "POST me/deletion/cancel",
-            "GET me/export", "POST me/signup/withdraw", "POST me/reactivation");
+            "GET me/export", "POST me/signup/withdraw", "POST me/reactivation", "GET me/invitation");
     /**
      * Seule route relayée pour une session reconnue qui n'a pas encore de compte LinguaKarl (EVO-097, première connexion
      * avec Google) : terminer son inscription. La session est revérifiée auprès de Supabase et son adresse vérifiée part
@@ -515,6 +515,8 @@ public class Gateway {
                     || path.matches("tracking/learners/" + UUID_PATH)) return tracking;
             // Parcours multi-niveaux : langues, test de niveau, entraînement, parcours, contrats, ajouts et bibliothèque.
             if (path.equals("me/teacher")) return identity;
+            // EVO-117 : invitation qui a ouvert le compte (page d'activation à l'image d'une école, page d'attente).
+            if (path.equals("me/invitation")) return identity;
             if (path.equals("languages") || path.equals("catalogue/placement-tests")
                     || path.matches("catalogue/placement-tests/" + UUID_PATH)) return catalogue;
             if (path.equals("assessments/placements") || path.matches("assessments/placements/" + UUID_PATH)

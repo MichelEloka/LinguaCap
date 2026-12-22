@@ -470,6 +470,9 @@ class SchoolResourceTest {
     static final class FakeSupabase extends SupabaseInvites {
         @Override void requireConfigured() { }
         @Override UUID send(String email, String displayName, UUID knownUserId) { return UUID.randomUUID(); }
+        @Override UUID send(String email, String displayName, UUID knownUserId, java.util.Map<String, String> brand) {
+            return UUID.randomUUID();
+        }
     }
 
     private static InvitationResource invitations(World world, Account caller, FakeInvitations store) {

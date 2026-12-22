@@ -85,7 +85,12 @@ class SupabaseInvites {
      * Supabase refuse une nouvelle invitation : un lien de choix du mot de passe la remplace.
      */
     UUID send(String email, String displayName, UUID knownUserId) {
-        UUID userId = deliver(email, displayName, knownUserId, Purpose.INVITATION, false);
+        return send(email, displayName, knownUserId, Map.of());
+    }
+
+    /** brand (EVO-117) : image de l'école de l'invitation (school, schoolLogo, schoolColor), vide sinon. */
+    UUID send(String email, String displayName, UUID knownUserId, Map<String, String> brand) {
+        UUID userId = deliver(email, displayName, knownUserId, Purpose.INVITATION, false, brand);
         if (userId == null) {
             throw HttpError.conflict("Cette adresse a déjà un compte d’authentification : la personne peut se "
                     + "connecter, ou choisir un mot de passe avec « Mot de passe oublié ».");
@@ -129,8 +134,12 @@ class SupabaseInvites {
      * mêmes réponses que {@link #send} (409 si l'adresse a déjà un compte d'authentification inconnu de LinguaKarl).
      */
     UUID sendSchoolTeacher(String email, String displayName, UUID knownUserId, String schoolName) {
-        UUID userId = deliver(email, displayName, knownUserId, Purpose.SCHOOL_TEACHER, false,
-                Map.of("school", schoolName == null ? "" : schoolName));
+        return sendSchoolTeacher(email, displayName, knownUserId, Map.of("school", schoolName == null ? "" : schoolName));
+    }
+
+    /** brand (EVO-117) : nom, logo et couleur de l'école, pour un message à son image. */
+    UUID sendSchoolTeacher(String email, String displayName, UUID knownUserId, Map<String, String> brand) {
+        UUID userId = deliver(email, displayName, knownUserId, Purpose.SCHOOL_TEACHER, false, brand);
         if (userId == null) {
             throw HttpError.conflict("Cette adresse a déjà un compte d’authentification : la personne peut se "
                     + "connecter, ou choisir un mot de passe avec « Mot de passe oublié ».");

@@ -12,6 +12,16 @@
 .acc-brand { display: flex; flex-direction: column; gap: 2.5rem; min-width: 0; padding: clamp(1.5rem, 3.5vw, 2.5rem) clamp(1.5rem, 4.5vw, 4rem);
   background: var(--paper); border-right: 1px solid var(--line); }
 .acc-logo { align-self: flex-start; border-radius: var(--r-sm); }
+/* Invitation d'une école (EVO-117) : logo et nom de l'école en tête, « avec LinguaKlar », filet à la couleur de l'école. */
+.acc.is-school .acc-brand { box-shadow: inset 0 4px 0 var(--brand); }
+.acc-school { display: flex; align-items: center; gap: .9rem; min-width: 0; }
+.acc-school-logo, .acc-school-initial { flex-shrink: 0; width: 64px; height: 64px; border-radius: var(--r-md); }
+.acc-school-logo { object-fit: contain; background: var(--surface); border: 1px solid var(--line); }
+.acc-school-initial { display: grid; place-items: center; background: var(--brand); color: var(--on-ink); font-size: 1.75rem; font-weight: 700; }
+.acc-school-name { display: grid; gap: .3rem; min-width: 0; }
+.acc-school-name strong { overflow-wrap: anywhere; color: var(--ink); font-size: clamp(1.15rem, 1.8vw, 1.4rem); font-weight: 600; line-height: 1.2; }
+.acc-school-with { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-size: var(--text-sm); }
+.acc-school-with .lc-logo { height: auto; }
 .acc-pitch { max-width: 30rem; margin-top: auto; animation: lc-fade-up var(--t-slow) var(--ease) both; }
 .acc-kicker { display: flex; align-items: center; gap: .6rem; margin-bottom: 1.25rem; color: var(--muted); font-size: var(--text-xs); font-weight: 600;
   letter-spacing: .09em; text-transform: uppercase; }
@@ -105,6 +115,7 @@
   .acc-kicker { margin-bottom: .5rem; }
   .acc-pitch h2 { margin: 0; font-size: 1.35rem; }
   .acc-brand .acc-pitch :is(ul, ol), .acc-preview { display: none; }
+  .acc-school-logo, .acc-school-initial { width: 48px; height: 48px; font-size: 1.35rem; }
   .acc-panel { place-items: start center; padding: 2rem 1.25rem 2.5rem; }
 }
 

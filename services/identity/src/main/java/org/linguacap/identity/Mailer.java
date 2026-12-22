@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
@@ -249,9 +250,14 @@ class Mailer {
         String linkNote = "Ce lien est personnel et ne sert qu’une fois.";
         switch (kind) {
             case INVITATION -> {
-                subject = "Votre invitation à LinguaKarl";
-                paragraphs.add("Un compte LinguaKarl vous attend. Pour l’activer, confirmez votre adresse et choisissez "
-                        + "votre mot de passe.");
+                String school = params.getOrDefault("school", "").strip();
+                // EVO-117 : élève invité par un professeur dans son école, à l'image de l'école.
+                subject = school.isEmpty() ? "Votre invitation à LinguaKarl" : "« " + school + " » vous invite sur LinguaKlar";
+                paragraphs.add(school.isEmpty()
+                        ? "Un compte LinguaKarl vous attend. Pour l’activer, confirmez votre adresse et choisissez "
+                          + "votre mot de passe."
+                        : "« " + school + " » vous invite à apprendre l’allemand sur LinguaKlar. Votre compte d’élève vous "
+                          + "attend : pour l’activer, confirmez votre adresse et choisissez votre mot de passe.");
                 action = params.get("link");
                 actionLabel = "Activer mon compte";
                 notes.add(linkNote + " S’il ne fonctionne plus, demandez à la personne qui vous a invité de vous "
@@ -270,8 +276,9 @@ class Mailer {
                 subject = school.isBlank() ? "Une école vous invite sur LinguaKarl"
                         : "« " + school + " » vous invite sur LinguaKarl";
                 paragraphs.add((school.isBlank() ? "Le principal d’une école" : "Le principal de « " + school + " »")
-                        + " vous invite à y enseigner l’allemand sur LinguaKarl. Votre compte de professeur vous attend : "
-                        + "confirmez votre adresse et choisissez votre mot de passe, vous ferez aussitôt partie de l’école.");
+                        + " vous invite à y enseigner l’allemand sur LinguaKlar. Votre compte de professeur vous attend : "
+                        + "confirmez votre adresse et choisissez votre mot de passe ; vous ferez partie de l’école dès que "
+                        + "l’équipe LinguaKlar aura validé votre compte.");
                 action = params.get("link");
                 actionLabel = "Activer mon compte";
                 notes.add(linkNote + " S’il ne fonctionne plus, demandez au principal de l’école de vous renvoyer "
@@ -468,6 +475,9 @@ class Mailer {
         if (action != null) text.append(actionLabel).append(" : ").append(action).append("\n\n");
         for (String note : notes) text.append(note).append("\n\n");
         text.append("L’équipe LinguaKarl\n\n—\n").append(footer).append('\n');
+        // EVO-117 : invitation d'une école, à son image (logo ou nom, « avec LinguaKlar », couleur de l'école).
+        SchoolBrand brand = SchoolBrand.of(kind, params);
+        if (brand != null) text.insert(0, "« " + brand.name() + " » avec LinguaKlar\n\n");
 
         // Charte « Cahier » : papier, encre, accent vert sapin ; le logo complet en tête (texte de secours « LinguaKarl »).
         StringBuilder html = new StringBuilder("""
@@ -475,18 +485,23 @@ class Mailer {
                 .append(escape(subject)).append("""
                 </title></head><body style="margin:0;padding:24px;background:#f4f2ec;font-family:Arial,Helvetica,sans-serif;\
                 color:#1d1c1a"><div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2ded4;\
-                border-radius:8px;padding:28px"><p style="margin:0 0 22px"><img src=\"""")
-                .append(escape(appUrl)).append("""
-                /brand/linguakarl-wordmark.png" alt="LinguaKarl" width="140" height="35" style="display:block;border:0;\
-                font-size:18px;font-weight:bold;color:#1d1c1a"></p><p style="margin:0 0 14px">""")
-                .append(escape(greeting)).append("</p>");
+                border-radius:8px;padding:28px">""");
+        if (brand != null) {
+            html.append(brand.header(appUrl));
+        } else {
+            html.append("<p style=\"margin:0 0 22px\"><img src=\"").append(escape(appUrl)).append("""
+                    /brand/linguakarl-wordmark.png" alt="LinguaKarl" width="140" height="35" style="display:block;border:0;\
+                    font-size:18px;font-weight:bold;color:#1d1c1a"></p>""");
+        }
+        html.append("<p style=\"margin:0 0 14px\">").append(escape(greeting)).append("</p>");
         for (String paragraph : paragraphs) {
             html.append("<p style=\"margin:0 0 14px;line-height:1.5\">").append(escape(paragraph).replace("\n", "<br>"))
                     .append("</p>");
         }
         if (action != null) {
             html.append("<p style=\"margin:22px 0\"><a href=\"").append(escape(action))
-                    .append("\" style=\"display:inline-block;background:#1f5b47;color:#ffffff;text-decoration:none;"
+                    .append("\" style=\"display:inline-block;background:").append(brand == null ? "#1f5b47" : brand.accent())
+                    .append(";color:#ffffff;text-decoration:none;"
                             + "padding:12px 20px;border-radius:6px;font-weight:bold\">").append(escape(actionLabel))
                     .append("</a></p>");
         }
@@ -497,6 +512,45 @@ class Mailer {
         html.append("<p style=\"margin:0 0 14px\">L’équipe LinguaKarl</p><p style=\"margin:24px 0 0;font-size:12px;"
                 + "color:#6b675e\">").append(escape(footer)).append("</p></div></body></html>");
         return new Message(subject, text.toString(), html.toString());
+    }
+
+    /**
+     * Image d'une école dans un courriel d'invitation (EVO-117) : params school (nom, requis), schoolLogo (adresse
+     * publique https, facultative : sans elle, l'initiale de l'école sur sa couleur) et schoolColor (couleur de la palette
+     * des écoles ; inconnue ou absente : vert sapin de LinguaKlar). Accent : teinte de la palette, texte blanc lisible
+     * (contraste AA vérifié avec palettes.css).
+     */
+    record SchoolBrand(String name, String logoUrl, String accent) {
+        static final Set<Kind> KINDS = Set.of(Kind.INVITATION, Kind.SCHOOL_TEACHER_ACCOUNT, Kind.SCHOOL_TEACHER_INVITATION,
+                Kind.SCHOOL_TEACHER_REMINDER);
+        static final Map<String, String> ACCENTS = Map.of("sapin", "#1f5b47", "marine", "#1d4f8b", "petrole", "#0f5f6b",
+                "violet", "#5a3d8f", "bordeaux", "#8c2a3c", "framboise", "#9b2c64", "terracotta", "#9c3f1e",
+                "ardoise", "#3e4a5d");
+
+        static SchoolBrand of(Kind kind, Map<String, String> params) {
+            String name = params.getOrDefault("school", "").strip();
+            if (!KINDS.contains(kind) || name.isEmpty() || name.length() > 80) return null;
+            String logo = params.getOrDefault("schoolLogo", "").strip();
+            boolean usable = logo.startsWith("https://") && logo.length() <= 2048 && logo.chars().noneMatch(Character::isWhitespace);
+            return new SchoolBrand(name, usable ? logo : null,
+                    ACCENTS.getOrDefault(params.getOrDefault("schoolColor", "sapin"), "#1f5b47"));
+        }
+
+        /** En-tête : logo (ou initiale sur la couleur), nom de l'école, puis « avec LinguaKlar » et le petit logo. */
+        String header(String appUrl) {
+            String mark = logoUrl != null
+                    ? "<img src=\"" + escape(logoUrl) + "\" alt=\"" + escape(name) + "\" width=\"56\" height=\"56\" "
+                      + "style=\"display:block;border:0;border-radius:8px;object-fit:contain;background:#ffffff\">"
+                    : "<span style=\"display:inline-block;width:56px;height:56px;line-height:56px;border-radius:8px;"
+                      + "background:" + accent + ";color:#ffffff;font-size:26px;font-weight:bold;text-align:center\">"
+                      + escape(name.substring(0, 1).toUpperCase(Locale.FRENCH)) + "</span>";
+            return "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 22px;border-collapse:"
+                    + "collapse\"><tr><td style=\"vertical-align:middle;padding:0 14px 0 0\">" + mark + "</td>"
+                    + "<td style=\"vertical-align:middle\"><strong style=\"display:block;font-size:19px;color:#1d1c1a\">"
+                    + escape(name) + "</strong><span style=\"display:block;margin-top:4px;font-size:13px;color:#6b675e\">"
+                    + "avec <img src=\"" + escape(appUrl) + "/brand/linguakarl-wordmark.png\" alt=\"LinguaKlar\" "
+                    + "width=\"80\" height=\"20\" style=\"vertical-align:middle;border:0\"></span></td></tr></table>";
+        }
     }
 
     static String escape(String value) {

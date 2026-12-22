@@ -11649,5 +11649,17 @@
  "Ce compte de test est ouvert.": "This test account is open.",
  "Votre élève peut commencer son parcours.": "Your learner can start their learning path.",
  "La personne a retiré sa demande : son compte a été effacé.": "The person withdrew their request: their account was erased.",
- "L’équipe LinguaKlar n’a pas ouvert ce compte : ses informations ont été effacées.": "The LinguaKlar team did not open this account: its information was erased."
+ "L’équipe LinguaKlar n’a pas ouvert ce compte : ses informations ont été effacées.": "The LinguaKlar team did not open this account: its information was erased.",
+ "Logo de {0}": "{0} logo",
+ "avec": "with",
+ "« {0} » vous invite à y enseigner l’allemand.": "“{0}” invites you to teach German there.",
+ "« {0} » vous invite à apprendre l’allemand.": "“{0}” invites you to learn German.",
+ "Vos élèves et leurs progrès au même endroit": "Your learners and their progress in one place",
+ "Des parcours prêts à suivre, que vous adaptez": "Ready-made learning paths that you adapt",
+ "Les corrections et les messages de vos élèves": "Your learners’ corrections and messages",
+ "Des leçons et des exercices corrigés": "Lessons and corrected exercises",
+ "Le suivi de votre professeur et de votre école": "Support from your teacher and your school",
+ "Bienvenue dans « {0} » ! Choisissez le mot de passe qui protégera votre espace : {1}.": "Welcome to “{0}”! Choose the password that will protect your space: {1}.",
+ "Aucune invitation n’a ouvert ce compte.": "No invitation opened this account.",
+ "Les comptes invités par un professeur, une école, un élève ou un testeur attendent toujours votre validation.": "Accounts invited by a teacher, a school, a learner or a tester always await your approval."
 }

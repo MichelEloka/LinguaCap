@@ -613,6 +613,19 @@
       "condition": "Empreinte activée sur l’appareil"
     },
     {
+      "id": "common.connexion.invitation-ecole",
+      "area": "connexion",
+      "title": "Activer un compte invité par une école, à son image",
+      "where": "/activer-compte?as=invitation-attente",
+      "steps": [
+        "Ouvrir le lien d’une invitation envoyée par une école (élève invité par un professeur de l’école, ou professeur invité par le principal).",
+        "Regarder le haut de la page, puis la page sur téléphone et en thème sombre.",
+        "Recommencer avec une école qui a un logo, puis avec une école sans logo."
+      ],
+      "expected": "Le logo de l’école (ou son initiale sur sa couleur s’il n’y a pas de logo) et son nom passent en tête, avec « avec LinguaKlar » ; la page prend la couleur de l’école (vert de LinguaKlar si elle n’en a pas choisi). Une invitation hors école garde l’image de LinguaKlar.",
+      "condition": "Une invitation envoyée par une école (simulateur : Inès Bernard, École des Tilleuls, sans logo)"
+    },
+    {
       "id": "common.inscription.activer-compte",
       "area": "inscription",
       "title": "Activer son compte depuis l’e-mail d’invitation",

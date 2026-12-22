@@ -131,6 +131,15 @@ final class SchoolRules {
             return AccountRules.validPhotoUrl(logoUrl) ? logoUrl : null;
         }
 
+        /** Image de l'école pour un courriel d'invitation (EVO-117, voir Mailer.SchoolBrand) : nom, logo, couleur. */
+        java.util.Map<String, String> brand() {
+            java.util.Map<String, String> brand = new java.util.HashMap<>();
+            brand.put("school", name == null ? "" : name);
+            if (logo() != null) brand.put("schoolLogo", logo());
+            brand.put("schoolColor", color == null ? DEFAULT_COLOR : color);
+            return brand;
+        }
+
         boolean deleted() {
             return deletedAt != null;
         }

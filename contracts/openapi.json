@@ -3305,6 +3305,34 @@
         }
       }
     },
+    "/me/invitation": {
+      "get": {
+        "operationId": "getMyInvitation",
+        "summary": "Invitation qui a ouvert le compte (EVO-117)",
+        "description": "Rôle, auteur et, pour une invitation d’école, l’école à l’image de laquelle s’affiche la page d’activation (nom, logo, couleur). Permise en état restreint (compte invité en attente de validation, EVO-134). 404 si le compte n’a pas été ouvert par une invitation.",
+        "responses": {
+          "200": {
+            "description": "Invitation du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationOrigin"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/me/teacher/leave": {
       "post": {
         "operationId": "leaveMyTeacher",
@@ -42514,6 +42542,88 @@
           }
         },
         "description": "EVO-134 : auteur de l’invitation d’un compte invité qui attend la validation de l’administration."
+      },
+      "InvitationSchool": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "logoUrl",
+          "color"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Logo de l’école (adresse publique) ; null : son nom et son initiale."
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "sapin",
+              "marine",
+              "petrole",
+              "violet",
+              "bordeaux",
+              "framboise",
+              "terracotta",
+              "ardoise"
+            ],
+            "description": "Couleur principale de l’école ; sapin : thème LinguaKlar par défaut."
+          }
+        },
+        "description": "EVO-117 : école à l’image de laquelle s’affichent la page d’activation et le courriel d’invitation."
+      },
+      "InvitationOrigin": {
+        "type": "object",
+        "required": [
+          "role",
+          "inviterName",
+          "school",
+          "awaitingApproval"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "teacher",
+              "learner",
+              "staff",
+              "follower"
+            ]
+          },
+          "inviterName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Auteur de l’invitation (« L’équipe LinguaKlar » pour le supra administrateur)."
+          },
+          "school": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InvitationSchool"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Invitation d’une école (élève ou professeur) ; null sinon, ou si l’école est supprimée ou suspendue."
+          },
+          "awaitingApproval": {
+            "type": "boolean",
+            "description": "EVO-134 : le compte attend la validation de l’administration."
+          }
+        }
       }
     }
   }

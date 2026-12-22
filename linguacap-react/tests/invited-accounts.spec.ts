@@ -13,8 +13,8 @@ const horizontalOverflow = (page: Page) => page.evaluate(() => document.document
 test('compte invité en attente : la page dit qui a invité et ce qui s’ouvrira, sans rien de l’espace', async ({ page }) => {
   await page.goto('/espace?as=invitation-attente&reset=1');
   await expect(page.getByRole('heading', { name: 'Votre compte attend la validation de l’équipe', level: 1 })).toBeVisible(FIRST_LOAD);
-  await expect(page.getByText('Invité par le professeur Marie Weber')).toBeVisible();
-  await expect(page.getByText('Dès la validation, votre parcours commencera avec votre professeur Marie Weber.')).toBeVisible();
+  await expect(page.getByText('Invité par l’école « École des Tilleuls » (Marie Weber)')).toBeVisible();
+  await expect(page.getByText('Dès la validation, vous ferez partie de l’école « École des Tilleuls ».')).toBeVisible();
   await expect(page.getByText('Validation de votre compte par l’équipe')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Sections de l’application' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Retirer ma demande' })).toBeVisible();
@@ -28,7 +28,7 @@ test('administration : comptes invités dans les demandes, validation sans choix
   await page.goto('/espace/utilisateurs?onglet=demandes&as=admin&reset=1');
   const ines = page.getByRole('button', { name: 'Examiner la demande de Inès Bernard' });
   await expect(ines).toBeVisible(FIRST_LOAD);
-  await expect(ines).toContainText('Invité par le professeur Marie Weber');
+  await expect(ines).toContainText('Invité par l’école « École des Tilleuls » (Marie Weber)');
   await expect(ines).toContainText('Invitation');
   await expect(page.getByRole('button', { name: 'Examiner la demande de Sophie Durand' })).toContainText('Invité par l’élève Nora Lefèvre');
 
@@ -38,7 +38,7 @@ test('administration : comptes invités dans les demandes, validation sans choix
   await expect(sheet.getByText('Vérifiée par le lien d’invitation')).toBeVisible();
   await expect(sheet.getByText('Textes à accepter')).toBeVisible();
   await expect(sheet.getByRole('radio', { name: 'Avec un professeur' })).toHaveCount(0);
-  await expect(sheet.getByText('Le compte s’ouvre et l’élève est rattaché au professeur qui l’a invité. Le professeur est prévenu.')).toBeVisible();
+  await expect(sheet.getByText('Le compte s’ouvre et l’élève entre dans l’école, avec le professeur qui l’a invité. L’école est prévenue.')).toBeVisible();
   await sheet.getByRole('button', { name: 'Valider le compte' }).click();
   await expect(page.getByText('Compte de Inès Bernard validé : il est ouvert.')).toBeVisible();
   await expect(ines).toHaveCount(0);

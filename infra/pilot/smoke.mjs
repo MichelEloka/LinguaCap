@@ -5626,6 +5626,14 @@ const v6School = async (principal, label) => {
   assert.ok(Date.parse(fresh.expiresAt) > Date.now() + 13 * 86_400_000, 'Invitation valable 14 jours');
   assert.equal((await invite(freshEmail, 'Professeur invité', 409)).message, 'Une invitation est déjà en attente pour cette adresse.');
   const freshToken = await followInvitation(freshEmail);
+  // EVO-117 : la page d'activation lit l'école de l'invitation (nom, logo, couleur), même en attente de validation ; un
+  // compte qui n'a pas été ouvert par une invitation n'en a pas (404).
+  localSql(local.container, `update identity.schools set color = 'marine', logo_url = null where id = '${school.id}';`);
+  const freshOrigin = await api('/me/invitation', freshToken);
+  assert.deepEqual([freshOrigin.role, freshOrigin.school?.id, freshOrigin.school?.name, freshOrigin.school?.color,
+    freshOrigin.school?.logoUrl, freshOrigin.awaitingApproval], ['teacher', school.id, school.name, 'marine', null, true],
+  'EVO-117 : activation à l’image de l’école (sans logo : son nom et son initiale)');
+  await api('/me/invitation', otherTeacher.token, { status: 404 });
   const freshWaiting = await api('/me', freshToken);
   assert.deepEqual([freshWaiting.access?.state, freshWaiting.access?.signup?.invitedBy?.kind, freshWaiting.school ?? null],
     ['pending_approval', 'school', null], 'Professeur invité par l’école : en attente de validation, hors de l’école');

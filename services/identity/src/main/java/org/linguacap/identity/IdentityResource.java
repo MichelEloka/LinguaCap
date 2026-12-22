@@ -39,6 +39,7 @@ public class IdentityResource {
     @Inject MinorStore minors;
     @Inject CertificateStore certificates;
     @Inject InvitationReviewStore reviews;
+    @Inject InvitationStore invitations;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
     String openLanguages;
@@ -249,6 +250,20 @@ public class IdentityResource {
         } catch (JsonProcessingException error) {
             throw HttpError.badRequest("Vérifiez les réponses du questionnaire.");
         }
+    }
+
+    /**
+     * Invitation qui a ouvert le compte de l'appelant (EVO-117) : rôle, auteur et, pour une invitation d'école, l'école à
+     * l'image de laquelle la page d'activation s'affiche (nom, logo, couleur). Permise en état restreint (compte invité
+     * en attente de validation, EVO-134). 404 si le compte n'a pas été ouvert par une invitation.
+     */
+    @GET
+    @Path("/me/invitation")
+    public InvitationOrigin invitation() {
+        Account caller = accounts.currentAnyAccess();
+        InvitationOrigin origin = invitations == null ? null : invitations.originOf(caller.id());
+        if (origin == null) throw HttpError.notFound("Aucune invitation n’a ouvert ce compte.");
+        return origin;
     }
 
     /** Professeur référent de l'élève connecté, ou null pour un élève autonome. */
@@ -502,6 +517,18 @@ public class IdentityResource {
 
     /** since : date de la désactivation. */
     public record DeactivationAccess(String since) {}
+
+    /**
+     * Invitation qui a ouvert le compte (EVO-117) : role du compte, inviterName (auteur ; « L'équipe LinguaKlar » pour le
+     * supra administrateur), school (invitation d'une école : son image), awaitingApproval (EVO-134).
+     */
+    public record InvitationOrigin(String role, String inviterName, InvitationSchool school, boolean awaitingApproval) {}
+
+    /**
+     * École d'une invitation (EVO-117) : nom, logo (adresse publique, ou null : initiale sur la couleur) et couleur
+     * principale (sapin, marine, petrole, violet, bordeaux, framboise, terracotta ou ardoise ; sapin : thème LinguaKlar).
+     */
+    public record InvitationSchool(UUID id, String name, String logoUrl, String color) {}
 
     /**
      * role : rôle demandé (learner ou teacher ; follower pour un suiveur invité) ; submittedAt : date de la demande ;

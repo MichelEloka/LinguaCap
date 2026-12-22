@@ -31,6 +31,7 @@ import {
   conflict, extensionState, fixedId, forbidden, HttpError, IDS, invalid, mockAccounts, newId, notFound, now, state, userById, UUID,
   type Context, type Json, type Route, type UserRec,
 } from './mock-api';
+import { schoolData, TILLEULS_ID } from './mock-school-data';
 
 /** Jeton anti-robot accepté par le simulateur (celui du widget simulé, `MOCK_CAPTCHA_TOKEN` de Turnstile.tsx). */
 const MOCK_CAPTCHA = 'simulateur-anti-robot';
@@ -56,6 +57,8 @@ interface SignupRec {
   accessOpened?: boolean; source?: 'email' | 'google' | 'invitation';
   /** Compte invité (EVO-134) : qui a invité, professeur référent prévu par l'invitation (appliqué à la validation). */
   invitedBy?: InvitedByRec | null; plannedTeacherId?: string | null;
+  /** École de l'invitation (EVO-117 : page d'activation à son image ; l'élève y entre à la validation). */
+  plannedSchoolId?: string | null;
 }
 interface DeletionRec {
   id: string; userId: string; displayName: string; role: UserRec['role']; requestedBy: 'self' | 'admin'; requestedByName: string | null;
@@ -80,7 +83,7 @@ const ACCOUNT_IDS = {
   camille: fixedId(0xa01), paul: fixedId(0xa02), theo: fixedId(0xa03), erased: fixedId(0xa04),
   signupCamille: fixedId(0xa11), signupPaul: fixedId(0xa12), signupEmma: fixedId(0xa13), signupLucas: fixedId(0xa14),
   deletionTheo: fixedId(0xa21), deletionDone: fixedId(0xa22),
-  /** EVO-134 : Inès Bernard, élève invitée par Marie Weber ; Sophie Durand, suiveuse invitée par Nora. */
+  /** EVO-134 : Inès Bernard, élève invitée par Marie Weber dans l'École des Tilleuls ; Sophie Durand, suiveuse invitée par Nora. */
   ines: fixedId(0xa05), sophie: fixedId(0xa06), reviewInes: fixedId(0xa15), reviewSophie: fixedId(0xa16),
 };
 /** Professeure et élève du scénario commun (mock-api.ts) qui ont invité les comptes à valider (EVO-134). */
@@ -126,8 +129,8 @@ function seedAccounts(): AccountData {
       { id: ACCOUNT_IDS.reviewInes, email: 'ines.bernard@exemple.fr', displayName: 'Inès Bernard', role: 'learner', languageId: 'de', languages: [],
         motivation: '', link: null, termsVersion: '', privacyVersion: '', acceptedAt: '', status: 'awaiting_approval', userId: ACCOUNT_IDS.ines,
         emailVerifiedAt: ago(1, 2), decidedBy: null, decidedAt: null, decisionNote: null, createdAt: ago(1, 2), source: 'invitation',
-        invitedBy: { id: WEBER, name: 'Marie Weber', role: 'teacher', kind: 'teacher', schoolName: null, learnerName: null,
-          text: 'Invité par le professeur Marie Weber' }, plannedTeacherId: WEBER },
+        invitedBy: { id: WEBER, name: 'Marie Weber', role: 'teacher', kind: 'school', schoolName: 'École des Tilleuls', learnerName: null,
+          text: 'Invité par l’école « École des Tilleuls » (Marie Weber)' }, plannedTeacherId: WEBER, plannedSchoolId: TILLEULS_ID },
       { id: ACCOUNT_IDS.reviewSophie, email: 'sophie.durand@exemple.fr', displayName: 'Sophie Durand', role: 'follower', languageId: null, languages: [],
         motivation: '', link: null, termsVersion: '', privacyVersion: '', acceptedAt: '', status: 'awaiting_approval', userId: ACCOUNT_IDS.sophie,
         emailVerifiedAt: ago(0, 5), decidedBy: null, decidedAt: null, decisionNote: null, createdAt: ago(0, 5), source: 'invitation',
@@ -456,6 +459,12 @@ async function approve({ actor, params, body, request }: Context) {
   if (signup.source === 'invitation') {
     if (body.teacherId !== undefined && body.teacherId !== null) throw invalid('Le professeur d’un compte invité est celui de son invitation.');
     user.teacherId = signup.plannedTeacherId ?? null;
+    // École de l'invitation : l'élève y entre, son référent restant l'invitant.
+    const school = signup.plannedSchoolId ? schoolData().schools.find((item) => item.id === signup.plannedSchoolId) : undefined;
+    if (school && !school.members.some((member) => member.profileId === user.id)) {
+      school.members.push({ profileId: user.id, name: user.displayName, role: signup.role === 'teacher' ? 'teacher' : 'learner',
+        status: 'active', requestedAt: null, joinedAt: now(), message: '', referentId: signup.plannedTeacherId ?? null });
+    }
   } else if (body.teacherId !== undefined && body.teacherId !== null) {
     const teacher = typeof body.teacherId === 'string' ? userById(body.teacherId) : undefined;
     if (signup.role !== 'learner' || !teacher || teacher.role !== 'teacher' || teacher.status !== 'active') throw invalid('Professeur référent invalide.');
@@ -591,6 +600,14 @@ export function routes(): Route[] {
       return { ...profile, access: accessOf(actor), termsPending: termsPendingOf(actor) };
     }],
     ['POST', /^\/me\/signup\/withdraw$/, withdraw],
+    // EVO-117 : invitation qui a ouvert le compte (page d'activation à l'image de l'école, permise en état restreint).
+    ['GET', /^\/me\/invitation$/, ({ actor }) => {
+      const signup = data().signups.find((item) => item.userId === actor.id && item.source === 'invitation');
+      if (!signup) throw notFound('Aucune invitation n’a ouvert ce compte.');
+      const school = signup.plannedSchoolId ? schoolData().schools.find((item) => item.id === signup.plannedSchoolId && item.status === 'active') : undefined;
+      return { role: signup.role, inviterName: signup.invitedBy?.name ?? null, awaitingApproval: signup.status === 'awaiting_approval',
+        school: school ? { id: school.id, name: school.name, logoUrl: school.logoUrl, color: school.color } : null };
+    }],
     ['POST', /^\/me\/terms$/, acceptTerms],
     ['GET', /^\/me\/deletion$/, ({ actor }) => {
       const deletion = openDeletionOf(actor.id);

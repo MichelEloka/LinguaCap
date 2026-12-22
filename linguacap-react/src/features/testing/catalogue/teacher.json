@@ -1569,6 +1569,19 @@
       "condition": "Professeur membre d’une école"
     },
     {
+      "id": "teacher.ecole.courriel-invitation",
+      "area": "ecole",
+      "title": "Courriel d’invitation à l’image de l’école",
+      "where": "/espace/ecole",
+      "steps": [
+        "Comme principal, régler la couleur et le logo de l’école dans ses réglages.",
+        "Inviter un professeur à une adresse inconnue, puis inviter un élève dans l’école depuis « Inviter ».",
+        "Ouvrir les deux courriels reçus."
+      ],
+      "expected": "Chaque courriel montre en tête le logo de l’école (ou son initiale), son nom et « avec LinguaKlar » ; le bouton prend la couleur de l’école. Sans logo, l’initiale apparaît à la place.",
+      "condition": "Être principal d’une école ; envoi des courriels configuré"
+    },
+    {
       "id": "teacher.ressources.liste",
       "area": "ressources",
       "title": "Parcourir et filtrer ses ressources",
