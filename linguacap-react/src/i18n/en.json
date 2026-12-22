@@ -13451,5 +13451,12 @@
  "certificats de langue à vérifier": "language certificates to check",
  "Un professeur attend la vérification de son certificat.": "A teacher is waiting for their certificate to be checked.",
  "Nouvelle demande pour devenir professeur": "New request to become a teacher",
- "Ouvrez les demandes pour l’accepter ou la refuser.": "Open the requests to accept or decline it."
+ "Ouvrez les demandes pour l’accepter ou la refuser.": "Open the requests to accept or decline it.",
+ "Rencontres en visio, notifications de tout ce qui vous attend, nouveautés à chaque mise à jour": "Video meetings, notifications for everything waiting for you, what’s new with every update",
+ "Textes juridiques du 24 décembre 2026 (rencontres en visio facultatives), à accepter une fois.": "Legal texts of 24 December 2026 (optional video meetings), to be accepted once.",
+ "Rencontres en visio avec votre professeur, facultatives mais recommandées : proposez une première rencontre et un rythme, déplacez ou annulez une rencontre, et rejoignez-la d’un clic depuis « Rencontres ».": "Video meetings with your teacher, optional but recommended: propose a first meeting and a schedule, move or cancel a meeting, and join it in one click from “Meetings”.",
+ "Un rappel la veille et quelques minutes avant chaque rencontre ; après la rencontre, lisez le compte rendu de votre professeur.": "A reminder the day before and a few minutes before each meeting; after the meeting, read your teacher’s short report.",
+ "Rencontres en visio avec vos élèves : proposez un rythme, collez le lien de votre réunion (Google Meet, Zoom, Teams…), suivez votre agenda, puis notez la présence et un court compte rendu.": "Video meetings with your learners: propose a schedule, paste your meeting link (Google Meet, Zoom, Teams…), follow your agenda, then record attendance and a short report.",
+ "Pour un élève de moins de 15 ans : le nombre de rencontres en visio tenues avec son professeur et le dernier compte rendu.": "For a learner under 15: the number of video meetings held with their teacher and the latest report.",
+ "Nouvelles fiches de test : rencontres en visio, notifications sur l’appareil et nouveautés de chaque mise à jour.": "New test sheets: video meetings, device notifications and what’s new with every update."
 }

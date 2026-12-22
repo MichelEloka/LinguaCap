@@ -39,21 +39,24 @@ export const audienceTitles: Record<ReleaseAudience, string> = {
 };
 
 export const releaseNotes: ReleaseNote[] = [
-  // Prochaine mise en production (EVO-138, EVO-139) : étiquette et date à confirmer le jour de la mise en production.
   {
-    version: 'v2026.12.23.1',
-    date: '2026-12-23',
-    title: 'Notifications de tout ce qui vous attend, nouveautés à chaque mise à jour',
+    version: 'v2026.12.22.4',
+    date: '2026-12-22',
+    title: 'Rencontres en visio, notifications de tout ce qui vous attend, nouveautés à chaque mise à jour',
     notes: {
       all: [
+        'Textes juridiques du 24 décembre 2026 (rencontres en visio facultatives), à accepter une fois.',
         'Ce qui s’affiche dans LinguaKlar arrive aussi en notification sur votre appareil quand vous n’êtes pas sur l’appli, regroupé pour ne pas vous déranger.',
         'Chaque mise à jour présente ses nouveautés selon votre profil ; retrouvez-les toutes dans « Nouveautés ».',
       ],
       learner: [
+        'Rencontres en visio avec votre professeur, facultatives mais recommandées : proposez une première rencontre et un rythme, déplacez ou annulez une rencontre, et rejoignez-la d’un clic depuis « Rencontres ».',
+        'Un rappel la veille et quelques minutes avant chaque rencontre ; après la rencontre, lisez le compte rendu de votre professeur.',
         'En notification aussi : les messages de vos groupes, le début d’un quiz en direct dans votre classe ou votre école, un contrat à accepter et les exercices ou séquences du Ciné-club proposés par votre professeur.',
         'Masquez « Jeux et défis » dans vos réglages de notifications pour ne plus être prévenu des défis ni des quiz en direct.',
       ],
       teacher: [
+        'Rencontres en visio avec vos élèves : proposez un rythme, collez le lien de votre réunion (Google Meet, Zoom, Teams…), suivez votre agenda, puis notez la présence et un court compte rendu.',
         'En notification aussi : les copies et productions à corriger, les contrats à décider et les messages de vos groupes.',
       ],
       school: [
@@ -62,8 +65,11 @@ export const releaseNotes: ReleaseNote[] = [
       admin: [
         'Chaque nouvel élément à traiter arrive en notification, selon vos droits : inscriptions, signalements, retours des testeurs, avis, pièces d’identité, certificats de langue, copies d’examen de passage, demandes pour devenir professeur, suppressions de compte, élèves de moins de 15 ans sans suiveur.',
       ],
+      follower: [
+        'Pour un élève de moins de 15 ans : le nombre de rencontres en visio tenues avec son professeur et le dernier compte rendu.',
+      ],
       tester: [
-        'Nouvelles fiches de test : notifications sur l’appareil et nouveautés de chaque mise à jour.',
+        'Nouvelles fiches de test : rencontres en visio, notifications sur l’appareil et nouveautés de chaque mise à jour.',
       ],
     },
   },
