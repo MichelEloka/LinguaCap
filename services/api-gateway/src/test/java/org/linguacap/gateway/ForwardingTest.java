@@ -1416,4 +1416,16 @@ class ForwardingTest {
         authorized().when().get("/api/v1/help?learnerId=" + USER_ID).then().statusCode(400);
         nothingRelayed("aide d’un autre compte");
     }
+
+    /** EVO-127 : « Plus tard » et « Ne plus demander pour ceci » relayés à Suivi ; jamais en lecture. */
+    @Test
+    void leChoixSurUneDemandeDAvisEstRelayeASuivi() {
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body("{\"promptKey\":\"session:2026-12-22\",\"choice\":\"never\"}")
+                .when().post("/api/v1/feedback/prompts/dismiss").then().statusCode(200).body("method", equalTo("POST"));
+        assertNull(Stub.HEADERS.get("/v1/feedback/prompts/dismiss").get("authorization"));
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/feedback/prompts/dismiss").then().statusCode(404);
+        nothingRelayed("lecture d’une route d’écriture");
+    }
 }

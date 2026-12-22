@@ -29,15 +29,21 @@ export const busyRoutes: readonly RegExp[] = [
 
 export const isBusyRoute = (pathname: string) => busyRoutes.some((pattern) => pattern.test(pathname));
 
-/** Clé qui laisse un parcours automatisé (tests, recette) voir les bulles : `localStorage['linguacap-bulles'] = '1'`. */
+/**
+ * Clé qui laisse un parcours automatisé (tests, recette) voir les bulles : `localStorage['linguacap-bulles']` vaut `1`
+ * (toutes), `aide` (aide contextuelle seulement) ou `avis` (demandes d'avis seulement).
+ */
 export const AUTOMATED_OPT_IN = 'linguacap-bulles';
 /**
  * Navigateur piloté (Playwright : `navigator.webdriver`) : pas de bulle flottante, pour ne couvrir aucun bouton des
  * parcours automatisés, sauf s'ils la demandent (`AUTOMATED_OPT_IN`).
  */
-export function automatedBrowser(): boolean {
+export function automatedBrowser(kind: 'aide' | 'avis'): boolean {
   if (typeof navigator === 'undefined' || !navigator.webdriver) return false;
-  try { return window.localStorage.getItem(AUTOMATED_OPT_IN) !== '1'; } catch { return true; }
+  try {
+    const value = window.localStorage.getItem(AUTOMATED_OPT_IN);
+    return value !== '1' && value !== kind;
+  } catch { return true; }
 }
 
 const BUSY_ATTRIBUTE = 'data-lc-busy';
@@ -96,17 +102,23 @@ export function useCalmMoment(pathname: string, delayMs: number, enabled = true)
 // ——— Une seule bulle à la fois ———
 
 let owner: string | null = null;
+/** Bulle refermée : la suivante attend un peu, pour ne pas enchaîner deux bulles sur le même écran. */
+let releasedBy: { name: string; at: number } | null = null;
+const BETWEEN_BUBBLES_MS = 90_000;
 const ownerListeners = new Set<() => void>();
-/** Prend la place de la bulle ; faux si une autre bulle est déjà affichée. */
+/** Prend la place de la bulle ; faux si une autre bulle est affichée ou vient de se refermer. */
 export function claimBubble(name: string): boolean {
   if (owner && owner !== name) return false;
+  if (!owner && releasedBy && releasedBy.name !== name && Date.now() - releasedBy.at < BETWEEN_BUBBLES_MS) return false;
   owner = name;
   ownerListeners.forEach((listener) => listener());
   return true;
 }
-export function releaseBubble(name: string) {
+/** Rend la place ; `shown` faux : rien n'a été montré (la bulle suivante n'attend pas). */
+export function releaseBubble(name: string, shown = true) {
   if (owner !== name) return;
   owner = null;
+  if (shown) releasedBy = { name, at: Date.now() };
   ownerListeners.forEach((listener) => listener());
 }
 export const bubbleOwner = () => owner;

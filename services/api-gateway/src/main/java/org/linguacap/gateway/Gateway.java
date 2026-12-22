@@ -660,7 +660,9 @@ public class Gateway {
             // EVO-048 : signalements et leur traitement.
             if (path.equals("tests/ideas") || path.matches("tests/module-reviews/" + UUID_PATH + "/handle")) return tracking;
             // EVO-091 : avis, invitation à noter, note de recommandation ; réponse, « traité » et réouverture (administration).
+            // EVO-127 : « Plus tard » ou « Ne plus demander pour ceci » sur une demande d'avis facultative.
             if (path.equals("feedback") || path.equals("feedback/prompts") || path.equals("feedback/nps")
+                    || path.equals("feedback/prompts/dismiss")
                     || path.matches("feedback/" + UUID_PATH + "/(reply|handle|reopen)")) return tracking;
             if (path.equals("reports")
                     || path.matches("reports/" + UUID_PATH + "/(take|reply|note|resolve|reject|reopen|hide-message|read)")) {

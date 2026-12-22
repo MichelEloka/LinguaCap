@@ -114,9 +114,30 @@ public class FeedbackResource {
         Caller caller = directory.caller();
         String kind = FeedbackRules.promptKind(request == null ? null : request.targetKind());
         String ref = FeedbackRules.NPS.equals(kind) ? null : FeedbackRules.targetRef(kind, request.targetRef());
-        FeedbackStore.Decision decision = store.claim(caller.id(), caller.role(), kind, ref, OffsetDateTime.now(),
-                npsFirstDays);
-        return new PromptDecision(decision.ask(), decision.promptKey());
+        // EVO-127 : moment de la demande facultative (fin de module, de séance, de jeu, première utilisation).
+        String occasion = FeedbackRules.NPS.equals(kind) ? null : FeedbackRules.occasion(request.occasion());
+        if (FeedbackRules.NPS.equals(kind) && request.occasion() != null && !request.occasion().isBlank()) {
+            throw HttpError.badRequest("La note de recommandation n’a pas de moment.");
+        }
+        String game = FeedbackRules.NPS.equals(kind) ? null : FeedbackRules.game(occasion, kind, ref, request.game());
+        FeedbackStore.Decision decision = store.claim(caller.id(), caller.role(), kind, ref, occasion, game,
+                OffsetDateTime.now(), npsFirstDays);
+        return new PromptDecision(decision.ask(), decision.promptKey(), MessageResource.instant(decision.retryAfter()));
+    }
+
+    /**
+     * « Plus tard » (l'invitation revient dans trois jours ; une demande de fin de séance ou de jeu revient simplement un
+     * autre jour) ou « Ne plus demander pour ceci » (EVO-127) sur une invitation montrée au compte (404 sinon).
+     */
+    @POST
+    @Path("/prompts/dismiss")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public PromptDismissal dismiss(PromptDismissRequest request) {
+        Caller caller = directory.caller();
+        String key = FeedbackRules.existingKey(request == null ? null : request.promptKey());
+        String choice = FeedbackRules.dismissChoice(request.choice());
+        FeedbackStore.Dismissal dismissal = store.dismiss(caller.id(), key, choice, OffsetDateTime.now(), npsFirstDays);
+        return new PromptDismissal(dismissal.promptKey(), dismissal.choice(), MessageResource.instant(dismissal.retryAfter()));
     }
 
     /**
@@ -315,7 +336,12 @@ public class FeedbackResource {
     public record RatingRequest(String title, String levelCode, String languageId, String trackVersionId, Integer rating,
                                 List<String> reasons, String comment) {}
 
-    public record PromptRequest(String targetKind, String targetRef) {}
+    /** occasion et game : demandes facultatives (EVO-127), absents pour une invitation d'origine. */
+    public record PromptRequest(String targetKind, String targetRef, String occasion, String game) {}
+
+    public record PromptDismissRequest(String promptKey, String choice) {}
+
+    public record PromptDismissal(String promptKey, String choice, String retryAfter) {}
 
     public record NpsRequest(Integer score, String comment, String clientId) {}
 
@@ -339,7 +365,8 @@ public class FeedbackResource {
 
     public record MyFeedback(List<RatingView> ratings, List<FeedbackItem> items, NpsStatus nps) {}
 
-    public record PromptDecision(boolean ask, String promptKey) {}
+    /** retryAfter (EVO-127) : quand redemander (remise à plus tard, autre demande déjà faite ce jour-là), null sinon. */
+    public record PromptDecision(boolean ask, String promptKey, String retryAfter) {}
 
     public record NpsResponse(UUID id, int score, String comment, String createdAt) {}
 

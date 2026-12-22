@@ -181,7 +181,10 @@ public final class FeedbackKpis {
         int answered = 0;
         for (PromptFact prompt : prompts) {
             if (!filters.inPeriod(prompt.shownAt())) continue;
-            if (filters.targetKind() != null && !prompt.key().startsWith(filters.targetKind() + ":")) continue;
+            // EVO-127 : les demandes de fin de séance et de fin de jeu notent une fonctionnalité.
+            String kind = prompt.key().startsWith("session:") || prompt.key().startsWith("game:") ? FeedbackRules.FEATURE
+                    : prompt.key().substring(0, Math.max(0, prompt.key().indexOf(':')));
+            if (filters.targetKind() != null && !filters.targetKind().equals(kind)) continue;
             shown++;
             if (prompt.answeredAt() != null) answered++;
         }

@@ -15803,6 +15803,50 @@
           }
         }
       }
+    },
+    "/feedback/prompts/dismiss": {
+      "post": {
+        "operationId": "dismissFeedbackPrompt",
+        "summary": "« Plus tard » ou « Ne plus demander pour ceci » sur une demande d’avis (EVO-127)",
+        "description": "Invitation montrée au compte (404 sinon). Rejouer le même choix ne change rien. 409 au-delà de 500 sujets retirés.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptDismissRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Choix enregistré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptDismissal"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -38485,15 +38529,25 @@
           },
           "targetRef": {
             "$ref": "#/components/schemas/RatingTargetRef"
+          },
+          "occasion": {
+            "$ref": "#/components/schemas/FeedbackOccasion"
+          },
+          "game": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 60,
+            "description": "Jeu terminé (occasion game_end seulement)."
           }
         },
-        "description": "targetRef exigé sauf pour nps."
+        "description": "targetRef exigé sauf pour nps. EVO-127 : occasion facultative ; module_end avec un module, session_end avec la fonctionnalité learner.seance, game_end avec learner.jeux et game, first_use avec une fonctionnalité (400 sinon). Sans occasion : invitation EVO-091 inchangée. Dans tous les cas, ce que le compte a retiré (« Ne plus demander pour ceci ») n’est plus demandé et une invitation remise à plus tard revient à sa date."
       },
       "PromptDecision": {
         "type": "object",
         "required": [
           "ask",
-          "promptKey"
+          "promptKey",
+          "retryAfter"
         ],
         "properties": {
           "ask": {
@@ -38504,7 +38558,16 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Clé de l’invitation montrée : <genre>:<contenu>, nps:<jour>, session:<jour> (fin de séance) ou game:<jeu>:<jour> (fin de jeu) ; à renvoyer à POST /feedback/prompts/dismiss."
+          },
+          "retryAfter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "EVO-127 : quand redemander (invitation remise à plus tard, ou autre demande déjà faite ce jour-là) ; null sinon."
           }
         }
       },
@@ -42646,6 +42709,66 @@
         "properties": {
           "enabled": {
             "type": "boolean"
+          }
+        }
+      },
+      "FeedbackOccasion": {
+        "type": "string",
+        "enum": [
+          "module_end",
+          "session_end",
+          "game_end",
+          "first_use"
+        ],
+        "description": "Moment d’une demande d’avis facultative (EVO-127) : fin de module (toujours, un autre jour si une demande a déjà eu lieu), fin de séance ou de jeu (une fois par jour au plus), première utilisation d’une fonctionnalité (une fois). Jamais deux demandes le même jour."
+      },
+      "PromptDismissRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "promptKey",
+          "choice"
+        ],
+        "properties": {
+          "promptKey": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "later",
+              "never"
+            ],
+            "description": "later : « Plus tard » (retour dans trois jours ; une demande de fin de séance ou de jeu revient simplement un autre jour) ; never : « Ne plus demander pour ceci » (les fins de séance, ce jeu, ce contenu ou la recommandation)."
+          }
+        }
+      },
+      "PromptDismissal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "promptKey",
+          "choice",
+          "retryAfter"
+        ],
+        "properties": {
+          "promptKey": {
+            "type": "string"
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "later",
+              "never"
+            ]
+          },
+          "retryAfter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           }
         }
       }

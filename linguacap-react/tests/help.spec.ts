@@ -18,7 +18,7 @@ const choices = (page: Page) => page.evaluate((id) => (window as MockWindow).lin
 const nextDay = (page: Page) => page.evaluate((id) => window.localStorage.removeItem(`linguacap-aide-jour:${id}`), NORA);
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem('linguacap-bulles', '1'));
+  await page.addInitScript(() => window.localStorage.setItem('linguacap-bulles', 'aide'));
 });
 
 test('une bulle pointe « Mes cartes », « Je maîtrise déjà » la retire sur le compte, une seule par jour', async ({ page }) => {

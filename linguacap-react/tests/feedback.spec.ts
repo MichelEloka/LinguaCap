@@ -122,12 +122,16 @@ test('cartes : invitation à noter en fin de révision, une seule fois', async (
   await expect(page.getByRole('heading', { name: 'Séance terminée, bravo !' })).toBeVisible();
   const prompt = page.locator('.fb-prompt').filter({ hasText: 'Que pensez-vous des cartes de révision ?' });
   await expect(prompt).toBeVisible();
-  await prompt.getByRole('button', { name: 'Envoyer ma note' }).click();
-  await expect(prompt.getByText('Choisissez une note de 1 à 5 étoiles.')).toBeVisible();
+  // EVO-127 : une note en un geste, puis motifs et commentaire facultatifs.
+  await expect(prompt.getByRole('button', { name: 'Plus tard' })).toBeVisible();
+  await expect(prompt.getByRole('button', { name: 'Ne plus demander pour ceci' })).toBeVisible();
   await prompt.getByRole('radio', { name: '3 sur 5 : Correct' }).click();
-  await prompt.getByRole('button', { name: 'Problème de son' }).click();
-  await prompt.getByRole('button', { name: 'Envoyer ma note' }).click();
   await expect(page.getByRole('heading', { name: 'Merci pour votre note !' })).toBeVisible();
+  const rated = page.locator('.fb-prompt').filter({ hasText: 'Merci pour votre note !' });
+  await expect(rated.getByRole('button', { name: 'Envoyer mon commentaire' })).toBeDisabled();
+  await rated.getByRole('button', { name: 'Problème de son' }).click();
+  await rated.getByRole('button', { name: 'Envoyer mon commentaire' }).click();
+  await expect(page.getByRole('heading', { name: 'Merci pour votre avis !' })).toBeVisible();
 
   // Une fonctionnalité déjà notée n'est plus proposée.
   await page.getByRole('button', { name: /Revenir à mes cartes/ }).click();

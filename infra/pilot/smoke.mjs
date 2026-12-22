@@ -5014,8 +5014,11 @@ const v4AssertResult = (attempt, format) => {
 
   // 2. Invitations décidées par le serveur : une fois par contenu, jamais un cours, ask false (jamais 403) pour qui ne note pas.
   const promptBody = { targetKind: 'module', targetRef: module.id };
-  assert.deepEqual(await post('/feedback/prompts', rater.token, promptBody), { ask: true, promptKey: `module:${module.id}` });
-  assert.deepEqual(await post('/feedback/prompts', rater.token, promptBody), { ask: false, promptKey: null }, 'Une fois par contenu');
+  // EVO-127 : la décision porte aussi `retryAfter` (null ici).
+  assert.deepEqual(await post('/feedback/prompts', rater.token, promptBody),
+    { ask: true, promptKey: `module:${module.id}`, retryAfter: null });
+  assert.deepEqual(await post('/feedback/prompts', rater.token, promptBody), { ask: false, promptKey: null, retryAfter: null },
+    'Une fois par contenu');
   assert.equal((await post('/feedback/prompts', rater.token, { targetKind: 'course', targetRef: 'de-a1' })).ask, false,
     'Jamais un cours');
   assert.equal((await post('/feedback/prompts', teacher.token, promptBody)).ask, false, 'Professeur : pas un module');
@@ -6188,6 +6191,59 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   await post('/help/reset', teacher.token, {});
   console.log('Recette de l’aide contextuelle réussie · plus tard (quatre jours), je maîtrise déjà, choix remplacé, aide '
     + 'coupée puis toutes les aides revues, contrôles, comptes séparés, professeur, export.');
+}
+
+// Avis facultatifs (EVO-127) : fin de séance une fois par jour (note de « Séances » suivie de l'invitation), jamais deux
+// demandes le même jour (fin de jeu refusée, fin de module et première utilisation gardées pour demain), contenu du
+// moment contrôlé (400), « Ne plus demander pour ceci » (fins de séance retirées), « Plus tard » (retour dans trois jours),
+// invitation d'un autre compte (404), indicateurs, export.
+{
+  const asker = await v4Learner('v7-avis-facultatifs');
+  // Accord à l'analyse : ses demandes comptent dans les indicateurs.
+  await put('/me/analytics-consent', asker.token, { granted: true });
+  const ask = (body, status = 200) => post('/feedback/prompts', asker.token, body, status);
+  const optionalModule = contentA1.modules[1] ?? contentA1.modules[0];
+  const sessionBody = { targetKind: 'feature', targetRef: 'learner.seance', occasion: 'session_end' };
+  const moduleBody = { targetKind: 'module', targetRef: optionalModule.id, occasion: 'module_end' };
+  const session = await ask(sessionBody);
+  assert.ok(session.ask && /^session:\d{4}-\d{2}-\d{2}$/.test(session.promptKey) && session.retryAfter === null, 'Fin de séance');
+  assert.deepEqual(await ask(sessionBody), { ask: false, promptKey: null, retryAfter: null }, 'Une fois par jour');
+  assert.equal((await ask({ targetKind: 'feature', targetRef: 'learner.jeux', occasion: 'game_end', game: 'paires' })).ask, false,
+    'Pas deux demandes le même jour');
+  const moduleToday = await ask(moduleBody);
+  assert.ok(!moduleToday.ask && Date.parse(moduleToday.retryAfter) > Date.now(), 'Fin de module : redemandée demain');
+  const firstUse = await ask({ targetKind: 'feature', targetRef: 'learner.cine', occasion: 'first_use' });
+  assert.ok(!firstUse.ask && firstUse.retryAfter, 'Première utilisation : un autre jour');
+  await ask({ targetKind: 'feature', targetRef: 'learner.cartes', occasion: 'session_end' }, 400);
+  await ask({ targetKind: 'module', targetRef: optionalModule.id, occasion: 'game_end', game: 'paires' }, 400);
+  await ask({ targetKind: 'feature', targetRef: 'learner.jeux', occasion: 'game_end' }, 400);
+  await ask({ ...moduleBody, occasion: 'lesson_end' }, 400);
+  const sessionRating = await put('/feedback/ratings/feature/learner.seance', asker.token, { title: 'Séances', rating: 4 });
+  assert.equal(sessionRating.source, 'prompt', 'Note de « Séances » : réponse à la demande du jour');
+  await post('/feedback/prompts/dismiss', asker.token, { promptKey: session.promptKey, choice: 'maybe' }, 400);
+  await post('/feedback/prompts/dismiss', asker.token, { promptKey: `module:${optionalModule.id}`, choice: 'later' }, 404);
+  await post('/feedback/prompts/dismiss', teacher.token, { promptKey: session.promptKey, choice: 'never' }, 404);
+  assert.deepEqual(await post('/feedback/prompts/dismiss', asker.token, { promptKey: session.promptKey, choice: 'never' }),
+    { promptKey: session.promptKey, choice: 'never', retryAfter: null }, 'Ne plus demander pour ceci');
+  // Le lendemain (demandes du jour avancées d'un jour) : plus de fin de séance ; la fin de module est demandée.
+  localSql(local.container, `update tracking.feedback_prompts set shown_at = shown_at - interval '1 day' where user_id = '${asker.id}';`);
+  assert.equal((await ask(sessionBody)).ask, false, 'Fins de séance retirées');
+  const moduleNext = await ask(moduleBody);
+  assert.deepEqual([moduleNext.ask, moduleNext.promptKey], [true, `module:${optionalModule.id}`], 'Fin de module le lendemain');
+  const later = await post('/feedback/prompts/dismiss', asker.token, { promptKey: moduleNext.promptKey, choice: 'later' });
+  const delay = Date.parse(later.retryAfter) - Date.now();
+  assert.ok(delay > 2.9 * 86_400_000 && delay < 3.1 * 86_400_000, 'Plus tard : trois jours');
+  const waiting = await ask(moduleBody);
+  assert.ok(!waiting.ask && Date.parse(waiting.retryAfter) === Date.parse(later.retryAfter), 'Revient à sa date');
+  assert.ok((await api('/feedback/kpis?targetKind=feature', admin.token)).promptFunnel.shown >= 1, 'Indicateurs : demandes du jour');
+  const exportFile = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${asker.token}` },
+    signal: AbortSignal.timeout(20_000) });
+  assert.equal(exportFile.status, 200);
+  const exportedText = JSON.stringify(await exportFile.json());
+  assert.ok(exportedText.includes('"feedbackDeclined":["session"]') && exportedText.includes('"postponedUntil":"'),
+    'Export : demandes retirées et reportées');
+  console.log('Recette des avis facultatifs réussie · fin de séance une fois par jour, jamais deux demandes le même jour, '
+    + 'fin de module et première utilisation reportées, contrôles, ne plus demander, plus tard (trois jours), indicateurs, export.');
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------

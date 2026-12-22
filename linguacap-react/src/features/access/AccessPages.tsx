@@ -81,6 +81,8 @@ const ReportDialog = lazy(() => import('../reports/ReportDialog').then((module) 
 const FeedbackDialog = lazy(() => import('../feedback/FeedbackDialog').then((module) => ({ default: module.FeedbackDialog })));
 // Aide contextuelle (EVO-119) : bulle de temps en temps, choix gardés par compte.
 const ContextualHelp = lazy(() => import('../help/ContextualHelp').then((module) => ({ default: module.ContextualHelp })));
+// Demandes d'avis facultatives (EVO-127) : première utilisation d'une fonctionnalité, demandes remises à plus tard.
+const FeedbackAsk = lazy(() => import('../feedback/FeedbackAsk').then((module) => ({ default: module.FeedbackAsk })));
 
 /** Champ de mot de passe avec bouton d'affichage (placé hors du libellé pour garder un nom accessible exact). */
 function PasswordField({ label, value, onChange, autoComplete, minLength }: {
@@ -541,7 +543,7 @@ export function ConnectedPage() {
   }
 
   if (profile && token) {
-    setFeedbackViewer(profile.role);
+    setFeedbackViewer(profile.role, profile.id);
     // Textes juridiques à accepter (§7.6) : avant tout écran du compte. Tant que la fenêtre d'acceptation est due, l'espace
     // n'est pas monté derrière elle : un accueil plein écran (fenêtre modale lui aussi, ouvert après elle une fois ses
     // données lues) la recouvrirait et la laisserait hors d'atteinte jusqu'à la fin de l'accueil.
@@ -599,10 +601,11 @@ export function ConnectedPage() {
         )}
         <DeviceSetupGate key={`device-${profile.id}`} token={token} profile={profile}
           paused={lock.locked || termsDue || journeyOpen} />
-        {/* Aide contextuelle (EVO-119) : une bulle à la fois, aux moments calmes. */}
+        {/* Aide contextuelle (EVO-119) et demandes d'avis facultatives (EVO-127) : une bulle à la fois, aux moments calmes. */}
         {!lock.locked && !termsDue && !journeyOpen && !isRestricted(profile) && (
           <Suspense fallback={null}>
             <ContextualHelp key={`help-${profile.id}`} token={token} profile={profile} />
+            <FeedbackAsk key={`ask-${profile.id}`} token={token} profile={profile} />
           </Suspense>
         )}
         {reporting && (

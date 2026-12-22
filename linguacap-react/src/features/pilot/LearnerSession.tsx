@@ -22,7 +22,7 @@ import { ResourceView } from '../sessions/ResourceView';
 import type { TeacherNote, TeacherResourceView } from '../../integration/sessions';
 import { MockSessionItem } from '../practice/MockSessionItem';
 import { ModuleReviewButton } from '../testing/module-reviews';
-import { ModuleEndPrompt } from '../feedback/prompts';
+import { ModuleEndPrompt, SessionEndPrompt } from '../feedback/prompts';
 import './learner-session.css';
 import '../../components/certificate-goal.css';
 import { AdSlot } from '../ads/ads';
@@ -326,21 +326,24 @@ function StudyRail({ activities, view, finished, onGo }: {
 
 function SessionComplete({ detail, grades, token }: { detail: SessionDetail; grades: Grade[]; token: string }) {
   const [next, setNext] = useState<SessionSummary | null>(null);
-  // Dernière séance de son module terminée : invitation discrète à noter le module (EVO-091).
-  const [moduleDone, setModuleDone] = useState(false);
+  // Dernière séance de son module terminée : demande d'avis sur le module (EVO-091, EVO-127) ; sinon, séance terminée il
+  // y a peu : « Comment s'est passée cette séance ? » (une fois par jour au plus). null tant que le planning est lu.
+  const [moduleDone, setModuleDone] = useState<boolean | null>(null);
   const moduleId = detail.session.moduleId ?? null;
   useEffect(() => {
     let active = true;
     requestApi<Enrollment | null>('/learning/enrollment', token).then((enrollment) => {
-      if (!active || !enrollment) return;
+      if (!active) return;
+      if (!enrollment) { setModuleDone(false); return; }
       const upcoming = [...enrollment.sessions].sort((a, b) => a.position - b.position)
         .find((session) => session.id !== detail.session.id && session.status !== 'completed');
       setNext(upcoming ?? null);
       setModuleDone(Boolean(moduleId) && enrollment.sessions.filter((session) => session.moduleId === moduleId && session.id !== detail.session.id)
         .every((session) => session.status === 'completed'));
-    }).catch(() => undefined);
+    }).catch(() => { if (active) setModuleDone(false); });
     return () => { active = false; };
   }, [token, detail.session.id, moduleId]);
+  const justFinished = !detail.session.completedAt || Date.now() - Date.parse(detail.session.completedAt) < 3 * 3_600_000;
 
   const results = detail.activities.flatMap((activity) => {
     const grade = activity.attemptId ? grades.find((item) => item.id === activity.attemptId) : undefined;
@@ -387,6 +390,7 @@ function SessionComplete({ detail, grades, token }: { detail: SessionDetail; gra
         </div>
       )}
       {moduleDone && moduleId && <ModuleEndPrompt token={token} moduleId={moduleId} levelCode={detail.levelCode} />}
+      {moduleDone === false && justFinished && <SessionEndPrompt token={token} />}
       <div className="study-done-actions">
         {next && (
           <Link className="btn btn-primary btn-lg" to={`/espace/seance/${encodeURIComponent(next.id)}`}>

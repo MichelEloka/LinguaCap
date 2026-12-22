@@ -532,7 +532,7 @@ public class TrackingErasure {
         }
         ArrayNode prompts = data.putArray("feedbackPrompts");
         try (var query = connection.prepareStatement("""
-                select prompt_key, shown_at, answered_at from tracking.feedback_prompts
+                select prompt_key, shown_at, answered_at, postponed_until, declined_at from tracking.feedback_prompts
                 where user_id = ? order by shown_at, prompt_key limit ?
                 """)) {
             bind(query, userId, EXPORT_LIMIT);
@@ -540,10 +540,15 @@ public class TrackingErasure {
                 while (rows.next()) {
                     prompts.addObject().put("promptKey", rows.getString("prompt_key"))
                             .put("shownAt", instant(rows.getObject("shown_at", OffsetDateTime.class)))
-                            .put("answeredAt", instant(rows.getObject("answered_at", OffsetDateTime.class)));
+                            .put("answeredAt", instant(rows.getObject("answered_at", OffsetDateTime.class)))
+                            .put("postponedUntil", instant(rows.getObject("postponed_until", OffsetDateTime.class)))
+                            .put("declinedAt", instant(rows.getObject("declined_at", OffsetDateTime.class)));
                 }
             }
         }
+        // EVO-127 : ce que le compte a retiré (« Ne plus demander pour ceci »).
+        ArrayNode declined = data.putArray("feedbackDeclined");
+        for (String subject : FeedbackStore.declined(connection, userId)) declined.add(subject);
     }
 
     /**

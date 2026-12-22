@@ -31,9 +31,13 @@
   .hp-bubble, .hp-target { animation: none; }
 }
 
-/* Invitation flottante à donner son avis (EVO-127) */
+/* Invitation flottante à donner son avis (EVO-127) : en bas à droite, au-dessus de la barre du bas sur téléphone */
 .hp-bubble.is-feedback { gap: .3rem; padding: .4rem .5rem .6rem; }
 .hp-bubble.is-feedback .fb-prompt { margin-top: 0; padding: .6rem .6rem .2rem; border: 0; background: transparent; animation: none; }
+.fb-float { right: 24px; bottom: 24px; width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); overflow-y: auto; }
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .fb-float { right: 12px; bottom: calc(62px + env(safe-area-inset-bottom) + 12px); max-height: calc(100dvh - 140px); }
+}
 
 /* Réglage du profil */
 .hp-pref-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .75rem; }

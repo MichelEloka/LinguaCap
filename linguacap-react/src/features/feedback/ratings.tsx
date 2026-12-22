@@ -4,17 +4,17 @@
  * page, jamais une fenêtre, que l'on peut ignorer ; le service décide si elle se montre) et le bouton « Noter » toujours
  * disponible (`RateButton`, panneau latéral). Une note par compte et par contenu, modifiable ; lue par l'administration seule.
  */
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, MessageSquareHeart, PencilLine, Star } from 'lucide-react';
 import { Drawer } from '../../design/kit';
-import type { AccountRole } from '../../integration/api';
+import { tokenOwner, type AccountRole } from '../../integration/api';
 import {
-  canRate, feedbackLimits, feedbackViewer, feedbackTextProblem, ratingBody, ratingReasons, reasonLabels, saveRating, starLabels,
-  type Rating, type RatingReason, type RatingTarget, type RatingTargetKind,
+  canRate, dismissPrompt, feedbackLimits, feedbackViewer, feedbackViewerId, feedbackTextProblem, ratingBody, ratingReasons, reasonLabels, saveRating, starLabels,
+  type FeedbackOccasion, type PromptDismissChoice, type Rating, type RatingReason, type RatingTarget, type RatingTargetKind,
 } from '../../integration/feedback';
 import { errorText } from '../exchanges/common';
-import { rememberRating, settlePrompt, useMyRating, usePromptDecision } from './store';
+import { deferPrompt, forgetDeferred, rememberRating, settlePrompt, useMyRating, usePrompt } from './store';
 import './feedback.css';
 
 const questions: Record<RatingTargetKind, string> = {
@@ -42,8 +42,10 @@ export function Stars({ value, size = 15, withLabel = false }: { value: number; 
 }
 
 /** Choix de la note : cinq boutons radio nommés (« 4 sur 5 : Bon »), flèches du clavier comprises. */
-export function StarPicker({ value, onChange, label, invalid = false, compact = false }: {
+export function StarPicker({ value, onChange, label, invalid = false, compact = false, onPick }: {
   value: number | null; onChange: (value: number) => void; label: string; invalid?: boolean; compact?: boolean;
+  /** Note choisie d'un geste (clic, toucher, Entrée ou Espace) : les flèches déplacent seulement le choix (EVO-127). */
+  onPick?: (value: number) => void;
 }) {
   function keyboard(event: KeyboardEvent<HTMLButtonElement>, rating: number) {
     const delta = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
@@ -60,7 +62,8 @@ export function StarPicker({ value, onChange, label, invalid = false, compact = 
         return (
           <button key={rating} type="button" role="radio" aria-checked={checked} tabIndex={checked || (value === null && rating === 1) ? 0 : -1}
             aria-label={`${rating} sur 5 : ${starLabels[rating]}`}
-            className={`fb-picker-option${value !== null && rating <= value ? ' is-filled' : ''}`} onClick={() => onChange(rating)}
+            className={`fb-picker-option${value !== null && rating <= value ? ' is-filled' : ''}`}
+            onClick={() => { onChange(rating); onPick?.(rating); }}
             onKeyDown={(event) => keyboard(event, rating)}>
             <Star size={compact ? 22 : 24} aria-hidden="true" />
             <small>{starLabels[rating]}</small>
@@ -130,64 +133,141 @@ async function submitRating(token: string, target: RatingTarget, draft: Draft): 
 }
 
 /**
- * Invitation discrète à noter un contenu, en fin de module, d'exercice ou d'examen : carte dans la page (jamais une
- * fenêtre), « Ne pas noter » la retire. Le service décide si elle se montre (une fois par contenu, rythme limité).
+ * Demande d'avis facultative (EVO-091, EVO-127), en fin de module, de séance, d'exercice, d'examen ou de jeu, ou après la
+ * première utilisation d'une fonctionnalité : carte dans la page (ou bulle, `floating`), jamais une fenêtre. Une note en
+ * un geste (toucher une étoile l'enregistre), puis un commentaire et des motifs facultatifs ; « Plus tard » (elle revient
+ * dans quelques jours) et « Ne plus demander pour ceci ». Le service décide si elle se montre (`decided` : déjà décidé par
+ * l'hôte des demandes) ; une demande écartée parce qu'une autre a eu lieu aujourd'hui est gardée pour un autre jour.
  */
-export function RatingPrompt({ token, target, question, enabled = true }: {
+export function RatingPrompt({ token, target, question, enabled = true, occasion, game, decided, floating = false, onDone }: {
   token: string; target: RatingTarget; question?: string; enabled?: boolean;
+  occasion?: FeedbackOccasion; game?: string;
+  /** Clé de l'invitation déjà accordée par le service (hôte des demandes) : rien n'est redemandé. */
+  decided?: string;
+  floating?: boolean;
+  /** La demande est close (note, plus tard, ne plus demander). */
+  onDone?: () => void;
 }) {
-  const ask = usePromptDecision(token, enabled ? { kind: target.kind, ref: target.ref } : null);
+  const promptTarget = enabled && !decided ? { kind: target.kind, ref: target.ref, occasion, game } : null;
+  const decision = usePrompt(token, promptTarget);
+  const promptKey = decided ?? (decision?.ask ? decision.promptKey : null);
   const [draft, setDraft] = useState<Draft>(draftOf(null));
-  const [state, setState] = useState<'open' | 'sending' | 'sent' | 'dismissed'>('open');
+  const [state, setState] = useState<'open' | 'sending' | 'rated' | 'commenting' | 'sent' | 'dismissed'>('open');
   const [error, setError] = useState('');
   const titleId = useId();
-  if (!ask || state === 'dismissed') return null;
+  const owner = feedbackViewerId() ?? tokenOwner(token);
+  const settled = useRef(false);
 
+  // Écartée aujourd'hui (une autre demande a déjà eu lieu) : gardée sur cet appareil pour un autre jour.
+  const retryAfter = !decided && decision && !decision.ask ? decision.retryAfter : null;
+  useEffect(() => {
+    if (retryAfter && owner) deferPrompt(owner, { target, occasion, game, question, retryAfter });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [retryAfter, owner]);
+
+  if (!promptKey || state === 'dismissed') return null;
+
+  function close() {
+    if (settled.current) return;
+    settled.current = true;
+    settlePrompt(token, { kind: target.kind, ref: target.ref, occasion, game });
+    if (owner) forgetDeferred(owner, { target, occasion, game });
+  }
+
+  async function save(next: Draft, after: 'rated' | 'sent') {
+    const before = state;
+    setState(before === 'open' ? 'sending' : 'commenting');
+    setError('');
+    const result = await submitRating(token, target, next);
+    if (result.error) { setError(result.error); setState(before === 'open' ? 'open' : 'rated'); return; }
+    close();
+    setState(after);
+    // Le remerciement reste lisible un instant avant que la bulle se referme.
+    if (after === 'sent' && onDone) window.setTimeout(onDone, 2500);
+  }
+
+  function pick(rating: number) {
+    const next = { ...draft, rating, reasons: rating <= 3 ? draft.reasons : [] };
+    setDraft(next);
+    void save(next, 'rated');
+  }
+
+  function dismiss(choice: PromptDismissChoice) {
+    close();
+    setState('dismissed');
+    onDone?.();
+    dismissPrompt(token, promptKey!, choice).then((result) => {
+      if (choice === 'later' && result.retryAfter && owner) deferPrompt(owner, { target, occasion, game, question, retryAfter: result.retryAfter });
+    }, () => { /* hors ligne : la demande reviendra comme une invitation ignorée */ });
+  }
+
+  const className = `fb-prompt${floating ? ' is-floating' : ''}`;
   if (state === 'sent') {
     return (
-      <section className="fb-prompt is-done" aria-labelledby={titleId}>
+      <section className={`${className} is-done`} aria-labelledby={titleId}>
         <span className="fb-prompt-icon is-done" aria-hidden="true"><CheckCircle2 size={20} /></span>
         <div role="status">
-          <h2 id={titleId}>Merci pour votre note !</h2>
-          <p>Elle aide l’équipe à améliorer LinguaKarl. Vous la retrouvez dans <Link to="/espace/mes-retours">Mes retours</Link>.</p>
+          <h2 id={titleId}>Merci pour votre avis !</h2>
+          <p>Il aide l’équipe à améliorer LinguaKlar. Vous le retrouvez dans <Link to="/espace/mes-retours">Mes retours</Link>.</p>
         </div>
       </section>
     );
   }
 
-  async function send() {
-    setState('sending');
-    setError('');
-    const result = await submitRating(token, target, draft);
-    if (result.error) { setError(result.error); setState('open'); return; }
-    settlePrompt(token, target);
-    setState('sent');
-  }
-
-  function dismiss() {
-    settlePrompt(token, target);
-    setState('dismissed');
-  }
-
+  const rated = state === 'rated' || state === 'commenting';
   return (
-    <section className="fb-prompt" aria-labelledby={titleId}>
+    <section className={className} aria-labelledby={titleId}>
       <div className="fb-prompt-head">
-        <span className="fb-prompt-icon" aria-hidden="true"><MessageSquareHeart size={20} /></span>
-        <div>
-          <h2 id={titleId}>{question ?? questions[target.kind]}</h2>
-          <p><span className="fb-prompt-title">{target.title}</span> · Votre avis n’est lu que par l’équipe LinguaKarl.</p>
+        <span className={`fb-prompt-icon${rated ? ' is-done' : ''}`} aria-hidden="true">{rated ? <CheckCircle2 size={20} /> : <MessageSquareHeart size={20} />}</span>
+        <div role={rated ? 'status' : undefined}>
+          <h2 id={titleId}>{rated ? 'Merci pour votre note !' : question ?? questions[target.kind]}</h2>
+          <p>{rated
+            ? <>Elle est enregistrée. Un mot de plus ? <span className="fb-optional">(facultatif)</span></>
+            : <><span className="fb-prompt-title">{target.title}</span> · Facultatif, lu seulement par l’équipe LinguaKlar.</>}</p>
         </div>
       </div>
-      <RatingFields draft={draft} onChange={(next) => { setDraft(next); setError(''); }} kind={target.kind} invalid={Boolean(error) && draft.rating === null}
-        compact showComment={draft.rating !== null} />
+      <div className="fb-fields">
+        <StarPicker value={draft.rating} label={`Votre note : ${question ?? questions[target.kind]}`} compact
+          onChange={(rating) => { setDraft({ ...draft, rating, reasons: rating <= 3 ? draft.reasons : [] }); setError(''); }}
+          onPick={(rating) => { if (state === 'open' || state === 'rated') pick(rating); }} />
+        {rated && <RatingExtras draft={draft} onChange={(next) => { setDraft(next); setError(''); }} />}
+      </div>
       {error && <p className="inline-message warning" role="alert">{error}</p>}
       <div className="fb-prompt-actions">
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => void send()} disabled={state === 'sending'}>
-          {state === 'sending' ? 'Envoi…' : 'Envoyer ma note'}
-        </button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={dismiss} disabled={state === 'sending'}>Ne pas noter</button>
+        {rated ? (
+          <>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => void save(draft, 'sent')}
+              disabled={state === 'commenting' || (!draft.comment.trim() && !draft.reasons.length)}>
+              {state === 'commenting' ? 'Envoi…' : 'Envoyer mon commentaire'}
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setState('dismissed'); onDone?.(); }}
+              disabled={state === 'commenting'}>Terminer</button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => dismiss('later')} disabled={state === 'sending'}>Plus tard</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => dismiss('never')} disabled={state === 'sending'}>
+              Ne plus demander pour ceci
+            </button>
+          </>
+        )}
       </div>
     </section>
+  );
+}
+
+/** Motifs (note de 3 ou moins) et commentaire facultatifs, après la note en un geste. */
+function RatingExtras({ draft, onChange }: { draft: Draft; onChange: (draft: Draft) => void }) {
+  const commentId = useId();
+  return (
+    <>
+      {draft.rating !== null && draft.rating <= 3 && <ReasonChips value={draft.reasons} onChange={(reasons) => onChange({ ...draft, reasons })} />}
+      <div className="fb-comment">
+        <label htmlFor={commentId}>Un commentaire ? <span>(facultatif)</span></label>
+        <textarea id={commentId} rows={2} maxLength={feedbackLimits.text} value={draft.comment}
+          placeholder="Ce qui vous a plu, ce qui serait à améliorer…" onChange={(event) => onChange({ ...draft, comment: event.target.value })} />
+      </div>
+    </>
   );
 }
 

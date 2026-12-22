@@ -116,7 +116,7 @@ export function ContextualHelp({ token, profile }: { token: string; profile: Pro
     return () => { active = false; window.removeEventListener(helpChangedEvent, changed); };
   }, [token]);
 
-  const wanted = Boolean(state?.enabled) && !today && !tip && !automatedBrowser();
+  const wanted = Boolean(state?.enabled) && !today && !tip && !automatedBrowser('aide');
   const calm = useCalmMoment(pathname, CALM_DELAY_MS, wanted || Boolean(tip));
 
   useEffect(() => {
