@@ -533,6 +533,41 @@
       "condition": "Application installée"
     },
     {
+      "id": "common.application.mise-a-jour-annoncee",
+      "area": "application",
+      "title": "Mise à jour annoncée avec son numéro de version",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir son espace avant une mise en production, puis le rouvrir (ou recharger la page) après celle-ci.",
+        "Lire la fenêtre, cliquer « Continuer », puis recharger la page."
+      ],
+      "expected": "La fenêtre « LinguaKlar a été mis à jour » indique « Vous utilisez maintenant la version AAAA.MM.JJ · commit ». Elle ne revient pas au rechargement, et rien ne s’affiche à la toute première visite sur un appareil ; « Préparer cet appareil » attend qu’elle soit fermée.",
+      "condition": "Une mise en production a eu lieu depuis la dernière visite"
+    },
+    {
+      "id": "common.application.nouvelle-version-prete",
+      "area": "application",
+      "title": "Nouvelle version prête pendant que l’application reste ouverte",
+      "where": "/espace",
+      "steps": [
+        "Laisser l’espace ouvert (ou l’application installée en arrière-plan) pendant une mise en production.",
+        "Revenir sur l’onglet ou l’application, puis cliquer « Mettre à jour »."
+      ],
+      "expected": "Un bandeau « Une nouvelle version de LinguaKlar est prête (…) » s’affiche en bas de l’écran ; « Mettre à jour » recharge la page, puis la fenêtre annonce la nouvelle version ; « Plus tard » le masque.",
+      "condition": "Mise en production pendant que l’espace est ouvert"
+    },
+    {
+      "id": "common.application.version-affichee",
+      "area": "application",
+      "title": "Numéro de version dans le profil et le pied de page",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir « Mon profil » et descendre en bas de la page.",
+        "Se déconnecter et lire le pied de page de la vitrine."
+      ],
+      "expected": "« Version AAAA.MM.JJ · commit » s’affiche en bas du profil et dans le pied de page des pages publiques, identique dans les deux."
+    },
+    {
       "id": "common.connexion.se-connecter",
       "area": "connexion",
       "title": "Se connecter avec son adresse et son mot de passe",

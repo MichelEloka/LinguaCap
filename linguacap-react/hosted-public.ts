@@ -18,6 +18,6 @@ export function hostedPublicFiles(publicDir = new URL('./public/', import.meta.u
 
 /**
  * Fichiers produits par le build lui-même (vite.config.ts, prerender.ts), publiés dans les deux modes : liste des
- * fichiers du service worker et plan du site (EVO-107, daté par page).
+ * fichiers du service worker, plan du site (EVO-107, daté par page) et version publiée (EVO-125).
  */
-export const generatedPublicFiles = ['asset-list.json', 'sitemap.xml'];
+export const generatedPublicFiles = ['asset-list.json', 'sitemap.xml', 'version.json'];

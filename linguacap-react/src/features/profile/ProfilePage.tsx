@@ -27,6 +27,7 @@ import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCar
 import './profile.css';
 import { useLiveSignal } from '../../integration/live';
 import { RankingPreference } from '../school/RankingPreference';
+import { VersionLine } from '../update/UpdateNotice';
 
 type TabId = 'profil' | 'certificats' | 'suiveurs' | 'identite' | 'avis' | 'preferences' | 'securite' | 'notifications';
 const tabIds: readonly TabId[] = ['profil', 'certificats', 'suiveurs', 'identite', 'avis', 'preferences', 'securite', 'notifications'];
@@ -136,6 +137,8 @@ export function ProfilePage({ profile, token, onProfileChange }: {
         {tab === 'securite' && <SecurityPanel me={me} token={token} onRefresh={refresh} />}
         {tab === 'notifications' && <NotificationsPanel role={me.role} token={token} userId={me.id} />}
       </TabPanel>
+      {/* Version de l'application (EVO-125), utile pour signaler un problème. */}
+      <VersionLine className="pf-version" />
       {editingPhoto && <PhotoEditor token={token} role={me.role} onClose={() => setEditingPhoto(false)} onSaved={update} />}
     </div>
   );

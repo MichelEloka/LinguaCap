@@ -6,6 +6,7 @@ import { Logo as BrandLogo } from './Logo';
 import type { Role } from '../domain/types';
 import { levelSeries, usePublicOffer } from '../integration/languages';
 import { LocaleSwitch } from '../i18n/LocaleSwitch';
+import { versionLabel } from '../app/version';
 
 const primaryLinks = [
   { path: '/', title: 'Accueil', end: true },
@@ -82,6 +83,8 @@ export function Footer() {
         <Link to="/application"><MonitorSmartphone size={15} strokeWidth={1.75} aria-hidden="true" /> Application</Link>
         <Link to="/integration"><Activity size={15} strokeWidth={1.75} aria-hidden="true" /> État du service</Link>
         {!isApiMode && <span className="footer-mode">Données de démonstration</span>}
+        {/* Version de l'application (EVO-125), fixée à la construction. */}
+        <span className="footer-version">Version {versionLabel()}</span>
       </div>
     </footer>
   );

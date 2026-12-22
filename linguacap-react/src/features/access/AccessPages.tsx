@@ -35,6 +35,7 @@ import { MinorDeadlineBanner } from '../minors/MinorDeadlineBanner';
 import { AccessGate } from '../account/AccessGate';
 import { TermsPrompt } from '../account/TermsPrompt';
 import { useJourneyOpen } from '../journey/journey-presence';
+import { UpdateNotice } from '../update/UpdateNotice';
 import { GoogleButton, googleSignInAvailable, OrSeparator } from '../account/GoogleButton';
 import { SignupCompletionPage } from '../account/SignupCompletion';
 import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
@@ -449,6 +450,8 @@ export function ConnectedPage() {
   const lock = useDeviceLock(profileId);
   // Accueil plein écran affiché (élève ou professeur) : « Préparer cet appareil » attend sa fermeture.
   const journeyOpen = useJourneyOpen();
+  // Mise à jour annoncée (EVO-125) : « Préparer cet appareil » attend que sa fenêtre soit refermée.
+  const [updateOpen, setUpdateOpen] = useState(false);
 
   // Couleur de l'école (EVO-098) : remplace le vert de LinguaKarl dans l'espace d'un membre actif ; les pages publiques
   // reprennent le vert en quittant l'espace (le souvenir du navigateur reste pour le prochain chargement).
@@ -595,8 +598,9 @@ export function ConnectedPage() {
           <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })}
             onSignOut={signOut} signingOut={signOutBusy} />
         )}
+        <UpdateNotice paused={lock.locked || termsDue || journeyOpen} onOpenChange={setUpdateOpen} />
         <DeviceSetupGate key={`device-${profile.id}`} token={token} profile={profile}
-          paused={lock.locked || termsDue || journeyOpen} />
+          paused={lock.locked || termsDue || journeyOpen || updateOpen} />
         {reporting && (
           <Suspense fallback={null}>
             <ReportDialog token={token} target={{ kind: 'screen', screen: reporting }} onClose={() => setReporting(null)} />
