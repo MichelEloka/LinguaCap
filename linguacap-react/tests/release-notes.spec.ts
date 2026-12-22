@@ -10,7 +10,7 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 const announced = 'LinguaKlar a été mis à jour';
 const [latest, previous, oldest] = sortedReleases();
 /** Mise en production la plus récente qui a des nouveautés pour ce profil (une petite version peut n'en avoir que pour tous). */
-const newestFor = (audience: 'learner' | 'teacher' | 'admin' | 'follower') =>
+const newestFor = (audience: 'all' | 'learner' | 'teacher' | 'admin' | 'follower') =>
   sortedReleases().find((entry) => (entry.notes[audience]?.length ?? 0) > 0)!;
 const learnerNote = (entry = newestFor('learner')) => entry.notes.learner![0];
 const teacherNote = (entry = newestFor('teacher')) => entry.notes.teacher![0];
@@ -88,14 +88,14 @@ test('mise à jour : nouveautés publiées depuis la dernière vue, filtrées pa
   await expect(notes.getByRole('article', { name: previous.version })).toContainText(previous.title);
   await expect(notes.getByRole('article', { name: oldest.version })).toHaveCount(0);
   await expect(notes.getByText(learnerNote(), { exact: true })).toBeVisible();
-  await expect(notes.getByText(latest.notes.all![0], { exact: true })).toBeVisible();
+  await expect(notes.getByText(newestFor('all').notes.all![0], { exact: true })).toBeVisible();
   await expect(notes.getByText(teacherNote(), { exact: true })).toHaveCount(0);
   await expect(notes.getByRole('heading', { name: 'Administration' })).toHaveCount(0);
 
   // « Voir toutes les nouveautés » : tous les profils.
   await dialog.getByRole('button', { name: 'Voir toutes les nouveautés' }).click();
   await expect(notes.getByText(teacherNote(), { exact: true })).toBeVisible();
-  await expect(notes.getByText(adminNote(previous), { exact: true })).toBeAttached();
+  await expect(notes.getByText(adminNote(), { exact: true })).toBeAttached();
   await dialog.getByRole('button', { name: 'Seulement pour mon profil' }).click();
   await expect(notes.getByText(teacherNote(), { exact: true })).toHaveCount(0);
 
@@ -124,7 +124,7 @@ test('mise à jour sur un appareil qui n’a vu aucune note : seulement la plus 
   await expect(notes.getByRole('article')).toHaveCount(1);
   await expect(notes.getByRole('article', { name: latest.version })).toBeVisible();
   // Suiveur : ses nouveautés et celles de tout le monde, pas celles des élèves.
-  await expect(notes.getByText(latest.notes.follower?.[0] ?? latest.notes.all![0], { exact: true })).toBeVisible();
+  await expect(notes.getByText(latest.notes.follower?.[0] ?? latest.notes.all?.[0] ?? newestFor('all').notes.all![0], { exact: true })).toBeVisible();
   await expect(notes.getByText(learnerNote(), { exact: true })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Continuer' }).click();
   await expect(dialog).toHaveCount(0);
@@ -162,7 +162,7 @@ test('page « Nouveautés » de l’espace : son profil par défaut, « Toutes �
 
   await filter.getByRole('button', { name: 'Administration' }).click();
   await expect(page.getByText(adminNote(), { exact: true })).toBeVisible();
-  await expect(page.getByText(latest.notes.all![0], { exact: true })).toBeVisible();
+  await expect(page.getByText(newestFor('all').notes.all![0], { exact: true })).toBeVisible();
   await expect(page.getByText(learnerNote(), { exact: true })).toHaveCount(0);
   // Aucune nouveauté d'administration dans la plus ancienne : elle n'est pas listée.
   await expect(articles).toHaveCount(releaseNotes.filter((entry) => notesFor(entry, ['all', 'admin']).length > 0).length);

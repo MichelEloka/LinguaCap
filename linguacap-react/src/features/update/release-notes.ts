@@ -40,6 +40,25 @@ export const audienceTitles: Record<ReleaseAudience, string> = {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 'v2026.12.22.6',
+    date: '2026-12-22',
+    title: 'Titre de professeur plus transparent',
+    notes: {
+      learner: [
+        'Si votre professeur n’a pas encore fait valider son certificat de langue, la mention « Professeur en attente de certificat » s’affiche à côté de son nom ; vous êtes prévenu dès que son titre est acquis.',
+      ],
+      teacher: [
+        'Votre statut est plus clair dans votre espace : certificat en attente, professeur certifié, ou exempté du certificat par l’équipe LinguaKlar jusqu’à un niveau donné.',
+      ],
+      admin: [
+        'Nouveau droit « Exempter un professeur du certificat » : niveau le plus haut enseigné et motif obligatoire ; le chef ou le supra peut retirer une exemption.',
+      ],
+      follower: [
+        'Vous voyez si le professeur de l’élève a déjà son titre ou attend encore son certificat.',
+      ],
+    },
+  },
+  {
     version: 'v2026.12.22.5',
     date: '2026-12-22',
     title: 'Messagerie plus confortable sur téléphone',

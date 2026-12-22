@@ -13553,5 +13553,10 @@
  "a désormais son titre de": "now holds the",
  "professeur LinguaKlar : la mention « Professeur en attente de certificat » disparaît.": "LinguaKlar teacher title: the “Teacher awaiting certificate” label disappears.",
  "les niveaux A1 à {0}": "levels A1 to {0}",
- "les niveaux A1 à": "levels A1 to"
+ "les niveaux A1 à": "levels A1 to",
+ "Titre de professeur plus transparent": "More transparent teacher title",
+ "Si votre professeur n’a pas encore fait valider son certificat de langue, la mention « Professeur en attente de certificat » s’affiche à côté de son nom ; vous êtes prévenu dès que son titre est acquis.": "If your teacher has not yet had their language certificate verified, the label “Teacher awaiting certificate” appears next to their name; you are notified as soon as they earn the title.",
+ "Votre statut est plus clair dans votre espace : certificat en attente, professeur certifié, ou exempté du certificat par l’équipe LinguaKlar jusqu’à un niveau donné.": "Your status is clearer in your space: certificate pending, certified teacher, or exempted from the certificate by the LinguaKlar team up to a given level.",
+ "Nouveau droit « Exempter un professeur du certificat » : niveau le plus haut enseigné et motif obligatoire ; le chef ou le supra peut retirer une exemption.": "New right “Exempt a teacher from the certificate”: highest level taught and a mandatory reason; the chief or the super admin can withdraw an exemption.",
+ "Vous voyez si le professeur de l’élève a déjà son titre ou attend encore son certificat.": "You can see whether the learner’s teacher already has their title or is still awaiting their certificate."
 }
