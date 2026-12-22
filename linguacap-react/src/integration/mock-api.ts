@@ -3827,6 +3827,8 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-exchanges', import('./mock-exchanges')), load('mock-practice', import('./mock-practice')),
     load('mock-cards', import('./mock-cards')), load('mock-profile', import('./mock-profile')),
     load('mock-streak', import('./mock-streak')), load('mock-presence', import('./mock-presence')),
+    // Lot B (EVO-121, EVO-123) : jeux, défis, mot du jour, classements (après mock-cards, dont il lit les sources).
+    load('mock-games', import('./mock-games')),
   ]).then((lists) => lists.flat());
   return extensionRoutes;
 }

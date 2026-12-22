@@ -1198,6 +1198,23 @@ export function directorySchoolOf(teacherId: string) {
   return school ? { id: school.id, name: school.name, logoUrl: school.logoUrl, color: school.color } : null;
 }
 
+/**
+ * Lot B (EVO-121) : école active d'un compte pour le simulateur des jeux (mot du jour, défis, classements), avec son rôle
+ * (principal pour le principal), ses élèves actifs (noms complets) et les élèves retirés du classement ; null sans école.
+ */
+export function gameSchoolOf(profileId: string) {
+  const found = membershipOf(profileId);
+  if (!found || found.member.status !== 'active') return null;
+  const { school, member } = found;
+  return {
+    id: school.id, name: school.name, rankingEnabled: school.settings.rankingEnabled,
+    role: school.principalId === profileId ? 'principal' as const : member.role,
+    learners: school.members.filter((item) => item.status === 'active' && item.role === 'learner')
+      .map((item) => ({ id: item.id, name: nameOf(item.id) })),
+    hidden: [...data().rankingHidden],
+  };
+}
+
 /** POST /reports : message entre élèves ou publication du fil, lus avec les droits de l'appelant (pas les siens). */
 function reportSchoolContent(context: Context) {
   const { actor, body } = context;

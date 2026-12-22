@@ -10,6 +10,8 @@
  * - Répétition espacée de cards.ts (`scheduleCard`, la même que l'aperçu des boutons) avec la dispersion déterministe de
  *   ±5 % ; échéances en jours du pilote (minuit à Paris), étapes à la minute. Plafonds du jour (nouvelles cartes,
  *   révisions), 600 révisions par jour, `clientId` idempotent, deux faces d'un même mot jamais nouvelles le même jour.
+ * - EVO-124 : mémorisation FSRS-4.5 (card-memory.ts, mêmes formules que le service), conversion à la première révision,
+ *   réglages personnels (séance minutée, ordres, exigence, rappel, son, exemples ; champs facultatifs au PUT).
  * - Données d'exemple : Léa (élève suivie) a commencé « a1-hallo », « a2-gesundheit » et « b1-arbeit » et révise depuis une
  *   semaine (cartes dues, en cours, apprises, série de quatre jours) ; Nora (élève en parcours) a commencé « a1-hallo »
  *   (cartes toutes nouvelles) ; Hugo (élève autonome) n'a encore rien commencé (jeu vide). Le module de la révision d'une
@@ -19,8 +21,9 @@ import {
   conflict, extensionState, forbidden, IDS, invalid, notFound, now, state, today, userById, UUID, VERSIONS,
   levelContent, findActivity, type Context, type Json, type Route, type UserRec,
 } from './mock-api';
+import { fsrsSchedule } from './card-memory';
 import {
-  cardFacets, cardGrades, cardLimits, cardOutcomes, defaultCardSettings, parisMidnight, scheduleCard,
+  cardFacets, cardGrades, cardLimits, dueAfterDays, normalizeSettings, parisMidnight, scheduleCard, type CardOutcomes,
   type CardContext, type CardFacet, type CardGrade, type CardSettings, type CardsDeck, type CardsLevelProgress, type CardsOverview,
   type CardState, type CardsSummary, type ReviewCard, type CardReviewResult, type CardSourceKind,
 } from './cards';
@@ -43,6 +46,8 @@ interface CardRec {
   id: string; learnerId: string; languageId: string; sourceKind: CardSourceKind; sourceRef: string; facet: CardFacet; state: CardState;
   step: number; intervalDays: number; ease: number; reps: number; lapses: number; dueAt: string | null; lastReviewedAt: string | null;
   createdAt: string; order: number; snapshot: Snapshot; suspendedFrom: CardState | null; removed: boolean;
+  /** Mémoire FSRS (EVO-124) ; absente avant la première révision d'une carte d'avant le changement. */
+  stability?: number | null; difficulty?: number | null;
 }
 interface LogRec {
   id: string; cardId: string; learnerId: string; reviewedAt: string; grade: CardGrade; context: CardContext; sessionId: string | null;
@@ -91,7 +96,19 @@ function fuzzOf(card: CardRec) {
 }
 
 function settingsOf(learnerId: string): CardSettings {
-  return data().settings[learnerId] ?? { ...defaultCardSettings, facets: [...defaultCardSettings.facets] };
+  return normalizeSettings(data().settings[learnerId]);
+}
+
+/** Issue d'une note (FSRS, exigence de l'élève, dispersion déterministe) : celle de la révision et de l'aperçu. */
+function fsrsOf(card: CardRec, grade: CardGrade, at = new Date()) {
+  return fsrsSchedule(card, grade, at, settingsOf(card.learnerId).retention, (days) => dueAfterDays(days, at), fuzzOf(card));
+}
+function outcomesOf(card: CardRec): CardOutcomes {
+  const at = new Date();
+  return Object.fromEntries(cardGrades.map((grade) => {
+    const outcome = fsrsOf(card, grade, at);
+    return [grade, { state: outcome.state, dueAt: outcome.dueAt.toISOString(), intervalDays: outcome.intervalDays }];
+  })) as CardOutcomes;
 }
 
 /** Lecture des statistiques : l'élève, son référent (ou l'administration), son correcteur désigné. */
@@ -373,7 +390,7 @@ function viewOf(card: CardRec, entries: Map<string, Entry> | null): ReviewCard {
     word: gone ? '' : source.word, article: source.article, plural: source.plural, partOfSpeech: source.partOfSpeech,
     translation: gone ? '' : source.translation, translationEn: gone ? null : source.translationEn ?? null,
     example: source.example, audio: entry?.audio?.url ? { url: entry.audio.url, start: entry.audio.start, end: entry.audio.end } : null,
-    next: card.state === 'suspended' ? null : cardOutcomes(card, new Date(), fuzzOf(card)),
+    next: card.state === 'suspended' ? null : outcomesOf(card),
   };
 }
 
@@ -397,8 +414,15 @@ async function deck({ actor, query, request }: Context): Promise<CardsDeck> {
   }
   const entries = await completeDeck(actor, request, focus);
   const { queue, summary } = queueOf(actor.id, focus);
-  const size = context === 'session' ? Math.min(limit, cardLimits.sessionCards) : limit;
-  return { day: today(), summary, cards: queue.slice(0, size).map((card) => viewOf(card, entries)) };
+  // EVO-124 : séance minutée de « Mes cartes » (sans limit) : nombre de cartes d'après la durée médiane d'une carte.
+  const minutes = settingsOf(actor.id).sessionMinutes;
+  const durations = data().logs.filter((log) => log.learnerId === actor.id).slice(-200).map((log) => log.durationMs).filter((ms) => ms > 0)
+    .sort((a, b) => a - b);
+  const median = durations.length ? durations[Math.floor(durations.length / 2)] / 1000 : 12;
+  const session = context === 'deck' && limitText === null && minutes !== null
+    ? { minutes, cards: Math.max(5, Math.min(cardLimits.deckLimit, Math.round((minutes * 60) / Math.max(1, median)))) } : null;
+  const size = session ? session.cards : context === 'session' ? Math.min(limit, cardLimits.sessionCards) : limit;
+  return { day: today(), summary, cards: queue.slice(0, size).map((card) => viewOf(card, entries)), session };
 }
 
 function ownCard(actor: UserRec, cardId: string) {
@@ -425,10 +449,13 @@ async function review({ actor, params, body, request }: Context): Promise<CardRe
   if (card.state === 'suspended') throw conflict('Cette carte est mise de côté : remettez-la dans le jeu pour la réviser.');
   if (todayLogs(actor.id).length >= cardLimits.reviewsPerDay) throw conflict('Vous avez révisé 600 cartes aujourd’hui : reprenez demain.');
   const before = { state: card.state, interval: card.intervalDays };
-  const outcome = scheduleCard(card, grade as CardGrade, new Date(), fuzzOf(card));
+  // FSRS (EVO-124) ; la facilité SM-2 reste tenue à jour, comme au service.
+  const sm2 = scheduleCard(card, grade as CardGrade, new Date(), fuzzOf(card));
+  const outcome = fsrsOf(card, grade as CardGrade);
   Object.assign(card, {
-    state: outcome.state, step: outcome.step, intervalDays: outcome.intervalDays, ease: outcome.ease, dueAt: outcome.dueAt.toISOString(),
+    state: outcome.state, step: outcome.step, intervalDays: outcome.intervalDays, ease: sm2.ease, dueAt: outcome.dueAt.toISOString(),
     reps: card.reps + 1, lapses: card.lapses + (outcome.lapse ? 1 : 0), lastReviewedAt: now(),
+    stability: outcome.memory.stability, difficulty: outcome.memory.difficulty,
   });
   store.logs.push({
     id: cardIdOf(actor.id, 'log', clientId, String(store.logs.length)), cardId: card.id, learnerId: actor.id, reviewedAt: now(), grade: grade as CardGrade,
@@ -476,7 +503,15 @@ async function overview({ actor, query, request }: Context): Promise<CardsOvervi
 
 function saveSettings(actor: UserRec, body: Json): CardSettings {
   requireLearner(actor);
-  const { newPerDay, maxReviews, facets } = body;
+  const current = settingsOf(actor.id);
+  const allowed = ['newPerDay', 'maxReviews', 'facets', 'sessionMinutes', 'reviewOrder', 'newPosition', 'newOrder', 'retention',
+    'reminderEnabled', 'reminderHour', 'autoplayAudio', 'showExamples'];
+  const unknown = Object.keys(body).find((key) => !allowed.includes(key));
+  if (unknown) throw invalid(`Réglage inconnu : ${unknown}.`);
+  const has = (key: string) => Object.prototype.hasOwnProperty.call(body, key);
+  const newPerDay = has('newPerDay') ? body.newPerDay : current.newPerDay;
+  const maxReviews = has('maxReviews') ? body.maxReviews : current.maxReviews;
+  const facets = has('facets') ? body.facets : current.facets;
   if (!Number.isInteger(newPerDay) || (newPerDay as number) < cardLimits.newPerDayMin || (newPerDay as number) > cardLimits.newPerDayMax) {
     throw invalid('Nouvelles cartes par jour : de 0 à 30.');
   }
@@ -486,10 +521,59 @@ function saveSettings(actor: UserRec, body: Json): CardSettings {
   if (!Array.isArray(facets) || !facets.length || facets.some((facet) => !cardFacets.includes(facet as CardFacet)) || new Set(facets).size !== facets.length) {
     throw invalid('Choisissez au moins une face parmi : meaning, recall, gender, pronunciation.');
   }
-  const saved: CardSettings = { newPerDay: newPerDay as number, maxReviews: maxReviews as number, facets: cardFacets.filter((facet) => facets.includes(facet)) };
+  const minutes = has('sessionMinutes') ? body.sessionMinutes : current.sessionMinutes;
+  if (minutes !== null && (!Number.isInteger(minutes) || (minutes as number) < 5 || (minutes as number) > 60)) {
+    throw invalid('Durée de séance : de 5 à 60 minutes, ou sans limite.');
+  }
+  const choice = <T extends string>(key: string, values: readonly T[], message: string, fallback: T): T => {
+    if (!has(key)) return fallback;
+    if (!values.includes(body[key] as T)) throw invalid(message);
+    return body[key] as T;
+  };
+  const reviewOrder = choice('reviewOrder', ['due', 'random', 'level'] as const, 'Ordre des révisions : due, random ou level.', current.reviewOrder);
+  const newPosition = choice('newPosition', ['after', 'mixed', 'before'] as const, 'Place des nouvelles cartes : after, mixed ou before.', current.newPosition);
+  const newOrder = choice('newOrder', ['course', 'random'] as const, 'Ordre des nouvelles cartes : course ou random.', current.newOrder);
+  const retention = has('retention') ? body.retention : current.retention;
+  if (![0.8, 0.85, 0.9, 0.95].includes(retention as number)) throw invalid('Exigence de mémorisation : 0,80, 0,85, 0,90 ou 0,95.');
+  const hour = has('reminderHour') ? body.reminderHour : current.reminderHour;
+  if (!Number.isInteger(hour) || (hour as number) < 7 || (hour as number) > 21) throw invalid('Heure du rappel : de 7 h à 21 h.');
+  const flag = (key: 'reminderEnabled' | 'autoplayAudio' | 'showExamples') => {
+    if (!has(key)) return current[key];
+    if (typeof body[key] !== 'boolean') throw invalid(`${key} : vrai ou faux.`);
+    return body[key] as boolean;
+  };
+  const saved: CardSettings = {
+    newPerDay: newPerDay as number, maxReviews: maxReviews as number, facets: cardFacets.filter((facet) => (facets as string[]).includes(facet)),
+    sessionMinutes: minutes as number | null, reviewOrder, newPosition, newOrder, retention: retention as number,
+    reminderEnabled: flag('reminderEnabled'), reminderHour: hour as number, autoplayAudio: flag('autoplayAudio'), showExamples: flag('showExamples'),
+  };
   data().settings[actor.id] = saved;
   return saved;
 }
+
+/**
+ * Sources du jeu d'un élève (EVO-121, EVO-123), pour le simulateur des jeux : entrées des modules commencés et du carnet,
+ * avec mot, article, traduction (française et anglaise) et exemple ; le jeu se complète comme à la lecture des cartes.
+ */
+export async function gameEntries(learner: UserRec, request: Context['request']) {
+  const entries = await completeDeck(learner, request, null);
+  return [...entries.values()].map((entry) => ({
+    ref: `${entry.kind}:${entry.ref}`, word: entry.word, article: entry.article, translation: entry.translation,
+    translationEn: entry.translationEn ?? null, example: entry.example, partOfSpeech: entry.partOfSpeech, levelCode: entry.levelCode,
+  }));
+}
+
+/** Cartes actives d'un élève avec leur mot (jeux de cartes : une carte choisie doit être à lui). */
+export function gameCard(learnerId: string, cardId: string) {
+  const card = data().cards.find((item) => item.id === cardId.toLowerCase() && item.learnerId === learnerId);
+  return card ? { id: card.id, facet: card.facet, ...card.snapshot } : null;
+}
+
+/** Réglage du rappel des cartes (EVO-124) : lu par les essais et les rappels simulés. */
+export const cardReminderOf = (learnerId: string) => {
+  const settings = settingsOf(learnerId);
+  return { enabled: settings.reminderEnabled, hour: settings.reminderHour };
+};
 
 export const routes: Route[] = [
   ['GET', /^\/learning\/cards$/, deck],

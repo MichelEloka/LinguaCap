@@ -1,0 +1,166 @@
+/*
+ * Contrat JSON des jeux de LinguaKlar (lot B : EVO-121 scores, classements et défis ; EVO-123 nouveaux jeux), mêmes
+ * conventions que cards.ts : records Java sérialisés tels quels, `null` explicite ; erreurs `{ code, message }`.
+ *
+ * Le serveur recalcule toujours le score : l'interface n'envoie que ses réponses (jamais un score). Routes :
+ * - Apprentissage : GET /learning/games, POST /learning/games/{game}/rounds, POST /learning/games/rounds/{id}/answers
+ *   (Phrase en désordre), …/finish, …/abandon, GET /learning/games/history, GET /learning/games/mystery/today,
+ *   POST /learning/games/mystery/guesses, défis /learning/challenges… ;
+ * - Suivi : GET /schools/{id}/leaderboards, GET /classes/{id}/leaderboards, GET /games/scopes.
+ * Ce module ne contient que des types, des libellés et de petites aides d'appel.
+ */
+import { requestApi } from './api';
+
+export type GameId = 'match' | 'typing' | 'listening' | 'speed' | 'memory' | 'articles' | 'sentence' | 'mystery';
+export type RoundGameId = Exclude<GameId, 'mystery'>;
+export type GamePeriod = 'week' | 'all' | 'day';
+export const gameIds: readonly GameId[] = ['memory', 'articles', 'sentence', 'mystery', 'match', 'typing', 'listening', 'speed'];
+/** Jeux joués avec les cartes du jour, dans « Mes cartes ». */
+export const cardGameIds: readonly RoundGameId[] = ['match', 'typing', 'listening', 'speed'];
+
+export interface GameBest { score: number; at: string }
+export interface GameSummary { game: GameId; available: boolean; reason: string | null; best: GameBest | null; weekBest: GameBest | null; todayPlayed: number }
+export interface GamesOverview {
+  games: GameSummary[];
+  mystery: { available: boolean; done: boolean; solved: boolean; tries: number };
+  challenges: { received: number; sent: number };
+}
+
+export interface GameToken { id: string; text: string }
+/** Élément vu par le joueur : jamais le corrigé (article d'un nom à deviner, ordre d'une phrase, paire d'une tuile). */
+export interface GameItem {
+  id: string; word: string | null; article: 'der' | 'die' | 'das' | null; translation: string | null; translationEn: string | null;
+  lang: 'de' | 'fr' | null; tokens: GameToken[] | null;
+}
+export interface GameRules { maxScore: number; perCorrect: number; perWrong: number; attempts: number | null; timeLimitSeconds: number | null }
+export interface GameRound {
+  id: string; game: GameId; status: 'open' | 'finished' | 'abandoned' | 'void'; startedAt: string; expiresAt: string;
+  timeLimitSeconds: number | null; serverTime: string; items: GameItem[]; rules: GameRules;
+  challenge: { challengeId: string; targetScore: number | null } | null;
+}
+/** Réponse : `atMs` depuis le début de la manche ; Contre-la-montre : `shownCardId` (traduction montrée), `answer` vrai ou faux. */
+export interface GameAnswer { itemId: string; answer?: string | boolean | null; shownCardId?: string | null; atMs: number }
+export interface GameDetail { itemId: string; correct: boolean; expected: string | null }
+export type ChallengeEntryStatus = 'pending' | 'played' | 'won' | 'declined' | 'expired';
+export interface GameResult {
+  roundId: string; game: GameId; score: number; maxScore: number; correct: number; total: number; durationMs: number;
+  flags: ('too_fast' | 'late' | 'clock')[]; personalBest: boolean; previousBest: number | null; weekBest: number | null;
+  details: GameDetail[]; challenge: { challengeId: string; status: ChallengeEntryStatus; targetScore: number | null; beaten: boolean } | null;
+}
+export interface SentenceCheck { correct: boolean; attemptsLeft: number; solution: string | null }
+export interface PlayedRound {
+  id: string; game: GameId; score: number | null; maxScore: number | null; correct: number | null; total: number | null;
+  durationMs: number | null; finishedAt: string | null; flags: string[]; challengeId: string | null;
+}
+
+export type LetterStatus = 'correct' | 'present' | 'absent';
+export interface MysteryGuess { word: string; letters: { letter: string; status: LetterStatus }[] }
+export interface MysteryState {
+  day: string; scope: 'school' | 'learner'; length: number; maxTries: number; guesses: MysteryGuess[]; solved: boolean; finished: boolean;
+  solution: string | null; article: 'der' | 'die' | 'das' | null; translation: string | null; score: number | null; roundId: string;
+}
+
+export type ChallengeScopeKind = 'learner' | 'class' | 'school';
+export interface Challenge {
+  id: string; game: RoundGameId; author: { id: string; name: string }; authorRole: 'learner' | 'teacher'; targetScore: number | null;
+  scope: { kind: ChallengeScopeKind; id: string; name: string }; createdAt: string; dueAt: string; status: 'open' | 'closed' | 'cancelled';
+  closedAt: string | null;
+  me: { role: 'author' | 'participant' | 'viewer'; status: ChallengeEntryStatus | null; bestScore: number | null; canPlay: boolean; canDecline: boolean; canCancel: boolean };
+  counts: { participants: number; played: number; won: number };
+  participants: { learnerId: string; name: string; status: ChallengeEntryStatus; bestScore: number | null; me: boolean }[] | null;
+}
+export interface ChallengeRecipients {
+  role: 'learner' | 'teacher';
+  classmates: { id: string; shortName: string; photoUrl: string | null; via: 'school' | 'class' }[];
+  classes: { id: string; name: string; levelCode: string | null }[];
+  school: { id: string; name: string } | null;
+}
+export interface ChallengeCreateRequest {
+  game: RoundGameId; roundId?: string | null; targetScore?: number | null; to: { kind: ChallengeScopeKind; id: string }; dueInDays: number; clientId: string;
+}
+
+export interface GameBoardRow { rank: number; learnerId: string; name: string; photoUrl: string | null; score: number; me: boolean }
+export interface GameBoard {
+  scope: { kind: 'school' | 'class'; id: string; name: string }; game: GameId; period: GamePeriod; periodStart: string; hidden: boolean;
+  rows: GameBoardRow[]; me: GameBoardRow | null;
+}
+export interface GameScope { kind: 'school' | 'class'; id: string; name: string }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Libellés
+// ---------------------------------------------------------------------------------------------------------------------
+
+export const gameLabels: Record<GameId, { label: string; description: string }> = {
+  memory: { label: 'Paires', description: 'Retournez les cartes deux par deux et retrouvez chaque mot avec sa traduction, en un minimum de coups.' },
+  articles: { label: 'Der, die, das chrono', description: 'Soixante secondes pour donner le bon article au plus de noms possible.' },
+  sentence: { label: 'Phrase en désordre', description: 'Remettez les mots dans l’ordre pour retrouver la phrase allemande. Deux essais par phrase.' },
+  mystery: { label: 'Mot mystère du jour', description: 'Le même mot pour toute l’école : six essais pour le trouver, lettre par lettre.' },
+  match: { label: 'Associer', description: 'Associez chaque mot allemand à sa traduction, avec vos cartes du jour.' },
+  typing: { label: 'Écrire le mot', description: 'Lisez la traduction et écrivez le mot allemand, avec son article pour un nom.' },
+  listening: { label: 'Écoute', description: 'Écoutez le mot allemand et choisissez sa traduction parmi quatre.' },
+  speed: { label: 'Contre-la-montre', description: 'Vrai ou faux : le mot et la traduction vont-ils ensemble ? Soixante secondes.' },
+};
+
+export const periodLabels: Record<GamePeriod, string> = { week: 'Cette semaine', all: 'Depuis toujours', day: 'Aujourd’hui' };
+
+export const entryStatusLabels: Record<ChallengeEntryStatus, string> = {
+  pending: 'À relever', played: 'Joué', won: 'Battu', declined: 'Refusé', expired: 'Pas joué à temps',
+};
+
+/** Page des jeux et adresses de jeu (une adresse par jeu propre à /espace/jeux ; les jeux de cartes vivent dans « Mes cartes »). */
+export const gamesHref = '/espace/jeux';
+export const gameSlugs: Record<Exclude<GameId, 'match' | 'typing' | 'listening' | 'speed'>, string> = {
+  memory: 'paires', articles: 'der-die-das', sentence: 'phrase', mystery: 'mot-mystere',
+};
+/** Correspondance avec le choix du jeu de « Mes cartes » (la clé « pairs » reste dans le navigateur pour Associer). */
+export const cardGameKeys: Record<'match' | 'typing' | 'listening' | 'speed', 'pairs' | 'typing' | 'listening' | 'speed'> = {
+  match: 'pairs', typing: 'typing', listening: 'listening', speed: 'speed',
+};
+export function gameHref(game: GameId, challengeId?: string | null): string {
+  const suffix = challengeId ? `?defi=${encodeURIComponent(challengeId)}` : '';
+  if (game in gameSlugs) return `${gamesHref}/${gameSlugs[game as keyof typeof gameSlugs]}${suffix}`;
+  return `/espace/cartes?jeu=${cardGameKeys[game as keyof typeof cardGameKeys]}${challengeId ? `&defi=${encodeURIComponent(challengeId)}` : ''}`;
+}
+export const slugGame = (slug: string | undefined): GameId | null =>
+  (Object.entries(gameSlugs).find(([, value]) => value === slug)?.[0] as GameId | undefined) ?? null;
+
+export const scoreText = (score: number) => `${score} ${score > 1 ? 'points' : 'point'}`;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Appels
+// ---------------------------------------------------------------------------------------------------------------------
+
+export const fetchGames = (token: string) => requestApi<GamesOverview>('/learning/games', token);
+export const startRound = (token: string, game: RoundGameId, body: { clientId: string; challengeId?: string | null; cardIds?: string[] }) =>
+  requestApi<GameRound>(`/learning/games/${game}/rounds`, token, { method: 'POST', body });
+export const finishRound = (token: string, roundId: string, body: { answers: GameAnswer[]; durationMs: number; clientId: string }) =>
+  requestApi<GameResult>(`/learning/games/rounds/${encodeURIComponent(roundId)}/finish`, token, { method: 'POST', body });
+export const abandonRound = (token: string, roundId: string) =>
+  requestApi<void>(`/learning/games/rounds/${encodeURIComponent(roundId)}/abandon`, token, { method: 'POST', body: {} });
+export const checkSentence = (token: string, roundId: string, itemId: string, order: string[]) =>
+  requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, order } });
+export const fetchMystery = (token: string) => requestApi<MysteryState>('/learning/games/mystery/today', token);
+export const guessMystery = (token: string, guess: string) =>
+  requestApi<MysteryState>('/learning/games/mystery/guesses', token, { method: 'POST', body: { guess } });
+export const fetchHistory = (token: string, game?: GameId) =>
+  requestApi<{ rounds: PlayedRound[] }>(`/learning/games/history${game ? `?game=${game}&limit=10` : ''}`, token);
+export const fetchChallenges = (token: string, box: 'received' | 'sent', status: 'open' | 'closed') =>
+  requestApi<{ challenges: Challenge[] }>(`/learning/challenges?box=${box}&status=${status}`, token);
+export const fetchChallenge = (token: string, id: string) => requestApi<Challenge>(`/learning/challenges/${encodeURIComponent(id)}`, token);
+export const fetchRecipients = (token: string) => requestApi<ChallengeRecipients>('/learning/challenges/recipients', token);
+export const createChallenge = (token: string, body: ChallengeCreateRequest) =>
+  requestApi<Challenge>('/learning/challenges', token, { method: 'POST', body });
+export const declineChallenge = (token: string, id: string) =>
+  requestApi<Challenge>(`/learning/challenges/${encodeURIComponent(id)}/decline`, token, { method: 'POST', body: {} });
+export const cancelChallenge = (token: string, id: string) =>
+  requestApi<Challenge>(`/learning/challenges/${encodeURIComponent(id)}/cancel`, token, { method: 'POST', body: {} });
+export const fetchScopes = (token: string) => requestApi<{ scopes: GameScope[] }>('/games/scopes', token);
+export const fetchBoard = (token: string, scope: GameScope, game: GameId, period: GamePeriod) => (scope.kind === 'school'
+  ? requestApi<GameBoard>(`/schools/${encodeURIComponent(scope.id)}/leaderboards?game=${game}&period=${period}`, token)
+  : requestApi<GameBoard>(`/classes/${encodeURIComponent(scope.id)}/leaderboards?game=${game}&period=${period}`, token));
+
+/** Émis après une manche ou un défi : l'accueil des jeux et la pastille se relisent. */
+export const gamesChangedEvent = 'linguacap:games-changed';
+export function notifyGamesChanged() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(gamesChangedEvent));
+}

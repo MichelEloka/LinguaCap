@@ -1,0 +1,849 @@
+/*
+ * Simulateur · jeux de LinguaKlar (lot B : EVO-121 scores, classements, défis ; EVO-123 Paires, Der/die/das chrono, Mot
+ * mystère du jour, Phrase en désordre), formes de games.ts, branché par mock-api.ts (routes d'extension).
+ *
+ * Mêmes règles que le service (GameRules.java) : le score est recalculé à partir des réponses, jamais reçu ; manche de
+ * l'appelant, non échue (limite + 15 s, 30 min sans chrono), chaque élément répondu une fois, temps ramené à l'horloge
+ * + 2 s, réponses d'un jeu chronométré au-delà de 60,5 s ignorées, réponse en moins de 250 ms : « too_fast » (hors records
+ * et défis). Contenu : sources du jeu de cartes de l'élève (mock-cards). Mot du jour : le même pour toute l'école (liste
+ * A1 du simulateur), mot personnel tiré des mots de l'élève sans école. Défis vers un camarade de l'école (les classes
+ * viennent du lot A : aucune ici), vers l'école pour un professeur. Classements de l'école (records de la période, élèves
+ * retirés absents sauf soi). Données d'exemple : records de la semaine des camarades de Nora à l'École des Tilleuls et un
+ * défi de Chloé à Nora sur Paires.
+ */
+import {
+  conflict, extensionState, forbidden, invalid, notFound, now, today, userById, UUID,
+  type Context, type Json, type Route, type UserRec,
+} from './mock-api';
+import { gameCard, gameEntries } from './mock-cards';
+import { gameSchoolOf } from './mock-schools';
+import { notify } from './mock-exchanges';
+import { checkTyped } from '../features/cards/card-games';
+import type {
+  Challenge, ChallengeEntryStatus, ChallengeRecipients, GameAnswer, GameBoard, GameDetail, GameId, GameItem, GamePeriod, GameResult,
+  GameRound, GamesOverview, LetterStatus, MysteryState, RoundGameId,
+} from './games';
+import { gameLabels } from './games';
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Données
+// ---------------------------------------------------------------------------------------------------------------------
+
+interface ItemRec extends GameItem { pair?: string; sentence?: string; facet?: string; partOfSpeech?: string | null; answer?: string }
+interface RoundRec {
+  id: string; learnerId: string; game: GameId; items: ItemRec[]; status: GameRound['status']; startedAt: string; expiresAt: string;
+  finishedAt: string | null; result: GameResult | null; challengeId: string | null; clientId: string; attempts: Record<string, { correct: boolean; atMs: number }[]>;
+  guesses: string[]; dailyWord: string | null;
+}
+interface BestRec { learnerId: string; game: GameId; period: GamePeriod; periodStart: string; score: number; durationMs: number; roundId: string; achievedAt: string }
+interface ChallengeRec {
+  id: string; authorId: string; authorRole: 'learner' | 'teacher'; authorName: string; game: RoundGameId; targetScore: number | null;
+  scopeKind: 'learner' | 'class' | 'school'; scopeId: string; scopeName: string; schoolId: string | null; createdAt: string; dueAt: string;
+  status: 'open' | 'closed' | 'cancelled'; closedAt: string | null; clientId: string;
+}
+interface EntryRec { challengeId: string; learnerId: string; learnerName: string; status: ChallengeEntryStatus; bestScore: number | null; playedAt: string | null }
+interface WordRec { key: string; word: string; article: 'der' | 'die' | 'das' | null; translation: string; scope: 'school' | 'learner' }
+interface GamesData { rounds: RoundRec[]; bests: BestRec[]; challenges: ChallengeRec[]; entries: EntryRec[]; words: WordRec[] }
+
+const TILLEULS = '00000000-0000-4000-8000-00000000ec01';
+const PEOPLE = { chloe: '00000000-0000-4000-8000-00000000ec21', samuel: '00000000-0000-4000-8000-00000000ec22', lina: '00000000-0000-4000-8000-00000000ec23' };
+const NORA = '00000000-0000-4000-8000-000000000105';
+const DAY = 86_400_000;
+const LOCKED = 'Terminez quelques leçons pour débloquer ce jeu.';
+const CLOSED = 'Ce défi est terminé.';
+const NOT_FOUND = 'Défi introuvable.';
+const ROUND_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence'];
+const ALL_GAMES: GameId[] = [...ROUND_GAMES, 'mystery'];
+
+function seed(): GamesData {
+  const week = periodStart('week');
+  const at = new Date(Date.now() - 2 * 3_600_000).toISOString();
+  const best = (learnerId: string, game: GameId, score: number, durationMs: number): BestRec[] => (['week', 'all'] as GamePeriod[])
+    .map((period) => ({ learnerId, game, period, periodStart: period === 'week' ? week : '2000-01-01', score, durationMs, roundId: `seed-${learnerId}-${game}`, achievedAt: at }));
+  const due = new Date(Date.now() + 2 * DAY).toISOString();
+  return {
+    rounds: [],
+    bests: [
+      ...best(PEOPLE.chloe, 'memory', 520, 46_000), ...best(PEOPLE.samuel, 'memory', 430, 61_000), ...best(PEOPLE.lina, 'memory', 520, 52_000),
+      ...best(PEOPLE.chloe, 'articles', 180, 60_000), ...best(PEOPLE.samuel, 'articles', 140, 60_000),
+      ...best(PEOPLE.chloe, 'sentence', 80, 95_000), ...best(PEOPLE.lina, 'mystery', 400, 120_000),
+    ],
+    challenges: [{
+      id: '00000000-0000-4000-8000-00000000ab01', authorId: PEOPLE.chloe, authorRole: 'learner', authorName: 'Chloé M.', game: 'memory',
+      targetScore: 420, scopeKind: 'learner', scopeId: NORA, scopeName: 'Nora', schoolId: TILLEULS, createdAt: at, dueAt: due,
+      status: 'open', closedAt: null, clientId: '00000000-0000-4000-8000-00000000ab02',
+    }],
+    entries: [{ challengeId: '00000000-0000-4000-8000-00000000ab01', learnerId: NORA, learnerName: 'Nora', status: 'pending', bestScore: null, playedAt: null }],
+    words: [],
+  };
+}
+const data = () => extensionState<GamesData>('games', seed);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Aides
+// ---------------------------------------------------------------------------------------------------------------------
+
+const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID()
+  : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (char) => (Number(char) ^ (Math.random() * 16) >> (Number(char) / 4)).toString(16)));
+const isUuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+function hash(text: string) {
+  let value = 0x811c9dc5;
+  for (let index = 0; index < text.length; index++) { value ^= text.charCodeAt(index); value = Math.imul(value, 0x01000193) >>> 0; }
+  return value;
+}
+/** Tirage reproductible (mulberry32). */
+function random(seedValue: number) {
+  let state = seedValue >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle<T>(items: readonly T[], next: () => number): T[] {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index--) {
+    const other = Math.floor(next() * (index + 1));
+    [copy[index], copy[other]] = [copy[other], copy[index]];
+  }
+  return copy;
+}
+const translationKey = (value: string | null | undefined) => (value ?? '').normalize('NFC').trim().toLocaleLowerCase('fr').replace(/\s+/g, ' ');
+const shortName = (name: string) => {
+  const words = name.trim().split(/\s+/);
+  return words.length < 2 ? words[0] ?? '' : `${words[0]} ${words[words.length - 1][0].toLocaleUpperCase('fr')}.`;
+};
+const parisParts = (date: Date) => Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Paris', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
+}).formatToParts(date).map((part) => [part.type, part.value]));
+function periodStart(period: GamePeriod, at = new Date()): string {
+  if (period === 'all') return '2000-01-01';
+  const day = today();
+  if (period === 'day') return day;
+  const offset = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parisParts(at).weekday);
+  const date = new Date(`${day}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - Math.max(0, offset));
+  return date.toISOString().slice(0, 10);
+}
+function signal() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('linguacap:mock-signal', { detail: { kind: 'games' } }));
+}
+function requireLearner(actor: UserRec) {
+  if (actor.role !== 'learner') throw forbidden('Les jeux se jouent avec un compte élève.');
+}
+function authorRole(actor: UserRec): 'learner' | 'teacher' {
+  if (actor.role === 'learner' || actor.role === 'teacher') return actor.role;
+  throw forbidden('Les défis sont réservés aux élèves et aux professeurs.');
+}
+const learnerSchool = (actor: UserRec) => {
+  const school = gameSchoolOf(actor.id);
+  return school && school.role === 'learner' ? school : null;
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Contenus
+// ---------------------------------------------------------------------------------------------------------------------
+
+type Entry = Awaited<ReturnType<typeof gameEntries>>[number];
+const readable = (entries: Entry[]) => {
+  const seen = new Set<string>();
+  return entries.filter((entry) => entry.word?.trim() && entry.translation?.trim()).filter((entry) => {
+    const key = `${entry.article ?? ''} ${entry.word}`.toLocaleLowerCase('de');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+function memoryItems(entries: Entry[], next: () => number): ItemRec[] | null {
+  const translations = new Set<string>();
+  const chosen = shuffle(readable(entries).filter((entry) => entry.word.length <= 40 && entry.translation.length <= 60), next)
+    .filter((entry) => !translations.has(translationKey(entry.translation)) && Boolean(translations.add(translationKey(entry.translation)))).slice(0, 6);
+  if (chosen.length < 6) return null;
+  const tiles = chosen.flatMap((entry, index) => [
+    { id: '', word: entry.word, article: entry.article, translation: null, translationEn: null, lang: 'de' as const, tokens: null, pair: `p${index + 1}` },
+    { id: '', word: entry.translation, article: null, translation: null, translationEn: entry.translationEn, lang: 'fr' as const, tokens: null, pair: `p${index + 1}` },
+  ]);
+  return shuffle(tiles, next).map((tile, index) => ({ ...tile, id: `t${index + 1}` }));
+}
+function articleItems(entries: Entry[], next: () => number): ItemRec[] | null {
+  const nouns = readable(entries).filter((entry) => entry.article);
+  if (nouns.length < 10) return null;
+  return shuffle(nouns, next).slice(0, 40).map((entry, index) => ({
+    id: `n${index + 1}`, word: entry.word, article: null, translation: entry.translation, translationEn: entry.translationEn, lang: null, tokens: null,
+    answer: entry.article ?? undefined,
+  }));
+}
+function sentenceItems(entries: Entry[], next: () => number): ItemRec[] | null {
+  const seen = new Set<string>();
+  const pool = readable(entries).filter((entry) => {
+    const words = (entry.example ?? '').trim().split(/\s+/).filter(Boolean);
+    const key = (entry.example ?? '').trim();
+    if (words.length < 4 || words.length > 10 || key.length > 160 || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  if (pool.length < 3) return null;
+  return shuffle(pool, next).slice(0, 5).map((entry, index) => {
+    const words = (entry.example as string).trim().split(/\s+/);
+    let tokens = shuffle(words, next);
+    for (let attempt = 0; attempt < 5 && tokens.join(' ') === words.join(' '); attempt++) tokens = shuffle(words, next);
+    if (tokens.join(' ') === words.join(' ')) tokens = [...words.slice(1), words[0]];
+    return {
+      id: `s${index + 1}`, word: `${entry.article ? `${entry.article} ` : ''}${entry.word}`, article: null, translation: entry.translation,
+      translationEn: entry.translationEn, lang: null, tokens: tokens.map((text, position) => ({ id: `k${position}`, text })), sentence: words.join(' '),
+    };
+  });
+}
+
+/** Vue du joueur : jamais le corrigé (article à deviner, phrase juste, paire). */
+function itemView(game: GameId, item: ItemRec): GameItem {
+  const { id, word, article, translation, translationEn, lang, tokens } = item;
+  if (game === 'memory') return { id, word, article: lang === 'de' ? article : null, translation: null, translationEn: lang === 'fr' ? translationEn : null, lang, tokens: null };
+  return { id, word, article: game === 'articles' || game === 'sentence' ? null : article, translation, translationEn, lang: null, tokens };
+}
+const timed = (game: GameId) => game === 'speed' || game === 'articles';
+function rulesOf(game: GameId, count: number) {
+  if (timed(game)) return { maxScore: 10 * count, perCorrect: 10, perWrong: -5, attempts: null, timeLimitSeconds: 60 };
+  if (game === 'memory') return { maxScore: 100 * Math.floor(count / 2), perCorrect: 100, perWrong: -10, attempts: null, timeLimitSeconds: null };
+  if (game === 'sentence') return { maxScore: 20 * count, perCorrect: 20, perWrong: 0, attempts: 2, timeLimitSeconds: null };
+  if (game === 'mystery') return { maxScore: 600, perCorrect: 100, perWrong: 0, attempts: 6, timeLimitSeconds: null };
+  return { maxScore: 10 * count, perCorrect: 10, perWrong: 0, attempts: null, timeLimitSeconds: null };
+}
+function roundView(round: RoundRec): GameRound {
+  const challenge = round.challengeId ? data().challenges.find((item) => item.id === round.challengeId) : null;
+  return {
+    id: round.id, game: round.game, status: round.status, startedAt: round.startedAt, expiresAt: round.expiresAt,
+    timeLimitSeconds: timed(round.game) ? 60 : null, serverTime: now(), items: round.items.map((item) => itemView(round.game, item)),
+    rules: rulesOf(round.game, round.items.length), challenge: challenge ? { challengeId: challenge.id, targetScore: challenge.targetScore } : null,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Notation (comme GameRules.java)
+// ---------------------------------------------------------------------------------------------------------------------
+
+interface Outcome { score: number; maxScore: number; correct: number; total: number; durationMs: number; flags: GameResult['flags']; details: GameDetail[] }
+
+function tooFast(instants: number[], flags: Set<string>) {
+  let previous = 0;
+  for (const at of [...instants].sort((a, b) => a - b)) {
+    if (at - previous < 250) { flags.add('too_fast'); return; }
+    previous = at;
+  }
+}
+function duration(game: GameId, declared: unknown, elapsed: number, flags: Set<string>) {
+  const value = typeof declared === 'number' ? declared : elapsed;
+  if (!Number.isInteger(value) || value < 0 || value > 3_600_000) throw invalid('durationMs : de 0 à 3 600 000.');
+  let kept = value;
+  if (value > elapsed + 2000) { flags.add('clock'); kept = elapsed + 2000; }
+  return timed(game) ? Math.min(kept, 60_000) : kept;
+}
+function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, elapsed: number): Outcome {
+  const flags = new Set<string>();
+  const durationMs = duration(round.game, declared, elapsed, flags);
+  const items = round.items;
+  if (round.game === 'sentence') {
+    let score = 0;
+    let solved = 0;
+    const instants: number[] = [];
+    const details = items.map((item) => {
+      const tries = round.attempts[item.id] ?? [];
+      tries.forEach((attempt) => instants.push(attempt.atMs));
+      const index = tries.findIndex((attempt) => attempt.correct);
+      if (index >= 0) { score += index === 0 ? 20 : 10; solved++; }
+      return { itemId: item.id, correct: index >= 0, expected: index >= 0 ? null : item.sentence ?? null };
+    });
+    tooFast(instants, flags);
+    return { score, maxScore: 20 * items.length, correct: solved, total: items.length, durationMs, flags: [...flags] as GameResult['flags'], details };
+  }
+  if (answers.length > 400) throw invalid('Trop de réponses pour cette manche.');
+  if (round.game === 'memory') {
+    const byId = new Map(items.map((item) => [item.id, item]));
+    const matched = new Set<string>();
+    const found = new Set<string>();
+    let moves = 0;
+    let first: string | null = null;
+    const times: number[] = [];
+    for (const flip of answers) {
+      const tile = byId.get(flip?.itemId);
+      if (!tile || matched.has(tile.id)) continue;
+      if (first === null) { first = tile.id; continue; }
+      if (first === tile.id) continue;
+      moves++;
+      times.push(Math.max(0, Number(flip.atMs) || 0));
+      const other = byId.get(first) as ItemRec;
+      if (other.pair === tile.pair) { matched.add(other.id); matched.add(tile.id); found.add(tile.pair as string); }
+      first = null;
+    }
+    tooFast(times, flags);
+    const pairs = [...new Set(items.map((item) => item.pair as string))];
+    return {
+      score: Math.max(0, 100 * found.size - 10 * (moves - found.size) - Math.floor(durationMs / 2000)), maxScore: 100 * pairs.length,
+      correct: found.size, total: pairs.length, durationMs, flags: [...flags] as GameResult['flags'],
+      details: pairs.map((pair) => ({ itemId: pair, correct: found.has(pair), expected: null })),
+    };
+  }
+  const known = new Set(items.map((item) => item.id));
+  const seen = new Set<string>();
+  const kept: GameAnswer[] = [];
+  for (const answer of answers) {
+    if (!answer || !known.has(answer.itemId) || seen.has(answer.itemId)) continue;
+    seen.add(answer.itemId);
+    const at = Math.max(0, Number(answer.atMs) || 0);
+    if (timed(round.game) && at > 60_500) { flags.add('late'); continue; }
+    kept.push({ ...answer, atMs: at });
+  }
+  tooFast(kept.map((answer) => answer.atMs), flags);
+  const byItem = new Map(kept.map((answer) => [answer.itemId, answer]));
+  let score = 0;
+  let correct = 0;
+  let wrong = 0;
+  const details: GameDetail[] = [];
+  for (const item of items) {
+    const answer = byItem.get(item.id);
+    if (!answer) { if (!timed(round.game)) details.push({ itemId: item.id, correct: false, expected: expectedOf(round.game, item) }); continue; }
+    let right = false;
+    let points = 0;
+    if (round.game === 'match') { right = answer.answer === item.id; points = right ? 10 : 0; }
+    if (round.game === 'listening') {
+      const chosen = translationKey(String(answer.answer ?? ''));
+      right = Boolean(chosen) && (chosen === translationKey(item.translation) || chosen === translationKey(item.translationEn));
+      points = right ? 10 : 0;
+    }
+    if (round.game === 'typing') {
+      const verdict = checkTyped({ word: item.word ?? '', article: item.article, partOfSpeech: (item.partOfSpeech ?? null) as never, facet: (item.facet ?? 'meaning') as never },
+        String(answer.answer ?? '')).verdict;
+      right = verdict === 'exact' || verdict === 'close';
+      points = verdict === 'exact' ? 10 : verdict === 'close' ? 5 : 0;
+    }
+    if (round.game === 'speed') {
+      const shown = answer.shownCardId;
+      right = typeof answer.answer === 'boolean' && Boolean(shown && known.has(shown)) && answer.answer === (shown === item.id);
+      points = right ? 10 : -5;
+    }
+    if (round.game === 'articles') {
+      right = typeof answer.answer === 'string' && answer.answer.toLowerCase() === item.answer;
+      points = right ? 10 : -5;
+    }
+    if (right) correct++; else wrong++;
+    score += points;
+    details.push({ itemId: item.id, correct: right, expected: right ? null : expectedOf(round.game, item) });
+  }
+  return {
+    score: Math.max(0, score), maxScore: rulesOf(round.game, items.length).maxScore, correct, total: timed(round.game) ? correct + wrong : items.length,
+    durationMs, flags: [...flags] as GameResult['flags'], details,
+  };
+}
+function expectedOf(game: GameId, item: ItemRec) {
+  if (game === 'typing') return item.article ? `${item.article} ${item.word}` : item.word;
+  if (game === 'articles') return item.answer ?? null;
+  return item.translation;
+}
+
+/** Fin commune : records (manche ni trop rapide), participation au défi, avis « défi battu ». */
+function complete(actor: UserRec, round: RoundRec, outcome: Outcome): GameResult {
+  const store = data();
+  const counted = !outcome.flags.includes('too_fast');
+  const find = (period: GamePeriod) => store.bests.find((best) => best.learnerId === actor.id && best.game === round.game
+    && best.period === period && best.periodStart === periodStart(period));
+  const previous = find('all')?.score ?? null;
+  let personalBest = false;
+  if (counted) {
+    for (const period of ['all', 'week', 'day'] as GamePeriod[]) {
+      const current = find(period);
+      const beats = !current || outcome.score > current.score || (outcome.score === current.score && outcome.durationMs < current.durationMs);
+      if (!beats) continue;
+      const record = { learnerId: actor.id, game: round.game, period, periodStart: periodStart(period), score: outcome.score, durationMs: outcome.durationMs, roundId: round.id, achievedAt: now() };
+      if (current) Object.assign(current, record); else store.bests.push(record);
+      if (period === 'all') personalBest = true;
+    }
+  }
+  let challenge: GameResult['challenge'] = null;
+  const row = round.challengeId ? store.challenges.find((item) => item.id === round.challengeId) : null;
+  if (row) {
+    let entry = store.entries.find((item) => item.challengeId === row.id && item.learnerId === actor.id);
+    const open = row.status === 'open' && Date.parse(row.dueAt) > Date.now();
+    if (counted && open && entry?.status !== 'declined') {
+      if (!entry) { entry = { challengeId: row.id, learnerId: actor.id, learnerName: shortName(actor.displayName), status: 'pending', bestScore: null, playedAt: null }; store.entries.push(entry); }
+      const before = entry.status;
+      entry.bestScore = Math.max(entry.bestScore ?? 0, outcome.score);
+      entry.playedAt ??= now();
+      entry.status = before === 'won' || (row.targetScore !== null && entry.bestScore > row.targetScore) ? 'won' : 'played';
+      if (entry.status === 'won' && before !== 'won') {
+        notify(row.authorId, 'game_challenge_beaten', `${shortName(actor.displayName)} a battu votre défi`,
+          `${outcome.score} points à ${gameLabels[row.game].label}${row.targetScore !== null ? ` (score à battre : ${row.targetScore})` : ''}.`,
+          `/espace/jeux/defis?defi=${row.id}`, null);
+      }
+    }
+    challenge = { challengeId: row.id, status: entry?.status ?? 'pending', targetScore: row.targetScore, beaten: counted && row.targetScore !== null && outcome.score > row.targetScore };
+  }
+  const result: GameResult = {
+    roundId: round.id, game: round.game, score: outcome.score, maxScore: outcome.maxScore, correct: outcome.correct, total: outcome.total,
+    durationMs: outcome.durationMs, flags: outcome.flags, personalBest, previousBest: previous,
+    weekBest: find('week')?.score ?? null, details: outcome.details, challenge,
+  };
+  Object.assign(round, { status: 'finished', finishedAt: now(), result });
+  signal();
+  return result;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Routes des manches
+// ---------------------------------------------------------------------------------------------------------------------
+
+async function overview({ actor, request }: Context): Promise<GamesOverview> {
+  requireLearner(actor);
+  const entries = await gameEntries(actor, request);
+  const probe = () => random(0);
+  const open: Record<GameId, boolean> = {
+    match: entries.length >= 4, typing: entries.length >= 4, listening: entries.length >= 4, speed: entries.length >= 4,
+    memory: memoryItems(entries, probe()) !== null, articles: articleItems(entries, probe()) !== null, sentence: sentenceItems(entries, probe()) !== null, mystery: true,
+  };
+  const store = data();
+  const bestOf = (game: GameId, period: GamePeriod) => {
+    const best = store.bests.find((item) => item.learnerId === actor.id && item.game === game && item.period === period && item.periodStart === periodStart(period));
+    return best ? { score: best.score, at: best.achievedAt } : null;
+  };
+  const day = today();
+  const mystery = store.rounds.find((round) => round.learnerId === actor.id && round.game === 'mystery' && round.startedAt.slice(0, 10) === day) ?? null;
+  return {
+    games: ALL_GAMES.map((game) => ({
+      game, available: open[game], reason: open[game] ? null : LOCKED, best: bestOf(game, 'all'), weekBest: bestOf(game, 'week'),
+      todayPlayed: store.rounds.filter((round) => round.learnerId === actor.id && round.game === game && round.status === 'finished' && round.finishedAt?.slice(0, 10) === day).length,
+    })),
+    mystery: { available: true, done: mystery?.status === 'finished', solved: Boolean(mystery?.result && mystery.result.score > 0), tries: mystery?.guesses.length ?? 0 },
+    challenges: { received: received(actor).filter((item) => playable(actor, item)).length, sent: store.challenges.filter((item) => item.authorId === actor.id && isOpen(item)).length },
+  };
+}
+
+async function start({ actor, params, body, request }: Context): Promise<GameRound> {
+  requireLearner(actor);
+  const game = params[0] as RoundGameId;
+  if (!ROUND_GAMES.includes(game)) throw invalid('Jeu inconnu.');
+  if (!isUuid(body.clientId)) throw invalid('clientId invalide.');
+  const store = data();
+  const replay = store.rounds.find((round) => round.learnerId === actor.id && round.clientId === body.clientId);
+  if (replay) {
+    if (replay.game !== game) throw conflict('Cet identifiant de manche a déjà servi pour un autre jeu.');
+    return roundView(replay);
+  }
+  let challengeId: string | null = null;
+  if (body.challengeId !== undefined && body.challengeId !== null) {
+    const challenge = store.challenges.find((item) => item.id === body.challengeId);
+    if (!challenge || !visibleTo(actor, challenge)) throw notFound(NOT_FOUND);
+    if (challenge.authorId === actor.id) throw conflict('Vous avez lancé ce défi : ce sont vos camarades qui le relèvent.');
+    if (!isOpen(challenge)) throw conflict(CLOSED);
+    if (entryOf(challenge.id, actor.id)?.status === 'declined') throw conflict('Vous avez refusé ce défi.');
+    if (challenge.game !== game) throw conflict('Ce défi se joue à un autre jeu.');
+    challengeId = challenge.id;
+  }
+  const next = random(hash(`${actor.id}|${body.clientId}`));
+  let items: ItemRec[] | null;
+  if (['match', 'typing', 'listening', 'speed'].includes(game)) {
+    const ids = Array.isArray(body.cardIds) ? body.cardIds as unknown[] : [];
+    if (ids.length < 2 || ids.length > 50) throw invalid('Choisissez de 2 à 50 cartes pour ce jeu (cardIds).');
+    if (game === 'match' && ids.length < 3) throw invalid('Associer demande au moins 3 cartes.');
+    items = [...new Set(ids.map(String))].map((id) => {
+      const card = gameCard(actor.id, id);
+      if (!card) throw notFound('Carte introuvable.');
+      return { id: card.id, word: card.word, article: card.article, translation: card.translation, translationEn: card.translationEn ?? null, lang: null, tokens: null, facet: card.facet, partOfSpeech: card.partOfSpeech };
+    });
+  } else {
+    if (Array.isArray(body.cardIds) && body.cardIds.length) throw invalid('cardIds ne sert qu’aux jeux de cartes.');
+    const entries = await gameEntries(actor, request);
+    items = game === 'memory' ? memoryItems(entries, next) : game === 'articles' ? articleItems(entries, next) : sentenceItems(entries, next);
+  }
+  if (!items) throw conflict(LOCKED);
+  const startedAt = new Date();
+  const round: RoundRec = {
+    id: newId(), learnerId: actor.id, game, items, status: 'open', startedAt: startedAt.toISOString(),
+    expiresAt: new Date(startedAt.getTime() + (timed(game) ? 75_000 : 30 * 60_000)).toISOString(), finishedAt: null, result: null,
+    challengeId, clientId: body.clientId, attempts: {}, guesses: [], dailyWord: null,
+  };
+  store.rounds.push(round);
+  return roundView(round);
+}
+
+function mine(actor: UserRec, roundId: string) {
+  const round = data().rounds.find((item) => item.id === roundId.toLowerCase());
+  if (!round || round.learnerId !== actor.id) throw notFound('Manche introuvable.');
+  return round;
+}
+const EXPIRED = 'Le temps de cette manche est écoulé : relancez une partie.';
+
+function answerSentence({ actor, params, body }: Context) {
+  const round = mine(actor, params[0]);
+  if (round.game !== 'sentence') throw conflict('Cette manche ne se vérifie pas phrase par phrase.');
+  if (round.status !== 'open') throw conflict('Cette manche est terminée.');
+  if (Date.now() > Date.parse(round.expiresAt)) { round.status = 'void'; throw conflict(EXPIRED); }
+  const item = round.items.find((candidate) => candidate.id === body.itemId);
+  if (!item) throw notFound('Phrase introuvable.');
+  const tries = round.attempts[item.id] ?? [];
+  if (tries.some((attempt) => attempt.correct) || tries.length >= 2) throw conflict('Cette phrase est déjà corrigée.');
+  const order = Array.isArray(body.order) ? body.order.map(String) : [];
+  const tokens = item.tokens ?? [];
+  if (order.length !== tokens.length || new Set(order).size !== order.length || order.some((id) => !tokens.some((token) => token.id === id))) {
+    throw invalid('Placez tous les mots de la phrase, chacun une fois.');
+  }
+  const text = order.map((id) => tokens.find((token) => token.id === id)?.text).join(' ');
+  const correct = text === item.sentence;
+  tries.push({ correct, atMs: Date.now() - Date.parse(round.startedAt) });
+  round.attempts[item.id] = tries;
+  const attemptsLeft = correct ? 0 : 2 - tries.length;
+  return { correct, attemptsLeft, solution: !correct && attemptsLeft === 0 ? item.sentence ?? null : null };
+}
+
+function finish({ actor, params, body }: Context): GameResult {
+  const round = mine(actor, params[0]);
+  if (round.status === 'finished' && round.result) return round.result;
+  if (round.status !== 'open') throw conflict('Cette manche a été abandonnée.');
+  if (Date.now() > Date.parse(round.expiresAt)) { round.status = 'void'; throw conflict(EXPIRED); }
+  const answers = Array.isArray(body.answers) ? body.answers as GameAnswer[] : [];
+  return complete(actor, round, scoreRound(round, answers, body.durationMs, Date.now() - Date.parse(round.startedAt)));
+}
+
+function abandon({ actor, params }: Context) {
+  const round = mine(actor, params[0]);
+  if (round.status === 'open') { round.status = 'abandoned'; round.finishedAt = now(); }
+  return null;
+}
+
+function history({ actor, query }: Context) {
+  requireLearner(actor);
+  const game = query.get('game');
+  if (game && !ALL_GAMES.includes(game as GameId)) throw invalid('Jeu inconnu.');
+  const limit = Number(query.get('limit') ?? 20);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw invalid('limit : un nombre de 1 à 50.');
+  return {
+    rounds: data().rounds.filter((round) => round.learnerId === actor.id && round.status === 'finished' && (!game || round.game === game))
+      .sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? '')).slice(0, limit)
+      .map((round) => ({
+        id: round.id, game: round.game, score: round.result?.score ?? null, maxScore: round.result?.maxScore ?? null, correct: round.result?.correct ?? null,
+        total: round.result?.total ?? null, durationMs: round.result?.durationMs ?? null, finishedAt: round.finishedAt, flags: round.result?.flags ?? [],
+        challengeId: round.challengeId,
+      })),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Mot mystère du jour
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Liste A1 du simulateur (mots courants, rédigés pour LinguaKlar), même repli que le service. */
+const FALLBACK: { word: string; article: 'der' | 'die' | 'das'; translation: string }[] = [
+  { word: 'haus', article: 'das', translation: 'la maison' }, { word: 'hund', article: 'der', translation: 'le chien' },
+  { word: 'katze', article: 'die', translation: 'le chat' }, { word: 'tisch', article: 'der', translation: 'la table' },
+  { word: 'buch', article: 'das', translation: 'le livre' }, { word: 'apfel', article: 'der', translation: 'la pomme' },
+  { word: 'brot', article: 'das', translation: 'le pain' }, { word: 'wasser', article: 'das', translation: 'l’eau' },
+  { word: 'schule', article: 'die', translation: 'l’école' }, { word: 'stadt', article: 'die', translation: 'la ville' },
+];
+const WORD = /^[a-zäöüß]{4,8}$/;
+
+async function todayWord(actor: UserRec, request: Context['request']): Promise<WordRec> {
+  const school = learnerSchool(actor);
+  const scope = school ? 'school' : 'learner';
+  const key = `${scope}:${school?.id ?? actor.id}:${today()}`;
+  const store = data();
+  const known = store.words.find((item) => item.key === key);
+  if (known) return known;
+  let pool: { word: string; article: 'der' | 'die' | 'das' | null; translation: string }[] = FALLBACK;
+  if (!school) {
+    const own = readable(await gameEntries(actor, request)).map((entry) => ({ word: entry.word.trim().toLocaleLowerCase('de'), article: entry.article, translation: entry.translation }))
+      .filter((entry) => WORD.test(entry.word)).sort((a, b) => a.word.localeCompare(b.word));
+    if (own.length) pool = own;
+  }
+  const chosen = pool[hash(key) % pool.length];
+  const word: WordRec = { key, word: chosen.word, article: chosen.article, translation: chosen.translation, scope };
+  store.words.push(word);
+  return word;
+}
+function feedback(guess: string, solution: string): { letter: string; status: LetterStatus }[] {
+  const g = [...guess];
+  const s = [...solution];
+  const status: LetterStatus[] = g.map((letter, index) => (s[index] === letter ? 'correct' : 'absent'));
+  const left = new Map<string, number>();
+  s.forEach((letter, index) => { if (g[index] !== letter) left.set(letter, (left.get(letter) ?? 0) + 1); });
+  g.forEach((letter, index) => {
+    if (status[index] === 'correct') return;
+    const count = left.get(letter) ?? 0;
+    if (count > 0) { status[index] = 'present'; left.set(letter, count - 1); }
+  });
+  return g.map((letter, index) => ({ letter, status: status[index] }));
+}
+async function mysteryRound(actor: UserRec, request: Context['request']) {
+  const word = await todayWord(actor, request);
+  const store = data();
+  let round = store.rounds.find((item) => item.learnerId === actor.id && item.game === 'mystery' && item.dailyWord === word.key);
+  if (!round) {
+    const midnight = new Date(Date.now() + DAY);
+    round = {
+      id: newId(), learnerId: actor.id, game: 'mystery', items: [{ id: 'w', word: null, article: null, translation: null, translationEn: null, lang: null, tokens: null }],
+      status: 'open', startedAt: now(), expiresAt: midnight.toISOString(), finishedAt: null, result: null, challengeId: null, clientId: newId(),
+      attempts: {}, guesses: [], dailyWord: word.key,
+    };
+    store.rounds.push(round);
+  }
+  return { word, round };
+}
+function mysteryView(word: WordRec, round: RoundRec): MysteryState {
+  const finished = round.status !== 'open';
+  return {
+    day: today(), scope: word.scope, length: [...word.word].length, maxTries: 6, guesses: round.guesses.map((guess) => ({ word: guess, letters: feedback(guess, word.word) })),
+    solved: round.guesses.includes(word.word), finished, solution: finished ? word.word : null, article: finished ? word.article : null,
+    translation: finished ? word.translation : null, score: finished ? round.result?.score ?? 0 : null, roundId: round.id,
+  };
+}
+async function mysteryToday({ actor, request }: Context) {
+  requireLearner(actor);
+  const { word, round } = await mysteryRound(actor, request);
+  return mysteryView(word, round);
+}
+async function mysteryGuess({ actor, body, request }: Context) {
+  requireLearner(actor);
+  const { word, round } = await mysteryRound(actor, request);
+  if (round.status !== 'open') throw conflict('Le mot du jour est déjà joué : revenez demain.');
+  const length = [...word.word].length;
+  const guess = String(body.guess ?? '').trim().toLocaleLowerCase('de');
+  if ([...guess].length !== length || !WORD.test(guess)) throw invalid(`Le mot doit avoir ${length} lettres (a à z, ä, ö, ü, ß).`);
+  round.guesses.push(guess);
+  const solved = guess === word.word;
+  if (solved || round.guesses.length >= 6) {
+    const score = solved ? (7 - round.guesses.length) * 100 : 0;
+    complete(actor, round, { score, maxScore: 600, correct: solved ? 1 : 0, total: 1, durationMs: Math.min(3_600_000, Date.now() - Date.parse(round.startedAt)),
+      flags: [], details: [{ itemId: 'w', correct: solved, expected: solved ? null : word.word }] });
+  }
+  signal();
+  return mysteryView(word, round);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Défis
+// ---------------------------------------------------------------------------------------------------------------------
+
+const isOpen = (challenge: ChallengeRec) => challenge.status === 'open' && Date.parse(challenge.dueAt) > Date.now();
+const entryOf = (challengeId: string, learnerId: string) => data().entries.find((item) => item.challengeId === challengeId && item.learnerId === learnerId);
+function schoolWide(actor: UserRec, challenge: ChallengeRec) {
+  const school = learnerSchool(actor);
+  return challenge.scopeKind === 'school' && Boolean(school) && school?.id === challenge.schoolId;
+}
+function visibleTo(actor: UserRec, challenge: ChallengeRec) {
+  if (challenge.authorId === actor.id || entryOf(challenge.id, actor.id)) return true;
+  if (challenge.scopeKind === 'school') return gameSchoolOf(actor.id)?.id === challenge.schoolId;
+  if (challenge.scopeKind === 'learner' && challenge.schoolId) {
+    const school = gameSchoolOf(actor.id);
+    return Boolean(school && school.role !== 'learner' && school.id === challenge.schoolId);
+  }
+  return false;
+}
+function received(actor: UserRec) {
+  return data().challenges.filter((item) => item.authorId !== actor.id && (entryOf(item.id, actor.id) || schoolWide(actor, item)));
+}
+function playable(actor: UserRec, challenge: ChallengeRec) {
+  const entry = entryOf(challenge.id, actor.id);
+  return isOpen(challenge) && (entry ? entry.status === 'pending' : schoolWide(actor, challenge));
+}
+function challengeView(actor: UserRec, challenge: ChallengeRec, detail: boolean): Challenge {
+  const entries = data().entries.filter((item) => item.challengeId === challenge.id);
+  const entry = entries.find((item) => item.learnerId === actor.id);
+  const open = isOpen(challenge);
+  const author = challenge.authorId === actor.id;
+  const mineStatus: ChallengeEntryStatus | null = entry?.status ?? (schoolWide(actor, challenge) ? 'pending' : null);
+  const participant = !author && mineStatus !== null;
+  const played = entries.filter((item) => item.status === 'played' || item.status === 'won').length;
+  return {
+    id: challenge.id, game: challenge.game, author: { id: challenge.authorId, name: challenge.authorName }, authorRole: challenge.authorRole,
+    targetScore: challenge.targetScore, scope: { kind: challenge.scopeKind, id: challenge.scopeId, name: challenge.scopeName },
+    createdAt: challenge.createdAt, dueAt: challenge.dueAt, status: open ? 'open' : challenge.status === 'open' ? 'closed' : challenge.status,
+    closedAt: challenge.closedAt,
+    me: {
+      role: author ? 'author' : participant ? 'participant' : 'viewer', status: author ? null : mineStatus, bestScore: entry?.bestScore ?? null,
+      canPlay: participant && open && mineStatus !== 'declined', canDecline: participant && open && mineStatus === 'pending',
+      canCancel: author && challenge.status === 'open' && played === 0,
+    },
+    counts: { participants: entries.length, played, won: entries.filter((item) => item.status === 'won').length },
+    participants: detail ? [...entries].sort((a, b) => (b.bestScore ?? -1) - (a.bestScore ?? -1) || a.learnerName.localeCompare(b.learnerName))
+      .map((item) => ({ learnerId: item.learnerId, name: item.learnerName, status: item.status, bestScore: item.bestScore, me: item.learnerId === actor.id })) : null,
+  };
+}
+function closeDue() {
+  for (const challenge of data().challenges) {
+    if (challenge.status !== 'open' || Date.parse(challenge.dueAt) > Date.now()) continue;
+    challenge.status = 'closed';
+    challenge.closedAt = now();
+    for (const entry of data().entries) if (entry.challengeId === challenge.id && entry.status === 'pending') entry.status = 'expired';
+  }
+}
+
+function listChallenges({ actor, query }: Context) {
+  authorRole(actor);
+  closeDue();
+  const box = query.get('box') ?? 'received';
+  const status = query.get('status') ?? 'open';
+  if (box !== 'received' && box !== 'sent') throw invalid('box : received ou sent.');
+  if (status !== 'open' && status !== 'closed') throw invalid('status : open ou closed.');
+  const list = box === 'sent' ? data().challenges.filter((item) => item.authorId === actor.id) : actor.role === 'learner' ? received(actor) : [];
+  return {
+    challenges: list.filter((item) => (status === 'open') === isOpen(item)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 50)
+      .map((item) => challengeView(actor, item, false)),
+  };
+}
+function recipients({ actor }: Context): ChallengeRecipients {
+  const role = authorRole(actor);
+  const school = gameSchoolOf(actor.id);
+  if (role === 'learner') {
+    const classmates = school && school.role === 'learner'
+      ? school.learners.filter((item) => item.id !== actor.id).map((item) => ({ id: item.id, shortName: shortName(item.name), photoUrl: null, via: 'school' as const }))
+        .sort((a, b) => a.shortName.localeCompare(b.shortName, 'fr'))
+      : [];
+    return { role, classmates, classes: [], school: null };
+  }
+  return { role, classmates: [], classes: [], school: school && school.role !== 'learner' ? { id: school.id, name: school.name } : null };
+}
+function detail({ actor, params }: Context) {
+  closeDue();
+  const challenge = data().challenges.find((item) => item.id === params[0].toLowerCase());
+  if (!challenge || !visibleTo(actor, challenge)) throw notFound(NOT_FOUND);
+  return challengeView(actor, challenge, true);
+}
+function create({ actor, body }: Context) {
+  const role = authorRole(actor);
+  const store = data();
+  if (!ROUND_GAMES.includes(body.game as RoundGameId)) throw invalid('Ce jeu ne se joue pas en défi.');
+  const days = body.dueInDays === undefined || body.dueInDays === null ? 3 : body.dueInDays;
+  if (!Number.isInteger(days) || (days as number) < 1 || (days as number) > 14) throw invalid('dueInDays : de 1 à 14 jours.');
+  if (!isUuid(body.clientId)) throw invalid('clientId invalide.');
+  const replay = store.challenges.find((item) => item.authorId === actor.id && item.clientId === body.clientId);
+  if (replay) return challengeView(actor, replay, true);
+  const to = (body.to ?? {}) as Json;
+  if (!isUuid(to.id) || typeof to.kind !== 'string') throw invalid('Indiquez à qui s’adresse le défi (to).');
+  if (role === 'learner' && to.kind !== 'learner' && to.kind !== 'class') throw forbidden('Un élève défie un camarade ou sa classe.');
+  if (role === 'teacher' && to.kind !== 'class' && to.kind !== 'school') throw forbidden('Un professeur défie sa classe ou son école.');
+  if (to.kind === 'learner' && to.id === actor.id) throw invalid('Vous ne pouvez pas vous défier vous-même.');
+  let target: number | null = null;
+  if (body.roundId) {
+    const round = store.rounds.find((item) => item.id === body.roundId && item.learnerId === actor.id && item.status === 'finished');
+    if (!round?.result) throw notFound('Manche introuvable.');
+    if (round.game !== body.game) throw invalid('Cette manche n’est pas de ce jeu.');
+    if (round.result.flags.includes('too_fast')) throw conflict('Cette manche ne compte pas : elle a été jouée trop vite.');
+    target = round.result.score;
+  } else if (body.targetScore !== undefined && body.targetScore !== null) {
+    if (!Number.isInteger(body.targetScore) || (body.targetScore as number) < 0 || (body.targetScore as number) > 100_000) throw invalid('Le score à battre : de 0 à 100 000 points.');
+    target = body.targetScore as number;
+  }
+  const school = gameSchoolOf(actor.id);
+  let scopeName = '';
+  let entries: { id: string; name: string }[] = [];
+  if (to.kind === 'learner') {
+    const mate = school?.role === 'learner' ? school.learners.find((item) => item.id === to.id) : null;
+    if (!mate) throw forbidden('Ce camarade ne partage ni votre école ni une de vos classes.');
+    scopeName = shortName(mate.name);
+    entries = [{ id: mate.id, name: scopeName }];
+  } else if (to.kind === 'class') {
+    throw forbidden(role === 'learner' ? 'Vous ne faites pas partie de cette classe.' : 'Vous n’enseignez pas dans cette classe.');
+  } else {
+    if (!school || school.id !== to.id || school.role === 'learner') throw forbidden('Vous n’enseignez pas dans cette école.');
+    scopeName = school.name;
+  }
+  const dayStart = today();
+  const mineToday = store.challenges.filter((item) => item.authorId === actor.id && item.createdAt.slice(0, 10) >= dayStart);
+  if (store.challenges.filter((item) => item.authorId === actor.id && isOpen(item)).length >= 20) throw conflict('Vous avez déjà 20 défis en cours : attendez qu’ils se terminent.');
+  if (role === 'learner' && mineToday.length >= 10) throw conflict('Vous avez déjà lancé 10 défis aujourd’hui : réessayez demain.');
+  const authorName = role === 'learner' ? shortName(actor.displayName) : actor.displayName;
+  const challenge: ChallengeRec = {
+    id: newId(), authorId: actor.id, authorRole: role, authorName, game: body.game as RoundGameId, targetScore: target,
+    scopeKind: to.kind as ChallengeRec['scopeKind'], scopeId: to.id, scopeName, schoolId: school?.id ?? null, createdAt: now(),
+    dueAt: new Date(Date.now() + (days as number) * DAY).toISOString(), status: 'open', closedAt: null, clientId: body.clientId,
+  };
+  store.challenges.push(challenge);
+  for (const entry of entries) {
+    store.entries.push({ challengeId: challenge.id, learnerId: entry.id, learnerName: entry.name, status: 'pending', bestScore: null, playedAt: null });
+    notify(entry.id, 'game_challenge_received', `Nouveau défi : ${gameLabels[challenge.game].label}`,
+      `${authorName} vous défie : ${target === null ? 'faire de votre mieux' : `battre ${target} points`}.`, `/espace/jeux/defis?defi=${challenge.id}`, entry.id);
+  }
+  signal();
+  return challengeView(actor, challenge, true);
+}
+function decline({ actor, params }: Context) {
+  const store = data();
+  const challenge = store.challenges.find((item) => item.id === params[0].toLowerCase());
+  if (!challenge || challenge.authorId === actor.id || !(entryOf(challenge.id, actor.id) || schoolWide(actor, challenge))) throw notFound(NOT_FOUND);
+  if (!isOpen(challenge)) throw conflict(CLOSED);
+  let entry = entryOf(challenge.id, actor.id);
+  if (!entry) { entry = { challengeId: challenge.id, learnerId: actor.id, learnerName: shortName(actor.displayName), status: 'pending', bestScore: null, playedAt: null }; store.entries.push(entry); }
+  if (entry.status === 'pending') entry.status = 'declined';
+  signal();
+  return challengeView(actor, challenge, true);
+}
+function cancel({ actor, params }: Context) {
+  const challenge = data().challenges.find((item) => item.id === params[0].toLowerCase());
+  if (!challenge || !visibleTo(actor, challenge)) throw notFound(NOT_FOUND);
+  if (challenge.authorId !== actor.id) throw forbidden('Seul l’auteur annule son défi.');
+  if (challenge.status !== 'open') throw conflict(CLOSED);
+  if (data().entries.some((item) => item.challengeId === challenge.id && (item.status === 'played' || item.status === 'won'))) {
+    throw conflict('Quelqu’un a déjà relevé ce défi : il ne peut plus être annulé.');
+  }
+  challenge.status = 'cancelled';
+  challenge.closedAt = now();
+  signal();
+  return challengeView(actor, challenge, true);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Classements (Suivi)
+// ---------------------------------------------------------------------------------------------------------------------
+
+function board({ actor, params, query }: Context): GameBoard {
+  const school = gameSchoolOf(actor.id);
+  const schoolId = params[0].toLowerCase();
+  if (actor.role !== 'admin' && school?.id !== schoolId) throw forbidden('Cette page est réservée aux membres de l’école.');
+  if (school && !school.rankingEnabled) throw conflict('Le classement est désactivé dans cette école.');
+  const game = (query.get('game') ?? 'memory') as GameId;
+  const period = (query.get('period') ?? 'week') as GamePeriod;
+  if (!ALL_GAMES.includes(game)) throw invalid('Jeu inconnu.');
+  if (!['week', 'all', 'day'].includes(period)) throw invalid('Période inconnue : week, all ou day.');
+  const learners = school?.learners ?? [];
+  const hidden = new Set(school?.hidden ?? []);
+  const start = periodStart(period);
+  const scored = learners.filter((item) => !hidden.has(item.id) || item.id === actor.id).map((item) => ({
+    item, best: data().bests.find((best) => best.learnerId === item.id && best.game === game && best.period === period && best.periodStart === start),
+  })).filter((row): row is { item: typeof row.item; best: BestRec } => Boolean(row.best))
+    .sort((a, b) => b.best.score - a.best.score || a.best.durationMs - b.best.durationMs || shortName(a.item.name).localeCompare(shortName(b.item.name), 'fr'));
+  const rows = scored.reduce<GameBoard['rows']>((list, row, index) => {
+    const rank = index > 0 && scored[index - 1].best.score === row.best.score ? list[index - 1].rank : index + 1;
+    list.push({ rank, learnerId: row.item.id, name: shortName(row.item.name), photoUrl: null, score: row.best.score, me: row.item.id === actor.id });
+    return list;
+  }, []);
+  return {
+    scope: { kind: 'school', id: schoolId, name: school?.name ?? '' }, game, period, periodStart: start, hidden: hidden.has(actor.id), rows,
+    me: rows.find((row) => row.me) ?? null,
+  };
+}
+function scopes({ actor }: Context) {
+  const school = gameSchoolOf(actor.id);
+  return { scopes: school && school.rankingEnabled ? [{ kind: 'school' as const, id: school.id, name: school.name }] : [] };
+}
+
+export const routes: Route[] = [
+  ['GET', /^\/learning\/games$/, overview],
+  ['POST', /^\/learning\/games\/(match|typing|listening|speed|memory|articles|sentence)\/rounds$/, start],
+  ['POST', new RegExp(`^/learning/games/rounds/${UUID}/answers$`), answerSentence],
+  ['POST', new RegExp(`^/learning/games/rounds/${UUID}/finish$`), finish],
+  ['POST', new RegExp(`^/learning/games/rounds/${UUID}/abandon$`), abandon],
+  ['GET', /^\/learning\/games\/history$/, history],
+  ['GET', /^\/learning\/games\/mystery\/today$/, mysteryToday],
+  ['POST', /^\/learning\/games\/mystery\/guesses$/, mysteryGuess],
+  ['GET', /^\/learning\/challenges$/, listChallenges],
+  ['POST', /^\/learning\/challenges$/, create],
+  ['GET', /^\/learning\/challenges\/recipients$/, recipients],
+  ['GET', new RegExp(`^/learning/challenges/${UUID}$`), detail],
+  ['POST', new RegExp(`^/learning/challenges/${UUID}/decline$`), decline],
+  ['POST', new RegExp(`^/learning/challenges/${UUID}/cancel$`), cancel],
+  ['GET', new RegExp(`^/schools/${UUID}/leaderboards$`), board],
+  ['GET', new RegExp(`^/classes/${UUID}/leaderboards$`), () => { throw notFound('Classe introuvable.'); }],
+  ['GET', /^\/games\/scopes$/, scopes],
+];
+
+/** Essais : nom d'un compte simulé (aucun usage hors du simulateur). */
+export const mockGamesUser = (id: string) => userById(id)?.displayName ?? null;
