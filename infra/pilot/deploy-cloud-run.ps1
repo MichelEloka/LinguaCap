@@ -138,7 +138,7 @@ if (@($pushPairs | Where-Object { $_[1] -in $secretBaseNames }).Count -eq $pushP
 }
 # Inscription publique fermée tant que les textes juridiques ne sont pas validés (SIGNUP_OPEN=true pour l'ouvrir).
 $signupOpen = if ($env:SIGNUP_OPEN -eq 'true') { 'true' } else { 'false' }
-# Version des textes juridiques et expéditeur des courriels : valeurs par défaut d'Identités (2026-12-23, no-reply@…) sauf
+# Version des textes juridiques et expéditeur des courriels : valeurs par défaut d'Identités (2026-12-24, no-reply@…) sauf
 # si TERMS_VERSION ou MAIL_FROM sont fournis.
 $identitySettings = @()
 if (![string]::IsNullOrWhiteSpace($env:TERMS_VERSION)) {

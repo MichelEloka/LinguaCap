@@ -3594,7 +3594,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
 {
   const signup = (body, status = 202) => json(gateway + '/api/v1/public/signup', { method: 'POST', body, status });
   const request = (label, extra = {}) => ({ role: 'learner', displayName: `Inscription ${label}`, email: `v3-${label}-${suffix}@example.org`,
-    languageId: 'de', termsVersion: '2026-12-23', privacyVersion: '2026-12-23', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', ...extra });
+    languageId: 'de', termsVersion: '2026-12-24', privacyVersion: '2026-12-24', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', ...extra });
   const signupOf = async (email, status = 'awaiting_approval') => (await api(`/admin/signups?status=${status}`, admin.token)).signups
     .find((item) => item.email === email);
   const loginFails = v3LoginFails;
@@ -3611,12 +3611,12 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const pendingMe = await api('/me', pendingToken);
   assert.deepEqual([pendingMe.access.state, pendingMe.access.signup?.role], ['pending_approval', 'learner']);
   await assertRestricted(pendingToken, 'pending_approval');
-  const termsRefused = await post('/me/terms', pendingToken, { termsVersion: '2026-12-23', privacyVersion: '2026-12-23' }, 403);
+  const termsRefused = await post('/me/terms', pendingToken, { termsVersion: '2026-12-24', privacyVersion: '2026-12-24' }, 403);
   assert.equal(termsRefused.code, 'ACCOUNT_RESTRICTED', 'Textes juridiques : route non permise en état restreint');
   const awaiting = await signupOf(learnerRequest.email);
   assert.deepEqual([awaiting.status, awaiting.emailVerified], ['awaiting_approval', true]);
   const detail = await api(`/admin/signups/${awaiting.id}`, admin.token);
-  assert.deepEqual([detail.termsVersion, detail.privacyVersion, detail.userId], ['2026-12-23', '2026-12-23', pendingMe.id]);
+  assert.deepEqual([detail.termsVersion, detail.privacyVersion, detail.userId], ['2026-12-24', '2026-12-24', pendingMe.id]);
   await api('/admin/signups', teacher.token, { status: 403 });
   const userIds = async (status) => (await api(`/admin/users${status ? `?status=${status}` : ''}`, admin.token)).map((user) => user.id);
   assert.ok((await userIds('pending')).includes(pendingMe.id) && !(await userIds()).includes(pendingMe.id),
@@ -3720,9 +3720,9 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   assert.deepEqual([newTeacher.role, newTeacher.access.state, newTeacher.permissions], ['teacher', 'open', []],
     'Professeur validé : aucune permission par défaut');
   // §7.6 : textes juridiques acceptés par un compte existant (versions courantes seulement), compte resté ouvert.
-  await post('/me/terms', teacher.token, { termsVersion: '2020-01', privacyVersion: '2026-12-23' }, 400);
-  await post('/me/terms', teacher.token, { termsVersion: '2026-12-23', privacyVersion: '2026-12-23', accepted: true }, 400);
-  assert.equal((await post('/me/terms', teacher.token, { termsVersion: '2026-12-23', privacyVersion: '2026-12-23' })).termsPending, false);
+  await post('/me/terms', teacher.token, { termsVersion: '2020-01', privacyVersion: '2026-12-24' }, 400);
+  await post('/me/terms', teacher.token, { termsVersion: '2026-12-24', privacyVersion: '2026-12-24', accepted: true }, 400);
+  assert.equal((await post('/me/terms', teacher.token, { termsVersion: '2026-12-24', privacyVersion: '2026-12-24' })).termsPending, false);
   const accepted = await api('/me', teacher.token);
   assert.deepEqual([accepted.access.state, accepted.termsPending], ['open', false], 'Textes acceptés, compte ouvert');
 
@@ -3783,8 +3783,8 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const sessionToken = await login(sessionEmail);
   assert.equal((await api('/me', sessionToken, { status: 403 })).code, 'SIGNUP_REQUIRED', 'Session sans compte : inscription à terminer');
   assert.equal((await api('/learners', sessionToken, { status: 403 })).code, 'SIGNUP_REQUIRED', 'Aucune autre route sans compte');
-  const completion = { role: 'learner', displayName: 'Session Google', languageId: 'de', termsVersion: '2026-12-23',
-    privacyVersion: '2026-12-23', adult: true };
+  const completion = { role: 'learner', displayName: 'Session Google', languageId: 'de', termsVersion: '2026-12-24',
+    privacyVersion: '2026-12-24', adult: true };
   // Professeur avec un lien professionnel (échec en base corrigé le 16/12/2026) : une autre session sans compte.
   const teacherSessionEmail = `v3-session-prof-${suffix}@example.org`;
   await auth('/admin/users', { method: 'POST', headers: { apikey: local.secret,
@@ -3793,7 +3793,7 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   const teacherSession = await login(teacherSessionEmail);
   await post('/signup/completion', teacherSession, { role: 'teacher', displayName: 'Session Google professeur', languages: ['de'],
     motivation: 'Professeur d’allemand depuis huit ans, en lycée et auprès d’adultes.', link: 'https://www.example.org/prof',
-    termsVersion: '2026-12-23', privacyVersion: '2026-12-23', adult: true }, 204);
+    termsVersion: '2026-12-24', privacyVersion: '2026-12-24', adult: true }, 204);
   assert.deepEqual([(await api('/me', teacherSession)).role, (await signupOf(teacherSessionEmail)).source], ['teacher', 'google'],
     'Professeur inscrit avec Google, lien compris');
   await post('/signup/completion', sessionToken, { ...completion, email: 'autre@example.org' }, 400);
@@ -5822,8 +5822,8 @@ const v6School = async (principal, label) => {
   assert.ok(!(await api(`/schools/search${search}`, byCode.token)).some((item) => item.id === school.id), 'Absente de la recherche');
   assert.deepEqual(await api(`/public/schools/code/${school.inviteCode}`), { id: school.id, name: school.name }, 'Son code vaut');
   const refused = await json(gateway + '/api/v1/public/signup', { method: 'POST', status: 409, body: { role: 'learner',
-    displayName: 'Inscription v6', email: `v6-ecole-cachee-${suffix}@example.org`, languageId: 'de', termsVersion: '2026-12-23',
-    privacyVersion: '2026-12-23', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', school: { action: 'join', schoolId: school.id } } });
+    displayName: 'Inscription v6', email: `v6-ecole-cachee-${suffix}@example.org`, languageId: 'de', termsVersion: '2026-12-24',
+    privacyVersion: '2026-12-24', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', school: { action: 'join', schoolId: school.id } } });
   assert.equal(refused.message, 'Cette école ne figure pas dans la recherche : rejoignez-la avec son code d’invitation.');
   assert.equal((await post('/schools/join', byCode.token, { code: school.inviteCode })).me.role, 'learner', 'Entrée par le code');
   assert.equal((await put(`/schools/${school.id}/settings`, teacherOfSchool.token, { listed: true })).settings.listed, true);
@@ -7641,7 +7641,7 @@ if (process.argv.includes('--browser')) {
   localSql(local.container, `update identity.profiles set native_language = 'fr' where native_language is null;`);
   // Et ils ont accepté les textes juridiques en vigueur (sinon leur fenêtre d'acceptation recouvre l'espace).
   localSql(local.container, `insert into identity.terms_acceptances (user_id, document, version)
-    select p.id, d.document, '2026-12-23' from identity.profiles p cross join (values ('terms'), ('privacy')) as d (document)
+    select p.id, d.document, '2026-12-24' from identity.profiles p cross join (values ('terms'), ('privacy')) as d (document)
     where p.status = 'active' on conflict do nothing;`);
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });

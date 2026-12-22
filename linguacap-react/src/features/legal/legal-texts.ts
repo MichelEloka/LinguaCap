@@ -14,11 +14,12 @@
  * 22/12/2026 : LinguaCap devient LinguaKlar, seul le nom change (la version du 21/12/2026 annonçait, par erreur, le nom
  * brièvement « LinguaKarl »). Version du 23/12/2026 : classes, conversations de groupe et pièces jointes, jeux,
  * classements, défis et quiz en direct ; les élèves de moins de 15 ans ont tout le social (décision du 22/12/2026).
+ * Version du 24/12/2026 : rencontres en visio facultatives entre l'élève et son professeur (EVO-137).
  */
-export const TERMS_VERSION = '2026-12-23';
-export const PRIVACY_VERSION = '2026-12-23';
+export const TERMS_VERSION = '2026-12-24';
+export const PRIVACY_VERSION = '2026-12-24';
 /** Ce qui change dans la version en vigueur, montré dans la fenêtre d'acceptation (vide : rien à signaler). */
-export const TERMS_CHANGES = 'Nouveautés : classes, conversations de groupe et pièces jointes, jeux, classements, défis et quiz en direct. Les élèves de moins de 15 ans échangent désormais comme les autres élèves.';
+export const TERMS_CHANGES = 'Nouveauté : les rencontres en visio facultatives entre l’élève et son professeur (lien de visio donné par le professeur, rappels, présence et compte rendu).';
 /** Passe à `true` quand le responsable produit a validé les deux textes (et seulement alors). */
 export const LEGAL_TEXTS_VALIDATED = true;
 
@@ -84,6 +85,10 @@ export const termsDocument: LegalDocument = {
     { id: 'messages', title: 'Messages et pièces jointes', blocks: [
       'Vous pouvez joindre des fichiers à vos messages (images, documents, sons ; 10 Mo au plus). Ils ne sont visibles que des participants de la conversation ; tout message peut être signalé à l’équipe.',
     ] },
+    { id: 'rencontres', title: 'Rencontres en visio', blocks: [
+      'Le professeur et l’élève peuvent se retrouver en visio, de façon facultative, au rythme qu’ils choisissent ensemble. La visio se fait sur le service choisi par le professeur (Google Meet, Zoom, Microsoft Teams, Whereby, Jitsi ou Webex), ouvert dans un nouvel onglet : LinguaKlar ne transmet aucune donnée à ce service, qui traite la visio selon ses propres conditions.',
+      'Après chaque rencontre, le professeur note la présence et peut rédiger un court compte rendu, que l’élève peut lire.',
+    ] },
     { id: 'usage', title: 'Utilisation acceptable', blocks: [
       'En utilisant LinguaKlar, vous vous engagez à :',
       { list: [
@@ -148,6 +153,7 @@ export const privacyDocument: LegalDocument = {
         'École : école rejointe, rôle (professeur principal, professeur, élève), demandes d’adhésion, professeur référent dans l’école ; pour l’école elle-même, nom, présentation, logo, couleur et réglages. Camarades et classement : votre progression, vos points de la semaine et votre choix de ne pas figurer au classement.',
         'Classes : classes dont vous êtes membre, leur niveau, leurs membres et leur conversation.',
         'Jeux : parties jouées, scores et meilleurs scores, défis lancés et reçus ; quiz en direct : pseudonyme, réponses et points d’une partie.',
+        'Rencontres en visio : dates, heures et durée, propositions, déplacements et annulations (avec leur motif facultatif), lien de visio donné par le professeur, présence et compte rendu de chaque rencontre.',
         'Préférences : langue des consignes, aides déjà vues, réglages des cartes ; présence dans l’application (dernière activité), pour n’envoyer une notification sur vos appareils que si vous n’êtes pas dans l’application.',
         'Journal des actions : l’auteur d’une action (professeur ou administrateur), sa date, son type et le compte concerné, sans le contenu des messages.',
         'Suiveur : confirmation d’être majeur et, si vous choisissez de l’envoyer, une pièce d’identité (passeport ou carte d’identité), le temps de sa vérification, puis seulement la mention « identité vérifiée » avec sa date et la personne qui l’a vérifiée.',
@@ -161,6 +167,7 @@ export const privacyDocument: LegalDocument = {
         'fournir le service : compte, parcours, séances, corrections ;',
         'permettre le suivi par votre professeur et votre correcteur ;',
         'faire vivre les écoles et les classes : suivi partagé par les professeurs de l’école, camarades, classements, fil de l’école, conversations de classe et de groupe, messages entre élèves, jeux, défis et quiz en direct ;',
+        'organiser les rencontres en visio facultatives entre l’élève et son professeur référent, envoyer des rappels la veille et 15 minutes avant, et suivre leur régularité ;',
         'garder la trace de qui a fait quoi (journal des actions des professeurs et des administrateurs), pour la transparence entre professeurs et la sécurité des élèves ;',
         'protéger les mineurs : suiveur obligatoire pour un élève de moins de 15 ans, vérification de l’identité d’un suiveur qui le souhaite ;',
         'protéger le service : vérification anti-robot à l’inscription, vérification de l’adresse e-mail et du numéro de téléphone, limites d’envoi, sécurité des comptes ;',
@@ -178,6 +185,7 @@ export const privacyDocument: LegalDocument = {
         'dans une école : ses professeurs, pour votre suivi, vos productions et vos messages au professeur ; les autres membres de l’école, pour vos prénom, initiale du nom, photo, niveau visé, progression et points (sauf si vous vous retirez du classement) et pour vos messages dans le fil de l’école ;',
         'les membres de vos classes, pour les mêmes informations, vos scores et vos messages dans la conversation de la classe ;',
         'les participants d’une conversation ou d’un groupe, pour vos messages, réactions et pièces jointes ;',
+        'vos rencontres en visio : vous et votre professeur référent ; les professeurs de votre école et l’équipe LinguaKlar, en lecture ; le suiveur d’un élève de moins de 15 ans voit le nombre de rencontres, la date de la dernière et le dernier compte rendu ;',
         'vos suiveurs (un parent, par exemple), pour une synthèse de votre progression, quand vous les avez acceptés ou, pour un élève de moins de 15 ans, quand son professeur ou l’équipe les a rattachés ;',
         'l’administration de LinguaKlar : elle seule voit votre adresse e-mail, votre numéro de téléphone, vos avis et la pièce d’identité d’un suiveur (le professeur qui vous a invité voit seulement l’adresse à laquelle il a envoyé son invitation) ; elle voit aussi le journal des actions et ne lit un message privé entre élèves que s’il lui est signalé ;',
         'nos prestataires techniques, pour notre compte seulement : Supabase (base de données, authentification, fichiers ; hébergement en Irlande), Google Cloud Run (services ; hébergement en Belgique), Cloudflare (relais du site et vérification anti-robot), Resend (courriels) et Twilio (codes de vérification envoyés par SMS) ; Google aussi, si vous choisissez de vous connecter avec votre compte Google.',
@@ -195,6 +203,7 @@ export const privacyDocument: LegalDocument = {
         'journal des actions : 12 mois ;',
         'pièce d’identité d’un suiveur : effacée dès la décision de l’administration, au plus tard 30 jours après son envoi ; la mention « identité vérifiée », sa date et son auteur restent tant que le compte existe ;',
         'compte d’un élève de moins de 15 ans sans suiveur : supprimé 30 jours après son ouverture ;',
+        'rencontres en visio et comptes rendus : tant que le compte de l’élève existe ; si le compte du professeur est supprimé, les rencontres à venir sont effacées et les comptes rendus passés restent pour l’élève ;',
         'journaux techniques des services : 30 jours au plus.',
       ] },
     ] },
@@ -225,6 +234,7 @@ export const privacyDocument: LegalDocument = {
     ] },
     { id: 'stockage', title: 'Cookies et stockage dans le navigateur', blocks: [
       'LinguaKlar lui-même n’utilise aucun traceur publicitaire ; les annonces de Google en déposent (voir « Publicités »). Le navigateur garde votre session de connexion et quelques préférences d’affichage. La vérification anti-robot de l’inscription est fournie par Cloudflare Turnstile : elle examine des informations techniques sur votre navigateur et votre appareil, dont l’adresse IP, pour distinguer une personne d’un robot, et Cloudflare s’engage à ne pas s’en servir pour de la publicité. Les vidéos du Ciné-club passent par le lecteur YouTube sans cookie, chargé seulement après votre accord.',
+      'Le choix « Plus tard » de l’invitation aux rencontres en visio est gardé sept jours sur l’appareil.',
     ] },
     { id: 'securite', title: 'Sécurité', blocks: [
       'Les échanges sont chiffrés (HTTPS), chaque rôle n’accède qu’à ce dont il a besoin, les fichiers privés ne sont servis que par des adresses temporaires et les mots de passe ne sont jamais lus par LinguaKlar.',
