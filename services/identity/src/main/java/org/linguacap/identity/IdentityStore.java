@@ -802,6 +802,8 @@ class IdentityStore {
         db.record(connection, "identity.teacher_assigned", "account", learnerId, learnerId, requestId, data);
         if (learner.is("learner")) {
             SchoolStore.followReferent(connection, db, this, learnerId, learner.teacherId(), teacherId, callerId, requestId);
+            // EVO-120 : l'élève quitte les classes personnelles de son ancien professeur seul.
+            ClassStore.followReferent(connection, db, learnerId, learner.teacherId(), teacherId, callerId, requestId);
         }
         return true;
     }

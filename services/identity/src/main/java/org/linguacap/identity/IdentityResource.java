@@ -38,6 +38,7 @@ public class IdentityResource {
     @Inject SchoolStore schools;
     @Inject MinorStore minors;
     @Inject CertificateStore certificates;
+    @Inject ClassStore classes;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
     String openLanguages;
@@ -338,7 +339,13 @@ public class IdentityResource {
                 AdminRights.superAdmin(account) || AdminRights.chief(account) ? account.adminRank() : null,
                 List.copyOf(AdminRights.effective(account)), account.nativeLanguage(),
                 ads(account), phone(account), school(account), analyticsConsent(account), minor(account),
-                teaching(account));
+                teaching(account), classCount(account));
+    }
+
+    /** Classes actives d'un élève ou d'un professeur (EVO-120) : l'élève voit « Mes classes » dès la première. */
+    private int classCount(Account account) {
+        if (classes == null || !account.is("learner") && !account.is("teacher")) return 0;
+        return classes.activeCount(account.id());
     }
 
     /** Qualification d'un professeur (EVO-109, EVO-110) : certificat, niveaux enseignables, délai ; null sinon. */
@@ -451,7 +458,9 @@ public class IdentityResource {
                                  // EVO-109 et EVO-110 : professeurs seulement.
                                  @com.fasterxml.jackson.annotation.JsonInclude(
                                          com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-                                 TeachingQualification teaching) {}
+                                 TeachingQualification teaching,
+                                 // EVO-120 : classes actives du compte (élève ou professeur), 0 sinon.
+                                 int classCount) {}
 
     /**
      * Qualification d'un professeur (EVO-109, EVO-110) : level et source (linguakarl ou external) de son meilleur

@@ -567,7 +567,13 @@ class ClassStore {
             ClassRow clazz = roster.clazz();
             if (clazz.ownerId().equals(userId)) {
                 if (clazz.ofSchool() && !"deleted".equals(clazz.schoolStatus())) {
-                    if (handOver(connection, db, roster, clazz.principalId(), userId, "owner_erased", actorId, requestId)) handed++;
+                    // Principal effacé : le professeur qui reprendra son rôle (le plus ancien) reprend aussi la classe.
+                    UUID heir = !userId.equals(clazz.principalId()) ? clazz.principalId() : ids(connection, """
+                            select profile_id from identity.school_members
+                            where school_id = ? and status = 'active' and role = 'teacher' and profile_id <> ?
+                            order by joined_at, profile_id limit 1
+                            """, clazz.schoolId(), userId).stream().findFirst().orElse(null);
+                    if (handOver(connection, db, roster, heir, userId, "owner_erased", actorId, requestId)) handed++;
                     else archived++;
                 } else {
                     if (!clazz.archived()) {
