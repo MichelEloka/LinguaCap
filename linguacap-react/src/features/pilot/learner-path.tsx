@@ -160,12 +160,17 @@ function useLastMockPercent(token: string, certificate: TargetCertificate | null
   return percent;
 }
 
+/** Contrat terminé (EVO-118) : un nouveau contrat se crée depuis le niveau atteint (étape « Objectif » de l'accueil). */
+function RenewLink() {
+  return <p className="lpa-done-action"><Link className="btn btn-primary btn-sm" to="/espace/accueil/objectif">Créer un nouveau contrat</Link></p>;
+}
+
 /** Fin de parcours : niveau validé par LinguaKarl ; avec un certificat visé, l'objectif et le dernier examen blanc. */
 function CompletedCallout({ token, path }: { token: string; path: PathView }) {
   const certificate = path.targetCertificate ?? null;
   const percent = useLastMockPercent(token, certificate, path.status === 'completed');
   if (!certificate) {
-    return <Callout tone="success" title="Parcours terminé"><CheckCircle2 size={14} aria-hidden="true" /> Bravo, votre objectif est atteint !</Callout>;
+    return <Callout tone="success" title="Parcours terminé"><CheckCircle2 size={14} aria-hidden="true" /> Bravo, votre objectif est atteint !<RenewLink /></Callout>;
   }
   return (
     <Callout tone="success" title="Parcours terminé">
@@ -175,6 +180,7 @@ function CompletedCallout({ token, path }: { token: string; path: PathView }) {
       </p>
       {path.examDate && <p className="lpa-done-line">Votre session est prévue le {examDateText(path.examDate)} : bonne préparation !</p>}
       <p className="lpa-done-note">{certificateDisclaimer}</p>
+      <RenewLink />
     </Callout>
   );
 }

@@ -1168,6 +1168,13 @@ function decorate(path: PathRec, proposal: PathProposal, actor: UserRec | null):
 const openPath = (learnerId: string) => state().paths.find((path) => path.learnerId === learnerId && (path.status === 'draft' || path.status === 'active'));
 const latestPath = (learnerId: string) => openPath(learnerId)
   ?? state().paths.filter((path) => path.learnerId === learnerId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+/**
+ * Plus haut départ permis (EVO-118, comme PathRules.startCeiling) : résultat du test, ou niveau atteint par un parcours
+ * terminé de l'élève s'il est plus haut ; un nouveau contrat part ainsi du niveau atteint sans repasser le test.
+ */
+const startCeiling = (learnerId: string, placed: string) => state().paths
+  .filter((path) => path.learnerId === learnerId && path.status === 'completed')
+  .reduce((ceiling, path) => (rankOf(path.targetLevel) > rankOf(ceiling) ? path.targetLevel : ceiling), placed);
 function findPath(id: string, actor: UserRec) {
   const path = state().paths.find((item) => item.id === id);
   if (!path) throw notFound('Parcours introuvable.');
@@ -1241,8 +1248,9 @@ function createPath(actor: UserRec, body: Json) {
   if (typeof body.placementAttemptId !== 'string') throw invalid('Le résultat du test de niveau est attendu.');
   const placement = findPlacement(body.placementAttemptId);
   if (placement.learnerId !== actor.id || placement.status !== 'completed' || !placement.placedLevel) throw conflict('Terminez d’abord le test de niveau.');
-  const startLevel = (body.startLevel ?? placement.placedLevel) as StartLevel;
-  if (rankOf(startLevel) < 0 || rankOf(startLevel) > rankOf(placement.placedLevel)) throw conflict('Vous pouvez partir d’un niveau plus bas que votre résultat, pas plus haut.');
+  const ceiling = startCeiling(actor.id, placement.placedLevel);
+  const startLevel = (body.startLevel ?? ceiling) as StartLevel;
+  if (rankOf(startLevel) < 0 || rankOf(startLevel) > rankOf(ceiling)) throw conflict('Vous pouvez partir d’un niveau plus bas que votre résultat, pas plus haut.');
   if (!isDate(body.startDate) || body.startDate < today()) throw invalid('La date de début ne peut pas être passée.');
   const result = estimateFor(actor, { ...body, startLevel });
   if (result.difficulty.code === 'unrealistic') throw conflict('Ce rythme n’est pas tenable : choisissez une date visée plus lointaine.');
@@ -1261,7 +1269,7 @@ function createPath(actor: UserRec, body: Json) {
 
 function changeObjective(actor: UserRec, path: PathRec, body: Json) {
   if (path.status !== 'draft' || actor.id !== path.learnerId) throw conflict('L’objectif se change par un avenant au contrat une fois le parcours démarré.');
-  const placed = path.placementAttemptId ? findPlacement(path.placementAttemptId).placedLevel ?? 'A0' : 'A0';
+  const placed = startCeiling(path.learnerId, path.placementAttemptId ? findPlacement(path.placementAttemptId).placedLevel ?? 'A0' : 'A0');
   const startLevel = (body.startLevel ?? path.startLevel) as StartLevel;
   if (rankOf(startLevel) < 0 || rankOf(startLevel) > rankOf(placed)) throw conflict('Vous pouvez partir d’un niveau plus bas que votre résultat, pas plus haut.');
   const result = estimateFor(learnerById(path.learnerId), { ...body, startLevel });
@@ -1567,6 +1575,7 @@ function onboarding(actor: UserRec): OnboardingState {
     placement: placement ? { attemptId: placement.id, status: placement.status, placedLevel: placement.placedLevel, completedAt: placement.completedAt } : null,
     path: path && path.status !== 'withdrawn' ? { id: path.id, status: path.status as 'draft' | 'active' | 'completed', validatedRevision: path.validatedRevision } : null,
     steps, completed: started, blockedReason,
+    reachedLevel: (() => { const reached = startCeiling(actor.id, 'A0'); return reached === 'A0' ? null : reached as LevelCode; })(),
   };
 }
 

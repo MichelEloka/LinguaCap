@@ -93,7 +93,20 @@ final class PathRules {
         return allowed;
     }
 
-    /** L'élève peut partir plus bas que son résultat au test, jamais plus haut. */
+    /**
+     * Plus haut niveau de départ permis (EVO-118) : le résultat du test de niveau, ou le plus haut niveau atteint par un
+     * parcours terminé de l'élève (objectif validé par l'examen de fin de niveau) s'il est plus élevé. Un élève qui a fini
+     * son contrat en commence ainsi un nouveau à partir du niveau atteint, sans repasser le test.
+     */
+    static String startCeiling(String placedLevel, List<String> reachedLevels) {
+        String ceiling = placedLevel;
+        for (String level : reachedLevels == null ? List.<String>of() : reachedLevels) {
+            if (level != null && Cefr.rank(level) > 0 && (ceiling == null || rank(level) > rank(ceiling))) ceiling = level;
+        }
+        return ceiling;
+    }
+
+    /** L'élève peut partir plus bas que son résultat au test (ou que le niveau atteint, EVO-118), jamais plus haut. */
     static void checkStartNotAbovePlacement(String startLevel, String placedLevel) {
         if (placedLevel != null && rank(startLevel) > rank(placedLevel)) {
             throw HttpError.conflict("Le niveau de départ ne peut pas dépasser le résultat de votre test de niveau.");

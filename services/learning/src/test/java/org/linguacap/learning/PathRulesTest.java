@@ -86,6 +86,19 @@ class PathRulesTest {
     }
 
     @Test
+    void unNouveauContratPartDuNiveauAtteintSansRepasserLeTest() {
+        // EVO-118 : test passé en débutant, parcours A1 puis A2 terminés : départ possible jusqu'à A2.
+        assertEquals("A2", PathRules.startCeiling("A0", java.util.List.of("A1", "A2")));
+        assertEquals("B1", PathRules.startCeiling("B1", java.util.List.of("A2")), "Le test reste la limite s'il est plus haut");
+        assertEquals("A1", PathRules.startCeiling("A1", java.util.List.of()));
+        assertEquals("A1", PathRules.startCeiling("A1", null));
+        assertEquals("A2", PathRules.startCeiling(null, java.util.List.of("A2")));
+        PathRules.checkStartNotAbovePlacement("A2", PathRules.startCeiling("A0", java.util.List.of("A2")));
+        assertEquals(409, status(() -> PathRules.checkStartNotAbovePlacement("B1",
+                PathRules.startCeiling("A0", java.util.List.of("A2")))));
+    }
+
+    @Test
     void laDifficulteSuitLeBaremeHebdomadaire() {
         // 1 286 minutes (A1) en 13 semaines : 99 min par semaine, léger.
         assertEquals("light", PathRules.difficulty(1286, MONDAY, MONDAY.plusWeeks(13)).code());

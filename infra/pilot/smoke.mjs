@@ -6170,6 +6170,29 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'parcours d’élève clos, certificats gardés, avis.');
 }
 
+// --- Contrat terminé, nouveau contrat (EVO-118) --------------------------------------------------------------------------
+// Parcours d'un élève débutant (test « débutant déclaré ») terminé en base, objectif A1 atteint : l'accueil annonce le
+// niveau atteint ; un nouveau contrat part de A1 sans repasser le test (A2 refusé : au-dessus du niveau atteint) ; le
+// nouveau brouillon devient le parcours de l'élève.
+{
+  const learner = await v4Learner('v8-nouveau-contrat');
+  await api('/me', learner.token);
+  const first = await v7Path(learner, 'A1');
+  // Parcours seul passé « terminé » (ses niveaux, sans inscription, restent prévus) : c'est son état qui compte ici.
+  localSql(local.container, `update learning.paths set status = 'completed', ended_at = now() where id = '${first.id}';`);
+  const onboarding = await api('/learning/onboarding', learner.token);
+  assert.deepEqual([onboarding.reachedLevel, onboarding.completed, onboarding.path?.status], ['A1', true, 'completed'],
+    'Niveau atteint annoncé par l’accueil');
+  const body = { placementAttemptId: first.placementAttemptId, targetLevel: 'A2', startDate: inDays(1), targetDate: inDays(200) };
+  await post('/learning/paths', learner.token, { ...body, startLevel: 'A2', targetLevel: 'B1' }, 409);
+  const renewed = await post('/learning/paths', learner.token, { ...body, startLevel: 'A1' }, 201);
+  assert.deepEqual([renewed.status, renewed.startLevel, renewed.targetLevel], ['draft', 'A1', 'A2'], 'Nouveau contrat depuis le niveau atteint');
+  assert.equal((await api('/learning/path', learner.token)).id, renewed.id, 'Le nouveau brouillon est le parcours de l’élève');
+  assert.equal((await api('/learning/onboarding', learner.token)).completed, false, 'Accueil repris aux jours et au planning');
+  console.log('Recette « nouveau contrat » (EVO-118) réussie · niveau atteint annoncé, départ du niveau atteint sans nouveau '
+    + 'test, départ plus haut refusé, nouveau brouillon.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {

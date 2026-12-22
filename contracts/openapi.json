@@ -23885,6 +23885,25 @@
                 "type": "null"
               }
             ]
+          },
+          "reachedLevel": {
+            "description": "EVO-118 : plus haut niveau atteint par un parcours terminé de l’élève (objectif validé), null sans parcours terminé. Un nouveau contrat (POST /learning/paths) peut partir de ce niveau sans repasser le test.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },

@@ -113,6 +113,21 @@ class PathStore {
                 "where learner_id = ? order by (status in ('draft', 'active')) desc, created_at desc limit 1", learnerId, false));
     }
 
+    /** Niveaux visés des parcours terminés de l'élève (EVO-118 : niveaux atteints, départ possible d'un nouveau contrat). */
+    List<String> completedTargets(UUID learnerId) {
+        return read("read completed paths", connection -> {
+            List<String> levels = new ArrayList<>();
+            try (var query = connection.prepareStatement(
+                    "select target_level from learning.paths where learner_id = ? and status = 'completed'")) {
+                query.setObject(1, learnerId);
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) levels.add(rows.getString(1));
+                }
+            }
+            return levels;
+        });
+    }
+
     /** Parcours auquel appartient une inscription, ou null pour une inscription antérieure aux parcours. */
     PathRow ofEnrollment(UUID enrollmentId) {
         return read("read path", connection -> path(connection,

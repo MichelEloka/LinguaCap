@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Award, CalendarClock, CalendarRange, Check, CircleCheck, Clock, CircleX, FilePen, Handshake, History, LoaderCircle, Lock, MessageSquareQuote, Minus, Plus,
+  ArrowRight, Award, CalendarClock, CalendarRange, Check, CircleCheck, Clock, CircleX, FilePen, FilePlus2, Handshake, History, LoaderCircle, Lock, MessageSquareQuote, Minus, PartyPopper, Plus,
   RotateCcw, Shuffle, Undo2,
 } from 'lucide-react';
 import { Badge, Dialog, PageHeading } from '../../components/ui';
@@ -390,6 +390,8 @@ export function LearnerContractPage({ token, profile, onProfileChange }: {
   }
 
   const { current, pending, engaged } = path.contract;
+  // Contrat terminé (EVO-118) : le parcours est terminé, son dernier contrat ne court plus.
+  const ended = path.status === 'completed';
   const mine = pending && (pending.proposedBy === 'learner');
   const base = pending?.terms ?? current?.terms ?? null;
   // Conditions de référence d'une proposition : le contrat en vigueur, sinon la proposition précédente (déjà appliquée).
@@ -477,20 +479,38 @@ export function LearnerContractPage({ token, profile, onProfileChange }: {
             </Card>
           )}
 
+          {/* Contrat terminé (EVO-118) : parcours terminé, objectif atteint ; l'élève crée son nouveau contrat. */}
+          {ended && (
+            <section className="lct-offer lct-renew" aria-labelledby="lct-renew-title">
+              <header>
+                <span className="lct-offer-icon" aria-hidden="true"><PartyPopper size={22} /></span>
+                <div>
+                  <p className="lct-offer-kicker">Contrat terminé · objectif atteint</p>
+                  <h2 id="lct-renew-title">Fixez votre prochain objectif</h2>
+                </div>
+              </header>
+              <p className="lct-text">Bravo, vous avez atteint le niveau {levelName(path.targetLevel)} ! Créez un nouveau contrat : il part du niveau atteint,
+                sans repasser le test{path.accompanied ? ', et votre professeur le valide comme le premier' : ''}.</p>
+              <div className="lct-offer-actions">
+                <Link className="btn btn-primary" to="/espace/accueil/objectif"><FilePlus2 size={17} aria-hidden="true" /> Créer un nouveau contrat</Link>
+              </div>
+            </section>
+          )}
+
           {current ? (
-            <section className="lct-current" aria-labelledby="lct-current-title">
+            <section className={`lct-current${ended ? ' is-ended' : ''}`} aria-labelledby="lct-current-title">
               <header>
                 <div className="lct-seal" aria-hidden="true"><Handshake size={26} /></div>
                 <div>
-                  <p className="lct-offer-kicker">Contrat n° {current.number}{current.decidedAt ? ` · en vigueur depuis le ${momentText(current.decidedAt)}` : ''}</p>
+                  <p className="lct-offer-kicker">Contrat n° {current.number}{ended ? ' · terminé, objectif atteint' : current.decidedAt ? ` · en vigueur depuis le ${momentText(current.decidedAt)}` : ''}</p>
                   <h2 id="lct-current-title">{levelName(current.terms.targetLevel)} le {longDate(current.terms.targetDate)}</h2>
                 </div>
-                <Badge tone="green">{learnerContractLabels.accepted}</Badge>
+                <Badge tone="green">{ended ? 'Terminé' : learnerContractLabels.accepted}</Badge>
               </header>
               <CertificateGoalLine certificate={current.terms.targetCertificate} examDate={current.terms.examDate} disclaimer="full" className="lct-certificate-goal">
                 <CertificateNotice certificate={current.terms.targetCertificate} />
               </CertificateGoalLine>
-              <ContractClock from={current.terms.startDate} to={current.terms.targetDate} />
+              {!ended && <ContractClock from={current.terms.startDate} to={current.terms.targetDate} />}
               <TermsGrid terms={current.terms} />
             </section>
           ) : !pending && (

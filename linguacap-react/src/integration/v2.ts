@@ -315,6 +315,8 @@ export interface OnboardingState {
   path: { id: string; status: 'draft' | 'active' | 'completed'; validatedRevision: number } | null;
   steps: OnboardingStep[]; completed: boolean;
   blockedReason: null | OnboardingBlockedReason;
+  /** EVO-118 : plus haut niveau atteint par un parcours terminé (départ d'un nouveau contrat) ; absent d'un service antérieur. */
+  reachedLevel?: LevelCode | null;
 }
 
 /**
