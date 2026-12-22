@@ -40,7 +40,11 @@ public class Gateway {
             // Vague 3 : cours proposés hors planning (EVO-014).
             "learning/course-recommendations",
             // EVO-066 : série de jours prévus tenus.
-            "learning/streak");
+            "learning/streak",
+            // EVO-130 : statistiques de l'élève (son référent ou l'administration, en lecture seule).
+            "tracking/stats");
+    /** Aide contextuelle (EVO-119) : une aide du catalogue de l'interface, identifiant en minuscules et tirets. */
+    private static final String HELP_TIP = "help/tips/(?=.{1,60}$)[a-z][a-z0-9]*(-[a-z0-9]+)*";
     /** Lexique d'un module de la bibliothèque (V4) : lu aussi avec ?learnerId= par le référent ou l'administration. */
     private static final String LEXICON = "learning/library/" + UUID_PATH + "/modules/" + SLUG + "/lexicon";
     /** Fil de messages d'un élève et d'un canal (P2, EVO-012) ; canal follower : un fil par couple élève–suiveur (vague 4). */
@@ -584,6 +588,8 @@ public class Gateway {
             if (path.equals("me/certificates") || path.matches("users/" + UUID_PATH + "/certificates")
                     || path.equals("me/teacher-application") || path.equals("admin/language-certificates")
                     || path.matches(ADMIN_CERTIFICATE + "/file") || path.equals("admin/teacher-applications")) return identity;
+            // EVO-119 (Suivi) : choix d'aide contextuelle du compte ; EVO-130 : statistiques de l'élève.
+            if (path.equals("help") || path.equals("tracking/stats")) return tracking;
         }
         if (method.equals("POST")) {
             if (path.equals("invitations") || path.matches("invitations/" + UUID_PATH + "/(resend|cancel)")) return identity;
@@ -656,7 +662,9 @@ public class Gateway {
             // EVO-048 : signalements et leur traitement.
             if (path.equals("tests/ideas") || path.matches("tests/module-reviews/" + UUID_PATH + "/handle")) return tracking;
             // EVO-091 : avis, invitation à noter, note de recommandation ; réponse, « traité » et réouverture (administration).
+            // EVO-127 : « Plus tard » ou « Ne plus demander pour ceci » sur une demande d'avis facultative.
             if (path.equals("feedback") || path.equals("feedback/prompts") || path.equals("feedback/nps")
+                    || path.equals("feedback/prompts/dismiss")
                     || path.matches("feedback/" + UUID_PATH + "/(reply|handle|reopen)")) return tracking;
             if (path.equals("reports")
                     || path.matches("reports/" + UUID_PATH + "/(take|reply|note|resolve|reject|reopen|hide-message|read)")) {
@@ -706,6 +714,8 @@ public class Gateway {
                     || path.equals("me/teacher-application") || path.matches(TEACHER_APPLICATION + "/(approve|refuse)")) {
                 return identity;
             }
+            // EVO-119 (Suivi) : « Revoir toutes les aides ».
+            if (path.equals("help/reset")) return tracking;
         }
         if (method.equals("PUT")) {
             if (path.equals("learning/goal")) return learning;
@@ -755,6 +765,8 @@ public class Gateway {
             }
             // EVO-101 (Suivi) : se retirer du classement de son école, ou y revenir.
             if (path.equals("me/ranking")) return tracking;
+            // EVO-119 (Suivi) : choix pour une aide contextuelle, aide activée ou coupée.
+            if (path.matches(HELP_TIP) || path.equals("help/settings")) return tracking;
         }
         if ((method.equals("PATCH") || method.equals("DELETE")) && path.matches("learning/words/" + UUID_PATH)) return learning;
         // P2 : retrait d'une photo de profil par l'administration (modération).

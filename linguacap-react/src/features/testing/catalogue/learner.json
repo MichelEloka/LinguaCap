@@ -96,6 +96,18 @@
     {
       "id": "notes",
       "title": "Noter les cours, modules, exercices et examens"
+    },
+    {
+      "id": "examens-blancs",
+      "title": "Examens blancs (espace exercices)"
+    },
+    {
+      "id": "statistiques",
+      "title": "Mes statistiques"
+    },
+    {
+      "id": "jeux",
+      "title": "Jeux"
     }
   ],
   "features": [
@@ -4480,6 +4492,150 @@
       ],
       "expected": "La carte affiche « Merci pour votre réponse ! » ; « Pas cette fois » la retire sans rien enregistrer. Dans les deux cas, elle ne revient pas avant trois mois.",
       "condition": "Compte ouvert depuis plus de 14 jours, pas de réponse depuis 90 jours"
+    },
+    {
+      "id": "learner.notes.un-geste",
+      "area": "notes",
+      "title": "Donner son avis en un geste, commentaire facultatif",
+      "where": "/espace/cartes",
+      "steps": [
+        "Finir une série de cartes jusqu’à la carte « Que pensez-vous des cartes de révision ? ».",
+        "Toucher une étoile.",
+        "Choisir éventuellement un motif, écrire un commentaire, puis « Envoyer mon commentaire » (ou « Terminer »)."
+      ],
+      "expected": "La note est enregistrée dès le toucher de l’étoile (« Merci pour votre note ! ») ; le commentaire et les motifs restent facultatifs. Au clavier, les flèches déplacent le choix sans envoyer ; Entrée ou Espace envoie.",
+      "condition": "Pas d’autre demande d’avis aujourd’hui"
+    },
+    {
+      "id": "learner.notes.plus-tard",
+      "area": "notes",
+      "title": "« Plus tard » et « Ne plus demander pour ceci »",
+      "where": "/espace/cartes",
+      "steps": [
+        "Sur une demande d’avis, cliquer « Plus tard ».",
+        "Sur une autre demande, cliquer « Ne plus demander pour ceci »."
+      ],
+      "expected": "« Plus tard » : la demande disparaît et revient dans quelques jours, à un moment calme. « Ne plus demander pour ceci » : elle ne revient jamais (pour une fin de séance : plus aucune demande de fin de séance ; pour un jeu : ce jeu seulement).",
+      "condition": "Une demande d’avis affichée"
+    },
+    {
+      "id": "learner.notes.fin-de-seance",
+      "area": "notes",
+      "title": "Avis en fin de séance, une fois par jour au plus",
+      "where": "/espace",
+      "steps": [
+        "Terminer une séance qui ne termine pas un module.",
+        "Sur le bilan, répondre à « Comment s’est passée cette séance ? ».",
+        "Terminer une autre séance le même jour."
+      ],
+      "expected": "La demande paraît sous le bilan de la première séance seulement ; jamais pendant la séance, et jamais un jour où une autre demande d’avis a déjà été faite.",
+      "condition": "Séance terminée il y a moins de trois heures"
+    },
+    {
+      "id": "learner.notes.fin-de-module",
+      "area": "notes",
+      "title": "Avis à la fin de chaque module",
+      "where": "/espace",
+      "steps": [
+        "Terminer la dernière séance d’un module.",
+        "Lire la demande « Qu’avez-vous pensé de ce module ? » sous le bilan."
+      ],
+      "expected": "La demande paraît à la fin de chaque module pas encore noté. Si une autre demande a déjà eu lieu aujourd’hui, elle revient le lendemain, en bulle, à un moment calme.",
+      "condition": "Dernière séance d’un module"
+    },
+    {
+      "id": "learner.notes.premiere-utilisation",
+      "area": "notes",
+      "title": "Avis après la première utilisation d’une fonctionnalité",
+      "where": "/espace",
+      "steps": [
+        "Utiliser pour la première fois les cartes, le Ciné-club, la messagerie, le planning, un examen blanc, les certificats ou les statistiques (au moins quelques secondes).",
+        "Revenir sur « Aujourd’hui » et attendre quelques secondes."
+      ],
+      "expected": "Une bulle « Vous avez essayé « … » : qu’en pensez-vous ? » paraît en bas à droite (au-dessus de la barre du bas sur téléphone), une seule fois par fonctionnalité, jamais pendant une activité, jamais en même temps qu’une bulle d’aide, jamais deux demandes le même jour.",
+      "condition": "Fonctionnalité utilisée pour la première fois sur cet appareil"
+    },
+    {
+      "id": "learner.jeux.avis",
+      "area": "jeux",
+      "title": "Avis en fin de jeu",
+      "where": "/espace",
+      "steps": [
+        "Finir une partie d’un jeu jusqu’au score.",
+        "Répondre à « Ce jeu vous a-t-il plu ? »."
+      ],
+      "expected": "Une fois par jour au plus (avec les séances), jamais un jour où une autre demande a eu lieu ; « Ne plus demander pour ceci » retire ce jeu seulement.",
+      "condition": "Jeux équipés de la demande d’avis (composant GameEndPrompt)"
+    },
+    {
+      "id": "learner.statistiques.temps",
+      "area": "statistiques",
+      "title": "Temps de travail par jour, semaine et mois",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Ouvrir « Mes statistiques » depuis le menu.",
+        "Dans « Temps de travail », passer de « Jours » à « Semaines » puis « Mois ».",
+        "Ouvrir « Voir les données en tableau »."
+      ],
+      "expected": "Les barres montrent les minutes de travail (14 derniers jours, 7 sur téléphone ; 12 semaines ; 6 mois) avec une phrase de tendance ; le tableau reprend chaque période avec le temps, les séances et les activités. Mêmes chiffres que la synthèse vue par un suiveur.",
+      "condition": "Élève avec quelques activités terminées"
+    },
+    {
+      "id": "learner.statistiques.comparaison",
+      "area": "statistiques",
+      "title": "Comparaison avec la période précédente",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Lire les quatre tuiles du haut : temps de travail (7 jours), séances, activités et jours actifs (30 jours).",
+        "Comparer avec la période précédente indiquée sous chaque chiffre."
+      ],
+      "expected": "Chaque tuile montre l’évolution (+ ou − en %, « = » si stable, « Nouveau » sans période précédente), dite en toutes lettres aux lecteurs d’écran.",
+      "condition": "Aucune"
+    },
+    {
+      "id": "learner.statistiques.regularite",
+      "area": "statistiques",
+      "title": "Régularité : série et calendrier de cinq semaines",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Lire la carte « Régularité »."
+      ],
+      "expected": "La série de jours tenus et le record s’affichent, puis un calendrier de cinq semaines (du lundi au dimanche) dont chaque case dit le temps du jour au survol ; une phrase donne le nombre de jours actifs.",
+      "condition": "Aucune"
+    },
+    {
+      "id": "learner.statistiques.reussite",
+      "area": "statistiques",
+      "title": "Réussite par compétence et par type d’exercice",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Lire « Réussite par compétence » (compréhension écrite et orale, expression écrite et orale).",
+        "Lire « Réussite par type d’exercice »."
+      ],
+      "expected": "Pour chaque compétence : moyenne, exercices, dernier examen et dernier examen blanc (« — » sans résultat). Par type : exercices des cours et séries de l’espace exercices, avec le nombre de séries faites et l’évolution sur 30 jours.",
+      "condition": "Élève avec des exercices corrigés"
+    },
+    {
+      "id": "learner.statistiques.progression",
+      "area": "statistiques",
+      "title": "Progression, examens et cartes",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Lire « Progression », « Examens » et « Cartes de révision »."
+      ],
+      "expected": "Deux jauges : niveau en cours et objectif (séances terminées) ; bilans, examens de passage et examens blancs avec leur pourcentage ; mots appris, cartes à revoir et réussite des révisions sur 30 jours.",
+      "condition": "Parcours commencé"
+    },
+    {
+      "id": "learner.statistiques.telephone",
+      "area": "statistiques",
+      "title": "Statistiques sur téléphone et en thème sombre",
+      "where": "/espace/statistiques",
+      "steps": [
+        "Ouvrir « Mes statistiques » sur un téléphone (sous « Plus »), puis en thème sombre."
+      ],
+      "expected": "Aucune barre de défilement horizontale ; le graphique montre une semaine ; les compétences s’affichent en blocs avec le nom de chaque source ; couleurs lisibles en thème sombre.",
+      "condition": "Aucune"
     }
   ]
 }

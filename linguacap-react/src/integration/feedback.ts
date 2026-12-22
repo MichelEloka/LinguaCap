@@ -78,8 +78,20 @@ export interface Rating {
   updatedAt: string;
 }
 export interface MyFeedback { ratings: Rating[]; items: FeedbackItem[]; nps: { eligible: boolean; lastAnsweredAt: string | null } }
-export interface PromptRequest { targetKind: RatingTargetKind | 'nps'; targetRef?: string }
-export interface PromptDecision { ask: boolean; promptKey: string | null }
+/**
+ * Moment d'une demande d'avis facultative (EVO-127) : fin de module (toujours ; un autre jour si une demande a déjà eu
+ * lieu), fin de séance ou de jeu (une fois par jour au plus), première utilisation d'une fonctionnalité (une fois).
+ */
+export type FeedbackOccasion = 'module_end' | 'session_end' | 'game_end' | 'first_use';
+export interface PromptRequest { targetKind: RatingTargetKind | 'nps'; targetRef?: string; occasion?: FeedbackOccasion; game?: string }
+/** `retryAfter` (EVO-127) : quand redemander (remise à plus tard, autre demande déjà faite ce jour-là), null sinon. */
+export interface PromptDecision { ask: boolean; promptKey: string | null; retryAfter?: string | null }
+/** « Plus tard » (retour dans trois jours) ou « Ne plus demander pour ceci » (EVO-127). */
+export type PromptDismissChoice = 'later' | 'never';
+export interface PromptDismissal { promptKey: string; choice: PromptDismissChoice; retryAfter: string | null }
+/** Rubriques notées à la fin d'une séance et d'un jeu (EVO-127). */
+export const SESSION_AREA = 'learner.seance';
+export const GAME_AREA = 'learner.jeux';
 export interface NpsRequest { score: number; comment?: string | null; clientId: string }
 export interface NpsResponse { id: string; score: number; comment: string | null; createdAt: string }
 export interface FeedbackReplyRequest { text: string; clientId: string }
@@ -168,6 +180,11 @@ const areaTitles: Record<string, string> = {
   'learner.professeurs': 'Annuaire des professeurs',
   'learner.contrat': 'Mon contrat',
   'learner.ecole': 'Mon école',
+  // EVO-127 : premières utilisations et fins de jeu ; EVO-130 : statistiques.
+  'learner.examens-blancs': 'Examens blancs',
+  'learner.certificats': 'Mes certificats',
+  'learner.statistiques': 'Mes statistiques',
+  'learner.jeux': 'Jeux',
   'teacher.vue-ensemble': 'Vue d’ensemble',
   'teacher.eleves': 'Mes élèves',
   'teacher.fiche-eleve': 'Fiche d’un élève',
@@ -214,6 +231,7 @@ const areaTitles: Record<string, string> = {
   'common.langue': 'Langue de l’interface',
   'common.apprendre': 'Fiches gratuites',
   'common.erreurs': 'Erreurs et hors connexion',
+  'common.aide': 'Bulles d’aide',
 };
 export const feedbackAreaIds = Object.keys(areaTitles);
 
@@ -278,9 +296,14 @@ export const examTarget = (ref: string, title: string, levelCode?: string | null
 export const featureTarget = (area: string, title = areaTitle(area)): RatingTarget => ({ kind: 'feature', ref: area, title });
 
 let viewerRole: AccountRole | null = null;
-/** Rôle du compte connecté (posé par l'espace) : les écrans partagés par plusieurs rôles n'ont pas à le recevoir. */
-export function setFeedbackViewer(role: AccountRole | null) { viewerRole = role; }
+let viewerId: string | null = null;
+/**
+ * Rôle (et compte, EVO-127 : demandes gardées sur l'appareil) du compte connecté, posés par l'espace : les écrans
+ * partagés par plusieurs rôles n'ont pas à les recevoir.
+ */
+export function setFeedbackViewer(role: AccountRole | null, id: string | null = null) { viewerRole = role; viewerId = id; }
 export const feedbackViewer = () => viewerRole;
+export const feedbackViewerId = () => viewerId;
 
 /** Le rôle peut-il noter ce genre de contenu ? (même règle que le service : 403 sinon). */
 export function canRate(role: AccountRole, kind: RatingTargetKind): boolean {
@@ -326,6 +349,9 @@ export const sendFeedback = (token: string, body: FeedbackRequest) =>
 
 export const askPrompt = (token: string, body: PromptRequest) =>
   requestApi<PromptDecision>('/feedback/prompts', token, { method: 'POST', body });
+
+export const dismissPrompt = (token: string, promptKey: string, choice: PromptDismissChoice) =>
+  requestApi<PromptDismissal>('/feedback/prompts/dismiss', token, { method: 'POST', body: { promptKey, choice } });
 
 export const sendNps = (token: string, body: NpsRequest) =>
   requestApi<NpsResponse>('/feedback/nps', token, { method: 'POST', body });

@@ -15655,6 +15655,237 @@
           }
         }
       }
+    },
+    "/help": {
+      "get": {
+        "operationId": "getHelpState",
+        "summary": "Aide contextuelle du compte : réglage et choix (EVO-119)",
+        "description": "Tout compte ouvert. Un compte sans réglage a l’aide activée et aucun choix.",
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/help/tips/{tipId}": {
+      "put": {
+        "operationId": "chooseHelpTip",
+        "summary": "Choix pour une aide : revoir plus tard ou ne plus revoir (EVO-119)",
+        "description": "Remplace le choix précédent pour cette aide. 409 au-delà de 300 aides différentes (« Revoir toutes les aides » efface les choix).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/HelpTipIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpChoiceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/help/settings": {
+      "put": {
+        "operationId": "updateHelpSettings",
+        "summary": "Aide contextuelle activée ou coupée (Mon profil, EVO-119)",
+        "description": "Les choix déjà faits sont gardés.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/help/reset": {
+      "post": {
+        "operationId": "resetHelpTips",
+        "summary": "Revoir toutes les aides (Mon profil, EVO-119)",
+        "description": "Efface les choix du compte et réactive l’aide. Corps {}.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aide du compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/feedback/prompts/dismiss": {
+      "post": {
+        "operationId": "dismissFeedbackPrompt",
+        "summary": "« Plus tard » ou « Ne plus demander pour ceci » sur une demande d’avis (EVO-127)",
+        "description": "Invitation montrée au compte (404 sinon). Rejouer le même choix ne change rien. 409 au-delà de 500 sujets retirés.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptDismissRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Choix enregistré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptDismissal"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tracking/stats": {
+      "get": {
+        "operationId": "getLearnerStats",
+        "summary": "Mes statistiques (élève) ; statistiques d’un élève (référent, administration) (EVO-130)",
+        "description": "Sans learnerId : l’élève connecté (400 pour un autre rôle). Avec learnerId : son professeur référent ou l’administration, en lecture seule (droit vérifié chez Identités ; 403 ou 404 sinon) ; suiveur : 403 (il a sa synthèse). Série de jours, cartes, réussite par type d’exercice et progression du parcours : routes existantes (/learning/streak, /learning/cards/summary, /learning/practice, /assessments/results, /learning/path).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Statistiques",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerStats"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -16809,6 +17040,17 @@
           ]
         },
         "description": "pending par défaut (les plus anciennes d’abord) ; un autre état ou all : les plus récentes d’abord. 200 demandes au plus."
+      },
+      "HelpTipIdPath": {
+        "name": "tipId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 60
+        },
+        "example": "learner-cards"
       }
     },
     "responses": {
@@ -38326,15 +38568,25 @@
           },
           "targetRef": {
             "$ref": "#/components/schemas/RatingTargetRef"
+          },
+          "occasion": {
+            "$ref": "#/components/schemas/FeedbackOccasion"
+          },
+          "game": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 60,
+            "description": "Jeu terminé (occasion game_end seulement)."
           }
         },
-        "description": "targetRef exigé sauf pour nps."
+        "description": "targetRef exigé sauf pour nps. EVO-127 : occasion facultative ; module_end avec un module, session_end avec la fonctionnalité learner.seance, game_end avec learner.jeux et game, first_use avec une fonctionnalité (400 sinon). Sans occasion : invitation EVO-091 inchangée. Dans tous les cas, ce que le compte a retiré (« Ne plus demander pour ceci ») n’est plus demandé et une invitation remise à plus tard revient à sa date."
       },
       "PromptDecision": {
         "type": "object",
         "required": [
           "ask",
-          "promptKey"
+          "promptKey",
+          "retryAfter"
         ],
         "properties": {
           "ask": {
@@ -38345,7 +38597,16 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Clé de l’invitation montrée : <genre>:<contenu>, nps:<jour>, session:<jour> (fin de séance) ou game:<jeu>:<jour> (fin de jeu) ; à renvoyer à POST /feedback/prompts/dismiss."
+          },
+          "retryAfter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "EVO-127 : quand redemander (invitation remise à plus tard, ou autre demande déjà faite ce jour-là) ; null sinon."
           }
         }
       },
@@ -42396,6 +42657,517 @@
           }
         },
         "description": "Certificat vérifié d’un professeur de l’annuaire (EVO-109)."
+      },
+      "HelpChoiceKind": {
+        "type": "string",
+        "enum": [
+          "later",
+          "mastered"
+        ],
+        "description": "Choix pour une aide contextuelle (EVO-119) : later, « Revoir l’aide plus tard » (elle revient dans quatre jours) ; mastered, « Je maîtrise déjà : ne plus revoir »."
+      },
+      "HelpChoice": {
+        "type": "object",
+        "required": [
+          "tipId",
+          "choice",
+          "until",
+          "updatedAt"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tipId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 60
+          },
+          "choice": {
+            "$ref": "#/components/schemas/HelpChoiceKind"
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Retour d’une aide remise à plus tard ; null pour mastered."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "HelpState": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "resetAt",
+          "choices"
+        ],
+        "additionalProperties": false,
+        "description": "Aide contextuelle du compte (EVO-119), valable sur tous ses appareils : aide activée ou coupée (profil), dernier « Revoir toutes les aides », choix par aide. Le catalogue des aides et la fréquence (une bulle par jour et par appareil, jamais pendant une activité) appartiennent à l’interface.",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "resetAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "choices": {
+            "type": "array",
+            "maxItems": 300,
+            "items": {
+              "$ref": "#/components/schemas/HelpChoice"
+            }
+          }
+        }
+      },
+      "HelpChoiceRequest": {
+        "type": "object",
+        "required": [
+          "choice"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "choice": {
+            "$ref": "#/components/schemas/HelpChoiceKind"
+          }
+        }
+      },
+      "HelpSettingsRequest": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FeedbackOccasion": {
+        "type": "string",
+        "enum": [
+          "module_end",
+          "session_end",
+          "game_end",
+          "first_use"
+        ],
+        "description": "Moment d’une demande d’avis facultative (EVO-127) : fin de module (toujours, un autre jour si une demande a déjà eu lieu), fin de séance ou de jeu (une fois par jour au plus), première utilisation d’une fonctionnalité (une fois). Jamais deux demandes le même jour."
+      },
+      "PromptDismissRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "promptKey",
+          "choice"
+        ],
+        "properties": {
+          "promptKey": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "later",
+              "never"
+            ],
+            "description": "later : « Plus tard » (retour dans trois jours ; une demande de fin de séance ou de jeu revient simplement un autre jour) ; never : « Ne plus demander pour ceci » (les fins de séance, ce jeu, ce contenu ou la recommandation)."
+          }
+        }
+      },
+      "PromptDismissal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "promptKey",
+          "choice",
+          "retryAfter"
+        ],
+        "properties": {
+          "promptKey": {
+            "type": "string"
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "later",
+              "never"
+            ]
+          },
+          "retryAfter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "StatsTotals": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minutes",
+          "sessions",
+          "activities",
+          "activeDays"
+        ],
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activeDays": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "description": "Temps de travail (minutes, pauses de plus de dix minutes exclues), séances et activités terminées, jours actifs d’une période."
+      },
+      "StatsDay": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "minutes",
+          "sessions",
+          "activities"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "StatsWeek": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "weekStart",
+          "minutes",
+          "sessions",
+          "activities"
+        ],
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "StatsMonth": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "month",
+          "minutes",
+          "sessions",
+          "activities"
+        ],
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activities": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "StatsPeriods": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "last7",
+          "previous7",
+          "last30",
+          "previous30"
+        ],
+        "properties": {
+          "last7": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "previous7": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "last30": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "previous30": {
+            "$ref": "#/components/schemas/StatsTotals"
+          }
+        },
+        "description": "7 et 30 derniers jours (aujourd’hui compris) et la période précédente de même durée."
+      },
+      "StatsCompetence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "competence",
+          "percent"
+        ],
+        "properties": {
+          "competence": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "StatsExam": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "levelCode",
+          "kind",
+          "percent",
+          "decision",
+          "gradedAt"
+        ],
+        "properties": {
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "midterm",
+              "final"
+            ]
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "decision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "StatsMockSection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "section",
+          "percent"
+        ],
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "lesen",
+              "hoeren",
+              "schreiben",
+              "sprechen"
+            ]
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "StatsMock": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "family",
+          "levelCode",
+          "percent",
+          "passed",
+          "gradedAt",
+          "sections"
+        ],
+        "properties": {
+          "family": {
+            "type": "string",
+            "enum": [
+              "goethe",
+              "telc",
+              "osd",
+              "testdaf",
+              "linguacap"
+            ]
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "percent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "passed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "gradedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatsMockSection"
+            }
+          }
+        },
+        "description": "Examen blanc : résultat complet une fois corrigé, sinon épreuves corrigées automatiquement (percent et passed null)."
+      },
+      "LearnerStats": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "learnerId",
+          "today",
+          "days",
+          "weeks",
+          "months",
+          "periods",
+          "totals",
+          "competences",
+          "exams",
+          "mocks",
+          "syncedAt"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "days": {
+            "type": "array",
+            "maxItems": 35,
+            "items": {
+              "$ref": "#/components/schemas/StatsDay"
+            }
+          },
+          "weeks": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/StatsWeek"
+            }
+          },
+          "months": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/StatsMonth"
+            }
+          },
+          "periods": {
+            "$ref": "#/components/schemas/StatsPeriods"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/StatsTotals"
+          },
+          "competences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatsCompetence"
+            }
+          },
+          "exams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatsExam"
+            }
+          },
+          "mocks": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/StatsMock"
+            }
+          },
+          "syncedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Statistiques de l’élève (EVO-130), jour de Paris : 35 jours, 12 semaines (lundi), 6 mois, périodes comparées, totaux depuis le début, compétences du dernier examen corrigé, examens du parcours, 10 derniers examens blancs, fraîcheur des synthèses. Des chiffres seulement : ni réponses, ni copies, ni textes."
       }
     }
   }

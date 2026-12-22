@@ -1,0 +1,125 @@
+/* « Mes statistiques » (EVO-130) : tuiles comparées, temps de travail, régularité, progression, réussite, examens, cartes. */
+
+.st-page, .st-view { display: grid; gap: 1.25rem; min-width: 0; }
+.st-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; min-width: 0; }
+.st-time, .st-skills { grid-column: 1 / -1; }
+.st-card { min-width: 0; }
+.st-empty { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.st-trend { margin: .75rem 0 0; color: var(--ink-2); font-size: var(--text-sm); }
+.st-freshness { margin: 0; color: var(--subtle); font-size: var(--text-xs); }
+
+/* Tuiles du résumé */
+.st-summary { display: grid; gap: .6rem; min-width: 0; }
+.st-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.st-tile { display: flex; align-items: flex-start; gap: .65rem; min-width: 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface); }
+.st-tile-icon { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: var(--r-md); background: var(--brand-50); color: var(--brand-700); }
+.st-tile-text { display: grid; gap: .15rem; min-width: 0; }
+.st-tile-text small { color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+.st-tile-text strong { color: var(--ink); font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.st-tile-text em { color: var(--muted); font-size: var(--text-xs); font-style: normal; }
+.st-total { margin: 0; color: var(--ink-2); font-size: var(--text-sm); }
+
+.st-delta { display: inline-flex; align-items: center; gap: .15rem; justify-self: start; padding: .05rem .4rem; border-radius: var(--r-full);
+  font-size: var(--text-xs); font-weight: 650; font-variant-numeric: tabular-nums; }
+.st-delta.is-up { background: var(--success-50); color: var(--success); }
+.st-delta.is-down { background: var(--warning-50); color: var(--warning-700); }
+.st-delta.is-same, .st-delta.is-new { background: var(--sunken); color: var(--ink-2); }
+
+/* Temps de travail : barres de la trousse, plus discrètes sur téléphone */
+.st-time .kit-bars { min-width: 0; margin-top: .25rem; }
+.st-time .kit-bar small, .st-time .kit-bar b { max-width: 100%; overflow: hidden; }
+.st-time .kit-bar b { font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* Tableau replié des données d'un graphique */
+.st-table { margin-top: .75rem; }
+.st-table summary { color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.st-table-scroll { max-width: 100%; overflow-x: auto; }
+.st-table table, .st-skill-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.st-table table { margin-top: .5rem; }
+.st-table th, .st-table td, .st-skill-table th, .st-skill-table td { padding: .45rem .5rem; border-bottom: 1px solid var(--line); text-align: left; }
+.st-table thead th, .st-skill-table thead th { color: var(--muted); font-size: var(--text-xs); font-weight: 650; }
+.st-table tbody th, .st-skill-table tbody th { color: var(--ink); font-weight: 600; text-transform: none; letter-spacing: normal; font-size: var(--text-sm); }
+.st-cell-label { display: none; }
+.st-table td, .st-skill-table td { color: var(--ink-2); }
+
+/* Régularité : série et calendrier de cinq semaines */
+.st-streak { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .9rem; }
+.st-streak p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); }
+.st-calendar-head, .st-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; max-width: 252px; }
+.st-calendar-head span { color: var(--subtle); font-size: var(--text-xs); text-align: center; }
+.st-calendar { margin-top: .25rem; }
+.st-day { display: block; aspect-ratio: 1; border-radius: 5px; background: var(--sunken); }
+.st-day.is-blank { background: transparent; }
+.st-day.is-1 { background: var(--brand-100); }
+.st-day.is-2 { background: var(--brand-300); }
+.st-day.is-3 { background: var(--brand); }
+.st-day.is-today { outline: 2px solid var(--ink-2); outline-offset: 1px; }
+.st-calendar-text { margin: .6rem 0 0; color: var(--ink-2); font-size: var(--text-sm); }
+.st-legend { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin: .4rem 0 0; color: var(--muted); font-size: var(--text-xs); }
+.st-legend span { display: inline-flex; align-items: center; gap: .3rem; }
+.st-legend .st-day { width: 12px; height: 12px; }
+
+/* Progression : deux jauges */
+.st-rings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1rem; }
+.st-ring { display: flex; align-items: center; gap: .85rem; min-width: 0; }
+.st-ring p { display: grid; gap: .15rem; margin: 0; min-width: 0; }
+.st-ring p strong { color: var(--ink); font-size: var(--text-sm); }
+.st-ring p span { color: var(--muted); font-size: var(--text-xs); }
+.st-ring-label { display: grid; justify-items: center; line-height: 1.1; }
+.st-ring-label strong { color: var(--ink); font-size: var(--text-md); }
+.st-ring-label small { color: var(--muted); font-size: var(--text-xs); }
+
+/* Jauges horizontales */
+.st-meter { display: inline-grid; grid-template-columns: minmax(48px, 1fr) auto; align-items: center; gap: .5rem; width: 100%; min-width: 96px; }
+.st-meter i { position: relative; height: 6px; border-radius: var(--r-full); background: var(--sunken); }
+.st-meter i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: inherit; background: var(--ink-2); }
+.st-meter.is-good i::after { background: var(--brand); }
+.st-meter.is-low i::after { background: var(--warning); }
+.st-meter strong { color: var(--ink); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.st-none { color: var(--subtle); }
+.st-skill-table td:nth-child(2) { width: 38%; }
+
+.st-bars-list, .st-exam-list { display: grid; gap: .1rem; margin: 0; padding: 0; list-style: none; }
+.st-bars-list li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: .75rem; padding: .55rem 0;
+  border-bottom: 1px solid var(--line); }
+.st-bar-label, .st-exam-list li > span { display: grid; gap: .1rem; min-width: 0; }
+.st-bar-label strong, .st-exam-list strong { color: var(--ink); font-size: var(--text-sm); font-weight: 600; }
+.st-bar-label small, .st-exam-list small { color: var(--muted); font-size: var(--text-xs); }
+.st-exam-list li { display: grid; grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: .65rem; padding: .55rem 0;
+  border-bottom: 1px solid var(--line); color: var(--ink-2); }
+
+/* Cartes */
+.st-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: 0 0 .85rem; }
+.st-facts div { padding: .6rem .75rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); }
+.st-facts dt { color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+.st-facts dd { margin: .15rem 0 0; color: var(--ink); font-size: 1.2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1100px) {
+  .st-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .st-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  .st-tile { padding: .7rem .75rem; }
+  .st-tile-text strong { font-size: 1.15rem; }
+  .st-time .kit-card-head { flex-wrap: wrap; }
+  .st-time .kit-card-action { width: 100%; }
+  .st-time .kit-bars { gap: .2rem; }
+  .st-time .kit-bar small, .st-time .kit-bar b { font-size: .68rem; }
+  /* Douze semaines : une étiquette sur deux (la semaine en cours reste nommée). */
+  .st-time .kit-bars:has(> .kit-bar:nth-child(8)) .kit-bar:nth-child(odd) small,
+  .st-time .kit-bars:has(> .kit-bar:nth-child(8)) .kit-bar:nth-child(odd) b { visibility: hidden; }
+  /* Compétences en blocs : moyenne en pleine largeur, puis les trois sources nommées. */
+  .st-skill-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .st-skill-table tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .15rem .5rem; padding: .55rem 0;
+    border-bottom: 1px solid var(--line); }
+  .st-skill-table tbody th, .st-skill-table tbody td { padding: 0; border: 0; }
+  .st-skill-table tbody th, .st-skill-table tbody td:nth-child(2) { grid-column: 1 / -1; }
+  .st-skill-table tbody td:nth-child(2) { width: auto; margin-bottom: .2rem; }
+  .st-cell-label { display: block; color: var(--muted); font-size: var(--text-xs); }
+  .st-bars-list li, .st-exam-list li { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+  .st-exam-list li { grid-template-columns: auto minmax(0, 1fr); }
+  .st-exam-list li .st-meter { grid-column: 2; }
+}

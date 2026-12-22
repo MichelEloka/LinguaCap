@@ -407,10 +407,23 @@ final class FeedbackRules {
         return instant.atZoneSameInstant(ExchangeRules.PILOT_ZONE).toLocalDate();
     }
 
-    /** Invitation déjà montrée au compte : clé, moment et réponse (note donnée dans les 24 h). */
-    record Shown(String key, OffsetDateTime shownAt, OffsetDateTime answeredAt) {
+    /**
+     * Invitation déjà montrée au compte : clé, moment, réponse (note donnée dans les 24 h), « Plus tard » (date de retour)
+     * et « Ne plus demander pour ceci » (EVO-127).
+     */
+    record Shown(String key, OffsetDateTime shownAt, OffsetDateTime answeredAt, OffsetDateTime postponedUntil,
+                 OffsetDateTime declinedAt) {
+        Shown(String key, OffsetDateTime shownAt, OffsetDateTime answeredAt) {
+            this(key, shownAt, answeredAt, null, null);
+        }
+
         boolean answered() {
             return answeredAt != null;
+        }
+
+        /** Remise à plus tard et revenue à sa date : l'invitation peut être reposée. */
+        boolean dueAgain(OffsetDateTime now) {
+            return answeredAt == null && declinedAt == null && postponedUntil != null && !now.isBefore(postponedUntil);
         }
 
         String kind() {
@@ -460,6 +473,192 @@ final class FeedbackRules {
         if (nextAt == null || now.isBefore(nextAt)) return false;
         LocalDate today = parisDay(now);
         return history.stream().noneMatch(shown -> parisDay(shown.shownAt()).equals(today));
+    }
+
+    // --- Avis facultatifs (EVO-127) ----------------------------------------------------------------------------------
+
+    /** Fin d'un module : toujours (sauf déjà noté ou « ne plus demander ») ; un autre jour si une demande a déjà eu lieu. */
+    static final String MODULE_END = "module_end";
+    /** Fin d'une séance : une fois par jour au plus, jamais le jour d'une autre demande. */
+    static final String SESSION_END = "session_end";
+    /** Fin d'un jeu : une fois par jour au plus (avec les séances), jamais le jour d'une autre demande. */
+    static final String GAME_END = "game_end";
+    /** Première utilisation d'une fonctionnalité : une fois, un jour sans autre demande. */
+    static final String FIRST_USE = "first_use";
+    static final List<String> OCCASIONS = List.of(MODULE_END, SESSION_END, GAME_END, FIRST_USE);
+    /** Rubrique notée à la fin d'une séance ou d'un jeu. */
+    static final String SESSION_AREA = "learner.seance";
+    static final String GAME_AREA = "learner.jeux";
+    /** « Plus tard » : l'invitation revient dans trois jours. */
+    static final Duration POSTPONE = Duration.ofDays(3);
+    static final String LATER = "later";
+    static final String NEVER = "never";
+    /** Sujets « ne plus demander » gardés au plus par compte. */
+    static final int DECLINED_MAX = 500;
+    private static final Pattern DAY_KEY = Pattern.compile("(session|game:[a-z0-9]+(-[a-z0-9]+)*):\\d{4}-\\d{2}-\\d{2}");
+    /** Clé d'une invitation existante (forme de la base). */
+    static final Pattern PROMPT_KEY = Pattern.compile("((module|course|exercise|exam):[a-z0-9]+(-[a-z0-9]+)*"
+            + "|feature:(learner|teacher|follower|admin|common)\\.[a-z0-9]+(-[a-z0-9]+)*"
+            + "|nps:\\d{4}-\\d{2}-\\d{2}|session:\\d{4}-\\d{2}-\\d{2}|game:[a-z0-9]+(-[a-z0-9]+)*:\\d{4}-\\d{2}-\\d{2})");
+
+    /** Décision d'une demande facultative ; retryAfter : quand la redemander (null : jamais pour ce contenu ou ce jour). */
+    record Outcome(boolean ask, OffsetDateTime retryAfter) {
+        static final Outcome NO = new Outcome(false, null);
+        static final Outcome YES = new Outcome(true, null);
+
+        static Outcome later(OffsetDateTime at) {
+            return new Outcome(false, at);
+        }
+    }
+
+    /** Moment de la demande : facultatif (null : invitation EVO-091 inchangée), sinon l'un des quatre (400). */
+    static String occasion(String value) {
+        if (value == null || value.isBlank()) return null;
+        if (!OCCASIONS.contains(value)) {
+            throw HttpError.badRequest("Moment inconnu : module_end, session_end, game_end ou first_use.");
+        }
+        return value;
+    }
+
+    /**
+     * Contenu attendu pour ce moment (400 sinon) : un module en fin de module, la rubrique « Séances » en fin de séance, la
+     * rubrique « Jeux » et le jeu (identifiant) en fin de jeu, une fonctionnalité à sa première utilisation.
+     */
+    static String game(String occasion, String targetKind, String targetRef, String game) {
+        if (occasion == null) {
+            if (game != null && !game.isBlank()) throw HttpError.badRequest("Le jeu accompagne seulement une fin de jeu.");
+            return null;
+        }
+        boolean valid = switch (occasion) {
+            case MODULE_END -> MODULE.equals(targetKind);
+            case SESSION_END -> FEATURE.equals(targetKind) && SESSION_AREA.equals(targetRef);
+            case GAME_END -> FEATURE.equals(targetKind) && GAME_AREA.equals(targetRef);
+            default -> FEATURE.equals(targetKind);
+        };
+        if (!valid) throw HttpError.badRequest("Ce contenu ne correspond pas au moment de la demande.");
+        if (!GAME_END.equals(occasion)) {
+            if (game != null && !game.isBlank()) throw HttpError.badRequest("Le jeu accompagne seulement une fin de jeu.");
+            return null;
+        }
+        if (game == null || game.length() > 60 || !SLUG.matcher(game).matches()) {
+            throw HttpError.badRequest("Indiquez le jeu terminé (identifiant en minuscules et tirets).");
+        }
+        return game;
+    }
+
+    /** Clé de la demande : par jour pour une séance (« session:<jour> ») ou un jeu (« game:<jeu>:<jour> »). */
+    static String occasionKey(String occasion, String targetKind, String targetRef, String game, OffsetDateTime now) {
+        if (SESSION_END.equals(occasion)) return "session:" + parisDay(now);
+        if (GAME_END.equals(occasion)) return "game:" + game + ":" + parisDay(now);
+        return promptKey(targetKind, targetRef);
+    }
+
+    /** Ce que « Ne plus demander pour ceci » retire : les fins de séance, un jeu, sinon ce contenu (ou la recommandation). */
+    static String declineSubject(String key) {
+        if (key.startsWith("session:")) return "session";
+        if (key.startsWith("nps:")) return NPS;
+        if (key.startsWith("game:")) return key.substring(0, key.lastIndexOf(':'));
+        return key;
+    }
+
+    /** Clé d'invitation reçue d'un « Plus tard » ou d'un « Ne plus demander » (400 sinon). */
+    static String existingKey(String value) {
+        if (value == null || value.length() > 100 || !PROMPT_KEY.matcher(value).matches()) {
+            throw HttpError.badRequest("Invitation inconnue.");
+        }
+        return value;
+    }
+
+    /** Choix sur une invitation : later (« Plus tard ») ou never (« Ne plus demander pour ceci ») ; 400 sinon. */
+    static String dismissChoice(String value) {
+        if (!LATER.equals(value) && !NEVER.equals(value)) {
+            throw HttpError.badRequest("Choix inconnu : later (plus tard) ou never (ne plus demander pour ceci).");
+        }
+        return value;
+    }
+
+    /** Une demande de séance ou de jeu ne vaut que pour son jour : « Plus tard » ne la fait pas revenir. */
+    static boolean daily(String key) {
+        return DAY_KEY.matcher(key).matches();
+    }
+
+    /** Date de retour après « Plus tard » : dans trois jours, sauf pour une demande du jour (null). */
+    static OffsetDateTime postponedUntil(String key, OffsetDateTime now) {
+        return daily(key) ? null : now.plus(POSTPONE);
+    }
+
+    /** Début du jour de Paris suivant : une demande écartée parce qu'une autre a eu lieu aujourd'hui revient demain. */
+    static OffsetDateTime tomorrow(OffsetDateTime now) {
+        return parisDay(now).plusDays(1).atStartOfDay(ExchangeRules.PILOT_ZONE).toOffsetDateTime();
+    }
+
+    /**
+     * Notes d'une rubrique qui répondent aussi aux demandes du jour : la note de « Séances » répond à la demande de fin de
+     * séance, celle de « Jeux » à la demande de fin de jeu (motif SQL LIKE, null sinon).
+     */
+    static String answerPattern(String targetKind, String targetRef) {
+        if (!FEATURE.equals(targetKind)) return null;
+        if (SESSION_AREA.equals(targetRef)) return "session:%";
+        if (GAME_AREA.equals(targetRef)) return "game:%";
+        return null;
+    }
+
+    /**
+     * Demande facultative (EVO-127), décidée par le serveur sur tous les appareils : jamais pour un compte qui ne peut pas
+     * noter ce contenu, ni pour ce qu'il a retiré (« Ne plus demander pour ceci ») ; une demande déjà montrée ne revient
+     * que remise à plus tard et à sa date ; jamais deux demandes le même jour de Paris.
+     * <ul>
+     *   <li>fin de module : toujours, sauf module déjà noté ; un jour où une autre demande a eu lieu, elle revient demain
+     *   ({@code retryAfter}) ;</li>
+     *   <li>première utilisation : une fois par fonctionnalité, sauf déjà notée ; demain si une demande a eu lieu, à la fin
+     *   de la pause de 30 jours après trois demandes de suite sans réponse ;</li>
+     *   <li>fin de séance ou de jeu : une fois par jour au plus, sans autre demande ce jour-là ni pause en cours ; la note
+     *   de la rubrique peut être redonnée (dernier avis).</li>
+     * </ul>
+     *
+     * @param history  invitations montrées au compte (dont celle de cette clé si elle existe)
+     * @param declined sujets retirés par « Ne plus demander pour ceci »
+     */
+    static Outcome decideOccasion(List<Shown> history, Set<String> declined, String occasion, String key, String targetKind,
+                                  String targetRef, String role, boolean rated, OffsetDateTime now) {
+        if (!canRate(role, targetKind, targetRef)) return Outcome.NO;
+        if (declined.contains(declineSubject(key))) return Outcome.NO;
+        Shown same = history.stream().filter(shown -> shown.key().equals(key)).findFirst().orElse(null);
+        if (same != null && !same.dueAgain(now)) {
+            return same.answeredAt() == null && same.declinedAt() == null && same.postponedUntil() != null
+                    ? Outcome.later(same.postponedUntil()) : Outcome.NO;
+        }
+        LocalDate today = parisDay(now);
+        boolean askedToday = history.stream().anyMatch(shown -> !shown.key().equals(key)
+                && parisDay(shown.shownAt()).equals(today));
+        List<Shown> others = history.stream().filter(shown -> !shown.key().equals(key)).toList();
+        return switch (occasion) {
+            case MODULE_END -> rated ? Outcome.NO : askedToday ? Outcome.later(tomorrow(now)) : Outcome.YES;
+            case FIRST_USE -> {
+                if (rated) yield Outcome.NO;
+                if (askedToday) yield Outcome.later(tomorrow(now));
+                if (paused(others, now)) {
+                    OffsetDateTime latest = others.stream().map(Shown::shownAt).max(Comparator.naturalOrder()).orElse(now);
+                    yield Outcome.later(latest.plus(FATIGUE_PAUSE));
+                }
+                yield Outcome.YES;
+            }
+            default -> askedToday || paused(others, now) ? Outcome.NO : Outcome.YES;
+        };
+    }
+
+    /** Invitation EVO-091 (sans moment) : règles d'origine, une invitation remise à plus tard revenant à sa date. */
+    static Outcome decideLegacy(List<Shown> history, Set<String> declined, String targetKind, String targetRef, String role,
+                                boolean rated, OffsetDateTime now) {
+        String key = promptKey(targetKind, targetRef);
+        if (declined.contains(declineSubject(key))) return Outcome.NO;
+        Shown same = history.stream().filter(shown -> shown.key().equals(key)).findFirst().orElse(null);
+        if (same != null && !same.dueAgain(now)) {
+            return same.answeredAt() == null && same.declinedAt() == null && same.postponedUntil() != null
+                    ? Outcome.later(same.postponedUntil()) : Outcome.NO;
+        }
+        List<Shown> others = history.stream().filter(shown -> !shown.key().equals(key)).toList();
+        return decide(others, targetKind, targetRef, role, rated, now) ? Outcome.YES : Outcome.NO;
     }
 
     // --- Contenus en alerte, avis à l'auteur -------------------------------------------------------------------------

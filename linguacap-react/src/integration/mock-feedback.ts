@@ -4,7 +4,8 @@
  * passe par `next()`. Données dans `extensionState('feedback')`, recopiées avec l'état (`?reset` les efface).
  *
  * - Utilisateur : `GET /feedback/me`, `POST /feedback` (5 par jour), `PUT /feedback/ratings/{kind}/{ref}`,
- *   `POST /feedback/prompts` (mêmes règles que le service, voir `decide`), `POST /feedback/nps`, `GET /feedback/{id}`.
+ *   `POST /feedback/prompts` (mêmes règles que le service, voir `decide`), `POST /feedback/prompts/dismiss` (EVO-127),
+ *   `POST /feedback/nps`, `GET /feedback/{id}`.
  * - Administration : `GET /feedback/inbox`, `POST /feedback/{id}/reply|handle|reopen`, `GET /feedback/ratings`,
  *   `GET /feedback/kpis` ; avis `feedback_answered` et `feedback_handled` à l'auteur (rangés avec ceux de mock-exchanges).
  * - Note de recommandation : proposée seulement avec `?note-recommandation` (gardé pour l'onglet), pour ne pas couvrir les
@@ -35,9 +36,17 @@ interface FeedbackRec {
   screen: string | null; text: string; status: FeedbackStatus; createdAt: string; updatedAt: string; handledAt: string | null;
   ratingId: string | null; npsScore: number | null; clientId: string | null; replies: ReplyRec[];
 }
-interface PromptRec { userId: string; targetKind: RatingTargetKind | 'nps'; targetRef: string | null; shownAt: string; answeredAt: string | null }
+interface PromptRec {
+  userId: string; targetKind: RatingTargetKind | 'nps'; targetRef: string | null; shownAt: string; answeredAt: string | null;
+  /** EVO-127 : clé (« session:<jour> », « game:<jeu>:<jour> », sinon « <genre>:<contenu> »), « Plus tard », retrait. */
+  key?: string; postponedUntil?: string | null; declinedAt?: string | null;
+}
 interface NpsRec { id: string; userId: string | null; role: ReportRole; testAccount: boolean; score: number; comment: string | null; createdAt: string; clientId: string | null }
-interface FeedbackData { ratings: RatingRec[]; items: FeedbackRec[]; prompts: PromptRec[]; nps: NpsRec[]; sequence: number }
+interface FeedbackData {
+  ratings: RatingRec[]; items: FeedbackRec[]; prompts: PromptRec[]; nps: NpsRec[]; sequence: number;
+  /** EVO-127 : sujets retirés par « Ne plus demander pour ceci », par compte. */
+  declined?: Record<string, string[]>;
+}
 
 const AREA = /^(learner|teacher|follower|admin|common)\.[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Contenus (comme le service et la base) : mots reliés par un seul tiret ; examens préfixés ; rubriques `profil.rubrique`. */
@@ -288,9 +297,12 @@ function saveRating({ actor, body, params }: Context) {
   const trackVersionId = isUuid(body.trackVersionId) ? body.trackVersionId : null;
   const data = feedback();
   const at = now();
-  const prompt = data.prompts.find((item) => item.userId === actor.id && item.targetKind === kind && item.targetRef === ref
+  const answers = (item: PromptRec) => (item.targetKind === kind && item.targetRef === ref)
+    || (kind === 'feature' && ref === 'learner.seance' && keyOf(item).startsWith('session:'))
+    || (kind === 'feature' && ref === 'learner.jeux' && keyOf(item).startsWith('game:'));
+  const prompt = data.prompts.find((item) => item.userId === actor.id && answers(item) && !item.answeredAt
     && Date.now() - Date.parse(item.shownAt) < DAY);
-  if (prompt && !prompt.answeredAt) prompt.answeredAt = at;
+  if (prompt) { prompt.answeredAt = at; prompt.postponedUntil = null; }
   let record = data.ratings.find((item) => item.userId === actor.id && item.targetKind === kind && item.targetRef === ref);
   const fields = { targetTitle: title, levelCode, languageId, trackVersionId, rating: body.rating, reasons: reasons as RatingReason[], updatedAt: at };
   if (record) Object.assign(record, fields);
@@ -316,44 +328,113 @@ function saveRating({ actor, body, params }: Context) {
   return ratingView(record);
 }
 
+const keyOf = (item: PromptRec) => item.key ?? (item.targetKind === 'nps' ? 'nps' : `${item.targetKind}:${item.targetRef}`);
+const parisDay = (date = new Date()) => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(date);
+const OCCASIONS = ['module_end', 'session_end', 'game_end', 'first_use'];
+const GAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** Ce que retire « Ne plus demander pour ceci » : les fins de séance, un jeu, sinon ce contenu. */
+const subjectOf = (key: string) => (key.startsWith('session:') ? 'session' : key.startsWith('nps') ? 'nps'
+  : key.startsWith('game:') ? key.slice(0, key.lastIndexOf(':')) : key);
+const dueAgain = (item: PromptRec) => !item.answeredAt && !item.declinedAt && Boolean(item.postponedUntil)
+  && Date.parse(item.postponedUntil!) <= Date.now();
+const tomorrow = () => {
+  const next = new Date();
+  next.setHours(24, 0, 0, 0);
+  return next.toISOString();
+};
+
 /**
- * Invitation à noter (comme le service) : une fois par contenu, jamais un contenu déjà noté ni un cours ; au plus 1 par
- * 20 h et 3 par 7 jours (examens : 1 par 20 h seulement) ; pause de 30 jours après 3 invitations sans réponse ; un exercice
- * au plus par 7 jours. Note de recommandation : élève, professeur, suiveur, 14 jours après l'arrivée puis tous les 90 jours,
- * jamais le jour d'une autre invitation (et, dans le simulateur, seulement avec `?note-recommandation`).
+ * Invitation à noter (comme le service). Sans moment (EVO-091) : une fois par contenu, jamais un contenu déjà noté ni un
+ * cours ; au plus 1 par 20 h et 3 par 7 jours (examens : 1 par 20 h seulement) ; pause de 30 jours après 3 invitations
+ * sans réponse ; un exercice au plus par 7 jours. Note de recommandation : élève, professeur, suiveur, 14 jours après
+ * l'arrivée puis tous les 90 jours, jamais le jour d'une autre invitation (et, dans le simulateur, seulement avec
+ * `?note-recommandation`). Avec un moment (EVO-127) : fin de module toujours (un autre jour si une demande a déjà eu
+ * lieu), fin de séance ou de jeu une fois par jour, première utilisation une fois ; jamais deux demandes le même jour.
+ * Dans tous les cas, « Ne plus demander pour ceci » retire le sujet et « Plus tard » fait revenir la demande à sa date.
  */
 function decide({ actor, body }: Context) {
-  onlyKeys(body, ['targetKind', 'targetRef']);
+  onlyKeys(body, ['targetKind', 'targetRef', 'occasion', 'game']);
   const kind = body.targetKind;
-  const no = { ask: false, promptKey: null };
+  const no = { ask: false, promptKey: null, retryAfter: null };
+  const later = (at: string) => ({ ask: false, promptKey: null, retryAfter: at });
   const data = feedback();
   const mine = data.prompts.filter((item) => item.userId === actor.id);
+  const declined = data.declined?.[actor.id] ?? [];
   const since = (ms: number) => (item: PromptRec) => Date.now() - Date.parse(item.shownAt) < ms;
   if (kind === 'nps') {
-    if (body.targetRef !== undefined) throw invalid('La note de recommandation ne cite pas de contenu.');
-    if (!npsDemo() || !npsRoles.has(actor.role) || actor.status === 'disabled') return no;
+    if (body.targetRef !== undefined || body.occasion !== undefined) throw invalid('La note de recommandation ne cite pas de contenu.');
+    if (!npsDemo() || !npsRoles.has(actor.role) || actor.status === 'disabled' || declined.includes('nps')) return no;
     if (Date.now() - Date.parse(actor.createdAt) < 14 * DAY) return no;
     if (data.nps.some((item) => item.userId === actor.id && Date.now() - Date.parse(item.createdAt) < 90 * DAY)) return no;
     if (mine.some((item) => item.targetKind === 'nps' && since(90 * DAY)(item))) return no;
     if (mine.some((item) => item.targetKind !== 'nps' && sameDay(item.shownAt, now()))) return no;
-    data.prompts.push({ userId: actor.id, targetKind: 'nps', targetRef: null, shownAt: now(), answeredAt: null });
-    return { ask: true, promptKey: 'nps' };
+    const key = `nps:${parisDay()}`;
+    data.prompts.push({ userId: actor.id, targetKind: 'nps', targetRef: null, shownAt: now(), answeredAt: null, key });
+    return { ask: true, promptKey: key, retryAfter: null };
   }
   if (!KINDS.includes(kind as RatingTargetKind)) throw invalid('Genre de contenu inconnu.');
   const ref = body.targetRef;
   if (!validRef(kind as string, ref)) throw invalid('Identifiant du contenu invalide.');
   const target = kind as RatingTargetKind;
-  if (target === 'course' || !canRate(actor.role, target) || actor.status === 'disabled') return no;
-  const contents = mine.filter((item) => item.targetKind !== 'nps');
-  if (contents.some((item) => item.targetKind === target && item.targetRef === ref)) return no;
-  if (data.ratings.some((item) => item.userId === actor.id && item.targetKind === target && item.targetRef === ref)) return no;
-  if (contents.some(since(20 * HOUR))) return no;
-  if (target !== 'exam' && contents.filter(since(7 * DAY)).length >= 3) return no;
-  const lastThree = [...contents].sort((a, b) => b.shownAt.localeCompare(a.shownAt)).slice(0, 3);
-  if (lastThree.length === 3 && lastThree.every((item) => !item.answeredAt) && since(30 * DAY)(lastThree[0])) return no;
-  if (target === 'exercise' && contents.some((item) => item.targetKind === 'exercise' && since(7 * DAY)(item))) return no;
-  data.prompts.push({ userId: actor.id, targetKind: target, targetRef: ref, shownAt: now(), answeredAt: null });
-  return { ask: true, promptKey: `${target}/${ref}` };
+  const occasion = body.occasion === undefined || body.occasion === null ? null : String(body.occasion);
+  if (occasion !== null && !OCCASIONS.includes(occasion)) throw invalid('Moment inconnu : module_end, session_end, game_end ou first_use.');
+  const expected = occasion === 'module_end' ? target === 'module' : occasion === 'session_end' ? target === 'feature' && ref === 'learner.seance'
+    : occasion === 'game_end' ? target === 'feature' && ref === 'learner.jeux' : occasion === 'first_use' ? target === 'feature' : true;
+  if (!expected) throw invalid('Ce contenu ne correspond pas au moment de la demande.');
+  const game = occasion === 'game_end' ? body.game : undefined;
+  if (occasion === 'game_end' ? typeof game !== 'string' || !GAME.test(game) : body.game !== undefined) {
+    throw invalid('Indiquez le jeu terminé (identifiant en minuscules et tirets).');
+  }
+  if (target === 'course' && !occasion) return no;
+  if (!canRate(actor.role, target) || actor.status === 'disabled') return no;
+  const key = occasion === 'session_end' ? `session:${parisDay()}` : occasion === 'game_end' ? `game:${game}:${parisDay()}` : `${target}:${ref}`;
+  if (declined.includes(subjectOf(key))) return no;
+  const same = mine.find((item) => keyOf(item) === key);
+  if (same && !dueAgain(same)) return same.postponedUntil && !same.answeredAt && !same.declinedAt ? later(same.postponedUntil) : no;
+  const others = mine.filter((item) => item !== same && item.targetKind !== 'nps');
+  const rated = data.ratings.some((item) => item.userId === actor.id && item.targetKind === target && item.targetRef === ref);
+  const askedToday = mine.some((item) => item !== same && sameDay(item.shownAt, now()));
+  const lastThree = [...others].sort((a, b) => b.shownAt.localeCompare(a.shownAt)).slice(0, 3);
+  const paused = lastThree.length === 3 && lastThree.every((item) => !item.answeredAt) && since(30 * DAY)(lastThree[0]);
+  if (occasion === 'module_end' || occasion === 'first_use') {
+    if (rated) return no;
+    if (askedToday) return later(tomorrow());
+    if (occasion === 'first_use' && paused) return later(new Date(Date.parse(lastThree[0].shownAt) + 30 * DAY).toISOString());
+  } else if (occasion) {
+    if (askedToday || paused) return no;
+  } else {
+    if (rated) return no;
+    if (others.some(since(20 * HOUR))) return no;
+    if (target !== 'exam' && others.filter(since(7 * DAY)).length >= 3) return no;
+    if (paused) return no;
+    if (target === 'exercise' && others.some((item) => item.targetKind === 'exercise' && since(7 * DAY)(item))) return no;
+  }
+  if (same) Object.assign(same, { shownAt: now(), postponedUntil: null });
+  else data.prompts.push({ userId: actor.id, targetKind: target, targetRef: ref, shownAt: now(), answeredAt: null, key });
+  return { ask: true, promptKey: key, retryAfter: null };
+}
+
+/** « Plus tard » (retour dans trois jours ; une demande du jour n'en a pas) ou « Ne plus demander pour ceci » (EVO-127). */
+function dismiss({ actor, body }: Context) {
+  onlyKeys(body, ['promptKey', 'choice']);
+  const key = body.promptKey;
+  if (typeof key !== 'string' || key.length > 100) throw invalid('Invitation inconnue.');
+  if (body.choice !== 'later' && body.choice !== 'never') throw invalid('Choix inconnu : later (plus tard) ou never (ne plus demander pour ceci).');
+  const data = feedback();
+  const prompt = data.prompts.find((item) => item.userId === actor.id && keyOf(item) === key);
+  if (!prompt) throw notFound('Invitation introuvable.');
+  if (body.choice === 'later') {
+    const daily = /^(session|game:[a-z0-9-]+):\d{4}-\d{2}-\d{2}$/.test(key);
+    const until = daily ? null : new Date(Date.now() + 3 * DAY).toISOString();
+    if (!prompt.answeredAt && !prompt.declinedAt) prompt.postponedUntil = until;
+    return { promptKey: key, choice: 'later', retryAfter: until };
+  }
+  prompt.declinedAt ??= now();
+  prompt.postponedUntil = null;
+  data.declined ??= {};
+  const list = data.declined[actor.id] ?? [];
+  if (!list.includes(subjectOf(key))) data.declined[actor.id] = [...list, subjectOf(key)];
+  return { promptKey: key, choice: 'never', retryAfter: null };
 }
 
 function answerNps({ actor, body }: Context) {
@@ -623,6 +704,7 @@ export const routes: Route[] = [
   ['GET', /^\/feedback\/me$/, ({ actor }) => myFeedback(actor)],
   ['POST', /^\/feedback$/, createFeedback],
   ['POST', /^\/feedback\/prompts$/, decide],
+  ['POST', /^\/feedback\/prompts\/dismiss$/, dismiss],
   ['POST', /^\/feedback\/nps$/, answerNps],
   ['PUT', /^\/feedback\/ratings\/([a-z]+)\/([^/]+)$/, saveRating],
   ['GET', /^\/feedback\/inbox$/, inbox],

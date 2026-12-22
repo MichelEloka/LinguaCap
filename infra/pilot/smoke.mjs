@@ -5014,8 +5014,11 @@ const v4AssertResult = (attempt, format) => {
 
   // 2. Invitations décidées par le serveur : une fois par contenu, jamais un cours, ask false (jamais 403) pour qui ne note pas.
   const promptBody = { targetKind: 'module', targetRef: module.id };
-  assert.deepEqual(await post('/feedback/prompts', rater.token, promptBody), { ask: true, promptKey: `module:${module.id}` });
-  assert.deepEqual(await post('/feedback/prompts', rater.token, promptBody), { ask: false, promptKey: null }, 'Une fois par contenu');
+  // EVO-127 : la décision porte aussi `retryAfter` (null ici).
+  assert.deepEqual(await post('/feedback/prompts', rater.token, promptBody),
+    { ask: true, promptKey: `module:${module.id}`, retryAfter: null });
+  assert.deepEqual(await post('/feedback/prompts', rater.token, promptBody), { ask: false, promptKey: null, retryAfter: null },
+    'Une fois par contenu');
   assert.equal((await post('/feedback/prompts', rater.token, { targetKind: 'course', targetRef: 'de-a1' })).ask, false,
     'Jamais un cours');
   assert.equal((await post('/feedback/prompts', teacher.token, promptBody)).ask, false, 'Professeur : pas un module');
@@ -6152,6 +6155,126 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   console.log('Recette « Devenir professeur » réussie · certificat LinguaKlar B1 exigé, élève majeur, contrôles, une demande à la '
     + 'fois, « À traiter », refus avec motif, nouvelle demande, approbation : professeur B1 (A1, A2), référent, suiveur et '
     + 'parcours d’élève clos, certificats gardés, avis.');
+}
+
+// Aide contextuelle (EVO-119) : choix gardés par compte (« plus tard » : retour dans quatre jours ; « je maîtrise déjà » :
+// jamais), choix remplacé, aide coupée (choix gardés) puis « Revoir toutes les aides », contrôles (400 ; identifiant refusé
+// par la passerelle : 404), choix propres à chaque compte, professeur, export des données.
+{
+  const helper = await v4Learner('v7-aide');
+  const other = await v4Learner('v7-aide-tiers');
+  assert.deepEqual(await api('/help', helper.token), { enabled: true, resetAt: null, choices: [] }, 'Aide activée par défaut');
+  const later = await put('/help/tips/learner-cards', helper.token, { choice: 'later' });
+  const postponed = later.choices.find((item) => item.tipId === 'learner-cards');
+  const delay = Date.parse(postponed.until) - Date.now();
+  assert.ok(postponed.choice === 'later' && delay > 3.9 * 86_400_000 && delay < 4.1 * 86_400_000, 'Plus tard : retour dans quatre jours');
+  const mastered = await put('/help/tips/learner-cards', helper.token, { choice: 'mastered' });
+  assert.deepEqual(mastered.choices.map((item) => [item.tipId, item.choice, item.until]), [['learner-cards', 'mastered', null]],
+    'Choix remplacé : je maîtrise déjà');
+  await put('/help/tips/learner-messages', helper.token, { choice: 'later' });
+  await put('/help/tips/learner-messages', helper.token, { choice: 'never' }, 400);
+  await put('/help/tips/learner-messages', helper.token, {}, 400);
+  await put('/help/tips/Learner-Cards', helper.token, { choice: 'later' }, 404);
+  assert.deepEqual((await api('/help', other.token)).choices, [], 'Choix propres à chaque compte');
+  const off = await put('/help/settings', helper.token, { enabled: false });
+  assert.deepEqual([off.enabled, off.choices.length], [false, 2], 'Aide coupée : choix gardés');
+  await put('/help/settings', helper.token, {}, 400);
+  const download = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${helper.token}` },
+    signal: AbortSignal.timeout(20_000) });
+  assert.equal(download.status, 200);
+  const exported = JSON.stringify(await download.json());
+  assert.ok(exported.includes('"tipId":"learner-cards"') && exported.includes('"choice":"mastered"'), 'Export : choix d’aide');
+  const reset = await post('/help/reset', helper.token, {});
+  assert.deepEqual([reset.enabled, reset.choices.length, typeof reset.resetAt], [true, 0, 'string'], 'Revoir toutes les aides');
+  const teacherHelp = await put('/help/tips/teacher-corrections', teacher.token, { choice: 'later' });
+  assert.ok(teacherHelp.choices.some((item) => item.tipId === 'teacher-corrections'), 'Professeur : choix gardé');
+  await post('/help/reset', teacher.token, {});
+  console.log('Recette de l’aide contextuelle réussie · plus tard (quatre jours), je maîtrise déjà, choix remplacé, aide '
+    + 'coupée puis toutes les aides revues, contrôles, comptes séparés, professeur, export.');
+}
+
+// Avis facultatifs (EVO-127) : fin de séance une fois par jour (note de « Séances » suivie de l'invitation), jamais deux
+// demandes le même jour (fin de jeu refusée, fin de module et première utilisation gardées pour demain), contenu du
+// moment contrôlé (400), « Ne plus demander pour ceci » (fins de séance retirées), « Plus tard » (retour dans trois jours),
+// invitation d'un autre compte (404), indicateurs, export.
+{
+  const asker = await v4Learner('v7-avis-facultatifs');
+  // Accord à l'analyse : ses demandes comptent dans les indicateurs.
+  await put('/me/analytics-consent', asker.token, { granted: true });
+  const ask = (body, status = 200) => post('/feedback/prompts', asker.token, body, status);
+  const optionalModule = contentA1.modules[1] ?? contentA1.modules[0];
+  const sessionBody = { targetKind: 'feature', targetRef: 'learner.seance', occasion: 'session_end' };
+  const moduleBody = { targetKind: 'module', targetRef: optionalModule.id, occasion: 'module_end' };
+  const session = await ask(sessionBody);
+  assert.ok(session.ask && /^session:\d{4}-\d{2}-\d{2}$/.test(session.promptKey) && session.retryAfter === null, 'Fin de séance');
+  assert.deepEqual(await ask(sessionBody), { ask: false, promptKey: null, retryAfter: null }, 'Une fois par jour');
+  assert.equal((await ask({ targetKind: 'feature', targetRef: 'learner.jeux', occasion: 'game_end', game: 'paires' })).ask, false,
+    'Pas deux demandes le même jour');
+  const moduleToday = await ask(moduleBody);
+  assert.ok(!moduleToday.ask && Date.parse(moduleToday.retryAfter) > Date.now(), 'Fin de module : redemandée demain');
+  const firstUse = await ask({ targetKind: 'feature', targetRef: 'learner.cine', occasion: 'first_use' });
+  assert.ok(!firstUse.ask && firstUse.retryAfter, 'Première utilisation : un autre jour');
+  await ask({ targetKind: 'feature', targetRef: 'learner.cartes', occasion: 'session_end' }, 400);
+  await ask({ targetKind: 'module', targetRef: optionalModule.id, occasion: 'game_end', game: 'paires' }, 400);
+  await ask({ targetKind: 'feature', targetRef: 'learner.jeux', occasion: 'game_end' }, 400);
+  await ask({ ...moduleBody, occasion: 'lesson_end' }, 400);
+  const sessionRating = await put('/feedback/ratings/feature/learner.seance', asker.token, { title: 'Séances', rating: 4 });
+  assert.equal(sessionRating.source, 'prompt', 'Note de « Séances » : réponse à la demande du jour');
+  await post('/feedback/prompts/dismiss', asker.token, { promptKey: session.promptKey, choice: 'maybe' }, 400);
+  await post('/feedback/prompts/dismiss', asker.token, { promptKey: `module:${optionalModule.id}`, choice: 'later' }, 404);
+  await post('/feedback/prompts/dismiss', teacher.token, { promptKey: session.promptKey, choice: 'never' }, 404);
+  assert.deepEqual(await post('/feedback/prompts/dismiss', asker.token, { promptKey: session.promptKey, choice: 'never' }),
+    { promptKey: session.promptKey, choice: 'never', retryAfter: null }, 'Ne plus demander pour ceci');
+  // Le lendemain (demandes du jour avancées d'un jour) : plus de fin de séance ; la fin de module est demandée.
+  localSql(local.container, `update tracking.feedback_prompts set shown_at = shown_at - interval '1 day' where user_id = '${asker.id}';`);
+  assert.equal((await ask(sessionBody)).ask, false, 'Fins de séance retirées');
+  const moduleNext = await ask(moduleBody);
+  assert.deepEqual([moduleNext.ask, moduleNext.promptKey], [true, `module:${optionalModule.id}`], 'Fin de module le lendemain');
+  const later = await post('/feedback/prompts/dismiss', asker.token, { promptKey: moduleNext.promptKey, choice: 'later' });
+  const delay = Date.parse(later.retryAfter) - Date.now();
+  assert.ok(delay > 2.9 * 86_400_000 && delay < 3.1 * 86_400_000, 'Plus tard : trois jours');
+  const waiting = await ask(moduleBody);
+  assert.ok(!waiting.ask && Date.parse(waiting.retryAfter) === Date.parse(later.retryAfter), 'Revient à sa date');
+  assert.ok((await api('/feedback/kpis?targetKind=feature', admin.token)).promptFunnel.shown >= 1, 'Indicateurs : demandes du jour');
+  const exportFile = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${asker.token}` },
+    signal: AbortSignal.timeout(20_000) });
+  assert.equal(exportFile.status, 200);
+  const exportedText = JSON.stringify(await exportFile.json());
+  assert.ok(exportedText.includes('"feedbackDeclined":["session"]') && exportedText.includes('"postponedUntil":"'),
+    'Export : demandes retirées et reportées');
+  console.log('Recette des avis facultatifs réussie · fin de séance une fois par jour, jamais deux demandes le même jour, '
+    + 'fin de module et première utilisation reportées, contrôles, ne plus demander, plus tard (trois jours), indicateurs, export.');
+}
+
+// Statistiques de l'élève (EVO-130) : un élève suivi par le professeur de recette lit les siennes (35 jours, 12 semaines, 6 mois, périodes
+// comparées, totaux cohérents avec les séries), son professeur référent et l'administration les lisent avec learnerId,
+// un autre professeur, un autre élève et un suiveur sont refusés ; sans learnerId, un professeur reçoit 400.
+{
+  await runJob('sync', { allowErrors: true });
+  const statsLearner = await v4Learner('v7-stats', teacher.id);
+  const own = await api('/tracking/stats', statsLearner.token);
+  assert.equal(own.learnerId, statsLearner.id);
+  assert.match(own.today, /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual([own.days.length, own.weeks.length, own.months.length], [35, 12, 6], 'Séries : 35 jours, 12 semaines, 6 mois');
+  assert.equal(own.days.at(-1).date, own.today, 'Dernier jour : aujourd’hui (Paris)');
+  const sumOf = (list, key) => list.reduce((total, item) => total + item[key], 0);
+  assert.ok(sumOf(own.days, 'activities') <= own.totals.activities && sumOf(own.days, 'sessions') <= own.totals.sessions,
+    'Totaux depuis le début : au moins les 35 derniers jours');
+  assert.equal(own.periods.last7.activities, sumOf(own.days.slice(-7), 'activities'), '7 derniers jours = somme des jours');
+  for (const key of ['last7', 'previous7', 'last30', 'previous30']) {
+    assert.ok(own.periods[key].activeDays >= 0 && own.periods[key].activeDays <= (key.endsWith('7') ? 7 : 30), key);
+  }
+  assert.ok(Array.isArray(own.exams) && Array.isArray(own.mocks) && Array.isArray(own.competences));
+  assert.deepEqual((await api(`/tracking/stats?learnerId=${statsLearner.id}`, teacher.token)).totals, own.totals, 'Référent : même vue');
+  assert.equal((await api(`/tracking/stats?learnerId=${statsLearner.id}`, admin.token)).learnerId, statsLearner.id, 'Administration');
+  await api(`/tracking/stats?learnerId=${statsLearner.id}`, otherTeacher.token, { status: 403 });
+  const stranger = await v4Learner('v7-stats-tiers');
+  await api(`/tracking/stats?learnerId=${statsLearner.id}`, stranger.token, { status: 403 });
+  assert.equal((await api(`/tracking/stats?learnerId=${stranger.id}`, stranger.token)).learnerId, stranger.id, 'Soi-même avec learnerId');
+  await api('/tracking/stats', teacher.token, { status: 400 });
+  await api('/tracking/stats?learnerId=abc', statsLearner.token, { status: 400 });
+  console.log('Recette des statistiques de l’élève réussie · séries (jours, semaines, mois), périodes comparées, totaux, '
+    + 'référent et administration, refus d’un tiers, contrôles.');
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------

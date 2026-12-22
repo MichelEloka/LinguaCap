@@ -72,6 +72,10 @@
     {
       "id": "avis-notes",
       "title": "Donner son avis et « Mes retours »"
+    },
+    {
+      "id": "aide",
+      "title": "Aide contextuelle (bulles d’aide)"
     }
   ],
   "features": [
@@ -1935,6 +1939,67 @@
       ],
       "expected": "La notification ouvre « Mes retours » sur l’avis, mis en évidence, avec la réponse signée « L’équipe LinguaKlar ». Une fois traité, l’avis passe à « Traité » et figure dans « Vous avez dit, nous avons fait ».",
       "condition": "Après une réponse de l’administration"
+    },
+    {
+      "id": "common.aide.bulle",
+      "area": "aide",
+      "title": "Voir une bulle d’aide pointer une fonctionnalité",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir son espace sur une page sans activité en cours (par exemple « Aujourd’hui ») et attendre quelques secondes.",
+        "Lire la bulle : ce qu’elle montre et à quoi sert la fonctionnalité."
+      ],
+      "expected": "Une seule bulle paraît, au plus une par jour sur cet appareil. Elle pointe l’élément concerné (lien du menu, menu du compte, cloche) quand il est à l’écran, sinon elle indique le chemin (« Où : … »). Elle ne prend pas le focus et reste lisible en thème sombre.",
+      "condition": "Aide activée dans Mon profil › Préférences ; pas encore de bulle aujourd’hui sur cet appareil"
+    },
+    {
+      "id": "common.aide.choix",
+      "area": "aide",
+      "title": "« Revoir l’aide plus tard » et « Je maîtrise déjà : ne plus revoir »",
+      "where": "/espace",
+      "steps": [
+        "Sur une bulle d’aide, cliquer « Je maîtrise déjà : ne plus revoir ».",
+        "Un autre jour, sur une autre bulle, cliquer « Revoir l’aide plus tard » (ou appuyer sur Échap).",
+        "Se connecter sur un autre appareil les jours suivants."
+      ],
+      "expected": "L’aide maîtrisée ne revient jamais, sur aucun appareil ; l’aide remise à plus tard revient au bout de quelques jours. Les fonctionnalités les moins utilisées sont proposées d’abord.",
+      "condition": "Aide activée"
+    },
+    {
+      "id": "common.aide.calme",
+      "area": "aide",
+      "title": "Jamais pendant une activité ni une fenêtre ouverte",
+      "where": "/espace/seance",
+      "steps": [
+        "Faire une séance, un exercice, un examen blanc, une révision de cartes, regarder une vidéo du Ciné-club.",
+        "Ouvrir une fenêtre (par exemple « Donner mon avis ») et la laisser ouverte quelques secondes."
+      ],
+      "expected": "Aucune bulle d’aide n’apparaît pendant ces activités ni par-dessus une fenêtre ouverte ; une bulle affichée se referme si une fenêtre s’ouvre.",
+      "condition": "Aide activée"
+    },
+    {
+      "id": "common.aide.reglage",
+      "area": "aide",
+      "title": "Couper l’aide ou revoir toutes les aides",
+      "where": "/espace/profil?onglet=preferences",
+      "steps": [
+        "Dans Mon profil › Préférences, carte « Aide contextuelle », désactiver « Montrer l’aide de temps en temps ».",
+        "Réactiver, puis cliquer « Revoir toutes les aides »."
+      ],
+      "expected": "Aide coupée : plus aucune bulle, sur tous les appareils. « Revoir toutes les aides » réactive l’aide et efface les choix : les aides déjà vues reviendront, une à la fois.",
+      "condition": "Connecté (tous les rôles)"
+    },
+    {
+      "id": "common.aide.telephone",
+      "area": "aide",
+      "title": "Bulle d’aide sur téléphone (390 px)",
+      "where": "/espace",
+      "steps": [
+        "Sur téléphone, ouvrir l’espace et attendre la bulle d’aide.",
+        "Utiliser les deux boutons au doigt."
+      ],
+      "expected": "La bulle tient dans l’écran, au-dessus de la barre du bas ; pour une fonctionnalité rangée sous « Plus », elle pointe « Plus » et donne le chemin.",
+      "condition": "Aide activée"
     }
   ]
 }

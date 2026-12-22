@@ -112,7 +112,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-133 | Tests : l’administration voit qui a marqué quoi | P0 · (en cours) | S | EVO-087 |
 | EVO-134 | Comptes invités (élèves invités par un professeur ou une école, professeurs d’école, suiveurs, testeurs) validés par l’administration | P0 · (en cours) | M | EVO-092 |
 | EVO-135 | Avis et rappels envoyés aussi en notification push quand l’utilisateur n’est pas connecté | P0 · (en cours) | M | EVO-078 |
-| EVO-136 | Nom définitif : LinguaKlar (« klar » : clair) au lieu de « LinguaKarl » ; domaine linguaklar.emichfer.org ; logo « Klar » ; textes juridiques du 22/12/2026 | P0 · ✅ fait, à déployer | S | EVO-112 |
+| EVO-136 | Nom définitif : LinguaKlar (« klar » : clair) au lieu de « LinguaKlar » ; domaine linguaklar.emichfer.org ; logo « Klar » ; textes juridiques du 22/12/2026 | P0 · ✅ fait, à déployer | S | EVO-112 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
