@@ -300,7 +300,7 @@ export function RatingDrawer({ token, target, rating, onClose, onSaved }: {
         <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer ma note'}</button>
       </>}>
       <form id={formId} className="fb-drawer-form" onSubmit={(event) => { event.preventDefault(); void send(); }} noValidate>
-        <p className="fb-drawer-lead">{questions[target.kind]} Votre note et votre commentaire ne sont lus que par l’équipe LinguaKarl.</p>
+        <p className="fb-drawer-lead">{questions[target.kind]} Votre note et votre commentaire ne sont lus que par l’équipe LinguaKlar.</p>
         <RatingFields draft={draft} onChange={(next) => { setDraft(next); setError(''); }} kind={target.kind} invalid={Boolean(error) && draft.rating === null} />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
       </form>

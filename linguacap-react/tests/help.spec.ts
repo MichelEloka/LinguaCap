@@ -74,11 +74,11 @@ test('clavier : Échap remet l’aide à plus tard ; jamais pendant une activit�
   await page.goto('/espace');
   await page.getByRole('button', { name: 'Compte de Nora Lefèvre' }).click();
   await page.getByRole('menuitem', { name: 'Donner mon avis' }).click();
-  await expect(page.getByRole('dialog', { name: 'Votre avis sur LinguaKarl' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Votre avis sur LinguaKlar' })).toBeVisible();
   await page.waitForTimeout(7_000);
   await expect(tip).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'Votre avis sur LinguaKarl' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Votre avis sur LinguaKlar' })).toHaveCount(0);
   // Fenêtre fermée : l'aide suivante (« Mes cartes » est remise à plus tard).
   await expect(tip).toBeVisible();
   await expect(tip.getByRole('heading', { name: 'Écrivez à votre professeur depuis Messages' })).toBeVisible();
