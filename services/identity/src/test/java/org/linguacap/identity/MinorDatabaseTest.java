@@ -173,6 +173,7 @@ class MinorDatabaseTest {
         assertTrue(deadlineIn30Days(learner.id()));
         UUID followerId = UUID.randomUUID();
         assertNotNull(identities.activate(followerId, "parent-mineur@test.example.org", ""));
+        InvitationReviewDatabaseTest.approveInvited(identities, followerId);
         UUID link = UUID.fromString(text("select id from identity.follower_links where learner_id = ? and status <> 'expired'",
                 learner.id()));
         assertEquals("active", followers.followerAccept(account(followerId), link, true, "").status());

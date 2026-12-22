@@ -82,6 +82,15 @@ class InvitationReviewDatabaseTest {
         return id;
     }
 
+    /** Valide le compte invité qui attend sa validation (EVO-134), pour les autres tests ; sans demande ouverte, rien. */
+    static void approveInvited(IdentityStore identities, UUID userId) {
+        InvitationReviewStore store = new InvitationReviewStore();
+        store.db = identities.db;
+        store.identities = identities;
+        InvitationReviewStore.Review review = store.pendingOf(userId);
+        if (review != null) store.approve(UUID.randomUUID(), review.id(), null, "");
+    }
+
     private static String email(String prefix) {
         return prefix + "-" + UUID.randomUUID().toString().substring(0, 8) + "@test.example.org";
     }
