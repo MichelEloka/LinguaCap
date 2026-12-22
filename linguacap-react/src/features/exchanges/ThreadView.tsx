@@ -20,7 +20,7 @@ import { useLiveSignal } from '../../integration/live';
 import { isOfflineQueued, useQueuedWrites } from '../../integration/offline';
 import { realtimeStatus } from '../../integration/realtime';
 import {
-  channelLabels, messageLimits, messageProblem, roleNamesOf, threadKey, threadQuery, type MessageChannel, type MessageReaction,
+  channelLabels, messageLimits, messageProblem, roleNamesOf, threadKey, threadQuery, type MessageAttachment, type MessageChannel, type MessageReaction,
   type ReactionList, type ReadMessagesResult, type ReplyPreview, type SendMessageRequest, type Thread, type ThreadMessage, type ThreadPage,
   type TypingRequest,
 } from '../../integration/exchanges';
@@ -34,13 +34,17 @@ import {
   useLongPress, useTypingPeople, useTypingSender,
 } from './MessageParts';
 import { insertAt } from './emoji';
+import { AttachButton, AttachmentList, ComposerFileList, useComposerFiles } from './Attachments';
 import { OnlineBadge } from '../presence/OnlineBadge';
 import './exchanges.css';
 
 /** Point de vue : l'élève, le personnel (professeur, correcteur, administration) ou le suiveur (canal `follower`). */
 export type ThreadSide = 'learner' | 'staff' | 'follower';
 type Side = ThreadSide;
-interface PendingMessage { clientId: string; text: string; sentAt: string; failed: boolean; alertId?: string; replyTo?: ReplyPreview | null }
+interface PendingMessage {
+  clientId: string; text: string; sentAt: string; failed: boolean; alertId?: string; replyTo?: ReplyPreview | null;
+  attachments?: MessageAttachment[];
+}
 
 const POLL = 20_000;
 
@@ -81,18 +85,21 @@ export interface ComposerReply { authorName: string; preview: string }
 /**
  * Compositeur d'un message (fil, groupe, fiche élève, encouragement). EVO-129 : bouton « Émojis » (insertion au curseur),
  * bandeau « Réponse à … » (`replying`, Échap ou la croix l'annule), `onTyping` à chaque frappe (« en train d'écrire »),
- * `extra` : outils en plus (pièces jointes) et `canSendEmpty` : envoi possible sans texte (pièce jointe seule).
+ * `attachToken` : pièces jointes (bouton « Joindre un fichier », envoi possible sans texte avec un fichier prêt) ;
+ * `onSend` reçoit alors les fichiers prêts.
  */
 export function MessageComposer({ onSend, placeholder, suggestions, autoFocus = false, note, disabled = false, label, replying = null,
-  onCancelReply, onTyping, extra, canSendEmpty = false, focusKey }: {
-  onSend: (text: string) => Promise<boolean>; placeholder: string; suggestions?: { label: string; text: string }[];
+  onCancelReply, onTyping, attachToken = null, focusKey }: {
+  onSend: (text: string, attachments: MessageAttachment[]) => Promise<boolean>; placeholder: string; suggestions?: { label: string; text: string }[];
   autoFocus?: boolean; note?: ReactNode; disabled?: boolean; label: string; replying?: ComposerReply | null; onCancelReply?: () => void;
-  onTyping?: () => void; extra?: ReactNode; canSendEmpty?: boolean; focusKey?: unknown;
+  onTyping?: () => void; attachToken?: string | null; focusKey?: unknown;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
+  const files = useComposerFiles(attachToken);
   const length = text.trim().length;
+  const canSendEmpty = files.ready.length > 0;
 
   // Réponse choisie (ou autre demande de l'écran) : le champ reprend le focus.
   useEffect(() => {
@@ -134,12 +141,15 @@ export function MessageComposer({ onSend, placeholder, suggestions, autoFocus = 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     if (disabled) return;
+    if (files.uploading) { setError('Attendez la fin de l’envoi des fichiers.'); return; }
     const problem = canSendEmpty && !text.trim() ? null : messageProblem(text);
     if (problem) { setError(problem); field.current?.focus(); return; }
     setError('');
     const value = text.trim();
+    const attached = files.ready;
     setText('');
-    const sent = await onSend(value);
+    files.clear();
+    const sent = await onSend(value, attached);
     if (!sent) setText((current) => current || value);
     field.current?.focus();
   }
@@ -159,9 +169,10 @@ export function MessageComposer({ onSend, placeholder, suggestions, autoFocus = 
           ))}
         </div>
       )}
+      <ComposerFileList files={files.files} onRemove={files.remove} />
       <div className="ex-composer-box">
         <EmojiButton onPick={insertEmoji} disabled={disabled} />
-        {extra}
+        {attachToken && <AttachButton onFiles={files.add} disabled={disabled} />}
         <label className="ex-composer-field">
           <span className="sr-only">Message</span>
           <textarea ref={field} rows={1} value={text} maxLength={messageLimits.max} placeholder={placeholder} disabled={disabled}
@@ -170,7 +181,7 @@ export function MessageComposer({ onSend, placeholder, suggestions, autoFocus = 
             onKeyDown={keyboard} />
         </label>
         {/* Nom accessible fixe : à 390 px le libellé visible est masqué et le titre (raccourci) ne doit pas le remplacer. */}
-        <button type="submit" className="btn btn-primary ex-send" disabled={disabled || (!length && !canSendEmpty)} aria-keyshortcuts="Control+Enter"
+        <button type="submit" className="btn btn-primary ex-send" disabled={disabled || files.uploading || (!length && !canSendEmpty)} aria-keyshortcuts="Control+Enter"
           aria-label="Envoyer" title="Envoyer (Ctrl + Entrée)">
           <Send size={17} aria-hidden="true" /><span>Envoyer</span>
         </button>
@@ -195,7 +206,7 @@ function sortMessages(list: ThreadMessage[]) {
 /** Message vu par une bulle (fil à deux ou groupe). */
 export interface BubbleMessage {
   id: string; authorName: string; text: string; sentAt: string; mine: boolean; hidden?: boolean; deleted?: boolean;
-  replyTo?: ReplyPreview | null; reactions?: MessageReaction[];
+  replyTo?: ReplyPreview | null; reactions?: MessageReaction[]; attachments?: MessageAttachment[];
 }
 
 /**
@@ -232,6 +243,7 @@ export function MessageBubble({ token, message, own, grouped = false, avatar, au
           {!grouped && author}
           {message.replyTo && active && <ReplyQuote reply={message.replyTo} onJump={onJump} />}
           {deleted ? <DeletedText /> : (message.text || hidden) ? <ModeratedText text={message.text} hidden={hidden} /> : null}
+          {active && <AttachmentList token={token} attachments={message.attachments} />}
           {active && children}
           <time dateTime={message.sentAt} title={fullMoment(message.sentAt)}>{formatClock(message.sentAt)}</time>
         </div>
@@ -384,12 +396,15 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
   async function deliver(item: PendingMessage) {
     stick.current = true;
     const request: SendMessageRequest = { text: item.text, clientId: item.clientId, ...(item.alertId ? { alertId: item.alertId } : {}),
-      ...(item.replyTo ? { replyTo: item.replyTo.id } : {}) };
+      ...(item.replyTo ? { replyTo: item.replyTo.id } : {}), ...(item.attachments?.length ? { attachments: item.attachments.map((file) => file.id) } : {}) };
     try {
       const message = await requestApi<ThreadMessage>(sendPath, token, { method: 'POST', body: request, offline: { label: 'Message' } });
       setPending((list) => list.filter((entry) => entry.clientId !== item.clientId));
       setMessages((current) => sortMessages([...current.filter((entry) => entry.id !== message.id), message]));
-      if (thread) publish({ ...thread, lastMessage: { id: message.id, authorRole: message.authorRole, preview: message.text.slice(0, messageLimits.preview), sentAt: message.sentAt }, unread: 0 });
+      if (thread) {
+        publish({ ...thread, lastMessage: { id: message.id, authorRole: message.authorRole, sentAt: message.sentAt,
+          preview: message.text ? message.text.slice(0, messageLimits.preview) : 'Pièce jointe' }, unread: 0 });
+      }
       notifyAttentionChanged();
       return true;
     } catch (failure) {
@@ -402,10 +417,10 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
     }
   }
 
-  function send(text: string) {
+  function send(text: string, attachments: MessageAttachment[]) {
     const quoted = replyTo ? { id: replyTo.id, authorName: replyTo.authorName, preview: excerptOf(replyTo.text), deleted: false } : null;
     const item: PendingMessage = { clientId: newClientId(), text, sentAt: new Date().toISOString(), failed: false, ...(alertId ? { alertId } : {}),
-      replyTo: quoted };
+      replyTo: quoted, attachments };
     setReplyTo(null);
     setPending((list) => [...list, item]);
     return deliver(item);
@@ -468,7 +483,7 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
   const composerNode = thread && (thread.canWrite ? (
     <>
       <TypingIndicator names={typingNames} />
-      <MessageComposer label={`Écrire à ${name}`} onSend={send} autoFocus={autoFocus} suggestions={suggestions} onTyping={sendTyping}
+      <MessageComposer label={`Écrire à ${name}`} onSend={send} autoFocus={autoFocus} suggestions={suggestions} onTyping={sendTyping} attachToken={token}
         replying={replyTo ? { authorName: replyTo.mine ? 'vous-même' : replyTo.authorName, preview: excerptOf(replyTo.text) } : null}
         onCancelReply={() => setReplyTo(null)} focusKey={replyTo?.id ?? null}
         placeholder={side !== 'learner' ? `Écrire à ${first}…` : channel === 'team' ? 'Écrire à l’équipe LinguaKarl…' : `Écrire à ${first}…`}
@@ -558,7 +573,8 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
                   <div className="ex-msg-main">
                     <div className="ex-bubble">
                       {item.replyTo && <ReplyQuote reply={item.replyTo} />}
-                      <p translate="no">{item.text}</p>
+                      {item.text && <p translate="no">{item.text}</p>}
+                      {item.attachments?.map((file) => <span key={file.id} className="ex-file-pending" translate="no">{file.name}</span>)}
                       <span className="ex-msg-state">{item.failed ? <><AlertCircle size={13} aria-hidden="true" /> Non envoyé</> : <><Clock3 size={13} aria-hidden="true" /> Envoi…</>}</span>
                     </div>
                   </div>

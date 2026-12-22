@@ -127,7 +127,7 @@ public class GroupResource {
     public Response send(@PathParam("groupId") String groupValue, SendRequest request) {
         if (request == null) throw org.linguacap.common.HttpError.badRequest("Écrivez un message avant de l’envoyer.");
         GroupService.Sent sent = groups.send(directory.caller(), groupId(groupValue), request.text(), request.clientId(),
-                request.replyTo());
+                request.replyTo(), request.attachments());
         return Response.status(sent.replay() ? Response.Status.OK : Response.Status.CREATED).entity(sent.message()).build();
     }
 
@@ -158,7 +158,8 @@ public class GroupResource {
 
     public record RoleRequest(String role) {}
 
-    public record SendRequest(String text, String clientId, String replyTo) {}
+    /** attachments : fichiers déposés et contrôlés (5 au plus), le texte peut alors être vide. */
+    public record SendRequest(String text, String clientId, String replyTo, List<String> attachments) {}
 
     public record LeaveResult(boolean left) {}
 

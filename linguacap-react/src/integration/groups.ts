@@ -15,7 +15,7 @@
  *   signal `typing` (conversation `group:<id>`).
  * Temps réel : signal `groups` aux membres. Les non-lus des groupes comptent dans « Messages non lus » de la cloche.
  */
-import type { MessageReaction, ReplyPreview } from './exchanges';
+import type { MessageAttachment, MessageReaction, ReplyPreview } from './exchanges';
 
 export type GroupKind = 'group' | 'school' | 'class';
 export type GroupRole = 'owner' | 'admin' | 'member';
@@ -44,6 +44,8 @@ export interface GroupMessage {
   id: string; kind: 'text' | 'event'; event: GroupEvent | null; authorId: string | null; authorName: string | null;
   authorRole: string | null; subjectId: string | null; subjectName: string | null; text: string; sentAt: string; mine: boolean;
   hidden: boolean; deleted: boolean; replyTo: ReplyPreview | null; reactions: MessageReaction[]; readBy: number; readers: string[];
+  /** Pièces jointes (absent d'un service antérieur : aucune). */
+  attachments?: MessageAttachment[];
 }
 export interface GroupPage { group: GroupSummary; messages: GroupMessage[]; nextBefore: string | null }
 export interface GroupList { groups: GroupSummary[] }

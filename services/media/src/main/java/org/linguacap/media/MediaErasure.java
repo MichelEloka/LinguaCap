@@ -30,9 +30,10 @@ import org.linguacap.common.HttpError;
  * <ul>
  *   <li>E : productions orales (linguacap-productions, chemins « &lt;compte&gt;/… »), photos de profil
  *   (linguacap-avatars), fichiers des ressources du professeur (linguacap-resources), pièces d'identité d'un suiveur
- *   (linguacap-identity-documents, EVO-102) : lignes et objets ;</li>
+ *   (linguacap-identity-documents, EVO-102), pièces jointes de ses messages (linguacap-message-files, EVO-129) : lignes
+ *   et objets ;</li>
  *   <li>E : autorisations de lecture du compte (storage_read_grants, production_read_grants, teacher_file_grants,
- *   identity_document_grants)
+ *   identity_document_grants, message_file_grants)
  *   et celles posées sur ses fichiers, plus la purge générale des autorisations expirées depuis plus d'un jour ;</li>
  *   <li>G : médiathèque du catalogue (assets, asset_versions, uploads), dont l'auteur devient un identifiant orphelin.</li>
  * </ul>
@@ -121,6 +122,15 @@ public class MediaErasure {
                 delete from media.identity_document_grants
                 where actor_id = ? or document_id in (select id from media.identity_documents where owner_id = ?)
                 """, userId, userId);
+        grants += update(connection, """
+                delete from media.message_file_grants
+                where actor_id = ? or file_id in (select id from media.message_files where owner_id = ?)
+                """, userId, userId);
+        update(connection, """
+                update media.message_files
+                set status = 'removed', reason = ?, removed_at = now()
+                where owner_id = ? and status in ('pending', 'available')
+                """, ERASED, userId);
         update(connection, """
                 update media.productions
                 set status = 'abandoned', reason = ?, finalized_at = coalesce(finalized_at, now())
@@ -146,6 +156,7 @@ public class MediaErasure {
         counts.put("teacherFiles", count(connection, "select count(*) from media.teacher_files where owner_id = ?", userId));
         counts.put("identityDocuments",
                 count(connection, "select count(*) from media.identity_documents where owner_id = ?", userId));
+        counts.put("messageFiles", count(connection, "select count(*) from media.message_files where owner_id = ?", userId));
         counts.put("readGrants", grants);
         counts.put("expiredGrants", purgeExpiredGrants(connection));
         List<StorageObject> objects = new ArrayList<>();
@@ -162,12 +173,16 @@ public class MediaErasure {
                 union
                 select 'linguacap-identity-documents', upload_path from media.identity_documents
                 where owner_id = ? and erased_at is null
+                union
+                select 'linguacap-message-files', upload_path from media.message_files
+                where owner_id = ? and erased_at is null
                 order by 1, 2
                 """)) {
             query.setObject(1, userId);
             query.setObject(2, userId);
             query.setObject(3, userId);
             query.setObject(4, userId);
+            query.setObject(5, userId);
             try (var rows = query.executeQuery()) {
                 while (rows.next()) objects.add(new StorageObject(rows.getString("bucket"), rows.getString("path")));
             }
@@ -184,7 +199,8 @@ public class MediaErasure {
                      + (select count(*) from media.profile_photos where owner_id = ? and status in ('pending', 'available'))
                      + (select count(*) from media.teacher_files where owner_id = ? and status in ('pending', 'available'))
                      + (select count(*) from media.identity_documents where owner_id = ? and status in ('pending', 'received'))
-                """, userId, userId, userId, userId);
+                     + (select count(*) from media.message_files where owner_id = ? and status in ('pending', 'available'))
+                """, userId, userId, userId, userId, userId);
         if (open > 0) {
             throw HttpError.conflict("Des fichiers ont été déposés après la liste à effacer : relancez l’effacement.");
         }
@@ -201,6 +217,11 @@ public class MediaErasure {
                 delete from media.identity_document_grants
                 where document_id in (select id from media.identity_documents where owner_id = ?)
                 """, userId);
+        grants += update(connection, """
+                delete from media.message_file_grants
+                where file_id in (select id from media.message_files where owner_id = ?)
+                """, userId);
+        counts.put("messageFiles", update(connection, "delete from media.message_files where owner_id = ?", userId));
         counts.put("productions", update(connection, "delete from media.productions where owner_id = ?", userId));
         counts.put("profilePhotos", update(connection, "delete from media.profile_photos where owner_id = ?", userId));
         counts.put("teacherFiles", update(connection, "delete from media.teacher_files where owner_id = ?", userId));
@@ -298,7 +319,7 @@ public class MediaErasure {
     static int purgeExpiredGrants(Connection connection) throws SQLException {
         int purged = 0;
         for (String table : List.of("storage_read_grants", "production_read_grants", "teacher_file_grants",
-                "identity_document_grants")) {
+                "identity_document_grants", "message_file_grants")) {
             try (var delete = connection.prepareStatement(
                     "delete from media." + table + " where expires_at < now() - interval '1 day'")) {
                 purged += delete.executeUpdate();
@@ -309,7 +330,8 @@ public class MediaErasure {
 
     /** Mêmes verrous que les réservations de photos et de fichiers : aucun dépôt ne s'ouvre pendant l'effacement. */
     private static void lockOwner(Connection connection, UUID userId) throws SQLException {
-        for (String scope : List.of("media.profile_photos:", "media.teacher_files:", "media.identity_documents:")) {
+        for (String scope : List.of("media.profile_photos:", "media.teacher_files:", "media.identity_documents:",
+                "media.message_files:")) {
             try (var lock = connection.prepareStatement("select pg_advisory_xact_lock(hashtextextended(?, 0))")) {
                 lock.setString(1, scope + userId);
                 lock.executeQuery().close();
@@ -376,7 +398,7 @@ public class MediaErasure {
     public record StorageObject(String bucket, String path) {}
 
     /**
-     * counts : productions, profilePhotos, teacherFiles, identityDocuments (lignes du compte), readGrants,
+     * counts : productions, profilePhotos, teacherFiles, identityDocuments, messageFiles (lignes du compte), readGrants,
      * expiredGrants, objects.
      */
     public record Erasure(Map<String, Integer> counts, List<StorageObject> objects) {}

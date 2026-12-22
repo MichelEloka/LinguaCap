@@ -13,10 +13,10 @@ import type { Context, Route, UserRec } from './mock-api';
 import { conflict, extensionState, forbidden, IDS, invalid, newId, notFound, now, state, userById, UUID } from './mock-api';
 import type { GroupContact, GroupDetail, GroupEvent, GroupKind, GroupMember, GroupMessage, GroupRole, GroupSummary } from './groups';
 import { groupLimits } from './groups';
-import type { NotificationSummary } from './exchanges';
+import type { MessageAttachment, NotificationSummary } from './exchanges';
 import { messageLimits } from './exchanges';
 import { activeMembers, activeSchoolOf, memberName, schoolData } from './mock-school-data';
-import { dropReactions, reactionsOf, registerMessageSource } from './mock-messaging';
+import { attachFiles, dropReactions, reactionsOf, registerMessageSource, removeFiles } from './mock-messaging';
 import { createSchoolReport } from './mock-reports';
 import { mockAvailablePhoto } from './mock-profile';
 
@@ -29,6 +29,7 @@ interface MemberRec { groupId: string; memberId: string; role: GroupRole; joined
 interface MessageRec {
   id: string; groupId: string; authorId: string | null; kind: 'text' | 'event'; event: GroupEvent | null; subjectId: string | null;
   text: string; replyToId: string | null; clientId: string | null; sentAt: string; deletedAt: string | null;
+  attachments?: MessageAttachment[];
 }
 interface GroupData { groups: GroupRec[]; members: MemberRec[]; messages: MessageRec[] }
 
@@ -175,7 +176,7 @@ function summary(actor: UserRec, group: GroupRec): GroupSummary {
     lastMessage: last ? {
       id: last.id, kind: last.kind, event: last.event, authorName: nameFor(actor, last.authorId), subjectName: nameFor(actor, last.subjectId),
       preview: last.kind === 'event' ? last.text : last.deletedAt ? 'Message supprimé' : hidden ? 'Message masqué par la modération.'
-        : last.text.replace(/\s+/g, ' ').slice(0, messageLimits.preview),
+        : !last.text && last.attachments?.length ? 'Pièce jointe' : last.text.replace(/\s+/g, ' ').slice(0, messageLimits.preview),
       sentAt: last.sentAt, mine: last.authorId === actor.id,
     } : null,
   };
@@ -208,6 +209,7 @@ function messageView(actor: UserRec, message: MessageRec, all: MessageRec[]): Gr
         preview: (hiddenIds()[cited.id] ? 'Message masqué par la modération.' : cited.text).replace(/\s+/g, ' ').slice(0, 140) }) : null,
     reactions: message.kind === 'text' && !message.deletedAt ? reactionsOf(message.id, actor) : [],
     readBy: readers.length, readers: readers.slice(0, 12).map((member) => nameFor(actor, member.memberId) ?? 'Compte supprimé'),
+    attachments: message.deletedAt || hidden ? [] : message.attachments ?? [],
   };
 }
 
@@ -279,7 +281,8 @@ function send(actor: UserRec, groupId: string, body: Json) {
   const replay = data().messages.find((message) => message.authorId === actor.id && message.clientId === body.clientId);
   if (replay) return { status: 200, body: messageView(actor, replay, messagesOf(groupId)) };
   const text = typeof body.text === 'string' ? body.text.trim() : '';
-  if (!text || [...text].length > messageLimits.max) throw invalid('Le message doit contenir entre 1 et 2 000 caractères de texte.');
+  const withFiles = Array.isArray(body.attachments) && body.attachments.length > 0;
+  if ((!text && !withFiles) || [...text].length > messageLimits.max) throw invalid('Le message doit contenir entre 1 et 2 000 caractères de texte.');
   let replyToId: string | null = null;
   if (body.replyTo !== undefined && body.replyTo !== null) {
     const cited = messagesOf(groupId).find((message) => message.id === body.replyTo && message.kind === 'text');
@@ -287,7 +290,7 @@ function send(actor: UserRec, groupId: string, body: Json) {
     replyToId = cited.id;
   }
   const message: MessageRec = { id: newId(), groupId, authorId: actor.id, kind: 'text', event: null, subjectId: null, text, replyToId,
-    clientId: body.clientId, sentAt: now(), deletedAt: null };
+    clientId: body.clientId, sentAt: now(), deletedAt: null, attachments: attachFiles(actor, body.attachments, body.clientId) };
   data().messages.push(message);
   const me = data().members.find((member) => member.groupId === groupId && member.memberId === actor.id);
   if (me) me.readUntil = message.sentAt;
@@ -321,7 +324,7 @@ registerMessageSource((id, actor) => {
   const group = data().groups.find((item) => item.id === message.groupId) as GroupRec;
   return {
     authorId: message.authorId ?? '', deleted: Boolean(message.deletedAt), hidden: Boolean(hiddenIds()[id]), canWrite: !writeRefusal(actor, group),
-    remove: () => { message.deletedAt = now(); message.text = ''; dropReactions(id); },
+    remove: () => { message.deletedAt = now(); message.text = ''; dropReactions(id); removeFiles(message.attachments); message.attachments = []; },
   };
 });
 

@@ -33,7 +33,7 @@ import type {
 } from './followers';
 import { followerLimits, isOpenLink } from './followers';
 import { levelLabels, type StartLevel } from './v2';
-import { reactionsOf } from './mock-messaging';
+import { attachFiles, reactionsOf } from './mock-messaging';
 import { replyPreview } from './mock-exchanges';
 
 type Json = Record<string, unknown>;
@@ -56,7 +56,7 @@ interface MessageRec {
   id: string; learnerId: string; channel: string; followerId?: string | null; authorId: string; authorRole: ExchangeRole; text: string; sentAt: string;
   clientId: string | null; alertId: string | null;
   /** EVO-129 : message cité et suppression par son auteur. */
-  replyToId?: string | null; deletedAt?: string | null;
+  replyToId?: string | null; deletedAt?: string | null; attachments?: import('./exchanges').MessageAttachment[];
 }
 interface NoticeRec {
   id: string; recipientId: string; kind: string; title: string; body: string; link: string | null; learnerId: string | null; createdAt: string; readAt: string | null;
@@ -540,6 +540,7 @@ function messageView(message: MessageRec, actor: UserRec, learnerId: string, fol
     text: deleted ? '' : hidden && !isAdmin(actor) ? 'Message masqué par la modération.' : message.text, sentAt: message.sentAt, alertId: null,
     mine: message.authorId === actor.id, readByOther: readUntil(learnerId, followerId, other) >= message.sentAt, hidden,
     replyTo: replyPreview(message.replyToId, thread as never, name as never, actor), reactions: deleted ? [] : reactionsOf(message.id, actor), deleted,
+    attachments: deleted || (hidden && !isAdmin(actor)) ? [] : message.attachments ?? [],
   };
 }
 
@@ -607,8 +608,9 @@ async function sendMessage({ actor, params, query, body, request }: Context) {
   const replay = store.messages.find((message) => message.authorId === actor.id && message.clientId === body.clientId);
   if (replay) return { status: 200, body: messageView(replay, actor, target.learner.id, target.followerId) };
   const text = typeof body.text === 'string' ? body.text.trim() : '';
+  const withFiles = Array.isArray(body.attachments) && body.attachments.length > 0;
   // eslint-disable-next-line no-control-regex
-  if (!text || [...text].length > messageLimits.max || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(text)) {
+  if ((!text && !withFiles) || [...text].length > messageLimits.max || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(text)) {
     throw invalid(`Le message doit contenir entre 1 et ${messageLimits.max.toLocaleString('fr-FR')} caractères de texte.`);
   }
   const since = hoursAgo(1 / 6);
@@ -626,6 +628,7 @@ async function sendMessage({ actor, params, query, body, request }: Context) {
   const message: MessageRec = {
     id: newId(), learnerId: target.learner.id, channel: 'follower', followerId: target.followerId, authorId: actor.id,
     authorRole: target.viewer === 'learner' ? 'learner' : 'follower', text, sentAt: now(), clientId: body.clientId, alertId: null, replyToId,
+    attachments: attachFiles(actor, body.attachments, body.clientId),
   };
   store.messages.push(message);
   read(target.learner.id, target.followerId, actor.id, message.sentAt);

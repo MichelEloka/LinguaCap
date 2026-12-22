@@ -31,6 +31,7 @@ public class MessageActionResource {
     @Inject ExchangeStore store;
     @Inject MessageExtras extras;
     @Inject GroupService groups;
+    @Inject MessageFiles files;
 
     /**
      * « … est en train d'écrire » (204) : signal éphémère aux autres participants de la conversation ouverte, au plus un
@@ -113,8 +114,79 @@ public class MessageActionResource {
         thread(caller, row.learnerId(), row.channel(), row.followerId());
         if (!row.deleted()) {
             store.delete(messageId, caller.id());
+            files.remove(caller.id(), extras.dropAttachments(messageId));
         }
         return new DeleteResult(messageId, true);
+    }
+
+    // --- Pièces jointes ---------------------------------------------------------------------------------------------
+
+    /**
+     * Réserve le dépôt d'une pièce jointe (201) : images, PDF, sons, documents courants, 10 Mo au plus ; dépôt direct du
+     * navigateur dans l'espace privé (adresse valable 30 minutes). Élèves, personnel et suiveurs (qui écrivent dans un
+     * fil) ; jamais un compte sans échange.
+     */
+    @POST
+    @Path("/attachments")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response reserveAttachment(AttachmentRequest request) {
+        Caller caller = directory.caller();
+        if (!caller.learner() && !caller.staff() && !caller.follower()) throw HttpError.forbidden("Votre compte n’envoie pas de fichier.");
+        if (request == null) throw HttpError.badRequest("Décrivez le fichier à joindre.");
+        MessageFiles.Upload upload = files.reserve(caller.id(), request.fileName(), request.mimeType(),
+                request.size() == null ? 0 : request.size());
+        return Response.status(Response.Status.CREATED).entity(upload).build();
+    }
+
+    /** Contrôle du fichier déposé (type réel lu dans les octets, taille) ; 422 avec la raison s'il est refusé. */
+    @POST
+    @Path("/attachments/{attachmentId}/finalize")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public MessageFiles.Attachment finalizeAttachment(@PathParam("attachmentId") String fileValue) {
+        Caller caller = directory.caller();
+        return files.finalize(caller.id(), ExchangeRules.uuid(fileValue, "Pièce jointe invalide."));
+    }
+
+    /**
+     * Adresses signées (5 minutes) des pièces jointes que l'appelant lit : messages des fils et des groupes auxquels il
+     * accède, ni supprimés ni masqués (sauf pour l'administration) ; les autres sont omises.
+     */
+    @POST
+    @Path("/attachments/links")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public LinkList links(LinksRequest request) {
+        Caller caller = directory.caller();
+        if (request == null || request.ids() == null || request.ids().isEmpty()) return new LinkList(List.of());
+        if (request.ids().size() > 50) throw HttpError.badRequest("50 pièces jointes au plus à la fois.");
+        List<UUID> wanted = new ArrayList<>();
+        for (String value : request.ids()) wanted.add(ExchangeRules.uuid(value, "Pièce jointe invalide."));
+        java.util.Map<UUID, Boolean> readable = new java.util.HashMap<>();
+        List<UUID> allowed = new ArrayList<>();
+        for (MessageExtras.AttachmentRow row : extras.attachmentRows(wanted)) {
+            Boolean ok = readable.get(row.messageId());
+            if (ok == null) {
+                ok = canRead(caller, row.messageId());
+                readable.put(row.messageId(), ok);
+            }
+            if (ok) allowed.add(row.fileId());
+        }
+        return new LinkList(files.links(caller.id(), allowed));
+    }
+
+    /** L'appelant lit le message (fil ou groupe), ni supprimé ni masqué hors administration ; une erreur vaut refus. */
+    private boolean canRead(Caller caller, UUID messageId) {
+        try {
+            MessageRow row = store.message(messageId);
+            if (row != null) {
+                if (row.deleted() || row.hidden() && !caller.admin()) return false;
+                thread(caller, row.learnerId(), row.channel(), row.followerId());
+                return true;
+            }
+            GroupStore.MessageRow message = groups.readableMessage(caller, messageId);
+            return message != null && !message.deleted() && !message.hidden();
+        } catch (jakarta.ws.rs.WebApplicationException refused) {
+            return false;
+        }
     }
 
     /** Fil vu par l'appelant : l'élève (équipe lue chez Identités) et l'accès décidé par ExchangeRules. */
@@ -147,4 +219,11 @@ public class MessageActionResource {
     public record ReactionList(UUID messageId, List<MessageExtras.Reaction> reactions) {}
 
     public record DeleteResult(UUID id, boolean deleted) {}
+
+    /** Fichier à joindre : nom, type annoncé par le navigateur, taille en octets. */
+    public record AttachmentRequest(String fileName, String mimeType, Long size) {}
+
+    public record LinksRequest(List<String> ids) {}
+
+    public record LinkList(List<MessageFiles.Link> links) {}
 }

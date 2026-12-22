@@ -154,6 +154,90 @@ class MessageExtras {
         return true;
     }
 
+    // --- Pièces jointes ----------------------------------------------------------------------------------------
+
+    /** Pièce jointe enregistrée par Suivi : message, auteur et fichier (tenu par Médias). */
+    record AttachmentRow(UUID fileId, UUID messageId, UUID ownerId) {}
+
+    /** Enregistre les pièces jointes d'un message, dans la transaction de son envoi (ordre gardé). */
+    static void saveAttachments(Connection connection, UUID messageId, UUID ownerId, List<MessageFiles.Attachment> files)
+            throws SQLException {
+        int position = 0;
+        for (MessageFiles.Attachment file : files) {
+            try (var insert = connection.prepareStatement("""
+                    insert into tracking.message_attachments (file_id, message_id, owner_id, position, name, mime_type,
+                                                              size_bytes, kind)
+                    values (?, ?, ?, ?, ?, ?, ?, ?) on conflict (file_id) do nothing
+                    """)) {
+                insert.setObject(1, file.id());
+                insert.setObject(2, messageId);
+                insert.setObject(3, ownerId);
+                insert.setInt(4, position++);
+                insert.setString(5, ExchangeRules.clip(file.name(), 120));
+                insert.setString(6, ExchangeRules.clip(file.mimeType(), 120));
+                insert.setLong(7, file.size());
+                insert.setString(8, file.kind());
+                insert.executeUpdate();
+            }
+        }
+    }
+
+    /** Pièces jointes de ces messages, dans leur ordre. */
+    Map<UUID, List<MessageFiles.Attachment>> attachments(Collection<UUID> messageIds) {
+        Map<UUID, List<MessageFiles.Attachment>> found = new HashMap<>();
+        if (messageIds.isEmpty()) return found;
+        return read("read attachments", connection -> {
+            try (var query = connection.prepareStatement("""
+                    select file_id, message_id, name, mime_type, size_bytes, kind from tracking.message_attachments
+                    where message_id = any(?) order by message_id, position
+                    """)) {
+                query.setArray(1, connection.createArrayOf("uuid", new LinkedHashSet<>(messageIds).toArray()));
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        found.computeIfAbsent(rows.getObject("message_id", UUID.class), key -> new ArrayList<>())
+                                .add(new MessageFiles.Attachment(rows.getObject("file_id", UUID.class), rows.getString("name"),
+                                        rows.getString("mime_type"), rows.getLong("size_bytes"), rows.getString("kind")));
+                    }
+                }
+            }
+            return found;
+        });
+    }
+
+    /** Pièces jointes désignées par leurs fichiers (adresses de lecture). */
+    List<AttachmentRow> attachmentRows(Collection<UUID> fileIds) {
+        if (fileIds.isEmpty()) return List.of();
+        return read("read attachment rows", connection -> {
+            List<AttachmentRow> rows = new ArrayList<>();
+            try (var query = connection.prepareStatement(
+                    "select file_id, message_id, owner_id from tracking.message_attachments where file_id = any(?)")) {
+                query.setArray(1, connection.createArrayOf("uuid", new LinkedHashSet<>(fileIds).toArray()));
+                try (var result = query.executeQuery()) {
+                    while (result.next()) {
+                        rows.add(new AttachmentRow(result.getObject(1, UUID.class), result.getObject(2, UUID.class),
+                                result.getObject(3, UUID.class)));
+                    }
+                }
+            }
+            return rows;
+        });
+    }
+
+    /** Retire les pièces jointes d'un message supprimé ; renvoie leurs fichiers (à retirer chez Médias). */
+    List<UUID> dropAttachments(UUID messageId) {
+        return read("drop attachments", connection -> {
+            List<UUID> files = new ArrayList<>();
+            try (var delete = connection.prepareStatement(
+                    "delete from tracking.message_attachments where message_id = ? returning file_id")) {
+                delete.setObject(1, messageId);
+                try (var rows = delete.executeQuery()) {
+                    while (rows.next()) files.add(rows.getObject(1, UUID.class));
+                }
+            }
+            return files;
+        });
+    }
+
     @FunctionalInterface
     interface Work<T> {
         T run(Connection connection) throws SQLException;

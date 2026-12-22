@@ -43,6 +43,7 @@ class GroupService {
     @Inject SchoolStore schools;
     @Inject GroupStore store;
     @Inject MessageExtras extras;
+    @Inject MessageFiles files;
 
     // --- Contacts -------------------------------------------------------------------------------------------------
 
@@ -267,27 +268,32 @@ class GroupService {
         Map<UUID, Person> people = authors(all);
         Map<UUID, List<MessageExtras.Reaction>> reactions = extras.reactions(page.stream()
                 .filter(row -> !row.isEvent() && !row.deleted()).map(MessageRow::id).toList(), caller.id(), caller.learner());
+        Map<UUID, List<MessageFiles.Attachment>> attachments = extras.attachments(page.stream()
+                .filter(row -> row.attachmentCount() > 0 && !row.deleted() && !row.hidden()).map(MessageRow::id).toList());
         List<GroupMessage> messages = new ArrayList<>();
         for (MessageRow row : page) {
             messages.add(message(caller, row, people, context.members(), quoted.get(row.replyToId()),
-                    reactions.getOrDefault(row.id(), List.of())));
+                    reactions.getOrDefault(row.id(), List.of()), attachments.getOrDefault(row.id(), List.of())));
         }
         GroupView view = summaryView(caller, store.summary(caller.id(), groupId), people);
         return new GroupPage(view, messages, more && !page.isEmpty() ? MessageResource.instant(page.get(0).sentAt()) : null);
     }
 
     /** Envoi dans un groupe : membre qui peut écrire (403 sinon, avec la raison) ; 201, ou 200 au rejeu (clientId). */
-    Sent send(Caller caller, UUID groupId, String textValue, String clientValue, String replyValue) {
+    Sent send(Caller caller, UUID groupId, String textValue, String clientValue, String replyValue, List<String> fileValues) {
         Context context = context(caller, groupId);
         String refusal = writeRefusal(caller, context);
         if (refusal != null) throw HttpError.forbidden(refusal);
-        String text = ExchangeRules.text(textValue, ExchangeRules.MESSAGE_MAX, "Le message");
+        List<UUID> fileIds = ExchangeRules.attachments(fileValues);
+        String text = ExchangeRules.text(textValue, ExchangeRules.MESSAGE_MAX, "Le message", !fileIds.isEmpty());
         UUID clientId = ExchangeRules.clientId(clientValue);
-        GroupStore.Sent sent = store.send(groupId, caller.id(), text, clientId, MessageResource.replyTo(replyValue), 0);
+        List<MessageFiles.Attachment> joined = files.attach(caller.id(), fileIds, clientId);
+        GroupStore.Sent sent = store.send(groupId, caller.id(), text, clientId, MessageResource.replyTo(replyValue), joined);
         MessageRow quoted = sent.message().replyToId() == null ? null : store.message(sent.message().replyToId());
         List<MessageRow> rows = new ArrayList<>(List.of(sent.message()));
         if (quoted != null) rows.add(quoted);
-        GroupMessage message = message(caller, sent.message(), authors(rows), context.members(), quoted, List.of());
+        GroupMessage message = message(caller, sent.message(), authors(rows), context.members(), quoted, List.of(),
+                extras.attachments(List.of(sent.message().id())).getOrDefault(sent.message().id(), List.of()));
         return new Sent(message, sent.replay());
     }
 
@@ -316,12 +322,15 @@ class GroupService {
         if (refusal != null) throw HttpError.forbidden(refusal);
     }
 
-    /** Suppression par son auteur, membre du groupe. */
+    /** Suppression par son auteur, membre du groupe ; ses pièces jointes sont retirées chez Médias. */
     MessageRow deleteMessage(Caller caller, UUID messageId) {
         MessageRow row = store.message(messageId);
         if (row == null || row.isEvent() || !caller.id().equals(row.authorId())) throw HttpError.notFound("Ce message est introuvable.");
         context(caller, row.groupId());
-        return row.deleted() ? row : store.delete(messageId, caller.id());
+        if (row.deleted()) return row;
+        MessageRow deleted = store.delete(messageId, caller.id());
+        files.remove(caller.id(), extras.dropAttachments(messageId));
+        return deleted;
     }
 
     /** Membres d'un groupe d'après un de ses messages (signalement) : null si l'appelant n'en est pas membre. */
@@ -448,7 +457,8 @@ class GroupService {
     }
 
     private GroupMessage message(Caller caller, MessageRow row, Map<UUID, Person> people, List<Member> members,
-                                 MessageRow quoted, List<MessageExtras.Reaction> reactions) {
+                                 MessageRow quoted, List<MessageExtras.Reaction> reactions,
+                                 List<MessageFiles.Attachment> attachments) {
         Person author = row.authorId() == null ? null : people.get(row.authorId());
         boolean mine = caller.id().equals(row.authorId());
         String text = row.deleted() ? "" : row.hidden() && !caller.admin() ? ExchangeRules.HIDDEN_TEXT : row.text();
@@ -481,7 +491,8 @@ class GroupService {
         return new GroupMessage(row.id(), row.kind(), row.event(), row.authorId(),
                 row.authorId() == null ? null : name(caller, author), author == null ? null : author.role(),
                 row.subjectId(), row.subjectId() == null ? null : name(caller, people.get(row.subjectId())), text,
-                MessageResource.instant(row.sentAt()), mine, row.hidden(), row.deleted(), reply, reactions, readBy, readers);
+                MessageResource.instant(row.sentAt()), mine, row.hidden(), row.deleted(), reply, reactions, readBy, readers,
+                attachments);
     }
 
     private static Set<UUID> ids(List<String> values) {
@@ -520,7 +531,7 @@ class GroupService {
     public record GroupMessage(UUID id, String kind, String event, UUID authorId, String authorName, String authorRole,
                                UUID subjectId, String subjectName, String text, String sentAt, boolean mine, boolean hidden,
                                boolean deleted, MessageResource.ReplyPreview replyTo, List<MessageExtras.Reaction> reactions,
-                               int readBy, List<String> readers) {}
+                               int readBy, List<String> readers, List<MessageFiles.Attachment> attachments) {}
 
     public record GroupPage(GroupView group, List<GroupMessage> messages, String nextBefore) {}
 }

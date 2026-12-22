@@ -34,9 +34,12 @@ class Erasure {
     /** Services appelés pour effacer, dans cet ordre (Médias ensuite, avec Storage). */
     static final List<String> SERVICES = List.of("tracking", "assessments", "learning");
     static final String PRODUCTIONS = "linguacap-productions";
-    /** Espaces où Identités accepte d'effacer les objets listés par Médias (pièces d'identité des suiveurs : EVO-102). */
+    /**
+     * Espaces où Identités accepte d'effacer les objets listés par Médias (pièces d'identité des suiveurs : EVO-102 ;
+     * pièces jointes de la messagerie : EVO-129).
+     */
     static final Set<String> BUCKETS = Set.of(PRODUCTIONS, "linguacap-avatars", "linguacap-resources",
-            IdentityDocuments.BUCKET);
+            IdentityDocuments.BUCKET, "linguacap-message-files");
     /** Passages liste → effacement → confirmation de l'étape Médias avant de la reporter au traitement suivant. */
     static final int MEDIA_ROUNDS = 3;
     private static final Pattern OBJECT_PATH = Pattern.compile("(?!/)(?!.*\\.\\.)(?!.*//)[A-Za-z0-9._/-]{1,512}");

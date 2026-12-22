@@ -86,6 +86,8 @@ GRANT DELETE ON media.productions, media.profile_photos TO lingua_media;
 -- EVO-102 (20261224000200) : pièces d'identité des suiveurs (espace privé) et autorisations de lecture de 60 secondes
 -- de l'administration, effacées avec le suiveur (sort E).
 GRANT SELECT, INSERT, UPDATE, DELETE ON media.identity_documents, media.identity_document_grants TO lingua_media;
+-- EVO-129 (20261229000400) : pièces jointes de la messagerie et leurs autorisations de lecture (effacement : sort E).
+GRANT SELECT, INSERT, UPDATE, DELETE ON media.message_files, media.message_file_grants TO lingua_media;
 -- EVO-108 (20261226000200) : usage d'une pièce privée (« identity » ou « certificate ») : colonne de
 -- media.identity_documents, déjà modifiable.
 
@@ -178,4 +180,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.message_reactions TO lingua_tra
 -- événements A) ; cible group_message de tracking.reports : droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.chat_groups, tracking.chat_group_members, tracking.chat_group_messages
     TO lingua_tracking;
+-- EVO-129 (20261229000500) : pièces jointes des messages (effacement : sort E) ; encouragements.attachment_count :
+-- droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.message_attachments TO lingua_tracking;
 COMMIT;

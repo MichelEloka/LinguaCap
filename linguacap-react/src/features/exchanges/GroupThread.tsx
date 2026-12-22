@@ -10,7 +10,7 @@ import { Avatar, Callout, Skeleton, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import { useLiveSignal } from '../../integration/live';
 import { realtimeStatus } from '../../integration/realtime';
-import { messageLimits, type ReactionList, type ReplyPreview } from '../../integration/exchanges';
+import { messageLimits, type MessageAttachment, type ReactionList, type ReplyPreview } from '../../integration/exchanges';
 import {
   groupConversation, groupEventText, groupKindLabels, type GroupDetail, type GroupMessage, type GroupPage, type GroupSummary,
 } from '../../integration/groups';
@@ -24,7 +24,7 @@ import './exchanges.css';
 
 const POLL = 20_000;
 
-interface Pending { clientId: string; text: string; sentAt: string; failed: boolean; replyTo: ReplyPreview | null }
+interface Pending { clientId: string; text: string; sentAt: string; failed: boolean; replyTo: ReplyPreview | null; attachments: MessageAttachment[] }
 
 /** Image du groupe, ou ses initiales. */
 export function GroupAvatar({ group, size = 40 }: { group: Pick<GroupSummary, 'id' | 'name' | 'photoUrl'>; size?: number }) {
@@ -143,7 +143,8 @@ export function GroupThread({ token, groupId, onBack, onChange, onLeft }: {
     stick.current = true;
     try {
       const message = await requestApi<GroupMessage>(`/groups/${encodeURIComponent(groupId)}/messages`, token, { method: 'POST',
-        body: { text: item.text, clientId: item.clientId, ...(item.replyTo ? { replyTo: item.replyTo.id } : {}) } });
+        body: { text: item.text, clientId: item.clientId, ...(item.replyTo ? { replyTo: item.replyTo.id } : {}),
+          ...(item.attachments.length ? { attachments: item.attachments.map((file) => file.id) } : {}) } });
       setPending((list) => list.filter((entry) => entry.clientId !== item.clientId));
       setMessages((current) => sorted([...current.filter((entry) => entry.id !== message.id), message]));
       notifyAttentionChanged();
@@ -155,9 +156,9 @@ export function GroupThread({ token, groupId, onBack, onChange, onLeft }: {
     }
   }
 
-  function send(text: string) {
+  function send(text: string, attachments: MessageAttachment[]) {
     const quoted = replyTo ? { id: replyTo.id, authorName: replyTo.authorName, preview: excerptOf(replyTo.text), deleted: false } : null;
-    const item: Pending = { clientId: newClientId(), text, sentAt: new Date().toISOString(), failed: false, replyTo: quoted };
+    const item: Pending = { clientId: newClientId(), text, sentAt: new Date().toISOString(), failed: false, replyTo: quoted, attachments };
     setReplyTo(null);
     setPending((list) => [...list, item]);
     return deliver(item);
@@ -277,7 +278,8 @@ export function GroupThread({ token, groupId, onBack, onChange, onLeft }: {
                 <div className="ex-msg-main">
                   <div className="ex-bubble">
                     {item.replyTo && <ReplyQuote reply={item.replyTo} />}
-                    <p translate="no">{item.text}</p>
+                    {item.text && <p translate="no">{item.text}</p>}
+                    {item.attachments.map((file) => <span key={file.id} className="ex-file-pending" translate="no">{file.name}</span>)}
                     <span className="ex-msg-state">{item.failed ? <><AlertCircle size={13} aria-hidden="true" /> Non envoyé</> : <><Clock3 size={13} aria-hidden="true" /> Envoi…</>}</span>
                   </div>
                   {item.failed && (
@@ -297,7 +299,7 @@ export function GroupThread({ token, groupId, onBack, onChange, onLeft }: {
         {detail && (detail.canWrite ? (
           <>
             <TypingIndicator names={typingNames} />
-            <MessageComposer label={`Écrire au groupe ${title}`} onSend={send} onTyping={sendTyping} placeholder={`Écrire au groupe…`}
+            <MessageComposer label={`Écrire au groupe ${title}`} onSend={send} onTyping={sendTyping} placeholder="Écrire au groupe…" attachToken={token}
               replying={replyTo ? { authorName: replyTo.mine ? 'vous-même' : replyTo.authorName, preview: excerptOf(replyTo.text) } : null}
               onCancelReply={() => setReplyTo(null)} focusKey={replyTo?.id ?? null} />
           </>

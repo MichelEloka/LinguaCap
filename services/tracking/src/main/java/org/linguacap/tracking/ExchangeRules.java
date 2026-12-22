@@ -313,6 +313,27 @@ final class ExchangeRules {
         return text;
     }
 
+    /**
+     * Texte d'un message qui porte des pièces jointes (EVO-129) : vide permis, sinon les règles de {@link #text} ; sans
+     * pièce jointe, {@link #text}.
+     */
+    static String text(String raw, int max, String what, boolean withAttachments) {
+        if (withAttachments && (raw == null || raw.strip().isEmpty())) return "";
+        return text(raw, max, what);
+    }
+
+    /** Pièces jointes d'un envoi : 5 identifiants de fichiers au plus, sans doublon (400 sinon). */
+    static List<UUID> attachments(List<String> values) {
+        if (values == null || values.isEmpty()) return List.of();
+        if (values.size() > MessageFiles.PER_MESSAGE) throw HttpError.badRequest("Un message porte 5 pièces jointes au plus.");
+        List<UUID> ids = new java.util.ArrayList<>();
+        for (String value : values) {
+            UUID id = uuid(value, "Pièce jointe invalide.");
+            if (!ids.contains(id)) ids.add(id);
+        }
+        return ids;
+    }
+
     private static String thousands(int value) {
         return value >= 1000 ? value / 1000 + " " + String.format("%03d", value % 1000) : Integer.toString(value);
     }

@@ -35,7 +35,7 @@ class ExchangeStore {
     private static final Logger LOG = Logger.getLogger(ExchangeStore.class);
     private static final String MESSAGE_COLUMNS =
             "id, learner_id, channel, author_id, author_role, text, sent_at, alert_id, resumed_at, hidden_at, follower_id,"
-                    + " author_school_name, reply_to_id, deleted_at";
+                    + " author_school_name, reply_to_id, deleted_at, attachment_count";
     private static final String QUESTION_COLUMNS = """
             id, learner_id, language_id, level_code, track_version_id, activity_id, activity_title, anchor_kind, anchor_ref,
             anchor_index, excerpt, context, session_id, status, created_at, updated_at, learner_seen_at, staff_seen_at
@@ -168,12 +168,13 @@ class ExchangeStore {
      */
     record MessageRow(UUID id, UUID learnerId, String channel, UUID authorId, String authorRole, String text,
                       OffsetDateTime sentAt, UUID alertId, OffsetDateTime resumedAt, OffsetDateTime hiddenAt,
-                      UUID followerId, String authorSchoolName, UUID replyToId, OffsetDateTime deletedAt) {
+                      UUID followerId, String authorSchoolName, UUID replyToId, OffsetDateTime deletedAt,
+                      int attachmentCount) {
         MessageRow(UUID id, UUID learnerId, String channel, UUID authorId, String authorRole, String text,
                    OffsetDateTime sentAt, UUID alertId, OffsetDateTime resumedAt, OffsetDateTime hiddenAt,
                    UUID followerId, String authorSchoolName) {
             this(id, learnerId, channel, authorId, authorRole, text, sentAt, alertId, resumedAt, hiddenAt, followerId,
-                    authorSchoolName, null, null);
+                    authorSchoolName, null, null, 0);
         }
 
         boolean hidden() {
@@ -225,7 +226,7 @@ class ExchangeStore {
                     )
                     select l.id, l.learner_id, l.channel, l.author_id, l.author_role, l.text, l.sent_at, l.alert_id,
                            l.resumed_at, l.hidden_at, l.follower_id, l.author_school_name, l.reply_to_id, l.deleted_at,
-                           c.total, c.unread
+                           l.attachment_count, c.total, c.unread
                     from last l join counts c on c.learner_id = l.learner_id and c.channel = l.channel
                     """)) {
                 Array ids = learnerIds == null ? null : connection.createArrayOf("uuid", learnerIds.toArray());
@@ -304,8 +305,14 @@ class ExchangeStore {
     /** Envoi avec la réponse à un message du même fil (EVO-129, {@code replyToId}, null sinon). */
     Sent send(UUID learnerId, String channel, UUID followerId, UUID authorId, String authorRole, String text,
               UUID clientId, UUID alertId, UUID replyToId) {
+        return send(learnerId, channel, followerId, authorId, authorRole, text, clientId, alertId, replyToId, List.of());
+    }
+
+    /** Envoi avec ses pièces jointes (EVO-129), contrôlées et rattachées par Médias avant l'appel. */
+    Sent send(UUID learnerId, String channel, UUID followerId, UUID authorId, String authorRole, String text,
+              UUID clientId, UUID alertId, UUID replyToId, List<MessageFiles.Attachment> attachments) {
         Sent sent = transaction("send message", connection -> send(connection, learnerId, channel, followerId, authorId,
-                authorRole, text, clientId, alertId, replyToId));
+                authorRole, text, clientId, alertId, replyToId, attachments));
         // EVO-078 : notification push aussitôt (attendue dans la requête, au plus 3 s ; le traitement rattrape sinon).
         if (!sent.replay()) pushes.dispatch(PUSH_WAIT);
         return sent;
@@ -328,6 +335,13 @@ class ExchangeStore {
      */
     static Sent send(Connection connection, UUID learnerId, String channel, UUID followerId, UUID authorId,
                      String authorRole, String text, UUID clientId, UUID alertId, UUID replyToId) throws SQLException {
+        return send(connection, learnerId, channel, followerId, authorId, authorRole, text, clientId, alertId, replyToId,
+                List.of());
+    }
+
+    static Sent send(Connection connection, UUID learnerId, String channel, UUID followerId, UUID authorId,
+                     String authorRole, String text, UUID clientId, UUID alertId, UUID replyToId,
+                     List<MessageFiles.Attachment> attachments) throws SQLException {
         lock(connection, "tracking.author:" + authorId);
         if (clientId != null) {
             try (var query = connection.prepareStatement("select " + MESSAGE_COLUMNS
@@ -382,8 +396,8 @@ class ExchangeStore {
         Sent sent;
         try (var insert = connection.prepareStatement("""
                 insert into tracking.encouragements (learner_id, author_id, text, alert_id, enrollment_id, channel,
-                    author_role, client_id, sent_at, follower_id, reply_to_id, author_school_name)
-                values (?, ?, ?, ?, (select enrollment_id from tracking.alerts where id = ?), ?, ?, ?, clock_timestamp(), ?, ?,
+                    author_role, client_id, sent_at, follower_id, reply_to_id, attachment_count, author_school_name)
+                values (?, ?, ?, ?, (select enrollment_id from tracking.alerts where id = ?), ?, ?, ?, clock_timestamp(), ?, ?, ?,
                     (select left(s.name, 160) from tracking.school_members t
                      join tracking.schools s on s.id = t.school_id and s.status <> 'deleted'
                      join tracking.school_members l on l.school_id = t.school_id and l.profile_id = ?
@@ -401,14 +415,16 @@ class ExchangeStore {
             insert.setObject(8, clientId);
             insert.setObject(9, followerId);
             insert.setObject(10, replyToId);
-            insert.setObject(11, learnerId);
-            insert.setObject(12, authorId);
-            insert.setString(13, authorRole);
+            insert.setInt(11, attachments.size());
+            insert.setObject(12, learnerId);
+            insert.setObject(13, authorId);
+            insert.setString(14, authorRole);
             try (var rows = insert.executeQuery()) {
                 rows.next();
                 sent = new Sent(message(rows), false);
             }
         }
+        MessageExtras.saveAttachments(connection, sent.message().id(), authorId, attachments);
         // Journal « qui a fait quoi » (EVO-099) : l'envoi, jamais le texte.
         SchoolStore.own(connection, authorId, JournalRules.MESSAGE_SENT, learnerId, followerId, null, false);
         return sent;
@@ -569,7 +585,7 @@ class ExchangeStore {
                 rows.getObject("alert_id", UUID.class), rows.getObject("resumed_at", OffsetDateTime.class),
                 rows.getObject("hidden_at", OffsetDateTime.class), rows.getObject("follower_id", UUID.class),
                 rows.getString("author_school_name"), rows.getObject("reply_to_id", UUID.class),
-                rows.getObject("deleted_at", OffsetDateTime.class));
+                rows.getObject("deleted_at", OffsetDateTime.class), rows.getInt("attachment_count"));
     }
 
     // --- Canal follower (EVO-022) -------------------------------------------------------------------------------
@@ -609,7 +625,7 @@ class ExchangeStore {
                 )
                 select l.id, l.learner_id, l.channel, l.author_id, l.author_role, l.text, l.sent_at, l.alert_id,
                        l.resumed_at, l.hidden_at, l.follower_id, l.author_school_name, l.reply_to_id, l.deleted_at,
-                       c.total, c.unread
+                       l.attachment_count, c.total, c.unread
                 from last l join counts c on c.learner_id = l.learner_id and c.follower_id = l.follower_id
                 order by l.sent_at desc, l.id desc
                 """)) {

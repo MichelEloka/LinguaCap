@@ -542,13 +542,13 @@ class GroupStore {
      * groupe seulement, 409 sinon) ; 20 messages en 10 minutes au plus (409) ; la réponse cite un message texte du même
      * groupe, ni supprimé ni masqué (404). L'auteur a tout lu jusqu'à son message.
      */
-    Sent send(UUID groupId, UUID authorId, String text, UUID clientId, UUID replyToId, int attachments) {
+    Sent send(UUID groupId, UUID authorId, String text, UUID clientId, UUID replyToId, List<MessageFiles.Attachment> attachments) {
         return transaction("send group message", connection -> send(connection, groupId, authorId, text, clientId, replyToId,
                 attachments));
     }
 
     static Sent send(Connection connection, UUID groupId, UUID authorId, String text, UUID clientId, UUID replyToId,
-                     int attachments) throws SQLException {
+                     List<MessageFiles.Attachment> attachments) throws SQLException {
         ExchangeStore.lock(connection, "tracking.group-author:" + authorId);
         try (var query = connection.prepareStatement("select " + MESSAGE_COLUMNS
                 + " from tracking.chat_group_messages where author_id = ? and client_id = ?")) {
@@ -590,12 +590,13 @@ class GroupStore {
             insert.setString(3, text);
             insert.setObject(4, replyToId);
             insert.setObject(5, clientId);
-            insert.setInt(6, attachments);
+            insert.setInt(6, attachments.size());
             try (var rows = insert.executeQuery()) {
                 rows.next();
                 row = message(rows);
             }
         }
+        MessageExtras.saveAttachments(connection, row.id(), authorId, attachments);
         markRead(connection, groupId, authorId, row.sentAt());
         return new Sent(row, false);
     }

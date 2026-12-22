@@ -26,12 +26,12 @@ import { sharedSchoolName } from './mock-school-data';
 import { recordJournal } from './mock-journal';
 import type { ReviewQueueItem } from './v4';
 import type {
-  AnchorKind, CourseQuestion, ExchangeRole, MessageChannel, NotificationItem, NotificationSummary, QuestionAnchor, QuestionContext,
+  AnchorKind, CourseQuestion, ExchangeRole, MessageAttachment, MessageChannel, NotificationItem, NotificationSummary, QuestionAnchor, QuestionContext,
   QuestionStatus, Thread, ThreadMessage, TodoItem, TodoKind,
 } from './exchanges';
 import { messageLimits, normalizeExcerpt, questionLimits } from './exchanges';
 import { pilotToday } from './pilot-day';
-import { dropReactions, reactionsOf, registerMessageSource } from './mock-messaging';
+import { attachFiles, dropReactions, reactionsOf, registerMessageSource, removeFiles } from './mock-messaging';
 
 type Json = Record<string, unknown>;
 
@@ -43,6 +43,7 @@ interface MessageRecord {
   /** EVO-129 : message cité (même fil) et suppression par son auteur. */
   replyToId?: string | null;
   deletedAt?: string | null;
+  attachments?: MessageAttachment[];
   /** Canal follower : suiveur du fil (fils tenus par mock-followers dans la même liste). */
   followerId?: string | null;
 }
@@ -164,6 +165,7 @@ function messageView(message: MessageRecord, actor: UserRec, learner: UserRec, t
     authorSchoolName: message.authorSchoolName ?? null,
     replyTo: replyPreview(message.replyToId, all, (cited) => authorName(cited, actor.id === learner.id), actor),
     reactions: deleted ? [] : reactionsOf(message.id, actor), deleted,
+    attachments: deleted || (hiddenIds()[message.id] && !isAdmin(actor)) ? [] : message.attachments ?? [],
   };
 }
 function counterpartOf(actor: UserRec, learner: UserRec, channel: MessageChannel): Thread['counterpart'] {
@@ -182,7 +184,8 @@ function threadView(actor: UserRec, learner: UserRec, channel: MessageChannel, m
   return {
     learnerId: learner.id, learnerName: learner.displayName, learnerPhotoUrl: photoOf(learner), channel, title, counterpart,
     lastMessage: last ? { id: last.id, authorRole: last.authorRole, sentAt: last.sentAt,
-      preview: last.deletedAt ? 'Message supprimé' : last.text.replace(/\s+/g, ' ').slice(0, messageLimits.preview) } : null,
+      preview: last.deletedAt ? 'Message supprimé' : !last.text && last.attachments?.length ? 'Pièce jointe'
+        : last.text.replace(/\s+/g, ' ').slice(0, messageLimits.preview) } : null,
     unread: unreadFor(actor, learner, channel, messages), canWrite: write.ok, readOnlyReason: write.reason,
   };
 }
@@ -245,7 +248,8 @@ function sendMessage(actor: UserRec, learnerId: string, channel: string, body: J
   if (!isUuid(body.clientId)) throw invalid('Identifiant d’envoi (clientId) attendu.');
   const replay = data().messages.find((message) => message.authorId === actor.id && message.clientId === body.clientId);
   if (replay) return { status: 200, body: messageView(replay, actor, learner) };
-  const text = checkText(body.text, messageLimits.max, 'Le message');
+  const withFiles = Array.isArray(body.attachments) && body.attachments.length > 0;
+  const text = withFiles && (typeof body.text !== 'string' || !body.text.trim()) ? '' : checkText(body.text, messageLimits.max, 'Le message');
   // EVO-129 : réponse à un message du même fil, ni supprimé ni masqué.
   let replyToId: string | null = null;
   if (body.replyTo !== undefined && body.replyTo !== null) {
@@ -265,7 +269,7 @@ function sendMessage(actor: UserRec, learnerId: string, channel: string, body: J
   const message: MessageRecord = {
     id: newId(), learnerId: learner.id, channel: target.channel, authorId: actor.id,
     authorRole: actor.id === learner.id ? 'learner' : target.channel === 'team' ? 'admin' : target.channel === 'reviewer' ? 'reviewer' : 'teacher',
-    text, sentAt: now(), clientId: body.clientId, alertId, replyToId,
+    text, sentAt: now(), clientId: body.clientId, alertId, replyToId, attachments: attachFiles(actor, body.attachments, body.clientId),
     authorSchoolName: actor.id === learner.id ? null : sharedSchoolName(actor.id, learner.id),
   };
   data().messages.push(message);
@@ -312,10 +316,10 @@ registerMessageSource((id, actor) => {
     if (!readerRole(actor, learner, channel)) return null;
     writable = canWrite(actor, learner, channel).ok;
   }
-  const item = (record ?? legacy) as { authorId: string; deletedAt?: string | null; text: string };
+  const item = (record ?? legacy) as { authorId: string; deletedAt?: string | null; text: string; attachments?: MessageAttachment[] };
   return {
     authorId: item.authorId, deleted: Boolean(item.deletedAt), hidden: Boolean(hiddenIds()[id]), canWrite: writable,
-    remove: () => { item.deletedAt = now(); item.text = ''; dropReactions(id); },
+    remove: () => { item.deletedAt = now(); item.text = ''; dropReactions(id); removeFiles(item.attachments); item.attachments = []; },
   };
 });
 

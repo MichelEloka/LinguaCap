@@ -642,6 +642,9 @@ public class Gateway {
             // EVO-129 : « en train d'écrire », suppression d'un message par son auteur (fils et groupes) ; groupes
             // (création, membres, retrait, départ, messages, accusé de lecture).
             if (path.equals("messages/typing") || path.matches(MESSAGE + "/delete")) return tracking;
+            // EVO-129 : pièces jointes (réservation, contrôle, adresses de lecture), tenues par Médias pour Suivi.
+            if (path.equals("messages/attachments") || path.matches("messages/attachments/" + UUID_PATH + "/finalize")
+                    || path.equals("messages/attachments/links")) return tracking;
             if (path.equals("groups") || path.matches(GROUP + "/(members|leave|messages|read)")
                     || path.matches(GROUP + "/members/" + UUID_PATH + "/remove")) return tracking;
             // EVO-066 : félicitation d'un palier de la série montrée à l'élève.
@@ -820,8 +823,12 @@ public class Gateway {
                 || method.equals("GET") && path.matches("/v1/" + IDENTITY_CHECK + "/file")
                 || method.equals("POST") && path.matches("/v1/" + MY_CERTIFICATE + "/finalize")
                 || method.equals("GET") && path.matches("/v1/" + ADMIN_CERTIFICATE + "/file")
-                // EVO-129 : image d'un groupe (Médias l'attribue et efface la précédente avec le jeton de l'auteur).
+                // EVO-129 : image d'un groupe (Médias l'attribue et efface la précédente avec le jeton de l'auteur) ; pièces
+                // jointes : dépôt, contrôle et effacement avec le jeton de leur auteur, adresses signées avec celui du lecteur.
                 || method.equals("PUT") && path.matches("/v1/" + GROUP + "/photo")
+                || method.equals("POST") && (path.equals("/v1/messages/attachments") || path.equals("/v1/messages/attachments/links")
+                        || path.matches("/v1/messages/attachments/" + UUID_PATH + "/finalize")
+                        || path.matches("/v1/" + MESSAGE + "/delete"))
                 ? user.token() : "";
         // L'adresse vérifiée ne part qu'avec le profil et avec l'inscription à terminer (EVO-097), qui en a besoin.
         String email = path.equals("/v1/me") || method.equals("POST") && path.equals("/v1/" + SIGNUP_COMPLETION)

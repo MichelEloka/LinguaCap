@@ -16354,6 +16354,137 @@
           }
         }
       }
+    },
+    "/messages/attachments": {
+      "post": {
+        "operationId": "reserveAttachment",
+        "summary": "Réserver le dépôt d’une pièce jointe (EVO-129)",
+        "description": "Images (JPEG, PNG, WebP, GIF), PDF, sons (MP3, WAV, OGG, M4A, WebM), documents Word, Excel, PowerPoint, OpenDocument et texte ; 10 Mo au plus. Espace privé chez Médias, jamais public ; 60 dépôts par 24 h (409).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dépôt réservé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentUpload"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/attachments/{attachmentId}/finalize": {
+      "post": {
+        "operationId": "finalizeAttachment",
+        "summary": "Contrôler la pièce jointe déposée (EVO-129)",
+        "description": "Type réel lu dans les octets, taille, fin d’un PDF ; 422 avec la raison si le fichier est refusé (il est effacé).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttachmentIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pièce jointe prête",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageAttachment"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/attachments/links": {
+      "post": {
+        "operationId": "getAttachmentLinks",
+        "summary": "Adresses de lecture des pièces jointes (EVO-129)",
+        "description": "Adresses signées de 5 minutes, pour les pièces jointes des messages que l’appelant lit (fils et groupes) ; les autres sont omises.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentLinksRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Adresses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentLinks"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -17538,6 +17669,16 @@
           "$ref": "#/components/schemas/Uuid"
         },
         "example": "8b7a6c5d-4e3f-4a2b-9c1d-0e9f8a7b6c5d"
+      },
+      "AttachmentIdPath": {
+        "name": "attachmentId",
+        "in": "path",
+        "required": true,
+        "description": "Pièce jointe (fichier tenu par Médias, EVO-129).",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
       }
     },
     "responses": {
@@ -30110,6 +30251,14 @@
           "deleted": {
             "type": "boolean",
             "description": "EVO-129 : supprimé par son auteur ; texte vide, l’interface affiche « Message supprimé » (absent avant : faux)."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/MessageAttachment"
+            },
+            "description": "EVO-129 : pièces jointes (absent avant : aucune)."
           }
         }
       },
@@ -30164,9 +30313,8 @@
         "properties": {
           "text": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 2000,
-            "description": "Texte seul, sans caractère de contrôle (hors saut de ligne et tabulation)."
+            "description": "Texte seul, sans caractère de contrôle (hors saut de ligne et tabulation) ; vide seulement avec des pièces jointes (EVO-129)."
           },
           "clientId": {
             "$ref": "#/components/schemas/Uuid",
@@ -30190,6 +30338,14 @@
               }
             ],
             "description": "EVO-129 : message du même fil auquel on répond (404 s’il n’existe plus ou est masqué)."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "description": "EVO-129 : pièces jointes déposées et contrôlées (POST /messages/attachments puis finalize) ; le texte peut alors être vide."
           }
         }
       },
@@ -43678,7 +43834,8 @@
           "replyTo",
           "reactions",
           "readBy",
-          "readers"
+          "readers",
+          "attachments"
         ],
         "description": "Message (kind text) ou événement (kind event) d’un groupe.",
         "properties": {
@@ -43796,6 +43953,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/MessageAttachment"
+            },
+            "description": "EVO-129 : pièces jointes (absent avant : aucune)."
           }
         }
       },
@@ -43954,6 +44119,14 @@
               }
             ],
             "description": "Message du groupe auquel on répond."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "description": "EVO-129 : pièces jointes déposées et contrôlées (POST /messages/attachments puis finalize) ; le texte peut alors être vide."
           }
         }
       },
@@ -43966,6 +44139,163 @@
         "properties": {
           "left": {
             "type": "boolean"
+          }
+        }
+      },
+      "MessageAttachment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "mimeType",
+          "size",
+          "kind"
+        ],
+        "description": "EVO-129 : pièce jointe d’un message (fichier privé, lu par une adresse signée de 5 minutes).",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "mimeType": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "pdf",
+              "audio",
+              "document"
+            ]
+          }
+        }
+      },
+      "AttachmentUploadRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fileName",
+          "mimeType",
+          "size"
+        ],
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "mimeType": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          }
+        }
+      },
+      "AttachmentUpload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "uploadUrl",
+          "maxBytes",
+          "mimeType",
+          "expiresAt"
+        ],
+        "description": "Dépôt réservé : le navigateur envoie le fichier à uploadUrl (POST, jeton de session), puis finalise.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "uploadUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "maxBytes": {
+            "type": "integer"
+          },
+          "mimeType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "AttachmentLinksRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          }
+        }
+      },
+      "AttachmentLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "url",
+          "expiresAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "url": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "AttachmentLinks": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "links"
+        ],
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttachmentLink"
+            }
           }
         }
       }

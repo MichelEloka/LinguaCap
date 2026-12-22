@@ -41,7 +41,9 @@ import org.linguacap.common.HttpError;
  *   du jour de ses rappels ({@code reminder_checks}, EVO-062) ; ses appareils abonnés aux notifications push
  *   ({@code push_subscriptions}, EVO-063) et les envois en attente qui la concernent ({@code push_queue}, EVO-078) ;
  *   sa présence « En ligne » ({@code presence}, EVO-081) ; ses réactions par émoji et celles posées sur ses
- *   messages effacés ({@code message_reactions}, EVO-129) ;
+ *   messages effacés ({@code message_reactions}, EVO-129), ses pièces jointes et celles des messages effacés
+ *   ({@code message_attachments}, EVO-129 ; fichiers effacés par Médias), ses groupes de discussion (messages, adhésions ;
+ *   événements anonymisés) ;
  *   ses verdicts et ses
  *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ; ses avis et leurs réponses
  *   ({@code feedback}, {@code feedback_replies}, EVO-091, avis liés à ses notes et à sa recommandation compris), ses
@@ -161,6 +163,11 @@ public class TrackingErasure {
                     or message_id in (select id from tracking.encouragements where learner_id = ? or author_id = ?)
                     or notification_id in (select id from tracking.notifications where recipient_id = ? or learner_id = ?)
                 """, userId, userId, userId, userId, userId));
+        // Pièces jointes (EVO-129) : celles de la personne et celles des messages effacés avec elle (fils de l'élève).
+        counts.put("tracking.message_attachments", update(connection, """
+                delete from tracking.message_attachments
+                where owner_id = ? or message_id in (select id from tracking.encouragements where learner_id = ?)
+                """, userId, userId));
         // Réactions (EVO-129) : celles de la personne et celles posées sur les messages effacés avec elle.
         counts.put("tracking.message_reactions", update(connection, """
                 delete from tracking.message_reactions
@@ -246,6 +253,10 @@ public class TrackingErasure {
                 """, userId), Integer::sum);
         counts.merge("tracking.message_reactions", update(connection, """
                 delete from tracking.message_reactions
+                where message_id in (select id from tracking.chat_group_messages where author_id = ? and kind = 'text')
+                """, userId), Integer::sum);
+        counts.merge("tracking.message_attachments", update(connection, """
+                delete from tracking.message_attachments
                 where message_id in (select id from tracking.chat_group_messages where author_id = ? and kind = 'text')
                 """, userId), Integer::sum);
         int messages = update(connection,
