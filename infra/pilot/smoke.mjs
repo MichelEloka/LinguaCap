@@ -4579,7 +4579,9 @@ const v4AssertResult = (attempt, format) => {
   await runJob();
   const view = await api(`/tracking/followed/${learner.id}`, first.token);
   const allowed = ['learner', 'objective', 'level', 'week', 'weeks', 'lateSessions', 'nextDueDate', 'competences', 'mockExams',
-    'milestones', 'teacher', 'thread', 'freshness', 'streak'];
+    'milestones', 'teacher', 'thread', 'freshness', 'streak', 'meetings'];
+  // Rencontres en visio (EVO-137) : null pour un élève de 15 ans ou plus ou sans rencontre tenue.
+  assert.equal(view.meetings ?? null, null, 'Rencontres : rien sans rencontre tenue');
   assert.deepEqual(Object.keys(view).filter((key) => !allowed.includes(key)), [], 'Synthèse du suiveur : liste blanche seulement');
   // Série de jours (EVO-066) : deux nombres seulement, ou null.
   assert.ok(view.streak === null || (Object.keys(view.streak).sort().join(',') === 'best,current'
