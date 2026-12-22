@@ -18,7 +18,7 @@ import './games.css';
 
 export function BoardsPage({ token, teacher = false }: { token: string; teacher?: boolean }) {
   const [search, setSearch] = useSearchParams();
-  const scopesLive = useLive<{ scopes: GameScope[] }>('games:scopes', () => fetchScopes(token), { kinds: ['school'] });
+  const scopesLive = useLive<{ scopes: GameScope[] }>('games:scopes', () => fetchScopes(token), { kinds: ['school', 'classes'] });
   const scopes = scopesLive.data?.scopes ?? [];
   const wantedSchool = search.get('ecole');
   const wantedClass = search.get('classe');

@@ -80,6 +80,9 @@ test('professeur : défi lancé à toute l’école, reçu par une élève de l�
   await expect(teacher.getByRole('heading', { name: 'Défis', level: 1 })).toBeVisible();
   await teacher.getByRole('button', { name: 'Lancer un défi' }).click();
   const dialog = teacher.getByRole('dialog', { name: 'Lancer un défi' });
+  // Mme Weber a aussi des classes (lot A) : la première est proposée d'abord.
+  await expect(dialog.getByRole('radio', { name: 'Une classe' })).toBeChecked();
+  await dialog.getByRole('radio', { name: 'Toute l’école' }).check();
   await expect(dialog.getByRole('radio', { name: 'Toute l’école' })).toBeChecked();
   await dialog.getByLabel('Jeu').selectOption({ label: 'Der, die, das chrono' });
   await dialog.getByLabel('Score à battre (facultatif)').fill('100');
@@ -107,4 +110,27 @@ test('classement de l’école : ex æquo au même rang, record de l’élève, 
   await expect(page.getByRole('list', { name: /Classement : Paires/ }).getByRole('listitem').first()).toContainText('(vous)');
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('classe (lot A) : classement des jeux de la classe et défi lancé depuis la page de la classe', async ({ page }) => {
+  // « A2 · objectif » (mock-classes) : Nora, Samuel et Lina ; Chloé est de l'école mais pas de la classe.
+  const classId = '00000000-0000-4000-8000-00000000c1a1';
+  await page.goto(`/espace/jeux/classements?as=eleve-parcours&reset=1&classe=${classId}`);
+  await expect(page.getByRole('combobox', { name: 'Classement' })).toHaveValue(`class:${classId}`);
+  const board = page.getByRole('list', { name: /Classement : Paires, cette semaine/ });
+  await expect(board.getByRole('listitem')).toHaveCount(2);
+  await expect(board.getByRole('listitem').nth(0)).toContainText('Lina G.');
+  await expect(board.getByRole('listitem').nth(1)).toContainText('Samuel N.');
+  await expect(board).not.toContainText('Chloé M.');
+
+  // Le professeur arrive de la page de la classe (« Lancer un défi ») : la classe est déjà choisie.
+  await page.goto(`/espace/jeux/defis?as=professeur&classe=${classId}`);
+  const dialog = page.getByRole('dialog', { name: 'Lancer un défi' });
+  await expect(dialog.getByRole('radio', { name: 'Une classe' })).toBeChecked();
+  await expect(dialog.getByRole('combobox', { name: 'Classe' })).toHaveValue(classId);
+  await dialog.getByRole('button', { name: 'Lancer le défi' }).click();
+  await expect(page.getByText('Défi lancé.')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Défis' })).toContainText('Paires · classe A2 · objectif');
+  await page.goto('/espace/jeux/defis?as=eleve-parcours');
+  await expect(page.getByRole('list', { name: 'Défis' })).toContainText('Paires · défi de Marie Weber');
 });
