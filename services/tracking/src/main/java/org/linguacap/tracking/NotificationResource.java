@@ -160,6 +160,14 @@ public class NotificationResource {
                 unavailable.add("peers");
             }
         }
+        // EVO-146 : demandes d'adhésion qui attendent le principal (jusqu'ici annoncées sur l'appareil, absentes de la cloche).
+        if (caller.teacher() && schools != null) {
+            try {
+                add(todo, "school_requests", schools.pendingRequests(caller.id()), "/espace/ecole?onglet=demandes", null);
+            } catch (WebApplicationException error) {
+                unavailable.add("school_requests");
+            }
+        }
         // Signalements (EVO-048) : nouveaux et pris en charge par l'appelant, dans sa portée (administration : tous ;
         // permission Catalogue : contenus et supports d'activité hors examen).
         ReportRules.Viewer viewer = ReportResource.viewer(caller, directory.me());

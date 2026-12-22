@@ -149,8 +149,13 @@ class NotificationFeedTest {
         assertEquals("Votre professeur a ajouté « Se présenter » à votre parcours", avis.get(0).title());
         assertEquals("Ce cours de 25 min s’ajoute à votre niveau A2.", avis.get(0).body());
         assertEquals("path_course_added", avis.get(0).kind());
-        assertEquals(List.of(), NotificationFeed.avis(event("learning.path_addition_removed", data), ACCOMPANIED, LOOKUP));
+        // EVO-146 : le retrait prévient aussi l'élève.
+        List<Avis> removed = NotificationFeed.avis(event("learning.path_addition_removed", data), ACCOMPANIED, LOOKUP);
+        assertEquals(1, removed.size());
+        assertEquals("path_course_removed", removed.get(0).kind());
+        assertEquals("Votre professeur a retiré un cours de votre parcours", removed.get(0).title());
         wellFormed(avis);
+        wellFormed(removed);
     }
 
     @Test
@@ -275,9 +280,17 @@ class NotificationFeedTest {
         given.put("created", false);
         assertEquals("Awa Diallo a modifié son avis", NotificationFeed.avis(event("identity.teacher_reviewed", given),
                 Contacts.NONE, LOOKUP).get(0).title());
-        // Masquage par l'administration : aucun avis.
-        ObjectNode hidden = JSON.createObjectNode().put("teacherId", WEBER.toString()).put("by", WEBER.toString());
-        assertEquals(List.of(), NotificationFeed.avis(event("identity.teacher_review_hidden", hidden), Contacts.NONE, LOOKUP));
+        // Masquage par l'administration (EVO-146) : l'élève auteur de l'avis est prévenu, sans le motif.
+        ObjectNode hidden = JSON.createObjectNode().put("teacherId", WEBER.toString()).put("by", ADMIN.toString())
+                .put("actorId", ADMIN.toString());
+        List<Avis> masked = NotificationFeed.avis(event("identity.teacher_review_hidden", hidden), Contacts.NONE, LOOKUP);
+        assertEquals(1, masked.size());
+        assertEquals(AWA, masked.get(0).recipientId());
+        assertEquals("directory_review_hidden", masked.get(0).kind());
+        assertEquals("Votre avis sur Marie Weber a été masqué", masked.get(0).title());
+        assertEquals("directory_review_shown", NotificationFeed.avis(event("identity.teacher_review_shown", hidden),
+                Contacts.NONE, LOOKUP).get(0).kind());
+        wellFormed(masked);
         wellFormed(request);
         wellFormed(received);
     }

@@ -282,6 +282,63 @@ class SchoolDatabaseTest {
     }
 
     @Test
+    void uneNouvellePublicationDuFilPrévientLesMembresSansSonTexte() throws Exception {
+        rolledBack(connection -> {
+            World world = world(connection);
+            UUID client = UUID.randomUUID();
+            var posted = SchoolStore.postWall(connection, world.school(), world.lea(), "learner", "Qui révise samedi ?", client);
+            String sql = "select count(*) from tracking.notifications where kind = 'school_post' and source_event_id = ?";
+            assertEquals(3, count(connection, sql, posted.row().id()), "Principal, professeur et Nora ; jamais l'autrice");
+            assertEquals(0, count(connection, sql + " and recipient_id = ?", posted.row().id(), world.lea()));
+            assertEquals("Nouvelle publication dans « Lycée Goethe »", text(connection, "select title from "
+                    + "tracking.notifications where kind = 'school_post' and recipient_id = ?", world.nora()));
+            assertEquals("Léa Martin a publié dans le fil de l’école.", text(connection, "select body from "
+                    + "tracking.notifications where kind = 'school_post' and recipient_id = ?", world.nora()));
+            assertEquals("/espace/messages?onglet=ecole", text(connection, "select link from tracking.notifications "
+                    + "where kind = 'school_post' and recipient_id = ?", world.nora()));
+            assertEquals(world.nora().toString(), text(connection, "select learner_id::text from tracking.notifications "
+                    + "where kind = 'school_post' and recipient_id = ?", world.nora()), "Élève : avis de son suivi");
+            assertNull(text(connection, "select learner_id::text from tracking.notifications where kind = 'school_post' "
+                    + "and recipient_id = ?", world.teacher()));
+            assertEquals(0, count(connection, "select count(*) from tracking.notifications where kind like 'school_post%' "
+                    + "and (title like '%samedi%' or body like '%samedi%')"), "Jamais le texte de la publication");
+            SchoolStore.postWall(connection, world.school(), world.lea(), "learner", "Qui révise samedi ?", client);
+            assertEquals(3, count(connection, sql, posted.row().id()), "Rejeu : aucun avis de plus");
+
+            // Nora a lu son avis ; la modération masque : les avis non lus disparaissent, l'autrice est prévenue.
+            SchoolStore.execute(connection, "update tracking.notifications set read_at = now() where kind = 'school_post' "
+                    + "and recipient_id = ?", world.nora());
+            SchoolStore.hideWall(connection, world.school(), posted.row().id(), world.teacher());
+            assertEquals(1, count(connection, sql, posted.row().id()), "Seul l'avis déjà lu reste");
+            assertEquals(1, count(connection, "select count(*) from tracking.notifications where kind = 'school_post_hidden'"
+                    + " and recipient_id = ?", world.lea()));
+
+            // Le professeur publie puis masque lui-même : il ne se prévient pas.
+            var own = SchoolStore.postWall(connection, world.school(), world.teacher(), "teacher", "Pas de cours lundi",
+                    UUID.randomUUID());
+            SchoolStore.hideWall(connection, world.school(), own.row().id(), world.teacher());
+            assertEquals(0, count(connection, "select count(*) from tracking.notifications where kind = 'school_post_hidden'"
+                    + " and recipient_id = ?", world.teacher()));
+        });
+    }
+
+    @Test
+    void lePrincipalVoitSesDemandesDAdhésionÀTraiter() throws Exception {
+        rolledBack(connection -> {
+            World world = world(connection);
+            assertEquals(0, SchoolStore.pendingRequests(connection, world.principal()));
+            UUID tom = UUID.randomUUID();
+            person(connection, tom, "Tom Keller", "learner");
+            identity(connection, "identity.school_request_created", member(world.school(), tom, "learner"),
+                    world.school(), tom, tom);
+            assertEquals(1, SchoolStore.pendingRequests(connection, world.principal()));
+            assertEquals(0, SchoolStore.pendingRequests(connection, world.teacher()), "Seulement le principal");
+            identity(connection, "identity.school_suspended", school(world.school()), world.school(), null, null);
+            assertEquals(0, SchoolStore.pendingRequests(connection, world.principal()), "École suspendue : rien à traiter");
+        });
+    }
+
+    @Test
     void leFilEtLesMessagesEntreÉlèvesGardentRejeuDébitEtLecture() throws Exception {
         rolledBack(connection -> {
             World world = world(connection);

@@ -149,10 +149,9 @@ final class PushRules {
      *   <li>{@code learning.contract_proposed} : proposition de l'équipe qui attend l'élève (pending_learner) ; proposition
      *   de l'élève qui attend son professeur référent, ou l'administration s'il n'en a pas (pending_teacher, hors contrat
      *   soumis par le système, qui a déjà son avis) ;</li>
-     *   <li>{@code identity.school_request_created} : le principal de l'école (demande d'adhésion) ;</li>
-     *   <li>{@code learning.practice_recommended}, {@code learning.film_recommended} : l'élève (série d'exercices ou
-     *   séquence du Ciné-club proposée, catégorie « path » masquable).</li>
+     *   <li>{@code identity.school_request_created} : le principal de l'école (demande d'adhésion).</li>
      * </ul>
+     * Séries d'exercices et séquences du Ciné-club proposées : avis depuis EVO-146 ({@link EventNotices}).
      * Jamais à l'auteur de l'action.
      */
     static List<Todo> todo(TrackingSync.Event event, NotificationFeed.Contacts contacts, String learnerName) {
@@ -170,7 +169,8 @@ final class PushRules {
                                 : "Un élève demande à rejoindre votre école",
                         "Ouvrez les demandes de l’école pour l’accepter ou la refuser.", "/espace/ecole?onglet=demandes"));
             }
-            case "learning.practice_recommended", "learning.film_recommended" -> recommendation(event.type(), data, learner);
+            // EVO-146 : séries d'exercices et séquences du Ciné-club proposées ont désormais un avis (EventNotices),
+            // envoyé sur l'appareil comme tout avis : plus d'annonce sans avis ici.
             default -> todo(event.type(), data);
         };
         if (actor == null || todos.isEmpty()) return todos;
@@ -203,28 +203,6 @@ final class PushRules {
                     "/espace/contrats"));
         }
         return List.of(new Todo(null, true, null, proposer, "todo_contracts", title, body, "/espace/contrats"));
-    }
-
-    private static List<Todo> recommendation(String type, JsonNode data, UUID learner) {
-        if (data == null || learner == null) return List.of();
-        String who = switch (data.path("recommendedByRole").asText("")) {
-            case "teacher" -> "Votre professeur";
-            case "reviewer" -> "Votre correcteur";
-            default -> ExchangeRules.TEAM_NAME;
-        };
-        if ("learning.practice_recommended".equals(type)) {
-            String level = data.path("levelCode").asText("");
-            boolean known = level.matches("[ABC][12]");
-            return List.of(new Todo(learner, false, "path_recommended", who + " vous propose une série d’exercices",
-                    known ? "Niveau " + level + " : retrouvez-la dans l’espace exercices." : "Retrouvez-la dans l’espace exercices.",
-                    known ? "/espace/exercices/" + level.toLowerCase(java.util.Locale.ROOT) : "/espace/exercices"));
-        }
-        String film = data.path("filmId").asText("");
-        String sequence = data.path("sequenceId").asText("");
-        boolean direct = film.matches("[A-Za-z0-9._-]{1,80}") && sequence.matches("[A-Za-z0-9._-]{1,80}");
-        return List.of(new Todo(learner, false, "path_recommended", who + " vous propose une séquence du Ciné-club",
-                "Regardez-la puis répondez à ses questions, pour aller plus loin.",
-                direct ? "/espace/cine/" + film + "/" + sequence : "/espace/bibliotheque?vue=cine"));
     }
 
     /**
@@ -297,36 +275,43 @@ final class PushRules {
     static Todo attention(UUID recipient, String kind, int count) {
         if (recipient == null || count <= 0 || kind == null) return null;
         boolean one = count == 1;
+        // Genre de la file écrit en entier (EVO-146 : relevé par infra/ci/check-notifications.mjs), puis titre, texte, lien.
         String[] text = switch (kind) {
-            case "corrections" -> new String[] {one ? "Nouvelle remise à corriger" : count + " nouvelles remises à corriger",
+            case "corrections" -> new String[] {"todo_corrections", one ? "Nouvelle remise à corriger"
+                    : count + " nouvelles remises à corriger",
                     "Copies, missions ou répétitions orales : ouvrez vos corrections.", "/espace/corrections"};
-            case "certification_grading" -> new String[] {one ? "Copie d’examen de passage à corriger"
-                    : count + " copies d’examen de passage à corriger",
+            case "certification_grading" -> new String[] {"todo_certification_grading", one
+                    ? "Copie d’examen de passage à corriger" : count + " copies d’examen de passage à corriger",
                     "Vous en êtes le correcteur indépendant : ouvrez les corrections.", "/espace/corrections?onglet=certification"};
-            case "reports" -> new String[] {one ? "Nouveau signalement à traiter" : count + " nouveaux signalements à traiter",
+            case "reports" -> new String[] {"todo_reports", one ? "Nouveau signalement à traiter"
+                    : count + " nouveaux signalements à traiter",
                     "Ouvrez les signalements pour les prendre en charge.", "/espace/signalements"};
-            case "tests" -> new String[] {one ? "Nouveau retour de test à lire" : count + " nouveaux retours de test à lire",
+            case "tests" -> new String[] {"todo_tests", one ? "Nouveau retour de test à lire"
+                    : count + " nouveaux retours de test à lire",
                     "Retours des testeurs ou avis sur les modules : ouvrez la recette.", "/espace/tests?onglet=retours"};
-            case "feedback" -> new String[] {one ? "Nouvel avis à traiter" : count + " nouveaux avis à traiter",
+            case "feedback" -> new String[] {"todo_feedback", one ? "Nouvel avis à traiter" : count + " nouveaux avis à traiter",
                     "Ouvrez la boîte de réception des avis pour répondre.", FeedbackRules.BOX_LINK};
-            case "feedback_low" -> new String[] {one ? "Contenu mal noté à revoir" : count + " contenus mal notés à revoir",
+            case "feedback_low" -> new String[] {"todo_feedback_low", one ? "Contenu mal noté à revoir"
+                    : count + " contenus mal notés à revoir",
                     "Sa note moyenne passe sous le seuil d’alerte : ouvrez « Contenus à revoir ».", "/espace/avis?onglet=contenus"};
-            case "deletions" -> new String[] {one ? "Suppression de compte en attente" : count + " suppressions de compte en attente",
+            case "deletions" -> new String[] {"todo_deletions", one ? "Suppression de compte en attente"
+                    : count + " suppressions de compte en attente",
                     "Des élèves sont à confier, ou la suppression doit être reprise.", "/espace/utilisateurs?onglet=suppressions"};
-            case "minors" -> new String[] {one ? "Élève de moins de 15 ans sans suiveur"
+            case "minors" -> new String[] {"todo_minors", one ? "Élève de moins de 15 ans sans suiveur"
                     : count + " élèves de moins de 15 ans sans suiveur",
                     "Sans suiveur accepté, le compte sera supprimé dans moins de 7 jours.", "/espace/utilisateurs?onglet=mineurs"};
-            case "identity_checks" -> new String[] {one ? "Pièce d’identité à vérifier" : count + " pièces d’identité à vérifier",
+            case "identity_checks" -> new String[] {"todo_identity_checks", one ? "Pièce d’identité à vérifier"
+                    : count + " pièces d’identité à vérifier",
                     "Un suiveur attend la vérification de sa pièce d’identité.", "/espace/utilisateurs?onglet=identites"};
-            case "language_certificates" -> new String[] {one ? "Certificat de langue à vérifier"
+            case "language_certificates" -> new String[] {"todo_language_certificates", one ? "Certificat de langue à vérifier"
                     : count + " certificats de langue à vérifier",
                     "Un professeur attend la vérification de son certificat.", "/espace/utilisateurs?onglet=certificats"};
-            case "teacher_applications" -> new String[] {one ? "Nouvelle demande pour devenir professeur"
-                    : count + " nouvelles demandes pour devenir professeur",
+            case "teacher_applications" -> new String[] {"todo_teacher_applications", one
+                    ? "Nouvelle demande pour devenir professeur" : count + " nouvelles demandes pour devenir professeur",
                     "Ouvrez les demandes pour l’accepter ou la refuser.", "/espace/utilisateurs?onglet=demandes"};
             default -> null;
         };
-        return text == null ? null : new Todo(recipient, false, "todo_" + kind, text[0], text[1], text[2]);
+        return text == null ? null : new Todo(recipient, false, text[0], text[1], text[2], text[3]);
     }
 
     // --- EVO-135 : présence et regroupement ---------------------------------------------------------------------------

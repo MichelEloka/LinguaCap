@@ -690,6 +690,8 @@ class SchoolStore {
             }
         }
         own(connection, author, JournalRules.WALL_POSTED, null, null, school, false);
+        // EVO-146 : chaque membre de l'école est prévenu (avis, vignette, appareil), sans le texte de la publication.
+        WallNotices.posted(connection, row);
         return new Posted<>(row, false);
     }
 
@@ -726,6 +728,8 @@ class SchoolStore {
                 update tracking.wall_posts set hidden_at = clock_timestamp(), hidden_by = ? where id = ? and hidden_at is null
                 """, actor, post);
         own(connection, actor, JournalRules.WALL_HIDDEN, null, row.authorId(), school, false);
+        // EVO-146 : avis de la publication retirés ; l'auteur est prévenu.
+        WallNotices.hidden(connection, row, actor);
         return wallPost(connection, post);
     }
 
@@ -928,6 +932,21 @@ class SchoolStore {
                 left join tracking.peer_reads r on r.reader_id = p.recipient_id and r.other_id = p.sender_id
                 where p.recipient_id = ? and p.sent_at > coalesce(r.read_until, '-infinity'::timestamptz)
                 """, me);
+    }
+
+    int pendingRequests(UUID principal) {
+        return read("count school requests", connection -> pendingRequests(connection, principal));
+    }
+
+    /**
+     * EVO-146 : demandes d'adhésion en attente dans l'école active dont l'appelant est le principal (« À traiter »
+     * school_requests, annoncé sur l'appareil à la création de la demande).
+     */
+    static int pendingRequests(Connection connection, UUID principal) throws SQLException {
+        return count(connection, """
+                select count(*) from tracking.school_members m join tracking.schools s on s.id = m.school_id
+                where s.principal_id = ? and s.status = 'active' and m.status = 'pending'
+                """, principal);
     }
 
     PeerRow peerMessage(UUID id) {

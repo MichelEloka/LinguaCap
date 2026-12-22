@@ -47,6 +47,7 @@ public class SchoolResource {
     @Inject ExchangeStore exchanges;
     @Inject TrackingSync sync;
     @Inject LearningProgress learning;
+    @Inject Pushes pushes;
 
     /**
      * Journal de l'école : actions de ses professeurs sur les élèves de l'école et événements de l'école, plus récents
@@ -131,6 +132,8 @@ public class SchoolResource {
         UUID clientId = ExchangeRules.clientId(request.clientId());
         Caller caller = directory.caller();
         SchoolStore.Posted<WallRow> posted = schools.postWall(view.school().id(), caller.id(), view.role(), text, clientId);
+        // EVO-146 : les avis de la publication partent aussitôt sur les appareils des membres hors connexion.
+        if (!posted.replay() && pushes != null) pushes.dispatch(ExchangeStore.PUSH_WAIT);
         WallPost post = post(caller, view, posted.row(), exchanges.people(List.of(caller.id())));
         return Response.status(posted.replay() ? Response.Status.OK : Response.Status.CREATED).entity(post).build();
     }

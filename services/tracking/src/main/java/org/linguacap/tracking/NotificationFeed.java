@@ -143,6 +143,21 @@ class NotificationFeed {
         default List<UUID> schoolLearners(UUID schoolId) {
             return List.of();
         }
+
+        /** EVO-146 : nom d'une école (projection des écoles), ou null s'il est inconnu. */
+        default String schoolName(UUID schoolId) {
+            return null;
+        }
+
+        /** EVO-146 : principal d'une école, ou null s'il est inconnu. */
+        default UUID principal(UUID schoolId) {
+            return null;
+        }
+
+        /** EVO-146 : membres actifs d'une école (principal, professeurs, élèves) ; vide s'ils sont inconnus. */
+        default List<UUID> schoolMembers(UUID schoolId) {
+            return List.of();
+        }
     }
 
     /** Équipe d'un élève tirée des événements d'Identités : professeur référent, correcteur désigné, suiveurs actifs. */
@@ -614,8 +629,10 @@ class NotificationFeed {
     static Event event(JsonNode envelope) {
         UUID id = UUID.fromString(envelope.path("eventId").asText());
         UUID learnerId = envelope.hasNonNull("learnerId") ? UUID.fromString(envelope.path("learnerId").asText()) : null;
+        // Auteur de l'enveloppe (EVO-146) : jamais destinataire des avis qui le lisent (ClassNotices, EventNotices).
         return new Event(id, envelope.path("type").asText(), OffsetDateTime.parse(envelope.path("occurredAt").asText()),
-                learnerId, envelope.path("data"), uuid(envelope.path("subject").path("id")));
+                learnerId, envelope.path("data"), uuid(envelope.path("subject").path("id")),
+                uuid(envelope.path("actor").path("id")));
     }
 
     /** Équipe d'un élève d'après les événements d'Identités : activation, professeur référent, correcteur désigné. */
@@ -749,6 +766,42 @@ class NotificationFeed {
         }
 
         @Override
+        public String schoolName(UUID schoolId) {
+            if (schoolId == null) return null;
+            try (var query = connection.prepareStatement("select name from tracking.schools where id = ?")) {
+                query.setObject(1, schoolId);
+                try (var rows = query.executeQuery()) {
+                    return rows.next() ? rows.getString(1) : null;
+                }
+            } catch (SQLException error) {
+                throw new IllegalStateException(error);
+            }
+        }
+
+        @Override
+        public UUID principal(UUID schoolId) {
+            if (schoolId == null) return null;
+            try (var query = connection.prepareStatement("select principal_id from tracking.schools where id = ?")) {
+                query.setObject(1, schoolId);
+                try (var rows = query.executeQuery()) {
+                    return rows.next() ? rows.getObject(1, UUID.class) : null;
+                }
+            } catch (SQLException error) {
+                throw new IllegalStateException(error);
+            }
+        }
+
+        @Override
+        public List<UUID> schoolMembers(UUID schoolId) {
+            if (schoolId == null) return List.of();
+            try {
+                return SchoolStore.activeMembers(connection, schoolId).stream().map(SchoolRules.MemberRow::profileId).toList();
+            } catch (SQLException error) {
+                throw new IllegalStateException(error);
+            }
+        }
+
+        @Override
         public String level(UUID enrollmentId) {
             if (enrollmentId == null) return null;
             try (var query = connection.prepareStatement("select level_code from tracking.goals where enrollment_id = ?")) {
@@ -850,6 +903,16 @@ class NotificationFeed {
      * Un avis n'est jamais adressé à l'auteur de l'action ({@code actorId}).
      */
     static List<Avis> avis(Event event, Contacts contacts, Lookup lookup) {
+        List<Avis> avis = new ArrayList<>(known(event, contacts, lookup));
+        // EVO-146 : avis des événements qui n'en avaient pas encore ; un seul par destinataire (l'avis existant l'emporte).
+        for (Avis extra : EventNotices.avis(event, contacts, lookup)) {
+            if (avis.stream().noneMatch(item -> extra.recipientId().equals(item.recipientId()))) avis.add(extra);
+        }
+        return avis;
+    }
+
+    /** Avis d'un événement selon les règles établies avant EVO-146 (voir {@link #avis}). */
+    private static List<Avis> known(Event event, Contacts contacts, Lookup lookup) {
         if (TESTER_GRANTED.equals(event.type())) return testerGranted(event);
         if (event.type().startsWith(INVITED_ACCOUNT)) return invitedAccount(event);
         if (event.type().startsWith(IDENTITY_CHECK)) return identityCheck(event);
@@ -1923,7 +1986,12 @@ class NotificationFeed {
     private static void planning(List<Avis> avis, UUID learner, JsonNode data, Contacts contacts, Lookup lookup, String what) {
         UUID actor = actor(data);
         if (actor == null) return;
-        String kind = "planning_" + what;
+        // Genre écrit en entier (EVO-146 : relevé par infra/ci/check-notifications.mjs).
+        String kind = switch (what) {
+            case "updated" -> "planning_updated";
+            case "paused" -> "planning_paused";
+            default -> "planning_resumed";
+        };
         String resume = date(data.path("resumeDate"));
         if (actor.equals(learner)) {
             if (contacts.teacherId() == null) return;
@@ -1970,7 +2038,7 @@ class NotificationFeed {
         boolean accepted = "accepted".equals(decision);
         if (learnerProposed) {
             boolean byTeacher = decidedBy.equals(contacts.teacherId());
-            avis.add(new Avis(learner, "contract_" + decision, accepted ? "Votre proposition de contrat a été acceptée"
+            avis.add(new Avis(learner, accepted ? "contract_accepted" : "contract_rejected", accepted ? "Votre proposition de contrat a été acceptée"
                     : "Votre proposition de contrat a été refusée",
                     accepted ? (byTeacher ? "Votre professeur l’a acceptée" : "L’équipe LinguaKlar l’a acceptée")
                             + " : votre planning suit désormais ces conditions."
@@ -1983,7 +2051,7 @@ class NotificationFeed {
         if (proposer == null) return;
         String name = lookup.name(learner);
         String who = name == null ? "Votre élève" : name;
-        avis.add(new Avis(proposer, "contract_" + decision, who + (accepted ? " a accepté" : " a refusé")
+        avis.add(new Avis(proposer, accepted ? "contract_accepted" : "contract_rejected", who + (accepted ? " a accepté" : " a refusé")
                 + " votre proposition de contrat", accepted ? "Son planning suit désormais ces conditions."
                 : "Consultez sa fiche : une contre-proposition vous attend peut-être.", "/espace/eleves/" + learner, learner));
     }
