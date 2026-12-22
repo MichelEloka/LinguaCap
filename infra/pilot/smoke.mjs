@@ -7834,6 +7834,8 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     overview.schedule.replayDays], ['A1', ['monday', 'wednesday', 'friday'], '19:00', 15, 7], 'Calendrier du niveau de l’élève');
   await api('/live/linguaklar', teacher.token, { status: 403 });
   const plain140 = await createStaff('lk-140-admin', 'admin');
+  // Le compte « chef » de la recette ne l'est que le temps d'une section : rang rendu ici, retiré après l'export.
+  v7Chief(true);
   assert.equal((await api('/live/linguaklar/admin', plain140.token, { status: 403 })).message,
     'Programmer les quiz LinguaKlar demande le droit « Quiz LinguaKlar ».');
   assert.ok((await api('/live/linguaklar/admin', chief.token)).levels.includes('A1'), 'Chef administrateur : droit d’office');
@@ -7909,6 +7911,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.ok(cleoExport.includes('"gameInvitations"') && cleoExport.includes('"channel":"app"'), 'Export : invitation reçue');
   const chiefExport = JSON.stringify(await exported140(chief.token));
   assert.ok(chiefExport.includes(`Quiz du soir ${suffix}`), 'Export : quiz LinguaKlar programmés par le compte');
+  v7Chief(false);
 
   localSql(local.container, `delete from tracking.push_subscriptions where endpoint like 'https://fcm.googleapis.com/fcm/send/recette-140-%';
     delete from tracking.push_queue where recipient_id in ('${ana.id}', '${ben.id}', '${cleo.id}');`);
