@@ -952,6 +952,39 @@
       "expected": "Le panneau « Signaler un problème » s’ouvre sur ce message ; après l’envoi, « Signalement envoyé » s’affiche avec son numéro."
     },
     {
+      "id": "teacher.messages.groupe-classe",
+      "area": "messages",
+      "title": "Créer un groupe avec mes élèves",
+      "where": "/espace/messages",
+      "steps": [
+        "Dans « Messages », cliquer « Nouveau groupe ».",
+        "Choisir des élèves (ou des membres de votre école) et créer le groupe.",
+        "Écrire un premier message."
+      ],
+      "expected": "Les élèves reçoivent le groupe et le message ; dans une école, « Groupe de l’école » limite les membres à l’école."
+    },
+    {
+      "id": "teacher.messages.groupe-membres",
+      "area": "messages",
+      "title": "Gérer les membres d’un groupe",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir un de vos groupes, puis « Infos du groupe ».",
+        "Nommer un administrateur, retirer un membre, ajouter des membres, changer le nom ou l’image."
+      ],
+      "expected": "Chaque changement apparaît dans le fil du groupe (« Vous avez retiré … ») ; seuls le propriétaire et les administrateurs gèrent le groupe."
+    },
+    {
+      "id": "teacher.messages.reactions-reponses",
+      "area": "messages",
+      "title": "Réagir, répondre, joindre un fichier",
+      "where": "/espace/messages",
+      "steps": [
+        "Dans le fil d’un élève, réagir à un message par un émoji, répondre à un message précis, joindre un PDF."
+      ],
+      "expected": "L’élève voit la réaction, la citation (cliquable) et le fichier, qu’il peut télécharger."
+    },
+    {
       "id": "teacher.questions.liste",
       "area": "questions",
       "title": "Lire et filtrer les questions des élèves",
