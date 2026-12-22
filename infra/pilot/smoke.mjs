@@ -5845,6 +5845,41 @@ const v6School = async (principal, label) => {
     + 'masquable, journal de l’école sans les traitements.');
 }
 
+// --- Notifications push hors connexion (EVO-135) ---------------------------------------------------------------------
+// Présence : le battement dit si la personne se sert de l'appli (`active`) ; tant qu'elle s'en sert, rien ne part sur
+// ses appareils. Un « À traiter » sans avis (compte invité à valider) entre dans la file des administrateurs qui ont un
+// appareil, à l'import des événements : en file, ou déjà annoncé (rafale enregistrée) si l'envoi est configuré.
+{
+  await put('/presence', learnerToken, { online: true, active: true }, 204);
+  const activeAt = () => localQuery(local.container, `select coalesce(active_at::text, '') from tracking.presence
+    where user_id = '${learner.id}';`);
+  const first = activeAt();
+  assert.ok(first, 'Activité notée par le battement « active »');
+  await put('/presence', learnerToken, { online: true, active: false }, 204);
+  assert.equal(activeAt(), first, 'Battement sans activité : la dernière activité ne bouge pas');
+  await put('/presence', learnerToken, { online: true }, 204);
+  assert.notEqual(activeAt(), '', 'Interface antérieure : un battement « online » vaut activité');
+
+  const p256dh = 'B' + 'A'.repeat(86);
+  localSql(local.container, `insert into tracking.push_subscriptions (user_id, endpoint, p256dh, auth)
+    values ('${admin.id}', 'https://fcm.googleapis.com/fcm/send/recette-135-${suffix}', '${p256dh}', '${'A'.repeat(22)}')
+    on conflict (endpoint) do nothing;
+    update tracking.presence set active_at = null where user_id = '${admin.id}';`);
+  const pushEmail = `eleve-push-${suffix}@example.org`;
+  await post('/invitations', teacher.token, { email: pushEmail, displayName: 'Élève push', role: 'learner' }, 201);
+  await followInvitation(pushEmail);
+  await runJob('notifications');
+  const announced = Number(localQuery(local.container, `select
+    (select count(*) from tracking.push_queue where recipient_id = '${admin.id}' and kind = 'todo_signups')
+    + (select count(*) from tracking.push_bursts where user_id = '${admin.id}');`));
+  assert.ok(announced >= 1, '« À traiter » de l’administration annoncé sur son appareil');
+  const pushReview = await invitedSignup(pushEmail);
+  await post(`/admin/signups/${pushReview.id}/approve`, admin.token, {});
+  localSql(local.container, `delete from tracking.push_subscriptions where user_id = '${admin.id}'
+    and endpoint like 'https://fcm.googleapis.com/fcm/send/recette-135-%';`);
+  console.log('Recette EVO-135 réussie · battement « active », « À traiter » sans avis annoncé sur l’appareil.');
+}
+
 // --- Certificats et professeurs certifiés (EVO-108 à EVO-111, contrat 1.37.0) ------------------------------------------
 // Professeurs créés en base avec le délai de 30 jours (createStaff). Droits certificates.grade et certificates.verify :
 // chef administrateur par défaut (rang posé en base le temps d'un bloc), délégués à l'administrateur de la recette puis

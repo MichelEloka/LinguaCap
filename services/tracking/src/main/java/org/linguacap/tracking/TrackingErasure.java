@@ -155,6 +155,9 @@ public class TrackingErasure {
                 "delete from tracking.push_subscriptions where user_id = ?", userId));
         counts.put("tracking.presence", update(connection,
                 "delete from tracking.presence where user_id = ?", userId));
+        // EVO-135 : rafale en cours de ses notifications push (derniers titres annoncés).
+        counts.put("tracking.push_bursts", update(connection,
+                "delete from tracking.push_bursts where user_id = ?", userId));
         counts.put("tracking.push_queue", update(connection, """
                 delete from tracking.push_queue where recipient_id = ?
                     or message_id in (select id from tracking.encouragements where learner_id = ? or author_id = ?)

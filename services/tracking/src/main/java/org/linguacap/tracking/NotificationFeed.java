@@ -515,6 +515,10 @@ class NotificationFeed {
                     if (event.occurredAt().isBefore(since)) continue;
                     List<Avis> avis = avis(event, contacts(connection, event.learnerId()), lookup);
                     created += insert(connection, event.id(), avis);
+                    // EVO-135 : « À traiter » sans avis (inscription, compte invité, demande de suivi) annoncé sur l'appareil.
+                    if (event.occurredAt().isAfter(OffsetDateTime.now().minus(PushRules.WINDOW))) {
+                        Pushes.queueTodo(connection, PushRules.todo(event.type(), event.data()));
+                    }
                 }
                 try (var update = connection.prepareStatement("""
                         update tracking.notification_cursors

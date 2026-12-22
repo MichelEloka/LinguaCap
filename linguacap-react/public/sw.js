@@ -178,7 +178,8 @@ self.addEventListener('push', (event) => {
       badge: '/icons/badge-96.png',
       lang: 'fr',
       tag,
-      renotify: Boolean(tag),
+      // EVO-135 : un envoi de la même rafale remplace la notification sans sonner de nouveau (renotify: false).
+      renotify: Boolean(tag) && data.renotify !== false,
       silent: false,
       vibrate: [120, 60, 120],
       timestamp: Date.now(),

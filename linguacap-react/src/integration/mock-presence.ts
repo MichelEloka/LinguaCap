@@ -14,7 +14,8 @@ import { activeFollowerPairs } from './mock-followers';
 
 const EXPIRY_MS = 150_000;
 /** Compte → dernier battement (ms) ; absent ou trop ancien : hors ligne. */
-interface PresenceData { seen: Record<string, number>; offline: string[] }
+/** EVO-135 : active, compte → dernier battement où la personne se servait de l'appli (absent d'un état plus ancien). */
+interface PresenceData { seen: Record<string, number>; offline: string[]; active?: Record<string, number> }
 
 const seed = (): PresenceData => {
   const now = Date.now();
@@ -54,6 +55,8 @@ export const routes: Route[] = [
     store.seen[actor.id] = Date.now();
     store.offline = store.offline.filter((id) => id !== actor.id);
     if (!online) store.offline.push(actor.id);
+    // EVO-135 : activité dans l'appli (absente : vaut online), comme PresenceResource.
+    if (online && body.active !== false) (store.active ??= {})[actor.id] = Date.now();
     return { status: 204, body: null };
   }],
   ['GET', /^\/presence$/, ({ actor }: Context) => {

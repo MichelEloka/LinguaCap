@@ -1222,6 +1222,20 @@
       "expected": "« « <Catégorie> » est masquée. » s’affiche et le réglage reste après rechargement ; la réactivation affiche « « <Catégorie> » s’affichera dans vos notifications. » ; « Toujours affichés » rappelle que les éléments à traiter restent visibles."
     },
     {
+      "id": "common.notifications.push-hors-connexion",
+      "area": "notifications",
+      "title": "Notifications sur l’appareil quand on n’utilise pas LinguaKlar",
+      "where": "/espace/profil?onglet=notifications",
+      "steps": [
+        "Activer « Notifications sur cet appareil » dans Mon profil › Notifications.",
+        "Laisser LinguaKlar ouvert sans y toucher 2 minutes (ou le fermer), puis faire envoyer à ce compte un message, une réponse à une question, un avis (contrat, planning, correction…) ou, pour l’administration, un compte invité à valider.",
+        "Recommencer en utilisant LinguaKlar pendant l’envoi, puis faire envoyer plusieurs avis à quelques secondes d’intervalle.",
+        "Toucher la notification reçue."
+      ],
+      "expected": "Hors utilisation, chaque avis, rappel, message ou « À traiter » arrive sur l’appareil ; pendant l’utilisation, rien n’arrive (la cloche suffit). Des envois rapprochés ne font qu’une notification « N nouvelles notifications » qui se met à jour sans sonner. Une catégorie masquée dans « Avis de la cloche » ne part pas. Toucher la notification ouvre le bon écran.",
+      "condition": "Notifications autorisées sur l’appareil ; envoi configuré"
+    },
+    {
       "id": "common.profil.page-et-onglets",
       "area": "profil",
       "title": "Page « Mon profil » : carte d’identité et onglets",

@@ -6776,7 +6776,7 @@
       "put": {
         "operationId": "beatPresence",
         "summary": "Signaler que LinguaKarl est ouvert (depuis 1.28.0)",
-        "description": "Battement de l’interface toutes les 50 s tant que l’application est ouverte ; { online: false } quand elle passe en arrière-plan sur téléphone ou se ferme. Une bascule envoie le signal « presence » aux contacts.",
+        "description": "Battement de l’interface toutes les 50 s tant que l’application est ouverte ; { online: false } quand elle passe en arrière-plan sur téléphone ou se ferme. Une bascule envoie le signal « presence » aux contacts. EVO-135 : { online, active } ; active dit si la personne se sert de l’appli, pour ne pas doubler la cloche d’une notification push.",
         "requestBody": {
           "required": true,
           "content": {
@@ -37763,6 +37763,10 @@
           "online": {
             "type": "boolean",
             "description": "true (défaut) : l’application est ouverte ; false : elle passe en arrière-plan ou se ferme."
+          },
+          "active": {
+            "type": "boolean",
+            "description": "EVO-135 : la personne se sert de LinguaKlar (page visible, activité depuis moins de 2 minutes). Absent : vaut online. Un compte ouvert et actif ne reçoit aucune notification push (la cloche suffit) ; inactif depuis 2 minutes ou parti, il reçoit tous ses avis, rappels et messages sur ses appareils, regroupés en rafale (des envois à moins de 2 minutes l’un de l’autre ne font qu’une notification, résumée et remplacée sans sonner)."
           }
         }
       },

@@ -11661,5 +11661,13 @@
  "Le suivi de votre professeur et de votre école": "Support from your teacher and your school",
  "Bienvenue dans « {0} » ! Choisissez le mot de passe qui protégera votre espace : {1}.": "Welcome to “{0}”! Choose the password that will protect your space: {1}.",
  "Aucune invitation n’a ouvert ce compte.": "No invitation opened this account.",
- "Les comptes invités par un professeur, une école, un élève ou un testeur attendent toujours votre validation.": "Accounts invited by a teacher, a school, a learner or a tester always await your approval."
+ "Les comptes invités par un professeur, une école, un élève ou un testeur attendent toujours votre validation.": "Accounts invited by a teacher, a school, a learner or a tester always await your approval.",
+ "Nouvelle demande d’inscription à examiner": "New sign-up request to review",
+ "Ouvrez les demandes d’inscription pour la valider ou la refuser.": "Open the sign-up requests to approve or refuse it.",
+ "Nouveau compte invité à valider": "New invited account to approve",
+ "Un compte invité attend votre décision dans les demandes d’inscription.": "An invited account is awaiting your decision in the sign-up requests.",
+ "Nouvelle demande de suivi": "New support request",
+ "Un élève vous demande de l’accompagner : répondez depuis vos demandes.": "A learner is asking you to support them: reply from your requests.",
+ "Recevez vos rappels, vos avis, vos messages et ce qui vous attend dès que vous n’utilisez plus LinguaKlar (appli fermée ou 2 minutes sans activité).": "Get your reminders, notifications, messages and pending tasks as soon as you stop using LinguaKlar (app closed or 2 minutes without activity).",
+ "Activées : quand vous n’utilisez pas LinguaKlar, les catégories affichées dans « Avis de la cloche », vos messages et ce qui vous attend arrivent ici ; des notifications rapprochées sont regroupées.": "On: when you are not using LinguaKlar, the categories shown in “Bell notifications”, your messages and your pending tasks arrive here; notifications close together are grouped."
 }
