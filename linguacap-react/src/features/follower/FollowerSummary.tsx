@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft, Award, CalendarClock, CalendarDays, Check, ClipboardCheck, Eye, EyeOff, Flag, GraduationCap, ListChecks, Lock, LogOut, MessageCircle,
-  RefreshCw, Target, Timer, TrendingUp,
+  MessageSquareQuote, RefreshCw, Target, Timer, TrendingUp, Video,
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { Avatar, Bars, Card, Drawer, ProgressRing, SkeletonCard, Timeline, useToast, type TimelineEntry } from '../../design/kit';
@@ -21,6 +21,8 @@ import {
 import { competenceLabels, formatMinutes, levelLabel, type TargetCertificate } from '../../integration/v2';
 import { useLiveSignal, useLiveTick } from '../../integration/live';
 import { StreakChip } from '../streak/streak-ui';
+import { meetingDay } from '../../integration/meetings';
+import '../meetings/meetings.css';
 import { CertificateGoalLine } from '../../components/CertificateEquivalences';
 import { capitalize } from '../pilot/learner-calendar';
 import { errorText, firstNameOf, plural, sinceMoment } from '../exchanges/common';
@@ -153,6 +155,8 @@ export function FollowerSummary({ token, profile, learnerId, link, backToList = 
         <CompetencesCard view={view} />
         <MockCard view={view} />
         <MilestonesCard view={view} />
+        {/* EVO-137 : rencontres en visio avec le professeur (élève de moins de 15 ans). */}
+        {view.meetings && <MeetingsCard meetings={view.meetings} />}
       </div>
 
       <footer className="fl-summary-foot">
@@ -324,6 +328,24 @@ function MockCard({ view }: { view: FollowerView }) {
           </ul>
         </>
       ) : <p className="fl-muted">Aucun examen blanc pour l’instant : ils entraînent aux épreuves des certificats.</p>}
+    </Card>
+  );
+}
+
+/** Rencontres en visio avec le professeur : nombre, date de la dernière et dernier compte rendu (EVO-137). */
+function MeetingsCard({ meetings }: { meetings: NonNullable<FollowerView['meetings']> }) {
+  return (
+    <Card title="Rencontres" icon={<Video size={18} />} className="fl-meetings" action={<span className="fl-count">{meetings.held}</span>}
+      description="Rencontres en visio avec son professeur">
+      <div className="mt-follow">
+        <p className="fl-muted">{meetings.held
+          ? `${plural(meetings.held, 'rencontre tenue', 'rencontres tenues')}${meetings.lastHeldAt ? ` · dernière le ${meetingDay(meetings.lastHeldAt)}` : ''}`
+          : 'Aucune rencontre tenue pour l’instant.'}</p>
+        {meetings.lastReport && (
+          <blockquote className="mt-report"><MessageSquareQuote size={15} aria-hidden="true" />
+            <p><strong>Compte rendu{meetings.lastReportAt ? ` du ${meetingDay(meetings.lastReportAt)}` : ''} : </strong>{meetings.lastReport}</p></blockquote>
+        )}
+      </div>
     </Card>
   );
 }

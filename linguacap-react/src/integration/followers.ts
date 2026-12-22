@@ -181,7 +181,13 @@ export interface FollowerView {
   freshness: { syncedAt: string | null } | null;
   /** Série de jours prévus tenus d'affilée (EVO-066, contrat 1.20.0) ; null d'un service antérieur. */
   streak: { current: number; best: number } | null;
+  /**
+   * Rencontres en ligne avec le professeur (EVO-137), pour le suiveur d'un élève de moins de 15 ans seulement : nombre de
+   * rencontres tenues, date de la dernière, dernier compte rendu et sa date ; null sinon (ou d'un service antérieur).
+   */
+  meetings: FollowMeetings | null;
 }
+export interface FollowMeetings { held: number; lastHeldAt: string | null; lastReport: string | null; lastReportAt: string | null }
 
 export const followStatusLabels: Record<FollowStatus, { label: string; tone: 'green' | 'amber' | 'neutral' | 'blue' }> = {
   on_track: { label: 'À jour', tone: 'green' },
@@ -293,6 +299,8 @@ export function parseFollowerView(raw: unknown): FollowerView {
     thread: { unread: count(thread.unread), lastMessageAt: textOrNull(thread.lastMessageAt) },
     freshness: isObject(data.freshness) ? { syncedAt: textOrNull(data.freshness.syncedAt) } : null,
     streak: isObject(data.streak) ? { current: count(data.streak.current), best: count(data.streak.best) } : null,
+    meetings: isObject(data.meetings) ? { held: count(data.meetings.held), lastHeldAt: textOrNull(data.meetings.lastHeldAt),
+      lastReport: textOrNull(data.meetings.lastReport), lastReportAt: textOrNull(data.meetings.lastReportAt) } : null,
   };
 }
 
@@ -303,11 +311,12 @@ export const followerSees = [
   'Ses séances en retard et la date de la prochaine échéance',
   'Ses pourcentages moyens par compétence et le résultat de ses examens blancs',
   'Ses étapes franchies et le nom de son professeur',
+  'Pour un élève de moins de 15 ans : ses rencontres en visio avec son professeur et leur dernier compte rendu',
   'Votre fil de messages avec l’élève',
 ] as const;
 export const followerNeverSees = [
   'Ses réponses, ses copies, ses textes et ses enregistrements',
-  'Les notes et commentaires de ses professeurs',
+  'Les notes et commentaires de ses professeurs (sauf le compte rendu des rencontres d’un élève de moins de 15 ans)',
   'Ses échanges avec son professeur, son correcteur ou l’équipe LinguaKlar',
   'Ses autres suiveurs et leurs messages',
   'Son contrat, son carnet de mots, son adresse',
@@ -319,10 +328,11 @@ export const learnerFollowerSees = [
   'Vos séances en retard et votre prochaine échéance',
   'Vos pourcentages par compétence et vos résultats aux examens blancs',
   'Vos étapes franchies et le nom de votre professeur',
+  'Si vous avez moins de 15 ans : vos rencontres en visio avec votre professeur et leur dernier compte rendu',
 ] as const;
 export const learnerFollowerNeverSees = [
   'Vos réponses, vos copies, vos textes et vos enregistrements',
-  'Les notes et commentaires de vos professeurs',
+  'Les notes et commentaires de vos professeurs (sauf, avant 15 ans, le compte rendu de vos rencontres)',
   'Vos échanges avec votre professeur, votre correcteur ou l’équipe LinguaKlar',
   'Vos autres suiveurs et leurs messages',
   'Votre contrat, votre carnet de mots, votre adresse',

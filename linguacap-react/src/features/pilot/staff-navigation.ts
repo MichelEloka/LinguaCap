@@ -1,5 +1,5 @@
 import {
-  Bell, BookOpen, ClipboardCheck, FileSignature, Flag, FolderOpen, HelpCircle, History, LayoutGrid, LibraryBig, Mail, Megaphone, MessageSquareHeart, MessagesSquare, School, TrendingUp, UserRoundCog, Users,
+  Bell, BookOpen, Video, ClipboardCheck, FileSignature, Flag, FolderOpen, HelpCircle, History, LayoutGrid, LibraryBig, Mail, Megaphone, MessageSquareHeart, MessagesSquare, School, TrendingUp, UserRoundCog, Users,
   type LucideIcon,
 } from 'lucide-react';
 import { canEditCatalogue, type Profile } from '../../integration/api';
@@ -48,6 +48,8 @@ export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
     items.push(
       // Pastilles (contrats, corrections, messages, questions) alimentées par le résumé des notifications.
       { path: '/espace/contrats', label: 'Contrats', icon: FileSignature },
+      // EVO-137 : rencontres en visio du professeur avec ses élèves (l'administration les lit dans la fiche d'un élève).
+      ...(admin ? [] : [{ path: '/espace/rencontres', label: 'Rencontres', icon: Video }]),
       { path: '/espace/alertes', label: 'Alertes', icon: Bell },
       { path: '/espace/invitations', label: 'Invitations', icon: Mail },
     );

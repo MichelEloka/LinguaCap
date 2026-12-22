@@ -15,6 +15,7 @@ import { Link } from 'react-router-dom';
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Award, BarChart3, CalendarCheck, ClipboardCheck, Clock, Layers, ListChecks, Minus, Target, Timer,
 } from 'lucide-react';
+import { MeetingStatsCard } from '../meetings/MeetingPages';
 import { PageHeading } from '../../components/ui';
 import { Bars, Card, ProgressRing, Segmented, SkeletonCard } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -126,6 +127,8 @@ export function LearnerStatsView({ token, learnerId = null }: { token: string; l
         <ExerciseTypes practice={sources.practice} grades={sources.grades} today={stats?.today ?? null} />
         <Exams stats={stats} />
         <Cards cards={sources.cards} self={self} />
+        {/* EVO-137 : régularité des rencontres en visio avec le professeur (facultative, élève accompagné). */}
+        <MeetingStatsCard token={token} learnerId={learnerId ?? undefined} />
       </div>
       {stats?.syncedAt && (
         <p className="st-freshness">Temps et séances actualisés le {dayLong.format(new Date(stats.syncedAt))} à {new Date(stats.syncedAt)

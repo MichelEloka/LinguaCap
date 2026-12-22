@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartLine, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, UserPlus, UserRound, Users, MonitorSmartphone } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartLine, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, UserPlus, UserRound, Users, MonitorSmartphone, Video } from 'lucide-react';
 import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
 import { signInHead } from '../../seo/app-heads';
@@ -57,6 +57,8 @@ const learnerLinks = [
   { path: '/espace/exercices', label: 'Exercices', icon: Dumbbell },
   { path: '/espace/cartes', label: 'Mes cartes', icon: Layers },
   { path: '/espace/contrat', label: 'Mon contrat', icon: Handshake },
+  // EVO-137 : rencontres en visio avec le professeur (sous « Plus » sur mobile).
+  { path: '/espace/rencontres', label: 'Mes rencontres', icon: Video },
   { path: '/espace/resultats', label: 'Mes résultats', icon: ChartNoAxesCombined },
   // EVO-130 : statistiques (temps de travail, régularité, réussite, progression), sous « Plus » sur mobile.
   { path: '/espace/statistiques', label: 'Mes statistiques', icon: ChartLine },
@@ -588,7 +590,8 @@ export function ConnectedPage() {
     // Trois embranchements : élève, suiveur (jamais StaffPilot ni ses liens), personnel. « Tests » (EVO-058) ferme la
     // liste pour un testeur ou l'administration, après les quatre liens de la barre du bas.
     const links = withTestsLink(withLiveQuizLink(withClassesLink(withSchoolLink(profile.role === 'learner'
-      ? withGamesLink(withDirectoryLink(learnerLinks, profile), profile)
+      // EVO-137 : « Mes rencontres » pour l'élève accompagné seulement (les rencontres se font avec son professeur référent).
+      ? withGamesLink(withDirectoryLink(learnerLinks.filter((link) => link.path !== '/espace/rencontres' || profile.teacherId), profile), profile)
       : profile.role === 'follower' ? followerLinks
       : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' })), profile), profile), profile), profile);
     // Logo de l'école (EVO-098), pour un membre actif seulement.

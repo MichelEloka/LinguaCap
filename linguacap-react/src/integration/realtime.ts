@@ -20,7 +20,9 @@ export const realtimeKinds = ['notifications', 'messages', 'questions', 'learner
   'followers', 'cards', 'results', 'catalogue', 'resources', 'presence', 'feedback', 'school', 'peers', 'typing', 'groups',
   // Lot A (EVO-120) : classes et leurs membres. Lot C (EVO-122) : partie de quiz en direct dans une classe ou une école.
   // Lot B (EVO-121) : manches, records et défis du joueur, de l'auteur d'un défi et de ses participants.
-  'classes', 'live', 'games'] as const;
+  'classes', 'live', 'games',
+  // EVO-137 : séries et rencontres en ligne de l'élève et de son professeur.
+  'meetings'] as const;
 export type RealtimeKind = (typeof realtimeKinds)[number];
 
 export interface RealtimeSignal {
