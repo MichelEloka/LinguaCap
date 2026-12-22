@@ -18,6 +18,7 @@ import {
   DateTile, JoinLink, MeetingPlanner, ReportDialog, ServiceLabel, slotText, useLearnerMeetings,
 } from './meeting-parts';
 import { MeetingInvite, MeetingsPanel, MeetingStatsLine } from './MeetingsPanel';
+import { CalendarLink } from '../calendar/CalendarLink';
 
 // --- « Plus tard » ---------------------------------------------------------------------------------------------------------
 
@@ -44,7 +45,8 @@ export const nextMeeting = (data: LearnerMeetings | undefined) => data?.upcoming
 export function LearnerMeetingsPage({ token }: { token: string }) {
   return (
     <div className="ld-page lc-enter">
-      <PageHeading title="Mes rencontres" description="Vos rencontres en visio avec votre professeur : recommandées, au moins une par semaine de préférence. Heures de Paris." />
+      <PageHeading title="Mes rencontres" description="Vos rencontres en visio avec votre professeur : recommandées, au moins une par semaine de préférence. Heures de Paris."
+        action={<CalendarLink />} />
       <MeetingsPanel token={token} />
     </div>
   );
@@ -164,7 +166,8 @@ export function TeacherMeetingsPage({ token }: { token: string }) {
   const [planFor, setPlanFor] = useState<MeetingAgendaItem | null>(null);
   const [report, setReport] = useState<AgendaMeeting | null>(null);
   const data = live.data;
-  const heading = <PageHeading title="Rencontres" description="Vos rencontres en visio avec vos élèves : recommandées, au moins une par semaine de préférence. Heures de Paris." />;
+  const heading = <PageHeading title="Rencontres" description="Vos rencontres en visio avec vos élèves : recommandées, au moins une par semaine de préférence. Heures de Paris."
+    action={<CalendarLink view="semaine" />} />;
   if (!data) {
     return (
       <div className="staff-page">{heading}

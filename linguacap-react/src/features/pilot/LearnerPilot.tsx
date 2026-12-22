@@ -49,6 +49,8 @@ const SchoolPage = lazy(() => import('../school/SchoolPage').then((module) => ({
 const StatsPage = lazy(() => import('../stats/StatsPage').then((module) => ({ default: module.StatsPage })));
 // EVO-137 : « Mes rencontres » (rencontres en visio avec le professeur référent).
 const LearnerMeetingsPage = lazy(() => import('../meetings/MeetingPages').then((module) => ({ default: module.LearnerMeetingsPage })));
+// EVO-153 : « Mon calendrier » (séances, rencontres, quiz, défis et échéances).
+const CalendarPage = lazy(() => import('../calendar/CalendarPage').then((module) => ({ default: module.CalendarPage })));
 // Lot A (EVO-120) : « Mes classes » et page d'une classe.
 const ClassesPage = lazy(() => import('../classes/ClassesPage').then((module) => ({ default: module.ClassesPage })));
 const ClassPage = lazy(() => import('../classes/ClassPage').then((module) => ({ default: module.ClassPage })));
@@ -153,6 +155,7 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       <Route path="resultats" element={<LearnerDashboard token={token} name={name} view="results" profile={profile} />} />
       <Route path="statistiques" element={lazyPage(<StatsPage token={token} />)} />
       <Route path="rencontres" element={guarded(lazyPage(<LearnerMeetingsPage token={token} />))} />
+      {profile && <Route path="calendrier" element={guarded(lazyPage(<CalendarPage token={token} profile={profile} />))} />}
       {/* Lot C (EVO-122) : quiz en direct (rejoindre, jouer). */}
       <Route path="quiz/rejoindre" element={lazyPage(<LiveJoinPage token={token} />)} />
       <Route path="quiz/jouer/:gameId" element={lazyPage(<LivePlayerScreen token={token} />)} />

@@ -9,7 +9,8 @@
  * Données d'exemple : Yanis Benali a des rencontres chaque semaine avec M. Weber (trois passées, dont une avec compte
  * rendu et une absence ; les suivantes à venir, lien Google Meet de la série) ; Awa Diallo propose des rencontres à
  * M. Weber (en attente de sa réponse) ; Nora Lefèvre, contrat signé, n'a encore aucune rencontre (invitation). Bandeau du
- * professeur (EVO-143) : Awa, Léa et Nora n'ont aucune rencontre prévue dans les sept jours.
+ * professeur (EVO-143) : Awa, Léa et Nora n'ont aucune rencontre prévue dans les sept jours. Calendrier (EVO-153) : les
+ * rencontres d'une période et les rencontres régulières annoncées au-delà des huit semaines.
  */
 import {
   conflict, extensionState, forbidden, IDS, invalid, newId, notFound, readable, state as mockState, userById, UUID,
@@ -18,8 +19,9 @@ import {
 import { notify } from './mock-exchanges';
 import {
   addParisDays, checkMeetingLink, LINK_REFUSAL, meetingMoment, meetingServiceOf, parisInstant, parisParts, parisToday,
-  rhythmText, type LearnerMeetings, type Meeting, type MeetingAgenda, type MeetingFrequency, type MeetingParty, type MeetingPlanState,
-  type MeetingSeries, type MeetingsToPlan, type MeetingStatus, type MeetingTerms, type MeetingToPlan,
+  rhythmText, type CalendarMeeting, type LearnerMeetings, type Meeting, type MeetingAgenda, type MeetingCalendar, type MeetingFrequency,
+  type MeetingParty, type MeetingPlanState, type MeetingSeries, type MeetingsToPlan, type MeetingStatus, type MeetingTerms,
+  type MeetingToPlan, type ProjectedMeeting,
 } from './meetings';
 
 interface TermsRec { firstAt: string | null; frequency: MeetingFrequency; weekday: number | null; time: string | null; durationMinutes: number }
@@ -392,6 +394,93 @@ function toPlan({ actor }: Context): MeetingsToPlan {
   return { learners, accompanied: referred.length, days: PLAN_AHEAD_DAYS, until: iso(until), now: iso(now) };
 }
 
+// --- Calendrier (EVO-153) ------------------------------------------------------------------------------------------------------
+
+const CALENDAR_MAX_DAYS = 62;
+const CALENDAR_MAX_PROJECTED = 10;
+const CALENDAR_RANGE_REFUSAL = 'Indiquez la période du calendrier : from et to, au format AAAA-MM-JJ.';
+const daysBetween = (from: string, to: string) =>
+  Math.round((new Date(`${to}T12:00:00Z`).getTime() - new Date(`${from}T12:00:00Z`).getTime()) / DAY);
+
+function calendarDay(value: string | null) {
+  const date = value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00Z`) : null;
+  if (!date || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) throw invalid(CALENDAR_RANGE_REFUSAL);
+  return value as string;
+}
+
+/** Rencontres régulières pas encore créées d'une série en cours, dans la période (MeetingRules.projected). */
+function projections(series: SeriesRec, withName: string | null, from: string, to: string): ProjectedMeeting[] {
+  const terms = series.terms;
+  if (series.status !== 'active' || !terms || terms.frequency === 'once' || !series.nextDate || !terms.time) return [];
+  const step = STEPS[terms.frequency];
+  let day = series.nextDate;
+  if (day < from) day = addParisDays(day, Math.ceil(daysBetween(day, from) / step) * step);
+  const items: ProjectedMeeting[] = [];
+  for (; day <= to && items.length < CALENDAR_MAX_PROJECTED; day = addParisDays(day, step)) {
+    const startsAt = at(day, terms.time);
+    const start = new Date(startsAt).getTime();
+    if (start <= nowMs()) continue;
+    items.push({
+      seriesId: series.id, learnerId: series.learnerId, teacherId: series.teacherId, withName, startsAt,
+      endsAt: iso(start + terms.durationMinutes * 60_000), durationMinutes: terms.durationMinutes,
+    });
+  }
+  return items;
+}
+
+/**
+ * EVO-153 : rencontres d'une période (jours de Paris inclus, 62 jours au plus), tous états, de l'élève ou du professeur
+ * (élèves dont il est le référent), et rencontres régulières annoncées au-delà des huit semaines.
+ */
+function calendar({ actor, query }: Context): MeetingCalendar {
+  if (actor.role !== 'learner' && actor.role !== 'teacher') throw forbidden('Le calendrier des rencontres est réservé aux élèves et aux professeurs.');
+  const from = calendarDay(query.get('from'));
+  const to = calendarDay(query.get('to'));
+  if (to < from) throw invalid('La fin de la période précède son début.');
+  if (daysBetween(from, to) + 1 > CALENDAR_MAX_DAYS) throw invalid('Le calendrier se lit par périodes de 62 jours au plus.');
+  const state = data();
+  const start = new Date(at(from, '00:00')).getTime();
+  const end = new Date(at(addParisDays(to, 1), '00:00')).getTime();
+  const inRange = (meeting: MeetingRec) => {
+    const time = new Date(meeting.startsAt).getTime();
+    return time >= start && time < end;
+  };
+  const byStart = (a: MeetingRec, b: MeetingRec) => a.startsAt.localeCompare(b.startsAt);
+  let meetings: CalendarMeeting[];
+  let projected: ProjectedMeeting[];
+  if (actor.role === 'learner') {
+    const viewer = viewerOf(actor, actor.id);
+    reconcile(state, viewer.learner);
+    const live = liveOf(state, actor.id);
+    const teacherName = actor.teacherId ? userById(actor.teacherId)?.displayName ?? null : null;
+    meetings = state.meetings.filter((meeting) => meeting.learnerId === actor.id && inRange(meeting)).sort(byStart).map((meeting) => ({
+      learnerId: meeting.learnerId, teacherId: meeting.teacherId, withName: meeting.teacherId === actor.teacherId ? teacherName : null,
+      meeting: meetingView(meeting, live && meeting.seriesId === live.id ? live : undefined, viewer.party),
+    }));
+    projected = live && live.teacherId === actor.teacherId ? projections(live, teacherName, from, to) : [];
+  } else {
+    const referred = mockState().users.filter((user) => user.role === 'learner' && user.teacherId === actor.id);
+    for (const series of state.series.filter((item) => item.teacherId === actor.id && item.status !== 'stopped')) {
+      const learner = userById(series.learnerId);
+      if (learner) reconcile(state, learner);
+    }
+    const names = new Map(referred.map((learner) => [learner.id, learner.displayName]));
+    const lives = new Map(referred.map((learner) => [learner.id, liveOf(state, learner.id)]));
+    meetings = state.meetings.filter((meeting) => meeting.teacherId === actor.id && names.has(meeting.learnerId) && inRange(meeting))
+      .sort(byStart).map((meeting) => {
+        const live = lives.get(meeting.learnerId);
+        return {
+          learnerId: meeting.learnerId, teacherId: meeting.teacherId, withName: names.get(meeting.learnerId) ?? null,
+          meeting: meetingView(meeting, live && live.id === meeting.seriesId && live.teacherId === actor.id ? live : undefined, 'teacher'),
+        };
+      });
+    projected = [...lives.values()].flatMap((live) => (live && live.teacherId === actor.id
+      ? projections(live, names.get(live.learnerId) ?? null, from, to) : []))
+      .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
+  }
+  return { from, to, zone: 'Europe/Paris', meetings, projected, now: iso(nowMs()) };
+}
+
 function propose({ actor, body }: Context) {
   const learnerId = typeof body.learnerId === 'string' && body.learnerId ? body.learnerId : actor.id;
   if (actor.role !== 'learner' && learnerId === actor.id) throw invalid('Précisez l’élève consulté (learnerId).');
@@ -572,6 +661,7 @@ export const routes: Route[] = [
   ['GET', /^\/learning\/meetings$/, read],
   ['GET', /^\/learning\/meetings\/agenda$/, agenda],
   ['GET', /^\/learning\/meetings\/to-plan$/, toPlan],
+  ['GET', /^\/learning\/meetings\/calendar$/, calendar],
   ['POST', /^\/learning\/meetings\/series$/, propose],
   ['POST', new RegExp(`^/learning/meetings/series/${UUID}/accept$`), accept],
   ['POST', new RegExp(`^/learning/meetings/series/${UUID}/withdraw$`), withdraw],

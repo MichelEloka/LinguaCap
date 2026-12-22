@@ -53,6 +53,15 @@ export interface MeetingToPlan { learnerId: string; learnerName: string; state: 
 /** EVO-143 : élèves du professeur sans rencontre en visio prévue dans les sept prochains jours (heure de Paris). */
 export interface MeetingsToPlan { learners: MeetingToPlan[]; accompanied: number; days: number; until: string; now: string }
 
+/** EVO-153 : rencontre du calendrier ; withName : l'autre partie (professeur référent actuel, ou l'élève vu du professeur). */
+export interface CalendarMeeting { learnerId: string; teacherId: string; withName: string | null; meeting: Meeting }
+/** EVO-153 : rencontre régulière à venir d'une série en cours, pas encore créée (au-delà des huit semaines), sans lien. */
+export interface ProjectedMeeting {
+  seriesId: string; learnerId: string; teacherId: string; withName: string | null; startsAt: string; endsAt: string; durationMinutes: number;
+}
+/** EVO-153 : rencontres d'une période (jours de Paris, from et to inclus, 62 jours au plus). */
+export interface MeetingCalendar { from: string; to: string; zone: string; meetings: CalendarMeeting[]; projected: ProjectedMeeting[]; now: string }
+
 export interface MeetingProposalRequest {
   learnerId?: string; firstDate?: string | null; firstTime?: string | null; frequency: MeetingFrequency; weekday?: number | null;
   time?: string | null; durationMinutes: number; link?: string | null; note?: string | null;
@@ -214,6 +223,9 @@ export const meetingsApi = {
   agenda: (token: string) => requestApi<MeetingAgenda>('/learning/meetings/agenda', token),
   /** EVO-143 : bandeau permanent de l'accueil du professeur. */
   toPlan: (token: string) => requestApi<MeetingsToPlan>('/learning/meetings/to-plan', token),
+  /** EVO-153 : calendrier de l'élève ou du professeur, d'une période de jours de Paris (62 jours au plus). */
+  calendar: (token: string, from: string, to: string) =>
+    requestApi<MeetingCalendar>(`/learning/meetings/calendar?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, token),
   propose: (token: string, body: MeetingProposalRequest) =>
     requestApi<LearnerMeetings>('/learning/meetings/series', token, { method: 'POST', body }),
   series: (token: string, seriesId: string, action: SeriesAction, body: SeriesBody = {}) => seriesAction(token, seriesId, action, body),

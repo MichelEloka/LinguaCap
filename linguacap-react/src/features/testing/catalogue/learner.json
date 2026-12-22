@@ -120,6 +120,10 @@
     {
       "id": "rencontres",
       "title": "Mes rencontres"
+    },
+    {
+      "id": "calendrier",
+      "title": "Mon calendrier"
     }
   ],
   "features": [
@@ -5351,6 +5355,100 @@
       "expected": "La carte indique les semaines avec une rencontre sur les huit dernières, le nombre de rencontres tenues, la dernière et la prochaine rencontre.",
       "condition": "élève suivi par un professeur, au moins une rencontre",
       "only": "suivi"
+    },
+    {
+      "id": "learner.calendrier.vues",
+      "area": "calendrier",
+      "title": "Ouvrir mon calendrier et changer de vue",
+      "where": "/espace/calendrier",
+      "steps": [
+        "Ouvrir « Mon calendrier » dans le menu.",
+        "Passer par les vues « Jour », « Semaine », « Mois » et « Liste ».",
+        "Avancer et reculer avec les flèches, puis revenir avec « Aujourd’hui » ; choisir un jour dans le petit mois."
+      ],
+      "expected": "La semaine s’ouvre par défaut (la liste sur téléphone). On y voit au même endroit les séances du planning, les examens blancs, les quiz LinguaKlar du niveau (lundi, mercredi et vendredi à 19 h), les quiz en direct ouverts, les défis en cours et les échéances, chacun avec sa couleur et son icône. Les heures sont celles de Paris. Le jour d’aujourd’hui est repéré, avec la ligne de l’heure dans les vues jour et semaine. Lisible en thème clair et sombre."
+    },
+    {
+      "id": "learner.calendrier.fiche",
+      "area": "calendrier",
+      "title": "Ouvrir la fiche d’un événement",
+      "where": "/espace/calendrier",
+      "steps": [
+        "Cliquer une séance, puis un quiz LinguaKlar, puis un défi.",
+        "Lire la fiche et utiliser son bouton d’action."
+      ],
+      "expected": "La fiche donne le type, l’état (à venir, en cours, faite, en retard…), la date et l’heure de Paris, les détails utiles et une action : « Ouvrir la séance », « Rejoindre le quiz », « Relever le défi », « Voir mon planning »… L’action mène à l’écran habituel ; le calendrier ne remplace aucun écran."
+    },
+    {
+      "id": "learner.calendrier.rencontres",
+      "area": "calendrier",
+      "title": "Voir mes rencontres en visio dans le calendrier",
+      "where": "/espace/calendrier",
+      "steps": [
+        "Ouvrir la semaine d’une rencontre prévue et cliquer la rencontre.",
+        "Avancer de trois mois en vue « Mois ».",
+        "Revenir quelques semaines en arrière."
+      ],
+      "expected": "Une rencontre prévue montre le nom du professeur, la durée, le service de visio et « Rejoindre la rencontre ». Au-delà de huit semaines, les rencontres régulières sont annoncées en pointillés (« Rencontre régulière », sans lien). Les rencontres passées gardent leur état (tenue, absence, annulée). La carte « Rencontres en visio » rappelle le rythme et mène à « Mes rencontres ».",
+      "condition": "élève suivi par un professeur, rencontres régulières en cours",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.calendrier.legende",
+      "area": "calendrier",
+      "title": "Masquer un type d’événement",
+      "where": "/espace/calendrier",
+      "steps": [
+        "Cliquer « Quiz LinguaKlar » dans la légende, puis recharger la page.",
+        "Cliquer à nouveau pour le réafficher."
+      ],
+      "expected": "Les quiz LinguaKlar disparaissent du calendrier et la pastille paraît éteinte ; le choix reste après le rechargement, sur ce navigateur. Chaque pastille donne le nombre d’événements de la période."
+    },
+    {
+      "id": "learner.calendrier.clavier",
+      "area": "calendrier",
+      "title": "Utiliser le calendrier au clavier",
+      "where": "/espace/calendrier?vue=mois",
+      "steps": [
+        "Avec la touche Tab, aller dans la grille du mois ; se déplacer avec les flèches, Début et Fin, Page précédente et suivante.",
+        "Appuyer sur Entrée sur un jour.",
+        "Essayer les raccourcis t, n, p, j, s, m et l."
+      ],
+      "expected": "Le jour sélectionné est bien visible et annoncé avec son nombre d’événements ; Entrée ouvre la journée. « t » revient à aujourd’hui, « n » et « p » changent de période, « j », « s », « m » et « l » changent de vue ; les raccourcis sont rappelés à côté du calendrier."
+    },
+    {
+      "id": "learner.calendrier.telephone",
+      "area": "calendrier",
+      "title": "Consulter mon calendrier sur téléphone",
+      "where": "/espace/calendrier",
+      "steps": [
+        "Ouvrir le calendrier sur un téléphone.",
+        "Passer en vue « Mois » et toucher un jour."
+      ],
+      "expected": "La liste s’ouvre par défaut, jour par jour. En vue « Mois », chaque jour montre des points de couleur et la liste du jour touché s’affiche sous la grille. Rien ne déborde de l’écran."
+    },
+    {
+      "id": "learner.calendrier.liens",
+      "area": "calendrier",
+      "title": "Ouvrir le calendrier depuis le planning et les rencontres",
+      "where": "/espace/planning",
+      "steps": [
+        "Dans « Mon planning », cliquer « Voir le calendrier ».",
+        "Dans « Mes rencontres », cliquer « Voir le calendrier »."
+      ],
+      "expected": "Le premier ouvre le calendrier en vue « Mois », le second dans la vue habituelle ; les deux écrans d’origine restent inchangés."
+    },
+    {
+      "id": "learner.calendrier.echeance-suiveur",
+      "area": "calendrier",
+      "title": "Voir l’échéance du suiveur dans le calendrier",
+      "where": "/espace/calendrier",
+      "steps": [
+        "Avec un compte de moins de 15 ans sans suiveur accepté, ouvrir le calendrier.",
+        "Cliquer l’échéance « Dernier jour pour qu’un suiveur accepte »."
+      ],
+      "expected": "L’échéance est placée le dernier jour du délai, avec un signe d’alerte ; sa fiche explique la règle et propose « Inviter un suiveur ». Elle disparaît dès qu’un suiveur a accepté.",
+      "condition": "élève de moins de 15 ans sans suiveur accepté"
     }
   ]
 }
