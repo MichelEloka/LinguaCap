@@ -48,6 +48,9 @@ const ClassesPage = lazy(() => import('../classes/ClassesPage').then((module) =>
 const ClassPage = lazy(() => import('../classes/ClassPage').then((module) => ({ default: module.ClassPage })));
 // Lot C (EVO-122, EVO-126) : quiz en direct du professeur (bibliothèque, éditeur, écran de l'animateur).
 const LiveQuizRoutes = lazy(() => import('../live-quiz/LiveQuizPage').then((module) => ({ default: module.LiveQuizRoutes })));
+// Lot B (EVO-121) : défis lancés à une classe ou à l'école, classements des jeux (professeur).
+const ChallengesPage = lazy(() => import('../games/ChallengesPage').then((module) => ({ default: module.ChallengesPage })));
+const BoardsPage = lazy(() => import('../games/BoardsPage').then((module) => ({ default: module.BoardsPage })));
 
 export type { TrackingAlert, TrackingSummary } from './staff-kit';
 export { goalStatusNames } from './staff-kit';
@@ -178,6 +181,10 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {educator && <Route path="classes/:classId" element={lazyPage(<ClassPage token={token} profile={profile} />)} />}
         {/* Lot C (EVO-122, EVO-126) : quiz en direct et quiz partagés de l'école. */}
         {profile.role === 'teacher' && <Route path="quiz/*" element={lazyPage(<LiveQuizRoutes token={token} profile={profile} />)} />}
+        {/* Lot B (EVO-121) : défis et classements des jeux, atteints depuis « Mon école » et la page d'une classe. */}
+        {profile.role === 'teacher' && <Route path="jeux/defis" element={lazyPage(<ChallengesPage token={token} teacher />)} />}
+        {profile.role === 'teacher' && <Route path="jeux/classements" element={lazyPage(<BoardsPage token={token} teacher />)} />}
+        {profile.role === 'teacher' && <Route path="jeux" element={<Navigate to="/espace/jeux/defis" replace />} />}
         <Route path="mes-retours" element={lazyPage(<MyFeedbackPage token={token} role={profile.role} />)} />
         {admin && <Route path="avis" element={lazyPage(<FeedbackAdminPage token={token} />)} />}
         <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />

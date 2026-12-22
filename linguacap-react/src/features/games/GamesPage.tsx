@@ -1,0 +1,103 @@
+/**
+ * Accueil des jeux (/espace/jeux, lot B) : Mot mystère du jour, jeux de mémoire (Paires, Der/die/das chrono, Phrase en
+ * désordre) et jeux des cartes du jour (Associer, Écrire le mot, Écoute, Contre-la-montre, joués dans « Mes cartes »),
+ * chacun avec son record et le meilleur score de la semaine ; défis reçus et envoyés ; classements. Relu au signal
+ * temps réel `games` et après chaque partie.
+ */
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Brain, Grid3x3, Headphones, Keyboard, Layers, Medal, Puzzle, Shuffle, Swords, Timer, Trophy, Zap, type LucideIcon } from 'lucide-react';
+import { PageHeading } from '../../components/ui';
+import { Callout, SkeletonCard } from '../../design/kit';
+import { useLive } from '../../integration/live';
+import { errorText } from '../cards/cards-data';
+import {
+  fetchGames, gameHref, gameLabels, gamesChangedEvent, scoreText, type GameId, type GamesOverview, type GameSummary,
+} from '../../integration/games';
+import { JoinQuizCard } from '../live-quiz/JoinPage';
+import './games.css';
+
+const icons: Record<GameId, LucideIcon> = {
+  memory: Brain, articles: Timer, sentence: Shuffle, mystery: Grid3x3, match: Puzzle, typing: Keyboard, listening: Headphones, speed: Zap,
+};
+const memoryGames: GameId[] = ['memory', 'articles', 'sentence'];
+const cardGames: GameId[] = ['match', 'typing', 'listening', 'speed'];
+
+function GameCard({ summary }: { summary: GameSummary }) {
+  const Icon = icons[summary.game];
+  const info = gameLabels[summary.game];
+  return (
+    <article className={`gm-card${summary.available ? '' : ' is-off'}`} aria-labelledby={`gm-card-${summary.game}`}>
+      <div className="gm-card-head">
+        <span className="gm-card-icon" aria-hidden="true"><Icon size={20} /></span>
+        <h3 id={`gm-card-${summary.game}`}>{info.label}</h3>
+      </div>
+      <div className="gm-section">
+        <p>{info.description}</p>
+        <ul className="gm-card-stats" aria-label={`Scores : ${info.label}`}>
+          <li><Trophy size={13} aria-hidden="true" /> Record : {summary.best ? scoreText(summary.best.score) : '—'}</li>
+          <li>Semaine : {summary.weekBest ? scoreText(summary.weekBest.score) : '—'}</li>
+          {summary.todayPlayed > 0 && <li>{summary.todayPlayed} partie{summary.todayPlayed > 1 ? 's' : ''} aujourd’hui</li>}
+        </ul>
+      </div>
+      <div className="gm-card-actions">
+        {summary.available
+          ? <Link className="btn btn-primary btn-sm" to={gameHref(summary.game)} aria-label={`Jouer : ${info.label}`}>Jouer</Link>
+          : <p className="gm-card-reason">{summary.reason}</p>}
+      </div>
+    </article>
+  );
+}
+
+export function GamesPage({ token }: { token: string }) {
+  const live = useLive<GamesOverview>('games:overview', () => fetchGames(token), { kinds: ['games'] });
+  useEffect(() => {
+    const reload = () => { void live.reload(); };
+    window.addEventListener(gamesChangedEvent, reload);
+    return () => window.removeEventListener(gamesChangedEvent, reload);
+  }, [live]);
+  const overview = live.data;
+  const byGame = new Map(overview?.games.map((summary) => [summary.game, summary]) ?? []);
+  const mystery = overview?.mystery;
+
+  return (
+    <div className="gm-page lc-enter">
+      <PageHeading eyebrow="Jouer pour retenir" title="Jeux"
+        description="Des parties courtes avec les mots de vos cours : battez votre record, grimpez au classement de votre école et lancez des défis à vos camarades." />
+      {live.loading ? <SkeletonCard lines={5} label="Chargement des jeux…" /> : !overview ? (
+        <div role="alert"><Callout tone="warning" title="Jeux indisponibles"><p>{live.error ? errorText(live.error) : 'Réessayez dans un instant.'}</p></Callout></div>
+      ) : (
+        <>
+          <section className="gm-hero" aria-labelledby="gm-mystery-hero">
+            <div>
+              <h2 id="gm-mystery-hero">{gameLabels.mystery.label}</h2>
+              <p>{mystery?.done ? (mystery.solved ? `Trouvé en ${mystery.tries} essai${mystery.tries > 1 ? 's' : ''} : revenez demain pour un nouveau mot.` : 'Pas trouvé aujourd’hui : un nouveau mot vous attend demain.')
+                : mystery?.tries ? `Partie en cours : ${mystery.tries} essai${mystery.tries > 1 ? 's' : ''} sur 6.` : 'Le même mot pour toute l’école : six essais pour le trouver.'}</p>
+            </div>
+            <span className="gm-hero-tiles" aria-hidden="true">{['W', 'O', 'R', 'T'].map((letter, index) => <span key={letter} className={index < 2 ? 'is-correct' : ''}>{letter}</span>)}</span>
+            <Link className="btn btn-primary" to={gameHref('mystery')}>{mystery?.done ? 'Voir le mot du jour' : 'Jouer au mot mystère'}</Link>
+          </section>
+
+          <div className="gm-strip">
+            <Link className="btn btn-outline" to="/espace/jeux/defis"><Swords size={17} aria-hidden="true" /> Défis
+              {overview.challenges.received ? ` · ${overview.challenges.received} à relever` : ''}</Link>
+            <Link className="btn btn-outline" to="/espace/jeux/classements"><Medal size={17} aria-hidden="true" /> Classements</Link>
+          </div>
+
+          {/* Quiz en direct (EVO-122) : rejoindre la partie lancée par le professeur, par son code. */}
+          <JoinQuizCard token={token} />
+
+          <section className="gm-section" aria-labelledby="gm-memory-games">
+            <h2 id="gm-memory-games">Jeux de mémoire</h2>
+            <div className="gm-grid">{memoryGames.map((game) => byGame.get(game) && <GameCard key={game} summary={byGame.get(game) as GameSummary} />)}</div>
+          </section>
+          <section className="gm-section" aria-labelledby="gm-card-games">
+            <h2 id="gm-card-games"><Layers size={18} aria-hidden="true" /> Avec vos cartes du jour</h2>
+            <p className="gm-muted">Ces jeux révisent aussi vos cartes : ils se jouent dans « Mes cartes », avec un score et un record.</p>
+            <div className="gm-grid">{cardGames.map((game) => byGame.get(game) && <GameCard key={game} summary={byGame.get(game) as GameSummary} />)}</div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

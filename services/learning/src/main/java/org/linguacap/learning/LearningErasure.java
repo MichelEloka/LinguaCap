@@ -113,6 +113,8 @@ public class LearningErasure {
                 update(connection, "delete from learning.practice_recommendations where learner_id = ?", userId));
         counts.put("course_recommendations",
                 update(connection, "delete from learning.course_recommendations where learner_id = ?", userId));
+        // Lot B (EVO-121, EVO-123) : manches, records, défis et participations, mot mystère personnel (E).
+        counts.putAll(GameStore.erase(connection, userId));
         // --- Élève : textes vidés, chiffres gardés.
         counts.put("activity_progress", update(connection, """
                 update learning.activity_progress set state = '{}'::jsonb
@@ -217,6 +219,8 @@ public class LearningErasure {
         // EVO-126 : modifications faites par la personne (ressources personnelles et d'école).
         section(connection, data, truncated, "teacherResourceRevisions",
                 "select * from learning.teacher_resource_revisions where edited_by = ? order by edited_at desc", userId);
+        // Lot B (EVO-121, EVO-123) : manches (sans corrigé), records, défis lancés et reçus, mot mystère personnel.
+        for (var entry : GameStore.EXPORTS.entrySet()) section(connection, data, truncated, entry.getKey(), entry.getValue(), userId);
         data.set("truncated", truncated);
         return data;
     }

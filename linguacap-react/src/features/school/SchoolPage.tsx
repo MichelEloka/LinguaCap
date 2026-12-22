@@ -31,6 +31,7 @@ import { ClassmatesPanel, RankingPanel } from './school-ranking';
 import { PeersPanel } from './school-peers';
 import { LeaveCard, TeacherMembers, TeacherPresentation, TeacherRequests, TeacherSettings } from './school-teacher';
 import { WallPanel } from './school-wall';
+import { GamesLinks } from '../games/GamesLinks';
 import './school.css';
 
 const signatureOf = (school: { id: string; status?: string; role?: string; color: string; logoUrl: string | null; name: string } | null) => (
@@ -194,6 +195,7 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
             {tab === 'reglages' && <TeacherSettings token={token} school={school} onChange={change} />}
             {tab === 'fil' && <WallPanel token={token} school={school} />}
             {tab === 'classement' && <RankingPanel token={token} school={school} learner={false} />}
+            {tab === 'classement' && <GamesLinks schoolId={school.id} teacher />}
             {tab === 'journal' && journal}
           </>
         ) : (
@@ -203,6 +205,7 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
             )}
             {tab === 'camarades' && <ClassmatesPanel token={token} school={school} onWrite={(learnerId) => choose('messages', { eleve: learnerId })} />}
             {tab === 'classement' && <RankingPanel token={token} school={school} learner />}
+            {tab === 'classement' && <GamesLinks schoolId={school.id} teacher={false} />}
             {tab === 'fil' && <WallPanel token={token} school={school} />}
             {tab === 'messages' && (
               <PeersPanel token={token} school={school} selected={peer}

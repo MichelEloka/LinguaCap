@@ -99,8 +99,11 @@ export interface CardsSummary {
   streakDays: number;
 }
 
-/** GET /learning/cards : jour du pilote, compteurs et cartes à présenter, dans l'ordre (étapes, révisions, nouvelles). */
-export interface CardsDeck { day: string; summary: CardsSummary; cards: ReviewCard[] }
+/**
+ * GET /learning/cards : jour du pilote, compteurs et cartes à présenter, dans l'ordre (étapes, révisions, nouvelles).
+ * `session` (EVO-124) : séance minutée de « Mes cartes » (sans `limit`), null sans durée réglée.
+ */
+export interface CardsDeck { day: string; summary: CardsSummary; cards: ReviewCard[]; session?: { minutes: number; cards: number } | null }
 
 export interface CardReviewRequest {
   grade: CardGrade;
@@ -122,7 +125,21 @@ export interface CardsLevelProgress { levelCode: LevelCode | null; total: number
 export interface CardsOverview { summary: CardsSummary; retention30d: number | null; byLevel: CardsLevelProgress[] }
 
 /** Réglages de l'élève : nouvelles cartes par jour (0 à 30), révisions au plus (20 à 200), faces actives (au moins une). */
-export interface CardSettings { newPerDay: number; maxReviews: number; facets: CardFacet[] }
+export interface CardSettings {
+  newPerDay: number; maxReviews: number; facets: CardFacet[];
+  /** EVO-124 : durée de séance (5 à 60 min, null : sans limite). */
+  sessionMinutes: number | null;
+  reviewOrder: ReviewOrder; newPosition: NewPosition; newOrder: NewOrder;
+  /** Exigence de mémorisation (probabilité visée de se souvenir) : 0,80, 0,85, 0,90 ou 0,95. */
+  retention: number;
+  reminderEnabled: boolean;
+  /** Heure du rappel (Paris), de 7 à 21. */
+  reminderHour: number;
+  autoplayAudio: boolean; showExamples: boolean;
+}
+export type ReviewOrder = 'due' | 'random' | 'level';
+export type NewPosition = 'after' | 'mixed' | 'before';
+export type NewOrder = 'course' | 'random';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Limites et libellés
@@ -135,7 +152,26 @@ export const cardLimits = {
   learnedDays: 21, maxIntervalDays: 365, maxDurationMs: 600_000,
 } as const;
 
-export const defaultCardSettings: CardSettings = { newPerDay: 10, maxReviews: 80, facets: ['meaning', 'gender', 'pronunciation'] };
+export const defaultCardSettings: CardSettings = {
+  newPerDay: 10, maxReviews: 80, facets: ['meaning', 'gender', 'pronunciation'], sessionMinutes: null, reviewOrder: 'due',
+  newPosition: 'after', newOrder: 'course', retention: 0.9, reminderEnabled: true, reminderHour: 18, autoplayAudio: true, showExamples: true,
+};
+export const sessionMinuteChoices = [5, 10, 15, 20, 30, 45, 60] as const;
+export const reviewOrderLabels: Record<ReviewOrder, string> = { due: 'Les plus en retard d’abord', random: 'Au hasard', level: 'Par niveau' };
+export const newPositionLabels: Record<NewPosition, string> = { after: 'Après les révisions', mixed: 'Mêlées aux révisions', before: 'Avant les révisions' };
+export const newOrderLabels: Record<NewOrder, string> = { course: 'Dans l’ordre du cours', random: 'Au hasard' };
+/** Exigence de mémorisation : libellés de l'interface (EVO-124). */
+export const retentionLabels: { value: number; label: string; hint: string }[] = [
+  { value: 0.9, label: 'Normale (90 %)', hint: 'Le bon équilibre entre le temps passé et les mots retenus.' },
+  { value: 0.95, label: 'Exigeante (95 %)', hint: 'Les cartes reviennent plus souvent : plus de révisions, presque aucun oubli.' },
+  { value: 0.85, label: 'Légère (85 %)', hint: 'Moins de révisions chaque jour ; quelques oublis de plus.' },
+  { value: 0.8, label: 'Légère (80 %)', hint: 'Le moins de révisions possible ; davantage d’oublis.' },
+];
+/** Annonce du changement d'algorithme (EVO-124), montrée dans « Mes cartes » et dans les réglages. */
+export const memoryNotice = {
+  title: 'Nouveau : vos cartes reviennent au meilleur moment',
+  text: 'LinguaKlar s’appuie désormais sur un modèle de mémoire plus précis : chaque carte revient quand vous êtes sur le point de l’oublier. Vos prochaines échéances ne changent pas ; les suivantes s’adaptent à vos réponses, souvent plus espacées pour les mots que vous connaissez bien. Vous pouvez régler l’exigence dans les réglages.',
+};
 
 export const gradeLabels: Record<CardGrade, string> = { again: 'À revoir', hard: 'Difficile', good: 'Bien', easy: 'Facile' };
 
@@ -315,9 +351,22 @@ export function retentionPercent(value: number | null | undefined): number | nul
 /** Lecture tolérante des réglages renvoyés par le service (valeurs par défaut pour un champ absent). */
 export function normalizeSettings(value: Partial<CardSettings> | null | undefined): CardSettings {
   const facets = (value?.facets ?? defaultCardSettings.facets).filter((facet): facet is CardFacet => (cardFacets as readonly string[]).includes(facet));
+  const pick = <T extends string>(given: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(given as T) ? given as T : fallback);
+  const flag = (given: unknown, fallback: boolean) => (typeof given === 'boolean' ? given : fallback);
+  const minutes = value?.sessionMinutes;
   return {
     newPerDay: Number.isInteger(value?.newPerDay) ? value?.newPerDay as number : defaultCardSettings.newPerDay,
     maxReviews: Number.isInteger(value?.maxReviews) ? value?.maxReviews as number : defaultCardSettings.maxReviews,
     facets: facets.length ? facets : [...defaultCardSettings.facets],
+    sessionMinutes: Number.isInteger(minutes) && (minutes as number) >= 5 && (minutes as number) <= 60 ? minutes as number : null,
+    reviewOrder: pick(value?.reviewOrder, ['due', 'random', 'level'] as const, 'due'),
+    newPosition: pick(value?.newPosition, ['after', 'mixed', 'before'] as const, 'after'),
+    newOrder: pick(value?.newOrder, ['course', 'random'] as const, 'course'),
+    retention: [0.8, 0.85, 0.9, 0.95].includes(value?.retention as number) ? value?.retention as number : 0.9,
+    reminderEnabled: flag(value?.reminderEnabled, true),
+    reminderHour: Number.isInteger(value?.reminderHour) && (value?.reminderHour as number) >= 7 && (value?.reminderHour as number) <= 21
+      ? value?.reminderHour as number : 18,
+    autoplayAudio: flag(value?.autoplayAudio, true),
+    showExamples: flag(value?.showExamples, true),
   };
 }

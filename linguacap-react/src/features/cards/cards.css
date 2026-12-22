@@ -484,3 +484,10 @@
   .rc-choices { grid-template-columns: minmax(0, 1fr); }
   .rc-game { min-height: 2.5rem; }
 }
+
+/* EVO-124 : réglages par listes, minuteur de séance */
+.rc-select { width: 100%; max-width: 100%; min-height: 2.6rem; padding: .4rem .6rem; border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  color: var(--ink); background: var(--surface); font: inherit; }
+.rc-select:focus-visible { outline: none; box-shadow: var(--ring); }
+.rc-session-timer { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; border-radius: var(--r-full);
+  background: var(--surface-2); font-variant-numeric: tabular-nums; font-size: var(--text-sm); font-weight: 600; }

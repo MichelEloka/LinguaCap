@@ -90,7 +90,9 @@ final class ExchangeRules {
      * class_level_changed, class_archived.
      */
     static final List<String> AVIS_KINDS = List.of("planning", "path", "contract", "grading", "assignment", "report",
-            "follow", "directory", "reminder", "feedback", "school", "class");
+            "follow", "directory", "reminder", "feedback", "school", "class",
+            // Lot B (EVO-121) : défis reçus, battus, rappelés, clos (game_challenge_*).
+            "game");
 
     static final Set<String> CONTEXTS = Set.of("session", "library", "practice");
     /** Contexte d'examen : les questions sur le cours y sont fermées (409), le signalement reste permis (EVO-048). */

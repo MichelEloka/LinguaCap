@@ -1442,19 +1442,6 @@
       "expected": "Le bilan affiche « Séance terminée, bravo ! » ou « Séance interrompue » ; la révision reprend ou la page « Mes cartes » revient."
     },
     {
-      "id": "learner.cartes.reglages",
-      "area": "cartes",
-      "title": "Régler le nombre de cartes et les faces",
-      "where": "/espace/cartes",
-      "steps": [
-        "Cliquer « Réglages ».",
-        "Changer « Nouvelles cartes par jour » et « Révisions par jour, au plus ».",
-        "Décocher toutes les « Faces des cartes » et cliquer « Enregistrer ».",
-        "Recocher une face et enregistrer."
-      ],
-      "expected": "Sans face, l’erreur « Gardez au moins une face active. » bloque l’envoi ; ensuite « Réglages des cartes enregistrés. » s’affiche."
-    },
-    {
       "id": "learner.cartes.a-jour",
       "area": "cartes",
       "title": "Voir mes cartes quand tout est révisé",
@@ -4917,6 +4904,159 @@
         "Ouvrir « Revoir mes réponses »."
       ],
       "expected": "Le rang final, le podium et la demande facultative « Ce jeu vous a-t-il plu ? » s’affichent ; chaque question montre la bonne réponse, la vôtre et les points gagnés."
+    },
+    {
+      "id": "learner.cartes.reglages",
+      "area": "cartes",
+      "title": "Régler mes cartes (séance, nouvelles cartes, révisions, faces, affichage)",
+      "where": "/espace/cartes",
+      "steps": [
+        "Cliquer « Réglages ».",
+        "Parcourir les sections Séance, Nouvelles cartes, Révisions, Faces des cartes, Mémorisation, Rappels et Affichage.",
+        "Décocher toutes les « Faces des cartes » et cliquer « Enregistrer ».",
+        "Recocher une face, choisir « Mêlées aux révisions » et « Par niveau », puis enregistrer et rouvrir."
+      ],
+      "expected": "Sans face, l’erreur « Gardez au moins une face active. » bloque l’envoi ; ensuite « Réglages des cartes enregistrés. » s’affiche et les choix sont relus tels quels."
+    },
+    {
+      "id": "learner.jeux.accueil",
+      "area": "jeux",
+      "title": "Ouvrir les jeux et voir mes records",
+      "where": "/espace/jeux",
+      "steps": [
+        "Ouvrir « Jeux » dans la navigation (après « Mes cartes »).",
+        "Regarder le Mot mystère du jour, les jeux de mémoire et les jeux des cartes du jour.",
+        "Lire le record et le meilleur score de la semaine de chaque jeu."
+      ],
+      "expected": "Chaque jeu montre « Record » et « Semaine » ; un jeu sans assez de mots affiche « Terminez quelques leçons pour débloquer ce jeu. »."
+    },
+    {
+      "id": "learner.jeux.paires",
+      "area": "jeux",
+      "title": "Jouer à Paires",
+      "where": "/espace/jeux/paires",
+      "steps": [
+        "Cliquer « Commencer ».",
+        "Retourner deux cartes qui ne vont pas ensemble, puis trouver les six paires.",
+        "Lire le score à la fin."
+      ],
+      "expected": "Les deux cartes fausses tremblent puis se retournent ; à la fin, le score sur 600 points s’affiche avec « Nouveau record ! » la première fois."
+    },
+    {
+      "id": "learner.jeux.der-die-das",
+      "area": "jeux",
+      "title": "Jouer à Der, die, das chrono",
+      "where": "/espace/jeux/der-die-das",
+      "steps": [
+        "Cliquer « Commencer ».",
+        "Répondre avec les boutons der, die, das ou les touches 1, 2, 3 pendant 60 secondes.",
+        "Lire les corrections à la fin."
+      ],
+      "expected": "L’article n’est jamais montré pendant la partie ; à la fin, le score (+10, −5) et la liste des corrections s’affichent."
+    },
+    {
+      "id": "learner.jeux.phrase",
+      "area": "jeux",
+      "title": "Jouer à Phrase en désordre",
+      "where": "/espace/jeux/phrase",
+      "steps": [
+        "Cliquer « Commencer ».",
+        "Placer les mots dans l’ordre et cliquer « Vérifier ».",
+        "Se tromper deux fois sur une phrase."
+      ],
+      "expected": "« Pas encore : il vous reste 1 essai. » puis « La bonne phrase : … » ; 20 points au premier essai, 10 au second."
+    },
+    {
+      "id": "learner.jeux.mot-mystere",
+      "area": "jeux",
+      "title": "Trouver le mot mystère du jour",
+      "where": "/espace/jeux/mot-mystere",
+      "steps": [
+        "Taper un mot de la bonne longueur (clavier ou clavier à l’écran, ä ö ü ß compris) et valider.",
+        "Lire les couleurs des lettres.",
+        "Trouver le mot ou épuiser les six essais.",
+        "Comparer avec un camarade de la même école."
+      ],
+      "expected": "Le mot est le même pour toute l’école ; la solution n’apparaît qu’à la fin, avec le score (7 − essais) × 100."
+    },
+    {
+      "id": "learner.jeux.cartes",
+      "area": "jeux",
+      "title": "Marquer des points avec les jeux des cartes",
+      "where": "/espace/cartes",
+      "steps": [
+        "Choisir « Associer », « Écrire le mot », « Écoute » ou « Contre-la-montre ».",
+        "Jouer jusqu’au bout."
+      ],
+      "expected": "Le bilan montre le score de la partie et le record ; les réponses comptent aussi comme des révisions."
+    },
+    {
+      "id": "learner.jeux.defi-recu",
+      "area": "jeux",
+      "title": "Relever un défi reçu",
+      "where": "/espace/jeux/defis",
+      "steps": [
+        "Ouvrir l’avis « Nouveau défi » ou « Défis ».",
+        "Cliquer « Relever le défi » et jouer.",
+        "Revenir sur « Défis » et ouvrir « Détails »."
+      ],
+      "expected": "À la fin de la partie, « Défi battu, bravo ! » si le score dépasse celui à battre ; le détail liste les participants en « Prénom I. »."
+    },
+    {
+      "id": "learner.jeux.defi-lancer",
+      "area": "jeux",
+      "title": "Lancer un défi à un camarade ou à sa classe",
+      "where": "/espace/jeux/defis",
+      "steps": [
+        "À la fin d’une partie, cliquer « Défier un camarade ».",
+        "Choisir un camarade (école ou classe) ou « Ma classe », l’échéance, puis « Lancer le défi ».",
+        "Annuler le défi dans « Envoyés » avant que quelqu’un joue."
+      ],
+      "expected": "« Défi lancé. » ; le défi apparaît dans « Envoyés » ; deux classes au plus par jour ; l’annulation n’est possible que tant que personne n’a joué."
+    },
+    {
+      "id": "learner.jeux.classements",
+      "area": "jeux",
+      "title": "Voir les classements des jeux",
+      "where": "/espace/jeux/classements",
+      "steps": [
+        "Choisir l’école ou une de vos classes, un jeu et une période (cette semaine, depuis toujours, aujourd’hui pour le mot mystère).",
+        "Se retirer du classement dans Mon profil › Préférences, puis revenir."
+      ],
+      "expected": "Les ex æquo ont le même rang ; retiré, vous vous voyez encore mais pas les autres élèves."
+    },
+    {
+      "id": "learner.cartes.memorisation",
+      "area": "cartes",
+      "title": "Choisir l’exigence de mémorisation",
+      "where": "/espace/cartes",
+      "steps": [
+        "Lire l’annonce « Nouveau : vos cartes reviennent au meilleur moment » et cliquer « J’ai compris ».",
+        "Ouvrir « Réglages », section « Mémorisation », choisir « Exigeante (95 %) » et enregistrer.",
+        "Réviser une carte et lire les délais sous les boutons."
+      ],
+      "expected": "Les délais proposés sont plus courts en « Exigeante » qu’en « Normale » ; les échéances déjà prévues ne changent pas."
+    },
+    {
+      "id": "learner.cartes.seance-minutee",
+      "area": "cartes",
+      "title": "Réviser pendant une durée choisie",
+      "where": "/espace/cartes",
+      "steps": [
+        "Dans « Réglages », section « Séance », choisir 5 minutes et enregistrer.",
+        "Commencer la révision et attendre la fin du temps."
+      ],
+      "expected": "Un minuteur s’affiche ; à la fin, « Séance terminée : vos 5 minutes sont écoulées. » propose « Continuer » ou « Voir le bilan »."
+    },
+    {
+      "id": "learner.cartes.rappel",
+      "area": "cartes",
+      "title": "Régler l’heure du rappel des cartes",
+      "where": "/espace/cartes",
+      "steps": [
+        "Dans « Réglages », section « Rappels », choisir une heure (7 h à 21 h) ou décocher « Me rappeler de réviser »."
+      ],
+      "expected": "Le rappel des cartes arrive dans les trois heures qui suivent l’heure choisie, et plus du tout s’il est décoché."
     }
   ]
 }

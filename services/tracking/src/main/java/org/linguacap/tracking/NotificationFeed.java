@@ -134,6 +134,11 @@ class NotificationFeed {
         default Optional<String> previousCertificate(UUID pathId, int number) {
             return Optional.empty();
         }
+
+        /** Élèves actifs d'une école (défis d'école, lot B : GameNotices) ; vide s'ils sont inconnus. */
+        default List<UUID> schoolLearners(UUID schoolId) {
+            return List.of();
+        }
     }
 
     /** Équipe d'un élève tirée des événements d'Identités : professeur référent, correcteur désigné, suiveurs actifs. */
@@ -692,6 +697,15 @@ class NotificationFeed {
         }
 
         @Override
+        public List<UUID> schoolLearners(UUID schoolId) {
+            try {
+                return GameBoardStore.schoolLearners(connection, schoolId);
+            } catch (SQLException error) {
+                throw new IllegalStateException(error);
+            }
+        }
+
+        @Override
         public String level(UUID enrollmentId) {
             if (enrollmentId == null) return null;
             try (var query = connection.prepareStatement("select level_code from tracking.goals where enrollment_id = ?")) {
@@ -797,6 +811,7 @@ class NotificationFeed {
         if (event.type().startsWith(IDENTITY_CHECK)) return identityCheck(event);
         if (event.type().startsWith(SCHOOL_EVENT)) return school(event, lookup);
         if (event.type().startsWith(ClassNotices.CLASS_EVENT)) return ClassNotices.avis(event);
+        if (event.type().startsWith(GameNotices.PREFIX)) return GameNotices.avis(event, lookup);
         if (CERTIFICATION_EVENTS.contains(event.type())) return certification(event, lookup);
         UUID learner = event.learnerId();
         JsonNode data = event.data();

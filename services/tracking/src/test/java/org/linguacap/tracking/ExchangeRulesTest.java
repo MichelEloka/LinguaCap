@@ -352,6 +352,8 @@ class ExchangeRulesTest {
         assertEquals(List.of("feedback", "school"), ExchangeRules.muted(List.of("school", "feedback")),
                 "Écoles (1.36.0)");
         assertEquals(List.of("school", "class"), ExchangeRules.muted(List.of("class", "school")), "Classes (EVO-120)");
-        assertTrue(ExchangeRules.AVIS_KINDS.size() <= 13, "13 catégories masquables au plus (contrat)");
+        assertEquals(List.of("class", "game"), ExchangeRules.muted(List.of("game", "class")), "Défis des jeux (lot B)");
+        // Lot A ajoute « class », le lot B « game » : 13 catégories, le plafond du contrat.
+        assertEquals(13, ExchangeRules.AVIS_KINDS.size(), "13 catégories masquables (plafond du contrat)");
     }
 }

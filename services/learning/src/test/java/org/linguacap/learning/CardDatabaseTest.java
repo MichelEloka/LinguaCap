@@ -228,6 +228,58 @@ class CardDatabaseTest {
         assertEquals(new Settings(25, 150, List.of("meaning", "recall")), saved);
         CardStore.saveSettings(connection, LEARNER, new Settings(0, 20, List.of("gender")));
         assertEquals(new Settings(0, 20, List.of("gender")), CardStore.settings(connection, LEARNER));
+        // EVO-124 : réglages personnels enregistrés et relus tels quels.
+        Settings personal = new Settings(12, 90, List.of("meaning"), 15, "level", "mixed", "random", 0.85, false, 7,
+                false, false);
+        assertEquals(personal, CardStore.saveSettings(connection, LEARNER, personal));
+        assertEquals(personal, CardStore.settings(connection, LEARNER));
+    }
+
+    /**
+     * EVO-124 : une carte SM-2 en révision, posée en SQL comme les cartes existantes, reste valide ; sa conversion pose
+     * stability et difficulty sans toucher l'échéance ; sa révision FSRS est notée au journal.
+     */
+    @Test
+    void conversionFsrsSansChangerLEcheance() throws SQLException {
+        CardRow card = find(create(LEARNER, lexicon("A1/a1-hallo/hallo", "meaning")), "A1/a1-hallo/hallo", "meaning");
+        java.time.OffsetDateTime due = CardRules.dayStart(LocalDate.of(2026, 11, 28));
+        try (var update = connection.prepareStatement("""
+                update learning.review_cards set state = 'review', interval_days = 6, ease = 2.30, reps = 3, due_at = ?,
+                    last_reviewed_at = ? where id = ?
+                """)) {
+            update.setObject(1, due);
+            update.setObject(2, CardRules.utc(NOW.minus(Duration.ofDays(6))));
+            update.setObject(3, card.id());
+            update.executeUpdate();
+        }
+        CardRow stored = find(CardStore.cards(connection, LEARNER, "de"), "A1/a1-hallo/hallo", "meaning");
+        assertEquals(CardRules.SM2, stored.scheduler());
+        assertNull(stored.stability());
+        CardRow converted = CardStore.convert(connection, LEARNER, List.of(stored)).get(0);
+        CardRow reread = find(CardStore.cards(connection, LEARNER, "de"), "A1/a1-hallo/hallo", "meaning");
+        assertEquals(CardRules.FSRS, reread.scheduler());
+        assertEquals(due.toInstant(), reread.dueAt().toInstant(), "échéance inchangée");
+        assertEquals(6.0, reread.stability(), 1e-9);
+        assertEquals(converted.memory(), reread.memory());
+        assertEquals(reread, CardStore.convert(connection, LEARNER, List.of(reread)).get(0), "conversion idempotente");
+        CardStore.Reviewed reviewed = CardStore.review(connection, LEARNER, card.id(), "good", "deck", null, 4000, null, NOW,
+                CardRules.FSRS);
+        assertEquals(CardRules.REVIEW, reviewed.card().state());
+        assertTrue(reviewed.card().stability() > 6, "réussite : stabilité accrue");
+        try (var query = connection.prepareStatement(
+                "select scheduler, stability_after, retrievability from learning.review_logs where card_id = ?")) {
+            query.setObject(1, card.id());
+            try (var rows = query.executeQuery()) {
+                assertTrue(rows.next());
+                assertEquals(CardRules.FSRS, rows.getString(1));
+                assertTrue(rows.getBigDecimal(2).doubleValue() > 6);
+                assertTrue(rows.getBigDecimal(3).doubleValue() > 0 && rows.getBigDecimal(3).doubleValue() <= 1);
+            }
+        }
+        // Nouvelle carte née en FSRS : valide sans mémoire tant qu'elle est nouvelle.
+        List<CardRow> born = CardStore.apply(connection, LEARNER, "de",
+                new Reconciliation(List.of(lexicon("A1/a1-hallo/tschuess", "meaning")), List.of(), List.of()), CardRules.FSRS);
+        assertEquals(CardRules.FSRS, find(born, "A1/a1-hallo/tschuess", "meaning").scheduler());
     }
 
     @Test

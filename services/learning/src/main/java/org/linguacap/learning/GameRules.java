@@ -1,0 +1,588 @@
+package org.linguacap.learning;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.text.Normalizer;
+import java.time.DayOfWeek;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.regex.Pattern;
+import org.linguacap.common.HttpError;
+
+/**
+ * Jeux de LinguaKlar (EVO-121, EVO-123), sans base ni appel : testés unitairement. Le serveur recalcule toujours le
+ * score à partir des réponses reçues et du corrigé gardé avec la manche ; le client n'envoie jamais un score.
+ * <ul>
+ *   <li>match (Associer), listening (Écoute) : 10 points par bonne réponse ;</li>
+ *   <li>typing (Écrire le mot) : 10 par mot exact, 5 pour « presque » (tolérance partagée avec l'interface,
+ *   contracts/typing-tolerance.json) ;</li>
+ *   <li>speed (Contre-la-montre, 60 s), articles (Der, die, das chrono, 60 s) : 10 par bonne réponse, −5 par erreur,
+ *   0 au moins ;</li>
+ *   <li>memory (Paires) : journal des retournements rejoué, {@code max(0, 100·paires − 10·(coups − paires) − ⌊s/2⌋)} ;</li>
+ *   <li>sentence (Phrase en désordre) : chaque phrase vérifiée par le serveur, 2 essais, 20 au premier, 10 au second ;</li>
+ *   <li>mystery (Mot mystère du jour) : voir {@link MysteryRules}.</li>
+ * </ul>
+ * Anti-triche simple : manche ouverte de l'appelant et non échue (limite du jeu + 15 s, 30 min sans chrono), chaque
+ * élément répondu une fois, temps déclaré ramené à l'horloge du serveur (+ 2 s), réponses d'un jeu chronométré au-delà de
+ * 60,5 s ignorées, réponse en moins de 250 ms : manche « too_fast », gardée mais hors classements et défis.
+ */
+final class GameRules {
+    static final String MATCH = "match";
+    static final String TYPING = "typing";
+    static final String LISTENING = "listening";
+    static final String SPEED = "speed";
+    static final String MEMORY = "memory";
+    static final String ARTICLES = "articles";
+    static final String SENTENCE = "sentence";
+    static final String MYSTERY = "mystery";
+    static final List<String> GAMES = List.of(MATCH, TYPING, LISTENING, SPEED, MEMORY, ARTICLES, SENTENCE, MYSTERY);
+    /** Jeux joués avec les cartes du jour (les cartes choisies par l'interface). */
+    static final Set<String> CARD_GAMES = Set.of(MATCH, TYPING, LISTENING, SPEED);
+    /** Jeux qui s'ouvrent par POST …/rounds ; le mot mystère s'ouvre seul, une fois par jour. */
+    static final List<String> ROUND_GAMES = List.of(MATCH, TYPING, LISTENING, SPEED, MEMORY, ARTICLES, SENTENCE);
+    static final List<String> PERIODS = List.of("week", "all", "day");
+
+    static final int TIMED_SECONDS = 60;
+    static final Duration GRACE = Duration.ofSeconds(15);
+    static final Duration UNTIMED = Duration.ofMinutes(30);
+    static final long CLOCK_SLACK_MS = 2_000;
+    static final long TIMED_CUTOFF_MS = 60_500;
+    static final long TOO_FAST_MS = 250;
+    static final long MAX_DURATION_MS = 3_600_000;
+
+    static final int CARD_MIN = 2;
+    static final int CARD_MAX = 50;
+    static final int MATCH_MIN = 3;
+    static final int MEMORY_PAIRS = 6;
+    static final int ARTICLES_ITEMS = 40;
+    static final int ARTICLES_MIN = 10;
+    static final int SENTENCES = 5;
+    static final int SENTENCES_MIN = 3;
+    static final int SENTENCE_ATTEMPTS = 2;
+    static final int SENTENCE_MIN_WORDS = 4;
+    static final int SENTENCE_MAX_WORDS = 10;
+    static final int MAX_ANSWERS = 400;
+    static final int MAX_TEXT = 120;
+
+    static final String TOO_FAST = "too_fast";
+    static final String LATE = "late";
+    static final String CLOCK = "clock";
+    static final LocalDate ALL_TIME = LocalDate.of(2000, 1, 1);
+    static final String LOCKED = "Terminez quelques leçons pour débloquer ce jeu.";
+
+    private static final Set<String> ARTICLE_WORDS = Set.of("der", "die", "das");
+    private static final Pattern TRAILING = Pattern.compile("[.!?¡¿…]+$");
+    private static final Pattern SPACES = Pattern.compile("\\s+");
+
+    private GameRules() {}
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Formes
+
+    /**
+     * Élément d'une manche, corrigé compris (jamais servi tel quel) : carte (id = carte, word, article, translation,
+     * partOfSpeech, facet), tuile de Paires (id, word = texte, lang de|fr, pair), nom de Der/die/das (word, article,
+     * translation), phrase (tokens mélangés, sentence = phrase juste, translation = indice), mot mystère.
+     */
+    record Item(String id, String word, String article, String translation, String translationEn, String partOfSpeech,
+                String facet, String lang, String pair, List<String> tokens, String sentence) {
+        static Item card(String id, String word, String article, String translation, String translationEn,
+                         String partOfSpeech, String facet) {
+            return new Item(id, word, article, translation, translationEn, partOfSpeech, facet, null, null, null, null);
+        }
+    }
+
+    /** Morceau d'une phrase à remettre en ordre. */
+    public record Token(String id, String text) {}
+
+    /**
+     * Élément vu par le joueur : jamais l'article d'un nom de Der/die/das, ni l'ordre d'une phrase. La paire d'une tuile
+     * de Paires est servie (l'interface montre la paire trouvée) : le serveur rejoue lui-même le journal des
+     * retournements et le temps.
+     */
+    public record ItemView(String id, String word, String article, String translation, String translationEn, String lang,
+                           String pair, List<Token> tokens) {}
+
+    /**
+     * Réponse reçue à la fin : itemId (carte, nom, tuile retournée), answer (traduction ou carte choisie, mot écrit,
+     * article, vrai ou faux), shownCardId (Contre-la-montre : carte dont la traduction était montrée), atMs (instant de
+     * la réponse depuis le début de la manche, en ms).
+     */
+    public record Answer(String itemId, JsonNode answer, String shownCardId, Long atMs) {}
+
+    /** Correction d'un élément ; expected : la bonne réponse (jamais pour Paires ni pour une phrase réussie). */
+    public record Detail(String itemId, boolean correct, String expected) {}
+
+    /** Résultat recalculé d'une manche. */
+    record Outcome(int score, int maxScore, int correct, int total, long durationMs, List<String> flags,
+                   List<Detail> details) {}
+
+    /** Règles servies avec la manche. */
+    public record RulesView(int maxScore, int perCorrect, int perWrong, Integer attempts, Integer timeLimitSeconds) {}
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Jeux, durées
+
+    static String game(String value) {
+        if (value == null || !GAMES.contains(value)) throw HttpError.badRequest("Jeu inconnu.");
+        return value;
+    }
+
+    static String roundGame(String value) {
+        if (MYSTERY.equals(value)) throw HttpError.badRequest("Le mot mystère se joue depuis sa page, une fois par jour.");
+        if (value == null || !ROUND_GAMES.contains(value)) throw HttpError.badRequest("Jeu inconnu.");
+        return value;
+    }
+
+    static boolean timed(String game) {
+        return SPEED.equals(game) || ARTICLES.equals(game);
+    }
+
+    static Integer timeLimitSeconds(String game) {
+        return timed(game) ? TIMED_SECONDS : null;
+    }
+
+    /** Échéance d'une manche : limite du jeu plus 15 s, ou 30 minutes sans chrono. */
+    static Instant expiresAt(String game, Instant startedAt) {
+        return timed(game) ? startedAt.plusSeconds(TIMED_SECONDS).plus(GRACE) : startedAt.plus(UNTIMED);
+    }
+
+    static RulesView rules(String game, int items) {
+        return switch (game) {
+            case SPEED, ARTICLES -> new RulesView(10 * items, 10, -5, null, TIMED_SECONDS);
+            case MEMORY -> new RulesView(100 * Math.max(0, items / 2), 100, -10, null, null);
+            case SENTENCE -> new RulesView(20 * items, 20, 0, SENTENCE_ATTEMPTS, null);
+            case TYPING -> new RulesView(10 * items, 10, 0, null, null);
+            case MYSTERY -> new RulesView(600, 100, 0, MysteryRules.MAX_TRIES, null);
+            default -> new RulesView(10 * items, 10, 0, null, null);
+        };
+    }
+
+    /** Vue du joueur d'un élément. */
+    static ItemView view(String game, Item item) {
+        return switch (game) {
+            case MEMORY -> new ItemView(item.id(), item.word(), "de".equals(item.lang()) ? item.article() : null, null,
+                    "fr".equals(item.lang()) ? item.translationEn() : null, item.lang(), item.pair(), null);
+            case ARTICLES -> new ItemView(item.id(), item.word(), null, item.translation(), item.translationEn(), null, null, null);
+            case SENTENCE -> {
+                List<Token> tokens = new ArrayList<>();
+                List<String> texts = item.tokens() == null ? List.of() : item.tokens();
+                for (int index = 0; index < texts.size(); index++) tokens.add(new Token("k" + index, texts.get(index)));
+                yield new ItemView(item.id(), item.word(), null, item.translation(), item.translationEn(), null, null,
+                        List.copyOf(tokens));
+            }
+            case MYSTERY -> new ItemView(item.id(), null, null, null, null, null, null, null);
+            default -> new ItemView(item.id(), item.word(), item.article(), item.translation(), item.translationEn(), null,
+                    null, null);
+        };
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Contrôles communs
+
+    /**
+     * Temps retenu : celui déclaré (0 à 1 h), ramené au temps écoulé à l'horloge du serveur plus 2 s (drapeau clock) ;
+     * un jeu chronométré ne compte jamais plus de 60 s.
+     */
+    static long duration(String game, Long declaredMs, long elapsedMs, Set<String> flags) {
+        long declared = declaredMs == null ? elapsedMs : declaredMs;
+        if (declared < 0 || declared > MAX_DURATION_MS) throw HttpError.badRequest("durationMs : de 0 à 3 600 000.");
+        long bound = Math.max(0, elapsedMs) + CLOCK_SLACK_MS;
+        long kept = declared;
+        if (declared > bound) {
+            flags.add(CLOCK);
+            kept = bound;
+        }
+        if (timed(game)) kept = Math.min(kept, TIMED_SECONDS * 1000L);
+        return Math.min(kept, MAX_DURATION_MS);
+    }
+
+    /**
+     * Réponses retenues : élément connu, répondu une fois (la première réponse compte), dans l'ordre du temps ; d'un jeu
+     * chronométré, celles d'après 60,5 s sont ignorées (drapeau late) ; un écart de moins de 250 ms entre deux réponses
+     * (ou depuis le début) marque la manche too_fast.
+     */
+    static List<Answer> kept(String game, List<Item> items, List<Answer> answers, Set<String> flags) {
+        if (answers == null) return List.of();
+        if (answers.size() > MAX_ANSWERS) throw HttpError.badRequest("Trop de réponses pour cette manche.");
+        Set<String> known = new HashSet<>();
+        items.forEach(item -> known.add(item.id()));
+        Set<String> seen = new HashSet<>();
+        List<Answer> kept = new ArrayList<>();
+        for (Answer answer : answers) {
+            if (answer == null || answer.itemId() == null || !known.contains(answer.itemId())) continue;
+            if (!seen.add(answer.itemId())) continue;
+            long at = answer.atMs() == null ? 0 : answer.atMs();
+            if (at < 0) at = 0;
+            if (timed(game) && at > TIMED_CUTOFF_MS) {
+                flags.add(LATE);
+                continue;
+            }
+            kept.add(new Answer(answer.itemId(), answer.answer(), answer.shownCardId(), at));
+        }
+        kept.sort(java.util.Comparator.comparingLong(Answer::atMs));
+        tooFast(kept.stream().map(Answer::atMs).toList(), flags);
+        return kept;
+    }
+
+    /** Écart de moins de 250 ms entre deux instants successifs (le premier depuis le début) : too_fast. */
+    static void tooFast(List<Long> instants, Set<String> flags) {
+        long previous = 0;
+        for (long at : instants) {
+            if (at - previous < TOO_FAST_MS) {
+                flags.add(TOO_FAST);
+                return;
+            }
+            previous = at;
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Notation
+
+    /** Score recalculé d'une manche terminée (sauf Phrase en désordre et Mot mystère, vérifiés au fil du jeu). */
+    static Outcome score(String game, List<Item> items, List<Answer> answers, Long declaredMs, long elapsedMs) {
+        Set<String> flags = new LinkedHashSet<>();
+        long duration = duration(game, declaredMs, elapsedMs, flags);
+        if (MEMORY.equals(game)) return memory(items, answers, duration, flags);
+        List<Answer> kept = kept(game, items, answers, flags);
+        Map<String, Answer> byItem = new LinkedHashMap<>();
+        kept.forEach(answer -> byItem.put(answer.itemId(), answer));
+        Set<String> cardIds = new HashSet<>();
+        items.forEach(item -> cardIds.add(item.id()));
+        int score = 0;
+        int correct = 0;
+        int wrong = 0;
+        List<Detail> details = new ArrayList<>();
+        for (Item item : items) {
+            Answer answer = byItem.get(item.id());
+            boolean timed = timed(game);
+            if (answer == null) {
+                // Un jeu chronométré ne compte que les éléments montrés : ceux qui n'ont pas eu de réponse sont ignorés.
+                if (!timed) details.add(new Detail(item.id(), false, expected(game, item)));
+                continue;
+            }
+            int points;
+            boolean right;
+            switch (game) {
+                case MATCH -> {
+                    right = item.id().equals(text(answer.answer()));
+                    points = right ? 10 : 0;
+                }
+                case TYPING -> {
+                    Verdict verdict = typed(item.word(), item.article(), item.partOfSpeech(), item.facet(),
+                            text(answer.answer()));
+                    right = verdict == Verdict.EXACT || verdict == Verdict.CLOSE;
+                    points = verdict == Verdict.EXACT ? 10 : verdict == Verdict.CLOSE ? 5 : 0;
+                }
+                case LISTENING -> {
+                    String chosen = translationKey(text(answer.answer()));
+                    right = !chosen.isEmpty() && (translationKey(item.translation()).equals(chosen)
+                            || item.translationEn() != null && translationKey(item.translationEn()).equals(chosen));
+                    points = right ? 10 : 0;
+                }
+                case SPEED -> {
+                    String shown = answer.shownCardId();
+                    Boolean said = answer.answer() != null && answer.answer().isBoolean() ? answer.answer().asBoolean() : null;
+                    if (shown == null || !cardIds.contains(shown) || said == null) {
+                        right = false;
+                    } else {
+                        right = said == item.id().equals(shown);
+                    }
+                    points = right ? 10 : -5;
+                }
+                case ARTICLES -> {
+                    String chosen = text(answer.answer());
+                    right = item.article() != null && item.article().equals(chosen == null ? null : chosen.toLowerCase(Locale.ROOT));
+                    points = right ? 10 : -5;
+                }
+                default -> throw HttpError.badRequest("Ce jeu se corrige au fil des réponses.");
+            }
+            if (right) correct++;
+            else wrong++;
+            score += points;
+            details.add(new Detail(item.id(), right, right ? null : expected(game, item)));
+        }
+        int total = timed(game) ? correct + wrong : items.size();
+        return new Outcome(Math.max(0, score), rules(game, items.size()).maxScore(), correct, total, duration,
+                List.copyOf(flags), List.copyOf(details));
+    }
+
+    private static String expected(String game, Item item) {
+        return switch (game) {
+            case MATCH, LISTENING, SPEED -> item.translation();
+            case TYPING -> item.article() == null ? item.word() : item.article() + " " + item.word();
+            case ARTICLES -> item.article();
+            default -> null;
+        };
+    }
+
+    /**
+     * Paires rejouées : les retournements forment des coups de deux tuiles distinctes encore cachées (un retournement
+     * invalide est ignoré) ; un coup qui réunit les deux tuiles d'une paire la trouve. Trop rapide : moins de 250 ms entre
+     * deux coups.
+     */
+    static Outcome memory(List<Item> tiles, List<Answer> flips, long durationMs, Set<String> flags) {
+        Map<String, Item> byId = new HashMap<>();
+        tiles.forEach(tile -> byId.put(tile.id(), tile));
+        Set<String> found = new LinkedHashSet<>();
+        Set<String> matched = new HashSet<>();
+        int moves = 0;
+        String first = null;
+        List<Long> moveTimes = new ArrayList<>();
+        int count = 0;
+        for (Answer flip : flips == null ? List.<Answer>of() : flips) {
+            if (++count > MAX_ANSWERS) throw HttpError.badRequest("Trop de réponses pour cette manche.");
+            if (flip == null || flip.itemId() == null) continue;
+            Item tile = byId.get(flip.itemId());
+            if (tile == null || matched.contains(tile.id())) continue;
+            if (first == null) {
+                first = tile.id();
+                continue;
+            }
+            if (first.equals(tile.id())) continue;
+            moves++;
+            moveTimes.add(flip.atMs() == null ? 0 : Math.max(0, flip.atMs()));
+            Item other = byId.get(first);
+            if (other.pair() != null && other.pair().equals(tile.pair())) {
+                matched.add(other.id());
+                matched.add(tile.id());
+                found.add(tile.pair());
+            }
+            first = null;
+        }
+        moveTimes.sort(Long::compare);
+        tooFast(moveTimes, flags);
+        int pairs = found.size();
+        int score = Math.max(0, 100 * pairs - 10 * (moves - pairs) - (int) (durationMs / 2000));
+        Set<String> allPairs = new LinkedHashSet<>();
+        tiles.forEach(tile -> allPairs.add(tile.pair()));
+        List<Detail> details = allPairs.stream().map(pair -> new Detail(pair, found.contains(pair), null)).toList();
+        return new Outcome(score, 100 * allPairs.size(), pairs, allPairs.size(), durationMs, List.copyOf(flags), details);
+    }
+
+    /**
+     * Bilan de Phrase en désordre d'après les essais vérifiés au fil du jeu ({@code answers.attempts.<itemId>} : liste
+     * de { correct, atMs }) : 20 points au premier essai juste, 10 au second ; trop rapide : moins de 250 ms entre deux
+     * vérifications.
+     */
+    static Outcome sentenceOutcome(List<Item> items, JsonNode answers, Long declaredMs, long elapsedMs) {
+        Set<String> flags = new LinkedHashSet<>();
+        long duration = duration(SENTENCE, declaredMs, elapsedMs, flags);
+        JsonNode attempts = answers == null ? null : answers.path("attempts");
+        List<Long> instants = new ArrayList<>();
+        int score = 0;
+        int solved = 0;
+        List<Detail> details = new ArrayList<>();
+        for (Item item : items) {
+            JsonNode list = attempts == null ? null : attempts.path(item.id());
+            int used = 0;
+            boolean right = false;
+            if (list != null && list.isArray()) {
+                for (JsonNode attempt : list) {
+                    used++;
+                    instants.add(Math.max(0, attempt.path("atMs").asLong(0)));
+                    if (attempt.path("correct").asBoolean(false)) {
+                        right = true;
+                        break;
+                    }
+                }
+            }
+            score += sentencePoints(used, right);
+            if (right) solved++;
+            details.add(new Detail(item.id(), right, right ? null : item.sentence()));
+        }
+        instants.sort(Long::compare);
+        tooFast(instants, flags);
+        return new Outcome(score, 20 * items.size(), solved, items.size(), duration, List.copyOf(flags), List.copyOf(details));
+    }
+
+    /** Points d'une phrase : 20 au premier essai juste, 10 au second, 0 sinon. */
+    static int sentencePoints(int attemptsUsed, boolean solved) {
+        if (!solved) return 0;
+        return attemptsUsed <= 1 ? 20 : 10;
+    }
+
+    /**
+     * Phrase remise en ordre : order donne chaque morceau une fois (400 sinon) ; juste si les morceaux remis bout à
+     * bout redonnent la phrase (deux mots identiques peuvent s'échanger).
+     */
+    static boolean sentenceCorrect(Item item, List<String> order) {
+        List<String> tokens = item.tokens() == null ? List.of() : item.tokens();
+        if (order == null || order.size() != tokens.size() || new HashSet<>(order).size() != order.size()) {
+            throw HttpError.badRequest("Placez tous les mots de la phrase, chacun une fois.");
+        }
+        List<String> texts = new ArrayList<>();
+        for (String id : order) {
+            int index = tokenIndex(id, tokens.size());
+            if (index < 0) throw HttpError.badRequest("Placez tous les mots de la phrase, chacun une fois.");
+            texts.add(tokens.get(index));
+        }
+        return normalizeSentence(String.join(" ", texts)).equals(normalizeSentence(item.sentence()));
+    }
+
+    private static int tokenIndex(String id, int size) {
+        if (id == null || !id.matches("k\\d{1,2}")) return -1;
+        int index = Integer.parseInt(id.substring(1));
+        return index < size ? index : -1;
+    }
+
+    static String normalizeSentence(String value) {
+        return value == null ? "" : SPACES.matcher(Normalizer.normalize(value, Normalizer.Form.NFC).strip()).replaceAll(" ");
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Contenus
+
+    /** Phrase utilisable : 4 à 10 mots, 160 caractères au plus. */
+    static List<String> sentenceWords(String example) {
+        if (example == null) return List.of();
+        String clean = normalizeSentence(example);
+        if (clean.isEmpty() || clean.length() > 160) return List.of();
+        List<String> words = List.of(clean.split(" "));
+        return words.size() >= SENTENCE_MIN_WORDS && words.size() <= SENTENCE_MAX_WORDS ? words : List.of();
+    }
+
+    /** Morceaux mélangés de façon reproductible, jamais dans l'ordre de la phrase. */
+    static List<String> shuffledTokens(List<String> words, Random random) {
+        List<String> tokens = new ArrayList<>(words);
+        for (int attempt = 0; attempt < 5 && tokens.equals(words); attempt++) Collections.shuffle(tokens, random);
+        if (tokens.equals(words)) Collections.rotate(tokens, 1);
+        return List.copyOf(tokens);
+    }
+
+    /** Traduction ramenée à une forme comparable (minuscules, espaces réduits). */
+    static String translationKey(String value) {
+        if (value == null) return "";
+        return SPACES.matcher(Normalizer.normalize(value, Normalizer.Form.NFC).strip().toLowerCase(Locale.FRENCH)).replaceAll(" ");
+    }
+
+    static String wordKey(String article, String word) {
+        String head = article == null ? word : article + " " + word;
+        return head == null ? "" : Normalizer.normalize(head, Normalizer.Form.NFC).strip().toLowerCase(Locale.GERMAN);
+    }
+
+    static boolean isArticle(String value) {
+        return value != null && ARTICLE_WORDS.contains(value);
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Écrire le mot : tolérance partagée avec l'interface (card-games.ts, contracts/typing-tolerance.json)
+
+    enum Verdict { EXACT, CLOSE, WRONG, SKIPPED }
+
+    private static String clean(String value) {
+        String normalized = Normalizer.normalize(value == null ? "" : value, Normalizer.Form.NFC);
+        normalized = TRAILING.matcher(normalized).replaceAll("");
+        return SPACES.matcher(normalized).replaceAll(" ").strip();
+    }
+
+    private static String fold(String value) {
+        return value.toLowerCase(Locale.GERMAN).replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss");
+    }
+
+    /** Distance d'édition (insertion, suppression, substitution, inversion de deux lettres voisines). */
+    static int editDistance(String a, String b) {
+        int[][] rows = new int[a.length() + 1][b.length() + 1];
+        for (int i = 0; i <= a.length(); i++) rows[i][0] = i;
+        for (int j = 0; j <= b.length(); j++) rows[0][j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            for (int j = 1; j <= b.length(); j++) {
+                int cost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                rows[i][j] = Math.min(Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1), rows[i - 1][j - 1] + cost);
+                if (i > 1 && j > 1 && a.charAt(i - 1) == b.charAt(j - 2) && a.charAt(i - 2) == b.charAt(j - 1)) {
+                    rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
+                }
+            }
+        }
+        return rows[a.length()][b.length()];
+    }
+
+    private static Verdict matchWord(String typed, String expected, boolean caseMatters) {
+        Verdict best = Verdict.WRONG;
+        for (String part : (expected == null ? "" : expected).split("\\s*/\\s*")) {
+            String target = clean(part);
+            if (target.isEmpty()) continue;
+            if (typed.equals(target)) return Verdict.EXACT;
+            if (typed.toLowerCase(Locale.GERMAN).equals(target.toLowerCase(Locale.GERMAN))) {
+                if (!caseMatters) return Verdict.EXACT;
+                best = Verdict.CLOSE;
+                continue;
+            }
+            if (fold(typed).equals(fold(target))) {
+                best = Verdict.CLOSE;
+                continue;
+            }
+            int allowed = target.length() >= 9 ? 2 : target.length() >= 4 ? 1 : 0;
+            if (allowed > 0 && editDistance(fold(typed), fold(target)) <= allowed) best = Verdict.CLOSE;
+        }
+        return best;
+    }
+
+    /**
+     * Mot écrit : vide, skipped ; nom sans son article ou avec un article faux : wrong sur la face « genre », close
+     * sinon ; majuscule d'un nom, ä ö ü ß écrits ae oe ue ss, faute de frappe (une lettre dès 4 lettres, deux dès 9) :
+     * close.
+     */
+    static Verdict typed(String word, String article, String partOfSpeech, String facet, String input) {
+        String typed = clean(input);
+        if (typed.isEmpty()) return Verdict.SKIPPED;
+        boolean noun = article != null || "noun".equals(partOfSpeech);
+        String given = null;
+        String rest = typed;
+        String first = typed.split(" ")[0].toLowerCase(Locale.GERMAN);
+        if (article != null && ARTICLE_WORDS.contains(first) && typed.contains(" ")) {
+            given = first;
+            rest = typed.substring(typed.indexOf(' ') + 1).strip();
+        }
+        Verdict match = matchWord(rest, word, noun);
+        if (match == Verdict.WRONG) return Verdict.WRONG;
+        boolean gender = "gender".equals(facet);
+        if (article != null && (given == null || !given.equals(article))) return gender ? Verdict.WRONG : Verdict.CLOSE;
+        return match;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Périodes, records
+
+    /** Début de la période d'un instant (jours de Paris) : semaine du lundi, jour, ou depuis toujours. */
+    static LocalDate periodStart(String period, Instant now) {
+        LocalDate day = CardRules.day(now);
+        return switch (period) {
+            case "week" -> day.with(DayOfWeek.MONDAY);
+            case "day" -> day;
+            default -> ALL_TIME;
+        };
+    }
+
+    static String period(String value) {
+        if (value == null || value.isBlank()) return "week";
+        if (!PERIODS.contains(value)) throw HttpError.badRequest("Période inconnue : week, all ou day.");
+        return value;
+    }
+
+    /** Un nouveau résultat bat le record : meilleur score, ou même score en moins de temps. */
+    static boolean beats(int score, long durationMs, Integer bestScore, Long bestDurationMs) {
+        if (bestScore == null) return true;
+        if (score != bestScore) return score > bestScore;
+        return bestDurationMs == null || durationMs < bestDurationMs;
+    }
+
+    private static String text(JsonNode node) {
+        if (node == null || node.isNull()) return null;
+        if (!node.isTextual()) return null;
+        String value = node.asText();
+        return value.length() > MAX_TEXT ? value.substring(0, MAX_TEXT) : value;
+    }
+}

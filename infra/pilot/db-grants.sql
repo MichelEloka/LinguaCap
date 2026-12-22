@@ -210,4 +210,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON learning.teacher_resource_revisions TO l
 GRANT SELECT, INSERT, UPDATE, DELETE ON assessment.live_quizzes, assessment.live_quiz_questions,
     assessment.live_quiz_revisions, assessment.live_games, assessment.live_players, assessment.live_answers
     TO lingua_assessment;
+-- Lot B, EVO-121 et EVO-123 (20270102000500) : manches de jeu, meilleurs scores, défis et leurs participations, mot
+-- mystère du jour (effacement : sort E, mot d'une école G) ; outbox_events.learner_id facultatif et sujet challenge :
+-- droits existants. EVO-124 (20270102000600) : colonnes de mémorisation et réglages des cartes, droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.game_rounds, learning.game_bests, learning.challenges,
+    learning.challenge_entries, learning.daily_words TO lingua_learning;
 COMMIT;

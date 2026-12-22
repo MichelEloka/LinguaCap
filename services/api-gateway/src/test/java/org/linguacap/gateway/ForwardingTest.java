@@ -183,8 +183,9 @@ class ForwardingTest {
                     + "|admin/(language-certificates|certificates|teacher-applications)"
                     // EVO-119 : aide contextuelle ; EVO-130 : statistiques de l'élève.
                     + "|help|tracking/stats"
-                    // Lot A (EVO-120, EVO-126) : classes (Identités, Suivi).
-                    + "|classes"
+                    // Lot A (EVO-120, EVO-126) : classes (Identités, Suivi) ; lot B (EVO-121, EVO-123) : jeux, défis,
+                    // classements d'une classe (classes/{id}/leaderboards), périmètres des classements.
+                    + "|classes|learning/(games|challenges)|games/scopes"
                     // Lot C (EVO-122, EVO-126) : quiz en direct.
                     + "|live).*")) {
                 status = 200;
@@ -853,6 +854,57 @@ class ForwardingTest {
         assertTrue(Stub.HEADERS.containsKey("/v1/me/ranking"));
         authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/schools/" + RESOURCE_ID + "/classmates")
                 .then().statusCode(404);
+    }
+
+    /**
+     * Lot B (EVO-121, EVO-123) : jeux et défis relayés à Apprentissage, classements et périmètres à Suivi, avec leurs
+     * filtres stricts ; le jeton de l'utilisateur ne suit que l'ouverture d'une manche (sons de l'Écoute).
+     */
+    @Test
+    void lesJeuxLesDefisEtLesClassementsSontRelayesAvecLeursFiltres() {
+        String round = "/learning/games/rounds/" + RESOURCE_ID;
+        Map<String, String> relayed = Map.of(
+                "/learning/games/history?game=memory&limit=20", "/v1/learning/games/history",
+                "/learning/challenges?box=sent&status=closed", "/v1/learning/challenges",
+                "/schools/" + SCHOOL_ID + "/leaderboards?game=mystery&period=day", "/v1/schools/" + SCHOOL_ID + "/leaderboards",
+                "/classes/" + RESOURCE_ID + "/leaderboards?game=articles&period=week", "/v1/classes/" + RESOURCE_ID + "/leaderboards");
+        relayed.forEach((url, path) -> {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + url).then().statusCode(200);
+            assertEquals(Set.of(url.substring(url.indexOf('?') + 1).split("&")), Set.of(Stub.HEADERS.get(path).get(":query").split("&")), url);
+            assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
+        });
+        for (String plain : new String[] {"/learning/games", "/learning/games/mystery/today", "/learning/challenges/recipients",
+                "/learning/challenges/" + RESOURCE_ID, "/games/scopes"}) {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + plain).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + plain), plain);
+            assertNull(Stub.HEADERS.get("/v1" + plain).get("authorization"), plain);
+        }
+        for (String refused : new String[] {"/learning/games/history?game=cards", "/learning/games/history?limit=51",
+                "/learning/challenges?box=all", "/schools/" + SCHOOL_ID + "/leaderboards?period=month",
+                "/games/scopes?learnerId=" + USER_ID}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused).then().statusCode(400);
+            nothingRelayed(refused);
+        }
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/learning/games/listening/rounds")
+                .then().statusCode(200);
+        assertEquals("Bearer " + TOKEN, Stub.HEADERS.get("/v1/learning/games/listening/rounds").get("authorization"),
+                "sons de l'Écoute : jeton relayé");
+        for (String written : new String[] {"/learning/games/memory/rounds", round + "/answers", round + "/finish",
+                round + "/abandon", "/learning/games/mystery/guesses", "/learning/challenges",
+                "/learning/challenges/" + RESOURCE_ID + "/decline", "/learning/challenges/" + RESOURCE_ID + "/cancel"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + written).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + written), written);
+            if (!written.endsWith("/rounds")) assertNull(Stub.HEADERS.get("/v1" + written).get("authorization"), written);
+        }
+        for (String unknown : new String[] {"/learning/games/mystery/rounds", "/learning/games/cards/rounds"}) {
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + unknown).then().statusCode(404);
+        }
+        authorized().when().get("/api/v1/learning/games/memory/rounds").then().statusCode(404);
     }
 
     /** Lot A (EVO-120, EVO-126) : classes, pages d'une classe, ressources d'école ; filtres relayés, jamais le jeton. */

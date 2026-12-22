@@ -495,6 +495,7 @@ public class Gateway {
      */
     private static Map<String, String> filtersOf(String path) {
         { Map<String, String> lotA = ClassRoutes.filters(path); if (lotA != null) return lotA; }
+        if (GameRoutes.filters(path) != null) return GameRoutes.filters(path);
         if (FILTERS.containsKey(path)) return FILTERS.get(path);
         if (path.matches(FOLLOWER_THREAD)) return FOLLOWER_PAGE_FILTERS;
         // EVO-099 à EVO-101 : journal et classement d'une école, fil et historique (page), conversation entre élèves.
@@ -510,6 +511,7 @@ public class Gateway {
     private String destination(String path, String method) {
         { String lotA = ClassRoutes.target(method, path, identity, learning, tracking); if (lotA != null) return lotA; }
         if (LiveRoutes.target(path, method) != null) return assessment; // Lot C : quiz en direct (EVO-122, EVO-126).
+        String games = GameRoutes.service(method, path); if (games != null) return games.equals(GameRoutes.TRACKING) ? tracking : learning;
         if (method.equals("GET")) {
             if (path.equals("me") || path.equals("learners") || path.matches("learners/" + UUID_PATH)) return identity;
             if (path.equals("invitations") || path.equals("admin/users") || path.matches("admin/users/" + UUID_PATH)
@@ -856,6 +858,7 @@ public class Gateway {
                 || method.equals("POST") && (path.equals("/v1/messages/attachments") || path.equals("/v1/messages/attachments/links")
                         || path.matches("/v1/messages/attachments/" + UUID_PATH + "/finalize")
                         || path.matches("/v1/" + MESSAGE + "/delete"))
+                || GameRoutes.needsUserToken(method, path)
                 ? user.token() : "";
         // L'adresse vérifiée ne part qu'avec le profil et avec l'inscription à terminer (EVO-097), qui en a besoin.
         String email = path.equals("/v1/me") || method.equals("POST") && path.equals("/v1/" + SIGNUP_COMPLETION)

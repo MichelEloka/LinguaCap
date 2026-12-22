@@ -593,7 +593,8 @@ function readNotifications(actor: UserRec, body: Json) {
   return { unreadUpdates: visibleNotifications(actor).filter((item) => !item.readAt).length };
 }
 
-const mutableKinds = ['planning', 'path', 'contract', 'grading', 'assignment', 'report', 'reminder', 'feedback', 'school', 'class'];
+const mutableKinds = ['planning', 'path', 'contract', 'grading', 'assignment', 'report', 'reminder', 'feedback', 'school', 'class',
+  'game'];
 function saveSettings(actor: UserRec, body: Json) {
   const muted = Array.isArray(body.muted) ? body.muted : null;
   if (!muted || muted.some((kind) => typeof kind !== 'string' || !mutableKinds.includes(kind))) throw invalid('Catégories inconnues.');

@@ -17,8 +17,10 @@ import {
   type CardGrade, type CardReviewResult, type CardsDeck, type CardsSummary, type ReviewCard,
 } from '../../integration/cards';
 import { useSegmentAudio } from './card-media';
+import { finishRound, notifyGamesChanged, startRound, type GameAnswer, type GameResult } from '../../integration/games';
+import { RoundScore } from '../games/RoundScore';
 import {
-  checkTyped, gameCards, gameUnavailable, listeningChoices, nextPairsRound, shuffle, speedPrompt, SPEED_SECONDS, translationKey,
+  checkTyped, gameCards, gameUnavailable, listeningChoices, nextPairsRound, roundGameOf, shuffle, speedPrompt, SPEED_SECONDS, translationKey,
   type CardGame, type TypedResult,
 } from './card-games';
 import { errorText, plural } from './cards-data';
@@ -30,7 +32,7 @@ type PlayableGame = Exclude<CardGame, 'classic'>;
 
 export const gameInfo: Record<CardGame, { label: string; description: string; start: string; icon: LucideIcon }> = {
   classic: { label: 'Cartes', description: 'Retournez chaque carte, puis notez-vous franchement.', start: 'Commencer la révision', icon: Layers },
-  pairs: { label: 'Paires', description: 'Associez chaque mot allemand à sa traduction, cinq paires par manche.', start: 'Jouer aux paires', icon: Puzzle },
+  pairs: { label: 'Associer', description: 'Associez chaque mot allemand à sa traduction, cinq paires par manche.', start: 'Associer les mots', icon: Puzzle },
   typing: { label: 'Écrire le mot', description: 'Lisez la traduction et écrivez le mot allemand, avec son article pour un nom.', start: 'Écrire les mots', icon: Keyboard },
   listening: { label: 'Écoute', description: 'Écoutez le mot allemand et choisissez sa traduction parmi quatre.', start: 'Écouter les mots', icon: Headphones },
   speed: { label: 'Contre-la-montre', description: `Vrai ou faux : le mot et la traduction vont-ils ensemble ? Le plus de bonnes réponses en ${SPEED_SECONDS} secondes.`, start: 'Lancer le chrono', icon: Timer },
@@ -160,7 +162,14 @@ function useQueue(cards: readonly ReviewCard[]) {
 
 const missed = (grade: CardGrade) => grade === 'again';
 
-interface GameProps { cards: ReviewCard[]; pool: ReviewCard[]; record: RecordAnswer; onDone: (score?: SpeedScore) => void; onProgress: (done: number, left: number) => void }
+/**
+ * onAnswer : réponse de la manche notée par le serveur (lot B) ; onBegin : début réel d'un jeu chronométré (la manche
+ * s'ouvre alors, pour que ses 60 secondes commencent au départ).
+ */
+interface GameProps {
+  cards: ReviewCard[]; pool: ReviewCard[]; record: RecordAnswer; onDone: (score?: SpeedScore) => void; onProgress: (done: number, left: number) => void;
+  onAnswer: (answer: Omit<GameAnswer, 'atMs'>) => void; onBegin?: () => void;
+}
 interface SpeedScore { right: number; answered: number }
 
 /** Raccourcis clavier d'un jeu, inactifs dans un champ de saisie (sauf `inFields`) et dans une fenêtre. */
@@ -192,7 +201,7 @@ function newRound(queue: readonly ReviewCard[], number: number): PairsRound {
   return { cards: round, left: shuffle(round), right: shuffle(round), rest, number };
 }
 
-function PairsGame({ cards, record, onDone, onProgress }: GameProps) {
+function PairsGame({ cards, record, onDone, onProgress, onAnswer }: GameProps) {
   const voice = useWordVoice();
   const total = cards.length;
   const rounds = useRef(0);
@@ -202,6 +211,7 @@ function PairsGame({ cards, record, onDone, onProgress }: GameProps) {
   const [wrong, setWrong] = useState<{ de: string; fr: string } | null>(null);
   const [message, setMessage] = useState('');
   const misses = useRef(new Map<string, number>());
+  const answered = useRef(new Set<string>());
   const lastMatch = useRef(Date.now());
   if (!rounds.current) rounds.current = Math.max(1, Math.ceil(total / 5));
 
@@ -227,6 +237,8 @@ function PairsGame({ cards, record, onDone, onProgress }: GameProps) {
     const de = side === 'de' ? id : picked.id;
     const fr = side === 'fr' ? id : picked.id;
     setPicked(null);
+    // Manche notée : la première association tentée pour chaque mot (le serveur compare les deux cartes).
+    if (!answered.current.has(de)) { answered.current.add(de); onAnswer({ itemId: de, answer: fr }); }
     if (de === fr) {
       const card = round.cards.find((item) => item.id === de) as ReviewCard;
       const grade: CardGrade = misses.current.get(de) ? 'again' : 'good';
@@ -283,7 +295,7 @@ function PairsGame({ cards, record, onDone, onProgress }: GameProps) {
 
 const SPECIAL_LETTERS = ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'];
 
-function TypingGame({ cards, record, onDone, onProgress }: GameProps) {
+function TypingGame({ cards, record, onDone, onProgress, onAnswer }: GameProps) {
   const voice = useWordVoice();
   const { current, left, advance, key } = useQueue(cards);
   const [typed, setTyped] = useState('');
@@ -308,6 +320,7 @@ function TypingGame({ cards, record, onDone, onProgress }: GameProps) {
     if (!skip && outcome.verdict === 'skipped') { input.current?.focus(); return; }
     setResult(outcome);
     setAnswered((value) => value + 1);
+    onAnswer({ itemId: current.id, answer: skip ? '' : typed });
     record(current, outcome.grade, Date.now() - shownAt.current);
     voice.say(current);
     window.setTimeout(() => next.current?.focus({ preventScroll: true }), 0);
@@ -386,7 +399,7 @@ function TypingGame({ cards, record, onDone, onProgress }: GameProps) {
 // Écoute
 // ---------------------------------------------------------------------------------------------------------------------
 
-function ListeningGame({ cards, pool, record, onDone, onProgress }: GameProps) {
+function ListeningGame({ cards, pool, record, onDone, onProgress, onAnswer }: GameProps) {
   const voice = useWordVoice();
   const { current, left, advance, key } = useQueue(cards);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -408,6 +421,7 @@ function ListeningGame({ cards, pool, record, onDone, onProgress }: GameProps) {
     if (!current || chosen !== null) return;
     setChosen(choice);
     setAnswered((value) => value + 1);
+    onAnswer({ itemId: current.id, answer: choice });
     record(current, translationKey({ translation: choice }) === right ? 'good' : 'again', Date.now() - shownAt.current);
     window.setTimeout(() => next.current?.focus({ preventScroll: true }), 0);
   }
@@ -464,7 +478,7 @@ function ListeningGame({ cards, pool, record, onDone, onProgress }: GameProps) {
 // Contre-la-montre
 // ---------------------------------------------------------------------------------------------------------------------
 
-function SpeedGame({ cards, pool, record, onDone, onProgress }: GameProps) {
+function SpeedGame({ cards, pool, record, onDone, onProgress, onAnswer, onBegin }: GameProps) {
   const { current, left, advance, key } = useQueue(cards);
   const [phase, setPhase] = useState<'ready' | 'running'>('ready');
   const [deadline, setDeadline] = useState(0);
@@ -490,6 +504,7 @@ function SpeedGame({ cards, pool, record, onDone, onProgress }: GameProps) {
   }, [current, onDone, phase, remaining, score]);
 
   function start() {
+    onBegin?.();
     setDeadline(Date.now() + SPEED_SECONDS * 1000);
     setNow(Date.now());
     setPhase('running');
@@ -498,6 +513,7 @@ function SpeedGame({ cards, pool, record, onDone, onProgress }: GameProps) {
   function answer(said: boolean) {
     if (phase !== 'running' || !current || !prompt || flash || remaining <= 0) return;
     const right = said === prompt.truth;
+    onAnswer({ itemId: current.id, shownCardId: prompt.cardId, answer: said });
     record(current, right ? 'good' : 'again', Date.now() - shownAt.current);
     setScore((value) => ({ right: value.right + (right ? 1 : 0), answered: value.answered + 1 }));
     setCombo((value) => (right ? value + 1 : 0));
@@ -559,13 +575,51 @@ const games: Record<PlayableGame, (props: GameProps) => ReactNode> = {
   pairs: PairsGame, typing: TypingGame, listening: ListeningGame, speed: SpeedGame,
 };
 
-export function CardGameSession({ game, token, deck, loadMore, onClose }: {
+/**
+ * Manche notée d'un jeu de cartes (lot B) : ouverte au début du jeu avec les cartes du jeu (2 à 50), réponses envoyées à
+ * la fin, score recalculé par le serveur. Si elle ne s'ouvre pas (hors ligne, service indisponible), le jeu continue sans
+ * score : les révisions restent enregistrées.
+ */
+function useCardRound(token: string, game: PlayableGame, challengeId: string | null) {
+  const [result, setResult] = useState<GameResult | null>(null);
+  const round = useRef<{ id: string | null; startedAt: number; answers: GameAnswer[]; opening: Promise<void> | null }>({ id: null, startedAt: 0, answers: [], opening: null });
+  const begin = useCallback((cards: readonly ReviewCard[]) => {
+    const ids = [...new Set(cards.map((card) => card.id))].slice(0, 50);
+    if (ids.length < (game === 'pairs' ? 3 : 2) || round.current.opening) return;
+    round.current = { id: null, startedAt: Date.now(), answers: [], opening: null };
+    const current = round.current;
+    current.opening = startRound(token, roundGameOf[game], { clientId: newClientId(), challengeId, cardIds: ids })
+      .then((opened) => { current.id = opened.id; }, () => { current.id = null; });
+  }, [challengeId, game, token]);
+  const answer = useCallback((value: Omit<GameAnswer, 'atMs'>) => {
+    if (!round.current.opening) return;
+    round.current.answers.push({ ...value, atMs: Math.max(0, Date.now() - round.current.startedAt) });
+  }, []);
+  const finish = useCallback(async () => {
+    const current = round.current;
+    if (!current.opening) return;
+    await current.opening;
+    round.current = { id: null, startedAt: 0, answers: [], opening: null };
+    if (!current.id) return;
+    try {
+      const done = await finishRound(token, current.id, { answers: current.answers, durationMs: Date.now() - current.startedAt, clientId: newClientId() });
+      setResult(done);
+      notifyGamesChanged();
+    } catch { /* score indisponible : les révisions sont enregistrées */ }
+  }, [token]);
+  return { result, setResult, begin, answer, finish };
+}
+
+export function CardGameSession({ game, token, deck, loadMore, onClose, challengeId = null }: {
   game: PlayableGame; token: string; deck: CardsDeck;
   onClose: (summary: CardsSummary, totals: SessionTotals) => void;
   loadMore?: () => Promise<CardsDeck>;
+  /** Défi relevé (lot B, `?defi=` de « Mes cartes ») : la manche compte pour lui. */
+  challengeId?: string | null;
 }) {
   const toast = useToast();
   const log = useReviewLog(token, deck.summary);
+  const scored = useCardRound(token, game, challengeId);
   const [round, setRound] = useState(() => ({ key: 0, pool: deck.cards.filter(isCardReadable), cards: gameCards(deck.cards, game, canHear) }));
   const [ended, setEnded] = useState(false);
   const [speed, setSpeed] = useState<SpeedScore | null>(null);
@@ -573,6 +627,10 @@ export function CardGameSession({ game, token, deck, loadMore, onClose }: {
   const [loadingMore, setLoadingMore] = useState(false);
   const onProgress = useCallback((done: number, left: number) => setProgress((value) => (value.done === done && value.left === left ? value : { done, left })), []);
   const onDone = useCallback((score?: SpeedScore) => { if (score) setSpeed(score); setEnded(true); }, []);
+  const { begin, finish } = scored;
+  // Jeux sans chrono : la manche s'ouvre avec la séance ; Contre-la-montre : au départ (« Partir »).
+  useEffect(() => { if (game !== 'speed') begin(round.cards); }, [begin, game, round]);
+  useEffect(() => { if (ended) void finish(); }, [ended, finish]);
   const totals = useMemo(() => totalsOf(log.answers), [log.answers]);
   const Game = games[game];
 
@@ -590,6 +648,7 @@ export function CardGameSession({ game, token, deck, loadMore, onClose }: {
       }
       setRound((value) => ({ key: value.key + 1, pool: next.cards.filter(isCardReadable), cards }));
       setProgress({ done: 0, left: cards.length });
+      scored.setResult(null);
       setSpeed(null);
       setEnded(false);
     } catch (error) {
@@ -610,6 +669,7 @@ export function CardGameSession({ game, token, deck, loadMore, onClose }: {
     const leftToday = log.summary.due + log.summary.newAvailable;
     return (
       <div className="rc-game-end">
+        {scored.result && <RoundScore token={token} result={scored.result} />}
         {speed && (
           <p className="rc-speed-final" role="status">
             <Trophy size={20} aria-hidden="true" /> {plural(speed.right, 'bonne réponse', 'bonnes réponses')} sur {speed.answered} en {SPEED_SECONDS} secondes
@@ -645,7 +705,8 @@ export function CardGameSession({ game, token, deck, loadMore, onClose }: {
           <button type="button" className="btn btn-ghost btn-sm rc-end" onClick={() => setEnded(true)}>Terminer</button>
         </div>
       </header>
-      <Game key={round.key} cards={round.cards} pool={round.pool} record={log.record} onDone={onDone} onProgress={onProgress} />
+      <Game key={round.key} cards={round.cards} pool={round.pool} record={log.record} onDone={onDone} onProgress={onProgress}
+        onAnswer={scored.answer} onBegin={() => begin(round.cards)} />
     </section>
   );
 }

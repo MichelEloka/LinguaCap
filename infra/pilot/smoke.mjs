@@ -3123,7 +3123,8 @@ const photo = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PE
   assert.ok(minutesUntil(good.card.dueAt) > 8 && minutesUntil(good.card.dueAt) <= 11, '« Bien » sur une nouvelle carte : étape de 10 min');
   const clientId = randomUUID();
   const easy = await review(fresh[1], 'easy', { clientId });
-  assert.deepEqual([easy.card.state, easy.card.intervalDays], ['review', 4], '« Facile » : quatre jours');
+  // EVO-124 : les cartes naissent en FSRS-4.5 : « Facile » sur une carte nouvelle donne I(0,9 ; S0(4) = 13,82) = 14 jours.
+  assert.deepEqual([easy.card.state, easy.card.intervalDays], ['review', 14], '« Facile » (FSRS-4.5) : quatorze jours');
   // Les prévisions par bouton (next) et l'adresse signée du son sont recalculées à chaque réponse : on compare la carte
   // sans elles, puis le journal.
   const withoutForecast = ({ next, audio, ...card }) => ({ ...card, audio: audio && { start: audio.start, end: audio.end } });
@@ -6999,6 +7000,374 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   console.log('Recette du quiz en direct réussie · quiz d’école (version, 409, historique), quiz proposé par LinguaKlar, partie '
     + 'par code (membres seulement, 404 pour un tiers), aucun corrigé avant la révélation, réponse tardive et doublon refusés, '
     + 'points et série, podium et résultats, politique des canaux « live: », partie de classe.');
+}
+
+// --- Jeux, records, classements, défis et cartes FSRS (EVO-121, EVO-123, EVO-124) ---------------------------------------
+// Plan des classes et des jeux §3.7. Une école de recette (un principal, trois élèves) ; les élèves reçoivent en SQL les
+// cartes de deux modules A1 publiés (comme des modules commencés) : Paires, Der/die/das, Phrase en désordre et le mot du
+// jour tirent leurs éléments de ces cartes. Le corrigé d'une manche (learning.game_rounds.items) n'est jamais servi : la
+// recette le lit en base pour jouer juste. Les camarades, les classes et les défis entre élèves passent par les cercles
+// d'Identités et les classes projetées dans Suivi (lot A, EVO-120).
+{
+  const raw = async (path, token, { method = 'GET', body } = {}) => {
+    const response = await fetch(gateway + '/api/v1' + path, {
+      method, headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000),
+    });
+    return { status: response.status, body: await response.json().catch(() => null) };
+  };
+  const done = async (path, token, body = {}, method = 'POST') => {
+    const result = await raw(path, token, { method, body });
+    assert.ok([200, 201, 204].includes(result.status), `${method} ${path} : ${result.status} ${result.body?.message ?? ''}`);
+    return result.body;
+  };
+  const refused = async (path, token, status, body, message) => {
+    const result = await raw(path, token, { method: body === undefined ? 'GET' : 'POST', body });
+    assert.equal(result.status, status, `${path} : ${status} attendu (${result.status} ${result.body?.message ?? ''})`);
+    if (message) assert.equal(result.body?.message, message);
+    return result.body;
+  };
+  const eventually = async (check) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await check();
+      } catch (error) {
+        if (attempt >= 20) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+    }
+  };
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const internal = (actorId) => ({ 'X-Linguacap-Internal': internalSecret, 'X-Linguacap-Actor': actorId });
+  /** Corrigé d'une manche, lu en base (jamais servi par l'API). */
+  const keyOf = (roundId) => JSON.parse(localQuery(local.container, `select items::text from learning.game_rounds
+    where id = '${roundId}';`));
+  const start = async (learner, game, extra = {}, status = 201) => post(`/learning/games/${game}/rounds`, learner.token,
+    { clientId: randomUUID(), ...extra }, status);
+  const finish = (learner, round, answers, startedAt, extra = {}) => post(`/learning/games/rounds/${round.id}/finish`,
+    learner.token, { answers, durationMs: Math.max(0, Date.now() - startedAt), clientId: randomUUID(), ...extra });
+  /** Paires : un coup manqué (si miss), puis chaque paire retournée ; gap ms entre deux coups. */
+  const flips = (items, { miss = false, gap = 600 } = {}) => {
+    const byPair = new Map();
+    for (const tile of items) byPair.set(tile.pair, [...(byPair.get(tile.pair) ?? []), tile.id]);
+    const pairs = [...byPair.values()];
+    const moves = [...(miss ? [[pairs[0][0], pairs[1][0]]] : []), ...pairs];
+    return moves.flatMap(([first, second], index) => [
+      { itemId: first, answer: null, atMs: gap * (index + 1) - Math.floor(gap / 2) },
+      { itemId: second, answer: null, atMs: gap * (index + 1) },
+    ]);
+  };
+  const notices = async (token, kind, challengeId) => (await api('/notifications?limit=50', token)).items
+    .filter((item) => item.kind === kind && item.link === `/espace/jeux/defis?defi=${challengeId}`);
+  const noticed = (token, kind, challengeId) => eventually(async () => {
+    await runJob('notifications');
+    const found = await notices(token, kind, challengeId);
+    assert.equal(found.length, 1, `Avis ${kind} reçu une fois`);
+    return found[0];
+  });
+
+  // 0. École, élèves et cartes : deux modules A1 publiés (noms, phrases d'exemple), face « sens ».
+  const principal = await createStaff('jeux-principal', 'teacher');
+  const kim = await v4Learner('jeux-kim');
+  const max = await v4Learner('jeux-max');
+  const zoe = await v4Learner('jeux-zoe');
+  const outsider = await v4Learner('jeux-dehors');
+  const created = await done('/schools', principal.token, { name: `École des jeux ${suffix}`, description: 'Recette des jeux.' });
+  const schoolId = created.id ?? created.school?.id;
+  assert.match(schoolId ?? '', /^[0-9a-f-]{36}$/, 'École créée');
+  for (const learner of [kim, max, zoe]) {
+    await done(`/schools/${schoolId}/requests`, learner.token, {});
+    await done(`/schools/${schoolId}/requests/${learner.id}/accept`, principal.token, {});
+  }
+  const gameModules = contentA1.modules.filter((module) => ['a1-kurs', 'a1-essen'].includes(module.id));
+  assert.equal(gameModules.length, 2, 'Modules A1 « a1-kurs » et « a1-essen » importés');
+  const refs = gameModules.flatMap((module) => module.vocabulary.map((entry) => `A1/${module.id}/${entry.id}`));
+  for (const learner of [kim, max, zoe, outsider]) {
+    localSql(local.container, `insert into learning.review_cards (learner_id, language_id, source_kind, source_ref, facet)
+      values ${refs.map((ref) => `('${learner.id}', 'de', 'lexicon', '${ref}', 'meaning')`).join(', ')}
+      on conflict do nothing;`);
+  }
+
+  // 1. Accueil des jeux : 8 jeux ouverts (contenu suffisant), aucun record ni défi.
+  const overview = await api('/learning/games', kim.token);
+  assert.deepEqual(overview.games.map((game) => game.game).sort(),
+    ['articles', 'listening', 'match', 'memory', 'mystery', 'sentence', 'speed', 'typing']);
+  assert.ok(overview.games.every((game) => game.available && game.best === null), 'Jeux ouverts, sans record');
+  assert.deepEqual([overview.challenges.received, overview.challenges.sent, overview.mystery.done], [0, 0, false]);
+  await refused('/learning/games', principal.token, 403);
+  await post('/learning/games/mystery/rounds', kim.token, { clientId: randomUUID() }, 400);
+  await post('/learning/games/belote/rounds', kim.token, { clientId: randomUUID() }, 400);
+  await post('/learning/games/memory/rounds', kim.token, { clientId: randomUUID(), cardIds: [randomUUID()] }, 400);
+
+  // Paires : 12 tuiles (6 paires), manche rejouée par clientId ; un coup manqué puis tout juste : 590 points au plus.
+  const memoryClient = randomUUID();
+  let memoryStart = Date.now();
+  const memory = await start(kim, 'memory', { clientId: memoryClient });
+  assert.deepEqual([memory.status, memory.items.length, memory.rules.maxScore, memory.timeLimitSeconds], ['open', 12, 600, null]);
+  assert.equal((await start(kim, 'memory', { clientId: memoryClient }, 200)).id, memory.id, 'Ouverture rejouée : même manche');
+  await post('/learning/games/articles/rounds', kim.token, { clientId: memoryClient }, 409);
+  // Score falsifié : le corps de fin n'a pas de score (propriété refusée, la manche reste ouverte) ; le score est recalculé.
+  const memoryAnswers = flips(memory.items, { miss: true });
+  await post(`/learning/games/rounds/${memory.id}/finish`, kim.token,
+    { answers: memoryAnswers, durationMs: 1_000, clientId: randomUUID(), score: 9_999 }, 400);
+  await post(`/learning/games/rounds/${memory.id}/finish`, max.token, { answers: memoryAnswers, durationMs: 1_000 }, 404);
+  const memoryResult = await finish(kim, memory, memoryAnswers, memoryStart);
+  assert.deepEqual([memoryResult.correct, memoryResult.total, memoryResult.flags], [6, 6, []]);
+  assert.equal(memoryResult.score, 600 - 10 - Math.floor(memoryResult.durationMs / 2_000), 'Paires : 100 par paire, −10 par coup manqué');
+  assert.ok(memoryResult.personalBest && memoryResult.previousBest === null, 'Premier record');
+  const kimBest = memoryResult.score;
+  assert.deepEqual(await post(`/learning/games/rounds/${memory.id}/finish`, kim.token, { answers: [], durationMs: 0 }), memoryResult,
+    'Fin rejouée : même résultat');
+  // Trop rapide : coups à 10 ms d'écart ; résultat gardé, hors record.
+  memoryStart = Date.now();
+  const hasty = await start(kim, 'memory');
+  const hastyResult = await finish(kim, hasty, flips(hasty.items, { gap: 10 }), memoryStart);
+  assert.ok(hastyResult.flags.includes('too_fast') && !hastyResult.personalBest, 'Manche trop rapide : hors record');
+  // Manche échue : annulée (void), 409.
+  const stale = await start(kim, 'memory');
+  localSql(local.container, `update learning.game_rounds set started_at = now() - interval '2 hours',
+    expires_at = now() - interval '1 minute' where id = '${stale.id}';`);
+  await post(`/learning/games/rounds/${stale.id}/finish`, kim.token, { answers: [], durationMs: 0 }, 409);
+  assert.equal(localQuery(local.container, `select status from learning.game_rounds where id = '${stale.id}';`), 'void');
+  const dropped = await start(kim, 'memory');
+  assert.equal(await post(`/learning/games/rounds/${dropped.id}/abandon`, kim.token, {}, 204), null);
+  await post(`/learning/games/rounds/${dropped.id}/finish`, kim.token, { answers: [], durationMs: 0 }, 409);
+
+  // Der, die, das chrono : aucun article servi ; 5 justes, 1 fausse, 1 après 60,5 s (ignorée) : 45 points.
+  const articlesStart = Date.now();
+  const articles = await start(kim, 'articles');
+  assert.equal(articles.timeLimitSeconds, 60);
+  assert.ok(articles.items.length >= 10 && articles.items.every((item) => item.article === null), 'Articles jamais servis');
+  const nouns = keyOf(articles.id);
+  const other = (article) => ['der', 'die', 'das'].find((candidate) => candidate !== article);
+  const articleAnswers = [
+    ...nouns.slice(0, 5).map((noun, index) => ({ itemId: noun.id, answer: noun.article, atMs: 500 * (index + 1) })),
+    { itemId: nouns[5].id, answer: other(nouns[5].article), atMs: 3_000 },
+    { itemId: nouns[0].id, answer: other(nouns[0].article), atMs: 3_500 },
+    { itemId: nouns[6].id, answer: nouns[6].article, atMs: 61_000 },
+  ];
+  const articlesResult = await finish(kim, articles, articleAnswers, articlesStart);
+  assert.deepEqual([articlesResult.score, articlesResult.correct, articlesResult.total], [45, 5, 6],
+    '10 par bonne réponse, −5 par erreur, une réponse par nom, réponses tardives ignorées');
+  assert.ok(articlesResult.flags.includes('late') && !articlesResult.flags.includes('too_fast'));
+
+  // Phrase en désordre : chaque phrase vérifiée par le serveur ; la première au second essai (10), les autres au premier (20).
+  const sentenceStart = Date.now();
+  const sentence = await start(kim, 'sentence');
+  const sentences = keyOf(sentence.id);
+  assert.ok(sentence.items.length >= 3 && sentence.items.every((item) => item.tokens.length >= 4));
+  assert.ok(sentences.every((item) => !JSON.stringify(sentence).includes(item.sentence)), 'Phrase juste jamais servie');
+  const orderOf = (item) => {
+    const used = new Set();
+    return item.sentence.normalize('NFC').trim().split(/\s+/).map((word) => {
+      const index = item.tokens.findIndex((token, position) => token === word && !used.has(position));
+      used.add(index);
+      return `k${index}`;
+    });
+  };
+  const check = async (item, order, status = 200) => {
+    await wait(300);
+    return post(`/learning/games/rounds/${sentence.id}/answers`, kim.token, { itemId: item.id, order }, status);
+  };
+  const shuffled = sentence.items[0].tokens.map((token) => token.id);
+  assert.deepEqual(await check(sentences[0], shuffled), { correct: false, attemptsLeft: 1, solution: null });
+  assert.deepEqual(await check(sentences[0], orderOf(sentences[0])), { correct: true, attemptsLeft: 0, solution: null });
+  await check(sentences[0], orderOf(sentences[0]), 409);
+  await check(sentences[1], ['k0'], 400);
+  for (const item of sentences.slice(1)) assert.equal((await check(item, orderOf(item))).correct, true);
+  const sentenceResult = await finish(kim, sentence, [], sentenceStart);
+  assert.deepEqual([sentenceResult.score, sentenceResult.correct, sentenceResult.flags],
+    [10 + 20 * (sentences.length - 1), sentences.length, []], 'Phrase : 20 au premier essai, 10 au second');
+
+  // 2. Records : accueil, historique, route interne de Suivi.
+  const after = await api('/learning/games', kim.token);
+  const memorySummary = after.games.find((game) => game.game === 'memory');
+  assert.deepEqual([memorySummary.best?.score, memorySummary.weekBest?.score], [kimBest, kimBest], 'Record de Paires');
+  assert.equal(after.games.find((game) => game.game === 'articles').best?.score, 45);
+  const history = await api('/learning/games/history?game=memory', kim.token);
+  assert.equal(history.rounds.length, 2, 'Manches terminées (échue et abandonnée exclues)');
+  assert.ok(history.rounds.some((round) => round.flags.includes('too_fast')));
+  const bestsUrl = `${learningInternal}/v1/internal/learning/game-bests`;
+  const bests = await json(bestsUrl, { method: 'POST', headers: internal(principal.id),
+    body: { learnerIds: [kim.id, max.id, zoe.id], game: 'memory', period: 'all' } });
+  assert.deepEqual(bests.map((best) => [best.learnerId, best.score]), [[kim.id, kimBest]], 'Records servis à Suivi');
+  await json(bestsUrl, { method: 'POST', body: { learnerIds: [kim.id], game: 'memory', period: 'all' }, status: 403 });
+
+  // 3. Classement de l'école : membres seulement ; ex æquo au même rang ; élève retiré absent pour les autres.
+  const maxStart = Date.now();
+  const maxRound = await start(max, 'memory');
+  const maxBest = (await finish(max, maxRound, flips(maxRound.items), maxStart)).score;
+  assert.ok(maxBest > kimBest, 'Max sans coup manqué');
+  const board = (token, query = '?game=memory&period=week') => api(`/schools/${schoolId}/leaderboards${query}`, token);
+  const ranked = await eventually(async () => {
+    const result = await board(kim.token);
+    assert.equal(result.rows.length, 2, 'Deux records dans l’école');
+    return result;
+  });
+  assert.deepEqual([ranked.scope.kind, ranked.scope.id, ranked.game, ranked.period], ['school', schoolId, 'memory', 'week']);
+  assert.deepEqual(ranked.rows.map((row) => [row.rank, row.learnerId, row.score, row.me]),
+    [[1, max.id, maxBest, false], [2, kim.id, kimBest, true]]);
+  assert.equal(ranked.me?.learnerId, kim.id);
+  assert.equal(ranked.rows[0].name, 'Recette J.', '« Prénom I. »');
+  assert.deepEqual((await api('/games/scopes', kim.token)).scopes.filter((scope) => scope.kind === 'school').map((scope) => scope.id),
+    [schoolId]);
+  await refused(`/schools/${schoolId}/leaderboards?game=memory`, outsider.token, 403);
+  await refused(`/schools/${schoolId}/leaderboards?game=memory&period=month`, kim.token, 400);
+  await refused(`/schools/${schoolId}/leaderboards?game=belote`, kim.token, 400);
+  assert.equal((await board(principal.token)).rows.length, 2, 'Le professeur de l’école lit le classement');
+  await put('/me/ranking', max.token, { hidden: true });
+  assert.deepEqual((await board(kim.token)).rows.map((row) => row.learnerId), [kim.id], 'Élève retiré : absent pour les autres');
+  const own = await board(max.token);
+  assert.ok(own.hidden && own.rows.some((row) => row.learnerId === max.id && row.me), 'Toujours visible de lui-même');
+  await put('/me/ranking', max.token, { hidden: false });
+
+  // 4. Défi du professeur à l'école : reçu par les élèves, battu par Kim, clos par la route interne, avis.
+  const challengeBody = { game: 'memory', targetScore: kimBest + 5, to: { kind: 'school', id: schoolId }, dueInDays: 3,
+    clientId: randomUUID() };
+  const challenge = await post('/learning/challenges', principal.token, challengeBody, 201);
+  assert.deepEqual([challenge.status, challenge.scope.kind, challenge.targetScore, challenge.authorRole, challenge.me.role],
+    ['open', 'school', kimBest + 5, 'teacher', 'author']);
+  assert.equal((await post('/learning/challenges', principal.token, challengeBody, 200)).id, challenge.id, 'Défi rejoué');
+  await post('/learning/challenges', principal.token, { ...challengeBody, clientId: randomUUID(), dueInDays: 15 }, 400);
+  await post('/learning/challenges', principal.token, { ...challengeBody, clientId: randomUUID(),
+    to: { kind: 'school', id: randomUUID() } }, 403);
+  await post('/learning/challenges', kim.token, { ...challengeBody, clientId: randomUUID() }, 403);
+  const received = (await api('/learning/challenges?box=received&status=open', kim.token)).challenges;
+  assert.ok(received.find((item) => item.id === challenge.id)?.me.canPlay, 'Défi de l’école reçu par Kim');
+  assert.equal((await api('/learning/games', zoe.token)).challenges.received, 1);
+  await refused(`/learning/challenges/${challenge.id}`, outsider.token, 404);
+  for (const learner of [kim, max, zoe]) await noticed(learner.token, 'game_challenge_received', challenge.id);
+  assert.equal((await notices(principal.token, 'game_challenge_received', challenge.id)).length, 0, 'Jamais à l’auteur');
+  const takeStart = Date.now();
+  const take = await start(kim, 'memory', { challengeId: challenge.id });
+  assert.deepEqual(take.challenge, { challengeId: challenge.id, targetScore: kimBest + 5 });
+  const taken = await finish(kim, take, flips(take.items), takeStart);
+  assert.deepEqual([taken.challenge.status, taken.challenge.beaten], ['won', true], 'Défi battu');
+  await start(principal, 'memory', { challengeId: challenge.id }, 403);
+  await noticed(principal.token, 'game_challenge_beaten', challenge.id);
+  // Clôture : échéance passée (SQL), route interne appelée par jobs/sync de Suivi ; avis à l'auteur et au gagnant.
+  localSql(local.container, `update learning.challenges set created_at = now() - interval '3 days',
+    due_at = now() - interval '1 minute' where id = '${challenge.id}';`);
+  const closeUrl = `${learningInternal}/v1/internal/learning/challenges/close-due`;
+  await json(closeUrl, { method: 'POST', body: {}, status: 403 });
+  const closing = await json(closeUrl, { method: 'POST', headers: internal(admin.id), body: {} });
+  assert.ok(closing.closed >= 1 && Number.isInteger(closing.reminded));
+  const closed = await api(`/learning/challenges/${challenge.id}`, principal.token);
+  assert.deepEqual([closed.status, closed.counts.played, closed.counts.won], ['closed', 1, 1]);
+  assert.deepEqual(closed.participants.map((item) => [item.learnerId, item.status]), [[kim.id, 'won']]);
+  assert.match((await noticed(kim.token, 'game_challenge_closed', challenge.id)).title, /^Vous remportez le défi/);
+  await noticed(principal.token, 'game_challenge_closed', challenge.id);
+  await start(max, 'memory', { challengeId: challenge.id }, 409);
+
+  // Défi entre élèves : vers un camarade de l'école (cercles d'Identités, lot A) ; score à battre : celui d'une manche.
+  const recipients = await api('/learning/challenges/recipients', kim.token);
+  assert.equal(recipients.role, 'learner');
+  assert.deepEqual(new Set(recipients.classmates.map((item) => item.id)), new Set([max.id, zoe.id]), 'Camarades de l’école');
+  const toMax = { game: 'articles', roundId: articles.id, to: { kind: 'learner', id: max.id }, dueInDays: 1, clientId: randomUUID() };
+  const duel = await post('/learning/challenges', kim.token, toMax, 201);
+  assert.deepEqual([duel.targetScore, duel.scope.kind, duel.author.name], [45, 'learner', 'Recette J.'], 'Score à battre : celui de la manche');
+  await noticed(max.token, 'game_challenge_received', duel.id);
+  const replyStart = Date.now();
+  const reply = await start(max, 'articles', { challengeId: duel.id });
+  const replyKey = keyOf(reply.id);
+  const replied = await finish(max, reply, replyKey.slice(0, 5).map((noun, index) => ({ itemId: noun.id, answer: noun.article,
+    atMs: 400 * (index + 1) })), replyStart);
+  assert.deepEqual([replied.score, replied.challenge.beaten], [50, true]);
+  await noticed(kim.token, 'game_challenge_beaten', duel.id);
+  await start(zoe, 'articles', { challengeId: duel.id }, 404);
+  await post('/learning/challenges', kim.token, { ...toMax, clientId: randomUUID(), to: { kind: 'learner', id: outsider.id } }, 403);
+  await post('/learning/challenges', kim.token, { ...toMax, clientId: randomUUID(), to: { kind: 'school', id: schoolId } }, 403);
+  await post('/learning/challenges', kim.token, { ...toMax, clientId: randomUUID(), roundId: hasty.id, game: 'memory' }, 409);
+
+  // 5. Classe de l'école (lot A) : classement de la classe (membres seulement), défi d'un élève à sa classe.
+  const klass = await post('/classes', principal.token, { name: `Classe des jeux ${suffix}`, mode: 'reached', levelCode: 'A1',
+    learnerIds: [kim.id, max.id], clientId: randomUUID() }, 201);
+  const classBoard = await eventually(async () => {
+    const result = await api(`/classes/${klass.id}/leaderboards?game=memory&period=all`, max.token);
+    assert.deepEqual(new Set(result.rows.map((row) => row.learnerId)), new Set([kim.id, max.id]), 'Membres de la classe');
+    return result;
+  });
+  assert.deepEqual([classBoard.scope.kind, classBoard.scope.id], ['class', klass.id]);
+  assert.ok((await api('/games/scopes', kim.token)).scopes.some((scope) => scope.kind === 'class' && scope.id === klass.id));
+  await refused(`/classes/${klass.id}/leaderboards?game=memory`, zoe.token, 403);
+  assert.equal((await api(`/classes/${klass.id}/leaderboards?game=memory`, principal.token)).rows.length, 2,
+    'Le professeur de la classe lit son classement');
+  await refused(`/classes/${randomUUID()}/leaderboards?game=memory`, kim.token, 404);
+  const toClass = await post('/learning/challenges', kim.token, { game: 'memory', to: { kind: 'class', id: klass.id },
+    dueInDays: 2, clientId: randomUUID() }, 201);
+  assert.deepEqual([toClass.scope.kind, toClass.targetScore], ['class', null]);
+  await noticed(max.token, 'game_challenge_received', toClass.id);
+  assert.equal((await notices(kim.token, 'game_challenge_received', toClass.id)).length, 0, 'Jamais à l’auteur');
+  await start(zoe, 'memory', { challengeId: toClass.id }, 404);
+  await post('/learning/challenges', zoe.token, { game: 'memory', to: { kind: 'class', id: klass.id }, dueInDays: 2,
+    clientId: randomUUID() }, 403);
+
+  // 6. Mot mystère du jour : le même pour l'école, fixé une fois ; solution servie à la fin seulement.
+  const kimWord = await api('/learning/games/mystery/today', kim.token);
+  const maxWord = await api('/learning/games/mystery/today', max.token);
+  assert.deepEqual([kimWord.scope, kimWord.day, kimWord.length, kimWord.maxTries], [maxWord.scope, maxWord.day, maxWord.length, 6]);
+  assert.equal(kimWord.scope, 'school');
+  assert.ok([kimWord.solution, kimWord.article, kimWord.translation, maxWord.solution].every((value) => value === null)
+    && !kimWord.finished, 'Solution absente avant la fin');
+  assert.equal(localQuery(local.container, `select count(*) from learning.daily_words where scope_kind = 'school'
+    and scope_id = '${schoolId}' and day = '${kimWord.day}';`), '1', 'Un mot pour toute l’école');
+  const solution = localQuery(local.container, `select word from learning.daily_words where scope_kind = 'school'
+    and scope_id = '${schoolId}' and day = '${kimWord.day}';`);
+  assert.equal([...solution].length, kimWord.length);
+  await post('/learning/games/mystery/guesses', kim.token, { guess: 'ab' }, 400);
+  const miss = await post('/learning/games/mystery/guesses', kim.token, { guess: 'q'.repeat(kimWord.length) });
+  assert.deepEqual([miss.guesses.length, miss.finished, miss.solution], [1, false, null]);
+  assert.ok(miss.guesses[0].letters.every((letter) => ['absent', 'present', 'correct'].includes(letter.status)));
+  // Majuscule du nom allemand acceptée (« ß » n'a pas de majuscule d'une lettre : seule l'initiale change).
+  const solved = await post('/learning/games/mystery/guesses', kim.token,
+    { guess: solution[0].toUpperCase() + solution.slice(1) });
+  assert.deepEqual([solved.solved, solved.finished, solved.solution, solved.score], [true, true, solution, 500],
+    'Trouvé au deuxième essai : (7 − 2) × 100');
+  await post('/learning/games/mystery/guesses', kim.token, { guess: solution }, 409);
+  assert.equal((await api('/learning/games/mystery/today', max.token)).solution, null, 'Toujours caché pour Max');
+  assert.equal((await api('/learning/games/mystery/today', outsider.token)).scope, 'learner', 'Sans école : mot personnel');
+
+  // 7. Réglages des cartes, séance minutée ; carte SM-2 convertie à la lecture (échéance inchangée), révisée en FSRS.
+  const cardSettings = { sessionMinutes: 10, reviewOrder: 'random', newPosition: 'before', newOrder: 'random', retention: 0.85,
+    reminderEnabled: true, reminderHour: 8, autoplayAudio: false, showExamples: false };
+  await put('/learning/cards/settings', kim.token, cardSettings);
+  const savedSettings = await api('/learning/cards/settings', kim.token);
+  assert.deepEqual(Object.fromEntries(Object.keys(cardSettings).map((key) => [key, savedSettings[key]])), cardSettings);
+  await put('/learning/cards/settings', kim.token, { retention: 0.7 }, 400);
+  await put('/learning/cards/settings', kim.token, { reminderHour: 22 }, 400);
+  await put('/learning/cards/settings', kim.token, { sessionMinutes: 3 }, 400);
+  await put('/learning/cards/settings', kim.token, { scheduler: 'sm2' }, 400);
+  const timed = await api('/learning/cards', kim.token);
+  assert.ok(timed.session?.minutes === 10 && timed.session.cards > 0 && timed.cards.length <= timed.session.cards, 'Séance de 10 minutes');
+  assert.equal((await api('/learning/cards?limit=20', kim.token)).session, null, 'Sans séance minutée avec limit');
+  const oldCard = localQuery(local.container, `select id from learning.review_cards where learner_id = '${kim.id}'
+    and source_ref = '${refs[0]}' and facet = 'meaning';`);
+  localSql(local.container, `update learning.review_cards set scheduler = 'sm2', stability = null, difficulty = null,
+    state = 'review', step = 0, interval_days = 6, ease = 2.50, reps = 3, due_at = now() - interval '1 hour',
+    last_reviewed_at = now() - interval '6 days' where id = '${oldCard}';`);
+  const cardRow = () => localQuery(local.container, `select scheduler || '|' || coalesce(stability::text, '') || '|'
+    || coalesce(difficulty::text, '') || '|' || due_at::text from learning.review_cards where id = '${oldCard}';`).split('|');
+  const before = cardRow();
+  const served = (await api('/learning/cards?limit=50', kim.token)).cards.find((card) => card.id === oldCard);
+  assert.ok(served && served.state === 'review', 'Carte SM-2 due servie');
+  const converted = cardRow();
+  assert.deepEqual([converted[0], Number(converted[1]), Number(converted[2]), converted[3]], ['fsrs', 6, 5.184, before[3]],
+    'Conversion paresseuse : S = intervalle, D = 9 − 3,18 × (facilité − 1,30), échéance inchangée');
+  const graded = await post(`/learning/cards/${oldCard}/review`, kim.token, { grade: 'good', durationMs: 4_000, clientId: randomUUID() });
+  assert.ok(graded.card.state === 'review' && graded.card.intervalDays > 6, 'Révision FSRS : intervalle allongé');
+  const log = localQuery(local.container, `select scheduler || '|' || stability_after::text || '|' || retrievability::text
+    from learning.review_logs where card_id = '${oldCard}' order by reviewed_at desc limit 1;`).split('|');
+  assert.ok(log[0] === 'fsrs' && Number(log[1]) > 6 && Math.abs(Number(log[2]) - 0.9) <= 0.01, `Journal FSRS (${log.join(' ')})`);
+
+  // 8. Heure du rappel des cartes, lue par Suivi.
+  const reminders = await json(`${learningInternal}/v1/internal/learning/reminders`, { headers: internal(kim.id) });
+  assert.deepEqual(reminders.cardsReminder, { enabled: true, hour: 8 });
+  const defaults = await json(`${learningInternal}/v1/internal/learning/reminders`, { headers: internal(zoe.id) });
+  assert.deepEqual(defaults.cardsReminder, { enabled: true, hour: 18 }, 'Rappel par défaut : 18 h');
+  console.log('Recette des jeux, défis et cartes FSRS réussie · Paires, Der/die/das, Phrase en désordre (scores recalculés, '
+    + 'score envoyé refusé, trop rapide hors record, manche échue), records, classement de l’école (retrait), défi de '
+    + 'l’école battu et clos par la route interne, avis, défi entre camarades battu, classement et défi d’une classe, mot du '
+    + 'jour de l’école, réglages des cartes, conversion SM-2 → FSRS, heure du rappel.');
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------

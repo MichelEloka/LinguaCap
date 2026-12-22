@@ -3,7 +3,8 @@
  * note la réponse (boutons pleine largeur avec la prochaine échéance, touches 1 à 4), corrige aussitôt la face « genre »,
  * remet les cartes en étape (1 à 10 min) dans la même séance, enregistre chaque révision (POST …/review, idempotent par
  * `clientId`, nouvel essai puis retour de la carte si l'envoi échoue), permet de mettre une carte de côté (avec
- * « Annuler ») et termine par un bilan encourageant.
+ * « Annuler ») et termine par un bilan encourageant. EVO-124 : séance minutée (minuteur, « Séance terminée »,
+ * « Continuer »), son automatique et exemples selon les réglages de l'élève.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Check, CheckCircle2, EyeOff, Flame, Keyboard, Layers, Plus, RotateCw, Timer, Trophy, Undo2 } from 'lucide-react';
@@ -144,9 +145,29 @@ export interface CardSessionProps {
   loadMore?: () => Promise<CardsDeck>;
   /** Libellé du bouton du bilan qui ferme la séance. */
   closeLabel?: string;
+  /** EVO-124 : son automatique de la face « prononciation » et exemples au dos (vrais par défaut). */
+  autoplayAudio?: boolean;
+  showExamples?: boolean;
 }
 
-export function CardSession({ token, context, sessionId = null, deck, compact = false, onClose, loadMore, closeLabel = 'Revenir à mes cartes' }: CardSessionProps) {
+/** Minuteur d'une séance minutée (EVO-124) : temps restant, et « Séance terminée » quand il est écoulé. */
+function useSessionTimer(minutes: number | null | undefined) {
+  const [startedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+  const [dismissed, setDismissed] = useState(false);
+  useEffect(() => {
+    if (!minutes) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [minutes]);
+  if (!minutes) return null;
+  const left = Math.max(0, minutes * 60_000 - (now - startedAt));
+  return { left, up: left === 0 && !dismissed, dismiss: () => setDismissed(true), minutes };
+}
+
+export function CardSession({ token, context, sessionId = null, deck, compact = false, onClose, loadMore, closeLabel = 'Revenir à mes cartes',
+  autoplayAudio = true, showExamples = true }: CardSessionProps) {
+  const timer = useSessionTimer(compact ? null : deck.session?.minutes);
   const toast = useToast();
   const root = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -186,7 +207,7 @@ export function CardSession({ token, context, sessionId = null, deck, compact = 
     if (!current) return;
     setAnnounce(`${facetLabels[current.facet].label} : ${current.facet === 'recall' ? current.translation : current.facet === 'gender' ? current.word : cardHeadword(current)}`);
     cardRef.current?.focus({ preventScroll: true });
-    if (current.facet === 'pronunciation' && current.audio?.url) audio.play(`${current.id}:word`, current.audio, false);
+    if (autoplayAudio && current.facet === 'pronunciation' && current.audio?.url) audio.play(`${current.id}:word`, current.audio, false);
     // `audio.play` change à chaque lecture : la carte ne se fait entendre qu'à son arrivée.
   }, [run.key]);
 
@@ -413,15 +434,29 @@ export function CardSession({ token, context, sessionId = null, deck, compact = 
             {counts.learning > 0 && <span className="is-learning" title="En cours d’apprentissage">{counts.learning} <small>en cours</small></span>}
             {counts.review > 0 && <span className="is-review" title="À revoir aujourd’hui">{counts.review} <small>à revoir</small></span>}
           </span>
+          {timer && (
+            <span className="rc-session-timer" role="timer" aria-label={`Temps restant : ${Math.ceil(timer.left / 60_000)} min`}>
+              <Timer size={14} aria-hidden="true" /> {Math.floor(timer.left / 60_000)}:{String(Math.floor((timer.left % 60_000) / 1000)).padStart(2, '0')}
+            </span>
+          )}
           <button type="button" className="btn btn-ghost btn-sm rc-end" onClick={() => { audio.stop(); setRun((value) => ({ ...value, ended: true })); }}>
             Terminer
           </button>
         </div>
       </header>
+      {timer?.up && (
+        <div className="rc-undo" role="status">
+          <span>Séance terminée : vos {timer.minutes} minutes sont écoulées.</span>
+          <span className="rc-empty-actions">
+            <button type="button" className="btn btn-soft btn-sm" onClick={timer.dismiss}>Continuer</button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => { audio.stop(); setRun((value) => ({ ...value, ended: true })); }}>Voir le bilan</button>
+          </span>
+        </div>
+      )}
 
       <div className="rc-stage" key={run.key}>
         <div ref={cardRef} tabIndex={-1} className="rc-focus" aria-label={`Carte : ${facetLabels[card.facet].label}`}>
-          <Flashcard card={card} flipped={run.phase === 'back'} onFlip={flip} gender={run.gender} onGender={chooseGender} audio={audio} speech={speech} />
+          <Flashcard card={showExamples ? card : { ...card, example: null }} flipped={run.phase === 'back'} onFlip={flip} gender={run.gender} onGender={chooseGender} audio={audio} speech={speech} />
         </div>
       </div>
 

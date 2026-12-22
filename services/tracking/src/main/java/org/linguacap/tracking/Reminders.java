@@ -92,7 +92,8 @@ class Reminders {
             created += guarded("messages", () -> transaction(c -> messages(c, now)));
             if (monday) created += guarded("weekly", () -> transaction(c -> weekly(c, now)));
         }
-        if (ReminderRules.cardsWindow(paris)) created += guarded("evening", () -> evening(now));
+        // EVO-124 : rappel des cartes à l'heure choisie par l'élève (7 h à 21 h) ; contrats et série restent à 18 h.
+        if (ReminderRules.eveningPass(paris)) created += guarded("evening", () -> evening(now));
         if (ReminderRules.staffWindow(paris)) {
             created += guarded("staff", () -> staff(now));
             if (monday) created += guarded("directory", () -> directory(now));
@@ -397,23 +398,78 @@ class Reminders {
 
     private int evening(OffsetDateTime now) throws SQLException {
         LocalDate today = today(now);
+        ZonedDateTime paris = now.atZoneSameInstant(SummaryRules.PILOT_ZONE);
         String requestId = RequestLog.active();
         int created = 0;
         for (int batch = 0; batch < BATCHES; batch++) {
-            List<UUID> learners = transaction(c -> cardCandidates(c, today, BATCH));
+            List<UUID> learners = transaction(c -> cardCandidates(c, today, ReminderRules.waitKind(paris.getHour()), BATCH));
             if (learners.isEmpty()) break;
             Map<UUID, CompletableFuture<JsonNode>> calls = new LinkedHashMap<>();
             for (UUID learner : learners) calls.put(learner, attention.learnerReminders(learner, requestId));
             long deadline = System.nanoTime() + WAIT.toNanos();
             Map<UUID, List<Pending>> checked = new LinkedHashMap<>();
+            Map<UUID, Waiting> waiting = new LinkedHashMap<>();
             for (Map.Entry<UUID, CompletableFuture<JsonNode>> call : calls.entrySet()) {
                 JsonNode body = AttentionClient.await(call.getValue(), deadline, "learning reminders");
                 if (body == null) continue;
-                checked.put(call.getKey(), evening(call.getKey(), body, today));
+                List<Pending> pending = evening(call.getKey(), body, today, paris);
+                Integer next = ReminderRules.nextCheck(paris, cardsEnabled(body), cardsHour(body));
+                if (next == null) checked.put(call.getKey(), pending);
+                else waiting.put(call.getKey(), new Waiting(next, pending));
             }
-            created += transaction(c -> record(c, "cards", today, checked));
+            created += transaction(c -> record(c, "cards", today, checked) + recordWaits(c, today, waiting));
             // Une vérification en échec n'est pas retenue : le lot suivant la redonnerait, le passage suivant la refera.
-            if (checked.size() < learners.size()) break;
+            if (checked.size() + waiting.size() < learners.size()) break;
+        }
+        return created;
+    }
+
+    /** Élève à revérifier plus tard dans la journée (heure de Paris) et avis déjà dus. */
+    record Waiting(int hour, List<Pending> pending) {}
+
+    /** Réglage du rappel des cartes lu chez Apprentissage (absent : activé, 18 h, comme avant EVO-124). */
+    static boolean cardsEnabled(JsonNode body) {
+        JsonNode reminder = body.path("cardsReminder");
+        return !reminder.isObject() || reminder.path("enabled").asBoolean(true);
+    }
+
+    static int cardsHour(JsonNode body) {
+        int hour = body.path("cardsReminder").path("hour").asInt(ReminderRules.DEFAULT_CARDS_HOUR);
+        return hour < 7 || hour > 21 ? ReminderRules.DEFAULT_CARDS_HOUR : hour;
+    }
+
+    /**
+     * Avis du soir à cette heure : cartes dans la plage choisie par l'élève, contrat et série de 18 h à 21 h (EVO-124).
+     */
+    static List<Pending> evening(UUID learner, JsonNode body, LocalDate today, ZonedDateTime paris) {
+        boolean cards = ReminderRules.cardsWindow(paris, cardsEnabled(body), cardsHour(body));
+        boolean evening = ReminderRules.cardsWindow(paris);
+        List<Pending> kept = new ArrayList<>();
+        for (Pending pending : evening(learner, body, today)) {
+            boolean cardsAvis = "reminder_cards".equals(pending.avis().kind());
+            if (cardsAvis ? cards : evening) kept.add(pending);
+        }
+        return kept;
+    }
+
+    /**
+     * Élèves en attente : vérification « jusqu'à telle heure » retenue (genre cards_wait_<lettre>) et avis déjà dus
+     * enregistrés (sans doublon : la source de chaque avis est celle du jour).
+     */
+    static int recordWaits(Connection connection, LocalDate day, Map<UUID, Waiting> waiting) throws SQLException {
+        int created = 0;
+        for (Map.Entry<UUID, Waiting> entry : waiting.entrySet()) {
+            try (var claim = connection.prepareStatement("""
+                    insert into tracking.reminder_checks (recipient_id, kind, day, sent) values (?, ?, ?, ?)
+                    on conflict do nothing
+                    """)) {
+                claim.setObject(1, entry.getKey());
+                claim.setString(2, ReminderRules.waitKind(entry.getValue().hour()));
+                claim.setObject(3, day);
+                claim.setBoolean(4, !entry.getValue().pending().isEmpty());
+                claim.executeUpdate();
+            }
+            for (Pending pending : entry.getValue().pending()) created += insert(connection, pending.source(), pending.avis());
         }
         return created;
     }
@@ -448,15 +504,28 @@ class Reminders {
 
     /** Élèves dont l'objectif est actif, sans rappel masqué, pas encore vérifiés aujourd'hui. */
     static List<UUID> cardCandidates(Connection connection, LocalDate today, int limit) throws SQLException {
+        return cardCandidates(connection, today, ReminderRules.waitKind(23), limit);
+    }
+
+    /**
+     * Élèves à vérifier : objectif actif, rappels non masqués, pas encore vérifiés aujourd'hui, ni en attente d'une
+     * heure plus tardive que celle-ci (genre cards_wait_ d'une lettre après {@code current}).
+     */
+    static List<UUID> cardCandidates(Connection connection, LocalDate today, String current, int limit) throws SQLException {
         List<UUID> learners = new ArrayList<>();
         try (var query = connection.prepareStatement("""
                 select distinct g.learner_id from tracking.goals g
                 where g.goal_status = 'active'
                   and not exists (select 1 from tracking.reminder_checks c
-                                  where c.recipient_id = g.learner_id and c.kind = 'cards' and c.day = ?) and
+                                  where c.recipient_id = g.learner_id and c.kind = 'cards' and c.day = ?)
+                  and not exists (select 1 from tracking.reminder_checks w
+                                  where w.recipient_id = g.learner_id and w.day = ? and w.kind like 'cards\\_wait\\_%'
+                                    and w.kind > ?) and
                 """ + NOT_MUTED.formatted("g.learner_id") + " order by g.learner_id limit ?")) {
             query.setObject(1, today);
-            query.setInt(2, limit);
+            query.setObject(2, today);
+            query.setString(3, current);
+            query.setInt(4, limit);
             try (var rows = query.executeQuery()) {
                 while (rows.next()) learners.add(rows.getObject(1, UUID.class));
             }

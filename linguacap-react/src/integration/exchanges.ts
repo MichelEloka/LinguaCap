@@ -408,6 +408,8 @@ export const notificationCategories: { kind: string; label: string; hint: string
   { kind: 'school', label: 'École', hint: 'Arrivées et départs d’élèves, nouveau professeur, invitations de professeurs' },
   // Classes (EVO-120, lot A) : ajout à une classe, niveau de la classe changé, classe archivée.
   { kind: 'class', label: 'Classes', hint: 'Ajout à une classe, niveau de la classe changé, classe archivée' },
+  // Lot B (EVO-121) : défis reçus, battus, rappelés et terminés.
+  { kind: 'game', label: 'Jeux et défis', hint: 'Défi reçu, défi battu, plus que 24 heures, défi terminé' },
 ];
 
 /**

@@ -100,6 +100,10 @@
     {
       "id": "quiz",
       "title": "Quiz en direct"
+    },
+    {
+      "id": "jeux",
+      "title": "Jeux et défis"
     }
   ],
   "features": [
@@ -2428,6 +2432,30 @@
         "Afficher le classement, enchaîner les questions jusqu’au podium, puis « Voir les résultats »."
       ],
       "expected": "Le compte à rebours suit l’horloge du serveur ; le nombre de réponses monte en direct ; la réponse s’affiche seule à la fin du temps ou quand tous ont répondu, avec la répartition ; les tuiles se distinguent par la couleur et par la forme ; les résultats listent les élèves et chaque question."
+    },
+    {
+      "id": "teacher.jeux.defi-ecole",
+      "area": "jeux",
+      "title": "Lancer un défi à l’école ou à une classe",
+      "where": "/espace/jeux/defis",
+      "steps": [
+        "Ouvrir « Mon école › Classement » puis « Lancer un défi à l’école ».",
+        "Cliquer « Lancer un défi », choisir le jeu, « Toute l’école » ou une classe, l’échéance.",
+        "Depuis « Mes classes », ouvrir une classe, onglet « Jeux », puis « Lancer un défi » : la classe est déjà choisie."
+      ],
+      "expected": "« Défi lancé. » ; les élèves reçoivent l’avis « Nouveau défi » et vous voyez combien ont joué."
+    },
+    {
+      "id": "teacher.jeux.classements",
+      "area": "jeux",
+      "title": "Voir les classements des jeux de l’école et d’une classe",
+      "where": "/espace/jeux/classements",
+      "steps": [
+        "Ouvrir « Mon école › Classement » puis « Classements des jeux ».",
+        "Changer de jeu et de période.",
+        "Depuis une classe, onglet « Jeux », ouvrir « Classements des jeux »."
+      ],
+      "expected": "Les meilleurs scores des élèves (de l’école ou de la classe) s’affichent, sans les élèves retirés du classement ; les professeurs n’y figurent pas."
     }
   ]
 }

@@ -3868,6 +3868,8 @@ function loadExtensions(): Promise<Route[]> {
     // Lot C (EVO-122, EVO-126) : quiz en direct et quiz partagés de l'école (routes propres).
     load('mock-live-quiz', import('./mock-live-quiz')),
     load('mock-instructions', import('./mock-instructions')),
+    // Lot B (EVO-121, EVO-123) : jeux, défis, mot du jour, classements (après mock-cards, dont il lit les sources).
+    load('mock-games', import('./mock-games')),
   ]).then((lists) => lists.flat());
   return extensionRoutes;
 }

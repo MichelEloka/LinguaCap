@@ -29,6 +29,7 @@ public class TrackingJobs {
     @Inject TrackingSync sync;
     @Inject NotificationFeed feed;
     @Inject ObjectMapper json;
+    @Inject LearningGames games;
 
     @ConfigProperty(name = "lingua.internal-secret") Optional<String> secret;
     @ConfigProperty(name = "lingua.cloud-run") boolean cloudRun;
@@ -39,6 +40,8 @@ public class TrackingJobs {
     @Path("/sync")
     public TrackingSync.Summary runSync() {
         authorize();
+        // Lot B (EVO-121) : défis échus clos et rappels 24 h avant, avant l'import (leurs avis partent dans ce passage).
+        games.closeDue();
         return sync.sync();
     }
 

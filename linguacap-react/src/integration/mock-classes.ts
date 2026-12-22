@@ -500,6 +500,19 @@ async function ranking(context: Context, id: string) {
   };
 }
 
+/**
+ * Lot B (EVO-121, jeux) : classes actives, leur école, leurs professeurs et leurs élèves, lues par le simulateur des jeux
+ * (classements et défis d'une classe), comme Suivi lit `tracking.classes` et Apprentissage les cercles d'Identités.
+ */
+export function gameClasses(): {
+  id: string; name: string; levelCode: string; schoolId: string | null; teacherIds: string[]; learners: { id: string; name: string }[];
+}[] {
+  return data().classes.filter((clazz) => !clazz.archivedAt).map((clazz) => ({
+    id: clazz.id, name: clazz.name, levelCode: clazz.levelCode, schoolId: clazz.schoolId, teacherIds: teachersOf(clazz).map((member) => member.id),
+    learners: learnersOf(clazz).map((member) => ({ id: member.id, name: member.name })),
+  }));
+}
+
 export const routes: Route[] = [
   // Profil : classes actives (GET /me complété).
   ['GET', /^\/me$/, async (context) => {

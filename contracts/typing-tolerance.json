@@ -1,0 +1,28 @@
+{
+  "description": "Cas de référence de la tolérance de « Écrire le mot » (EVO-068, lot B EVO-121) : même verdict côté serveur (GameRules.typed, Java, qui recalcule le score) et côté interface (card-games.ts checkTyped, qui affiche la correction). exact : 10 points ; close (presque : article oublié ou faux hors face « genre », majuscule d'un nom, ä ö ü ß écrits ae oe ue ss, faute de frappe : une lettre à partir de 4 lettres, deux à partir de 9) : 5 points ; wrong et skipped : 0.",
+  "cases": [
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "der Kopf", "verdict": "exact" },
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "der Kopf.", "verdict": "exact" },
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "  der   Kopf ", "verdict": "exact" },
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "Kopf", "verdict": "close" },
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "die Kopf", "verdict": "close" },
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "gender", "input": "Kopf", "verdict": "wrong" },
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "gender", "input": "das Kopf", "verdict": "wrong" },
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "der kopf", "verdict": "close" },
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "der Kpof", "verdict": "close" },
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "der Hand", "verdict": "wrong" },
+    { "word": "Mädchen", "article": "das", "partOfSpeech": "noun", "facet": "recall", "input": "das Maedchen", "verdict": "close" },
+    { "word": "Mädchen", "article": "das", "partOfSpeech": "noun", "facet": "recall", "input": "das Mädchn", "verdict": "close" },
+    { "word": "Entschuldigung", "article": "die", "partOfSpeech": "noun", "facet": "recall", "input": "die Entschldgung", "verdict": "close" },
+    { "word": "Entschuldigung", "article": "die", "partOfSpeech": "noun", "facet": "recall", "input": "die Entschdgng", "verdict": "wrong" },
+    { "word": "Zug", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "der Zub", "verdict": "wrong" },
+    { "word": "gehen", "article": null, "partOfSpeech": "verb", "facet": "meaning", "input": "gehen", "verdict": "exact" },
+    { "word": "gehen", "article": null, "partOfSpeech": "verb", "facet": "meaning", "input": "Gehen", "verdict": "exact" },
+    { "word": "gehen", "article": null, "partOfSpeech": "verb", "facet": "meaning", "input": "gehn", "verdict": "close" },
+    { "word": "gehen", "article": null, "partOfSpeech": "verb", "facet": "meaning", "input": "laufen", "verdict": "wrong" },
+    { "word": "Tschüss / Tschüs", "article": null, "partOfSpeech": "interjection", "facet": "meaning", "input": "tschüs", "verdict": "exact" },
+    { "word": "groß", "article": null, "partOfSpeech": "adjective", "facet": "meaning", "input": "gross", "verdict": "close" },
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "", "verdict": "skipped" },
+    { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "   ", "verdict": "skipped" }
+  ]
+}

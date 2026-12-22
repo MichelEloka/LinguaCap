@@ -74,9 +74,9 @@ test.describe('règles des jeux', () => {
     expect(new Set(choices.map((choice) => translationKey({ translation: choice }))).size).toBe(4);
     // Intrus de même nature d'abord : les deux autres verbes sont proposés.
     expect(choices).toEqual(expect.arrayContaining(['habiter', 'parler']));
-    expect(speedPrompt(pool[0], pool, () => .1)).toEqual({ translation: 'venir', truth: true });
+    expect(speedPrompt(pool[0], pool, () => .1)).toMatchObject({ translation: 'venir', truth: true, cardId: pool[0].id });
     expect(speedPrompt(pool[0], pool, () => .9).truth).toBe(false);
-    expect(speedPrompt(pool[0], [pool[0], pool[4]], () => .9)).toEqual({ translation: 'venir', truth: true });
+    expect(speedPrompt(pool[0], [pool[0], pool[4]], () => .9)).toMatchObject({ translation: 'venir', truth: true });
   });
 });
 
@@ -110,7 +110,7 @@ async function openGame(page: Page, label: string) {
 test('choix du jeu dans « Mes cartes » : cinq jeux, gardé au retour, « Cartes » par défaut', async ({ page }) => {
   await page.goto('/espace/cartes?as=eleve-parcours&reset=1');
   const picker = page.getByRole('radiogroup', { name: 'Jeu' });
-  await expect(picker.getByRole('radio')).toHaveText(['Cartes', 'Paires', 'Écrire le mot', 'Écoute', 'Contre-la-montre']);
+  await expect(picker.getByRole('radio')).toHaveText(['Cartes', 'Associer', 'Écrire le mot', 'Écoute', 'Contre-la-montre']);
   await expect(page.getByRole('button', { name: 'Commencer la révision' })).toBeEnabled();
   await picker.getByRole('radio', { name: 'Écrire le mot' }).click();
   await expect(page.getByRole('button', { name: 'Écrire les mots' })).toBeEnabled();
@@ -121,11 +121,11 @@ test('choix du jeu dans « Mes cartes » : cinq jeux, gardé au retour, « Carte
   expect(await page.evaluate(() => localStorage.getItem('linguacap.cards.game'))).toBeNull();
 });
 
-test('Paires : une erreur fait revoir les deux mots, chaque paire trouvée est une révision', async ({ page }) => {
-  await openGame(page, 'Paires');
+test('Associer : une erreur fait revoir les deux mots, chaque paire trouvée est une révision', async ({ page }) => {
+  await openGame(page, 'Associer');
   const translations = new Map((await noraCards(page)).map((item) => [item.snapshot.word, item.snapshot.translation]));
-  await page.getByRole('button', { name: 'Jouer aux paires' }).click();
-  await expect(page.getByRole('heading', { name: 'Paires', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Associer les mots' }).click();
+  await expect(page.getByRole('heading', { name: 'Associer', level: 1 })).toBeVisible();
   const german = page.getByRole('list', { name: 'Mots allemands' }).getByRole('button');
   const french = page.getByRole('list', { name: 'Traductions' }).getByRole('button');
   await expect(german).toHaveCount(5);
@@ -240,10 +240,10 @@ test('Contre-la-montre : soixante secondes, vrai ou faux au clavier, score final
 
 test('téléphone : choix du jeu et paires sans débordement', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await openGame(page, 'Paires');
+  await openGame(page, 'Associer');
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(await overflow()).toBeLessThanOrEqual(0);
-  await page.getByRole('button', { name: 'Jouer aux paires' }).click();
+  await page.getByRole('button', { name: 'Associer les mots' }).click();
   await expect(page.getByRole('list', { name: 'Mots allemands' }).getByRole('button')).toHaveCount(5);
   expect(await overflow()).toBeLessThanOrEqual(0);
 });
