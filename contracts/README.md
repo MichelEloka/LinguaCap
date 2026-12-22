@@ -511,3 +511,69 @@ Services : Identités (certificats, qualification, rappels, « Devenir professeu
 - La passerelle génère un `X-Request-Id` pour chaque appel relayé, le transmet aux services appelés et le renvoie au client.
 - Une évolution incompatible crée une nouvelle version de route ou de schéma. L'ancienne reste servie pendant le déploiement.
 - Toute nouvelle table déclare, dans le commentaire de sa migration, son sort à la suppression d'un compte (EVO-049) : **E** effacer la ligne (ou le fichier), **A** anonymiser (garder la ligne, vider les champs nommés), **G** garder tel quel (identifiants seulement, devenus orphelins). La route interne `POST /v1/internal/<service>/erasure` du service l'applique, et `GET /v1/internal/<service>/personal-data` l'exporte si la table porte des données de la personne. Elle reçoit aussi ses droits dans `infra/pilot/db-grants.sql` (avec `DELETE` si son sort est E).
+
+## Lot A : classes et ressources d'école partagées (EVO-120, EVO-126)
+
+Services : Identités (classes, membres, invariants avec les écoles, routes internes des cercles), Suivi (projection des
+classes, camarades et classement d'une classe, avis, journal), Apprentissage (ressources d'école, `currentLevel`),
+Médias (fichiers des ressources d'école), passerelle (`ClassRoutes`). Référence : `.travail/plan-classes-jeux.md` (hors
+dépôt), §1.3 et §2. Nom affiché : LinguaKlar ; les identifiants techniques (`linguacap-*`) ne changent pas.
+
+- **Classes (EVO-120)** : `GET /classes[?schoolId=&archived=true]` → `ClassList` ; `GET /classes/candidates?mode=target|reached&level=[&classId=]`
+  → `ClassCandidates { scope: { kind: school|teacher, schoolId }, learners, teachers }` (niveaux lus chez Apprentissage ;
+  `matches` : même niveau visé ou même niveau atteint) ; `POST /classes { name?, description?, mode, levelCode, learnerIds,
+  teacherIds?, clientId }` → 201 `ClassDetail` (200 et la même classe si `clientId` est rejoué) ; `GET|PUT /classes/{classId}`
+  (`{ name?, description?, levelCode?, ownerId? }`, 409 « Le niveau de cette classe suit celui de ses élèves. ») ;
+  `POST /classes/{classId}/members { learnerIds?, teacherIds? }` (idempotent), `…/members/{memberId}/remove {}` (jamais
+  le responsable), `…/archive {}`, `…/restore {}`. Un professeur membre actif d'une école active ne crée que des classes
+  de l'école (élèves : élèves actifs de l'école ; co-professeurs : ses professeurs) ; un professeur seul crée des classes
+  personnelles (ses élèves). Gestion : professeurs de la classe, principal de l'école, administration ; lecture : aussi les
+  professeurs de l'école. Plafonds (409) : 60 élèves, 5 professeurs, 10 classes actives par élève, 30 par responsable, 200
+  par école. Classe « par niveau atteint » : majorité stricte des élèves (`currentLevel`), recalculée à chaque ajout ou
+  retrait et par le traitement quotidien d'Identités (`classLevelsChanged`). `CurrentProfile.classCount`.
+- **Invariants** (Identités) : qui quitte l'école quitte ses classes d'école (`left_school`), le principal reprend celles
+  dont il était responsable (`owner_left`) ; un professeur seul qui crée ou rejoint une école y range ses classes
+  personnelles (`school_joined`, nom suffixé « (2) » s'il est pris) ; une école supprimée archive ses classes
+  (`school_deleted`, non rétablissables) ; la fin de l'accompagnement retire l'élève des classes personnelles de son ancien
+  professeur (`accompaniment_ended`).
+- **Pages d'une classe** (Suivi) : `GET /classes/{classId}/classmates` → `ClassClassmates` (un élève voit ses camarades en
+  « Prénom I. », sans ceux qui se sont retirés du classement ; le personnel voit tout, `hidden` marqué) ;
+  `GET /classes/{classId}/ranking?period=progress|week` → `ClassRanking` (forme du classement d'une école, `levels` vide ;
+  409 si l'école a désactivé son classement).
+- **Ressources d'école (EVO-126)** : `GET /learning/resources?scope=mine|school[&ownerId=]` ; `TeacherResource` gagne
+  `schoolId`, `shared`, `author`, `updatedBy`, `version`, `canEdit`, `canArchive`, `canShare` ; `POST /learning/resources`
+  accepte `shareWithSchool` (vrai par défaut pour un professeur membre d'une école ; rien n'est partagé d'office par la
+  migration) ; `PUT` exige `version` pour une ressource d'école (400 sans elle, 409 « Un autre professeur vient de modifier
+  cette ressource : rechargez-la avant de l’enregistrer. ») ; `POST …/{resourceId}/share {}`, `/unshare {}` (auteur ou
+  principal), `/duplicate {}` (copie personnelle, 201) ; `GET …/{resourceId}/history` → `ResourceHistory`. Tout professeur
+  actif de l'école lit, modifie, ajoute à un parcours et propose une ressource de l'école ; l'auteur qui a quitté l'école
+  n'y a plus accès. Les élèves lisent comme avant.
+- **Routes internes** (secret interne, non exposées) : Identités `GET /v1/internal/identity/circles/{userId}` →
+  `{ userId, role, school: { id, name, role, status } | null, classes: [{ id, name, schoolId, role, levelCode, mode }] }` ;
+  `POST /v1/internal/identity/circles/members { viewerId, scope: { kind: class|school, id } }` →
+  `{ scope: { kind, id, name, schoolId, levelCode }, viewerRole, members: [{ id, role, shortName, displayName, photoUrl }] }`
+  (403 non-membre, l'administration lit tout ; 404 périmètre inconnu ou classe archivée ; 409 école suspendue ; 2 000 au
+  plus) ; `POST /v1/internal/identity/circles/check { viewerId, otherIds ≤ 200 }` → `{ shared: [{ id, school, classIds }] }`
+  (seuls les comptes qui partagent l'école ou une classe active). Apprentissage : `POST /v1/internal/learning/progress`
+  ajoute `currentLevel`. Médias : `POST /v1/internal/media/resource-files/school { fileIds, schoolId | null }` → `{ updated }`.
+- **Événements** (Identités, sujet `class`, `data.by` ; `learner_id` : l'élève concerné) : `identity.class_created`,
+  `identity.class_updated { fields, ownerId?, reason? }`, `identity.class_member_added { memberId, role, schoolId,
+  className }`, `identity.class_member_removed { memberId, role, reason: removed|left_school|accompaniment_ended|account_erased }`,
+  `identity.class_level_changed { from, to, mode, memberIds }`, `identity.class_archived { reason, learnerIds }`,
+  `identity.class_restored`. Avis de Suivi, catégorie masquable `class` (13 masquées au plus) : `class_added`,
+  `class_level_changed`, `class_archived` ; jamais à l'auteur, aucun avis à un retrait. Journal : création, ajout, retrait,
+  niveau, responsable, archivage, rétablissement.
+- **Temps réel** : genre `classes` (`identity.classes`, `identity.class_members`, `tracking.classes`,
+  `tracking.class_members`) ; `lingua_realtime.class_audience(uuid)` (membres d'une classe) pour les autres lots ;
+  ressources : genre `resources` aussi aux professeurs de l'école d'une ressource partagée.
+- **Effacement et export** : `identity.class_members` et `tracking.class_members` **E** ; `identity.classes` et
+  `tracking.classes` **G** (classe d'école reprise par le principal, classe personnelle archivée `owner_erased`,
+  description vidée) ; `learning.teacher_resource_revisions` **E** avec une ressource personnelle, **G** pour une ressource
+  d'école, noms figés « Compte supprimé » (**A**) ; ressource d'école et son fichier (`media.teacher_files.school_id`)
+  **G**. Export : `classes` (Identités), `teacherResourceRevisions` (Apprentissage).
+
+**Mise en production** : migrations `20270101000100` (classes d'Identités), `20270101000200` (projection de Suivi et
+`class_audience`), `20270101000300` (ressources d'école : colonnes, historique amorcé, temps réel) et `20270101000400`
+(fichiers d'école), puis `infra/pilot/db-grants.sql` ; déploiement Apprentissage et Médias, Identités, Suivi, puis
+passerelle et interface. Aucun secret ni tâche Cloud Scheduler nouveaux (le traitement quotidien existant d'Identités
+recalcule les niveaux).
