@@ -53,7 +53,7 @@ public class LiveScheduleJob {
             for (Map.Entry<String, UUID> level : levels.entrySet()) {
                 if (quizzes.slotTaken(level.getKey(), slot)) continue;
                 try {
-                    quizzes.ensureSlot(level.getKey(), slot, questions.generate(system, level.getValue(),
+                    quizzes.ensureSlot(level.getKey(), slot, questions.generate(system, level.getKey(), level.getValue(),
                             LiveSchedule.QUESTIONS, LiveSchedule.SECONDS), now);
                     created.add(level.getKey());
                 } catch (WebApplicationException refused) {
