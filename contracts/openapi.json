@@ -13948,7 +13948,7 @@
       "get": {
         "operationId": "listPeerThreads",
         "summary": "Conversations de l’élève avec d’autres élèves de son école (EVO-100)",
-        "description": "Élèves seulement (403) ; 409 pour un élève de moins de 15 ans. Relu sur le signal temps réel « peers ».",
+        "description": "Élèves seulement (403) ; les élèves de moins de 15 ans comme les autres depuis le 22/12/2026 (EVO-129). Relu sur le signal temps réel « peers ».",
         "responses": {
           "200": {
             "description": "Conversations",
@@ -14018,7 +14018,7 @@
       "post": {
         "operationId": "sendPeerMessage",
         "summary": "Écrire à un autre élève de son école",
-        "description": "Seulement entre élèves actifs d’une même école active, si l’école ouvre les messages entre élèves, jamais si l’un des deux a moins de 15 ans (409 explicite) ; 20 messages par 10 minutes.",
+        "description": "Seulement entre élèves actifs d’une même école active, si l’école ouvre les messages entre élèves (409 explicite sinon), à tout âge depuis le 22/12/2026 ; 20 messages par 10 minutes.",
         "parameters": [
           {
             "$ref": "#/components/parameters/LearnerIdPath"
@@ -40126,7 +40126,7 @@
           },
           "peerMessages": {
             "type": "boolean",
-            "description": "Messages entre élèves de l’école permis (jamais avant 15 ans)."
+            "description": "Messages entre élèves de l’école permis (à tout âge depuis le 22/12/2026)."
           },
           "rankingEnabled": {
             "type": "boolean",
@@ -41539,7 +41539,7 @@
               "string",
               "null"
             ],
-            "description": "Pourquoi la conversation est en lecture seule (école quittée, messages désactivés, élève de moins de 15 ans…)."
+            "description": "Pourquoi la conversation est en lecture seule (école quittée, messages désactivés…)."
           }
         }
       },

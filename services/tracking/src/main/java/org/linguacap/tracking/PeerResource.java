@@ -145,18 +145,6 @@ public class PeerResource {
         return new Context(caller.id(), other, school, access);
     }
 
-    /**
-     * Mention « moins de 15 ans » de l'appelant : projetée par Suivi ou lue sur son profil chez Identités (/v1/me,
-     * ads.child) ; une différence corrige la projection (Identités fait foi pour l'appelant).
-     */
-    static boolean under15(ExchangeDirectory directory, SchoolStore schools, Caller caller, boolean projected) {
-        var ads = directory.me().path("ads");
-        if (!ads.path("child").isBoolean()) return projected;
-        boolean child = ads.path("child").booleanValue();
-        if (child != projected) schools.heal(caller.id(), child, false);
-        return child;
-    }
-
     // --- Formes -----------------------------------------------------------------------------------------------------
 
     private static PeerThread thread(Caller caller, UUID other, Person person, PeerRow last, int unread, PeerAccess access) {
