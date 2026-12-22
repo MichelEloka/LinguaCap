@@ -13822,5 +13822,10 @@
  "L’adresse ne correspond pas à celle de votre compte.": "This address doesn’t match your account’s.",
  "Adresse confirmée.": "Address confirmed.",
  "Déplacement…": "Moving…",
- "Visible de l’élève (et du suiveur d’un élève de moins de 15 ans).": "Visible to the learner (and to the follower of a learner under 15)."
+ "Visible de l’élève (et du suiveur d’un élève de moins de 15 ans).": "Visible to the learner (and to the follower of a learner under 15).",
+ "Fichier audio": "Audio file",
+ "Choisir un fichier audio": "Choose an audio file",
+ "MP3, OGG, WAV, WebM ou M4A · 750 Ko au plus.": "MP3, OGG, WAV, WebM or M4A · 750 KB at most.",
+ "JPEG, PNG ou WebP · 750 Ko au plus.": "JPEG, PNG or WebP · 750 KB at most.",
+ "Lu par les lecteurs d’écran à la place de l’image.": "Read by screen readers instead of the image."
 }
