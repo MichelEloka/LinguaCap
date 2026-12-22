@@ -8,6 +8,7 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -187,7 +188,9 @@ class ForwardingTest {
                     // classements d'une classe (classes/{id}/leaderboards), périmètres des classements.
                     + "|classes|learning/(games|challenges)|games/scopes"
                     // Lot C (EVO-122, EVO-126) : quiz en direct. EVO-137 : rencontres en ligne.
-                    + "|live|learning/meetings).*")) {
+                    + "|live|learning/meetings"
+                    // EVO-156 : banques de quiz LinguaKlar (Catalogue) et import avec la clé de contenu (route interne).
+                    + "|catalogue/quiz-banks|internal/quiz-banks/import).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -1683,6 +1686,78 @@ class ForwardingTest {
                 "GET /live/quizzes/generate", "POST " + game + "/players/" + USER_ID, "POST /live/linguaklar",
                 "GET /live/matches", "DELETE /live/matches/" + RESOURCE_ID, "GET /live/linguaklar/" + MISSION_ID,
                 "POST /live/linguaklar/admin/" + MISSION_ID}) {
+            Stub.HEADERS.clear();
+            String method = unknown.substring(0, unknown.indexOf(' '));
+            var request = authorized();
+            if (!method.equals("GET") && !method.equals("DELETE")) request = request.contentType(ContentType.JSON).body("{}");
+            request.when().request(method, "/api/v1" + unknown.substring(unknown.indexOf(' ') + 1))
+                    .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            nothingRelayed(unknown);
+        }
+    }
+
+    /** EVO-156 : les banques de quiz vont au Catalogue sans le jeton ; l'import avec la clé de contenu, à sa route interne. */
+    @Test
+    void lesBanquesDeQuizSontRelayeesAuCatalogueEtLaCleDeContenuASaRouteInterne() {
+        String bank = "/catalogue/quiz-banks/" + RESOURCE_ID;
+        Map<String, String> routes = new java.util.LinkedHashMap<>();
+        routes.put("GET /catalogue/quiz-banks", "");
+        routes.put("POST /catalogue/quiz-banks", "{\"levelId\":\"a1\"}");
+        routes.put("GET " + bank, "");
+        routes.put("PUT " + bank, "{\"title\":\"Quiz LinguaKlar · A1\",\"questions\":[],\"revision\":2}");
+        routes.put("DELETE " + bank, "");
+        routes.put("POST " + bank + "/publish", "{}");
+        routes.put("POST " + bank + "/restore", "{}");
+        routes.put("POST /catalogue/quiz-banks/import", "{\"bank\":{\"levelId\":\"a1\"},\"dryRun\":true}");
+        routes.forEach((route, body) -> {
+            Stub.HEADERS.clear();
+            String method = route.substring(0, route.indexOf(' '));
+            String path = route.substring(route.indexOf(' ') + 1);
+            var request = authorized();
+            if (!body.isEmpty()) request = request.contentType(ContentType.JSON).body(body);
+            request.when().request(method, "/api/v1" + path).then().statusCode(200).body("method", equalTo(method));
+            Map<String, String> sent = Stub.HEADERS.get("/v1" + path);
+            assertEquals(USER_ID, sent.get("x-linguacap-actor"), route);
+            assertNull(sent.get("authorization"), "aucun jeton vers " + route);
+        });
+
+        // Clé de contenu : ni session ni profil ; relayée à la route interne du Catalogue, acteur anonyme.
+        String key = "cle-de-contenu-de-test-0123456789abcdefghij";
+        Stub.HEADERS.clear();
+        given().header("X-Linguacap-Origin", ORIGIN).header("Authorization", "ContentKey " + key).accept(ContentType.JSON)
+                .contentType(ContentType.JSON).body("{\"bank\":{\"levelId\":\"a1\"},\"publish\":true}")
+                .when().post("/api/v1/catalogue/quiz-banks/import")
+                .then().statusCode(200).header("Cache-Control", "no-store").body("method", equalTo("POST"));
+        Map<String, String> sent = Stub.HEADERS.get("/v1/internal/quiz-banks/import");
+        assertNotNull(sent, "relais à la route interne");
+        assertEquals("Bearer " + key, sent.get("authorization"), "la clé part seulement vers le Catalogue");
+        assertEquals(INTERNAL, sent.get("x-linguacap-internal"));
+        assertEquals("00000000-0000-0000-0000-000000000000", sent.get("x-linguacap-actor"), "acteur anonyme");
+        assertTrue(Stub.BODIES.get("/v1/internal/quiz-banks/import").contains("\"publish\":true"), "corps relayé tel quel");
+        assertFalse(Stub.HEADERS.containsKey("/auth/v1/user"), "aucune session vérifiée");
+        assertFalse(Stub.HEADERS.containsKey("/v1/me"), "aucun profil lu");
+        assertFalse(Stub.HEADERS.containsKey("/v1/catalogue/quiz-banks/import"));
+
+        // Refus : sans le secret du relais web, avec un paramètre, une clé mal formée ou un corps qui n'est pas un objet.
+        Stub.HEADERS.clear();
+        given().header("Authorization", "ContentKey " + key).contentType(ContentType.JSON).body("{}")
+                .when().post("/api/v1/catalogue/quiz-banks/import").then().statusCode(403);
+        given().header("X-Linguacap-Origin", ORIGIN).header("Authorization", "ContentKey " + key).contentType(ContentType.JSON)
+                .body("{}").when().post("/api/v1/catalogue/quiz-banks/import?dryRun=true").then().statusCode(400);
+        given().header("X-Linguacap-Origin", ORIGIN).header("Authorization", "ContentKey deux mots").contentType(ContentType.JSON)
+                .body("{}").when().post("/api/v1/catalogue/quiz-banks/import").then().statusCode(401)
+                .body("code", equalTo("UNAUTHENTICATED"));
+        given().header("X-Linguacap-Origin", ORIGIN).header("Authorization", "ContentKey " + key).contentType(ContentType.JSON)
+                .body("[]").when().post("/api/v1/catalogue/quiz-banks/import").then().statusCode(400);
+        assertTrue(Stub.HEADERS.isEmpty(), "aucun relais pour une requête refusée : " + Stub.HEADERS.keySet());
+
+        // La clé n'ouvre aucune autre route : elle n'est pas une session.
+        given().header("X-Linguacap-Origin", ORIGIN).header("Authorization", "ContentKey " + key).accept(ContentType.JSON)
+                .when().get("/api/v1/catalogue/quiz-banks").then().statusCode(401);
+        nothingRelayed("clé de contenu sur une autre route");
+
+        for (String unknown : new String[] {"GET /catalogue/quiz-banks/import", "PUT /catalogue/quiz-banks",
+                "DELETE /catalogue/quiz-banks", "POST " + bank, "POST " + bank + "/retire", "GET /catalogue/quiz-banks/a1"}) {
             Stub.HEADERS.clear();
             String method = unknown.substring(0, unknown.indexOf(' '));
             var request = authorized();

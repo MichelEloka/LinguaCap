@@ -371,6 +371,29 @@ public class Gateway {
         return response(result.status(), result.body(), requestId);
     }
 
+    /**
+     * Import d'une banque de quiz LinguaKlar (EVO-156). Avec la clé de contenu ({@code Authorization: ContentKey <clé>}) :
+     * relayé à la route interne du Catalogue, qui compare la clé à LINGUACAP_CONTENT_KEY (jamais journalisée ni renvoyée),
+     * sans session ni profil. Sinon : routage ordinaire (session d'un administrateur avec le droit « Quiz LinguaKlar »).
+     */
+    @POST
+    @Path(QuizBankRoutes.IMPORT)
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response importQuizBank(JsonNode body) {
+        String key = QuizBankRoutes.contentKey(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
+        if (key == null) return forward("POST", QuizBankRoutes.IMPORT, body);
+        verifyOrigin();
+        if (!uri.getQueryParameters().isEmpty()) throw HttpError.badRequest("Paramètre de recherche invalide.");
+        if (key.isEmpty() || key.length() > 512 || !key.chars().allMatch(ch -> ch >= 33 && ch <= 126)) {
+            throw HttpError.unauthorized("Clé de contenu refusée.");
+        }
+        if (body == null || !body.isObject()) throw HttpError.badRequest("Un objet JSON est attendu.");
+        String requestId = RequestLog.current();
+        var result = services.exchange(catalogue, "/v1/internal/quiz-banks/import", "POST", PUBLIC_ACTOR, body, key, "", false,
+                requestId);
+        return response(result.status(), result.body(), requestId);
+    }
+
     @GET
     @Path("{path:.+}")
     public Response read(@PathParam("path") String path) { return forward("GET", path, null); }
@@ -516,6 +539,7 @@ public class Gateway {
         if (LiveRoutes.target(path, method) != null) return assessment; // Lot C : quiz en direct (EVO-122, EVO-126).
         String games = GameRoutes.service(method, path); if (games != null) return games.equals(GameRoutes.TRACKING) ? tracking : learning;
         if (MeetingRoutes.learning(method, path)) return learning; // EVO-137 : rencontres en ligne prof-élève.
+        if (QuizBankRoutes.catalogue(method, path)) return catalogue; // EVO-156 : banques de quiz LinguaKlar.
         if (method.equals("GET")) {
             if (path.equals("me") || path.equals("learners") || path.matches("learners/" + UUID_PATH)) return identity;
             if (path.equals("invitations") || path.equals("admin/users") || path.matches("admin/users/" + UUID_PATH)

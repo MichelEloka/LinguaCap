@@ -20548,10 +20548,359 @@
           }
         }
       }
+    },
+    "/catalogue/quiz-banks": {
+      "get": {
+        "operationId": "listQuizBanks",
+        "summary": "Banques de quiz LinguaKlar par niveau : versions publiée, brouillon et historique (EVO-156)",
+        "description": "Administration avec le droit délégable « Quiz LinguaKlar » (quizzes.linguaklar) ; 403 sinon.",
+        "responses": {
+          "200": {
+            "description": "Niveaux du catalogue, leurs versions de banque et les règles de l’éditeur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizBankOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createQuizBankDraft",
+        "summary": "Nouveau brouillon d’un niveau : copie de fromBankId, sinon de la version publiée, sinon vide",
+        "description": "Administration avec le droit délégable « Quiz LinguaKlar » (quizzes.linguaklar) ; 403 sinon. 409 si un brouillon existe déjà pour ce niveau.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "levelId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "levelId": {
+                    "type": "string",
+                    "pattern": "^([abc][12]|[ABC][12])$",
+                    "description": "Niveau (a1 ou A1)."
+                  },
+                  "fromBankId": {
+                    "$ref": "#/components/schemas/Uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Brouillon créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizBankView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/catalogue/quiz-banks/{bankId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/QuizBankIdPath"
+        }
+      ],
+      "get": {
+        "operationId": "getQuizBank",
+        "summary": "Version d’une banque avec ses corrigés, son contrôle et son écart avec la version publiée",
+        "description": "Administration avec le droit délégable « Quiz LinguaKlar » (quizzes.linguaklar) ; 403 sinon.",
+        "responses": {
+          "200": {
+            "description": "Version, contrôle et écart",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizBankView"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveQuizBankDraft",
+        "summary": "Enregistrer le brouillon complet ; il peut rester incomplet",
+        "description": "Administration avec le droit délégable « Quiz LinguaKlar » (quizzes.linguaklar) ; 403 sinon. revision : celle que l’éditeur a lue ; 409 si le brouillon a changé entre-temps ou s’il est publié.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizBankContent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Brouillon enregistré et contrôlé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizBankView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Document mal formé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizBankInvalid"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "discardQuizBankDraft",
+        "summary": "Abandonner un brouillon (une version publiée ou retirée reste dans l’historique)",
+        "description": "Administration avec le droit délégable « Quiz LinguaKlar » (quizzes.linguaklar) ; 403 sinon.",
+        "responses": {
+          "204": {
+            "description": "Brouillon abandonné"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/catalogue/quiz-banks/{bankId}/publish": {
+      "post": {
+        "operationId": "publishQuizBank",
+        "summary": "Publier un brouillon complet : les quiz suivants du niveau le tirent, la version publiée précédente est retirée",
+        "description": "Administration avec le droit délégable « Quiz LinguaKlar » (quizzes.linguaklar) ; 403 sinon. 409 si la banque n’est pas prête (premier point à compléter dans le message).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QuizBankIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Version publiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizBankView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/catalogue/quiz-banks/{bankId}/restore": {
+      "post": {
+        "operationId": "restoreQuizBank",
+        "summary": "Revenir à une version retirée : sa copie exacte est publiée sous un nouveau numéro",
+        "description": "Administration avec le droit délégable « Quiz LinguaKlar » (quizzes.linguaklar) ; 403 sinon. 409 si un brouillon attend pour ce niveau, ou si la version est déjà la version publiée.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QuizBankIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nouvelle version publiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizBankView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/catalogue/quiz-banks/import": {
+      "post": {
+        "operationId": "importQuizBank",
+        "summary": "Importer une banque au format 1 (outil d’import, fichier de l’éditeur, autre outil) : contrôle, essai à blanc, idempotent",
+        "description": "Deux accès : session d’un administrateur qui a le droit « Quiz LinguaKlar », ou clé de contenu (en-tête « Authorization: ContentKey <clé> », sans session ; la passerelle la relaie au Catalogue qui la compare à LINGUACAP_CONTENT_KEY ; elle n’est jamais journalisée ni renvoyée ; 403 si l’import par clé n’est pas activé, 401 si la clé est refusée). Même contenu que la version publiée : unchanged ; que le brouillon : draft_unchanged ; sinon le brouillon du niveau est créé ou remplacé (draft_saved), puis publié avec publish (published). Un brouillon modifié dans l’éditeur n’est remplacé qu’avec replaceDraft (409 sinon). Publier une banque incomplète : 409, rien n’est écrit. dryRun : rien n’est écrit (would_save, would_publish). Format : content/quiz/README.md.",
+        "security": [
+          {
+            "supabaseSession": []
+          },
+          {
+            "contentKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuizBankImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ce qui a été fait, ou serait fait à blanc",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizBankImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Document mal formé : toutes ses erreurs de structure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizBankInvalid"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
     "securitySchemes": {
+      "contentKey": {
+        "type": "http",
+        "scheme": "ContentKey",
+        "description": "Clé de contenu de l’import des banques de quiz (EVO-156) : « Authorization: ContentKey <clé> ». Secret créé par le responsable (Secret Manager linguacap-content-key, variable LINGUACAP_CONTENT_KEY du Catalogue) ; accepté seulement par POST /catalogue/quiz-banks/import."
+      },
       "supabaseSession": {
         "type": "http",
         "scheme": "bearer",
@@ -20559,6 +20908,15 @@
       }
     },
     "parameters": {
+      "QuizBankIdPath": {
+        "name": "bankId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "c1560000-0000-4000-8000-000000000001"
+      },
       "LearnerIdPath": {
         "name": "learnerId",
         "in": "path",
@@ -22052,6 +22410,799 @@
       }
     },
     "schemas": {
+      "QuizBankTheme": {
+        "type": "string",
+        "enum": [
+          "vocabulaire",
+          "genre",
+          "grammaire",
+          "conjugaison",
+          "expressions",
+          "culture"
+        ]
+      },
+      "QuizBankStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "published",
+          "retired"
+        ]
+      },
+      "QuizBankSource": {
+        "type": "string",
+        "enum": [
+          "editor",
+          "import",
+          "content_key",
+          "restore"
+        ],
+        "description": "Origine d’une version ou canal du dernier enregistrement du brouillon."
+      },
+      "QuizBankOption": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{1,8}$"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "correct": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "QuizBankQuestion": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "theme",
+          "prompt"
+        ],
+        "additionalProperties": false,
+        "description": "Question du quiz en direct : choice (2 à 4 réponses, une seule correcte) ou true_false (answer).",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 60,
+            "description": "Identifiant stable dans la banque (rotation, historique)."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "choice",
+              "true_false"
+            ]
+          },
+          "theme": {
+            "$ref": "#/components/schemas/QuizBankTheme"
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "default": 2
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "options": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/QuizBankOption"
+            },
+            "description": "choice seulement."
+          },
+          "answer": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "true_false seulement : true (Vrai) ou false (Faux)."
+          },
+          "explanation": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Montrée après la réponse."
+          },
+          "points": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "double"
+            ],
+            "default": "standard"
+          }
+        }
+      },
+      "QuizBankCounts": {
+        "type": "object",
+        "required": [
+          "total",
+          "themes",
+          "kinds",
+          "difficulties"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "themes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "kinds": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "difficulties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Clés « 1 », « 2 », « 3 »."
+          }
+        }
+      },
+      "QuizBankSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "levelId",
+          "levelCode",
+          "number",
+          "status",
+          "title",
+          "questionCount",
+          "counts",
+          "courseShare",
+          "source",
+          "savedVia",
+          "note",
+          "restoredFrom",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "publishedAt",
+          "retiredAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelId": {
+            "type": "string"
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/QuizBankStatus"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "counts": {
+            "$ref": "#/components/schemas/QuizBankCounts"
+          },
+          "courseShare": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "source": {
+            "$ref": "#/components/schemas/QuizBankSource"
+          },
+          "savedVia": {
+            "$ref": "#/components/schemas/QuizBankSource"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "restoredFrom": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "retiredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "questionCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "QuizBankDocument": {
+        "type": "object",
+        "required": [
+          "id",
+          "levelId",
+          "levelCode",
+          "number",
+          "status",
+          "title",
+          "counts",
+          "courseShare",
+          "source",
+          "savedVia",
+          "note",
+          "restoredFrom",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "publishedAt",
+          "retiredAt",
+          "description",
+          "questions",
+          "contentHash"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelId": {
+            "type": "string"
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/QuizBankStatus"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "counts": {
+            "$ref": "#/components/schemas/QuizBankCounts"
+          },
+          "courseShare": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "source": {
+            "$ref": "#/components/schemas/QuizBankSource"
+          },
+          "savedVia": {
+            "$ref": "#/components/schemas/QuizBankSource"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "restoredFrom": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "retiredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "questions": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/QuizBankQuestion"
+            }
+          },
+          "contentHash": {
+            "type": "string",
+            "description": "Empreinte SHA-256 du contenu (titre, présentation, part des cours, questions)."
+          }
+        }
+      },
+      "QuizBankFinding": {
+        "type": "object",
+        "required": [
+          "questionId",
+          "message"
+        ],
+        "properties": {
+          "questionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Question concernée (null : la banque entière)."
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "QuizBankChecks": {
+        "type": "object",
+        "required": [
+          "publishable",
+          "issues",
+          "warnings",
+          "counts"
+        ],
+        "properties": {
+          "publishable": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuizBankFinding"
+            },
+            "description": "Bloquent la publication."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuizBankFinding"
+            },
+            "description": "Conseils, ne bloquent pas."
+          },
+          "counts": {
+            "$ref": "#/components/schemas/QuizBankCounts"
+          }
+        }
+      },
+      "QuizBankChanges": {
+        "type": "object",
+        "required": [
+          "against",
+          "added",
+          "changed",
+          "removed",
+          "addedIds",
+          "changedIds",
+          "removedIds"
+        ],
+        "description": "Écart par identifiant de question avec la version publiée (listes de 200 identifiants au plus).",
+        "properties": {
+          "against": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Numéro de la version publiée comparée."
+          },
+          "added": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "removed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "addedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "changedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "removedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "QuizBankView": {
+        "type": "object",
+        "required": [
+          "bank",
+          "checks",
+          "changes"
+        ],
+        "properties": {
+          "bank": {
+            "$ref": "#/components/schemas/QuizBankDocument"
+          },
+          "checks": {
+            "$ref": "#/components/schemas/QuizBankChecks"
+          },
+          "changes": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QuizBankChanges"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "QuizBankLevel": {
+        "type": "object",
+        "required": [
+          "levelId",
+          "levelCode",
+          "title",
+          "published",
+          "draft",
+          "versions"
+        ],
+        "properties": {
+          "levelId": {
+            "type": "string"
+          },
+          "levelCode": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "published": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QuizBankSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draft": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QuizBankSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuizBankSummary"
+            },
+            "description": "Toutes les versions, la plus récente d’abord."
+          }
+        }
+      },
+      "QuizBankOverview": {
+        "type": "object",
+        "required": [
+          "levels",
+          "themes",
+          "minQuestions",
+          "maxQuestions",
+          "maxCourseShare"
+        ],
+        "properties": {
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuizBankLevel"
+            }
+          },
+          "themes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/QuizBankTheme"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "minQuestions": {
+            "type": "integer",
+            "description": "Questions au moins pour publier (30)."
+          },
+          "maxQuestions": {
+            "type": "integer",
+            "description": "Questions au plus dans une banque (1000)."
+          },
+          "maxCourseShare": {
+            "type": "integer",
+            "description": "Part des cours au plus, en pour cent (50)."
+          }
+        }
+      },
+      "QuizBankContent": {
+        "type": "object",
+        "required": [
+          "questions"
+        ],
+        "additionalProperties": false,
+        "description": "Contenu d’un brouillon enregistré par l’éditeur.",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "courseShare": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50,
+            "default": 20
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "questions": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/QuizBankQuestion"
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Révision lue par l’éditeur (contrôle des enregistrements concurrents)."
+          }
+        }
+      },
+      "QuizBankImportDocument": {
+        "type": "object",
+        "required": [
+          "levelId",
+          "questions"
+        ],
+        "additionalProperties": false,
+        "description": "Document d’import, format 1 (content/quiz/README.md, construit par infra/content/build-quiz.mjs).",
+        "properties": {
+          "format": {
+            "type": "integer",
+            "const": 1
+          },
+          "levelId": {
+            "type": "string",
+            "pattern": "^[abc][12]$"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "courseShare": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50,
+            "default": 20
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "questions": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/QuizBankQuestion"
+            }
+          }
+        }
+      },
+      "QuizBankImportRequest": {
+        "type": "object",
+        "required": [
+          "bank"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "bank": {
+            "$ref": "#/components/schemas/QuizBankImportDocument"
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false,
+            "description": "Essai à blanc : contrôle et issue annoncée, rien n’est écrit."
+          },
+          "publish": {
+            "type": "boolean",
+            "default": false,
+            "description": "Publier la banque importée (complète seulement)."
+          },
+          "replaceDraft": {
+            "type": "boolean",
+            "default": false,
+            "description": "Remplacer un brouillon modifié dans l’éditeur."
+          }
+        }
+      },
+      "QuizBankImportResult": {
+        "type": "object",
+        "required": [
+          "levelId",
+          "levelCode",
+          "dryRun",
+          "outcome",
+          "message",
+          "bank",
+          "publishedNumber",
+          "checks",
+          "changes"
+        ],
+        "properties": {
+          "levelId": {
+            "type": "string"
+          },
+          "levelCode": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "unchanged",
+              "draft_unchanged",
+              "draft_saved",
+              "published",
+              "would_save",
+              "would_publish"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "bank": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QuizBankSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publishedNumber": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Version publiée du niveau après l’import (ou avant, à blanc)."
+          },
+          "checks": {
+            "$ref": "#/components/schemas/QuizBankChecks"
+          },
+          "changes": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QuizBankChanges"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "QuizBankInvalid": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "errors": {
+                "type": "array",
+                "maxItems": 50,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Erreurs de structure, les 50 premières."
+              }
+            }
+          }
+        ]
+      },
       "Uuid": {
         "type": "string",
         "format": "uuid",
