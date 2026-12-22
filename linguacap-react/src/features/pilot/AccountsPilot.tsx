@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Ban, ChevronRight, Clock3, FileBadge, FlaskConical, Hourglass, IdCard, Languages, MailCheck, RefreshCw, Send, TimerOff, UserPlus, UserRound, UserRoundX, UsersRound, X } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { Avatar, Callout, Chip, Drawer, SearchField, Segmented, SkeletonCard, TabPanel, Tabs, Toolbar, useToast } from '../../design/kit';
+import { RadioCards, SelectField, Switch, TextField } from '../../design/kit-form';
 import { fetchDeletions, fetchSignups, openDeletion, type AccountDeletion, type SignupRequest } from '../../integration/account';
 import { SignupRequestsPanel } from '../account/SignupRequests';
 import { SignupSettingsCard } from '../account/SignupSettings';
@@ -207,15 +208,13 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
             <p className="admin-hint">{inviteRoleHints[role]}</p>
           </div>
         )}
-        <label>Nom complet<input name="displayName" autoComplete="name" required maxLength={140} placeholder="Prénom Nom" /></label>
-        <label>Adresse e-mail<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="prenom.nom@exemple.fr" /></label>
+        <TextField label="Nom complet" name="displayName" autoComplete="name" required maxLength={140} placeholder="Prénom Nom" />
+        <TextField label="Adresse e-mail" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck={false}
+          required maxLength={254} placeholder="prenom.nom@exemple.fr" />
         {admin && role === 'learner' && (
-          <label>Professeur référent
-            <select name="teacherId" defaultValue="">
-              <option value="">Aucun : élève autonome</option>
-              {teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.displayName}</option>)}
-            </select>
-          </label>
+          <SelectField label="Professeur référent" name="teacherId" defaultValue=""
+            hint="Sans professeur, l’élève avance en autonomie ; vous pourrez lui en attribuer un depuis sa fiche."
+            options={[{ value: '', label: 'Aucun : élève autonome' }, ...teachers.map((teacher) => ({ value: teacher.id, label: teacher.displayName }))]} />
         )}
         {learnerInvite && (
           <div className="admin-form-block">
@@ -225,37 +224,20 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
           </div>
         )}
         {learnerInvite && (
-          <fieldset className="fl-age">
-            <legend>L’élève a-t-il moins de 15 ans ?</legend>
-            <div className="fl-age-options">
-              <label><input type="radio" name="age" value="over15" required checked={age === 'over15'} onChange={() => setAge('over15')} /> Non, 15 ans ou plus</label>
-              <label><input type="radio" name="age" value="under15" required checked={under15} onChange={() => setAge('under15')} /> Oui, moins de 15 ans</label>
-            </div>
-            {under15 && (
-              <>
-                <p className="admin-hint">Un parent ou un tuteur que vous inviterez ensuite le suivra sans attendre l’accord de l’élève.</p>
-                <ParentalConsentCheck checked={parentalConsent} onChange={setParentalConsent} />
-              </>
-            )}
-          </fieldset>
+          <div className="fl-age">
+            <RadioCards legend="L’élève a-t-il moins de 15 ans ?" name="age" required columns={2} value={age} onChange={setAge}
+              options={[{ value: 'over15', title: 'Non, 15 ans ou plus' }, { value: 'under15', title: 'Oui, moins de 15 ans' }]}
+              hint={under15 ? 'Un parent ou un tuteur que vous inviterez ensuite le suivra sans attendre l’accord de l’élève.' : undefined} />
+            {under15 && <ParentalConsentCheck checked={parentalConsent} onChange={setParentalConsent} />}
+          </div>
         )}
         {tester && admin && (
-          <label className="fl-under15 is-compact">
-            <span className="fl-under15-text">
-              <strong>Compte de test</strong>
-              <small>Masqué des vrais comptes et exclu des indicateurs ; la personne sera testeuse elle aussi.</small>
-            </span>
-            <input type="checkbox" className="fl-switch" checked={testAccount} onChange={(event) => setTestAccount(event.target.checked)} />
-          </label>
+          <Switch className="fl-under15 is-compact" label="Compte de test" checked={testAccount} onChange={setTestAccount}
+            description="Masqué des vrais comptes et exclu des indicateurs ; la personne sera testeuse elle aussi." />
         )}
         {school && (
-          <label className="fl-under15 is-compact">
-            <span className="fl-under15-text">
-              <strong>Ajouter à mon école</strong>
-              <small>{`L’élève entrera dans ${school.name} à l’activation de son compte ; vous restez son professeur référent.`}</small>
-            </span>
-            <input type="checkbox" className="fl-switch" checked={addToSchool} onChange={(event) => setAddToSchool(event.target.checked)} />
-          </label>
+          <Switch className="fl-under15 is-compact" label="Ajouter à mon école" checked={addToSchool} onChange={setAddToSchool}
+            description={`L’élève entrera dans ${school.name} à l’activation de son compte ; vous restez son professeur référent.`} />
         )}
         {tester && !admin && <TesterInviteNote />}
         <Callout tone="info" title="Valable sept jours">Inviter de nouveau la même adresse renvoie l’invitation existante.</Callout>
@@ -708,7 +690,8 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
             onChanged={() => setReload((count) => ({ ...count, deletions: count.deletions + 1 }))} />
         )}
         {tab === 'demandes' && (
-          <>
+          // Sur téléphone, les demandes à traiter passent avant les réglages d'ouverture (acct-signups-tab, account.css).
+          <div className="acct-signups-tab">
             {/* Ouverture des inscriptions par rôle (EVO-092) : visible de toute l'administration. */}
             {profile.role === 'admin' && <SignupSettingsCard token={token} caller={profile} />}
             {admin && (
@@ -716,7 +699,7 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
             )}
             <SignupRequestsPanel token={token} signups={signups} error={signupsError}
               onReload={() => setReload((count) => ({ ...count, signups: count.signups + 1 }))} />
-          </>
+          </div>
         )}
         {tab === 'suppressions' && (
           <DeletionsPanel token={token} deletions={deletions} error={deletionsError}

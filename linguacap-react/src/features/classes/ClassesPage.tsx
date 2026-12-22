@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, UsersRound } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Callout, Card, SkeletonCard } from '../../design/kit';
+import { Switch } from '../../design/kit-form';
 import type { Profile } from '../../integration/api';
 import { useLive } from '../../integration/live';
 import { CLASSES_PATH, fetchClasses, type ClassSummary } from '../../integration/classes';
@@ -39,7 +40,7 @@ export function ClassesPage({ token, profile }: { token: string; profile: Profil
           : 'Vos camarades de classe, leur progression et le classement de chaque classe.'} />
       {teacher && (
         <div className="cl-toolbar">
-          <label className="cl-hint"><input type="checkbox" checked={archived} onChange={(event) => setArchived(event.target.checked)} /> Afficher les classes archivées</label>
+          <Switch className="cl-archived" label="Afficher les classes archivées" checked={archived} onChange={setArchived} />
         </div>
       )}
       {live.loading ? <SkeletonCard lines={4} label="Chargement de vos classes…" />

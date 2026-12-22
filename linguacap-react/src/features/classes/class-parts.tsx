@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import { Archive, EyeOff, School, Trophy, UsersRound } from 'lucide-react';
 import { Badge, EmptyState, ProgressBar } from '../../components/ui';
 import { Avatar, Callout, Card, Segmented, SkeletonCard } from '../../design/kit';
+import { Switch } from '../../design/kit-form';
 import { useLive } from '../../integration/live';
 import {
   CLASSES_PATH, classModeShort, fetchClasses, fetchClassmates, fetchClassRanking,
@@ -178,7 +179,7 @@ export function SchoolClassesPanel({ token, schoolId }: { token: string; schoolI
     <Card title="Classes de l’école" icon={<UsersRound size={18} />}
       description="Tout professeur de l’école peut y mettre tout élève de l’école ; le principal gère toutes les classes."
       action={<Link className="btn btn-outline btn-sm" to={CLASSES_PATH}>Mes classes</Link>}>
-      <label className="cl-hint"><input type="checkbox" checked={archived} onChange={(event) => setArchived(event.target.checked)} /> Afficher les classes archivées</label>
+      <Switch className="cl-archived" label="Afficher les classes archivées" checked={archived} onChange={setArchived} />
       {live.loading ? <SkeletonCard lines={3} label="Chargement des classes…" />
         : !live.data ? <Callout tone="warning">{live.error ? errorText(live.error) : 'Les classes sont momentanément indisponibles.'}</Callout>
         : live.data.length ? <ClassCards classes={live.data} label="Classes de l’école" />

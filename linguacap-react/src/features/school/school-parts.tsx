@@ -5,6 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Badge, Dialog } from '../../components/ui';
 import { Callout } from '../../design/kit';
+import { TextAreaField } from '../../design/kit-form';
 import { schoolColorSwatches, type SchoolColor } from '../../design/palette';
 import { profileChangedEvent, type SchoolRole } from '../../integration/api';
 import { fetchJoinImpact, joinImpactText, schoolRoleLabels, type SchoolCard, type SchoolJoinImpact } from '../../integration/schools';
@@ -82,10 +83,8 @@ export function MessageDialog({ title, intro, confirm, placeholder, danger = fal
   return (
     <ConfirmDialog title={title} confirm={confirm} danger={danger} disabled={disabled} onConfirm={() => onSend(message)} onClose={onClose}>
       <div className="sc-hint">{intro}</div>
-      <label>Message (facultatif)
-        <textarea value={message} maxLength={300} rows={3} placeholder={placeholder} onChange={(event) => setMessage(event.target.value)} />
-      </label>
-      <span className="sc-count sc-hint" aria-hidden="true">{`${[...message].length} / 300`}</span>
+      <TextAreaField label="Message" optional value={message} maxLength={300} rows={3} showCount placeholder={placeholder}
+        onChange={(event) => setMessage(event.target.value)} />
     </ConfirmDialog>
   );
 }

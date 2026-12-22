@@ -1,9 +1,17 @@
 /* Journal « qui a fait quoi » (EVO-099) : filtres, jours, entrées. */
 .jr { display: grid; gap: 1rem; min-width: 0; }
-.jr-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
-.jr-filters label { min-width: 160px; flex: 1 1 160px; max-width: 260px; }
-.jr-filters select, .jr-filters input { width: 100%; }
+/* Rangée compacte, comme la barre des indicateurs : libellés discrets, contrôles de 36 px, filet sous la rangée. */
+.jr-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .65rem .75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.jr-filters > .kit-field { gap: .25rem; min-width: 128px; flex: 1 1 128px; max-width: 220px; }
+.jr-filters .kit-field-label { color: var(--muted); font-size: var(--text-xs); letter-spacing: .01em; }
+@media (min-width: 761px) and (pointer: fine) {
+  .jr-filters .kit-control { min-height: 36px; padding-block: .3rem; font-size: var(--text-sm); }
+}
 .jr-reset { align-self: flex-end; min-height: 40px; }
+/* Bouton « Filtres » : téléphone seulement (sur ordinateur, la rangée de filtres reste ouverte). */
+.jr-filters-toggle { display: none; justify-self: start; }
+.jr-filters-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-full);
+  background: var(--ink); color: var(--paper); font-size: .72rem; font-weight: 600; }
 
 .jr-days { display: grid; gap: 1.1rem; }
 .jr-day { display: grid; gap: .5rem; }
@@ -20,8 +28,15 @@
 .jr-more { justify-self: center; }
 .jr-end { justify-self: center; color: var(--subtle); font-size: var(--text-sm); }
 
-@media (max-width: 620px) {
-  .jr-filters label { max-width: none; }
-  .jr-entry { padding: .7rem .75rem; }
+@media (max-width: 760px) {
+  .jr-filters-toggle { display: inline-flex; }
+  .jr-filters { display: none; }
+  .jr-filters.is-open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .85rem .75rem; animation: lc-fade-up var(--t-base) var(--ease) both; }
+  .jr-filters .kit-field-label { color: var(--ink); font-size: var(--text-sm); }
+  .jr-filters.is-open > .kit-field { max-width: none; grid-column: 1 / -1; }
+  /* Dates côte à côte : « Du » et « Au » se lisent ensemble. */
+  .jr-filters.is-open > .kit-field:has(input[type='date']) { grid-column: auto; }
+  .jr-filters.is-open > .jr-reset { grid-column: 1 / -1; justify-self: start; }
+  .jr-entry { padding: .75rem .85rem; }
 }
 .jr-intro { color: var(--muted); font-size: var(--text-sm); }

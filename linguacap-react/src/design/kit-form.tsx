@@ -259,9 +259,11 @@ export function DateTimeField(props: FieldBaseProps & InputProps) {
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** Case à cocher avec libellé et précision ; `card` : dans une carte cliquable. */
-export function Checkbox({ label, description, checked, onChange, error, disabled, card = false, name, id: given, className = '' }: {
+export function Checkbox({ label, description, checked, onChange, error, disabled, card = false, name, id: given, className = '', required }: {
   label: ReactNode; description?: ReactNode; checked: boolean; onChange: (checked: boolean) => void; error?: ReactNode;
   disabled?: boolean; card?: boolean; name?: string; id?: string; className?: string;
+  /** Case exigée par le formulaire (l'envoi natif est bloqué tant qu'elle n'est pas cochée). */
+  required?: boolean;
 }) {
   const generated = useId();
   const id = given ?? `c${generated.replace(/:/g, '')}`;
@@ -269,7 +271,7 @@ export function Checkbox({ label, description, checked, onChange, error, disable
   return (
     <div className={`kit-check${card ? ' is-card' : ''}${checked ? ' is-checked' : ''}${error ? ' is-invalid' : ''}${disabled ? ' is-disabled' : ''} ${className}`.trim()}>
       <label className="kit-check-row" htmlFor={id}>
-        <input id={id} type="checkbox" name={name} checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)}
+        <input id={id} type="checkbox" name={name} checked={checked} disabled={disabled} required={required} onChange={(event) => onChange(event.target.checked)}
           aria-invalid={error ? true : undefined} aria-describedby={describedBy} />
         <span className="kit-check-text">
           <span className="kit-check-label">{label}</span>
@@ -289,9 +291,11 @@ export interface ChoiceItem<T extends string> {
  * Boutons radio en cartes : un vrai bouton radio couvre chaque carte (nom accessible = texte de la carte, flèches du
  * clavier natives) ; sélection : filet et coche en accent.
  */
-export function RadioCards<T extends string>({ legend, hideLegend, options, value, onChange, name, columns = 1, error, hint, className = '' }: {
+export function RadioCards<T extends string>({ legend, hideLegend, options, value, onChange, name, columns = 1, error, hint, className = '', required }: {
   legend: ReactNode; hideLegend?: boolean; options: ChoiceItem<T>[]; value: T | null; onChange: (value: T) => void; name?: string;
   columns?: 1 | 2 | 3 | 4; error?: ReactNode; hint?: ReactNode; className?: string;
+  /** Réponse exigée : l'envoi natif du formulaire est bloqué tant qu'aucune carte n'est choisie. */
+  required?: boolean;
 }) {
   const generated = useId();
   const group = name ?? `r${generated.replace(/:/g, '')}`;
@@ -304,7 +308,7 @@ export function RadioCards<T extends string>({ legend, hideLegend, options, valu
           const checked = option.value === value;
           return (
             <label key={option.value} className={`kit-choice${checked ? ' is-checked' : ''}${option.disabled ? ' is-disabled' : ''}`}>
-              <input type="radio" name={group} value={option.value} checked={checked} disabled={option.disabled}
+              <input type="radio" name={group} value={option.value} checked={checked} disabled={option.disabled} required={required}
                 onChange={() => onChange(option.value)} />
               {option.icon && <span className="kit-choice-icon" aria-hidden="true">{option.icon}</span>}
               <span className="kit-choice-text">

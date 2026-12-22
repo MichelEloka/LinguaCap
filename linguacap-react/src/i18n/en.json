@@ -14113,5 +14113,11 @@
  "Gardé par l’administration.": "Kept by the administration.",
  "{0} autres notifications": "{0} more notifications",
  "1 autre notification": "1 more notification",
- "Ouvrir la cloche": "Open notifications"
+ "Ouvrir la cloche": "Open notifications",
+ "Obligatoire pour un élève de moins de 15 ans. Votre nom et la date de cette confirmation sont gardés.": "Required for a learner under 15. Your name and the date of this confirmation are kept.",
+ "Sans professeur, l’élève avance en autonomie ; vous pourrez lui en attribuer un depuis sa fiche.": "Without a teacher, the learner progresses independently; you can assign one later from their profile.",
+ "over15": "over15",
+ "under15": "under15",
+ "Deux lettres au moins.": "At least two letters.",
+ "8 lettres et chiffres ; tirets et espaces ne comptent pas.": "8 letters and digits; dashes and spaces are ignored."
 }
