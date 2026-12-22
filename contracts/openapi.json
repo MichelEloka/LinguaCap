@@ -35702,12 +35702,12 @@
           "termsVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-23 » ; « 2026-12 » pour les versions anciennes)."
           },
           "privacyVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-23 » ; « 2026-12 » pour les versions anciennes)."
           },
           "adult": {
             "type": "boolean",
@@ -43439,12 +43439,12 @@
           "termsVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-23 » ; « 2026-12 » pour les versions anciennes)."
           },
           "privacyVersion": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
-            "description": "Version du texte accepté (« 2026-12-22 » ; « 2026-12 » pour les versions anciennes)."
+            "description": "Version du texte accepté (« 2026-12-23 » ; « 2026-12 » pour les versions anciennes)."
           },
           "adult": {
             "type": "boolean",

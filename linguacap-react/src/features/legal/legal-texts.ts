@@ -12,12 +12,13 @@
  * service. Version du 16/12/2026 : écoles, journal des actions, camarades et classement, messages entre élèves, suiveur
  * obligatoire avant 15 ans, pièces d'identité des suiveurs, accord facultatif à l'analyse d'utilisation. Version du
  * 22/12/2026 : LinguaCap devient LinguaKlar, seul le nom change (la version du 21/12/2026 annonçait, par erreur, le nom
- * brièvement « LinguaKarl »).
+ * brièvement « LinguaKarl »). Version du 23/12/2026 : classes, conversations de groupe et pièces jointes, jeux,
+ * classements, défis et quiz en direct ; les élèves de moins de 15 ans ont tout le social (décision du 22/12/2026).
  */
-export const TERMS_VERSION = '2026-12-22';
-export const PRIVACY_VERSION = '2026-12-22';
+export const TERMS_VERSION = '2026-12-23';
+export const PRIVACY_VERSION = '2026-12-23';
 /** Ce qui change dans la version en vigueur, montré dans la fenêtre d'acceptation (vide : rien à signaler). */
-export const TERMS_CHANGES = 'LinguaCap devient LinguaKlar (« klar » veut dire « clair » en allemand) : seul le nom change. Le service, son éditeur, votre compte, vos données et vos droits restent les mêmes.';
+export const TERMS_CHANGES = 'Nouveautés : classes, conversations de groupe et pièces jointes, jeux, classements, défis et quiz en direct. Les élèves de moins de 15 ans échangent désormais comme les autres élèves.';
 /** Passe à `true` quand le responsable produit a validé les deux textes (et seulement alors). */
 export const LEGAL_TEXTS_VALIDATED = true;
 
@@ -68,9 +69,20 @@ export const termsDocument: LegalDocument = {
         'Le professeur qui crée une école en devient le professeur principal : il accepte ou retire les professeurs, accepte ou retire les élèves, règle la présentation, le logo, la couleur et les autorisations de l’école, et transmet son rôle à un autre professeur avant de la quitter. Il garantit détenir les droits sur le logo qu’il dépose.',
         'Dans une école, tous les professeurs suivent, conseillent et corrigent les élèves de l’école. Seul le professeur référent d’un élève valide son parcours et son contrat. Un professeur garde, en dehors de l’école, les élèves qu’il suit à titre personnel ; les autres professeurs ne les voient pas.',
         'Chaque action d’un professeur auprès d’un élève de l’école (message, correction, conseil, décision) est enregistrée avec son auteur et sa date, et visible des autres professeurs de l’école. Ses messages indiquent son nom et celui de l’école. L’administration voit aussi ce journal, ainsi que ses propres actions.',
-        'Les élèves d’une école voient leurs camarades (prénom, initiale du nom, photo, niveau visé et progression) et un classement par niveau visé ; chacun peut s’en retirer dans « Mon profil ». Ils échangent dans le fil de l’école et par messages privés, sauf les élèves de moins de 15 ans, qui n’envoient ni ne reçoivent de messages privés.',
+        'Les élèves d’une école voient leurs camarades (prénom, initiale du nom, photo, niveau visé et progression) et un classement par niveau visé ; chacun peut s’en retirer dans « Mon profil ». Ils échangent dans le fil de l’école, par messages privés et dans des groupes de discussion, quel que soit leur âge.',
         'L’administration de LinguaKlar peut suspendre ou supprimer une école ; les comptes de ses membres sont conservés.',
       ] },
+    ] },
+    { id: 'classes', title: 'Classes', blocks: [
+      'Un professeur ou une école peut réunir des élèves en classes, par niveau visé ou par niveau atteint. Les membres d’une classe se voient (prénom, initiale du nom, photo, niveau et progression), discutent dans la conversation de la classe et peuvent se lancer des défis.',
+      'Les ressources et les quiz partagés par un professeur avec son école sont visibles des autres professeurs de l’école, avec le nom de leur auteur.',
+    ] },
+    { id: 'jeux', title: 'Jeux, défis et quiz', blocks: [
+      'Les jeux enregistrent vos scores. Votre meilleur score et votre rang apparaissent dans les classements de vos classes et de votre école (prénom et initiale du nom), sauf si vous vous retirez du classement dans « Mon profil ». Un défi montre votre score à la personne ou à la classe défiée.',
+      'Dans un quiz en direct, vous jouez sous un pseudonyme ; les résultats d’une partie sont gardés 12 mois.',
+    ] },
+    { id: 'messages', title: 'Messages et pièces jointes', blocks: [
+      'Vous pouvez joindre des fichiers à vos messages (images, documents, sons ; 10 Mo au plus). Ils ne sont visibles que des participants de la conversation ; tout message peut être signalé à l’équipe.',
     ] },
     { id: 'usage', title: 'Utilisation acceptable', blocks: [
       'En utilisant LinguaKlar, vous vous engagez à :',
@@ -132,8 +144,11 @@ export const privacyDocument: LegalDocument = {
         'Compte : nom affiché, adresse e-mail vérifiée, numéro de téléphone mobile vérifié par SMS lorsque LinguaKlar vous le demande, rôle, langue apprise ou langues enseignées, photo et présentation facultatives. Le mot de passe est confié au service d’authentification : LinguaKlar ne le lit jamais. Si vous vous connectez avec Google, Google nous transmet votre nom, votre adresse e-mail et, le cas échéant, votre photo de profil.',
         'Inscription : rôle demandé, langues, présentation et lien professionnel d’un professeur, versions des textes acceptées et date d’acceptation, confirmation d’avoir au moins 15 ans. Élève de moins de 15 ans : la mention « moins de 15 ans » et la confirmation de l’accord d’un parent par la personne qui l’a invité, avec son auteur et sa date.',
         'Apprentissage : objectif, planning, séances, progression, réponses aux exercices, productions écrites et orales, résultats et corrections, carnet de mots et cartes de révision.',
-        'Échanges : messages, questions sur le cours, signalements et notifications ; dans une école, messages du fil de l’école et messages privés entre élèves.',
+        'Échanges : messages (avec leurs réactions, réponses et pièces jointes), groupes de discussion et leurs membres, questions sur le cours, signalements et notifications ; dans une école, messages du fil de l’école et messages privés entre élèves.',
         'École : école rejointe, rôle (professeur principal, professeur, élève), demandes d’adhésion, professeur référent dans l’école ; pour l’école elle-même, nom, présentation, logo, couleur et réglages. Camarades et classement : votre progression, vos points de la semaine et votre choix de ne pas figurer au classement.',
+        'Classes : classes dont vous êtes membre, leur niveau, leurs membres et leur conversation.',
+        'Jeux : parties jouées, scores et meilleurs scores, défis lancés et reçus ; quiz en direct : pseudonyme, réponses et points d’une partie.',
+        'Préférences : langue des consignes, aides déjà vues, réglages des cartes ; présence dans l’application (dernière activité), pour n’envoyer une notification sur vos appareils que si vous n’êtes pas dans l’application.',
         'Journal des actions : l’auteur d’une action (professeur ou administrateur), sa date, son type et le compte concerné, sans le contenu des messages.',
         'Suiveur : confirmation d’être majeur et, si vous choisissez de l’envoyer, une pièce d’identité (passeport ou carte d’identité), le temps de sa vérification, puis seulement la mention « identité vérifiée » avec sa date et la personne qui l’a vérifiée.',
         'Analyse de l’utilisation : votre accord ou votre refus, avec sa date.',
@@ -145,7 +160,7 @@ export const privacyDocument: LegalDocument = {
       { list: [
         'fournir le service : compte, parcours, séances, corrections ;',
         'permettre le suivi par votre professeur et votre correcteur ;',
-        'faire vivre les écoles : suivi partagé par les professeurs de l’école, camarades, classement, fil de l’école et messages entre élèves ;',
+        'faire vivre les écoles et les classes : suivi partagé par les professeurs de l’école, camarades, classements, fil de l’école, conversations de classe et de groupe, messages entre élèves, jeux, défis et quiz en direct ;',
         'garder la trace de qui a fait quoi (journal des actions des professeurs et des administrateurs), pour la transparence entre professeurs et la sécurité des élèves ;',
         'protéger les mineurs : suiveur obligatoire pour un élève de moins de 15 ans, vérification de l’identité d’un suiveur qui le souhaite ;',
         'protéger le service : vérification anti-robot à l’inscription, vérification de l’adresse e-mail et du numéro de téléphone, limites d’envoi, sécurité des comptes ;',
@@ -161,6 +176,8 @@ export const privacyDocument: LegalDocument = {
         'vous-même ;',
         'votre professeur référent ou votre correcteur désigné, pour votre parcours, vos productions et vos messages ;',
         'dans une école : ses professeurs, pour votre suivi, vos productions et vos messages au professeur ; les autres membres de l’école, pour vos prénom, initiale du nom, photo, niveau visé, progression et points (sauf si vous vous retirez du classement) et pour vos messages dans le fil de l’école ;',
+        'les membres de vos classes, pour les mêmes informations, vos scores et vos messages dans la conversation de la classe ;',
+        'les participants d’une conversation ou d’un groupe, pour vos messages, réactions et pièces jointes ;',
         'vos suiveurs (un parent, par exemple), pour une synthèse de votre progression, quand vous les avez acceptés ou, pour un élève de moins de 15 ans, quand son professeur ou l’équipe les a rattachés ;',
         'l’administration de LinguaKlar : elle seule voit votre adresse e-mail, votre numéro de téléphone, vos avis et la pièce d’identité d’un suiveur (le professeur qui vous a invité voit seulement l’adresse à laquelle il a envoyé son invitation) ; elle voit aussi le journal des actions et ne lit un message privé entre élèves que s’il lui est signalé ;',
         'nos prestataires techniques, pour notre compte seulement : Supabase (base de données, authentification, fichiers ; hébergement en Irlande), Google Cloud Run (services ; hébergement en Belgique), Cloudflare (relais du site et vérification anti-robot), Resend (courriels) et Twilio (codes de vérification envoyés par SMS) ; Google aussi, si vous choisissez de vous connecter avec votre compte Google.',
@@ -183,6 +200,7 @@ export const privacyDocument: LegalDocument = {
     ] },
     { id: 'suppression', title: 'Ce que devient votre compte supprimé', blocks: [
       'Sont effacés : votre profil (nom, adresse, téléphone, photo, présentation), votre compte d’authentification, vos messages et vos questions, vos messages dans le fil de votre école et vos messages privés à d’autres élèves, vos réponses, vos textes et vos enregistrements, votre carnet de mots, vos cartes, les fichiers que vous avez déposés, ainsi que le texte de vos avis, les motifs choisis, les réponses de l’équipe et les invitations à noter déjà montrées.',
+      'Sont aussi effacés : vos messages et pièces jointes dans les groupes, vos parties, scores et défis, vos réponses aux quiz en direct. Les ressources et les quiz que vous avez partagés avec votre école y restent, sans votre nom.',
       'Restent, sans lien avec vous : les chiffres (séances faites, scores, notes données aux contenus, dates), rattachés à un identifiant qui ne renvoie plus à personne. Un signalement garde son texte, qui décrit un contenu, mais plus son auteur. Dans le journal des actions, votre nom est remplacé par « Compte supprimé ». Le logo d’une école reste à l’école.',
     ] },
     { id: 'droits', title: 'Vos droits', blocks: [
@@ -198,7 +216,7 @@ export const privacyDocument: LegalDocument = {
     { id: 'mineurs', title: 'Mineurs', blocks: [
       'L’inscription publique est réservée aux personnes d’au moins 15 ans. Un élève plus jeune ne rejoint LinguaKlar que sur l’invitation d’un professeur ou de l’équipe, qui confirme avoir l’accord écrit d’un parent ou du représentant légal ; cette confirmation est gardée avec son auteur et sa date.',
       'Le parent ou le représentant légal exerce les droits de l’enfant (accès, correction, suppression du compte) en écrivant à contact@emichfer.org. Aucune annonce personnalisée n’est montrée à un élève de moins de 15 ans.',
-      'Un élève de moins de 15 ans doit être suivi par un parent ou un tuteur qui a accepté ce lien dans les 30 jours suivant l’ouverture de son compte ; sans suiveur au bout de ce délai, son compte est supprimé avec ses données, après des rappels à l’élève, à son professeur et au parent invité. Dans une école, il voit ses camarades et le fil de l’école, mais n’envoie ni ne reçoit de messages privés.',
+      'Un élève de moins de 15 ans doit être suivi par un parent ou un tuteur qui a accepté ce lien dans les 30 jours suivant l’ouverture de son compte ; sans suiveur au bout de ce délai, son compte est supprimé avec ses données, après des rappels à l’élève, à son professeur et au parent invité. Dans une école, il voit ses camarades et le fil de l’école ; comme les autres élèves, il échange par messages privés, dans les groupes et dans la conversation de sa classe, et participe aux classements, aux défis et aux quiz en direct. Chaque message peut être signalé à l’équipe ; son suiveur reçoit, comme aujourd’hui, une synthèse de sa progression (jamais ses messages).',
     ] },
     { id: 'publicites', title: 'Publicités', blocks: [
       'Votre espace affiche des annonces Google AdSense à quelques emplacements (accueil, bibliothèque, résultats, fin des cartes), jamais pendant un cours, un exercice, un examen ni une vidéo du Ciné-club. Les fiches gratuites « Apprendre l’allemand » en montrent une, discrète, aux visiteurs qui ne sont pas connectés. L’administration peut couper les annonces d’un compte ou d’un emplacement.',

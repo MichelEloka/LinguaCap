@@ -48,7 +48,7 @@ public class SignupResource {
     @Inject InvitationReviewStore reviews;
 
     @ConfigProperty(name = "lingua.signup.open", defaultValue = "false") boolean open;
-    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12-22") String termsVersion;
+    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12-23") String termsVersion;
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de") String openLanguages;
 
     /**
