@@ -201,6 +201,10 @@ class CertificationNotificationTest {
         assertEquals("Il vous reste 23 jours pour ajouter votre certificat de langue", reminder.title());
         assertTrue(reminder.body().contains("d’ici le 20 janvier 2027"), reminder.body());
         assertTrue(reminder.body().contains("garderez vos élèves actuels"), reminder.body());
+        // Ce qu'Identités envoie réellement : le jour seul (AAAA-MM-JJ, jour de Paris).
+        Avis asSent = avis("identity.teacher_certificate_required", null, dated.deepCopy().put("deadline", "2027-01-20"),
+                WEBER, Contacts.NONE).get(0);
+        assertTrue(asSent.body().contains("d’ici le 20 janvier 2027"), asSent.body());
         assertEquals("Il vous reste 1 jour pour ajouter votre certificat de langue",
                 avis("identity.teacher_certificate_required", null, dated.deepCopy().put("daysLeft", 1), WEBER,
                         Contacts.NONE).get(0).title());

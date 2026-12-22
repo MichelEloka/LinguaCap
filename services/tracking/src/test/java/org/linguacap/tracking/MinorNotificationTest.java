@@ -101,6 +101,9 @@ class MinorNotificationTest {
         assertEquals("1er février 2027", NotificationFeed.deadlineDay(JSON.getNodeFactory().textNode("2027-01-31T23:30:00Z")),
                 "Jour de Paris");
         assertNull(NotificationFeed.deadlineDay(JSON.getNodeFactory().nullNode()));
+        assertEquals("15 janvier 2027", NotificationFeed.deadlineDay(JSON.getNodeFactory().textNode("2027-01-15")),
+                "Jour seul (délai du certificat d'un professeur)");
+        assertNull(NotificationFeed.deadlineDay(JSON.getNodeFactory().textNode("2027-13-45")));
     }
 
     @Test

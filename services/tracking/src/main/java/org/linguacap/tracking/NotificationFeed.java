@@ -1454,7 +1454,10 @@ class NotificationFeed {
     static String deadlineDay(JsonNode node) {
         if (node == null || !node.isTextual()) return null;
         try {
-            LocalDate day = java.time.OffsetDateTime.parse(node.asText())
+            // Date et heure ISO, lue à l'heure de Paris ; ou jour seul (AAAA-MM-JJ), déjà un jour de Paris : c'est ce
+            // qu'Identités envoie pour le délai du certificat d'un professeur (teacher_certificate_required).
+            String text = node.asText();
+            LocalDate day = text.length() == 10 ? LocalDate.parse(text) : java.time.OffsetDateTime.parse(text)
                     .atZoneSameInstant(java.time.ZoneId.of("Europe/Paris")).toLocalDate();
             return (day.getDayOfMonth() == 1 ? "1er" : Integer.toString(day.getDayOfMonth())) + " " + DAY.format(day);
         } catch (java.time.format.DateTimeParseException error) {
