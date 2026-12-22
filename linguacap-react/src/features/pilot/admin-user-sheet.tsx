@@ -7,7 +7,7 @@
  * EVO-102 : échéance du suiveur d'un élève de moins de 15 ans (`minor`) et pièce d'identité d'un suiveur (`identityCheck`).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRightLeft, Award, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, Hourglass, IdCard, KeyRound, Megaphone, PenLine, Power, Quote, School, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
+import { ArrowRightLeft, Award, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, Gamepad2, GraduationCap, HeartHandshake, History, Hourglass, IdCard, KeyRound, Megaphone, PenLine, Power, Quote, School, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge, Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
@@ -171,6 +171,7 @@ const rightGroups: { group: RightGroup; label: string; icon: typeof UserPlus }[]
   { group: 'schools', label: 'Écoles', icon: School },
   { group: 'identities', label: 'Pièces d’identité', icon: IdCard },
   { group: 'certificates', label: 'Certificats', icon: Award },
+  { group: 'games', label: 'Jeux', icon: Gamepad2 },
 ];
 
 /**

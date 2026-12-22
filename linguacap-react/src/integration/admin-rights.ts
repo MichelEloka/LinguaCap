@@ -10,19 +10,19 @@
 export type AdminRank = 'super' | 'chief';
 export type AdminRight = 'invite' | 'invite.revoke' | 'accounts.edit' | 'accounts.role' | 'accounts.disable' | 'accounts.delete'
   | 'signups.decide' | 'admins.appoint' | 'admins.disable' | 'admins.delete' | 'rights.manage' | 'ads.manage' | 'signups.open'
-  | 'signups.immediate' | 'schools.manage' | 'identities.verify' | 'certificates.verify' | 'certificates.grade';
+  | 'signups.immediate' | 'schools.manage' | 'identities.verify' | 'certificates.verify' | 'certificates.grade' | 'quizzes.linguaklar';
 
 /** Tous les droits, dans l'ordre de présentation. */
 export const adminRights: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage', 'ads.manage', 'signups.open',
-  'signups.immediate', 'schools.manage', 'identities.verify', 'certificates.verify', 'certificates.grade'];
+  'signups.immediate', 'schools.manage', 'identities.verify', 'certificates.verify', 'certificates.grade', 'quizzes.linguaklar'];
 const ADMIN_DEFAULTS: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide'];
 const INVITING_ROLES = new Set(['admin', 'teacher', 'learner']);
 
 export const rankNames: Record<AdminRank, string> = { super: 'Supra administrateur', chief: 'Chef administrateur' };
 
-export type RightGroup = 'invite' | 'accounts' | 'admins' | 'ads' | 'schools' | 'identities' | 'certificates';
+export type RightGroup = 'invite' | 'accounts' | 'admins' | 'ads' | 'schools' | 'identities' | 'certificates' | 'games';
 
 /** Libellé et explication de chaque droit, regroupés pour la fiche d'un compte. */
 export const rightDetails: Record<AdminRight, { title: string; description: string; group: RightGroup }> = {
@@ -51,6 +51,8 @@ export const rightDetails: Record<AdminRight, { title: string; description: stri
   // l'un d'eux les lui donne.
   'certificates.verify': { title: 'Vérifier les certificats de langue', description: 'Examiner les certificats déposés, les vérifier ou les refuser avec un motif, retirer un certificat LinguaKlar', group: 'certificates' },
   'certificates.grade': { title: 'Corriger les examens de passage', description: 'Corriger en correcteur indépendant l’écrit et l’oral des examens qui délivrent le certificat LinguaKlar', group: 'certificates' },
+  // EVO-140 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne.
+  'quizzes.linguaklar': { title: 'Quiz LinguaKlar', description: 'Programmer et annuler les quiz ouverts à tous les élèves d’un niveau, au nom de LinguaKlar', group: 'games' },
 };
 
 export interface RightsHolder {

@@ -10,6 +10,8 @@ export type LiveStatus = 'lobby' | 'question' | 'reveal' | 'leaderboard' | 'fini
 export type LiveQuestionKind = 'choice' | 'true_false';
 export type LivePoints = 'standard' | 'double';
 export type LiveScopeKind = 'class' | 'school';
+/** Périmètre d'une partie : classe, école, ou (EVO-140/141, sans animateur) niveau (quiz LinguaKlar) et partie rapide. */
+export type LiveGameScopeKind = LiveScopeKind | 'level' | 'match';
 export type LiveGenerateKind = 'vocabulary' | 'translation' | 'gender' | 'grammar';
 
 export interface LiveOption { id: string; label: string }
@@ -40,7 +42,7 @@ export interface LiveQuizInput {
   source?: 'teacher' | 'generated'; clientId?: string;
 }
 export interface LiveScope { kind: LiveScopeKind; id: string; name: string; levelCode: string | null }
-export interface LiveGameScope { kind: LiveScopeKind; id: string; name: string; levelCode?: string | null }
+export interface LiveGameScope { kind: LiveGameScopeKind; id: string; name: string; levelCode?: string | null }
 
 /** État public d'une partie : `results[playerId]` = [points de la question, total, rang, juste (1/0)]. */
 export interface LiveState {
@@ -51,6 +53,11 @@ export interface LiveState {
   reveal: { correctIds: string[]; distribution: Record<string, number>; explanation: string; answered: number } | null;
   top: { playerId: string; name: string; score: number; rank: number }[];
   results: Record<string, [number, number, number, number]> | null;
+  /**
+   * EVO-140/141 : partie sans animateur, affichée au nom de LinguaKlar ; startsAt : début prévu (compte à rebours de la
+   * salle) ; stepUntil : fin de la révélation ou du classement (5 s) ; replay : rejeu solitaire d'un quiz LinguaKlar.
+   */
+  auto?: boolean; host?: 'linguaklar'; kind?: 'level' | 'match'; replay?: boolean; startsAt?: string | null; stepUntil?: string | null;
 }
 export interface LivePlayerRow {
   playerId: string; name: string; score: number; correct: number; rank: number | null; removed: boolean; joinedAt: string | null;
@@ -69,8 +76,10 @@ export interface LivePlayerView {
 }
 export type LiveGameView = LiveHostView | LivePlayerView;
 export interface LiveCurrentGame {
-  id: string; title: string; levelCode: string; scopeKind: LiveScopeKind; scopeName: string; status: LiveStatus; code: string;
-  joined: boolean; createdAt: string;
+  id: string; title: string; levelCode: string; scopeKind: LiveGameScopeKind; scopeName: string; status: LiveStatus;
+  /** Code à 6 chiffres ; null pour un quiz LinguaKlar ou une partie rapide (EVO-140/141). */
+  code: string | null;
+  joined: boolean; createdAt: string; host?: 'linguaklar' | null; startsAt?: string | null;
 }
 export interface LiveGameSummary {
   id: string; title: string; levelCode: string; status: LiveStatus; scope: LiveGameScope; code: string | null; mine: boolean;

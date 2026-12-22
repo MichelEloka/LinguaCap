@@ -10,6 +10,8 @@
  * Faux canal « live:<id> » et « live-host:<id> » : événement `linguacap:mock-live` ; signal `live` du compte :
  * `linguacap:mock-signal`. Délais divisés par `localStorage['linguacap-live-speed']` (tests : 10). La partie d'essai
  * figure dans `GET /live/games/current` dès qu'elle a été rejointe, ou si `localStorage['linguacap-mock-live'] = '1'`.
+ * Parties sans animateur (EVO-140/141, mock-live-linguaklar.ts) : `linguaklar` (début prévu, étapes de 5 s, classement
+ * sauté pour un joueur seul), créées par `newGame` et jouées ici comme les autres.
  *
  * Comptes : Marie Weber (`?as=professeur`) est principale de l'École des Tilleuls et professeure de la classe fictive
  * « B1 · objectif » ; Sophie Lambert, collègue de l'école, a partagé « Au café : commander ».
@@ -41,8 +43,11 @@ const speed = () => {
     return Number.isFinite(value) && value >= 1 ? value : 1;
   } catch { return 1; }
 };
-const later = (ms: number, run: () => void) => window.setTimeout(run, ms / speed());
-const shortName = (name: string) => {
+export const later = (ms: number, run: () => void) => window.setTimeout(run, ms / speed());
+export { speed };
+/** EVO-140/141 : révélation et classement d'une partie sans animateur (5 s chacun). */
+const AUTO_STEP_MS = 5000;
+export const shortName = (name: string) => {
   const words = name.trim().split(/\s+/);
   return words.length > 1 ? `${words[0]} ${words[words.length - 1][0]}.` : words[0] || 'Élève';
 };
@@ -55,11 +60,11 @@ interface QuizRec {
   updatedBy: string | null; archivedAt: string | null; clientId: string | null; revisions: LiveRevision[];
 }
 
-const choice = (prompt: string, labels: string[], correct = 0, extra: Partial<LiveQuestion> = {}): LiveQuestion => ({
+export const choice = (prompt: string, labels: string[], correct = 0, extra: Partial<LiveQuestion> = {}): LiveQuestion => ({
   kind: 'choice', prompt, options: labels.map((label, index) => ({ id: IDS4[index], label })), correctIds: [IDS4[correct]],
   seconds: null, points: 'standard', explanation: '', sourceRef: null, ...extra,
 });
-const trueFalse = (prompt: string, truth: boolean, explanation = ''): LiveQuestion => ({
+export const trueFalse = (prompt: string, truth: boolean, explanation = ''): LiveQuestion => ({
   kind: 'true_false', prompt, options: [{ id: 'a', label: 'Vrai' }, { id: 'b', label: 'Faux' }], correctIds: [truth ? 'a' : 'b'],
   seconds: null, points: 'standard', explanation, sourceRef: null,
 });
@@ -391,23 +396,25 @@ function generate({ actor, body }: Context) {
 
 // ——— Parties ———
 
-interface PlayerRec { id: string; name: string; joinedAt: string; score: number; correct: number; streak: number; rank: number | null; removed: boolean; fake: boolean }
+export interface PlayerRec { id: string; name: string; joinedAt: string; score: number; correct: number; streak: number; rank: number | null; removed: boolean; fake: boolean }
 interface AnswerRec { optionId: string; answeredAt: number; elapsed: number; correct: boolean; points: number; clientId: string | null }
-interface GameRec {
+/** EVO-140/141 : partie sans animateur (quiz LinguaKlar d'un niveau, rejeu, partie rapide). */
+export interface AutoRec { kind: 'level' | 'match'; startsAt: number; stepUntil: number | null; replayOf: string | null }
+export interface GameRec {
   id: string; hostId: string; hostName: string; quizId: string | null; scope: LiveGameScope; title: string; levelCode: string; code: string;
   status: LiveStatus; index: number; openedAt: number | null; deadline: number | null; questions: (LiveQuestion & { seconds: number })[];
   roster: { id: string; name: string }[]; seq: number; players: PlayerRec[]; answers: Map<number, Map<string, AnswerRec>>;
   createdAt: number; startedAt: number | null; finishedAt: number | null; expiresAt: number; clientId: string | null; auto: boolean;
-  state: LiveState; timers: number[];
+  state: LiveState; timers: number[]; linguaklar?: AutoRec;
 }
-const games = new Map<string, GameRec>();
+export const games = new Map<string, GameRec>();
 const FAKES = ['Emma B.', 'Lucas M.', 'Inès K.', 'Hugo P.', 'Zoé R.', 'Nathan D.'];
 
-const ended = (game: GameRec) => game.status === 'finished' || game.status === 'cancelled';
-const iso = (time: number | null) => (time === null ? null : new Date(time).toISOString());
-const active = (game: GameRec) => game.players.filter((player) => !player.removed);
+export const ended = (game: GameRec) => game.status === 'finished' || game.status === 'cancelled';
+export const iso = (time: number | null) => (time === null ? null : new Date(time).toISOString());
+export const active = (game: GameRec) => game.players.filter((player) => !player.removed);
 
-function ranked(game: GameRec) {
+export function ranked(game: GameRec) {
   const order = active(game).sort((a, b) => b.score - a.score || a.joinedAt.localeCompare(b.joinedAt));
   order.forEach((player, position) => {
     player.rank = position > 0 && order[position - 1].score === player.score ? order[position - 1].rank : position + 1;
@@ -446,6 +453,11 @@ function buildState(game: GameRec): LiveState {
       const answer = answers.get(player.id);
       return [player.id, [answer?.points ?? 0, player.score, player.rank ?? 0, answer?.correct ? 1 : 0] as [number, number, number, number]];
     })) : null,
+    ...(game.linguaklar ? {
+      auto: true, host: 'linguaklar' as const, kind: game.linguaklar.kind, replay: game.linguaklar.replayOf !== null,
+      startsAt: iso(game.linguaklar.startsAt),
+      stepUntil: game.status === 'reveal' || game.status === 'leaderboard' ? iso(game.linguaklar.stepUntil) : null,
+    } : {}),
   };
 }
 
@@ -512,7 +524,7 @@ function revealScores(game: GameRec) {
   ranked(game);
 }
 
-function finish(game: GameRec, status: 'finished' | 'cancelled') {
+export function finish(game: GameRec, status: 'finished' | 'cancelled') {
   if (ended(game)) return;
   if (game.status === 'question' && status === 'finished') game.answers.delete(game.index);
   game.status = status;
@@ -531,9 +543,16 @@ function step(game: GameRec, force: boolean) {
     if (!force && !all && Date.now() < (game.deadline ?? 0)) throw conflict('Le temps n’est pas écoulé : attendez la fin ou passez la question.');
     game.status = 'reveal';
     revealScores(game);
+    if (game.linguaklar) game.linguaklar.stepUntil = Date.now() + AUTO_STEP_MS / speed();
     emit(game);
+  } else if (game.status === 'reveal' && game.linguaklar && active(game).length <= 1) {
+    // Partie sans animateur, joueur seul : pas de classement entre les questions.
+    if (game.index + 1 < game.questions.length) openQuestion(game, game.index + 1);
+    else finish(game, 'finished');
+    return;
   } else if (game.status === 'reveal') {
     game.status = 'leaderboard';
+    if (game.linguaklar) game.linguaklar.stepUntil = Date.now() + AUTO_STEP_MS / speed();
     emit(game);
   } else if (game.status === 'leaderboard') {
     if (game.index + 1 < game.questions.length) openQuestion(game, game.index + 1);
@@ -553,25 +572,38 @@ function autoAdvance(game: GameRec, index: number) {
   };
   game.timers.push(status === 'question'
     ? later(Math.max(0, (game.deadline ?? Date.now()) - Date.now()) + GRACE_MS, run)
-    : window.setTimeout(run, 2500));
+    : game.linguaklar ? later(AUTO_STEP_MS, run) : window.setTimeout(run, 2500));
 }
 
-function newGame(fields: { hostId: string; hostName: string; quizId: string | null; scope: LiveGameScope; title: string; levelCode: string;
-  questions: LiveQuestion[]; fallback: number; roster: { id: string; name: string }[]; code: string; clientId: string | null; auto: boolean }): GameRec {
+export function newGame(fields: { hostId: string; hostName: string; quizId: string | null; scope: LiveGameScope; title: string; levelCode: string;
+  questions: LiveQuestion[]; fallback: number; roster: { id: string; name: string }[]; code: string; clientId: string | null; auto: boolean;
+  id?: string; linguaklar?: AutoRec }): GameRec {
   const created = Date.now();
   const game: GameRec = {
-    id: newId(), hostId: fields.hostId, hostName: fields.hostName, quizId: fields.quizId, scope: fields.scope, title: fields.title,
+    id: fields.id ?? newId(), hostId: fields.hostId, hostName: fields.hostName, quizId: fields.quizId, scope: fields.scope, title: fields.title,
     levelCode: fields.levelCode, code: fields.code, status: 'lobby', index: -1, openedAt: null, deadline: null,
     questions: fields.questions.map((question) => ({ ...structuredClone(question), seconds: question.seconds ?? fields.fallback })),
     roster: fields.roster, seq: 0, players: [], answers: new Map(), createdAt: created, startedAt: null, finishedAt: null,
     expiresAt: created + LOBBY_MS, clientId: fields.clientId, auto: fields.auto, state: undefined as unknown as LiveState, timers: [],
+    linguaklar: fields.linguaklar,
   };
+  if (game.linguaklar) {
+    // Sans animateur : la partie commence seule à l'heure prévue et se ferme 15 minutes après sa fin prévue.
+    const length = game.questions.reduce((total, question) => total + question.seconds * 1000 + GRACE_MS + 2 * AUTO_STEP_MS, 0);
+    game.expiresAt = game.linguaklar.startsAt + length + 15 * 60_000;
+    game.timers.push(window.setTimeout(() => {
+      if (game.status !== 'lobby') return;
+      game.startedAt = Date.now();
+      openQuestion(game, 0);
+      window.dispatchEvent(new CustomEvent('linguacap:mock-signal', { detail: { kind: 'live' } }));
+    }, Math.max(0, game.linguaklar.startsAt - created)));
+  }
   games.set(game.id, game);
   emit(game, true);
   return game;
 }
 
-function addPlayer(game: GameRec, id: string, name: string, fake: boolean) {
+export function addPlayer(game: GameRec, id: string, name: string, fake: boolean) {
   if (game.players.some((player) => player.id === id)) return;
   game.players.push({ id, name, joinedAt: new Date().toISOString(), score: 0, correct: 0, streak: 0, rank: null, removed: false, fake });
   emitCounts(game);
@@ -676,7 +708,7 @@ function hostView(game: GameRec, viewerId: string, control = true): LiveHostView
     createdAt: iso(game.createdAt)!, startedAt: iso(game.startedAt), finishedAt: iso(game.finishedAt), expiresAt: iso(game.expiresAt)!,
   };
 }
-function playerView(game: GameRec, player: PlayerRec): LivePlayerView {
+export function playerView(game: GameRec, player: PlayerRec): LivePlayerView {
   const answer = game.index >= 0 && (game.status === 'question' || game.status === 'reveal') ? game.answers.get(game.index)?.get(player.id) : undefined;
   return {
     id: game.id, role: 'player', title: game.title, levelCode: game.levelCode, status: game.status, scope: game.scope,
@@ -814,7 +846,8 @@ function current({ actor }: Context) {
     const joined = game.players.some((player) => player.id === actor.id && !player.removed);
     if (game.status !== 'lobby' && game.index >= game.questions.length - 1 && !joined) continue;
     list.push({ id: game.id, title: game.title, levelCode: game.levelCode, scopeKind: game.scope.kind, scopeName: game.scope.name,
-      status: game.status, code: game.code, joined, createdAt: iso(game.createdAt)! });
+      status: game.status, code: game.linguaklar ? null : game.code, joined, createdAt: iso(game.createdAt)!,
+      host: game.linguaklar ? 'linguaklar' : null, startsAt: game.linguaklar ? iso(game.linguaklar.startsAt) : null });
   }
   return { games: list };
 }

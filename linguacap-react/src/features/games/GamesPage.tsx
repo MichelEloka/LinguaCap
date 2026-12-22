@@ -2,11 +2,14 @@
  * Accueil des jeux (/espace/jeux, lot B) : Mot mystère du jour, jeux de mémoire (Paires, Der/die/das chrono, Phrase en
  * désordre) et jeux des cartes du jour (Associer, Écrire le mot, Écoute, Contre-la-montre, joués dans « Mes cartes »),
  * chacun avec son record et le meilleur score de la semaine ; défis reçus et envoyés ; classements. Relu au signal
- * temps réel `games` et après chaque partie.
+ * temps réel `games` et après chaque partie. EVO-140/141 : « Avec les élèves de votre niveau » (quiz LinguaKlar et
+ * partie rapide).
  */
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Brain, Grid3x3, Headphones, Keyboard, Layers, Medal, Puzzle, Shuffle, Swords, Timer, Trophy, Zap, type LucideIcon } from 'lucide-react';
+import { Brain, Grid3x3, Headphones, Keyboard, Layers, Medal, Puzzle, Shuffle, Swords, Timer, Trophy, UsersRound, Zap, type LucideIcon } from 'lucide-react';
+import { LogoMark } from '../../components/Logo';
+import { levelQuizPath, quickMatchPath } from '../../integration/live-linguaklar';
 import { PageHeading } from '../../components/ui';
 import { Callout, SkeletonCard } from '../../design/kit';
 import { useLive } from '../../integration/live';
@@ -86,6 +89,29 @@ export function GamesPage({ token }: { token: string }) {
 
           {/* Quiz en direct (EVO-122) : rejoindre la partie lancée par le professeur, par son code. */}
           <JoinQuizCard token={token} />
+
+          {/* EVO-140/141 : jouer avec les élèves du même niveau, sans professeur. */}
+          <section className="gm-section" aria-labelledby="gm-level-games">
+            <h2 id="gm-level-games">Avec les élèves de votre niveau</h2>
+            <div className="gm-grid">
+              <article className="gm-card" aria-labelledby="gm-card-linguaklar">
+                <div className="gm-card-head">
+                  <span className="gm-card-icon" aria-hidden="true"><LogoMark size={20} /></span>
+                  <h3 id="gm-card-linguaklar">Quiz LinguaKlar</h3>
+                </div>
+                <div className="gm-section"><p>Lundi, mercredi et vendredi à 19 h, un quiz en direct pour tout votre niveau. Manqué ? Rejouez-le seul pendant 7 jours.</p></div>
+                <div className="gm-card-actions"><Link className="btn btn-primary btn-sm" to={levelQuizPath()}>Voir les quiz</Link></div>
+              </article>
+              <article className="gm-card" aria-labelledby="gm-card-quick-match">
+                <div className="gm-card-head">
+                  <span className="gm-card-icon" aria-hidden="true"><UsersRound size={20} /></span>
+                  <h3 id="gm-card-quick-match">Partie rapide</h3>
+                </div>
+                <div className="gm-section"><p>Dix questions contre un à trois élèves de votre niveau, dès qu’un autre joueur vous rejoint.</p></div>
+                <div className="gm-card-actions"><Link className="btn btn-primary btn-sm" to={quickMatchPath()}>Lancer une partie rapide</Link></div>
+              </article>
+            </div>
+          </section>
 
           <section className="gm-section" aria-labelledby="gm-memory-games">
             <h2 id="gm-memory-games">Jeux de mémoire</h2>
