@@ -166,23 +166,14 @@ class SchoolRulesTest {
     }
 
     @Test
-    void jamaisDeMessagePrivéSiLUnDesDeuxAMoinsDeQuinzeAns() {
-        assertEquals(409, status(() -> SchoolRules.checkPeer(caller(LEA, "learner"), side(LEA, SCHOOL, true),
-                side(NORA, SCHOOL, false), ACTIVE)), "L’auteur a moins de 15 ans");
-        assertEquals("Les messages privés entre élèves ne sont pas ouverts aux élèves de moins de 15 ans.",
-                message(() -> SchoolRules.checkPeer(caller(LEA, "learner"), side(LEA, SCHOOL, true),
-                        side(NORA, SCHOOL, false), ACTIVE)));
-        assertEquals(409, status(() -> SchoolRules.checkPeer(caller(LEA, "learner"), side(LEA, SCHOOL, false),
-                side(NORA, SCHOOL, true), ACTIVE)), "Le destinataire a moins de 15 ans");
-        assertEquals("Cet élève a moins de 15 ans : les messages privés ne lui sont pas ouverts.",
-                message(() -> SchoolRules.checkPeer(caller(LEA, "learner"), side(LEA, SCHOOL, false),
-                        side(NORA, SCHOOL, true), ACTIVE)));
-        assertEquals(409, status(() -> SchoolRules.peerAccess(caller(LEA, "learner"), side(LEA, SCHOOL, true),
-                side(NORA, SCHOOL, false), ACTIVE, true)), "Moins de 15 ans : ni lecture ni écriture");
-        PeerAccess later = SchoolRules.peerAccess(caller(LEA, "learner"), side(LEA, SCHOOL, false), side(NORA, SCHOOL, true),
+    void lesÉlèvesDeMoinsDeQuinzeAnsSÉcriventCommeLesAutres() {
+        // Décision du 22/12/2026 : mêmes droits sociaux pour les moins de 15 ans (restriction d'EVO-100 levée).
+        SchoolRules.checkPeer(caller(LEA, "learner"), side(LEA, SCHOOL, true), side(NORA, SCHOOL, false), ACTIVE);
+        SchoolRules.checkPeer(caller(LEA, "learner"), side(LEA, SCHOOL, false), side(NORA, SCHOOL, true), ACTIVE);
+        PeerAccess both = SchoolRules.peerAccess(caller(LEA, "learner"), side(LEA, SCHOOL, true), side(NORA, SCHOOL, true),
                 ACTIVE, true);
-        assertFalse(later.write(), "Camarade marqué moins de 15 ans ensuite : conversation en lecture seule");
-        assertEquals(SchoolRules.PEER_UNDER_15, later.readOnlyReason());
+        assertTrue(both.write(), "Deux élèves de moins de 15 ans de la même école s’écrivent");
+        assertNull(both.readOnlyReason());
     }
 
     @Test

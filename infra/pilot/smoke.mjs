@@ -5305,10 +5305,11 @@ const v4AssertResult = (attempt, format) => {
   await done(`/learners/${young.id}/under-15`, colleague.token, { under15: true, parentalConsent: true }, 'PUT');
   const school = `/schools/${schoolId}`;
 
-  // 2. Camarades : membres seulement ; « Prénom I. » ; l'élève de moins de 15 ans est un camarade sans message privé.
+  // 2. Camarades : membres seulement ; « Prénom I. » ; l'élève de moins de 15 ans est un camarade comme les autres, à qui
+  // l'on écrit (décision du 22/12/2026, EVO-129 : mêmes droits sociaux).
   const classmates = await eventually(async () => {
     const list = (await api(`${school}/classmates`, lea.token)).classmates;
-    assert.equal(list.find((item) => item.learnerId === young.id)?.canMessage, false, 'Moins de 15 ans projeté');
+    assert.equal(list.find((item) => item.learnerId === young.id)?.canMessage, true, 'Moins de 15 ans : message privé ouvert');
     return list;
   });
   assert.deepEqual(new Set(classmates.map((item) => item.learnerId)), new Set([lea.id, nora.id, young.id]));
@@ -5348,7 +5349,8 @@ const v4AssertResult = (attempt, format) => {
   assert.equal((await api(`${school}/wall`, principal.token)).posts.find((item) => item.id === wallPost.id)?.text, wallBody.text,
     'Les professeurs de l’école lisent la publication masquée');
 
-  // 5. Messages entre élèves : deux élèves de 15 ans ou plus ; 409 explicite si l'un des deux a moins de 15 ans.
+  // 5. Messages entre élèves : deux élèves de 15 ans ou plus, puis avec l'élève de moins de 15 ans (mêmes droits depuis le
+  // 22/12/2026, EVO-129).
   const peerBody = { text: 'On révise ensemble samedi ?', clientId: randomUUID() };
   const peerMessage = await post(`/peers/${nora.id}/messages`, lea.token, peerBody, 201);
   assert.equal((await post(`/peers/${nora.id}/messages`, lea.token, peerBody, 200)).id, peerMessage.id, 'Message rejoué');
@@ -5358,12 +5360,12 @@ const v4AssertResult = (attempt, format) => {
   assert.equal((await api(`/peers/${lea.id}/messages`, nora.token)).messages.at(-1)?.text, peerBody.text);
   const toYoung = await raw(`/peers/${young.id}/messages`, lea.token, { method: 'POST',
     body: { text: 'Salut', clientId: randomUUID() } });
-  assert.deepEqual([toYoung.status, toYoung.body?.message], [409,
-    'Cet élève a moins de 15 ans : les messages privés ne lui sont pas ouverts.']);
+  assert.equal(toYoung.status, 201, 'Message à un élève de moins de 15 ans');
   const fromYoung = await raw(`/peers/${lea.id}/messages`, young.token, { method: 'POST',
     body: { text: 'Salut', clientId: randomUUID() } });
-  assert.deepEqual([fromYoung.status, fromYoung.body?.message], [409,
-    'Les messages privés entre élèves ne sont pas ouverts aux élèves de moins de 15 ans.']);
+  assert.equal(fromYoung.status, 201, 'Message d’un élève de moins de 15 ans');
+  assert.ok((await api('/peers/threads', young.token)).threads.some((item) => item.learnerId === lea.id && item.canWrite),
+    'Conversation ouverte pour l’élève de moins de 15 ans');
   await expectStatus(`/peers/${outsider.id}/messages`, lea.token, 403, { method: 'POST',
     body: { text: 'Salut', clientId: randomUUID() } });
   await expectStatus('/peers/threads', colleague.token, 403);
@@ -5414,7 +5416,7 @@ const v4AssertResult = (attempt, format) => {
       'Supra administrateur absent du journal');
   }
   console.log('Recette des écoles (Suivi) réussie · camarades et classement réservés aux membres (retrait du classement), fil '
-    + '(rejeu, masquage), messages entre élèves (409 pour un élève de moins de 15 ans, signalement lu par l’administration), '
+    + '(rejeu, masquage), messages entre élèves (ouverts aux moins de 15 ans, signalement lu par l’administration), '
     + 'message d’un professeur de l’école signé de l’école, journal de l’école, historique et journal de l’administration, '
     + 'supra administrateur absent.');
 }
