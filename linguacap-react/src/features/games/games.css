@@ -231,6 +231,8 @@
   .gm-sort-bins.is-4, .gm-sort-bins.is-8 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gm-sort-bin { min-height: 3.6rem; padding: .5rem .4rem; font-size: .95rem; }
   .gm-sort-bin kbd { display: none; }
+  /* Coche ou croix calée dans le coin, au-dessus du libellé (trois cases étroites par ligne). */
+  .gm-sort-mark { top: .2rem; right: .25rem; width: 14px; height: 14px; }
   .gm-sort-card { padding: var(--s-4) var(--s-3); }
   .gm-sort-reveal { padding: var(--s-4) var(--s-3); }
   .gm-sort-reveal .btn { width: 100%; justify-content: center; }
