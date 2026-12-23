@@ -2713,6 +2713,59 @@
       "expected": "Avec le droit, « Quiz LinguaKlar » apparaît dans son menu ; sans, ni le lien ni la page (retour à la vue d’ensemble) ; l’action apparaît au journal, sauf si elle vient du supra administrateur."
     },
     {
+      "id": "admin.quiz-linguaklar.banques",
+      "area": "quiz-linguaklar",
+      "title": "Banques de questions par niveau et historique",
+      "where": "/espace/quiz-linguaklar/banques",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Ouvrir « Quiz LinguaKlar » dans le menu, puis « Banques de questions ».",
+        "Lire la carte de chaque niveau (version publiée, brouillon, répartition par thème).",
+        "Ouvrir « Historique » sur un niveau, puis « Voir » sur une version."
+      ],
+      "expected": "Une carte par niveau : « Version N publiée », « Brouillon seulement » ou « Sans banque », le nombre de questions, de vrai-faux et la part des cours ; l’historique liste chaque version (publiée, retirée, brouillon) avec sa date et son origine ; une version publiée ou retirée s’ouvre en lecture seule."
+    },
+    {
+      "id": "admin.quiz-linguaklar.banque-modifier",
+      "area": "quiz-linguaklar",
+      "title": "Modifier une banque de questions et publier la nouvelle version",
+      "where": "/espace/quiz-linguaklar/banques",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar », et un niveau qui a une banque publiée",
+      "steps": [
+        "Cliquer « Modifier la banque » sur un niveau publié.",
+        "Ouvrir une question, changer son explication, cliquer « Appliquer » ; puis « Ajouter une question », la remplir et cliquer « Ajouter au brouillon ».",
+        "Cliquer « Enregistrer » (ou Ctrl + S), puis « Publier » et confirmer.",
+        "Revenir à « Quiz LinguaKlar », choisir ce niveau et cliquer « Voir les questions proposées »."
+      ],
+      "expected": "La fiche signale ce qui manque (énoncé, bonne réponse, réponses identiques) et montre la question comme dans le quiz ; « Avant de publier » compte les questions ajoutées et modifiées ; « Publier » reste grisé sous 30 questions ; publiée, la nouvelle version remplace la précédente, qui passe dans l’historique ; l’aperçu marque les questions « Banque de questions » ou « Cours publié »."
+    },
+    {
+      "id": "admin.quiz-linguaklar.banque-retour",
+      "area": "quiz-linguaklar",
+      "title": "Revenir à une version précédente d’une banque",
+      "where": "/espace/quiz-linguaklar/banques",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar », et un niveau qui a une version retirée et aucun brouillon",
+      "steps": [
+        "Ouvrir « Historique » sur le niveau.",
+        "Cliquer « Revenir à cette version » sur une version retirée, puis confirmer."
+      ],
+      "expected": "« Version N rétablie : elle est publiée sous le numéro … » s’affiche ; la copie est publiée sous un nouveau numéro (« retour à la version N » dans l’historique) ; les quiz déjà programmés gardent leurs questions."
+    },
+    {
+      "id": "admin.quiz-linguaklar.banque-import",
+      "area": "quiz-linguaklar",
+      "title": "Importer une banque de questions depuis un fichier",
+      "where": "/espace/quiz-linguaklar/banques",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar », et un fichier de banque au format 1 fourni par l’équipe",
+      "steps": [
+        "Cliquer « Importer un fichier » et choisir le fichier.",
+        "Cocher « Publier si la banque est complète », puis cliquer « Vérifier l’import ».",
+        "Cliquer « Importer et publier ».",
+        "Recommencer avec un fichier pour un niveau dont le brouillon a été modifié dans l’éditeur."
+      ],
+      "expected": "La vérification annonce ce qui serait fait sans rien enregistrer, avec l’écart à la version publiée et les points à compléter ; un fichier mal formé liste ses erreurs ; le même fichier une seconde fois : « rien à faire » ; un brouillon de l’éditeur n’est remplacé qu’en cochant « Remplacer ce brouillon par le fichier »."
+    },
+    {
       "id": "admin.telephone.barre-du-bas",
       "area": "telephone",
       "title": "Naviguer avec la barre du bas",

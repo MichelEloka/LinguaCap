@@ -235,4 +235,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_attention TO lingua_tracki
 -- « quizzes.linguaklar » : valeur de identity.account_rights.
 GRANT SELECT, INSERT, UPDATE, DELETE ON assessment.live_matches, assessment.live_match_players TO lingua_assessment;
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.game_invitations TO lingua_tracking;
+-- EVO-156 (20270117000100) : banques de quiz LinguaKlar versionnées par niveau (contenu éditorial, gardé à
+-- l'effacement d'un compte comme les versions de cours ; DELETE pour abandonner un brouillon, un déclencheur garde les
+-- versions publiées et retirées).
+GRANT SELECT, INSERT, UPDATE, DELETE ON catalogue.quiz_banks TO lingua_catalogue;
 COMMIT;

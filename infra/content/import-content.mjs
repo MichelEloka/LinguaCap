@@ -33,6 +33,16 @@
 // son descripteur de format ; publié si --publish (niveau doté d'un cours publié) ; essai : --content content/blancs/essai/de-blancs.
 //   node infra/content/import-content.mjs --dry-run --bank blancs [--level a1] [--content content/blancs/essai/de-blancs]
 //   node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --bank blancs [--publish]
+// Avec --quiz, ce sont les banques de quiz LinguaKlar (EVO-156, content/de-quiz/<niveau>.json, build-quiz.mjs ; format et
+// règles : content/quiz/README.md) : chaque document part à POST /catalogue/quiz-banks/import, qui le contrôle et ne
+// change rien s'il est identique à la version publiée ou au brouillon ; brouillon enregistré, publié avec --publish (banque
+// complète seulement). --dry-run : contrôle local, sans appel ; --server-dry-run : essai à blanc par le catalogue (rien
+// n'est écrit) ; --replace-draft remplace un brouillon modifié dans l'éditeur (sinon l'import s'arrête pour ce niveau).
+// Avec --content-key, l'import se fait avec la clé de contenu lue dans la variable LINGUACAP_CONTENT_KEY (jamais sur la
+// ligne de commande ; créée par le responsable, voir content/quiz/README.md), sans compte ni mot de passe.
+//   node infra/content/import-content.mjs --dry-run --quiz [--level a1]
+//   node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --quiz [--level b1] [--publish]
+//   node infra/content/import-content.mjs --api … --quiz --content-key [--server-dry-run] [--publish] [--replace-draft]
 // Le mot de passe est demandé sans écho (ou LINGUACAP_PASSWORD) ; LINGUACAP_TOKEN permet de fournir un jeton de session.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -44,6 +54,7 @@ import {
   BANKS, allMedia, audioFile, audioManifest, availableLevels, bankOf, contentDir, creditOf, imageFile, levelFormat, levelKind, loadLevel,
   loadPlacement, mediaDirectories, placementMedia, questionType, root, transcriptOf,
 } from './content-lib.mjs';
+import { builtQuizLevels, checkBank, loadQuizBank, structureErrors } from './quiz-lib.mjs';
 
 /** Taille maximale d'un document envoyé (passerelle, catalogue et importeur : 2 Mo), signalée à 85 % (1,7 Mo). */
 export const MAX_BODY = 2 * 1024 * 1024;
@@ -261,12 +272,15 @@ export function buildPlacementDocument(placement, assets) {
   };
 }
 
-/** Appels à l'API avec le jeton de l'éditeur ; un statut inattendu interrompt l'import avec le message du service. */
-function apiClient(api, token) {
+/**
+ * Appels à l'API avec le jeton de l'éditeur (ou, scheme « ContentKey », la clé de contenu des banques de quiz) ; un statut
+ * inattendu interrompt l'import avec le message du service (jamais l'en-tête envoyé).
+ */
+function apiClient(api, token, scheme = 'Bearer') {
   return async function call(path, { method = 'GET', body, expect = [200, 201] } = {}) {
     const response = await fetch(api + path, {
       method, signal: AbortSignal.timeout(60_000),
-      headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      headers: { Authorization: `${scheme} ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const payload = await response.json().catch(() => ({}));
@@ -518,6 +532,86 @@ export async function importPlacement({ api, token, publishable, publish = false
   return { testId: draft.id, number: done.test.number, published: true };
 }
 
+// --- Banques de quiz LinguaKlar (EVO-156) -------------------------------------------------------------------------------
+
+const OUTCOMES = {
+  unchanged: 'identique à la version publiée',
+  draft_unchanged: 'identique au brouillon',
+  draft_saved: 'brouillon enregistré',
+  published: 'publiée',
+  would_save: 'serait enregistrée en brouillon',
+  would_publish: 'serait publiée',
+};
+
+/** Contrôle local d'une banque construite : structure, complétude, taille (sans appel à l'API). */
+export function checkQuizDocument(document) {
+  const errors = structureErrors(document);
+  const size = Buffer.byteLength(JSON.stringify(document));
+  if (size > MAX_BODY) errors.push(`Document trop volumineux (${size} octets, 2 Mo au plus).`);
+  return { errors, check: checkBank(document), size };
+}
+
+/**
+ * Banques de quiz LinguaKlar : document de content/de-quiz/<niveau>.json envoyé à POST /catalogue/quiz-banks/import (le
+ * catalogue le contrôle, compare son empreinte et ne change rien s'il le connaît déjà). Avec contentKey, la clé de
+ * contenu remplace la session (en-tête « Authorization: ContentKey … »). Un niveau refusé n'arrête pas les autres ; la
+ * fonction lève une erreur à la fin si l'un d'eux a échoué.
+ */
+export async function importQuizBanks({ api, token, contentKey, levels, publish = false, serverDryRun = false,
+  replaceDraft = false, log = console.log }) {
+  const call = contentKey ? apiClient(api, contentKey, 'ContentKey') : apiClient(api, token);
+  const failures = [];
+  for (const levelId of levels) {
+    const label = `Quiz LinguaKlar ${levelId.toUpperCase()}`;
+    const document = loadQuizBank(levelId);
+    const { errors, check } = checkQuizDocument(document);
+    if (errors.length) {
+      for (const error of errors.slice(0, 20)) log(`  · ${error}`);
+      failures.push(`${label} : document mal formé (node infra/content/build-quiz.mjs --level ${levelId}).`);
+      continue;
+    }
+    if (publish && !check.publishable) {
+      for (const issue of check.issues.slice(0, 20)) log(`  · ${issue.message}`);
+      failures.push(`${label} : banque incomplète, non publiée.`);
+      continue;
+    }
+    try {
+      const result = await call('/catalogue/quiz-banks/import', {
+        method: 'POST', body: { bank: document, dryRun: serverDryRun, publish, replaceDraft }, expect: [200],
+      });
+      const changes = result.changes
+        ? ` · par rapport à la version ${result.changes.against} : +${result.changes.added} ~${result.changes.changed} −${result.changes.removed}`
+        : '';
+      log(`${label} · ${OUTCOMES[result.outcome] ?? result.outcome}${result.bank ? ` (version ${result.bank.number})` : ''}`
+        + ` · ${document.questions.length} questions${changes}${result.checks.warnings.length ? ` · ${result.checks.warnings.length} conseil(s)` : ''}`);
+    } catch (error) {
+      const hint = /HTTP 409/.test(error.message) && /éditeur/.test(error.message) ? ' (--replace-draft pour le remplacer)' : '';
+      failures.push(`${label} : ${error.message}${hint}`);
+    }
+  }
+  for (const failure of failures) log(failure);
+  if (failures.length) throw new Error(`${failures.length} banque(s) de quiz non importée(s).`);
+}
+
+/** Import à blanc des banques de quiz : documents présents, contrôle et taille (sans appel à l'API). */
+function dryRunQuizBanks(levels) {
+  if (!levels.length) {
+    console.log('Quiz LinguaKlar · aucune banque construite (node infra/content/build-quiz.mjs).');
+    return false;
+  }
+  let ready = true;
+  for (const levelId of levels) {
+    const { errors, check, size } = checkQuizDocument(loadQuizBank(levelId));
+    const { counts } = check;
+    console.log(`Quiz LinguaKlar ${levelId.toUpperCase()} · ${counts.total} questions (${counts.kinds.true_false} vrai-faux) · `
+      + `document ${(size / 1024).toFixed(0)} Ko · ${errors.length ? 'MAL FORMÉ' : check.publishable ? 'publiable' : 'incomplet'}`
+      + (check.warnings.length ? ` · ${check.warnings.length} conseil(s)` : ''));
+    for (const line of [...errors, ...check.issues.map((issue) => issue.message)].slice(0, 10)) console.error(`  · ${line}`);
+    if (errors.length || !check.publishable) ready = false;
+  }
+  return ready;
+}
+
 // --- Ciné-club (EVO-055) -------------------------------------------------------------------------------------------------
 
 /** Documents de film construits (content/<langue>/cine/<filmId>.json, build-cine.mjs), filtrés par identifiant. */
@@ -682,6 +776,8 @@ async function main() {
   const levels = option('level') ? [option('level')] : availableLevels(bankRoot ?? undefined);
   const placementOnly = args.includes('--placement');
   const filmsOnly = args.includes('--films');
+  const quizOnly = args.includes('--quiz');
+  const quizLevels = option('level') ? [option('level').toLowerCase()] : builtQuizLevels();
   const filmIds = args.flatMap((value, index) => (args[index - 1] === '--film' ? value.split(',') : [])).filter(Boolean);
   if (args.includes('--dry-run') && bank) {
     if (!levels.length) {
@@ -700,6 +796,10 @@ async function main() {
       }
       if (!dryRun(label, allMedia(level), (assets) => buildDocument(level, assets, { manifest }), () => 0, bankRoot)) process.exitCode = 1;
     }
+    return;
+  }
+  if (args.includes('--dry-run') && quizOnly) {
+    if (!dryRunQuizBanks(quizLevels)) process.exitCode = 1;
     return;
   }
   if (args.includes('--dry-run')) {
@@ -727,9 +827,22 @@ async function main() {
     return;
   }
   const api = (option('api') ?? 'http://127.0.0.1:8080/api/v1').replace(/\/$/, '');
+  const quizOptions = {
+    api, levels: quizLevels, publish: args.includes('--publish'), serverDryRun: args.includes('--server-dry-run'),
+    replaceDraft: args.includes('--replace-draft'),
+  };
+  if (quizOnly && args.includes('--content-key')) {
+    // Clé de contenu : lue dans l'environnement seulement, jamais affichée.
+    const contentKey = (process.env.LINGUACAP_CONTENT_KEY ?? '').trim();
+    if (!contentKey) throw new Error('--content-key : définissez la variable LINGUACAP_CONTENT_KEY (voir content/quiz/README.md).');
+    await importQuizBanks({ ...quizOptions, contentKey });
+    return;
+  }
   const supabase = option('supabase');
   const publishable = option('publishable-key') ?? process.env.LINGUACAP_PUBLISHABLE_KEY;
-  if (!publishable && !(filmsOnly && process.env.LINGUACAP_TOKEN)) throw new Error('Indiquez la clé publique Supabase (--publishable-key).');
+  if (!publishable && !((filmsOnly || quizOnly) && process.env.LINGUACAP_TOKEN)) {
+    throw new Error('Indiquez la clé publique Supabase (--publishable-key).');
+  }
   let token = process.env.LINGUACAP_TOKEN;
   if (!token) {
     const email = option('email');
@@ -744,6 +857,10 @@ async function main() {
   }
   const statePath = join(root, 'infra', 'content', '.import-state', `${new URL(api).host.replace(/[^a-z0-9.-]/gi, '_')}.json`);
   const publish = args.includes('--publish');
+  if (quizOnly) {
+    await importQuizBanks({ ...quizOptions, token });
+    return;
+  }
   if (filmsOnly) {
     await importFilms({ api, token, ids: filmIds.length ? filmIds : null, publish, force: args.includes('--force'), statePath });
     return;

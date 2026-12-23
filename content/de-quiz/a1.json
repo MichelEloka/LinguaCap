@@ -1,0 +1,4322 @@
+{
+  "format": 1,
+  "levelId": "a1",
+  "title": "Quiz LinguaKlar · A1",
+  "description": "Questions du soir et des parties rapides pour débuter en allemand : mots du quotidien, articles et pluriels, phrase simple, présent des verbes courants, formules de politesse et repères sur les pays germanophones.",
+  "courseShare": 20,
+  "note": "",
+  "questions": [
+    {
+      "id": "a1-voc-001",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Comment dit-on « sept » en allemand ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "sechs",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "neun",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "sieben",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "siebzehn",
+          "correct": false
+        }
+      ],
+      "explanation": "sieben : 7. Attention : sechs = 6, siebzehn = 17, neun = 9.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-002",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Quel nombre est « dreiundzwanzig » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "33",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "32",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "13",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "23",
+          "correct": true
+        }
+      ],
+      "explanation": "En allemand, l’unité vient avant la dizaine : drei-und-zwanzig, « trois et vingt », donc 23.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-003",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Comment écrit-on 70 en lettres en allemand ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "siebzig",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "siebzehn",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "sechzig",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "siebenzig",
+          "correct": false
+        }
+      ],
+      "explanation": "siebzig (70) perd le « -en » de sieben. sechzig = 60 (sans s), siebzehn = 17.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-004",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Quel nombre est « hundertfünfundvierzig » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "415",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "145",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "1045",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "154",
+          "correct": false
+        }
+      ],
+      "explanation": "hundert (100) + fünfundvierzig (« cinq et quarante », 45) = 145.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-005",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« zwölf » veut dire « douze ».",
+      "answer": true,
+      "explanation": "zwölf = 12. À retenir aussi : elf = 11, zwanzig = 20.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-006",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « Das kostet zwei Euro fünfzig » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ça coûte 2,50 €.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Ça coûte 2,15 €.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Ça coûte 52 €.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ça coûte 25 €.",
+          "correct": false
+        }
+      ],
+      "explanation": "On dit les euros, puis les centimes : zwei Euro fünfzig = 2,50 €. Attention : fünfzehn = 15.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-007",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « teuer » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "neuf",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "gratuit",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "cher",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "bon marché",
+          "correct": false
+        }
+      ],
+      "explanation": "teuer : cher. Le contraire : billig ou günstig (bon marché). Gratuit : kostenlos.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-008",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « die Kasse » dans un magasin ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le panier",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le rayon",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la vitrine",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la caisse",
+          "correct": true
+        }
+      ],
+      "explanation": "die Kasse : la caisse, là où l’on paie. Le panier : der Korb.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-009",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « der Kuli » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le stylo",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "la règle",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la gomme",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le cahier",
+          "correct": false
+        }
+      ],
+      "explanation": "der Kuli (pour der Kugelschreiber) : le stylo à bille. La gomme : der Radiergummi.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-010",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Comment dit-on « la fenêtre » en allemand ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Tafel",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "der Tisch",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Tür",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "das Fenster",
+          "correct": true
+        }
+      ],
+      "explanation": "das Fenster : la fenêtre. die Tür : la porte ; die Tafel : le tableau ; der Tisch : la table.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-011",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « das Heft » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la feuille",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le cartable",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le livre",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le cahier",
+          "correct": true
+        }
+      ],
+      "explanation": "das Heft : le cahier. Le livre : das Buch ; la feuille : das Blatt.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-012",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "« die Hausaufgabe » veut dire « la maison ».",
+      "answer": false,
+      "explanation": "die Hausaufgabe : le devoir (à faire à la maison). La maison : das Haus.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-013",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « morgens » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le soir",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "à midi",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la nuit",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le matin",
+          "correct": true
+        }
+      ],
+      "explanation": "morgens : le matin (tous les matins). abends : le soir ; nachts : la nuit ; mittags : à midi.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-014",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Quel jour vient après « Mittwoch » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Freitag",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Dienstag",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Donnerstag",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Montag",
+          "correct": false
+        }
+      ],
+      "explanation": "Montag, Dienstag, Mittwoch, Donnerstag, Freitag, Samstag, Sonntag. Mittwoch : mercredi ; Donnerstag : jeudi.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-015",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« Sonntag » veut dire « samedi ».",
+      "answer": false,
+      "explanation": "Sonntag : dimanche. Samedi se dit Samstag.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-016",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « übermorgen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la semaine prochaine",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "demain matin",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "après-demain",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "avant-hier",
+          "correct": false
+        }
+      ],
+      "explanation": "übermorgen : après-demain. vorgestern : avant-hier ; morgen früh : demain matin ; nächste Woche : la semaine prochaine.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-017",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Quel mois est « der März » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "juin",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "mai",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "mars",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "avril",
+          "correct": false
+        }
+      ],
+      "explanation": "der März : mars. Mai : der Mai ; avril : der April ; juin : der Juni. Les mois sont masculins.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-018",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « der Arzt » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "l’avocat",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le médecin",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "l’infirmier",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le cuisinier",
+          "correct": false
+        }
+      ],
+      "explanation": "der Arzt, die Ärztin : le médecin. Le cuisinier : der Koch.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-019",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Comment dit-on « la vendeuse » en allemand ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Lehrerin",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die Köchin",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Verkäuferin",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "die Kellnerin",
+          "correct": false
+        }
+      ],
+      "explanation": "der Verkäufer, die Verkäuferin : le vendeur, la vendeuse. Le féminin des métiers se forme souvent avec -in.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-020",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que fait « ein Kellner » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Il soigne les malades.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Il enseigne à l’école.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Il sert au restaurant.",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Il répare les voitures.",
+          "correct": false
+        }
+      ],
+      "explanation": "der Kellner, die Kellnerin : le serveur, la serveuse. Le mécanicien : der Mechaniker.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-021",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « arbeitslos » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "à la retraite",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "à temps partiel",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "sans emploi",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "en vacances",
+          "correct": false
+        }
+      ],
+      "explanation": "arbeitslos : sans travail, au chômage (-los = sans). Temps partiel : Teilzeit ; en vacances : im Urlaub.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-022",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "« Was sind Sie von Beruf? » demande la profession de quelqu’un.",
+      "answer": true,
+      "explanation": "der Beruf : la profession. On répond sans article : Ich bin Lehrerin.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-023",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « der Kopf » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le pied",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le ventre",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la tête",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "le cou",
+          "correct": false
+        }
+      ],
+      "explanation": "der Kopf : la tête. Le cou : der Hals ; le pied : der Fuß ; le ventre : der Bauch.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-024",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "« Mir tut der Rücken weh. » Où a-t-on mal ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "au ventre",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "au dos",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "à la gorge",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "aux dents",
+          "correct": false
+        }
+      ],
+      "explanation": "der Rücken : le dos. Le ventre : der Bauch ; la gorge : der Hals ; les dents : die Zähne.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-025",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « krank » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "blessé",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "fatigué",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "triste",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "malade",
+          "correct": true
+        }
+      ],
+      "explanation": "krank : malade. müde : fatigué ; verletzt : blessé ; traurig : triste.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-026",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Apotheke » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la pharmacie",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "le cabinet médical",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "l’hôpital",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la boulangerie",
+          "correct": false
+        }
+      ],
+      "explanation": "die Apotheke : la pharmacie. L’hôpital : das Krankenhaus ; la boulangerie : die Bäckerei ; le cabinet : die Praxis.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-027",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « das Brot » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le fromage",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la viande",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le beurre",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le pain",
+          "correct": true
+        }
+      ],
+      "explanation": "das Brot : le pain. Le beurre : die Butter ; le fromage : der Käse ; la viande : das Fleisch.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-028",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Comment dit-on « l’eau » en allemand ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "der Wein",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "das Wasser",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "die Milch",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "der Saft",
+          "correct": false
+        }
+      ],
+      "explanation": "das Wasser : l’eau. die Milch : le lait ; der Saft : le jus ; der Wein : le vin.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-029",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « das Frühstück » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le pique-nique",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le dîner",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le petit-déjeuner",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "le goûter",
+          "correct": false
+        }
+      ],
+      "explanation": "das Frühstück : le petit-déjeuner, le repas du matin. das Mittagessen : le repas de midi ; das Abendessen : le repas du soir.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-030",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Kartoffel » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la pomme de terre",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "la carotte",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le haricot vert",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "la pomme",
+          "correct": false
+        }
+      ],
+      "explanation": "die Kartoffel : la pomme de terre (pluriel die Kartoffeln). La pomme : der Apfel ; la carotte : die Karotte.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-031",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « lecker » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "sucré",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "salé",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "délicieux",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "épicé",
+          "correct": false
+        }
+      ],
+      "explanation": "lecker : bon, délicieux. Das ist lecker! : c’est bon ! Salé : salzig ; sucré : süß.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-032",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « schwimmen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "nager",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "chanter",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "courir",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "danser",
+          "correct": false
+        }
+      ],
+      "explanation": "schwimmen : nager. Courir : laufen ; chanter : singen ; danser : tanzen.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-033",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « Ich spiele gern Gitarre » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Je vends ma guitare.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "J’apprends la guitare.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "J’aime jouer de la guitare.",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Je joue mal de la guitare.",
+          "correct": false
+        }
+      ],
+      "explanation": "gern + verbe : aimer faire quelque chose. Ich spiele gern : j’aime jouer.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-034",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « wandern » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "voyager en avion",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "aller à la piscine",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "faire du vélo",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "faire de la randonnée",
+          "correct": true
+        }
+      ],
+      "explanation": "wandern : faire de la randonnée, marcher dans la nature. Faire du vélo : Rad fahren.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-035",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Qui est « die Schwester » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "la tante",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "la fille",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la sœur",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "la mère",
+          "correct": false
+        }
+      ],
+      "explanation": "die Schwester : la sœur. die Mutter : la mère ; die Tante : la tante ; die Tochter : la fille.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-036",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Qui sont « die Großeltern » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "les oncles",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "les petits-enfants",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "les grands-parents",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "les parents",
+          "correct": false
+        }
+      ],
+      "explanation": "die Großeltern : les grands-parents (die Oma et der Opa). die Eltern : les parents ; die Enkel : les petits-enfants.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-037",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Le père de ma mère, en allemand, c’est mein…",
+      "options": [
+        {
+          "id": "a",
+          "label": "Vater",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Großvater",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Enkel",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Onkel",
+          "correct": false
+        }
+      ],
+      "explanation": "Le père de la mère : der Großvater (familier : der Opa). der Onkel : l’oncle ; der Enkel : le petit-fils.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-038",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "« der Sohn » veut dire « le frère ».",
+      "answer": false,
+      "explanation": "der Sohn : le fils. Le frère : der Bruder.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-039",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « links » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "derrière",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "à gauche",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "à droite",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "tout droit",
+          "correct": false
+        }
+      ],
+      "explanation": "links : à gauche. rechts : à droite ; geradeaus : tout droit ; hinten : derrière.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-040",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « geradeaus » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "en face",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "à gauche",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "à côté",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "tout droit",
+          "correct": true
+        }
+      ],
+      "explanation": "geradeaus : tout droit. Gehen Sie geradeaus! : allez tout droit ! En face : gegenüber ; à côté : daneben.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-041",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Comment dit-on « la rue » en allemand ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "der Platz",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die Brücke",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Straße",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "die Ecke",
+          "correct": false
+        }
+      ],
+      "explanation": "die Straße : la rue. der Platz : la place ; die Brücke : le pont ; die Ecke : le coin.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-042",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "« das Rathaus » est la mairie (l’hôtel de ville).",
+      "answer": true,
+      "explanation": "das Rathaus : la mairie. Le mot vient de der Rat : le conseil.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-043",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 1,
+      "prompt": "Que veut dire « der Zug » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le bateau",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "le train",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "l’avion",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le bus",
+          "correct": false
+        }
+      ],
+      "explanation": "der Zug : le train. der Bus : le bus ; das Flugzeug : l’avion ; das Schiff : le bateau.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-044",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "Que veut dire « die Haltestelle » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "l’arrêt de bus",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "le parking",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le carrefour",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "le guichet",
+          "correct": false
+        }
+      ],
+      "explanation": "die Haltestelle : l’arrêt (de bus, de tram). Le parking : der Parkplatz ; le carrefour : die Kreuzung.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-045",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Que veut dire « umsteigen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "changer de train ou de bus",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "descendre du bus",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "rater le train",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "monter dans le train",
+          "correct": false
+        }
+      ],
+      "explanation": "umsteigen : changer (de train, de ligne). einsteigen : monter ; aussteigen : descendre.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-046",
+      "kind": "true_false",
+      "theme": "vocabulaire",
+      "difficulty": 2,
+      "prompt": "En allemand, « sch » se prononce comme « ch » dans le mot français « chat ».",
+      "answer": true,
+      "explanation": "sch se lit comme le ch français : die Schule, der Tisch, schön.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-047",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Comment se prononce « ie » dans « vier » ou « die Liebe » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "comme « i » long",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "comme « ié »",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "comme « aï »",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "comme « eu »",
+          "correct": false
+        }
+      ],
+      "explanation": "ie se lit comme un i long : vier, die Liebe, der Brief. ei se lit « aï » : drei, mein.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-voc-048",
+      "kind": "choice",
+      "theme": "vocabulaire",
+      "difficulty": 3,
+      "prompt": "Quelle lettre allemande s’appelle « Eszett » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "z",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "ß",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "ü",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "ä",
+          "correct": false
+        }
+      ],
+      "explanation": "ß (Eszett) se prononce comme un s dur : die Straße, heißen. Il ne commence jamais un mot.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-001",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Quel article va avec « Tisch » (la table) ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "das",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "der",
+          "correct": true
+        }
+      ],
+      "explanation": "der Tisch : masculin en allemand, alors que « table » est féminin en français.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-002",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "___ Mädchen spielt im Garten.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Der",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Die",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Das",
+          "correct": true
+        }
+      ],
+      "explanation": "das Mädchen (la fille) est neutre, comme tous les noms en -chen.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-003",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Quel article va avec « Lampe » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "das",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "der",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die",
+          "correct": true
+        }
+      ],
+      "explanation": "die Lampe. Beaucoup de noms terminés par -e sont féminins : die Tasche, die Straße.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-004",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel article va avec « Zeitung » (le journal) ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "das",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "der",
+          "correct": false
+        }
+      ],
+      "explanation": "Les noms en -ung sont toujours féminins : die Zeitung, die Wohnung, die Übung.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-005",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel article va avec « Auto » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "das",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "der",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die",
+          "correct": false
+        }
+      ],
+      "explanation": "das Auto (la voiture) est neutre. Pluriel : die Autos.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-006",
+      "kind": "true_false",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Le pluriel de « der Tisch » est « der Tische ».",
+      "answer": false,
+      "explanation": "Au pluriel, l’article défini est toujours die : die Tische, die Lampen, die Autos.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-007",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel est le pluriel de « das Buch » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Buchs",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die Buchern",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Bücher",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "die Büche",
+          "correct": false
+        }
+      ],
+      "explanation": "das Buch → die Bücher : -er et Umlaut (u → ü), comme das Haus → die Häuser.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-008",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel est le pluriel de « die Frau » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Frauen",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "die Fräuer",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Fraue",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "die Fraus",
+          "correct": false
+        }
+      ],
+      "explanation": "Beaucoup de noms féminins prennent -(e)n au pluriel : die Frau → die Frauen, die Lampe → die Lampen.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-009",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel est le pluriel de « das Kind » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Kinde",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die Kinder",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "die Kinden",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "die Kinds",
+          "correct": false
+        }
+      ],
+      "explanation": "das Kind → die Kinder (pluriel en -er). Ich habe zwei Kinder.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-010",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 3,
+      "prompt": "Quel est le pluriel de « der Apfel » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Äpfel",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "die Apfels",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Apfelen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "die Apfeln",
+          "correct": false
+        }
+      ],
+      "explanation": "der Apfel → die Äpfel : pas de terminaison, seulement l’Umlaut (a → ä).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-011",
+      "kind": "true_false",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Le pluriel de « das Handy » est « die Handys ».",
+      "answer": true,
+      "explanation": "Beaucoup de mots terminés par -y, -o ou -a prennent -s au pluriel : die Handys, die Autos, die Kameras.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-012",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel article va avec « Milch » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "der",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "das",
+          "correct": false
+        }
+      ],
+      "explanation": "die Milch (le lait) est féminin, alors que « lait » est masculin en français.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-013",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Quel article va avec « Information » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "der",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "das",
+          "correct": false
+        }
+      ],
+      "explanation": "Les noms en -ion sont féminins : die Information, die Lektion, die Nation.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-014",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 3,
+      "prompt": "Quel article va avec « Hausaufgabe » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "der",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "das",
+          "correct": false
+        }
+      ],
+      "explanation": "Dans un nom composé, le dernier mot donne l’article : das Haus + die Aufgabe → die Hausaufgabe.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-015",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 3,
+      "prompt": "Quel article va avec « Kinderzimmer » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "der",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "das",
+          "correct": true
+        }
+      ],
+      "explanation": "Le dernier mot décide : die Kinder + das Zimmer → das Kinderzimmer (la chambre d’enfant).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-016",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Quel article va avec « Mann » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "das",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "der",
+          "correct": true
+        }
+      ],
+      "explanation": "der Mann : l’homme, le mari. Pluriel : die Männer.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-017",
+      "kind": "true_false",
+      "theme": "genre",
+      "difficulty": 2,
+      "prompt": "Les jours de la semaine sont féminins en allemand.",
+      "answer": false,
+      "explanation": "Les jours sont masculins : der Montag, der Freitag. Les mois aussi : der Mai.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-018",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 3,
+      "prompt": "Quel est le pluriel de « der Bruder » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die Brüdere",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "die Bruders",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "die Brudern",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "die Brüder",
+          "correct": true
+        }
+      ],
+      "explanation": "der Bruder → die Brüder : seulement l’Umlaut (u → ü), comme die Mutter → die Mütter.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gen-019",
+      "kind": "choice",
+      "theme": "genre",
+      "difficulty": 1,
+      "prompt": "Quel article va avec « Sonne » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "die",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "das",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "der",
+          "correct": false
+        }
+      ],
+      "explanation": "die Sonne (le soleil) est féminin et der Mond (la lune) masculin : l’inverse du français.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-001",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Quel pronom remplace « Anna » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "es",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "wir",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "sie",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "er",
+          "correct": false
+        }
+      ],
+      "explanation": "Anna est une femme : sie (elle). er : il ; es : pronom neutre ; wir : nous.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-002",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Wo ist der Kuli? – ___ liegt auf dem Tisch.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Es",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Er",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Sie",
+          "correct": false
+        }
+      ],
+      "explanation": "Le pronom suit le genre allemand : der Kuli → er (il).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-003",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Quel pronom sujet veut dire « nous » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "ihr",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "ich",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "sie",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "wir",
+          "correct": true
+        }
+      ],
+      "explanation": "wir : nous. ihr : vous (plusieurs personnes que l’on tutoie) ; sie : elle ou ils ; ich : je.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-004",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Quelle phrase met le verbe à la bonne place ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Heute gehe ich ins Kino.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Heute ich gehe ins Kino.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Ich heute gehe ins Kino.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Heute ich ins Kino gehe.",
+          "correct": false
+        }
+      ],
+      "explanation": "Le verbe conjugué est en 2ᵉ position : Heute (1) gehe (2) ich… Le sujet passe alors après le verbe.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-005",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Quelle phrase commençant par « Um sieben Uhr » est correcte ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Um sieben Uhr ich stehe auf.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Um sieben Uhr stehe auf ich.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Um sieben Uhr stehe ich auf.",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Um sieben Uhr aufstehe ich.",
+          "correct": false
+        }
+      ],
+      "explanation": "Verbe conjugué en 2ᵉ position (stehe), sujet juste après (ich), particule à la fin (auf).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-006",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "___ wohnst du? – In Berlin.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Wer",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Wo",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Wann",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Was",
+          "correct": false
+        }
+      ],
+      "explanation": "wo : où. wer : qui ; was : quoi ; wann : quand.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-007",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "___ kommst du? – Aus Spanien.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Wohin",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Wo",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Woher",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Wann",
+          "correct": false
+        }
+      ],
+      "explanation": "woher : d’où (l’origine). wohin : où (la direction) ; wo : où (le lieu).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-008",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "___ beginnt der Kurs? – Um 9 Uhr.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Wo",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Wann",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Wer",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Wie",
+          "correct": false
+        }
+      ],
+      "explanation": "wann : quand. La réponse « Um 9 Uhr » donne une heure.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-009",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "___ fährst du am Wochenende? – Nach Hamburg.",
+      "options": [
+        {
+          "id": "a",
+          "label": "Wohin",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Woher",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Wo",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Wie",
+          "correct": false
+        }
+      ],
+      "explanation": "wohin : où (vers quel lieu). La réponse « Nach Hamburg » indique une direction.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-010",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Quelle question fermée (réponse oui ou non) est bien construite ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Wohnst in Wien du?",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Du in Wien wohnst?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Wohnst du in Wien?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "In Wien du wohnst?",
+          "correct": false
+        }
+      ],
+      "explanation": "Question fermée : le verbe conjugué en premier, puis le sujet : Wohnst du in Wien? – Ja. / Nein.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-011",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "« Wer » veut dire « où ».",
+      "answer": false,
+      "explanation": "wer : qui (Wer ist das?). Où se dit wo (Wo ist das?).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-012",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich habe ___ Auto.",
+      "options": [
+        {
+          "id": "a",
+          "label": "nicht",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "nichts",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "kein",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "keine",
+          "correct": false
+        }
+      ],
+      "explanation": "kein nie un nom : ein Auto → kein Auto. das Auto est neutre, donc kein, sans -e.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-013",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Das ist ___ mein Buch.",
+      "options": [
+        {
+          "id": "a",
+          "label": "keine",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "kein",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "nein",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "nicht",
+          "correct": true
+        }
+      ],
+      "explanation": "Devant un nom avec possessif (mein) ou article défini, on nie avec nicht : nicht mein Buch.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-014",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Ich trinke ___ Kaffee.",
+      "options": [
+        {
+          "id": "a",
+          "label": "keines",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "keinen",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "keine",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "kein",
+          "correct": false
+        }
+      ],
+      "explanation": "der Kaffee est masculin et complément d’objet (accusatif) : kein devient keinen.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-015",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "On peut dire « Ich habe nicht Zeit » pour « je n’ai pas le temps ».",
+      "answer": false,
+      "explanation": "Zeit est un nom sans article : on le nie avec kein. Correct : Ich habe keine Zeit.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-016",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich suche ___ Stuhl.",
+      "options": [
+        {
+          "id": "a",
+          "label": "eine",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "einem",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "ein",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "einen",
+          "correct": true
+        }
+      ],
+      "explanation": "der Stuhl est masculin et complément d’objet (accusatif) : ein devient einen.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-017",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Ich sehe ___ Mann dort.",
+      "options": [
+        {
+          "id": "a",
+          "label": "dem",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "der",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "den",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "des",
+          "correct": false
+        }
+      ],
+      "explanation": "Complément d’objet masculin (accusatif) : der devient den. Ich sehe den Mann.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-018",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Ich brauche ___ Fahrkarte.",
+      "options": [
+        {
+          "id": "a",
+          "label": "eine",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "ein",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "einen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "einer",
+          "correct": false
+        }
+      ],
+      "explanation": "die Fahrkarte est féminin : à l’accusatif, eine ne change pas. Seul le masculin devient einen.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-019",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "À l’accusatif, seul l’article masculin change : der → den, ein → einen.",
+      "answer": true,
+      "explanation": "Le féminin, le neutre et le pluriel ne changent pas : Ich sehe die Frau, das Kind, die Kinder.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-020",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Der Kaffee ist kalt. Ich trinke ___ nicht.",
+      "options": [
+        {
+          "id": "a",
+          "label": "ihn",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "sie",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "es",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "er",
+          "correct": false
+        }
+      ],
+      "explanation": "der Kaffee : er au nominatif, ihn à l’accusatif (complément d’objet).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-021",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "« C’est ma mère » : Das ist ___ Mutter.",
+      "options": [
+        {
+          "id": "a",
+          "label": "meiner",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "meinen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "meine",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "mein",
+          "correct": false
+        }
+      ],
+      "explanation": "die Mutter est féminin : mein prend -e, meine Mutter. Mais : mein Vater.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-022",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "« Peter et sa sœur » (la sœur de Peter) : Peter und ___ Schwester.",
+      "options": [
+        {
+          "id": "a",
+          "label": "ihre",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "sein",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "seine",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "ihr",
+          "correct": false
+        }
+      ],
+      "explanation": "Possesseur masculin (Peter) : sein ; die Schwester est féminin : seine Schwester.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-023",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "« Lisa et son frère » (le frère de Lisa) : Lisa und ___ Bruder.",
+      "options": [
+        {
+          "id": "a",
+          "label": "sein",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "ihr",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "seine",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "ihre",
+          "correct": false
+        }
+      ],
+      "explanation": "Possesseur féminin (Lisa) : ihr ; der Bruder est masculin (nominatif) : ihr Bruder, sans -e.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-024",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Quelle phrase avec « können » est correcte ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ich kann gut schwimmen.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Ich kann schwimmen gut.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Ich schwimmen kann gut.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ich kann gut schwimme.",
+          "correct": false
+        }
+      ],
+      "explanation": "Le verbe modal est conjugué en 2ᵉ position, l’infinitif va à la fin : Ich kann gut schwimmen.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-025",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Quelle phrase avec « anrufen » est correcte ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ich rufe dich morgen an.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Anrufe ich dich morgen.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Ich rufe an dich morgen.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ich anrufe dich morgen.",
+          "correct": false
+        }
+      ],
+      "explanation": "anrufen est séparable : le verbe conjugué (rufe) en 2ᵉ position, la particule an à la fin.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-026",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "« Je me lève à 6 heures » : Ich stehe um 6 Uhr ___.",
+      "options": [
+        {
+          "id": "a",
+          "label": "auf",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "aus",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "an",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "ein",
+          "correct": false
+        }
+      ],
+      "explanation": "aufstehen (se lever) est séparable : la particule auf va à la fin de la phrase.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-027",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Quel est l’impératif poli de « kommen » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Kommen bitte Sie!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Kommen Sie bitte!",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Kommt Sie bitte!",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Komm Sie bitte!",
+          "correct": false
+        }
+      ],
+      "explanation": "Impératif poli : l’infinitif, puis Sie. Kommen Sie bitte! Nehmen Sie Platz!",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-028",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Comment dit-on « Ouvrez la fenêtre, s’il vous plaît » ? (aufmachen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "Machen bitte Sie das Fenster auf.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Aufmachen Sie bitte das Fenster.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Machen Sie bitte auf das Fenster.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Machen Sie bitte das Fenster auf.",
+          "correct": true
+        }
+      ],
+      "explanation": "Impératif poli d’un verbe séparable : Machen Sie en tête, la particule auf à la fin.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-029",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Der Kurs beginnt ___ 9 Uhr.",
+      "options": [
+        {
+          "id": "a",
+          "label": "um",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "am",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "im",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "an",
+          "correct": false
+        }
+      ],
+      "explanation": "um + heure : um 9 Uhr. am + jour : am Montag ; im + mois : im Mai.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-030",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "« Ich habe um Montag frei. » est correct.",
+      "answer": false,
+      "explanation": "Devant un jour, on dit am (an + dem) : am Montag. um s’emploie pour l’heure.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-031",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Mein Geburtstag ist ___ Mai.",
+      "options": [
+        {
+          "id": "a",
+          "label": "im",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "an",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "am",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "um",
+          "correct": false
+        }
+      ],
+      "explanation": "im + mois ou saison : im Mai, im Winter. am pour un jour ; um pour une heure.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-032",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "« Je travaille le week-end » se dit « Ich arbeite am Wochenende ».",
+      "answer": true,
+      "explanation": "das Wochenende se construit avec am, comme les jours : am Wochenende, am Samstag.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-033",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 2,
+      "prompt": "Que signifie « Es ist halb acht » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Il est 7 h 30.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Il est 7 h 45.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Il est 8 h 15.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Il est 8 h 30.",
+          "correct": false
+        }
+      ],
+      "explanation": "halb acht : la demi-heure avant huit heures, donc 7 h 30. On compte vers l’heure suivante.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-034",
+      "kind": "choice",
+      "theme": "grammaire",
+      "difficulty": 3,
+      "prompt": "Comment dit-on 9 h 45 en langage courant ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "halb zehn",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Viertel nach neun",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Viertel vor zehn",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Viertel vor neun",
+          "correct": false
+        }
+      ],
+      "explanation": "Viertel vor zehn : un quart d’heure avant dix heures, donc 9 h 45. Viertel nach neun : 9 h 15. Dans le sud et l’est de l’Allemagne et en Autriche, on dit aussi « drei viertel zehn ».",
+      "points": "standard"
+    },
+    {
+      "id": "a1-gram-035",
+      "kind": "true_false",
+      "theme": "grammaire",
+      "difficulty": 1,
+      "prompt": "Dans « Wie heißen Sie? », « Sie » avec une majuscule est la forme de politesse.",
+      "answer": true,
+      "explanation": "Sie (majuscule) : vous de politesse, pour une ou plusieurs personnes. sie (minuscule) : elle ou ils.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-001",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Ich ___ in Lyon. (wohnen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "wohnt",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "wohnen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "wohne",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "wohnst",
+          "correct": false
+        }
+      ],
+      "explanation": "Avec ich, le verbe se termine par -e : ich wohne, ich lerne, ich komme.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-002",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Wie ___ du? (heißen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "heißen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "heißst",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "heiße",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "heißt",
+          "correct": true
+        }
+      ],
+      "explanation": "heißen : du heißt. Le radical finit déjà par ß : on ajoute seulement -t.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-003",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Wir ___ Deutsch. (lernen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "lerne",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "lernt",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "lernen",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "lernst",
+          "correct": false
+        }
+      ],
+      "explanation": "Avec wir, le verbe a la forme de l’infinitif : wir lernen, wir wohnen.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-004",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Ich ___ müde. (sein)",
+      "options": [
+        {
+          "id": "a",
+          "label": "bist",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "sind",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "bin",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "ist",
+          "correct": false
+        }
+      ],
+      "explanation": "sein : ich bin, du bist, er ist, wir sind, ihr seid, sie/Sie sind.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-005",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "___ ihr heute Zeit? (haben)",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hast",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Habt",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Haben",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Hat",
+          "correct": false
+        }
+      ],
+      "explanation": "haben : ich habe, du hast, er hat, wir haben, ihr habt, sie/Sie haben.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-006",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Er ___ zwei Kinder. (haben)",
+      "options": [
+        {
+          "id": "a",
+          "label": "habt",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "hat",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "hast",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "haben",
+          "correct": false
+        }
+      ],
+      "explanation": "haben : er, sie, es hat. habt est la forme de ihr, hast celle de du.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-007",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Wie alt ___ du? (sein)",
+      "options": [
+        {
+          "id": "a",
+          "label": "bin",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "ist",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "seid",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "bist",
+          "correct": true
+        }
+      ],
+      "explanation": "sein : du bist. Wie alt bist du? – Ich bin 25 (Jahre alt).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-008",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Ihr ___ sehr nett! (sein)",
+      "options": [
+        {
+          "id": "a",
+          "label": "sind",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "bist",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "seid",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "seit",
+          "correct": false
+        }
+      ],
+      "explanation": "sein : ihr seid (avec un d). seit, avec un t, est une préposition (depuis).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-009",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Er ___ in einer Bank. (arbeiten)",
+      "options": [
+        {
+          "id": "a",
+          "label": "arbeitet",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "arbeit",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "arbeiten",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "arbeitt",
+          "correct": false
+        }
+      ],
+      "explanation": "Radical en -t : on ajoute un -e- devant la terminaison : du arbeitest, er arbeitet.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-010",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Du ___ mit dem Bus. (fahren)",
+      "options": [
+        {
+          "id": "a",
+          "label": "fahren",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "fahrst",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "fährst",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "fährt",
+          "correct": false
+        }
+      ],
+      "explanation": "fahren change de voyelle avec du et er : du fährst, er fährt. Mais : ich fahre.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-011",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Er ___ gut Englisch. (sprechen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "spricht",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "sprechen",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "sprichst",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "sprecht",
+          "correct": false
+        }
+      ],
+      "explanation": "sprechen : e devient i avec du et er : du sprichst, er spricht.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-012",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Was ___ du gern? (essen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "ist",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "esst",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "isse",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "isst",
+          "correct": true
+        }
+      ],
+      "explanation": "essen : du isst, er isst. À ne pas confondre avec ist (du verbe sein).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-013",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Ich ___ gut kochen. (können)",
+      "options": [
+        {
+          "id": "a",
+          "label": "kannst",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "können",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "könnt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "kann",
+          "correct": true
+        }
+      ],
+      "explanation": "können : ich kann, du kannst, er kann. Avec ich et er, pas de terminaison.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-014",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "___ du einen Tee? (möchten)",
+      "options": [
+        {
+          "id": "a",
+          "label": "Möchtet",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Möchte",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Möchtest",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Möchten",
+          "correct": false
+        }
+      ],
+      "explanation": "möchten : ich möchte, du möchtest, er möchte, ihr möchtet.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-015",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Er ___ heute lange arbeiten. (müssen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "müsst",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "muss",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "müssen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "musst",
+          "correct": false
+        }
+      ],
+      "explanation": "müssen : ich muss, du musst, er muss (sans Umlaut au singulier), ihr müsst.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-016",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Mein Sohn ___ Arzt werden. (wollen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "wollt",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "willst",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "wollen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "will",
+          "correct": true
+        }
+      ],
+      "explanation": "wollen : ich will, du willst, er will. Le o devient i au singulier.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-017",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Ich ___ Schokolade. (mögen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "mögen",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "magst",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "mag",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "mögt",
+          "correct": false
+        }
+      ],
+      "explanation": "mögen (aimer) : ich mag, du magst, er mag, ihr mögt.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-018",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Wann ___ der Zug an? (ankommen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "kommst",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "kommt",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "ankommt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "kommen",
+          "correct": false
+        }
+      ],
+      "explanation": "ankommen est séparable : der Zug kommt… an. La particule va à la fin.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-019",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Ich ___ am Samstag ein. (einkaufen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "kauft",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "kaufe",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "einkaufe",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "kaufst",
+          "correct": false
+        }
+      ],
+      "explanation": "einkaufen (faire les courses) : on conjugue kaufen, ein va à la fin : ich kaufe… ein.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-020",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Am Abend ___ er fern. (fernsehen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "sieht",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "seht",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "sehen",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "fernsieht",
+          "correct": false
+        }
+      ],
+      "explanation": "fernsehen (regarder la télé) : sehen devient sieht avec er, et fern va à la fin.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-021",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 3,
+      "prompt": "Was ___ du? – Ich nehme die Suppe. (nehmen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "nehmst",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "nimmt",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "nehmt",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "nimmst",
+          "correct": true
+        }
+      ],
+      "explanation": "nehmen : du nimmst, er nimmt (i et mm, sans h). Mais : ich nehme.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-022",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Pour dire son âge, on utilise « sein » : « Ich bin 20 Jahre alt ».",
+      "answer": true,
+      "explanation": "En allemand, on « est » 20 ans : Ich bin 20. On n’utilise pas haben.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-023",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Avec « du », le verbe se termine en général par -st : du wohnst, du lernst.",
+      "answer": true,
+      "explanation": "Présent : ich -e, du -st, er -t, wir -en, ihr -t, sie/Sie -en.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-024",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Au présent, on dit « er schlaft » (schlafen, dormir).",
+      "answer": false,
+      "explanation": "schlafen prend un Umlaut avec du et er : du schläfst, er schläft. Comme fahren : er fährt.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-025",
+      "kind": "true_false",
+      "theme": "conjugaison",
+      "difficulty": 2,
+      "prompt": "Avec « Sie » (vouvoiement), le verbe a la même forme qu’avec « wir ».",
+      "answer": true,
+      "explanation": "wir kommen, Sie kommen ; wir sind, Sie sind. Seul le pronom change.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-conj-026",
+      "kind": "choice",
+      "theme": "conjugaison",
+      "difficulty": 1,
+      "prompt": "Ihr ___ aus Österreich, oder? (kommen)",
+      "options": [
+        {
+          "id": "a",
+          "label": "komme",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "kommst",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "kommt",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "kommen",
+          "correct": false
+        }
+      ],
+      "explanation": "Avec ihr, le verbe se termine par -t : ihr kommt, ihr wohnt.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-001",
+      "kind": "true_false",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "« Tschüss » s’utilise pour dire au revoir à des amis.",
+      "answer": true,
+      "explanation": "Tschüss : salut, au revoir, entre proches. Plus poli : Auf Wiedersehen.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-002",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Il est 8 heures du matin. Comment saluez-vous ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bis morgen!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Gute Nacht!",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Guten Abend!",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Guten Morgen!",
+          "correct": true
+        }
+      ],
+      "explanation": "Guten Morgen : bonjour, le matin. Guten Abend : bonsoir ; Gute Nacht : bonne nuit.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-003",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Comment dit-on « merci beaucoup » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Vielen Dank!",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Bitte schön!",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Entschuldigung!",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Bis bald!",
+          "correct": false
+        }
+      ],
+      "explanation": "Vielen Dank! ou Danke schön! : merci beaucoup. Bitte schön : je vous en prie.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-004",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Comment dit-on « s’il vous plaît » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "genau",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "bitte",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "gern",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "danke",
+          "correct": false
+        }
+      ],
+      "explanation": "bitte : s’il te plaît, s’il vous plaît. Il sert aussi à répondre à danke.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-005",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Quelle phrase permet de dire son prénom ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ich Name Marie.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Ich bin heiße Marie.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Mein heiße Marie.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ich heiße Marie.",
+          "correct": true
+        }
+      ],
+      "explanation": "Ich heiße Marie ou Mein Name ist Marie : je m’appelle Marie.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-006",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Que dit-on avant de commencer un repas ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Gute Reise!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Viel Glück!",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Gute Besserung!",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Guten Appetit!",
+          "correct": true
+        }
+      ],
+      "explanation": "Guten Appetit! : bon appétit. Viel Glück : bonne chance ; Gute Reise : bon voyage.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-007",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Un ami est malade. Que lui dites-vous ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Schönes Wochenende!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Gute Besserung!",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Guten Appetit!",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Herzlichen Glückwunsch!",
+          "correct": false
+        }
+      ],
+      "explanation": "Gute Besserung! : bon rétablissement. die Besserung vient de besser (mieux).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-008",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Comment demander poliment où est la gare ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Entschuldigung, wo ist der Bahnhof?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Entschuldigung, wo bist der Bahnhof?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Entschuldigung, wo ist die Bahnhof?",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Entschuldigung, wer ist der Bahnhof?",
+          "correct": false
+        }
+      ],
+      "explanation": "Entschuldigung : excusez-moi. wo : où ; der Bahnhof : la gare ; le verbe est ist (pas bist).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-009",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Au café, comment commandez-vous poliment ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Kaffee, aber sofort!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Ich möchte einen Kaffee, bitte.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Gib mir Kaffee!",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ich will Kaffee, schnell.",
+          "correct": false
+        }
+      ],
+      "explanation": "Ich möchte… : je voudrais. Avec bitte, c’est la façon polie de commander.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-010",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "En cours, vous n’avez pas compris. Que demandez-vous ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Können Sie das bitte vergessen?",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Können Sie das bitte kaufen?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Können Sie das bitte wiederholen?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Können Sie bitte hier warten?",
+          "correct": false
+        }
+      ],
+      "explanation": "wiederholen : répéter. Pratique aussi : Langsamer, bitte! (plus lentement, s’il vous plaît).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-011",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Que veut dire « Wie geht’s? » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Comment ça va ?",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "Comment tu t’appelles ?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Où vas-tu ?",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "D’où viens-tu ?",
+          "correct": false
+        }
+      ],
+      "explanation": "Wie geht’s? (Wie geht es dir?) : comment ça va ? Réponse : Gut, danke!",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-012",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "On vous demande « Wie geht es Ihnen? ». Que répondez-vous ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ich komme aus Paris.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Ich heiße Müller.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Danke, gut. Und Ihnen?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Ich bin 30 Jahre alt.",
+          "correct": false
+        }
+      ],
+      "explanation": "Wie geht es Ihnen? : comment allez-vous ? On répond, puis on retourne la question : Und Ihnen?",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-013",
+      "kind": "true_false",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "On dit « Gute Nacht! » pour saluer en arrivant chez des amis le soir.",
+      "answer": false,
+      "explanation": "Gute Nacht : bonne nuit, avant d’aller dormir ou en partant tard. Pour saluer le soir : Guten Abend!",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-014",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 1,
+      "prompt": "Au marché, comment demandez-vous le prix ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Wer ist das?",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Wo ist das?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Was kostet das?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Wie heißt das?",
+          "correct": false
+        }
+      ],
+      "explanation": "Was kostet das? ou Wie viel kostet das? : combien ça coûte ?",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-015",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Au restaurant, vous voulez payer. Que dites-vous ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Noch ein Wasser, bitte!",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Die Speisekarte, bitte!",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Guten Appetit!",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Die Rechnung, bitte!",
+          "correct": true
+        }
+      ],
+      "explanation": "die Rechnung : l’addition. On dit aussi : Zahlen, bitte! die Speisekarte : la carte, le menu.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-016",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "À la caisse, que veut dire « Das macht zwölf Euro » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Rendez-moi douze euros.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Il manque douze euros.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Ça coûte deux euros.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ça fait douze euros.",
+          "correct": true
+        }
+      ],
+      "explanation": "Das macht… : ça fait… (le total à payer). zwölf : 12 ; zwei : 2.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-017",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "Vous arrivez en retard au cours. Que dites-vous ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Gute Besserung, ich bin müde.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Guten Appetit, ich komme jetzt.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Herzlich willkommen, ich bin da.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Entschuldigung, ich komme zu spät.",
+          "correct": true
+        }
+      ],
+      "explanation": "zu spät kommen : arriver en retard. Entschuldigung : pardon, excusez-moi.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-018",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "Quand dit-on « Herzlichen Glückwunsch! » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "en partant le soir",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "pour un anniversaire",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "avant un repas",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "pour s’excuser",
+          "correct": false
+        }
+      ],
+      "explanation": "Herzlichen Glückwunsch (zum Geburtstag)! : félicitations, joyeux anniversaire !",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-019",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "Comment demande-t-on l’heure ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Wie lange ist es?",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Wie alt ist es?",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "Wie spät ist es?",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "Wie viel ist es?",
+          "correct": false
+        }
+      ],
+      "explanation": "Wie spät ist es? ou Wie viel Uhr ist es? : quelle heure est-il ? Wie alt… : quel âge…",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-020",
+      "kind": "true_false",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "Au travail, « Mahlzeit! » sert aussi à saluer des collègues vers midi.",
+      "answer": true,
+      "explanation": "die Mahlzeit : le repas. Vers midi, beaucoup de collègues se saluent ainsi, surtout en Allemagne et en Autriche.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-021",
+      "kind": "choice",
+      "theme": "expressions",
+      "difficulty": 3,
+      "prompt": "Dans le train, comment demander si une place est libre ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hast du hier frei?",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Ist hier noch frei?",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Bist du hier frei?",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Ist hier noch voll?",
+          "correct": false
+        }
+      ],
+      "explanation": "Ist hier noch frei? : la place est-elle libre ? Réponse : Ja, bitte. ou Nein, leider besetzt.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-exp-022",
+      "kind": "true_false",
+      "theme": "expressions",
+      "difficulty": 2,
+      "prompt": "On vous dit « Vielen Dank! ». Vous pouvez répondre « Gern geschehen! ».",
+      "answer": true,
+      "explanation": "Gern geschehen : avec plaisir, de rien. On peut aussi dire : Bitte! ou Bitte schön!",
+      "points": "standard"
+    },
+    {
+      "id": "a1-cult-001",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 1,
+      "prompt": "Quelle est la capitale de l’Autriche ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Berne",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "Vienne",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "Salzbourg",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "Munich",
+          "correct": false
+        }
+      ],
+      "explanation": "La capitale de l’Autriche (Österreich) est Vienne, en allemand Wien.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-cult-002",
+      "kind": "true_false",
+      "theme": "culture",
+      "difficulty": 1,
+      "prompt": "L’Allemagne compte 16 Länder (États fédérés).",
+      "answer": true,
+      "explanation": "L’Allemagne est un État fédéral de 16 Länder, par exemple la Bavière (Bayern) ou la Saxe (Sachsen).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-cult-003",
+      "kind": "true_false",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "La Suisse a quatre langues nationales : allemand, français, italien et romanche.",
+      "answer": true,
+      "explanation": "L’allemand est la langue la plus parlée en Suisse. Le romanche se parle dans le canton des Grisons.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-cult-004",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "Quel grand fleuve traverse Vienne ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le Main",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "l’Elbe",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "le Danube",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "label": "le Rhin",
+          "correct": false
+        }
+      ],
+      "explanation": "Vienne est sur le Danube (die Donau). Le Rhin (der Rhein) coule dans l’ouest de l’Allemagne.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-cult-005",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "En Allemagne, que fait-on d’une bouteille consignée (« Pfand ») ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "On la garde en souvenir.",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "On la jette à la poubelle.",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "On la remplit au robinet.",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "On la rapporte au magasin.",
+          "correct": true
+        }
+      ],
+      "explanation": "das Pfand : la consigne. On rapporte la bouteille au magasin et on récupère la somme payée en plus.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-cult-006",
+      "kind": "true_false",
+      "theme": "culture",
+      "difficulty": 1,
+      "prompt": "En Allemagne, on vouvoie (« Sie ») en général les adultes qu’on ne connaît pas.",
+      "answer": true,
+      "explanation": "Sie s’utilise avec les inconnus, au magasin, au bureau. Entre amis, en famille et avec les enfants : du.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-cult-007",
+      "kind": "true_false",
+      "theme": "culture",
+      "difficulty": 2,
+      "prompt": "« der Feierabend » désigne un jour férié.",
+      "answer": false,
+      "explanation": "der Feierabend : la fin de la journée de travail (Schönen Feierabend!). Un jour férié : der Feiertag.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-cult-008",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 1,
+      "prompt": "Qu’est-ce qu’une « Brezel » ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "une soupe aux pommes de terre",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "label": "un pain en forme de nœud",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "label": "une saucisse grillée",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "un gâteau à la crème",
+          "correct": false
+        }
+      ],
+      "explanation": "die Brezel (le bretzel) : un pain salé en forme de nœud, très courant dans le sud de l’Allemagne.",
+      "points": "standard"
+    },
+    {
+      "id": "a1-cult-009",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 3,
+      "prompt": "Combien de bougies porte un « Adventskranz » traditionnel ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "quatre",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "douze",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "vingt-quatre",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "sept",
+          "correct": false
+        }
+      ],
+      "explanation": "Une bougie par dimanche de l’Avent, soit quatre. Les 24 cases, c’est le calendrier de l’Avent (der Adventskalender).",
+      "points": "standard"
+    },
+    {
+      "id": "a1-cult-010",
+      "kind": "choice",
+      "theme": "culture",
+      "difficulty": 3,
+      "prompt": "Dans lequel de ces pays l’allemand est-il langue officielle ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "le Liechtenstein",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "label": "la Suède",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "label": "la Norvège",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "label": "les Pays-Bas",
+          "correct": false
+        }
+      ],
+      "explanation": "Au Liechtenstein, entre la Suisse et l’Autriche, l’allemand est la seule langue officielle. Il l’est aussi en Allemagne, en Autriche, en Suisse, au Luxembourg et en Belgique.",
+      "points": "standard"
+    }
+  ]
+}

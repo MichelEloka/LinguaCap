@@ -13,7 +13,8 @@ import org.linguacap.common.ServiceClient;
 /**
  * Appels du quiz en direct vers les autres services (sens déjà autorisés : Évaluations → Identités, Catalogue) :
  * cercles du compte et membres d'une classe ou d'une école (routes internes d'Identités livrées par le lot A, §1.3),
- * versions publiées et réserve de questions d'un cours (Catalogue, {@code QuizPoolResource}).
+ * versions publiées et réserve de questions d'un cours (Catalogue, {@code QuizPoolResource}), banque de quiz LinguaKlar
+ * publiée d'un niveau (Catalogue, {@code QuizBankResource.Internal}).
  */
 @ApplicationScoped
 class LiveCircles {
@@ -54,6 +55,20 @@ class LiveCircles {
             }
         }
         return levels;
+    }
+
+    /**
+     * Version publiée de la banque de quiz LinguaKlar d'un niveau (EVO-156, Catalogue), ou null : aucune version publiée,
+     * ou Catalogue indisponible (le quiz se rabat alors sur les questions des cours).
+     */
+    JsonNode publishedBank(UUID actorId, String levelCode) {
+        try {
+            ServiceClient.Result result = services.exchange(catalogueUrl, "/v1/internal/quiz-banks/published/" + levelCode, "GET",
+                    actorId, null, "", "", false, "");
+            return result.status() == 200 ? result.body() : null;
+        } catch (jakarta.ws.rs.WebApplicationException unavailable) {
+            return null;
+        }
     }
 
     /** Réserve de questions d'une version, limitée aux modules choisis (identifiants déjà vérifiés). */

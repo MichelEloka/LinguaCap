@@ -125,6 +125,29 @@ class LiveLinguaKlarStore {
         });
     }
 
+    /**
+     * Questions de la banque du niveau (EVO-156, références « bank:… ») posées dans les quiz LinguaKlar du niveau créés
+     * depuis since : le tirage suivant les fait passer après les autres (rotation).
+     */
+    Set<String> recentBankRefs(String level, OffsetDateTime since) {
+        return store.read("read linguaklar bank rotation", connection -> {
+            Set<String> refs = new java.util.HashSet<>();
+            try (var query = connection.prepareStatement("""
+                    select distinct q ->> 'sourceRef' as ref
+                    from assessment.live_games g cross join lateral jsonb_array_elements(g.questions) q
+                    where g.scope_kind = 'level' and g.replay_of is null and g.level_code = ? and g.created_at > ?
+                      and q ->> 'sourceRef' like 'bank:%'
+                    """)) {
+                query.setString(1, level);
+                query.setObject(2, since);
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) refs.add(rows.getString("ref"));
+                }
+            }
+            return refs;
+        });
+    }
+
     /** Ce que l'élève a fait de ces quiz : joué en direct, et son rejeu (partie) s'il existe. */
     record Mine(Set<UUID> played, Map<UUID, Game> replays) {}
 

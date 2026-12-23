@@ -8106,6 +8106,127 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + 'annoncé au principal.');
 }
 
+// --- Banques de quiz LinguaKlar versionnées par niveau (EVO-156) -------------------------------------------------------
+// Droit « Quiz LinguaKlar » (403 sans, élève compris). Import par l'administration de la banque A1 du dépôt : essai à blanc
+// (rien n'est écrit), publication, réimport identique (rien ne change). Éditeur : brouillon copié de la version publiée,
+// un seul brouillon par niveau, révision (409 si périmée), version publiée figée, publication (l'ancienne est retirée).
+// Import par clé de contenu, sans compte : sans clé ou clé fausse refusé, brouillon enregistré puis inchangé, brouillon de
+// l'éditeur protégé, clé jamais renvoyée. Retour à une version retirée (nouvelle version publiée, historique gardé). Aperçu
+// d'un quiz A1 tiré de la banque publiée (gardée une minute par Évaluations). Titre propre à chaque passage de la recette.
+{
+  const keyFile156 = join(tmpdir(), 'linguacap-recette-content-key');
+  assert.ok(existsSync(keyFile156), 'Clé de contenu de la recette absente : relancez infra/pilot/run-local.mjs.');
+  const contentKey156 = readFileSync(keyFile156, 'utf8').trim();
+  const source156 = JSON.parse(readFileSync(new URL('../../content/de-quiz/a1.json', import.meta.url), 'utf8'));
+  const bank156 = { ...source156, title: `Quiz LinguaKlar · A1 · recette ${suffix}` };
+  const keyed156 = (body, key, status = 200) => json(gateway + '/api/v1/catalogue/quiz-banks/import', {
+    method: 'POST', status, headers: key === undefined ? {} : { Authorization: `ContentKey ${key}` }, body });
+  const level156 = async (token) => (await api('/catalogue/quiz-banks', token)).levels.find((level) => level.levelId === 'a1');
+  const admin156 = await createStaff('lk-156-admin', 'admin');
+  const learner156 = await createAccount('lk-156-eleve', 'learner', null);
+  v7Chief(true);
+  assert.equal((await api('/catalogue/quiz-banks', admin156.token, { status: 403 })).message,
+    'Les banques de quiz LinguaKlar demandent le droit « Quiz LinguaKlar ».');
+  await post('/catalogue/quiz-banks/import', admin156.token, { bank: bank156, dryRun: true }, 403);
+  await api('/catalogue/quiz-banks', learner156.token, { status: 403 });
+  await put(`/admin/users/${admin156.id}/rights`, chief.token, { rights: [...adminDefaults, 'quizzes.linguaklar'] });
+  const overview156 = await api('/catalogue/quiz-banks', admin156.token);
+  assert.ok(overview156.themes.some((theme) => theme.id === 'conjugaison') && overview156.minQuestions === 30, 'Règles des banques');
+  // Brouillon laissé par un passage interrompu de la recette : abandonné avant de commencer.
+  const pending156 = await level156(admin156.token);
+  assert.ok(pending156, 'Niveau A1 du catalogue');
+  if (pending156.draft) await api(`/catalogue/quiz-banks/${pending156.draft.id}`, admin156.token, { method: 'DELETE', status: 204 });
+  const before156 = pending156.published?.number ?? 0;
+
+  // Import par l'administration (outil d'import ou fichier choisi dans l'éditeur).
+  const dry156 = await post('/catalogue/quiz-banks/import', admin156.token, { bank: bank156, dryRun: true, publish: true });
+  assert.deepEqual([dry156.outcome, dry156.dryRun, dry156.checks.publishable], ['would_publish', true, true], 'Essai à blanc');
+  assert.equal((await level156(admin156.token)).published?.number ?? 0, before156, 'Essai à blanc : rien n’est écrit');
+  const first156 = await post('/catalogue/quiz-banks/import', admin156.token, { bank: bank156, publish: true });
+  assert.deepEqual([first156.outcome, first156.bank.status, first156.bank.source, first156.bank.questionCount],
+    ['published', 'published', 'import', bank156.questions.length], 'Banque importée et publiée');
+  const v1 = first156.bank;
+  assert.ok(v1.number > before156, 'Nouvelle version numérotée après les précédentes');
+  const again156 = await post('/catalogue/quiz-banks/import', admin156.token, { bank: bank156, publish: true });
+  assert.deepEqual([again156.outcome, again156.message], ['unchanged', `Banque A1 identique à la version publiée ${v1.number} : rien à faire.`]);
+  const invalid156 = await post('/catalogue/quiz-banks/import', admin156.token,
+    { bank: { ...bank156, questions: bank156.questions.slice(0, 10) }, publish: true }, 409);
+  assert.match(invalid156.message, /^La banque n’est pas prête : Une banque publiée compte 30 questions au moins/,
+    'Banque trop courte : non publiée');
+  assert.equal((await level156(admin156.token)).draft, null, 'Publication refusée : rien n’est écrit');
+
+  // Éditeur : brouillon, révision, version figée, publication.
+  const draft156 = await post('/catalogue/quiz-banks', admin156.token, { levelId: 'a1' }, 201);
+  assert.deepEqual([draft156.bank.status, draft156.bank.questions.length, draft156.bank.revision],
+    ['draft', bank156.questions.length, 1], 'Brouillon copié de la version publiée');
+  assert.equal((await post('/catalogue/quiz-banks', admin156.token, { levelId: 'a1' }, 409)).message,
+    'Un brouillon existe déjà pour ce niveau : reprenez-le.');
+  const added156 = { id: `recette-${suffix}`, kind: 'true_false', theme: 'genre', difficulty: 1,
+    prompt: `Recette ${suffix} : « Tisch » est un nom masculin (der Tisch).`, answer: true,
+    explanation: 'On dit der Tisch, au pluriel die Tische.' };
+  const content156 = (bank, extra = {}) => ({ title: bank.title, description: bank.description, courseShare: bank.courseShare,
+    note: bank.note, questions: bank.questions, ...extra });
+  const saved156 = await put(`/catalogue/quiz-banks/${draft156.bank.id}`, admin156.token, content156(draft156.bank, {
+    title: `${bank156.title} · éditée`, courseShare: 30, note: 'Recette : une question ajoutée.',
+    questions: [...draft156.bank.questions, added156], revision: 1 }));
+  assert.deepEqual([saved156.bank.revision, saved156.bank.savedVia, saved156.changes.added, saved156.changes.against],
+    [2, 'editor', 1, v1.number], 'Brouillon enregistré, écart avec la version publiée');
+  assert.equal((await put(`/catalogue/quiz-banks/${draft156.bank.id}`, admin156.token,
+    content156(saved156.bank, { revision: 1 }), 409)).message,
+    'Ce brouillon a été modifié entre-temps (autre onglet ou import) : rechargez-le avant d’enregistrer.');
+  assert.equal((await put(`/catalogue/quiz-banks/${v1.id}`, admin156.token, content156(saved156.bank), 409)).message,
+    'Cette version de la banque de quiz est publiée : créez un nouveau brouillon pour la modifier.');
+  const v2 = (await post(`/catalogue/quiz-banks/${draft156.bank.id}/publish`, admin156.token, {})).bank;
+  assert.deepEqual([v2.status, v2.courseShare, v2.questions.length], ['published', 30, bank156.questions.length + 1]);
+  assert.equal((await api(`/catalogue/quiz-banks/${v1.id}`, admin156.token)).bank.status, 'retired', 'Ancienne version retirée');
+
+  // Import par clé de contenu (sans compte) : jamais renvoyée, jamais acceptée fausse.
+  await keyed156({ bank: bank156, dryRun: true }, undefined, 401);
+  assert.equal((await keyed156({ bank: bank156, dryRun: true }, `faux-${contentKey156}`, 401)).message, 'Clé de contenu refusée.');
+  await keyed156({ bank: bank156, dryRun: true }, 'clé illisible', 401);
+  const keyedDry156 = await keyed156({ bank: bank156, dryRun: true }, contentKey156);
+  assert.deepEqual([keyedDry156.outcome, keyedDry156.changes.removed, keyedDry156.publishedNumber], ['would_save', 1, v2.number]);
+  const keyedSaved156 = await keyed156({ bank: bank156 }, contentKey156);
+  assert.deepEqual([keyedSaved156.outcome, keyedSaved156.bank.status, keyedSaved156.bank.source],
+    ['draft_saved', 'draft', 'content_key'], 'Brouillon enregistré par clé de contenu');
+  assert.ok(!JSON.stringify(keyedSaved156).includes(contentKey156), 'Clé de contenu jamais renvoyée');
+  assert.equal((await keyed156({ bank: bank156 }, contentKey156)).outcome, 'draft_unchanged', 'Réimport par clé : rien ne change');
+  const keyedDraft156 = (await api(`/catalogue/quiz-banks/${keyedSaved156.bank.id}`, admin156.token)).bank;
+  await put(`/catalogue/quiz-banks/${keyedDraft156.id}`, admin156.token,
+    content156(keyedDraft156, { note: 'Reprise dans l’éditeur.', revision: keyedDraft156.revision }));
+  assert.match((await keyed156({ bank: { ...bank156, title: `${bank156.title} · clé` } }, contentKey156, 409)).message,
+    /^Un brouillon modifié dans l’éditeur existe pour ce niveau/, 'Brouillon de l’éditeur protégé');
+  await api(`/catalogue/quiz-banks/${keyedDraft156.id}`, admin156.token, { method: 'DELETE', status: 204 });
+  await api(`/catalogue/quiz-banks/${v2.id}`, admin156.token, { method: 'DELETE', status: 409 });
+
+  // Retour à la version importée : copie exacte publiée sous un nouveau numéro.
+  assert.equal((await post(`/catalogue/quiz-banks/${v2.id}/restore`, admin156.token, {}, 409)).message,
+    'Cette version est déjà celle que jouent les quiz.');
+  const v3 = (await post(`/catalogue/quiz-banks/${v1.id}/restore`, admin156.token, {})).bank;
+  const v1Hash = (await api(`/catalogue/quiz-banks/${v1.id}`, admin156.token)).bank.contentHash;
+  assert.deepEqual([v3.status, v3.restoredFrom, v3.number > v2.number, v3.contentHash, v3.questions.length],
+    ['published', v1.number, true, v1Hash, bank156.questions.length], 'Retour à une version : copie exacte');
+  const history156 = (await level156(admin156.token)).versions.map((version) => [version.number, version.status]);
+  assert.ok([[v1.number, 'retired'], [v2.number, 'retired'], [v3.number, 'published']]
+    .every(([number, status]) => history156.some((item) => item[0] === number && item[1] === status)), 'Historique gardé');
+
+  // Les quiz LinguaKlar A1 tirent la banque publiée (gardée une minute par Évaluations).
+  let fromBank156 = 0;
+  for (let attempt = 0; attempt < 40 && !fromBank156; attempt++) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, 2_000));
+    const drawn = await post('/live/linguaklar/admin/preview', admin156.token, { levelCode: 'A1', questionCount: 10, questionSeconds: 20 });
+    assert.ok(drawn.questions.length >= 5, 'Aperçu proposé');
+    fromBank156 = drawn.questions.filter((question) => question.sourceRef?.startsWith('bank:A1/')).length;
+  }
+  assert.ok(fromBank156 >= 5, `Aperçu tiré de la banque publiée (${fromBank156} questions de la banque)`);
+  await put(`/admin/users/${admin156.id}/rights`, chief.token, { rights: adminDefaults });
+  await api('/catalogue/quiz-banks', admin156.token, { status: 403 });
+  v7Chief(false);
+  console.log(`Recette des banques de quiz LinguaKlar (EVO-156) réussie · droit, essai à blanc, versions ${v1.number} `
+    + `(import), ${v2.number} (éditeur) et ${v3.number} (retour à la ${v1.number}), réimport sans effet, révision et version `
+    + `figée, clé de contenu (refus, brouillon, éditeur protégé), aperçu avec ${fromBank156} questions de la banque sur 10.`);
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {
