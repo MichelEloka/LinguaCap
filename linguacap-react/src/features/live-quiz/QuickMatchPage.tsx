@@ -85,6 +85,12 @@ const pageTexts: Record<LiveGame, { description: string; first: string }> = {
     first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes éléments pour tous.' },
   verbs: { description: 'Verbes contre un à trois élèves de votre niveau : les mêmes verbes pour tous, séparables ou non, avec haben ou sein, forts, faibles ou mixtes.',
     first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes verbes pour tous.' },
+  categories: { description: 'Stadt, Land, Fluss contre un à trois élèves de votre niveau : la même lettre et les mêmes colonnes pour tous, deux minutes. 20 points si vous êtes seul à trouver un mot dans la colonne, 10 pour un mot que personne d’autre n’a donné, 5 pour un mot partagé.',
+    first: 'La partie commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : la même lettre pour tous.' },
+  conjugation: { description: 'Conjugaison contre un à trois élèves de votre niveau : les mêmes tableaux pour tous, 10 points par case juste.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes tableaux pour tous.' },
+  declension: { description: 'Déclinaison contre un à trois élèves de votre niveau : les mêmes tableaux pour tous, 10 points par case juste.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes tableaux pour tous.' },
 };
 
 export function QuickMatchPage({ token }: { token: string }) {

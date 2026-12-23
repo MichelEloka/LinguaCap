@@ -32,6 +32,9 @@ const levelContent: Record<RoundGameId, string> = {
   plurals: 'Douze noms du niveau à ranger selon la formation de leur pluriel.',
   cases: 'Douze prépositions, verbes ou groupes des phrases du niveau à ranger selon leur cas.',
   verbs: 'Douze verbes du niveau : séparables ou non, parfait avec haben ou sein, forts, faibles ou mixtes.',
+  categories: 'Une lettre et cinq thèmes des cours du niveau : un mot par colonne en deux minutes.',
+  conjugation: 'Quatre tableaux de conjugaison des verbes du niveau, selon ce que vos cours enseignent.',
+  declension: 'Trois tableaux de déclinaison du niveau : articles, possessifs, pronoms ou adjectifs.',
 };
 
 export function LevelGamePage({ token }: { token: string }) {

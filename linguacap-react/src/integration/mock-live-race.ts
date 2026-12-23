@@ -8,27 +8,34 @@
  * - les élèves fictifs (et le parcours enregistré) avancent selon un plan tiré pour la salle : une réponse toutes les 2 à
  *   4 s, juste trois fois sur quatre environ, série et dernière réponse comprises ;
  * - la course est finie quand plus personne ne joue, ou à l'échéance (limite + 15 s) : une manche encore ouverte devient
- *   nulle (« temps écoulé »).
+ *   nulle (« temps écoulé ») ;
+ * - Stadt, Land, Fluss (EVO-159) : points cachés pendant la course, puis barème classique entre les joueurs qui ont
+ *   terminé (20 seul à trouver, 10 mot différent, 5 mot partagé ; seul : 10 par mot), grille de fin comprise.
  * Délais divisés par `localStorage['linguacap-live-speed']` (tests : 10), comme les salles.
  */
 import { newId } from './mock-api';
-import { abandonLiveRound, insertLiveRound, liveProgress, liveRound, type LiveItem } from './mock-games';
+import {
+  abandonLiveRound, insertLiveRound, liveCategoryWords, liveColumnWords, liveProgress, liveRound, liveTableCells, type LiveItem,
+} from './mock-games';
 import { speed } from './mock-live-quiz';
-import { isSortGame, type GameAnswer, type RoundGameId } from './games';
-import type { LiveRace, LiveRaceRunner, RunnerState } from './live-race';
+import { isSortGame, isTableGame, type GameAnswer, type RoundGameId } from './games';
+import type { LiveGrid, LiveGridMark, LiveRace, LiveRaceRunner, RunnerState } from './live-race';
 import type { MatchKind, MatchOpponent } from './live-linguaklar';
 
 const COUNTDOWN = 5000;
 const timedGame = (game: RoundGameId) => game === 'speed' || game === 'articles';
-/** Durée de la course : 60 s pour un jeu chronométré, 5 minutes sinon (comme LiveRaceRules.limit). */
-export const raceSeconds = (game: RoundGameId) => (timedGame(game) ? 60 : 300);
-/** Éléments à jouer (null pour un jeu chronométré, paires pour Paires cachées). */
-const totalOf = (game: RoundGameId, items: number) => (timedGame(game) ? null : game === 'memory' ? Math.floor(items / 2) : items);
+/** Durée de la course : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss, 5 minutes sinon (LiveRaceRules.limit). */
+export const raceSeconds = (game: RoundGameId) => (timedGame(game) ? 60 : game === 'categories' ? 120 : 300);
+/** Éléments à jouer (null pour un jeu chronométré, paires pour Paires cachées, cases à remplir pour un tableau). */
+const totalOf = (game: RoundGameId, items: LiveItem[]) => (timedGame(game) ? null : game === 'memory' ? Math.floor(items.length / 2)
+  : isTableGame(game) ? items.reduce((sum, item) => sum + liveTableCells(item), 0) : items.length);
 
 interface Step { at: number; answered: number; correct: number; score: number; streak: number; last: boolean }
 interface RunnerRec {
   seatId: string; runnerId: string; name: string; ghost: boolean; fake: boolean; roundId: string | null; answers: GameAnswer[];
   plan: Step[]; planEnd: number; leftAt: number | null;
+  /** Stadt, Land, Fluss : mots du cours trouvés par un joueur fictif, colonne par colonne. */
+  found?: Map<string, string>;
 }
 interface RaceRec { id: string; game: RoundGameId; startsAt: number; items: LiveItem[]; runners: RunnerRec[] }
 const races = new Map<string, RaceRec>();
@@ -40,13 +47,15 @@ export interface RaceRoom {
 }
 
 /** Plan d'un joueur fictif : une réponse toutes les 2 à 4 s, juste à 75 % environ ; Paires cachées : quelques coups manqués ;
- * jeux de classement (EVO-158) : un peu plus lent (la règle se lit après chaque réponse), −5 par erreur au Genre avancé. */
-function planOf(game: RoundGameId, items: number, startsAt: number, index: number): { plan: Step[]; end: number } {
+ * jeux de classement (EVO-158) : un peu plus lent (la règle se lit après chaque réponse), −5 par erreur au Genre avancé ;
+ * jeux de grille (EVO-159) : une colonne toutes les 8 à 18 s (un mot du cours sept fois sur dix), un tableau en 25 à 50 s. */
+function planOf(game: RoundGameId, items: LiveItem[], startsAt: number, index: number): { plan: Step[]; end: number; found?: Map<string, string> } {
   let seed = (startsAt + index * 7919) % 2147483647;
   const next = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
   const scale = 1 / speed();
   const limit = raceSeconds(game) * 1000;
-  const goal = timedGame(game) ? Number.POSITIVE_INFINITY : totalOf(game, items) ?? items;
+  if (game === 'categories' || isTableGame(game)) return gridPlan(game, items, next, scale, limit);
+  const goal = timedGame(game) ? Number.POSITIVE_INFINITY : totalOf(game, items) ?? items.length;
   const plan: Step[] = [];
   let at = 0;
   let answered = 0;
@@ -71,19 +80,70 @@ function planOf(game: RoundGameId, items: number, startsAt: number, index: numbe
   return { plan, end: (timedGame(game) ? limit : at) * scale };
 }
 
+/** Plan d'un joueur fictif d'un jeu de grille : colonnes remplies (points cachés) ou tableaux corrigés case par case. */
+function gridPlan(game: RoundGameId, items: LiveItem[], next: () => number, scale: number, limit: number) {
+  const plan: Step[] = [];
+  const found = new Map<string, string>();
+  let at = 0;
+  let answered = 0;
+  let correct = 0;
+  let streak = 0;
+  for (const item of items) {
+    at += game === 'categories' ? 8000 + next() * 10_000 : 25_000 + next() * 25_000;
+    if (at > limit) break;
+    if (game === 'categories') {
+      const words = liveColumnWords(item);
+      if (words.length && next() < .7) found.set(item.id, words[Math.floor(next() * Math.min(words.length, 4))]);
+      answered++;
+      plan.push({ at: at * scale, answered, correct: 0, score: 0, streak: 0, last: false });
+      continue;
+    }
+    const cells = liveTableCells(item);
+    const right = Math.max(0, cells - Math.floor(next() * 3));
+    answered += cells;
+    correct += right;
+    streak = right === cells ? streak + 1 : 0;
+    plan.push({ at: at * scale, answered, correct, score: 10 * correct, streak, last: right === cells });
+  }
+  return { plan, end: Math.min(at, limit) * scale, found };
+}
+
+/**
+ * Barème classique de Stadt, Land, Fluss (StadtLandFluss.classic) entre les joueurs qui ont terminé : 20 points seul à
+ * trouver un mot dans la colonne, 10 pour un mot que personne d'autre n'a donné, 5 pour un mot partagé ; seul : 10 par mot.
+ */
+function classic(items: LiveItem[], found: Map<string, Map<string, string>>): Map<string, LiveGridMark[]> {
+  const alone = found.size < 2;
+  const key = (text: string) => text.replace(/^(der|die|das) /, '').toLocaleLowerCase('de');
+  const marks = new Map<string, LiveGridMark[]>([...found.keys()].map((id) => [id, []]));
+  for (const item of items) {
+    const words = [...found.values()].map((list) => list.get(item.id)).filter((word): word is string => Boolean(word));
+    for (const [id, list] of found) {
+      const word = list.get(item.id) ?? null;
+      const uses = word ? words.filter((other) => key(other) === key(word)).length : 0;
+      const mark: LiveGridMark = !word ? { itemId: item.id, word: null, points: 0, reason: 'none' }
+        : alone ? { itemId: item.id, word, points: 10, reason: 'solo' }
+          : words.length === 1 ? { itemId: item.id, word, points: 20, reason: 'alone' }
+            : uses > 1 ? { itemId: item.id, word, points: 5, reason: 'shared' } : { itemId: item.id, word, points: 10, reason: 'unique' };
+      marks.get(id)?.push(mark);
+    }
+  }
+  return marks;
+}
+
 /** Départ de la course : manches des élèves réels (début après 5 s), plans des joueurs fictifs ; renvoie le départ. */
 export function startRace(room: RaceRoom): number {
   const startsAt = Date.now() + COUNTDOWN / speed();
   const runners = room.seats.filter((seat) => seat.leftAt === null).map((seat, index): RunnerRec => {
     const fake = seat.fake;
-    const { plan, end } = fake ? planOf(room.game, room.items.length, startsAt, index) : { plan: [], end: 0 };
-    return { seatId: seat.id, runnerId: newId(), name: seat.name, ghost: false, fake, answers: [], plan, planEnd: end, leftAt: null,
+    const { plan, end, found } = fake ? planOf(room.game, room.items, startsAt, index) : { plan: [], end: 0, found: undefined };
+    return { seatId: seat.id, runnerId: newId(), name: seat.name, ghost: false, fake, answers: [], plan, planEnd: end, leftAt: null, found,
       roundId: fake ? null : insertLiveRound(seat.id, room.game, room.items, startsAt, room.id) };
   });
   if (room.ghost) {
-    const { plan, end } = planOf(room.game, room.items.length, startsAt, 99);
+    const { plan, end, found } = planOf(room.game, room.items, startsAt, 99);
     runners.push({ seatId: newId(), runnerId: newId(), name: `Un joueur du niveau ${room.levelCode}`, ghost: true, fake: true, answers: [], plan,
-      planEnd: end, leftAt: null, roundId: null });
+      planEnd: end, leftAt: null, roundId: null, found });
   }
   races.set(room.id, { id: room.id, game: room.game, startsAt, items: room.items, runners });
   return startsAt;
@@ -113,7 +173,7 @@ export function raceView(room: RaceRoom & { status: string }, viewerId: string, 
   const race = races.get(room.id);
   const time = Date.now();
   const game = room.game;
-  const total = totalOf(game, room.items.length);
+  const total = totalOf(game, room.items);
   const limit = raceSeconds(game) * 1000;
   if (!race) {
     return { id: room.id, game, kind: room.kind, levelCode: room.levelCode, status: room.status as LiveRace['status'], startsAt: null, endsAt: null,
@@ -144,15 +204,47 @@ export function raceView(room: RaceRoom & { status: string }, viewerId: string, 
     const state: RunnerState = round?.status === 'abandoned' || runner.leftAt !== null ? 'left' : round?.status === 'void' || expired ? 'timeout' : 'playing';
     return { ...base, state, ...progress, durationMs: null };
   });
+  const over = expired || !runners.some((runner) => runner.state === 'playing');
+  // EVO-159 : Stadt, Land, Fluss : points cachés pendant la course ; à la fin, barème classique entre les joueurs qui ont
+  // terminé (le parcours enregistré garde son barème : il n'existe que face à un seul élève).
+  let grid: LiveGrid | null = null;
+  if (game === 'categories' && time >= race.startsAt) {
+    if (!over) {
+      runners.forEach((runner) => Object.assign(runner, { correct: 0, score: 0, streak: 0, last: null }));
+    } else {
+      const found = new Map<string, Map<string, string>>();
+      race.runners.forEach((runner, at) => {
+        if (runners[at].state !== 'finished') return;
+        found.set(runner.runnerId, runner.fake ? runner.found ?? new Map() : liveCategoryWords(runner.roundId as string));
+      });
+      const marks = classic(race.items, found);
+      const scored = marks.size >= 2 && !room.ghost;
+      const rows: LiveGrid['runners'] = [];
+      runners.forEach((runner, at) => {
+        const list = scored ? marks.get(race.runners[at].runnerId) : classic(race.items, new Map([[race.runners[at].runnerId,
+          found.get(race.runners[at].runnerId) ?? new Map()]])).get(race.runners[at].runnerId);
+        if (!list || !found.has(race.runners[at].runnerId)) return;
+        const points = list.reduce((sum, mark) => sum + mark.points, 0);
+        Object.assign(runner, { correct: list.filter((mark) => mark.word).length, score: points, streak: 0, last: null });
+        rows.push({ id: runner.id, name: runner.name, me: runner.me, score: points, cells: list });
+      });
+      grid = { letter: race.items[0]?.context ?? null, classic: scored,
+        columns: race.items.map((item) => ({ id: item.id, label: item.word ?? '', translation: item.translation, translationEn: item.translationEn })),
+        runners: rows };
+    }
+  }
   const ranked = [...runners].sort((a, b) => order[a.state] - order[b.state] || b.score - a.score
     || (a.durationMs ?? Number.MAX_SAFE_INTEGER) - (b.durationMs ?? Number.MAX_SAFE_INTEGER)).map((runner, index) => ({ ...runner, rank: index + 1 }));
-  const over = expired || !ranked.some((runner) => runner.state === 'playing');
+  if (grid) {
+    const rows = grid.runners;
+    grid.runners = ranked.flatMap((runner) => rows.filter((row) => row.id === runner.id));
+  }
   const status = time < race.startsAt ? 'countdown' : over ? 'over' : 'playing';
   const round = mine as ReturnType<typeof liveRound>;
   return {
     id: room.id, game, kind: room.kind, levelCode: room.levelCode, status, startsAt: new Date(race.startsAt).toISOString(),
     endsAt: new Date(race.startsAt + limit).toISOString(), serverTime: new Date(time).toISOString(), total, raceSeconds: raceSeconds(game),
     round: round?.view ?? null, result: round?.status === 'finished' ? round.result : null, runners: ranked, over, opponent,
-    againstRecordedRun: room.ghost,
+    againstRecordedRun: room.ghost, ...(grid ? { grid } : {}),
   };
 }

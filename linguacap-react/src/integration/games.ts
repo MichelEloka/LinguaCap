@@ -4,7 +4,8 @@
  *
  * Le serveur recalcule toujours le score : l'interface n'envoie que ses réponses (jamais un score). Routes :
  * - Apprentissage : GET /learning/games, POST /learning/games/{game}/rounds, POST /learning/games/rounds/{id}/answers
- *   (Phrase en désordre, quiz d'un défi, jeux de classement d'EVO-158), …/finish, …/abandon, GET /learning/games/history,
+ *   (Phrase en désordre, quiz d'un défi, jeux de classement d'EVO-158, tableaux des jeux de grille d'EVO-159), …/finish,
+ *   …/abandon, GET /learning/games/history,
  *   GET /learning/games/mystery/today,
  *   POST /learning/games/mystery/guesses, défis /learning/challenges… ;
  * - Suivi : GET /schools/{id}/leaderboards, GET /classes/{id}/leaderboards, GET /games/scopes.
@@ -14,18 +15,24 @@ import { requestApi } from './api';
 
 /** EVO-158 : jeux de classement (Genre avancé, Pluriels, Prépositions et cas, Verbes). */
 export type SortGameId = 'genders' | 'plurals' | 'cases' | 'verbs';
-export type GameId = 'match' | 'typing' | 'listening' | 'speed' | 'memory' | 'articles' | 'sentence' | 'mystery' | SortGameId;
+/** EVO-159 : jeux de grille (Stadt, Land, Fluss, Conjugaison, Déclinaison). */
+export type GridGameId = 'categories' | 'conjugation' | 'declension';
+export type GameId = 'match' | 'typing' | 'listening' | 'speed' | 'memory' | 'articles' | 'sentence' | 'mystery' | SortGameId | GridGameId;
 export type RoundGameId = Exclude<GameId, 'mystery'>;
 /** EVO-161 : jeu d'une manche, quiz court d'un défi LinguaKlar compris (jamais une manche seule ni un record). */
 export type PlayedGameId = GameId | 'quiz';
 export type GamePeriod = 'week' | 'all' | 'day';
 export const sortGameIds: readonly SortGameId[] = ['genders', 'plurals', 'cases', 'verbs'];
 export const isSortGame = (game: string | null | undefined): game is SortGameId => sortGameIds.includes(game as SortGameId);
-export const gameIds: readonly GameId[] = ['memory', 'articles', 'sentence', 'mystery', 'match', 'typing', 'listening', 'speed', ...sortGameIds];
+export const gridGameIds: readonly GridGameId[] = ['categories', 'conjugation', 'declension'];
+export const isGridGame = (game: string | null | undefined): game is GridGameId => gridGameIds.includes(game as GridGameId);
+/** Jeux de tableaux (Conjugaison, Déclinaison) : un tableau à la fois, corrigé case par case par le serveur. */
+export const isTableGame = (game: string | null | undefined): game is 'conjugation' | 'declension' => game === 'conjugation' || game === 'declension';
+export const gameIds: readonly GameId[] = ['memory', 'articles', 'sentence', 'mystery', 'match', 'typing', 'listening', 'speed', ...sortGameIds, ...gridGameIds];
 /** Jeux de cartes (EVO-154 : dans « Jeux ») : les cartes du jour en solo, les mots du niveau en direct. */
 export const cardGameIds: readonly RoundGameId[] = ['match', 'typing', 'listening', 'speed'];
 /** Jeux vérifiés élément par élément au fil de la partie : la fin n'envoie aucune réponse. */
-export const checkedGame = (game: PlayedGameId) => game === 'sentence' || game === 'quiz' || isSortGame(game);
+export const checkedGame = (game: PlayedGameId) => game === 'sentence' || game === 'quiz' || isSortGame(game) || isTableGame(game);
 
 export interface GameBest { score: number; at: string }
 export interface GameSummary { game: GameId; available: boolean; reason: string | null; best: GameBest | null; weekBest: GameBest | null; todayPlayed: number }
@@ -54,7 +61,24 @@ export interface GameItem {
    */
   kind?: string | null;
   context?: string | null;
+  /**
+   * EVO-159, jeux de grille. Stadt, Land, Fluss : une colonne par élément (`word` : thème en allemand, `translation` :
+   * en français, `kind` : identifiant du thème, `context` : la lettre), sans grille (les mots acceptés ne sont jamais
+   * servis avant la fin). Tableaux : `word` et `translation` donnent le titre (verbe, déterminant, cas…), `kind` le type
+   * de tableau, `context` le temps ou le modèle, `grid` les colonnes et les lignes, cases sans leur réponse (sauf les
+   * cases données).
+   */
+  grid?: GameGrid | null;
 }
+export interface GridHeader { label: string; hint?: string | null; hintEn?: string | null }
+/** Case d'un tableau : texte avant la saisie (« den neu » + terminaison), réponse seulement pour une case donnée. */
+export interface GridCell { id: string; before?: string | null; after?: string | null; answer?: string | null; given?: boolean | null }
+export interface GridLine { label: string; hint?: string | null; hintEn?: string | null; cells: GridCell[] }
+export interface GameGrid { columns?: GridHeader[] | null; rows?: GridLine[] | null }
+/** Correction d'une case : forme juste, réponse donnée et règle courte (case fausse). */
+export interface CellCheck { id: string; correct: boolean; expected?: string | null; given?: string | null; note?: string | null }
+/** Réponse possible d'une colonne de Stadt, Land, Fluss, montrée à la fin (« die Kartoffel »). */
+export interface GridWord { text: string; translation?: string | null; translationEn?: string | null }
 export interface QuizChoice { id: string; label: string }
 export interface GameRules {
   maxScore: number; perCorrect: number; perWrong: number; attempts: number | null; timeLimitSeconds: number | null;
@@ -70,7 +94,15 @@ export interface GameRound {
 }
 /** Réponse : `atMs` depuis le début de la manche ; Contre-la-montre : `shownCardId` (traduction montrée), `answer` vrai ou faux. */
 export interface GameAnswer { itemId: string; answer?: string | boolean | null; shownCardId?: string | null; atMs: number }
-export interface GameDetail { itemId: string; correct: boolean; expected: string | null }
+/**
+ * Correction d'un élément. EVO-159, jeux de grille (champs présents seulement quand ils servent) : `given` (mot écrit dans
+ * une colonne), `note` (remarque : article, « presque »), `points`, `answers` (réponses possibles de la colonne), `cells`
+ * (correction de chaque case d'un tableau).
+ */
+export interface GameDetail {
+  itemId: string; correct: boolean; expected: string | null; given?: string | null; note?: string | null; points?: number | null;
+  answers?: GridWord[] | null; cells?: CellCheck[] | null;
+}
 export type ChallengeEntryStatus = 'pending' | 'played' | 'won' | 'declined' | 'expired';
 export interface GameResult {
   roundId: string; game: PlayedGameId; score: number; maxScore: number; correct: number; total: number; durationMs: number;
@@ -84,6 +116,8 @@ export interface SentenceCheck {
    * (`solution` : « die Häuser », « mit + Dat. »), règle en lignes séparées par « \n », phrase du cours (`example`).
    */
   correctIds?: string[] | null; explanation?: string | null; example?: string | null;
+  /** EVO-159 : correction de chaque case d'un tableau (la règle du tableau dans `explanation`). */
+  cells?: CellCheck[] | null;
 }
 export interface PlayedRound {
   id: string; game: GameId; score: number | null; maxScore: number | null; correct: number | null; total: number | null;
@@ -141,6 +175,9 @@ export const gameLabels: Record<PlayedGameId, { label: string; description: stri
   plurals: { label: 'Pluriels', description: 'Rangez chaque nom d’après son pluriel : ‑e, ‑er, ‑n ou ‑en, ‑s, avec ou sans inflexion, ou sans terminaison.' },
   cases: { label: 'Prépositions et cas', description: 'Accusatif, datif ou génitif : rangez les prépositions et les groupes des phrases du cours selon leur cas.' },
   verbs: { label: 'Verbes', description: 'Séparable ou non, parfait avec haben ou sein, fort, faible ou mixte : rangez chaque verbe du cours.' },
+  categories: { label: 'Stadt, Land, Fluss', description: 'Une lettre, des thèmes de vos cours : trouvez un mot allemand par colonne en deux minutes.' },
+  conjugation: { label: 'Conjugaison', description: 'Complétez les tableaux des verbes de vos cours : présent, parfait, prétérit selon votre niveau.' },
+  declension: { label: 'Déclinaison', description: 'Articles, kein, possessifs, pronoms et adjectifs : complétez les tableaux, cas par cas.' },
 };
 
 export const periodLabels: Record<GamePeriod, string> = { week: 'Cette semaine', all: 'Depuis toujours', day: 'Aujourd’hui' };
@@ -158,6 +195,7 @@ export const gameSlugs: Record<GameId, string> = {
   memory: 'paires', articles: 'der-die-das', sentence: 'phrase', mystery: 'mot-mystere',
   match: 'relier', typing: 'ecrire', listening: 'ecoute', speed: 'contre-la-montre',
   genders: 'genre-avance', plurals: 'pluriels', cases: 'prepositions-et-cas', verbs: 'verbes',
+  categories: 'stadt-land-fluss', conjugation: 'conjugaison', declension: 'declinaison',
 };
 /** Clé d'un jeu de cartes dans « Mes cartes » et ses séances (la clé « pairs » désigne Relier les mots). */
 export const cardGameKeys: Record<'match' | 'typing' | 'listening' | 'speed', 'pairs' | 'typing' | 'listening' | 'speed'> = {
@@ -194,6 +232,9 @@ export const checkSentence = (token: string, roundId: string, itemId: string, or
  */
 export const answerQuiz = (token: string, roundId: string, itemId: string, choice: string | null) =>
   requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, choice } });
+/** Tableau d'un jeu de grille (EVO-159) : cases écrites (identifiant → texte), corrigées une fois pour toutes. */
+export const answerTable = (token: string, roundId: string, itemId: string, cells: Record<string, string>) =>
+  requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, cells } });
 /** Page d'un jeu sur tout le niveau (EVO-157) : `/espace/jeux/niveau/<jeu>`. */
 export const levelGameHref = (game: RoundGameId) => `${gamesHref}/niveau/${gameSlugs[game]}`;
 export const fetchMystery = (token: string) => requestApi<MysteryState>('/learning/games/mystery/today', token);

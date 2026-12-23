@@ -1,12 +1,15 @@
 /**
  * Corrections d'une manche jouée hors de l'écran habituel du jeu (EVO-157 tout le niveau, EVO-161 défi) : les éléments
  * manqués et la bonne réponse, douze au plus (jeux de classement EVO-158 : la forme juste). Paires cachées et
- * Contre-la-montre n'en ont pas (rien à corriger mot à mot).
+ * Contre-la-montre n'en ont pas (rien à corriger mot à mot). Jeux de grille (EVO-159) : GridCorrections (réponses
+ * possibles de chaque colonne, cases fausses de chaque tableau).
  */
-import { isSortGame, type GameResult, type GameRound } from '../../integration/games';
+import { isGridGame, isSortGame, type GameResult, type GameRound } from '../../integration/games';
+import { GridCorrections } from './GridBoards';
 
 export function RoundCorrections({ round, result }: { round: GameRound | null; result: GameResult }) {
   if (!round || result.game === 'memory' || result.game === 'speed' || result.game === 'mystery') return null;
+  if (isGridGame(result.game)) return <GridCorrections round={round} result={result} />;
   const byId = new Map(round.items.map((item) => [item.id, item]));
   const wrong = result.details.filter((detail) => !detail.correct && detail.expected).slice(0, 12);
   if (!wrong.length) return null;
