@@ -28,7 +28,7 @@ import {
   type DailyPreview, type DailyPreviewDraft,
 } from '../../integration/daily-challenges';
 import { ConfirmDialog } from '../pilot/editor-parts';
-import { errorText } from '../exchanges/common';
+import { errorText, plural } from '../exchanges/common';
 import { rankText } from './live-ui';
 import '../games/games.css';
 import './live-quiz.css';
@@ -38,8 +38,6 @@ import '../games/daily.css';
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const tomorrow = () => parisDate(Date.now() + 86_400_000);
 const playersText = (count: number) => `${count} joueur${count > 1 ? 's' : ''} classé${count > 1 ? 's' : ''}`;
-/** « 1 module », « 3 modules » (pluriel en -s). */
-const many = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;
 const gamesText = (count: number) => `${count} jeu${count > 1 ? 'x' : ''} possible${count > 1 ? 's' : ''}`;
 /** Nom d'un défi avec son jeu, sans le répéter quand le titre le porte déjà (« Défi LinguaKlar · Paires cachées »). */
 const named = (challenge: DailyAdminChallenge) => {
@@ -151,7 +149,7 @@ function PoolsCard({ levels }: { levels: DailyAdminLevel[] }) {
               <span>
                 <strong>{`Niveau ${level.levelCode}`}</strong>
                 <small className="muted">{level.counts
-                  ? `${many(level.counts.modules, 'module')} · ${many(level.counts.words, 'mot')} dont ${many(level.counts.nouns, 'nom')} et ${many(level.counts.verbs, 'verbe')} · ${many(level.counts.sentences + level.counts.exerciseSentences, 'phrase')}`
+                  ? `${plural(level.counts.modules, 'module', 'modules')} · ${plural(level.counts.words, 'mot', 'mots')} dont ${plural(level.counts.nouns, 'nom', 'noms')} et ${plural(level.counts.verbs, 'verbe', 'verbes')} · ${plural(level.counts.sentences + level.counts.exerciseSentences, 'phrase', 'phrases')}`
                   : 'Réservoir en préparation.'}</small>
                 <small className="muted">{`${gamesText(level.games.length)}${level.builtAt ? ` · mis à jour ${parisWhen(level.builtAt)}` : ''}`}</small>
               </span>
@@ -245,7 +243,7 @@ function SendForm({ token, levels, onScheduled }: {
             {levels.map((level) => (
               <Checkbox key={level.levelCode} card label={`Niveau ${level.levelCode}`} checked={chosen.includes(level.levelCode)}
                 onChange={(on) => toggleLevel(level.levelCode, on)}
-                description={level.counts ? `${many(level.counts.words, 'mot')} · ${gamesText(level.games.length)}` : 'Réservoir en préparation'} />
+                description={level.counts ? `${plural(level.counts.words, 'mot', 'mots')} · ${gamesText(level.games.length)}` : 'Réservoir en préparation'} />
             ))}
           </div>
         </FormSection>
@@ -307,15 +305,13 @@ const keptOf = (draft: DailyPreviewDraft, removed: string[]) => draft.items.filt
 
 function DraftPreview({ draft, removed, onToggle }: { draft: DailyPreviewDraft; removed: string[]; onToggle: (key: string, keep: boolean) => void }) {
   const kept = keptOf(draft, removed);
-  // Paires, questions et phrases : gardées ; éléments : gardés.
-  const [unit, feminine] = draft.game === 'memory' ? ['paire', true] : draft.game === 'quiz' ? ['question', true]
-    : draft.game === 'sentence' ? ['phrase', true] : ['élément', false];
-  const keptWord = `gardé${feminine ? 'e' : ''}${kept > 1 ? 's' : ''}`;
+  const counted = draft.game === 'memory' ? plural(kept, 'paire', 'paires') : draft.game === 'quiz' ? plural(kept, 'question', 'questions')
+    : draft.game === 'sentence' ? plural(kept, 'phrase', 'phrases') : plural(kept, 'élément', 'éléments');
   return (
     <section className="dc-draft" aria-label={`Tirage du niveau ${draft.levelCode}`}>
       <header>
         <h4>{`Niveau ${draft.levelCode}${draft.game ? ` · ${gameLabels[draft.game].label}` : ''}`}</h4>
-        {!draft.lacking && <span className={`dc-draft-count${kept < draft.minimum ? ' is-short' : ''}`}>{`${many(kept, unit)} ${keptWord} sur ${draft.items.length} · au moins ${draft.minimum}`}</span>}
+        {!draft.lacking && <span className={`dc-draft-count${kept < draft.minimum ? ' is-short' : ''}`}>{`À jouer : ${counted} sur ${draft.items.length} · au moins ${draft.minimum}`}</span>}
       </header>
       {draft.lacking ? <Callout tone="warning" title="Rien à tirer à ce niveau"><p>{draft.lacking}</p></Callout> : (
         <ul className="dc-draft-items">

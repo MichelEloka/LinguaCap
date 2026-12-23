@@ -272,7 +272,7 @@ function DailyReady({ challenge, serverNow, busy, problem, onStart, onBack }: {
         <span className="gm-card-icon" aria-hidden="true"><LogoMark size={22} /></span>
         <p>{info.description}</p>
         <ul className="dc-rules">
-          <li>{`${capitalize(dailyContentText(challenge.game, challenge.itemCount))} tiré${['quiz', 'memory', 'sentence'].includes(challenge.game) ? 'e' : ''}${challenge.itemCount > 1 ? 's' : ''} des cours du niveau ${challenge.levelCode}, les mêmes pour tous.`}</li>
+          <li>{`${capitalize(dailyContentText(challenge.game, challenge.itemCount))} des cours du niveau ${challenge.levelCode}, les mêmes pour tous.`}</li>
           <li>Une seule partie : elle compte pour le classement du niveau dès qu’elle est terminée.</li>
           <li>Abandonnée ou inachevée, elle ne compte pas et ne se rejoue pas.</li>
           <li>{`Le défi ferme dans ${leftText(Date.parse(challenge.closesAt) - serverNow)}.`}</li>

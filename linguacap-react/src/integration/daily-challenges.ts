@@ -63,14 +63,16 @@ export const dailyStatusTones: Record<DailyStatus, 'blue' | 'green' | 'neutral' 
   upcoming: 'blue', open: 'green', closed: 'neutral', cancelled: 'amber',
 };
 
+/** « 1 paire », « 6 paires » (les mots sont relevés pour le dictionnaire anglais : « 6 pairs »). */
+const plural = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`;
+
 /** Contenu d'un défi : « 6 paires », « 10 questions », « 30 noms », « 5 phrases », « 10 mots ». */
 export function dailyContentText(game: DailyGame, count: number): string {
-  const many = count > 1;
-  if (game === 'quiz') return `${count} question${many ? 's' : ''}`;
-  if (game === 'memory') return `${count} paire${many ? 's' : ''}`;
-  if (game === 'sentence') return `${count} phrase${many ? 's' : ''}`;
-  if (game === 'articles') return `${count} nom${many ? 's' : ''}`;
-  return `${count} mot${many ? 's' : ''}`;
+  if (game === 'quiz') return plural(count, 'question', 'questions');
+  if (game === 'memory') return plural(count, 'paire', 'paires');
+  if (game === 'sentence') return plural(count, 'phrase', 'phrases');
+  if (game === 'articles') return plural(count, 'nom', 'noms');
+  return plural(count, 'mot', 'mots');
 }
 
 /**

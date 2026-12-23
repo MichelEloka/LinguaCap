@@ -227,9 +227,9 @@ final class DailyRules {
         List<Item> kept = items.stream().filter(item -> !removed.contains(previewKey(game, item))).toList();
         long units = GameRules.MEMORY.equals(game) ? kept.stream().map(Item::pair).distinct().count() : kept.size();
         if (units < minimum(game)) {
-            throw HttpError.conflict("Gardez au moins " + minimum(game) + (GameRules.MEMORY.equals(game) ? " paires"
-                    : GameRules.SENTENCE.equals(game) ? " phrases" : QUIZ.equals(game) ? " questions" : " éléments")
-                    + " dans ce défi.");
+            String unit = GameRules.MEMORY.equals(game) ? "paires" : GameRules.SENTENCE.equals(game) ? "phrases"
+                    : QUIZ.equals(game) ? "questions" : "éléments";
+            throw HttpError.conflict("Gardez au moins " + minimum(game) + " " + unit + " dans ce défi.");
         }
         return List.copyOf(kept);
     }

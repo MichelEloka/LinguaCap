@@ -5347,6 +5347,70 @@
       "expected": "Les ex æquo ont le même rang ; retiré, vous vous voyez encore mais pas les autres élèves."
     },
     {
+      "id": "learner.jeux.defi-du-jour",
+      "area": "jeux",
+      "title": "Jouer le défi LinguaKlar du jour",
+      "where": "/espace/jeux/defi-du-jour",
+      "condition": "élève avec un parcours en cours (niveau connu), après 17 h",
+      "steps": [
+        "Dans « Jeux », section « Avec les élèves de votre niveau », cliquer « Relever le défi » sur la carte « Défi LinguaKlar du jour ».",
+        "Lire la carte du défi ouvert (jeu, contenu, « Ferme dans … », joueurs classés, trois premiers), puis cliquer « Jouer ».",
+        "Lire les règles de l’écran de départ, cliquer « Commencer » et terminer la partie (quiz : une réponse par question, 20 secondes chacune)."
+      ],
+      "expected": "Le défi est le même pour tous les élèves du niveau ; pendant la partie, aucune vignette ne s’affiche ; à la fin : le score, « Xe sur N au niveau A1 », les corrections et « Voir le classement » ; la carte du défi montre ensuite « Votre partie : … » et plus de bouton « Jouer »."
+    },
+    {
+      "id": "learner.jeux.defi-du-jour-une-partie",
+      "area": "jeux",
+      "title": "Une seule partie par défi : reprise et abandon",
+      "where": "/espace/jeux/defi-du-jour",
+      "condition": "élève avec un parcours en cours, un défi ouvert pas encore joué",
+      "steps": [
+        "Commencer le défi, répondre à une ou deux questions, puis recharger la page.",
+        "Cliquer « Reprendre ma partie » : la partie reprend à la première question sans réponse.",
+        "Cliquer « Abandonner », lire l’avertissement, puis « Abandonner la partie »."
+      ],
+      "expected": "La partie reprise ne repose pas les questions déjà répondues ; abandonnée, elle « ne compte pas au classement » et le défi ne se rejoue pas (« Vous avez déjà joué ce défi : une seule partie compte. »)."
+    },
+    {
+      "id": "learner.jeux.defi-du-jour-classement",
+      "area": "jeux",
+      "title": "Classement du niveau et défis des 7 derniers jours",
+      "where": "/espace/jeux/defi-du-jour",
+      "condition": "élève avec un parcours en cours",
+      "steps": [
+        "Cliquer « Classement » sur le défi ouvert.",
+        "Fermer, puis ouvrir « Classement » sur un défi de « Défis des 7 derniers jours »."
+      ],
+      "expected": "Le classement du niveau montre « Prénom I. » (jamais le nom entier), le temps et les points, rangés par points puis par temps le plus court ; votre ligne porte « (vous) » ; les défis fermés gardent leur classement 7 jours."
+    },
+    {
+      "id": "learner.jeux.defi-du-jour-avis",
+      "area": "jeux",
+      "title": "Avis d’ouverture et de résultats du défi",
+      "where": "/espace/notifications",
+      "condition": "élève avec un parcours en cours, notifications « Jeux » actives",
+      "steps": [
+        "Après 17 h, ouvrir la cloche : avis « Défi LinguaKlar du jour ».",
+        "Cliquer l’avis, jouer le défi.",
+        "Le lendemain après 17 h 15, ouvrir la cloche : avis « Résultats du défi LinguaKlar »."
+      ],
+      "expected": "L’avis d’ouverture (avec une vignette et une notification sur l’appareil) mène au défi ; aucune notification n’arrive entre 21 h et 8 h (un défi ouvert la nuit est annoncé à 8 h) ; l’avis de résultats donne la place et les points, et ouvre le classement du défi fermé ; « Jeux » coupé dans les réglages : aucun avis."
+    },
+    {
+      "id": "learner.jeux.tout-le-niveau",
+      "area": "jeux",
+      "title": "Jouer sur tout le niveau",
+      "where": "/espace/jeux",
+      "condition": "élève avec un parcours en cours",
+      "steps": [
+        "En bas de « Jeux », section « Tout le niveau A1 » (votre niveau), cliquer « Paires cachées ».",
+        "Cliquer « Commencer » et terminer la partie.",
+        "Recommencer avec « Phrase en désordre » et « Écrire le mot »."
+      ],
+      "expected": "Les mots et les phrases viennent de tous les cours publiés du niveau, y compris des modules pas encore commencés ; la fin montre le score, les records et les corrections ; un jeu sans assez de contenu au niveau n’est pas proposé."
+    },
+    {
       "id": "learner.cartes.memorisation",
       "area": "cartes",
       "title": "Choisir l’exigence de mémorisation",
