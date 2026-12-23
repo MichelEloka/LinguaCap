@@ -56,6 +56,8 @@ final class SortVerbs {
     private static final Set<String> MIXED_BASES = Set.of("bringen", "denken", "kennen", "nennen", "rennen", "brennen",
             "wissen", "senden", "wenden");
     private static final Set<String> POSITIONS = Set.of("stehen", "liegen", "sitzen");
+    /** Verbes au parfait avec sein sans déplacement ni changement d'état (bleiben, passieren…). */
+    private static final Set<String> STILL_WITH_SEIN = Set.of("bleiben", "passieren", "geschehen", "begegnen", "gelingen");
 
     private SortVerbs() {}
 
@@ -106,7 +108,15 @@ final class SortVerbs {
         String prefix = null;
         boolean variable = false;
         if (Boolean.FALSE.equals(verb.separable())) {
-            prefix = INSEPARABLE.stream().filter(infinitive::startsWith).findFirst().orElse(null);
+            // Le cours dit « non séparable » de tout verbe sans particule : le préfixe doit encore être un vrai préfixe
+            // (betteln, bellen n'en ont pas).
+            prefix = inseparable(infinitive, lexicon);
+            if (prefix == null && participle != null && !infinitive.endsWith("ieren")) {
+                // Suite qui commence par une voyelle (sich erinnern → erinnert) : le participe sans ge- le confirme.
+                prefix = INSEPARABLE.stream().filter(candidate -> !"ge".equals(candidate) && infinitive.startsWith(candidate)
+                        && participle.startsWith(candidate) && infinitive.length() - candidate.length() >= 4)
+                        .findFirst().orElse(null);
+            }
             if (prefix == null) {
                 prefix = VARIABLE.stream().filter(infinitive::startsWith).findFirst().orElse(null);
                 variable = prefix != null;
@@ -122,7 +132,13 @@ final class SortVerbs {
                 }
             }
         }
-        if (prefix == null || participle != null && participle.startsWith(prefix + "ge") && !"ge".equals(prefix)) return null;
+        if (prefix == null) return null;
+        // Un verbe à préfixe inséparable n'a jamais de ge- en plus au participe : un participe en ge- (gebettelt), ou qui ne
+        // commence pas par le préfixe, dit que ce n'en est pas un.
+        if (participle != null && (!participle.startsWith(prefix)
+                || ("ge".equals(prefix) ? participle.startsWith("gege") : participle.startsWith("ge")))) {
+            return null;
+        }
         String rule = variable
                 ? "Ici, %s- est inséparable : il reste collé au verbe, qui porte l’accent ; avec %s-, cela dépend du verbe."
                         .formatted(prefix, prefix)
@@ -143,12 +159,14 @@ final class SortVerbs {
     /**
      * Préfixe toujours inséparable devant un radical : la suite garde une voyelle avant la terminaison et commence par une
      * consonne (ou est elle-même un verbe du cours : be|antworten, ver|ändern) ; ge- seulement devant une suite d'au moins
-     * six lettres ou un verbe du cours (gefallen, gehören, mais pas gehen ni gelten).
+     * six lettres ou un verbe du cours (gefallen, gehören, mais pas gehen ni gelten) ; jamais devant une longue suite en
+     * -ieren qui n'est pas un verbe du cours (generieren, zertifizieren n'ont pas de préfixe).
      */
     static String inseparable(String infinitive, Lexicon lexicon) {
         for (String prefix : INSEPARABLE) {
             if (!infinitive.startsWith(prefix)) continue;
             String rest = infinitive.substring(prefix.length());
+            if (rest.endsWith("ieren") && rest.length() >= 7 && !lexicon.infinitives.contains(rest)) return null;
             String stem = SortGames.stem(rest);
             if (stem == null || stem.length() < 2 || !stem.matches("(?U).*[aeiouäöüy].*")) return null;
             boolean consonant = !String.valueOf(rest.charAt(0)).matches("(?U)[aeiouäöü]");
@@ -169,7 +187,11 @@ final class SortVerbs {
         String solution = participle == null ? auxiliary : (SEIN.equals(auxiliary) ? "ist " : "hat ") + participle;
         String base = base(verb, infinitive);
         String explanation;
-        if (SEIN.equals(auxiliary)) {
+        if (SEIN.equals(auxiliary) && STILL_WITH_SEIN.stream().anyMatch(base::endsWith)) {
+            explanation = SortGames.lines("%s fait son parfait avec sein sans dire de déplacement : une exception à retenir."
+                    .formatted(shown), "De même : bleiben, passieren, geschehen, begegnen, gelingen.",
+                    participle == null ? null : "Au parfait : ist %s.".formatted(participle));
+        } else if (SEIN.equals(auxiliary)) {
             explanation = SortGames.lines("%s fait son parfait avec sein : il dit un déplacement ou un changement d’état."
                     .formatted(shown), participle == null ? null : "Au parfait : ist %s.".formatted(participle));
         } else if (POSITIONS.contains(base)) {

@@ -356,12 +356,17 @@ final class SortCases {
         boolean plural = lexicon.plurals.contains(lower);
         boolean weak = article == null && plural && (lower.endsWith("n") && "der".equals(lexicon.article(lower.substring(0, lower.length() - 1)))
                 || lower.endsWith("en") && "der".equals(lexicon.article(lower.substring(0, lower.length() - 2))));
+        // Datif pluriel en -n d'un pluriel du cours (die Kinder → den Kindern).
+        boolean dativePlural = article == null && !plural && lower.endsWith("n") && lower.length() > 3
+                && lexicon.plurals.contains(lower.substring(0, lower.length() - 1));
         return switch (form) {
             case EM -> "die".equals(article) || article == null && plural ? null : DAT;
             case ES -> GEN.equals(kind) && !"die".equals(article) && genitiveNoun(lower, lexicon) ? GEN : null;
-            case BARE, DAS -> article == null && !plural || "das".equals(article) ? ACC : null;
-            case E -> "die".equals(article) || article == null ? ACC : null;
-            case EN -> "der".equals(article) && !plural ? ACC : article == null && plural && !weak ? DAT : null;
+            case BARE, DAS -> article == null && !plural && !dativePlural || "das".equals(article) ? ACC : null;
+            case E -> "die".equals(article) || article == null && !dativePlural ? ACC : null;
+            // « den Lehrer » : accusatif même si le pluriel a la même forme (le datif pluriel serait « den Lehrern »).
+            case EN -> "der".equals(article) && (!plural || !lower.endsWith("n") && !lower.endsWith("s")) ? ACC
+                    : article == null && (plural && !weak || dativePlural) ? DAT : null;
             case ER -> {
                 if (GEN.equals(kind)) yield "die".equals(article) || article == null ? GEN : null;
                 yield "die".equals(article) || article == null && !plural ? DAT : null;
