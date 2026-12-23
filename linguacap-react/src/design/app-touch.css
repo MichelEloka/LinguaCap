@@ -210,6 +210,9 @@
   /* Titre et précision d'abord ; l'action passe dessous quand elle les serrerait sur une colonne étroite (EVO-150). */
   html .kit-card-head { flex-wrap: wrap; row-gap: .7rem; }
   html .kit-card-head > div:not(.kit-card-action) { flex: 1 1 12rem; }
+  /* Pastilles de filtre (nouveautés, tests, avis…) : 36 px dessinés, 44 px touchables, comme les petits boutons (EVO-150). */
+  html .kit-chip { position: relative; min-height: 36px; }
+  html button.kit-chip::after { content: ''; position: absolute; inset: -4px 0; }
 
   /* En-tête de page sans trait de séparation : la barre du haut porte déjà le nom de l'écran. */
   html .page-heading { padding-bottom: 0; border-bottom: 0; }

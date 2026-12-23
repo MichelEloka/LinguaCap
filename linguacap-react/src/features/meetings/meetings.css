@@ -16,7 +16,8 @@
 .mt-service-icon { display: inline-grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: var(--r-sm);
   color: var(--brand-700); background: var(--brand-50); border: 1px solid var(--brand-100); }
 .mt-join { white-space: nowrap; }
-.mt-join.is-quiet { color: var(--muted); border: 1px solid var(--line); }
+/* Lien des rencontres suivantes : bouton-icône à filet, comme la pagination de l'accueil (.pp-pager). */
+.mt-join.is-quiet { color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
 .mt-join.is-quiet:hover { color: var(--ink); border-color: var(--line-strong); }
 
 /* Invitation, proposition et bandeau de l'accueil. */

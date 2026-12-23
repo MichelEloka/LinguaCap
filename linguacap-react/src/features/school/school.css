@@ -13,8 +13,9 @@
 .sc-row.is-end { justify-content: flex-end; }
 .sc-hint { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
 .sc-form { display: grid; gap: .85rem; }
-.sc-code-input { font-family: var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
-.sc-code-input::placeholder { letter-spacing: .1em; }
+/* Code saisi comme le code affiché aux membres (.sc-code) : chasse fixe, lettres espacées. */
+.sc-code-input { font-family: var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.sc-code-input::placeholder { letter-spacing: .12em; }
 
 /* ---------- Identité de l'école ---------- */
 .sc-identity { display: flex; align-items: center; gap: 1rem; min-width: 0; }

@@ -140,6 +140,14 @@
 .rp-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .45rem; }
 .rp-filters .ex-select, .rp-filters select { width: 100%; min-width: 0; }
 .rp-filters select { min-height: 36px; padding-block: .3rem; font-size: var(--text-sm); }
+/* Tactile : champs de 44 px en 16 px (pas de zoom à la saisie), catégorie sur toute la ligne, élément et niveau côte à côte,
+   libellés entiers plutôt que « Toutes catégori… » (EVO-150). */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .rp-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .rp-filters > :first-child { grid-column: 1 / -1; }
+  .rp-filters > :last-child:nth-child(2) { grid-column: 1 / -1; }
+  .rp-filters select { min-height: 44px; font-size: 1rem; }
+}
 .rp-list-state { padding: 1rem; }
 .rp-rows { margin: 0; padding: 0; list-style: none; overflow-y: auto; }
 .rp-rows > li + li { border-top: 1px solid var(--line); }

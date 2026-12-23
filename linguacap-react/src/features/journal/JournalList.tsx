@@ -127,7 +127,7 @@ export function JournalList({
         <button type="button" className="btn btn-outline jr-filters-toggle" aria-expanded={filtersOpen} aria-controls={filtersId}
           onClick={() => setFiltersOpen((open) => !open)}>
           <SlidersHorizontal size={17} aria-hidden="true" /> Filtres
-          {activeCount > 0 && <span className="jr-filters-count">{activeCount}</span>}
+          {activeCount > 0 && <span className="kit-count">{activeCount}</span>}
         </button>
       )}
       {hasFilters && (
