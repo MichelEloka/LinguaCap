@@ -13,6 +13,8 @@ import { requestApi } from './api';
 
 export type GameId = 'match' | 'typing' | 'listening' | 'speed' | 'memory' | 'articles' | 'sentence' | 'mystery';
 export type RoundGameId = Exclude<GameId, 'mystery'>;
+/** EVO-161 : jeu d'une manche, quiz court d'un défi LinguaKlar compris (jamais une manche seule ni un record). */
+export type PlayedGameId = GameId | 'quiz';
 export type GamePeriod = 'week' | 'all' | 'day';
 export const gameIds: readonly GameId[] = ['memory', 'articles', 'sentence', 'mystery', 'match', 'typing', 'listening', 'speed'];
 /** Jeux de cartes (EVO-154 : dans « Jeux ») : les cartes du jour en solo, les mots du niveau en direct. */
@@ -24,6 +26,8 @@ export interface GamesOverview {
   games: GameSummary[];
   mystery: { available: boolean; done: boolean; solved: boolean; tries: number };
   challenges: { received: number; sent: number };
+  /** EVO-157 : niveau en cours et jeux jouables sur tout le niveau (réservoir de son cours publié) ; null sans niveau. */
+  level?: { levelCode: string; games: RoundGameId[] } | null;
 }
 
 export interface GameToken { id: string; text: string }
@@ -34,23 +38,36 @@ export interface GameToken { id: string; text: string }
 export interface GameItem {
   id: string; word: string | null; article: 'der' | 'die' | 'das' | null; translation: string | null; translationEn: string | null;
   lang: 'de' | 'fr' | null; pair: string | null; tokens: GameToken[] | null;
+  /** EVO-161 : réponses proposées d'une question du quiz d'un défi (l'énoncé est `word`), sans le corrigé. */
+  options?: QuizChoice[] | null;
 }
-export interface GameRules { maxScore: number; perCorrect: number; perWrong: number; attempts: number | null; timeLimitSeconds: number | null }
+export interface QuizChoice { id: string; label: string }
+export interface GameRules {
+  maxScore: number; perCorrect: number; perWrong: number; attempts: number | null; timeLimitSeconds: number | null;
+  /** EVO-161 : temps par question du quiz d'un défi (20 s). */
+  questionSeconds?: number | null;
+}
 export interface GameRound {
-  id: string; game: GameId; status: 'open' | 'finished' | 'abandoned' | 'void'; startedAt: string; expiresAt: string;
+  id: string; game: PlayedGameId; status: 'open' | 'finished' | 'abandoned' | 'void'; startedAt: string; expiresAt: string;
   timeLimitSeconds: number | null; serverTime: string; items: GameItem[]; rules: GameRules;
   challenge: { challengeId: string; targetScore: number | null } | null;
+  /** Éléments déjà corrigés (phrase close, question répondue) : une partie reprise repart du premier élément ouvert. */
+  closed?: string[];
 }
 /** Réponse : `atMs` depuis le début de la manche ; Contre-la-montre : `shownCardId` (traduction montrée), `answer` vrai ou faux. */
 export interface GameAnswer { itemId: string; answer?: string | boolean | null; shownCardId?: string | null; atMs: number }
 export interface GameDetail { itemId: string; correct: boolean; expected: string | null }
 export type ChallengeEntryStatus = 'pending' | 'played' | 'won' | 'declined' | 'expired';
 export interface GameResult {
-  roundId: string; game: GameId; score: number; maxScore: number; correct: number; total: number; durationMs: number;
+  roundId: string; game: PlayedGameId; score: number; maxScore: number; correct: number; total: number; durationMs: number;
   flags: ('too_fast' | 'late' | 'clock')[]; personalBest: boolean; previousBest: number | null; weekBest: number | null;
   details: GameDetail[]; challenge: { challengeId: string; status: ChallengeEntryStatus; targetScore: number | null; beaten: boolean } | null;
 }
-export interface SentenceCheck { correct: boolean; attemptsLeft: number; solution: string | null }
+export interface SentenceCheck {
+  correct: boolean; attemptsLeft: number; solution: string | null;
+  /** EVO-161 : bonne réponse et explication d'une question du quiz d'un défi. */
+  correctIds?: string[] | null; explanation?: string | null;
+}
 export interface PlayedRound {
   id: string; game: GameId; score: number | null; maxScore: number | null; correct: number | null; total: number | null;
   durationMs: number | null; finishedAt: string | null; flags: string[]; challengeId: string | null;
@@ -93,7 +110,8 @@ export interface GameScope { kind: 'school' | 'class'; id: string; name: string 
 // Libellés
 // ---------------------------------------------------------------------------------------------------------------------
 
-export const gameLabels: Record<GameId, { label: string; description: string }> = {
+export const gameLabels: Record<PlayedGameId, { label: string; description: string }> = {
+  quiz: { label: 'Quiz', description: 'Des questions à choix tirées des cours et des exercices du niveau : 20 secondes par question.' },
   memory: { label: 'Paires cachées', description: 'Retournez les cartes deux par deux et retrouvez chaque mot avec sa traduction, en un minimum de coups.' },
   articles: { label: 'Der, die, das chrono', description: 'Soixante secondes pour donner le bon article au plus de noms possible.' },
   sentence: { label: 'Phrase en désordre', description: 'Remettez les mots dans l’ordre pour retrouver la phrase allemande. Deux essais par phrase.' },
@@ -139,7 +157,8 @@ export const scoreText = (score: number) => `${score} ${score > 1 ? 'points' : '
 // ---------------------------------------------------------------------------------------------------------------------
 
 export const fetchGames = (token: string) => requestApi<GamesOverview>('/learning/games', token);
-export const startRound = (token: string, game: RoundGameId, body: { clientId: string; challengeId?: string | null; cardIds?: string[] }) =>
+/** `source: 'level'` (EVO-157) : manche tirée du réservoir du cours publié de tout le niveau (pas des cartes du jour). */
+export const startRound = (token: string, game: RoundGameId, body: { clientId: string; challengeId?: string | null; cardIds?: string[]; source?: 'level' }) =>
   requestApi<GameRound>(`/learning/games/${game}/rounds`, token, { method: 'POST', body });
 export const finishRound = (token: string, roundId: string, body: { answers: GameAnswer[]; durationMs: number; clientId: string }) =>
   requestApi<GameResult>(`/learning/games/rounds/${encodeURIComponent(roundId)}/finish`, token, { method: 'POST', body });
@@ -147,6 +166,11 @@ export const abandonRound = (token: string, roundId: string) =>
   requestApi<void>(`/learning/games/rounds/${encodeURIComponent(roundId)}/abandon`, token, { method: 'POST', body: {} });
 export const checkSentence = (token: string, roundId: string, itemId: string, order: string[]) =>
   requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, order } });
+/** Réponse à une question du quiz d'un défi (EVO-161) ; `choice` null : temps écoulé. Une seule réponse par question. */
+export const answerQuiz = (token: string, roundId: string, itemId: string, choice: string | null) =>
+  requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, choice } });
+/** Page d'un jeu sur tout le niveau (EVO-157) : `/espace/jeux/niveau/<jeu>`. */
+export const levelGameHref = (game: RoundGameId) => `${gamesHref}/niveau/${gameSlugs[game]}`;
 export const fetchMystery = (token: string) => requestApi<MysteryState>('/learning/games/mystery/today', token);
 export const guessMystery = (token: string, guess: string) =>
   requestApi<MysteryState>('/learning/games/mystery/guesses', token, { method: 'POST', body: { guess } });

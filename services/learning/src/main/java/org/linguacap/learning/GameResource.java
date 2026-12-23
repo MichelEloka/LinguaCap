@@ -141,6 +141,12 @@ public class GameResource {
         String game = GameRules.roundGame(gameValue);
         if (request == null) throw HttpError.badRequest("Indiquez clientId.");
         UUID clientId = required(request.clientId(), "clientId invalide.");
+        if (request.source() != null && !LEVEL_SOURCE.equals(request.source())) {
+            throw HttpError.badRequest("source : « level » ou rien.");
+        }
+        if (LEVEL_SOURCE.equals(request.source()) && request.cardIds() != null && !request.cardIds().isEmpty()) {
+            throw HttpError.badRequest("cardIds ne sert qu’aux jeux de cartes du jour.");
+        }
         JsonNode me = learner(learnerId);
         String languageId = language(me);
         Instant now = Instant.now();
@@ -566,7 +572,7 @@ public class GameResource {
         if (level == null) throw HttpError.conflict(NO_LEVEL);
         GamePools.Pool pool = pools.level(learnerId, languageId, level);
         LevelDraws.Draw draw = LevelDraws.draw(game, LevelDraws.NORMAL, pool, new Random(seed));
-        if (draw == null) throw HttpError.conflict(LiveRaceContent.lacking(level));
+        if (draw == null) throw HttpError.conflict(levelLacking(level));
         return draw.items();
     }
 
@@ -632,6 +638,11 @@ public class GameResource {
 
     static final String LEVEL_SOURCE = "level";
     static final String NO_LEVEL = "Choisissez d’abord votre niveau (votre parcours) pour jouer sur tout le niveau.";
+
+    /** 409 d'une manche « tout le niveau » (EVO-157) dont le réservoir ne suffit pas pour ce jeu. */
+    static String levelLacking(String levelCode) {
+        return "Les cours du niveau " + levelCode + " n’ont pas encore assez de mots pour ce jeu : choisissez-en un autre.";
+    }
 
     static UUID required(String value, String message) {
         UUID id = ChallengeRules.uuid(value);

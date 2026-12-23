@@ -186,7 +186,8 @@ class ForwardingTest {
                     + "|help|tracking/stats"
                     // Lot A (EVO-120, EVO-126) : classes (Identités, Suivi) ; lot B (EVO-121, EVO-123) : jeux, défis,
                     // classements d'une classe (classes/{id}/leaderboards), périmètres des classements.
-                    + "|classes|learning/(games|challenges|live)|games/scopes"
+                    // EVO-161 : défi LinguaKlar du jour (learning/daily-challenges).
+                    + "|classes|learning/(games|challenges|live|daily-challenges)|games/scopes"
                     // Lot C (EVO-122, EVO-126) : quiz en direct. EVO-137 : rencontres en ligne.
                     + "|live|learning/meetings"
                     // EVO-156 : banques de quiz LinguaKlar (Catalogue) et import avec la clé de contenu (route interne) ;

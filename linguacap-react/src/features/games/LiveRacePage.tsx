@@ -256,8 +256,8 @@ function Countdown({ race, at }: { race: LiveRace; at: number }) {
   );
 }
 
-/** Plateau du jeu de la course, celui du jeu seul. */
-function RaceBoardFor({ token, game, round, startedAt, deadline, onAnswers, onAnswer, onChecked, onDone }: {
+/** Plateau du jeu de la course, celui du jeu seul (EVO-157/161 : aussi les manches « tout le niveau » et les défis). */
+export function RaceBoardFor({ token, game, round, startedAt, deadline, onAnswers, onAnswer, onChecked, onDone }: {
   token: string; game: RoundGameId; round: GameRound; startedAt: number; deadline?: number; onAnswers: (answers: GameAnswer[]) => void;
   onAnswer: (answer: Omit<GameAnswer, 'atMs'>) => void; onChecked: () => void; onDone: (answers?: GameAnswer[]) => void;
 }) {

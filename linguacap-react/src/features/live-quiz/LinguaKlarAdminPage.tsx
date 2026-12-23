@@ -7,7 +7,7 @@
  */
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarClock, CalendarPlus, Eye, Library, ListOrdered, X } from 'lucide-react';
+import { CalendarClock, CalendarPlus, Eye, Library, ListOrdered, Trophy, X } from 'lucide-react';
 import { Badge, PageHeading } from '../../components/ui';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
 import { LogoMark } from '../../components/Logo';
@@ -18,6 +18,7 @@ import {
   scheduleDays, scheduleHour, scheduleLinguaKlarQuiz, type LevelAdminGame,
 } from '../../integration/live-linguaklar';
 import { quizBanksPath } from '../../integration/quiz-banks';
+import { dailyAdminPath } from '../../integration/daily-challenges';
 import { ConfirmDialog } from '../pilot/editor-parts';
 import { errorText, newClientId } from '../exchanges/common';
 import { levelStatusTones, RankingsDrawer } from './LinguaKlarQuizPage';
@@ -49,7 +50,12 @@ export function LinguaKlarAdminPage({ token }: { token: string }) {
     <div className="staff-page lq-lk-page lq-lk-admin">
       <PageHeading eyebrow="Jeux" title="Quiz LinguaKlar"
         description="Quiz en direct ouverts à tous les élèves d’un niveau, animés au nom de LinguaKlar : les questions avancent seules."
-        action={<Link className="btn btn-outline" to={quizBanksPath}><Library size={17} aria-hidden="true" /> Banques de questions</Link>} />
+        action={(
+          <span className="lq-lk-actions">
+            <Link className="btn btn-outline" to={dailyAdminPath}><Trophy size={17} aria-hidden="true" /> Défis LinguaKlar</Link>
+            <Link className="btn btn-outline" to={quizBanksPath}><Library size={17} aria-hidden="true" /> Banques de questions</Link>
+          </span>
+        )} />
       {problem && <p className="inline-message warning" role="alert">{problem}</p>}
       {live.loading ? <SkeletonCard lines={5} label="Chargement des quiz LinguaKlar…" /> : !data ? (
         <div role="alert"><Callout tone="warning" title="Quiz LinguaKlar indisponibles"><p>{live.error ? errorText(live.error) : 'Réessayez dans un instant.'}</p></Callout></div>

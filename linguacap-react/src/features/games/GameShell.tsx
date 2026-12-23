@@ -29,8 +29,8 @@ export function useTicker(active: boolean, every = 200) {
   }, [active, every]);
 }
 
-export function GameShell({ round, title, score, progress, running, startedAt, onAbandon, children }: {
-  round: GameRound; title?: string; score?: ReactNode; progress?: { done: number; total: number } | null; running: boolean;
+export function GameShell({ round, title, eyebrow = 'Jeux', score, progress, running, startedAt, onAbandon, children }: {
+  round: GameRound; title?: string; eyebrow?: string; score?: ReactNode; progress?: { done: number; total: number } | null; running: boolean;
   startedAt: number; onAbandon?: () => void; children: ReactNode;
 }) {
   useTicker(running);
@@ -43,7 +43,7 @@ export function GameShell({ round, title, score, progress, running, startedAt, o
     <section className="gm-shell" aria-label={`Jeu : ${title ?? gameLabels[round.game].label}`}>
       <header className="gm-shell-head">
         <div>
-          <p className="eyebrow">Jeux</p>
+          <p className="eyebrow">{eyebrow}</p>
           <h1>{title ?? gameLabels[round.game].label}</h1>
         </div>
         <div className="gm-meters">

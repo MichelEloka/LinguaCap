@@ -65,6 +65,9 @@ const LinguaKlarQuizPage = lazy(() => import('../live-quiz/LinguaKlarQuizPage').
 const QuickMatchPage = lazy(() => import('../live-quiz/QuickMatchPage').then((module) => ({ default: module.QuickMatchPage })));
 // EVO-154 : course d'une partie en direct d'un jeu d'Apprentissage.
 const LiveRacePage = lazy(() => import('../games/LiveRacePage').then((module) => ({ default: module.LiveRacePage })));
+// EVO-161 : défi LinguaKlar du jour ; EVO-157 : un jeu sur tout le niveau.
+const DailyChallengePage = lazy(() => import('../games/DailyChallengePage').then((module) => ({ default: module.DailyChallengePage })));
+const LevelGamePage = lazy(() => import('../games/LevelGamePage').then((module) => ({ default: module.LevelGamePage })));
 
 /** `unavailable` : la route d'accueil ne répond pas (service antérieur à l'incrément) ; l'espace reste alors ouvert. */
 type Onboarding = OnboardingState | 'unavailable' | null;
@@ -183,6 +186,8 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       <Route path="jeux/quiz-linguaklar" element={lazyPage(<LinguaKlarQuizPage token={token} />)} />
       <Route path="jeux/partie-rapide" element={lazyPage(<QuickMatchPage token={token} />)} />
       <Route path="jeux/direct/:matchId" element={lazyPage(<LiveRacePage token={token} />)} />
+      <Route path="jeux/defi-du-jour" element={lazyPage(<DailyChallengePage token={token} />)} />
+      <Route path="jeux/niveau/:slug" element={lazyPage(<LevelGamePage token={token} />)} />
       <Route path="jeux/:slug" element={lazyPage(<GamePlayPage token={token} />)} />
       {/* Annuaire : ouvert dès la langue choisie (l'écran le demande sinon) ; un élève accompagné y lit son professeur. */}
       <Route path="professeurs" element={lazyPage(<DirectoryPage token={token} profile={profile} onProfileChange={onProfileChange} />)} />

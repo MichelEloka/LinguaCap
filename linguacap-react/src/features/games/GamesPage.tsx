@@ -6,6 +6,7 @@
  *
  * EVO-154 : chaque jeu, sauf le mot mystère du jour, se joue aussi « En direct » (partie rapide du jeu) ; les jeux de
  * cartes ont leur page dans « Jeux » (seul : les cartes du jour, chaque réponse compte comme une révision).
+ * EVO-161 : carte du défi LinguaKlar du jour ; EVO-157 : « Tout le niveau » (chaque jeu sur les cours publiés du niveau).
  */
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -20,6 +21,7 @@ import {
   fetchGames, gameHref, gameLabels, gamesChangedEvent, scoreText, type GameId, type GamesOverview, type GameSummary,
 } from '../../integration/games';
 import { JoinQuizCard } from '../live-quiz/JoinPage';
+import { DailyChallengeCard, LevelGames } from './DailyChallengeCard';
 import './games.css';
 
 const icons: Record<GameId, LucideIcon> = {
@@ -102,6 +104,8 @@ export function GamesPage({ token }: { token: string }) {
           <section className="gm-section" aria-labelledby="gm-level-games">
             <h2 id="gm-level-games">Avec les élèves de votre niveau</h2>
             <div className="gm-grid">
+              {/* EVO-161 : défi LinguaKlar du jour. */}
+              <DailyChallengeCard token={token} />
               <article className="gm-card" aria-labelledby="gm-card-linguaklar">
                 <div className="gm-card-head">
                   <span className="gm-card-icon" aria-hidden="true"><LogoMark size={20} /></span>
@@ -130,6 +134,8 @@ export function GamesPage({ token }: { token: string }) {
             <p className="gm-muted">Seul, vous jouez avec vos cartes du jour : chaque réponse compte comme une révision. En direct, tout le monde joue avec les mêmes mots du niveau.</p>
             <div className="gm-grid">{cardGames.map((game) => byGame.get(game) && <GameCard key={game} summary={byGame.get(game) as GameSummary} />)}</div>
           </section>
+          {/* EVO-157 : chaque jeu sur tous les cours publiés du niveau. */}
+          <LevelGames level={overview.level} />
         </>
       )}
     </div>
