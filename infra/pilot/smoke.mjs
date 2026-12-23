@@ -8370,8 +8370,15 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   const mia = await v4Learner('lk-151-mia', coach151.id);
   const noa = await v4Learner('lk-151-noa', coach151.id);
   const outsider151 = await v4Learner('lk-151-tiers');
-  await v7Path(mia, 'A2');
-  await v7Path(noa, 'A2');
+  // Parcours actifs visant A2 (le niveau visé du profil est celui du parcours en cours, lu chez Apprentissage) : posés en
+  // base comme dans la recette des classes ; un parcours créé par l'élève attend ses disponibilités et sa validation.
+  for (const learner of [mia, noa]) {
+    localSql(local.container, `with path as (insert into learning.paths (learner_id, status, start_level, target_level, start_date,
+        target_date, initial_target_date, created_by)
+      values ('${learner.id}', 'active', 'A1', 'A2', current_date, current_date + 300, current_date + 300, '${learner.id}') returning id)
+      insert into learning.path_steps (path_id, rank, level_code, track_version_id, track_version_number)
+      select id, 1, 'A2', gen_random_uuid(), 1 from path;`);
+  }
   const class151 = await post('/classes', coach151.token, { mode: 'target', levelCode: 'A2', learnerIds: [mia.id, noa.id],
     clientId: randomUUID(), name: `Camarades ${suffix}` }, 201);
 
