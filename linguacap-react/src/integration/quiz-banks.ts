@@ -311,22 +311,24 @@ export const isEditorDraftConflict = (message: string) => message.startsWith('Un
 
 // ——— Appels ———
 
-const BASE = '/catalogue/quiz-banks';
-
-export const quizBanksOverview = (token: string) => requestApi<QuizBankOverview>(BASE, token);
-export const readQuizBank = (token: string, bankId: string) => requestApi<QuizBankView>(`${BASE}/${bankId}`, token);
+// Adresses écrites en entier : le test du contrat (tests/contract.spec.ts) les relit dans le code.
+export const quizBanksOverview = (token: string) => requestApi<QuizBankOverview>('/catalogue/quiz-banks', token);
+export const readQuizBank = (token: string, bankId: string) =>
+  requestApi<QuizBankView>(`/catalogue/quiz-banks/${encodeURIComponent(bankId)}`, token);
 export const createQuizBankDraft = (token: string, levelId: string, fromBankId?: string) =>
-  requestApi<QuizBankView>(BASE, token, { method: 'POST', body: fromBankId ? { levelId, fromBankId } : { levelId } });
+  requestApi<QuizBankView>('/catalogue/quiz-banks', token, { method: 'POST', body: fromBankId ? { levelId, fromBankId } : { levelId } });
 export const saveQuizBankDraft = (token: string, bankId: string, content: QuizBankContent) =>
-  requestApi<QuizBankView>(`${BASE}/${bankId}`, token, { method: 'PUT', body: { ...content, questions: content.questions.map(cleanQuestion) } });
+  requestApi<QuizBankView>(`/catalogue/quiz-banks/${encodeURIComponent(bankId)}`, token, {
+    method: 'PUT', body: { ...content, questions: content.questions.map(cleanQuestion) },
+  });
 export const discardQuizBankDraft = (token: string, bankId: string) =>
-  requestApi<void>(`${BASE}/${bankId}`, token, { method: 'DELETE' });
+  requestApi<void>(`/catalogue/quiz-banks/${encodeURIComponent(bankId)}`, token, { method: 'DELETE' });
 export const publishQuizBank = (token: string, bankId: string) =>
-  requestApi<QuizBankView>(`${BASE}/${bankId}/publish`, token, { method: 'POST', body: {} });
+  requestApi<QuizBankView>(`/catalogue/quiz-banks/${encodeURIComponent(bankId)}/publish`, token, { method: 'POST', body: {} });
 export const restoreQuizBank = (token: string, bankId: string) =>
-  requestApi<QuizBankView>(`${BASE}/${bankId}/restore`, token, { method: 'POST', body: {} });
+  requestApi<QuizBankView>(`/catalogue/quiz-banks/${encodeURIComponent(bankId)}/restore`, token, { method: 'POST', body: {} });
 export const importQuizBank = (token: string, request: { bank: QuizBankImportDocument; dryRun?: boolean; publish?: boolean; replaceDraft?: boolean }) =>
-  requestApi<QuizBankImportResult>(`${BASE}/import`, token, { method: 'POST', body: request });
+  requestApi<QuizBankImportResult>('/catalogue/quiz-banks/import', token, { method: 'POST', body: request });
 
 /** Adresses de l'administration. */
 export const quizBanksPath = '/espace/quiz-linguaklar/banques';
