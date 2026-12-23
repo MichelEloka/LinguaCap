@@ -80,6 +80,8 @@ const noticeIcons: Record<string, LucideIcon> = {
   school: School,
   // EVO-120 : classes (ajout, niveau, archivage).
   class: UsersRound,
+  // EVO-145 : ajout à un groupe de discussion ou retrait (group_added, group_removed).
+  group: MessageCircle,
   // EVO-108 à EVO-111 : certificat LinguaKlar délivré ou retiré ; certificat du professeur, demande pour devenir professeur.
   certificate: Award, teacher: GraduationCap,
   // EVO-137 : rencontres en visio (pictogramme de l'application, jamais un logo de marque).
