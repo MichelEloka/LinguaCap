@@ -8872,7 +8872,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   const take158 = await post(`/learning/games/${scored158}/rounds`, ben.token,
     { clientId: randomUUID(), challengeId: challenge158.id, source: 'level' }, 201);
   assert.deepEqual(take158.challenge, { challengeId: challenge158.id, targetScore: best158.score }, 'Défi relevé sur tout le niveau');
-  await post(`/learning/games/rounds/${take158.id}/abandon`, ben.token, {});
+  await post(`/learning/games/rounds/${take158.id}/abandon`, ben.token, {}, 204);
 
   // 4. Partie rapide en direct : avis avec le nom du jeu, même tirage, réponse vérifiée, avancement gardé, score du serveur.
   const live158 = level158[level158.length - 1];
