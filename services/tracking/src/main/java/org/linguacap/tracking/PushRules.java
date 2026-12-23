@@ -212,7 +212,8 @@ final class PushRules {
      * remplie par la base), contrats, inscriptions et demandes de suivi (événements), invitations d'école (avis).
      */
     static final List<String> WATCHED = List.of("corrections", "certification_grading", "reports", "tests", "feedback",
-            "feedback_low", "deletions", "minors", "identity_checks", "language_certificates", "teacher_applications");
+            "feedback_low", "deletions", "minors", "identity_checks", "language_certificates", "teacher_applications",
+            "word_reports");
 
     /**
      * Comptes suivis d'un compte d'après les réponses des sources : null = source non interrogée pour lui (pas le droit)
@@ -222,7 +223,14 @@ final class PushRules {
      */
     static Map<String, Integer> watched(JsonNode corrections, JsonNode accounts, Integer reports, Integer tests,
                                         Integer feedback, Integer feedbackLow) {
+        return watched(corrections, accounts, reports, tests, feedback, feedbackLow, null);
+    }
+
+    /** Mêmes comptes, avec les mots signalés à relire (EVO-160, Apprentissage : {@code wordReports}), null sans le droit. */
+    static Map<String, Integer> watched(JsonNode corrections, JsonNode accounts, Integer reports, Integer tests,
+                                        Integer feedback, Integer feedbackLow, Integer wordReports) {
         Map<String, Integer> counts = new LinkedHashMap<>();
+        if (wordReports != null) put(counts, "word_reports", wordReports);
         if (corrections != null) {
             int copies = AttentionClient.count(corrections, "copies");
             int missions = AttentionClient.count(corrections, "missions");
@@ -252,6 +260,16 @@ final class PushRules {
 
     private static void put(Map<String, Integer> counts, String watched, int count) {
         if (count >= 0) counts.put(watched, count);
+    }
+
+    /**
+     * Mots signalés à relire d'après la réponse d'Apprentissage (EVO-160) : null si elle manque, si le champ est absent
+     * (pas le droit « Quiz LinguaKlar », service antérieur) ou illisible.
+     */
+    static Integer wordReports(JsonNode learning) {
+        if (learning == null || !learning.has("wordReports")) return null;
+        int count = AttentionClient.count(learning, "wordReports");
+        return count < 0 ? null : count;
     }
 
     /**
@@ -309,6 +327,10 @@ final class PushRules {
             case "teacher_applications" -> new String[] {"todo_teacher_applications", one
                     ? "Nouvelle demande pour devenir professeur" : count + " nouvelles demandes pour devenir professeur",
                     "Ouvrez les demandes pour l’accepter ou la refuser.", "/espace/utilisateurs?onglet=demandes"};
+            case "word_reports" -> new String[] {"todo_word_reports", one ? "Nouveau mot signalé à relire"
+                    : count + " nouveaux mots signalés à relire",
+                    "Des élèves pensent que ce mot existe : ouvrez le lexique LinguaKlar.",
+                    NotificationResource.WORD_REPORTS_LINK};
             default -> null;
         };
         return text == null ? null : new Todo(recipient, false, text[0], text[1], text[2], text[3]);
@@ -410,7 +432,8 @@ final class PushRules {
             "report_answered", "Ouvrez LinguaKlar pour lire la réponse de l’équipe.",
             "report_resolved", "Ouvrez LinguaKlar pour lire le message de l’équipe.",
             "feedback_answered", "Ouvrez LinguaKlar pour lire la réponse de l’équipe.",
-            "feedback_handled", "Ouvrez LinguaKlar pour lire ce que l’équipe a fait.");
+            "feedback_handled", "Ouvrez LinguaKlar pour lire ce que l’équipe a fait.",
+            "game_word_refused", "Ouvrez LinguaKlar pour lire la réponse de l’équipe.");
 
     /** Avis de la cloche : priorité haute, sauf pour les rappels (catégorie « reminder ») ; texte privé remplacé. */
     static Item notification(UUID id, String kind, String title, String body, String link) {

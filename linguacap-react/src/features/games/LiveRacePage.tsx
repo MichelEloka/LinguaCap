@@ -17,6 +17,9 @@
  * EVO-159, jeux de grille : Stadt, Land, Fluss se joue en 2 minutes, la même lettre et les mêmes colonnes pour tous ;
  * personne ne voit les points des autres pendant la partie (colonnes remplies seulement), puis la grille de fin montre les
  * mots de chacun et le barème classique. Conjugaison et Déclinaison : les mêmes tableaux pour tous, cases corrigées.
+ *
+ * EVO-160, jeux de lettres : les mêmes lettres pour tous ; Moisson de mots se joue en 2 minutes (mots trouvés et points en
+ * direct), Mot-fleuve et Lettres mêlées tirage après tirage ; à la fin, les mots possibles et « Ce mot existe ? ».
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -24,7 +27,7 @@ import { Check, Flame, Hourglass, LogOut, Medal, RotateCcw, Swords, Timer, Troph
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import type { ReviewCard } from '../../integration/cards';
 import {
-  checkedGame, finishRound, gameHref, gameLabels, isGridGame, isSortGame, isTableGame, notifyGamesChanged, type GameAnswer, type GameResult,
+  checkedGame, finishRound, gameHref, gameLabels, isGridGame, isLetterGame, isSortGame, isTableGame, notifyGamesChanged, type GameAnswer, type GameResult,
   type GameRound, type RoundGameId,
 } from '../../integration/games';
 import { livePlayPath, remainingText } from '../../integration/live-linguaklar';
@@ -39,6 +42,7 @@ import { Podium, rankText } from '../live-quiz/live-ui';
 import { ArticlesBoard, MemoryBoard, SentenceBoard } from './GamePlayPage';
 import { useTicker } from './GameShell';
 import { CategoriesBoard, GridCorrections, LiveGridBoard, TableBoard } from './GridBoards';
+import { AnagramsBoard, LetterCorrections, LettersBoard, LongestBoard } from './LetterBoards';
 import { SortBoard } from './SortBoard';
 import { RoundScore } from './RoundScore';
 import '../live-quiz/live-quiz.css';
@@ -47,7 +51,7 @@ import './games.css';
 const CARD_GAMES = ['match', 'typing', 'listening', 'speed'] as const;
 type CardRaceGame = typeof CARD_GAMES[number];
 const isCardGame = (game: RoundGameId): game is CardRaceGame => (CARD_GAMES as readonly string[]).includes(game);
-const timedGame = (game: RoundGameId) => game === 'speed' || game === 'articles' || game === 'categories';
+const timedGame = (game: RoundGameId) => game === 'speed' || game === 'articles' || game === 'categories' || game === 'letters';
 /** Stadt, Land, Fluss : points cachés jusqu'à la fin de la course. */
 const hiddenScores = (race: LiveRace) => race.game === 'categories' && !race.over;
 
@@ -280,6 +284,10 @@ export function RaceBoardFor({ token, game, round, startedAt, deadline, live = f
   if (isSortGame(game)) return <SortBoard token={token} round={round} onDone={doneWithout} onChecked={onChecked} />;
   if (game === 'categories') return <CategoriesBoard round={round} startedAt={startedAt} onDone={onDone} onAnswers={onAnswers} classic={live} />;
   if (isTableGame(game)) return <TableBoard token={token} round={round} onDone={doneWithout} onChecked={onChecked} />;
+  // EVO-160 : jeux de lettres, chaque mot corrigé au serveur (la fin n'envoie aucune réponse).
+  if (game === 'letters') return <LettersBoard token={token} round={round} startedAt={startedAt} onDone={doneWithout} onChecked={onChecked} />;
+  if (game === 'longest') return <LongestBoard token={token} round={round} onDone={doneWithout} onChecked={onChecked} />;
+  if (game === 'anagrams') return <AnagramsBoard token={token} round={round} onDone={doneWithout} onChecked={onChecked} />;
   if (isCardGame(game)) return <CardRace game={game} round={round} deadline={deadline} onAnswer={onAnswer} onDone={doneWithAnswers} />;
   return null;
 }
@@ -323,6 +331,9 @@ function runnerText(runner: LiveRaceRunner, game: RoundGameId): string {
   if (game === 'sentence') return `${done} phrase${done > 1 ? 's' : ''} sur ${runner.total}`;
   if (game === 'categories') return done > 1 ? `${done} colonnes remplies sur ${runner.total}` : `${done} colonne remplie sur ${runner.total}`;
   if (isTableGame(game)) return done > 1 ? `${done} cases corrigées sur ${runner.total}` : `${done} case corrigée sur ${runner.total}`;
+  if (game === 'letters') return done > 1 ? `${done} mots trouvés sur ${runner.total}` : `${done} mot trouvé sur ${runner.total}`;
+  if (game === 'longest') return `${done} tirage${done > 1 ? 's' : ''} sur ${runner.total}`;
+  if (game === 'anagrams') return `${done} mot${done > 1 ? 's' : ''} sur ${runner.total}`;
   return `${done} sur ${runner.total}`;
 }
 
@@ -388,7 +399,8 @@ function RaceEnd({ token, race, result, round }: { token: string; race: LiveRace
         <>
           <RoundScore token={token} result={result} />
           {isCardGame(race.game) && <p className="gm-hint">Les mots de la partie qui étaient dans vos cartes à revoir aujourd’hui ont compté comme une révision.</p>}
-          {isGridGame(race.game) && <div className="gm-stage"><GridCorrections round={round} result={result} /></div>}
+          {isGridGame(race.game) && <div className="gm-stage"><GridCorrections token={token} round={round} result={result} /></div>}
+          {isLetterGame(race.game) && <div className="gm-stage"><LetterCorrections token={token} round={round} result={result} /></div>}
         </>
       ) : me?.state === 'timeout' ? (
         <Callout tone="info" title="Temps écoulé"><p>Votre manche s’est terminée sans être envoyée à temps : elle ne compte pas.</p></Callout>

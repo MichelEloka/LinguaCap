@@ -47,6 +47,11 @@ class DailyNoticesTest {
         assertEquals("Stadt, Land, Fluss, 5 colonnes", DailyNotices.what("categories", 5));
         assertEquals("Conjugaison, 4 tableaux", DailyNotices.what("conjugation", 4));
         assertEquals("Déclinaison, 3 tableaux", DailyNotices.what("declension", 3));
+        // EVO-160 : jeux de lettres.
+        assertEquals("Moisson de mots, 1 tirage de 2 minutes", DailyNotices.what("letters", 1));
+        assertEquals("Mot-fleuve, 5 tirages", DailyNotices.what("longest", 5));
+        assertEquals("Lettres mêlées, 8 mots", DailyNotices.what("anagrams", 8));
+        assertEquals("Défi LinguaKlar : Moisson de mots", DailyNotices.openedTeamTitle("letters"));
         assertEquals("Défi LinguaKlar : Stadt, Land, Fluss", DailyNotices.openedTeamTitle("categories"));
         assertEquals("Défi LinguaKlar : Prépositions et cas", DailyNotices.openedTeamTitle("cases"));
         assertEquals("Quiz", DailyNotices.what("inconnu", 0));

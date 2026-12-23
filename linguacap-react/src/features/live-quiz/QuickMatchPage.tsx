@@ -91,6 +91,12 @@ const pageTexts: Record<LiveGame, { description: string; first: string }> = {
     first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes tableaux pour tous.' },
   declension: { description: 'Déclinaison contre un à trois élèves de votre niveau : les mêmes tableaux pour tous, 10 points par case juste.',
     first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes tableaux pour tous.' },
+  letters: { description: 'Moisson de mots contre un à trois élèves de votre niveau : les mêmes lettres pour tous, deux minutes pour trouver le plus de mots.',
+    first: 'La partie commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes lettres pour tous.' },
+  longest: { description: 'Mot-fleuve contre un à trois élèves de votre niveau : les mêmes tirages pour tous, le mot le plus long possible à chaque fois.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes tirages pour tous.' },
+  anagrams: { description: 'Lettres mêlées contre un à trois élèves de votre niveau : les mêmes mots mélangés pour tous, deux essais par mot.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes mots pour tous.' },
 };
 
 export function QuickMatchPage({ token }: { token: string }) {

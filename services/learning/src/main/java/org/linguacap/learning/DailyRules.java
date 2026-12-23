@@ -50,11 +50,12 @@ final class DailyRules {
     static final String VOID = "void";
     /**
      * Jeux d'un défi : ceux d'une manche (sauf le mot mystère, jeux de classement d'EVO-158 et jeux de grille d'EVO-159
-     * compris) et le quiz court.
+     * compris, jeux de lettres d'EVO-160 aussi) et le quiz court.
      */
     static final List<String> GAMES = List.of(GameRules.MATCH, GameRules.TYPING, GameRules.LISTENING, GameRules.SPEED,
             GameRules.MEMORY, GameRules.ARTICLES, GameRules.SENTENCE, GameRules.GENDERS, GameRules.PLURALS,
-            GameRules.CASES, GameRules.VERBS, GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION, QUIZ);
+            GameRules.CASES, GameRules.VERBS, GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION,
+            GameRules.LETTERS, GameRules.LONGEST, GameRules.ANAGRAMS, QUIZ);
     static final Map<String, String> GAME_NAMES = Map.ofEntries(Map.entry(QUIZ, "Quiz"),
             Map.entry(GameRules.MATCH, "Relier les mots"), Map.entry(GameRules.TYPING, "Écrire le mot"),
             Map.entry(GameRules.LISTENING, "Écoute"), Map.entry(GameRules.SPEED, "Contre-la-montre"),
@@ -62,7 +63,9 @@ final class DailyRules {
             Map.entry(GameRules.SENTENCE, "Phrase en désordre"), Map.entry(GameRules.GENDERS, "Genre avancé"),
             Map.entry(GameRules.PLURALS, "Pluriels"), Map.entry(GameRules.CASES, "Prépositions et cas"),
             Map.entry(GameRules.VERBS, "Verbes"), Map.entry(GameRules.CATEGORIES, "Stadt, Land, Fluss"),
-            Map.entry(GameRules.CONJUGATION, "Conjugaison"), Map.entry(GameRules.DECLENSION, "Déclinaison"));
+            Map.entry(GameRules.CONJUGATION, "Conjugaison"), Map.entry(GameRules.DECLENSION, "Déclinaison"),
+            Map.entry(GameRules.LETTERS, "Moisson de mots"), Map.entry(GameRules.LONGEST, "Mot-fleuve"),
+            Map.entry(GameRules.ANAGRAMS, "Lettres mêlées"));
     static final ZoneId ZONE = ZoneId.of("Europe/Paris");
     static final LocalTime TIME = LocalTime.of(17, 0);
     static final Duration DAILY_DURATION = Duration.ofHours(24);
@@ -220,7 +223,8 @@ final class DailyRules {
 
     /**
      * Éléments gardés au moins : 3 (questions, mots, paires), 2 phrases, 10 pour les jeux chronométrés, 6 pour les jeux
-     * de classement (EVO-158), 4 colonnes et 2 tableaux pour les jeux de grille (EVO-159).
+     * de classement (EVO-158), 4 colonnes et 2 tableaux pour les jeux de grille (EVO-159), 1 tirage de Moisson de mots,
+     * 2 de Mot-fleuve, 3 mots de Lettres mêlées (EVO-160).
      */
     static int minimum(String game) {
         return switch (game) {
@@ -228,6 +232,7 @@ final class DailyRules {
             case GameRules.SENTENCE -> 2;
             case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> SortGames.MIN_KEPT;
             case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> GridGames.minimum(game);
+            case GameRules.LETTERS, GameRules.LONGEST, GameRules.ANAGRAMS -> LetterGames.minimum(game);
             default -> 3;
         };
     }
@@ -248,7 +253,8 @@ final class DailyRules {
         if (units < minimum(game)) {
             String unit = GameRules.MEMORY.equals(game) ? "paires" : GameRules.SENTENCE.equals(game) ? "phrases"
                     : QUIZ.equals(game) ? "questions" : GameRules.CATEGORIES.equals(game) ? "colonnes"
-                    : GridGames.table(game) ? "tableaux" : "éléments";
+                    : GridGames.table(game) ? "tableaux" : GameRules.ANAGRAMS.equals(game) ? "mots"
+                    : GameRules.LETTERS.equals(game) ? "tirage" : LetterGames.is(game) ? "tirages" : "éléments";
             throw HttpError.conflict("Gardez au moins " + minimum(game) + " " + unit + " dans ce défi.");
         }
         return List.copyOf(kept);

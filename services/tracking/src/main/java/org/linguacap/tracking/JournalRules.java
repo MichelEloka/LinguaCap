@@ -78,7 +78,9 @@ final class JournalRules {
             "assessment.live_duel_missed", "learning.live_duel_invited", "learning.live_duel_declined",
             "learning.live_duel_missed",
             // EVO-161 : ouverture et résultats du défi LinguaKlar du jour (traitement de 15 minutes).
-            "learning.daily_challenge_opened", "learning.daily_challenge_closed");
+            "learning.daily_challenge_opened", "learning.daily_challenge_closed",
+            // EVO-160 : signalement « ce mot existe » d'un élève (son identité est retirée à la décision : pas au journal).
+            "learning.word_reported");
     /** Motif cité dans le journal (exemption du certificat et son retrait, EVO-142), au plus. */
     static final int REASON_MAX = 110;
 
@@ -190,6 +192,13 @@ final class JournalRules {
             Map.entry("assessment.live_level_cancelled", "a annulé un quiz LinguaKlar"),
             Map.entry("learning.daily_challenge_scheduled", "a programmé un défi LinguaKlar"),
             Map.entry("learning.daily_challenge_cancelled", "a annulé un défi LinguaKlar"),
+            // EVO-160 : lexique LinguaKlar et mots signalés.
+            Map.entry("learning.lexicon_word_added", "a ajouté un mot au lexique LinguaKlar"),
+            Map.entry("learning.lexicon_word_updated", "a modifié un mot du lexique LinguaKlar"),
+            Map.entry("learning.lexicon_word_hidden", "a masqué un mot du lexique LinguaKlar"),
+            Map.entry("learning.lexicon_word_restored", "a rétabli un mot du lexique LinguaKlar"),
+            Map.entry("learning.word_report_accepted", "a accepté un mot signalé"),
+            Map.entry("learning.word_report_refused", "a refusé un mot signalé"),
             // Suivi.
             Map.entry(MESSAGE_SENT, "a envoyé un message"),
             Map.entry(QUESTION_ASKED, "a posé une question sur le cours"),

@@ -19883,6 +19883,86 @@
         }
       }
     },
+    "/learning/games/rounds/{roundId}/word-reports": {
+      "get": {
+        "operationId": "getRoundWordReports",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameRoundIdPath"
+          }
+        ],
+        "summary": "Mots signalés de l’élève pour une manche, et signalements encore possibles aujourd’hui",
+        "description": "EVO-160 : pour la correction de fin (bouton « Ce mot existe » déjà utilisé). 404 « Manche introuvable. » pour la manche d’un autre.",
+        "responses": {
+          "200": {
+            "description": "Signalements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundWordReports"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "reportGameWord",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameRoundIdPath"
+          }
+        ],
+        "summary": "Signaler « ce mot existe » pour un mot refusé d’une manche terminée",
+        "description": "EVO-160 : Stadt, Land, Fluss et jeux de lettres ; le serveur vérifie, d’après la correction qu’il a enregistrée (jamais d’après l’interface), que le mot a bien été écrit et refusé dans cette manche terminée de l’élève, il y a 7 jours au plus. 409 « Ce mot n’a pas été refusé dans cette partie. », « Vous avez déjà signalé ce mot : l’équipe LinguaKlar le relit. », « Ce mot est déjà dans le lexique LinguaKlar : il compte dès votre prochaine partie. », « Vous avez signalé 10 mots aujourd’hui : revenez demain. », « Terminez d’abord la partie. » ; 404 manche ou case introuvable. Un mot signalé n’est jamais montré aux autres élèves avant d’être accepté ; l’équipe le voit dans « À traiter » (word_reports). Identité de l’élève et sens proposé effacés à la décision ; signalements effacés avec le compte.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Mot signalé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/learning/games/history": {
       "get": {
         "operationId": "getGameHistory",
@@ -20510,6 +20590,424 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/lexicon": {
+      "get": {
+        "operationId": "getLexicon",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LexiconLevelQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LexiconSourceQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LexiconStateQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LexiconThemeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LexiconTextQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LexiconOffsetQuery"
+          }
+        ],
+        "summary": "Lexique LinguaKlar d’un niveau, avec recherche et filtres",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que les quiz et les défis LinguaKlar ; supra et chef administrateur d’office) : 403 « Le lexique LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon. Mots des cours publiés (les formes que les cours donnent comprises), de l’équipe et des signalements acceptés ; aucune liste de mots extérieure.",
+        "responses": {
+          "200": {
+            "description": "Lexique",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLexiconPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/lexicon/words": {
+      "post": {
+        "operationId": "addLexiconWord",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Ajouter un mot de l’équipe au lexique",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que les quiz et les défis LinguaKlar ; supra et chef administrateur d’office) : 403 « Le lexique LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon. 409 si le mot (même article) est déjà dans les cours ou au lexique. Compte dans les jeux du niveau dès la partie suivante (jamais rétroactivement).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameLexiconWordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Mot ajouté",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLexiconEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/lexicon/words/{wordId}": {
+      "post": {
+        "operationId": "updateLexiconWord",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LexiconWordIdPath"
+          }
+        ],
+        "summary": "Modifier un mot de l’équipe ou d’un signalement accepté",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que les quiz et les défis LinguaKlar ; supra et chef administrateur d’office) : 403 « Le lexique LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon. 409 pour un mot des cours (réglé par /learning/lexicon/course-words).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameLexiconWordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mot modifié",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLexiconEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/lexicon/words/{wordId}/hide": {
+      "post": {
+        "operationId": "hideLexiconWord",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LexiconWordIdPath"
+          }
+        ],
+        "summary": "Masquer un mot du lexique (il ne compte plus dans les jeux)",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que les quiz et les défis LinguaKlar ; supra et chef administrateur d’office) : 403 « Le lexique LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mot masqué",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLexiconEntry"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/lexicon/words/{wordId}/restore": {
+      "post": {
+        "operationId": "restoreLexiconWord",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LexiconWordIdPath"
+          }
+        ],
+        "summary": "Rétablir un mot masqué",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que les quiz et les défis LinguaKlar ; supra et chef administrateur d’office) : 403 « Le lexique LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mot rétabli",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLexiconEntry"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/lexicon/course-words": {
+      "post": {
+        "operationId": "setLexiconCourseWord",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Régler un mot des cours : thèmes de Stadt, Land, Fluss, masqué ou actif",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que les quiz et les défis LinguaKlar ; supra et chef administrateur d’office) : 403 « Le lexique LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon. 404 si le mot n’est pas dans les cours publiés jusqu’à ce niveau.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameLexiconCourseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mot réglé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLexiconEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/lexicon/reports": {
+      "get": {
+        "operationId": "getWordReports",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Mots signalés « ce mot existe » à relire et décisions des 30 derniers jours",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que les quiz et les défis LinguaKlar ; supra et chef administrateur d’office) : 403 « Le lexique LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon. Signalements d’un même mot regroupés ; jamais le nom des élèves.",
+        "responses": {
+          "200": {
+            "description": "File des signalements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLexiconQueue"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/lexicon/reports/{reportId}/accept": {
+      "post": {
+        "operationId": "acceptWordReport",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WordReportIdPath"
+          }
+        ],
+        "summary": "Accepter un mot signalé (niveau, article, traduction, thèmes choisis par l’équipe)",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que les quiz et les défis LinguaKlar ; supra et chef administrateur d’office) : 403 « Le lexique LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon. Tous les signalements en attente du même mot sont décidés ; chaque élève qui l’a signalé reçoit un avis (game_word_accepted). Le mot compte pour tous dès la partie suivante ; scores, records et classements déjà enregistrés ne changent pas. 409 si le signalement est déjà décidé.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameLexiconWordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mot accepté",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLexiconDecision"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/lexicon/reports/{reportId}/refuse": {
+      "post": {
+        "operationId": "refuseWordReport",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WordReportIdPath"
+          }
+        ],
+        "summary": "Refuser un mot signalé, avec un motif de la liste courte",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que les quiz et les défis LinguaKlar ; supra et chef administrateur d’office) : 403 « Le lexique LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon. Tous les signalements en attente du même mot sont décidés ; chaque élève reçoit un avis avec le motif (game_word_refused). 409 si le signalement est déjà décidé.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameLexiconRefuseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mot refusé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLexiconDecision"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -23278,6 +23776,93 @@
         },
         "example": "7a3c1e5b-2d4f-4a6b-8c0d-1e2f3a4b5c6d",
         "description": "Manche d’un jeu (lot B)."
+      },
+      "LexiconWordIdPath": {
+        "name": "wordId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "0b1c2d3e-4f50-4a61-8b72-9c8d7e6f5a4b",
+        "description": "Mot du lexique LinguaKlar (EVO-160)."
+      },
+      "WordReportIdPath": {
+        "name": "reportId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "1c2d3e4f-5061-4b72-8c83-ad9e8f7a6b5c",
+        "description": "Mot signalé « ce mot existe » (EVO-160)."
+      },
+      "LexiconLevelQuery": {
+        "name": "level",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^[ABC][12]$",
+          "default": "A1"
+        }
+      },
+      "LexiconSourceQuery": {
+        "name": "source",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "course",
+            "team",
+            "report"
+          ]
+        }
+      },
+      "LexiconStateQuery": {
+        "name": "state",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "active",
+            "hidden"
+          ]
+        }
+      },
+      "LexiconThemeQuery": {
+        "name": "theme",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^([a-z]{2,20}|none)$"
+        },
+        "description": "Thème de Stadt, Land, Fluss, ou none (mots sans thème)."
+      },
+      "LexiconTextQuery": {
+        "name": "q",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": "Texte cherché dans le mot, le pluriel et les traductions (accents et majuscules ignorés)."
+      },
+      "LexiconOffsetQuery": {
+        "name": "offset",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999,
+          "default": 0
+        }
       },
       "ChallengeIdPath": {
         "name": "challengeId",
@@ -37432,7 +38017,8 @@
           "language_certificates",
           "certification_grading",
           "teacher_applications",
-          "school_requests"
+          "school_requests",
+          "word_reports"
         ]
       },
       "AttentionItem": {
@@ -37466,7 +38052,7 @@
             "description": "corrections : { copies, missions, oral } ; signups : { overdue } (demandes vérifiées sans décision depuis plus de 14 jours, facultatif) ; teacher_requests : { overdue } (demandes de suivi de plus de 5 jours, facultatif, 1.16.0) ; null ailleurs. ; tests : { feedback, reviews } (retours des testeurs et avis sur les modules à lire, administration, 1.17.0)."
           }
         },
-        "description": "EVO-102 (administration) : minors, élèves de moins de 15 ans sans suiveur accepté à moins de 7 jours de l’échéance (/espace/utilisateurs?onglet=mineurs) ; identity_checks, pièces d’identité des suiveurs à vérifier, pour l’administrateur qui a le droit identities.verify (/espace/utilisateurs?onglet=identites). EVO-106 (professeur) : school_invitations, invitations d’école reçues en attente (/espace/ecole). 1.37.0 (EVO-109 à EVO-111) : language_certificates, certificats de langue externes à vérifier, pour qui a le droit certificates.verify (/espace/utilisateurs?onglet=certificats) ; certification_grading, copies d’examen de passage qui attendent le correcteur indépendant (/espace/corrections?onglet=certification) ; teacher_applications, demandes « Devenir professeur », pour qui a le droit signups.decide (/espace/utilisateurs?onglet=demandes). EVO-146 (principal) : school_requests, demandes d’adhésion en attente dans l’école dont il est le principal (/espace/ecole?onglet=demandes)."
+        "description": "EVO-102 (administration) : minors, élèves de moins de 15 ans sans suiveur accepté à moins de 7 jours de l’échéance (/espace/utilisateurs?onglet=mineurs) ; identity_checks, pièces d’identité des suiveurs à vérifier, pour l’administrateur qui a le droit identities.verify (/espace/utilisateurs?onglet=identites). EVO-106 (professeur) : school_invitations, invitations d’école reçues en attente (/espace/ecole). 1.37.0 (EVO-109 à EVO-111) : language_certificates, certificats de langue externes à vérifier, pour qui a le droit certificates.verify (/espace/utilisateurs?onglet=certificats) ; certification_grading, copies d’examen de passage qui attendent le correcteur indépendant (/espace/corrections?onglet=certification) ; teacher_applications, demandes « Devenir professeur », pour qui a le droit signups.decide (/espace/utilisateurs?onglet=demandes). EVO-146 (principal) : school_requests, demandes d’adhésion en attente dans l’école dont il est le principal (/espace/ecole?onglet=demandes). EVO-160 (administrateur qui a le droit quizzes.linguaklar) : word_reports, mots signalés « ce mot existe » à relire, comptés par mot (/espace/quiz-linguaklar/lexique?onglet=signalements)."
       },
       "NotificationSummary": {
         "type": "object",
@@ -37528,7 +38114,7 @@
           "game",
           "meeting"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif) ; EVO-142 : teacher_certificate_exempted, teacher_certificate_exemption_revoked (professeur), teacher_title_pending (élève rattaché à un professeur sans titre), teacher_title_acquired (élèves actuels quand le titre est acquis). class_* (EVO-120) : class_added (nouveau membre d’une classe), class_level_changed (membres : niveau de la classe changé), class_archived (élèves) ; jamais à l’auteur, aucun avis à un retrait. game_* (lot B, EVO-121) : game_challenge_received (destinataires d’un défi), game_challenge_beaten (auteur), game_challenge_reminder (24 heures avant l’échéance), game_challenge_closed (auteur et participants). meeting_* (EVO-137) : meeting_proposed (autre partie), meeting_accepted (auteur de la proposition), meeting_withdrawn, meeting_paused, meeting_resumed, meeting_stopped, meeting_moved, meeting_cancelled (autre partie), meeting_reported et meeting_link (élève), meeting_reminder_day (la veille) et meeting_reminder_soon (15 minutes avant) : élève et professeur."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory ; reminder_streak depuis 1.20.0 : série de jours prévus tenus en jeu le soir). feedback_* depuis 1.31.0 : réponse de l’équipe à un avis (feedback_answered) et avis traité (feedback_handled). account_* (EVO-102), hors de cette liste et jamais masquable : account_minor_reminder (élève de moins de 15 ans sans suiveur et son référent), account_minor_deleted (référent), account_identity_verified, account_identity_refused, account_identity_expired (suiveur). school_* depuis 1.36.0 (EVO-106) : school_joined_with_teacher (élève entré avec son professeur), school_learners_attached (professeur et principal), school_referent_changed (élève confié au départ de son professeur ; avis groupé au nouveau professeur et au principal), school_learner_left (élève sorti par la fin de l’accompagnement : principal et ancien professeur), school_teacher_invitation et school_teacher_invitation_reminder (professeur invité, rappels à J+3 et J+7), school_teacher_invitation_expired, school_teacher_invitation_accepted, school_teacher_invitation_declined (principal), school_teacher_invited (administration qui gère les écoles : compte professeur ouvert par une invitation d’école), school_requests_reminder (principal : demandes d’adhésion en attente depuis 3 jours). certificate_* et teacher_* (1.37.0, EVO-108 à EVO-111), hors de cette liste et jamais masquables : certificate_issued (élève, avec courriel, et son référent), certificate_revoked (titulaire), teacher_certificate_required (professeur sans certificat qualifiant : à la création du compte puis J+7, J+14, J+21, J+27, J+29 du délai), teacher_certificate_expired, teacher_certificate_verified, teacher_certificate_refused (motif), teacher_application_approved, teacher_application_refused (motif) ; EVO-142 : teacher_certificate_exempted, teacher_certificate_exemption_revoked (professeur), teacher_title_pending (élève rattaché à un professeur sans titre), teacher_title_acquired (élèves actuels quand le titre est acquis). class_* (EVO-120) : class_added (nouveau membre d’une classe), class_level_changed (membres : niveau de la classe changé), class_archived (élèves) ; jamais à l’auteur, aucun avis à un retrait. game_* (lot B, EVO-121) : game_challenge_received (destinataires d’un défi), game_challenge_beaten (auteur), game_challenge_reminder (24 heures avant l’échéance), game_challenge_closed (auteur et participants) ; EVO-160 : game_word_accepted et game_word_refused (élèves qui avaient signalé le mot « ce mot existe » : décision de l’équipe). meeting_* (EVO-137) : meeting_proposed (autre partie), meeting_accepted (auteur de la proposition), meeting_withdrawn, meeting_paused, meeting_resumed, meeting_stopped, meeting_moved, meeting_cancelled (autre partie), meeting_reported et meeting_link (élève), meeting_reminder_day (la veille) et meeting_reminder_soon (15 minutes avant) : élève et professeur."
       },
       "Notification": {
         "type": "object",
@@ -55977,7 +56563,10 @@
               "verbs",
               "categories",
               "conjugation",
-              "declension"
+              "declension",
+              "letters",
+              "longest",
+              "anagrams"
             ]
           },
           "opponentId": {
@@ -56176,7 +56765,10 @@
               "verbs",
               "categories",
               "conjugation",
-              "declension"
+              "declension",
+              "letters",
+              "longest",
+              "anagrams"
             ]
           },
           "raceSeconds": {
@@ -56290,7 +56882,10 @@
               "verbs",
               "categories",
               "conjugation",
-              "declension"
+              "declension",
+              "letters",
+              "longest",
+              "anagrams"
             ]
           },
           "raceSeconds": {
@@ -56428,7 +57023,10 @@
               "verbs",
               "categories",
               "conjugation",
-              "declension"
+              "declension",
+              "letters",
+              "longest",
+              "anagrams"
             ]
           },
           "kind": {
@@ -56720,9 +57318,12 @@
           "verbs",
           "categories",
           "conjugation",
-          "declension"
+          "declension",
+          "letters",
+          "longest",
+          "anagrams"
         ],
-        "description": "Jeux notés (lot B) : match (Associer, ancien « Paires » d’EVO-068), typing (Écrire le mot), listening (Écoute), speed (Contre-la-montre, 60 s), memory (Paires, mémoire), articles (Der, die, das chrono, 60 s), sentence (Phrase en désordre), mystery (Mot mystère du jour), et les jeux de classement (EVO-158) : genders (Genre avancé), plurals (Pluriels), cases (Prépositions et cas), verbs (Verbes), et les jeux de grille (EVO-159) : categories (Stadt, Land, Fluss, 120 s), conjugation (Conjugaison), declension (Déclinaison). Les cartes classiques n’ont ni score ni classement."
+        "description": "Jeux notés (lot B) : match (Associer, ancien « Paires » d’EVO-068), typing (Écrire le mot), listening (Écoute), speed (Contre-la-montre, 60 s), memory (Paires, mémoire), articles (Der, die, das chrono, 60 s), sentence (Phrase en désordre), mystery (Mot mystère du jour), et les jeux de classement (EVO-158) : genders (Genre avancé), plurals (Pluriels), cases (Prépositions et cas), verbs (Verbes), et les jeux de grille (EVO-159) : categories (Stadt, Land, Fluss, 120 s), conjugation (Conjugaison), declension (Déclinaison), et les jeux de lettres (EVO-160) : letters (Moisson de mots, 120 s), longest (Mot-fleuve, 40 s par tirage), anagrams (Lettres mêlées). Les cartes classiques n’ont ni score ni classement."
       },
       "PlayedGameId": {
         "type": "string",
@@ -56742,6 +57343,9 @@
           "categories",
           "conjugation",
           "declension",
+          "letters",
+          "longest",
+          "anagrams",
           "quiz"
         ],
         "description": "Jeu d’une manche jouée : les jeux notés, et quiz (quiz court d’un défi LinguaKlar, EVO-161 : jamais une manche seule, ni record, ni historique, ni classement de jeu)."
@@ -56762,7 +57366,10 @@
           "verbs",
           "categories",
           "conjugation",
-          "declension"
+          "declension",
+          "letters",
+          "longest",
+          "anagrams"
         ],
         "description": "Jeux qui s’ouvrent par une manche."
       },
@@ -56996,7 +57603,7 @@
           "tokens",
           "options"
         ],
-        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements). Quiz d’un défi (EVO-161) : word est l’énoncé, options les réponses proposées (jamais le corrigé) ; null pour les autres jeux. Jeux de classement (EVO-158) : word est le mot, la préposition, le groupe ou le verbe à ranger, options les cases (2 à 8, jamais la bonne), article seulement pour Pluriels (le genre est servi avec le singulier), kind et context selon la question. Jeux de grille (EVO-159) : Stadt, Land, Fluss : un élément par colonne, word est le libellé allemand du thème (« Essen »), translation et translationEn sa traduction, kind l’identifiant du thème, context la lettre tirée (la même pour toutes les colonnes) ; jamais les mots acceptés. Tableaux : word est le titre (verbe, nom, déterminant), kind le type de tableau, context le temps, le cas ou l’article, grid les cases sans leurs réponses.",
+        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements). Quiz d’un défi (EVO-161) : word est l’énoncé, options les réponses proposées (jamais le corrigé) ; null pour les autres jeux. Jeux de classement (EVO-158) : word est le mot, la préposition, le groupe ou le verbe à ranger, options les cases (2 à 8, jamais la bonne), article seulement pour Pluriels (le genre est servi avec le singulier), kind et context selon la question. Jeux de grille (EVO-159) : Stadt, Land, Fluss : un élément par colonne, word est le libellé allemand du thème (« Essen »), translation et translationEn sa traduction, kind l’identifiant du thème, context la lettre tirée (la même pour toutes les colonnes) ; jamais les mots acceptés. Tableaux : word est le titre (verbe, nom, déterminant), kind le type de tableau, context le temps, le cas ou l’article, grid les cases sans leurs réponses. Jeux de lettres (EVO-160) : context porte les lettres du tirage, mêlées (minuscules ; ä, ö, ü et ß sont des lettres à part entière) ; Lettres mêlées : article, translation, translationEn et kind (nature du mot : noun, verb, adjective…) servent d’indice ; jamais le mot attendu ni la liste des mots acceptés.",
         "properties": {
           "id": {
             "type": "string"
@@ -57109,6 +57716,14 @@
           "grid": {
             "description": "Tableaux des jeux de grille (EVO-159), absent sinon : colonnes, lignes et cases ; les réponses ne sont servies que pour les cases données.",
             "$ref": "#/components/schemas/GameGrid"
+          },
+          "goal": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Jeux de lettres (EVO-160), absent sinon : Moisson de mots, nombre de mots du lexique LinguaKlar qui se forment avec le tirage ; Mot-fleuve, nombre de lettres du plus long mot possible. Jamais les mots eux-mêmes."
           }
         }
       },
@@ -57166,7 +57781,7 @@
                 "type": "null"
               }
             ],
-            "description": "Temps de la manche : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss (EVO-159), null sinon."
+            "description": "Temps de la manche : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss (EVO-159) et Moisson de mots (EVO-160), null sinon."
           },
           "questionSeconds": {
             "oneOf": [
@@ -57401,9 +58016,21 @@
             "items": {
               "$ref": "#/components/schemas/GameCellCheck"
             }
+          },
+          "words": {
+            "type": "array",
+            "maxItems": 80,
+            "items": {
+              "$ref": "#/components/schemas/LetterProposal"
+            },
+            "description": "Jeux de lettres (EVO-160), absent sinon : mots proposés, dans l’ordre."
+          },
+          "reportable": {
+            "type": "boolean",
+            "description": "EVO-160, absent sinon : un mot refusé de cet élément peut être signalé (bouton « Ce mot existe »)."
           }
         },
-        "description": "Correction d’un élément ; expected : la bonne réponse (jamais pour Paires ni pour une phrase réussie). Jeux de grille (EVO-159), champs écrits seulement quand ils servent : Stadt, Land, Fluss : given (mot écrit dans la colonne), expected (mot du cours le plus proche d’un mot refusé), note (remarque : article, « presque », lettre), points (10 par mot accepté) et answers (réponses possibles de la colonne) ; tableaux : points (10 par case juste) et cells (correction de chaque case, expected null)."
+        "description": "Correction d’un élément ; expected : la bonne réponse (jamais pour Paires ni pour une phrase réussie). Jeux de grille (EVO-159), champs écrits seulement quand ils servent : Stadt, Land, Fluss : given (mot écrit dans la colonne), expected (mot du cours le plus proche d’un mot refusé), note (remarque : article, « presque », lettre), points (10 par mot accepté) et answers (réponses possibles de la colonne) ; tableaux : points (10 par case juste) et cells (correction de chaque case, expected null). Jeux de lettres (EVO-160) : expected (plus long mot possible, avec son article), given (Mot-fleuve, Lettres mêlées : mot retenu), points, answers (tous les mots acceptés du tirage, dans l’ordre : base, forme de cours d’origine ; found, trouvé ; points), words (mots proposés, tels qu’écrits, avec leur verdict) ; reportable : un mot refusé de cet élément peut être signalé « ce mot existe ». Stadt, Land, Fluss : reportable vaut vrai pour un mot écrit refusé (inconnu ou presque)."
       },
       "GameChallengeOutcome": {
         "type": "object",
@@ -57567,9 +58194,17 @@
               "maxLength": 40
             },
             "description": "Tableau d’un jeu de grille (EVO-159) : identifiant de case → texte écrit (40 cases et 40 caractères au plus, 400 sinon) ; une case absente ou vide compte comme fausse."
+          },
+          "word": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120,
+            "description": "Jeux de lettres (EVO-160) : mot proposé, article facultatif, majuscules ignorées ; ae, oe, ue et ss valent ä, ö, ü et ß quand le tirage a la lettre."
           }
         },
-        "description": "Phrase en désordre : itemId et order ; question du quiz d’un défi (EVO-161) : itemId et choice (null : temps écoulé), une seule réponse par question. Tableau d’un jeu de grille (EVO-159) : itemId et cells, corrigé une fois pour toutes (409 « Ce tableau est déjà corrigé. »)."
+        "description": "Phrase en désordre : itemId et order ; question du quiz d’un défi (EVO-161) : itemId et choice (null : temps écoulé), une seule réponse par question. Tableau d’un jeu de grille (EVO-159) : itemId et cells, corrigé une fois pour toutes (409 « Ce tableau est déjà corrigé. »). Jeux de lettres (EVO-160) : itemId et word (mot proposé ; null pour passer, ou temps écoulé du tirage). Moisson de mots : autant de mots que voulu en 120 s (80 propositions gardées au plus, 409 « Le temps est écoulé. » ensuite) ; Mot-fleuve : un mot par tirage ; Lettres mêlées : deux essais."
       },
       "SentenceCheck": {
         "type": "object",
@@ -57634,8 +58269,13 @@
               "$ref": "#/components/schemas/GameCellCheck"
             },
             "description": "Tableau d’un jeu de grille (EVO-159), absent sinon : correction de chaque case, dans l’ordre du tableau ; correct vaut vrai si toutes les cases sont justes."
+          },
+          "word": {
+            "description": "Jeux de lettres (EVO-160), absent sinon : verdict du mot proposé.",
+            "$ref": "#/components/schemas/LetterProposal"
           }
-        }
+        },
+        "description": "Jeux de lettres (EVO-160) : word (verdict du mot proposé) ; correct, attemptsLeft (tirage encore ouvert : 0 une fois clos) et solution (Mot-fleuve et Lettres mêlées, une fois le tirage clos : le mot attendu avec son article)."
       },
       "PlayedRound": {
         "type": "object",
@@ -59662,9 +60302,12 @@
           "verbs",
           "categories",
           "conjugation",
-          "declension"
+          "declension",
+          "letters",
+          "longest",
+          "anagrams"
         ],
-        "description": "Jeu d’un défi : quiz court (questions de la banque publiée du niveau et de ses cours, 20 s chacune) ou un des jeux à manche (les sept d’EVO-157 et les quatre jeux de classement d’EVO-158 et les trois jeux de grille d’EVO-159), tiré du réservoir du cours publié du niveau. Jamais le Mot mystère."
+        "description": "Jeu d’un défi : quiz court (questions de la banque publiée du niveau et de ses cours, 20 s chacune) ou un des jeux à manche (les sept d’EVO-157 et les quatre jeux de classement d’EVO-158 et les trois jeux de grille d’EVO-159 et les trois jeux de lettres d’EVO-160), tiré du réservoir du cours publié du niveau. Jamais le Mot mystère."
       },
       "DailyLength": {
         "type": "string",
@@ -60578,7 +61221,7 @@
         "required": [
           "text"
         ],
-        "description": "Réponse possible d’une colonne de Stadt, Land, Fluss (EVO-159), montrée à la fin : mot du cours avec son article (« die Kartoffel ») et sa traduction.",
+        "description": "Réponse possible d’une colonne de Stadt, Land, Fluss (EVO-159), montrée à la fin : mot du cours avec son article (« die Kartoffel ») et sa traduction. Jeux de lettres (EVO-160) : base (mot du cours dont la forme vient : « die Kartoffel » pour « Kartoffeln »), points (points du mot), found (vrai si l’élève l’a trouvé) ; absents sinon. Le lexique LinguaKlar (cours, équipe, signalements acceptés) donne aussi des réponses possibles.",
         "properties": {
           "text": {
             "type": "string"
@@ -60588,6 +61231,796 @@
           },
           "translationEn": {
             "type": "string"
+          },
+          "base": {
+            "type": "string",
+            "description": "Jeux de lettres (EVO-160) : mot dont cette forme vient (pluriel, forme de verbe des cours)."
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jeux de lettres (EVO-160) : points du mot."
+          },
+          "found": {
+            "type": "boolean",
+            "description": "Jeux de lettres (EVO-160) : présent et vrai si l’élève l’a trouvé."
+          }
+        }
+      },
+      "LetterProposal": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "description": "Mot proposé à un jeu de lettres (EVO-160), jugé par le serveur (une seule fonction de validation) : status accepted (mot du lexique LinguaKlar), found (déjà trouvé dans ce tirage : ni gardé ni compté), empty, short (moins de 3 lettres), letters (ne se forme pas avec les lettres du tirage ; Lettres mêlées : toutes les lettres, une fois chacune), unknown (se forme, mais absent du lexique : se signale), pass (tirage passé).",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Mot tel qu’écrit (absent pour pass)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "found",
+              "empty",
+              "short",
+              "letters",
+              "unknown",
+              "pass"
+            ]
+          },
+          "word": {
+            "type": "string",
+            "description": "Mot reconnu, avec son article (« die Tafel »), pour accepted et found."
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Moisson de mots : 10 (3 lettres) à 100 (9 lettres et plus) ; Mot-fleuve : 10 par lettre, 30 de plus pour le plus long possible ; Lettres mêlées : 20 au premier essai, 10 au second."
+          },
+          "note": {
+            "type": "string",
+            "description": "Remarque courte (« Attention à l’article : die Tafel. »)."
+          },
+          "reportable": {
+            "type": "boolean",
+            "description": "Présent et vrai pour un mot refusé qui peut être signalé « ce mot existe » à la fin."
+          }
+        }
+      },
+      "WordReportRequest": {
+        "type": "object",
+        "required": [
+          "itemId",
+          "word"
+        ],
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Élément de la manche (colonne de Stadt, Land, Fluss, tirage d’un jeu de lettres)."
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Mot refusé, tel qu’écrit (article facultatif)."
+          },
+          "meaning": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 140,
+            "description": "Sens proposé, facultatif (une phrase courte), lu par l’équipe seulement ; effacé à la décision."
+          }
+        }
+      },
+      "WordReport": {
+        "type": "object",
+        "required": [
+          "id",
+          "itemId",
+          "word",
+          "status",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "word": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "refused"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Mot signalé « ce mot existe » par l’élève (EVO-160)."
+      },
+      "RoundWordReports": {
+        "type": "object",
+        "required": [
+          "reports",
+          "left"
+        ],
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordReport"
+            },
+            "description": "Signalements en attente de l’élève pour cette manche."
+          },
+          "left": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Signalements encore possibles aujourd’hui (10 par jour, heure de Paris)."
+          }
+        }
+      },
+      "GameLexiconEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "word",
+          "article",
+          "plural",
+          "partOfSpeech",
+          "translation",
+          "translationEn",
+          "levelCode",
+          "source",
+          "state",
+          "themes",
+          "forms",
+          "updatedAt"
+        ],
+        "description": "Mot du lexique LinguaKlar (EVO-160) vu par l’équipe : source course (mot des cours publiés du niveau et des niveaux d’avant, formes données par les cours comprises), team (ajouté par l’équipe), report (signalement accepté) ; state active ou hidden (masqué : ne compte plus dans les jeux). id : null pour un mot des cours jamais réglé.",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string",
+            "description": "Identité du mot (mot et article), stable."
+          },
+          "word": {
+            "type": "string"
+          },
+          "article": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "der",
+              "die",
+              "das",
+              null
+            ]
+          },
+          "plural": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partOfSpeech": {
+            "type": "string",
+            "enum": [
+              "noun",
+              "verb",
+              "expression",
+              "adverb",
+              "adjective",
+              "preposition",
+              "number",
+              "pronoun",
+              "other",
+              "conjunction"
+            ]
+          },
+          "translation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "translationEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "course",
+              "team",
+              "report"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "hidden"
+            ]
+          },
+          "themes": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z]{2,20}$",
+              "description": "Thème de Stadt, Land, Fluss (liste fermée : food, home, city, travel, people, body, clothes, school, time, nature, leisure, work, shopping, papers, media, environment, society, culture, science, relations)."
+            }
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Formes acceptées dans les jeux : le mot, et les formes que les cours donnent (pluriel, formes de verbe) ; jamais une forme construite."
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "GameLexiconLevel": {
+        "type": "object",
+        "required": [
+          "levelCode",
+          "published",
+          "added",
+          "hidden",
+          "reports"
+        ],
+        "properties": {
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "published": {
+            "type": "boolean",
+            "description": "Un cours publié existe pour ce niveau."
+          },
+          "added": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Mots actifs de l’équipe et des signalements."
+          },
+          "hidden": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Mots masqués."
+          },
+          "reports": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Mots signalés en attente."
+          }
+        }
+      },
+      "GameLexiconTheme": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "labelFr",
+          "labelEn"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "description": "Nom allemand de la colonne."
+          },
+          "labelFr": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
+          }
+        }
+      },
+      "GameLexiconReason": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "not_a_word",
+              "spelling",
+              "level",
+              "column",
+              "proper_noun",
+              "inappropriate"
+            ]
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "GameLexiconPage": {
+        "type": "object",
+        "required": [
+          "levels",
+          "levelCode",
+          "total",
+          "offset",
+          "limit",
+          "words",
+          "themes",
+          "reasons",
+          "pendingReports"
+        ],
+        "description": "Lexique LinguaKlar d’un niveau (EVO-160) : mots qui entrent au niveau (cours du niveau, équipe, signalements acceptés ; les niveaux d’avant comptent aussi dans les jeux), filtrés, triés par mot, 100 par page.",
+        "properties": {
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameLexiconLevel"
+            }
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "words": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/GameLexiconEntry"
+            }
+          },
+          "themes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameLexiconTheme"
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameLexiconReason"
+            }
+          },
+          "pendingReports": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Mots signalés en attente, tous niveaux."
+          }
+        }
+      },
+      "GameLexiconWordRequest": {
+        "type": "object",
+        "required": [
+          "levelCode",
+          "word",
+          "translation"
+        ],
+        "description": "Mot écrit par l’équipe (ajout, modification, acceptation d’un signalement) : des lettres seulement (60 au plus), sans article ; article pour un nom seulement ; thèmes de Stadt, Land, Fluss (6 au plus) pour un nom avec son article. Aucune liste extérieure : chaque mot est écrit et vérifié par l’équipe.",
+        "properties": {
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "article": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "der",
+              "die",
+              "das",
+              null
+            ]
+          },
+          "plural": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          },
+          "partOfSpeech": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "noun",
+              "verb",
+              "expression",
+              "adverb",
+              "adjective",
+              "preposition",
+              "number",
+              "pronoun",
+              "other",
+              "conjunction",
+              null
+            ],
+            "description": "noun par défaut avec un article, other sinon."
+          },
+          "translation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "translationEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120
+          },
+          "themes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z]{2,20}$",
+              "description": "Thème de Stadt, Land, Fluss (liste fermée : food, home, city, travel, people, body, clothes, school, time, nature, leisure, work, shopping, papers, media, environment, society, culture, science, relations)."
+            }
+          }
+        }
+      },
+      "GameLexiconCourseRequest": {
+        "type": "object",
+        "required": [
+          "levelCode",
+          "word"
+        ],
+        "description": "Réglage d’un mot des cours (EVO-160) : thèmes de Stadt, Land, Fluss (null : inchangés) et état (masqué : ne compte plus dans les jeux).",
+        "properties": {
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "article": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "der",
+              "die",
+              "das",
+              null
+            ]
+          },
+          "themes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z]{2,20}$",
+              "description": "Thème de Stadt, Land, Fluss (liste fermée : food, home, city, travel, people, body, clothes, school, time, nature, leisure, work, shopping, papers, media, environment, society, culture, science, relations)."
+            }
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "active",
+              "hidden",
+              null
+            ]
+          }
+        }
+      },
+      "GameLexiconReportGroup": {
+        "type": "object",
+        "required": [
+          "id",
+          "word",
+          "levelCode",
+          "learners",
+          "games",
+          "themes",
+          "letters",
+          "meanings",
+          "firstAt",
+          "lastAt",
+          "known"
+        ],
+        "description": "Mot signalé en attente (EVO-160) : signalements d’un même mot regroupés ; id du plus ancien (décision pour tous) ; jamais le nom des élèves.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "word": {
+            "type": "string"
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "learners": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "categories",
+                "letters",
+                "longest",
+                "anagrams"
+              ]
+            }
+          },
+          "themes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z]{2,20}$",
+              "description": "Thème de Stadt, Land, Fluss (liste fermée : food, home, city, travel, people, body, clothes, school, time, nature, leisure, work, shopping, papers, media, environment, society, culture, science, relations)."
+            },
+            "description": "Colonnes de Stadt, Land, Fluss où le mot a été écrit."
+          },
+          "letters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Lettres de Stadt, Land, Fluss."
+          },
+          "meanings": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "maxLength": 140
+            },
+            "description": "Sens proposés par les élèves (5 au plus)."
+          },
+          "firstAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "known": {
+            "description": "Mot déjà au lexique (masqué, ou dans un autre thème), null sinon.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GameLexiconEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GameLexiconDecided": {
+        "type": "object",
+        "required": [
+          "id",
+          "word",
+          "status",
+          "reason",
+          "levelCode",
+          "game",
+          "decidedAt"
+        ],
+        "description": "Signalement décidé des 30 derniers jours, sans élève.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "word": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "refused"
+            ]
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_a_word",
+                  "spelling",
+                  "level",
+                  "column",
+                  "proper_noun",
+                  "inappropriate"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "categories",
+              "letters",
+              "longest",
+              "anagrams"
+            ]
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "GameLexiconQueue": {
+        "type": "object",
+        "required": [
+          "pending",
+          "decided",
+          "reasons",
+          "themes"
+        ],
+        "properties": {
+          "pending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameLexiconReportGroup"
+            },
+            "description": "Les plus anciens d’abord."
+          },
+          "decided": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "$ref": "#/components/schemas/GameLexiconDecided"
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameLexiconReason"
+            }
+          },
+          "themes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameLexiconTheme"
+            }
+          }
+        }
+      },
+      "GameLexiconRefuseRequest": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "not_a_word",
+              "spelling",
+              "level",
+              "column",
+              "proper_noun",
+              "inappropriate"
+            ]
+          }
+        }
+      },
+      "GameLexiconDecision": {
+        "type": "object",
+        "required": [
+          "status",
+          "reports",
+          "word"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "refused"
+            ]
+          },
+          "reports": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Signalements décidés (tous ceux du mot)."
+          },
+          "word": {
+            "description": "Mot du lexique d’une acceptation, null pour un refus.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GameLexiconEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },

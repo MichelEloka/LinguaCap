@@ -259,4 +259,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON learning.daily_challenges, learning.dail
 -- learning.game_rounds, game_bests, challenges, live_matches et daily_challenges : aucune table nouvelle, droits existants.
 -- EVO-159 (20270120000100) : jeux de grille (categories, conjugation, declension) dans les mêmes contraintes du jeu :
 -- aucune table nouvelle, droits existants.
+-- EVO-160 (20270121000100) : lexique LinguaKlar (mots de l'équipe et des signalements acceptés, mots des cours masqués
+-- ou complétés de thèmes) et signalements « ce mot existe » (anonymes à la décision, effacés après 90 jours ; en attente :
+-- effacement E) ; limite quotidienne des signalements (effacée après deux jours et avec le compte, E) ; jeux de lettres
+-- (letters, longest, anagrams) dans les contraintes du jeu, sujet lexicon des événements : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.lexicon_words, learning.word_reports, learning.word_report_days TO lingua_learning;
 COMMIT;

@@ -25,7 +25,7 @@ import { LengthChoice } from '../live-quiz/LivePulse';
 import './games.css';
 
 const ROUND_GAMES: RoundGameId[] = ['memory', 'articles', 'sentence', 'match', 'typing', 'listening', 'speed', 'genders', 'plurals', 'cases',
-  'verbs', 'categories', 'conjugation', 'declension'];
+  'verbs', 'categories', 'conjugation', 'declension', 'letters', 'longest', 'anagrams'];
 /** Jeux qui se jouent en direct contre un camarade (EVO-154) : tous, sauf le mot mystère du jour (même mot pour tous). */
 export const LIVE_GAMES: DialogGame[] = ['quiz', ...ROUND_GAMES];
 const DAYS = Array.from({ length: 14 }, (_, index) => index + 1);

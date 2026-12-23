@@ -27,6 +27,7 @@ import {
 import type { LiveGrid, LiveGridMark } from '../../integration/live-race';
 import { errorText } from '../exchanges/common';
 import { GermanKeys } from '../pilot/german-keys';
+import { WordReportButton, WordReports } from './WordReport';
 import '../pilot/study-exercise.css';
 import './games.css';
 import './grid.css';
@@ -465,10 +466,17 @@ const folded = (text: string) => {
   return word.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
 };
 
-export function GridCorrections({ round, result }: { round: GameRound | null; result: GameResult }) {
+/** `token` : correction d'une partie de l'élève, où un mot refusé de Stadt, Land, Fluss peut se signaler (EVO-160). */
+export function GridCorrections({ token, round, result }: { token?: string; round: GameRound | null; result: GameResult }) {
   if (!round) return null;
   const details = new Map(result.details.map((detail) => [detail.itemId, detail]));
-  if (result.game === 'categories') return <CategoryCorrections round={round} details={details} />;
+  if (result.game === 'categories') {
+    return (
+      <WordReports token={token} roundId={result.roundId} enabled={result.details.some((detail) => detail.reportable)}>
+        <CategoryCorrections round={round} details={details} />
+      </WordReports>
+    );
+  }
   return <TableCorrections round={round} details={details} />;
 }
 
@@ -502,6 +510,7 @@ function CategoryCorrections({ round, details }: { round: GameRound; details: Ma
                 {given ? <span lang="de" translate="no">{given}</span> : <span>Pas de mot</span>}
               </p>
               {detail?.note && <p className="gm-slf-fix-note">{ruleLine(detail.note)}</p>}
+              {detail?.reportable && given && <WordReportButton itemId={column.id} word={given} />}
               {answers.length > 0 ? (
                 <>
                   <p className="gm-slf-fix-label">{answers.length > 1 ? 'Réponses possibles' : 'Réponse possible'}</p>
@@ -516,7 +525,7 @@ function CategoryCorrections({ round, details }: { round: GameRound; details: Ma
                     })}
                   </ul>
                 </>
-              ) : <p className="gm-muted">Aucun mot des cours dans cette colonne pour cette lettre.</p>}
+              ) : <p className="gm-muted">Aucun mot du lexique LinguaKlar dans cette colonne pour cette lettre.</p>}
             </li>
           );
         })}

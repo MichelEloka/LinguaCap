@@ -2895,6 +2895,72 @@
       "expected": "Le réservoir du niveau porte la date de la publication et compte les mots, noms et phrases de la nouvelle version ; les défis déjà tirés gardent leurs éléments."
     },
     {
+      "id": "admin.quiz-linguaklar.lexique-parcourir",
+      "area": "quiz-linguaklar",
+      "title": "Parcourir le lexique des jeux, masquer et rétablir un mot",
+      "where": "/espace/quiz-linguaklar/lexique",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Dans « Quiz LinguaKlar », cliquer « Lexique des jeux ».",
+        "Choisir le niveau A2, chercher un mot, puis filtrer par source (« Cours », « Équipe », « Signalement »), par thème de Stadt, Land, Fluss et par état.",
+        "Masquer un mot des cours, puis le rétablir ; régler les thèmes d’un nom des cours (« Thèmes »).",
+        "Jouer une partie d’un jeu de lettres de ce niveau avec un élève pendant que le mot est masqué."
+      ],
+      "expected": "La liste montre les mots qui entrent à ce niveau, avec l’article, la nature, les traductions, la source et l’état ; la recherche trouve aussi le pluriel et la traduction. Un mot masqué est barré avec « Masqué » et ne compte plus dans les jeux dès la partie suivante ; rétabli, il compte de nouveau. Les thèmes d’un nom le font compter dans ces colonnes de Stadt, Land, Fluss. Aucune liste de mots extérieure : seulement les cours publiés, l’équipe et les signalements acceptés."
+    },
+    {
+      "id": "admin.quiz-linguaklar.lexique-ajouter",
+      "area": "quiz-linguaklar",
+      "title": "Ajouter et modifier un mot du lexique",
+      "where": "/espace/quiz-linguaklar/lexique",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Cliquer « Ajouter un mot » ; essayer d’enregistrer sans rien remplir, puis avec « der Igel » écrit avec l’article.",
+        "Ajouter un nom (niveau A1, article, pluriel, traduction française, anglaise, deux colonnes de Stadt, Land, Fluss), puis un verbe.",
+        "Modifier ce nom (« Modifier »), puis essayer d’ajouter un mot qui est déjà dans les cours."
+      ],
+      "expected": "Le panneau latéral signale chaque champ à corriger (mot sans article, article du nom, traduction française obligatoire, 6 thèmes au plus) ; les thèmes et l’article ne vont qu’aux noms. Le mot ajouté porte la source « Équipe » et compte dès la prochaine partie, jamais pour les scores déjà enregistrés. Un mot déjà dans les cours est refusé avec son niveau. Le journal garde chaque ajout, modification, masquage et rétablissement (jamais ceux du supra administrateur)."
+    },
+    {
+      "id": "admin.quiz-linguaklar.lexique-signalements",
+      "area": "quiz-linguaklar",
+      "title": "Relire les mots signalés : accepter ou refuser",
+      "where": "/espace/quiz-linguaklar/lexique?onglet=signalements",
+      "condition": "Administrateur avec le droit « Quiz LinguaKlar » ; deux élèves ayant signalé des mots",
+      "steps": [
+        "Regarder la cloche : « À traiter » montre les mots signalés en attente.",
+        "Ouvrir l’onglet « Signalements » ; accepter un mot en choisissant son niveau, son article, sa traduction et ses thèmes.",
+        "Refuser un autre mot avec un motif (« Mauvaise orthographe », « Nom propre »…).",
+        "Se connecter avec les élèves qui ont signalé ces mots."
+      ],
+      "expected": "Chaque signalement montre le mot, le jeu, le niveau, le nombre d’élèves et le sens proposé. Le mot accepté rejoint le lexique du niveau choisi (source « Signalement », sans aucun lien avec les élèves) et compte pour les parties suivantes de tous, sans changer les scores, records ou classements déjà enregistrés. Chaque élève reçoit l’avis de la décision (vignette et notification), avec le motif en cas de refus. Les décisions des 30 derniers jours restent listées ; « À traiter » se vide."
+    },
+    {
+      "id": "admin.quiz-linguaklar.lexique-droit",
+      "area": "quiz-linguaklar",
+      "title": "Lexique des jeux réservé au droit « Quiz LinguaKlar »",
+      "where": "/espace/quiz-linguaklar/lexique",
+      "condition": "administrateur sans le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Ouvrir l’adresse du lexique directement.",
+        "Regarder la cloche après un nouveau signalement d’élève."
+      ],
+      "expected": "La page n’est pas accessible et la cloche ne montre pas les mots signalés ; un administrateur à qui l’on donne le droit les voit à sa prochaine connexion."
+    },
+    {
+      "id": "admin.quiz-linguaklar.defi-lettres",
+      "area": "quiz-linguaklar",
+      "title": "Envoyer un défi d’un jeu de lettres",
+      "where": "/espace/quiz-linguaklar/defis",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Dans « Envoyer un défi », cocher un niveau, choisir « Moisson de mots », puis cliquer « Voir le tirage ».",
+        "Recommencer avec « Mot-fleuve » et « Lettres mêlées », longueur « Court », puis envoyer un des défis.",
+        "Se connecter avec un élève de ce niveau."
+      ],
+      "expected": "Le tirage montre les lettres et le plus long mot possible avec le nombre de mots (« Le plus long : … · N mots possibles »), ou les mots mêlés avec leur traduction. L’élève reçoit l’avis « Défi LinguaKlar : Moisson de mots » et joue exactement les tirages envoyés."
+    },
+    {
       "id": "admin.telephone.barre-du-bas",
       "area": "telephone",
       "title": "Naviguer avec la barre du bas",

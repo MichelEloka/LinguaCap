@@ -19,6 +19,7 @@ import org.linguacap.common.HttpError;
  * Élève : propositions de son professeur à accepter (pending_learner) sur son parcours en cours ; professeur référent :
  * propositions de ses élèves (pending_teacher) ; administration : celles des élèves sans professeur référent (Q3 : pas
  * les contrats des professeurs) ; autres comptes : 0. Même règle que GET /learning/contracts/pending, sans les détails.
+ * EVO-160 : administrateur qui a le droit « Quiz LinguaKlar » : mots signalés « ce mot existe » à relire.
  */
 @Path("/v1/internal/learning/attention")
 @Produces(MediaType.APPLICATION_JSON)
@@ -31,15 +32,21 @@ public class AttentionResource {
     @Inject ContractStore store;
     @Inject AgroalDataSource dataSource;
 
+    @Inject LexiconService lexicon;
+
     @GET
     public Attention attention() {
         UUID callerId = actor.id();
         String role = access.role(callerId);
         return switch (role) {
-            case "learner" -> new Attention(awaitingLearner(callerId));
-            case "teacher", "admin" -> new Attention(store.pendingForTeacher(
-                    contracts.educatorScope(callerId, role, true).learnerIds()).size());
-            default -> new Attention(0);
+            case "learner" -> new Attention(awaitingLearner(callerId), null);
+            case "teacher" -> new Attention(store.pendingForTeacher(
+                    contracts.educatorScope(callerId, role, true).learnerIds()).size(), null);
+            // EVO-160 : mots signalés « ce mot existe » à relire, pour qui a le droit « Quiz LinguaKlar ».
+            case "admin" -> new Attention(store.pendingForTeacher(
+                    contracts.educatorScope(callerId, role, true).learnerIds()).size(),
+                    lexicon.reviews(callerId) ? lexicon.pendingWords() : null);
+            default -> new Attention(0, null);
         };
     }
 
@@ -61,6 +68,11 @@ public class AttentionResource {
         }
     }
 
-    /** contractsToDecide : contrats qui attendent la décision de l'appelant. */
-    public record Attention(int contractsToDecide) {}
+    /**
+     * contractsToDecide : contrats qui attendent la décision de l'appelant ; wordReports (EVO-160) : mots signalés « ce
+     * mot existe » en attente (mots différents), écrit seulement pour un administrateur qui a le droit « Quiz LinguaKlar ».
+     */
+    public record Attention(int contractsToDecide,
+                            @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                            Integer wordReports) {}
 }

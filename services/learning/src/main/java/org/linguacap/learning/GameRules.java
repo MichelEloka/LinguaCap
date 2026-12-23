@@ -64,13 +64,20 @@ final class GameRules {
     static final String CATEGORIES = "categories";
     static final String CONJUGATION = "conjugation";
     static final String DECLENSION = "declension";
+    /**
+     * EVO-160 : jeux de lettres (Moisson de mots, Mot-fleuve, Lettres mêlées), voir {@link LetterGames} ; mots validés par
+     * le lexique LinguaKlar du niveau ({@link Lexicon}).
+     */
+    static final String LETTERS = "letters";
+    static final String LONGEST = "longest";
+    static final String ANAGRAMS = "anagrams";
     static final List<String> GAMES = List.of(MATCH, TYPING, LISTENING, SPEED, MEMORY, ARTICLES, SENTENCE, MYSTERY, GENDERS,
-            PLURALS, CASES, VERBS, CATEGORIES, CONJUGATION, DECLENSION);
+            PLURALS, CASES, VERBS, CATEGORIES, CONJUGATION, DECLENSION, LETTERS, LONGEST, ANAGRAMS);
     /** Jeux joués avec les cartes du jour (les cartes choisies par l'interface). */
     static final Set<String> CARD_GAMES = Set.of(MATCH, TYPING, LISTENING, SPEED);
     /** Jeux qui s'ouvrent par POST …/rounds ; le mot mystère s'ouvre seul, une fois par jour. */
     static final List<String> ROUND_GAMES = List.of(MATCH, TYPING, LISTENING, SPEED, MEMORY, ARTICLES, SENTENCE, GENDERS,
-            PLURALS, CASES, VERBS, CATEGORIES, CONJUGATION, DECLENSION);
+            PLURALS, CASES, VERBS, CATEGORIES, CONJUGATION, DECLENSION, LETTERS, LONGEST, ANAGRAMS);
     static final List<String> PERIODS = List.of("week", "all", "day");
 
     static final int TIMED_SECONDS = 60;
@@ -193,13 +200,20 @@ final class GameRules {
      * retournements et le temps. Jeux de classement (EVO-158) : cases dans options, kind (type de question) et context
      * (indice : phrase du cours, préposition…), écrits seulement quand ils servent (les autres jeux gardent leur forme).
      * Jeux de grille (EVO-159) : grid, les cases d'un tableau sans leurs réponses (jamais les mots acceptés d'une colonne
-     * de Stadt, Land, Fluss).
+     * de Stadt, Land, Fluss). Jeux de lettres (EVO-160) : context (lettres du tirage, mélangées) et goal (mots possibles
+     * de Moisson de mots, lettres du plus long mot possible de Mot-fleuve), jamais les mots acceptés.
      */
     public record ItemView(String id, String word, String article, String translation, String translationEn, String lang,
                            String pair, List<Token> tokens, List<Choice> options,
                            @JsonInclude(JsonInclude.Include.NON_NULL) String kind,
                            @JsonInclude(JsonInclude.Include.NON_NULL) String context,
-                           @JsonInclude(JsonInclude.Include.NON_NULL) GridGames.Grid grid) {
+                           @JsonInclude(JsonInclude.Include.NON_NULL) GridGames.Grid grid,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) Integer goal) {
+        ItemView(String id, String word, String article, String translation, String translationEn, String lang, String pair,
+                 List<Token> tokens, List<Choice> options, String kind, String context, GridGames.Grid grid) {
+            this(id, word, article, translation, translationEn, lang, pair, tokens, options, kind, context, grid, null);
+        }
+
         ItemView(String id, String word, String article, String translation, String translationEn, String lang, String pair,
                  List<Token> tokens, List<Choice> options, String kind, String context) {
             this(id, word, article, translation, translationEn, lang, pair, tokens, options, kind, context, null);
@@ -234,9 +248,17 @@ final class GameRules {
                          @JsonInclude(JsonInclude.Include.NON_NULL) String note,
                          @JsonInclude(JsonInclude.Include.NON_NULL) Integer points,
                          @JsonInclude(JsonInclude.Include.NON_NULL) List<GridGames.GridWord> answers,
-                         @JsonInclude(JsonInclude.Include.NON_NULL) List<GridGames.CellCheck> cells) {
+                         @JsonInclude(JsonInclude.Include.NON_NULL) List<GridGames.CellCheck> cells,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) List<LetterGames.Proposal> words,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) Boolean reportable) {
         public Detail(String itemId, boolean correct, String expected) {
-            this(itemId, correct, expected, null, null, null, null, null);
+            this(itemId, correct, expected, null, null, null, null, null, null, null);
+        }
+
+        /** Correction d'un jeu de grille (EVO-159), sans les champs des jeux de lettres. */
+        public Detail(String itemId, boolean correct, String expected, String given, String note, Integer points,
+                      List<GridGames.GridWord> answers, List<GridGames.CellCheck> cells) {
+            this(itemId, correct, expected, given, note, points, answers, cells, null, null);
         }
     }
 
@@ -275,7 +297,8 @@ final class GameRules {
      * Phrase en désordre, quiz d'un défi, jeux de classement.
      */
     static boolean checked(String game) {
-        return SENTENCE.equals(game) || QUIZ.equals(game) || SortGames.is(game) || GridGames.table(game);
+        return SENTENCE.equals(game) || QUIZ.equals(game) || SortGames.is(game) || GridGames.table(game)
+                || LetterGames.is(game);
     }
 
     /** Jeu à une réponse par élément parmi des cases (quiz d'un défi, jeux de classement). */
@@ -283,15 +306,20 @@ final class GameRules {
         return QUIZ.equals(game) || SortGames.is(game);
     }
 
-    /** Limite d'une manche : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss (EVO-159), sinon null. */
+    /**
+     * Limite d'une manche : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss (EVO-159) et pour Moisson de mots
+     * (EVO-160), sinon null.
+     */
     static Integer timeLimitSeconds(String game) {
         if (CATEGORIES.equals(game)) return GridGames.CATEGORY_SECONDS;
+        if (LETTERS.equals(game)) return LetterGames.HARVEST_SECONDS;
         return timed(game) ? TIMED_SECONDS : null;
     }
 
     /** Échéance d'une manche : limite du jeu plus 15 s, ou 30 minutes sans chrono. */
     static Instant expiresAt(String game, Instant startedAt) {
         if (CATEGORIES.equals(game)) return startedAt.plusSeconds(GridGames.CATEGORY_SECONDS).plus(GRACE);
+        if (LETTERS.equals(game)) return startedAt.plusSeconds(LetterGames.HARVEST_SECONDS).plus(GRACE);
         return timed(game) ? startedAt.plusSeconds(TIMED_SECONDS).plus(GRACE) : startedAt.plus(UNTIMED);
     }
 
@@ -314,6 +342,7 @@ final class GameRules {
 
     /** Règles d'une manche d'après ses éléments : les tableaux (EVO-159) comptent leurs cases, les autres leurs éléments. */
     static RulesView rules(String game, List<Item> items) {
+        if (LetterGames.is(game)) return LetterGames.rules(game, items);
         return rules(game, GridGames.table(game) ? GridGames.inputs(items) : items.size());
     }
 
@@ -339,6 +368,7 @@ final class GameRules {
                     item.translation(), item.translationEn(), null, null, null,
                     item.options() == null ? List.of() : item.options(), item.kind(), item.context());
             case CATEGORIES, CONJUGATION, DECLENSION -> GridGames.view(game, item);
+            case LETTERS, LONGEST, ANAGRAMS -> LetterGames.view(game, item);
             default -> new ItemView(item.id(), item.word(), item.article(), item.translation(), item.translationEn(), null,
                     null, null);
         };
@@ -362,6 +392,7 @@ final class GameRules {
         }
         if (timed(game)) kept = Math.min(kept, TIMED_SECONDS * 1000L);
         if (CATEGORIES.equals(game)) kept = Math.min(kept, GridGames.CATEGORY_SECONDS * 1000L);
+        if (LETTERS.equals(game)) kept = Math.min(kept, LetterGames.HARVEST_SECONDS * 1000L);
         return Math.min(kept, MAX_DURATION_MS);
     }
 

@@ -204,6 +204,19 @@ class PushEverythingTest {
         Map<String, Integer> partial = PushRules.watched(teacher, null, null, null, null, null);
         assertTrue(partial.isEmpty(), "Compte illisible : laissé de côté, jamais 0");
         assertTrue(PushRules.watched(null, JSON.createObjectNode(), null, null, null, null).isEmpty());
+
+        // EVO-160 : mots signalés à relire (Apprentissage, droit « Quiz LinguaKlar » : champ absent sans lui).
+        assertEquals(4, PushRules.watched(null, null, null, null, null, null,
+                PushRules.wordReports(JSON.createObjectNode().put("contractsToDecide", 0).put("wordReports", 4)))
+                .get("word_reports"));
+        assertNull(PushRules.wordReports(JSON.createObjectNode().put("contractsToDecide", 2)), "pas le droit");
+        assertNull(PushRules.wordReports(null), "Apprentissage indisponible");
+        assertFalse(PushRules.watched(null, null, null, null, null, null, null).containsKey("word_reports"));
+        Todo words = PushRules.attention(TEACHER, "word_reports", 3);
+        assertEquals("todo_word_reports", words.kind());
+        assertEquals("3 nouveaux mots signalés à relire", words.title());
+        assertEquals("/espace/quiz-linguaklar/lexique?onglet=signalements", words.link());
+        assertEquals("Nouveau mot signalé à relire", PushRules.attention(TEACHER, "word_reports", 1).title());
     }
 
     @Test

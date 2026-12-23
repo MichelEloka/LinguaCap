@@ -17,7 +17,9 @@ import { requestApi } from './api';
 export type SortGameId = 'genders' | 'plurals' | 'cases' | 'verbs';
 /** EVO-159 : jeux de grille (Stadt, Land, Fluss, Conjugaison, Déclinaison). */
 export type GridGameId = 'categories' | 'conjugation' | 'declension';
-export type GameId = 'match' | 'typing' | 'listening' | 'speed' | 'memory' | 'articles' | 'sentence' | 'mystery' | SortGameId | GridGameId;
+/** EVO-160 : jeux de lettres (Moisson de mots, Mot-fleuve, Lettres mêlées), jugés sur le lexique LinguaKlar du niveau. */
+export type LetterGameId = 'letters' | 'longest' | 'anagrams';
+export type GameId = 'match' | 'typing' | 'listening' | 'speed' | 'memory' | 'articles' | 'sentence' | 'mystery' | SortGameId | GridGameId | LetterGameId;
 export type RoundGameId = Exclude<GameId, 'mystery'>;
 /** EVO-161 : jeu d'une manche, quiz court d'un défi LinguaKlar compris (jamais une manche seule ni un record). */
 export type PlayedGameId = GameId | 'quiz';
@@ -28,11 +30,15 @@ export const gridGameIds: readonly GridGameId[] = ['categories', 'conjugation', 
 export const isGridGame = (game: string | null | undefined): game is GridGameId => gridGameIds.includes(game as GridGameId);
 /** Jeux de tableaux (Conjugaison, Déclinaison) : un tableau à la fois, corrigé case par case par le serveur. */
 export const isTableGame = (game: string | null | undefined): game is 'conjugation' | 'declension' => game === 'conjugation' || game === 'declension';
-export const gameIds: readonly GameId[] = ['memory', 'articles', 'sentence', 'mystery', 'match', 'typing', 'listening', 'speed', ...sortGameIds, ...gridGameIds];
+export const letterGameIds: readonly LetterGameId[] = ['letters', 'longest', 'anagrams'];
+export const isLetterGame = (game: string | null | undefined): game is LetterGameId => letterGameIds.includes(game as LetterGameId);
+/** Jeux dont un mot refusé peut se signaler « ce mot existe » (EVO-160) : Stadt, Land, Fluss et jeux de lettres. */
+export const reportableGame = (game: string | null | undefined) => game === 'categories' || isLetterGame(game);
+export const gameIds: readonly GameId[] = ['memory', 'articles', 'sentence', 'mystery', 'match', 'typing', 'listening', 'speed', ...sortGameIds, ...gridGameIds, ...letterGameIds];
 /** Jeux de cartes (EVO-154 : dans « Jeux ») : les cartes du jour en solo, les mots du niveau en direct. */
 export const cardGameIds: readonly RoundGameId[] = ['match', 'typing', 'listening', 'speed'];
 /** Jeux vérifiés élément par élément au fil de la partie : la fin n'envoie aucune réponse. */
-export const checkedGame = (game: PlayedGameId) => game === 'sentence' || game === 'quiz' || isSortGame(game) || isTableGame(game);
+export const checkedGame = (game: PlayedGameId) => game === 'sentence' || game === 'quiz' || isSortGame(game) || isTableGame(game) || isLetterGame(game);
 
 export interface GameBest { score: number; at: string }
 export interface GameSummary { game: GameId; available: boolean; reason: string | null; best: GameBest | null; weekBest: GameBest | null; todayPlayed: number }
@@ -69,6 +75,12 @@ export interface GameItem {
    * cases données).
    */
   grid?: GameGrid | null;
+  /**
+   * EVO-160, jeux de lettres : `context` donne les lettres du tirage (minuscules, mélangées ; ä ö ü ß lettres à part
+   * entière), `goal` le nombre de mots possibles (Moisson de mots) ou les lettres du plus long mot possible (Mot-fleuve).
+   * Lettres mêlées : `translation`, `article` (nom) et `kind` (nature du mot) servent d'indices.
+   */
+  goal?: number | null;
 }
 export interface GridHeader { label: string; hint?: string | null; hintEn?: string | null }
 /** Case d'un tableau : texte avant la saisie (« den neu » + terminaison), réponse seulement pour une case donnée. */
@@ -77,8 +89,25 @@ export interface GridLine { label: string; hint?: string | null; hintEn?: string
 export interface GameGrid { columns?: GridHeader[] | null; rows?: GridLine[] | null }
 /** Correction d'une case : forme juste, réponse donnée et règle courte (case fausse). */
 export interface CellCheck { id: string; correct: boolean; expected?: string | null; given?: string | null; note?: string | null }
-/** Réponse possible d'une colonne de Stadt, Land, Fluss, montrée à la fin (« die Kartoffel »). */
-export interface GridWord { text: string; translation?: string | null; translationEn?: string | null }
+/**
+ * Réponse possible d'une colonne de Stadt, Land, Fluss, montrée à la fin (« die Kartoffel »). EVO-160 : mot possible d'un
+ * tirage de lettres, avec `base` (mot du lexique d'une forme : pluriel « Häuser » → « das Haus »), `points` et `found`
+ * (trouvé par le joueur).
+ */
+export interface GridWord {
+  text: string; translation?: string | null; translationEn?: string | null; base?: string | null; points?: number | null;
+  found?: boolean | null;
+}
+/** Statut d'un mot écrit dans un jeu de lettres (EVO-160). */
+export type LetterProposalStatus = 'accepted' | 'found' | 'empty' | 'short' | 'letters' | 'unknown' | 'pass';
+/**
+ * Mot écrit dans un jeu de lettres, corrigé par le serveur : texte écrit, statut, mot reconnu (avec son article), points,
+ * remarque ; `reportable` : refusé parce qu'il n'est pas (encore) dans le lexique LinguaKlar (« ce mot existe »).
+ */
+export interface LetterProposal {
+  text?: string | null; status: LetterProposalStatus; word?: string | null; points?: number | null; note?: string | null;
+  reportable?: boolean | null;
+}
 export interface QuizChoice { id: string; label: string }
 export interface GameRules {
   maxScore: number; perCorrect: number; perWrong: number; attempts: number | null; timeLimitSeconds: number | null;
@@ -102,6 +131,8 @@ export interface GameAnswer { itemId: string; answer?: string | boolean | null; 
 export interface GameDetail {
   itemId: string; correct: boolean; expected: string | null; given?: string | null; note?: string | null; points?: number | null;
   answers?: GridWord[] | null; cells?: CellCheck[] | null;
+  /** EVO-160 : mots écrits d'un tirage de lettres, dans l'ordre ; `reportable` : un mot refusé peut se signaler. */
+  words?: LetterProposal[] | null; reportable?: boolean | null;
 }
 export type ChallengeEntryStatus = 'pending' | 'played' | 'won' | 'declined' | 'expired';
 export interface GameResult {
@@ -118,7 +149,13 @@ export interface SentenceCheck {
   correctIds?: string[] | null; explanation?: string | null; example?: string | null;
   /** EVO-159 : correction de chaque case d'un tableau (la règle du tableau dans `explanation`). */
   cells?: CellCheck[] | null;
+  /** EVO-160 : mot écrit dans un jeu de lettres, corrigé (`solution` : le plus long possible, le mot attendu). */
+  word?: LetterProposal | null;
 }
+/** Mot signalé « ce mot existe » d'une partie (EVO-160), en attente de l'équipe. */
+export interface WordReport { id: string; itemId: string; word: string; status: 'pending' | 'accepted' | 'refused'; createdAt: string | null }
+/** Mots signalés d'une partie et signalements encore possibles aujourd'hui (10 par jour). */
+export interface RoundWordReports { reports: WordReport[]; left: number }
 export interface PlayedRound {
   id: string; game: GameId; score: number | null; maxScore: number | null; correct: number | null; total: number | null;
   durationMs: number | null; finishedAt: string | null; flags: string[]; challengeId: string | null;
@@ -178,6 +215,9 @@ export const gameLabels: Record<PlayedGameId, { label: string; description: stri
   categories: { label: 'Stadt, Land, Fluss', description: 'Une lettre, des thèmes de vos cours : trouvez un mot allemand par colonne en deux minutes.' },
   conjugation: { label: 'Conjugaison', description: 'Complétez les tableaux des verbes de vos cours : présent, parfait, prétérit selon votre niveau.' },
   declension: { label: 'Déclinaison', description: 'Articles, kein, possessifs, pronoms et adjectifs : complétez les tableaux, cas par cas.' },
+  letters: { label: 'Moisson de mots', description: 'Neuf lettres, deux minutes : écrivez tous les mots allemands que vous y trouvez. Plus le mot est long, plus il rapporte.' },
+  longest: { label: 'Mot-fleuve', description: 'Avec les lettres tirées, écrivez le mot le plus long possible : 10 points par lettre, 30 de plus pour le plus long.' },
+  anagrams: { label: 'Lettres mêlées', description: 'Les lettres d’un mot de vos cours sont mélangées : remettez-les dans l’ordre, la traduction pour indice.' },
 };
 
 export const periodLabels: Record<GamePeriod, string> = { week: 'Cette semaine', all: 'Depuis toujours', day: 'Aujourd’hui' };
@@ -196,6 +236,7 @@ export const gameSlugs: Record<GameId, string> = {
   match: 'relier', typing: 'ecrire', listening: 'ecoute', speed: 'contre-la-montre',
   genders: 'genre-avance', plurals: 'pluriels', cases: 'prepositions-et-cas', verbs: 'verbes',
   categories: 'stadt-land-fluss', conjugation: 'conjugaison', declension: 'declinaison',
+  letters: 'moisson-de-mots', longest: 'mot-fleuve', anagrams: 'lettres-melees',
 };
 /** Clé d'un jeu de cartes dans « Mes cartes » et ses séances (la clé « pairs » désigne Relier les mots). */
 export const cardGameKeys: Record<'match' | 'typing' | 'listening' | 'speed', 'pairs' | 'typing' | 'listening' | 'speed'> = {
@@ -235,6 +276,21 @@ export const answerQuiz = (token: string, roundId: string, itemId: string, choic
 /** Tableau d'un jeu de grille (EVO-159) : cases écrites (identifiant → texte), corrigées une fois pour toutes. */
 export const answerTable = (token: string, roundId: string, itemId: string, cells: Record<string, string>) =>
   requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, cells } });
+/**
+ * Mot écrit dans un jeu de lettres (EVO-160) ; `word` null : temps écoulé (Mot-fleuve) ou « je passe » (Lettres mêlées).
+ * Corrigé tout de suite ; une faute de frappe (lettres absentes du tirage, moins de 3 lettres) ne coûte pas d'essai.
+ */
+export const answerWord = (token: string, roundId: string, itemId: string, word: string | null) =>
+  requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, word } });
+/** Mots signalés d'une partie terminée (EVO-160) et signalements encore possibles aujourd'hui. */
+export const fetchRoundWordReports = (token: string, roundId: string) =>
+  requestApi<RoundWordReports>(`/learning/games/rounds/${encodeURIComponent(roundId)}/word-reports`, token);
+/**
+ * Signale « ce mot existe » un mot refusé d'une partie terminée (EVO-160), avec un sens facultatif (140 caractères) :
+ * l'équipe LinguaKlar le relit ; 409 s'il n'a pas été refusé, s'il est déjà signalé ou après 10 signalements du jour.
+ */
+export const reportWord = (token: string, roundId: string, body: { itemId: string; word: string; meaning?: string | null }) =>
+  requestApi<WordReport>(`/learning/games/rounds/${encodeURIComponent(roundId)}/word-reports`, token, { method: 'POST', body });
 /** Page d'un jeu sur tout le niveau (EVO-157) : `/espace/jeux/niveau/<jeu>`. */
 export const levelGameHref = (game: RoundGameId) => `${gamesHref}/niveau/${gameSlugs[game]}`;
 export const fetchMystery = (token: string) => requestApi<MysteryState>('/learning/games/mystery/today', token);

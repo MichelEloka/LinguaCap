@@ -9,13 +9,14 @@
  * EVO-161 : carte du défi LinguaKlar du jour ; EVO-157 : « Tout le niveau » (chaque jeu sur les cours publiés du niveau).
  * EVO-158 : « Jeux de classement » (Genre avancé, Pluriels, Prépositions et cas, Verbes) ; un jeu que le niveau ne peut pas
  * fournir (trop peu d'éléments dans ses cours publiés) n'est pas affiché. EVO-159 : « Jeux de grille » (Stadt, Land, Fluss,
- * Conjugaison, Déclinaison), même règle d'affichage.
+ * Conjugaison, Déclinaison), même règle d'affichage. EVO-160 : « Jeux de lettres » (Moisson de mots, Mot-fleuve, Lettres
+ * mêlées), sur le lexique LinguaKlar du niveau, même règle d'affichage.
  */
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  CaseUpper, Copy, Grid3x3, Headphones, Keyboard, Layers, LayoutGrid, Link2, Medal, Radio, Rows3, Shuffle, Signpost, Split, Swords, Table2, Tags, Timer,
-  Trophy, UsersRound, Zap, type LucideIcon,
+  CaseUpper, Copy, Grid3x3, Headphones, Keyboard, Layers, LayoutGrid, Link2, Medal, Puzzle, Radio, Rows3, Shuffle, Signpost, Split, Swords, Table2, Tags,
+  Timer, Trophy, UsersRound, Waves, Wheat, Zap, type LucideIcon,
 } from 'lucide-react';
 import { LogoMark } from '../../components/Logo';
 import { levelQuizPath, livePlayPath, quickMatchPath } from '../../integration/live-linguaklar';
@@ -24,7 +25,8 @@ import { Callout, SkeletonCard } from '../../design/kit';
 import { useLive } from '../../integration/live';
 import { errorText } from '../cards/cards-data';
 import {
-  fetchGames, gameHref, gameLabels, gamesChangedEvent, gridGameIds, scoreText, sortGameIds, type GameId, type GamesOverview, type GameSummary,
+  fetchGames, gameHref, gameLabels, gamesChangedEvent, gridGameIds, letterGameIds, scoreText, sortGameIds, type GameId, type GamesOverview,
+  type GameSummary,
 } from '../../integration/games';
 import { JoinQuizCard } from '../live-quiz/JoinPage';
 import { DailyChallengeCard, LevelGames } from './DailyChallengeCard';
@@ -33,6 +35,7 @@ import './games.css';
 const icons: Record<GameId, LucideIcon> = {
   memory: LayoutGrid, articles: Timer, sentence: Shuffle, mystery: Grid3x3, match: Link2, typing: Keyboard, listening: Headphones, speed: Zap,
   genders: Tags, plurals: Copy, cases: Signpost, verbs: Split, categories: CaseUpper, conjugation: Rows3, declension: Table2,
+  letters: Wheat, longest: Waves, anagrams: Puzzle,
 };
 const memoryGames: GameId[] = ['memory', 'articles', 'sentence'];
 const cardGames: GameId[] = ['match', 'typing', 'listening', 'speed'];
@@ -84,6 +87,8 @@ export function GamesPage({ token }: { token: string }) {
   const levelGames: readonly GameId[] = overview?.level?.games ?? [];
   const sortGames = sortGameIds.filter((game) => byGame.get(game)?.available || levelGames.includes(game));
   const gridGames = gridGameIds.filter((game) => byGame.get(game)?.available || levelGames.includes(game));
+  // EVO-160 : un jeu de lettres qui n'a pas assez de mots dans le lexique LinguaKlar du niveau n'est pas affiché.
+  const letterGames = letterGameIds.filter((game) => byGame.get(game)?.available || levelGames.includes(game));
 
   return (
     <div className="gm-page lc-enter">
@@ -158,6 +163,17 @@ export function GamesPage({ token }: { token: string }) {
               <p className="gm-muted">Écrivez vous-même les mots et les formes : un mot par thème de vos cours, ou les cases d’un tableau de conjugaison et de déclinaison, corrigées case par case.</p>
               <div className="gm-grid">
                 {gridGames.map((game) => byGame.get(game) && (
+                  <GameCard key={game} summary={byGame.get(game) as GameSummary} live={levelGames.includes(game)} />
+                ))}
+              </div>
+            </section>
+          )}
+          {letterGames.length > 0 && (
+            <section className="gm-section" aria-labelledby="gm-letter-games">
+              <h2 id="gm-letter-games">Jeux de lettres</h2>
+              <p className="gm-muted">Des lettres tirées des mots de vos cours : trouvez le plus de mots, le plus long ou le mot caché. Un mot refusé qui existe vraiment ? Signalez-le à la fin de la partie.</p>
+              <div className="gm-grid">
+                {letterGames.map((game) => byGame.get(game) && (
                   <GameCard key={game} summary={byGame.get(game) as GameSummary} live={levelGames.includes(game)} />
                 ))}
               </div>

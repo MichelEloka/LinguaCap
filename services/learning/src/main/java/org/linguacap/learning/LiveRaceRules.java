@@ -80,7 +80,8 @@ final class LiveRaceRules {
      */
     static final List<String> GAMES = List.of(GameRules.MATCH, GameRules.TYPING, GameRules.LISTENING, GameRules.SPEED,
             GameRules.MEMORY, GameRules.ARTICLES, GameRules.SENTENCE, GameRules.GENDERS, GameRules.PLURALS,
-            GameRules.CASES, GameRules.VERBS, GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION);
+            GameRules.CASES, GameRules.VERBS, GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION,
+            GameRules.LETTERS, GameRules.LONGEST, GameRules.ANAGRAMS);
 
     /** Noms des jeux dans les messages (comme dans « Jeux »). */
     static final Map<String, String> NAMES = Map.ofEntries(Map.entry(GameRules.MATCH, "Relier les mots"),
@@ -90,7 +91,8 @@ final class LiveRaceRules {
             Map.entry(GameRules.GENDERS, "Genre avancé"), Map.entry(GameRules.PLURALS, "Pluriels"),
             Map.entry(GameRules.CASES, "Prépositions et cas"), Map.entry(GameRules.VERBS, "Verbes"),
             Map.entry(GameRules.CATEGORIES, "Stadt, Land, Fluss"), Map.entry(GameRules.CONJUGATION, "Conjugaison"),
-            Map.entry(GameRules.DECLENSION, "Déclinaison"));
+            Map.entry(GameRules.DECLENSION, "Déclinaison"), Map.entry(GameRules.LETTERS, "Moisson de mots"),
+            Map.entry(GameRules.LONGEST, "Mot-fleuve"), Map.entry(GameRules.ANAGRAMS, "Lettres mêlées"));
 
     private LiveRaceRules() {}
 
@@ -114,6 +116,8 @@ final class LiveRaceRules {
             case GameRules.SENTENCE -> GameRules.SENTENCES;
             case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> SortGames.ROUND_ITEMS;
             case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> GridGames.roundItems(game);
+            // EVO-160 : un tirage de Moisson de mots, 5 tirages de Mot-fleuve, 8 mots de Lettres mêlées.
+            case GameRules.LETTERS, GameRules.LONGEST, GameRules.ANAGRAMS -> LetterGames.roundItems(game);
             default -> 10;
         };
     }
@@ -126,12 +130,17 @@ final class LiveRaceRules {
 
     /** Total affiché d'après les éléments : cases à remplir d'un tableau (EVO-159), sinon {@link #total(String, int)}. */
     static Integer total(String game, List<Item> items) {
+        if (LetterGames.is(game)) return LetterGames.total(game, items);
         return GridGames.table(game) ? GridGames.inputs(items) : total(game, items.size());
     }
 
-    /** Durée de la course : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss (EVO-159), 5 minutes sinon. */
+    /**
+     * Durée de la course : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss (EVO-159) et Moisson de mots
+     * (EVO-160), 5 minutes sinon.
+     */
     static Duration limit(String game) {
         if (GameRules.CATEGORIES.equals(game)) return Duration.ofSeconds(GridGames.CATEGORY_SECONDS);
+        if (GameRules.LETTERS.equals(game)) return Duration.ofSeconds(LetterGames.HARVEST_SECONDS);
         return GameRules.timed(game) ? Duration.ofSeconds(GameRules.TIMED_SECONDS) : UNTIMED_LIMIT;
     }
 
@@ -320,6 +329,8 @@ final class LiveRaceRules {
         // EVO-159 : tableaux corrigés au fil du jeu ; Stadt, Land, Fluss : colonnes remplies, points cachés.
         if (GridGames.table(game)) return GridGames.tableProgress(items, answers);
         if (GameRules.CATEGORIES.equals(game)) return StadtLandFluss.progress(items, answers(answers));
+        // EVO-160 : jeux de lettres, coups vérifiés au fil du jeu.
+        if (LetterGames.is(game)) return LetterGames.progress(game, items, answers);
         List<Answer> list = answers(answers);
         if (list.isEmpty()) return Progress.NONE;
         Set<String> flags = new LinkedHashSet<>();

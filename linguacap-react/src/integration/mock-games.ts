@@ -16,6 +16,11 @@
  * (mock-daily-challenges.ts), quiz court compris (questions à choix corrigées une à une, 20 s chacune, ni record ni
  * historique). EVO-159 : jeux de grille (Stadt, Land, Fluss, Conjugaison, Déclinaison), colonnes et tableaux figés de
  * mock-grid-bank.ts, même validation que StadtLandFluss.judge et GridGames.check.
+ *
+ * EVO-160 : jeux de lettres (Moisson de mots, Mot-fleuve, Lettres mêlées), mots acceptés tirés du lexique LinguaKlar du
+ * niveau (mock-lexicon.ts) et figés dans la manche, même validation que LetterGames.judge ; Stadt, Land, Fluss lit aussi
+ * les mots du lexique de chaque thème (étape 3 bis) ; signalements « ce mot existe » d'un mot refusé d'une partie
+ * terminée (GET/POST …/rounds/{id}/word-reports), mêmes contrôles que LexiconService.report.
  */
 import {
   conflict, extensionState, forbidden, invalid, levelContent, notFound, now, state, today, userById, UUID, VERSIONS,
@@ -28,11 +33,15 @@ import { notify } from './mock-exchanges';
 import { checkTyped } from '../features/cards/card-games';
 import type {
   Challenge, ChallengeEntryStatus, ChallengeRecipients, GameAnswer, GameBoard, GameDetail, GameId, GameItem, GamePeriod, GameResult,
-  GameRound, GamesOverview, GridGameId, GridWord, CellCheck, LetterStatus, MysteryState, PlayedGameId, QuizChoice, RoundGameId,
-  SortGameId,
+  GameRound, GamesOverview, GridGameId, GridWord, CellCheck, LetterGameId, LetterProposal, LetterStatus, MysteryState, PlayedGameId,
+  QuizChoice, RoundGameId, SortGameId,
 } from './games';
-import { gameLabels, gridGameIds, isGridGame, isSortGame, isTableGame, sortGameIds } from './games';
+import { gameLabels, gridGameIds, isGridGame, isLetterGame, isSortGame, isTableGame, letterGameIds, sortGameIds } from './games';
 import { gridCategories, gridTables, type GridBankWord } from './mock-grid-bank';
+import {
+  addReport, columnExtras, keyOf, knownExtra, letterLexicon, loadCourseLibrary, pendingOf, reportsToday, roundReports, REPORTS_PER_DAY,
+  type LetterForm,
+} from './mock-lexicon';
 import { sortBank } from './mock-sort-bank';
 import { pilotDayOf } from './pilot-day';
 import type { Lexicon } from './v4';
@@ -46,7 +55,11 @@ interface GridRec {
   columns?: { label: string; hint: string | null; hintEn: string | null }[];
   rows?: { label: string; hint: string | null; hintEn: string | null; cells: { id: string; before: string | null; answer: string; note: string | null; given: boolean }[] }[];
   words?: GridBankWord[];
+  /** EVO-160 : mots du lexique LinguaKlar de ce thème pour cette lettre (équipe, signalements acceptés), figés au tirage. */
+  extra?: GridBankWord[];
 }
+/** EVO-160 : mot accepté d'un tirage de lettres (texte montré avec l'article, lettres, traductions, mot de base). */
+interface LetterWord { text: string; letters: string; translation: string | null; translationEn: string | null; base: string | null }
 interface ItemRec extends Omit<GameItem, 'pair' | 'grid'> {
   pair?: string; sentence?: string; facet?: string; partOfSpeech?: string | null; answer?: string;
   /** EVO-154 : source du mot (« lexicon:… », « word:… ») d'un tirage commun, pour la révision d'une carte de l'élève. */
@@ -56,12 +69,16 @@ interface ItemRec extends Omit<GameItem, 'pair' | 'grid'> {
   /** EVO-158 : exemple du cours d'un élément d'un jeu de classement (servi avec la correction). */
   example?: string | null;
   grid?: GridRec | null;
+  /** EVO-160 : mots acceptés d'un tirage de lettres (jamais servis avant la fin). */
+  letterWords?: LetterWord[];
 }
+/** Essai vérifié au fil du jeu ; jeux de lettres (EVO-160) : mot écrit, statut et points gardés. */
+interface AttemptRec { correct: boolean; atMs: number; cells?: Record<string, string>; right?: number; word?: string | null; status?: string; points?: number }
 interface RoundRec {
   id: string; learnerId: string; game: PlayedGameId; items: ItemRec[]; status: GameRound['status']; startedAt: string; expiresAt: string;
   finishedAt: string | null; result: GameResult | null; challengeId: string | null; clientId: string;
   /** Essais vérifiés au fil du jeu ; tableaux (EVO-159) : cases écrites et cases justes. */
-  attempts: Record<string, { correct: boolean; atMs: number; cells?: Record<string, string>; right?: number }[]>;
+  attempts: Record<string, AttemptRec[]>;
   guesses: string[]; dailyWord: string | null;
   /** EVO-159 : réponses de Stadt, Land, Fluss gardées à la fin (barème classique d'une partie en direct). */
   answers?: GameAnswer[];
@@ -85,7 +102,7 @@ const DAY = 86_400_000;
 const LOCKED = 'Terminez quelques leçons pour débloquer ce jeu.';
 const CLOSED = 'Ce défi est terminé.';
 const NOT_FOUND = 'Défi introuvable.';
-const ROUND_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence', ...sortGameIds, ...gridGameIds];
+const ROUND_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence', ...sortGameIds, ...gridGameIds, ...letterGameIds];
 const ALL_GAMES: GameId[] = [...ROUND_GAMES, 'mystery'];
 
 function seed(): GamesData {
@@ -306,11 +323,19 @@ const ARTICLE_WORDS = new Set(['der', 'die', 'das']);
 const entryText = (word: GridBankWord) => `${word.article} ${word.word}`;
 const levelIndex = (levelCode: string | null) => (levelCode ? Math.min(3, LEVELS.indexOf(levelCode)) : -1);
 
-/** Lettre et colonnes d'une manche (StadtLandFluss.draw) : `wanted` colonnes, `min` au moins ; null sans lettre possible. */
+/** Identité d'un mot des cours (Lexicon.identity) : texte comparable et article. */
+const identityOf = (word: string, article: string | null) => `${keyOf(word)}|${article ?? ''}`;
+/**
+ * Lettre et colonnes d'une manche (StadtLandFluss.draw) : `wanted` colonnes, `min` au moins ; null sans lettre possible.
+ * EVO-160 : un mot des cours masqué par l'équipe sort de sa colonne ; les mots du lexique de ce thème (équipe,
+ * signalements acceptés, thèmes donnés à un mot des cours) s'ajoutent pour la lettre tirée.
+ */
 function categoryItems(levelCode: string | null, next: () => number, wanted: number, min: number): ItemRec[] | null {
   const index = levelIndex(levelCode);
   if (index < 0) return null;
-  const open = gridCategories(index).filter((category) => category.words.length >= MIN_COLUMN_WORDS);
+  const { hidden } = columnExtras(levelCode, '');
+  const open = gridCategories(index).filter((category) => category.words.length >= MIN_COLUMN_WORDS)
+    .map((category) => ({ ...category, words: category.words.filter((word) => !hidden.has(identityOf(word.word, word.article))) }));
   if (open.length < min) return null;
   const byLetter = new Map<string, Map<string, number>>();
   for (const category of open) {
@@ -337,11 +362,22 @@ function categoryItems(levelCode: string | null, next: () => number, wanted: num
   const rich = shuffle(open.filter((category) => (counts.get(category.id) ?? 0) >= 2).map((category) => category.id), next);
   const thin = shuffle(open.filter((category) => counts.get(category.id) === 1).map((category) => category.id), next);
   const kept = new Set([...rich, ...thin].slice(0, target));
-  const items = open.filter((category) => kept.has(category.id)).map((category, at): ItemRec => ({
-    id: `k${at + 1}`, word: category.label, article: null, translation: category.translation, translationEn: category.translationEn, lang: null,
-    tokens: null, kind: category.id, context: letter,
-    grid: { words: category.words.filter((word) => letterOf(word.word) === letter).sort((a, b) => fold(a.word).localeCompare(fold(b.word))) },
-  }));
+  const items = open.filter((category) => kept.has(category.id)).map((category, at): ItemRec => {
+    const words = category.words.filter((word) => letterOf(word.word) === letter).sort((a, b) => fold(a.word).localeCompare(fold(b.word)));
+    const known = new Set(words.map((word) => fold(word.word)));
+    const extra: GridBankWord[] = [];
+    for (const entry of columnExtras(levelCode, category.id).extra) {
+      if (!entry.article || letterOf(entry.word) !== letter || known.has(fold(entry.word))) continue;
+      known.add(fold(entry.word));
+      extra.push({ word: entry.word, article: entry.article, plural: entry.plural, translation: entry.translation ?? '', translationEn: entry.translationEn,
+        level: Math.max(0, LEVELS.indexOf(entry.levelCode)) });
+    }
+    extra.sort((a, b) => fold(a.word).localeCompare(fold(b.word)));
+    return {
+      id: `k${at + 1}`, word: category.label, article: null, translation: category.translation, translationEn: category.translationEn, lang: null,
+      tokens: null, kind: category.id, context: letter, grid: { words, ...(extra.length ? { extra } : {}) },
+    };
+  });
   return items.length >= min ? items : null;
 }
 
@@ -392,7 +428,21 @@ function publicGrid(game: PlayedGameId, item: ItemRec): GameItem['grid'] {
   };
 }
 
-/** Verdict d'un mot écrit dans une colonne (StadtLandFluss.judge, seule validation). */
+/** Mot accepté parmi ces mots (StadtLandFluss.accepted) : singulier ou pluriel, article facultatif, remarque si l'article est faux. */
+function acceptedAmong(words: GridBankWord[], folded: string, article: string | null) {
+  for (const entry of words) {
+    const singular = fold(entry.word) === folded;
+    const plural = Boolean(entry.plural) && fold(entry.plural as string) === folded;
+    if (!singular && !plural) continue;
+    const right = article === null || (singular && article === entry.article) || (plural && article === 'die');
+    return { status: 'accepted' as const, entry, note: right ? null : `Attention à l’article : ${singular ? entryText(entry) : `die ${entry.plural}`}.` };
+  }
+  return null;
+}
+/**
+ * Verdict d'un mot écrit dans une colonne (StadtLandFluss.judge, seule validation) : mots des cours de la colonne, puis
+ * (EVO-160, 3 bis) mots du lexique LinguaKlar de ce thème, puis presque, sinon inconnu.
+ */
 export function judgeWord(item: ItemRec, typed: string | null | undefined): { status: 'empty' | 'letter' | 'accepted' | 'near' | 'unknown'; entry: GridBankWord | null; note: string | null } {
   const text = clean(typed);
   if (!text) return { status: 'empty', entry: null, note: null };
@@ -407,14 +457,10 @@ export function judgeWord(item: ItemRec, typed: string | null | undefined): { st
   if (letterOf(rest) !== letter) return { status: 'letter', entry: null, note: `Le mot doit commencer par la lettre ${letter}.` };
   const folded = fold(rest);
   const words = item.grid?.words ?? [];
-  for (const entry of words) {
-    const singular = fold(entry.word) === folded;
-    const plural = Boolean(entry.plural) && fold(entry.plural as string) === folded;
-    if (!singular && !plural) continue;
-    const right = article === null || (singular && article === entry.article) || (plural && article === 'die');
-    return { status: 'accepted', entry, note: right ? null : `Attention à l’article : ${singular ? entryText(entry) : `die ${entry.plural}`}.` };
-  }
-  const near = words.find((entry) => {
+  const lexicon = item.grid?.extra ?? [];
+  const found = acceptedAmong(words, folded, article) ?? acceptedAmong(lexicon, folded, article);
+  if (found) return found;
+  const near = [...words, ...lexicon].find((entry) => {
     const target = fold(entry.word);
     const allowed = target.length >= 9 ? 2 : target.length >= 4 ? 1 : 0;
     return allowed > 0 && editDistance(folded, target) <= allowed;
@@ -477,9 +523,393 @@ function checkTable(item: ItemRec, typed: Record<string, string>) {
   }
   return { correct: right === checks.length && checks.length > 0, right, cells: checks.length, checks };
 }
-/** Réponses possibles d'une colonne, montrées à la fin. */
-const columnAnswers = (item: ItemRec): GridWord[] => (item.grid?.words ?? []).map((word) => ({ text: entryText(word), translation: word.translation,
-  ...(word.translationEn ? { translationEn: word.translationEn } : {}) }));
+/** Réponses possibles d'une colonne, montrées à la fin (EVO-160 : mots du lexique de ce thème compris, dans l'ordre). */
+const columnAnswers = (item: ItemRec): GridWord[] => [...(item.grid?.words ?? []), ...(item.grid?.extra ?? [])]
+  .sort((a, b) => (item.grid?.extra?.length ? fold(a.word).localeCompare(fold(b.word)) : 0))
+  .map((word) => ({ text: entryText(word), translation: word.translation, ...(word.translationEn ? { translationEn: word.translationEn } : {}) }));
+
+// EVO-160 : jeux de lettres (règles de LetterGames ; lexique LinguaKlar du niveau, mock-lexicon.ts, figé au tirage).
+const ALPHABET = 'abcdefghijklmnopqrstuvwxyzäöüß';
+/** Secondes de Moisson de mots ; propositions gardées jusqu'à 120,5 s. */
+export const HARVEST_SECONDS = 120;
+const HARVEST_CUTOFF_MS = HARVEST_SECONDS * 1000 + 500;
+/** Secondes d'un tirage de Mot-fleuve. */
+export const LONGEST_SECONDS = 40;
+const ANAGRAM_ATTEMPTS = 2;
+const MIN_LENGTH = 3;
+const DRAW_LETTERS = 9;
+const SEED_MIN = 7;
+const SEED_MAX = 9;
+const ANAGRAM_MIN = 4;
+const ANAGRAM_MAX = 10;
+const MAX_PROPOSALS = 80;
+const MAX_ACCEPTED = 200;
+const LONGEST_BONUS = 30;
+const LETTER_UNKNOWN = 'Ce mot n’est pas (encore) dans le lexique LinguaKlar du niveau.';
+/** Éléments d'une manche seule ou d'une partie en direct (LetterGames.roundItems) et au moins (LetterGames.minimum). */
+export const letterRoundItems = (game: LetterGameId) => (game === 'letters' ? 1 : game === 'longest' ? 5 : 8);
+export const letterMinimum = (game: LetterGameId) => (game === 'letters' ? 1 : game === 'longest' ? 2 : 3);
+
+/** Lettres seules d'un mot (Lexicon.letters) : minuscules a à z, ä ö ü ß ; null sinon. */
+const lettersOnly = (value: string | null | undefined) => {
+  const lower = (value ?? '').normalize('NFC').trim().toLocaleLowerCase('de');
+  return /^[a-zäöüß]+$/.test(lower) ? lower : null;
+};
+/** Nombre de chaque lettre d'un mot en lettres seules (Lexicon.counts) ; null pour un autre caractère. */
+function countsOf(lower: string): number[] | null {
+  const counts = new Array<number>(ALPHABET.length).fill(0);
+  for (const letter of lower) {
+    const index = ALPHABET.indexOf(letter);
+    if (index < 0) return null;
+    counts[index]++;
+  }
+  return counts;
+}
+const within = (part: number[], whole: number[]) => part.every((count, index) => count <= whole[index]);
+/** ä pour « ae », ö pour « oe », ü pour « ue », ß pour « ss » (clavier sans trémas), sinon rien. */
+const digraph = (letter: string, next: string) => (letter === 'a' && next === 'e' ? 'ä' : letter === 'o' && next === 'e' ? 'ö'
+  : letter === 'u' && next === 'e' ? 'ü' : letter === 's' && next === 's' ? 'ß' : '');
+function fitsFrom(typed: string, at: number, left: number[], exact: boolean): boolean {
+  if (at === typed.length) return !exact || left.every((count) => count === 0);
+  const letter = typed[at];
+  const umlaut = digraph(letter, typed[at + 1] ?? ' ');
+  if (umlaut) {
+    const index = ALPHABET.indexOf(umlaut);
+    if (left[index] > 0) {
+      left[index]--;
+      const fits = fitsFrom(typed, at + 2, left, exact);
+      left[index]++;
+      if (fits) return true;
+    }
+  }
+  const index = ALPHABET.indexOf(letter);
+  if (index < 0 || left[index] === 0) return false;
+  left[index]--;
+  const fits = fitsFrom(typed, at + 1, left, exact);
+  left[index]++;
+  return fits;
+}
+/** Le mot écrit se forme-t-il avec les lettres du tirage (Lexicon.fits) ? `exact` : toutes, chacune une fois. */
+const fitsDraw = (typed: string, draw: number[] | null, exact: boolean) => Boolean(draw) && typed.length > 0 && typed.length <= 40
+  && fitsFrom(typed, 0, [...(draw as number[])], exact);
+/** Même mot (Lexicon.same) : identique, ou écrit ae oe ue ss à la place de ä ö ü ß de la forme. */
+function sameWord(typed: string, form: string) {
+  let i = 0;
+  let j = 0;
+  while (i < typed.length && j < form.length) {
+    if (typed[i] === form[j]) { i++; j++; continue; }
+    if (digraph(typed[i], typed[i + 1] ?? ' ') === form[j]) { i += 2; j++; continue; }
+    return false;
+  }
+  return i === typed.length && j === form.length;
+}
+/** Points d'un mot de Moisson selon sa longueur (LetterGames.harvestPoints). */
+export const harvestPoints = (letters: number) => (letters < MIN_LENGTH ? 0 : [10, 20, 30, 40, 60, 80][letters - MIN_LENGTH] ?? 100);
+/** Points d'un mot de Mot-fleuve : 10 par lettre, 30 de plus pour le plus long mot possible. */
+export const longestPoints = (letters: number, best: number) => (letters < MIN_LENGTH ? 0 : 10 * letters + (letters >= best ? LONGEST_BONUS : 0));
+const wordsOf = (item: ItemRec) => item.letterWords ?? [];
+const longestOf = (item: ItemRec) => wordsOf(item).reduce((best, word) => Math.max(best, word.letters.length), 0);
+const articleIn = (text: string) => /^(der|die|das) /.exec(text)?.[1] ?? null;
+
+interface Candidate { form: LetterForm; counts: number[] }
+const letterWordOf = (form: LetterForm): LetterWord => ({ text: form.text, letters: form.letters, translation: form.translation,
+  translationEn: form.translationEn, base: form.base });
+/** Lettres d'un tirage, mélangées (jamais dans l'ordre du mot de base). */
+function shuffledLetters(counts: number[], avoid: string | null, next: () => number) {
+  const letters = counts.flatMap((count, index) => Array.from({ length: count }, () => ALPHABET[index]));
+  let text = letters.join('');
+  for (let attempt = 0; attempt < 12; attempt++) {
+    text = shuffle(letters, next).join('');
+    if (!avoid || !text.startsWith(avoid)) break;
+  }
+  return text;
+}
+/**
+ * Lettres d'un tirage : celles du mot de base, complétées jusqu'à 9 par la lettre qui ajoute le plus de mots du lexique
+ * à former (LetterGames.enrich ; aucune lettre ajoutée si elle n'en ajoute pas).
+ */
+function enrich(draw: number[], length: number, usable: Candidate[], next: () => number) {
+  const order = [...ALPHABET].map((_, index) => index);
+  for (let letters = length; letters < DRAW_LETTERS; letters++) {
+    const gains = new Array<number>(ALPHABET.length).fill(0);
+    for (const candidate of usable) {
+      let missing = -1;
+      let over = 0;
+      for (let index = 0; index < ALPHABET.length && over <= 1; index++) {
+        const lack = candidate.counts[index] - draw[index];
+        if (lack > 0) { over += lack; missing = index; }
+      }
+      if (over === 1) gains[missing]++;
+    }
+    let best = -1;
+    let bestGain = 0;
+    for (const index of shuffle(order, next)) if (gains[index] > bestGain) { bestGain = gains[index]; best = index; }
+    if (best < 0) break;
+    draw[best]++;
+  }
+  return draw;
+}
+/** Tirages de Moisson ou de Mot-fleuve : un mot de base de 7 à 9 lettres par tirage (un mot des cours, sauf tout le niveau). */
+function harvestItems(game: LetterGameId, candidates: Candidate[], wanted: number, minWords: number, next: () => number, wholeLevel: boolean) {
+  const seeds = shuffle(candidates.filter((candidate) => (wholeLevel || candidate.form.course) && candidate.form.letters.length >= SEED_MIN
+    && candidate.form.letters.length <= SEED_MAX), next);
+  if (!seeds.length) return null;
+  const usable = candidates.filter((candidate) => candidate.form.letters.length >= MIN_LENGTH && candidate.form.letters.length <= DRAW_LETTERS);
+  const items: ItemRec[] = [];
+  const used = new Set<string>();
+  let tries = 0;
+  for (const seed of seeds) {
+    if (items.length >= wanted || tries >= 40 * wanted) break;
+    tries++;
+    const draw = enrich([...seed.counts], seed.form.letters.length, usable, next);
+    const key = draw.join(',');
+    if (used.has(key)) continue;
+    used.add(key);
+    const accepted = usable.filter((candidate) => within(candidate.counts, draw));
+    if (accepted.length < minWords) continue;
+    accepted.sort((a, b) => b.form.letters.length - a.form.letters.length || fold(a.form.letters).localeCompare(fold(b.form.letters)));
+    items.push({
+      id: '', word: null, article: null, translation: null, translationEn: null, lang: null, tokens: null, kind: game,
+      context: shuffledLetters(draw, seed.form.letters, next), sentence: seed.form.text,
+      letterWords: accepted.slice(0, MAX_ACCEPTED).map((candidate) => letterWordOf(candidate.form)),
+    });
+  }
+  return items;
+}
+/** Mots de Lettres mêlées : mots des cours de 4 à 10 lettres (formes de base), jamais deux fois les mêmes lettres. */
+function anagramItems(candidates: Candidate[], wanted: number, next: () => number, wholeLevel: boolean) {
+  const targets = shuffle(candidates.filter((candidate) => (wholeLevel || candidate.form.course) && candidate.form.lemma
+    && candidate.form.letters.length >= ANAGRAM_MIN && candidate.form.letters.length <= ANAGRAM_MAX && new Set(candidate.form.letters).size >= 3), next);
+  const items: ItemRec[] = [];
+  const used = new Set<string>();
+  for (const target of targets) {
+    if (items.length >= wanted) break;
+    const key = target.counts.join(',');
+    if (used.has(key)) continue;
+    used.add(key);
+    const words = [letterWordOf(target.form), ...candidates.filter((other) => other !== target && other.counts.join(',') === key).map((other) => letterWordOf(other.form))];
+    const letters = shuffledLetters(target.counts, target.form.letters, next);
+    if (letters === target.form.letters) continue;
+    items.push({
+      id: '', word: null, article: (target.form.article as ItemRec['article']) ?? null, translation: target.form.translation,
+      translationEn: target.form.translationEn, lang: null, tokens: null, kind: target.form.partOfSpeech, context: letters, sentence: target.form.text,
+      letterWords: words,
+    });
+  }
+  return items;
+}
+/**
+ * Tirage d'une manche d'un jeu de lettres (LetterGames.draw) sur le lexique du niveau (et des niveaux d'avant) : `wanted`
+ * éléments au plus, `min` au moins ; null si le lexique n'en donne pas assez. Le lexique du simulateur se lit d'abord
+ * (`loadCourseLibrary`, au plus une fois).
+ */
+function letterItems(game: LetterGameId, levelCode: string | null, next: () => number, wanted = letterRoundItems(game), min = letterMinimum(game),
+  wholeLevel = false): ItemRec[] | null {
+  if (!levelCode) return null;
+  const candidates: Candidate[] = letterLexicon(levelCode).flatMap((form) => {
+    const counts = countsOf(form.letters);
+    return counts ? [{ form, counts }] : [];
+  });
+  const items = game === 'anagrams' ? anagramItems(candidates, wanted, next, wholeLevel)
+    : harvestItems(game, candidates, wanted, game === 'letters' ? 6 : 4, next, wholeLevel);
+  if (!items || items.length < Math.max(1, min)) return null;
+  return items.map((item, at) => ({ ...item, id: `l${at + 1}` }));
+}
+/** Points au plus (LetterGames.maxScore) : tous les mots possibles, le plus long de chaque tirage, 20 par mot. */
+function letterMaxScore(game: LetterGameId, items: ItemRec[]) {
+  return items.reduce((sum, item) => sum + (game === 'letters' ? wordsOf(item).reduce((total, word) => total + harvestPoints(word.letters.length), 0)
+    : game === 'longest' ? longestPoints(longestOf(item), longestOf(item)) : 20), 0);
+}
+function letterRules(game: LetterGameId, items: ItemRec[]) {
+  const maxScore = letterMaxScore(game, items);
+  if (game === 'letters') return { maxScore, perCorrect: 10, perWrong: 0, attempts: null, timeLimitSeconds: HARVEST_SECONDS };
+  if (game === 'longest') return { maxScore, perCorrect: 10, perWrong: 0, attempts: 1, timeLimitSeconds: null, questionSeconds: LONGEST_SECONDS };
+  return { maxScore, perCorrect: 20, perWrong: 0, attempts: ANAGRAM_ATTEMPTS, timeLimitSeconds: null };
+}
+/** But montré (LetterGames.goal) : mots possibles (Moisson), lettres du plus long mot possible (Mot-fleuve). */
+const letterGoal = (game: LetterGameId, item: ItemRec) => (game === 'letters' ? wordsOf(item).length : game === 'longest' ? longestOf(item) : null);
+
+type LetterVerdict = { status: 'accepted' | 'empty' | 'short' | 'letters' | 'unknown'; entry: LetterWord | null; note: string | null };
+/**
+ * Seule validation d'un mot écrit dans un jeu de lettres (LetterGames.judge), dans cet ordre : vide (ou article seul) ;
+ * autre chose que des lettres, moins de 3 lettres ; lettres absentes du tirage (Lettres mêlées : toutes, chacune une
+ * fois) ; mot du lexique figé au tirage (sans majuscules, article facultatif, ä ö ü ß ou ae oe ue ss) ; sinon inconnu.
+ */
+export function judgeLetters(game: LetterGameId, item: ItemRec, typed: string | null | undefined): LetterVerdict {
+  const text = clean(typed);
+  if (!text) return { status: 'empty', entry: null, note: null };
+  let lower = text.toLocaleLowerCase('de');
+  if (ARTICLE_WORDS.has(lower)) return { status: 'empty', entry: null, note: null };
+  let article: string | null = null;
+  const space = lower.indexOf(' ');
+  if (space > 0 && ARTICLE_WORDS.has(lower.slice(0, space))) { article = lower.slice(0, space); lower = lower.slice(space + 1).trim(); }
+  const exact = game === 'anagrams';
+  const letters = lettersOnly(lower);
+  if (!letters) return { status: 'letters', entry: null, note: 'Un seul mot, écrit avec les lettres du tirage (sans espace ni trait d’union).' };
+  if (!exact && letters.length < MIN_LENGTH) return { status: 'short', entry: null, note: 'Au moins 3 lettres.' };
+  if (!fitsDraw(letters, countsOf(item.context ?? ''), exact)) {
+    return { status: 'letters', entry: null, note: exact ? 'Utilisez toutes les lettres, chacune une fois.'
+      : 'Ce mot ne se forme pas avec ces lettres (chacune autant de fois qu’elle est tirée).' };
+  }
+  for (const entry of wordsOf(item)) {
+    if (!sameWord(letters, entry.letters)) continue;
+    const written = articleIn(entry.text);
+    return { status: 'accepted', entry, note: article && written && article !== written ? `Attention à l’article : ${entry.text}.` : null };
+  }
+  return { status: 'unknown', entry: null, note: exact ? 'Ce n’est pas le mot attendu, ni un autre mot du lexique LinguaKlar avec ces lettres.' : LETTER_UNKNOWN };
+}
+/** Texte d'une proposition, nettoyé et raccourci (null s'il est vide). */
+const shownOf = (typed: string | null | undefined) => clean(typed).slice(0, 40) || null;
+function proposalOf(shown: string | null, verdict: LetterVerdict, points: number): LetterProposal {
+  return { ...(shown ? { text: shown } : {}), status: verdict.status, ...(verdict.entry ? { word: verdict.entry.text } : {}), points,
+    ...(verdict.note ? { note: verdict.note } : {}), ...(verdict.status === 'unknown' ? { reportable: true } : {}) };
+}
+/** Élément clos (LetterGames.closed) : Mot-fleuve répondu ; Lettres mêlées trouvé, passé ou à court d'essais. */
+function letterClosed(game: LetterGameId, list: AttemptRec[]) {
+  if (game === 'letters') return list.length >= MAX_PROPOSALS;
+  if (!list.length) return false;
+  if (game === 'longest') return true;
+  return list.some((attempt) => attempt.correct || attempt.status === 'pass') || list.length >= ANAGRAM_ATTEMPTS;
+}
+/** Solution d'un élément : les plus longs mots possibles (3 au plus), le mot attendu avec son article. */
+function letterSolution(game: LetterGameId, item: ItemRec) {
+  if (game === 'anagrams') return item.sentence ?? null;
+  const best = longestOf(item);
+  const texts = wordsOf(item).filter((word) => word.letters.length === best).slice(0, 3).map((word) => word.text);
+  return texts.length ? texts.join(', ') : null;
+}
+interface LetterTurn { proposal: LetterProposal; kept: boolean; correct: boolean; points: number; attemptsLeft: number; solution: string | null }
+/** Coup joué (LetterGames.turn) ; une faute de frappe (lettres absentes, moins de 3 lettres) ne coûte pas d'essai. */
+function letterTurn(game: LetterGameId, item: ItemRec, list: AttemptRec[], typed: string | null, elapsedMs: number): LetterTurn {
+  if (game === 'letters') {
+    if (elapsedMs > HARVEST_CUTOFF_MS) throw conflict('Le temps de la moisson est écoulé : terminez la partie.');
+    if (list.length >= MAX_PROPOSALS) throw conflict('Vous avez fait le plein de propositions pour ce tirage.');
+    const shown = shownOf(typed);
+    if (!shown) throw invalid('Écrivez un mot (word).');
+    const verdict = judgeLetters(game, item, typed);
+    if (verdict.status !== 'accepted' && verdict.status !== 'unknown') {
+      return { proposal: { text: shown, status: verdict.status, points: 0, ...(verdict.note ? { note: verdict.note } : {}) }, kept: false, correct: false,
+        points: 0, attemptsLeft: 0, solution: null };
+    }
+    if (verdict.entry) {
+      const key = verdict.entry.letters;
+      for (const attempt of list) {
+        const before = judgeLetters(game, item, attempt.word ?? '');
+        if (before.entry?.letters === key) {
+          return { proposal: { text: shown, status: 'found', word: verdict.entry.text, points: 0, note: 'Déjà trouvé.' }, kept: false, correct: false,
+            points: 0, attemptsLeft: 0, solution: null };
+        }
+      }
+    }
+    const points = verdict.entry ? harvestPoints(verdict.entry.letters.length) : 0;
+    return { proposal: proposalOf(shown, verdict, points), kept: true, correct: Boolean(verdict.entry), points, attemptsLeft: 0, solution: null };
+  }
+  if (letterClosed(game, list)) throw conflict(game === 'longest' ? 'Ce tirage a déjà sa réponse.' : 'Ce mot est déjà corrigé.');
+  const shown = shownOf(typed);
+  if (!shown) {
+    // Temps écoulé (Mot-fleuve) ou « je passe » (Lettres mêlées) : l'élément se clôt sans point.
+    return { proposal: { status: 'pass', points: 0 }, kept: true, correct: false, points: 0, attemptsLeft: 0, solution: letterSolution(game, item) };
+  }
+  const verdict = judgeLetters(game, item, typed);
+  if (verdict.status === 'empty' || verdict.status === 'short' || verdict.status === 'letters') {
+    return { proposal: { text: shown, status: verdict.status, points: 0, ...(verdict.note ? { note: verdict.note } : {}) }, kept: false, correct: false,
+      points: 0, attemptsLeft: game === 'longest' ? 1 : ANAGRAM_ATTEMPTS - list.length, solution: null };
+  }
+  const accepted = verdict.status === 'accepted';
+  if (game === 'longest') {
+    const points = accepted && verdict.entry ? longestPoints(verdict.entry.letters.length, longestOf(item)) : 0;
+    return { proposal: proposalOf(shown, verdict, points), kept: true, correct: accepted, points, attemptsLeft: 0, solution: letterSolution(game, item) };
+  }
+  const used = list.length + 1;
+  const points = accepted ? (used === 1 ? 20 : used === 2 ? 10 : 0) : 0;
+  const left = accepted ? 0 : ANAGRAM_ATTEMPTS - used;
+  return { proposal: proposalOf(shown, verdict, points), kept: true, correct: accepted, points, attemptsLeft: left,
+    solution: accepted || left === 0 ? letterSolution(game, item) : null };
+}
+/** Coups gardés d'un élément, rejugés (les points ne se relisent jamais), dans l'ordre du temps. */
+function letterPlayed(game: LetterGameId, item: ItemRec, list: AttemptRec[], flags: Set<string>) {
+  const played: { at: number; typed: string | null; verdict: LetterVerdict | null }[] = [];
+  for (const attempt of list) {
+    const at = Math.max(0, Number(attempt.atMs) || 0);
+    if (game === 'letters' && at > HARVEST_CUTOFF_MS) { flags.add('late'); continue; }
+    const typed = typeof attempt.word === 'string' ? attempt.word : null;
+    played.push({ at, typed, verdict: attempt.status === 'pass' || typed === null ? null : judgeLetters(game, item, typed) });
+    if (game === 'letters' && played.length >= MAX_PROPOSALS) break;
+  }
+  return played.sort((a, b) => a.at - b.at);
+}
+/**
+ * Bilan d'une manche de lettres (LetterGames.outcome) : Moisson — points de chaque mot trouvé une fois, mots possibles
+ * avec ceux trouvés ; Mot-fleuve — points du mot de chaque tirage ; Lettres mêlées — 20 points au premier essai, 10 au
+ * second. Trop rapide : moins de 250 ms entre deux mots acceptés.
+ */
+function letterOutcome(round: RoundRec, durationMs: number, flags: Set<string>): Outcome {
+  const game = round.game as LetterGameId;
+  const instants: number[] = [];
+  let score = 0;
+  let correct = 0;
+  let total = 0;
+  const details: GameDetail[] = [];
+  const shownWord = (word: LetterWord, points: number | null, found: boolean): GridWord => ({ text: word.text, translation: word.translation,
+    ...(word.translationEn ? { translationEn: word.translationEn } : {}), ...(word.base ? { base: word.base } : {}), ...(points !== null ? { points } : {}),
+    ...(found ? { found: true } : {}) });
+  for (const item of round.items) {
+    const played = letterPlayed(game, item, round.attempts[item.id] ?? [], flags);
+    const proposals: LetterProposal[] = [];
+    let reportable = false;
+    if (game === 'letters') {
+      const found = new Set<string>();
+      let points = 0;
+      for (const move of played) {
+        const verdict = move.verdict;
+        if (!verdict) continue;
+        if (verdict.entry && found.has(verdict.entry.letters)) continue;
+        const value = verdict.entry ? harvestPoints(verdict.entry.letters.length) : 0;
+        if (verdict.entry) { found.add(verdict.entry.letters); points += value; instants.push(move.at); }
+        reportable ||= verdict.status === 'unknown';
+        proposals.push(proposalOf(shownOf(move.typed), verdict, value));
+      }
+      score += points;
+      correct += found.size;
+      total += wordsOf(item).length;
+      details.push({ itemId: item.id, correct: found.size > 0, expected: letterSolution(game, item), points,
+        answers: wordsOf(item).map((word) => shownWord(word, harvestPoints(word.letters.length), found.has(word.letters))), words: proposals,
+        ...(reportable ? { reportable: true } : {}) });
+      continue;
+    }
+    total++;
+    let points = 0;
+    let right = false;
+    let used = 0;
+    let given: string | null = null;
+    let note: string | null = null;
+    for (const move of played) {
+      used++;
+      given = shownOf(move.typed);
+      const verdict = move.verdict;
+      if (!verdict) { proposals.push({ status: 'pass', points: 0 }); break; }
+      note = verdict.note;
+      reportable ||= verdict.status === 'unknown';
+      const accepted = verdict.status === 'accepted' && verdict.entry;
+      const value = game === 'longest' ? (accepted ? longestPoints((verdict.entry as LetterWord).letters.length, longestOf(item)) : 0)
+        : accepted ? (used === 1 ? 20 : used === 2 ? 10 : 0) : 0;
+      proposals.push(proposalOf(given, verdict, value));
+      if (accepted) { right = true; points = value; instants.push(move.at); }
+      if (right || game === 'longest' || used >= ANAGRAM_ATTEMPTS) break;
+    }
+    score += points;
+    if (right) correct++;
+    const best = longestOf(item);
+    const possible = (game === 'longest' ? wordsOf(item).slice(0, 12) : wordsOf(item))
+      .map((word) => shownWord(word, game === 'longest' ? longestPoints(word.letters.length, best) : null, false));
+    details.push({ itemId: item.id, correct: right, expected: letterSolution(game, item), ...(given ? { given } : {}), ...(note ? { note } : {}), points,
+      answers: possible, words: proposals, ...(reportable ? { reportable: true } : {}) });
+  }
+  tooFast(instants, flags);
+  return { score, maxScore: letterMaxScore(game, round.items), correct, total, durationMs, flags: [...flags] as GameResult['flags'], details };
+}
+/** Lettres en capitales séparées (ß reste ß), pour l'aperçu d'un défi. */
+const spaced = (letters: string) => [...letters].map((letter) => (letter === 'ß' ? letter : letter.toLocaleUpperCase('de'))).join(' ');
 
 /** Vue du joueur : jamais le corrigé (article à deviner, phrase juste, paire). */
 function itemView(game: PlayedGameId, item: ItemRec): GameItem {
@@ -494,12 +924,18 @@ function itemView(game: PlayedGameId, item: ItemRec): GameItem {
     return { id, word, article: null, translation, translationEn, lang: null, pair: null, tokens: null, options: null, kind: item.kind ?? null,
       context: item.context ?? null, ...(grid ? { grid } : {}) };
   }
+  // EVO-160 (LetterGames.view) : lettres du tirage et but ; Lettres mêlées : traduction, article et nature pour indices.
+  if (isLetterGame(game)) {
+    const anagram = game === 'anagrams';
+    return { id, word: null, article: anagram ? article : null, translation: anagram ? translation : null, translationEn: anagram ? translationEn : null,
+      lang: null, pair: null, tokens: null, options: null, kind: anagram ? item.kind ?? null : null, context: item.context ?? null, goal: letterGoal(game, item) };
+  }
   if (game === 'memory') return { id, word, article: lang === 'de' ? article : null, translation: null, translationEn: lang === 'fr' ? translationEn : null, lang, pair: item.pair ?? null, tokens: null };
   return { id, word, article: game === 'articles' || game === 'sentence' ? null : article, translation, translationEn, lang: null, pair: null, tokens };
 }
 const timed = (game: PlayedGameId) => game === 'speed' || game === 'articles';
 /** Limite d'une manche (GameRules.timeLimitSeconds) : 60 s chronométré, 120 s pour Stadt, Land, Fluss (EVO-159), sinon null. */
-const limitSeconds = (game: PlayedGameId) => (game === 'categories' ? CATEGORY_SECONDS : timed(game) ? 60 : null);
+const limitSeconds = (game: PlayedGameId) => (game === 'categories' ? CATEGORY_SECONDS : game === 'letters' ? HARVEST_SECONDS : timed(game) ? 60 : null);
 /** Secondes par question du quiz d'un défi (GameRules.QUIZ_SECONDS). */
 export const QUIZ_SECONDS = 20;
 function rulesOf(game: PlayedGameId, count: number) {
@@ -517,12 +953,15 @@ function rulesOf(game: PlayedGameId, count: number) {
 /** Une réponse par élément, corrigée tout de suite (quiz d'un défi, jeux de classement). */
 const choiceGame = (game: PlayedGameId) => game === 'quiz' || isSortGame(game);
 /** Règles d'une manche d'après ses éléments : les tableaux comptent leurs cases (EVO-159), les autres leurs éléments. */
-const roundRules = (game: PlayedGameId, items: ItemRec[]) => rulesOf(game, isTableGame(game) ? items.reduce((sum, item) => sum + inputsOf(item), 0) : items.length);
+const roundRules = (game: PlayedGameId, items: ItemRec[]) => (isLetterGame(game) ? letterRules(game, items)
+  : rulesOf(game, isTableGame(game) ? items.reduce((sum, item) => sum + inputsOf(item), 0) : items.length));
 /**
  * Phrases closes (juste, ou deux essais), questions répondues, éléments rangés et tableaux corrigés : reprise d'une manche
  * (GameResource.closed).
  */
 function closedOf(round: RoundRec): string[] {
+  const game = round.game;
+  if (isLetterGame(game)) return round.items.filter((item) => letterClosed(game, round.attempts[item.id] ?? [])).map((item) => item.id);
   if (round.game !== 'sentence' && !choiceGame(round.game) && !isTableGame(round.game)) return [];
   return round.items.filter((item) => {
     const tries = round.attempts[item.id] ?? [];
@@ -564,6 +1003,7 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
   const flags = new Set<string>();
   const durationMs = duration(round.game, declared, elapsed, flags);
   const items = round.items;
+  if (isLetterGame(round.game)) return letterOutcome(round, durationMs, flags);
   if (round.game === 'quiz') {
     // Quiz d'un défi (GameRules.quizOutcome) : la première réponse vérifiée de chaque question, 10 points si juste.
     let correct = 0;
@@ -620,9 +1060,11 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
       const accepted = verdict.status === 'accepted';
       if (accepted) { correct++; instants.push(answer?.atMs ?? 0); }
       const given = typed === null ? '' : clean(typed).slice(0, 40);
+      // EVO-160 : un mot de la bonne lettre refusé (inconnu ou presque) peut se signaler « ce mot existe ».
+      const reportable = Boolean(given) && (verdict.status === 'unknown' || verdict.status === 'near');
       return {
         itemId: item.id, correct: accepted, expected: !accepted && verdict.entry ? entryText(verdict.entry) : null, ...(given ? { given } : {}),
-        ...(verdict.note ? { note: verdict.note } : {}), points: accepted ? 10 : 0, answers: columnAnswers(item),
+        ...(verdict.note ? { note: verdict.note } : {}), points: accepted ? 10 : 0, answers: columnAnswers(item), ...(reportable ? { reportable: true } : {}),
       };
     });
     tooFast(instants, flags);
@@ -789,6 +1231,7 @@ function complete(actor: UserRec, round: RoundRec, outcome: Outcome): GameResult
 async function overview({ actor, request }: Context): Promise<GamesOverview> {
   requireLearner(actor);
   const entries = await gameEntries(actor, request);
+  await loadCourseLibrary(request);
   const probe = () => random(0);
   const open: Record<GameId, boolean> = {
     match: entries.length >= 4, typing: entries.length >= 4, listening: entries.length >= 4, speed: entries.length >= 4,
@@ -796,6 +1239,9 @@ async function overview({ actor, request }: Context): Promise<GamesOverview> {
     ...Object.fromEntries(sortGameIds.map((game) => [game, entries.length >= 4 && sortItems(game, levelsUpTo(learnerLevel(actor)), probe()) !== null])) as Record<SortGameId, boolean>,
     // EVO-159 : jeux de grille sur les cours du niveau suivi et des niveaux d'avant, après quelques leçons.
     ...Object.fromEntries(gridGameIds.map((game) => [game, entries.length >= 4 && gridItems(game, learnerLevel(actor), probe()) !== null])) as Record<GridGameId, boolean>,
+    // EVO-160 : jeux de lettres sur le lexique LinguaKlar du niveau suivi ; un jeu sans assez de mots reste fermé.
+    ...Object.fromEntries(letterGameIds.map((game) => [game, entries.length >= 4
+      && letterItems(game, learnerLevel(actor), probe(), letterMinimum(game), letterMinimum(game)) !== null])) as Record<LetterGameId, boolean>,
   };
   const store = data();
   const bestOf = (game: GameId, period: GamePeriod) => {
@@ -860,9 +1306,11 @@ async function start({ actor, params, body, request }: Context): Promise<GameRou
   } else {
     if (Array.isArray(body.cardIds) && body.cardIds.length) throw invalid('cardIds ne sert qu’aux jeux de cartes.');
     const entries = await gameEntries(actor, request);
+    await loadCourseLibrary(request);
     // EVO-158 : jeux de classement seuls sur les niveaux suivis (le sien et ceux d'avant), après quelques leçons.
     items = isSortGame(game) ? (entries.length >= 4 ? sortItems(game, levelsUpTo(learnerLevel(actor)), next) : null)
       : isGridGame(game) ? (entries.length >= 4 ? gridItems(game, learnerLevel(actor), next) : null)
+      : isLetterGame(game) ? (entries.length >= 4 ? letterItems(game, learnerLevel(actor), next) : null)
       : game === 'memory' ? memoryItems(entries, next) : game === 'articles' ? articleItems(entries, next) : sentenceItems(entries, next);
   }
   if (!items) throw conflict(LOCKED);
@@ -923,8 +1371,30 @@ function answerTable(round: RoundRec, body: Json) {
   return { correct: check.correct, attemptsLeft: 0, solution: null, correctIds: null, explanation: item.explanation ?? null, cells: check.checks };
 }
 
+/**
+ * Jeu de lettres (EVO-160) : un mot proposé (word) pour un tirage, jugé sur les mots du lexique figés au tirage ; le coup
+ * gardé ({ word, status, correct, points, atMs }) sert au bilan, recalculé à la fin ; une faute de frappe n'est pas gardée.
+ */
+function answerLetters(round: RoundRec, body: Json) {
+  const game = round.game as LetterGameId;
+  if (round.status !== 'open') throw conflict('Cette manche est terminée.');
+  if (Date.now() > Date.parse(round.expiresAt)) { round.status = 'void'; throw conflict(EXPIRED); }
+  const item = round.items.find((candidate) => candidate.id === body.itemId);
+  if (!item) throw notFound('Tirage introuvable.');
+  const typed = typeof body.word === 'string' ? body.word : null;
+  if (typed && typed.length > 120) throw invalid('Un mot de 120 caractères au plus.');
+  const elapsed = Date.now() - Date.parse(round.startedAt);
+  const list = round.attempts[item.id] ?? [];
+  const turn = letterTurn(game, item, list, typed, elapsed);
+  if (turn.kept) {
+    round.attempts[item.id] = [...list, { word: turn.proposal.text ?? null, status: turn.proposal.status, correct: turn.correct, points: turn.points, atMs: elapsed }];
+  }
+  return { correct: turn.correct, attemptsLeft: turn.attemptsLeft, solution: turn.solution, correctIds: null, explanation: null, word: turn.proposal };
+}
+
 function answerSentence({ actor, params, body }: Context) {
   const round = mine(actor, params[0]);
+  if (isLetterGame(round.game)) return answerLetters(round, body);
   if (choiceGame(round.game)) return answerQuiz(round, body);
   if (isTableGame(round.game)) return answerTable(round, body);
   if (round.game !== 'sentence') throw conflict('Cette manche ne se vérifie pas phrase par phrase.');
@@ -1324,10 +1794,73 @@ function scopes({ actor }: Context) {
   };
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// EVO-160 : « ce mot existe » (comme LexiconService.report et roundReports)
+// ---------------------------------------------------------------------------------------------------------------------
+
+const REPORT_GAMES = ['categories', 'letters', 'longest', 'anagrams'];
+const REPORT_WITHIN = 7 * DAY;
+/** Mot écrit sans son article (StadtLandFluss.bare), nettoyé ; null s'il est vide. */
+function bare(typed: string | null | undefined) {
+  const text = clean(typed);
+  if (!text) return null;
+  const space = text.indexOf(' ');
+  const rest = space > 0 && ARTICLE_WORDS.has(text.slice(0, space).toLocaleLowerCase('de')) ? text.slice(space + 1).trim() : text;
+  return rest || null;
+}
+/** Mot refusé dans la correction enregistrée de la manche (jamais d'après le client), sans article ; null sinon. */
+function refusedWord(round: RoundRec, itemId: string, typed: string) {
+  const wanted = keyOf(bare(typed) ?? '');
+  if (!wanted || !round.result) return null;
+  const detail = round.result.details.find((item) => item.itemId === itemId);
+  if (!detail) return null;
+  const clip = (word: string) => word.normalize('NFC').trim().slice(0, 40);
+  if (round.game === 'categories') {
+    const given = detail.reportable ? bare(detail.given) : null;
+    return given && keyOf(given) === wanted ? clip(given) : null;
+  }
+  for (const proposal of detail.words ?? []) {
+    const text = proposal.reportable ? bare(proposal.text) : null;
+    if (text && keyOf(text) === wanted) return clip(text);
+  }
+  return null;
+}
+const reportView = (report: ReturnType<typeof addReport>) => ({ id: report.id, itemId: report.itemId, word: report.word, status: report.status,
+  createdAt: report.createdAt });
+function wordReports({ actor, params }: Context) {
+  const round = mine(actor, params[0]);
+  return { reports: roundReports(actor.id, round.id).map(reportView), left: Math.max(0, REPORTS_PER_DAY - reportsToday(actor.id)) };
+}
+function reportWord({ actor, params, body }: Context) {
+  const itemId = typeof body.itemId === 'string' ? body.itemId : '';
+  const typed = typeof body.word === 'string' ? body.word : '';
+  if (!itemId || !typed.trim()) throw invalid('Indiquez la case (itemId) et le mot (word).');
+  const meaning = typeof body.meaning === 'string' ? body.meaning.trim().replace(/\s+/g, ' ') || null : null;
+  if (meaning && meaning.length > 140) throw invalid('Le sens : 140 caractères au plus.');
+  const round = mine(actor, params[0]);
+  if (!REPORT_GAMES.includes(round.game)) throw conflict('Les mots de ce jeu ne se signalent pas.');
+  if (round.status !== 'finished' || !round.finishedAt) throw conflict('Terminez d’abord la partie.');
+  if (Date.parse(round.finishedAt) < Date.now() - REPORT_WITHIN) throw conflict('Cette partie date de plus de 7 jours : signalez le mot à votre prochaine partie.');
+  const item = round.items.find((candidate) => candidate.id === itemId);
+  if (!item) throw notFound('Case introuvable dans cette partie.');
+  const word = refusedWord(round, itemId, typed);
+  if (!word) throw conflict('Ce mot n’a pas été refusé dans cette partie.');
+  const theme = round.game === 'categories' ? item.kind ?? null : null;
+  if (knownExtra(word, theme)) throw conflict('Ce mot est déjà dans le lexique LinguaKlar : il compte dès votre prochaine partie.');
+  if (pendingOf(actor.id, word)) throw conflict('Vous avez déjà signalé ce mot : l’équipe LinguaKlar le relit.');
+  if (reportsToday(actor.id) >= REPORTS_PER_DAY) throw conflict('Vous avez signalé 10 mots aujourd’hui : revenez demain.');
+  const report = addReport({ learnerId: actor.id, levelCode: learnerLevel(actor) ?? 'A1', roundId: round.id, game: round.game, itemId, theme,
+    letter: item.context ? item.context.slice(0, 20) : null, word, meaning });
+  signal();
+  return { status: 201, body: reportView(report) };
+}
+
 export const routes: Route[] = [
   ['GET', /^\/learning\/games$/, overview],
-  ['POST', /^\/learning\/games\/(match|typing|listening|speed|memory|articles|sentence|genders|plurals|cases|verbs|categories|conjugation|declension)\/rounds$/, start],
+  ['POST', /^\/learning\/games\/(match|typing|listening|speed|memory|articles|sentence|genders|plurals|cases|verbs|categories|conjugation|declension|letters|longest|anagrams)\/rounds$/, start],
   ['POST', new RegExp(`^/learning/games/rounds/${UUID}/answers$`), answerSentence],
+  ['GET', new RegExp(`^/learning/games/rounds/${UUID}/word-reports$`), wordReports],
+  ['POST', new RegExp(`^/learning/games/rounds/${UUID}/word-reports$`), reportWord],
   ['POST', new RegExp(`^/learning/games/rounds/${UUID}/finish$`), finish],
   ['POST', new RegExp(`^/learning/games/rounds/${UUID}/abandon$`), abandon],
   ['GET', /^\/learning\/games\/history$/, history],
@@ -1421,6 +1954,12 @@ export async function liveItems(actor: UserRec, request: Context['request'], gam
   if (isSortGame(game)) { const level = learnerLevel(actor); return level && VERSIONS[level] ? sortItems(game, [level], next) : null; }
   // EVO-159 : même lettre et mêmes colonnes, mêmes tableaux pour tous (niveau de l'élève qui lance et niveaux d'avant).
   if (isGridGame(game)) { const level = learnerLevel(actor); return level && VERSIONS[level] ? gridItems(game, level, next) : null; }
+  // EVO-160 : mêmes lettres pour tous, tirées du lexique LinguaKlar du niveau de l'élève qui lance.
+  if (isLetterGame(game)) {
+    await loadCourseLibrary(request);
+    const level = learnerLevel(actor);
+    return level && VERSIONS[level] ? letterItems(game, level, next) : null;
+  }
   return cardItems(entries, next, game, game === 'speed' ? 40 : 10, 5);
 }
 
@@ -1478,6 +2017,13 @@ export function liveCategoryWords(roundId: string): Map<string, string> {
 export const liveColumnWords = (item: LiveItem) => (item.grid?.words ?? []).map(entryText);
 /** Cases à remplir d'un tableau (joueurs fictifs d'une partie en direct). */
 export const liveTableCells = (item: LiveItem) => inputsOf(item);
+/** EVO-160 : lettres de chaque mot possible d'un tirage (joueurs fictifs d'une partie en direct). */
+export const liveLetterLengths = (item: LiveItem) => wordsOf(item).map((word) => word.letters.length);
+/** EVO-160 : total affiché d'une partie de lettres (LetterGames.total) : mots possibles (Moisson), sinon éléments. */
+export const liveLetterTotal = (game: RoundGameId, items: LiveItem[]) => (game === 'letters'
+  ? items.reduce((sum, item) => sum + wordsOf(item).length, 0) : items.length);
+/** EVO-160 : points au plus d'un tirage de lettres (défis LinguaKlar). */
+export const letterScoreOf = (game: LetterGameId, items: LiveItem[]) => letterMaxScore(game, items);
 
 /** Abandon d'une manche en direct (joueur parti). */
 export function abandonLiveRound(roundId: string) {
@@ -1494,6 +2040,19 @@ export function liveProgress(roundId: string, answers: GameAnswer[], elapsedMs: 
   const round = data().rounds.find((item) => item.id === roundId);
   if (!round) return none;
   const elapsed = Math.max(0, Math.min(Math.round(elapsedMs), 3_600_000));
+  if (isLetterGame(round.game)) {
+    // EVO-160 (LetterGames.progress) : Moisson — mots trouvés et points ; sinon éléments clos, réussis, points, série.
+    const game = round.game;
+    const outcome = letterOutcome(round, 0, new Set());
+    if (game === 'letters') return { answered: outcome.correct, correct: outcome.correct, score: outcome.score, streak: 0, last: outcome.correct > 0 ? true : null };
+    const closed = round.items.flatMap((item, index) => {
+      const list = round.attempts[item.id] ?? [];
+      return letterClosed(game, list) ? [{ at: Math.max(0, ...list.map((attempt) => attempt.atMs)), right: outcome.details[index]?.correct ?? false }] : [];
+    }).sort((a, b) => a.at - b.at);
+    let streak = 0;
+    closed.forEach((item) => { streak = item.right ? streak + 1 : 0; });
+    return { answered: closed.length, correct: outcome.correct, score: outcome.score, streak, last: closed.length ? closed[closed.length - 1].right : null };
+  }
   if (isTableGame(round.game)) {
     // EVO-159 (GridGames.tableProgress) : cases des tableaux corrigés, cases justes, série de tableaux sans faute.
     const done = round.items.map((item) => ({ attempt: (round.attempts[item.id] ?? [])[0], cells: inputsOf(item) })).filter((table) => table.attempt)
@@ -1564,6 +2123,10 @@ export function drawCount(game: PlayedGameId, length: DrawLength): number {
   if (game === 'categories') return [4, 5, 6][index];
   if (game === 'conjugation') return [2, 4, 6][index];
   if (game === 'declension') return [2, 3, 4][index];
+  // EVO-160 (LetterGames.count) : un tirage de Moisson, des tirages de Mot-fleuve, des mots de Lettres mêlées.
+  if (game === 'letters') return 1;
+  if (game === 'longest') return [3, 5, 8][index];
+  if (game === 'anagrams') return [5, 8, 12][index];
   return [5, 10, 15][index];
 }
 
@@ -1584,6 +2147,8 @@ const levelPools = new Map<string, PoolEntry[]>();
  * pour un niveau sans version. Le contenu du simulateur ne change pas : gardé en mémoire.
  */
 export async function levelEntries(request: Context['request'], levelCode: string): Promise<PoolEntry[]> {
+  // EVO-160 : le lexique LinguaKlar des jeux de lettres se lit en même temps (une fois).
+  await loadCourseLibrary(request);
   const cached = levelPools.get(levelCode);
   if (cached) return cached;
   const level = levelContent(levelCode);
@@ -1629,6 +2194,11 @@ export function levelDraw(game: RoundGameId, length: DrawLength, entries: Entry[
   if (isGridGame(game)) {
     const level = entries[0]?.levelCode ?? null;
     return gridItems(game, level, next, count, Math.min(count, gridMinimum(game)));
+  }
+  // EVO-160 : lexique LinguaKlar du niveau du réservoir ; tout le niveau : n'importe quel mot sert de base.
+  if (isLetterGame(game)) {
+    const level = entries[0]?.levelCode ?? null;
+    return letterItems(game, level, next, count, Math.min(count, letterMinimum(game)), true);
   }
   return cardItems(entries, next, game, count, game === 'speed' ? 10 : 5);
 }
@@ -1713,6 +2283,14 @@ export function previewItemsOf(game: PlayedGameId, items: LiveItem[]) {
     return items.map((item) => {
       const words = item.grid?.words ?? [];
       return { key: item.id, label: `${item.word ?? ''} · ${item.context ?? ''}`, detail: `${words.slice(0, 4).map(entryText).join(', ')}${words.length > 4 ? '…' : ''}` };
+    });
+  }
+  // EVO-160 (LetterGames.preview) : lettres du tirage, solution et mots possibles.
+  if (isLetterGame(game)) {
+    return items.map((item) => {
+      if (game === 'anagrams') return { key: item.id, label: spaced(item.context ?? ''), detail: `${item.sentence ?? ''}${item.translation ? ` (${item.translation})` : ''}` };
+      const count = wordsOf(item).length;
+      return { key: item.id, label: spaced(item.context ?? ''), detail: `Le plus long : ${letterSolution(game, item)} · ${count} ${count > 1 ? 'mots possibles' : 'mot possible'}` };
     });
   }
   if (isTableGame(game)) {

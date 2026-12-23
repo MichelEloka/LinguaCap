@@ -23,7 +23,7 @@ import {
  */
 export type LiveGame = 'quiz' | RoundGameId;
 export const liveGames: readonly LiveGame[] = ['quiz', 'memory', 'articles', 'sentence', 'match', 'typing', 'listening', 'speed',
-  'genders', 'plurals', 'cases', 'verbs', 'categories', 'conjugation', 'declension'];
+  'genders', 'plurals', 'cases', 'verbs', 'categories', 'conjugation', 'declension', 'letters', 'longest', 'anagrams'];
 export const isLiveGame = (value: string | null | undefined): value is LiveGame => liveGames.includes(value as LiveGame);
 /** Jeu d'une adresse (`?jeu=`) : le quiz par défaut. */
 export const liveGameOf = (value: string | null | undefined): LiveGame => (isLiveGame(value) ? value : 'quiz');
@@ -155,6 +155,10 @@ export function liveContentText(game: LiveGame, count: number, questionSeconds =
     // Deux phrases entières (« tableaux » : le pluriel en x ne se traduit pas comme un s).
     case 'conjugation': return count > 1 ? `${count} tableaux de conjugaison à compléter` : `${count} tableau de conjugaison à compléter`;
     case 'declension': return count > 1 ? `${count} tableaux de déclinaison à compléter` : `${count} tableau de déclinaison à compléter`;
+    // EVO-160 : jeux de lettres.
+    case 'letters': return count > 1 ? `${count} tirages de lettres, 2 minutes` : 'un tirage de lettres, 2 minutes';
+    case 'longest': return `${count} tirage${count > 1 ? 's' : ''} de lettres, le mot le plus long à chaque fois`;
+    case 'anagrams': return `${count} mot${count > 1 ? 's' : ''} aux lettres mêlées`;
     default: return `${count} mot${count > 1 ? 's' : ''} à relier`;
   }
 }

@@ -115,6 +115,9 @@ public class LearningErasure {
                 update(connection, "delete from learning.practice_recommendations where learner_id = ?", userId));
         counts.put("course_recommendations",
                 update(connection, "delete from learning.course_recommendations where learner_id = ?", userId));
+        // EVO-160 : signalements « ce mot existe » en attente et compteur du jour (E) ; mots et décisions de l'équipe
+        // gardés sans son identifiant (A). Avant les manches (lien de la manche d'un signalement).
+        counts.putAll(LexiconStore.erase(connection, userId));
         // Lot B (EVO-121, EVO-123) : manches, records, défis et participations, mot mystère personnel (E).
         counts.putAll(GameStore.erase(connection, userId));
         // EVO-137 : rencontres en ligne. Élève : séries et rencontres effacées (E). Professeur : séries arrêtées,
@@ -226,6 +229,8 @@ public class LearningErasure {
                 "select * from learning.teacher_resource_revisions where edited_by = ? order by edited_at desc", userId);
         // Lot B (EVO-121, EVO-123) : manches (sans corrigé), records, défis lancés et reçus, mot mystère personnel.
         for (var entry : GameStore.EXPORTS.entrySet()) section(connection, data, truncated, entry.getKey(), entry.getValue(), userId);
+        // EVO-160 : signalements « ce mot existe » en attente (une fois décidés, ils sont anonymes).
+        for (var entry : LexiconStore.EXPORTS.entrySet()) section(connection, data, truncated, entry.getKey(), entry.getValue(), userId);
         // EVO-137 : séries et rencontres en ligne (élève ou professeur), comptes rendus compris.
         for (var entry : MeetingStore.EXPORTS.entrySet()) section(connection, data, truncated, entry.getKey(), entry.getValue(), userId);
         data.set("truncated", truncated);

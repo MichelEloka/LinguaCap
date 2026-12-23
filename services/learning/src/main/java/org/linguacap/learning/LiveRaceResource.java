@@ -66,6 +66,7 @@ public class LiveRaceResource {
     @Inject Circles circles;
     @Inject LiveRaceStore races;
     @Inject GamePools pools;
+    @Inject LexiconService lexicon;
 
     static OffsetDateTime now() {
         return OffsetDateTime.now(ZoneOffset.UTC);
@@ -237,9 +238,10 @@ public class LiveRaceResource {
         if (pool != null && !pool.words().isEmpty()) {
             // EVO-158 : les mots des niveaux d'avant aident les règles des jeux de classement.
             // EVO-159 : jeux de grille aussi (mots acceptés et verbes des niveaux d'avant).
-            List<GamePools.Pool> earlier = SortGames.is(game) || GridGames.is(game)
+            // EVO-160 : jeux de lettres aussi (mots acceptés du lexique jusqu'au niveau).
+            List<GamePools.Pool> earlier = SortGames.is(game) || GridGames.is(game) || LetterGames.is(game)
                     ? pools.earlier(learner.id(), learner.languageId(), level) : List.of();
-            return LiveRaceContent.draw(game, pool, earlier, level, SEEDS.nextLong());
+            return LiveRaceContent.draw(game, pool, earlier, lexicon.extras(learner.languageId()), level, SEEDS.nextLong());
         }
         List<CardRules.Content> contents;
         try {

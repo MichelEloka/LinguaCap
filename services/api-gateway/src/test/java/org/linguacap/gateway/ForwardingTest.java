@@ -186,8 +186,8 @@ class ForwardingTest {
                     + "|help|tracking/stats"
                     // Lot A (EVO-120, EVO-126) : classes (Identités, Suivi) ; lot B (EVO-121, EVO-123) : jeux, défis,
                     // classements d'une classe (classes/{id}/leaderboards), périmètres des classements.
-                    // EVO-161 : défi LinguaKlar du jour (learning/daily-challenges).
-                    + "|classes|learning/(games|challenges|live|daily-challenges)|games/scopes"
+                    // EVO-161 : défi LinguaKlar du jour (learning/daily-challenges) ; EVO-160 : lexique LinguaKlar.
+                    + "|classes|learning/(games|challenges|live|daily-challenges|lexicon)|games/scopes"
                     // Lot C (EVO-122, EVO-126) : quiz en direct. EVO-137 : rencontres en ligne.
                     + "|live|learning/meetings"
                     // EVO-156 : banques de quiz LinguaKlar (Catalogue) et import avec la clé de contenu (route interne) ;
@@ -959,7 +959,8 @@ class ForwardingTest {
      */
     @Test
     void lesJeuxDeClassementSontRelayesCommeLesAutresJeux() {
-        for (String game : new String[] {"genders", "plurals", "cases", "verbs", "categories", "conjugation", "declension"}) {
+        for (String game : new String[] {"genders", "plurals", "cases", "verbs", "categories", "conjugation", "declension",
+                "letters", "longest", "anagrams"}) {
             String rounds = "/learning/games/" + game + "/rounds";
             Stub.HEADERS.clear();
             authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + rounds).then().statusCode(200);
@@ -980,6 +981,49 @@ class ForwardingTest {
         Stub.HEADERS.clear();
         authorized().urlEncodingEnabled(false).when().get("/api/v1/learning/games/history?game=gender").then().statusCode(400);
         nothingRelayed("/learning/games/history?game=gender");
+    }
+
+    /**
+     * EVO-160 : signalements « ce mot existe » d'une manche et lexique LinguaKlar relayés à Apprentissage, sans jeton ;
+     * seule la liste des mots a des filtres, de forme stricte (le texte cherché part encodé).
+     */
+    @Test
+    void leLexiqueEtLesMotsSignalesSontRelayesAApprentissage() {
+        String reports = "/learning/games/rounds/" + RESOURCE_ID + "/word-reports";
+        String lexicon = "/learning/lexicon";
+        for (String read : new String[] {reports, lexicon, lexicon + "/reports"}) {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + read).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + read), read);
+            assertNull(Stub.HEADERS.get("/v1" + read).get("authorization"), read);
+        }
+        for (String written : new String[] {reports, lexicon + "/words", lexicon + "/words/" + RESOURCE_ID,
+                lexicon + "/words/" + RESOURCE_ID + "/hide", lexicon + "/words/" + RESOURCE_ID + "/restore",
+                lexicon + "/course-words", lexicon + "/reports/" + RESOURCE_ID + "/accept",
+                lexicon + "/reports/" + RESOURCE_ID + "/refuse"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + written).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + written), written);
+            assertNull(Stub.HEADERS.get("/v1" + written).get("authorization"), written);
+        }
+        for (String unknown : new String[] {lexicon, lexicon + "/reports", lexicon + "/words/" + RESOURCE_ID + "/delete",
+                lexicon + "/reports/" + RESOURCE_ID, "/learning/games/rounds/" + RESOURCE_ID + "/reports"}) {
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + unknown).then().statusCode(404);
+        }
+        authorized().when().get("/api/v1" + lexicon + "/words").then().statusCode(404);
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1" + lexicon + "?level=A2&source=team&state=hidden&theme=food&offset=100")
+                .then().statusCode(200);
+        assertEquals(Set.of("level=A2", "source=team", "state=hidden", "theme=food", "offset=100"),
+                Set.of(Stub.HEADERS.get("/v1" + lexicon).get(":query").split("&")));
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1" + lexicon + "?q=Stra%C3%9Fe&theme=none").then().statusCode(200);
+        assertTrue(Stub.HEADERS.get("/v1" + lexicon).get(":query").contains("theme=none"));
+        for (String bad : new String[] {"?level=C3", "?source=duden", "?theme=Food", "?offset=-1", "?learnerId=" + USER_ID}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + lexicon + bad).then().statusCode(400);
+            nothingRelayed(lexicon + bad);
+        }
     }
 
     /** EVO-137 : rencontres en ligne relayées à Apprentissage, sans jeton ; seul learnerId (UUID) suit la lecture. */

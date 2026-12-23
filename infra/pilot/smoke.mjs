@@ -9250,6 +9250,346 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + `(aperçu, minimum, partie, annulation)`);
 }
 
+// --- Jeux de lettres et lexique LinguaKlar (EVO-160) : Moisson de mots, Mot-fleuve, Lettres mêlées, mots signalés ------
+// Deux élèves A1 (parcours ouvert, objectif suivi) et un administrateur sans droit. Les trois jeux à l'accueil et sur tout
+// le niveau A1 (lexique des cours publiés). Moisson : 9 lettres, 120 s, jamais les mots acceptés ; mot accepté sans tenir
+// compte des majuscules, article facultatif, déjà trouvé, trop court, lettres absentes (rien de gardé), mot inconnu gardé
+// et signalable ; score du serveur et tous les mots possibles à la fin. « Ce mot existe » : partie terminée d'abord, mot
+// vraiment refusé, une fois, sens de 140 caractères au plus, signalements restants du jour. Équipe : droit « Quiz
+// LinguaKlar » (403 sans), « À traiter », lexique par niveau (recherche, masquer et rétablir un mot des cours), mot de
+// l'équipe ajouté, modifié, masqué, rétabli ; file des signalements, accepté (avis « Mot accepté », scores inchangés) et
+// refusé avec motif (avis « Mot signalé non retenu ») ; signalements décidés anonymes ; journal. Mot-fleuve (10 par
+// lettre, 30 pour le plus long, temps écoulé) et Lettres mêlées (deux essais, je passe) ; partie rapide en direct de la
+// Moisson (avis avec le nom du jeu, mêmes lettres, points des mots trouvés) ; défi de l'équipe (aperçu, envoi, partie,
+// annulation). Le corrigé est lu en base (jamais servi par l'API) ; les mots créés par la recette sont effacés à la fin.
+{
+  const games160 = ['letters', 'longest', 'anagrams'];
+  const names160 = { letters: 'Moisson de mots', longest: 'Mot-fleuve', anagrams: 'Lettres mêlées' };
+  const wait160 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const eventually160 = async (check) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await check();
+      } catch (error) {
+        if (attempt >= 20) throw error;
+        await wait160(300);
+      }
+    }
+  };
+  /** Corrigé d'une manche, lu en base : identifiant → élément (lettres du tirage, mots acceptés `grid.words`). */
+  const key160 = (roundId) => new Map(JSON.parse(localQuery(local.container, `select items::text from learning.game_rounds
+    where id = '${roundId}';`)).map((item) => [item.id, item]));
+  /** Points de la Moisson selon la longueur ; Mot-fleuve : 10 par lettre, 30 de plus pour le plus long. */
+  const harvest160 = (word) => (word.length >= 9 ? 100 : [0, 0, 0, 10, 20, 30, 40, 60, 80][word.length]);
+  const longest160 = (words) => words.reduce((best, entry) => (entry.word.length > best.word.length ? entry : best));
+  /** Mot proposé (450 ms d'écart au moins : la manche n'est pas « trop rapide »). */
+  const say160 = async (learner, roundId, itemId, word, status = 200) => {
+    await wait160(450);
+    return post(`/learning/games/rounds/${roundId}/answers`, learner.token, { itemId, word }, status);
+  };
+  /** Mots inventés formés avec les lettres du tirage (a à z seulement), absents des mots acceptés. */
+  const unknown160 = (context, words) => {
+    const letters = [...context];
+    const known = new Set(words.map((entry) => entry.word.toLowerCase()));
+    const found = [];
+    for (const step of [2, 1, 4]) {
+      for (let start = 0; start < letters.length; start++) {
+        const word = [0, 1, 2, 3].map((index) => letters[(start + index * step) % letters.length]).join('');
+        if (/^[a-z]{4}$/.test(word) && !/(ae|oe|ue|ss)/.test(word) && !known.has(word) && !found.includes(word)) found.push(word);
+      }
+    }
+    return found;
+  };
+  const ines = await v4Learner('lk-160-ines');
+  const jule = await v4Learner('lk-160-jule');
+  for (const account of [ines, jule]) {
+    await v7Path(account, 'A2');
+    localSql(local.container, `insert into tracking.goals (enrollment_id, learner_id, level_code, last_activity_at)
+      values (gen_random_uuid(), '${account.id}', 'A1', now());`);
+  }
+
+  // 1. Accueil : les trois jeux, possibles sur tout le niveau A1.
+  const overview160 = await api('/learning/games', ines.token);
+  assert.ok(games160.every((game) => overview160.games.some((summary) => summary.game === game)),
+    'Les trois jeux de lettres à l’accueil des jeux');
+  assert.equal(overview160.level?.levelCode, 'A1');
+  assert.ok(games160.every((game) => overview160.level.games.includes(game)),
+    `Jeux de lettres du niveau A1 : ${overview160.level.games.filter((game) => games160.includes(game)).join(', ') || 'aucun'}`);
+
+  // 2. Moisson de mots sur tout le niveau : neuf lettres, 120 s, les mots possibles comptés mais jamais servis.
+  const harvestStart = Date.now();
+  const harvest = await post('/learning/games/letters/rounds', ines.token, { clientId: randomUUID(), source: 'level' }, 201);
+  const draw160 = harvest.items[0];
+  assert.deepEqual([harvest.game, harvest.status, harvest.timeLimitSeconds, harvest.items.length],
+    ['letters', 'open', 120, 1], 'Moisson de mots : un tirage, 120 s');
+  assert.ok(/^[a-zäöüß]{9}$/.test(draw160.context ?? '') && draw160.goal >= 6 && !('grid' in draw160),
+    `Neuf lettres (${draw160.context}), ${draw160.goal} mots possibles, jamais les mots acceptés`);
+  const possible160 = key160(harvest.id).get(draw160.id).grid.words;
+  assert.equal(possible160.length, draw160.goal, 'Mots possibles : ceux du lexique formés avec le tirage');
+  const word1 = longest160(possible160);
+  const word2 = possible160.find((entry) => entry.word.toLowerCase() !== word1.word.toLowerCase());
+  const typed1 = word1.word === word1.word.toLowerCase()
+    ? word1.word.charAt(0).toUpperCase() + word1.word.slice(1) : word1.word.toLowerCase();
+  const typed2 = word2.article ? `${word2.article} ${word2.word}` : word2.word;
+  const [invented1, invented2] = unknown160(draw160.context, possible160);
+  assert.ok(invented1 && invented2, 'Deux mots inventés avec les lettres du tirage');
+  const absent160 = [...'bcdfghjklmnpqrstvwxyz'].find((letter) => !draw160.context.includes(letter));
+  const said1 = await say160(ines, harvest.id, draw160.id, typed1);
+  assert.deepEqual([said1.correct, said1.word?.status, said1.word?.points], [true, 'accepted', harvest160(word1.word)],
+    `Mot accepté sans tenir compte des majuscules (${typed1})`);
+  assert.equal((await say160(ines, harvest.id, draw160.id, word1.word)).word?.status, 'found', 'Déjà trouvé : rien de plus');
+  assert.equal((await say160(ines, harvest.id, draw160.id, 'ab')).word?.status, 'short', 'Moins de 3 lettres');
+  assert.equal((await say160(ines, harvest.id, draw160.id, absent160.repeat(3))).word?.status, 'letters',
+    'Lettres absentes du tirage');
+  const said2 = await say160(ines, harvest.id, draw160.id, typed2);
+  assert.deepEqual([said2.correct, said2.word?.points], [true, harvest160(word2.word)], `Article facultatif (${typed2})`);
+  const unknownSaid = await say160(ines, harvest.id, draw160.id, invented1);
+  assert.deepEqual([unknownSaid.correct, unknownSaid.word?.status, unknownSaid.word?.points, unknownSaid.word?.reportable],
+    [false, 'unknown', 0, true], 'Mot inconnu : gardé, signalable');
+  await say160(ines, harvest.id, draw160.id, invented2);
+  assert.equal((await post(`/learning/games/rounds/${harvest.id}/word-reports`, ines.token,
+    { itemId: draw160.id, word: invented1 }, 409)).message, 'Terminez d’abord la partie.');
+  const harvestDone = await post(`/learning/games/rounds/${harvest.id}/finish`, ines.token,
+    { answers: [], durationMs: Date.now() - harvestStart, clientId: randomUUID() });
+  const harvestScore = harvest160(word1.word) + harvest160(word2.word);
+  assert.deepEqual([harvestDone.correct, harvestDone.total, harvestDone.score], [2, draw160.goal, harvestScore],
+    'Moisson : deux mots trouvés, score du serveur');
+  assert.ok(!harvestDone.flags.includes('too_fast'), `Manche comptée (${harvestDone.flags.join(', ') || 'sans drapeau'})`);
+  const harvestDetail = harvestDone.details[0];
+  assert.ok(harvestDetail.reportable === true && harvestDetail.answers.length === draw160.goal
+    && harvestDetail.answers.filter((answer) => answer.found).length >= 2, 'Fin : tous les mots possibles, les trouvés marqués');
+  assert.ok(harvestDetail.words.some((proposal) => proposal.text === invented1 && proposal.status === 'unknown'
+    && proposal.reportable === true), 'Fin : le mot refusé, signalable');
+
+  // 3. « Ce mot existe » : mot vraiment refusé, une fois, sens court ; signalements restants du jour.
+  const reportPath = `/learning/games/rounds/${harvest.id}/word-reports`;
+  const meaning160 = 'Mot de la recette (sens proposé).';
+  const report1 = await post(reportPath, ines.token, { itemId: draw160.id, word: invented1, meaning: meaning160 }, 201);
+  assert.deepEqual([report1.word, report1.status, report1.itemId], [invented1, 'pending', draw160.id], 'Mot signalé');
+  assert.equal((await post(reportPath, ines.token, { itemId: draw160.id, word: invented1 }, 409)).message,
+    'Vous avez déjà signalé ce mot : l’équipe LinguaKlar le relit.');
+  assert.equal((await post(reportPath, ines.token, { itemId: draw160.id, word: typed1 }, 409)).message,
+    'Ce mot n’a pas été refusé dans cette partie.');
+  assert.equal((await post(reportPath, ines.token, { itemId: 'belote', word: invented2 }, 404)).message,
+    'Case introuvable dans cette partie.');
+  assert.equal((await post(reportPath, ines.token, { itemId: draw160.id, word: invented2, meaning: 'a'.repeat(141) }, 400)).message,
+    'Le sens : 140 caractères au plus.');
+  await post(reportPath, ines.token, { itemId: draw160.id, word: invented2 }, 201);
+  const reports160 = await api(reportPath, ines.token);
+  assert.deepEqual([reports160.left, reports160.reports.map((item) => item.word).sort()], [8, [invented1, invented2].sort()],
+    'Deux mots signalés, 8 signalements encore possibles aujourd’hui');
+  await api(reportPath, jule.token, { status: 404 });
+  await post(reportPath, jule.token, { itemId: draw160.id, word: invented1 }, 404);
+
+  // 4. Équipe : droit « Quiz LinguaKlar », « À traiter », lexique du niveau, mot des cours masqué puis rétabli.
+  const plain160 = await createStaff('lk-160-admin', 'admin');
+  v7Chief(true);
+  assert.equal((await api('/learning/lexicon?level=A1', plain160.token, { status: 403 })).message,
+    'Le lexique LinguaKlar demande le droit « Quiz LinguaKlar ».');
+  await api('/learning/lexicon/reports', ines.token, { status: 403 });
+  await put(`/admin/users/${plain160.id}/rights`, chief.token, { rights: [...adminDefaults, 'quizzes.linguaklar'] });
+  await eventually160(async () => assert.ok(todoCount(await bell(plain160.token), 'word_reports') >= 2,
+    '« À traiter » : les mots signalés'));
+  const page160 = await api('/learning/lexicon?level=A1', plain160.token);
+  assert.ok(page160.levelCode === 'A1' && page160.total > 0 && page160.pendingReports >= 2
+    && page160.levels.some((level) => level.levelCode === 'A1' && level.published), 'Lexique A1 : mots des cours publiés');
+  const course160 = page160.words.find((entry) => entry.source === 'course' && entry.state === 'active' && entry.article);
+  assert.ok(course160, 'Un nom des cours au lexique A1');
+  assert.ok((await api(`/learning/lexicon?level=A1&q=${encodeURIComponent(course160.word)}`, plain160.token)).words
+    .some((entry) => entry.word === course160.word && entry.article === course160.article), 'Recherche d’un mot');
+  const courseRule = { levelCode: course160.levelCode, word: course160.word, article: course160.article };
+  assert.deepEqual((({ source, state }) => [source, state])(await post('/learning/lexicon/course-words', plain160.token,
+    { ...courseRule, state: 'hidden' })), ['course', 'hidden'], 'Mot des cours masqué');
+  assert.ok((await api(`/learning/lexicon?level=A1&state=hidden&q=${encodeURIComponent(course160.word)}`, plain160.token)).words
+    .some((entry) => entry.word === course160.word && entry.state === 'hidden'), 'Filtre « masqués »');
+  assert.equal((await post('/learning/lexicon/course-words', plain160.token, { ...courseRule, state: 'active' })).state, 'active',
+    'Mot des cours rétabli');
+
+  // 5. Mot de l'équipe : ajouté (201), refusé en double, modifié, masqué, rétabli.
+  const added160 = `Probewort${suffix.replace(/\d/g, (digit) => 'ghijklmnop'[digit])}`;
+  const team160 = { levelCode: 'A1', word: added160, article: 'das', plural: null, partOfSpeech: 'noun',
+    translation: 'le mot de la recette', translationEn: null, themes: [] };
+  assert.equal((await post('/learning/lexicon/words', plain160.token, { ...team160, translation: '' }, 400)).message,
+    'La traduction française : 1 à 120 caractères.');
+  assert.equal((await post('/learning/lexicon/words', plain160.token, { ...team160, partOfSpeech: 'verb' }, 400)).message,
+    'Seul un nom a un article.');
+  const word160 = await post('/learning/lexicon/words', plain160.token, team160, 201);
+  assert.deepEqual([word160.word, word160.article, word160.source, word160.state, word160.levelCode],
+    [added160, 'das', 'team', 'active', 'A1'], 'Mot de l’équipe ajouté');
+  assert.equal((await post('/learning/lexicon/words', plain160.token, team160, 409)).message,
+    'Ce mot est déjà dans le lexique LinguaKlar.');
+  assert.equal((await post(`/learning/lexicon/words/${word160.id}`, plain160.token,
+    { ...team160, translationEn: 'the test word' })).translationEn, 'the test word', 'Mot de l’équipe modifié');
+  assert.equal((await post(`/learning/lexicon/words/${word160.id}/hide`, plain160.token, {})).state, 'hidden');
+  assert.equal((await post(`/learning/lexicon/words/${word160.id}/restore`, plain160.token, {})).state, 'active');
+
+  // 6. File des signalements : un mot accepté, l'autre refusé avec un motif ; avis à l'élève, scores inchangés.
+  const queue160 = await api('/learning/lexicon/reports', plain160.token);
+  const group1 = queue160.pending.find((group) => group.word === invented1);
+  const group2 = queue160.pending.find((group) => group.word === invented2);
+  assert.ok(group1 && group2, 'Les deux mots signalés dans la file');
+  assert.ok(group1.learners === 1 && group1.games.includes('letters') && group1.levelCode === 'A1'
+    && group1.meanings.includes(meaning160) && group1.letters.includes(draw160.context), 'Signalement : jeu, niveau, tirage, sens');
+  assert.ok(queue160.reasons.some((reason) => reason.id === 'not_a_word'), 'Motifs de refus');
+  const accepted160 = await post(`/learning/lexicon/reports/${group1.id}/accept`, plain160.token, { levelCode: 'A1',
+    word: invented1, article: null, plural: null, partOfSpeech: 'other', translation: 'mot de la recette',
+    translationEn: 'test word', themes: [] });
+  assert.deepEqual([accepted160.status, accepted160.reports, accepted160.word.source, accepted160.word.state],
+    ['accepted', 1, 'report', 'active'], 'Mot signalé accepté');
+  assert.equal((await post(`/learning/lexicon/reports/${group2.id}/refuse`, plain160.token, { reason: 'bizarre' }, 400)).message,
+    'Choisissez le motif du refus.');
+  assert.deepEqual((({ status, reports }) => [status, reports])(await post(`/learning/lexicon/reports/${group2.id}/refuse`,
+    plain160.token, { reason: 'not_a_word' })), ['refused', 1], 'Mot signalé refusé');
+  assert.equal((await post(`/learning/lexicon/reports/${group2.id}/refuse`, plain160.token, { reason: 'not_a_word' }, 409)).message,
+    'Ce signalement est déjà décidé.');
+  assert.equal(localQuery(local.container, `select count(*) from learning.word_reports
+    where lexicon_word_id = '${accepted160.word.id}' and status = 'accepted'
+      and learner_id is null and round_id is null and meaning is null;`), '1', 'Signalement décidé : anonyme');
+  assert.equal(localQuery(local.container, `select count(*) from learning.word_reports where round_id = '${harvest.id}';`), '0',
+    'Plus aucun lien avec la partie de l’élève');
+  assert.ok((await api(`/learning/lexicon?level=A1&source=report&q=${encodeURIComponent(invented1)}`, plain160.token)).words
+    .some((entry) => entry.word === invented1 && entry.source === 'report'), 'Mot accepté au lexique A1');
+  const decided160 = await eventually160(async () => {
+    await runJob();
+    await runJob('notifications');
+    const notices = await v3Notices(ines.token);
+    const accepted = notices.find((item) => item.kind === 'game_word_accepted' && item.title === `Mot accepté : « ${invented1} »`);
+    const refused = notices.find((item) => item.kind === 'game_word_refused' && item.body.includes(`« ${invented2} »`));
+    assert.ok(accepted && refused, 'Avis des deux décisions');
+    return { accepted, refused };
+  });
+  assert.deepEqual([decided160.accepted.body, decided160.accepted.link],
+    [`« ${invented1} » compte désormais dans les jeux du niveau A1, dès votre prochaine partie. Les scores déjà enregistrés ne changent pas.`,
+      '/espace/jeux'], 'Avis « Mot accepté »');
+  assert.deepEqual([decided160.refused.title, decided160.refused.body], ['Mot signalé non retenu',
+    `« ${invented2} » n’entre pas dans le lexique LinguaKlar : ce mot n’existe pas.`], 'Avis du refus, avec le motif');
+  assert.equal((await api('/learning/games', ines.token)).games.find((summary) => summary.game === 'letters').best?.score,
+    harvestScore, 'Record inchangé : le mot accepté ne compte pas après coup');
+  assert.equal((await api('/learning/games/history?game=letters', ines.token)).rounds
+    .find((item) => item.id === harvestDone.roundId)?.score, harvestScore, 'Score de la manche inchangé');
+  await eventually160(async () => {
+    await runJob();
+    const journal = (await api(`/admin/journal?actorId=${plain160.id}`, chief.token)).entries.map((item) => item.action);
+    assert.ok(['learning.lexicon_word_added', 'learning.lexicon_word_hidden', 'learning.word_report_accepted',
+      'learning.word_report_refused'].every((action) => journal.includes(action)), `Journal du lexique : ${journal.join(', ')}`);
+  });
+
+  // 7. Mot-fleuve (10 par lettre, 30 pour le plus long, temps écoulé) et Lettres mêlées (deux essais, je passe).
+  const riverStart = Date.now();
+  const river = await post('/learning/games/longest/rounds', ines.token, { clientId: randomUUID(), source: 'level' }, 201);
+  assert.ok(river.game === 'longest' && river.items.length >= 3 && river.items.length <= 5
+    && river.items.every((item) => /^[a-zäöüß]{9}$/.test(item.context ?? '') && item.goal >= 3 && !('grid' in item)),
+  `Mot-fleuve : ${river.items.length} tirages de neuf lettres`);
+  const riverKey = key160(river.id);
+  const [river1, river2] = river.items;
+  const best160 = longest160(riverKey.get(river1.id).grid.words);
+  assert.equal(best160.word.length, river1.goal, 'Goal : lettres du plus long mot possible');
+  const riverSaid = await say160(ines, river.id, river1.id, best160.word);
+  assert.deepEqual([riverSaid.correct, riverSaid.word?.points, Boolean(riverSaid.solution)],
+    [true, 10 * best160.word.length + 30, true], 'Le plus long mot : 10 par lettre et 30 de bonus');
+  assert.equal((await say160(ines, river.id, river1.id, best160.word, 409)).message, 'Ce tirage a déjà sa réponse.');
+  const timedOut = await say160(ines, river.id, river2.id, null);
+  assert.deepEqual([timedOut.correct, timedOut.word?.status, timedOut.word?.points], [false, 'pass', 0], 'Temps écoulé : 0 point');
+  const riverDone = await post(`/learning/games/rounds/${river.id}/finish`, ines.token,
+    { answers: [], durationMs: Date.now() - riverStart, clientId: randomUUID() });
+  assert.deepEqual([riverDone.correct, riverDone.score], [1, 10 * best160.word.length + 30], 'Mot-fleuve : score du serveur');
+
+  const mixStart = Date.now();
+  const mix = await post('/learning/games/anagrams/rounds', ines.token, { clientId: randomUUID(), source: 'level' }, 201);
+  assert.ok(mix.game === 'anagrams' && mix.items.length >= 3 && mix.items.length <= 8 && mix.items.every((item) =>
+    /^[a-zäöüß]{4,10}$/.test(item.context ?? '') && item.translation && !('grid' in item)), `Lettres mêlées : ${mix.items.length} mots`);
+  const mixKey = key160(mix.id);
+  const [mix1, mix2] = mix.items;
+  const answer160 = mixKey.get(mix1.id).grid.words[0].word;
+  const forms160 = new Set(mixKey.get(mix1.id).grid.words.map((entry) => entry.word.toLowerCase()));
+  const lower160 = answer160.toLowerCase();
+  const rotated160 = [...Array(lower160.length).keys()].map((at) => lower160.slice(at) + lower160.slice(0, at))
+    .find((form) => !forms160.has(form));
+  const wrong160 = await say160(ines, mix.id, mix1.id, rotated160);
+  assert.deepEqual([wrong160.correct, wrong160.attemptsLeft], [false, 1], 'Premier essai faux : encore un essai');
+  const right160 = await say160(ines, mix.id, mix1.id, answer160);
+  assert.deepEqual([right160.correct, right160.word?.points, Boolean(right160.solution)], [true, 10, true],
+    'Second essai juste : 10 points, le mot montré');
+  const passed160 = await say160(ines, mix.id, mix2.id, null);
+  assert.deepEqual([passed160.correct, passed160.word?.status, Boolean(passed160.solution)], [false, 'pass', true],
+    'Je passe : le mot montré');
+  const mixDone = await post(`/learning/games/rounds/${mix.id}/finish`, ines.token,
+    { answers: [], durationMs: Date.now() - mixStart, clientId: randomUUID() });
+  assert.deepEqual([mixDone.correct, mixDone.score], [1, 10], 'Lettres mêlées : score du serveur');
+
+  // 8. Partie rapide de la Moisson : mêmes lettres pour tous, points des mots trouvés au fil de la course.
+  localSql(local.container, `update learning.live_matches set status = 'expired', ended_at = now()
+    where status = 'waiting' and game in ('letters', 'longest', 'anagrams');`);
+  const room160 = await post('/learning/live/matches', ines.token, { clientId: randomUUID(), game: 'letters' }, 201);
+  assert.deepEqual([room160.game, room160.kind, room160.status, room160.raceSeconds, room160.levelCode],
+    ['letters', 'quick', 'waiting', 120, 'A1'], 'Partie rapide de Moisson de mots lancée');
+  await put('/presence', jule.token, { online: true, active: true }, 204);
+  await runJob('notifications');
+  const raceLink160 = `/espace/jeux/partie-rapide?invitation=${room160.id}&jeu=letters`;
+  assert.ok((await v3Notices(jule.token)).find((item) => item.kind === 'game_match_invite' && item.link === raceLink160)
+    ?.body.includes('(Moisson de mots)'), 'Avis « Partie rapide » avec le nom du jeu');
+  assert.deepEqual((({ stage, present }) => [stage, present])(await post(`/learning/live/matches/${room160.id}/join`, jule.token, {})),
+    ['filling', 2], 'Deux joueurs : départ annoncé');
+  localSql(local.container, `update learning.live_matches set filled_at = now() - interval '15 seconds' where id = '${room160.id}';`);
+  assert.equal((await post(`/learning/live/matches/${room160.id}/wait`, ines.token, {})).status, 'started', 'La course part');
+  const race160 = await api(`/learning/live/matches/${room160.id}/race`, ines.token);
+  const juleRace160 = await api(`/learning/live/matches/${room160.id}/race`, jule.token);
+  assert.deepEqual(race160.round.items.map((item) => [item.id, item.context]), juleRace160.round.items.map((item) => [item.id,
+    item.context]), 'Mêmes lettres pour tous');
+  assert.ok(race160.round.items.every((item) => !('grid' in item)), 'Course sans les mots acceptés');
+  localSql(local.container, `update learning.live_matches set starts_at = starts_at - interval '30 seconds' where id = '${room160.id}';
+    update learning.game_rounds set started_at = started_at - interval '30 seconds' where match_id = '${room160.id}';`);
+  const raceWord160 = longest160(key160(race160.round.id).get(race160.round.items[0].id).grid.words);
+  assert.equal((await say160(ines, race160.round.id, race160.round.items[0].id, raceWord160.word)).correct, true);
+  const moving160 = await api(`/learning/live/matches/${room160.id}/race`, ines.token);
+  assert.deepEqual([moving160.runners.find((runner) => runner.me)?.score, moving160.runners.find((runner) => !runner.me)?.score],
+    [harvest160(raceWord160.word), 0], 'Pendant la course : les points des mots trouvés');
+  await post(`/learning/games/rounds/${race160.round.id}/finish`, ines.token, { answers: [], durationMs: 20_000, clientId: randomUUID() });
+  await post(`/learning/games/rounds/${juleRace160.round.id}/finish`, jule.token, { answers: [], durationMs: 20_000, clientId: randomUUID() });
+  const end160 = await eventually160(async () => {
+    const view = await api(`/learning/live/matches/${room160.id}/race`, ines.token);
+    assert.ok(view.over, 'Course close');
+    return view;
+  });
+  assert.deepEqual(end160.runners.map((runner) => [runner.me, runner.score]), [[true, harvest160(raceWord160.word)], [false, 0]],
+    'Classement de la partie');
+
+  // 9. Défi de l'équipe : aperçu de la Moisson (lettres, plus long mot, mots possibles), Lettres mêlées envoyé et joué.
+  const harvestPreview = await post('/learning/daily-challenges/admin/preview', chief.token, { levels: ['A1'], game: 'letters', length: 'normal' });
+  const harvestDraft = harvestPreview.drafts.find((draft) => draft.levelCode === 'A1');
+  assert.ok(harvestDraft?.id && harvestDraft.game === 'letters' && harvestDraft.items.length === 1 && harvestDraft.minimum === 1
+    && /^([A-ZÄÖÜß] ){8}[A-ZÄÖÜß]$/.test(harvestDraft.items[0].label)
+    && /^Le plus long : .+ · \d+ mots? possibles?$/.test(harvestDraft.items[0].detail),
+  `Aperçu de la Moisson : ${harvestDraft?.items?.[0]?.label} · ${harvestDraft?.items?.[0]?.detail}`);
+  const mixPreview = await post('/learning/daily-challenges/admin/preview', chief.token, { levels: ['A1'], game: 'anagrams', length: 'short' });
+  const mixDraft = mixPreview.drafts.find((draft) => draft.levelCode === 'A1');
+  assert.deepEqual([mixDraft?.game, mixDraft?.items.length, mixDraft?.minimum], ['anagrams', 5, 3], 'Défi court : 5 mots, 3 au moins');
+  const sent160 = (await post('/learning/daily-challenges/admin', chief.token, { batchId: mixPreview.batchId,
+    drafts: [{ id: mixDraft.id, removed: [] }], opensAt: null, durationMinutes: 120 }, 201)).challenges;
+  assert.deepEqual([sent160.length, sent160[0].game, sent160[0].itemCount, sent160[0].status], [1, 'anagrams', 5, 'open'],
+    'Défi de l’équipe ouvert');
+  const teamRound160 = await post(`/learning/daily-challenges/${sent160[0].id}/play`, jule.token, { clientId: randomUUID() }, 201);
+  assert.deepEqual([teamRound160.game, teamRound160.items.length], ['anagrams', 5], 'Les mots du défi');
+  const teamWord160 = key160(teamRound160.id).get(teamRound160.items[0].id).grid.words[0].word;
+  assert.equal((await say160(jule, teamRound160.id, teamRound160.items[0].id, teamWord160)).word?.points, 20,
+    'Défi : 20 points au premier essai');
+  assert.equal((await post(`/learning/daily-challenges/admin/${sent160[0].id}/cancel`, chief.token, {})).status, 'cancelled');
+  await put(`/admin/users/${plain160.id}/rights`, chief.token, { rights: adminDefaults });
+  await api('/learning/lexicon/reports', plain160.token, { status: 403 });
+  v7Chief(false);
+
+  // Mots créés par la recette effacés (le lexique de la recette reste celui des cours).
+  localSql(local.container, `delete from learning.lexicon_words where id in ('${word160.id}', '${accepted160.word.id}')
+    or (source = 'course' and word = '${course160.word.replace(/'/g, "''")}' and themes = '{}' and state = 'active');`);
+
+  console.log(`✓ Jeux de lettres et lexique LinguaKlar (EVO-160) : Moisson ${harvestDone.score}/${harvestDone.maxScore} `
+    + `(tirage ${draw160.context.toUpperCase()}, ${draw160.goal} mots possibles, majuscules et article facultatifs, déjà trouvé, `
+    + `trop court, lettres absentes), Mot-fleuve ${riverDone.score} et Lettres mêlées ${mixDone.score} sur tout le niveau A1 ; `
+    + `« ce mot existe » (partie terminée, mot refusé, une fois, 8 restants), file de l’équipe (accepté, refusé avec motif, `
+    + `anonyme, avis, record inchangé), lexique (recherche, mot des cours masqué et rétabli, mot de l’équipe), droit et journal ; `
+    + `partie rapide de la Moisson ; défi de l’équipe (aperçu, envoi, partie, annulation)`);
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {

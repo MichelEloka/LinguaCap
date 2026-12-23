@@ -7,7 +7,7 @@
  */
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarClock, CalendarPlus, Eye, Library, ListOrdered, Trophy, X } from 'lucide-react';
+import { BookA, CalendarClock, CalendarPlus, Eye, Library, ListOrdered, Trophy, X } from 'lucide-react';
 import { Badge, PageHeading } from '../../components/ui';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
 import { LogoMark } from '../../components/Logo';
@@ -19,6 +19,7 @@ import {
 } from '../../integration/live-linguaklar';
 import { quizBanksPath } from '../../integration/quiz-banks';
 import { dailyAdminPath } from '../../integration/daily-challenges';
+import { lexiconAdminPath } from '../../integration/lexicon';
 import { ConfirmDialog } from '../pilot/editor-parts';
 import { errorText, newClientId } from '../exchanges/common';
 import { levelStatusTones, RankingsDrawer } from './LinguaKlarQuizPage';
@@ -54,6 +55,7 @@ export function LinguaKlarAdminPage({ token }: { token: string }) {
           <span className="lq-lk-actions">
             <Link className="btn btn-outline" to={dailyAdminPath}><Trophy size={17} aria-hidden="true" /> Défis LinguaKlar</Link>
             <Link className="btn btn-outline" to={quizBanksPath}><Library size={17} aria-hidden="true" /> Banques de questions</Link>
+            <Link className="btn btn-outline" to={lexiconAdminPath}><BookA size={17} aria-hidden="true" /> Lexique des jeux</Link>
           </span>
         )} />
       {problem && <p className="inline-message warning" role="alert">{problem}</p>}

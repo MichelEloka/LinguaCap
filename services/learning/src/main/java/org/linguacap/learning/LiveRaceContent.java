@@ -42,6 +42,15 @@ final class LiveRaceContent {
      */
     static LiveRaceStore.Draw draw(String game, GamePools.Pool pool, Collection<GamePools.Pool> earlier, String levelCode,
                                    long seed) {
+        return draw(game, pool, earlier, Lexicon.Extras.NONE, levelCode, seed);
+    }
+
+    /**
+     * Tirage avec les lignes du lexique LinguaKlar (EVO-160) : mêmes lettres et mêmes mots acceptés pour tous les joueurs
+     * (jeux de lettres, colonnes de Stadt, Land, Fluss).
+     */
+    static LiveRaceStore.Draw draw(String game, GamePools.Pool pool, Collection<GamePools.Pool> earlier,
+                                   Lexicon.Extras extras, String levelCode, long seed) {
         Random random = new Random(seed);
         List<Content> contents = GamePools.contents(pool);
         Map<String, String> sources = new LinkedHashMap<>();
@@ -53,7 +62,9 @@ final class LiveRaceContent {
                     List.of(pool), null, earlier, LiveRaceRules.itemCount(game), SortGames.MIN_ITEMS, random);
             // EVO-159 : même lettre et mêmes colonnes, mêmes tableaux pour tous les joueurs.
             case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> GridGames.draw(game, List.of(pool),
-                    null, earlier, LiveRaceRules.itemCount(game), GridGames.minimum(game), random);
+                    null, earlier, extras, LiveRaceRules.itemCount(game), GridGames.minimum(game), random);
+            case GameRules.LETTERS, GameRules.LONGEST, GameRules.ANAGRAMS -> LetterGames.draw(game, List.of(pool), null,
+                    earlier, extras, LiveRaceRules.itemCount(game), LetterGames.minimum(game), random);
             default -> cards(game, contents, random, sources);
         };
         if (items == null || items.isEmpty()) throw HttpError.conflict(lacking(levelCode));
@@ -74,7 +85,8 @@ final class LiveRaceContent {
             case GameRules.SENTENCE -> items = GameContent.sentenceItems(contents, random);
             case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> items = SortGames.draw(game,
                     contents, LiveRaceRules.itemCount(game), SortGames.MIN_ITEMS, random);
-            case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> items = null;
+            case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION, GameRules.LETTERS, GameRules.LONGEST,
+                 GameRules.ANAGRAMS -> items = null;
             default -> items = cards(game, contents, random, sources);
         }
         if (items == null || items.isEmpty()) throw HttpError.conflict(lacking(levelCode));

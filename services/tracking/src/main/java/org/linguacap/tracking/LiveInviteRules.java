@@ -86,7 +86,8 @@ final class LiveInviteRules {
             Map.entry("genders", "Genre avancé"), Map.entry("plurals", "Pluriels"),
             Map.entry("cases", "Prépositions et cas"), Map.entry("verbs", "Verbes"),
             Map.entry("categories", "Stadt, Land, Fluss"), Map.entry("conjugation", "Conjugaison"),
-            Map.entry("declension", "Déclinaison"));
+            Map.entry("declension", "Déclinaison"), Map.entry("letters", "Moisson de mots"),
+            Map.entry("longest", "Mot-fleuve"), Map.entry("anagrams", "Lettres mêlées"));
 
     static boolean handles(String type) {
         return LEVEL_OPENED.equals(type) || LEVEL_CANCELLED.equals(type) || MATCH_WAITING.equals(type)
