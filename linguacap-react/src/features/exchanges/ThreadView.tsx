@@ -296,6 +296,28 @@ export function toggledReactions(list: MessageReaction[], emoji: string): { reac
   return { reactions: next, chosen };
 }
 
+/** Issue d'un envoi de la file : `latest` faux si un geste plus récent sur le même message suit (sa réponse décidera). */
+export type QueuedOutcome<T> = { latest: boolean } & ({ ok: true; value: T } | { ok: false; error: unknown });
+
+/**
+ * Envois d'une conversation un par un pour un même message (réactions) : deux gestes rapprochés (❤️ puis 👍) ne peuvent
+ * pas arriver au service dans le désordre, ce qui y laisserait l'ancien choix alors que l'écran montre le nouveau.
+ */
+export function useQueuePerMessage() {
+  const queues = useRef(new Map<string, { tail: Promise<unknown>; last: number }>());
+  return useCallback(async <T,>(id: string, send: () => Promise<T>): Promise<QueuedOutcome<T>> => {
+    const entry = queues.current.get(id) ?? { tail: Promise.resolve(), last: 0 };
+    queues.current.set(id, entry);
+    const turn = ++entry.last;
+    const result = entry.tail.then(send, send);
+    entry.tail = result.catch(() => undefined);
+    const outcome = await result.then((value) => ({ ok: true as const, value }), (error: unknown) => ({ ok: false as const, error }));
+    const latest = entry.last === turn;
+    if (latest && queues.current.get(id) === entry) queues.current.delete(id);
+    return { ...outcome, latest };
+  }, []);
+}
+
 /**
  * Fil complet. `side` : élève, personnel ou suiveur (son côté s'affiche à droite). `composer` : `top` place le compositeur
  * au-dessus des messages sur bureau (fiche élève), toujours en bas sur mobile. `onBack` : retour à la liste (mobile).
@@ -316,6 +338,7 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
   const [reload, setReload] = useState(0);
   const [replyTo, setReplyTo] = useState<BubbleMessage | null>(null);
   const [saving, setSaving] = useState<ReadonlySet<string>>(() => new Set());
+  const oneAtATime = useQueuePerMessage();
   const body = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const loaded = useRef(false);
@@ -360,17 +383,16 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
     return () => { active = false; window.clearInterval(timer); };
   }, [key, token, publish, reload]);
 
-  // Marqué lu jusqu'au dernier message dès qu'il y a du nouveau de l'autre partie.
+  // Marqué lu jusqu'au dernier message dès qu'il y a du nouveau de l'autre partie. La réponse est reportée dans la liste même
+  // si l'on a déjà ouvert une autre conversation : le service l'a lue, la ligne ne doit plus afficher « non lu » (la liste
+  // garde le fil d'origine, `publish` le retrouve par son identité).
   const lastId = messages.at(-1)?.id;
   useEffect(() => {
     if (!thread || !thread.unread || !lastId) return;
-    let active = true;
     requestApi<ReadMessagesResult>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}/read${threadQuery(ref)}`, token, { method: 'POST', body: { upTo: lastId } }).then((result) => {
-      if (!active) return;
       publish({ ...thread, unread: result.unread });
       notifyAttentionChanged();
     }, () => undefined);
-    return () => { active = false; };
   }, [thread, lastId, key, token, publish]);
 
   // Un message reçu d'une personne efface sa mention « en train d'écrire ».
@@ -453,15 +475,16 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
     const { reactions, chosen } = toggledReactions(before, emoji);
     patch(message.id, (current) => ({ ...current, reactions }));
     setSaving((current) => new Set(current).add(message.id));
-    try {
-      const saved = await requestApi<ReactionList>(`/messages/${encodeURIComponent(message.id)}/reaction`, token, { method: 'PUT', body: { emoji: chosen } });
-      patch(message.id, (current) => ({ ...current, reactions: saved.reactions }));
-    } catch (failure) {
+    const outcome = await oneAtATime(message.id, () => requestApi<ReactionList>(`/messages/${encodeURIComponent(message.id)}/reaction`, token,
+      { method: 'PUT', body: { emoji: chosen } }));
+    // Un geste plus récent sur ce message suit : sa réponse décide de l'affichage et de la fin de « en cours ».
+    if (!outcome.latest) return;
+    if (outcome.ok) patch(message.id, (current) => ({ ...current, reactions: outcome.value.reactions }));
+    else {
       patch(message.id, (current) => ({ ...current, reactions: before }));
-      toast(errorText(failure), 'warning');
-    } finally {
-      setSaving((current) => { const next = new Set(current); next.delete(message.id); return next; });
+      toast(errorText(outcome.error), 'warning');
     }
+    setSaving((current) => { const next = new Set(current); next.delete(message.id); return next; });
   }
 
   async function remove(message: BubbleMessage) {

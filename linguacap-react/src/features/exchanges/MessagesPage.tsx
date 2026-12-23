@@ -308,23 +308,28 @@ export function MessagesPage({ token, side, groups: withGroups = side !== 'follo
     go({ onglet: id });
   };
 
+  // Ouverture d'office (lien de classe, première conversation) : jamais par-dessus un choix fait entre-temps. Un clic sur un
+  // onglet ou une conversation pendant la lecture des listes change l'adresse avant que l'effet de ce rendu ne passe ;
+  // l'effet, qui voit encore l'ancienne adresse, la remplacerait. Le rendu suivant, sur la nouvelle adresse, décide.
+  const addressMoved = useCallback(() => new URLSearchParams(window.location.search).toString() !== params.toString(), [params]);
+
   // Lien « Discussion » d'une classe (EVO-120) : `?conversation=class:<id de la classe>` ouvre la conversation de groupe de
   // cette classe (groupe tenu par la classe, EVO-129) dès que la liste des groupes est lue.
   useEffect(() => {
-    if (!classConversation || !groupList) return;
+    if (!classConversation || !groupList || addressMoved()) return;
     const group = groupList.find((item) => item.kind === 'class' && item.refId === classConversation);
     if (group) openGroup(group.id, true);
-  }, [classConversation, groupList, openGroup]);
+  }, [classConversation, groupList, openGroup, addressMoved]);
 
   // Sur bureau, la première conversation de l'onglet s'ouvre d'emblée (non lus d'abord) ; sur mobile, la liste d'abord.
   useEffect(() => {
-    if (compact || !tabResolved || !ready) return;
+    if (compact || !tabResolved || !ready || addressMoved()) return;
     if (tab === 'personnes' && !selected && !selectedPeer && items?.length) {
       const first = items[0];
       if (first.kind === 'thread') open(first.thread, true); else openPeer(first.peer.learnerId, true);
     }
     if (tab === 'groupes' && !selectedGroup && !classConversation && groupList?.length) openGroup(groupList[0].id, true);
-  }, [compact, tabResolved, ready, tab, selected, selectedPeer, selectedGroup, classConversation, items, groupList, open, openPeer, openGroup]);
+  }, [compact, tabResolved, ready, tab, selected, selectedPeer, selectedGroup, classConversation, items, groupList, open, openPeer, openGroup, addressMoved]);
 
   const updateGroup = useCallback((next: GroupSummary) => {
     groupsLive.mutate((list) => (list ?? []).map((item) => item.id === next.id ? next : item));

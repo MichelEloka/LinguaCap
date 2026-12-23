@@ -56,8 +56,11 @@ test('élève : trois onglets et leurs non-lus, fil de l’école lu à l’ouve
 
   // Toutes les personnes lues : la page s'ouvre sur « Groupes », le seul onglet qui a encore un non-lu.
   await page.goto('/espace/messages?onglet=personnes');
+  // Chaque conversation lue avant d'ouvrir la suivante (ouverte et quittée aussitôt, ses messages n'ont pas été vus).
   for (const name of [/^Marie Weber/, /^Anne Rousseau/, /^Chloé M\./]) {
-    await people(page).getByRole('button', { name }).click();
+    const row = people(page).getByRole('button', { name });
+    await row.click();
+    await expect(row).not.toHaveAccessibleName(/non lu/);
   }
   await expect(people(page).getByRole('button', { name: /non lu/ })).toHaveCount(0);
   await page.goto('/espace/messages');

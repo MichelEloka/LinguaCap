@@ -18,7 +18,7 @@ import { dayHeading, dayKey, formatClock } from '../pilot/learner-calendar';
 import { notifyAttentionChanged } from './attention';
 import { errorText, fullMoment, newClientId, PersonAvatar, plural, shortMoment } from './common';
 import { excerptOf, jumpToMessage, ReplyQuote, RowTyping, rowTypingLabel, TypingIndicator, useTypingPeople, useTypingSender } from './MessageParts';
-import { MessageBubble, MessageComposer, toggledReactions, type BubbleMessage } from './ThreadView';
+import { MessageBubble, MessageComposer, toggledReactions, useQueuePerMessage, type BubbleMessage } from './ThreadView';
 import { GroupInfo } from './GroupPanels';
 import './exchanges.css';
 
@@ -48,6 +48,7 @@ export function GroupThread({ token, groupId, onBack, onChange, onLeft }: {
   const [reload, setReload] = useState(0);
   const [replyTo, setReplyTo] = useState<BubbleMessage | null>(null);
   const [saving, setSaving] = useState<ReadonlySet<string>>(() => new Set());
+  const oneAtATime = useQueuePerMessage();
   const [info, setInfo] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
@@ -172,15 +173,16 @@ export function GroupThread({ token, groupId, onBack, onChange, onLeft }: {
     const { reactions, chosen } = toggledReactions(before, emoji);
     patch(message.id, (current) => ({ ...current, reactions }));
     setSaving((current) => new Set(current).add(message.id));
-    try {
-      const saved = await requestApi<ReactionList>(`/messages/${encodeURIComponent(message.id)}/reaction`, token, { method: 'PUT', body: { emoji: chosen } });
-      patch(message.id, (current) => ({ ...current, reactions: saved.reactions }));
-    } catch (failure) {
+    const outcome = await oneAtATime(message.id, () => requestApi<ReactionList>(`/messages/${encodeURIComponent(message.id)}/reaction`, token,
+      { method: 'PUT', body: { emoji: chosen } }));
+    // Un geste plus récent sur ce message suit : sa réponse décide de l'affichage et de la fin de « en cours ».
+    if (!outcome.latest) return;
+    if (outcome.ok) patch(message.id, (current) => ({ ...current, reactions: outcome.value.reactions }));
+    else {
       patch(message.id, (current) => ({ ...current, reactions: before }));
-      toast(errorText(failure), 'warning');
-    } finally {
-      setSaving((current) => { const next = new Set(current); next.delete(message.id); return next; });
+      toast(errorText(outcome.error), 'warning');
     }
+    setSaving((current) => { const next = new Set(current); next.delete(message.id); return next; });
   }
 
   async function remove(message: BubbleMessage) {

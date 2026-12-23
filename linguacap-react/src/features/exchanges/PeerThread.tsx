@@ -46,15 +46,16 @@ export function PeerThreadView({ token, learnerId, schoolName, self, onBack, onC
   const { typing, clear } = useTypingPeople(conversation, self);
   const sendTyping = useTypingSender(token, thread?.canWrite ? { peerId: learnerId } : null);
 
-  // Lu jusqu'au dernier message du camarade, dès que la conversation est affichée.
+  // Lu jusqu'au dernier message du camarade, dès que la conversation est affichée. La liste reçoit la réponse même si l'on a
+  // déjà ouvert une autre conversation (la ligne ne doit plus afficher « non lu ») ; la vue, elle, ne se met à jour que si
+  // elle montre encore ce camarade.
   const lastFromOther = [...messages].reverse().find((message) => !message.mine);
   const unread = thread?.unread ?? 0;
   useEffect(() => {
     if (!lastFromOther || !unread || !thread) return;
     let active = true;
     markPeerThreadRead(token, learnerId, lastFromOther.id).then((left) => {
-      if (!active) return;
-      live.mutate((current) => (current ? { ...current, thread: { ...current.thread, unread: left } } : current as unknown as PeerPage));
+      if (active) live.mutate((current) => (current ? { ...current, thread: { ...current.thread, unread: left } } : current as unknown as PeerPage));
       onChangeRef.current?.({ ...thread, unread: left });
       notifyAttentionChanged();
     }, () => undefined);
