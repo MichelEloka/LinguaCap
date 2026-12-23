@@ -126,7 +126,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-147 | Interfaces des jeux retravaillées (Paires à grandes cartes, tous les jeux, quiz en direct, parties rapides, quiz LinguaKlar) | P0 · (en cours) | M | EVO-121 à EVO-123, EVO-140, EVO-141 |
 | EVO-148 | Formulaires soignés sur toute l’application : champs, listes, cases, interrupteurs, dates, fichiers, aides et erreurs | P0 · ✅ fait, à déployer | M | EVO-059 |
 | EVO-149 | Inscription sans question en double : langue(s) et présentation demandées une seule fois, à la construction du profil ; lien professionnel facultatif pour un professeur ; compte en attente de validation : bandeau permanent « à valider par l’équipe LinguaKlar, supprimé sinon » | P0 · ✅ fait, à déployer | S | EVO-092, EVO-134 |
-| EVO-150 | Reprise de l’UX et du design des interfaces ajoutées depuis la dernière refonte (écoles, classes, certificats, nouveautés, avis, administration, testeurs…) | P0 · (en cours) | L | EVO-059, EVO-061 |
+| EVO-150 | Reprise de l’UX et du design des interfaces ajoutées depuis la dernière refonte (écoles, classes, certificats, nouveautés, avis, administration, testeurs…) | P0 · ✅ fait, à déployer | L | EVO-059, EVO-061 |
 | EVO-151 | Profil d’un camarade avec ses statistiques ; défi depuis son profil, en différé (tout jeu) ou en direct (partie rapide privée à deux, 2 minutes pour accepter), camarade notifié | P0 · (en cours) | M | EVO-121, EVO-141 |
 | EVO-152 | « Statistiques » et « Mes résultats » regroupés en une page dans l’espace élève | P0 · (en cours) | S | — |
 | EVO-153 | Calendrier façon agenda (jour, semaine, mois) : planning, rencontres en visio, quiz LinguaKlar, défis, examens blancs | P0 · ✅ fait, à déployer | M | EVO-137, EVO-140 |
