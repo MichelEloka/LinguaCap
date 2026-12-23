@@ -137,11 +137,9 @@ export function SortBoard({ token, round, onDone, onChecked }: {
   const shown = game === 'plurals' && item.article ? `${item.article} ${item.word ?? ''}` : item.word ?? '';
   const lines = (reveal?.check.explanation ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
   const points = Math.max(0, tally.right * round.rules.perCorrect + tally.wrong * perWrong);
-
-
-  const penalty = perWrong < 0 ? ` · ${perWrong.toLocaleString('fr-FR').replace('-', '−')} points` : '';
-  const verdict = outcome === 'right' ? `Juste ! +${round.rules.perCorrect} points`
-    : outcome === 'timeout' ? `Temps écoulé${penalty}` : `Pas cette fois${penalty}`;
+  // +10 par bonne case dans les quatre jeux ; la pénalité (Genre avancé : −5) s'affiche à part, la même dans les deux langues.
+  const verdict = outcome === 'right' ? 'Juste ! +10 points' : outcome === 'timeout' ? 'Temps écoulé' : 'Pas cette fois';
+  const penalty = outcome !== 'right' && perWrong < 0 ? ` · ${String(perWrong).replace('-', '−')} points` : '';
   const promptId = `gm-sort-q-${item.id}`;
 
   return (
@@ -168,7 +166,7 @@ export function SortBoard({ token, round, onDone, onChecked }: {
           const state = reveal ? (good ? ' is-right' : mine ? ' is-wrong' : ' is-other') : '';
           const article = game === 'genders' ? ` is-article is-${option.id}` : '';
           const hint = game === 'plurals' ? binHints[option.id] : '';
-          const german = game === 'genders' || game === 'plurals' || item.kind === 'auxiliary';
+          const german = game === 'genders' || item.kind === 'auxiliary';
           return (
             <button key={option.id} type="button" className={`gm-sort-bin${article}${state}`} disabled={phase !== 'asking'}
               onClick={() => { void send(option.id); }} aria-keyshortcuts={String(at + 1)}
@@ -186,7 +184,7 @@ export function SortBoard({ token, round, onDone, onChecked }: {
         <div className={`gm-sort-reveal is-${outcome}`} role="status">
           <p className="gm-sort-verdict">
             {outcome === 'right' ? <Check size={18} aria-hidden="true" /> : outcome === 'timeout' ? <Clock size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
-            {verdict}
+            {verdict}{penalty && <span>{penalty}</span>}
           </p>
           {outcome !== 'right' && expected && game !== 'genders' && <p>Bonne case : <strong>{expected}</strong></p>}
           {reveal.check.solution && <p className="gm-sort-solution" lang="de" translate="no">{reveal.check.solution}</p>}
