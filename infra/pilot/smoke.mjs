@@ -3632,7 +3632,10 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
   await signup(request('robot', { captchaToken: 'jeton-faux' }), 403);
   await signup(request('mineur', { adult: false }), 400);
   await signup(request('inconnu', { surnom: 'x' }), 400);
-  await signup(request('prof-sans-langue', { role: 'teacher', languageId: undefined, motivation: 'x'.repeat(40) }), 400);
+  // EVO-149 : langues et présentation facultatives à l'inscription (demandées à la construction du profil) ; restent
+  // refusées une langue apprise envoyée pour un professeur et une présentation envoyée pour un élève.
+  await signup(request('prof-langue-apprise', { role: 'teacher' }), 400);
+  await signup(request('eleve-presentation', { motivation: 'x'.repeat(40) }), 400);
   await json(gateway + '/api/v1/public/signup?source=x', { method: 'POST', body: request('requete'), status: 400 });
   // SIGNUP_OPEN=false (409 « Les inscriptions ouvriront bientôt ») demande de relancer Identités : couvert par ses tests.
 
