@@ -60,6 +60,7 @@ public class GameResource {
     @Inject GameStore store;
     @Inject Circles circles;
     @Inject PathStore paths;
+    @Inject CardStore cards;
 
     // ---------------------------------------------------------------------------------------------------------------
     // Accueil
@@ -214,7 +215,10 @@ public class GameResource {
                     : GameRules.score(round.game(), round.items(), request.answers(), request.durationMs(), elapsed);
             JsonNode answers = GameRules.SENTENCE.equals(round.game()) ? round.answers()
                     : GameStore.JSON.valueToTree(request.answers() == null ? List.of() : request.answers());
-            return new GameResult[] {complete(connection, round, outcome, answers, name, now)};
+            GameResult done = complete(connection, round, outcome, answers, name, now);
+            // EVO-154 : manche d'un jeu de cartes jouée en direct (tirage commun) : révisions des cartes dues du joueur.
+            LiveRaceReviews.apply(connection, round, request.answers(), outcome, cards.mode(), now);
+            return new GameResult[] {done};
         });
         if (result[0] == null) throw HttpError.conflict(EXPIRED);
         return result[0];

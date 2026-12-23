@@ -52,7 +52,7 @@ final class GameContent {
             throw HttpError.badRequest("Choisissez de 2 à 50 cartes pour ce jeu (cardIds).");
         }
         if (GameRules.MATCH.equals(game) && cardIds.size() < GameRules.MATCH_MIN) {
-            throw HttpError.badRequest("Associer demande au moins 3 cartes.");
+            throw HttpError.badRequest("Relier les mots demande au moins 3 cartes.");
         }
         Map<UUID, CardRow> owned = new LinkedHashMap<>();
         cards.forEach(card -> owned.put(card.id(), card));
