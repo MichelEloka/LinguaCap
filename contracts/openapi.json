@@ -19762,7 +19762,7 @@
             "$ref": "#/components/parameters/GameRoundIdPath"
           }
         ],
-        "summary": "Vérifier une phrase de Phrase en désordre (2 essais) ou répondre à une question du quiz d’un défi (une fois)",
+        "summary": "Vérifier une phrase de Phrase en désordre (2 essais), répondre à une question du quiz d’un défi ou d’un jeu de classement (une fois) ou faire corriger un tableau d’un jeu de grille (une fois)",
         "requestBody": {
           "required": true,
           "content": {
@@ -19796,7 +19796,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "EVO-159 : Conjugaison et Déclinaison : cells (identifiant de case → texte) ; 200 avec la correction de chaque case (cells) et la règle du tableau (explanation) ; 409 « Ce tableau est déjà corrigé. », 409 « Cette manche est terminée. » ; 404 « Tableau introuvable. » ; 400 « Trop de cases pour ce tableau. », « Une case dépasse 40 caractères. ». Stadt, Land, Fluss n’a pas de réponse au fil du jeu : les mots partent avec la fin de la manche (answers : itemId, answer, atMs)."
       }
     },
     "/learning/games/rounds/{roundId}/finish": {
@@ -55973,7 +55974,10 @@
               "genders",
               "plurals",
               "cases",
-              "verbs"
+              "verbs",
+              "categories",
+              "conjugation",
+              "declension"
             ]
           },
           "opponentId": {
@@ -56169,7 +56173,10 @@
               "genders",
               "plurals",
               "cases",
-              "verbs"
+              "verbs",
+              "categories",
+              "conjugation",
+              "declension"
             ]
           },
           "raceSeconds": {
@@ -56280,7 +56287,10 @@
               "genders",
               "plurals",
               "cases",
-              "verbs"
+              "verbs",
+              "categories",
+              "conjugation",
+              "declension"
             ]
           },
           "raceSeconds": {
@@ -56319,7 +56329,7 @@
           "last",
           "durationMs"
         ],
-        "description": "Coureur : rank (ordre du classement : terminés par points puis temps, en course, temps écoulé, partis) ; id propre à la partie (jamais l’identifiant du compte) ; state playing, finished, left (parti ou abandon), timeout ; answered : réponses données (paires trouvées pour Paires cachées, phrases closes pour Phrase en désordre) ; total : éléments (null pour un jeu chronométré) ; streak : bonnes réponses d’affilée ; last : justesse de la dernière réponse (null avant la première) ; ghost : parcours enregistré.",
+        "description": "Coureur : rank (ordre du classement : terminés par points puis temps, en course, temps écoulé, partis) ; id propre à la partie (jamais l’identifiant du compte) ; state playing, finished, left (parti ou abandon), timeout ; answered : réponses données (paires trouvées pour Paires cachées, phrases closes pour Phrase en désordre) ; total : éléments (null pour un jeu chronométré) ; streak : bonnes réponses d’affilée ; last : justesse de la dernière réponse (null avant la première) ; ghost : parcours enregistré. Jeux de grille (EVO-159) : answered compte les colonnes remplies (Stadt, Land, Fluss, score caché jusqu’à la fin) ou les cases corrigées (tableaux) ; total : colonnes ou cases à remplir.",
         "properties": {
           "rank": {
             "type": "integer"
@@ -56397,7 +56407,7 @@
           "opponent",
           "againstRecordedRun"
         ],
-        "description": "Course d’une partie en direct (EVO-154) : status countdown (avant startsAt), playing, over (chacun a fini ou est parti, ou échéance), sinon l’état d’une salle qui n’est pas partie ; endsAt : fin de la course (startsAt + raceSeconds) ; round : ma manche (mêmes éléments et même graine pour tous ; null si je n’y joue pas) ; result : mon résultat une fois ma manche terminée ; runners : classement.",
+        "description": "Course d’une partie en direct (EVO-154) : status countdown (avant startsAt), playing, over (chacun a fini ou est parti, ou échéance), sinon l’état d’une salle qui n’est pas partie ; endsAt : fin de la course (startsAt + raceSeconds) ; round : ma manche (mêmes éléments et même graine pour tous ; null si je n’y joue pas) ; result : mon résultat une fois ma manche terminée ; runners : classement. Stadt, Land, Fluss (EVO-159) : même lettre et mêmes colonnes pour tous, course de 120 s ; les scores des coureurs restent à 0 jusqu’à la fin (answered : colonnes remplies), puis grid donne le barème classique.",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/Uuid"
@@ -56415,7 +56425,10 @@
               "genders",
               "plurals",
               "cases",
-              "verbs"
+              "verbs",
+              "categories",
+              "conjugation",
+              "declension"
             ]
           },
           "kind": {
@@ -56510,6 +56523,10 @@
           },
           "againstRecordedRun": {
             "type": "boolean"
+          },
+          "grid": {
+            "description": "Stadt, Land, Fluss (EVO-159), absent sinon : grille de fin, servie une fois la course finie.",
+            "$ref": "#/components/schemas/LiveRaceGrid"
           }
         }
       },
@@ -56700,9 +56717,12 @@
           "genders",
           "plurals",
           "cases",
-          "verbs"
+          "verbs",
+          "categories",
+          "conjugation",
+          "declension"
         ],
-        "description": "Jeux notés (lot B) : match (Associer, ancien « Paires » d’EVO-068), typing (Écrire le mot), listening (Écoute), speed (Contre-la-montre, 60 s), memory (Paires, mémoire), articles (Der, die, das chrono, 60 s), sentence (Phrase en désordre), mystery (Mot mystère du jour), et les jeux de classement (EVO-158) : genders (Genre avancé), plurals (Pluriels), cases (Prépositions et cas), verbs (Verbes). Les cartes classiques n’ont ni score ni classement."
+        "description": "Jeux notés (lot B) : match (Associer, ancien « Paires » d’EVO-068), typing (Écrire le mot), listening (Écoute), speed (Contre-la-montre, 60 s), memory (Paires, mémoire), articles (Der, die, das chrono, 60 s), sentence (Phrase en désordre), mystery (Mot mystère du jour), et les jeux de classement (EVO-158) : genders (Genre avancé), plurals (Pluriels), cases (Prépositions et cas), verbs (Verbes), et les jeux de grille (EVO-159) : categories (Stadt, Land, Fluss, 120 s), conjugation (Conjugaison), declension (Déclinaison). Les cartes classiques n’ont ni score ni classement."
       },
       "PlayedGameId": {
         "type": "string",
@@ -56719,6 +56739,9 @@
           "plurals",
           "cases",
           "verbs",
+          "categories",
+          "conjugation",
+          "declension",
           "quiz"
         ],
         "description": "Jeu d’une manche jouée : les jeux notés, et quiz (quiz court d’un défi LinguaKlar, EVO-161 : jamais une manche seule, ni record, ni historique, ni classement de jeu)."
@@ -56736,7 +56759,10 @@
           "genders",
           "plurals",
           "cases",
-          "verbs"
+          "verbs",
+          "categories",
+          "conjugation",
+          "declension"
         ],
         "description": "Jeux qui s’ouvrent par une manche."
       },
@@ -56970,7 +56996,7 @@
           "tokens",
           "options"
         ],
-        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements). Quiz d’un défi (EVO-161) : word est l’énoncé, options les réponses proposées (jamais le corrigé) ; null pour les autres jeux. Jeux de classement (EVO-158) : word est le mot, la préposition, le groupe ou le verbe à ranger, options les cases (2 à 8, jamais la bonne), article seulement pour Pluriels (le genre est servi avec le singulier), kind et context selon la question.",
+        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements). Quiz d’un défi (EVO-161) : word est l’énoncé, options les réponses proposées (jamais le corrigé) ; null pour les autres jeux. Jeux de classement (EVO-158) : word est le mot, la préposition, le groupe ou le verbe à ranger, options les cases (2 à 8, jamais la bonne), article seulement pour Pluriels (le genre est servi avec le singulier), kind et context selon la question. Jeux de grille (EVO-159) : Stadt, Land, Fluss : un élément par colonne, word est le libellé allemand du thème (« Essen »), translation et translationEn sa traduction, kind l’identifiant du thème, context la lettre tirée (la même pour toutes les colonnes) ; jamais les mots acceptés. Tableaux : word est le titre (verbe, nom, déterminant), kind le type de tableau, context le temps, le cas ou l’article, grid les cases sans leurs réponses.",
         "properties": {
           "id": {
             "type": "string"
@@ -57074,21 +57100,15 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "preposition",
-              "rection",
-              "object",
-              "place",
-              "group",
-              "separable",
-              "auxiliary",
-              "strength"
-            ],
-            "description": "Jeux de classement (EVO-158), absent sinon : type de question. Prépositions et cas : preposition (préposition seule, avec la case mixte), rection (verbe ou adjectif + préposition), object (verbe et cas de son complément), place (verbe de position ou de déplacement suivi d’une préposition mixte : wo ? ou wohin ?), group (groupe d’une phrase du cours). Verbes : separable, auxiliary (haben ou sein), strength (fort, faible ou mixte). Absent pour Genre avancé et Pluriels."
+            "description": "Jeux de classement (EVO-158), absent sinon : type de question. Prépositions et cas : preposition (préposition seule, avec la case mixte), rection (verbe ou adjectif + préposition), object (verbe et cas de son complément), place (verbe de position ou de déplacement suivi d’une préposition mixte : wo ? ou wohin ?), group (groupe d’une phrase du cours). Verbes : separable, auxiliary (haben ou sein), strength (fort, faible ou mixte). Absent pour Genre avancé et Pluriels. Jeux de grille (EVO-159) : identifiant du thème d’une colonne de Stadt, Land, Fluss ; type d’un tableau de Conjugaison : present (présent), preterite (prétérit), perfect (parfait), principal (formes principales) ; de Déclinaison : case (un nom à tous les cas), determiner (articles, kein, possessifs), pronoun (pronoms personnels), adjective (adjectif épithète)."
           },
           "context": {
             "type": "string",
-            "description": "Jeux de classement (EVO-158), absent sinon : indice servi avec l’élément (phrase du cours où se trouve le groupe, préposition d’une rection…), jamais la réponse."
+            "description": "Jeux de classement (EVO-158), absent sinon : indice servi avec l’élément (phrase du cours où se trouve le groupe, préposition d’une rection…), jamais la réponse. Jeux de grille (EVO-159) : lettre de Stadt, Land, Fluss ; temps d’un tableau de conjugaison (Präsens, Präteritum, Perfekt, « Präteritum · Perfekt ») ; cas ou article d’un tableau de déclinaison (Nominativ…, der, ein, « ohne Artikel »)."
+          },
+          "grid": {
+            "description": "Tableaux des jeux de grille (EVO-159), absent sinon : colonnes, lignes et cases ; les réponses ne sont servies que pour les cases données.",
+            "$ref": "#/components/schemas/GameGrid"
           }
         }
       },
@@ -57145,7 +57165,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Temps de la manche : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss (EVO-159), null sinon."
           },
           "questionSeconds": {
             "oneOf": [
@@ -57358,8 +57379,31 @@
                 "type": "null"
               }
             ]
+          },
+          "given": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameGridWord"
+            }
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameCellCheck"
+            }
           }
-        }
+        },
+        "description": "Correction d’un élément ; expected : la bonne réponse (jamais pour Paires ni pour une phrase réussie). Jeux de grille (EVO-159), champs écrits seulement quand ils servent : Stadt, Land, Fluss : given (mot écrit dans la colonne), expected (mot du cours le plus proche d’un mot refusé), note (remarque : article, « presque », lettre), points (10 par mot accepté) et answers (réponses possibles de la colonne) ; tableaux : points (10 par case juste) et cells (correction de chaque case, expected null)."
       },
       "GameChallengeOutcome": {
         "type": "object",
@@ -57511,9 +57555,21 @@
                 "type": "null"
               }
             ]
+          },
+          "cells": {
+            "type": "object",
+            "maxProperties": 40,
+            "additionalProperties": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 40
+            },
+            "description": "Tableau d’un jeu de grille (EVO-159) : identifiant de case → texte écrit (40 cases et 40 caractères au plus, 400 sinon) ; une case absente ou vide compte comme fausse."
           }
         },
-        "description": "Phrase en désordre : itemId et order ; question du quiz d’un défi (EVO-161) : itemId et choice (null : temps écoulé), une seule réponse par question."
+        "description": "Phrase en désordre : itemId et order ; question du quiz d’un défi (EVO-161) : itemId et choice (null : temps écoulé), une seule réponse par question. Tableau d’un jeu de grille (EVO-159) : itemId et cells, corrigé une fois pour toutes (409 « Ce tableau est déjà corrigé. »)."
       },
       "SentenceCheck": {
         "type": "object",
@@ -57566,11 +57622,18 @@
                 "type": "null"
               }
             ],
-            "description": "Jeux de classement (EVO-158) : la règle en une phrase simple, puis ses exceptions courantes (une par ligne)."
+            "description": "Jeux de classement (EVO-158) : la règle en une phrase simple, puis ses exceptions courantes (une par ligne). Jeux de grille (EVO-159) : la règle du tableau (une ligne par point)."
           },
           "example": {
             "type": "string",
             "description": "Jeux de classement (EVO-158), absent sinon : phrase du cours publié où se trouve l’élément, quand il y en a une."
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameCellCheck"
+            },
+            "description": "Tableau d’un jeu de grille (EVO-159), absent sinon : correction de chaque case, dans l’ordre du tableau ; correct vaut vrai si toutes les cases sont justes."
           }
         }
       },
@@ -59596,9 +59659,12 @@
           "genders",
           "plurals",
           "cases",
-          "verbs"
+          "verbs",
+          "categories",
+          "conjugation",
+          "declension"
         ],
-        "description": "Jeu d’un défi : quiz court (questions de la banque publiée du niveau et de ses cours, 20 s chacune) ou un des jeux à manche (les sept d’EVO-157 et les quatre jeux de classement d’EVO-158), tiré du réservoir du cours publié du niveau. Jamais le Mot mystère."
+        "description": "Jeu d’un défi : quiz court (questions de la banque publiée du niveau et de ses cours, 20 s chacune) ou un des jeux à manche (les sept d’EVO-157 et les quatre jeux de classement d’EVO-158 et les trois jeux de grille d’EVO-159), tiré du réservoir du cours publié du niveau. Jamais le Mot mystère."
       },
       "DailyLength": {
         "type": "string",
@@ -60383,6 +60449,273 @@
             "items": {
               "$ref": "#/components/schemas/DailyAdminChallenge"
             }
+          }
+        }
+      },
+      "GameGrid": {
+        "type": "object",
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "description": "Tableau d’un jeu de grille (EVO-159) : en-têtes des colonnes et lignes, cases dans l’ordre des colonnes.",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/GameGridHeader"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/GameGridLine"
+            }
+          }
+        }
+      },
+      "GameGridHeader": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "description": "En-tête de colonne : libellé allemand (« Akkusativ », « maskulin »), précision en français et en anglais (interface en anglais).",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "hintEn": {
+            "type": "string"
+          }
+        }
+      },
+      "GameGridLine": {
+        "type": "object",
+        "required": [
+          "label",
+          "cells"
+        ],
+        "description": "Ligne : libellé allemand (« ich », « Dativ », « ankommen »), précision en français et en anglais (« je », « I », traduction d’un verbe), cases dans l’ordre des colonnes.",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "hintEn": {
+            "type": "string"
+          },
+          "cells": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/GameGridCell"
+            }
+          }
+        }
+      },
+      "GameGridCell": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "description": "Case : identifiant (clé de cells dans la réponse), texte écrit avant ou après la saisie (« den neu » devant une terminaison) ; given et answer pour une case remplie d’avance (le nominatif d’un tableau de pronoms), jamais pour une case à écrire.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "given": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        }
+      },
+      "GameCellCheck": {
+        "type": "object",
+        "required": [
+          "id",
+          "correct",
+          "expected"
+        ],
+        "description": "Correction d’une case d’un tableau (EVO-159) : forme juste, réponse donnée (telle qu’écrite, raccourcie à 40 caractères, absente pour une case vide) et règle courte d’une case fausse. Une case vide compte comme fausse ; majuscules tolérées (sauf pour la politesse : Sie, Ihnen), ä ö ü ß écrits ae oe ue ss, espaces réduits, trait d’union toléré devant une terminaison.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "correct": {
+            "type": "boolean"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "given": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "GameGridWord": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "description": "Réponse possible d’une colonne de Stadt, Land, Fluss (EVO-159), montrée à la fin : mot du cours avec son article (« die Kartoffel ») et sa traduction.",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
+          },
+          "translationEn": {
+            "type": "string"
+          }
+        }
+      },
+      "LiveRaceGrid": {
+        "type": "object",
+        "required": [
+          "letter",
+          "classic",
+          "columns",
+          "runners"
+        ],
+        "description": "Grille de fin de Stadt, Land, Fluss en direct (EVO-159) : lettre, colonnes, et pour chaque joueur qui a terminé (dans l’ordre du classement) ses points et, par colonne, le mot du cours reconnu (jamais le texte écrit). classic : barème classique appliqué (deux joueurs au moins) : 20 points au seul joueur à avoir un mot accepté dans une colonne, 10 pour un mot que personne d’autre n’a donné, 5 pour un mot partagé, 0 sans mot accepté ; sinon 10 par mot (barème du jeu seul). Les records gardent le barème du jeu seul.",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1
+          },
+          "classic": {
+            "type": "boolean"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LiveRaceGridColumn"
+            }
+          },
+          "runners": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/LiveRaceGridRunner"
+            }
+          }
+        }
+      },
+      "LiveRaceGridColumn": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "description": "Colonne : identifiant de l’élément (itemId), libellé allemand du thème et sa traduction.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "translation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "translationEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "LiveRaceGridRunner": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "me",
+          "score",
+          "cells"
+        ],
+        "description": "Joueur qui a terminé : id du coureur (celui de runners), points de la partie, une case par colonne.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LiveRaceGridMark"
+            }
+          }
+        }
+      },
+      "LiveRaceGridMark": {
+        "type": "object",
+        "required": [
+          "itemId",
+          "word",
+          "points",
+          "reason"
+        ],
+        "description": "Case d’un joueur : mot du cours reconnu (null sans mot accepté), points et motif : alone (seul à trouver), unique (mot différent), shared (mot partagé), none (aucun mot accepté), solo (barème du jeu seul).",
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "word": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "alone",
+              "unique",
+              "shared",
+              "none",
+              "solo"
+            ]
           }
         }
       }
