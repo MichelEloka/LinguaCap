@@ -397,6 +397,36 @@ class GameRulesTest {
         assertEquals(1, stored.split("\"plural\"", -1).length - 1, "champs vides non écrits");
     }
 
+    private static Content memoryContent(int index, String word, String translation, String english) {
+        return new Content(CardRules.LEXICON, "A1/a1-m/c" + index, "A1", "a1-m", "Module", "c" + index, null, word, null, null,
+                "phrase", translation, null, null, index, english);
+    }
+
+    @Test
+    void pairesSeulementDesTextesAssezCourtsPourUneCarte() {
+        List<Content> contents = new ArrayList<>();
+        contents.add(memoryContent(0, "Ich hätte gern ein Brot.", "Je voudrais un pain.", "I would like a loaf of bread."));
+        contents.add(memoryContent(1, "Veranstaltungskalender", "le calendrier des manifestations", "the events calendar"));
+        contents.add(memoryContent(2, "Kühlschrank", "le réfrigérateur", "the fridge, the refrigerator, the cooler"));
+        for (int index = 3; index < 6; index++) contents.add(memoryContent(index, "Wort" + index, "mot " + index, null));
+        assertEquals(24, contents.get(0).word().length());
+        assertEquals(32, contents.get(1).translation().length());
+        assertEquals(40, contents.get(2).translationEn().length());
+        assertEquals(List.of(6), GameContent.memorySizes(contents), "24, 32 et 40 caractères : sur une carte");
+
+        List<Content> phrase = new ArrayList<>(contents.subList(1, 6));
+        phrase.add(memoryContent(6, "Ich hätte gern ein Brötchen.", "Je voudrais un petit pain.", null));
+        assertEquals(List.of(), GameContent.memorySizes(phrase), "mot allemand de plus de 24 caractères : écarté");
+        assertNull(GameContent.memoryItems(phrase, new Random(3), 6));
+        List<Content> meaning = new ArrayList<>(contents.subList(1, 6));
+        meaning.add(memoryContent(6, "Termin", "le rendez-vous chez le médecin traitant", null));
+        assertEquals(List.of(), GameContent.memorySizes(meaning), "traduction de plus de 32 caractères : écartée");
+        List<Content> english = new ArrayList<>(contents.subList(1, 6));
+        english.add(memoryContent(6, "Termin", "le rendez-vous", "the appointment, the date, the deadline (formal)"));
+        assertEquals(List.of(), GameContent.memorySizes(english), "traduction anglaise de plus de 40 caractères : écartée");
+        assertEquals(6, GameContent.memoryItems(contents, new Random(3), 6).stream().map(Item::pair).distinct().count());
+    }
+
     @Test
     void lesCartesDUnJeuSontCellesDeLEleve() {
         UUID mine = UUID.randomUUID();

@@ -30,6 +30,13 @@ import org.linguacap.learning.GameRules.Item;
 final class GameContent {
     static final int MAX_WORD = 40;
     static final int MAX_TRANSLATION = 60;
+    /**
+     * EVO-147 : textes d'une carte de Paires cachées (mot allemand, traduction française, traduction anglaise de
+     * l'interface en anglais), assez courts pour s'écrire en grand sur une carte, même à dix paires sur un téléphone.
+     */
+    static final int MEMORY_WORD = 24;
+    static final int MEMORY_TRANSLATION = 32;
+    static final int MEMORY_TRANSLATION_EN = 40;
 
     private GameContent() {}
 
@@ -110,10 +117,12 @@ final class GameContent {
         return List.copyOf(numbered);
     }
 
-    /** Mots lisibles et assez courts pour une tuile de Paires cachées. */
-    private static List<Content> memoryPool(Collection<Content> contents) {
+    /** Mots lisibles et assez courts pour une carte de Paires cachées (EVO-147 : 24, 32 et 40 caractères au plus). */
+    static List<Content> memoryPool(Collection<Content> contents) {
         return new ArrayList<>(readable(contents).stream()
-                .filter(content -> content.word().length() <= MAX_WORD && content.translation().length() <= MAX_TRANSLATION)
+                .filter(content -> content.word().strip().length() <= MEMORY_WORD
+                        && content.translation().strip().length() <= MEMORY_TRANSLATION
+                        && (content.translationEn() == null || content.translationEn().strip().length() <= MEMORY_TRANSLATION_EN))
                 .toList());
     }
 

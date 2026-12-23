@@ -19701,7 +19701,7 @@
           }
         ],
         "summary": "Ouvrir une manche (201 ; 200 si clientId est rejoué)",
-        "description": "409 « Terminez quelques leçons pour débloquer ce jeu. », défi clos ou refusé. Le jeton de l’utilisateur est relayé (sons de l’Écoute). EVO-157 : source « level » (tout le niveau) : 409 « Choisissez d’abord votre niveau (votre parcours) pour jouer sur tout le niveau. » sans niveau en cours, 409 « Les cours du niveau A1 n’ont pas encore assez de mots pour ce jeu : choisissez-en un autre. » si le réservoir ne suffit pas ; 400 avec cardIds ou une autre source.",
+        "description": "409 « Terminez quelques leçons pour débloquer ce jeu. », défi clos ou refusé. Le jeton de l’utilisateur est relayé (sons de l’Écoute). EVO-157 : source « level » (tout le niveau) : 409 « Choisissez d’abord votre niveau (votre parcours) pour jouer sur tout le niveau. » sans niveau en cours, 409 « Les cours du niveau A1 n’ont pas encore assez de mots pour ce jeu : choisissez-en un autre. » si le réservoir ne suffit pas ; 400 avec cardIds ou une autre source. EVO-147 : pairs (Paires cachées : 6, 8 ou 10 paires), 409 « Pas encore assez de mots différents pour 8 paires : choisissez moins de paires. » ; la carte allemande porte le pluriel et le son du cours (adresse temporaire de Médias, avec le jeton relayé).",
         "requestBody": {
           "required": true,
           "content": {
@@ -57440,6 +57440,18 @@
           "todayPlayed": {
             "type": "integer",
             "minimum": 0
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "enum": [
+                6,
+                8,
+                10
+              ]
+            },
+            "description": "EVO-147 : Paires cachées seulement (absent pour les autres jeux), tailles de plateau possibles avec les mots des cours vus : [6], [6, 8] ou [6, 8, 10] ; vide quand le jeu n’est pas encore disponible. Seuls comptent les mots assez courts pour une carte : 24 caractères au plus en allemand, 32 pour la traduction, 40 pour la traduction anglaise."
           }
         }
       },
@@ -57519,6 +57531,18 @@
                     "items": {
                       "$ref": "#/components/schemas/RoundGameId"
                     }
+                  },
+                  "memoryPairs": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "enum": [
+                        6,
+                        8,
+                        10
+                      ]
+                    },
+                    "description": "EVO-147 : tailles de Paires cachées possibles sur tout le niveau (6, 8 ou 10 paires selon les mots du réservoir) ; vide sans Paires cachées."
                   }
                 }
               },
@@ -57571,6 +57595,19 @@
                 "type": "null"
               }
             ]
+          },
+          "pairs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              6,
+              8,
+              10,
+              null
+            ],
+            "description": "EVO-147 : Paires cachées seulement, taille du plateau (6 paires si absent) ; 400 pour un autre jeu ou une autre valeur ; 409 « Pas encore assez de mots différents pour 10 paires : choisissez moins de paires. » si les mots ne suffisent pas (GameSummary.pairs et GamesOverview.level.memoryPairs donnent les tailles possibles)."
           }
         }
       },
@@ -57603,7 +57640,7 @@
           "tokens",
           "options"
         ],
-        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements). Quiz d’un défi (EVO-161) : word est l’énoncé, options les réponses proposées (jamais le corrigé) ; null pour les autres jeux. Jeux de classement (EVO-158) : word est le mot, la préposition, le groupe ou le verbe à ranger, options les cases (2 à 8, jamais la bonne), article seulement pour Pluriels (le genre est servi avec le singulier), kind et context selon la question. Jeux de grille (EVO-159) : Stadt, Land, Fluss : un élément par colonne, word est le libellé allemand du thème (« Essen »), translation et translationEn sa traduction, kind l’identifiant du thème, context la lettre tirée (la même pour toutes les colonnes) ; jamais les mots acceptés. Tableaux : word est le titre (verbe, nom, déterminant), kind le type de tableau, context le temps, le cas ou l’article, grid les cases sans leurs réponses. Jeux de lettres (EVO-160) : context porte les lettres du tirage, mêlées (minuscules ; ä, ö, ü et ß sont des lettres à part entière) ; Lettres mêlées : article, translation, translationEn et kind (nature du mot : noun, verb, adjective…) servent d’indice ; jamais le mot attendu ni la liste des mots acceptés.",
+        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements) ; article (carte allemande), plural et audio (EVO-147) servent à l’aide et à la liste des paires de la fin. Quiz d’un défi (EVO-161) : word est l’énoncé, options les réponses proposées (jamais le corrigé) ; null pour les autres jeux. Jeux de classement (EVO-158) : word est le mot, la préposition, le groupe ou le verbe à ranger, options les cases (2 à 8, jamais la bonne), article seulement pour Pluriels (le genre est servi avec le singulier), kind et context selon la question. Jeux de grille (EVO-159) : Stadt, Land, Fluss : un élément par colonne, word est le libellé allemand du thème (« Essen »), translation et translationEn sa traduction, kind l’identifiant du thème, context la lettre tirée (la même pour toutes les colonnes) ; jamais les mots acceptés. Tableaux : word est le titre (verbe, nom, déterminant), kind le type de tableau, context le temps, le cas ou l’article, grid les cases sans leurs réponses. Jeux de lettres (EVO-160) : context porte les lettres du tirage, mêlées (minuscules ; ä, ö, ü et ß sont des lettres à part entière) ; Lettres mêlées : article, translation, translationEn et kind (nature du mot : noun, verb, adjective…) servent d’indice ; jamais le mot attendu ni la liste des mots acceptés.",
         "properties": {
           "id": {
             "type": "string"
@@ -57724,6 +57761,14 @@
             ],
             "minimum": 0,
             "description": "Jeux de lettres (EVO-160), absent sinon : Moisson de mots, nombre de mots du lexique LinguaKlar qui se forment avec le tirage ; Mot-fleuve, nombre de lettres du plus long mot possible. Jamais les mots eux-mêmes."
+          },
+          "plural": {
+            "type": "string",
+            "description": "EVO-147 : Paires cachées, carte allemande d’un nom dont le cours donne le pluriel (« die Häuser ») ; absent sinon. Montré dans la liste des paires de la fin de partie."
+          },
+          "audio": {
+            "$ref": "#/components/schemas/LexiconAudio",
+            "description": "EVO-147 : Paires cachées, carte allemande d’un mot des cours vus qui a un son de lexique : segment et adresse temporaire (url null si Médias ne l’a pas donnée) ; absent sinon (tout le niveau, défis du jour, parties en direct)."
           }
         }
       },
@@ -57904,7 +57949,7 @@
           "itemId"
         ],
         "additionalProperties": false,
-        "description": "Réponse : itemId (carte, nom, tuile retournée), answer (carte ou traduction choisie, mot écrit, article, vrai ou faux), shownCardId (Contre-la-montre : carte dont la traduction était montrée), atMs (instant depuis le début de la manche).",
+        "description": "Réponse : itemId (carte, nom, tuile retournée ; Paires cachées, EVO-147 : « hint » pour un coup de pouce, compté seulement après trois coups manqués d’affilée depuis la dernière paire trouvée ou le dernier coup de pouce, ignoré sinon), answer (carte ou traduction choisie, mot écrit, article, vrai ou faux), shownCardId (Contre-la-montre : carte dont la traduction était montrée), atMs (instant depuis le début de la manche).",
         "properties": {
           "itemId": {
             "type": "string"
@@ -58079,7 +58124,7 @@
           "details",
           "challenge"
         ],
-        "description": "Score recalculé par le serveur ; flags : too_fast (hors records et défis), late, clock.",
+        "description": "Score recalculé par le serveur ; flags : too_fast (hors records et défis), late, clock. Paires cachées (EVO-147) : max(0, 100·paires − 10·coups manqués − 20·coups de pouce − ⌊secondes/2⌋) × 6 / paires du plateau, 600 au plus pour 6, 8 ou 10 paires ; total : paires du plateau.",
         "properties": {
           "roundId": {
             "$ref": "#/components/schemas/Uuid"
@@ -58152,6 +58197,16 @@
                 "type": "null"
               }
             ]
+          },
+          "moves": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "EVO-147 : Paires cachées seulement (absent sinon), coups joués (deux cartes retournées)."
+          },
+          "hints": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "EVO-147 : Paires cachées seulement (absent sinon), coups de pouce pris (20 points chacun)."
           }
         }
       },
