@@ -7977,6 +7977,149 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   console.log('✓ Profil d’un camarade (EVO-151) : camarades de classe, refus, défis, retrait du classement');
 }
 
+// --- Défis en direct (EVO-151, EVO-154), longueur des quiz (EVO-155), parties en direct des jeux (EVO-154) ------------
+// Professeur seul, deux élèves de sa classe et un élève tiers. Quiz : longueur refusée hors 5, 10, 20 ; défi en direct
+// court au camarade (avis « game_duel_invite », jamais au tiers : 404), refusé (avis « game_duel_declined » au lanceur,
+// lien du défi en différé) ; quiz en solo long. Jeux d'Apprentissage : mot mystère refusé ; partie rapide de Relier les
+// mots lancée (rejouée sans doublon, 403 au professeur), avis aux élèves connectés du niveau avec `&jeu=`, rejointe,
+// lancée après l'attente, course lue (sans corrigé, noms « Prénom I. »), avancement, départ d'un joueur sans arrêter
+// l'autre, manche finie par la route habituelle (score du serveur), course close ; révisions des seules cartes dues du
+// joueur dont le mot est tiré ; défi en direct sur Contre-la-montre resté sans réponse (avis « game_duel_missed », lien
+// `&jeu=speed`). Export. Les heures sont avancées en base.
+{
+  const coach154 = await createStaff('direct-prof', 'teacher');
+  const lia = await v4Learner('lk-154-lia', coach154.id);
+  const tom = await v4Learner('lk-154-tom', coach154.id);
+  const outsider154 = await v4Learner('lk-154-tiers');
+  for (const account of [lia, tom, outsider154]) await v7Path(account, 'A2');
+  await post('/classes', coach154.token, { mode: 'target', levelCode: 'A2', learnerIds: [lia.id, tom.id], clientId: randomUUID(),
+    name: `Direct ${suffix}` }, 201);
+  const shortName154 = /^\S+ [A-ZÀ-Ý]\.$/;
+  localSql(local.container, `update learning.live_matches set status = 'expired', ended_at = now() where status = 'waiting';
+    update assessment.live_matches set status = 'expired', ended_at = now() where status = 'waiting';`);
+
+  // 1. Quiz : longueur, défi en direct refusé, quiz en solo.
+  assert.equal((await post('/live/matches', lia.token, { clientId: randomUUID(), questionCount: 7 }, 400)).message,
+    'Longueur du quiz : 5, 10 ou 20 questions.');
+  await post('/live/matches', lia.token, { clientId: randomUUID(), opponentId: outsider154.id }, 404);
+  const quizDuel = await post('/live/matches', lia.token, { clientId: randomUUID(), opponentId: tom.id, questionCount: 5 }, 201);
+  assert.deepEqual([quizDuel.kind, quizDuel.status, quizDuel.questionCount, quizDuel.opponent?.id, quizDuel.opponent?.role],
+    ['duel', 'waiting', 5, tom.id, 'invitee'], 'Défi en direct court, en attente du camarade');
+  assert.ok(shortName154.test(quizDuel.opponent.name) && quizDuel.acceptBy, `Camarade en « Prénom I. », 2 minutes (${quizDuel.opponent.name})`);
+  await runJob('notifications');
+  const duelNotice154 = (await v3Notices(tom.token)).find((item) => item.kind === 'game_duel_invite'
+    && item.link === `/espace/jeux/partie-rapide?invitation=${quizDuel.id}`);
+  assert.ok(duelNotice154 && /vous défie en direct$/.test(duelNotice154.title) && duelNotice154.body.startsWith('Quiz de 5 questions'),
+    'Avis du défi en direct au camarade, longueur comprise');
+  const asked154 = await api(`/live/matches/${quizDuel.id}/invitation`, tom.token);
+  assert.deepEqual([asked154.kind, asked154.state, asked154.questionCount], ['duel', 'open', 5], 'Invitation du défi lue');
+  await api(`/live/matches/${quizDuel.id}/invitation`, outsider154.token, { status: 404 });
+  assert.equal((await post(`/live/matches/${quizDuel.id}/decline`, tom.token, {})).status, 'declined', 'Défi refusé');
+  await runJob('notifications');
+  assert.ok((await v3Notices(lia.token)).some((item) => item.kind === 'game_duel_declined'
+    && item.link === `/espace/camarades/${tom.id}?defi=differe`), 'Refus annoncé au lanceur, avec le défi en différé');
+  const soloQuiz = await post('/live/matches/solo', lia.token, { clientId: randomUUID(), questionCount: 20 }, 201);
+  assert.deepEqual([soloQuiz.kind, soloQuiz.status, soloQuiz.questionCount, Boolean(soloQuiz.gameId)], ['solo', 'started', 20, true],
+    'Quiz en solo, long, commencé');
+
+  // 2. Jeux d'Apprentissage : partie rapide de Relier les mots.
+  assert.equal((await post('/learning/live/matches', lia.token, { clientId: randomUUID(), game: 'mystery' }, 400)).message,
+    'Le mot mystère du jour ne se joue pas en direct : c’est le même mot pour toute l’école, une partie par jour.');
+  await post('/learning/live/matches', coach154.token, { clientId: randomUUID(), game: 'match' }, 403);
+  const raceBody = { clientId: randomUUID(), game: 'match' };
+  const room154 = await post('/learning/live/matches', lia.token, raceBody, 201);
+  assert.deepEqual([room154.game, room154.kind, room154.status, room154.questionSeconds, room154.raceSeconds, room154.gameId],
+    ['match', 'quick', 'waiting', 0, 300, null], 'Partie rapide de Relier les mots lancée');
+  assert.ok(room154.questionCount >= 5 && room154.questionCount <= 10, `Mots tirés du niveau : ${room154.questionCount}`);
+  assert.equal((await post('/learning/live/matches', lia.token, raceBody, 200)).id, room154.id, 'Lancement rejoué sans doublon');
+  const level154 = room154.levelCode;
+  localSql(local.container, `insert into tracking.goals (enrollment_id, learner_id, level_code, last_activity_at)
+    values (gen_random_uuid(), '${tom.id}', '${level154}', now());`);
+  await put('/presence', tom.token, { online: true, active: true }, 204);
+  await runJob('notifications');
+  const raceLink154 = `/espace/jeux/partie-rapide?invitation=${room154.id}&jeu=match`;
+  const invite154 = (await v3Notices(tom.token)).find((item) => item.kind === 'game_match_invite' && item.link === raceLink154);
+  assert.ok(invite154?.body.includes('(Relier les mots)'), 'Avis « Partie rapide » du jeu à l’élève connecté du niveau');
+  assert.ok(!(await v3Notices(lia.token)).some((item) => item.link === raceLink154), 'Jamais au lanceur');
+  const opened154 = await api(`/learning/live/matches/${room154.id}/invitation`, tom.token);
+  assert.deepEqual([opened154.state, opened154.game, opened154.questionSeconds], ['open', 'match', 0], 'Invitation de la partie lue');
+  const joined154 = await post(`/learning/live/matches/${room154.id}/join`, tom.token, {});
+  assert.deepEqual([joined154.stage, joined154.present], ['filling', 2], 'Deux joueurs : départ annoncé');
+  localSql(local.container, `update learning.live_matches set filled_at = now() - interval '15 seconds' where id = '${room154.id}';`);
+  const started154 = await post(`/learning/live/matches/${room154.id}/wait`, lia.token, {});
+  assert.equal(started154.status, 'started', 'La course part seule après l’attente de remplissage');
+
+  // Course : même tirage pour les deux, sans corrigé ; départ avancé en base (compte à rebours de 5 s passé).
+  const race154 = await api(`/learning/live/matches/${room154.id}/race`, lia.token);
+  const tomRace154 = await api(`/learning/live/matches/${room154.id}/race`, tom.token);
+  assert.deepEqual(race154.round.items.map((item) => item.id), tomRace154.round.items.map((item) => item.id), 'Même tirage pour tous');
+  assert.notEqual(race154.round.id, tomRace154.round.id, 'Une manche par joueur');
+  assert.ok(race154.round.items.every((item) => !('answer' in item) && !('source' in item)), 'Course sans corrigé ni source');
+  assert.deepEqual(race154.runners.map((runner) => runner.state), ['playing', 'playing'], 'Deux coureurs');
+  assert.ok(race154.runners.every((runner) => shortName154.test(runner.name) && runner.id !== lia.id && runner.id !== tom.id),
+    'Coureurs en « Prénom I. », jamais l’identifiant du compte');
+  localSql(local.container, `update learning.live_matches set starts_at = starts_at - interval '60 seconds' where id = '${room154.id}';
+    update learning.game_rounds set started_at = started_at - interval '60 seconds' where match_id = '${room154.id}';`);
+
+  // Révisions : cartes de Lia créées à la lecture de son jeu ; celles dont le mot est tiré passent « à revoir » et dues.
+  await api('/learning/cards?context=deck&limit=50', lia.token);
+  localSql(local.container, `update learning.review_cards c set state = 'review', due_at = now() - interval '1 day', interval_days = 3,
+      reps = 2, last_reviewed_at = now() - interval '4 days'
+    from learning.live_matches m, jsonb_each_text(m.sources) s
+    where m.id = '${room154.id}' and c.learner_id = '${lia.id}' and c.facet = 'meaning' and c.state = 'new'
+      and c.source_kind || '|' || c.source_ref = s.value;`);
+  const expected154 = Number(localQuery(local.container, `select count(distinct c.source_kind || '|' || c.source_ref)
+    from learning.review_cards c, learning.live_matches m, jsonb_each_text(m.sources) s
+    where m.id = '${room154.id}' and c.learner_id = '${lia.id}' and c.facet in ('meaning', 'recall') and c.state = 'review'
+      and c.due_at <= now() and c.source_kind || '|' || c.source_ref = s.value;`));
+  const logs154 = () => Number(localQuery(local.container, `select count(*) from learning.review_logs where learner_id = '${lia.id}';`));
+  const before154 = logs154();
+
+  const answers154 = race154.round.items.map((item, index) => ({ itemId: item.id, answer: item.id, atMs: 2000 * (index + 1) }));
+  const moving154 = await post(`/learning/live/matches/${room154.id}/progress`, lia.token, { answers: answers154.slice(0, 3) });
+  assert.equal(moving154.runners.find((runner) => runner.me)?.answered, 3, 'Avancement envoyé au fil du jeu');
+  await post(`/learning/live/matches/${room154.id}/progress`, lia.token, { answers: 'trois' }, 400);
+  await post(`/learning/live/matches/${room154.id}/leave`, tom.token, {});
+  const without154 = await api(`/learning/live/matches/${room154.id}/race`, lia.token);
+  assert.deepEqual([without154.over, without154.runners.find((runner) => !runner.me)?.state], [false, 'left'],
+    'Un joueur parti n’arrête pas la course');
+  const done154 = await post(`/learning/games/rounds/${race154.round.id}/finish`, lia.token,
+    { answers: answers154, durationMs: 2000 * answers154.length + 1000, clientId: randomUUID() });
+  assert.deepEqual([done154.correct, done154.total], [answers154.length, answers154.length], 'Score recalculé par le serveur');
+  assert.ok(done154.score > 0 && !done154.flags.includes('too_fast'), `Manche comptée : ${done154.score}`);
+  const over154 = await api(`/learning/live/matches/${room154.id}/race`, lia.token);
+  assert.deepEqual([over154.status, over154.over, over154.runners[0].me, over154.runners[0].state], ['over', true, true, 'finished'],
+    'Course close, classement final');
+  assert.equal(logs154() - before154, expected154, `Révisions : les cartes dues tirées seulement (${expected154})`);
+
+  // 3. Défi en direct sur Contre-la-montre, resté sans réponse 2 minutes.
+  const speedDuel = await post('/learning/live/matches', lia.token, { clientId: randomUUID(), game: 'speed', opponentId: tom.id }, 201);
+  assert.deepEqual([speedDuel.kind, speedDuel.game, speedDuel.raceSeconds], ['duel', 'speed', 60], 'Défi en direct d’un autre jeu');
+  await runJob('notifications');
+  const speedNotice = (await v3Notices(tom.token)).find((item) => item.kind === 'game_duel_invite'
+    && item.link === `/espace/jeux/partie-rapide?invitation=${speedDuel.id}&jeu=speed`);
+  assert.ok(speedNotice?.body.startsWith('Contre-la-montre (niveau '), 'Avis du défi : le jeu nommé');
+  localSql(local.container, `update learning.live_matches set created_at = now() - interval '3 minutes' where id = '${speedDuel.id}';`);
+  assert.equal((await post(`/learning/live/matches/${speedDuel.id}/wait`, lia.token, {})).status, 'missed', 'Délai de 2 minutes passé');
+  await runJob('notifications');
+  assert.ok((await v3Notices(lia.token)).some((item) => item.kind === 'game_duel_missed'
+    && item.link === `/espace/camarades/${tom.id}?defi=differe&jeu=speed`), 'Silence annoncé au lanceur, défi en différé du même jeu');
+
+  // 4. Export : parties en direct lancées (Apprentissage), défis reçus (Évaluations).
+  const export154 = async (token) => {
+    const download = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(20_000) });
+    assert.equal(download.status, 200);
+    return JSON.stringify(await download.json());
+  };
+  const liaExport = await export154(lia.token);
+  assert.ok(liaExport.includes('"game":"match"') && liaExport.includes('"game":"speed"'), 'Export : parties en direct lancées');
+  assert.ok((await export154(tom.token)).includes('"liveDuelInvitations"'), 'Export : défis en direct reçus');
+  console.log(`✓ Défis en direct et parties en direct des jeux (EVO-151, EVO-154, EVO-155) : longueur, défi refusé et sans réponse, `
+    + `quiz en solo, mot mystère refusé, partie rapide de Relier les mots (avis avec le jeu, course, départ, score du serveur), `
+    + `${expected154} révision(s) des cartes dues tirées, export`);
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {
