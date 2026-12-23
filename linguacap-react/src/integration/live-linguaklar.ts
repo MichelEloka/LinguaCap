@@ -7,9 +7,12 @@
  *   15 minutes avant ; rejouable seul pendant 7 jours par qui a manqué le direct (classements séparés).
  * - Partie rapide : 2 à 4 joueurs, 10 questions de 15 s ; seul, les élèves connectés du niveau sont invités tout de suite,
  *   les autres par notification après 30 s ; après 2 minutes, partie contre le parcours enregistré d'un vrai joueur.
+ * - EVO-154/155 : longueur choisie par le lanceur (5, 10 ou 20 questions), défi en direct d'un camarade (salle privée à
+ *   deux, 2 minutes pour accepter, niveau le plus bas des deux), quiz en solo ; état public enrichi (`LiveState.live`).
  */
 import { requestApi } from './api';
 import type { LiveQuestion, LivePlayerView } from './live-quiz';
+import type { LiveGame } from './live-race';
 
 export type LevelQuizStatus = 'scheduled' | 'open' | 'running' | 'finished' | 'cancelled';
 
@@ -41,18 +44,50 @@ export interface LevelCreate {
   clientId?: string;
 }
 
-export type MatchStatus = 'waiting' | 'started' | 'cancelled' | 'expired';
-export type MatchStage = 'searching' | 'online' | 'offline' | 'ghost' | 'filling' | 'started' | 'cancelled' | 'expired';
+export type MatchStatus = 'waiting' | 'started' | 'cancelled' | 'expired' | 'declined' | 'missed';
+export type MatchStage = 'searching' | 'online' | 'offline' | 'ghost' | 'filling' | 'invited' | 'started' | 'cancelled' | 'expired'
+  | 'declined' | 'missed';
+/** Sorte de salle : partie rapide (2 à 4 élèves du niveau), défi en direct (un camarade, à deux), solo (quiz seul). */
+export type MatchKind = 'quick' | 'duel' | 'solo';
+/** L'autre élève d'un défi en direct : invitee vu par le lanceur, launcher vu par le camarade défié. */
+export interface MatchOpponent { id: string; name: string; role: 'invitee' | 'launcher' }
 export interface LiveMatch {
   id: string; levelCode: string; status: MatchStatus; stage: MatchStage; players: { name: string; me: boolean }[]; present: number;
   minPlayers: number; maxPlayers: number; questionCount: number; questionSeconds: number; createdAt: string; serverTime: string;
   startsAt: string | null; offlineInvitesAt: string | null; ghostAt: string | null; ghostAvailable: boolean; gameId: string | null;
   againstRecordedRun: boolean; invited: 'online' | 'offline' | null; presenceSeconds: number;
+  kind: MatchKind; opponent: MatchOpponent | null; acceptBy: string | null;
+  /**
+   * Jeu de la salle (EVO-154) : le quiz, ou un jeu d'Apprentissage (`/learning/live/matches`) : questionCount porte alors
+   * le nombre d'éléments du tirage, questionSeconds vaut 0, gameId reste null (la course se lit par /race) et
+   * raceSeconds donne la durée de la course (60 s chronométrées, 5 minutes sinon).
+   */
+  game: LiveGame; raceSeconds?: number;
 }
 export type MatchInvitationState = 'open' | 'full' | 'ended' | 'joined';
+export type DuelStatus = 'waiting' | 'started' | 'declined' | 'missed' | 'cancelled' | 'expired';
 export interface LiveMatchInvitation {
   id: string; levelCode: string; state: MatchInvitationState; present: number; maxPlayers: number; gameId: string | null;
+  kind: 'quick' | 'duel'; questionCount: number; questionSeconds: number; launcherName: string | null; acceptBy: string | null;
+  duelStatus: DuelStatus | null; serverTime: string;
+  /** Jeux d'Apprentissage (EVO-154) : jeu et durée de la course ; absents pour le quiz. */
+  game?: LiveGame; raceSeconds?: number;
 }
+
+/** EVO-155 : longueur d'un quiz choisie par le lanceur (les quiz LinguaKlar des trois soirs gardent celle de l'équipe). */
+export const QUIZ_LENGTHS = [5, 10, 20] as const;
+export type QuizLength = typeof QUIZ_LENGTHS[number];
+export const quizLengthLabels: Record<QuizLength, { label: string; hint: string }> = {
+  5: { label: 'Court', hint: '5 questions, 2 min environ' },
+  10: { label: 'Normal', hint: '10 questions, 4 min environ' },
+  20: { label: 'Long', hint: '20 questions, 8 min environ' },
+};
+export const quizLength = (value: string | number | null | undefined): QuizLength => {
+  const length = Number(value);
+  return (QUIZ_LENGTHS as readonly number[]).includes(length) ? length as QuizLength : 10;
+};
+/** Défi en direct : 2 minutes pour accepter. */
+export const DUEL_ACCEPT_MS = 2 * 60_000;
 
 /** Battement de la salle d'attente : toutes les 3 s (20 s sans nouvelles : le joueur a quitté la salle). */
 export const MATCH_HEARTBEAT_MS = 3000;
@@ -144,8 +179,13 @@ export const cancelLinguaKlarQuiz = (token: string, gameId: string) =>
 
 // ——— Parties rapides ———
 
-export const launchMatch = (token: string, clientId: string) =>
-  requestApi<LiveMatch>('/live/matches', token, { method: 'POST', body: { clientId } });
+/** Partie rapide (rejoint une salle du niveau ou en lance une) ou, avec opponentId, défi en direct à ce camarade. */
+export const launchMatch = (token: string, clientId: string, options: { questionCount?: QuizLength; opponentId?: string } = {}) =>
+  requestApi<LiveMatch>('/live/matches', token, { method: 'POST', body: { clientId, ...options } });
+export const startSoloQuiz = (token: string, clientId: string, questionCount: QuizLength) =>
+  requestApi<LiveMatch>('/live/matches/solo', token, { method: 'POST', body: { clientId, questionCount } });
+export const declineMatch = (token: string, matchId: string) =>
+  requestApi<LiveMatch>(`/live/matches/${matchId}/decline`, token, { method: 'POST', body: {} });
 export const readMatch = (token: string, matchId: string) => requestApi<LiveMatch>(`/live/matches/${matchId}`, token);
 export const waitMatch = (token: string, matchId: string) =>
   requestApi<LiveMatch>(`/live/matches/${matchId}/wait`, token, { method: 'POST', body: {} });
@@ -161,3 +201,17 @@ export const matchInvitation = (token: string, matchId: string) =>
 /** Liens des invitations (avis et notifications) : `/espace/jeux/quiz-linguaklar?partie=<id>`, `/espace/jeux/partie-rapide?invitation=<id>`. */
 export const levelQuizPath = (gameId?: string) => `/espace/jeux/quiz-linguaklar${gameId ? `?partie=${gameId}` : ''}`;
 export const quickMatchPath = (matchId?: string) => `/espace/jeux/partie-rapide${matchId ? `?invitation=${matchId}` : ''}`;
+/**
+ * Page « Partie rapide » et ses lancements directs (EVO-154/155) : `jeu` (quiz par défaut), `longueur` (5, 10, 20),
+ * `defi=<camarade>` (défi en direct), `solo=1` (quiz seul), `lancer=1` (partie rapide tout de suite : « Rejouer »).
+ */
+export function livePlayPath(options: { game?: string; length?: number; opponentId?: string; solo?: boolean; launch?: boolean } = {}) {
+  const query = new URLSearchParams();
+  if (options.game && options.game !== 'quiz') query.set('jeu', options.game);
+  if (options.length) query.set('longueur', String(options.length));
+  if (options.opponentId) query.set('defi', options.opponentId);
+  if (options.solo) query.set('solo', '1');
+  if (options.launch) query.set('lancer', '1');
+  const suffix = query.toString();
+  return `/espace/jeux/partie-rapide${suffix ? `?${suffix}` : ''}`;
+}

@@ -243,4 +243,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON catalogue.quiz_banks TO lingua_catalogue
 -- fil de l'équipe de tout compte (rôle d'auteur « account ») et droit projeté (account_flags.team_writer) : droits
 -- existants ; lecture du fil de l'école par chaque membre (effacement : sort E).
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.school_wall_reads TO lingua_tracking;
+-- EVO-154 (20270112000100) : défis en direct et quiz en solo, colonnes nouvelles de assessment.live_matches : droits
+-- existants. 20270112000200 : parties en direct des autres jeux (Apprentissage), salles et places (effacement : salle
+-- lancée, défi reçu et place du compte E ; parcours rejoué d'une manche effacée A) ; colonnes match_id et level_code de
+-- learning.game_rounds, sujet live des événements : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.live_matches, learning.live_match_players TO lingua_learning;
 COMMIT;

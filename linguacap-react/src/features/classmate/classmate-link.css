@@ -1,0 +1,4 @@
+/* Lien vers le profil d'un camarade dans les listes et les classements. */
+.cm-name-link { color: inherit; font-weight: inherit; text-decoration: none; }
+.cm-name-link:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
+.cm-name-link:focus-visible { outline: 2px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 2px; }

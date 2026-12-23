@@ -27,6 +27,10 @@ import java.util.UUID;
  *   <li>Partie rapide, après 30 s seul : push « game_match » (sans avis) aux élèves du niveau non connectés qui ont un
  *   appareil ({@link #MATCH_OFFLINE} au plus), {@link #DAILY_PUSHES} par élève et par jour (Paris) au plus, jamais de
  *   21 h à 8 h (Paris).</li>
+ *   <li>EVO-154 : mêmes invitations pour les parties rapides des autres jeux ({@code learning.live_match_waiting}, lien
+ *   {@code &jeu=}) ; défi en direct d'un camarade : avis « game_duel_invite » au camarade (notification sur l'appareil
+ *   gardée 2 minutes, jamais de 21 h à 8 h), puis « game_duel_declined » ou « game_duel_missed » au lanceur, avec le
+ *   lien du défi en différé.</li>
  * </ul>
  */
 final class LiveInviteRules {
@@ -62,8 +66,104 @@ final class LiveInviteRules {
 
     private LiveInviteRules() {}
 
+    // ——— EVO-154 : parties en direct de tous les jeux et défis en direct d'un camarade ———
+
+    /** Salle d'une partie rapide d'un jeu d'Apprentissage (mêmes invitations progressives que le quiz). */
+    static final String GAME_MATCH_WAITING = "learning.live_match_waiting";
+    static final Set<String> DUEL_INVITED = Set.of("assessment.live_duel_invited", "learning.live_duel_invited");
+    static final Set<String> DUEL_DECLINED = Set.of("assessment.live_duel_declined", "learning.live_duel_declined");
+    static final Set<String> DUEL_MISSED = Set.of("assessment.live_duel_missed", "learning.live_duel_missed");
+    static final String KIND_DUEL_INVITE = "game_duel_invite";
+    static final String KIND_DUEL_DECLINED = "game_duel_declined";
+    static final String KIND_DUEL_MISSED = "game_duel_missed";
+    /** Défi en direct : le camarade a 2 minutes pour accepter ; l'avis importé plus tard et la notification sont sans objet. */
+    static final Duration DUEL_WINDOW = Duration.ofMinutes(2);
+    /** Noms des jeux dans les avis (« quiz » pour le quiz en direct ; les autres comme dans « Jeux »). */
+    static final Map<String, String> GAME_NAMES = Map.of("quiz", "quiz", "match", "Relier les mots", "typing", "Écrire le mot",
+            "listening", "Écoute", "speed", "Contre-la-montre", "memory", "Paires cachées", "articles", "Der, die, das chrono",
+            "sentence", "Phrase en désordre");
+
     static boolean handles(String type) {
-        return LEVEL_OPENED.equals(type) || LEVEL_CANCELLED.equals(type) || MATCH_WAITING.equals(type);
+        return LEVEL_OPENED.equals(type) || LEVEL_CANCELLED.equals(type) || MATCH_WAITING.equals(type)
+                || GAME_MATCH_WAITING.equals(type) || duel(type);
+    }
+
+    static boolean duel(String type) {
+        return DUEL_INVITED.contains(type) || DUEL_DECLINED.contains(type) || DUEL_MISSED.contains(type);
+    }
+
+    /** Jeu connu (quiz par défaut : événements d'EVO-141 sans jeu). */
+    static String game(String value) {
+        return value == null || value.isBlank() || !GAME_NAMES.containsKey(value) ? "quiz" : value;
+    }
+
+    /** Lien d'une invitation : le quiz garde l'adresse d'EVO-141 ; un autre jeu ajoute {@code &jeu=}. */
+    static String matchLink(String matchId, String game) {
+        return "quiz".equals(game(game)) ? matchLink(matchId) : matchLink(matchId) + "&jeu=" + game(game);
+    }
+
+    /*
+     * Textes des parties rapides et des défis en direct : chaque phrase est écrite en entier (une par jeu ou par cas), les
+     * parties variables étant un niveau, un nombre, un nom de jeu entre parenthèses ou un nom court en tête : pas
+     * d'élision à calculer (« de Écoute »), et une traduction anglaise par phrase (i18n, `{0}` traduit à son tour).
+     */
+
+    /** « Un élève du niveau A2 lance une partie rapide de quiz (10 questions) : … » ou « … une partie rapide (Écoute) : … ». */
+    static String matchAppBody(String level, String game, int questions) {
+        String known = game(game);
+        if ("quiz".equals(known)) {
+            return "Un élève du niveau " + level + " lance une partie rapide de quiz (" + Math.max(1, questions)
+                    + " questions) : rejoignez-le maintenant.";
+        }
+        return "Un élève du niveau " + level + " lance une partie rapide (" + GAME_NAMES.get(known) + ") : rejoignez-le maintenant.";
+    }
+
+    /** Texte poussé (aucun texte privé) : « Un élève du niveau A1 vous attend pour une partie rapide (Écoute). ». */
+    static String matchPushBody(String level, String game, int questions) {
+        String known = game(game);
+        if ("quiz".equals(known)) {
+            return "Un élève du niveau " + level + " vous attend pour une partie rapide de quiz (" + Math.max(1, questions) + " questions).";
+        }
+        return "Un élève du niveau " + level + " vous attend pour une partie rapide (" + GAME_NAMES.get(known) + ").";
+    }
+
+    /** « Léa M. vous défie en direct » ; sans nom : « Un camarade vous défie en direct ». */
+    static String duelTitle(String launcherName) {
+        if (launcherName == null || launcherName.isBlank()) return "Un camarade vous défie en direct";
+        return launcherName.strip() + " vous défie en direct";
+    }
+
+    /** « Quiz de 10 questions (niveau A2) : … » ou « Der, die, das chrono (niveau A2) : … ». */
+    static String duelBody(String game, String level, int questions) {
+        String known = game(game);
+        if ("quiz".equals(known)) {
+            return "Quiz de " + Math.max(1, questions) + " questions (niveau " + level + ") : vous avez 2 minutes pour accepter.";
+        }
+        return GAME_NAMES.get(known) + " (niveau " + level + ") : vous avez 2 minutes pour accepter.";
+    }
+
+    static String declinedTitle(String inviteeName) {
+        String who = inviteeName == null || inviteeName.isBlank() ? "Votre camarade" : inviteeName.strip();
+        return who + " a refusé votre défi en direct";
+    }
+
+    static String missedTitle(String inviteeName) {
+        String who = inviteeName == null || inviteeName.isBlank() ? "Votre camarade" : inviteeName.strip();
+        return who + " n’a pas répondu à votre défi en direct";
+    }
+
+    static String declinedBody() {
+        return "Envoyez plutôt un défi en différé, à relever quand ce sera possible.";
+    }
+
+    static String missedBody() {
+        return "Pas de réponse en 2 minutes : envoyez plutôt un défi en différé, à relever quand ce sera possible.";
+    }
+
+    /** Après un refus ou un délai passé : profil du camarade, choix du défi en différé ouvert (même jeu sauf le quiz). */
+    static String delayedLink(String inviteeId, String game) {
+        String known = game(game);
+        return "/espace/camarades/" + inviteeId + "?defi=differe" + ("quiz".equals(known) ? "" : "&jeu=" + known);
     }
 
     /** Heures calmes (de 21 h à 8 h, Paris) : aucune invitation push à une partie rapide. */
@@ -110,9 +210,11 @@ final class LiveInviteRules {
 
     /** Invitation encore utile à cet instant ? (événement importé tard : rien) */
     static boolean fresh(String type, String stage, OffsetDateTime occurredAt, OffsetDateTime startsAt, OffsetDateTime now) {
+        if (DUEL_INVITED.contains(type)) return now.isBefore(occurredAt.plus(DUEL_WINDOW));
         return switch (type) {
             case LEVEL_OPENED -> startsAt == null || now.isBefore(startsAt.plus(LEVEL_STALE));
-            case MATCH_WAITING -> now.isBefore(occurredAt.plus("offline".equals(stage) ? MATCH_OFFLINE_STALE : MATCH_ONLINE_STALE));
+            case MATCH_WAITING, GAME_MATCH_WAITING ->
+                    now.isBefore(occurredAt.plus("offline".equals(stage) ? MATCH_OFFLINE_STALE : MATCH_ONLINE_STALE));
             default -> true;
         };
     }
@@ -147,15 +249,7 @@ final class LiveInviteRules {
         return "Partie rapide : un élève vous attend";
     }
 
-    static String matchAppBody(String level) {
-        return "Un élève du niveau " + level + " lance une partie rapide de quiz : rejoignez-le maintenant.";
-    }
-
     static String matchPushTitle() {
         return "Partie rapide en attente";
-    }
-
-    static String matchPushBody(String level) {
-        return "Un élève du niveau " + level + " vous attend pour une partie rapide de quiz (10 questions).";
     }
 }

@@ -72,8 +72,8 @@ test('séance minutée : minuteur affiché ; une révision pose la mémoire FSRS
   await drawer.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(page.getByText('Réglages des cartes enregistrés.')).toBeVisible();
   // Sans « reset » : l'état du simulateur (réglages) est gardé.
+  // EVO-154 : « Mes cartes » n'a plus de choix du jeu (les jeux de cartes sont dans « Jeux ») : la révision part d'emblée.
   await page.goto('/espace/cartes');
-  await page.getByRole('radiogroup', { name: 'Jeu' }).getByRole('radio', { name: 'Cartes' }).click();
   await page.getByRole('button', { name: 'Commencer la révision' }).click();
   await expect(page.getByRole('timer', { name: /Temps restant : 5 min/ })).toBeVisible();
   await page.getByRole('button', { name: 'Voir la réponse' }).click();

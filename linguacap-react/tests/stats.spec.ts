@@ -1,6 +1,6 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 
-// « Mes statistiques » (EVO-130) sur le simulateur (`npm run dev:mock`, port 5191) : temps de travail par jour, semaine et
+// « Mes statistiques » (EVO-130), onglet de « Mes progrès » (EVO-152), sur le simulateur (`npm run dev:mock`, port 5191) : temps de travail par jour, semaine et
 // mois avec tableau des données, comparaison avec la période précédente, régularité, réussite par compétence et par type
 // d'exercice, examens, cartes ; même vue pour le professeur référent (onglet « Statistiques » de la fiche) ; un autre
 // professeur est refusé ; états vides (Nora, parcours commencé aujourd'hui) ; 390 px sans défilement horizontal.
@@ -12,10 +12,13 @@ const LEA = '00000000-0000-4000-8000-000000000102';
 const horizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test('élève : temps de travail, comparaison, régularité, compétences, examens et cartes', async ({ page }) => {
+  // L'ancienne adresse mène à l'onglet « Statistiques » de « Mes progrès », seule entrée de la navigation (EVO-152).
   await page.goto('/espace/statistiques?as=eleve-suivi&reset=1');
-  await expect(page.getByRole('heading', { level: 1, name: 'Mes statistiques' })).toBeVisible();
-  // Entrée de la navigation, à côté de « Mes résultats ».
-  await expect(page.locator('.ws-nav a[href="/espace/statistiques"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page).toHaveURL(/\/espace\/progres(\?|$)/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Mes progrès' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Statistiques' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.ws-nav a[href="/espace/progres"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.ws-nav a[href="/espace/statistiques"], .ws-nav a[href="/espace/resultats"]')).toHaveCount(0);
   const summary = page.getByRole('region', { name: 'En bref, comparé à la période précédente' });
   await expect(summary.getByText('Temps de travail · 7 jours')).toBeVisible();
   await expect(summary.getByText('Jours actifs · 30 jours')).toBeVisible();
@@ -68,8 +71,8 @@ test('professeur référent : la même vue en lecture seule ; un autre professeu
 });
 
 test('sans activité : chaque carte explique ce qui viendra', async ({ page }) => {
-  await page.goto('/espace/statistiques?as=eleve-parcours&reset=1');
-  await expect(page.getByRole('heading', { level: 1, name: 'Mes statistiques' })).toBeVisible();
+  await page.goto('/espace/progres?as=eleve-parcours&reset=1');
+  await expect(page.getByRole('heading', { level: 1, name: 'Mes progrès' })).toBeVisible();
   await expect(page.getByText('Aucun temps de travail enregistré sur cette période : il apparaîtra dès vos premières activités.')).toBeVisible();
   await expect(page.getByText('Aucun examen corrigé pour l’instant : les bilans et les examens blancs s’afficheront ici.')).toBeVisible();
   await expect(page.locator('.st-tile').first().locator('.st-delta')).toHaveText(/=/);
@@ -77,7 +80,7 @@ test('sans activité : chaque carte explique ce qui viendra', async ({ page }) =
 
 test('390 px : graphique d’une semaine, compétences en blocs, sans défilement horizontal', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/espace/statistiques?as=eleve-suivi&reset=1');
+  await page.goto('/espace/progres?as=eleve-suivi&reset=1');
   await expect(page.locator('.st-tiles')).toBeVisible();
   await expect(page.locator('.st-time').getByRole('img', { name: /^Minutes de travail des 7 derniers jours :/ })).toBeVisible();
   await expect(page.locator('.st-skill-table .st-cell-label').first()).toBeVisible();

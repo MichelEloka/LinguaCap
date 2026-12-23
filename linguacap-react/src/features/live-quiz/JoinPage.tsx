@@ -6,14 +6,14 @@
  * EVO-140/141 : les quiz LinguaKlar du niveau (salle ouverte 15 minutes avant) et les parties rapides en cours s'y
  * ajoutent, sans code : un quiz du niveau se rejoint d'un geste, une partie rapide se reprend. Bandeau « Partie rapide »
  * (`MatchInviteBanner`) : invitation d'un élève du niveau reçue dans l'application (avis `game_match_invite`), le temps
- * qu'elle reste utile (3 minutes).
+ * qu'elle reste utile (3 minutes) ; EVO-151/154 : défi en direct d'un camarade (avis `game_duel_invite`, 2 minutes).
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { requestApi } from '../../integration/api';
 import type { NotificationItem, NotificationPage } from '../../integration/exchanges';
 import { useAttention } from '../exchanges/attention';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Radio, UsersRound, X, Zap } from 'lucide-react';
+import { ArrowRight, Radio, Swords, UsersRound, X, Zap } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { Card } from '../../design/kit';
 import { isMockMode } from '../../integration/api';
@@ -142,14 +142,20 @@ export function JoinQuizCard({ token }: { token: string }) {
   );
 }
 
-/** Invitation à une partie rapide gardée à l'écran : 3 minutes après l'avis (au-delà, la salle a avancé ou fermé). */
-const MATCH_INVITE_TTL_MS = 3 * 60_000;
+/**
+ * Invitations gardées à l'écran : partie rapide, 3 minutes après l'avis (au-delà, la salle a avancé ou fermé) ; défi en
+ * direct d'un camarade, ses 2 minutes pour accepter.
+ */
+const INVITE_TTL_MS: Record<string, number> = { game_match_invite: 3 * 60_000, game_duel_invite: 2 * 60_000 };
+const inviteLeft = (item: NotificationItem) => Date.parse(item.createdAt) + (INVITE_TTL_MS[item.kind] ?? 0) - Date.now();
 
 /**
  * Bandeau « Partie rapide » (EVO-141) : un élève du niveau attend des joueurs et l'élève, connecté, a reçu l'avis
- * `game_match_invite`. Lu quand le nombre d'avis non lus augmente (résumé de la cloche, temps réel) ; masqué sur les
- * écrans du quiz et de la partie rapide, après « Plus tard » ou au bout de 3 minutes. Le lien ouvre l'invitation :
- * complète ou terminée, l'écran le dit et propose d'en lancer une.
+ * `game_match_invite` (quiz ou autre jeu, EVO-154). Lu quand le nombre d'avis non lus augmente (résumé de la cloche, temps
+ * réel) ; masqué sur les écrans du quiz, de la partie rapide et d'une course en direct, après « Plus tard » ou au bout de
+ * 3 minutes. Le lien ouvre l'invitation :
+ * complète ou terminée, l'écran le dit et propose d'en lancer une. Défi en direct d'un camarade (`game_duel_invite`,
+ * EVO-151/154) : même bandeau, « Voir le défi », 2 minutes ; il passe avant une invitation de partie rapide.
  */
 export function MatchInviteBanner({ token }: { token: string }) {
   const { pathname } = useLocation();
@@ -165,8 +171,9 @@ export function MatchInviteBanner({ token }: { token: string }) {
     requestApi<NotificationPage>('/notifications?limit=5', token).then((page) => {
       if (!alive) return;
       seen.current = unread;
-      const fresh = page.items.find((item) => item.kind === 'game_match_invite' && !item.readAt && item.link
-        && !dismissed.current.has(item.id) && Date.now() - Date.parse(item.createdAt) < MATCH_INVITE_TTL_MS);
+      const usable = (item: NotificationItem) => item.kind in INVITE_TTL_MS && !item.readAt && Boolean(item.link)
+        && !dismissed.current.has(item.id) && inviteLeft(item) > 0;
+      const fresh = page.items.find((item) => item.kind === 'game_duel_invite' && usable(item)) ?? page.items.find(usable);
       if (fresh) setInvite(fresh);
     }, () => undefined);
     return () => { alive = false; };
@@ -174,17 +181,19 @@ export function MatchInviteBanner({ token }: { token: string }) {
 
   useEffect(() => {
     if (!invite) return undefined;
-    const timer = window.setTimeout(() => setInvite(null), Math.max(0, Date.parse(invite.createdAt) + MATCH_INVITE_TTL_MS - Date.now()));
+    const timer = window.setTimeout(() => setInvite(null), Math.max(0, inviteLeft(invite)));
     return () => window.clearTimeout(timer);
   }, [invite]);
 
-  if (!invite || !invite.link || pathname.startsWith('/espace/quiz') || pathname.startsWith('/espace/jeux/partie-rapide')) return null;
+  if (!invite || !invite.link || pathname.startsWith('/espace/quiz') || pathname.startsWith('/espace/jeux/partie-rapide')
+    || pathname.startsWith('/espace/jeux/direct/')) return null;
   const close = () => { dismissed.current.add(invite.id); setInvite(null); };
+  const duel = invite.kind === 'game_duel_invite';
   return (
-    <div className="lq-banner lq-match-banner" role="status">
-      <UsersRound size={18} aria-hidden="true" />
+    <div className={`lq-banner lq-match-banner${duel ? ' is-duel' : ''}`} role="status">
+      {duel ? <Swords size={18} aria-hidden="true" /> : <UsersRound size={18} aria-hidden="true" />}
       <span><strong>{invite.title}</strong> {invite.body}</span>
-      <Link className="btn btn-primary btn-sm" to={invite.link} onClick={close}>Rejoindre <ArrowRight size={16} aria-hidden="true" /></Link>
+      <Link className="btn btn-primary btn-sm" to={invite.link} onClick={close}>{duel ? 'Voir le défi' : 'Rejoindre'} <ArrowRight size={16} aria-hidden="true" /></Link>
       <button type="button" className="btn btn-ghost btn-sm" onClick={close}><X size={16} aria-hidden="true" /> Plus tard</button>
     </div>
   );

@@ -31,8 +31,8 @@ final class GameNotices {
     static final String CATEGORY = "game";
     static final int MAX_RECIPIENTS = 2000;
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEEE d MMMM 'à' H'h'mm", Locale.FRENCH);
-    static final Map<String, String> GAMES = Map.of("match", "Associer", "typing", "Écrire le mot", "listening", "Écoute",
-            "speed", "Contre-la-montre", "memory", "Paires", "articles", "Der, die, das chrono", "sentence",
+    static final Map<String, String> GAMES = Map.of("match", "Relier les mots", "typing", "Écrire le mot", "listening", "Écoute",
+            "speed", "Contre-la-montre", "memory", "Paires cachées", "articles", "Der, die, das chrono", "sentence",
             "Phrase en désordre", "mystery", "Mot mystère");
 
     private GameNotices() {}

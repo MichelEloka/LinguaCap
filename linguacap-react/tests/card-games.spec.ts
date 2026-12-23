@@ -5,9 +5,10 @@ import {
 import type { ReviewCard } from '../src/integration/cards';
 
 // Jeux de cartes (EVO-068) sur le simulateur (`npm run dev:mock`, port 5191) : règles (faces exercées, correction écrite,
-// manches de paires, propositions d'écoute) puis chaque jeu de la page « Mes cartes » (choix gardé, réponses enregistrées
-// comme des révisions, bilan), et 390 px sans débordement. Nora (élève en parcours) a dix cartes nouvelles du jour sur
-// « a1-hallo » : la face « sens » de dix mots (Hallo!, Guten Morgen!, Tschüs!, heißen, kommen, der Name…).
+// manches de paires, propositions d'écoute) puis chaque jeu, seul avec les cartes du jour, depuis sa page dans « Jeux »
+// (EVO-154 : réponses enregistrées comme des révisions, bilan ; anciennes adresses de « Mes cartes » redirigées), et
+// 390 px sans débordement. Nora (élève en parcours) a dix cartes nouvelles du jour sur « a1-hallo » : la face « sens » de
+// dix mots (Hallo!, Guten Morgen!, Tschüs!, heißen, kommen, der Name…).
 test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 test.describe.configure({ timeout: 90_000 });
@@ -98,34 +99,49 @@ async function noraGrades(page: Page) {
 }
 const reviewedCount = async (page: Page) => (await noraGrades(page)).length;
 
+const slugs: Record<string, string> = { 'Relier les mots': 'relier', 'Écrire le mot': 'ecrire', Écoute: 'ecoute', 'Contre-la-montre': 'contre-la-montre' };
+
+/** Page du jeu dans « Jeux », puis « Jouer seul » (cartes du jour). */
 async function openGame(page: Page, label: string) {
-  await page.goto('/espace/cartes?as=eleve-parcours&reset=1');
-  await expect(page.getByRole('heading', { name: /cartes à réviser/ })).toBeVisible();
-  const picker = page.getByRole('radiogroup', { name: 'Jeu' });
-  await expect(picker.getByRole('radio', { name: 'Cartes' })).toHaveAttribute('aria-checked', 'true');
-  await picker.getByRole('radio', { name: label }).click();
-  await expect(picker.getByRole('radio', { name: label })).toHaveAttribute('aria-checked', 'true');
+  await page.goto(`/espace/jeux/${slugs[label]}?as=eleve-parcours&reset=1`);
+  await expect(page.getByRole('heading', { name: label, level: 1 })).toBeVisible();
+  await expect(page.getByText('Seul, vous jouez avec vos cartes du jour : chaque réponse compte comme une révision.')).toBeVisible();
+  await expect(page.getByText(/\d+ cartes du jour pour ce jeu\./)).toBeVisible();
+  await page.getByRole('button', { name: 'Jouer seul' }).click();
+  await expect(page.getByRole('region', { name: `Jeu : ${label}` })).toBeVisible();
 }
 
-test('choix du jeu dans « Mes cartes » : cinq jeux, gardé au retour, « Cartes » par défaut', async ({ page }) => {
+test('les jeux de cartes passent dans « Jeux » : liens de « Mes cartes », anciennes adresses, autres façons de jouer', async ({ page }) => {
   await page.goto('/espace/cartes?as=eleve-parcours&reset=1');
-  const picker = page.getByRole('radiogroup', { name: 'Jeu' });
-  await expect(picker.getByRole('radio')).toHaveText(['Cartes', 'Associer', 'Écrire le mot', 'Écoute', 'Contre-la-montre']);
+  await expect(page.getByRole('heading', { name: /cartes à réviser/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Commencer la révision' })).toBeEnabled();
-  await picker.getByRole('radio', { name: 'Écrire le mot' }).click();
-  await expect(page.getByRole('button', { name: 'Écrire les mots' })).toBeEnabled();
+  await expect(page.getByRole('radiogroup', { name: 'Jeu' })).toHaveCount(0);
+  const links = page.getByRole('navigation', { name: 'Jeux avec vos cartes' }).getByRole('link');
+  await expect(links).toHaveText(['Relier les mots', 'Écrire le mot', 'Écoute', 'Contre-la-montre']);
+  await links.filter({ hasText: 'Écrire le mot' }).click();
+  await expect(page).toHaveURL(/\/espace\/jeux\/ecrire$/);
   await expect(page.getByText('Lisez la traduction et écrivez le mot allemand, avec son article pour un nom.')).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('radiogroup', { name: 'Jeu' }).getByRole('radio', { name: 'Écrire le mot' })).toHaveAttribute('aria-checked', 'true');
-  await page.getByRole('radiogroup', { name: 'Jeu' }).getByRole('radio', { name: 'Cartes' }).click();
-  expect(await page.evaluate(() => localStorage.getItem('linguacap.cards.game'))).toBeNull();
+  // Jouer à plusieurs : défi (en différé ou en direct) et partie rapide en direct du même jeu.
+  await expect(page.getByRole('button', { name: 'Défier un camarade' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Partie rapide en direct' })).toHaveAttribute('href', '/espace/jeux/partie-rapide?jeu=typing&lancer=1');
+  await page.getByRole('main').locator('.gm-stage').getByRole('link', { name: 'Mes cartes' }).click();
+  await expect(page.getByRole('heading', { name: 'Mes cartes', level: 1 })).toBeVisible();
+
+  // Anciennes adresses (`?jeu=` de « Mes cartes ») : la page du jeu, défi compris.
+  for (const [old, slug] of [['pairs', 'relier'], ['typing', 'ecrire'], ['listening', 'ecoute'], ['speed', 'contre-la-montre']]) {
+    await page.goto(`/espace/cartes?jeu=${old}`);
+    await expect(page).toHaveURL(new RegExp(`/espace/jeux/${slug}$`));
+  }
+  await page.goto('/espace/cartes?jeu=pairs&defi=00000000-0000-4000-8000-0000000000aa');
+  await expect(page).toHaveURL(/\/espace\/jeux\/relier\?defi=00000000-0000-4000-8000-0000000000aa$/);
+  await expect(page.getByText('Vous relevez un défi : votre meilleur score compte.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Partie rapide en direct' })).toHaveCount(0);
 });
 
-test('Associer : une erreur fait revoir les deux mots, chaque paire trouvée est une révision', async ({ page }) => {
-  await openGame(page, 'Associer');
+test('Relier les mots : une erreur fait revoir les deux mots, chaque paire trouvée est une révision', async ({ page }) => {
+  await openGame(page, 'Relier les mots');
   const translations = new Map((await noraCards(page)).map((item) => [item.snapshot.word, item.snapshot.translation]));
-  await page.getByRole('button', { name: 'Associer les mots' }).click();
-  await expect(page.getByRole('heading', { name: 'Associer', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Relier les mots', level: 1 })).toBeVisible();
   const german = page.getByRole('list', { name: 'Mots allemands' }).getByRole('button');
   const french = page.getByRole('list', { name: 'Traductions' }).getByRole('button');
   await expect(german).toHaveCount(5);
@@ -157,14 +173,14 @@ test('Associer : une erreur fait revoir les deux mots, chaque paire trouvée est
   const grades = await noraGrades(page);
   expect(grades.filter((grade) => grade === 'again')).toHaveLength(2);
   expect(grades.filter((grade) => grade === 'good')).toHaveLength(8);
-  await page.getByRole('button', { name: 'Revenir à mes cartes' }).click();
-  await expect(page.getByRole('heading', { name: 'Mes cartes', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Revenir au jeu' }).click();
+  await expect(page.getByRole('heading', { name: 'Relier les mots', level: 1 })).toBeVisible();
+  await expect(page.getByText(/Il faut au moins trois mots différents|Aucune carte du jour ne se prête à ce jeu|cartes? du jour pour ce jeu/)).toBeVisible();
 });
 
 test('Écrire le mot : exact, faute de frappe, « Je ne sais pas », lettres allemandes, Entrée', async ({ page }) => {
   await openGame(page, 'Écrire le mot');
   const words = new Map((await noraCards(page)).map((item) => [item.snapshot.translation, item.snapshot]));
-  await page.getByRole('button', { name: 'Écrire les mots' }).click();
   const field = page.getByRole('textbox', { name: 'Votre réponse en allemand' });
   await expect(field).toBeFocused();
 
@@ -205,7 +221,6 @@ test('Écrire le mot : exact, faute de frappe, « Je ne sais pas », lettres all
 
 test('Écoute : choisir la traduction, la bonne réponse est montrée, chiffres et Entrée au clavier', async ({ page }) => {
   await openGame(page, 'Écoute');
-  await page.getByRole('button', { name: 'Écouter les mots' }).click();
   const choices = page.getByRole('group', { name: 'Traductions proposées' }).getByRole('button');
   await expect(choices).toHaveCount(4);
   await page.keyboard.press('1');
@@ -223,7 +238,6 @@ test('Écoute : choisir la traduction, la bonne réponse est montrée, chiffres 
 test('Contre-la-montre : soixante secondes, vrai ou faux au clavier, score final', async ({ page }) => {
   await page.clock.install();
   await openGame(page, 'Contre-la-montre');
-  await page.getByRole('button', { name: 'Lancer le chrono' }).click();
   await expect(page.getByRole('heading', { name: /60 secondes, 10 mots/ })).toBeVisible();
   await page.getByRole('button', { name: 'Partir' }).click();
   await expect(page.getByRole('timer')).toHaveText(/60 s/);
@@ -238,12 +252,13 @@ test('Contre-la-montre : soixante secondes, vrai ou faux au clavier, score final
   await expect.poll(() => reviewedCount(page)).toBe(2);
 });
 
-test('téléphone : choix du jeu et paires sans débordement', async ({ page }) => {
+test('téléphone : page du jeu et paires sans débordement', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await openGame(page, 'Associer');
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  await page.goto('/espace/jeux/relier?as=eleve-parcours&reset=1');
+  await expect(page.getByRole('button', { name: 'Jouer seul' })).toBeEnabled();
   expect(await overflow()).toBeLessThanOrEqual(0);
-  await page.getByRole('button', { name: 'Associer les mots' }).click();
+  await page.getByRole('button', { name: 'Jouer seul' }).click();
   await expect(page.getByRole('list', { name: 'Mots allemands' }).getByRole('button')).toHaveCount(5);
   expect(await overflow()).toBeLessThanOrEqual(0);
 });

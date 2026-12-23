@@ -39,7 +39,7 @@ const MAX_SHOWN = 3;
 /** Téléphone : une seule vignette à la fois (la plus récente), les autres résumées dessous (« N autres notifications »). */
 const PHONE_QUERY = '(max-width: 620px)';
 /** Invitations qui ont déjà leur bandeau à l'écran (JoinPage.tsx). */
-const BANNER_KINDS = new Set(['game_match_invite', 'game_linguaklar']);
+const BANNER_KINDS = new Set(['game_match_invite', 'game_duel_invite', 'game_linguaklar']);
 /** Messages comptés à part (conversation relue) : jamais en vignette « À traiter ». */
 const MESSAGE_TODOS = new Set(['messages', 'peers']);
 

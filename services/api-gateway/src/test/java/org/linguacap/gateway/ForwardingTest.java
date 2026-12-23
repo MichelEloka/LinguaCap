@@ -186,11 +186,12 @@ class ForwardingTest {
                     + "|help|tracking/stats"
                     // Lot A (EVO-120, EVO-126) : classes (Identités, Suivi) ; lot B (EVO-121, EVO-123) : jeux, défis,
                     // classements d'une classe (classes/{id}/leaderboards), périmètres des classements.
-                    + "|classes|learning/(games|challenges)|games/scopes"
+                    + "|classes|learning/(games|challenges|live)|games/scopes"
                     // Lot C (EVO-122, EVO-126) : quiz en direct. EVO-137 : rencontres en ligne.
                     + "|live|learning/meetings"
-                    // EVO-156 : banques de quiz LinguaKlar (Catalogue) et import avec la clé de contenu (route interne).
-                    + "|catalogue/quiz-banks|internal/quiz-banks/import).*")) {
+                    // EVO-156 : banques de quiz LinguaKlar (Catalogue) et import avec la clé de contenu (route interne) ;
+                    // EVO-151 : profil d'un camarade.
+                    + "|catalogue/quiz-banks|internal/quiz-banks/import|classmates).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -908,6 +909,26 @@ class ForwardingTest {
             authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + unknown).then().statusCode(404);
         }
         authorized().when().get("/api/v1/learning/games/memory/rounds").then().statusCode(404);
+        // EVO-154 : parties en direct des jeux d'Apprentissage, sans jeton.
+        String live = "/learning/live/matches/" + RESOURCE_ID;
+        for (String read : new String[] {live, live + "/invitation", live + "/race"}) {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + read).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + read), read);
+            assertNull(Stub.HEADERS.get("/v1" + read).get("authorization"), read);
+        }
+        for (String written : new String[] {"/learning/live/matches", live + "/wait", live + "/join", live + "/leave",
+                live + "/ghost", live + "/decline", live + "/progress"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + written).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + written), written);
+            assertNull(Stub.HEADERS.get("/v1" + written).get("authorization"), written);
+        }
+        for (String unknown : new String[] {"/learning/live/matches/solo", live + "/answers"}) {
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + unknown).then().statusCode(404);
+        }
+        authorized().when().get("/api/v1/learning/live/matches").then().statusCode(404);
+        authorized().when().get("/api/v1" + live + "/progress").then().statusCode(404);
     }
 
     /** EVO-137 : rencontres en ligne relayées à Apprentissage, sans jeton ; seul learnerId (UUID) suit la lecture. */
@@ -1006,6 +1027,28 @@ class ForwardingTest {
         }
         authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + clazz).then().statusCode(404);
         authorized().contentType(ContentType.JSON).body("{}").when().put("/api/v1" + clazz + "/ranking").then().statusCode(404);
+    }
+
+    /** EVO-151 : profil d'un camarade (Suivi), sans filtre ni jeton ; aucune écriture. */
+    @Test
+    void leProfilDUnCamaradeEstRelayeSansFiltreNiJeton() {
+        String profile = "/classmates/" + USER_ID;
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1" + profile).then().statusCode(200).header("Cache-Control", "no-store");
+        assertTrue(Stub.HEADERS.containsKey("/v1" + profile), profile);
+        assertNull(Stub.HEADERS.get("/v1" + profile).get("authorization"), "aucun jeton vers " + profile);
+        for (String refused : new String[] {profile + "?period=week", profile + "?learnerId=" + USER_ID}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+            nothingRelayed(refused);
+        }
+        for (String unknown : new String[] {"/classmates", "/classmates/abc", profile + "/stats"}) {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + unknown).then().statusCode(404);
+            nothingRelayed(unknown);
+        }
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + profile).then().statusCode(404);
     }
 
     @Test
@@ -1667,6 +1710,9 @@ class ForwardingTest {
         routes.put("POST " + match + "/leave", "{}");
         routes.put("POST " + match + "/ghost", "{}");
         routes.put("GET " + match + "/invitation", "");
+        // EVO-154/155 : défi en direct (même lancement, avec opponentId), refus, quiz en solo.
+        routes.put("POST /live/matches/solo", "{\"questionCount\":5}");
+        routes.put("POST " + match + "/decline", "{}");
         routes.forEach((route, body) -> {
             Stub.HEADERS.clear();
             String method = route.substring(0, route.indexOf(' '));
@@ -1695,7 +1741,7 @@ class ForwardingTest {
         for (String unknown : new String[] {"DELETE " + quiz, "PUT " + game, "GET /live/games/join", "POST " + quiz,
                 "GET /live/quizzes/generate", "POST " + game + "/players/" + USER_ID, "POST /live/linguaklar",
                 "GET /live/matches", "DELETE /live/matches/" + RESOURCE_ID, "GET /live/linguaklar/" + MISSION_ID,
-                "POST /live/linguaklar/admin/" + MISSION_ID}) {
+                "POST /live/linguaklar/admin/" + MISSION_ID, "GET /live/matches/solo", "GET " + match + "/decline"}) {
             Stub.HEADERS.clear();
             String method = unknown.substring(0, unknown.indexOf(' '));
             var request = authorized();

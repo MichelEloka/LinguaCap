@@ -33,6 +33,20 @@ class LiveCircles {
                 Map.of("viewerId", viewerId.toString(), "scope", Map.of("kind", kind, "id", id.toString())));
     }
 
+    /**
+     * EVO-154 : l'autre compte partage-t-il une école ou une classe active avec l'appelant ? (route interne d'Identités
+     * {@code /circles/check}, comme les défis en différé d'Apprentissage).
+     */
+    boolean shares(UUID viewerId, UUID otherId) {
+        JsonNode body = services.request(identityUrl, "/v1/internal/identity/circles/check", "POST", viewerId,
+                Map.of("viewerId", viewerId.toString(), "otherIds", java.util.List.of(otherId.toString())));
+        for (JsonNode shared : body.path("shared")) {
+            if (!otherId.toString().equals(shared.path("id").asText())) continue;
+            if (shared.path("school").asBoolean(false) || shared.path("classIds").size() > 0) return true;
+        }
+        return false;
+    }
+
     /** Version publiée (cours) d'un niveau d'allemand, ou 409. */
     UUID publishedVersion(UUID actorId, String levelCode, String languageId) {
         for (JsonNode track : services.request(catalogueUrl, "/v1/tracks", "GET", actorId, null)) {

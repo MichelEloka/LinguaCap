@@ -71,7 +71,12 @@ final class JournalRules {
             // déjà au journal, ou du traitement quotidien).
             "identity.teacher_title_pending", "identity.teacher_title_acquired",
             // EVO-140/141 : annonce d'un quiz LinguaKlar (traitement, 15 minutes avant) et attente d'une partie rapide.
-            "assessment.live_level_opened", "assessment.live_match_waiting");
+            "assessment.live_level_opened", "assessment.live_match_waiting",
+            // EVO-151/154 : parties en direct des autres jeux et défis en direct (invitation, refus, sans réponse) : du jeu,
+            // comme l'attente d'une partie rapide.
+            "learning.live_match_waiting", "assessment.live_duel_invited", "assessment.live_duel_declined",
+            "assessment.live_duel_missed", "learning.live_duel_invited", "learning.live_duel_declined",
+            "learning.live_duel_missed");
     /** Motif cité dans le journal (exemption du certificat et son retrait, EVO-142), au plus. */
     static final int REASON_MAX = 110;
 

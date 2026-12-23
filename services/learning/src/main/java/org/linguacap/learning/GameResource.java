@@ -59,6 +59,8 @@ public class GameResource {
     @Inject CardDeck decks;
     @Inject GameStore store;
     @Inject Circles circles;
+    @Inject PathStore paths;
+    @Inject CardStore cards;
 
     // ---------------------------------------------------------------------------------------------------------------
     // Accueil
@@ -131,6 +133,8 @@ public class GameResource {
         }
         long seed = SEEDS.nextLong();
         List<Item> items = items(learnerId, languageId, game, request.cardIds(), seed, now);
+        // EVO-154 : niveau de la manche (niveau en cours de l'élève), pour les parcours enregistrés des parties en direct.
+        String level = LiveRaceResource.level(paths, learnerId);
         boolean[] created = {false};
         RoundRow round = store.transaction("start round", connection -> {
             GameStore.lock(connection, learnerId);
@@ -139,7 +143,7 @@ public class GameResource {
             GameStore.purge(connection, learnerId, now);
             created[0] = true;
             return GameStore.insertRound(connection, learnerId, game, languageId, challengeId, null, seed, items, now,
-                    GameRules.expiresAt(game, now), clientId);
+                    GameRules.expiresAt(game, now), clientId, null, level);
         });
         return Response.status(created[0] ? Response.Status.CREATED : Response.Status.OK).entity(view(round, now)).build();
     }
@@ -211,7 +215,10 @@ public class GameResource {
                     : GameRules.score(round.game(), round.items(), request.answers(), request.durationMs(), elapsed);
             JsonNode answers = GameRules.SENTENCE.equals(round.game()) ? round.answers()
                     : GameStore.JSON.valueToTree(request.answers() == null ? List.of() : request.answers());
-            return new GameResult[] {complete(connection, round, outcome, answers, name, now)};
+            GameResult done = complete(connection, round, outcome, answers, name, now);
+            // EVO-154 : manche d'un jeu de cartes jouée en direct (tirage commun) : révisions des cartes dues du joueur.
+            LiveRaceReviews.apply(connection, round, request.answers(), outcome, cards.mode(), now);
+            return new GameResult[] {done};
         });
         if (result[0] == null) throw HttpError.conflict(EXPIRED);
         return result[0];

@@ -39,7 +39,7 @@
     },
     {
       "id": "resultats",
-      "title": "Mes résultats"
+      "title": "Mes progrès · Résultats"
     },
     {
       "id": "mots",
@@ -103,7 +103,7 @@
     },
     {
       "id": "statistiques",
-      "title": "Mes statistiques"
+      "title": "Mes progrès · Statistiques"
     },
     {
       "id": "jeux",
@@ -124,6 +124,10 @@
     {
       "id": "calendrier",
       "title": "Mon calendrier"
+    },
+    {
+      "id": "camarades",
+      "title": "Profil d’un camarade"
     }
   ],
   "features": [
@@ -362,7 +366,7 @@
         "Ouvrir « Aujourd’hui » et lire « Derniers résultats ».",
         "Cliquer « Tous les résultats »."
       ],
-      "expected": "La carte montre le score moyen et une courbe des derniers scores ; le lien ouvre « Mes résultats »."
+      "expected": "La carte montre le score moyen et une courbe des derniers scores ; le lien ouvre l’onglet « Résultats » de « Mes progrès »."
     },
     {
       "id": "learner.aujourdhui.derniers-messages",
@@ -793,7 +797,7 @@
         "Cliquer « Refaire l’exercice ».",
         "Répondre et valider."
       ],
-      "expected": "L’exercice se vide ; le nouveau score est enregistré et visible dans « Mes résultats »."
+      "expected": "L’exercice se vide ; le nouveau score est enregistré et visible dans « Mes progrès », onglet « Résultats »."
     },
     {
       "id": "learner.bibliotheque.entrainement-commencer",
@@ -1569,32 +1573,32 @@
     {
       "id": "learner.cartes.choix-du-jeu",
       "area": "cartes",
-      "title": "Choisir son jeu de cartes",
+      "title": "Ouvrir les jeux de cartes depuis « Mes cartes »",
       "where": "/espace/cartes",
       "steps": [
-        "Dans « Cartes du jour », toucher tour à tour Cartes, Paires, Écrire le mot, Écoute et Contre-la-montre.",
-        "Quitter la page puis y revenir."
+        "Sous les cartes du jour, toucher tour à tour Relier les mots, Écrire le mot, Écoute et Contre-la-montre.",
+        "Ouvrir ensuite une ancienne adresse, par exemple /espace/cartes?jeu=pairs ou /espace/cartes?jeu=speed."
       ],
-      "expected": "Le bouton de départ et la phrase d’explication changent avec le jeu ; le jeu choisi reste sélectionné au retour. Un jeu impossible aujourd’hui (trop peu de mots, aucun son) est en pointillés et explique pourquoi."
+      "expected": "Chaque lien ouvre la page du jeu dans « Jeux » (« Jouer seul », « Défier un camarade », « Partie rapide en direct ») ; les anciennes adresses y renvoient directement. « Mes cartes » garde la séance de révision et les réglages."
     },
     {
       "id": "learner.cartes.jeu-paires",
       "area": "cartes",
-      "title": "Jeu « Paires »",
-      "where": "/espace/cartes",
+      "title": "Jeu « Relier les mots »",
+      "where": "/espace/jeux/relier",
       "steps": [
-        "Choisir « Paires », puis « Jouer aux paires ».",
+        "Dans « Jeux », ouvrir « Relier les mots », puis cliquer « Jouer seul » et « Relier les mots ».",
         "Toucher un mot allemand puis une mauvaise traduction, puis former toutes les bonnes paires jusqu’au bilan."
       ],
-      "expected": "Une mauvaise paire tremble en rouge puis se libère ; une bonne paire se grise avec une coche. Cinq paires par manche, puis la manche suivante ; le bilan compte chaque paire comme une révision, et les mots confondus reviennent bientôt."
+      "expected": "Toutes les cartes sont visibles ; une mauvaise paire tremble en rouge puis se libère, une bonne paire se grise avec une coche. Cinq paires par manche, puis la manche suivante ; le bilan compte chaque paire comme une révision des cartes du jour, et les mots confondus reviennent bientôt."
     },
     {
       "id": "learner.cartes.jeu-ecrire",
       "area": "cartes",
       "title": "Jeu « Écrire le mot »",
-      "where": "/espace/cartes",
+      "where": "/espace/jeux/ecrire",
       "steps": [
-        "Choisir « Écrire le mot », puis « Écrire les mots ».",
+        "Dans « Jeux », ouvrir « Écrire le mot », puis cliquer « Jouer seul » et « Écrire les mots ».",
         "Écrire une réponse exacte, une réponse avec une petite faute, un nom sans article, puis toucher « Je ne sais pas ». Essayer les boutons ä, ö, ü, ß."
       ],
       "expected": "« Exact ! », « Presque » (faute de frappe, majuscule, article oublié, ae pour ä) ou « Pas tout à fait », avec le mot juste, son article coloré et un exemple ; Entrée vérifie puis passe au mot suivant. Les lettres s’insèrent à l’endroit du curseur."
@@ -1603,9 +1607,9 @@
       "id": "learner.cartes.jeu-ecoute",
       "area": "cartes",
       "title": "Jeu « Écoute »",
-      "where": "/espace/cartes",
+      "where": "/espace/jeux/ecoute",
       "steps": [
-        "Choisir « Écoute », puis « Écouter les mots », son activé.",
+        "Dans « Jeux », ouvrir « Écoute », puis cliquer « Jouer seul » et « Écouter les mots », son activé.",
         "Réécouter avec le bouton (ou Espace), choisir une traduction (ou 1 à 4), puis « Mot suivant »."
       ],
       "expected": "Le mot se fait entendre à son arrivée (son du module, sinon voix allemande de l’appareil) ; après le choix, la bonne traduction est en vert, une erreur en rouge, et le mot allemand s’affiche."
@@ -1614,9 +1618,9 @@
       "id": "learner.cartes.jeu-chrono",
       "area": "cartes",
       "title": "Jeu « Contre-la-montre »",
-      "where": "/espace/cartes",
+      "where": "/espace/jeux/contre-la-montre",
       "steps": [
-        "Choisir « Contre-la-montre », puis « Lancer le chrono » et « Partir ».",
+        "Dans « Jeux », ouvrir « Contre-la-montre », puis cliquer « Jouer seul », « Lancer le chrono » et « Partir ».",
         "Répondre Vrai ou Faux (ou flèches ←/→) jusqu’à la fin des 60 secondes."
       ],
       "expected": "Le chrono décompte, le score s’affiche, une série de bonnes réponses est saluée ; une erreur montre la bonne traduction. À la fin : « N bonnes réponses sur M en 60 secondes » et le bilan des révisions."
@@ -2323,9 +2327,9 @@
       "id": "learner.resultats.synthese",
       "area": "resultats",
       "title": "Lire la synthèse de mes résultats",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
-        "Ouvrir « Mes résultats ».",
+        "Ouvrir « Mes progrès », onglet « Résultats ».",
         "Lire la carte « Synthèse »."
       ],
       "expected": "L’anneau « Score moyen » et « Seuil de réussite : 70 % » s’affichent avec « Exercices corrigés », « Réussis », « Meilleur score » et « Dernier score » (avec son écart)."
@@ -2334,9 +2338,9 @@
       "id": "learner.resultats.evolution",
       "area": "resultats",
       "title": "Voir l’évolution de mes derniers scores",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
-        "Ouvrir « Mes résultats ».",
+        "Ouvrir « Mes progrès », onglet « Résultats ».",
         "Lire la carte « Évolution »."
       ],
       "expected": "Les 12 derniers scores s’affichent en barres, distinguées « Réussi » ou « À reprendre (moins de 70 %) »."
@@ -2345,7 +2349,7 @@
       "id": "learner.resultats.corrige",
       "area": "resultats",
       "title": "Ouvrir le corrigé d’un exercice depuis mes résultats",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
         "Dans « Tous mes résultats », cliquer une ligne.",
         "Lire le panneau « Corrigé de l’exercice »."
@@ -2356,7 +2360,7 @@
       "id": "learner.resultats.a-revoir",
       "area": "resultats",
       "title": "Repérer les exercices à revoir ou en attente",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
         "Ouvrir « Tous mes résultats ».",
         "Repérer les badges « À revoir » et « En attente de validation ».",
@@ -2368,9 +2372,9 @@
       "id": "learner.resultats.missions",
       "area": "resultats",
       "title": "Suivre mes missions dans « Mes missions »",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
-        "Ouvrir « Mes résultats ».",
+        "Ouvrir « Mes progrès », onglet « Résultats ».",
         "Dans « Mes missions », lire l’état de chaque mission (Brouillon, Envoyée, Validée, À reprendre).",
         "Cliquer « Ouvrir la mission … »."
       ],
@@ -2380,7 +2384,7 @@
       "id": "learner.resultats.criteres",
       "area": "resultats",
       "title": "Voir mes moyennes par critère de grille",
-      "where": "/espace/resultats",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
         "Avoir au moins une mission corrigée sur grille.",
         "Lire « Mes critères sur la grille »."
@@ -2391,11 +2395,11 @@
     {
       "id": "learner.resultats.vide",
       "area": "resultats",
-      "title": "Voir « Mes résultats » sans aucun exercice fait",
-      "where": "/espace/resultats",
+      "title": "Voir l’onglet « Résultats » de « Mes progrès » sans aucun exercice fait",
+      "where": "/espace/progres?onglet=resultats",
       "steps": [
         "Se connecter avec un élève qui n’a fait aucun exercice.",
-        "Ouvrir « Mes résultats » et cliquer « Aller à mes séances »."
+        "Ouvrir « Mes progrès », onglet « Résultats », et cliquer « Aller à mes séances »."
       ],
       "expected": "Un message explique que les résultats viendront ; le bouton ouvre les séances.",
       "condition": "Aucun exercice corrigé"
@@ -4519,7 +4523,7 @@
         "Sur téléphone, toucher « Plus ».",
         "Toucher « Mes cartes »."
       ],
-      "expected": "Le menu complet s’ouvre (Exercices, Mes cartes, Mon contrat, Mes résultats, Mon carnet de mots…), puis se referme sur la page choisie."
+      "expected": "Le menu complet s’ouvre (Exercices, Mes cartes, Mon contrat, Mes progrès, Mon carnet de mots…), puis se referme sur la page choisie."
     },
     {
       "id": "learner.telephone.pages",
@@ -4880,9 +4884,9 @@
       "id": "learner.statistiques.temps",
       "area": "statistiques",
       "title": "Temps de travail par jour, semaine et mois",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
-        "Ouvrir « Mes statistiques » depuis le menu.",
+        "Ouvrir « Mes progrès » depuis le menu (onglet « Statistiques »).",
         "Dans « Temps de travail », passer de « Jours » à « Semaines » puis « Mois ».",
         "Ouvrir « Voir les données en tableau »."
       ],
@@ -4893,7 +4897,7 @@
       "id": "learner.statistiques.comparaison",
       "area": "statistiques",
       "title": "Comparaison avec la période précédente",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
         "Lire les quatre tuiles du haut : temps de travail (7 jours), séances, activités et jours actifs (30 jours).",
         "Comparer avec la période précédente indiquée sous chaque chiffre."
@@ -4905,7 +4909,7 @@
       "id": "learner.statistiques.regularite",
       "area": "statistiques",
       "title": "Régularité : série et calendrier de cinq semaines",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
         "Lire la carte « Régularité »."
       ],
@@ -4916,7 +4920,7 @@
       "id": "learner.statistiques.reussite",
       "area": "statistiques",
       "title": "Réussite par compétence et par type d’exercice",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
         "Lire « Réussite par compétence » (compréhension écrite et orale, expression écrite et orale).",
         "Lire « Réussite par type d’exercice »."
@@ -4928,7 +4932,7 @@
       "id": "learner.statistiques.progression",
       "area": "statistiques",
       "title": "Progression, examens et cartes",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
         "Lire « Progression », « Examens » et « Cartes de révision »."
       ],
@@ -4939,9 +4943,9 @@
       "id": "learner.statistiques.telephone",
       "area": "statistiques",
       "title": "Statistiques sur téléphone et en thème sombre",
-      "where": "/espace/statistiques",
+      "where": "/espace/progres",
       "steps": [
-        "Ouvrir « Mes statistiques » sur un téléphone (sous « Plus »), puis en thème sombre."
+        "Ouvrir « Mes progrès » sur un téléphone (sous « Plus »), puis en thème sombre."
       ],
       "expected": "Aucune barre de défilement horizontale ; le graphique montre une semaine ; les compétences s’affichent en blocs avec le nom de chaque source ; couleurs lisibles en thème sombre.",
       "condition": "Aucune"
@@ -5115,15 +5119,64 @@
     {
       "id": "learner.quiz.partie-rapide",
       "area": "quiz",
-      "title": "Partie rapide contre des élèves du même niveau",
+      "title": "Partie rapide de quiz contre des élèves du même niveau",
       "where": "/espace/jeux/partie-rapide",
       "steps": [
-        "Avec deux comptes élèves du même niveau, cliquer « Lancer une partie rapide » sur le premier.",
+        "Avec deux comptes élèves du même niveau, ouvrir « Partie rapide » sur le premier, garder le jeu « Quiz », choisir « Court » (5 questions), puis cliquer « Lancer une partie rapide ».",
         "Sur le second, ouvrir l’invitation reçue (bandeau « Partie rapide : un élève vous attend » ou avis de la cloche) et cliquer « Rejoindre la partie ».",
-        "Jouer les 10 questions."
+        "Jouer jusqu’au bout."
       ],
-      "expected": "La salle affiche les joueurs présents et les places libres ; la partie commence seule une dizaine de secondes après l’arrivée du deuxième joueur (tout de suite à quatre) ; 10 questions de 15 secondes, sans professeur.",
+      "expected": "L’invitation annonce un « quiz de 5 questions » ; la salle affiche les joueurs présents et les places libres ; la partie commence seule une dizaine de secondes après l’arrivée du deuxième joueur (tout de suite à quatre) ; 5 questions de 15 secondes, sans professeur ; pendant chaque question, on voit qui a déjà répondu et en combien de temps.",
       "condition": "Deux comptes élèves du même niveau"
+    },
+    {
+      "id": "learner.quiz.longueur",
+      "area": "quiz",
+      "title": "Choisir la longueur du quiz, et le jouer en solo",
+      "where": "/espace/jeux/partie-rapide",
+      "steps": [
+        "Sur « Partie rapide », jeu « Quiz », choisir tour à tour « Court », « Normal » et « Long ».",
+        "Choisir « Long » puis cliquer « Jouer en solo » et jouer quelques questions.",
+        "Ouvrir la page d’un quiz LinguaKlar."
+      ],
+      "expected": "Le choix (5, 10 ou 20 questions, « Normal » par défaut) change la phrase qui décrit la partie ; « Jouer en solo » lance tout de suite un quiz de 20 questions, seul, dont le score compte. Les quiz LinguaKlar gardent la longueur fixée par l’équipe : aucun choix n’y apparaît."
+    },
+    {
+      "id": "learner.quiz.partie-rapide-jeu",
+      "area": "quiz",
+      "title": "Partie rapide d’un autre jeu, en temps réel",
+      "where": "/espace/jeux/partie-rapide",
+      "steps": [
+        "Avec deux comptes élèves du même niveau, choisir sur le premier le jeu « Paires cachées » (ou Relier les mots, Der, die, das chrono…) et cliquer « Lancer une partie rapide ».",
+        "Sur le second, ouvrir l’invitation et rejoindre la partie.",
+        "Jouer en même temps sur les deux comptes, puis faire quitter le second (« Quitter la partie ») avant la fin."
+      ],
+      "expected": "Après un compte à rebours, les deux joueurs ont le même tirage ; le « Classement en direct » montre, pour chacun, « Prénom I. », l’avancement (barre et « 2 paires sur 6 »), la dernière réponse juste ou fausse, la série de bonnes réponses et le score, et les places bougent en douceur. Le départ du second (« a quitté la partie ») n’arrête pas le premier ; à la fin : podium, « Rejouer », « Jouer seul » et « Classements ». Aucune messagerie.",
+      "condition": "Deux comptes élèves du même niveau"
+    },
+    {
+      "id": "learner.quiz.mot-mystere-direct",
+      "area": "quiz",
+      "title": "Mot mystère : pas de partie en direct",
+      "where": "/espace/jeux/partie-rapide",
+      "steps": [
+        "Ouvrir la liste « Jeu » de la page « Partie rapide ».",
+        "Ouvrir l’adresse /espace/jeux/partie-rapide?jeu=mystery."
+      ],
+      "expected": "Le Mot mystère n’est pas dans la liste ; une phrase explique que c’est le même mot pour toute l’école, une partie par jour ; l’adresse ouvre la partie rapide du quiz, sans erreur."
+    },
+    {
+      "id": "learner.quiz.cartes-direct",
+      "area": "quiz",
+      "title": "Partie en direct d’un jeu de cartes et révisions",
+      "where": "/espace/jeux/relier",
+      "steps": [
+        "Noter le nombre de cartes à revoir dans « Mes cartes ».",
+        "Depuis Relier les mots, cliquer « Partie rapide en direct » et jouer une partie jusqu’au bout (avec un autre élève ou un joueur enregistré).",
+        "Revenir dans « Mes cartes »."
+      ],
+      "expected": "Tout le monde joue avec les mêmes mots du niveau ; à la fin, la page indique que les mots de la partie qui étaient dans vos cartes à revoir aujourd’hui ont compté comme une révision. Seuls ces mots-là quittent les cartes à revoir ; un mot que vous n’avez pas dans vos cartes ne crée aucune carte.",
+      "condition": "Élève qui a des cartes à revoir"
     },
     {
       "id": "learner.quiz.partie-rapide-seul",
@@ -5131,7 +5184,7 @@
       "title": "Partie rapide seul : invitations, joueur enregistré ou annulation",
       "where": "/espace/jeux/partie-rapide",
       "steps": [
-        "Lancer une partie rapide quand aucun autre élève du niveau n’est disponible et garder l’écran ouvert.",
+        "Lancer une partie rapide (quiz ou autre jeu) quand aucun autre élève du niveau n’est disponible et garder l’écran ouvert.",
         "Observer les étapes pendant 2 minutes.",
         "Cliquer « Jouer contre un joueur enregistré » ; recommencer et cliquer « Annuler »."
       ],
@@ -5181,22 +5234,22 @@
       "where": "/espace/jeux",
       "steps": [
         "Ouvrir « Jeux » dans la navigation (après « Mes cartes »).",
-        "Regarder le Mot mystère du jour, les jeux de mémoire et les jeux des cartes du jour.",
+        "Regarder le Mot mystère du jour, « Avec les élèves de votre niveau », les jeux de mémoire (Paires cachées, Der, die, das chrono, Phrase en désordre) et « Avec vos cartes du jour » (Relier les mots, Écrire le mot, Écoute, Contre-la-montre).",
         "Lire le record et le meilleur score de la semaine de chaque jeu."
       ],
-      "expected": "Chaque jeu montre « Record » et « Semaine » ; un jeu sans assez de mots affiche « Terminez quelques leçons pour débloquer ce jeu. »."
+      "expected": "Chaque jeu montre « Record » et « Semaine » ; chaque jeu sauf le Mot mystère a un lien « En direct » ; un jeu sans assez de mots affiche « Terminez quelques leçons pour débloquer ce jeu. » (son lien « En direct » reste possible : on y joue avec les mots du niveau)."
     },
     {
       "id": "learner.jeux.paires",
       "area": "jeux",
-      "title": "Jouer à Paires",
+      "title": "Jouer à Paires cachées",
       "where": "/espace/jeux/paires",
       "steps": [
         "Cliquer « Commencer ».",
         "Retourner deux cartes qui ne vont pas ensemble, puis trouver les six paires.",
         "Lire le score à la fin."
       ],
-      "expected": "Les deux cartes fausses tremblent puis se retournent ; à la fin, le score sur 600 points s’affiche avec « Nouveau record ! » la première fois."
+      "expected": "Les cartes sont face cachée ; les deux cartes fausses tremblent puis se retournent ; à la fin, le score sur 600 points s’affiche avec « Nouveau record ! » la première fois."
     },
     {
       "id": "learner.jeux.der-die-das",
@@ -5239,12 +5292,24 @@
       "id": "learner.jeux.cartes",
       "area": "jeux",
       "title": "Marquer des points avec les jeux des cartes",
-      "where": "/espace/cartes",
+      "where": "/espace/jeux",
       "steps": [
-        "Choisir « Associer », « Écrire le mot », « Écoute » ou « Contre-la-montre ».",
-        "Jouer jusqu’au bout."
+        "Dans « Jeux », section « Avec vos cartes du jour », ouvrir Relier les mots, Écrire le mot, Écoute ou Contre-la-montre et cliquer « Jouer seul ».",
+        "Jouer jusqu’au bout, puis cliquer « Revenir au jeu »."
       ],
-      "expected": "Le bilan montre le score de la partie et le record ; les réponses comptent aussi comme des révisions."
+      "expected": "Le bilan montre le score de la partie et le record ; les réponses comptent aussi comme des révisions (« Mes cartes » affiche moins de cartes à revoir). Un jeu impossible aujourd’hui (trop peu de cartes, aucun son) l’explique et « Jouer seul » reste grisé."
+    },
+    {
+      "id": "learner.jeux.modes",
+      "area": "jeux",
+      "title": "Jouer seul, défier ou jouer en direct depuis la page d’un jeu",
+      "where": "/espace/jeux/paires",
+      "steps": [
+        "Ouvrir la page de Paires cachées, puis celle de Relier les mots.",
+        "Sous « Ou jouez à plusieurs », cliquer « Défier un camarade », fermer, puis cliquer « Partie rapide en direct ».",
+        "Ouvrir la page du Mot mystère du jour."
+      ],
+      "expected": "Chaque page propose le jeu seul, « Défier un camarade » (en différé ou en direct) et « Partie rapide en direct », qui lance tout de suite une partie rapide du même jeu. Le Mot mystère du jour ne propose ni défi en direct ni partie rapide : c’est le même mot pour toute l’école, une partie par jour."
     },
     {
       "id": "learner.jeux.defi-recu",
@@ -5265,7 +5330,7 @@
       "where": "/espace/jeux/defis",
       "steps": [
         "À la fin d’une partie, cliquer « Défier un camarade ».",
-        "Choisir un camarade (école ou classe) ou « Ma classe », l’échéance, puis « Lancer le défi ».",
+        "Garder « En différé », choisir un camarade (école ou classe) ou « Ma classe », l’échéance, puis « Lancer le défi ».",
         "Annuler le défi dans « Envoyés » avant que quelqu’un joue."
       ],
       "expected": "« Défi lancé. » ; le défi apparaît dans « Envoyés » ; deux classes au plus par jour ; l’annulation n’est possible que tant que personne n’a joué."
@@ -5453,10 +5518,10 @@
     {
       "id": "learner.rencontres.statistiques",
       "area": "rencontres",
-      "title": "Voir la régularité de mes rencontres dans mes statistiques",
-      "where": "/espace/statistiques",
+      "title": "Voir la régularité de mes rencontres dans Mes progrès",
+      "where": "/espace/progres",
       "steps": [
-        "Ouvrir « Mes statistiques ».",
+        "Ouvrir « Mes progrès », onglet « Statistiques ».",
         "Lire la carte « Rencontres en visio »."
       ],
       "expected": "La carte indique les semaines avec une rencontre sur les huit dernières, le nombre de rencontres tenues, la dernière et la prochaine rencontre.",
@@ -5556,6 +5621,104 @@
       ],
       "expected": "L’échéance est placée le dernier jour du délai, avec un signe d’alerte ; sa fiche explique la règle et propose « Inviter un suiveur ». Elle disparaît dès qu’un suiveur a accepté.",
       "condition": "élève de moins de 15 ans sans suiveur accepté"
+    },
+    {
+      "id": "learner.statistiques.progres",
+      "area": "statistiques",
+      "title": "Mes progrès : statistiques et résultats sur une seule page",
+      "where": "/espace/progres",
+      "steps": [
+        "Ouvrir « Mes progrès » depuis le menu.",
+        "Passer de l’onglet « Statistiques » à l’onglet « Résultats », puis revenir.",
+        "Ouvrir les anciennes adresses /espace/statistiques et /espace/resultats (ou un ancien avis « Retour sur votre mission »)."
+      ],
+      "expected": "Une seule entrée « Mes progrès » dans le menu (plus de « Mes résultats » ni de « Mes statistiques ») ; l’onglet choisi reste dans l’adresse ; les anciennes adresses ouvrent le bon onglet.",
+      "condition": "Aucune"
+    },
+    {
+      "id": "learner.camarades.ouvrir",
+      "area": "camarades",
+      "title": "Ouvrir le profil d’un camarade",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Dans « Mon école », onglet « Camarades », cliquer sur le nom d’un camarade.",
+        "Revenir, puis ouvrir un camarade depuis le classement de l’école, celui d’une classe (« Mes classes ») et celui d’un jeu (« Jeux » › « Classements »)."
+      ],
+      "expected": "La page du camarade montre « Prénom I. », sa photo, l’école et les classes en commun, son niveau et sa progression, ses séances faites, ses points et son rang de la semaine, sa série de jours, ses meilleurs scores à côté des vôtres et le bilan de vos défis. Aucun résultat d’examen détaillé, aucune réponse, aucun message.",
+      "condition": "Élève d’une école ou d’une classe avec d’autres élèves"
+    },
+    {
+      "id": "learner.camarades.defier",
+      "area": "camarades",
+      "title": "Défier un camarade en différé depuis son profil",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Ouvrir le profil d’un camarade.",
+        "Cliquer « Défier », garder « En différé », choisir un jeu, puis lancer le défi."
+      ],
+      "expected": "Le camarade est déjà choisi ; le défi lancé apparaît dans le bilan « Vos défis » du profil et dans « Jeux » › « Défis » ; le camarade reçoit un avis.",
+      "condition": "Élève d’une école ou d’une classe avec d’autres élèves"
+    },
+    {
+      "id": "learner.camarades.defier-direct",
+      "area": "camarades",
+      "title": "Défier un camarade en direct",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Sur le premier compte, ouvrir le profil d’un camarade, cliquer « Défier », choisir « En direct », un jeu (pour le quiz, sa longueur), puis « Défier en direct ».",
+        "Sur le second compte, ouvrir le bandeau ou l’avis « … vous défie en direct » et cliquer « Accepter le défi ».",
+        "Jouer la partie sur les deux comptes, puis cliquer « Revanche contre … »."
+      ],
+      "expected": "Le lanceur attend avec le temps qui reste (2 minutes) ; le camarade reçoit un avis, une vignette et une notification sur l’appareil (jamais entre 21 h et 8 h), qui annonce le jeu et le niveau. Les deux jouent le même tirage, au niveau le plus bas des deux, dans une salle à deux où personne d’autre n’entre ; à la fin, « Revanche » relance un défi en direct au même camarade.",
+      "condition": "Deux comptes élèves de la même école ou de la même classe"
+    },
+    {
+      "id": "learner.camarades.defi-direct-refus",
+      "area": "camarades",
+      "title": "Défi en direct refusé ou sans réponse",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Lancer un défi en direct à un camarade, qui clique « Refuser ».",
+        "Relancer un défi en direct et laisser passer 2 minutes sans réponse.",
+        "Sur le lanceur, cliquer « Envoyer un défi en différé »."
+      ],
+      "expected": "Refus : « … a refusé votre défi en direct » ; silence : « … n’a pas répondu à temps », avec un avis dans la cloche dans les deux cas. « Envoyer un défi en différé » ouvre le profil du camarade avec le défi en différé prêt, sur le même jeu. Ouverte après coup, l’invitation du camarade dit « Défi terminé » et ne lance aucune partie.",
+      "condition": "Deux comptes élèves de la même école ou de la même classe"
+    },
+    {
+      "id": "learner.camarades.retire",
+      "area": "camarades",
+      "title": "Profil d’un camarade retiré du classement",
+      "where": "/espace/profil?onglet=preferences",
+      "steps": [
+        "Avec un premier élève, se retirer du classement dans « Mon profil » › « Préférences ».",
+        "Avec un camarade de sa classe, ouvrir son profil (lien direct, défi ou conversation)."
+      ],
+      "expected": "Le profil ne montre que le nom, la photo, ce que les deux élèves ont en commun et le bilan des défis entre eux : ni niveau, ni points, ni rang, ni série, ni scores.",
+      "condition": "Deux comptes élèves de la même classe"
+    },
+    {
+      "id": "learner.camarades.moi",
+      "area": "camarades",
+      "title": "Voir son propre profil comme ses camarades",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Dans la liste des camarades ou un classement, repérer sa propre ligne « (vous) ».",
+        "Ouvrir son profil par l’adresse /espace/camarades/ suivie de son identifiant (ou depuis un avis)."
+      ],
+      "expected": "La page indique « Votre profil vu par vos camarades », sans « Défier » ni « Écrire » ; si vous êtes retiré du classement, elle rappelle ce que les autres ne voient pas.",
+      "condition": "Élève d’une école ou d’une classe"
+    },
+    {
+      "id": "learner.camarades.telephone",
+      "area": "camarades",
+      "title": "Profil d’un camarade sur téléphone et en thème sombre",
+      "where": "/espace/ecole?onglet=camarades",
+      "steps": [
+        "Ouvrir le profil d’un camarade sur un téléphone, puis en thème sombre."
+      ],
+      "expected": "Aucune barre de défilement horizontale ; les boutons « Défier » et « Écrire » se partagent la largeur ; le bilan des défis passe sur deux colonnes ; couleurs lisibles en thème sombre.",
+      "condition": "Élève d’une école ou d’une classe avec d’autres élèves"
     }
   ]
 }

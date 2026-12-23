@@ -448,21 +448,25 @@ async function review({ actor, params, body, request }: Context): Promise<CardRe
   if (replay) return { card: viewOf(card, entries), summary: queueOf(actor.id, null).summary };
   if (card.state === 'suspended') throw conflict('Cette carte est mise de côté : remettez-la dans le jeu pour la réviser.');
   if (todayLogs(actor.id).length >= cardLimits.reviewsPerDay) throw conflict('Vous avez révisé 600 cartes aujourd’hui : reprenez demain.');
+  applyReview(card, grade as CardGrade, context, (sessionId as string | null | undefined) ?? null, durationMs as number, clientId);
+  return { card: viewOf(card, entries), summary: queueOf(actor.id, null).summary };
+}
+
+/** Note d'une carte : FSRS (EVO-124), la facilité SM-2 restant tenue à jour, comme au service ; ligne du journal. */
+function applyReview(card: CardRec, grade: CardGrade, context: CardContext, sessionId: string | null, durationMs: number, clientId: string) {
+  const store = data();
   const before = { state: card.state, interval: card.intervalDays };
-  // FSRS (EVO-124) ; la facilité SM-2 reste tenue à jour, comme au service.
-  const sm2 = scheduleCard(card, grade as CardGrade, new Date(), fuzzOf(card));
-  const outcome = fsrsOf(card, grade as CardGrade);
+  const sm2 = scheduleCard(card, grade, new Date(), fuzzOf(card));
+  const outcome = fsrsOf(card, grade);
   Object.assign(card, {
     state: outcome.state, step: outcome.step, intervalDays: outcome.intervalDays, ease: sm2.ease, dueAt: outcome.dueAt.toISOString(),
     reps: card.reps + 1, lapses: card.lapses + (outcome.lapse ? 1 : 0), lastReviewedAt: now(),
     stability: outcome.memory.stability, difficulty: outcome.memory.difficulty,
   });
   store.logs.push({
-    id: cardIdOf(actor.id, 'log', clientId, String(store.logs.length)), cardId: card.id, learnerId: actor.id, reviewedAt: now(), grade: grade as CardGrade,
-    context, sessionId: (sessionId as string | null | undefined) ?? null, durationMs: durationMs as number, stateBefore: before.state,
-    intervalBefore: before.interval, intervalAfter: card.intervalDays, clientId,
+    id: cardIdOf(card.learnerId, 'log', clientId, String(store.logs.length)), cardId: card.id, learnerId: card.learnerId, reviewedAt: now(), grade,
+    context, sessionId, durationMs, stateBefore: before.state, intervalBefore: before.interval, intervalAfter: card.intervalDays, clientId,
   });
-  return { card: viewOf(card, entries), summary: queueOf(actor.id, null).summary };
 }
 
 async function suspend({ actor, params, request }: Context, suspended: boolean): Promise<CardReviewResult> {
@@ -567,6 +571,34 @@ export async function gameEntries(learner: UserRec, request: Context['request'])
 export function gameCard(learnerId: string, cardId: string) {
   const card = data().cards.find((item) => item.id === cardId.toLowerCase() && item.learnerId === learnerId);
   return card ? { id: card.id, facet: card.facet, ...card.snapshot } : null;
+}
+
+/**
+ * EVO-154 : révisions d'une partie en direct d'un jeu de cartes (comme LiveRaceReviews au service). Tirage commun : une
+ * réponse ne révise que la carte du mot dans le jeu de l'élève, de la face exercée, due maintenant (ni nouvelle ni mise
+ * de côté), une fois par mot et par jour ; juste → « Bien », faux → « À revoir » ; jamais de carte créée.
+ */
+const LIVE_FACETS: Record<string, CardFacet[]> = {
+  match: ['meaning', 'recall'], typing: ['recall', 'meaning', 'gender'], listening: ['meaning', 'pronunciation'], speed: ['meaning', 'recall'],
+};
+export function reviewLiveAnswers(learnerId: string, game: string, roundId: string, verdicts: { source: string | undefined; correct: boolean }[]): number {
+  const facets = LIVE_FACETS[game];
+  if (!facets) return 0;
+  const store = data();
+  const seen = new Set(todayLogs(learnerId).map((log) => store.cards.find((card) => card.id === log.cardId)).filter(Boolean).map((card) => sourceKey(card as CardRec)));
+  let reviewed = 0;
+  for (const verdict of verdicts) {
+    if (!verdict.source || seen.has(verdict.source)) continue;
+    seen.add(verdict.source);
+    const card = store.cards.filter((item) => item.learnerId === learnerId && sourceKey(item) === verdict.source && facets.includes(item.facet)
+      && item.state !== 'suspended' && item.state !== 'new' && item.dueAt !== null && Date.parse(item.dueAt) <= Date.now())
+      .sort((a, b) => facets.indexOf(a.facet) - facets.indexOf(b.facet) || (a.dueAt ?? '').localeCompare(b.dueAt ?? ''))[0];
+    if (!card) continue;
+    if (todayLogs(learnerId).length >= cardLimits.reviewsPerDay) break;
+    applyReview(card, verdict.correct ? 'good' : 'again', 'deck', null, 0, cardIdOf(learnerId, 'live', roundId, card.id));
+    reviewed++;
+  }
+  return reviewed;
 }
 
 /** Réglage du rappel des cartes (EVO-124) : lu par les essais et les rappels simulés. */

@@ -15,7 +15,7 @@ export type GameId = 'match' | 'typing' | 'listening' | 'speed' | 'memory' | 'ar
 export type RoundGameId = Exclude<GameId, 'mystery'>;
 export type GamePeriod = 'week' | 'all' | 'day';
 export const gameIds: readonly GameId[] = ['memory', 'articles', 'sentence', 'mystery', 'match', 'typing', 'listening', 'speed'];
-/** Jeux joués avec les cartes du jour, dans « Mes cartes ». */
+/** Jeux de cartes (EVO-154 : dans « Jeux ») : les cartes du jour en solo, les mots du niveau en direct. */
 export const cardGameIds: readonly RoundGameId[] = ['match', 'typing', 'listening', 'speed'];
 
 export interface GameBest { score: number; at: string }
@@ -94,11 +94,11 @@ export interface GameScope { kind: 'school' | 'class'; id: string; name: string 
 // ---------------------------------------------------------------------------------------------------------------------
 
 export const gameLabels: Record<GameId, { label: string; description: string }> = {
-  memory: { label: 'Paires', description: 'Retournez les cartes deux par deux et retrouvez chaque mot avec sa traduction, en un minimum de coups.' },
+  memory: { label: 'Paires cachées', description: 'Retournez les cartes deux par deux et retrouvez chaque mot avec sa traduction, en un minimum de coups.' },
   articles: { label: 'Der, die, das chrono', description: 'Soixante secondes pour donner le bon article au plus de noms possible.' },
   sentence: { label: 'Phrase en désordre', description: 'Remettez les mots dans l’ordre pour retrouver la phrase allemande. Deux essais par phrase.' },
   mystery: { label: 'Mot mystère du jour', description: 'Le même mot pour toute l’école : six essais pour le trouver, lettre par lettre.' },
-  match: { label: 'Associer', description: 'Associez chaque mot allemand à sa traduction, avec vos cartes du jour.' },
+  match: { label: 'Relier les mots', description: 'Toutes les cartes sont visibles : reliez chaque mot allemand à sa traduction, cinq par cinq.' },
   typing: { label: 'Écrire le mot', description: 'Lisez la traduction et écrivez le mot allemand, avec son article pour un nom.' },
   listening: { label: 'Écoute', description: 'Écoutez le mot allemand et choisissez sa traduction parmi quatre.' },
   speed: { label: 'Contre-la-montre', description: 'Vrai ou faux : le mot et la traduction vont-ils ensemble ? Soixante secondes.' },
@@ -110,20 +110,25 @@ export const entryStatusLabels: Record<ChallengeEntryStatus, string> = {
   pending: 'À relever', played: 'Joué', won: 'Battu', declined: 'Refusé', expired: 'Pas joué à temps',
 };
 
-/** Page des jeux et adresses de jeu (une adresse par jeu propre à /espace/jeux ; les jeux de cartes vivent dans « Mes cartes »). */
+/**
+ * Page des jeux et adresse de chaque jeu, sous /espace/jeux. EVO-154 : les jeux de cartes y sont aussi (`relier`, `ecrire`,
+ * `ecoute`, `contre-la-montre`) ; les anciennes adresses `/espace/cartes?jeu=…` y renvoient.
+ */
 export const gamesHref = '/espace/jeux';
-export const gameSlugs: Record<Exclude<GameId, 'match' | 'typing' | 'listening' | 'speed'>, string> = {
+export const gameSlugs: Record<GameId, string> = {
   memory: 'paires', articles: 'der-die-das', sentence: 'phrase', mystery: 'mot-mystere',
+  match: 'relier', typing: 'ecrire', listening: 'ecoute', speed: 'contre-la-montre',
 };
-/** Correspondance avec le choix du jeu de « Mes cartes » (la clé « pairs » reste dans le navigateur pour Associer). */
+/** Clé d'un jeu de cartes dans « Mes cartes » et ses séances (la clé « pairs » désigne Relier les mots). */
 export const cardGameKeys: Record<'match' | 'typing' | 'listening' | 'speed', 'pairs' | 'typing' | 'listening' | 'speed'> = {
   match: 'pairs', typing: 'typing', listening: 'listening', speed: 'speed',
 };
 export function gameHref(game: GameId, challengeId?: string | null): string {
-  const suffix = challengeId ? `?defi=${encodeURIComponent(challengeId)}` : '';
-  if (game in gameSlugs) return `${gamesHref}/${gameSlugs[game as keyof typeof gameSlugs]}${suffix}`;
-  return `/espace/cartes?jeu=${cardGameKeys[game as keyof typeof cardGameKeys]}${challengeId ? `&defi=${encodeURIComponent(challengeId)}` : ''}`;
+  return `${gamesHref}/${gameSlugs[game]}${challengeId ? `?defi=${encodeURIComponent(challengeId)}` : ''}`;
 }
+/** Jeu de cartes d'une ancienne clé de « Mes cartes » (`?jeu=pairs`…), ou null. */
+export const cardKeyGame = (key: string | null): RoundGameId | null =>
+  (Object.entries(cardGameKeys).find(([, value]) => value === key)?.[0] as RoundGameId | undefined) ?? null;
 export const slugGame = (slug: string | undefined): GameId | null =>
   (Object.entries(gameSlugs).find(([, value]) => value === slug)?.[0] as GameId | undefined) ?? null;
 

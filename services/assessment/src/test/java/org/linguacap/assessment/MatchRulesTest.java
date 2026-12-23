@@ -145,4 +145,73 @@ class MatchRulesTest {
                 conflict(() -> MatchRules.join(open, "B1", now)));
         MatchRules.join(open, "A2", now);
     }
+
+    // ——— EVO-154 : défi en direct ; EVO-155 : longueur ———
+
+    static Room duel(String status, List<Seat> seats) {
+        return new Room(UUID.randomUUID(), "A2", LEA, status, T0, null, null, null, null, false, seats, MatchRules.DUEL, NORA,
+                "Nora L.", 5, null);
+    }
+
+    @Test
+    void lengthIsFiveTenOrTwentyAndTheDuelPlaysAtTheLowerLevel() {
+        assertEquals(10, MatchRules.length(null));
+        assertEquals(5, MatchRules.length(5));
+        assertEquals(20, MatchRules.length(20));
+        WebApplicationException refused = assertThrows(WebApplicationException.class, () -> MatchRules.length(12));
+        assertEquals(400, refused.getResponse().getStatus());
+        assertEquals("A2", MatchRules.duelLevel("B1", "A2"));
+        assertEquals("A1", MatchRules.duelLevel("A1", "B2"));
+        assertEquals("B1", MatchRules.duelLevel("B1", "B1"));
+        assertEquals("B1", MatchRules.duelLevel(null, "B1"));
+    }
+
+    @Test
+    void duelWaitsTwoMinutesForTheClassmateThenStartsAtOnceOrIsMissed() {
+        OffsetDateTime now = T0.plusSeconds(40);
+        Room waiting = duel(MatchRules.WAITING, List.of(seat(LEA, now)));
+        assertEquals(Decision.NONE, MatchRules.decide(waiting, now), "ni invitation du niveau ni push à 30 s");
+        assertEquals("invited", MatchRules.stage(waiting, now));
+        assertEquals(T0.plus(MatchRules.ACCEPT_WITHIN), MatchRules.acceptBy(waiting));
+        assertFalse(MatchRules.ghostOffered(waiting, T0.plusMinutes(3)), "jamais de parcours enregistré pour un défi");
+        assertNull(MatchRules.ghostAt(waiting));
+        assertEquals(2, waiting.maxPlayers());
+
+        Room accepted = duel(MatchRules.WAITING, List.of(seat(LEA, now), seat(NORA, now)));
+        assertEquals(Decision.START, MatchRules.decide(accepted, now), "les deux sont là : départ immédiat");
+        assertEquals(now, MatchRules.startsAt(accepted, now));
+        assertTrue(accepted.accepted());
+
+        OffsetDateTime late = T0.plus(MatchRules.ACCEPT_WITHIN);
+        assertEquals(Decision.MISS, MatchRules.decide(duel(MatchRules.WAITING, List.of(seat(LEA, late))), late));
+        assertEquals(Decision.CANCEL, MatchRules.decide(duel(MatchRules.WAITING, List.of(seat(LEA, T0))), T0.plusSeconds(30)),
+                "le lanceur a quitté l’écran : défi annulé");
+        assertEquals(Decision.CANCEL, MatchRules.decide(duel(MatchRules.WAITING,
+                List.of(new Seat(LEA, "Léa D.", T0, now, now), seat(NORA, now))), now), "lanceur parti après l’acceptation");
+    }
+
+    @Test
+    void onlyTheInvitedClassmateAcceptsOrDeclinesAndOthersNeverSeeTheDuel() {
+        OffsetDateTime now = T0.plusSeconds(30);
+        Room waiting = duel(MatchRules.WAITING, List.of(seat(LEA, now)));
+        assertTrue(MatchRules.party(waiting, LEA));
+        assertTrue(MatchRules.party(waiting, NORA));
+        assertFalse(MatchRules.party(waiting, TOM), "un autre élève : 404, comme une salle inconnue");
+        assertEquals("open", MatchRules.invitation(waiting, NORA, now));
+        MatchRules.accept(waiting, NORA, now);
+        MatchRules.decline(waiting, NORA);
+        WebApplicationException stranger = assertThrows(WebApplicationException.class, () -> MatchRules.accept(waiting, TOM, now));
+        assertEquals(404, stranger.getResponse().getStatus());
+        assertEquals(404, assertThrows(WebApplicationException.class, () -> MatchRules.decline(waiting, LEA)).getResponse().getStatus(),
+                "le lanceur annule, il ne refuse pas");
+
+        OffsetDateTime late = T0.plus(MatchRules.ACCEPT_WITHIN).plusSeconds(1);
+        Room stale = duel(MatchRules.WAITING, List.of(seat(LEA, late)));
+        assertEquals("ended", MatchRules.invitation(stale, NORA, late));
+        assertEquals("Ce défi en direct est terminé : il n’attend plus de réponse.", conflict(() -> MatchRules.accept(stale, NORA, late)));
+        Room declined = duel(MatchRules.DECLINED, List.of(seat(LEA, now)));
+        assertEquals("declined", MatchRules.stage(declined, now));
+        assertEquals("Vous avez refusé ce défi en direct.", conflict(() -> MatchRules.accept(declined, NORA, now)));
+        assertEquals("Ce défi en direct est déjà terminé.", conflict(() -> MatchRules.decline(declined, NORA)));
+    }
 }

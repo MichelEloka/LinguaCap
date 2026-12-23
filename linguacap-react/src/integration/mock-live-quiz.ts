@@ -457,8 +457,47 @@ function buildState(game: GameRec): LiveState {
       auto: true, host: 'linguaklar' as const, kind: game.linguaklar.kind, replay: game.linguaklar.replayOf !== null,
       startsAt: iso(game.linguaklar.startsAt),
       stepUntil: game.status === 'reveal' || game.status === 'leaderboard' ? iso(game.linguaklar.stepUntil) : null,
+      live: liveBlock(game, players, answers),
     } : {}),
   };
+}
+
+/** EVO-154 : partie sans animateur entre élèves (partie rapide, défi, solo) dont chaque réponse est annoncée. */
+const LIVELY_PLAYERS = 4;
+const lively = (game: GameRec) => Boolean(game.linguaklar) && game.linguaklar?.kind === 'match';
+
+/** Bloc `live` de l'état public, comme LiveRules.live d'Évaluations. */
+function liveBlock(game: GameRec, players: PlayerRec[], answers: Map<string, AnswerRec>): NonNullable<LiveState['live']> {
+  const small = lively(game) && players.length <= LIVELY_PLAYERS;
+  const answered = game.status === 'question' && small
+    ? players.map((player) => ({ player, answer: answers.get(player.id) })).filter((entry) => entry.answer)
+      .sort((a, b) => (a.answer?.elapsed ?? 0) - (b.answer?.elapsed ?? 0))
+      .map(({ player, answer }) => ({ playerId: player.id, name: player.name, ms: answer?.elapsed ?? 0 }))
+    : [];
+  const waiting = game.status === 'question' && small
+    ? players.filter((player) => !answers.has(player.id)).sort((a, b) => a.name.localeCompare(b.name))
+      .map((player) => ({ playerId: player.id, name: player.name }))
+    : [];
+  let fastest: NonNullable<LiveState['live']>['fastest'] = null;
+  if (game.status === 'reveal') {
+    for (const player of players) {
+      const answer = answers.get(player.id);
+      if (answer?.correct && (!fastest || answer.elapsed < fastest.ms)) fastest = { playerId: player.id, name: player.name, ms: answer.elapsed };
+    }
+  }
+  const withRows = small && (game.status === 'reveal' || game.status === 'leaderboard' || game.status === 'finished');
+  // Rangs d'avant la question : total moins les points de cette question, ex aequo au même rang.
+  const before = players.map((player) => ({ id: player.id, score: player.score - (answers.get(player.id)?.points ?? 0) }))
+    .sort((a, b) => b.score - a.score);
+  const previous = new Map<string, number>();
+  before.forEach((entry, index) => previous.set(entry.id, index > 0 && before[index - 1].score === entry.score ? previous.get(before[index - 1].id) ?? index + 1 : index + 1));
+  const rows = withRows ? [...players].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99) || a.name.localeCompare(b.name)).map((player) => {
+    const answer = answers.get(player.id);
+    return { playerId: player.id, name: player.name, answered: Boolean(answer), correct: Boolean(answer?.correct), ms: answer ? answer.elapsed : null,
+      points: answer?.points ?? 0, score: player.score, rank: player.rank ?? 0, previousRank: previous.get(player.id) ?? 0, streak: player.streak,
+      correctTotal: player.correct };
+  }) : [];
+  return { answered, waiting, fastest, rows };
 }
 
 function emit(game: GameRec, signal = false) {
@@ -508,6 +547,8 @@ function record(game: GameRec, player: PlayerRec, index: number, optionId: strin
   if (!game.answers.has(index)) game.answers.set(index, new Map());
   game.answers.get(index)!.set(player.id, answer);
   emitCounts(game);
+  // EVO-154 : petite partie entre élèves, l'état public suit chaque réponse (qui a répondu, en combien de temps).
+  if (lively(game) && active(game).length <= LIVELY_PLAYERS) emit(game);
   if (game.auto && active(game).every((item) => game.answers.get(index)?.has(item.id))) later(800, () => step(game, true));
   return answer;
 }

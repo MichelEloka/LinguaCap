@@ -597,7 +597,86 @@ final class LiveRules {
         } else {
             state.putNull("results");
         }
+        if (game.automatic()) live(state, game, status, question, active, answers);
         return state;
+    }
+
+    /** EVO-154 : parties à quelques joueurs (partie rapide, défi en direct, solo) dont chaque réponse est annoncée. */
+    static final int LIVELY_PLAYERS = 4;
+
+    /** Partie sans animateur entre élèves (périmètre « match ») : l'état public suit chaque réponse. */
+    static boolean lively(Game game) {
+        return game.automatic() && "match".equals(game.scopeKind());
+    }
+
+    /**
+     * Direct plus vivant (EVO-154), bloc {@code live} des parties sans animateur :
+     * <ul>
+     *   <li>{@code answered} : pendant la question, les joueurs qui ont répondu et en combien de temps (ms), sans dire si
+     *   c'est juste (partie à quatre joueurs au plus) ;</li>
+     *   <li>{@code waiting} : pendant la question, ceux qui n'ont pas encore répondu (nom court), par ordre alphabétique
+     *   (mêmes parties) ;</li>
+     *   <li>{@code fastest} : à la révélation, la bonne réponse la plus rapide (nom court, ms), sinon null (toute partie
+     *   sans animateur, quiz LinguaKlar compris) ;</li>
+     *   <li>{@code rows} : à la révélation, au classement et à la fin (quatre joueurs au plus) : réponse, justesse, temps,
+     *   points gagnés, total, rang et rang d'avant la question (classement qui bouge), série de bonnes réponses.</li>
+     * </ul>
+     */
+    static void live(ObjectNode state, Game game, String status, Question question, List<Player> active,
+                     Map<UUID, Answer> answers) {
+        ObjectNode live = state.putObject("live");
+        boolean small = lively(game) && active.size() <= LIVELY_PLAYERS;
+        Map<UUID, String> names = new HashMap<>();
+        active.forEach(player -> names.put(player.id(), player.name()));
+        ArrayNode answered = live.putArray("answered");
+        if (QUESTION.equals(status) && small) {
+            active.stream().map(player -> answers.get(player.id())).filter(java.util.Objects::nonNull)
+                    .sorted(Comparator.comparingLong(Answer::elapsedMs))
+                    .forEach(answer -> answered.addObject().put("playerId", answer.playerId().toString())
+                            .put("name", names.get(answer.playerId())).put("ms", answer.elapsedMs()));
+        }
+        ArrayNode waiting = live.putArray("waiting");
+        if (QUESTION.equals(status) && small) {
+            active.stream().filter(player -> !answers.containsKey(player.id())).sorted(Comparator.comparing(Player::name))
+                    .forEach(player -> waiting.addObject().put("playerId", player.id().toString()).put("name", player.name()));
+        }
+        Answer best = !REVEAL.equals(status) || question == null ? null : active.stream()
+                .map(player -> answers.get(player.id())).filter(answer -> answer != null && answer.correct())
+                .min(Comparator.comparingLong(Answer::elapsedMs)).orElse(null);
+        if (best == null) {
+            live.putNull("fastest");
+        } else {
+            live.putObject("fastest").put("playerId", best.playerId().toString()).put("name", names.get(best.playerId()))
+                    .put("ms", best.elapsedMs());
+        }
+        ArrayNode rows = live.putArray("rows");
+        if (!small || !(REVEAL.equals(status) || LEADERBOARD.equals(status) || FINISHED.equals(status))) return;
+        Map<UUID, Integer> previous = previousRanks(active, answers);
+        active.stream().sorted(Comparator.comparing(Player::rank, Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(Player::name))
+                .forEach(player -> {
+                    Answer answer = answers.get(player.id());
+                    ObjectNode row = rows.addObject().put("playerId", player.id().toString()).put("name", player.name())
+                            .put("answered", answer != null).put("correct", answer != null && answer.correct());
+                    if (answer == null) row.putNull("ms"); else row.put("ms", answer.elapsedMs());
+                    row.put("points", answer == null ? 0 : answer.points()).put("score", player.score())
+                            .put("rank", player.rank() == null ? 0 : player.rank())
+                            .put("previousRank", previous.getOrDefault(player.id(), 0)).put("streak", player.streak())
+                            .put("correctTotal", player.correct());
+                });
+    }
+
+    /** Rangs d'avant la question : scores moins les points de cette question, ex aequo au même rang. */
+    static Map<UUID, Integer> previousRanks(List<Player> active, Map<UUID, Answer> answers) {
+        List<Player> before = active.stream().map(player -> {
+            Answer answer = answers.get(player.id());
+            int score = player.score() - (answer == null ? 0 : answer.points());
+            return new Player(player.id(), player.name(), player.joinedAt(), Math.max(0, score), player.correct(),
+                    player.streak(), player.rank(), false);
+        }).toList();
+        Map<UUID, Integer> ranks = new HashMap<>();
+        for (Player player : ranked(before)) ranks.put(player.id(), player.rank());
+        return ranks;
     }
 
     /** Code de partie à 6 chiffres. */

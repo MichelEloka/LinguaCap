@@ -101,6 +101,11 @@ class LiveInviteRulesTest {
         assertEquals("a annulé un quiz LinguaKlar", JournalRules.summary("assessment.live_level_cancelled", data, admin, null));
         assertFalse(JournalRules.recorded("assessment.live_level_opened", admin, null, data), "annonce : pas une action");
         assertFalse(JournalRules.recorded("assessment.live_match_waiting", LEA, null, data), "attente : pas au journal");
+        for (String type : List.of("learning.live_match_waiting", "assessment.live_duel_invited", "assessment.live_duel_declined",
+                "assessment.live_duel_missed", "learning.live_duel_invited", "learning.live_duel_declined",
+                "learning.live_duel_missed")) {
+            assertFalse(JournalRules.recorded(type, LEA, null, data), type + " : du jeu, pas au journal");
+        }
         assertFalse(JournalRules.recorded("assessment.live_level_scheduled", TrackingSync.SYSTEM, null, data), "calendrier");
     }
 
@@ -114,6 +119,62 @@ class LiveInviteRulesTest {
         assertEquals("/espace/jeux/quiz-linguaklar?partie=42", LiveInviteRules.levelLink("42"));
         assertEquals("/espace/jeux/partie-rapide?invitation=7", LiveInviteRules.matchLink("7"));
         assertEquals("Un élève du niveau A1 vous attend pour une partie rapide de quiz (10 questions).",
-                LiveInviteRules.matchPushBody("A1"));
+                LiveInviteRules.matchPushBody("A1", "quiz", 10));
+    }
+
+    @Test
+    void everyGameHasItsInvitationTextsLinkAndLength() {
+        // EVO-154 : le quiz garde l'adresse d'EVO-141 ; un autre jeu l'ajoute ; jeu inconnu ou absent : quiz.
+        assertEquals("/espace/jeux/partie-rapide?invitation=7", LiveInviteRules.matchLink("7", "quiz"));
+        assertEquals("/espace/jeux/partie-rapide?invitation=7", LiveInviteRules.matchLink("7", null));
+        assertEquals("/espace/jeux/partie-rapide?invitation=7", LiveInviteRules.matchLink("7", "mystery"), "pas en direct");
+        assertEquals("/espace/jeux/partie-rapide?invitation=7&jeu=articles", LiveInviteRules.matchLink("7", "articles"));
+        // EVO-155 : longueur du quiz choisie par le lanceur.
+        assertEquals("Un élève du niveau A2 lance une partie rapide de quiz (5 questions) : rejoignez-le maintenant.",
+                LiveInviteRules.matchAppBody("A2", "quiz", 5));
+        assertEquals("Un élève du niveau B1 vous attend pour une partie rapide de quiz (20 questions).",
+                LiveInviteRules.matchPushBody("B1", "quiz", 20));
+        assertEquals("Un élève du niveau A1 lance une partie rapide (Relier les mots) : rejoignez-le maintenant.",
+                LiveInviteRules.matchAppBody("A1", "match", 10));
+        assertEquals("Un élève du niveau A1 vous attend pour une partie rapide (Écoute).",
+                LiveInviteRules.matchPushBody("A1", "listening", 10), "jamais « de Écoute » : le nom du jeu entre parenthèses");
+        for (String game : List.of("match", "typing", "listening", "speed", "memory", "articles", "sentence")) {
+            assertEquals(game, LiveInviteRules.game(game));
+        }
+        assertEquals("quiz", LiveInviteRules.game("mystery"), "le mot mystère n'a pas de partie en direct");
+    }
+
+    @Test
+    void liveChallengeTextsAndLinks() {
+        assertTrue(LiveInviteRules.handles("assessment.live_duel_invited"));
+        assertTrue(LiveInviteRules.handles("learning.live_duel_declined"));
+        assertTrue(LiveInviteRules.handles("learning.live_duel_missed"));
+        assertTrue(LiveInviteRules.handles("learning.live_match_waiting"));
+        assertFalse(LiveInviteRules.handles("assessment.live_duel_started"));
+        assertEquals("Léa M. vous défie en direct", LiveInviteRules.duelTitle("Léa M."));
+        assertEquals("Un camarade vous défie en direct", LiveInviteRules.duelTitle(" "));
+        assertEquals("Émile R. vous défie en direct", LiveInviteRules.duelTitle(" Émile R. "), "nom en tête : pas d’élision");
+        assertEquals("Quiz de 5 questions (niveau A2) : vous avez 2 minutes pour accepter.",
+                LiveInviteRules.duelBody("quiz", "A2", 5));
+        assertEquals("Écrire le mot (niveau B1) : vous avez 2 minutes pour accepter.",
+                LiveInviteRules.duelBody("typing", "B1", 10));
+        assertEquals("Nora K. a refusé votre défi en direct", LiveInviteRules.declinedTitle("Nora K."));
+        assertEquals("Votre camarade n’a pas répondu à votre défi en direct", LiveInviteRules.missedTitle(null));
+        assertEquals("/espace/camarades/" + NORA + "?defi=differe", LiveInviteRules.delayedLink(NORA.toString(), "quiz"));
+        assertEquals("/espace/camarades/" + NORA + "?defi=differe&jeu=speed", LiveInviteRules.delayedLink(NORA.toString(), "speed"));
+        // Le camarade a 2 minutes : l'invitation importée plus tard est sans objet ; refus et absence restent utiles.
+        OffsetDateTime sent = utc(3, 2, 15, 0);
+        assertTrue(LiveInviteRules.fresh("assessment.live_duel_invited", null, sent, null, sent.plusSeconds(119)));
+        assertFalse(LiveInviteRules.fresh("assessment.live_duel_invited", null, sent, null, sent.plusSeconds(120)));
+        assertTrue(LiveInviteRules.fresh("assessment.live_duel_missed", null, sent, null, sent.plusHours(3)));
+        // Parties des autres jeux : mêmes délais que le quiz.
+        assertTrue(LiveInviteRules.fresh("learning.live_match_waiting", "online", sent, null, sent.plusSeconds(59)));
+        assertFalse(LiveInviteRules.fresh("learning.live_match_waiting", "online", sent, null, sent.plusSeconds(60)));
+        assertTrue(LiveInviteRules.fresh("learning.live_match_waiting", "offline", sent, null, sent.plusSeconds(119)));
+        // La notification d'un défi en direct n'est gardée que 2 minutes (file et service push).
+        assertEquals(Duration.ofMinutes(2), PushRules.ttl(LiveInviteRules.KIND_DUEL_INVITE));
+        assertEquals(LiveInviteRules.CATEGORY, LiveInviteRules.KIND_DUEL_INVITE.split("_")[0], "catégorie « Jeux et défis »");
+        assertEquals(LiveInviteRules.CATEGORY, LiveInviteRules.KIND_DUEL_DECLINED.split("_")[0]);
+        assertEquals(LiveInviteRules.CATEGORY, LiveInviteRules.KIND_DUEL_MISSED.split("_")[0]);
     }
 }

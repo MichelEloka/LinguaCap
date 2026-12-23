@@ -15,7 +15,7 @@ import {
   conflict, extensionState, forbidden, invalid, notFound, now, today, userById, UUID,
   type Context, type Json, type Route, type UserRec,
 } from './mock-api';
-import { gameCard, gameEntries } from './mock-cards';
+import { gameCard, gameEntries, reviewLiveAnswers } from './mock-cards';
 import { gameClasses } from './mock-classes';
 import { gameSchoolOf } from './mock-schools';
 import { notify } from './mock-exchanges';
@@ -31,11 +31,17 @@ import { pilotDayOf } from './pilot-day';
 // Données
 // ---------------------------------------------------------------------------------------------------------------------
 
-interface ItemRec extends Omit<GameItem, 'pair'> { pair?: string; sentence?: string; facet?: string; partOfSpeech?: string | null; answer?: string }
+interface ItemRec extends Omit<GameItem, 'pair'> {
+  pair?: string; sentence?: string; facet?: string; partOfSpeech?: string | null; answer?: string;
+  /** EVO-154 : source du mot (« lexicon:… », « word:… ») d'un tirage commun, pour la révision d'une carte de l'élève. */
+  source?: string;
+}
 interface RoundRec {
   id: string; learnerId: string; game: GameId; items: ItemRec[]; status: GameRound['status']; startedAt: string; expiresAt: string;
   finishedAt: string | null; result: GameResult | null; challengeId: string | null; clientId: string; attempts: Record<string, { correct: boolean; atMs: number }[]>;
   guesses: string[]; dailyWord: string | null;
+  /** EVO-154 : partie en direct de la manche (mock-live-race.ts). */
+  matchId?: string | null;
 }
 interface BestRec { learnerId: string; game: GameId; period: GamePeriod; periodStart: string; score: number; durationMs: number; roundId: string; achievedAt: string }
 interface ChallengeRec {
@@ -446,7 +452,7 @@ async function start({ actor, params, body, request }: Context): Promise<GameRou
   if (['match', 'typing', 'listening', 'speed'].includes(game)) {
     const ids = Array.isArray(body.cardIds) ? body.cardIds as unknown[] : [];
     if (ids.length < 2 || ids.length > 50) throw invalid('Choisissez de 2 à 50 cartes pour ce jeu (cardIds).');
-    if (game === 'match' && ids.length < 3) throw invalid('Associer demande au moins 3 cartes.');
+    if (game === 'match' && ids.length < 3) throw invalid('Relier les mots demande au moins 3 cartes.');
     items = [...new Set(ids.map(String))].map((id) => {
       const card = gameCard(actor.id, id);
       if (!card) throw notFound('Carte introuvable.');
@@ -503,7 +509,15 @@ function finish({ actor, params, body }: Context): GameResult {
   if (round.status !== 'open') throw conflict('Cette manche a été abandonnée.');
   if (Date.now() > Date.parse(round.expiresAt)) { round.status = 'void'; throw conflict(EXPIRED); }
   const answers = Array.isArray(body.answers) ? body.answers as GameAnswer[] : [];
-  return complete(actor, round, scoreRound(round, answers, body.durationMs, Date.now() - Date.parse(round.startedAt)));
+  const outcome = scoreRound(round, answers, body.durationMs, Date.now() - Date.parse(round.startedAt));
+  const result = complete(actor, round, outcome);
+  // EVO-154 : manche d'un jeu de cartes jouée en direct (tirage commun) : révisions des cartes dues du joueur.
+  if (round.matchId && !outcome.flags.includes('too_fast')) {
+    const right = new Map(outcome.details.map((detail) => [detail.itemId, detail.correct]));
+    const sources = new Map(round.items.map((item) => [item.id, item.source]));
+    reviewLiveAnswers(actor.id, round.game, round.id, keptAnswers(round, answers).map((answer) => ({ source: sources.get(answer.itemId), correct: right.get(answer.itemId) ?? false })));
+  }
+  return result;
 }
 
 function abandon({ actor, params }: Context) {
@@ -888,3 +902,147 @@ export const routes: Route[] = [
 
 /** Essais : nom d'un compte simulé (aucun usage hors du simulateur). */
 export const mockGamesUser = (id: string) => userById(id)?.displayName ?? null;
+
+/**
+ * EVO-151 : chiffres des jeux pour le profil d'un camarade (comme `ClassmateRules` d'Apprentissage) : meilleurs scores de
+ * tous les temps des deux élèves, et défis de camarade à camarade échangés entre eux, issue vue par celui qui regarde.
+ */
+export function classmateGames(viewerId: string, learnerId: string) {
+  const store = data();
+  const bestOf = (id: string, game: GameId) => store.bests.find((item) => item.learnerId === id && item.game === game && item.period === 'all')?.score ?? null;
+  const games = ALL_GAMES.map((game) => ({ game, best: bestOf(learnerId, game), mine: viewerId === learnerId ? null : bestOf(viewerId, game) }))
+    .filter((item) => item.best !== null || item.mine !== null);
+  const between = viewerId === learnerId ? [] : store.challenges
+    .filter((item) => item.scopeKind === 'learner' && ((item.authorId === viewerId && item.scopeId === learnerId) || (item.authorId === learnerId && item.scopeId === viewerId)))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const recent = between.slice(0, 200).map((challenge) => {
+    const author = challenge.authorId === viewerId;
+    const entry = store.entries.find((item) => item.challengeId === challenge.id && item.learnerId === challenge.scopeId) ?? null;
+    const open = isOpen(challenge);
+    let outcome: 'won' | 'lost' | 'even' | 'played' | 'pending' | 'declined' | 'expired' | 'cancelled';
+    if (challenge.status === 'cancelled') outcome = 'cancelled';
+    else if (!entry || entry.status === 'pending') outcome = open ? 'pending' : 'expired';
+    else if (entry.status === 'declined' || entry.status === 'expired') outcome = entry.status;
+    else if (entry.status === 'won') outcome = author ? 'lost' : 'won';
+    else if (challenge.targetScore === null || entry.bestScore === null) outcome = 'played';
+    else if (entry.bestScore === challenge.targetScore) outcome = 'even';
+    else outcome = author ? 'won' : 'lost';
+    const theirs = entry?.bestScore ?? null;
+    return {
+      id: challenge.id, game: challenge.game, direction: author ? 'sent' as const : 'received' as const, outcome,
+      myScore: author ? challenge.targetScore : theirs, theirScore: author ? theirs : challenge.targetScore, targetScore: challenge.targetScore,
+      createdAt: challenge.createdAt, dueAt: challenge.dueAt,
+    };
+  });
+  const count = (outcome: string) => recent.filter((item) => item.outcome === outcome).length;
+  return {
+    games,
+    challenges: {
+      total: recent.length, won: count('won'), lost: count('lost'), even: count('even'), played: count('played'), open: count('pending'),
+      recent: recent.slice(0, 5),
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// EVO-154 : manches des parties en direct (mock-live-race.ts)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Élément d'un tirage commun (opaque pour le simulateur des parties en direct). */
+export type LiveItem = ItemRec;
+
+/** Réponses gardées d'une manche (comme GameRules.kept) : première réponse à chaque élément, hors temps ignorées. */
+function keptAnswers(round: RoundRec, answers: GameAnswer[]): GameAnswer[] {
+  const known = new Set(round.items.map((item) => item.id));
+  const seen = new Set<string>();
+  return answers.filter((answer) => {
+    if (!answer || !known.has(answer.itemId) || seen.has(answer.itemId)) return false;
+    seen.add(answer.itemId);
+    return !(timed(round.game) && Number(answer.atMs) > 60_500);
+  });
+}
+
+/**
+ * Tirage commun d'une partie en direct (comme LiveRaceContent) : mots lisibles du jeu de cartes de l'élève qui lance (le
+ * simulateur n'a pas de lexique par niveau), graine de la salle ; Paires cachées 12 tuiles, Der/die/das 40 noms, Phrase
+ * en désordre 5 phrases, Contre-la-montre 40 mots, autres jeux de cartes 10 mots (5 au moins) ; null s'il en manque.
+ */
+export async function liveItems(actor: UserRec, request: Context['request'], game: RoundGameId, seedText: string): Promise<LiveItem[] | null> {
+  const entries = await gameEntries(actor, request);
+  const next = random(hash(seedText));
+  if (game === 'memory') return memoryItems(entries, next);
+  if (game === 'articles') return articleItems(entries, next);
+  if (game === 'sentence') return sentenceItems(entries, next);
+  const translations = new Set<string>();
+  const pool = shuffle(readable(entries), next).filter((entry) => {
+    const key = translationKey(entry.translation);
+    if (translations.has(key)) return false;
+    translations.add(key);
+    return true;
+  });
+  if (pool.length < 5) return null;
+  return pool.slice(0, game === 'speed' ? 40 : 10).map((entry, index) => ({
+    id: `c${index + 1}`, word: entry.word, article: entry.article, translation: entry.translation, translationEn: entry.translationEn,
+    lang: null, tokens: null, facet: game === 'typing' ? 'recall' : 'meaning', partOfSpeech: entry.partOfSpeech, source: entry.ref,
+  }));
+}
+
+/** Manche d'un joueur d'une partie en direct : mêmes éléments pour tous, début au départ, limite + 15 s (comme le service). */
+export function insertLiveRound(learnerId: string, game: RoundGameId, items: LiveItem[], startedAt: number, matchId: string): string {
+  const round: RoundRec = {
+    id: newId(), learnerId, game, items: structuredClone(items), status: 'open', startedAt: new Date(startedAt).toISOString(),
+    expiresAt: new Date(startedAt + (timed(game) ? 60_000 : 5 * 60_000) + 15_000).toISOString(), finishedAt: null, result: null,
+    challengeId: null, clientId: newId(), attempts: {}, guesses: [], dailyWord: null, matchId,
+  };
+  data().rounds.push(round);
+  return round.id;
+}
+
+/** État d'une manche en direct (lecture de la course) ; une manche échue encore ouverte devient nulle, comme au service. */
+export function liveRound(roundId: string) {
+  const round = data().rounds.find((item) => item.id === roundId);
+  if (!round) return null;
+  if (round.status === 'open' && Date.now() > Date.parse(round.expiresAt)) round.status = 'void';
+  return { status: round.status, result: round.result, view: roundView(round), startedAt: Date.parse(round.startedAt) };
+}
+
+/** Abandon d'une manche en direct (joueur parti). */
+export function abandonLiveRound(roundId: string) {
+  const round = data().rounds.find((item) => item.id === roundId);
+  if (round?.status === 'open') { round.status = 'abandoned'; round.finishedAt = now(); }
+}
+
+/**
+ * Avancement d'une manche en direct (comme LiveRaceRules.progress) : réponses données, justes, score, série et justesse
+ * de la dernière ; Paires cachées : paires trouvées (sans série) ; Phrase en désordre : phrases closes (essais du serveur).
+ */
+export function liveProgress(roundId: string, answers: GameAnswer[], elapsedMs: number) {
+  const none = { answered: 0, correct: 0, score: 0, streak: 0, last: null as boolean | null };
+  const round = data().rounds.find((item) => item.id === roundId);
+  if (!round) return none;
+  const elapsed = Math.max(0, Math.min(Math.round(elapsedMs), 3_600_000));
+  if (round.game === 'sentence') {
+    const closed: { at: number; solved: boolean; points: number }[] = [];
+    for (const item of round.items) {
+      const tries = round.attempts[item.id] ?? [];
+      const index = tries.findIndex((attempt) => attempt.correct);
+      if (index < 0 && tries.length < 2) continue;
+      const used = index >= 0 ? tries.slice(0, index + 1) : tries;
+      closed.push({ at: Math.max(...used.map((attempt) => attempt.atMs)), solved: index >= 0, points: index === 0 ? 20 : index === 1 ? 10 : 0 });
+    }
+    closed.sort((a, b) => a.at - b.at);
+    let streak = 0;
+    closed.forEach((item) => { streak = item.solved ? streak + 1 : 0; });
+    return { answered: closed.length, correct: closed.filter((item) => item.solved).length, score: closed.reduce((sum, item) => sum + item.points, 0),
+      streak, last: closed.length ? closed[closed.length - 1].solved : null };
+  }
+  if (!answers.length) return none;
+  const outcome = scoreRound(round, answers.slice(0, 400), elapsed, elapsed);
+  if (round.game === 'memory') return { answered: outcome.correct, correct: outcome.correct, score: outcome.score, streak: 0, last: null };
+  const right = new Map(outcome.details.map((detail) => [detail.itemId, detail.correct]));
+  let streak = 0;
+  let last: boolean | null = null;
+  const kept = keptAnswers(round, answers);
+  kept.forEach((answer) => { last = right.get(answer.itemId) ?? false; streak = last ? streak + 1 : 0; });
+  return { answered: kept.length, correct: outcome.correct, score: outcome.score, streak, last };
+}

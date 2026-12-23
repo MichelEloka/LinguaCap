@@ -1,14 +1,15 @@
 /**
- * Mes cartes (/espace/cartes) : cartes du jour (à revoir, nouvelles), choix du jeu (EVO-068 : Cartes, Paires, Écrire le
- * mot, Écoute, Contre-la-montre ; gardé dans ce navigateur), séance de révision ou de jeu (bilan), statistiques (cartes,
+ * Mes cartes (/espace/cartes) : cartes du jour (à revoir, nouvelles), séance de révision (bilan), liens vers les jeux de
+ * cartes (EVO-154 : Relier les mots, Écrire le mot, Écoute, Contre-la-montre se jouent dans « Jeux », en solo avec les
+ * cartes du jour, en défi ou en direct ; `?jeu=` y renvoie), statistiques (cartes,
  * apprises, réussite sur 30 jours, série), avancement par niveau, explications et réglages.
  * Lectures : GET /learning/cards?context=deck (file du jour, le jeu se complète) et GET /learning/cards/summary ; relues
  * au retour sur l'onglet et après chaque séance.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
-  BookOpen, Brain, CalendarCheck, CheckCircle2, Ear, Flame, Languages, Layers, LibraryBig, NotebookPen, Play, Plus, RotateCcw, Shapes,
+  BookOpen, CalendarCheck, CheckCircle2, CircleHelp, Ear, Flame, Languages, Layers, LibraryBig, NotebookPen, Play, Plus, RotateCcw, Shapes,
   SlidersHorizontal, Target, Trophy,
 } from 'lucide-react';
 import { PageHeading, StatCard } from '../../components/ui';
@@ -18,8 +19,8 @@ import {
   cardLimits, facetLabels, memoryNotice, readableDeck, retentionPercent, type CardFacet, type CardsDeck, type CardsOverview, type CardsSummary, type CardSettings,
 } from '../../integration/cards';
 import { EmptyScene } from '../pilot/learner-common';
-import { canHear, CardGameSession, GamePicker, gameInfo } from './CardGames';
-import { gameUnavailable, readGame, saveGame, type CardGame } from './card-games';
+import { gameInfo } from './CardGames';
+import { cardGameIds, cardGameKeys, cardKeyGame, gameHref, gameLabels } from '../../integration/games';
 import { CardSession } from './CardSession';
 import { CardSettingsDrawer } from './CardSettingsDrawer';
 import { errorText, estimateMinutes, plural, useCardsOverview, useLiveRefresh } from './cards-data';
@@ -45,9 +46,7 @@ function CardStack() {
   );
 }
 
-function TodayHero({ deck, game, onGame, onStart, onSettings }: {
-  deck: CardsDeck; game: CardGame; onGame: (game: CardGame) => void; onStart: () => void; onSettings: () => void;
-}) {
+function TodayHero({ deck, onStart, onSettings }: { deck: CardsDeck; onStart: () => void; onSettings: () => void }) {
   const { fresh, review } = queueCounts(deck);
   const total = deck.cards.length;
   const more = deck.summary.due + deck.summary.newAvailable > total;
@@ -79,12 +78,20 @@ function TodayHero({ deck, game, onGame, onStart, onSettings }: {
           {fresh > 0 && <li><Plus size={14} aria-hidden="true" /> {plural(fresh, 'nouvelle', 'nouvelles')}</li>}
           <li><Target size={14} aria-hidden="true" /> environ {estimateMinutes(total)} min</li>
         </ul>
-        <GamePicker value={game} onChange={onGame} cards={deck.cards} />
         <div className="rc-hero-actions">
-          <button type="button" className="btn btn-primary btn-lg rc-hero-start" onClick={onStart} disabled={Boolean(gameUnavailable(game, deck.cards, canHear))}>
-            <Play size={18} fill="currentColor" aria-hidden="true" /> {gameInfo[game].start}
+          <button type="button" className="btn btn-primary btn-lg rc-hero-start" onClick={onStart}>
+            <Play size={18} fill="currentColor" aria-hidden="true" /> {gameInfo.classic.start}
           </button>
         </div>
+        <nav className="rc-games" aria-label="Jeux avec vos cartes">
+          <p className="rc-game-note">Ou jouez avec vos cartes du jour, dans « Jeux » : chaque réponse compte comme une révision.</p>
+          <div className="rc-game-list">
+            {cardGameIds.map((id) => {
+              const Icon = gameInfo[cardGameKeys[id as keyof typeof cardGameKeys]].icon;
+              return <Link key={id} className="rc-game" to={gameHref(id)}><Icon size={16} aria-hidden="true" /> {gameLabels[id].label}</Link>;
+            })}
+          </div>
+        </nav>
       </div>
       <CardStack />
     </section>
@@ -136,13 +143,13 @@ function MemoryNotice() {
 
 function HowCard({ settings, onSettings }: { settings: CardSettings | null; onSettings: () => void }) {
   return (
-    <Card title="Comment fonctionnent vos cartes" icon={<Brain size={18} />}
+    <Card title="Comment fonctionnent vos cartes" icon={<CircleHelp size={18} />}
       action={<button type="button" className="btn btn-soft btn-sm" onClick={onSettings}><SlidersHorizontal size={15} aria-hidden="true" /> Réglages</button>}>
       <ol className="rc-how">
         <li><span aria-hidden="true">1</span><p><strong>Vos mots deviennent des cartes.</strong> Ceux du lexique de chaque module commencé, et ceux de votre carnet qui ont une traduction.</p></li>
         <li><span aria-hidden="true">2</span><p><strong>Notez-vous franchement.</strong> « À revoir » fait revenir la carte dans quelques minutes, « Facile » l’éloigne de plusieurs jours.</p></li>
         <li><span aria-hidden="true">3</span><p><strong>Chaque carte revient au bon moment</strong>, juste avant l’oubli : quelques minutes par jour suffisent.</p></li>
-        <li><span aria-hidden="true">4</span><p><strong>Variez les jeux.</strong> Associer, Écrire le mot, Écoute et Contre-la-montre révisent aussi vos cartes : une bonne réponse vaut « Bien », une erreur fait revenir la carte. Chaque partie a son score et son record.</p></li>
+        <li><span aria-hidden="true">4</span><p><strong>Variez les jeux.</strong> Dans « Jeux », Relier les mots, Écrire le mot, Écoute et Contre-la-montre révisent aussi vos cartes du jour : une bonne réponse vaut « Bien », une erreur fait revenir la carte. Chaque partie a son score et son record.</p></li>
       </ol>
       {settings && (
         <div className="rc-active-facets">
@@ -179,12 +186,11 @@ export function CardsPage({ token }: { token: string }) {
   const [failure, setFailure] = useState('');
   const [tick, setTick] = useState(0);
   const [mode, setMode] = useState<'overview' | 'session'>('overview');
-  // Lot B : « ?jeu=pairs|typing|listening|speed » choisit le jeu (accueil des jeux), « ?defi= » relève un défi.
+  // EVO-154 : les jeux de cartes vivent dans « Jeux » ; « ?jeu=pairs|typing|listening|speed[&defi=] » (anciennes adresses,
+  // liens des avis de défi) y renvoie.
   const [search] = useSearchParams();
-  const asked = search.get('jeu') as CardGame | null;
+  const moved = cardKeyGame(search.get('jeu'));
   const challengeId = search.get('defi');
-  const [game, setGame] = useState<CardGame>(() => (asked && ['pairs', 'typing', 'listening', 'speed'].includes(asked) ? asked : readGame()));
-  const chooseGame = (value: CardGame) => { setGame(value); saveGame(value); };
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<CardSettings | null>(null);
   // EVO-124 : la file attend les réglages (durée de séance) ; un échec de lecture des réglages ne la bloque pas.
@@ -217,6 +223,7 @@ export function CardsPage({ token }: { token: string }) {
   }, [token, tick]);
 
   const openSettings = () => setSettingsOpen(true);
+  if (moved) return <Navigate to={gameHref(moved, challengeId)} replace />;
 
   if (mode === 'session' && deck) {
     const close = () => { setMode('overview'); reload(); overviewState.reload(); window.dispatchEvent(new Event('linguacap:attention-changed')); };
@@ -224,12 +231,10 @@ export function CardsPage({ token }: { token: string }) {
       <div className="rc-page is-session lc-enter">
         <div className="rc-session-title">
           <p className="eyebrow">Mes cartes</p>
-          <h1>{game === 'classic' ? 'Séance du jour' : gameInfo[game].label}</h1>
+          <h1>Séance du jour</h1>
         </div>
-        {game === 'classic'
-          ? <CardSession token={token} context="deck" deck={deck} loadMore={fetchDeck} onClose={close}
-            autoplayAudio={settings?.autoplayAudio ?? true} showExamples={settings?.showExamples ?? true} />
-          : <CardGameSession game={game} token={token} deck={deck} loadMore={fetchDeck} onClose={close} challengeId={challengeId} />}
+        <CardSession token={token} context="deck" deck={deck} loadMore={fetchDeck} onClose={close}
+          autoplayAudio={settings?.autoplayAudio ?? true} showExamples={settings?.showExamples ?? true} />
       </div>
     );
   }
@@ -259,7 +264,7 @@ export function CardsPage({ token }: { token: string }) {
       ) : (
         <>
           <MemoryNotice />
-          <TodayHero deck={deck} game={game} onGame={chooseGame} onStart={() => setMode('session')} onSettings={openSettings} />
+          <TodayHero deck={deck} onStart={() => setMode('session')} onSettings={openSettings} />
           <Stats summary={deck.summary} overview={overviewState.overview} />
           <div className="rc-grid">
             <LevelsCard overview={overviewState.overview} />

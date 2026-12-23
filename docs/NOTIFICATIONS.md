@@ -207,8 +207,11 @@ Une catégorie masquée disparaît de la cloche, des vignettes et de l’apparei
 | Un quiz en direct commence dans la classe ou l’école | `game_live` | `game` | non | bandeau | oui, 30 min | `/espace/jeux/…` (salle du quiz) | « Un quiz commence : … » |
 | Quiz LinguaKlar du niveau ouvert | `game_linguaklar` | `game` | oui | bandeau | oui, 30 min | `/espace/jeux/quiz-linguaklar?partie=<id>` | avis |
 | Quiz LinguaKlar annulé | `game_linguaklar_cancelled` | `game` | oui | 6 s | oui | `/espace/jeux/quiz-linguaklar` | avis |
-| Partie rapide : un élève attend (aux élèves du niveau connectés) | `game_match_invite` | `game` | oui | bandeau | non (`game_match` prend le relais) | `/espace/jeux/partie-rapide?invitation=<id>` | aucun |
-| Partie rapide en attente depuis 30 s (élèves non connectés, 2 par jour au plus, pas de 21 h à 8 h) | `game_match` | `game` | non | non | oui, 3 min | `/espace/jeux/partie-rapide?invitation=<id>` | « Partie rapide en attente » |
+| Partie rapide : un élève attend (aux élèves du niveau connectés ; quiz ou autre jeu, EVO-154) | `game_match_invite` | `game` | oui | bandeau | non (`game_match` prend le relais) | `/espace/jeux/partie-rapide?invitation=<id>[&jeu=<jeu>]` | aucun |
+| Partie rapide en attente depuis 30 s (élèves non connectés, 2 par jour au plus, pas de 21 h à 8 h ; quiz ou autre jeu, EVO-154) | `game_match` | `game` | non | non | oui, 3 min | `/espace/jeux/partie-rapide?invitation=<id>[&jeu=<jeu>]` | « Partie rapide en attente » : « Un élève du niveau A1 vous attend pour une partie rapide (Écoute). » |
+| Défi en direct d’un camarade (au camarade défié ; quiz ou autre jeu, 2 minutes pour accepter, EVO-151, EVO-154) | `game_duel_invite` | `game` | oui | bandeau | oui, 2 min, jamais de 21 h à 8 h | `/espace/jeux/partie-rapide?invitation=<id>[&jeu=<jeu>]` | avis |
+| Défi en direct refusé (au lanceur) | `game_duel_declined` | `game` | oui | 6 s | oui, sauf de 21 h à 8 h | `/espace/camarades/<camarade>?defi=differe[&jeu=<jeu>]` (défi en différé du même jeu) | avis |
+| Défi en direct sans réponse en 2 minutes (au lanceur) | `game_duel_missed` | `game` | oui | 6 s | oui, sauf de 21 h à 8 h | `/espace/camarades/<camarade>?defi=differe[&jeu=<jeu>]` | avis |
 
 ## Évaluations
 
@@ -328,7 +331,7 @@ Ce qui arrive pendant ce temps s’annonce à la sortie en une seule vignette : 
 **Jamais de vignette** pour :
 - un message dont la conversation est ouverte ;
 - une catégorie masquée ;
-- une invitation qui a son bandeau (`game_match_invite`, `game_linguaklar`) ;
+- une invitation qui a son bandeau (`game_match_invite`, `game_duel_invite`, `game_linguaklar`) ;
 - un avis ou un « À traiter » qui arrive pendant que la page Notifications est ouverte, puisqu’elle l’affiche déjà ;
 - ce qui arrive pendant les textes juridiques à accepter, le verrou de l’appareil ou l’accueil plein écran.
 

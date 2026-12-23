@@ -173,6 +173,8 @@ export function usageAreaOf(pathname: string, search: string, profile: 'learner'
     if (/^\/espace\/exercices\/[^/]+\/blancs\//.test(path)) return 'learner.examens-blancs';
     if (/^\/espace\/exercices/.test(path)) return 'learner.exercices';
     if (path === '/espace/profil' && /[?&]onglet=certificats/.test(search)) return 'learner.certificats';
+    // EVO-152 : « Mes progrès » garde les zones des deux anciennes pages, selon l'onglet.
+    if (path === '/espace/progres') return /[?&]onglet=resultats/.test(search) ? 'learner.resultats' : 'learner.statistiques';
     if (path === '/espace/statistiques') return 'learner.statistiques';
     if (path === '/espace/mots') return 'learner.mots';
     if (path === '/espace/resultats') return 'learner.resultats';

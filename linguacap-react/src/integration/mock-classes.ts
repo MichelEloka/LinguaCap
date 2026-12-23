@@ -513,6 +513,9 @@ export function gameClasses(): {
   }));
 }
 
+/** EVO-151 : niveaux et avancement d'un élève tels que Suivi les sert aux pages d'une classe (null s'il n'en a pas). */
+export const classLevelOf = (learnerId: string) => levelOf(learnerId);
+
 export const routes: Route[] = [
   // Profil : classes actives (GET /me complété).
   ['GET', /^\/me$/, async (context) => {

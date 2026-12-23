@@ -555,8 +555,9 @@ class NotificationFeed {
                     Contacts contacts = contacts(connection, event.learnerId());
                     List<Avis> avis = avis(event, contacts, lookup);
                     created += insert(connection, event.id(), avis);
-                    // EVO-140/141 : invitations aux quiz LinguaKlar et aux parties rapides (avis, push sans avis).
-                    if ("assessment".equals(producer)) created += invitations(connection, event);
+                    // EVO-140/141 : invitations aux quiz LinguaKlar et aux parties rapides (avis, push sans avis) ;
+                    // EVO-154 : parties en direct des autres jeux et défis en direct (Apprentissage).
+                    if ("assessment".equals(producer) || "learning".equals(producer)) created += invitations(connection, event);
                     // EVO-135 : « À traiter » sans avis (inscription, compte invité, demande de suivi) annoncé sur l'appareil ;
                     // EVO-138 : contrat à décider, demande pour rejoindre une école, exercices ou Ciné-club proposés.
                     if (event.occurredAt().isAfter(OffsetDateTime.now().minus(PushRules.WINDOW))) {

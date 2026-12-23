@@ -155,7 +155,7 @@ test('compte rendu : noté après la rencontre, lu par l’élève, ses statisti
   await expect(past.getByText('Points travaillés : se présenter. À revoir : les nombres.')).toBeVisible();
   await page.goto('/espace/notifications?as=eleve-parcours');
   await expect(page.getByText('Compte rendu de votre rencontre').first()).toBeVisible();
-  await page.goto('/espace/statistiques?as=eleve-parcours');
+  await page.goto('/espace/progres?as=eleve-parcours');
   const stats = page.getByRole('region', { name: 'Rencontres en visio', exact: true });
   await expect(stats.getByLabel('Régularité des rencontres')).toContainText('rencontre tenue');
 

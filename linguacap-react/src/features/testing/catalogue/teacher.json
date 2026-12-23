@@ -2286,7 +2286,7 @@
         "Ouvrir la fiche d’un de ses élèves.",
         "Choisir l’onglet « Statistiques »."
       ],
-      "expected": "La même vue que « Mes statistiques » de l’élève (temps de travail, comparaison, régularité, réussite, progression, examens, cartes), sans action à sa place. La fiche d’un élève qui n’est pas le sien reste refusée.",
+      "expected": "La même vue que l’onglet « Statistiques » de « Mes progrès » de l’élève (temps de travail, comparaison, régularité, réussite, progression, examens, cartes), sans action à sa place. La fiche d’un élève qui n’est pas le sien reste refusée.",
       "condition": "Professeur référent de l’élève"
     },
     {

@@ -67,7 +67,10 @@ function LoadingView({ view }: { view: View }) {
 }
 
 /** `profile` : profil courant transmis par l'espace (carte « Trouver un professeur » de l'accueil) ; lu à défaut sur `/me`. */
-export function LearnerDashboard({ token, name, view, profile }: { token: string; name: string; view: View; profile?: Profile }) {
+// `bare` : sans titre de page (onglet « Résultats » de « Mes progrès », EVO-152).
+export function LearnerDashboard({ token, name, view, profile, bare = false }: {
+  token: string; name: string; view: View; profile?: Profile; bare?: boolean;
+}) {
   // Accueil, planning et résultats partagent une lecture gardée (EVO-065) : un écran revisité s'affiche aussitôt et se
   // relit seul quand le parcours, une séance, un résultat ou un message change.
   const live = useLive<LearnerData>('learner-dashboard', () => Promise.all([
@@ -108,7 +111,7 @@ export function LearnerDashboard({ token, name, view, profile }: { token: string
   if (!data) {
     return (
       <div className="ld-page lc-enter">
-        <PageHeading title={pageTitle} description={description} action={headingAction} />
+        {!bare && <PageHeading title={pageTitle} description={description} action={headingAction} />}
         {failure ? errorBanner : <LoadingView view={view} />}
       </div>
     );
@@ -120,7 +123,7 @@ export function LearnerDashboard({ token, name, view, profile }: { token: string
 
   return (
     <div className="ld-page lc-enter" key={view}>
-      <PageHeading title={pageTitle} description={description} action={headingAction} />
+      {!bare && <PageHeading title={pageTitle} description={description} action={headingAction} />}
       {errorBanner}
       {view === 'home' && <CineRecommendationBanner token={token} />}
       {view === 'home' && <HomeView token={token} enrollment={enrollment} results={results} threads={threads} path={path} profile={profile} />}

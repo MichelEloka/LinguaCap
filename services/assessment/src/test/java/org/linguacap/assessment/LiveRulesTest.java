@@ -357,6 +357,94 @@ class LiveRulesTest {
                 .path("top").size(), "podium de 3");
     }
 
+    /** EVO-154 : partie rapide (périmètre « match », sans animateur) à la première question. */
+    static Game match(String scopeKind) {
+        Game base = game(LiveRules.QUESTION, 0, T0, roster());
+        return new Game(base.id(), null, LiveAuto.hostId(base.id()), scopeKind, UUID.randomUUID(), "Partie rapide", null,
+                "Partie rapide", "A2", "123456", LiveRules.QUESTION, 0, T0, T0.plusSeconds(20), base.questions(), base.roster(),
+                1, 4, 20, T0, T0, null, T0.plusHours(1), T0.plusHours(1), null,
+                new LiveRules.Auto(T0, null, null, T0, null, null, null, null));
+    }
+
+    @Test
+    void leDirectAnnonceQuiARepondusEtEnCombienDeTempsPuisLePlusRapideEtLeClassementQuiBouge() {
+        Game match = match("match");
+        List<Player> players = List.of(player(LEA, "Léa D.", 0, 0), player(NORA, "Nora L.", 0, 0), player(TOM, "Tom G.", 0, 0));
+        // Options renumérotées a, b, c : « a » est la bonne réponse.
+        Answer nora = LiveRules.answer(match, players.get(1), 0, "b", T0.plus(java.time.Duration.ofMillis(1800)));
+        Answer lea = LiveRules.answer(match, players.get(0), 0, "a", T0.plus(java.time.Duration.ofMillis(2400)));
+        Map<UUID, Answer> answers = Map.of(LEA, lea, NORA, nora);
+
+        ObjectNode asked = LiveRules.publicState(JSON, match, 2, LiveRules.QUESTION, 0, T0, T0.plusSeconds(20), players,
+                answers, T0.plusSeconds(3));
+        JsonNode answered = asked.path("live").path("answered");
+        assertEquals(2, answered.size(), "deux réponses reçues, Tom pas encore");
+        assertEquals("Nora L.", answered.get(0).path("name").asText(), "la plus rapide d’abord");
+        assertEquals(1800, answered.get(0).path("ms").asLong());
+        assertEquals(2400, answered.get(1).path("ms").asLong());
+        JsonNode waiting = asked.path("live").path("waiting");
+        assertEquals(1, waiting.size(), "Tom réfléchit encore");
+        assertEquals("Tom G.", waiting.get(0).path("name").asText());
+        assertEquals(TOM.toString(), waiting.get(0).path("playerId").asText());
+        assertFalse(asked.toString().contains("\"correct\""), "jamais juste ou faux avant la révélation");
+        assertTrue(asked.path("live").path("fastest").isNull());
+        assertEquals(0, asked.path("live").path("rows").size());
+
+        List<Player> scored = LiveRules.reveal(players, answers);
+        ObjectNode reveal = LiveRules.publicState(JSON, match, 3, LiveRules.REVEAL, 0, T0, T0.plusSeconds(20), scored, answers,
+                T0.plusSeconds(21));
+        JsonNode fastest = reveal.path("live").path("fastest");
+        assertEquals("Léa D.", fastest.path("name").asText(), "la bonne réponse la plus rapide (Nora a répondu faux)");
+        assertEquals(2400, fastest.path("ms").asLong());
+        assertEquals(0, reveal.path("live").path("waiting").size(), "plus d’attente à la révélation");
+        JsonNode rows = reveal.path("live").path("rows");
+        assertEquals(3, rows.size());
+        assertEquals("Léa D.", rows.get(0).path("name").asText());
+        assertTrue(rows.get(0).path("correct").asBoolean());
+        assertEquals(1, rows.get(0).path("rank").asInt());
+        assertEquals(1, rows.get(0).path("previousRank").asInt(), "tous à égalité avant la question");
+        assertEquals(1, rows.get(0).path("streak").asInt());
+        assertTrue(rows.get(0).path("points").asInt() > 0);
+        JsonNode noraRow = rows.get(1).path("name").asText().equals("Nora L.") ? rows.get(1) : rows.get(2);
+        assertTrue(noraRow.path("answered").asBoolean());
+        assertFalse(noraRow.path("correct").asBoolean());
+        assertEquals(0, noraRow.path("points").asInt());
+        JsonNode tomRow = rows.get(1).path("name").asText().equals("Tom G.") ? rows.get(1) : rows.get(2);
+        assertFalse(tomRow.path("answered").asBoolean());
+        assertTrue(tomRow.path("ms").isNull());
+
+        // Question suivante : Nora prend la tête, Léa recule (rang d'avant : 1).
+        Game second = match;
+        List<Player> before = LiveRules.ranked(List.of(player(LEA, "Léa D.", 1000, 1), player(NORA, "Nora L.", 600, 0),
+                player(TOM, "Tom G.", 0, 0)));
+        Map<UUID, Answer> next = Map.of(NORA, new Answer(NORA, "a", T0.plusSeconds(1), 1000, true, 900));
+        List<Player> after = LiveRules.reveal(before, next);
+        ObjectNode moved = LiveRules.publicState(JSON, second, 4, LiveRules.LEADERBOARD, 0, T0, T0.plusSeconds(20), after, next,
+                T0.plusSeconds(30));
+        JsonNode first = moved.path("live").path("rows").get(0);
+        assertEquals("Nora L.", first.path("name").asText());
+        assertEquals(1, first.path("rank").asInt());
+        assertEquals(2, first.path("previousRank").asInt(), "Nora monte de la 2e à la 1re place");
+    }
+
+    @Test
+    void lesGrandesPartiesNAnnoncentQueLePlusRapideEtLesPartiesAnimeesRien() {
+        Game level = match("level");
+        List<Player> players = List.of(player(LEA, "Léa D.", 0, 0), player(NORA, "Nora L.", 0, 0));
+        Map<UUID, Answer> answers = Map.of(LEA, LiveRules.answer(level, players.get(0), 0, "a", T0.plus(java.time.Duration.ofMillis(900))));
+        ObjectNode asked = LiveRules.publicState(JSON, level, 2, LiveRules.QUESTION, 0, T0, T0.plusSeconds(20), players, answers,
+                T0.plusSeconds(2));
+        assertEquals(0, asked.path("live").path("answered").size(), "quiz LinguaKlar : pas de liste des réponses");
+        assertEquals(0, asked.path("live").path("waiting").size());
+        ObjectNode reveal = LiveRules.publicState(JSON, level, 3, LiveRules.REVEAL, 0, T0, T0.plusSeconds(20),
+                LiveRules.reveal(players, answers), answers, T0.plusSeconds(21));
+        assertEquals("Léa D.", reveal.path("live").path("fastest").path("name").asText());
+        assertEquals(0, reveal.path("live").path("rows").size());
+        Game hosted = game(LiveRules.QUESTION, 0, T0, roster());
+        assertFalse(LiveRules.publicState(JSON, hosted, 2, LiveRules.QUESTION, 0, T0, T0.plusSeconds(20), players, answers,
+                T0.plusSeconds(2)).has("live"), "quiz animé par un professeur : inchangé");
+    }
+
     static List<Integer> values(JsonNode array) {
         List<Integer> list = new ArrayList<>();
         array.forEach(item -> list.add(item.asInt()));
