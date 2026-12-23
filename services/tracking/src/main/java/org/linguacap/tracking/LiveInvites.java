@@ -255,8 +255,8 @@ final class LiveInvites {
     }
 
     /** Avis créés (destinataire → avis), un par destinataire et par événement (rejoué : rien de plus). */
-    private static Map<UUID, UUID> insert(Connection connection, UUID eventId, List<UUID> recipients, String kind,
-                                         String title, String body, String link) throws SQLException {
+    static Map<UUID, UUID> insert(Connection connection, UUID eventId, List<UUID> recipients, String kind,
+                                 String title, String body, String link) throws SQLException {
         Map<UUID, UUID> created = new LinkedHashMap<>();
         if (recipients.isEmpty()) return created;
         try (var insert = connection.prepareStatement("""
@@ -278,7 +278,7 @@ final class LiveInvites {
         return created;
     }
 
-    private static Set<UUID> subscribed(Connection connection, Set<UUID> users) throws SQLException {
+    static Set<UUID> subscribed(Connection connection, Set<UUID> users) throws SQLException {
         Set<UUID> found = new LinkedHashSet<>();
         if (users.isEmpty()) return found;
         try (var query = connection.prepareStatement(
@@ -292,7 +292,7 @@ final class LiveInvites {
     }
 
     /** Avis sans push : leurs éléments de la file (mis par la base à l'insertion) sont retirés dans la même transaction. */
-    private static void unqueue(Connection connection, List<UUID> notificationIds) throws SQLException {
+    static void unqueue(Connection connection, List<UUID> notificationIds) throws SQLException {
         if (notificationIds.isEmpty()) return;
         try (var delete = connection.prepareStatement("delete from tracking.push_queue where notification_id = any (?)")) {
             delete.setArray(1, connection.createArrayOf("uuid", notificationIds.toArray()));

@@ -212,6 +212,9 @@ Une catégorie masquée disparaît de la cloche, des vignettes et de l’apparei
 | Défi en direct d’un camarade (au camarade défié ; quiz ou autre jeu, 2 minutes pour accepter, EVO-151, EVO-154) | `game_duel_invite` | `game` | oui | bandeau | oui, 2 min, jamais de 21 h à 8 h | `/espace/jeux/partie-rapide?invitation=<id>[&jeu=<jeu>]` | avis |
 | Défi en direct refusé (au lanceur) | `game_duel_declined` | `game` | oui | 6 s | oui, sauf de 21 h à 8 h | `/espace/camarades/<camarade>?defi=differe[&jeu=<jeu>]` (défi en différé du même jeu) | avis |
 | Défi en direct sans réponse en 2 minutes (au lanceur) | `game_duel_missed` | `game` | oui | 6 s | oui, sauf de 21 h à 8 h | `/espace/camarades/<camarade>?defi=differe[&jeu=<jeu>]` | avis |
+| Défi LinguaKlar ouvert : défi du jour (17 h) ou défi envoyé par l’équipe (aux élèves du niveau, 2 000 au plus, EVO-161) | `game_daily` | `game` | oui | 6 s | oui, pour les 200 plus actifs qui ont un appareil, jamais de 21 h à 8 h (un défi ouvert la nuit s’annonce à 8 h) | `/espace/jeux/defi-du-jour?defi=<id>` | avis |
+| Défi LinguaKlar annulé après son annonce (aux élèves prévenus) | `game_daily_cancelled` | `game` | oui | 6 s | oui, sauf de 21 h à 8 h | `/espace/jeux/defi-du-jour` | avis |
+| Défi LinguaKlar fermé : sa place au classement du niveau (à chaque joueur classé) | `game_daily_results` | `game` | oui | 6 s | oui, sauf de 21 h à 8 h | `/espace/jeux/defi-du-jour?defi=<id>` | avis |
 
 ## Évaluations
 
@@ -358,7 +361,7 @@ Les genres possibles sont `seance`, `exercice`, `examen`, `test`, `micro`, `part
 | Compte désactivé | La personne ne peut plus se connecter : un avis resterait illisible. |
 | Contrat retiré au profit d’une nouvelle proposition | La nouvelle proposition a son propre « À traiter ». |
 | Parcours créé, retiré, étape activée, objectif changé par l’élève | L’élève en est l’auteur. Le professeur le voit dans la fiche, et les changements de planning ont leur avis `planning_…`. |
-| Questions « à revoir » d’une remise, quiz LinguaKlar programmé | Les questions à revoir s’affichent dans les résultats de l’élève et sa fiche. Le quiz s’annonce à son ouverture par `game_linguaklar`. |
+| Questions « à revoir » d’une remise, quiz LinguaKlar programmé, défi LinguaKlar programmé | Les questions à revoir s’affichent dans les résultats de l’élève et sa fiche. Le quiz s’annonce à son ouverture par `game_linguaklar`, le défi par `game_daily`. |
 | Signalement pris en charge ou rouvert | Seule sa clôture ou une réponse concerne son auteur (`report_answered`, `report_resolved`). |
 | Membres d’un groupe tenu par une classe ou une école ajoutés ou retirés ; départ de soi-même d’un groupe | La classe et l’école ont leurs propres avis ; qui part en est l’auteur. Le fil du groupe affiche l’événement aux autres membres. |
 | E-mails d’inscription, d’invitation et de récupération de compte | Ils sont envoyés par Supabase Auth, hors de LinguaKlar. |
