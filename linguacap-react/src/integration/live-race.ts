@@ -17,7 +17,7 @@ import {
   type LiveMatch, type LiveMatchInvitation, type MatchKind, type MatchOpponent, type MatchStatus, type QuizLength,
 } from './live-linguaklar';
 
-/** Jeux jouables en direct : le quiz et les sept jeux à manche (pas le mot mystère du jour). */
+/** Jeux jouables en direct : le quiz et les jeux à manche, jeux de classement compris (EVO-158 ; pas le mot mystère du jour). */
 export type LiveGame = 'quiz' | RoundGameId;
 export const liveGames: readonly LiveGame[] = ['quiz', 'memory', 'articles', 'sentence', 'match', 'typing', 'listening', 'speed',
   'genders', 'plurals', 'cases', 'verbs'];
