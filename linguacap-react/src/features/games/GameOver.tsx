@@ -13,21 +13,24 @@ import { GameEndPrompt } from '../feedback/prompts';
 import { Link } from 'react-router-dom';
 import { Medal, RotateCcw, Swords, Trophy } from 'lucide-react';
 import {
-  fetchBoard, fetchScopes, gameLabels, scoreText, type GameBoardRow, type GameId, type GameResult, type GameScope, type RoundGameId,
+  fetchBoard, fetchScopes, gameLabels, scoreText, type GameBoardRow, type GameId, type GameResult, type GameScope, type PlayedGameId,
+  type RoundGameId,
 } from '../../integration/games';
 import { ChallengeDialog } from './ChallengeDialog';
 
 /** EVO-127 : invitation à donner son avis après un jeu (jamais après une partie trop rapide). */
-export function GameOverFeedbackSlot({ token, game, result }: { token: string; game: GameId; result: GameResult }): ReactNode {
-  if (result.flags.includes('too_fast')) return null;
+export function GameOverFeedbackSlot({ token, game, result }: { token: string; game: PlayedGameId; result: GameResult }): ReactNode {
+  // EVO-161 : le quiz court d'un défi n'a pas d'avis de fin de jeu à lui (il n'existe qu'au défi).
+  if (result.flags.includes('too_fast') || game === 'quiz') return null;
   return <GameEndPrompt token={token} game={game} title={gameLabels[game].label} />;
 }
 
-/** Rang de l'élève dans son premier classement (cette semaine), ou null. */
-function useRank(token: string, game: GameId, active: boolean) {
+/** Rang de l'élève dans son premier classement (cette semaine), ou null (quiz d'un défi : pas de classement d'école). */
+function useRank(token: string, played: PlayedGameId, active: boolean) {
   const [rank, setRank] = useState<{ row: GameBoardRow; scope: GameScope } | null>(null);
+  const game: GameId | null = played === 'quiz' ? null : played;
   useEffect(() => {
-    if (!active) return;
+    if (!active || !game) return;
     let alive = true;
     fetchScopes(token).then(async ({ scopes }) => {
       const scope = scopes[0];

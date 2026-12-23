@@ -2816,6 +2816,58 @@
       "expected": "La vérification annonce ce qui serait fait sans rien enregistrer, avec l’écart à la version publiée et les points à compléter ; un fichier mal formé liste ses erreurs ; le même fichier une seconde fois : « rien à faire » ; un brouillon de l’éditeur n’est remplacé qu’en cochant « Remplacer ce brouillon par le fichier »."
     },
     {
+      "id": "admin.quiz-linguaklar.defis",
+      "area": "quiz-linguaklar",
+      "title": "Défi du jour automatique et réservoirs des niveaux",
+      "where": "/espace/quiz-linguaklar/defis",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Ouvrir « Quiz LinguaKlar » dans le menu, puis « Défis LinguaKlar ».",
+        "Lire « Défi du jour automatique » et « Réservoirs des niveaux ».",
+        "Dans « Défis des 30 derniers jours et à venir », choisir « Du jour »."
+      ],
+      "expected": "Chaque niveau publié a un défi du jour à 17 h (heure de Paris), ouvert 24 heures, jamais le même jeu que la veille ; chaque réservoir donne ses modules, mots, noms, verbes, phrases, les jeux possibles et sa date de mise à jour ; la liste montre l’état (« À venir », « Ouvert », « Fermé », « Annulé ») et les trois premiers."
+    },
+    {
+      "id": "admin.quiz-linguaklar.defi-envoyer",
+      "area": "quiz-linguaklar",
+      "title": "Envoyer un défi aux élèves d’un ou plusieurs niveaux",
+      "where": "/espace/quiz-linguaklar/defis",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Dans « Envoyer un défi », cocher deux niveaux, choisir un jeu (ou « Quiz court », ou « Au hasard ») et une longueur.",
+        "Choisir « À une date et une heure » (demain 18 h) et une durée de 2 heures.",
+        "Cliquer « Voir le tirage », décocher un élément, puis « Envoyer le défi ».",
+        "Se connecter avec un élève d’un de ces niveaux après l’ouverture."
+      ],
+      "expected": "Le tirage montre, par niveau, les éléments avec leur corrigé et « À jouer : … sur … · au moins … » ; on ne peut pas descendre sous le minimum ; « Défi programmé : ouverture … » s’affiche et le défi apparaît « À venir », « envoyé par l’équipe » ; l’élève reçoit l’avis « Défi LinguaKlar : … » à l’ouverture (à 8 h s’il ouvre la nuit) et joue exactement les éléments gardés."
+    },
+    {
+      "id": "admin.quiz-linguaklar.defi-annuler",
+      "area": "quiz-linguaklar",
+      "title": "Annuler un défi",
+      "where": "/espace/quiz-linguaklar/defis",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar », et un défi à venir ou ouvert",
+      "steps": [
+        "Cliquer « Annuler » sur un défi, lire la fenêtre, puis « Annuler le défi ».",
+        "Ouvrir les défis avec un élève du niveau."
+      ],
+      "expected": "Le défi passe « Annulé » et ne se joue plus ; s’il avait été annoncé, les élèves reçoivent l’avis « Défi LinguaKlar annulé » ; un défi fermé ne s’annule plus ; l’action apparaît au journal, sauf si elle vient du supra administrateur."
+    },
+    {
+      "id": "admin.quiz-linguaklar.reservoir-publication",
+      "area": "quiz-linguaklar",
+      "title": "Réservoir recalculé à la publication d’un cours",
+      "where": "/espace/quiz-linguaklar/defis",
+      "condition": "Supra ou chef administrateur avec le droit de publier un cours",
+      "steps": [
+        "Noter la date de mise à jour du réservoir d’un niveau.",
+        "Publier une nouvelle version du cours de ce niveau dans le catalogue.",
+        "Revenir à « Défis LinguaKlar »."
+      ],
+      "expected": "Le réservoir du niveau porte la date de la publication et compte les mots, noms et phrases de la nouvelle version ; les défis déjà tirés gardent leurs éléments."
+    },
+    {
       "id": "admin.telephone.barre-du-bas",
       "area": "telephone",
       "title": "Naviguer avec la barre du bas",

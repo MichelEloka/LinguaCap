@@ -19701,7 +19701,7 @@
           }
         ],
         "summary": "Ouvrir une manche (201 ; 200 si clientId est rejoué)",
-        "description": "409 « Terminez quelques leçons pour débloquer ce jeu. », défi clos ou refusé. Le jeton de l’utilisateur est relayé (sons de l’Écoute).",
+        "description": "409 « Terminez quelques leçons pour débloquer ce jeu. », défi clos ou refusé. Le jeton de l’utilisateur est relayé (sons de l’Écoute). EVO-157 : source « level » (tout le niveau) : 409 « Choisissez d’abord votre niveau (votre parcours) pour jouer sur tout le niveau. » sans niveau en cours, 409 « Les cours du niveau A1 n’ont pas encore assez de mots pour ce jeu : choisissez-en un autre. » si le réservoir ne suffit pas ; 400 avec cardIds ou une autre source.",
         "requestBody": {
           "required": true,
           "content": {
@@ -19762,7 +19762,7 @@
             "$ref": "#/components/parameters/GameRoundIdPath"
           }
         ],
-        "summary": "Phrase en désordre : vérifier une phrase (2 essais)",
+        "summary": "Vérifier une phrase de Phrase en désordre (2 essais) ou répondre à une question du quiz d’un défi (une fois)",
         "requestBody": {
           "required": true,
           "content": {
@@ -20220,6 +20220,292 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/daily-challenges": {
+      "get": {
+        "operationId": "getDailyChallenges",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Défis LinguaKlar de mon niveau : défi du jour et envois de l’équipe (élève, EVO-161)",
+        "description": "Élèves seulement (403). Le défi du jour du niveau est créé s’il manque (rejouable sans doublon).",
+        "responses": {
+          "200": {
+            "description": "Défis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/daily-challenges/{challengeId}": {
+      "get": {
+        "operationId": "getDailyChallenge",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DailyChallengeIdPath"
+          }
+        ],
+        "summary": "Un défi et le classement du niveau (50 premiers et ma place)",
+        "description": "404 : défi pas encore ouvert, d’un autre niveau (sauf si je l’ai joué), brouillon ou identifiant inconnu.",
+        "responses": {
+          "200": {
+            "description": "Défi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/daily-challenges/{challengeId}/play": {
+      "post": {
+        "operationId": "playDailyChallenge",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DailyChallengeIdPath"
+          }
+        ],
+        "summary": "Jouer un défi ouvert de mon niveau (201 ; 200 : reprendre la même manche)",
+        "description": "La manche se joue et se termine par les routes des jeux (/learning/games/rounds/{roundId}/answers, /finish, /abandon). 409 : défi fermé, pas encore ouvert, annulé, d’un autre niveau, ou déjà joué (« Vous avez déjà joué ce défi : une seule partie compte. »).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyPlayRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Manche ouverte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameRound"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Manche en cours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameRound"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/daily-challenges/admin": {
+      "get": {
+        "operationId": "getDailyChallengesAdmin",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Administration des défis LinguaKlar : réservoirs des niveaux et défis",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que la programmation des quiz LinguaKlar ; supra et chef administrateur d’office) : 403 « Envoyer des défis LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon.",
+        "responses": {
+          "200": {
+            "description": "Défis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyAdminOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "scheduleDailyChallenges",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Envoyer les tirages gardés d’un aperçu (ouverture, durée de 1 h à 7 jours)",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que la programmation des quiz LinguaKlar ; supra et chef administrateur d’office) : 403 « Envoyer des défis LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon. 400 : ouverture passée ou au-delà de 60 jours, durée hors de 1 h à 7 jours ; 409 « Cet aperçu a expiré : refaites l’aperçu. » (brouillon déjà envoyé ou effacé), « Gardez au moins 3 paires dans ce défi. ».",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyScheduleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Défis programmés",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyScheduled"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/daily-challenges/admin/preview": {
+      "post": {
+        "operationId": "previewDailyChallenges",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Aperçu d’un envoi : un tirage par niveau, éléments retirables",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que la programmation des quiz LinguaKlar ; supra et chef administrateur d’office) : 403 « Envoyer des défis LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon. Remplace les brouillons précédents de l’administrateur.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aperçu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/daily-challenges/admin/{challengeId}/cancel": {
+      "post": {
+        "operationId": "cancelDailyChallenge",
+        "tags": [
+          "Jeux"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DailyChallengeIdPath"
+          }
+        ],
+        "summary": "Annuler un défi à venir ou ouvert (ses élèves sont prévenus s’il était annoncé)",
+        "description": "Droit délégable quizzes.linguaklar (« Quiz LinguaKlar », le même que la programmation des quiz LinguaKlar ; supra et chef administrateur d’office) : 403 « Envoyer des défis LinguaKlar demande le droit « Quiz LinguaKlar ». » sinon. Sans effet sur un défi déjà annulé ; 409 « Ce défi est déjà fermé : son classement reste visible. ».",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Défi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyAdminChallenge"
                 }
               }
             }
@@ -23082,6 +23368,16 @@
         },
         "example": "6d4f2b8c-0e3a-4f7b-9c2d-4e5f6a7b8c9d",
         "description": "Rencontre en ligne (EVO-137)."
+      },
+      "DailyChallengeIdPath": {
+        "name": "challengeId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "9c5e3a7d-4f6b-4c8d-ae2f-3a4b5c6d7e8f",
+        "description": "Défi LinguaKlar (défi du jour ou envoyé par l’équipe, EVO-161)."
       }
     },
     "responses": {
@@ -56388,6 +56684,21 @@
         ],
         "description": "Jeux notés (lot B) : match (Associer, ancien « Paires » d’EVO-068), typing (Écrire le mot), listening (Écoute), speed (Contre-la-montre, 60 s), memory (Paires, mémoire), articles (Der, die, das chrono, 60 s), sentence (Phrase en désordre), mystery (Mot mystère du jour). Les cartes classiques n’ont ni score ni classement."
       },
+      "PlayedGameId": {
+        "type": "string",
+        "enum": [
+          "match",
+          "typing",
+          "listening",
+          "speed",
+          "memory",
+          "articles",
+          "sentence",
+          "mystery",
+          "quiz"
+        ],
+        "description": "Jeu d’une manche jouée : les jeux notés, et quiz (quiz court d’un défi LinguaKlar, EVO-161 : jamais une manche seule, ni record, ni historique, ni classement de jeu)."
+      },
       "RoundGameId": {
         "type": "string",
         "enum": [
@@ -56476,7 +56787,8 @@
         "required": [
           "games",
           "mystery",
-          "challenges"
+          "challenges",
+          "level"
         ],
         "properties": {
           "games": {
@@ -56526,6 +56838,33 @@
                 "minimum": 0
               }
             }
+          },
+          "level": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "levelCode",
+                  "games"
+                ],
+                "description": "EVO-157 : niveau en cours de l’élève et jeux qu’il peut jouer sur tout ce niveau (réservoir du cours publié du niveau) ; null sans niveau en cours.",
+                "properties": {
+                  "levelCode": {
+                    "type": "string",
+                    "pattern": "^[ABC][12]$"
+                  },
+                  "games": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/RoundGameId"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -56557,6 +56896,20 @@
               "$ref": "#/components/schemas/Uuid"
             },
             "description": "Jeux de cartes : 2 à 50 cartes de l’élève (3 au moins pour Associer)."
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "level"
+                ],
+                "description": "EVO-157 : « level » tire la manche du réservoir du cours publié de tout le niveau en cours de l’élève (sans leçon terminée ni carte ; jamais avec cardIds) ; absent : cours vus et cartes du jour."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -56586,9 +56939,10 @@
           "translationEn",
           "lang",
           "pair",
-          "tokens"
+          "tokens",
+          "options"
         ],
-        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements).",
+        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements). Quiz d’un défi (EVO-161) : word est l’énoncé, options les réponses proposées (jamais le corrigé) ; null pour les autres jeux.",
         "properties": {
           "id": {
             "type": "string"
@@ -56674,6 +57028,36 @@
                 "type": "null"
               }
             ]
+          },
+          "options": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/QuizChoice"
+                },
+                "minItems": 2,
+                "maxItems": 6
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "QuizChoice": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
           }
         }
       },
@@ -56684,7 +57068,8 @@
           "perCorrect",
           "perWrong",
           "attempts",
-          "timeLimitSeconds"
+          "timeLimitSeconds",
+          "questionSeconds"
         ],
         "properties": {
           "maxScore": {
@@ -56715,6 +57100,19 @@
                 "type": "null"
               }
             ]
+          },
+          "questionSeconds": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Quiz d’un défi (EVO-161) : temps par question (20 s) ; null pour les autres jeux."
           }
         }
       },
@@ -56730,14 +57128,15 @@
           "serverTime",
           "items",
           "rules",
-          "challenge"
+          "challenge",
+          "closed"
         ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/Uuid"
           },
           "game": {
-            "$ref": "#/components/schemas/GameId"
+            "$ref": "#/components/schemas/PlayedGameId"
           },
           "status": {
             "type": "string",
@@ -56807,6 +57206,13 @@
                 "type": "null"
               }
             ]
+          },
+          "closed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Éléments déjà corrigés (phrase réussie ou sans essai, question répondue) : une partie reprise repart du premier élément ouvert."
           }
         }
       },
@@ -56962,7 +57368,7 @@
             "$ref": "#/components/schemas/Uuid"
           },
           "game": {
-            "$ref": "#/components/schemas/GameId"
+            "$ref": "#/components/schemas/PlayedGameId"
           },
           "score": {
             "type": "integer",
@@ -57035,8 +57441,7 @@
       "SentenceAnswerRequest": {
         "type": "object",
         "required": [
-          "itemId",
-          "order"
+          "itemId"
         ],
         "additionalProperties": false,
         "properties": {
@@ -57049,15 +57454,29 @@
             "items": {
               "type": "string"
             }
+          },
+          "choice": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
-        }
+        },
+        "description": "Phrase en désordre : itemId et order ; question du quiz d’un défi (EVO-161) : itemId et choice (null : temps écoulé), une seule réponse par question."
       },
       "SentenceCheck": {
         "type": "object",
         "required": [
           "correct",
           "attemptsLeft",
-          "solution"
+          "solution",
+          "correctIds",
+          "explanation"
         ],
         "properties": {
           "correct": {
@@ -57069,6 +57488,30 @@
             "maximum": 2
           },
           "solution": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correctIds": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Quiz d’un défi (EVO-161) : bonne réponse, une fois la question répondue ; null pour une phrase."
+          },
+          "explanation": {
             "oneOf": [
               {
                 "type": "string"
@@ -59087,6 +59530,806 @@
           }
         },
         "description": "EVO-142 : exemption du certificat d’un professeur vue par l’administration."
+      },
+      "DailyGame": {
+        "type": "string",
+        "enum": [
+          "quiz",
+          "match",
+          "typing",
+          "listening",
+          "speed",
+          "memory",
+          "articles",
+          "sentence"
+        ],
+        "description": "Jeu d’un défi : quiz court (questions de la banque publiée du niveau et de ses cours, 20 s chacune) ou un des sept jeux à manche, tiré du réservoir du cours publié du niveau (EVO-157). Jamais le Mot mystère."
+      },
+      "DailyLength": {
+        "type": "string",
+        "enum": [
+          "short",
+          "normal",
+          "long"
+        ],
+        "description": "Longueur : quiz 5, 10 ou 20 questions ; Paires cachées 4, 6 ou 8 paires ; Phrase en désordre 3, 5 ou 8 phrases ; Contre-la-montre et Der, die, das chrono 20, 30 ou 40 mots ; autres jeux 5, 10 ou 15 mots. Le défi du jour est « normal »."
+      },
+      "DailyStatus": {
+        "type": "string",
+        "enum": [
+          "upcoming",
+          "open",
+          "closed",
+          "cancelled"
+        ]
+      },
+      "DailyMyPlay": {
+        "type": "object",
+        "required": [
+          "status",
+          "score",
+          "maxScore",
+          "correct",
+          "total",
+          "durationMs",
+          "rank",
+          "roundId",
+          "resumable"
+        ],
+        "description": "Ma partie : une seule compte (abandonnée, trop rapide ou hors délai : elle ne compte pas et ne se rejoue pas) ; resumable : manche en cours à reprendre (même roundId).",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "playing",
+              "finished",
+              "abandoned",
+              "void"
+            ]
+          },
+          "score": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxScore": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correct": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationMs": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rank": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roundId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resumable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DailyBoardRow": {
+        "type": "object",
+        "required": [
+          "rank",
+          "name",
+          "score",
+          "durationMs",
+          "me"
+        ],
+        "description": "Ligne du classement du niveau : score décroissant puis temps croissant (ex æquo : même rang) ; name « Prénom I. ».",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "me": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DailyChallenge": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "game",
+          "length",
+          "itemCount",
+          "levelCode",
+          "opensAt",
+          "closesAt",
+          "status",
+          "players",
+          "me",
+          "top"
+        ],
+        "description": "Défi vu par un élève : kind daily (défi du jour, chaque jour à 17 h, Europe/Paris, pendant 24 h) ou team (envoyé par l’équipe, 1 h à 7 jours) ; itemCount : questions, paires, phrases ou mots ; players : parties terminées ; top : les trois premiers.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "team"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "game": {
+            "$ref": "#/components/schemas/DailyGame"
+          },
+          "length": {
+            "$ref": "#/components/schemas/DailyLength"
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DailyStatus"
+          },
+          "players": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "me": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DailyMyPlay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyBoardRow"
+            },
+            "maxItems": 3
+          }
+        }
+      },
+      "DailyOverview": {
+        "type": "object",
+        "required": [
+          "levelCode",
+          "open",
+          "recent",
+          "nextDailyAt",
+          "serverTime"
+        ],
+        "description": "Défis du niveau en cours de l’élève (levelCode null sans parcours : listes vides) : ouverts (le défi du jour d’abord) et fermés depuis 7 jours ; nextDailyAt : prochain défi du jour.",
+        "properties": {
+          "levelCode": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[ABC][12]$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "open": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyChallenge"
+            }
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyChallenge"
+            }
+          },
+          "nextDailyAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DailyDetail": {
+        "type": "object",
+        "required": [
+          "challenge",
+          "board",
+          "mine",
+          "serverTime"
+        ],
+        "properties": {
+          "challenge": {
+            "$ref": "#/components/schemas/DailyChallenge"
+          },
+          "board": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyBoardRow"
+            },
+            "maxItems": 50
+          },
+          "mine": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DailyBoardRow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ma ligne, aussi quand je suis au-delà des 50 premiers."
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DailyPlayRequest": {
+        "type": "object",
+        "required": [
+          "clientId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "GamePoolCounts": {
+        "type": "object",
+        "required": [
+          "modules",
+          "words",
+          "nouns",
+          "plurals",
+          "verbs",
+          "participles",
+          "separable",
+          "governments",
+          "sentences",
+          "exerciseSentences"
+        ],
+        "description": "Réservoir des jeux du cours publié d’un niveau (EVO-157) : modules, mots, noms (genre), pluriels, verbes, participes passés, verbes à particule séparable, rections, phrases d’exemple du lexique et phrases à remettre en ordre des exercices.",
+        "properties": {
+          "modules": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "words": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nouns": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "plurals": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "verbs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "participles": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "separable": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "governments": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sentences": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exerciseSentences": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "DailyAdminLevel": {
+        "type": "object",
+        "required": [
+          "levelCode",
+          "builtAt",
+          "counts",
+          "games"
+        ],
+        "description": "Niveau dont un cours est publié : réservoir (calculé à la publication, ou à la première lecture) et jeux qu’il permet (quiz compris).",
+        "properties": {
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "builtAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counts": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GamePoolCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyGame"
+            }
+          }
+        }
+      },
+      "DailyAdminChallenge": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "title",
+          "game",
+          "length",
+          "itemCount",
+          "levelCode",
+          "opensAt",
+          "closesAt",
+          "announceAt",
+          "announced",
+          "players",
+          "top"
+        ],
+        "description": "Défi vu par l’équipe : announceAt (avis, vignette et notification : à l’ouverture, ou à 8 h pour une ouverture entre 21 h et 8 h) ; podium.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "team"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/DailyStatus"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "game": {
+            "$ref": "#/components/schemas/DailyGame"
+          },
+          "length": {
+            "$ref": "#/components/schemas/DailyLength"
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "announceAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "announced": {
+            "type": "boolean"
+          },
+          "players": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyBoardRow"
+            },
+            "maxItems": 3
+          }
+        }
+      },
+      "DailyAdminOverview": {
+        "type": "object",
+        "required": [
+          "levels",
+          "challenges",
+          "nextDailyAt",
+          "serverTime"
+        ],
+        "description": "Niveaux publiés et défis à venir, ouverts ou fermés depuis 30 jours (défis du jour et envois de l’équipe).",
+        "properties": {
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyAdminLevel"
+            }
+          },
+          "challenges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyAdminChallenge"
+            }
+          },
+          "nextDailyAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DailyPreviewRequest": {
+        "type": "object",
+        "required": [
+          "levels"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[ABC][12]$"
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true
+          },
+          "game": {
+            "oneOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DailyGame"
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "random"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Jeu, quiz, ou random (au hasard parmi ceux que le niveau permet ; par défaut)."
+          },
+          "length": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DailyLength"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "normal par défaut."
+          }
+        }
+      },
+      "DailyPreviewItem": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "detail"
+        ],
+        "description": "Élément tiré, corrigé compris (aperçu de l’équipe seulement) : key (à retirer ; une paire pour Paires cachées), label (mot, nom, phrase, énoncé), detail (traduction, article, bonne réponse).",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "detail": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DailyPreviewDraft": {
+        "type": "object",
+        "required": [
+          "id",
+          "levelCode",
+          "game",
+          "title",
+          "length",
+          "minimum",
+          "items",
+          "lacking"
+        ],
+        "description": "Tirage d’un niveau, brouillon jamais montré aux élèves (effacé au bout d’un jour) ; id, game et title null et lacking (raison) quand le niveau n’a pas de quoi tirer ce jeu ; minimum : éléments à garder au moins.",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "levelCode": {
+            "type": "string",
+            "pattern": "^[ABC][12]$"
+          },
+          "game": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DailyGame"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "length": {
+            "$ref": "#/components/schemas/DailyLength"
+          },
+          "minimum": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyPreviewItem"
+            }
+          },
+          "lacking": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DailyPreview": {
+        "type": "object",
+        "required": [
+          "batchId",
+          "drafts"
+        ],
+        "properties": {
+          "batchId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "drafts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyPreviewDraft"
+            }
+          }
+        }
+      },
+      "DailyScheduleRequest": {
+        "type": "object",
+        "required": [
+          "batchId",
+          "drafts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "batchId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "drafts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "removed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Clés des éléments retirés."
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "opensAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ouverture : null maintenant, sinon dans les 60 jours."
+          },
+          "durationMinutes": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 10080
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Durée de 1 h à 7 jours (24 h par défaut)."
+          }
+        }
+      },
+      "DailyScheduled": {
+        "type": "object",
+        "required": [
+          "challenges"
+        ],
+        "properties": {
+          "challenges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyAdminChallenge"
+            }
+          }
+        }
       }
     }
   }

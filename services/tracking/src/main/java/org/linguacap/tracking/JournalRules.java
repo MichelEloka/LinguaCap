@@ -76,7 +76,9 @@ final class JournalRules {
             // comme l'attente d'une partie rapide.
             "learning.live_match_waiting", "assessment.live_duel_invited", "assessment.live_duel_declined",
             "assessment.live_duel_missed", "learning.live_duel_invited", "learning.live_duel_declined",
-            "learning.live_duel_missed");
+            "learning.live_duel_missed",
+            // EVO-161 : ouverture et résultats du défi LinguaKlar du jour (traitement de 15 minutes).
+            "learning.daily_challenge_opened", "learning.daily_challenge_closed");
     /** Motif cité dans le journal (exemption du certificat et son retrait, EVO-142), au plus. */
     static final int REASON_MAX = 110;
 
@@ -186,6 +188,8 @@ final class JournalRules {
             Map.entry("assessment.mock_graded", "a corrigé l’examen blanc"),
             Map.entry("assessment.live_level_scheduled", "a programmé un quiz LinguaKlar"),
             Map.entry("assessment.live_level_cancelled", "a annulé un quiz LinguaKlar"),
+            Map.entry("learning.daily_challenge_scheduled", "a programmé un défi LinguaKlar"),
+            Map.entry("learning.daily_challenge_cancelled", "a annulé un défi LinguaKlar"),
             // Suivi.
             Map.entry(MESSAGE_SENT, "a envoyé un message"),
             Map.entry(QUESTION_ASKED, "a posé une question sur le cours"),

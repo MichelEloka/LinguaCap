@@ -8566,6 +8566,172 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + `${expected154} révision(s) des cartes dues tirées, export`);
 }
 
+// --- Jeux sur tout le niveau (EVO-157) et défi LinguaKlar du jour (EVO-161) --------------------------------------------
+// Deux élèves A1 (parcours ouvert, objectif suivi), un élève A2, un administrateur sans droit. Réservoir des jeux du cours
+// publié A1 (construit à la publication ou à la première lecture) ; manche tirée de tout le niveau (`source: level`,
+// source inconnue refusée). Défi du jour créé par le traitement de 15 minutes, annoncé (avis « game_daily », notification
+// seulement de 8 h à 21 h), joué une fois (partie rejouée = même manche, abandon = pas de seconde partie), classement
+// « Prénom I. ». Équipe : droit « Quiz LinguaKlar » (403 sans, chef d'office), aperçu de deux niveaux, élément retiré,
+// envoi ; défi d'un autre niveau refusé ; annulation annoncée (« game_daily_cancelled »). Fermeture : avis de résultats
+// (« game_daily_results ») avec la place. Les heures sont avancées en base.
+{
+  const learner161 = async (label, level) => {
+    const account = await v4Learner(label);
+    await v7Path(account, level === 'A1' ? 'A2' : 'B1');
+    localSql(local.container, `insert into tracking.goals (enrollment_id, learner_id, level_code, last_activity_at)
+      values (gen_random_uuid(), '${account.id}', '${level}', now());`);
+    return account;
+  };
+  const shortName161 = /^\S+ [A-ZÀ-Ý]\.$/;
+  const parisHour161 = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' })
+    .format(new Date()));
+  const quiet161 = parisHour161 >= 21 || parisHour161 < 8;
+  const ida = await learner161('lk-161-ida', 'A1');
+  const jon = await learner161('lk-161-jon', 'A1');
+  const kim = await learner161('lk-161-kim', 'A2');
+  const lou = await learner161('lk-161-lou', 'A1');
+  localSql(local.container, `insert into tracking.push_subscriptions (user_id, endpoint, p256dh, auth)
+    values ('${ida.id}', 'https://fcm.googleapis.com/fcm/send/recette-161-ida-${suffix}', 'B${'A'.repeat(86)}', '${'A'.repeat(22)}')
+    on conflict (endpoint) do nothing;`);
+
+  // 1. Réservoir du niveau et manche sur tout le niveau.
+  const games161 = await api('/learning/games', ida.token);
+  assert.equal(games161.level?.levelCode, 'A1', 'Jeux sur tout le niveau en cours de l’élève');
+  assert.ok(games161.level.games.length >= 3, `Jeux possibles sur le niveau A1 : ${games161.level.games.join(', ')}`);
+  assert.ok(Number(localQuery(local.container, `select count(*) from catalogue.game_pools where level_code = 'A1';`)) >= 1,
+    'Réservoir du cours publié A1 enregistré au Catalogue');
+  const levelGame = games161.level.games[0];
+  const levelRound = await post(`/learning/games/${levelGame}/rounds`, ida.token, { clientId: randomUUID(), source: 'level' }, 201);
+  assert.ok(levelRound.items.length >= 3 && levelRound.game === levelGame, `Manche « ${levelGame} » tirée de tout le niveau`);
+  assert.equal((await post(`/learning/games/${levelGame}/rounds`, ida.token, { clientId: randomUUID(), source: 'cours' }, 400)).message,
+    'source : « level » ou rien.');
+  await post(`/learning/games/rounds/${levelRound.id}/abandon`, ida.token, {});
+
+  // 2. Défi du jour : créé par le traitement, annonce avancée en base, avis aux élèves du niveau.
+  await runJob();
+  const dailyWhere161 = `kind = 'daily' and level_code = 'A1' and state = 'scheduled' and slot_day = (select max(slot_day)
+    from learning.daily_challenges where kind = 'daily' and level_code = 'A1')`;
+  assert.equal(localQuery(local.container, `select count(*) from learning.daily_challenges where ${dailyWhere161};`), '1',
+    'Défi du jour A1 créé par le traitement de 15 minutes');
+  localSql(local.container, `update learning.daily_challenges set opens_at = least(opens_at, now() - interval '1 minute'),
+    announce_at = now() - interval '1 second', announced_at = null, closed_at = null where ${dailyWhere161};`);
+  await runJob();
+  await runJob();
+  await runJob('notifications');
+  const overview161 = await api('/learning/daily-challenges', ida.token);
+  const daily161 = overview161.open.find((challenge) => challenge.kind === 'daily');
+  assert.ok(overview161.levelCode === 'A1' && daily161 && daily161.status === 'open', 'Défi du jour ouvert au niveau A1');
+  assert.deepEqual([daily161.title, daily161.me, daily161.levelCode], ['Défi LinguaKlar du jour', null, 'A1']);
+  const dailyLink = `/espace/jeux/defi-du-jour?defi=${daily161.id}`;
+  for (const learner of [ida, jon]) {
+    assert.ok((await v3Notices(learner.token)).some((item) => item.kind === 'game_daily' && item.link === dailyLink
+      && item.title === 'Défi LinguaKlar du jour' && item.body.startsWith('Niveau A1 · ')), 'Avis du défi du jour');
+  }
+  assert.ok(!(await v3Notices(kim.token)).some((item) => item.link === dailyLink), 'Pas d’avis aux élèves d’un autre niveau');
+  const pushed161 = Number(localQuery(local.container, `select
+    (select count(*) from tracking.push_queue where recipient_id = '${ida.id}' and kind = 'game_daily')
+    + (select count(*) from tracking.push_bursts where user_id = '${ida.id}' and 'Défi LinguaKlar du jour' = any(titles));`));
+  if (quiet161) assert.equal(pushed161, 0, 'Heures calmes (21 h à 8 h) : l’avis seul, sans notification');
+  else assert.ok(pushed161 >= 1, 'Notification du défi à l’élève qui a un appareil');
+
+  // 3. Une seule partie : reprise, fin, classement ; abandon sans seconde partie ; autre niveau refusé.
+  const playBody = { clientId: randomUUID() };
+  const dailyRound = await post(`/learning/daily-challenges/${daily161.id}/play`, ida.token, playBody, 201);
+  assert.equal((await post(`/learning/daily-challenges/${daily161.id}/play`, ida.token, { clientId: randomUUID() }, 200)).id,
+    dailyRound.id, 'Partie en cours reprise : la même manche');
+  assert.equal(dailyRound.items.length, daily161.game === 'memory' ? daily161.itemCount * 2 : daily161.itemCount,
+    'Les éléments du défi, les mêmes pour tous');
+  localSql(local.container, `update learning.game_rounds set started_at = now() - interval '20 seconds'
+    where id = '${dailyRound.id}';`);
+  await post(`/learning/games/rounds/${dailyRound.id}/finish`, ida.token,
+    { answers: [], durationMs: 20_000, clientId: randomUUID() });
+  const detail161 = await api(`/learning/daily-challenges/${daily161.id}`, ida.token);
+  assert.deepEqual([detail161.mine?.rank, detail161.challenge.me?.status, detail161.challenge.players],
+    [1, 'finished', 1], 'Partie terminée et classée');
+  assert.ok(shortName161.test(detail161.board[0].name) && detail161.board[0].me, `Classement en « Prénom I. » (${detail161.board[0].name})`);
+  assert.equal((await post(`/learning/daily-challenges/${daily161.id}/play`, ida.token, { clientId: randomUUID() }, 409)).message,
+    'Vous avez déjà joué ce défi : une seule partie compte.');
+  const jonRound = await post(`/learning/daily-challenges/${daily161.id}/play`, jon.token, { clientId: randomUUID() }, 201);
+  await post(`/learning/games/rounds/${jonRound.id}/abandon`, jon.token, {});
+  assert.equal((await post(`/learning/daily-challenges/${daily161.id}/play`, jon.token, { clientId: randomUUID() }, 409)).message,
+    'Vous avez déjà joué ce défi : une seule partie compte.', 'Partie abandonnée : pas de seconde partie');
+  assert.equal((await post(`/learning/daily-challenges/${daily161.id}/play`, kim.token, { clientId: randomUUID() }, 409)).message,
+    'Ce défi est celui d’un autre niveau que le vôtre.');
+  await post(`/learning/daily-challenges/${daily161.id}/play`, teacher.token, { clientId: randomUUID() }, 403);
+
+  // 4. Équipe : droit, aperçu de deux niveaux, élément retiré, envoi, annulation annoncée.
+  const plain161 = await createStaff('lk-161-admin', 'admin');
+  v7Chief(true);
+  assert.equal((await api('/learning/daily-challenges/admin', plain161.token, { status: 403 })).message,
+    'Envoyer des défis LinguaKlar demande le droit « Quiz LinguaKlar ».');
+  await api('/learning/daily-challenges/admin', teacher.token, { status: 403 });
+  await put(`/admin/users/${plain161.id}/rights`, chief.token, { rights: [...adminDefaults, 'quizzes.linguaklar'] });
+  const admin161 = await api('/learning/daily-challenges/admin', plain161.token);
+  assert.ok(admin161.levels.some((level) => level.levelCode === 'A1' && level.counts?.words > 0 && level.games.includes('quiz')),
+    'Réservoirs des niveaux publiés, jeux possibles');
+  await put(`/admin/users/${plain161.id}/rights`, chief.token, { rights: adminDefaults });
+  await post('/learning/daily-challenges/admin/preview', plain161.token, { levels: ['A1'], game: 'random', length: 'short' }, 403);
+  const preview161 = await post('/learning/daily-challenges/admin/preview', chief.token,
+    { levels: ['A1', 'A2'], game: 'random', length: 'normal' });
+  const drafts161 = preview161.drafts.filter((draft) => draft.id);
+  assert.ok(drafts161.length >= 1 && drafts161.every((draft) => draft.items.length >= draft.minimum),
+    `Aperçu : un tirage par niveau (${preview161.drafts.map((draft) => `${draft.levelCode} ${draft.game ?? '—'}`).join(', ')})`);
+  const choices161 = drafts161.map((draft) => ({ id: draft.id,
+    removed: draft.items.length > draft.minimum ? [draft.items[0].key] : [] }));
+  assert.equal((await post('/learning/daily-challenges/admin', chief.token, { batchId: preview161.batchId, drafts: choices161,
+    opensAt: null, durationMinutes: 30 }, 400)).message, 'Un défi dure de 1 heure à 7 jours.');
+  const sent161 = (await post('/learning/daily-challenges/admin', chief.token, { batchId: preview161.batchId, drafts: choices161,
+    opensAt: null, durationMinutes: 120 }, 201)).challenges;
+  assert.ok(sent161.every((challenge) => challenge.kind === 'team' && challenge.status === 'open'), 'Défis de l’équipe ouverts');
+  assert.equal((await post('/learning/daily-challenges/admin', chief.token, { batchId: preview161.batchId, drafts: choices161,
+    opensAt: null, durationMinutes: 120 }, 409)).message, 'Cet aperçu a expiré : refaites l’aperçu.', 'Envoi jamais doublé');
+  const teamA1 = sent161.find((challenge) => challenge.levelCode === 'A1');
+  if (teamA1) {
+    const kept161 = choices161.find((choice) => choice.id === teamA1.id);
+    const draft161 = drafts161.find((draft) => draft.id === teamA1.id);
+    assert.equal(teamA1.itemCount, draft161.items.length - kept161.removed.length, 'Élément retiré du tirage');
+    localSql(local.container, `update learning.daily_challenges set announce_at = now() - interval '1 second'
+      where id = '${teamA1.id}';`);
+    await runJob();
+    await runJob();
+    await runJob('notifications');
+    const teamLink = `/espace/jeux/defi-du-jour?defi=${teamA1.id}`;
+    assert.ok((await v3Notices(jon.token)).some((item) => item.kind === 'game_daily' && item.link === teamLink
+      && item.title.startsWith('Défi LinguaKlar : ')), 'Avis du défi de l’équipe');
+    assert.equal((await post(`/learning/daily-challenges/admin/${teamA1.id}/cancel`, chief.token, {})).status, 'cancelled');
+    await runJob();
+    await runJob('notifications');
+    assert.ok((await v3Notices(jon.token)).some((item) => item.kind === 'game_daily_cancelled'
+      && item.title === 'Défi LinguaKlar annulé'), 'Annulation annoncée aux élèves prévenus');
+    assert.equal((await post(`/learning/daily-challenges/${teamA1.id}/play`, jon.token, { clientId: randomUUID() }, 409)).message,
+      'Ce défi a été annulé.');
+  }
+  for (const challenge of sent161.filter((item) => item.levelCode !== 'A1')) {
+    await post(`/learning/daily-challenges/admin/${challenge.id}/cancel`, chief.token, {});
+  }
+  v7Chief(false);
+
+  // 5. Fermeture : avis de résultats à chaque joueur classé.
+  localSql(local.container, `update learning.daily_challenges set closes_at = now() - interval '1 second'
+    where id = '${daily161.id}';`);
+  await runJob();
+  await runJob();
+  await runJob('notifications');
+  assert.ok((await v3Notices(ida.token)).some((item) => item.kind === 'game_daily_results' && item.link === dailyLink
+    && /: (seul joueur classé|place 1 sur \d+), \d+ points?\.$/.test(item.body)), 'Résultats annoncés avec la place');
+  assert.equal((await post(`/learning/daily-challenges/${daily161.id}/play`, lou.token, { clientId: randomUUID() }, 409)).message,
+    'Ce défi est fermé : retrouvez son classement, un nouveau défi arrive chaque jour à 17 h.');
+  assert.ok((await api('/learning/daily-challenges', ida.token)).recent.some((challenge) => challenge.id === daily161.id
+    && challenge.status === 'closed' && challenge.me?.rank === 1), 'Défi fermé gardé 7 jours avec ma place');
+
+  localSql(local.container, `delete from tracking.push_subscriptions where endpoint like 'https://fcm.googleapis.com/fcm/send/recette-161-%';
+    delete from tracking.push_queue where recipient_id in ('${ida.id}', '${jon.id}', '${kim.id}', '${lou.id}');`);
+  console.log(`✓ Jeux sur tout le niveau et défi LinguaKlar du jour (EVO-157, EVO-161) : réservoir A1 (${games161.level.games.length} `
+    + `jeux), manche « ${levelGame} » du niveau, défi du jour (${daily161.game}) créé, annoncé `
+    + `(${quiet161 ? 'heures calmes respectées' : 'avec notification'}), joué une fois, classé « Prénom I. », abandon sans seconde `
+    + `partie, autre niveau refusé ; droit, aperçu (${drafts161.length} niveau(x)), envoi, annulation annoncée ; résultats`);
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {

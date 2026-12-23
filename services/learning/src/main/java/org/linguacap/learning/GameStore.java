@@ -259,7 +259,7 @@ class GameStore {
     static List<RoundRow> history(Connection connection, UUID learnerId, String game, int limit) throws SQLException {
         List<RoundRow> rounds = new ArrayList<>();
         try (var query = connection.prepareStatement("select " + ROUND + " from learning.game_rounds"
-                + " where learner_id = ? and status = 'finished' and (?::text is null or game = ?)"
+                + " where learner_id = ? and status = 'finished' and game <> 'quiz' and (?::text is null or game = ?)"
                 + " order by finished_at desc limit ?")) {
             query.setObject(1, learnerId);
             query.setString(2, game);
@@ -812,6 +812,14 @@ class GameStore {
                 "delete from learning.live_match_players where player_id = ?", userId));
         counts.put("live_match_ghosts", update(connection, "update learning.live_match_players set ghost_round_id = null"
                 + " where ghost_round_id in (select id from learning.game_rounds where learner_id = ?)", userId));
+        // Défis LinguaKlar (EVO-161) : parties du compte (E) ; brouillons d'aperçu d'un administrateur effacé (E) ; ses
+        // défis envoyés restent sans auteur (A, les élèves du niveau y ont joué).
+        counts.put("daily_challenge_plays", update(connection,
+                "delete from learning.daily_challenge_plays where learner_id = ?", userId));
+        counts.put("daily_challenge_drafts", update(connection,
+                "delete from learning.daily_challenges where state = 'draft' and created_by = ?", userId));
+        counts.put("daily_challenges", update(connection, "update learning.daily_challenges set created_by = null"
+                + " where created_by = ?", userId));
         counts.put("challenge_entries", update(connection, "delete from learning.challenge_entries where learner_id = ?", userId));
         counts.put("challenges", update(connection, "delete from learning.challenges where author_id = ?", userId));
         counts.put("game_bests", update(connection, "delete from learning.game_bests where learner_id = ?", userId));
@@ -831,6 +839,11 @@ class GameStore {
         sections.put("challengeEntries", "select * from learning.challenge_entries where learner_id = ? order by played_at desc");
         sections.put("dailyWords", "select * from learning.daily_words where scope_kind = 'learner' and scope_id = ?"
                 + " order by day desc");
+        // Défis LinguaKlar (EVO-161) : parties de l'élève, avec le défi (niveau, jeu, ouverture), sans les autres joueurs.
+        sections.put("dailyChallengePlays", "select p.challenge_id, c.kind, c.title, c.level_code, c.game, c.opens_at,"
+                + " c.closes_at, p.learner_name, p.round_id, p.status, p.score, p.correct, p.total, p.duration_ms,"
+                + " p.started_at, p.finished_at from learning.daily_challenge_plays p join learning.daily_challenges c"
+                + " on c.id = p.challenge_id where p.learner_id = ? order by p.started_at desc");
         // Parties en direct (EVO-154) : salles où l'élève a joué ou qui l'invitaient, sans l'identifiant de l'autre élève.
         sections.put("liveMatches", "select m.id, m.kind, m.game, m.level_code, m.status, m.item_count, m.created_at,"
                 + " m.starts_at, m.ended_at, m.launcher_id = ? as launched, p.round_id, p.joined_at, p.left_at"

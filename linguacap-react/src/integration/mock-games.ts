@@ -10,9 +10,14 @@
  * sa classe, vers l'école pour un professeur ; classes lues chez mock-classes (lot A). Classements de l'école et d'une
  * classe (records de la période, élèves retirés absents sauf soi). Données d'exemple : records de la semaine des
  * camarades de Nora à l'École des Tilleuls (classe « A2 · objectif » comprise) et un défi de Chloé à Nora sur Paires.
+ *
+ * EVO-157 : manches « tout le niveau » (`source: 'level'`), tirées des lexiques de tous les modules du niveau en cours
+ * (réservoir du simulateur, comme GamePools/LevelDraws). EVO-161 : manches des défis LinguaKlar du jour
+ * (mock-daily-challenges.ts), quiz court compris (questions à choix corrigées une à une, 20 s chacune, ni record ni
+ * historique).
  */
 import {
-  conflict, extensionState, forbidden, invalid, notFound, now, today, userById, UUID,
+  conflict, extensionState, forbidden, invalid, levelContent, notFound, now, state, today, userById, UUID, VERSIONS,
   type Context, type Json, type Route, type UserRec,
 } from './mock-api';
 import { gameCard, gameEntries, reviewLiveAnswers } from './mock-cards';
@@ -22,10 +27,11 @@ import { notify } from './mock-exchanges';
 import { checkTyped } from '../features/cards/card-games';
 import type {
   Challenge, ChallengeEntryStatus, ChallengeRecipients, GameAnswer, GameBoard, GameDetail, GameId, GameItem, GamePeriod, GameResult,
-  GameRound, GamesOverview, LetterStatus, MysteryState, RoundGameId,
+  GameRound, GamesOverview, LetterStatus, MysteryState, PlayedGameId, RoundGameId,
 } from './games';
 import { gameLabels } from './games';
 import { pilotDayOf } from './pilot-day';
+import type { Lexicon } from './v4';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Données
@@ -35,9 +41,11 @@ interface ItemRec extends Omit<GameItem, 'pair'> {
   pair?: string; sentence?: string; facet?: string; partOfSpeech?: string | null; answer?: string;
   /** EVO-154 : source du mot (« lexicon:… », « word:… ») d'un tirage commun, pour la révision d'une carte de l'élève. */
   source?: string;
+  /** EVO-161 : corrigé et explication d'une question du quiz d'un défi (jamais servis avant la réponse). */
+  correctIds?: string[]; explanation?: string | null;
 }
 interface RoundRec {
-  id: string; learnerId: string; game: GameId; items: ItemRec[]; status: GameRound['status']; startedAt: string; expiresAt: string;
+  id: string; learnerId: string; game: PlayedGameId; items: ItemRec[]; status: GameRound['status']; startedAt: string; expiresAt: string;
   finishedAt: string | null; result: GameResult | null; challengeId: string | null; clientId: string; attempts: Record<string, { correct: boolean; atMs: number }[]>;
   guesses: string[]; dailyWord: string | null;
   /** EVO-154 : partie en direct de la manche (mock-live-race.ts). */
@@ -164,26 +172,26 @@ const readable = (entries: Entry[]) => {
     return true;
   });
 };
-function memoryItems(entries: Entry[], next: () => number): ItemRec[] | null {
+function memoryItems(entries: Entry[], next: () => number, pairs = 6): ItemRec[] | null {
   const translations = new Set<string>();
   const chosen = shuffle(readable(entries).filter((entry) => entry.word.length <= 40 && entry.translation.length <= 60), next)
-    .filter((entry) => !translations.has(translationKey(entry.translation)) && Boolean(translations.add(translationKey(entry.translation)))).slice(0, 6);
-  if (chosen.length < 6) return null;
+    .filter((entry) => !translations.has(translationKey(entry.translation)) && Boolean(translations.add(translationKey(entry.translation)))).slice(0, pairs);
+  if (chosen.length < pairs) return null;
   const tiles = chosen.flatMap((entry, index) => [
     { id: '', word: entry.word, article: entry.article, translation: null, translationEn: null, lang: 'de' as const, tokens: null, pair: `p${index + 1}` },
     { id: '', word: entry.translation, article: null, translation: null, translationEn: entry.translationEn, lang: 'fr' as const, tokens: null, pair: `p${index + 1}` },
   ]);
   return shuffle(tiles, next).map((tile, index) => ({ ...tile, id: `t${index + 1}` }));
 }
-function articleItems(entries: Entry[], next: () => number): ItemRec[] | null {
+function articleItems(entries: Entry[], next: () => number, max = 40): ItemRec[] | null {
   const nouns = readable(entries).filter((entry) => entry.article);
   if (nouns.length < 10) return null;
-  return shuffle(nouns, next).slice(0, 40).map((entry, index) => ({
+  return shuffle(nouns, next).slice(0, max).map((entry, index) => ({
     id: `n${index + 1}`, word: entry.word, article: null, translation: entry.translation, translationEn: entry.translationEn, lang: null, tokens: null,
     answer: entry.article ?? undefined,
   }));
 }
-function sentenceItems(entries: Entry[], next: () => number): ItemRec[] | null {
+function sentenceItems(entries: Entry[], next: () => number, max = 5): ItemRec[] | null {
   const seen = new Set<string>();
   const pool = readable(entries).filter((entry) => {
     const words = (entry.example ?? '').trim().split(/\s+/).filter(Boolean);
@@ -193,7 +201,7 @@ function sentenceItems(entries: Entry[], next: () => number): ItemRec[] | null {
     return true;
   });
   if (pool.length < 3) return null;
-  return shuffle(pool, next).slice(0, 5).map((entry, index) => {
+  return shuffle(pool, next).slice(0, max).map((entry, index) => {
     const words = (entry.example as string).trim().split(/\s+/);
     let tokens = shuffle(words, next);
     for (let attempt = 0; attempt < 5 && tokens.join(' ') === words.join(' '); attempt++) tokens = shuffle(words, next);
@@ -206,18 +214,30 @@ function sentenceItems(entries: Entry[], next: () => number): ItemRec[] | null {
 }
 
 /** Vue du joueur : jamais le corrigé (article à deviner, phrase juste, paire). */
-function itemView(game: GameId, item: ItemRec): GameItem {
+function itemView(game: PlayedGameId, item: ItemRec): GameItem {
   const { id, word, article, translation, translationEn, lang, tokens } = item;
+  if (game === 'quiz') return { id, word, article: null, translation: null, translationEn: null, lang: null, pair: null, tokens: null, options: item.options ?? [] };
   if (game === 'memory') return { id, word, article: lang === 'de' ? article : null, translation: null, translationEn: lang === 'fr' ? translationEn : null, lang, pair: item.pair ?? null, tokens: null };
   return { id, word, article: game === 'articles' || game === 'sentence' ? null : article, translation, translationEn, lang: null, pair: null, tokens };
 }
-const timed = (game: GameId) => game === 'speed' || game === 'articles';
-function rulesOf(game: GameId, count: number) {
+const timed = (game: PlayedGameId) => game === 'speed' || game === 'articles';
+/** Secondes par question du quiz d'un défi (GameRules.QUIZ_SECONDS). */
+export const QUIZ_SECONDS = 20;
+function rulesOf(game: PlayedGameId, count: number) {
   if (timed(game)) return { maxScore: 10 * count, perCorrect: 10, perWrong: -5, attempts: null, timeLimitSeconds: 60 };
   if (game === 'memory') return { maxScore: 100 * Math.floor(count / 2), perCorrect: 100, perWrong: -10, attempts: null, timeLimitSeconds: null };
   if (game === 'sentence') return { maxScore: 20 * count, perCorrect: 20, perWrong: 0, attempts: 2, timeLimitSeconds: null };
   if (game === 'mystery') return { maxScore: 600, perCorrect: 100, perWrong: 0, attempts: 6, timeLimitSeconds: null };
+  if (game === 'quiz') return { maxScore: 10 * count, perCorrect: 10, perWrong: 0, attempts: 1, timeLimitSeconds: null, questionSeconds: QUIZ_SECONDS };
   return { maxScore: 10 * count, perCorrect: 10, perWrong: 0, attempts: null, timeLimitSeconds: null };
+}
+/** Phrases closes (juste, ou deux essais) et questions répondues : reprise d'une manche (GameResource.closed). */
+function closedOf(round: RoundRec): string[] {
+  if (round.game !== 'sentence' && round.game !== 'quiz') return [];
+  return round.items.filter((item) => {
+    const tries = round.attempts[item.id] ?? [];
+    return tries.length > 0 && (round.game === 'quiz' || tries.some((attempt) => attempt.correct) || tries.length >= 2);
+  }).map((item) => item.id);
 }
 function roundView(round: RoundRec): GameRound {
   const challenge = round.challengeId ? data().challenges.find((item) => item.id === round.challengeId) : null;
@@ -225,6 +245,7 @@ function roundView(round: RoundRec): GameRound {
     id: round.id, game: round.game, status: round.status, startedAt: round.startedAt, expiresAt: round.expiresAt,
     timeLimitSeconds: timed(round.game) ? 60 : null, serverTime: now(), items: round.items.map((item) => itemView(round.game, item)),
     rules: rulesOf(round.game, round.items.length), challenge: challenge ? { challengeId: challenge.id, targetScore: challenge.targetScore } : null,
+    closed: closedOf(round),
   };
 }
 
@@ -241,7 +262,7 @@ function tooFast(instants: number[], flags: Set<string>) {
     previous = at;
   }
 }
-function duration(game: GameId, declared: unknown, elapsed: number, flags: Set<string>) {
+function duration(game: PlayedGameId, declared: unknown, elapsed: number, flags: Set<string>) {
   const value = typeof declared === 'number' ? declared : elapsed;
   if (!Number.isInteger(value) || value < 0 || value > 3_600_000) throw invalid('durationMs : de 0 à 3 600 000.');
   let kept = value;
@@ -252,6 +273,19 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
   const flags = new Set<string>();
   const durationMs = duration(round.game, declared, elapsed, flags);
   const items = round.items;
+  if (round.game === 'quiz') {
+    // Quiz d'un défi (GameRules.quizOutcome) : la première réponse vérifiée de chaque question, 10 points si juste.
+    let correct = 0;
+    const instants: number[] = [];
+    const details = items.map((item) => {
+      const first = (round.attempts[item.id] ?? [])[0];
+      if (first) instants.push(first.atMs);
+      if (first?.correct) correct++;
+      return { itemId: item.id, correct: Boolean(first?.correct), expected: first?.correct ? null : quizExpected(item) };
+    });
+    tooFast(instants, flags);
+    return { score: 10 * correct, maxScore: 10 * items.length, correct, total: items.length, durationMs, flags: [...flags] as GameResult['flags'], details };
+  }
   if (round.game === 'sentence') {
     let score = 0;
     let solved = 0;
@@ -344,10 +378,16 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
     durationMs, flags: [...flags] as GameResult['flags'], details,
   };
 }
-function expectedOf(game: GameId, item: ItemRec) {
+function expectedOf(game: PlayedGameId, item: ItemRec) {
   if (game === 'typing') return item.article ? `${item.article} ${item.word}` : item.word;
   if (game === 'articles') return item.answer ?? null;
+  if (game === 'quiz') return quizExpected(item);
   return item.translation;
+}
+/** Bonne réponse d'une question (libellés des bonnes réponses), comme GameRules.quizExpected. */
+function quizExpected(item: ItemRec): string | null {
+  const labels = (item.options ?? []).filter((option) => item.correctIds?.includes(option.id)).map((option) => option.label);
+  return labels.length ? labels.join(' · ') : null;
 }
 
 /** Fin commune : records (manche ni trop rapide), participation au défi, avis « défi battu ». */
@@ -358,12 +398,13 @@ function complete(actor: UserRec, round: RoundRec, outcome: Outcome): GameResult
     && best.period === period && best.periodStart === periodStart(period));
   const previous = find('all')?.score ?? null;
   let personalBest = false;
-  if (counted) {
+  // Le quiz d'un défi n'a pas de record (EVO-161) : seulement le classement du défi.
+  if (counted && round.game !== 'quiz') {
     for (const period of ['all', 'week', 'day'] as GamePeriod[]) {
       const current = find(period);
       const beats = !current || outcome.score > current.score || (outcome.score === current.score && outcome.durationMs < current.durationMs);
       if (!beats) continue;
-      const record = { learnerId: actor.id, game: round.game, period, periodStart: periodStart(period), score: outcome.score, durationMs: outcome.durationMs, roundId: round.id, achievedAt: now() };
+      const record = { learnerId: actor.id, game: round.game as GameId, period, periodStart: periodStart(period), score: outcome.score, durationMs: outcome.durationMs, roundId: round.id, achievedAt: now() };
       if (current) Object.assign(current, record); else store.bests.push(record);
       if (period === 'all') personalBest = true;
     }
@@ -416,7 +457,10 @@ async function overview({ actor, request }: Context): Promise<GamesOverview> {
   };
   const day = today();
   const mystery = store.rounds.find((round) => round.learnerId === actor.id && round.game === 'mystery' && pilotDayOf(round.startedAt) === day) ?? null;
+  const levelCode = learnerLevel(actor);
+  const pool = levelCode ? await levelEntries(request, levelCode) : [];
   return {
+    level: levelCode ? { levelCode, games: ROUND_GAMES.filter((game) => levelDraw(game, 'short', pool, random(0)) !== null) } : null,
     games: ALL_GAMES.map((game) => ({
       game, available: open[game], reason: open[game] ? null : LOCKED, best: bestOf(game, 'all'), weekBest: bestOf(game, 'week'),
       todayPlayed: store.rounds.filter((round) => round.learnerId === actor.id && round.game === game && round.status === 'finished' && !!round.finishedAt && pilotDayOf(round.finishedAt) === day).length,
@@ -449,7 +493,15 @@ async function start({ actor, params, body, request }: Context): Promise<GameRou
   }
   const next = random(hash(`${actor.id}|${body.clientId}`));
   let items: ItemRec[] | null;
-  if (['match', 'typing', 'listening', 'speed'].includes(game)) {
+  if (body.source !== undefined && body.source !== null && body.source !== 'level') throw invalid('source : « level » ou rien.');
+  if (body.source === 'level') {
+    // EVO-157 : tout le niveau en cours (réservoir de ses cours publiés), longueur normale.
+    if (Array.isArray(body.cardIds) && body.cardIds.length) throw invalid('cardIds ne sert qu’aux jeux de cartes du jour.');
+    const levelCode = learnerLevel(actor);
+    if (!levelCode) throw conflict('Choisissez d’abord votre niveau (votre parcours) pour jouer sur tout le niveau.');
+    items = levelDraw(game, 'normal', await levelEntries(request, levelCode), next);
+    if (!items) throw conflict(`Les cours du niveau ${levelCode} n’ont pas encore assez de mots pour ce jeu : choisissez-en un autre.`);
+  } else if (['match', 'typing', 'listening', 'speed'].includes(game)) {
     const ids = Array.isArray(body.cardIds) ? body.cardIds as unknown[] : [];
     if (ids.length < 2 || ids.length > 50) throw invalid('Choisissez de 2 à 50 cartes pour ce jeu (cardIds).');
     if (game === 'match' && ids.length < 3) throw invalid('Relier les mots demande au moins 3 cartes.');
@@ -481,8 +533,22 @@ function mine(actor: UserRec, roundId: string) {
 }
 const EXPIRED = 'Le temps de cette manche est écoulé : relancez une partie.';
 
+/** Réponse à une question du quiz d'un défi (EVO-161) : une seule, corrigée tout de suite ; `choice` null : temps écoulé. */
+function answerQuiz(round: RoundRec, body: Json) {
+  if (round.status !== 'open') throw conflict('Cette manche est terminée.');
+  if (Date.now() > Date.parse(round.expiresAt)) { round.status = 'void'; throw conflict(EXPIRED); }
+  const item = round.items.find((candidate) => candidate.id === body.itemId);
+  if (!item) throw notFound('Question introuvable.');
+  if ((round.attempts[item.id] ?? []).length) throw conflict('Cette question a déjà sa réponse.');
+  const choice = typeof body.choice === 'string' && body.choice.trim() ? body.choice : null;
+  const correct = choice !== null && Boolean(item.correctIds?.includes(choice));
+  round.attempts[item.id] = [{ correct, atMs: Date.now() - Date.parse(round.startedAt) }];
+  return { correct, attemptsLeft: 0, solution: null, correctIds: item.correctIds ?? [], explanation: item.explanation ?? null };
+}
+
 function answerSentence({ actor, params, body }: Context) {
   const round = mine(actor, params[0]);
+  if (round.game === 'quiz') return answerQuiz(round, body);
   if (round.game !== 'sentence') throw conflict('Cette manche ne se vérifie pas phrase par phrase.');
   if (round.status !== 'open') throw conflict('Cette manche est terminée.');
   if (Date.now() > Date.parse(round.expiresAt)) { round.status = 'void'; throw conflict(EXPIRED); }
@@ -533,10 +599,10 @@ function history({ actor, query }: Context) {
   const limit = Number(query.get('limit') ?? 20);
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw invalid('limit : un nombre de 1 à 50.');
   return {
-    rounds: data().rounds.filter((round) => round.learnerId === actor.id && round.status === 'finished' && (!game || round.game === game))
+    rounds: data().rounds.filter((round) => round.learnerId === actor.id && round.status === 'finished' && round.game !== 'quiz' && (!game || round.game === game))
       .sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? '')).slice(0, limit)
       .map((round) => ({
-        id: round.id, game: round.game, score: round.result?.score ?? null, maxScore: round.result?.maxScore ?? null, correct: round.result?.correct ?? null,
+        id: round.id, game: round.game as GameId, score: round.result?.score ?? null, maxScore: round.result?.maxScore ?? null, correct: round.result?.correct ?? null,
         total: round.result?.total ?? null, durationMs: round.result?.durationMs ?? null, finishedAt: round.finishedAt, flags: round.result?.flags ?? [],
         challengeId: round.challengeId,
       })),
@@ -973,6 +1039,11 @@ export async function liveItems(actor: UserRec, request: Context['request'], gam
   if (game === 'memory') return memoryItems(entries, next);
   if (game === 'articles') return articleItems(entries, next);
   if (game === 'sentence') return sentenceItems(entries, next);
+  return cardItems(entries, next, game, game === 'speed' ? 40 : 10, 5);
+}
+
+/** Mots d'un jeu de cartes (comme LiveRaceContent.cards) : traductions distinctes, `wanted` au plus, `min` au moins. */
+function cardItems(entries: Entry[], next: () => number, game: RoundGameId, wanted: number, min: number): ItemRec[] | null {
   const translations = new Set<string>();
   const pool = shuffle(readable(entries), next).filter((entry) => {
     const key = translationKey(entry.translation);
@@ -980,8 +1051,8 @@ export async function liveItems(actor: UserRec, request: Context['request'], gam
     translations.add(key);
     return true;
   });
-  if (pool.length < 5) return null;
-  return pool.slice(0, game === 'speed' ? 40 : 10).map((entry, index) => ({
+  if (pool.length < min) return null;
+  return pool.slice(0, wanted).map((entry, index) => ({
     id: `c${index + 1}`, word: entry.word, article: entry.article, translation: entry.translation, translationEn: entry.translationEn,
     lang: null, tokens: null, facet: game === 'typing' ? 'recall' : 'meaning', partOfSpeech: entry.partOfSpeech, source: entry.ref,
   }));
@@ -1045,4 +1116,146 @@ export function liveProgress(roundId: string, answers: GameAnswer[], elapsedMs: 
   const kept = keptAnswers(round, answers);
   kept.forEach((answer) => { last = right.get(answer.itemId) ?? false; streak = last ? streak + 1 : 0; });
   return { answered: kept.length, correct: outcome.correct, score: outcome.score, streak, last };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// EVO-157 : réservoir d'un niveau ; EVO-161 : manches des défis LinguaKlar (mock-daily-challenges.ts)
+// ---------------------------------------------------------------------------------------------------------------------
+
+export type DrawLength = 'short' | 'normal' | 'long';
+/** Éléments d'un tirage selon la longueur (LevelDraws.count) : paires pour Paires cachées, sinon éléments. */
+export function drawCount(game: PlayedGameId, length: DrawLength): number {
+  const index = ['short', 'normal', 'long'].indexOf(length);
+  if (game === 'speed' || game === 'articles') return [20, 30, 40][index];
+  if (game === 'memory') return [4, 6, 8][index];
+  if (game === 'sentence') return [3, 5, 8][index];
+  if (game === 'quiz') return [5, 10, 20][index];
+  return [5, 10, 15][index];
+}
+
+/** Niveau en cours d'un élève (comme LiveRaceResource.level) : étape active du parcours, sinon niveau de départ ou du test. */
+export function learnerLevel(actor: UserRec): string | null {
+  const path = [...state().paths].reverse().find((item) => item.learnerId === actor.id && item.status !== 'withdrawn');
+  const placement = [...state().placements].reverse().find((item) => item.learnerId === actor.id && item.placedLevel);
+  const level = path?.steps.find((step) => step.status === 'active')?.levelCode ?? path?.startLevel ?? placement?.placedLevel ?? null;
+  if (!level) return null;
+  return level === 'A0' ? 'A1' : level;
+}
+
+/** Entrée du réservoir d'un niveau : celle d'un jeu, avec son module et son pluriel (comptes de l'administration). */
+type PoolEntry = Entry & { moduleId: string; plural: string | null };
+const levelPools = new Map<string, PoolEntry[]>();
+/**
+ * Réservoir d'un niveau publié (comme catalogue.game_pools) : lexiques de tous les modules de sa version publiée ; vide
+ * pour un niveau sans version. Le contenu du simulateur ne change pas : gardé en mémoire.
+ */
+export async function levelEntries(request: Context['request'], levelCode: string): Promise<PoolEntry[]> {
+  const cached = levelPools.get(levelCode);
+  if (cached) return cached;
+  const level = levelContent(levelCode);
+  const version = VERSIONS[levelCode];
+  if (!level || !version) return [];
+  const entries: PoolEntry[] = [];
+  for (const module of level.modules) {
+    const lexicon = await request<Lexicon>(`/learning/library/${version.id}/modules/${module.id}/lexicon`).catch(() => null);
+    for (const entry of lexicon?.entries ?? []) {
+      entries.push({
+        ref: `lexicon:${levelCode}/${module.id}/${entry.id}`, word: entry.word, article: entry.article, translation: entry.translation,
+        translationEn: entry.translationEn ?? null, example: entry.example, partOfSpeech: entry.partOfSpeech, levelCode: level.code,
+        moduleId: module.id, plural: entry.plural,
+      });
+    }
+  }
+  if (entries.length) levelPools.set(levelCode, entries);
+  return entries;
+}
+/** Comptes d'un réservoir (GamePoolBuilder.Counts), pour l'administration des défis. */
+export function poolCounts(entries: PoolEntry[]) {
+  const nouns = entries.filter((entry) => entry.partOfSpeech === 'noun' && entry.article);
+  return {
+    modules: new Set(entries.map((entry) => entry.moduleId)).size, words: entries.length, nouns: nouns.length,
+    plurals: nouns.filter((entry) => entry.plural).length, verbs: entries.filter((entry) => entry.partOfSpeech === 'verb').length,
+    participles: 0, separable: 0, governments: 0,
+    sentences: entries.filter((entry) => (entry.example ?? '').trim().split(/\s+/).filter(Boolean).length >= 4).length, exerciseSentences: 0,
+  };
+}
+
+/** Tirage d'un jeu dans le réservoir d'un niveau (LevelDraws.draw) ; null s'il ne suffit pas à cette longueur. */
+export function levelDraw(game: RoundGameId, length: DrawLength, entries: Entry[], next: () => number): ItemRec[] | null {
+  const count = drawCount(game, length);
+  if (game === 'memory') return memoryItems(entries, next, count);
+  if (game === 'articles') return articleItems(entries, next, count);
+  if (game === 'sentence') return sentenceItems(entries, next, count);
+  return cardItems(entries, next, game, count, game === 'speed' ? 10 : 5);
+}
+
+/**
+ * Quiz court d'un défi (comme Évaluations `live/questions`) : questions à choix rédigées à partir du lexique du niveau,
+ * sens d'un mot et article d'un nom en alternance, explication comprise ; null s'il y en a moins de 3.
+ */
+export function levelQuizItems(entries: Entry[], count: number, next: () => number): ItemRec[] | null {
+  const words = shuffle(readable(entries).filter((entry) => entry.word.length <= 40 && entry.translation.length <= 60), next);
+  const german = (entry: Entry) => (entry.article ? `${entry.article} ${entry.word}` : entry.word);
+  const items: ItemRec[] = [];
+  const letters = ['a', 'b', 'c', 'd'];
+  for (const [index, entry] of words.entries()) {
+    if (items.length >= count) break;
+    const id = `q${items.length + 1}`;
+    const explanation = `${german(entry)} : ${entry.translation}`;
+    if (index % 2 === 1 && entry.article) {
+      const options = ['der', 'die', 'das'].map((label, position) => ({ id: letters[position], label }));
+      items.push({ id, word: `Quel est l’article de « ${entry.word} » ?`, article: null, translation: null, translationEn: null, lang: null, tokens: null,
+        options, correctIds: [letters[['der', 'die', 'das'].indexOf(entry.article)]], explanation, source: entry.ref });
+      continue;
+    }
+    const others = shuffle(words.filter((other) => other !== entry && translationKey(other.translation) !== translationKey(entry.translation)
+      && (other.partOfSpeech === entry.partOfSpeech || !entry.partOfSpeech)), next).slice(0, 3);
+    if (others.length < 2) continue;
+    const labels = shuffle([entry.translation, ...others.map((other) => other.translation)], next);
+    const options = labels.map((label, position) => ({ id: letters[position], label }));
+    items.push({ id, word: `Que veut dire « ${german(entry)} » ?`, article: null, translation: null, translationEn: null, lang: null, tokens: null,
+      options, correctIds: [letters[labels.indexOf(entry.translation)]], explanation, source: entry.ref });
+  }
+  return items.length < 3 ? null : items;
+}
+
+/** Tirage reproductible pour mock-daily-challenges.ts. */
+export const seededRandom = (text: string) => random(hash(text));
+
+/**
+ * Manche d'un défi LinguaKlar (DailyRules.roundExpiry) : éléments du défi, échéance du jeu (quiz : 30 s par question
+ * + 15 s) jamais après la fermeture du défi + 15 s ; ni défi de camarade ni parcours de partie en direct.
+ */
+export function insertDailyRound(learnerId: string, game: PlayedGameId, items: LiveItem[], closesAt: number, clientId: string): GameRound {
+  const startedAt = Date.now();
+  const own = game === 'quiz' ? startedAt + items.length * (QUIZ_SECONDS + 10) * 1000 + 15_000 : startedAt + (timed(game) ? 75_000 : 30 * 60_000);
+  const round: RoundRec = {
+    id: newId(), learnerId, game, items: structuredClone(items), status: 'open', startedAt: new Date(startedAt).toISOString(),
+    expiresAt: new Date(Math.max(startedAt + 1000, Math.min(own, closesAt + 15_000))).toISOString(), finishedAt: null, result: null,
+    challengeId: null, clientId, attempts: {}, guesses: [], dailyWord: null,
+  };
+  data().rounds.push(round);
+  return roundView(round);
+}
+/** Identifiant de manche déjà servi par cet élève (une partie de défi ne réutilise jamais un clientId). */
+export const roundClientUsed = (learnerId: string, clientId: string) => data().rounds.some((round) => round.learnerId === learnerId && round.clientId === clientId);
+/** Une manche de défi échue encore ouverte devient nulle (partie reprise trop tard). */
+export function voidRound(roundId: string) {
+  const round = data().rounds.find((item) => item.id === roundId);
+  if (round?.status === 'open') round.status = 'void';
+}
+/** Éléments de l'aperçu d'un défi (DailyService.previewItems) : corrigé compris. */
+export function previewItemsOf(game: PlayedGameId, items: LiveItem[]) {
+  if (game === 'quiz') return items.map((item) => ({ key: item.id, label: item.word ?? '', detail: quizExpected(item) }));
+  if (game === 'memory') {
+    return items.filter((item) => item.lang === 'de').map((item) => ({
+      key: item.pair as string, label: `${item.article ? `${item.article} ` : ''}${item.word ?? ''}`,
+      detail: items.find((other) => other.pair === item.pair && other.lang === 'fr')?.word ?? null,
+    }));
+  }
+  if (game === 'articles') return items.map((item) => ({ key: item.id, label: item.word ?? '', detail: item.answer ?? null }));
+  if (game === 'sentence') {
+    return items.map((item) => ({ key: item.id, label: item.sentence ?? '', detail: item.word ? `${item.word}${item.translation ? ` (${item.translation})` : ''}` : item.translation }));
+  }
+  return items.map((item) => ({ key: item.id, label: `${item.article ? `${item.article} ` : ''}${item.word ?? ''}`, detail: item.translation }));
 }

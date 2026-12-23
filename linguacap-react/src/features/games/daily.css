@@ -1,0 +1,88 @@
+/* Défi LinguaKlar du jour (EVO-161) et jeux sur tout le niveau (EVO-157) : quiz court, page des défis, administration.
+   Mêmes cartes, listes et tableaux que les quiz LinguaKlar (live-quiz.css) ; ordinateur, tablette (768 px) et téléphone
+   (390 px) sans défilement horizontal ; thème sombre par les variables du thème. */
+
+/* Quiz court d'un défi */
+.dc-quiz { gap: var(--s-4); }
+.dc-quiz-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); min-width: 0; }
+.dc-quiz-count { margin: 0; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
+.dc-quiz-count .muted { font-weight: 400; }
+.dc-quiz .lq-buttons .lq-tile { min-height: 96px; }
+.dc-quiz .lq-buttons.is-revealed .lq-tile:disabled { cursor: default; }
+.dc-quiz .lq-buttons.is-revealed .lq-tile.is-right:disabled { opacity: 1; }
+.dc-quiz .lq-buttons.is-revealed .lq-tile.is-wrong:disabled { opacity: .38; }
+.dc-quiz .lq-tile-mark { flex: none; }
+.dc-quiz-reveal { display: grid; justify-items: center; gap: .5rem; padding: var(--s-4); border-radius: var(--r-lg); background: var(--surface-2);
+  text-align: center; animation: dc-rise 260ms var(--ease-out, ease-out) both; }
+.dc-quiz-reveal p { margin: 0; overflow-wrap: anywhere; }
+.dc-quiz-reveal.is-right { background: var(--success-50); }
+.dc-quiz-reveal.is-wrong { background: var(--danger-50); }
+.dc-quiz-verdict { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; font-size: var(--text-md); }
+.dc-quiz-reveal.is-right .dc-quiz-verdict svg { color: var(--success); }
+.dc-quiz-reveal.is-wrong .dc-quiz-verdict svg { color: var(--danger); }
+.dc-quiz-reveal.is-timeout .dc-quiz-verdict svg { color: var(--warning-700); }
+.dc-quiz-reveal .btn { margin-top: .25rem; }
+@keyframes dc-rise { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Page des défis */
+.dc-card .dc-card-text { color: var(--ink-2); font-size: var(--text-sm); }
+.dc-mine { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .5rem .75rem; border-radius: var(--r-md); color: var(--ink-2);
+  background: var(--surface-2); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.dc-mine.is-finished { color: var(--brand-700); background: var(--brand-50); font-weight: 600; }
+.dc-mine svg { flex: none; }
+.dc-top { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); }
+.dc-top li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: center; gap: .5rem; padding: .3rem .5rem;
+  border-radius: var(--r-sm); background: var(--surface-2); }
+.dc-top li.is-me { background: var(--brand-50); font-weight: 600; }
+.dc-top-rank { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dc-top-rank.is-1 { color: var(--warning-700); }
+.dc-top-name { min-width: 0; overflow-wrap: anywhere; }
+.dc-top-score { font-variant-numeric: lining-nums tabular-nums; font-weight: 600; }
+.dc-next { display: flex; align-items: center; gap: .4rem; margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.dc-next svg { flex: none; }
+.dc-recent li > .badge { flex: none; }
+.dc-recent li > span:not(.lq-lk-actions):not(.lq-lk-mark):not(.badge) small:last-child:not(.muted) { color: var(--ink-2); }
+.dc-rules { display: grid; gap: .35rem; width: min(100%, 34rem); margin: 0; padding-left: 1.2rem; color: var(--ink-2); text-align: left; font-size: var(--text-sm); }
+.dc-board { display: grid; gap: var(--s-3); min-width: 0; }
+
+/* Accueil des jeux */
+.dc-level > h2 { display: flex; align-items: center; gap: .45rem; }
+.dc-level-games { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+
+/* Administration */
+.dc-list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.dc-list-head h2 { margin: 0; font-size: var(--text-lg); }
+.dc-pools li { padding: .55rem 0; }
+.dc-form { display: grid; gap: var(--s-5); min-width: 0; }
+.dc-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: var(--s-2); }
+.dc-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.dc-fields.dc-when { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dc-fields .kit-segmented { width: 100%; }
+@media (max-width: 720px) {
+  .dc-fields, .dc-fields.dc-when { grid-template-columns: minmax(0, 1fr); }
+}
+.dc-preview { display: grid; gap: var(--s-3); min-width: 0; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface-2); }
+.dc-preview h3 { margin: 0; font-size: var(--text-md); }
+.dc-preview > p { margin: 0; font-size: var(--text-sm); }
+.dc-draft { display: grid; gap: var(--s-2); min-width: 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface); }
+.dc-draft header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem var(--s-3); }
+.dc-draft h4 { margin: 0; font-size: var(--text-base, 1rem); }
+.dc-draft-count { color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.dc-draft-count.is-short { color: var(--danger); font-weight: 600; }
+.dc-draft-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .15rem var(--s-4); max-height: 24rem;
+  margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.dc-draft-items li { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+  .dc-quiz .lq-buttons { grid-template-columns: minmax(0, 1fr); }
+  .dc-quiz .lq-buttons .lq-tile { min-height: 64px; flex-direction: row; justify-content: flex-start; text-align: left; }
+  .dc-quiz .lq-buttons .lq-tile .lq-shape { width: 26px; height: 26px; }
+  .dc-list-head .kit-segmented { width: 100%; }
+  .dc-level-games li { flex: 1 1 100%; }
+  .dc-level-games .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-quiz-reveal { animation: none; }
+}

@@ -3857,6 +3857,8 @@ function loadExtensions(): Promise<Route[]> {
     // `next()` avec les questions de la banque publiée).
     load('mock-quiz-banks', import('./mock-quiz-banks')),
     load('mock-live-linguaklar', import('./mock-live-linguaklar')),
+    // EVO-161 : défi LinguaKlar du jour (routes propres ; avant mock-exchanges, dont il complète la cloche par `next()`).
+    load('mock-daily-challenges', import('./mock-daily-challenges')),
     // EVO-129 : groupes de discussion (avant mock-reports, dont il prend les signalements `group_message`, et avant
     // mock-exchanges, dont il complète la cloche par `next()`).
     load('mock-groups', import('./mock-groups')),

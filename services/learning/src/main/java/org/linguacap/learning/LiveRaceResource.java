@@ -62,6 +62,7 @@ public class LiveRaceResource {
     @Inject PathStore paths;
     @Inject Circles circles;
     @Inject LiveRaceStore races;
+    @Inject GamePools pools;
 
     static OffsetDateTime now() {
         return OffsetDateTime.now(ZoneOffset.UTC);
@@ -219,8 +220,18 @@ public class LiveRaceResource {
         return level != null && level.matches("[ABC][12]") ? level : null;
     }
 
-    /** Tirage commun hors transaction : lexique du niveau (modules publiés), graine nouvelle. */
+    /**
+     * Tirage commun hors transaction, graine nouvelle : réservoir des jeux du niveau (EVO-157), à défaut lexique des
+     * modules publiés du niveau (Catalogue sans réservoir pendant un déploiement).
+     */
     private LiveRaceStore.Draw draw(LiveRaceStore.Learner learner, String game, String level) {
+        GamePools.Pool pool;
+        try {
+            pool = pools.level(learner.id(), learner.languageId(), level);
+        } catch (WebApplicationException error) {
+            pool = null;
+        }
+        if (pool != null && !pool.words().isEmpty()) return LiveRaceContent.draw(game, pool, level, SEEDS.nextLong());
         List<CardRules.Content> contents;
         try {
             contents = decks.firstModules(learner.id(), learner.languageId(), level, LEVEL_MODULES);
@@ -292,7 +303,7 @@ public class LiveRaceResource {
                 mine.status(), mine.startedAt().toString(), mine.expiresAt().toString(),
                 GameRules.timeLimitSeconds(mine.game()), now.toString(),
                 mine.items().stream().map(item -> GameRules.view(mine.game(), item)).toList(),
-                GameRules.rules(mine.game(), mine.items().size()), null);
+                GameRules.rules(mine.game(), mine.items().size()), null, GameResource.closed(mine));
         String status = !room.started() ? room.status()
                 : room.startsAt() != null && now.isBefore(room.startsAt()) ? "countdown" : over ? "over" : "playing";
         return new RaceView(room.id(), room.game(), room.kind(), room.levelCode(), status,

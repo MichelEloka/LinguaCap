@@ -17,7 +17,8 @@ import org.linguacap.common.ServiceClient;
 /**
  * Jeux d'Apprentissage lus par Suivi (EVO-121, lot B), avec l'acteur technique de Suivi : records d'un lot d'élèves
  * ({@code POST /v1/internal/learning/game-bests}, 500 au plus par appel) pour les classements, et clôture des défis
- * échus ({@code POST /v1/internal/learning/challenges/close-due}) par le traitement de 15 minutes. Suivi décide qui voit
+ * échus ({@code POST /v1/internal/learning/challenges/close-due}) et défi LinguaKlar du jour (EVO-161,
+ * {@code POST /v1/internal/learning/daily-challenges/scheduled}) par le traitement de 15 minutes. Suivi décide qui voit
  * quoi ; Apprentissage ne sert que des chiffres.
  */
 @ApplicationScoped
@@ -62,6 +63,20 @@ class LearningGames {
             if (result.status() != 200) LOG.warnf("Challenge closing unavailable (HTTP %d)", result.status());
         } catch (RuntimeException error) {
             LOG.warnf("Challenge closing failed: %s", error.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * Défi LinguaKlar du jour (EVO-161) : défis du jour créés, annonces et résultats dus ; une indisponibilité est
+     * seulement notée (le passage suivant la refait, rien n'est créé ni annoncé deux fois).
+     */
+    void daily() {
+        try {
+            ServiceClient.Result result = services.exchange(learningUrl, "/v1/internal/learning/daily-challenges/scheduled",
+                    "POST", TrackingSync.SYSTEM, Map.of(), "", "", false, "");
+            if (result.status() != 200) LOG.warnf("Daily challenges unavailable (HTTP %d)", result.status());
+        } catch (RuntimeException error) {
+            LOG.warnf("Daily challenges failed: %s", error.getClass().getSimpleName());
         }
     }
 

@@ -651,6 +651,8 @@ class AuthoringStore {
                 level.setString(1, levelId);
                 level.executeUpdate();
             }
+            // EVO-157 : réservoir des jeux du niveau recalculé depuis le cours publié (jamais bloquant).
+            GamePoolStore.rebuildOnPublish(connection, json, versionId);
         }
         return new Published(summary(connection, versionId), media);
     }

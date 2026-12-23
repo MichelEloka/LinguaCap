@@ -77,6 +77,11 @@ final class GameContent {
 
     /** Six paires (douze tuiles mélangées) ; null s'il n'y a pas assez de mots différents. */
     static List<Item> memoryItems(Collection<Content> contents, Random random) {
+        return memoryItems(contents, random, GameRules.MEMORY_PAIRS);
+    }
+
+    /** {@code pairs} paires (EVO-161 : longueur d'un défi) ; null s'il n'y a pas assez de mots différents. */
+    static List<Item> memoryItems(Collection<Content> contents, Random random, int pairs) {
         List<Content> pool = new ArrayList<>(readable(contents).stream()
                 .filter(content -> content.word().length() <= MAX_WORD && content.translation().length() <= MAX_TRANSLATION)
                 .toList());
@@ -84,10 +89,10 @@ final class GameContent {
         Set<String> translations = new HashSet<>();
         List<Content> chosen = new ArrayList<>();
         for (Content content : pool) {
-            if (chosen.size() >= GameRules.MEMORY_PAIRS) break;
+            if (chosen.size() >= pairs) break;
             if (translations.add(GameRules.translationKey(content.translation()))) chosen.add(content);
         }
-        if (chosen.size() < GameRules.MEMORY_PAIRS) return null;
+        if (chosen.size() < pairs) return null;
         List<Item> tiles = new ArrayList<>();
         for (int index = 0; index < chosen.size(); index++) {
             Content content = chosen.get(index);
@@ -109,12 +114,17 @@ final class GameContent {
 
     /** Noms avec article (40 au plus, 10 au moins), mélangés ; null s'il y en a trop peu. */
     static List<Item> articleItems(Collection<Content> contents, Random random) {
+        return articleItems(contents, random, GameRules.ARTICLES_ITEMS);
+    }
+
+    /** Noms avec article ({@code max} au plus, 10 au moins), mélangés ; null s'il y en a trop peu. */
+    static List<Item> articleItems(Collection<Content> contents, Random random, int max) {
         List<Content> nouns = new ArrayList<>(readable(contents).stream()
                 .filter(content -> GameRules.isArticle(content.article()) && content.word().length() <= MAX_WORD).toList());
         if (nouns.size() < GameRules.ARTICLES_MIN) return null;
         Collections.shuffle(nouns, random);
         List<Item> items = new ArrayList<>();
-        for (Content content : nouns.subList(0, Math.min(GameRules.ARTICLES_ITEMS, nouns.size()))) {
+        for (Content content : nouns.subList(0, Math.min(max, nouns.size()))) {
             items.add(new Item("n" + (items.size() + 1), content.word(), content.article(), content.translation(),
                     content.translationEn(), "noun", null, null, null, null, null));
         }
@@ -123,6 +133,11 @@ final class GameContent {
 
     /** Cinq phrases (3 au moins) tirées des exemples du lexique ; null s'il y en a trop peu. */
     static List<Item> sentenceItems(Collection<Content> contents, Random random) {
+        return sentenceItems(contents, random, GameRules.SENTENCES);
+    }
+
+    /** {@code count} phrases au plus (3 au moins) tirées des exemples du lexique ; null s'il y en a trop peu. */
+    static List<Item> sentenceItems(Collection<Content> contents, Random random, int count) {
         Map<String, Content> bySentence = new LinkedHashMap<>();
         readable(contents).stream().filter(content -> !GameRules.sentenceWords(content.example()).isEmpty())
                 .forEach(content -> bySentence.putIfAbsent(GameRules.normalizeSentence(content.example()), content));
@@ -130,12 +145,42 @@ final class GameContent {
         if (pool.size() < GameRules.SENTENCES_MIN) return null;
         Collections.shuffle(pool, random);
         List<Item> items = new ArrayList<>();
-        for (Content content : pool.subList(0, Math.min(GameRules.SENTENCES, pool.size()))) {
+        for (Content content : pool.subList(0, Math.min(count, pool.size()))) {
             List<String> words = GameRules.sentenceWords(content.example());
             String hint = (content.article() == null ? "" : content.article() + " ") + content.word();
             items.add(new Item("s" + (items.size() + 1), hint, content.article(), content.translation(),
                     content.translationEn(), null, null, null, null, GameRules.shuffledTokens(words, random),
                     GameRules.normalizeSentence(content.example())));
+        }
+        return List.copyOf(items);
+    }
+
+    /**
+     * EVO-157 : phrases du réservoir du niveau (exemples du lexique et phrases à remettre en ordre des exercices, en
+     * morceaux), {@code count} au plus et 3 au moins ; indice : le mot de la phrase (avec son article) et sa traduction,
+     * ou la consigne de l'exercice ; null s'il y en a trop peu.
+     */
+    static List<Item> poolSentenceItems(Collection<GamePools.Sentence> sentences, Random random, int count) {
+        Map<String, List<String>> byText = new LinkedHashMap<>();
+        Map<String, GamePools.Sentence> sources = new LinkedHashMap<>();
+        for (GamePools.Sentence sentence : sentences) {
+            List<String> tokens = sentence.tokens() == null ? List.of() : sentence.tokens().stream()
+                    .map(GameRules::normalizeSentence).filter(token -> !token.isEmpty()).toList();
+            String text = GameRules.normalizeSentence(sentence.text());
+            if (tokens.size() < 3 || tokens.size() > GameRules.SENTENCE_MAX_WORDS || text.isEmpty() || text.length() > 160
+                    || !GameRules.normalizeSentence(String.join(" ", tokens)).equals(text) || byText.containsKey(text)) continue;
+            byText.put(text, tokens);
+            sources.put(text, sentence);
+        }
+        List<String> pool = new ArrayList<>(byText.keySet());
+        if (pool.size() < GameRules.SENTENCES_MIN) return null;
+        Collections.shuffle(pool, random);
+        List<Item> items = new ArrayList<>();
+        for (String text : pool.subList(0, Math.min(count, pool.size()))) {
+            GamePools.Sentence sentence = sources.get(text);
+            items.add(new Item("s" + (items.size() + 1), sentence.hint() == null ? "" : sentence.hint(), null,
+                    sentence.hintTranslation() == null ? "" : sentence.hintTranslation(), null, null, null, null, null,
+                    GameRules.shuffledTokens(byText.get(text), random), text));
         }
         return List.copyOf(items);
     }

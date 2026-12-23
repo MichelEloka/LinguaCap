@@ -614,10 +614,13 @@ class NotificationFeed {
      * l'import (point de sauvegarde annulé, événement passé ; les avis des autres événements partent).
      */
     private static int invitations(Connection connection, Event event) throws SQLException {
-        if (!LiveInviteRules.handles(event.type())) return 0;
+        boolean daily = DailyNotices.handles(event.type());
+        if (!daily && !LiveInviteRules.handles(event.type())) return 0;
         var savepoint = connection.setSavepoint();
         try {
-            int created = LiveInvites.apply(connection, event, OffsetDateTime.now());
+            // EVO-161 : défi LinguaKlar du jour et défis de l'équipe (ouverture, annulation, résultats).
+            int created = daily ? DailyNotices.apply(connection, event, OffsetDateTime.now())
+                    : LiveInvites.apply(connection, event, OffsetDateTime.now());
             connection.releaseSavepoint(savepoint);
             return created;
         } catch (SQLException | RuntimeException error) {

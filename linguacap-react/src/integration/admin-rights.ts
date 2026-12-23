@@ -57,7 +57,7 @@ export const rightDetails: Record<AdminRight, { title: string; description: stri
   // reste au chef et au supra.
   'certificates.exempt': { title: 'Exempter un professeur du certificat', description: 'Donner le titre de professeur sans certificat, jusqu’à un niveau choisi, avec un motif', group: 'certificates' },
   // EVO-140 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne.
-  'quizzes.linguaklar': { title: 'Quiz LinguaKlar', description: 'Programmer et annuler les quiz ouverts à tous les élèves d’un niveau, au nom de LinguaKlar', group: 'games' },
+  'quizzes.linguaklar': { title: 'Quiz LinguaKlar', description: 'Programmer et annuler les quiz et les défis (jeux, quiz courts) ouverts à tous les élèves d’un niveau, au nom de LinguaKlar', group: 'games' },
   // EVO-144 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne. Sans lui,
   // les conversations « L'équipe LinguaKlar » se lisent sans y écrire.
   'messages.team': { title: 'Écrire aux utilisateurs', description: 'Écrire à n’importe quel compte dans sa conversation « L’équipe LinguaKlar » et y répondre', group: 'messages' },

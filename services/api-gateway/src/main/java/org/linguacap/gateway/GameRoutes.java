@@ -10,6 +10,8 @@ import java.util.Map;
  *   <li>Suivi : classements d'une école ou d'une classe, périmètres des classements ;</li>
  *   <li>EVO-154 : parties en direct des jeux d'Apprentissage (learning/live/matches : lancement, attente, invitation,
  *   course et avancement), sans paramètre de requête ni jeton.</li>
+ *   <li>EVO-161 : défi LinguaKlar du jour (learning/daily-challenges : défis du niveau, classement, partie) et envois de
+ *   l'équipe (…/admin : réservoirs, aperçu, programmation, annulation), sans paramètre de requête ni jeton.</li>
  * </ul>
  * Le jeton de l'utilisateur ne part que vers l'ouverture d'une manche (sons de l'Écoute, adresses de Médias).
  */
@@ -25,6 +27,7 @@ final class GameRoutes {
     private static final Map<String, String> BOXES = Map.of("box", "received|sent", "status", "open|closed");
     private static final String LIVE = "learning/live/matches";
     private static final String LIVE_MATCH = LIVE + "/" + UUID_PATH;
+    private static final String DAILY = "learning/daily-challenges";
 
     private GameRoutes() {}
 
@@ -34,7 +37,8 @@ final class GameRoutes {
             if (path.equals("learning/games") || path.equals("learning/games/history")
                     || path.equals("learning/games/mystery/today") || path.equals("learning/challenges")
                     || path.equals("learning/challenges/recipients") || path.matches("learning/challenges/" + UUID_PATH)
-                    || path.matches(LIVE_MATCH + "(/invitation|/race)?")) {
+                    || path.matches(LIVE_MATCH + "(/invitation|/race)?") || path.equals(DAILY)
+                    || path.equals(DAILY + "/admin") || path.matches(DAILY + "/" + UUID_PATH)) {
                 return LEARNING;
             }
             if (path.matches("(schools|classes)/" + UUID_PATH + "/leaderboards") || path.equals("games/scopes")) return TRACKING;
@@ -45,7 +49,9 @@ final class GameRoutes {
                     || path.matches("learning/games/rounds/" + UUID_PATH + "/(answers|finish|abandon)")
                     || path.equals("learning/games/mystery/guesses") || path.equals("learning/challenges")
                     || path.matches("learning/challenges/" + UUID_PATH + "/(decline|cancel)")
-                    || path.equals(LIVE) || path.matches(LIVE_MATCH + "/(wait|join|leave|ghost|decline|progress)")) {
+                    || path.equals(LIVE) || path.matches(LIVE_MATCH + "/(wait|join|leave|ghost|decline|progress)")
+                    || path.matches(DAILY + "/" + UUID_PATH + "/play") || path.equals(DAILY + "/admin")
+                    || path.equals(DAILY + "/admin/preview") || path.matches(DAILY + "/admin/" + UUID_PATH + "/cancel")) {
                 return LEARNING;
             }
         }

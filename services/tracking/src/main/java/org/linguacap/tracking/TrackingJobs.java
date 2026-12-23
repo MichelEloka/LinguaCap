@@ -51,6 +51,9 @@ public class TrackingJobs {
         meetings.weekly(java.time.OffsetDateTime.now());
         // EVO-140 : quiz LinguaKlar du créneau créés et annoncés, invitations importées ensuite par ce passage.
         live.scheduled();
+        // EVO-161 : défi LinguaKlar du jour de chaque niveau (dès 16 h 45, Paris), annonces et résultats des défis, avis
+        // importés ensuite par ce passage.
+        games.daily();
         return sync.sync();
     }
 

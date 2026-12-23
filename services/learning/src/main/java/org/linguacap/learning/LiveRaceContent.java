@@ -14,8 +14,9 @@ import org.linguacap.learning.CardRules.Content;
 import org.linguacap.learning.GameRules.Item;
 
 /**
- * Tirage commun d'une partie en direct (EVO-154), sans base : le lexique du niveau de la partie (modules publiés du
- * niveau, dans l'ordre du cours), mélangé avec la graine de la partie. Les jeux de cartes en direct ne jouent pas les
+ * Tirage commun d'une partie en direct (EVO-154), sans base : le réservoir des jeux du niveau (EVO-157, cours publié du
+ * niveau : lexique dans l'ordre du cours et phrases des exemples et des exercices), à défaut le lexique des modules
+ * publiés du niveau, mélangé avec la graine de la partie. Les jeux de cartes en direct ne jouent pas les
  * cartes de chacun : tous les joueurs ont les mêmes mots (identifiants c1, c2… ; la clé du contenu de chaque mot est
  * gardée à part pour la règle des révisions). Paires cachées, Der/die/das et Phrase en désordre : mêmes tirages que les
  * manches seules ({@link GameContent}), sur le lexique du niveau.
@@ -30,7 +31,22 @@ final class LiveRaceContent {
         return "Le cours du niveau " + levelCode + " n’a pas encore assez de mots pour ce jeu en direct : choisissez-en un autre.";
     }
 
-    /** Tirage du jeu ; 409 si le lexique du niveau ne suffit pas. */
+    /** Tirage du jeu dans le réservoir du niveau (EVO-157) ; 409 s'il ne suffit pas. */
+    static LiveRaceStore.Draw draw(String game, GamePools.Pool pool, String levelCode, long seed) {
+        Random random = new Random(seed);
+        List<Content> contents = GamePools.contents(pool);
+        Map<String, String> sources = new LinkedHashMap<>();
+        List<Item> items = switch (game) {
+            case GameRules.MEMORY -> GameContent.memoryItems(contents, random);
+            case GameRules.ARTICLES -> GameContent.articleItems(contents, random);
+            case GameRules.SENTENCE -> GameContent.poolSentenceItems(pool.sentences(), random, GameRules.SENTENCES);
+            default -> cards(game, contents, random, sources);
+        };
+        if (items == null || items.isEmpty()) throw HttpError.conflict(lacking(levelCode));
+        return new LiveRaceStore.Draw(items, sources, seed);
+    }
+
+    /** Tirage du jeu sur le lexique des modules du niveau ; 409 si le lexique du niveau ne suffit pas. */
     static LiveRaceStore.Draw draw(String game, Collection<Content> contents, String levelCode, long seed) {
         Random random = new Random(seed);
         List<Item> items;
@@ -50,6 +66,12 @@ final class LiveRaceContent {
      * juste, une seule), autant que {@link LiveRaceRules#itemCount} ; null s'il y en a moins de {@link #CARD_MIN}.
      */
     static List<Item> cards(String game, Collection<Content> contents, Random random, Map<String, String> sources) {
+        return cards(game, contents, random, sources, LiveRaceRules.itemCount(game), CARD_MIN);
+    }
+
+    /** Mots d'un jeu de cartes, {@code wanted} au plus et {@code min} au moins (EVO-161 : longueur d'un défi). */
+    static List<Item> cards(String game, Collection<Content> contents, Random random, Map<String, String> sources, int wanted,
+                            int min) {
         List<Content> pool = new ArrayList<>(GameContent.readable(contents).stream()
                 .filter(content -> content.word().length() <= GameContent.MAX_WORD
                         && content.translation().length() <= GameContent.MAX_TRANSLATION)
@@ -57,7 +79,6 @@ final class LiveRaceContent {
         Collections.shuffle(pool, random);
         Set<String> translations = new HashSet<>();
         List<Item> items = new ArrayList<>();
-        int wanted = LiveRaceRules.itemCount(game);
         String facet = GameRules.TYPING.equals(game) ? "recall" : "meaning";
         for (Content content : pool) {
             if (items.size() >= wanted) break;
@@ -67,6 +88,10 @@ final class LiveRaceContent {
                     content.partOfSpeech(), facet));
             sources.put(id, content.key());
         }
-        return items.size() < CARD_MIN ? null : List.copyOf(items);
+        if (items.size() < min) {
+            sources.clear();
+            return null;
+        }
+        return List.copyOf(items);
     }
 }

@@ -267,9 +267,17 @@ export function ArticlesBoard({ round, startedAt, onDone, onAnswers }: {
 // Phrase en désordre
 // ---------------------------------------------------------------------------------------------------------------------
 
+/** Première phrase encore ouverte d'une manche reprise (EVO-161 : `closed`), sinon la longueur de la manche. */
+function firstOpen(round: GameRound, from: number) {
+  const closed = new Set(round.closed ?? []);
+  let index = from;
+  while (index < round.items.length && closed.has(round.items[index].id)) index++;
+  return index;
+}
+
 export function SentenceBoard({ token, round, onDone, onChecked }: { token: string; round: GameRound; onDone: () => void; onChecked?: () => void }) {
   const toast = useToast();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => firstOpen(round, 0));
   const [placed, setPlaced] = useState<string[]>([]);
   const [state, setState] = useState<'idle' | 'right' | 'wrong' | 'solution'>('idle');
   const [left, setLeft] = useState(2);
@@ -278,10 +286,19 @@ export function SentenceBoard({ token, round, onDone, onChecked }: { token: stri
   const item = round.items[index];
   const tokens = item?.tokens ?? [];
   const bank = tokens.filter((token) => !placed.includes(token.id));
+  // Partie reprise dont toutes les phrases sont déjà corrigées : le score se calcule tout de suite.
+  const allClosed = !item && round.items.length > 0;
+  const ended = useRef(false);
+  useEffect(() => {
+    if (!allClosed || ended.current) return;
+    ended.current = true;
+    onDone();
+  }, [allClosed, onDone]);
 
   function next() {
-    if (index + 1 >= round.items.length) { onDone(); return; }
-    setIndex((value) => value + 1);
+    const following = firstOpen(round, index + 1);
+    if (following >= round.items.length) { onDone(); return; }
+    setIndex(following);
     setPlaced([]);
     setState('idle');
     setLeft(2);
@@ -311,7 +328,8 @@ export function SentenceBoard({ token, round, onDone, onChecked }: { token: stri
   return (
     <div className="gm-stage">
       <p className="gm-hint">Phrase {index + 1} sur {round.items.length}</p>
-      <p className="gm-sentence-hint">Avec <strong lang="de">{item.word}</strong> ({item.translation})</p>
+      {item.word ? <p className="gm-sentence-hint">Avec <strong lang="de">{item.word}</strong>{item.translation ? ` (${item.translation})` : ''}</p>
+        : item.translation ? <p className="gm-sentence-hint">{item.translation}</p> : null}
       <ol className={`gm-line${state === 'right' ? ' is-right' : state === 'wrong' || state === 'solution' ? ' is-wrong' : ''}`} aria-label="Votre phrase">
         {placed.map((id) => (
           <li key={id}><button type="button" className="gm-token" lang="de" disabled={!editable} onClick={() => { setPlaced(placed.filter((value) => value !== id)); setState('idle'); }}
@@ -330,7 +348,7 @@ export function SentenceBoard({ token, round, onDone, onChecked }: { token: stri
       {state === 'solution' && solution && <p className="gm-solution" role="status">La bonne phrase : <strong lang="de">{solution}</strong></p>}
       <div className="gm-actions">
         {state === 'solution' ? (
-          <button type="button" className="btn btn-primary" onClick={next}>{index + 1 >= round.items.length ? 'Voir mon score' : 'Phrase suivante'}</button>
+          <button type="button" className="btn btn-primary" onClick={next}>{firstOpen(round, index + 1) >= round.items.length ? 'Voir mon score' : 'Phrase suivante'}</button>
         ) : (
           <>
             <button type="button" className="btn btn-ghost" onClick={() => { setPlaced([]); setState('idle'); }} disabled={!placed.length || !editable}>

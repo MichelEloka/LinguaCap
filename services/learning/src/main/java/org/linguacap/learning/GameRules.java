@@ -46,6 +46,13 @@ final class GameRules {
     static final String ARTICLES = "articles";
     static final String SENTENCE = "sentence";
     static final String MYSTERY = "mystery";
+    /**
+     * EVO-161 : quiz court d'un défi LinguaKlar (questions à choix d'Évaluations, corrigées une à une) ; jamais une manche
+     * seule, jamais un record.
+     */
+    static final String QUIZ = "quiz";
+    /** Secondes pour répondre à une question du quiz d'un défi. */
+    static final int QUIZ_SECONDS = 20;
     static final List<String> GAMES = List.of(MATCH, TYPING, LISTENING, SPEED, MEMORY, ARTICLES, SENTENCE, MYSTERY);
     /** Jeux joués avec les cartes du jour (les cartes choisies par l'interface). */
     static final Set<String> CARD_GAMES = Set.of(MATCH, TYPING, LISTENING, SPEED);
@@ -96,7 +103,21 @@ final class GameRules {
      * translation), phrase (tokens mélangés, sentence = phrase juste, translation = indice), mot mystère.
      */
     record Item(String id, String word, String article, String translation, String translationEn, String partOfSpeech,
-                String facet, String lang, String pair, List<String> tokens, String sentence) {
+                String facet, String lang, String pair, List<String> tokens, String sentence, List<Choice> options,
+                List<String> correctIds, String explanation) {
+        /** Élément d'un jeu de mots (sans les champs du quiz). */
+        Item(String id, String word, String article, String translation, String translationEn, String partOfSpeech,
+             String facet, String lang, String pair, List<String> tokens, String sentence) {
+            this(id, word, article, translation, translationEn, partOfSpeech, facet, lang, pair, tokens, sentence, null, null,
+                    null);
+        }
+
+        /** Question du quiz d'un défi (EVO-161) : énoncé (word), réponses, corrigé et explication. */
+        static Item question(String id, String prompt, List<Choice> options, List<String> correctIds, String explanation) {
+            return new Item(id, prompt, null, null, null, null, null, null, null, null, null, List.copyOf(options),
+                    List.copyOf(correctIds), explanation);
+        }
+
         static Item card(String id, String word, String article, String translation, String translationEn,
                          String partOfSpeech, String facet) {
             return new Item(id, word, article, translation, translationEn, partOfSpeech, facet, null, null, null, null);
@@ -106,13 +127,21 @@ final class GameRules {
     /** Morceau d'une phrase à remettre en ordre. */
     public record Token(String id, String text) {}
 
+    /** Réponse proposée d'une question du quiz (EVO-161). */
+    public record Choice(String id, String label) {}
+
     /**
      * Élément vu par le joueur : jamais l'article d'un nom de Der/die/das, ni l'ordre d'une phrase. La paire d'une tuile
      * de Paires est servie (l'interface montre la paire trouvée) : le serveur rejoue lui-même le journal des
      * retournements et le temps.
      */
     public record ItemView(String id, String word, String article, String translation, String translationEn, String lang,
-                           String pair, List<Token> tokens) {}
+                           String pair, List<Token> tokens, List<Choice> options) {
+        ItemView(String id, String word, String article, String translation, String translationEn, String lang, String pair,
+                 List<Token> tokens) {
+            this(id, word, article, translation, translationEn, lang, pair, tokens, null);
+        }
+    }
 
     /**
      * Réponse reçue à la fin : itemId (carte, nom, tuile retournée), answer (traduction ou carte choisie, mot écrit,
@@ -128,8 +157,13 @@ final class GameRules {
     record Outcome(int score, int maxScore, int correct, int total, long durationMs, List<String> flags,
                    List<Detail> details) {}
 
-    /** Règles servies avec la manche. */
-    public record RulesView(int maxScore, int perCorrect, int perWrong, Integer attempts, Integer timeLimitSeconds) {}
+    /** Règles servies avec la manche ; questionSeconds : temps par question du quiz d'un défi (EVO-161), sinon null. */
+    public record RulesView(int maxScore, int perCorrect, int perWrong, Integer attempts, Integer timeLimitSeconds,
+                            Integer questionSeconds) {
+        RulesView(int maxScore, int perCorrect, int perWrong, Integer attempts, Integer timeLimitSeconds) {
+            this(maxScore, perCorrect, perWrong, attempts, timeLimitSeconds, null);
+        }
+    }
 
     // ---------------------------------------------------------------------------------------------------------------
     // Jeux, durées
@@ -165,6 +199,7 @@ final class GameRules {
             case SENTENCE -> new RulesView(20 * items, 20, 0, SENTENCE_ATTEMPTS, null);
             case TYPING -> new RulesView(10 * items, 10, 0, null, null);
             case MYSTERY -> new RulesView(600, 100, 0, MysteryRules.MAX_TRIES, null);
+            case QUIZ -> new RulesView(10 * items, 10, 0, 1, null, QUIZ_SECONDS);
             default -> new RulesView(10 * items, 10, 0, null, null);
         };
     }
@@ -183,6 +218,8 @@ final class GameRules {
                         List.copyOf(tokens));
             }
             case MYSTERY -> new ItemView(item.id(), null, null, null, null, null, null, null);
+            case QUIZ -> new ItemView(item.id(), item.word(), null, null, null, null, null, null,
+                    item.options() == null ? List.of() : item.options());
             default -> new ItemView(item.id(), item.word(), item.article(), item.translation(), item.translationEn(), null,
                     null, null);
         };
@@ -406,6 +443,48 @@ final class GameRules {
         instants.sort(Long::compare);
         tooFast(instants, flags);
         return new Outcome(score, 20 * items.size(), solved, items.size(), duration, List.copyOf(flags), List.copyOf(details));
+    }
+
+    /**
+     * Bilan du quiz d'un défi (EVO-161) d'après les réponses vérifiées au fil du jeu ({@code answers.attempts.<itemId>} :
+     * une réponse { correct, atMs }) : 10 points par bonne réponse ; trop rapide : moins de 250 ms entre deux réponses ;
+     * la correction d'une question manquée donne la bonne réponse.
+     */
+    static Outcome quizOutcome(List<Item> items, JsonNode answers, Long declaredMs, long elapsedMs) {
+        Set<String> flags = new LinkedHashSet<>();
+        long duration = duration(QUIZ, declaredMs, elapsedMs, flags);
+        JsonNode attempts = answers == null ? null : answers.path("attempts");
+        List<Long> instants = new ArrayList<>();
+        int correct = 0;
+        List<Detail> details = new ArrayList<>();
+        for (Item item : items) {
+            JsonNode list = attempts == null ? null : attempts.path(item.id());
+            boolean right = false;
+            if (list != null && list.isArray() && !list.isEmpty()) {
+                JsonNode first = list.get(0);
+                instants.add(Math.max(0, first.path("atMs").asLong(0)));
+                right = first.path("correct").asBoolean(false);
+            }
+            if (right) correct++;
+            details.add(new Detail(item.id(), right, right ? null : quizExpected(item)));
+        }
+        instants.sort(Long::compare);
+        tooFast(instants, flags);
+        return new Outcome(10 * correct, 10 * items.size(), correct, items.size(), duration, List.copyOf(flags),
+                List.copyOf(details));
+    }
+
+    /** Bonne réponse d'une question (libellés des bonnes réponses), pour la correction. */
+    static String quizExpected(Item item) {
+        if (item.options() == null || item.correctIds() == null) return null;
+        List<String> labels = item.options().stream().filter(option -> item.correctIds().contains(option.id()))
+                .map(Choice::label).toList();
+        return labels.isEmpty() ? null : String.join(" · ", labels);
+    }
+
+    /** Réponse juste à une question : l'une des bonnes réponses (une réponse absente, temps écoulé, est fausse). */
+    static boolean quizCorrect(Item item, String choice) {
+        return choice != null && item.correctIds() != null && item.correctIds().contains(choice);
     }
 
     /** Points d'une phrase : 20 au premier essai juste, 10 au second, 0 sinon. */
