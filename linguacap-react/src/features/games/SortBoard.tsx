@@ -41,9 +41,12 @@ function promptOf(game: SortGameId, item: GameItem): string {
   }
 }
 
-/** Précision sous une case, quand elle aide sans donner la réponse. */
+/**
+ * Précision sous une case, quand elle aide sans donner la réponse (¨ : inflexion ; -(e)n n'en prend jamais). Des mots
+ * seulement, sans terminaison isolée (« -e ») : l'extraction des traductions ne relève pas ces textes.
+ */
 const binHints: Record<string, string> = {
-  e: 'sans inflexion', 'umlaut-e': 'inflexion et -e', er: 'sans inflexion', 'umlaut-er': 'inflexion et -er', en: '-n ou -en',
+  e: 'sans inflexion', 'umlaut-e': 'avec inflexion', er: 'sans inflexion', 'umlaut-er': 'avec inflexion', en: 'jamais d’inflexion',
   s: 'mots d’emprunt', none: 'même forme', umlaut: 'inflexion seule',
 };
 

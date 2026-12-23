@@ -138,7 +138,7 @@ export const gameLabels: Record<PlayedGameId, { label: string; description: stri
   listening: { label: 'Écoute', description: 'Écoutez le mot allemand et choisissez sa traduction parmi quatre.' },
   speed: { label: 'Contre-la-montre', description: 'Vrai ou faux : le mot et la traduction vont-ils ensemble ? Soixante secondes.' },
   genders: { label: 'Genre avancé', description: 'Der, die ou das d’après la terminaison, le dernier mot d’un nom composé ou le sens : la règle après chaque réponse.' },
-  plurals: { label: 'Pluriels', description: 'Rangez chaque nom selon son pluriel : -e, -er, -(e)n, -s, avec ou sans inflexion, ou sans terminaison.' },
+  plurals: { label: 'Pluriels', description: 'Rangez chaque nom d’après son pluriel : -e, -er, -n ou -en, -s, avec ou sans inflexion, ou sans terminaison.' },
   cases: { label: 'Prépositions et cas', description: 'Accusatif, datif ou génitif : rangez les prépositions et les groupes des phrases du cours selon leur cas.' },
   verbs: { label: 'Verbes', description: 'Séparable ou non, parfait avec haben ou sein, fort, faible ou mixte : rangez chaque verbe du cours.' },
 };
