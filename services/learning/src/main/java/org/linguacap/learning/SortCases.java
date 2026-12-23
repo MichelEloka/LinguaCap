@@ -38,8 +38,11 @@ final class SortCases {
     static final String OBJECT = "object";
     static final String PLACE = "place";
     static final String GROUP = "group";
+    /** Cases d'une préposition seule : son cas, ou « mixte » (accusatif ou datif selon la question). */
     static final List<Choice> OPTIONS = List.of(new Choice(ACC, "Accusatif"), new Choice(DAT, "Datif"),
             new Choice(GEN, "Génitif"), new Choice(MIXED, "Mixte : acc. ou dat."));
+    /** Cases d'un groupe, d'une rection ou d'un verbe : le cas employé ici, jamais « mixte ». */
+    static final List<Choice> CASE_OPTIONS = OPTIONS.subList(0, 3);
 
     /** Cas des prépositions (écrite pour LinguaKlar) ; ab, bis et entlang n'y sont pas. */
     static final Map<String, String> TABLE = Map.ofEntries(
@@ -214,7 +217,7 @@ final class SortCases {
         String solution = label.replace(" …", "").replace("…", "").strip() + " + " + abbreviation(grammatical);
         if (label.contains("…") && !label.endsWith("…")) solution = label + " (" + preposition + " + " + abbreviation(grammatical) + ")";
         return new Candidate("r:" + SortGames.lower(label) + "|" + preposition, RECTION, grammatical,
-                Item.sorted(label, null, word.translation(), word.translationEn(), RECTION, preposition, OPTIONS, grammatical,
+                Item.sorted(label, null, word.translation(), word.translationEn(), RECTION, preposition, CASE_OPTIONS, grammatical,
                         solution, explanation, word.example()));
     }
 
@@ -262,7 +265,7 @@ final class SortCases {
             explanation = "%s se construit avec l’accusatif, comme la plupart des verbes qui ont un complément d’objet.".formatted(text);
         }
         return new Candidate("o:" + SortGames.lower(text), OBJECT, grammatical, Item.sorted(text, null, word.translation(),
-                word.translationEn(), OBJECT, null, OPTIONS, grammatical, text + " + " + abbreviation(grammatical), explanation,
+                word.translationEn(), OBJECT, null, CASE_OPTIONS, grammatical, text + " + " + abbreviation(grammatical), explanation,
                 word.example()));
     }
 
@@ -274,7 +277,7 @@ final class SortCases {
                         "stehen, liegen, sitzen, hängen : wo ? → datif.");
         String solution = text + (ACC.equals(grammatical) ? " (wohin?) + Akk." : " (wo?) + Dat.");
         return new Candidate("l:" + SortGames.lower(text), PLACE, grammatical, Item.sorted(text, null, word.translation(),
-                word.translationEn(), PLACE, null, OPTIONS, grammatical, solution, explanation, word.example()));
+                word.translationEn(), PLACE, null, CASE_OPTIONS, grammatical, solution, explanation, word.example()));
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -431,7 +434,7 @@ final class SortCases {
             };
         }
         return new Candidate("c:" + SortGames.lower(label), GROUP, grammatical, Item.sorted(label, null, null, null, GROUP,
-                sentence, OPTIONS, grammatical, label + " (" + abbreviation(grammatical) + ")", SortGames.lines(rule, cue), null));
+                sentence, CASE_OPTIONS, grammatical, label + " (" + abbreviation(grammatical) + ")", SortGames.lines(rule, cue), null));
     }
 
     /** Abréviation allemande du cas (Akk., Dat., Gen.). */

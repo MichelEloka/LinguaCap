@@ -433,12 +433,12 @@ class SortGamesTest {
     @Test
     void laVueNeDonneJamaisLaBonneCase() throws Exception {
         Item item = Item.sorted("auf den Bus", null, null, null, SortCases.GROUP, "Wir warten auf den Bus.",
-                SortCases.OPTIONS, "accusative", "auf den Bus (Akk.)", "auf est une préposition mixte…", null).withId("k1");
+                SortCases.CASE_OPTIONS, "accusative", "auf den Bus (Akk.)", "auf est une préposition mixte…", null).withId("k1");
         JsonNode view = GameStore.JSON.valueToTree(GameRules.view(GameRules.CASES, item));
         assertEquals("auf den Bus", view.path("word").asText());
         assertEquals("Wir warten auf den Bus.", view.path("context").asText());
         assertEquals("group", view.path("kind").asText());
-        assertEquals(4, view.path("options").size());
+        assertEquals(3, view.path("options").size(), "un groupe : le cas employé, jamais « mixte »");
         assertFalse(view.toString().contains("Akk."));
         assertFalse(view.has("correctIds"));
         // Les autres jeux gardent leur forme : ni kind ni context.
