@@ -4,7 +4,7 @@
  *
  * - Compte à rebours de 5 s, puis chacun joue sa manche : les mêmes éléments pour tous (tirage commun du niveau, même
  *   graine), le même départ ; le plateau est celui du jeu seul (Paires cachées, Der/die/das, Phrase en désordre, Relier les
- *   mots, Écrire le mot, Écoute, Contre-la-montre) ;
+ *   mots, Écrire le mot, Écoute, Contre-la-montre, jeux de classement EVO-158) ;
  * - mes réponses partent toutes les 2 s et à chaque réponse (POST …/progress) ; la course se relit chaque seconde : qui
  *   en est où, la justesse de sa dernière réponse, sa série, qui a fini et en combien de temps, le plus rapide ; le
  *   classement bouge (immobile si le système demande moins d'animations) ;
@@ -20,7 +20,8 @@ import { Check, Flame, Hourglass, LogOut, Medal, RotateCcw, Swords, Timer, Troph
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import type { ReviewCard } from '../../integration/cards';
 import {
-  finishRound, gameHref, gameLabels, notifyGamesChanged, type GameAnswer, type GameResult, type GameRound, type RoundGameId,
+  checkedGame, finishRound, gameHref, gameLabels, isSortGame, notifyGamesChanged, type GameAnswer, type GameResult, type GameRound,
+  type RoundGameId,
 } from '../../integration/games';
 import { livePlayPath, remainingText } from '../../integration/live-linguaklar';
 import { clockOffset } from '../../integration/live-quiz-channel';
@@ -33,6 +34,7 @@ import { useFocusMode } from '../exchanges/focus';
 import { Podium, rankText } from '../live-quiz/live-ui';
 import { ArticlesBoard, MemoryBoard, SentenceBoard } from './GamePlayPage';
 import { useTicker } from './GameShell';
+import { SortBoard } from './SortBoard';
 import { RoundScore } from './RoundScore';
 import '../live-quiz/live-quiz.css';
 import './games.css';
@@ -86,7 +88,7 @@ function Race({ token, matchId }: { token: string; matchId: string }) {
       try {
         const open = Boolean(current?.round && current.round.status === 'open' && !done && now === 'race');
         const send = open && (dirty.current || Date.now() - lastSent.current >= RACE_PROGRESS_MS);
-        const next = send && current ? await sendRaceProgress(token, matchId, current.game === 'sentence' ? [] : answers.current)
+        const next = send && current ? await sendRaceProgress(token, matchId, checkedGame(current.game) ? [] : answers.current)
           : await readLiveRace(token, matchId);
         if (send) { dirty.current = false; lastSent.current = Date.now(); }
         if (!stopped) apply(next);
@@ -118,7 +120,7 @@ function Race({ token, matchId }: { token: string; matchId: string }) {
     if (!board || !current || finishing.current) return;
     finishing.current = true;
     setPhase('finishing');
-    const final = current.game === 'sentence' ? [] : list ?? answers.current;
+    const final = checkedGame(current.game) ? [] : list ?? answers.current;
     try {
       const done = await finishRound(token, board.id, { answers: final, durationMs: Math.round(Math.max(0, Date.now() - startedAt)), clientId: newClientId() });
       setResult(done);
@@ -266,6 +268,7 @@ export function RaceBoardFor({ token, game, round, startedAt, deadline, onAnswer
   if (game === 'memory') return <MemoryBoard round={round} startedAt={startedAt} onDone={onDone} onAnswers={onAnswers} />;
   if (game === 'articles') return <ArticlesBoard round={round} startedAt={startedAt} onDone={onDone} onAnswers={onAnswers} />;
   if (game === 'sentence') return <SentenceBoard token={token} round={round} onDone={doneWithout} onChecked={onChecked} />;
+  if (isSortGame(game)) return <SortBoard token={token} round={round} onDone={doneWithout} onChecked={onChecked} />;
   if (isCardGame(game)) return <CardRace game={game} round={round} deadline={deadline} onAnswer={onAnswer} onDone={doneWithAnswers} />;
   return null;
 }

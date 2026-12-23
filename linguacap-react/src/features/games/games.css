@@ -94,6 +94,72 @@
 .gm-solution { margin: 0; text-align: center; color: var(--ink-2); }
 .gm-solution strong { font-family: var(--font-display); color: var(--ink); }
 
+/* Jeux de classement (EVO-158) : l'élément en grand, les cases en larges boutons, puis la règle */
+.gm-sort { gap: var(--s-4); }
+.gm-sort-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); min-width: 0; }
+.gm-sort-count { margin: 0; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.gm-sort-count .muted { font-weight: 400; }
+.gm-sort-card { display: grid; justify-items: center; gap: .4rem; padding: var(--s-5) var(--s-4); border-radius: var(--r-lg); background: var(--surface-2);
+  text-align: center; min-width: 0; }
+.gm-sort-prompt { margin: 0; color: var(--muted); font-size: var(--text-sm); font-weight: 600; letter-spacing: .01em; }
+.gm-sort-word { font-family: var(--font-display); font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; overflow-wrap: anywhere; }
+.gm-sort-context { max-width: 38rem; margin: .2rem 0 0; color: var(--ink-2); font-family: var(--font-display); font-size: 1.05rem; line-height: 1.5;
+  overflow-wrap: anywhere; }
+.gm-sort-context mark { padding: 0 .2rem; border-radius: var(--r-sm); color: var(--brand-700); background: var(--brand-50); font-weight: 700; }
+.gm-sort-translation { color: var(--muted); overflow-wrap: anywhere; }
+.gm-sort-bins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+.gm-sort-bins.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gm-sort-bins.is-4, .gm-sort-bins.is-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gm-sort-bin { position: relative; display: grid; place-content: center; justify-items: center; gap: .15rem; min-width: 0; min-height: 4.2rem;
+  padding: .6rem .75rem; border: 2px solid var(--line-strong); border-radius: var(--r-md); color: var(--ink); background: var(--surface);
+  font-size: 1.05rem; font-weight: 700; text-align: center; cursor: pointer;
+  transition: border-color var(--t-fast) ease, background var(--t-fast) ease, transform var(--t-fast) ease, opacity var(--t-fast) ease; }
+.gm-sort-bin:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-50); }
+.gm-sort-bin:active:not(:disabled) { transform: scale(.98); }
+.gm-sort-bin:focus-visible { outline: none; box-shadow: var(--ring); }
+.gm-sort-bin:disabled { cursor: default; opacity: 1; }
+.gm-sort-bin-label { overflow-wrap: anywhere; }
+.gm-sort-bin small { color: var(--muted); font-size: .75rem; font-weight: 500; }
+.gm-sort-bin kbd { position: absolute; top: .35rem; right: .45rem; padding: 0 .3rem; border-radius: var(--r-sm); color: var(--muted); background: var(--surface-2);
+  font-size: .7rem; font-weight: 600; }
+.gm-sort-bin.is-article { border-color: transparent; color: #fff; font-size: 1.25rem; }
+.gm-sort-bin.is-article.is-der { background: var(--der); }
+.gm-sort-bin.is-article.is-die { background: var(--die); }
+.gm-sort-bin.is-article.is-das { background: var(--das); }
+.gm-sort-bin.is-article:hover:not(:disabled) { border-color: rgb(255 255 255 / 55%); }
+.gm-sort-bin.is-article kbd { color: #fff; background: rgb(255 255 255 / 25%); }
+.gm-sort-mark { position: absolute; top: .35rem; right: .4rem; }
+.gm-sort-bin.is-right { border-color: var(--success); background: var(--success-50); color: var(--ink); }
+.gm-sort-bin.is-right .gm-sort-mark { color: var(--success); }
+.gm-sort-bin.is-wrong { border-color: var(--danger); background: var(--danger-50); color: var(--ink); }
+.gm-sort-bin.is-wrong .gm-sort-mark { color: var(--danger); }
+.gm-sort-bin.is-other { opacity: .45; }
+/* Après la réponse, les articles gardent leur couleur : la bonne case se lit à son contour et à sa coche. */
+.gm-sort-bin.is-article.is-right, .gm-sort-bin.is-article.is-wrong { color: #fff; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--success); }
+.gm-sort-bin.is-article.is-wrong { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--danger); }
+.gm-sort-bin.is-article.is-right.is-der, .gm-sort-bin.is-article.is-wrong.is-der { background: var(--der); }
+.gm-sort-bin.is-article.is-right.is-die, .gm-sort-bin.is-article.is-wrong.is-die { background: var(--die); }
+.gm-sort-bin.is-article.is-right.is-das, .gm-sort-bin.is-article.is-wrong.is-das { background: var(--das); }
+.gm-sort-bin.is-article .gm-sort-mark { color: #fff; }
+.gm-sort-reveal { display: grid; justify-items: center; gap: .55rem; padding: var(--s-4) var(--s-5); border-radius: var(--r-lg); background: var(--surface-2);
+  text-align: center; animation: gm-sort-in 220ms ease-out both; }
+.gm-sort-reveal p { margin: 0; overflow-wrap: anywhere; }
+.gm-sort-reveal.is-right { background: var(--success-50); }
+.gm-sort-reveal.is-wrong { background: var(--danger-50); }
+.gm-sort-reveal.is-timeout { background: var(--warning-50); }
+.gm-sort-verdict { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--text-md); font-weight: 700; }
+.gm-sort-reveal.is-right .gm-sort-verdict svg { color: var(--success); }
+.gm-sort-reveal.is-wrong .gm-sort-verdict svg { color: var(--danger); }
+.gm-sort-reveal.is-timeout .gm-sort-verdict svg { color: var(--warning-700); }
+.gm-sort-solution { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; }
+.gm-sort-rule { display: grid; gap: .3rem; max-width: 38rem; }
+.gm-sort-rule .muted { color: var(--ink-2); font-size: var(--text-sm); }
+.gm-sort-example { max-width: 38rem; color: var(--ink-2); font-size: var(--text-sm); }
+.gm-sort-example > span { color: var(--muted); }
+.gm-sort-example em { font-family: var(--font-display); }
+.gm-sort-reveal .btn { margin-top: .3rem; }
+@keyframes gm-sort-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
 /* Mot mystère */
 .gm-mystery { display: grid; justify-items: center; gap: var(--s-4); }
 .gm-rows { display: grid; gap: .4rem; }
@@ -159,6 +225,18 @@
   .gm-key { min-height: 2.6rem; font-size: .85rem; }
   .gm-token { font-size: .95rem; padding: .3rem .6rem; }
   .gm-articles { gap: var(--s-2); }
+  /* Téléphone : deux cases par ligne (trois pour der, die, das et les cas), assez hautes pour le pouce. */
+  .gm-sort-bins { gap: var(--s-2); }
+  .gm-sort-bins.is-4, .gm-sort-bins.is-8 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gm-sort-bin { min-height: 3.6rem; padding: .5rem .4rem; font-size: .95rem; }
+  .gm-sort-bin kbd { display: none; }
+  .gm-sort-card { padding: var(--s-4) var(--s-3); }
+  .gm-sort-reveal { padding: var(--s-4) var(--s-3); }
+  .gm-sort-reveal .btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-sort-reveal { animation: none; }
+  .gm-sort-bin { transition: none; }
 }
 
 /* Jouer à plusieurs (EVO-154) : sous le départ en solo de chaque jeu */

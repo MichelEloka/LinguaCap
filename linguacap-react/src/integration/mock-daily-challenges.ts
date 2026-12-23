@@ -24,7 +24,7 @@ import {
   drawCount, insertDailyRound, learnerLevel, levelDraw, levelEntries, levelQuizItems, liveRound, poolCounts, previewItemsOf,
   roundClientUsed, seededRandom, voidRound, type DrawLength, type LiveItem,
 } from './mock-games';
-import { gameLabels, type GameRound, type RoundGameId } from './games';
+import { gameLabels, isSortGame, type GameRound, type RoundGameId } from './games';
 import { parisDate, parisToIso } from './live-linguaklar';
 import type {
   DailyAdminChallenge, DailyAdminLevel, DailyAdminOverview, DailyBoardRow, DailyChallenge, DailyDetail, DailyGame, DailyLength,
@@ -55,8 +55,8 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const GRACE = 15_000;
 const RECENT = 7 * DAY;
-const GAMES: DailyGame[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence', 'quiz'];
-const ROUND_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence'];
+const GAMES: DailyGame[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence', 'genders', 'plurals', 'cases', 'verbs', 'quiz'];
+const ROUND_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence', 'genders', 'plurals', 'cases', 'verbs'];
 const FAKES = ['Emma B.', 'Lucas M.', 'Inès K.', 'Hugo P.', 'Zoé R.', 'Nathan D.'];
 const NOT_FOUND = 'Défi introuvable.';
 const CLOSED = 'Ce défi est fermé : retrouvez son classement, un nouveau défi arrive chaque jour à 17 h.';
@@ -351,7 +351,8 @@ function play({ actor, params, body }: Context): GameRound {
 // ---------------------------------------------------------------------------------------------------------------------
 
 function what(game: DailyGame, count: number) {
-  const noun = game === 'quiz' ? 'questions' : game === 'memory' ? 'paires' : game === 'sentence' ? 'phrases' : game === 'articles' ? 'noms' : 'mots';
+  const noun = game === 'quiz' ? 'questions' : game === 'memory' ? 'paires' : game === 'sentence' ? 'phrases'
+    : game === 'articles' || game === 'genders' || game === 'plurals' ? 'noms' : game === 'verbs' ? 'verbes' : game === 'cases' ? 'éléments' : 'mots';
   return `${gameName(game)}, ${count} ${noun}`;
 }
 const link = (id: string) => `/espace/jeux/defi-du-jour?defi=${id}`;
@@ -463,7 +464,8 @@ async function preview({ actor, body, request }: Context): Promise<DailyPreview>
   return { batchId, drafts };
 }
 
-const minimum = (game: DailyGame) => (game === 'speed' || game === 'articles' ? 10 : game === 'sentence' ? 2 : 3);
+/** Éléments à garder au moins dans un défi (DailyRules.minimum ; jeux de classement : SortGames.MIN_KEPT). */
+const minimum = (game: DailyGame) => (game === 'speed' || game === 'articles' ? 10 : game === 'sentence' ? 2 : isSortGame(game) ? 6 : 3);
 function keep(game: DailyGame, items: LiveItem[], removed: string[]) {
   if (!removed.length) return items;
   const kept = items.filter((item) => !removed.includes(game === 'memory' ? item.pair as string : item.id));

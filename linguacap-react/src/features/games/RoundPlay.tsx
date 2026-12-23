@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SkeletonCard } from '../../design/kit';
 import {
-  abandonRound, finishRound, notifyGamesChanged, type GameAnswer, type GameResult, type GameRound, type RoundGameId,
+  abandonRound, checkedGame, finishRound, notifyGamesChanged, type GameAnswer, type GameResult, type GameRound, type RoundGameId,
 } from '../../integration/games';
 import { errorText, newClientId } from '../exchanges/common';
 import { useFocusMode } from '../exchanges/focus';
@@ -34,7 +34,7 @@ export function RoundPlay({ token, round, title, eyebrow, abandonText, onFinishe
     if (finishing.current) return;
     finishing.current = true;
     setPhase('finishing');
-    const final = round.game === 'sentence' || round.game === 'quiz' ? [] : list ?? answers.current;
+    const final = checkedGame(round.game) ? [] : list ?? answers.current;
     try {
       const done = await finishRound(token, round.id, { answers: final, durationMs: Math.round(Math.max(0, Date.now() - startedAt)), clientId: newClientId() });
       notifyGamesChanged();

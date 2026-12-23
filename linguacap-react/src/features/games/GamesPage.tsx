@@ -7,10 +7,15 @@
  * EVO-154 : chaque jeu, sauf le mot mystère du jour, se joue aussi « En direct » (partie rapide du jeu) ; les jeux de
  * cartes ont leur page dans « Jeux » (seul : les cartes du jour, chaque réponse compte comme une révision).
  * EVO-161 : carte du défi LinguaKlar du jour ; EVO-157 : « Tout le niveau » (chaque jeu sur les cours publiés du niveau).
+ * EVO-158 : « Jeux de classement » (Genre avancé, Pluriels, Prépositions et cas, Verbes) ; un jeu que le niveau ne peut pas
+ * fournir (trop peu d'éléments dans ses cours publiés) n'est pas affiché.
  */
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Grid3x3, Headphones, Keyboard, Layers, LayoutGrid, Link2, Medal, Radio, Shuffle, Swords, Timer, Trophy, UsersRound, Zap, type LucideIcon } from 'lucide-react';
+import {
+  Copy, Grid3x3, Headphones, Keyboard, Layers, LayoutGrid, Link2, Medal, Radio, Shuffle, Signpost, Split, Swords, Tags, Timer, Trophy, UsersRound, Zap,
+  type LucideIcon,
+} from 'lucide-react';
 import { LogoMark } from '../../components/Logo';
 import { levelQuizPath, livePlayPath, quickMatchPath } from '../../integration/live-linguaklar';
 import { PageHeading } from '../../components/ui';
@@ -18,7 +23,7 @@ import { Callout, SkeletonCard } from '../../design/kit';
 import { useLive } from '../../integration/live';
 import { errorText } from '../cards/cards-data';
 import {
-  fetchGames, gameHref, gameLabels, gamesChangedEvent, scoreText, type GameId, type GamesOverview, type GameSummary,
+  fetchGames, gameHref, gameLabels, gamesChangedEvent, scoreText, sortGameIds, type GameId, type GamesOverview, type GameSummary,
 } from '../../integration/games';
 import { JoinQuizCard } from '../live-quiz/JoinPage';
 import { DailyChallengeCard, LevelGames } from './DailyChallengeCard';
@@ -26,11 +31,12 @@ import './games.css';
 
 const icons: Record<GameId, LucideIcon> = {
   memory: LayoutGrid, articles: Timer, sentence: Shuffle, mystery: Grid3x3, match: Link2, typing: Keyboard, listening: Headphones, speed: Zap,
+  genders: Tags, plurals: Copy, cases: Signpost, verbs: Split,
 };
 const memoryGames: GameId[] = ['memory', 'articles', 'sentence'];
 const cardGames: GameId[] = ['match', 'typing', 'listening', 'speed'];
 
-function GameCard({ summary }: { summary: GameSummary }) {
+function GameCard({ summary, live = true }: { summary: GameSummary; live?: boolean }) {
   const Icon = icons[summary.game];
   const info = gameLabels[summary.game];
   return (
@@ -52,7 +58,7 @@ function GameCard({ summary }: { summary: GameSummary }) {
           ? <Link className="btn btn-primary btn-sm" to={gameHref(summary.game)} aria-label={`Jouer : ${info.label}`}>Jouer</Link>
           : <p className="gm-card-reason">{summary.reason}</p>}
         {/* En direct : les mots du niveau, pas ceux de l'élève ; possible même sans assez de cartes à soi. */}
-        {summary.game !== 'mystery' && (
+        {summary.game !== 'mystery' && live && (
           <Link className="btn btn-ghost btn-sm" to={livePlayPath({ game: summary.game })} aria-label={`En direct : ${info.label}`}>
             <Radio size={15} aria-hidden="true" /> En direct
           </Link>
@@ -72,6 +78,10 @@ export function GamesPage({ token }: { token: string }) {
   const overview = live.data;
   const byGame = new Map(overview?.games.map((summary) => [summary.game, summary]) ?? []);
   const mystery = overview?.mystery;
+  // EVO-158 : un jeu de classement que les cours publiés du niveau ne peuvent pas fournir n'est pas affiché ; jouable seul
+  // (assez d'éléments dans les cours vus), il reste affiché sans « En direct » si le niveau seul n'en a pas assez.
+  const levelGames: readonly GameId[] = overview?.level?.games ?? [];
+  const sortGames = sortGameIds.filter((game) => byGame.get(game)?.available || levelGames.includes(game));
 
   return (
     <div className="gm-page lc-enter">
@@ -129,6 +139,17 @@ export function GamesPage({ token }: { token: string }) {
             <h2 id="gm-memory-games">Jeux de mémoire</h2>
             <div className="gm-grid">{memoryGames.map((game) => byGame.get(game) && <GameCard key={game} summary={byGame.get(game) as GameSummary} />)}</div>
           </section>
+          {sortGames.length > 0 && (
+            <section className="gm-section" aria-labelledby="gm-sort-games">
+              <h2 id="gm-sort-games">Jeux de classement</h2>
+              <p className="gm-muted">Rangez chaque mot de vos cours dans la bonne case : genre, pluriel, cas ou type de verbe. La règle s’affiche après chaque réponse.</p>
+              <div className="gm-grid">
+                {sortGames.map((game) => byGame.get(game) && (
+                  <GameCard key={game} summary={byGame.get(game) as GameSummary} live={levelGames.includes(game)} />
+                ))}
+              </div>
+            </section>
+          )}
           <section className="gm-section" aria-labelledby="gm-card-games">
             <h2 id="gm-card-games"><Layers size={18} aria-hidden="true" /> Avec vos cartes du jour</h2>
             <p className="gm-muted">Seul, vous jouez avec vos cartes du jour : chaque réponse compte comme une révision. En direct, tout le monde joue avec les mêmes mots du niveau.</p>

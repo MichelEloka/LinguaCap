@@ -4,21 +4,28 @@
  *
  * Le serveur recalcule toujours le score : l'interface n'envoie que ses réponses (jamais un score). Routes :
  * - Apprentissage : GET /learning/games, POST /learning/games/{game}/rounds, POST /learning/games/rounds/{id}/answers
- *   (Phrase en désordre), …/finish, …/abandon, GET /learning/games/history, GET /learning/games/mystery/today,
+ *   (Phrase en désordre, quiz d'un défi, jeux de classement d'EVO-158), …/finish, …/abandon, GET /learning/games/history,
+ *   GET /learning/games/mystery/today,
  *   POST /learning/games/mystery/guesses, défis /learning/challenges… ;
  * - Suivi : GET /schools/{id}/leaderboards, GET /classes/{id}/leaderboards, GET /games/scopes.
  * Ce module ne contient que des types, des libellés et de petites aides d'appel.
  */
 import { requestApi } from './api';
 
-export type GameId = 'match' | 'typing' | 'listening' | 'speed' | 'memory' | 'articles' | 'sentence' | 'mystery';
+/** EVO-158 : jeux de classement (Genre avancé, Pluriels, Prépositions et cas, Verbes). */
+export type SortGameId = 'genders' | 'plurals' | 'cases' | 'verbs';
+export type GameId = 'match' | 'typing' | 'listening' | 'speed' | 'memory' | 'articles' | 'sentence' | 'mystery' | SortGameId;
 export type RoundGameId = Exclude<GameId, 'mystery'>;
 /** EVO-161 : jeu d'une manche, quiz court d'un défi LinguaKlar compris (jamais une manche seule ni un record). */
 export type PlayedGameId = GameId | 'quiz';
 export type GamePeriod = 'week' | 'all' | 'day';
-export const gameIds: readonly GameId[] = ['memory', 'articles', 'sentence', 'mystery', 'match', 'typing', 'listening', 'speed'];
+export const sortGameIds: readonly SortGameId[] = ['genders', 'plurals', 'cases', 'verbs'];
+export const isSortGame = (game: string | null | undefined): game is SortGameId => sortGameIds.includes(game as SortGameId);
+export const gameIds: readonly GameId[] = ['memory', 'articles', 'sentence', 'mystery', 'match', 'typing', 'listening', 'speed', ...sortGameIds];
 /** Jeux de cartes (EVO-154 : dans « Jeux ») : les cartes du jour en solo, les mots du niveau en direct. */
 export const cardGameIds: readonly RoundGameId[] = ['match', 'typing', 'listening', 'speed'];
+/** Jeux vérifiés élément par élément au fil de la partie : la fin n'envoie aucune réponse. */
+export const checkedGame = (game: PlayedGameId) => game === 'sentence' || game === 'quiz' || isSortGame(game);
 
 export interface GameBest { score: number; at: string }
 export interface GameSummary { game: GameId; available: boolean; reason: string | null; best: GameBest | null; weekBest: GameBest | null; todayPlayed: number }
@@ -40,6 +47,13 @@ export interface GameItem {
   lang: 'de' | 'fr' | null; pair: string | null; tokens: GameToken[] | null;
   /** EVO-161 : réponses proposées d'une question du quiz d'un défi (l'énoncé est `word`), sans le corrigé. */
   options?: QuizChoice[] | null;
+  /**
+   * EVO-158, jeux de classement : cases dans `options` ; `kind`, type de question (Prépositions et cas : preposition,
+   * rection, object, place, group ; Verbes : separable, auxiliary, strength) ; `context`, indice (phrase du cours d'un
+   * groupe, préposition d'une rection). Absents pour les autres jeux.
+   */
+  kind?: string | null;
+  context?: string | null;
 }
 export interface QuizChoice { id: string; label: string }
 export interface GameRules {
@@ -65,8 +79,11 @@ export interface GameResult {
 }
 export interface SentenceCheck {
   correct: boolean; attemptsLeft: number; solution: string | null;
-  /** EVO-161 : bonne réponse et explication d'une question du quiz d'un défi. */
-  correctIds?: string[] | null; explanation?: string | null;
+  /**
+   * EVO-161 : bonne réponse et explication d'une question du quiz d'un défi. EVO-158 : bonne case, forme juste
+   * (`solution` : « die Häuser », « mit + Dat. »), règle en lignes séparées par « \n », phrase du cours (`example`).
+   */
+  correctIds?: string[] | null; explanation?: string | null; example?: string | null;
 }
 export interface PlayedRound {
   id: string; game: GameId; score: number | null; maxScore: number | null; correct: number | null; total: number | null;
@@ -120,6 +137,10 @@ export const gameLabels: Record<PlayedGameId, { label: string; description: stri
   typing: { label: 'Écrire le mot', description: 'Lisez la traduction et écrivez le mot allemand, avec son article pour un nom.' },
   listening: { label: 'Écoute', description: 'Écoutez le mot allemand et choisissez sa traduction parmi quatre.' },
   speed: { label: 'Contre-la-montre', description: 'Vrai ou faux : le mot et la traduction vont-ils ensemble ? Soixante secondes.' },
+  genders: { label: 'Genre avancé', description: 'Der, die ou das d’après la terminaison, le dernier mot d’un nom composé ou le sens : la règle après chaque réponse.' },
+  plurals: { label: 'Pluriels', description: 'Rangez chaque nom selon son pluriel : -e, -er, -(e)n, -s, avec ou sans inflexion, ou sans terminaison.' },
+  cases: { label: 'Prépositions et cas', description: 'Accusatif, datif ou génitif : rangez les prépositions et les groupes des phrases du cours selon leur cas.' },
+  verbs: { label: 'Verbes', description: 'Séparable ou non, parfait avec haben ou sein, fort, faible ou mixte : rangez chaque verbe du cours.' },
 };
 
 export const periodLabels: Record<GamePeriod, string> = { week: 'Cette semaine', all: 'Depuis toujours', day: 'Aujourd’hui' };
@@ -136,6 +157,7 @@ export const gamesHref = '/espace/jeux';
 export const gameSlugs: Record<GameId, string> = {
   memory: 'paires', articles: 'der-die-das', sentence: 'phrase', mystery: 'mot-mystere',
   match: 'relier', typing: 'ecrire', listening: 'ecoute', speed: 'contre-la-montre',
+  genders: 'genre-avance', plurals: 'pluriels', cases: 'prepositions-et-cas', verbs: 'verbes',
 };
 /** Clé d'un jeu de cartes dans « Mes cartes » et ses séances (la clé « pairs » désigne Relier les mots). */
 export const cardGameKeys: Record<'match' | 'typing' | 'listening' | 'speed', 'pairs' | 'typing' | 'listening' | 'speed'> = {
@@ -166,7 +188,10 @@ export const abandonRound = (token: string, roundId: string) =>
   requestApi<void>(`/learning/games/rounds/${encodeURIComponent(roundId)}/abandon`, token, { method: 'POST', body: {} });
 export const checkSentence = (token: string, roundId: string, itemId: string, order: string[]) =>
   requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, order } });
-/** Réponse à une question du quiz d'un défi (EVO-161) ; `choice` null : temps écoulé. Une seule réponse par question. */
+/**
+ * Réponse à une question du quiz d'un défi (EVO-161) ou case choisie d'un jeu de classement (EVO-158) ; `choice` null :
+ * temps écoulé. Une seule réponse par élément.
+ */
 export const answerQuiz = (token: string, roundId: string, itemId: string, choice: string | null) =>
   requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, choice } });
 /** Page d'un jeu sur tout le niveau (EVO-157) : `/espace/jeux/niveau/<jeu>`. */

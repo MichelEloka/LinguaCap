@@ -24,7 +24,8 @@ import { LengthChoice } from '../live-quiz/LivePulse';
 // Ouvert aussi hors des pages des jeux (profil d'un camarade, partie rapide) : ses styles viennent avec lui.
 import './games.css';
 
-const ROUND_GAMES: RoundGameId[] = ['memory', 'articles', 'sentence', 'match', 'typing', 'listening', 'speed'];
+const ROUND_GAMES: RoundGameId[] = ['memory', 'articles', 'sentence', 'match', 'typing', 'listening', 'speed', 'genders', 'plurals', 'cases',
+  'verbs'];
 /** Jeux qui se jouent en direct contre un camarade (EVO-154) : tous, sauf le mot mystère du jour (même mot pour tous). */
 export const LIVE_GAMES: DialogGame[] = ['quiz', ...ROUND_GAMES];
 const DAYS = Array.from({ length: 14 }, (_, index) => index + 1);

@@ -28,6 +28,10 @@ const levelContent: Record<RoundGameId, string> = {
   typing: 'Dix mots du niveau à écrire en allemand.',
   listening: 'Dix mots du niveau à reconnaître à l’oreille.',
   speed: 'Soixante secondes : vrai ou faux sur trente mots du niveau.',
+  genders: 'Douze noms du niveau à ranger selon leur article, avec la règle après chaque réponse.',
+  plurals: 'Douze noms du niveau à ranger selon la formation de leur pluriel.',
+  cases: 'Douze prépositions, verbes ou groupes des phrases du niveau à ranger selon leur cas.',
+  verbs: 'Douze verbes du niveau : séparables ou non, parfait avec haben ou sein, forts, faibles ou mixtes.',
 };
 
 export function LevelGamePage({ token }: { token: string }) {

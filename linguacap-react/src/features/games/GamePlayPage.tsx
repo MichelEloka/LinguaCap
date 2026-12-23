@@ -7,12 +7,13 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { Check, LayoutGrid, Play, RotateCcw, Shuffle, Timer, X } from 'lucide-react';
+import { Check, Copy, LayoutGrid, Play, RotateCcw, Shuffle, Signpost, Split, Tags, Timer, X } from 'lucide-react';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import { newClientId } from '../exchanges/common';
 import { errorText } from '../cards/cards-data';
 import {
-  abandonRound, cardGameIds, checkSentence, finishRound, gameLabels, notifyGamesChanged, slugGame, startRound, type GameAnswer, type GameId,
+  abandonRound, cardGameIds, checkSentence, finishRound, gameLabels, isSortGame, notifyGamesChanged, slugGame, sortGameIds, startRound,
+  type GameAnswer, type GameId, type SortGameId,
   type GameItem, type GameResult, type GameRound,
 } from '../../integration/games';
 import { CardGamePage, type CardRoundGame } from './CardGamePage';
@@ -20,11 +21,13 @@ import { OtherModes } from './GameModes';
 import { GameOver } from './GameOver';
 import { GameShell, useRoundClock, useTicker } from './GameShell';
 import { MysteryGame } from './MysteryGame';
+import { RoundCorrections } from './RoundCorrections';
+import { SortBoard } from './SortBoard';
 import { useFocusMode } from '../exchanges/focus';
 import './games.css';
 
-type RoundGame = 'memory' | 'articles' | 'sentence';
-const roundGames: readonly GameId[] = ['memory', 'articles', 'sentence'];
+type RoundGame = 'memory' | 'articles' | 'sentence' | SortGameId;
+const roundGames: readonly GameId[] = ['memory', 'articles', 'sentence', ...sortGameIds];
 
 export function GamePlayPage({ token }: { token: string }) {
   const { slug } = useParams();
@@ -41,6 +44,10 @@ const intro: Record<RoundGame, { icon: typeof Timer; text: string; keys: string 
   memory: { icon: LayoutGrid, text: 'Douze cartes retournées : trouvez les six paires mot allemand et traduction. Chaque paire vaut 100 points ; un coup manqué en retire 10, et chaque tranche de deux secondes 1.', keys: 'Clavier : Tab pour aller de carte en carte, Entrée pour la retourner.' },
   articles: { icon: Timer, text: 'Soixante secondes : donnez le bon article à chaque nom. +10 par bonne réponse, −5 par erreur. Les corrections s’affichent à la fin.', keys: 'Clavier : 1 pour der, 2 pour die, 3 pour das.' },
   sentence: { icon: Shuffle, text: 'Remettez les mots dans l’ordre pour retrouver la phrase. Deux essais par phrase : 20 points au premier, 10 au second.', keys: 'Clavier : Tab pour choisir un mot, Entrée pour le placer ou le retirer.' },
+  genders: { icon: Tags, text: 'Les noms de vos cours, un à un : donnez leur article en 12 secondes, d’après leur terminaison, leur dernier mot ou leur sens. +10 par bonne réponse, −5 par erreur. La règle s’affiche après chaque réponse.', keys: 'Clavier : 1 pour der, 2 pour die, 3 pour das ; Entrée pour le nom suivant.' },
+  plurals: { icon: Copy, text: 'Les noms de vos cours, un à un : rangez chacun selon la formation de son pluriel, en 15 secondes. +10 par bonne case. La forme juste et la règle s’affichent après chaque réponse.', keys: 'Clavier : 1 à 8 pour choisir la case ; Entrée pour le nom suivant.' },
+  cases: { icon: Signpost, text: 'Prépositions, verbes et groupes des phrases de vos cours : rangez chacun selon son cas, en 15 secondes. +10 par bonne case. La règle s’affiche après chaque réponse.', keys: 'Clavier : 1 à 4 pour choisir la case ; Entrée pour l’élément suivant.' },
+  verbs: { icon: Split, text: 'Les verbes de vos cours, un à un : séparable ou non, parfait avec haben ou sein, fort, faible ou mixte, en 15 secondes. +10 par bonne case. Les formes et la règle s’affichent après chaque réponse.', keys: 'Clavier : 1 à 3 pour choisir la case ; Entrée pour le verbe suivant.' },
 };
 
 function RoundRunner({ token, game, challengeId }: { token: string; game: RoundGame; challengeId: string | null }) {
@@ -93,7 +100,7 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
   }
 
   if (phase === 'over' && result) {
-    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }} details={<Corrections game={game} round={round} result={result} />} />;
+    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }} details={isSortGame(game) ? <RoundCorrections round={round} result={result} /> : <Corrections game={game} round={round} result={result} />} />;
   }
   if ((phase === 'playing' || phase === 'finishing') && round) {
     return (
@@ -101,6 +108,7 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
         {phase === 'finishing' ? <SkeletonCard lines={3} label="Calcul de votre score…" />
           : game === 'memory' ? <MemoryBoard round={round} startedAt={clock.startedAt} onDone={finish} />
           : game === 'articles' ? <ArticlesBoard round={round} startedAt={clock.startedAt} onDone={finish} />
+          : isSortGame(game) ? <SortBoard token={token} round={round} onDone={() => void finish([])} />
           : <SentenceBoard token={token} round={round} onDone={() => void finish([])} />}
       </GameShell>
     );
