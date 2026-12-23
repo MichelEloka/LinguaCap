@@ -526,7 +526,7 @@ final class GameRules {
      * vérifiées au fil du jeu ({@code answers.attempts.<itemId>} : une réponse { correct, atMs }) : 10 points par bonne
      * réponse, l'erreur au barème du jeu (Genre avancé : −5 ; un élément sans réponse ne retire rien), 0 au moins ; trop
      * rapide : moins de 250 ms entre deux réponses. La correction d'un élément manqué donne la bonne réponse (jeux de
-     * classement : la forme juste).
+     * classement : la forme juste, avec la bonne case pour les pluriels et les verbes, SortGames.expected).
      */
     static Outcome choiceOutcome(String game, List<Item> items, JsonNode answers, Long declaredMs, long elapsedMs) {
         Set<String> flags = new LinkedHashSet<>();
@@ -547,7 +547,7 @@ final class GameRules {
                 if (!right) wrong++;
             }
             if (right) correct++;
-            details.add(new Detail(item.id(), right, right ? null : SortGames.is(game) ? item.sentence() : quizExpected(item)));
+            details.add(new Detail(item.id(), right, right ? null : SortGames.is(game) ? SortGames.expected(game, item) : quizExpected(item)));
         }
         instants.sort(Long::compare);
         tooFast(instants, flags);

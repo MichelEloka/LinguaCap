@@ -344,6 +344,15 @@ final class SortGames {
         return null;
     }
 
+    /**
+     * Correction d'un élément manqué, à la fin de la partie : la forme juste (« die Zeitung », « mit + Dat. »), précédée
+     * de la bonne case quand la forme ne la dit pas (pluriels et verbes : « ¨-er · die Häuser », « Inséparable · bezahlen »).
+     */
+    static String expected(String game, Item item) {
+        String label = PLURALS.equals(game) || VERBS.equals(game) ? answerLabel(item) : "";
+        return label.isEmpty() || item.sentence() == null ? item.sentence() : label + " · " + item.sentence();
+    }
+
     /** Libellé de la bonne case d'un élément (« Datif », « ¨-e », « Séparable »…), ou une chaîne vide. */
     static String answerLabel(Item item) {
         if (item.options() == null || item.correctIds() == null || item.correctIds().isEmpty()) return "";

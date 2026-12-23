@@ -395,6 +395,13 @@ class SortGamesTest {
         assertEquals("das Mädchen", genders.details().get(1).expected());
         GameRules.Outcome plurals = GameRules.choiceOutcome(GameRules.PLURALS, items, answers, 9000L, 9000);
         assertEquals(10, plurals.score(), "pas de point retiré hors Genre avancé");
+        Item houses = Item.sorted("Haus", "das", "la maison", null, null, null, SortPlurals.OPTIONS, SortPlurals.UMLAUT_ER,
+                "die Häuser", "…", null);
+        assertEquals("¨-er · die Häuser", SortGames.expected(GameRules.PLURALS, houses), "la bonne case, puis la forme");
+        Item pay = Item.sorted("bezahlen", null, "payer", null, SortVerbs.SEPARABLE, null, SortVerbs.SEPARABLE_OPTIONS,
+                SortVerbs.NO, "bezahlen", "…", null);
+        assertEquals("Inséparable · bezahlen", SortGames.expected(GameRules.VERBS, pay));
+        assertEquals("die Zeitung", SortGames.expected(GameRules.GENDERS, items.get(0)), "le genre se lit dans la forme");
         GameRules.RulesView rules = GameRules.rules(GameRules.GENDERS, 12);
         assertEquals(120, rules.maxScore());
         assertEquals(-5, rules.perWrong());
