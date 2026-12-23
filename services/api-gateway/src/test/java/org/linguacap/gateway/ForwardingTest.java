@@ -953,6 +953,35 @@ class ForwardingTest {
         authorized().when().get("/api/v1/internal/learning/daily-challenges/scheduled").then().statusCode(404);
     }
 
+    /**
+     * EVO-158 : les jeux de classement s'ouvrent par les routes des jeux à manche (jeton relayé comme pour les autres),
+     * et leur historique et leurs classements passent les filtres du jeu.
+     */
+    @Test
+    void lesJeuxDeClassementSontRelayesCommeLesAutresJeux() {
+        for (String game : new String[] {"genders", "plurals", "cases", "verbs"}) {
+            String rounds = "/learning/games/" + game + "/rounds";
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + rounds).then().statusCode(200);
+            assertEquals("Bearer " + TOKEN, Stub.HEADERS.get("/v1" + rounds).get("authorization"), rounds);
+            Map<String, String> relayed = Map.of(
+                    "/learning/games/history?game=" + game, "/v1/learning/games/history",
+                    "/schools/" + SCHOOL_ID + "/leaderboards?game=" + game + "&period=week", "/v1/schools/" + SCHOOL_ID + "/leaderboards",
+                    "/classes/" + RESOURCE_ID + "/leaderboards?game=" + game + "&period=all", "/v1/classes/" + RESOURCE_ID + "/leaderboards");
+            relayed.forEach((url, path) -> {
+                Stub.HEADERS.clear();
+                authorized().when().get("/api/v1" + url).then().statusCode(200);
+                assertEquals(Set.of(url.substring(url.indexOf('?') + 1).split("&")),
+                        Set.of(Stub.HEADERS.get(path).get(":query").split("&")), url);
+                assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
+            });
+        }
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/learning/games/genre/rounds").then().statusCode(404);
+        Stub.HEADERS.clear();
+        authorized().urlEncodingEnabled(false).when().get("/api/v1/learning/games/history?game=gender").then().statusCode(400);
+        nothingRelayed("/learning/games/history?game=gender");
+    }
+
     /** EVO-137 : rencontres en ligne relayées à Apprentissage, sans jeton ; seul learnerId (UUID) suit la lecture. */
     @Test
     void lesRencontresEnLigneSontRelayeesAApprentissage() {
