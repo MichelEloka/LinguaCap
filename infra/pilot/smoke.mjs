@@ -7278,6 +7278,33 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   const kimBest = memoryResult.score;
   assert.deepEqual(await post(`/learning/games/rounds/${memory.id}/finish`, kim.token, { answers: [], durationMs: 0 }), memoryResult,
     'Fin rejouée : même résultat');
+  // EVO-147 : coups au résultat ; tailles possibles à l'accueil ; 8 paires (16 cartes) notées sur 600 comme six paires ;
+  // coup de pouce après trois coups manqués d'affilée (−20) ; pairs refusé pour un autre jeu ou une autre taille.
+  assert.deepEqual([memoryResult.moves, memoryResult.hints ?? 0], [7, 0], 'Paires : 7 coups, sans coup de pouce');
+  const memorySizes = (await api('/learning/games', kim.token)).games.find((game) => game.game === 'memory').pairs;
+  assert.ok(Array.isArray(memorySizes) && memorySizes.includes(6), 'Tailles de Paires cachées possibles');
+  await post('/learning/games/articles/rounds', kim.token, { clientId: randomUUID(), pairs: 8 }, 400);
+  await post('/learning/games/memory/rounds', kim.token, { clientId: randomUUID(), pairs: 7 }, 400);
+  if (memorySizes.includes(8)) {
+    memoryStart = Date.now();
+    const eight = await start(kim, 'memory', { pairs: 8 });
+    assert.deepEqual([eight.items.length, eight.rules.maxScore], [16, 600], 'Paires cachées à 8 paires : 16 cartes, sur 600');
+    const byPair = new Map();
+    for (const tile of eight.items) byPair.set(tile.pair, [...(byPair.get(tile.pair) ?? []), tile.id]);
+    const tiles = [...byPair.values()];
+    // Un coup de pouce trop tôt (ignoré), trois coups manqués, un coup de pouce, puis chaque paire.
+    const moves = ['hint', [tiles[0][0], tiles[1][0]], [tiles[2][0], tiles[3][0]], [tiles[4][0], tiles[5][0]], 'hint', ...tiles];
+    let at = 0;
+    const answers = moves.flatMap((move) => (move === 'hint' ? [{ itemId: 'hint', answer: null, atMs: (at += 600) }]
+      : move.map((itemId) => ({ itemId, answer: null, atMs: (at += 300) }))));
+    const eightResult = await finish(kim, eight, answers, memoryStart);
+    assert.deepEqual([eightResult.correct, eightResult.total, eightResult.moves, eightResult.hints, eightResult.maxScore],
+      [8, 8, 11, 1, 600], 'Huit paires en 11 coups, un coup de pouce compté');
+    assert.equal(eightResult.score, Math.floor(Math.max(0, 800 - 30 - 20 - Math.floor(eightResult.durationMs / 2_000)) * 6 / 8),
+      'Score ramené à six paires');
+  } else {
+    await post('/learning/games/memory/rounds', kim.token, { clientId: randomUUID(), pairs: 8 }, 409);
+  }
   // Trop rapide : coups à 10 ms d'écart ; résultat gardé, hors record.
   memoryStart = Date.now();
   const hasty = await start(kim, 'memory');
