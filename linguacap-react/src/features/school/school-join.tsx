@@ -8,6 +8,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Hourglass, KeyRound, MailPlus, Plus, Search, Send, X } from 'lucide-react';
 import { Card, Callout, useToast } from '../../design/kit';
+import { FormActions, SubmitButton, TextAreaField, TextField } from '../../design/kit-form';
 import { useLive } from '../../integration/live';
 import {
   acceptSchoolInvitation, cancelSchoolRequest, createSchool, declineSchoolInvitation, fetchMySchoolInvitations, joinWithCode, normalizeInviteCode,
@@ -66,9 +67,8 @@ function SchoolSearch({ token, teacher, onDone }: { token: string; teacher: bool
   return (
     <Card title="Rejoindre une école" icon={<Search size={18} />}
       description="Cherchez votre école par son nom, puis envoyez votre demande : un professeur de l’école l’accepte ou la refuse.">
-      <label>Nom de l’école
-        <input type="search" value={query} maxLength={80} placeholder="Par exemple : École des Tilleuls" onChange={(event) => setQuery(event.target.value)} />
-      </label>
+      <TextField label="Nom de l’école" type="search" value={query} maxLength={80} placeholder="Par exemple : École des Tilleuls"
+        icon={<Search size={17} />} hint="Deux lettres au moins." onChange={(event) => setQuery(event.target.value)} />
       {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
       {results && !results.length && <p className="sc-hint" role="status">Aucune école ne correspond à cette recherche.</p>}
       {results && results.length > 0 && (
@@ -133,19 +133,14 @@ function CreateSchool({ token, onDone }: { token: string; onDone: Done }) {
     <Card title="Créer une école" icon={<Plus size={18} />}
       description="Vous en devenez le principal : vous invitez des professeurs et des élèves, choisissez la couleur et le logo, et réglez la vie de l’école.">
       <form className="sc-form" onSubmit={submit}>
-        <label>Nom de l’école
-          <input value={name} required minLength={3} maxLength={80} autoComplete="organization" placeholder="Par exemple : École des Tilleuls"
-            onChange={(event) => setName(event.target.value)} />
-        </label>
-        <label>Présentation (facultatif)
-          <textarea value={description} maxLength={1000} rows={4} placeholder="Ce qui fait votre école : public, niveaux, façon de travailler."
-            onChange={(event) => setDescription(event.target.value)} />
-        </label>
-        <span className="sc-count" aria-hidden="true">{`${[...description].length} / 1000`}</span>
+        <TextField label="Nom de l’école" value={name} required minLength={3} maxLength={80} autoComplete="organization"
+          placeholder="Par exemple : École des Tilleuls" onChange={(event) => setName(event.target.value)} />
+        <TextAreaField label="Présentation" optional value={description} maxLength={1000} rows={4} showCount
+          placeholder="Ce qui fait votre école : public, niveaux, façon de travailler." onChange={(event) => setDescription(event.target.value)} />
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
-        <div className="sc-row">
+        <FormActions align="start">
           <button type="submit" className="btn btn-primary"><Plus size={17} aria-hidden="true" /> Créer l’école</button>
-        </div>
+        </FormActions>
       </form>
       {confirming && <CreateConfirm token={token} name={name} description={description} onClose={() => setConfirming(false)} onDone={onDone} />}
     </Card>
@@ -180,14 +175,13 @@ function JoinByCode({ token, onDone }: { token: string; onDone: Done }) {
     <Card title="J’ai un code d’invitation" icon={<KeyRound size={18} />}
       description="Votre école vous a donné un code : saisissez-le pour la rejoindre tout de suite.">
       <form className="sc-form" onSubmit={(event) => void submit(event)}>
-        <label>Code d’invitation
-          <input value={code} maxLength={20} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="ABCD-2345"
-            onChange={(event) => setCode(event.target.value)} />
-        </label>
+        <TextField label="Code d’invitation" value={code} maxLength={20} autoCapitalize="characters" autoComplete="off" spellCheck={false}
+          placeholder="ABCD-2345" inputClassName="sc-code-input" hint="8 lettres et chiffres ; tirets et espaces ne comptent pas."
+          onChange={(event) => setCode(event.target.value)} />
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
-        <div className="sc-row">
-          <button type="submit" className="btn btn-primary" disabled={busy}><KeyRound size={17} aria-hidden="true" /> {busy ? 'Vérification…' : 'Rejoindre l’école'}</button>
-        </div>
+        <FormActions align="start">
+          <SubmitButton busy={busy} busyLabel="Vérification…" icon={<KeyRound size={17} aria-hidden="true" />}>Rejoindre l’école</SubmitButton>
+        </FormActions>
       </form>
     </Card>
   );

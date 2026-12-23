@@ -102,7 +102,7 @@ test('principal : membres et référents, demandes acceptées ou refusées, rég
   await expect(requests.getByText('Bonjour, je prépare le Goethe A2')).toBeVisible();
   await page.getByRole('button', { name: 'Accepter la demande de Mehdi Haddad' }).click();
   const accept = page.getByRole('dialog', { name: 'Accepter la demande' });
-  await accept.getByLabel('Message (facultatif)').fill('Bienvenue Mehdi !');
+  await accept.getByLabel(/^Message/).fill('Bienvenue Mehdi !');
   await accept.getByRole('button', { name: 'Accepter' }).click();
   await expect(page.getByText('Demande acceptée.')).toBeVisible();
   await page.getByRole('button', { name: 'Refuser la demande de Thomas Roux' }).click();
@@ -164,7 +164,7 @@ test('professeur : fil modéré et classement en lecture ; transmission du rôle
   await page.getByLabel('Nom de l’école').nth(1).fill('Tilleuls');
   await expect(page.getByRole('list', { name: 'Écoles trouvées' }).getByText('École des Tilleuls')).toBeVisible();
   await page.getByLabel('Nom de l’école').first().fill('École du Rhin');
-  await page.getByLabel('Présentation (facultatif)').fill('Cours du soir à Strasbourg.');
+  await page.getByLabel(/^Présentation/).fill('Cours du soir à Strasbourg.');
   await page.getByRole('button', { name: 'Créer l’école' }).click();
   // Avertissement (EVO-103) : ses élèves la suivent ; création confirmée explicitement.
   await page.getByRole('dialog', { name: 'Créer l’école' }).getByRole('button', { name: 'Confirmer la création' }).click();
@@ -179,7 +179,7 @@ test('élève sans école : code d’invitation, puis demande retirée ; la coul
   await page.getByLabel('Nom de l’école').fill('tilleul');
   await page.getByRole('list', { name: 'Écoles trouvées' }).getByRole('button', { name: 'Demander à rejoindre' }).click();
   const ask = page.getByRole('dialog', { name: 'Rejoindre École des Tilleuls' });
-  await ask.getByLabel('Message (facultatif)').fill('Bonjour, je suis en A2.');
+  await ask.getByLabel(/^Message/).fill('Bonjour, je suis en A2.');
   await ask.getByRole('button', { name: 'Envoyer la demande' }).click();
   await expect(page.getByRole('heading', { name: 'Demande en attente' })).toBeVisible();
   await expect(page.getByText('Bonjour, je suis en A2.')).toBeVisible();
@@ -312,7 +312,7 @@ test('invitation d’un élève dans l’école ; logo dans la barre du haut sur
   await page.goto('/espace/invitations?as=professeur&reset=1');
   await page.getByRole('button', { name: 'Inviter un élève' }).click();
   const invite = page.getByRole('dialog', { name: 'Inviter un élève' });
-  await expect(invite.getByRole('checkbox', { name: /Ajouter à mon école/ })).toBeChecked();
+  await expect(invite.getByRole('switch', { name: /Ajouter à mon école/ })).toBeChecked();
   await expect(invite.getByText('L’élève entrera dans École des Tilleuls à l’activation de son compte')).toBeVisible();
 
   // Logo posé par le principal, vu par une élève sur téléphone, sans débordement.

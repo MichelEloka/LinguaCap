@@ -16,6 +16,9 @@
 .mt-service-icon { display: inline-grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: var(--r-sm);
   color: var(--brand-700); background: var(--brand-50); border: 1px solid var(--brand-100); }
 .mt-join { white-space: nowrap; }
+/* Lien des rencontres suivantes : bouton-icône à filet, comme la pagination de l'accueil (.pp-pager). */
+.mt-join.is-quiet { color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
+.mt-join.is-quiet:hover { color: var(--ink); border-color: var(--line-strong); }
 
 /* Invitation, proposition et bandeau de l'accueil. */
 .mt-invite, .mt-banner, .mt-offer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .85rem 1.25rem;
@@ -117,6 +120,9 @@
   .mt-invite-actions > *, .mt-banner-actions > *, .mt-banner-action { flex: 1 1 auto; }
   .mt-item { grid-template-columns: auto minmax(0, 1fr); padding: .8rem 1rem; }
   .mt-item-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  /* Rencontres suivantes : le bouton-icône reste à droite de la ligne plutôt que seul sur une ligne de plus. */
+  .mt-item:has(> .mt-item-actions .mt-join.is-quiet) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .mt-item:has(> .mt-item-actions .mt-join.is-quiet) > .mt-item-actions { grid-column: auto; }
   .mt-list.is-compact .mt-item { padding: .6rem 0; }
   .mt-time { min-width: 0; }
   .mt-days { padding: .25rem 1rem 1rem; }

@@ -193,13 +193,13 @@ test('comptes sans « Tests », mention et case des invitations d’un testeur',
   await expect(navigation(page).getByRole('link', { name: /^Tests/ })).toBeVisible(FIRST_LOAD);
   await page.getByRole('button', { name: 'Inviter un utilisateur' }).click();
   await expect(page.getByRole('dialog', { name: 'Inviter un utilisateur' })).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: /Compte de test/ })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: /Compte de test/ })).toHaveCount(0);
 
   // Administration testeuse : case cochée par défaut ; l'invitation porte la marque « Compte de test ».
   await page.goto('/espace/invitations?as=admin-testeur');
   await page.getByRole('button', { name: 'Inviter un utilisateur' }).click(FIRST_LOAD);
   const dialog = page.getByRole('dialog', { name: 'Inviter un utilisateur' });
-  await expect(dialog.getByRole('checkbox', { name: /Compte de test/ })).toBeChecked();
+  await expect(dialog.getByRole('switch', { name: /Compte de test/ })).toBeChecked();
   await dialog.getByLabel('Nom complet').fill('Bastien Roy');
   await dialog.getByLabel('Adresse e-mail').fill('bastien.roy@exemple.fr');
   await dialog.getByRole('radio', { name: 'Non, 15 ans ou plus' }).check();

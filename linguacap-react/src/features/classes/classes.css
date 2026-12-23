@@ -8,6 +8,9 @@
 .cl-page > .page-heading { margin-bottom: 0; }
 .cl-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
 .cl-hint { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+/* « Afficher les classes archivées » : interrupteur du kit, au fil du texte plutôt qu'étiré sur toute la largeur. */
+.kit-switch.cl-archived { display: inline-flex; justify-self: start; justify-content: flex-start; gap: .75rem; }
+.kit-switch.cl-archived .kit-switch-label { color: var(--ink-2); font-size: var(--text-sm); }
 
 /* ---------- Liste des classes ---------- */
 .cl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-3); margin: 0; padding: 0;
@@ -40,6 +43,11 @@
 .cl-choice strong { color: var(--ink); font-weight: 600; }
 .cl-choice small { color: var(--muted); font-size: var(--text-sm); line-height: 1.45; }
 .cl-levels { display: flex; flex-wrap: wrap; gap: .45rem; }
+.cl-levels .kit-chip { min-width: 3rem; justify-content: center; font-weight: 600; }
+.cl-levels .kit-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .cl-levels .kit-chip { min-height: 44px; min-width: 3.25rem; }
+}
 .cl-picks { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .cl-pick { display: flex; align-items: center; gap: .7rem; min-width: 0; padding: .6rem .2rem; cursor: pointer; }
 .cl-pick + .cl-pick { border-top: 1px solid var(--line); }
@@ -84,9 +92,12 @@
   /* Tableau des élèves replié en fiches : une par élève, sans défilement horizontal. */
   .cl-table thead { display: none; }
   .cl-table, .cl-table tbody, .cl-table tr, .cl-table td { display: block; width: 100%; }
-  .cl-table tr { padding: .6rem 0; border-bottom: 1px solid var(--line); }
+  .cl-table tr { padding: .85rem 1rem; border-bottom: 1px solid var(--line); }
   .cl-table tr:last-child { border-bottom: 0; }
-  .cl-table td { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .25rem 0; border-bottom: 0; }
+  .cl-table td { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 2rem; padding: .2rem 0; border-bottom: 0; }
+  .cl-table tr:last-child td { border-bottom: 0; }
+  .cl-table td.cl-name { min-width: 0; padding-bottom: .45rem; }
+  .cl-table .cl-person a { display: inline-flex; align-items: center; min-height: 44px; }
   .cl-table .cl-cell-label { display: inline; color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
   .cl-progress { min-width: 0; flex: 1; max-width: 60%; }
   .cl-wizard-foot .btn { flex: 1 1 auto; }

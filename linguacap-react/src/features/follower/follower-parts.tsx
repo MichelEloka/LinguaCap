@@ -5,6 +5,7 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Lock, Send } from 'lucide-react';
 import { Badge } from '../../components/ui';
+import { FormActions, SubmitButton, TextField } from '../../design/kit-form';
 import { FORMER_FOLLOWER } from '../../integration/exchanges';
 import {
   followerLimits, followerRelations, linkStatusLabels, looksLikeEmail, relationLabels,
@@ -94,8 +95,6 @@ export function InviteFollowerForm({ onSubmit, onCancel, intro, submitLabel = 'E
   /** `learner` : l'élève invite lui-même (« vos messages », « votre lien »). */
   viewer?: LinkViewer;
 }) {
-  const nameId = useId();
-  const emailId = useId();
   const relationId = useId();
   // Recette (EVO-058) : l'invitation d'un testeur crée un compte de test, testeur lui aussi.
   const { tester } = useTester();
@@ -127,24 +126,15 @@ export function InviteFollowerForm({ onSubmit, onCancel, intro, submitLabel = 'E
   return (
     <form className="fl-form" onSubmit={submit} noValidate aria-label="Inviter un suiveur">
       {intro}
-      <div className="fl-field">
-        <label htmlFor={nameId}>Prénom et nom</label>
-        <input id={nameId} value={name} autoComplete="off" maxLength={followerLimits.displayName + 20} placeholder="Claire Durand"
-          onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(touched && nameError)} aria-describedby={`${nameId}-help`} />
-        <small id={`${nameId}-help`} className={touched && nameError ? 'fl-field-error' : undefined}>
-          {touched && nameError ? nameError : viewer === 'learner' ? 'Le nom affiché dans vos messages.' : 'Le nom que l’élève verra dans ses messages.'}
-        </small>
-      </div>
-      <div className="fl-field">
-        <label htmlFor={emailId}>Adresse électronique</label>
-        <input id={emailId} type="email" inputMode="email" value={email} autoComplete="off" maxLength={followerLimits.email} placeholder="claire@exemple.fr"
-          onChange={(event) => setEmail(event.target.value)} aria-invalid={Boolean(touched && emailError)} aria-describedby={`${emailId}-help`} />
-        <small id={`${emailId}-help`} className={touched && emailError ? 'fl-field-error' : undefined}>
-          {touched && emailError ? emailError : 'L’invitation part à cette adresse ; elle n’est jamais affichée.'}
-        </small>
-      </div>
+      <TextField label="Prénom et nom" value={name} autoComplete="off" maxLength={followerLimits.displayName + 20} placeholder="Claire Durand"
+        onChange={(event) => setName(event.target.value)} error={touched && nameError ? nameError : undefined}
+        hint={touched && nameError ? undefined : viewer === 'learner' ? 'Le nom affiché dans vos messages.' : 'Le nom que l’élève verra dans ses messages.'} />
+      <TextField label="Adresse électronique" type="email" inputMode="email" value={email} autoComplete="off" autoCapitalize="off" spellCheck={false}
+        maxLength={followerLimits.email} placeholder="claire@exemple.fr" onChange={(event) => setEmail(event.target.value)}
+        error={touched && emailError ? emailError : undefined}
+        hint={touched && emailError ? undefined : 'L’invitation part à cette adresse ; elle n’est jamais affichée.'} />
       <fieldset className="fl-field fl-relations">
-        <legend id={relationId}>{viewer === 'learner' ? 'Son lien avec vous' : 'Lien avec l’élève'}</legend>
+        <legend id={relationId} className="kit-field-label">{viewer === 'learner' ? 'Son lien avec vous' : 'Lien avec l’élève'}</legend>
         <div className="fl-relation-options" role="radiogroup" aria-labelledby={relationId}>
           {followerRelations.map((value) => (
             <button key={value} type="button" role="radio" aria-checked={relation === value} className="fl-relation" onClick={() => setRelation(value)}>
@@ -155,12 +145,10 @@ export function InviteFollowerForm({ onSubmit, onCancel, intro, submitLabel = 'E
       </fieldset>
       {tester && <TesterInviteNote />}
       {error && <p className="inline-message warning" role="alert">{error}</p>}
-      <div className="fl-form-actions">
+      <FormActions>
         {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={busy}>Annuler</button>}
-        <button type="submit" className="btn btn-primary" disabled={busy}>
-          <Send size={16} aria-hidden="true" />{busy ? 'Envoi…' : submitLabel}
-        </button>
-      </div>
+        <SubmitButton busy={busy} busyLabel="Envoi…" icon={<Send size={16} aria-hidden="true" />}>{submitLabel}</SubmitButton>
+      </FormActions>
     </form>
   );
 }

@@ -11,6 +11,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, FlaskConical, Inbox, LayoutDashboard, MessageSquareReply, RotateCcw, Send, Star, TriangleAlert } from 'lucide-react';
 import { Badge, EmptyState, PageHeading } from '../../components/ui';
 import { Callout, Drawer, Segmented, SkeletonCard, TabPanel, Tabs, useToast } from '../../design/kit';
+import { TextAreaField } from '../../design/kit-form';
 import { useLiveSignal } from '../../integration/live';
 import {
   areaTitle, feedbackKindLabels, feedbackLimits, feedbackStatusLabels, feedbackTextProblem, fetchContentRatings, fetchFeedbackInbox, fetchFeedbackKpis,
@@ -226,10 +227,9 @@ function FeedbackDetail({ token, item, onChanged, onBack }: {
 
       {item.author?.id && (
         <form className="fb-reply-form" onSubmit={(event) => { event.preventDefault(); void sendReply(); }}>
-          <label htmlFor="fb-reply-text">Répondre à {first}</label>
-          <textarea id="fb-reply-text" rows={3} maxLength={feedbackLimits.reply} value={reply} onChange={(event) => { setReply(event.target.value); setError(''); }}
-            placeholder="Merci pour votre avis…" />
-          <small className="ex-field-hint">Signée « L’équipe LinguaKlar » ; {first} est prévenu dans la cloche.</small>
+          <TextAreaField id="fb-reply-text" label={<>Répondre à {first}</>} rows={3} maxLength={feedbackLimits.reply} value={reply}
+            onChange={(event) => { setReply(event.target.value); setError(''); }} placeholder="Merci pour votre avis…"
+            hint={<>Signée « L’équipe LinguaKlar » ; {first} est prévenu dans la cloche.</>} />
           <div className="fb-detail-actions">
             <button type="submit" className="btn btn-primary btn-sm" disabled={busy || !reply.trim()}><Send size={15} aria-hidden="true" /> Envoyer la réponse</button>
           </div>
@@ -243,8 +243,8 @@ function FeedbackDetail({ token, item, onChanged, onBack }: {
           </div>
         ) : (
           <form className="fb-reply-form" onSubmit={(event) => { event.preventDefault(); void markHandled(); }}>
-            <label htmlFor="fb-done-text">Ce que l’équipe a fait <span className="fb-optional">(facultatif, montré à l’auteur)</span></label>
-            <textarea id="fb-done-text" rows={2} maxLength={feedbackLimits.reply} value={done} onChange={(event) => { setDone(event.target.value); setError(''); }}
+            <TextAreaField id="fb-done-text" label="Ce que l’équipe a fait" optional hint="Montré à l’auteur de l’avis." rows={2}
+              maxLength={feedbackLimits.reply} value={done} onChange={(event) => { setDone(event.target.value); setError(''); }}
               placeholder="Par exemple : la dictée se réécoute désormais plus lentement." />
             <div className="fb-detail-actions">
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDone(null)} disabled={busy}>Annuler</button>

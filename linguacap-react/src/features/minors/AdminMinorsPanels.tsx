@@ -7,12 +7,13 @@
  *   du site interdit de l'intégrer), vérification ou refus avec un motif (500 caractères au plus).
  * Aucune publicité dans ces écrans.
  */
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   CheckCircle2, ChevronRight, ExternalLink, FileText, Hourglass, IdCard, MailCheck, RefreshCw, ShieldCheck, ShieldX, TimerOff, Undo2, UsersRound,
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { Avatar, Callout, Segmented, SkeletonCard, useToast } from '../../design/kit';
+import { SelectField, TextAreaField } from '../../design/kit-form';
 import { useLiveSignal } from '../../integration/live';
 import {
   daysLeftText, deadlineDay, fetchAdminIdentityChecks, fetchAdminMinors, fetchIdentityFile, identityDate, identityFilterLabels,
@@ -140,7 +141,7 @@ function LinkedLearners({ check }: { check: AdminIdentityCheck }) {
     <ul className="mn-row-learners" aria-label={`Élèves liés à ${check.followerName}`}>
       {check.learners.map((learner) => (
         <li key={learner.learnerId}>
-          {learner.displayName}
+          <span className="mn-learner-name">{learner.displayName}</span>
           {learner.under15 && <Badge tone="amber">Moins de 15 ans</Badge>}
           {learner.linkStatus !== 'active' && <Badge tone="neutral">Invitation</Badge>}
         </li>
@@ -162,7 +163,6 @@ function ExamineDialog({ token, check, onClose, onDecided }: {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const reasonRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -185,7 +185,6 @@ function ExamineDialog({ token, check, onClose, onDecided }: {
     const timer = window.setTimeout(() => setExpired(true), Math.max(0, wait));
     return () => window.clearTimeout(timer);
   }, [file]);
-  useEffect(() => { if (refusing) reasonRef.current?.focus(); }, [refusing]);
 
   async function verify() {
     setBusy(true);
@@ -255,14 +254,10 @@ function ExamineDialog({ token, check, onClose, onDecided }: {
         {error && <p className="inline-message warning" role="alert">{error}</p>}
         {refusing ? (
           <form className="mn-refuse" onSubmit={(event) => void refuse(event)}>
-            <label>Motif du refus
-              <textarea ref={reasonRef} value={reason} maxLength={REFUSAL_REASON_MAX + 50} onChange={(event) => setReason(event.target.value)}
-                placeholder="Par exemple : la photo est floue, le nom ne se lit pas." />
-            </label>
-            <small className={reason.trim().length > REFUSAL_REASON_MAX ? 'is-over' : undefined} aria-live="polite">
-              {reason.trim().length} / {REFUSAL_REASON_MAX}
-            </small>
-            <p className="muted">Le suiveur lit ce motif dans son espace et peut envoyer une autre pièce.</p>
+            <TextAreaField label="Motif du refus" value={reason} maxLength={REFUSAL_REASON_MAX + 50} rows={4} autoFocus
+              onChange={(event) => setReason(event.target.value)} counter={{ value: reason.trim().length, max: REFUSAL_REASON_MAX }}
+              placeholder="Par exemple : la photo est floue, le nom ne se lit pas."
+              hint="Le suiveur lit ce motif dans son espace et peut envoyer une autre pièce." />
             <div className="mn-confirm-actions">
               <button type="button" className="btn btn-outline" disabled={busy} onClick={() => { setRefusing(false); setError(''); }}>Annuler</button>
               <button type="submit" className="btn btn-danger" disabled={busy}><ShieldX size={16} aria-hidden="true" /> Refuser la pièce</button>
@@ -321,11 +316,8 @@ export function IdentityChecksPanel({ token, onChanged }: { token: string; onCha
     <section className="kit-card is-flush admin-panel lc-enter" aria-labelledby="mn-checks-title">
       <h2 id="mn-checks-title" className="sr-only">Pièces d’identité des suiveurs</h2>
       <div className="admin-panel-head acct-panel-head">
-        <label className="mn-filter">État
-          <select value={filter} onChange={(event) => setFilter(event.target.value as IdentityCheckFilter)}>
-            {filters.map((value) => <option key={value} value={value}>{identityFilterLabels[value]}</option>)}
-          </select>
-        </label>
+        <SelectField label="État" className="mn-filter" value={filter} onChange={(event) => setFilter(event.target.value as IdentityCheckFilter)}
+          options={filters.map((value) => ({ value, label: identityFilterLabels[value] }))} />
         <button className="icon-button admin-refresh lc-refresh" type="button" onClick={() => setReload((value) => value + 1)}
           aria-label="Actualiser les pièces d’identité" title="Actualiser">
           <RefreshCw size={18} aria-hidden="true" />

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState, PageHeading } from '../../components/ui';
 import { Avatar, Callout, Drawer, Facts, SearchField, Segmented, SkeletonCard, Toolbar, useToast } from '../../design/kit';
-import { Field, TextAreaField } from '../../design/kit-form';
+import { Checkbox, Field, TextAreaField } from '../../design/kit-form';
 import { schoolColorNames, schoolColors, schoolColorSwatches, type SchoolColor } from '../../design/palette';
 import { hasRight, rightDetails } from '../../integration/admin-rights';
 import type { Profile } from '../../integration/api';
@@ -86,7 +86,7 @@ export function AdminSchoolsPage({ profile, token }: { profile: Profile; token: 
       {!canManage && <p className="inline-message" role="status">{`Vous consultez les écoles sans pouvoir les modifier. ${manageHint}`}</p>}
       <section className="kit-card is-flush admin-panel lc-enter" aria-labelledby="sc-list-title">
         <h2 id="sc-list-title" className="sr-only">Liste des écoles</h2>
-        <div className="admin-panel-head">
+        <div className="admin-panel-head sc-list-head">
           <Toolbar>
             <SearchField value={query} onChange={setQuery} label="Rechercher une école" placeholder="Nom de l’école (2 lettres au moins)" />
             <button className="icon-button admin-refresh lc-refresh" type="button" onClick={() => setReload((count) => count + 1)}
@@ -116,8 +116,7 @@ export function AdminSchoolsPage({ profile, token }: { profile: Profile; token: 
                       <strong translate="no">{school.name}</strong>
                       <small>{school.principal ? `Principal : ${school.principal.displayName}` : 'Sans principal'}</small>
                       <span className="acct-row-tags">
-                        <small>{plural(school.teacherCount, 'professeur', 'professeurs')}</small>
-                        <small>{plural(school.learnerCount, 'élève', 'élèves')}</small>
+                        <small>{plural(school.teacherCount, 'professeur', 'professeurs')} · {plural(school.learnerCount, 'élève', 'élèves')}</small>
                         {!school.listed && school.status !== 'deleted' && <Badge tone="neutral">Hors de la recherche</Badge>}
                       </span>
                     </span>
@@ -492,15 +491,10 @@ function StatusDialog({ school, kind, token, onClose, onDone }: {
       <form className="admin-confirm" onSubmit={submit} noValidate>
         <p className="sc-dialog-school"><Building2 size={16} aria-hidden="true" /><strong translate="no">{school.name}</strong></p>
         <ul className="sc-points">{texts.points.map((point) => <li key={point}>{point}</li>)}</ul>
-        <label>{texts.reasonLabel}
-          <textarea rows={3} value={reason} maxLength={SCHOOL_LIMITS.reasonMax} onChange={(event) => setReason(event.target.value)}
-            placeholder="Visible de l’administration seulement" />
-        </label>
+        <TextAreaField label={texts.reasonLabel} rows={3} value={reason} maxLength={SCHOOL_LIMITS.reasonMax}
+          onChange={(event) => setReason(event.target.value)} placeholder="Visible de l’administration seulement" />
         {kind === 'delete' && (
-          <label className="sc-confirm-check">
-            <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
-            Je confirme la suppression définitive de cette école
-          </label>
+          <Checkbox card checked={confirmed} onChange={setConfirmed} label="Je confirme la suppression définitive de cette école" />
         )}
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
         <div className="admin-confirm-actions">
@@ -555,10 +549,8 @@ function RemoveMemberDialog({ school, member, token, onClose, onDone }: {
       <form className="admin-confirm" onSubmit={submit} noValidate>
         <p className="sc-dialog-school"><Building2 size={16} aria-hidden="true" /><strong translate="no">{school.name}</strong></p>
         <ul className="sc-points">{points.map((point) => <li key={point}>{point}</li>)}</ul>
-        <label>Motif (interne, obligatoire)
-          <textarea rows={3} value={reason} maxLength={SCHOOL_LIMITS.reasonMax} onChange={(event) => setReason(event.target.value)}
-            placeholder="Visible de l’administration seulement" />
-        </label>
+        <TextAreaField label="Motif (interne, obligatoire)" rows={3} value={reason} maxLength={SCHOOL_LIMITS.reasonMax}
+          onChange={(event) => setReason(event.target.value)} placeholder="Visible de l’administration seulement" />
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
         <div className="admin-confirm-actions">
           <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Annuler</button>

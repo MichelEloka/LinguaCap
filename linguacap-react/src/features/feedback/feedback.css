@@ -20,11 +20,10 @@
 
 .fb-fields { display: grid; gap: .85rem; min-width: 0; }
 .fb-reasons { display: grid; gap: .45rem; min-width: 0; margin: 0; padding: 0; border: 0; }
-.fb-reasons legend, .fb-comment label, .fb-label { color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
-.fb-reasons legend span, .fb-comment label span, .fb-label span, .fb-optional { color: var(--subtle); font-weight: 500; }
+.fb-optional { color: var(--subtle); font-weight: 500; }
+/* Légende des motifs : libellé du kit, comme le commentaire juste dessous. */
+.fb-reasons legend { padding: 0; }
 .fb-reasons > div { display: flex; flex-wrap: wrap; gap: .4rem; }
-.fb-comment { display: grid; gap: .35rem; }
-.fb-comment textarea { width: 100%; min-height: 0; resize: vertical; }
 
 /* Invitation à noter et note de recommandation : carte dans la page */
 .fb-prompt { display: grid; gap: .9rem; min-width: 0; margin-top: 1rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--r-lg);
@@ -206,9 +205,7 @@
 .fb-detail-text { margin: 0; padding: .75rem .9rem; border-left: 3px solid var(--ink-2); background: var(--surface-2); color: var(--ink); white-space: pre-line;
   overflow-wrap: anywhere; }
 .fb-detail-screen { margin: 0; color: var(--muted); font-size: var(--text-sm); }
-.fb-reply-form { display: grid; gap: .4rem; }
-.fb-reply-form label { color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
-.fb-reply-form textarea { width: 100%; resize: vertical; }
+.fb-reply-form { display: grid; gap: .6rem; }
 .fb-detail-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
 
 @media (max-width: 340px) {

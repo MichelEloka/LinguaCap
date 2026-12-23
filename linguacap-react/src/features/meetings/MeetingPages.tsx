@@ -187,6 +187,8 @@ export function TeacherMeetingsPage({ token }: { token: string }) {
     const day = parisParts(entry.meeting.startsAt).day;
     days.set(day, [...(days.get(day) ?? []), entry]);
   }
+  // Prochaine rencontre de chaque élève : bouton « Rejoindre » entier ; les suivantes, une simple icône (liste moins chargée).
+  const nextOf = new Set(data.learners.map((item) => item.upcoming.find((meeting) => meeting.status === 'planned')?.id).filter(Boolean));
   const without = data.learners.filter((item) => !item.series);
   const sheet = (learnerId: string) => `/espace/eleves/${learnerId}?onglet=rencontres`;
   const now = new Date(data.now);
@@ -255,7 +257,8 @@ export function TeacherMeetingsPage({ token }: { token: string }) {
                             : meeting.link ? <ServiceLabel service={meeting.service} link={meeting.link} /> : <span className="mt-muted">Lien de la visio à ajouter</span>}
                         </p>
                       </div>
-                      <div className="mt-item-actions">{meeting.status === 'planned' && <JoinLink meeting={meeting} compact prominent={joinSoon(meeting, now)} />}</div>
+                      <div className="mt-item-actions">{meeting.status === 'planned' && <JoinLink meeting={meeting} compact prominent={joinSoon(meeting, now)}
+                        quiet={!nextOf.has(meeting.id)} />}</div>
                     </li>
                   ))}
                 </ul>

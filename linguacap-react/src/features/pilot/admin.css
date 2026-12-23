@@ -188,6 +188,8 @@ tr:hover .admin-open, tr.is-selected .admin-open { color: var(--ink); background
 @media (max-width: 620px) {
   .admin-sheet .kit-facts { gap: .4rem; }
   .admin-sheet .kit-facts > div { padding: .6rem .65rem; }
+  /* Deux colonnes sur téléphone : « Langues enseignées », « Construction des cours » se lisent sans couper chaque mot. */
+  .admin-sheet .kit-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------- Formulaire d'invitation ---------- */
@@ -200,8 +202,10 @@ tr:hover .admin-open, tr.is-selected .admin-open { color: var(--ink); background
 .admin-kpi.is-loading :is(.admin-kpi-top, .admin-kpi-bottom) { opacity: .55; transition: opacity var(--t-base) ease; }
 .admin-kpi-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .65rem; padding: .75rem .9rem; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--r-lg); }
-.admin-kpi :is(.admin-kpi-bar label, .admin-kpi-bar .admin-field-label) { gap: .25rem; color: var(--muted); font-size: var(--text-xs); font-weight: 600; letter-spacing: .01em; }
-.admin-kpi .admin-kpi-bar :is(input, select) { min-height: 36px; padding-block: .3rem; font-size: var(--text-sm); }
+/* Barre compacte du bureau : champs du kit, libellés discrets, contrôles de 36 px. */
+.admin-kpi .admin-kpi-bar .kit-field { gap: .25rem; }
+.admin-kpi :is(.admin-kpi-bar .kit-field-label, .admin-kpi-bar .admin-field-label) { color: var(--muted); font-size: var(--text-xs); font-weight: 600; letter-spacing: .01em; }
+.admin-kpi .admin-kpi-bar .kit-control { min-height: 36px; padding-block: .3rem; font-size: var(--text-sm); }
 .admin-kpi .admin-kpi-bar select { width: auto; min-width: 6.6rem; }
 .admin-kpi .admin-kpi-bar input[type="date"] { width: 8.9rem; padding-inline: .55rem; }
 .admin-kpi-period { display: flex; gap: .4rem; }

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'r
 import { FileImage, FileText, Hourglass, IdCard, RefreshCw, ShieldCheck, ShieldX, TimerOff, Undo2, Upload, X } from 'lucide-react';
 import { Dialog, ProgressBar } from '../../components/ui';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
+import { SubmitButton } from '../../design/kit-form';
 import { useLiveSignal } from '../../integration/live';
 import {
   fetchIdentityCheck, fileSizeText, identityDate, identityFileProblem, identityMimeLabels, identityMimeOf, sendIdentityDocument,
@@ -225,9 +226,8 @@ export function IdentityPanel({ token }: { token: string }) {
                   </div>
                 )}
                 <div className="mn-upload-actions">
-                  <button type="button" className="btn btn-primary" disabled={!file || Boolean(sending)} onClick={() => void send()}>
-                    <Upload size={16} aria-hidden="true" /> {sending ? 'Envoi…' : 'Envoyer la pièce'}
-                  </button>
+                  <SubmitButton type="button" busy={Boolean(sending)} busyLabel="Envoi…" disabled={!file} onClick={() => void send()}
+                    icon={<Upload size={16} aria-hidden="true" />}>Envoyer la pièce</SubmitButton>
                   {!file && !sending && (
                     <button type="button" className="btn btn-ghost" onClick={() => input.current?.click()}>Parcourir…</button>
                   )}

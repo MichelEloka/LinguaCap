@@ -88,6 +88,9 @@
   .cert-card-actions .cert-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cert-card-actions .cert-actions .btn { justify-content: center; min-width: 0; white-space: normal; text-align: center; line-height: 1.25; }
   .cert-card-actions .cert-actions .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* « Enregistrer dans mes photos » sur une ligne entière : libellé lisible d'un trait plutôt que replié sur trois lignes. */
+  .cert-card-actions .cert-actions [data-action='photos'] { grid-column: 1 / -1; }
+  .cert-card-actions .cert-actions [data-action='photos'] ~ .btn:last-child:nth-child(even) { grid-column: 1 / -1; }
 }
 
 @media (max-width: 760px) {

@@ -21,6 +21,8 @@ import {
   ProgressBar,
   StatCard,
 } from '../../components/ui';
+import { Chip, SearchField } from '../../design/kit';
+import { FormActions, SelectField, SubmitButton, TextAreaField, TextField } from '../../design/kit-form';
 import { useDemo } from '../../demo/context';
 import { learnerId, teacherName } from '../../demo/data';
 import type { Assessment, Level, Pace, Student, StudentStatus } from '../../domain/types';
@@ -112,13 +114,10 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
     <Dialog title="Inviter un élève" onClose={onClose}>
       <form className="teacher-form stack" onSubmit={invite} onChange={() => setError('')}>
         <p className="muted">L’invitation sera enregistrée dans cet espace de démonstration.</p>
-        <label>Nom complet<input autoFocus name="name" autoComplete="name" required maxLength={90} placeholder="Alice Martin" /></label>
-        <label>Adresse e-mail<input name="email" type="email" autoComplete="email" required maxLength={120} placeholder="alice@example.com" /></label>
+        <TextField label="Nom complet" autoFocus name="name" autoComplete="name" required maxLength={90} placeholder="Alice Martin" />
+        <TextField label="Adresse e-mail" name="email" type="email" autoComplete="email" required maxLength={120} placeholder="alice@example.com" />
         {error && <p className="teacher-form-error" role="alert">{error}</p>}
-        <div className="teacher-form-actions">
-          <button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button>
-          <button type="submit" className="btn btn-primary">Préparer l’invitation</button>
-        </div>
+        <FormActions><button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button><SubmitButton>Préparer l’invitation</SubmitButton></FormActions>
       </form>
     </Dialog>
   );
@@ -139,15 +138,10 @@ function Roster({ students }: { students: Student[] }) {
         <Badge tone="neutral">Allemand A1 · A2</Badge>
       </div>
       <div className="teacher-tools">
-        <label className="teacher-search">
-          <Search size={18} aria-hidden="true" />
-          <input aria-label="Rechercher un élève" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un élève" />
-        </label>
-        <div className="teacher-filters" aria-label="Filtrer les élèves">
+        <SearchField label="Rechercher un élève" value={search} onChange={setSearch} placeholder="Rechercher un élève" />
+        <div className="teacher-filters" role="group" aria-label="Filtrer les élèves">
           {(['all', 'on-track', 'at-risk', 'review'] as const).map((item) => (
-            <button key={item} type="button" onClick={() => setStatus(item)} aria-pressed={status === item}>
-              {item === 'all' ? 'Tous' : statusLabels[item]}
-            </button>
+            <Chip key={item} selected={status === item} onClick={() => setStatus(item)}>{item === 'all' ? 'Tous' : statusLabels[item]}</Chip>
           ))}
         </div>
       </div>
@@ -246,9 +240,9 @@ function EncouragementDialog({ student, onClose }: { student: Student; onClose: 
     <Dialog title={`Encourager ${student.name.split(' ')[0]}`} onClose={onClose}>
       <form className="teacher-form stack" onSubmit={submit}>
         <p className="muted">Proposez une prochaine étape concrète. Votre message sera visible dans l’espace élève correspondant.</p>
-        <label>Message<textarea name="message" rows={5} required maxLength={500} placeholder="Reprenons avec une séance cette semaine. Vous pouvez commencer par…" /></label>
+        <TextAreaField label="Message" name="message" rows={5} required maxLength={500} placeholder="Reprenons avec une séance cette semaine. Vous pouvez commencer par…" />
         {error && <p className="teacher-form-error" role="alert">{error}</p>}
-        <div className="teacher-form-actions"><button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button><button type="submit" className="btn btn-primary">Envoyer</button></div>
+        <FormActions><button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button><SubmitButton>Envoyer</SubmitButton></FormActions>
       </form>
     </Dialog>
   );
@@ -358,13 +352,13 @@ function GoalDialog({ student, onClose }: { student: Student; onClose: () => voi
     <Dialog title="Ajuster l’objectif" onClose={onClose}>
       <form className="teacher-form stack" onSubmit={save}>
         <p className="muted">Définissez le cap de {student.name.split(' ')[0]} pour la suite du parcours.</p>
-        {isDemoLearner && <label>Objectif<input name="title" defaultValue={state.goal.title} required maxLength={130} /></label>}
+        {isDemoLearner && <TextField label="Objectif" name="title" defaultValue={state.goal.title} required maxLength={130} />}
         <div className="teacher-form-grid">
-          <label>Niveau<select name="level" defaultValue={student.level}><option value="A1">A1</option><option value="A2">A2</option></select></label>
-          <label>Date cible<input name="targetDate" type="date" defaultValue={student.targetDate} required /></label>
+          <SelectField label="Niveau" name="level" defaultValue={student.level}><option value="A1">A1</option><option value="A2">A2</option></SelectField>
+          <TextField label="Date cible" name="targetDate" type="date" defaultValue={student.targetDate} required />
         </div>
-        {isDemoLearner && <label>Rythme<select name="pace" defaultValue={state.goal.pace}><option>Standard</option><option>Intensif</option></select></label>}
-        <div className="teacher-form-actions"><button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button><button type="submit" className="btn btn-primary">Enregistrer</button></div>
+        {isDemoLearner && <SelectField label="Rythme" name="pace" defaultValue={state.goal.pace}><option>Standard</option><option>Intensif</option></SelectField>}
+        <FormActions><button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button><SubmitButton>Enregistrer</SubmitButton></FormActions>
       </form>
     </Dialog>
   );
@@ -457,10 +451,10 @@ function GradeDialog({ assessment, student, onClose }: { assessment: Assessment;
         <p className="muted">{student.name} · Allemand {assessment.level}</p>
         {assessment.writing && <section className="teacher-submission"><h3>Réponse écrite</h3><p lang="de">{assessment.writing}</p></section>}
         {assessment.audioSrc && <section className="teacher-submission"><h3>Remise orale</h3><audio controls preload="none" src={assessment.audioSrc} aria-label="Enregistrement de l’élève" /></section>}
-        <label>Note sur 100<input name="score" type="number" required min={0} max={100} step={1} /></label>
-        <label>Retour à l’élève<textarea name="feedback" rows={4} maxLength={1000} required placeholder="Ce qui est acquis et le point à travailler…" /></label>
+        <TextField label="Note sur 100" name="score" type="number" inputMode="numeric" required min={0} max={100} step={1} className="teacher-score" />
+        <TextAreaField label="Retour à l’élève" name="feedback" rows={4} maxLength={1000} required placeholder="Ce qui est acquis et le point à travailler…" />
         {error && <p className="teacher-form-error" role="alert">{error}</p>}
-        <div className="teacher-form-actions"><button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button><button type="submit" className="btn btn-primary">Publier la correction</button></div>
+        <FormActions><button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button><SubmitButton>Publier la correction</SubmitButton></FormActions>
       </form>
     </Dialog>
   );

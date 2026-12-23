@@ -368,7 +368,8 @@ export function TeacherMembers({ token, school, onChange }: { token: string; sch
                 {teacher.joinedAt && <small>Membre · <time dateTime={teacher.joinedAt}>{sinceMoment(teacher.joinedAt)}</time></small>}
               </span>
               <span className="sc-person-actions">
-                <RoleBadge role={teacher.role} />
+                {/* « Professeur » va de soi dans cette liste : seul le principal porte une pastille (EVO-150). */}
+                {teacher.role === 'principal' && <RoleBadge role={teacher.role} />}
                 {principal && teacher.role !== 'principal' && (
                   <>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAction({ kind: 'principal', member: teacher })}
@@ -388,7 +389,7 @@ export function TeacherMembers({ token, school, onChange }: { token: string; sch
         description={principal ? 'Chaque élève a un professeur référent dans l’école ; vous pouvez le changer.' : 'Chaque élève a un professeur référent dans l’école.'}>
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
         {learners.length ? (
-          <ul className="sc-people" aria-label="Élèves de l’école">
+          <ul className="sc-people is-stacked" aria-label="Élèves de l’école">
             {learners.map((learner) => (
               <li key={learner.id} className="sc-person">
                 <Avatar name={learner.displayName} src={learner.photoUrl} id={learner.id} size={36} />
@@ -608,7 +609,7 @@ export function TeacherRequests({ token, school, onChange }: { token: string; sc
     <Card title="Demandes d’adhésion" icon={<Inbox size={18} />}
       description={principalOnly ? 'Dans cette école, le principal répond aux demandes des élèves.' : 'Acceptez ou refusez, avec un message si vous le souhaitez : la personne est prévenue.'}>
       {requests.length ? (
-        <ul className="sc-people" aria-label="Demandes en attente">
+        <ul className="sc-people is-stacked" aria-label="Demandes en attente">
           {requests.map((request) => (
             <li key={request.memberId} className="sc-person">
               <Avatar name={request.displayName} src={request.photoUrl} id={request.memberId} size={36} />
@@ -684,8 +685,8 @@ export function TeacherSettings({ token, school, onChange }: { token: string; sc
 
   return (
     <Card title="Réglages de l’école" icon={<Settings2 size={18} />} description="Chaque changement s’applique tout de suite à tous les membres.">
-      <div className="sc-stack">
-        <span className="sc-hint">Demandes des élèves</span>
+      <div className="sc-stack sc-approval">
+        <span className="kit-field-label" aria-hidden="true">Demandes des élèves</span>
         <Segmented<LearnerApproval> label="Qui répond aux demandes des élèves" value={settings.learnerApproval}
           options={(['any_teacher', 'principal'] as const).map((value) => ({ value, label: learnerApprovalLabels[value] }))}
           onChange={(value) => { if (value !== settings.learnerApproval) void save({ learnerApproval: value }, 'learnerApproval'); }} />

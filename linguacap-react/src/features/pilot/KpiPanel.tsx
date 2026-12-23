@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CalendarCheck2, CircleCheck, Hourglass, Loader2, MessageCircleHeart, RefreshCw, RotateCcw, SlidersHorizontal, TrendingDown, TrendingUp, UserCheck, UsersRound } from 'lucide-react';
 import { EmptyState, ProgressBar } from '../../components/ui';
 import { Bars, Callout, Card, Drawer, ProgressRing, Segmented, SkeletonCard } from '../../design/kit';
+import { DateField, SelectField } from '../../design/kit-form';
 import { requestApi } from '../../integration/api';
 import { useLiveSignal } from '../../integration/live';
 import { useLanguages } from '../../integration/languages';
@@ -117,22 +118,20 @@ function FilterFields({ filters, period, levels, onChange }: {
   return (
     <>
       <div className="admin-kpi-period">
-        <label>Du<input type="date" name="from" value={filters.from || period?.from || ''} max={filters.to || period?.to || undefined}
-          onChange={(event) => onChange('from')(event.target.value)} /></label>
-        <label>Au<input type="date" name="to" value={filters.to || period?.to || ''} min={filters.from || period?.from || undefined}
-          onChange={(event) => onChange('to')(event.target.value)} /></label>
+        <DateField label="Du" name="from" value={filters.from || period?.from || ''} max={filters.to || period?.to || undefined}
+          onChange={(event) => onChange('from')(event.target.value)} />
+        <DateField label="Au" name="to" value={filters.to || period?.to || ''} min={filters.from || period?.from || undefined}
+          onChange={(event) => onChange('to')(event.target.value)} />
       </div>
-      <label>Niveau de départ<select name="startLevel" value={filters.startLevel} onChange={(event) => onChange('startLevel')(event.target.value)}>
+      <SelectField label="Niveau de départ" name="startLevel" value={filters.startLevel} onChange={(event) => onChange('startLevel')(event.target.value)}>
         <option value="">Tous</option><option value="A0">Débutant</option>
         {withChosen(filters.startLevel).filter((code) => code !== 'A0').map((code) => <option key={code} value={code}>{code}</option>)}
-      </select></label>
-      <label>Niveau cible<select name="level" value={filters.level} onChange={(event) => onChange('level')(event.target.value)}>
-        <option value="">Tous</option>
-        {withChosen(filters.level).map((code) => <option key={code} value={code}>{code}</option>)}
-      </select></label>
-      <label>Cadence<select name="template" value={filters.template} onChange={(event) => onChange('template')(event.target.value)}>
+      </SelectField>
+      <SelectField label="Niveau cible" name="level" value={filters.level} onChange={(event) => onChange('level')(event.target.value)}
+        options={[{ value: '', label: 'Tous' }, ...withChosen(filters.level).map((code) => ({ value: code, label: code }))]} />
+      <SelectField label="Cadence" name="template" value={filters.template} onChange={(event) => onChange('template')(event.target.value)}>
         <option value="">Toutes</option><option value="intensive">Intensif</option><option value="standard">Standard</option><option value="custom">Personnalisée</option>
-      </select></label>
+      </SelectField>
       <div className="admin-kpi-kind">
         <span className="admin-field-label" aria-hidden="true">Parcours</span>
         <Segmented label="Type de parcours" value={filters.kind} onChange={onChange('kind')} options={[

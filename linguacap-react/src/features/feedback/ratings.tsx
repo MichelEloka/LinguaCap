@@ -8,6 +8,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, MessageSquareHeart, PencilLine, Star } from 'lucide-react';
 import { Drawer } from '../../design/kit';
+import { TextAreaField } from '../../design/kit-form';
 import { tokenOwner, type AccountRole } from '../../integration/api';
 import {
   canRate, dismissPrompt, feedbackLimits, feedbackViewer, feedbackViewerId, feedbackTextProblem, ratingBody, ratingReasons, reasonLabels, saveRating, starLabels,
@@ -78,7 +79,7 @@ export function StarPicker({ value, onChange, label, invalid = false, compact = 
 function ReasonChips({ value, onChange }: { value: RatingReason[]; onChange: (value: RatingReason[]) => void }) {
   return (
     <fieldset className="fb-reasons">
-      <legend>Qu’est-ce qui n’allait pas ? <span>(facultatif)</span></legend>
+      <legend className="kit-field-label">Qu’est-ce qui n’allait pas ? <span className="kit-field-optional">Facultatif</span></legend>
       <div>
         {ratingReasons.map((reason) => {
           const selected = value.includes(reason);
@@ -108,11 +109,8 @@ function RatingFields({ draft, onChange, kind, invalid, compact = false, showCom
         onChange={(rating) => onChange({ ...draft, rating, reasons: rating <= 3 ? draft.reasons : [] })} />
       {draft.rating !== null && draft.rating <= 3 && <ReasonChips value={draft.reasons} onChange={(reasons) => onChange({ ...draft, reasons })} />}
       {showComment && (
-        <div className="fb-comment">
-          <label htmlFor={commentId}>Un commentaire ? <span>(facultatif)</span></label>
-          <textarea id={commentId} rows={compact ? 2 : 3} maxLength={feedbackLimits.text} value={draft.comment}
-            placeholder="Ce qui vous a plu, ce qui serait à améliorer…" onChange={(event) => onChange({ ...draft, comment: event.target.value })} />
-        </div>
+        <TextAreaField id={commentId} className="fb-comment" label="Un commentaire ?" optional rows={compact ? 2 : 3} maxLength={feedbackLimits.text}
+          value={draft.comment} placeholder="Ce qui vous a plu, ce qui serait à améliorer…" onChange={(event) => onChange({ ...draft, comment: event.target.value })} />
       )}
     </div>
   );
@@ -262,11 +260,8 @@ function RatingExtras({ draft, onChange }: { draft: Draft; onChange: (draft: Dra
   return (
     <>
       {draft.rating !== null && draft.rating <= 3 && <ReasonChips value={draft.reasons} onChange={(reasons) => onChange({ ...draft, reasons })} />}
-      <div className="fb-comment">
-        <label htmlFor={commentId}>Un commentaire ? <span>(facultatif)</span></label>
-        <textarea id={commentId} rows={2} maxLength={feedbackLimits.text} value={draft.comment}
-          placeholder="Ce qui vous a plu, ce qui serait à améliorer…" onChange={(event) => onChange({ ...draft, comment: event.target.value })} />
-      </div>
+      <TextAreaField id={commentId} className="fb-comment" label="Un commentaire ?" optional rows={2} maxLength={feedbackLimits.text}
+        value={draft.comment} placeholder="Ce qui vous a plu, ce qui serait à améliorer…" onChange={(event) => onChange({ ...draft, comment: event.target.value })} />
     </>
   );
 }

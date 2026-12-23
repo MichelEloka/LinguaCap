@@ -10,11 +10,12 @@
  *     read={(filters, cursor) => fetchSchoolJournal(token, school.id, filters, cursor)}
  *     filters={{ actors: school.teachers.map((t) => ({ id: t.id, name: t.displayName })), dates: true }} />
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarRange, History, RefreshCw } from 'lucide-react';
+import { CalendarRange, History, RefreshCw, SlidersHorizontal, X } from 'lucide-react';
 import { EmptyState } from '../../components/ui';
 import { Avatar, Callout, SkeletonCard } from '../../design/kit';
+import { DateField, SelectField } from '../../design/kit-form';
 import { journalProducers, type JournalEntry, type JournalFilters, type JournalReader } from '../../integration/journal';
 import { getError } from '../pilot/admin-common';
 import './journal.css';
@@ -112,58 +113,57 @@ export function JournalList({
   }
 
   const set = (key: keyof JournalFilters, value: string) => setFilters((current) => clean({ ...current, [key]: value }));
-  const active = Object.keys(filters).length > 0;
+  const activeCount = Object.keys(filters).length;
+  const active = activeCount > 0;
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = `jr-filters-${useId().replace(/:/g, '')}`;
   const days = useMemo(() => (load.status === 'ready' ? groupByDay(load.entries) : []), [load]);
   const hasFilters = Boolean(offered.actors?.length || offered.learners?.length || offered.schools?.length || offered.types || offered.dates);
 
   return (
     <div className="jr">
       {hasFilters && (
-        <div className="jr-filters" role="group" aria-label="Filtres du journal">
+        // Sur téléphone, les filtres se replient derrière « Filtres » : le journal reste visible dès l'arrivée.
+        <button type="button" className="btn btn-outline jr-filters-toggle" aria-expanded={filtersOpen} aria-controls={filtersId}
+          onClick={() => setFiltersOpen((open) => !open)}>
+          <SlidersHorizontal size={17} aria-hidden="true" /> Filtres
+          {activeCount > 0 && <span className="kit-count">{activeCount}</span>}
+        </button>
+      )}
+      {hasFilters && (
+        <div id={filtersId} className={`jr-filters${filtersOpen ? ' is-open' : ''}`} role="group" aria-label="Filtres du journal">
           {offered.actors && offered.actors.length > 0 && (
-            <label>Auteur
-              <select value={filters.actorId ?? ''} onChange={(event) => set('actorId', event.target.value)}>
-                <option value="">Tous les auteurs</option>
-                <OptionList options={offered.actors} />
-              </select>
-            </label>
+            <SelectField label="Auteur" value={filters.actorId ?? ''} onChange={(event) => set('actorId', event.target.value)}>
+              <option value="">Tous les auteurs</option>
+              <OptionList options={offered.actors} />
+            </SelectField>
           )}
           {offered.learners && offered.learners.length > 0 && (
-            <label>Élève
-              <select value={filters.learnerId ?? ''} onChange={(event) => set('learnerId', event.target.value)}>
-                <option value="">Tous les élèves</option>
-                <OptionList options={offered.learners} />
-              </select>
-            </label>
+            <SelectField label="Élève" value={filters.learnerId ?? ''} onChange={(event) => set('learnerId', event.target.value)}>
+              <option value="">Tous les élèves</option>
+              <OptionList options={offered.learners} />
+            </SelectField>
           )}
           {offered.schools && offered.schools.length > 0 && (
-            <label>École
-              <select value={filters.schoolId ?? ''} onChange={(event) => set('schoolId', event.target.value)}>
-                <option value="">Toutes les écoles</option>
-                <OptionList options={offered.schools} />
-              </select>
-            </label>
+            <SelectField label="École" value={filters.schoolId ?? ''} onChange={(event) => set('schoolId', event.target.value)}>
+              <option value="">Toutes les écoles</option>
+              <OptionList options={offered.schools} />
+            </SelectField>
           )}
           {offered.types && (
-            <label>Type d’action
-              <select value={filters.type ?? ''} onChange={(event) => set('type', event.target.value)}>
-                <option value="">Tous les types</option>
-                {journalProducers.map((producer) => <option key={producer.value} value={producer.value}>{producer.label}</option>)}
-              </select>
-            </label>
+            <SelectField label="Type d’action" value={filters.type ?? ''} onChange={(event) => set('type', event.target.value)}
+              options={[{ value: '', label: 'Tous les types' }, ...journalProducers.map((producer) => ({ value: producer.value, label: producer.label }))]} />
           )}
           {offered.dates && (
             <>
-              <label>Du
-                <input type="date" value={filters.from ?? ''} max={filters.to || undefined} onChange={(event) => set('from', event.target.value)} />
-              </label>
-              <label>Au
-                <input type="date" value={filters.to ?? ''} min={filters.from || undefined} onChange={(event) => set('to', event.target.value)} />
-              </label>
+              <DateField label="Du" value={filters.from ?? ''} max={filters.to || undefined} onChange={(event) => set('from', event.target.value)} />
+              <DateField label="Au" value={filters.to ?? ''} min={filters.from || undefined} onChange={(event) => set('to', event.target.value)} />
             </>
           )}
           {active && (
-            <button type="button" className="btn btn-ghost btn-sm jr-reset" onClick={() => setFilters({})}>Effacer les filtres</button>
+            <button type="button" className="btn btn-ghost btn-sm jr-reset" onClick={() => setFilters({})}>
+              <X size={15} aria-hidden="true" /> Effacer les filtres
+            </button>
           )}
         </div>
       )}

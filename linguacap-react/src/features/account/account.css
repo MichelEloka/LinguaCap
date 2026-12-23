@@ -163,12 +163,18 @@
 /* ---------- Administration : onglets, listes de demandes et de suppressions ---------- */
 .acct-users { display: grid; gap: 1rem; min-width: 0; }
 .acct-users > .kit-tabpanel { min-width: 0; }
+/* Onglet « Demandes d’inscription » : réglages, demandes de professeurs et demandes, espacés par la grille. */
+.acct-signups-tab { display: grid; gap: var(--s-4); min-width: 0; }
+.acct-signups-tab > * { margin-block: 0; }
+/* Téléphone : ce qui attend une décision d’abord, l’ouverture des inscriptions ensuite. */
+@media (max-width: 760px) { .acct-signups-tab > .acct-opening { order: 1; } }
 .admin-panel-head.acct-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
 .admin-panel-head.acct-panel-head .admin-refresh { margin-left: auto; }
-/* Trois états des demandes : sur mobile, les choix passent à la ligne plutôt que de se cacher hors du cadre. */
+/* Trois états des demandes : sur mobile, trois colonnes égales (libellé sur deux lignes au besoin) plutôt qu'une pastille
+   repliée en deux rangées ou des choix cachés hors du cadre (EVO-150). */
 @media (max-width: 620px) {
-  .acct-signups-head .kit-segmented { display: flex; flex-wrap: wrap; }
-  .acct-signups-head .kit-segmented button { flex: 1 1 auto; }
+  html .acct-signups-head .kit-segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; border-radius: var(--r-lg); }
+  html .acct-signups-head .kit-segmented button { min-width: 0; padding-inline: .4rem; border-radius: var(--r-md); white-space: normal; line-height: 1.2; }
 }
 .acct-rows { display: grid; margin: 0; padding: 0; list-style: none; }
 .acct-rows > li + li { border-top: 1px solid var(--line); }
@@ -260,6 +266,10 @@ button.acct-row:focus-visible { outline: none; box-shadow: inset var(--ring); }
   .acct-row { flex-wrap: wrap; padding: .85rem 1rem; }
   .acct-row-side { width: 100%; grid-auto-flow: column; justify-content: space-between; align-items: center; padding-left: calc(40px + .85rem); }
   .acct-row-actions { width: 100%; justify-content: flex-start; padding-left: calc(40px + .85rem); }
+  /* Boutons de même largeur, deux par ligne ; l’action irréversible seule sur la dernière ligne (EVO-150). */
+  .acct-row-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); }
+  .acct-row-actions .btn { justify-content: center; }
+  .acct-row-actions .admin-danger-button { grid-column: 1 / -1; order: 1; }
   .acct-wizard-actions .btn-primary { flex-basis: 100%; order: -1; }
   .acct-wizard-actions .btn-ghost { flex: 1 1 100%; }
   .acct-recap > div { padding: .6rem .75rem; }

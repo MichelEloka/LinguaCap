@@ -8,6 +8,7 @@ import { useEffect, useId, useState } from 'react';
 import { ArrowLeft, BookOpenText, History, ShieldCheck, UserPlus, UsersRound } from 'lucide-react';
 import { Dialog, EmptyState } from '../../components/ui';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
+import { Switch } from '../../design/kit-form';
 import { requestApi } from '../../integration/api';
 import { FORMER_FOLLOWER, type Thread, type ThreadList } from '../../integration/exchanges';
 import { useLiveSignal } from '../../integration/live';
@@ -33,7 +34,7 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
   initial?: LearnerFollowers | null; onChange?: (data: LearnerFollowers) => void;
 }) {
   const toast = useToast();
-  const switchId = useId();
+  const switchId = `under15-${useId().replace(/:/g, '')}`;
   const [data, setData] = useState<LearnerFollowers | null>(initial);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
@@ -143,23 +144,16 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
 
   return (
     <div className="fl-manager">
-      <label className={`fl-under15${data.under15 ? ' is-on' : ''}`} htmlFor={switchId}>
-        <span className="fl-under15-text">
-          <strong>Élève de moins de 15 ans</strong>
-          <small>
-            {data.under15
-              ? 'Un suiveur invité par le professeur référent ou l’équipe est rattaché sans l’accord de l’élève ; eux seuls peuvent retirer ce suivi.'
-              : 'À cocher pour un élève de moins de 15 ans : le suiveur que vous invitez est alors rattaché sans son accord.'}
-          </small>
-        </span>
-        <input id={switchId} type="checkbox" role="switch" className="fl-switch" checked={data.under15} disabled={busy}
-          onChange={(event) => {
-            if (event.target.checked) {
-              setParentalConsent(false);
-              setConfirmingUnder15(true);
-            } else void setUnder15(false);
-          }} />
-      </label>
+      <Switch id={switchId} className="fl-under15" checked={data.under15} busy={busy} label="Élève de moins de 15 ans"
+        description={data.under15
+          ? 'Un suiveur invité par le professeur référent ou l’équipe est rattaché sans l’accord de l’élève ; eux seuls peuvent retirer ce suivi.'
+          : 'À cocher pour un élève de moins de 15 ans : le suiveur que vous invitez est alors rattaché sans son accord.'}
+        onChange={(checked) => {
+          if (checked) {
+            setParentalConsent(false);
+            setConfirmingUnder15(true);
+          } else void setUnder15(false);
+        }} />
       {/* Moins de 15 ans sans suiveur accepté (EVO-102) : échéance au-delà de laquelle le compte est supprimé. */}
       {data.under15 && <MinorDeadlineNote deadline={data.followerDeadline} accepted={data.followerAccepted} learnerName={learnerName} />}
 

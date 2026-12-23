@@ -317,6 +317,22 @@ html :is(.dir-switch, .fl-switch, .admin-switch, .pf-switch, .sc-switch):focus-v
   .container { width: calc(100% - 40px); }
   .header-inner { gap: 1.15rem; }
 }
+/* Tablette en portrait (701 à 900 px) : les liens de l'en-tête public passaient sur deux lignes et « Se connecter » sortait
+   du cadre ; ils rejoignent le menu, comme sur téléphone (EVO-150). */
+@media (min-width: 701px) and (max-width: 900px) {
+  .header-inner { justify-content: space-between; }
+  .header-cta { display: none; }
+  .header-locale { margin-left: auto; }
+  .icon-button.menu-toggle { display: inline-flex; }
+  .primary-nav {
+    display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: .15rem; margin: 0;
+    padding: .8rem 1.25rem 1rem; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-md);
+  }
+  .primary-nav.is-open { display: flex; animation: lc-fade-up var(--t-base) var(--ease) both; }
+  .primary-nav a, .primary-nav .mobile-access { display: flex; min-height: 44px; padding: .55rem .8rem; border-radius: var(--r-sm); }
+  .primary-nav a[aria-current="page"] { background: var(--sunken); }
+  .primary-nav a::after { display: none; }
+}
 @media (max-width: 700px) {
   .container { width: calc(100% - 32px); }
   .site-header, .header-inner { min-height: 60px; }

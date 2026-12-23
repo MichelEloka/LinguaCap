@@ -185,11 +185,17 @@ function omitField<T extends object>(props: T): Omit<T, (typeof fieldKeys)[numbe
 
 type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'>;
 
-/** Ajuste la hauteur d'une zone de texte à son contenu, entre `minRows` et `maxRows` lignes. */
+/**
+ * Ajuste la hauteur d'une zone de texte à son contenu, entre `minRows` et `maxRows` lignes. Une zone encore invisible
+ * (fenêtre ou panneau pas encore ouvert : `showModal()` vient après le premier rendu) n'a pas de taille : elle garde la
+ * hauteur de ses `rows` et se remesure dès qu'elle s'affiche ou change de largeur.
+ */
 export function useAutosize(ref: { current: HTMLTextAreaElement | null }, value: unknown, maxRows = 14) {
-  useLayoutEffect(() => {
+  const measure = useCallback(() => {
     const element = ref.current;
     if (!element) return;
+    // Invisible (display: none, fenêtre fermée) : scrollHeight vaut 0, une mesure écraserait la zone.
+    if (!element.isConnected || element.getClientRects().length === 0) { element.style.height = ''; return; }
     element.style.height = 'auto';
     const style = window.getComputedStyle(element);
     const line = parseFloat(style.lineHeight) || 22;
@@ -197,7 +203,22 @@ export function useAutosize(ref: { current: HTMLTextAreaElement | null }, value:
     const limit = line * maxRows + extra;
     element.style.height = `${Math.min(element.scrollHeight + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth), limit)}px`;
     element.style.overflowY = element.scrollHeight > limit ? 'auto' : 'hidden';
-  }, [ref, value, maxRows]);
+  }, [ref, maxRows]);
+  useLayoutEffect(() => { measure(); }, [measure, value]);
+  // Remesure à l'affichage (largeur 0 → réelle) et quand la largeur change (rotation, panneau élargi) ; un changement de
+  // hauteur seul (le nôtre) ne relance rien.
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof ResizeObserver === 'undefined') return undefined;
+    let width = element.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (element.clientWidth === width) return;
+      width = element.clientWidth;
+      measure();
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, measure]);
 }
 
 /**
@@ -259,9 +280,11 @@ export function DateTimeField(props: FieldBaseProps & InputProps) {
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** Case à cocher avec libellé et précision ; `card` : dans une carte cliquable. */
-export function Checkbox({ label, description, checked, onChange, error, disabled, card = false, name, id: given, className = '' }: {
+export function Checkbox({ label, description, checked, onChange, error, disabled, card = false, name, id: given, className = '', required }: {
   label: ReactNode; description?: ReactNode; checked: boolean; onChange: (checked: boolean) => void; error?: ReactNode;
   disabled?: boolean; card?: boolean; name?: string; id?: string; className?: string;
+  /** Case exigée par le formulaire (l'envoi natif est bloqué tant qu'elle n'est pas cochée). */
+  required?: boolean;
 }) {
   const generated = useId();
   const id = given ?? `c${generated.replace(/:/g, '')}`;
@@ -269,7 +292,7 @@ export function Checkbox({ label, description, checked, onChange, error, disable
   return (
     <div className={`kit-check${card ? ' is-card' : ''}${checked ? ' is-checked' : ''}${error ? ' is-invalid' : ''}${disabled ? ' is-disabled' : ''} ${className}`.trim()}>
       <label className="kit-check-row" htmlFor={id}>
-        <input id={id} type="checkbox" name={name} checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)}
+        <input id={id} type="checkbox" name={name} checked={checked} disabled={disabled} required={required} onChange={(event) => onChange(event.target.checked)}
           aria-invalid={error ? true : undefined} aria-describedby={describedBy} />
         <span className="kit-check-text">
           <span className="kit-check-label">{label}</span>
@@ -289,9 +312,11 @@ export interface ChoiceItem<T extends string> {
  * Boutons radio en cartes : un vrai bouton radio couvre chaque carte (nom accessible = texte de la carte, flèches du
  * clavier natives) ; sélection : filet et coche en accent.
  */
-export function RadioCards<T extends string>({ legend, hideLegend, options, value, onChange, name, columns = 1, error, hint, className = '' }: {
+export function RadioCards<T extends string>({ legend, hideLegend, options, value, onChange, name, columns = 1, error, hint, className = '', required }: {
   legend: ReactNode; hideLegend?: boolean; options: ChoiceItem<T>[]; value: T | null; onChange: (value: T) => void; name?: string;
   columns?: 1 | 2 | 3 | 4; error?: ReactNode; hint?: ReactNode; className?: string;
+  /** Réponse exigée : l'envoi natif du formulaire est bloqué tant qu'aucune carte n'est choisie. */
+  required?: boolean;
 }) {
   const generated = useId();
   const group = name ?? `r${generated.replace(/:/g, '')}`;
@@ -304,7 +329,7 @@ export function RadioCards<T extends string>({ legend, hideLegend, options, valu
           const checked = option.value === value;
           return (
             <label key={option.value} className={`kit-choice${checked ? ' is-checked' : ''}${option.disabled ? ' is-disabled' : ''}`}>
-              <input type="radio" name={group} value={option.value} checked={checked} disabled={option.disabled}
+              <input type="radio" name={group} value={option.value} checked={checked} disabled={option.disabled} required={required}
                 onChange={() => onChange(option.value)} />
               {option.icon && <span className="kit-choice-icon" aria-hidden="true">{option.icon}</span>}
               <span className="kit-choice-text">
