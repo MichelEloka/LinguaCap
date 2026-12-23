@@ -46,7 +46,9 @@ final class DailyNotices {
             Map.entry("speed", "Contre-la-montre"), Map.entry("memory", "Paires cachées"),
             Map.entry("articles", "Der, die, das chrono"), Map.entry("sentence", "Phrase en désordre"),
             Map.entry("genders", "Genre avancé"), Map.entry("plurals", "Pluriels"),
-            Map.entry("cases", "Prépositions et cas"), Map.entry("verbs", "Verbes"));
+            Map.entry("cases", "Prépositions et cas"), Map.entry("verbs", "Verbes"),
+            Map.entry("categories", "Stadt, Land, Fluss"), Map.entry("conjugation", "Conjugaison"),
+            Map.entry("declension", "Déclinaison"));
 
     private DailyNotices() {}
 
@@ -183,6 +185,8 @@ final class DailyNotices {
             case "articles", "genders", "plurals" -> name + ", " + items + " noms";
             case "verbs" -> name + ", " + items + " verbes";
             case "cases" -> name + ", " + items + " éléments";
+            case "categories" -> name + ", " + items + " colonnes";
+            case "conjugation", "declension" -> name + ", " + items + " tableaux";
             default -> name + ", " + items + " mots";
         };
     }

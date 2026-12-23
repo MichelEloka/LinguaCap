@@ -43,6 +43,11 @@ class DailyNoticesTest {
         assertEquals("Pluriels, 8 noms", DailyNotices.what("plurals", 8));
         assertEquals("Prépositions et cas, 12 éléments", DailyNotices.what("cases", 12));
         assertEquals("Verbes, 20 verbes", DailyNotices.what("verbs", 20));
+        // EVO-159 : jeux de grille.
+        assertEquals("Stadt, Land, Fluss, 5 colonnes", DailyNotices.what("categories", 5));
+        assertEquals("Conjugaison, 4 tableaux", DailyNotices.what("conjugation", 4));
+        assertEquals("Déclinaison, 3 tableaux", DailyNotices.what("declension", 3));
+        assertEquals("Défi LinguaKlar : Stadt, Land, Fluss", DailyNotices.openedTeamTitle("categories"));
         assertEquals("Défi LinguaKlar : Prépositions et cas", DailyNotices.openedTeamTitle("cases"));
         assertEquals("Quiz", DailyNotices.what("inconnu", 0));
         assertEquals("Le défi du niveau A1 (Écrire le mot) a été annulé par l’équipe LinguaKlar.",
