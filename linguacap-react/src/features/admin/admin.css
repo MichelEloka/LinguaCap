@@ -55,6 +55,7 @@
   font-size: var(--text-sm); }
 .admin-space .admin-search input:focus-visible { outline: none; box-shadow: none; }
 .admin-space .admin-search:focus-within { box-shadow: var(--ring); }
+.admin-space .admin-toolbar .kit-search { width: min(100%, 21rem); }
 
 /* Tableau des utilisateurs */
 .admin-space .admin-table-wrap { overflow-x: auto; }
@@ -88,7 +89,8 @@
 /* Formulaires (fenêtres d'invitation, de niveau, de média) */
 .admin-space .admin-form { display: grid; gap: 1rem; }
 .admin-space .admin-form p { margin: 0; }
-.admin-space .admin-form label { display: flex; flex-direction: column; gap: .375rem; min-width: 0; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
+/* Libellés natifs (catalogue, médiathèque) ; ceux du kit de formulaires gardent leur style. */
+.admin-space .admin-form label:not(.kit-field-label, .kit-check-row) { display: flex; flex-direction: column; gap: .375rem; min-width: 0; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
 .admin-space .admin-form textarea { min-height: 5rem; resize: vertical; }
 .admin-space .admin-form input[type="file"] { width: 100%; font-size: var(--text-sm); }
 .admin-space .admin-form .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }

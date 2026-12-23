@@ -12,6 +12,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { History, ShieldCheck, ShieldOff } from 'lucide-react';
 import { Badge, Dialog } from '../../components/ui';
 import { Callout, Segmented, SkeletonCard, useToast } from '../../design/kit';
+import { TextAreaField } from '../../design/kit-form';
 import {
   certificateDate, CERTIFICATE_LIMITS, exemptionLevels, exemptTeacher, fetchTeacherExemption, levelList,
   qualificationLabels, revokeTeacherExemption, type CertificateExemption, type ExemptionLevel, type TeacherExemption,
@@ -191,11 +192,9 @@ function ExemptDialog({ name, onClose, onSubmit }: {
           <span className="lcert-exempt-label" aria-hidden="true">Niveau le plus haut qu’il peut enseigner</span>
           <Segmented<ExemptionLevel | ''> label="Niveau le plus haut qu’il peut enseigner" value={level}
             options={exemptionLevels.map((item) => ({ value: item, label: item }))} onChange={(value) => { setLevel(value); setError(''); }} />
-          <label>Motif de l’exemption
-            <textarea value={reason} maxLength={CERTIFICATE_LIMITS.reason + 50} onChange={(event) => setReason(event.target.value)}
-              placeholder="Par exemple : professeur d’allemand diplômé, certificat déjà contrôlé par l’école." />
-          </label>
-          <small className={length > CERTIFICATE_LIMITS.reason ? 'is-over' : undefined} aria-live="polite">{length} / {CERTIFICATE_LIMITS.reason}</small>
+          <TextAreaField label="Motif de l’exemption" value={reason} maxLength={CERTIFICATE_LIMITS.reason + 50} rows={4}
+            onChange={(event) => setReason(event.target.value)} counter={{ value: length, max: CERTIFICATE_LIMITS.reason }}
+            placeholder="Par exemple : professeur d’allemand diplômé, certificat déjà contrôlé par l’école." />
           {error && <p className="inline-message warning" role="alert">{error}</p>}
           <div className="mn-confirm-actions">
             <button type="button" className="btn btn-outline" onClick={onClose}>Annuler</button>
@@ -236,11 +235,9 @@ function RevokeExemptionDialog({ name, exemption, onClose, onSubmit }: {
         <p className="muted">Exempté jusqu’au niveau {exemption.levelCode}. Sans exemption, il repasse au statut de ses certificats et de son
           délai ; ses élèves le gardent et voient de nouveau « Professeur en attente de certificat » s’il n’a pas de certificat vérifié.
           Il est prévenu.</p>
-        <label>Motif du retrait
-          <textarea value={reason} maxLength={CERTIFICATE_LIMITS.reason + 50} onChange={(event) => setReason(event.target.value)}
-            placeholder="Par exemple : exemption accordée par erreur." autoFocus />
-        </label>
-        <small className={length > CERTIFICATE_LIMITS.reason ? 'is-over' : undefined} aria-live="polite">{length} / {CERTIFICATE_LIMITS.reason}</small>
+        <TextAreaField label="Motif du retrait" value={reason} maxLength={CERTIFICATE_LIMITS.reason + 50} rows={4} autoFocus
+          onChange={(event) => setReason(event.target.value)} counter={{ value: length, max: CERTIFICATE_LIMITS.reason }}
+          placeholder="Par exemple : exemption accordée par erreur." />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
         <div className="mn-confirm-actions">
           <button type="button" className="btn btn-outline" disabled={busy} onClick={onClose}>Annuler</button>

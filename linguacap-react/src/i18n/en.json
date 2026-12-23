@@ -9763,6 +9763,7 @@
  "listed": "listed",
  "lit ce message signé « L’équipe LinguaKlar »": "reads this message signed “The LinguaKlar team”",
  "lit ce motif dans sa cloche et peut déposer un autre certificat.": "reads this reason in their bell notifications and can submit another certificate.",
+ "{0} lit ce motif dans sa cloche et peut déposer un autre certificat.": "{0} reads this reason in their bell notifications and can submit another certificate.",
  "liée": "linked",
  "l’activité": "the activity",
  "l’activité {0}": "activity {0}",

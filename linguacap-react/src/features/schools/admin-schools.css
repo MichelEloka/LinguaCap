@@ -2,6 +2,12 @@
 .sc-page { display: grid; gap: 1rem; }
 .sc-mark { display: grid; place-items: center; flex-shrink: 0; border-radius: var(--r-md); color: #fff; font-weight: 700; font-size: 1rem; }
 .sc-row { align-items: center; }
+/* Téléphone : les quatre états des écoles sur deux rangées égales, plutôt qu'un sélecteur qui cache « Supprimées » hors du cadre
+   (même traitement que les trois états des demandes d'inscription). */
+@media (max-width: 620px) {
+  html .sc-list-head .kit-segmented { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: var(--r-lg); }
+  html .sc-list-head .kit-segmented button { min-width: 0; padding-inline: .4rem; border-radius: var(--r-md); white-space: normal; line-height: 1.2; }
+}
 
 .sc-sheet .sc-description { color: var(--ink-2); white-space: pre-line; overflow-wrap: anywhere; }
 .sc-color { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: var(--text-sm); }
@@ -38,5 +44,3 @@
 
 .sc-dialog-school { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink); }
 .sc-points { display: grid; gap: .4rem; margin: 0; padding-left: 1.1rem; color: var(--ink-2); font-size: var(--text-sm); }
-.sc-confirm-check { display: flex; align-items: flex-start; gap: .55rem; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
-.sc-confirm-check input { margin-top: .2rem; }

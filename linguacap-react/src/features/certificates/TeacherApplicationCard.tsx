@@ -7,6 +7,7 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { GraduationCap, Hourglass, RefreshCw, Send, ShieldX } from 'lucide-react';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
+import { Checkbox, SubmitButton, TextAreaField } from '../../design/kit-form';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { useLiveSignal } from '../../integration/live';
 import {
@@ -144,25 +145,15 @@ export function TeacherApplicationCard({ token, bestLevel }: { token: string; be
             <span>Langue enseignée</span>
             <span className="lcert-language"><LanguageFlag languageId="de" /> Allemand</span>
           </div>
-          <div className="lcert-field is-wide">
-            <label htmlFor={`${id}-motivation`}>Votre projet d’enseignement</label>
-            <textarea id={`${id}-motivation`} value={motivation} disabled={busy} maxLength={CERTIFICATE_LIMITS.motivation + 50}
-              onChange={(event) => setMotivation(event.target.value)} aria-describedby={`${id}-count`}
-              placeholder="Votre expérience de l’allemand, les élèves que vous aimeriez accompagner, votre disponibilité…" />
-            <small id={`${id}-count`} className={count > CERTIFICATE_LIMITS.motivation ? 'is-over' : undefined} aria-live="polite">
-              {count} / {CERTIFICATE_LIMITS.motivation} · {CERTIFICATE_LIMITS.minMotivation} caractères au moins
-            </small>
-          </div>
-          <label className="lcert-check" htmlFor={`${id}-adult`}>
-            <input id={`${id}-adult`} type="checkbox" checked={adult} disabled={busy} onChange={(event) => setAdult(event.target.checked)} />
-            <span>J’ai 18 ans ou plus</span>
-          </label>
+          <TextAreaField id={`${id}-motivation`} label="Votre projet d’enseignement" value={motivation} disabled={busy} rows={4}
+            maxLength={CERTIFICATE_LIMITS.motivation + 50} onChange={(event) => setMotivation(event.target.value)}
+            counter={{ value: count, max: CERTIFICATE_LIMITS.motivation, min: CERTIFICATE_LIMITS.minMotivation }}
+            placeholder="Votre expérience de l’allemand, les élèves que vous aimeriez accompagner, votre disponibilité…" />
+          <Checkbox card id={`${id}-adult`} className="lcert-adult" checked={adult} disabled={busy} onChange={setAdult} label="J’ai 18 ans ou plus" />
           {formError && <p className="inline-message warning" role="alert">{formError}</p>}
           <div className="mn-confirm-actions">
             <button type="button" className="btn btn-outline" disabled={busy} onClick={() => { setWriting(false); setFormError(''); }}>Annuler</button>
-            <button type="submit" className="btn btn-primary" disabled={busy}>
-              <Send size={16} aria-hidden="true" /> {busy ? 'Envoi…' : 'Envoyer ma demande'}
-            </button>
+            <SubmitButton busy={busy} busyLabel="Envoi…" icon={<Send size={16} aria-hidden="true" />}>Envoyer ma demande</SubmitButton>
           </div>
         </form>
       )}

@@ -84,8 +84,16 @@
 .mn-row-learners { display: flex; flex-wrap: wrap; gap: .3rem .5rem; margin: .2rem 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: var(--text-sm); }
 .mn-row-learners li { display: inline-flex; align-items: center; gap: .3rem; }
 .mn-row-learners li + li::before { content: '·'; color: var(--subtle); }
-.mn-filter { display: grid; gap: .3rem; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
-.mn-filter select { min-height: 40px; max-width: 16rem; }
+/* Nom d'un élève jamais coupé en deux ; sur téléphone, un élève par ligne, sans point de séparation en début de ligne (EVO-150). */
+.mn-learner-name { white-space: nowrap; }
+@media (max-width: 620px) {
+  .mn-row-learners { display: grid; gap: .3rem; }
+  .mn-row-learners li { flex-wrap: wrap; }
+  .mn-row-learners li + li::before { content: none; }
+}
+/* Filtre « État » (pièces d'identité, certificats) : champ du kit, largeur de son contenu. */
+.mn-filter { min-width: 0; }
+.mn-filter .kit-control { max-width: 16rem; }
 .mn-viewer { display: grid; gap: .9rem; min-width: 0; }
 .mn-viewer-frame { display: grid; place-items: center; min-height: 12rem; padding: .6rem; border: 1px solid var(--line); border-radius: var(--r-lg);
   background: var(--surface-2); overflow: hidden; }
@@ -94,13 +102,10 @@
 .mn-viewer-pdf svg { color: var(--muted); }
 .mn-viewer-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: var(--text-sm); }
 .mn-viewer-meta .btn { flex-shrink: 0; }
-.mn-refuse { display: grid; gap: .5rem; }
-.mn-refuse label { display: grid; gap: .35rem; color: var(--ink); font-weight: 600; }
-.mn-refuse textarea { min-height: 6rem; resize: vertical; font-weight: 400; }
-.mn-refuse small { color: var(--muted); font-size: var(--text-xs); justify-self: end; }
-.mn-refuse small.is-over { color: var(--danger); font-weight: 600; }
+/* Motif d'un refus, d'un retrait ou d'une exemption : champ et compteur du kit. */
+.mn-refuse { display: grid; gap: .75rem; }
 @media (max-width: 620px) {
   .mn-confirm-actions { flex-direction: column-reverse; }
   .mn-confirm-actions .btn { justify-content: center; width: 100%; min-height: 44px; }
-  .mn-filter select { max-width: none; }
+  .mn-filter, .mn-filter .kit-control { width: 100%; max-width: none; }
 }

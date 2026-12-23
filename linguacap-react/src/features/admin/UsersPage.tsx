@@ -1,7 +1,9 @@
-import { Mail, Plus, Search } from 'lucide-react';
+import { Mail, Plus } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Badge, Dialog, EmptyState, PageHeading } from '../../components/ui';
+import { SearchField } from '../../design/kit';
+import { FormActions, SelectField, SubmitButton, TextField } from '../../design/kit-form';
 import { useDemo } from '../../demo/context';
 import { teacherName } from '../../demo/data';
 import type { Invitation, Role } from '../../domain/types';
@@ -51,20 +53,18 @@ function InvitationForm({ close }: { close: () => void }) {
       <form className="admin-form stack" onSubmit={submit}>
         <p className="muted">L’invitation reste dans cette démonstration locale.</p>
         <div className="form-grid">
-          <label>Nom complet<input value={name} onChange={event => setName(event.target.value)} autoComplete="name" maxLength={100} required /></label>
-          <label>Rôle
-            <select value={role} onChange={event => setRole(event.target.value === 'teacher' ? 'teacher' : 'learner')}>
-              <option value="learner">Élève autonome</option>
-              <option value="teacher">Professeur</option>
-            </select>
-          </label>
+          <TextField label="Nom complet" value={name} onChange={event => setName(event.target.value)} autoComplete="name" maxLength={100} required />
+          <SelectField label="Rôle" value={role} onChange={event => setRole(event.target.value === 'teacher' ? 'teacher' : 'learner')}>
+            <option value="learner">Élève autonome</option>
+            <option value="teacher">Professeur</option>
+          </SelectField>
         </div>
-        <label>Adresse e-mail<input type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" required /></label>
+        <TextField label="Adresse e-mail" type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" required />
         {error && <p className="admin-error" role="alert">{error}</p>}
-        <div className="admin-form-actions">
+        <FormActions>
           <button className="btn btn-outline" type="button" onClick={close}>Annuler</button>
-          <button className="btn btn-primary" type="submit"><Mail size={17} /> Préparer l’invitation</button>
-        </div>
+          <SubmitButton icon={<Mail size={17} aria-hidden="true" />}>Préparer l’invitation</SubmitButton>
+        </FormActions>
       </form>
     </Dialog>
   );
@@ -120,16 +120,13 @@ export default function UsersPage() {
           <Badge tone="neutral">{users.length} affiché{users.length === 1 ? '' : 's'}</Badge>
         </div>
         <div className="admin-toolbar">
-          <label className="admin-search">
-            <Search size={19} />
-            <input aria-label="Rechercher un utilisateur" value={query} onChange={event => setQuery(event.target.value)} placeholder="Rechercher un utilisateur" />
-          </label>
-          <select aria-label="Filtrer par rôle" value={filter} onChange={event => setFilter(event.target.value as 'all' | Role)}>
+          <SearchField label="Rechercher un utilisateur" value={query} onChange={setQuery} placeholder="Rechercher un utilisateur" />
+          <SelectField label="Filtrer par rôle" hideLabel className="admin-role-filter" value={filter} onChange={event => setFilter(event.target.value as 'all' | Role)}>
             <option value="all">Tous les rôles</option>
             <option value="learner">Élèves</option>
             <option value="teacher">Professeurs</option>
             <option value="admin">Administrateurs</option>
-          </select>
+          </SelectField>
         </div>
 
         {users.length ? (

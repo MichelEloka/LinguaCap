@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, HeartHandshake, Lock, MailOpen, MessageCircle, RefreshCw } from 'lucide-react';
 import { Badge, EmptyState, PageHeading } from '../../components/ui';
 import { Avatar, ProgressRing, SkeletonCard, useToast } from '../../design/kit';
+import { Checkbox, SubmitButton } from '../../design/kit-form';
 import { requestApi, type Profile } from '../../integration/api';
 import { notifyAttentionChanged } from '../exchanges/attention';
 import { threadHref } from '../../integration/exchanges';
@@ -198,16 +199,13 @@ function InvitationCard({ token, invitation, full, onChange }: {
         </div>
       </div>
       <p className="fl-invite-what">Vous verrez son niveau, son temps de travail et ses étapes franchies, et vous pourrez lui écrire. Jamais ses copies, ni ses échanges avec ses professeurs.</p>
-      <label className="fl-check" htmlFor={adultId}>
-        <input id={adultId} type="checkbox" checked={adult} onChange={(event) => setAdult(event.target.checked)} />
-        <span>J’ai 18 ans ou plus</span>
-      </label>
+      <Checkbox card id={adultId} className="fl-adult" checked={adult} onChange={setAdult} label="J’ai 18 ans ou plus" />
       {full && <p className="inline-message warning">Vous suivez déjà {followerLimits.followed} élèves : arrêtez un suivi pour accepter celui-ci.</p>}
       {error && <p className="inline-message warning" role="alert">{error}</p>}
       <div className="fl-invite-actions">
-        <button type="button" className="btn btn-primary" disabled={!adult || busy || full} onClick={() => void accept()}>
-          {busy ? 'Validation…' : `Suivre ${first}`}
-        </button>
+        <SubmitButton type="button" busy={busy} busyLabel="Validation…" disabled={!adult || full} onClick={() => void accept()}>
+          {`Suivre ${first}`}
+        </SubmitButton>
         <small>Sans réponse, l’invitation expire d’elle-même.</small>
       </div>
     </article>

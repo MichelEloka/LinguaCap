@@ -127,13 +127,8 @@
 .lcert-applications .acct-panel-title svg { color: var(--brand); }
 .lcert-applications .lcert-verified { text-decoration: none; }
 
-/* « J'ai 18 ans ou plus » de la demande pour devenir professeur (même case que l'accord d'un suiveur). */
-.lcert-check { display: inline-flex; align-items: center; gap: .6rem; justify-self: start; min-height: 42px; padding: .4rem .85rem .4rem .65rem;
-  border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-weight: 500; cursor: pointer;
-  transition: border-color var(--t-fast) ease, background var(--t-fast) ease; }
-.lcert-check:hover { border-color: var(--ink-2); }
-.lcert-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--brand); }
-.lcert-check:has(input:checked) { border-color: var(--brand); background: var(--brand-50); }
+/* « J'ai 18 ans ou plus » de la demande pour devenir professeur : case en carte du kit, comme l'accord d'un suiveur. */
+.kit-check.lcert-adult { justify-self: start; }
 
 /* EVO-142 : mention « Professeur en attente de certificat » à côté du nom du professeur (sobre, sur une ligne si possible). */
 .lcert-title-pending { display: inline-flex; flex: none; align-items: center; gap: .25rem; max-width: 100%; padding: .1rem .45rem;

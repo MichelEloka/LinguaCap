@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { ExternalLink, GraduationCap, RefreshCw, UserRoundCheck, UserRoundX } from 'lucide-react';
 import { Badge, Dialog } from '../../components/ui';
 import { Avatar, Callout, Segmented, SkeletonCard, useToast } from '../../design/kit';
+import { TextAreaField } from '../../design/kit-form';
 import { certificatePath } from '../../integration/certificates';
 import { useLiveSignal } from '../../integration/live';
 import {
@@ -70,13 +71,9 @@ function DecideDialog({ token, application, mode, onClose, onDecided }: {
           </Callout>
         ) : (
           <>
-            <label>Motif du refus
-              <textarea value={reason} maxLength={CERTIFICATE_LIMITS.reason + 50} onChange={(event) => setReason(event.target.value)} autoFocus
-                placeholder="Par exemple : présentez davantage votre expérience de l’enseignement." />
-            </label>
-            <small className={reason.trim().length > CERTIFICATE_LIMITS.reason ? 'is-over' : undefined} aria-live="polite">
-              {reason.trim().length} / {CERTIFICATE_LIMITS.reason}
-            </small>
+            <TextAreaField label="Motif du refus" value={reason} maxLength={CERTIFICATE_LIMITS.reason + 50} rows={4} autoFocus
+              onChange={(event) => setReason(event.target.value)} counter={{ value: reason.trim().length, max: CERTIFICATE_LIMITS.reason }}
+              placeholder="Par exemple : présentez davantage votre expérience de l’enseignement." />
           </>
         )}
         {error && <p className="inline-message warning" role="alert">{error}</p>}

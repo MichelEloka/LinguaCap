@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { BadgeCheck, ExternalLink, ShieldOff } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { SkeletonCard, useToast } from '../../design/kit';
+import { TextAreaField } from '../../design/kit-form';
 import { certificatePath, type PublicCertificate } from '../../integration/certificates';
 import {
   certificateDate, CERTIFICATE_LIMITS, fetchUserCertificates, revokeLinguaKlarCertificate, type UserCertificates as UserCertificatesData,
@@ -119,11 +120,9 @@ export function RevokeDialog({ token, certificate, onClose, onRevoked }: {
       <form className="mn-refuse" onSubmit={(event) => void submit(event)}>
         <p className="muted">Le certificat <span className="cert-code" translate="no">{certificate.code}</span> ne sera plus valable. Sa page de
           vérification reste en ligne et affiche le retrait avec ce motif ; son titulaire est prévenu.</p>
-        <label>Motif du retrait
-          <textarea value={reason} maxLength={CERTIFICATE_LIMITS.reason + 50} onChange={(event) => setReason(event.target.value)}
-            placeholder="Par exemple : fraude constatée lors de l’épreuve écrite." autoFocus />
-        </label>
-        <small className={length > CERTIFICATE_LIMITS.reason ? 'is-over' : undefined} aria-live="polite">{length} / {CERTIFICATE_LIMITS.reason}</small>
+        <TextAreaField label="Motif du retrait" value={reason} maxLength={CERTIFICATE_LIMITS.reason + 50} rows={4} autoFocus
+          onChange={(event) => setReason(event.target.value)} counter={{ value: length, max: CERTIFICATE_LIMITS.reason }}
+          placeholder="Par exemple : fraude constatée lors de l’épreuve écrite." />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
         <div className="mn-confirm-actions">
           <button type="button" className="btn btn-outline" disabled={busy} onClick={onClose}>Annuler</button>
